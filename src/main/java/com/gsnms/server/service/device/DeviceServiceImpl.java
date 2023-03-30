@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import static com.gsnms.server.utils.CommonUtils.*;
@@ -37,16 +38,17 @@ public class DeviceServiceImpl implements DeviceService {
         });
         List<Device> existingDevices = deviceRepository.findAll();
         List<String> existingDeviceIps = existingDevices.stream().map(Device::getDeviceIp).collect(Collectors.toList());
-        Map<String, String> deviceMap = existingDevices.stream().collect(Collectors.toMap(Device::getDeviceIp, Device::getId));
+        Map<String, Device> existingDeviceMap = existingDevices.stream().collect(Collectors.toMap(Device::getDeviceIp, Function.identity()));
         List<Device> newDevices = new ArrayList<>();
         Map<String, String> osVersionsMap = getOSVersions(inputDeviceIps);
         inputDeviceIps.forEach(inputDeviceIp -> {
             Device device = new Device();
             device.setDeviceIp(inputDeviceIp);
-            device.setPreviousOsVersion(device.getOsVersion());
             device.setOsVersion(osVersionsMap.get(inputDeviceIp));
             if (existingDeviceIps.contains(device.getDeviceIp())) {
-                device.setId(deviceMap.get(device.getDeviceIp()));
+                Device existDevice = existingDeviceMap.get(device.getDeviceIp());
+                device.setId(existDevice.getId());
+                device.setPreviousOsVersion(existDevice.getOsVersion());
                 newDevices.add(device);
             } else if (isValidOS(device.getOsVersion())) {
                 newDevices.add(device);
