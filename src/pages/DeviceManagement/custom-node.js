@@ -16,14 +16,15 @@ function TextUpdaterNode({ data, isConnectable }) {
     return (
 
         <div className="container border  border-dark rounded-3 w-100 custom-node-background d-flex justify-content-between p-2">
+            
+            <Handle type="target" position={Position.Left} isConnectable={isConnectable} />
+            <Handle type="source" position={Position.Right} isConnectable={isConnectable} />
             <div className="row">
                 <div className="col d-flex flex-column justify-content-around">
                     <FaFlag />
                     <FaServer />
                 </div>
                 <div className="col d-flex align-items-center">
-                    <Handle type="target" position={Position.Left} isConnectable={isConnectable} />
-                    <Handle type="source" position={Position.Right} isConnectable={isConnectable} />
                     <span htmlFor="text">{data.label}</span>
                 </div>
                 <div className="col d-flex align-items-center flex-column justify-content-start">
