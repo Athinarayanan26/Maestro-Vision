@@ -5,6 +5,7 @@ const Navdata = () => {
     const history = useNavigate();
     //state data
     const [isInventory, setIsInventory] = useState(false);
+    const [isDeviceMgmt, setIsDeviceMgmt] = useState(false);
 
     const [isDashboard, setIsDashboard] = useState(false);
     const [isApps, setIsApps] = useState(false);
@@ -81,6 +82,9 @@ const Navdata = () => {
         }
         if (iscurrentState !== 'Inventory') {
             setIsInventory(false);
+        }
+        if (iscurrentState !== 'DeviceManagement') {
+            setIsDeviceMgmt(false);
         }
         if (iscurrentState !== 'Apps') {
             setIsApps(false);
@@ -182,6 +186,27 @@ const Navdata = () => {
                     id: "inventorylist",
                     label: "Inventory List",
                     link: "/inventory",
+                    parentId: "dashboard",
+                }
+            ],
+        },,        
+        {
+            id: "devicemanagement",
+            label: "Device Management",
+            icon: "ri-dashboard-2-line",
+            link: "/#",
+            stateVariables: isDeviceMgmt,
+            click: function (e) {
+                e.preventDefault();
+                setIsDeviceMgmt(!isDeviceMgmt);
+                setIscurrentState('Device Management');
+                updateIconSidebar(e);
+            },
+            subItems: [
+                {
+                    id: "devicemgmtsetup",
+                    label: "Device Setup",
+                    link: "/devicemanagement",
                     parentId: "dashboard",
                 }
             ],
