@@ -25,6 +25,22 @@ const InventoryManagementList = () => {
         setmodal_delete(!modal_delete);
     };
 
+    const handleSubmit = (event) => {
+        event.preventDefault();
+        let formData = {
+            "ipAddress": event.target.elements['ip-address-field'].value,
+            "startIp": event.target.elements['start-ip-field'].value,
+            "endIp": event.target.elements['end-ip-field'].value
+        }
+        fetch('http://localhost:8081/device', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(formData)
+        })
+    }
+
     useEffect(() => {
 
         const attroptions = {
@@ -345,13 +361,8 @@ const InventoryManagementList = () => {
             {/* Add Modal */}
             <Modal isOpen={modal_list} toggle={() => { tog_list(); }} centered >
                 <ModalHeader className="bg-light p-3" toggle={() => { tog_list(); }}> Add Device </ModalHeader>
-                <form className="tablelist-form">
-                    <ModalBody>
-                        <div className="mb-3" id="modal-id" style={{ display: "none" }}>
-                            <label htmlFor="id-field" className="form-label">ID</label>
-                            <input type="text" id="id-field" className="form-control" placeholder="ID" readOnly />
-                        </div>   
-
+                <form className="tablelist-form" onSubmit={handleSubmit}>
+                    <ModalBody>  
                         <div className="mb-3">
                             <label htmlFor="status-field" className="form-label">Type</label>
                             <select className="form-control" data-trigger name="status-field" id="status-field" required>
@@ -361,31 +372,19 @@ const InventoryManagementList = () => {
                         </div>
 
                         <div className="mb-3">
-                            <label htmlFor="customername-field" className="form-label">IP Address</label>
-                            <input type="text" id="customername-field" className="form-control" placeholder="Enter IP Address" required />
+                            <label htmlFor="ip-address-field" className="form-label">IP Address</label>
+                            <input type="text" id="ip-address-field" className="form-control" placeholder="Enter IP Address" />
                         </div>
 
                         <div className="mb-3">
-                            <label htmlFor="email-field" className="form-label">Start Addres</label>
-                            <input type="email" id="email-field" className="form-control" placeholder="Enter Start IP Address" required />
+                            <label htmlFor="start-ip-field" className="form-label">Start Addres</label>
+                            <input type="text" id="start-ip-field" className="form-control" placeholder="Enter Start IP Address" />
                         </div>
 
                         <div className="mb-3">
-                            <label htmlFor="phone-field" className="form-label">End Address</label>
-                            <input type="text" id="phone-field" className="form-control" placeholder="Enter End IP Address" required />
+                            <label htmlFor="end-ip-field" className="form-label">End Address</label>
+                            <input type="text" id="end-ip-field" className="form-control" placeholder="Enter End IP Address" />
                         </div>
-
-                        <div className="mb-3">
-                            <label htmlFor="date-field" className="form-label">Joining Date</label>
-                            <Flatpickr
-                                className="form-control"
-                                options={{
-                                    dateFormat: "d M, Y"
-                                }}
-                                placeholder="Select Date"
-                            />
-                        </div>
-
                     </ModalBody>
                     <ModalFooter>
                         <div className="hstack gap-2 justify-content-end">
