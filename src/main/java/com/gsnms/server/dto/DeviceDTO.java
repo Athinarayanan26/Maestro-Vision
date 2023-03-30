@@ -1,0 +1,33 @@
+package com.gsnms.server.dto;
+
+import com.gsnms.server.model.IpDraft;
+import lombok.Data;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Data
+public class DeviceDTO {
+
+    private String id;
+
+    private String ipAddress;
+
+    private String startIp;
+
+    private String endIp;
+
+    public static List<DeviceDTO> mapFromIpDrafts(List<IpDraft> ipDrafts) {
+        return ipDrafts.stream().map(DeviceDTO::mapFromIpDraft).collect(Collectors.toList());
+    }
+
+    public static DeviceDTO mapFromIpDraft(IpDraft ipDraft) {
+        DeviceDTO deviceDTO = new DeviceDTO();
+        deviceDTO.setId(ipDraft.getId());
+        deviceDTO.setIpAddress(ipDraft.getIpAddress());
+        deviceDTO.setStartIp(ipDraft.getStartIp());
+        deviceDTO.setEndIp(ipDraft.getEndIp());
+        return deviceDTO;
+    }
+
+}
