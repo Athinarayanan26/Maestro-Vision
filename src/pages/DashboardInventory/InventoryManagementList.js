@@ -16,6 +16,8 @@ import avatar5 from "../../assets/images/users/avatar-5.jpg";
 
 const InventoryManagementList = () => {
     const [modal_list, setmodal_list] = useState(false);
+    const [deviceType, setDeviceType] = useState("S");
+    const [deviceList, setDeviceList] = useState([]);
     const tog_list = () => {
         setmodal_list(!modal_list);
     };
@@ -25,12 +27,22 @@ const InventoryManagementList = () => {
         setmodal_delete(!modal_delete);
     };
 
+    const handleChange = (event) => {
+        setDeviceType(event.target.value);
+    }
+
     const handleSubmit = (event) => {
         event.preventDefault();
-        let formData = {
-            "ipAddress": event.target.elements['ip-address-field'].value,
-            "startIp": event.target.elements['start-ip-field'].value,
-            "endIp": event.target.elements['end-ip-field'].value
+        let formData;
+        if (event.target.elements['device-type-field'].value === "S") {
+            formData = {
+                "ipAddress": event.target.elements['ip-address-field'].value
+            }
+        } else if (event.target.elements['device-type-field'].value === "M") {
+            formData = {
+                "startIp": event.target.elements['start-ip-field'].value,
+                "endIp": event.target.elements['end-ip-field'].value
+            }
         }
         fetch('http://localhost:8081/device', {
             method: 'POST',
@@ -38,54 +50,22 @@ const InventoryManagementList = () => {
                 'Content-Type': 'application/json'
             },
             body: JSON.stringify(formData)
+        }).then(() => {
+            setmodal_list(false);
+            fetchDevices();
         })
     }
 
+    const fetchDevices = async () => {
+        const response = await fetch('http://localhost:8081/device');
+        const items = await response.json();
+        setDeviceList(items);
+    };
+
     useEffect(() => {
+        fetchDevices();
+    }, []);
 
-        const attroptions = {
-            valueNames: [
-                'name',
-                'born',
-                {
-                    data: ['id']
-                },
-                {
-                    attr: 'src',
-                    name: 'image'
-                },
-                {
-                    attr: 'href',
-                    name: 'link'
-                },
-                {
-                    attr: 'data-timestamp',
-                    name: 'timestamp'
-                }
-            ]
-        };
-
-        // Existing List
-
-        const existOptionsList = {
-            valueNames: ['contact-name', 'contact-message']
-        };
-
-        new List('contact-existing-list', existOptionsList);
-
-        // Fuzzy Search list
-        new List('fuzzysearch-list', {
-            valueNames: ['name']
-        });
-
-        // pagination list
-
-        new List('pagination-list', {
-            valueNames: ['pagi-list'],
-            page: 3,
-            pagination: true
-        });
-    });
     return (
         <React.Fragment>
                     <Row>
@@ -96,7 +76,7 @@ const InventoryManagementList = () => {
                                 </CardHeader>
 
                                 <CardBody>
-                                    <div id="customerList">
+                                    <div id="deviceList">
                                         <Row className="g-4 mb-3">
                                             <Col className="col-sm-auto">
                                                 <div>
@@ -125,208 +105,34 @@ const InventoryManagementList = () => {
                                                                 <input className="form-check-input" type="checkbox" id="checkAll" value="option" />
                                                             </div>
                                                         </th>
-                                                        <th className="sort" data-sort="customer_name">Node IP</th>
-                                                        <th className="sort" data-sort="email">Vendor</th>
-                                                        <th className="sort" data-sort="phone">OS</th>
-                                                        <th className="sort" data-sort="date">MAC Address</th>
-                                                        <th className="sort" data-sort="date">Model</th>
+                                                        <th className="sort" data-sort="device_ip">Device IP</th>
+                                                        <th className="sort" data-sort="os_version">OS Version</th>
                                                         <th className="sort" data-sort="action">Action</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody className="list form-check-all">
-                                                    <tr>
-                                                        <th scope="row">
-                                                            <div className="form-check">
-                                                                <input className="form-check-input" type="checkbox" name="chk_child" value="option1" />
-                                                            </div>
-                                                        </th>
-                                                        <td className="id" style={{ display: "none" }}><Link to="#" className="fw-medium link-primary">#VZ2101</Link></td>
-                                                        <td className="customer_name">Mary Cousar</td>
-                                                        <td className="email">marycousar@velzon.com</td>
-                                                        <td className="phone">580-464-4694</td>
-                                                        <td className="date">06 Apr, 2021</td>
-                                                        <td className="status"><span className="badge badge-soft-success text-uppercase">Active</span></td>
-                                                        <td>
-                                                            <div className="d-flex gap-2">
-                                                                <div className="edit">
-                                                                    <button className="btn btn-sm btn-success edit-item-btn"
-                                                                        data-bs-toggle="modal" data-bs-target="#showModal">Details</button>
+                                                    {deviceList.map((item, index) => (
+                                                        <tr key={index}>
+                                                            <th scope="row">
+                                                                <div className="form-check">
+                                                                    <input className="form-check-input" type="checkbox" name="chk_child" value="option" />
                                                                 </div>
-                                                                <div className="remove">
-                                                                    <button className="btn btn-sm btn-danger remove-item-btn" data-bs-toggle="modal" data-bs-target="#deleteRecordModal">Remove</button>
+                                                            </th>
+                                                            <td>{item.deviceIp}</td>
+                                                            <td>{item.osVersion}</td>
+                                                            <td>
+                                                                <div className="d-flex gap-2">
+                                                                    <div className="edit">
+                                                                        <button className="btn btn-sm btn-success edit-item-btn"
+                                                                            data-bs-toggle="modal" data-bs-target="#showModal">Details</button>
+                                                                    </div>
+                                                                    <div className="remove">
+                                                                        <button className="btn btn-sm btn-danger remove-item-btn" data-bs-toggle="modal" data-bs-target="#deleteRecordModal">Remove</button>
+                                                                    </div>
                                                                 </div>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <th scope="row">
-                                                            <div className="form-check">
-                                                                <input className="form-check-input" type="checkbox" name="checkAll" value="option2" />
-                                                            </div>
-                                                        </th>
-                                                        <td className="id" style={{ display: "none" }}><Link to="#" className="fw-medium link-primary">#VZ2102</Link></td>
-                                                        <td className="customer_name">Jeff Taylor</td>
-                                                        <td className="email">jefftaylor@velzon.com</td>
-                                                        <td className="phone">863-577-5537</td>
-                                                        <td className="date">15 Feb, 2021</td>
-                                                        <td className="status"><span className="badge badge-soft-success text-uppercase">Active</span></td>
-                                                        <td>
-                                                            <div className="d-flex gap-2">
-                                                                <div className="edit">
-                                                                    <button className="btn btn-sm btn-success edit-item-btn"
-                                                                        data-bs-toggle="modal" data-bs-target="#showModal">Details</button>
-                                                                </div>
-                                                                <div className="remove">
-                                                                    <button className="btn btn-sm btn-danger remove-item-btn" data-bs-toggle="modal" data-bs-target="#deleteRecordModal">Remove</button>
-                                                                </div>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <th scope="row">
-                                                            <div className="form-check">
-                                                                <input className="form-check-input" type="checkbox" name="checkAll" value="option3" />
-                                                            </div>
-                                                        </th>
-                                                        <td className="id" style={{ display: "none" }}><Link to="#" className="fw-medium link-primary">#VZ2103</Link></td>
-                                                        <td className="customer_name">Robert McMahon</td>
-                                                        <td className="email">robertmcmahon@velzon.com</td>
-                                                        <td className="phone">786-253-9927</td>
-                                                        <td className="date">12 Jan, 2021</td>
-                                                        <td className="status"><span className="badge badge-soft-success text-uppercase">Active</span></td>
-                                                        <td>
-                                                            <div className="d-flex gap-2">
-                                                                <div className="edit">
-                                                                    <button className="btn btn-sm btn-success edit-item-btn"
-                                                                        data-bs-toggle="modal" data-bs-target="#showModal">Details</button>
-                                                                </div>
-                                                                <div className="remove">
-                                                                    <button className="btn btn-sm btn-danger remove-item-btn" data-bs-toggle="modal" data-bs-target="#deleteRecordModal">Remove</button>
-                                                                </div>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <th scope="row">
-                                                            <div className="form-check">
-                                                                <input className="form-check-input" type="checkbox" name="checkAll" value="option4" />
-                                                            </div>
-                                                        </th>
-                                                        <td className="id" style={{ display: "none" }}><Link to="#" className="fw-medium link-primary">#VZ2104</Link></td>
-                                                        <td className="customer_name">Michael Morris</td>
-                                                        <td className="email">michaelmorris@velzon.com</td>
-                                                        <td className="phone">805-447-8398</td>
-                                                        <td className="date">19 May, 2021</td>
-                                                        <td className="status"><span className="badge badge-soft-danger text-uppercase">Block</span></td>
-                                                        <td>
-                                                            <div className="d-flex gap-2">
-                                                                <div className="edit">
-                                                                    <button className="btn btn-sm btn-success edit-item-btn"
-                                                                        data-bs-toggle="modal" data-bs-target="#showModal">Details</button>
-                                                                </div>
-                                                                <div className="remove">
-                                                                    <button className="btn btn-sm btn-danger remove-item-btn" data-bs-toggle="modal" data-bs-target="#deleteRecordModal">Remove</button>
-                                                                </div>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <th scope="row">
-                                                            <div className="form-check">
-                                                                <input className="form-check-input" type="checkbox" name="checkAll" value="option5" />
-                                                            </div>
-                                                        </th>
-                                                        <td className="id" style={{ display: "none" }}><Link to="#" className="fw-medium link-primary">#VZ2105</Link></td>
-                                                        <td className="customer_name">Kevin Dawson</td>
-                                                        <td className="email">kevindawson@velzon.com</td>
-                                                        <td className="phone">213-741-4294</td>
-                                                        <td className="date">14 Apr, 2021</td>
-                                                        <td className="status"><span className="badge badge-soft-success text-uppercase">Active</span></td>
-                                                        <td>
-                                                            <div className="d-flex gap-2">
-                                                                <div className="edit">
-                                                                    <button className="btn btn-sm btn-success edit-item-btn"
-                                                                        data-bs-toggle="modal" data-bs-target="#showModal">Details</button>
-                                                                </div>
-                                                                <div className="remove">
-                                                                    <button className="btn btn-sm btn-danger remove-item-btn" data-bs-toggle="modal" data-bs-target="#deleteRecordModal">Remove</button>
-                                                                </div>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <th scope="row">
-                                                            <div className="form-check">
-                                                                <input className="form-check-input" type="checkbox" name="checkAll" value="option6" />
-                                                            </div>
-                                                        </th>
-                                                        <td className="id" style={{ display: "none" }}><Link to="#" className="fw-medium link-primary">#VZ2106</Link></td>
-                                                        <td className="customer_name">Carolyn Jones</td>
-                                                        <td className="email">carolynjones@velzon.com</td>
-                                                        <td className="phone">414-453-5725</td>
-                                                        <td className="date">07 Jun, 2021</td>
-                                                        <td className="status"><span className="badge badge-soft-success text-uppercase">Active</span></td>
-                                                        <td>
-                                                            <div className="d-flex gap-2">
-                                                                <div className="edit">
-                                                                    <button className="btn btn-sm btn-success edit-item-btn"
-                                                                        data-bs-toggle="modal" data-bs-target="#showModal">Details</button>
-                                                                </div>
-                                                                <div className="remove">
-                                                                    <button className="btn btn-sm btn-danger remove-item-btn" data-bs-toggle="modal" data-bs-target="#deleteRecordModal">Remove</button>
-                                                                </div>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <th scope="row">
-                                                            <div className="form-check">
-                                                                <input className="form-check-input" type="checkbox" name="checkAll" value="option7" />
-                                                            </div>
-                                                        </th>
-                                                        <td className="id" style={{ display: "none" }}><Link to="#" className="fw-medium link-primary">#VZ2107</Link></td>
-                                                        <td className="customer_name">Glen Matney</td>
-                                                        <td className="email">glenmatney@velzon.com</td>
-                                                        <td className="phone">515-395-1069</td>
-                                                        <td className="date">02 Nov, 2021</td>
-                                                        <td className="status"><span className="badge badge-soft-success text-uppercase">Active</span></td>
-                                                        <td>
-                                                            <div className="d-flex gap-2">
-                                                                <div className="edit">
-                                                                    <button className="btn btn-sm btn-success edit-item-btn"
-                                                                        data-bs-toggle="modal" data-bs-target="#showModal">Details</button>
-                                                                </div>
-                                                                <div className="remove">
-                                                                    <button className="btn btn-sm btn-danger remove-item-btn" data-bs-toggle="modal" data-bs-target="#deleteRecordModal">Remove</button>
-                                                                </div>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <th scope="row">
-                                                            <div className="form-check">
-                                                                <input className="form-check-input" type="checkbox" name="checkAll" value="option8" />
-                                                            </div>
-                                                        </th>
-                                                        <td className="id" style={{ display: "none" }}><Link to="#"
-                                                            className="fw-medium link-primary">#VZ2108</Link></td>
-                                                        <td className="customer_name">Charles Kubik</td>
-                                                        <td className="email">charleskubik@velzon.com</td>
-                                                        <td className="phone">231-480-8536</td>
-                                                        <td className="date">25 Sep, 2021</td>
-                                                        <td className="status"><span className="badge badge-soft-danger text-uppercase">Block</span></td>
-                                                        <td>
-                                                            <div className="d-flex gap-2">
-                                                                <div className="edit">
-                                                                    <button className="btn btn-sm btn-success edit-item-btn"
-                                                                        data-bs-toggle="modal" data-bs-target="#showModal">Details</button>
-                                                                </div>
-                                                                <div className="remove">
-                                                                    <button className="btn btn-sm btn-danger remove-item-btn" data-bs-toggle="modal" data-bs-target="#deleteRecordModal">Remove</button>
-                                                                </div>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
+                                                            </td>
+                                                        </tr>
+                                                    ))}
                                                 </tbody>
                                             </table>
                                             <div className="noresult" style={{ display: "none" }}>
@@ -364,27 +170,30 @@ const InventoryManagementList = () => {
                 <form className="tablelist-form" onSubmit={handleSubmit}>
                     <ModalBody>  
                         <div className="mb-3">
-                            <label htmlFor="status-field" className="form-label">Type</label>
-                            <select className="form-control" data-trigger name="status-field" id="status-field" required>
-                                <option value="single">Single Device</option>
-                                <option value="multiple">Device Range</option>
+                            <label htmlFor="device-type-field" className="form-label">Type</label>
+                            <select className="form-control" data-trigger name="device-type-field" id="device-type-field" onChange={handleChange} required>
+                                <option value="S">Single Device</option>
+                                <option value="M">Device Range</option>
                             </select>
                         </div>
-
-                        <div className="mb-3">
-                            <label htmlFor="ip-address-field" className="form-label">IP Address</label>
-                            <input type="text" id="ip-address-field" className="form-control" placeholder="Enter IP Address" />
-                        </div>
-
-                        <div className="mb-3">
-                            <label htmlFor="start-ip-field" className="form-label">Start Addres</label>
-                            <input type="text" id="start-ip-field" className="form-control" placeholder="Enter Start IP Address" />
-                        </div>
-
-                        <div className="mb-3">
-                            <label htmlFor="end-ip-field" className="form-label">End Address</label>
-                            <input type="text" id="end-ip-field" className="form-control" placeholder="Enter End IP Address" />
-                        </div>
+                        { deviceType === "S" && 
+                            <div className="mb-3">
+                                <label htmlFor="ip-address-field" className="form-label">IP Address</label>
+                                <input type="text" id="ip-address-field" className="form-control" placeholder="Enter IP Address" />
+                            </div>
+                        }
+                        { deviceType === "M" && 
+                            <>
+                                <div className="mb-3">
+                                    <label htmlFor="start-ip-field" className="form-label">Start Addres</label>
+                                    <input type="text" id="start-ip-field" className="form-control" placeholder="Enter Start IP Address" />
+                                </div>
+                                <div className="mb-3">
+                                    <label htmlFor="end-ip-field" className="form-label">End Address</label>
+                                    <input type="text" id="end-ip-field" className="form-control" placeholder="Enter End IP Address" />
+                                </div>
+                            </>
+                        }
                     </ModalBody>
                     <ModalFooter>
                         <div className="hstack gap-2 justify-content-end">
