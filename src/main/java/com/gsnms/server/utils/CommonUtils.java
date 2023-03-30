@@ -59,7 +59,7 @@ public class CommonUtils {
                 ipAddressMap.put(address, getOSVersion(address));
                 return ipAddressMap;
             } catch (IOException e) {
-                throw new RuntimeException(e);
+                return new HashMap<>();
             }
         })));
 
