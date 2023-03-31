@@ -14,6 +14,7 @@ import { Modals } from '../DeviceManagement/Modal';
 import RightContext from '../DeviceManagement/RightContext';
 import PortGroup from '../DeviceManagement/PortGroup';
 import 'reactflow/dist/style.css';
+import '../DeviceManagement/style.css'
 import TextUpdaterNode from '../DeviceManagement/custom-node';
 import ParentChildGroupNode from '../DeviceManagement/ParentNode';
 import InterfaceJson from '../DeviceManagement/interfaces.json';
