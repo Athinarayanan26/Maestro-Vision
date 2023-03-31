@@ -19,7 +19,6 @@ import java.security.KeyManagementException;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.security.cert.X509Certificate;
-import java.util.Properties;
 
 @SpringBootApplication
 @EnableScheduling
@@ -27,15 +26,7 @@ import java.util.Properties;
 public class SchedulerApplication {
 
 	public static void main(String[] args) {
-		//SpringApplication.run(SchedulerApplication.class, args);
-
-		SpringApplication application = new SpringApplication(SchedulerApplication.class);
-
-		Properties properties = new Properties();
-		properties.put("server.port", 9999);
-		application.setDefaultProperties(properties);
-
-		application.run(args);
+		SpringApplication.run(SchedulerApplication.class, args);
 	}
 
 	@Bean

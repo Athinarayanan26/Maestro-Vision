@@ -17,16 +17,16 @@ public class SchedulerService {
     @Autowired
     private DeviceService deviceService;
 
-    @Scheduled(fixedRateString = "${scheduler.fixedDelay}")
-    public void updateDevice() {
-        List<Device> deviceList = deviceRepository.findAll();
-
-        if(!deviceList.isEmpty()) {
-            deviceList.forEach(device -> {
-                if (device.getDeviceId() != null && device.getOsVersion().equalsIgnoreCase("sonic"))
-                    deviceService.updateSonicDevice(device);
-            });
-        }
-    }
+//    @Scheduled(fixedDelayString = "${scheduler.fixedDelay}")
+//    public void updateDevice() {
+//        List<Device> deviceList = deviceRepository.findAll();
+//
+//        if(!deviceList.isEmpty()) {
+//            deviceList.forEach(device -> {
+//                if (device.getDeviceId() != null && device.getOsVersion().equalsIgnoreCase("sonic"))
+//                    deviceService.updateSonicDevice(device);
+//            });
+//        }
+//    }
 
 }
