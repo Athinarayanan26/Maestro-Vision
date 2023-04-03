@@ -18,7 +18,7 @@ public class DeviceService {
     @Autowired
     private RestTemplate restTemplate;
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(SchedulerService.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(DeviceService.class);
 
     @Async
     public void updateSonicDevice(Device device) {

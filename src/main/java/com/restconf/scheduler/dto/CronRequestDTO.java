@@ -1,4 +1,4 @@
-package com.restconf.scheduler;
+package com.restconf.scheduler.dto;
 
 import lombok.Data;
 
