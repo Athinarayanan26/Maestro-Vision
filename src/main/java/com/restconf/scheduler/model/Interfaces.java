@@ -3,6 +3,7 @@ package com.restconf.scheduler.model;
 import com.arangodb.springframework.annotation.ArangoId;
 import com.arangodb.springframework.annotation.Document;
 import com.arangodb.springframework.annotation.Relations;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -28,6 +29,7 @@ public class Interfaces {
 
     private String direction;
 
+    @JsonIgnore
     @Relations(edges = InterfaceEdge.class, lazy = true)
     private Collection<Interfaces> interfaces;
 
