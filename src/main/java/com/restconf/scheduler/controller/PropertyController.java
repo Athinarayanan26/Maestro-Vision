@@ -1,6 +1,7 @@
 package com.restconf.scheduler.controller;
 
 import com.restconf.scheduler.dto.CronRequestDTO;
+import com.restconf.scheduler.dto.InterfaceEdgesResponseDTO;
 import com.restconf.scheduler.model.InterfaceEdge;
 import com.restconf.scheduler.model.Interfaces;
 import com.restconf.scheduler.repository.DeviceRepository;
@@ -37,7 +38,7 @@ public class PropertyController {
     }
 
     @GetMapping("/interface_edge")
-    public ResponseEntity<Iterable<InterfaceEdge>> getInterfaceEdges() {
+    public ResponseEntity<List<InterfaceEdgesResponseDTO>> getInterfaceEdges() {
         return deviceService.getInterfaceEdges();
     }
 }

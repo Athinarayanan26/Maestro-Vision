@@ -1,5 +1,6 @@
 package com.restconf.scheduler.service;
 
+import com.restconf.scheduler.dto.InterfaceEdgesResponseDTO;
 import com.restconf.scheduler.model.Device;
 import com.restconf.scheduler.model.InterfaceEdge;
 import com.restconf.scheduler.model.Interfaces;
@@ -1029,7 +1030,10 @@ public class DeviceService {
         return ResponseEntity.ok(interfacesRepository.findAll());
     }
 
-    public ResponseEntity<Iterable<InterfaceEdge>> getInterfaceEdges() {
-        return ResponseEntity.ok(interfaceEdgeRepository.findAll());
+    public ResponseEntity<List<InterfaceEdgesResponseDTO>> getInterfaceEdges() {
+        List<InterfaceEdgesResponseDTO> interfaceEdgesResponseDTOList = new ArrayList<>();
+        Iterable<InterfaceEdge> interfaceEdgeIterable = interfaceEdgeRepository.findAll();
+        interfaceEdgeIterable.forEach(interfaceEdge -> interfaceEdgesResponseDTOList.add(new InterfaceEdgesResponseDTO(interfaceEdge)));
+        return ResponseEntity.ok(interfaceEdgesResponseDTOList);
     }
 }
