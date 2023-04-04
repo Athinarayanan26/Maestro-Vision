@@ -7,6 +7,7 @@ import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.support.CronTrigger;
 import org.springframework.stereotype.Component;
 
+import java.util.Collection;
 import java.util.List;
 
 @Component
@@ -23,9 +24,9 @@ public class JobScheduler {
 
     public void scheduleJob(String cronExpression) {
         Runnable job = () -> {
-            List<Device> deviceList = deviceRepository.findAll();
+            Iterable<Device> deviceList = deviceRepository.findAll();
 
-            if(!deviceList.isEmpty()) {
+            if(((Collection<?>)deviceList).size() > 0) {
                 deviceList.forEach(device -> {
                     if (device.getDeviceId() != null && device.getOsVersion().equalsIgnoreCase("sonic"))
                         deviceService.updateSonicDevice(device);
