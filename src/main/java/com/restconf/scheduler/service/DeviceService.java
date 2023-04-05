@@ -19,6 +19,7 @@ import org.springframework.web.client.RestTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class DeviceService {
@@ -40,8 +41,6 @@ public class DeviceService {
     @Async
     public void updateSonicDevice(Device device) {
         try {
-            Object interfaceList;
-
 
             JSONObject jsonObject = new JSONObject("{\n" +
                     "    \"lldp\": {\n" +
@@ -972,14 +971,12 @@ public class DeviceService {
                     "    }\n" +
                     "}");
             //interfaceList = restTemplate.getForObject("https://" + device.getDeviceId() + "/restconf/data/openconfig-interfaces:interfaces",
-             //       Object.class);
+            //       Object.class);
             // String lldpStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/NMS/lldp",
             //         String.class);
             System.out.println(jsonObject.getJSONObject("lldp").getJSONObject("interfaces"));
 
             JSONArray interfaces = jsonObject.getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
-
-            JSONObject interfaceObj = new JSONObject();
 
             device.setInterfaces(jsonObject.getJSONObject("lldp").getJSONObject("interfaces").toMap());
             device.setLldp(jsonObject.getJSONObject("lldp").getJSONObject("interfaces").toMap());
@@ -1001,21 +998,31 @@ public class DeviceService {
         for (int i = 0; i < interfaces.length(); i++) {
             JSONObject interfaceNode = interfaces.getJSONObject(i);
             if (i == 0) {
+                Optional<Interfaces> interfacesOptional = interfacesRepository.findByDeviceId(deviceId);
+                interfaceFrom = interfacesOptional.orElseGet(Interfaces::new);
                 interfaceFrom.setName(deviceId);
                 interfaceFrom.setDeviceId(deviceId);
                 interfaceFrom.setDirection("from");
                 interfacesList.add(interfaceFrom);
             }
             JSONArray neighbors = interfaceNode.getJSONObject("neighbors").getJSONArray("neighbor");
-            System.out.println(neighbors);
             for (int j = 0; j < neighbors.length(); j++) {
-                InterfaceEdge interfaceEdge = new InterfaceEdge();
-                Interfaces interfaceEntity = new Interfaces();
+                InterfaceEdge interfaceEdge;
+                Interfaces interfaceEntity;
+
                 JSONObject state = neighbors.getJSONObject(j).getJSONObject("state");
+
+                Optional<Interfaces> interfacesOptional = interfacesRepository.findByNameAndDeviceId(state.get("port-description").toString(), state.get("management-address").toString());
+                interfaceEntity = interfacesOptional.orElseGet(Interfaces::new);
+
                 interfaceEntity.setName(state.get("port-description").toString());
                 interfaceEntity.setDeviceId(state.get("management-address").toString());
                 interfaceEntity.setDirection("to");
                 interfacesList.add(interfaceEntity);
+
+                Optional<InterfaceEdge> interfaceEdgeOptional = interfaceEdgeRepository.findByFromAndTo(interfaceFrom.getArangoId(), interfaceEntity.getArangoId());
+                interfaceEdge = interfaceEdgeOptional.orElseGet(InterfaceEdge::new);
+
                 interfaceEdge.setFrom(interfaceFrom);
                 interfaceEdge.setTo(interfaceEntity);
                 interfaceEdgeList.add(interfaceEdge);

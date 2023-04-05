@@ -1,8 +1,5 @@
 package com.restconf.scheduler.dto;
 
-import com.arangodb.springframework.annotation.ArangoId;
-import com.arangodb.springframework.annotation.From;
-import com.arangodb.springframework.annotation.To;
 import com.restconf.scheduler.model.InterfaceEdge;
 import com.restconf.scheduler.model.Interfaces;
 import lombok.AllArgsConstructor;
