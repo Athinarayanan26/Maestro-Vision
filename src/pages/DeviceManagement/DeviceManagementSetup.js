@@ -1,13 +1,14 @@
-import React, { useCallback, useState, useRef, useEffect } from 'react';
+import React, { useCallback, useState, useRef, useEffect, } from 'react';
 import ReactFlow, {
   Background,
+  useReactFlow,
   useNodesState,
   useEdgesState,
   addEdge,
   Panel,
   ReactFlowProvider,
   Position,
-  PanOnScrollMode
+  useOnSelectionChange
 } from 'reactflow';
 import { Row } from 'react-bootstrap';
 import { Modals } from '../DeviceManagement/Modal';
@@ -40,56 +41,503 @@ const getId = () => `f${id++}`;
 
 const getParentNodeId = () => `p${id++}`;
 
-console.log(InterfaceJson["openconfig-interfaces:interfaces"].interface);
+// console.log(InterfaceJson["openconfig-interfaces:interfaces"].interface);
 InterfaceJson["openconfig-interfaces:interfaces"].interface.map((element, i) => {
   i = i === 0 ? 1 : i
   initialNodes1.push(
     { id: element.name, type: 'textUpdater', position: { x: 50, y: 100 * i }, data: { label: element.name, size: element['openconfig-if-ethernet:ethernet']?.config?.['port-speed'] }, selectable: true })
 });
 
-const DeviceManagentSetup = (props) => {
 
+const DeviceManagentSetupFlow = (props) => {
   const connectingNodeId = useRef(null);
   const connectedNodeId = useRef(null);
   const selectingEdgeId = useRef(null);
   const draggedNodeId = useRef(null);
+const dbNodes = [
+  {
+      "id": "e1",
+      "type": "textUpdater",
+      "position": {
+          "x": 50,
+          "y": 50
+      },
+      "data": {
+          "label": "Ethernet 1",
+          "size": "10G SFP+"
+      },
+      "selectable": true,
+      "width": 311,
+      "height": 81
+  },
+  {
+      "id": "e2",
+      "type": "textUpdater",
+      "position": {
+          "x": 50,
+          "y": 150
+      },
+      "data": {
+          "label": "Ethernet 2",
+          "size": "10G SFP+"
+      },
+      "width": 314,
+      "height": 81
+  },
+  {
+      "id": "e3",
+      "type": "textUpdater",
+      "position": {
+          "x": 50,
+          "y": 250
+      },
+      "data": {
+          "label": "Ethernet 3",
+          "size": "10G SFP+"
+      },
+      "width": 314,
+      "height": 81
+  },
+  {
+      "id": "e4",
+      "type": "textUpdater",
+      "position": {
+          "x": 50,
+          "y": 350
+      },
+      "data": {
+          "label": "Ethernet 4",
+          "size": "10G SFP+"
+      },
+      "width": 315,
+      "height": 81
+  },
+  {
+      "id": "e5",
+      "type": "textUpdater",
+      "position": {
+          "x": 10,
+          "y": 30
+      },
+      "data": {
+          "label": "Ethernet 5",
+          "size": "10G SFP+",
+          "oldPosition": {
+              "x": 50,
+              "y": 450
+          }
+      },
+      "width": 315,
+      "height": 81,
+      "selected": true,
+      "parentNode": "p24",
+      "extent": "parent",
+      "expandParent": true
+  },
+  {
+      "id": "e6",
+      "type": "textUpdater",
+      "position": {
+          "x": 639,
+          "y": 630
+      },
+      "data": {
+          "label": "Ethernet 6",
+          "size": "10G SFP+"
+      },
+      "width": 315,
+      "height": 81,
+      "selected": false,
+      "positionAbsolute": {
+          "x": 639,
+          "y": 630
+      },
+      "dragging": false
+  },
+  {
+      "id": "e7",
+      "type": "textUpdater",
+      "position": {
+          "x": 10,
+          "y": 120
+      },
+      "data": {
+          "label": "Ethernet 7",
+          "size": "10G SFP+",
+          "oldPosition": {
+              "x": 50,
+              "y": 550
+          }
+      },
+      "width": 314,
+      "height": 81,
+      "selected": true,
+      "parentNode": "p24",
+      "extent": "parent",
+      "expandParent": true
+  },
+  {
+      "id": "e8",
+      "type": "textUpdater",
+      "position": {
+          "x": 10,
+          "y": 210
+      },
+      "data": {
+          "label": "Ethernet 8",
+          "size": "10G SFP+",
+          "oldPosition": {
+              "x": 50,
+              "y": 650
+          }
+      },
+      "width": 315,
+      "height": 81,
+      "selected": true,
+      "parentNode": "p24",
+      "extent": "parent",
+      "expandParent": true
+  },
+  {
+      "id": "f4",
+      "position": {
+          "x": 694,
+          "y": 368
+      },
+      "data": {
+          "label": "Filter Map Id : f4",
+          "mappedPorts": {
+              "from": [
+                  "e2",
+                  "e3"
+              ],
+              "to": [
+                  {
+                      "toolPortGroup": [
+                          "e5",
+                          "e7",
+                          "e8"
+                      ]
+                  }
+              ]
+          }
+      },
+      "type": "textUpdater",
+      "connectable": true,
+      "width": 306,
+      "height": 81,
+      "selected": false,
+      "positionAbsolute": {
+          "x": 694,
+          "y": 468
+      },
+      "dragging": false
+  },
+  {
+      "id": "f103",
+      "position": {
+          "x": 714,
+          "y": 175
+      },
+      "data": {
+          "label": "Filter Map Id : f103",
+          "mappedPorts": {
+              "from": [
+                  "e4"
+              ],
+              "to": [
+                  "e6"
+              ]
+          }
+      },
+      "type": "textUpdater",
+      "connectable": true,
+      "width": 318,
+      "height": 81,
+      "selected": false,
+      "positionAbsolute": {
+          "x": 714,
+          "y": 275
+      },
+      "dragging": false
+  },
+  {
+      "id": "f13",
+      "position": {
+          "x": 529,
+          "y": -2
+      },
+      "data": {
+          "label": "Filter Map Id : f13",
+          "mappedPorts": {
+              "from": [
+                  "e1"
+              ],
+              "to": []
+          }
+      },
+      "type": "textUpdater",
+      "connectable": true,
+      "width": 310,
+      "height": 81,
+      "selected": false,
+      "positionAbsolute": {
+          "x": 529,
+          "y": 98
+      },
+      "dragging": false
+  },
+  {
+      "id": "p24",
+      "position": {
+          "x": 50,
+          "y": 450
+      },
+      "type": "output",
+      "targetPosition": "left",
+      "data": {
+          "label": "TG 1",
+          "childNodes": [
+              {
+                  "width": 315,
+                  "height": 81,
+                  "id": "e5",
+                  "type": "textUpdater",
+                  "position": {
+                      "x": 50,
+                      "y": 450
+                  },
+                  "data": {
+                      "label": "Ethernet 5",
+                      "size": "10G SFP+",
+                      "oldPosition": {
+                          "x": 50,
+                          "y": 450
+                      }
+                  },
+                  "selected": true,
+                  "positionAbsolute": {
+                      "x": 50,
+                      "y": 450
+                  }
+              },
+              {
+                  "width": 314,
+                  "height": 81,
+                  "id": "e7",
+                  "type": "textUpdater",
+                  "position": {
+                      "x": 50,
+                      "y": 550
+                  },
+                  "data": {
+                      "label": "Ethernet 7",
+                      "size": "10G SFP+",
+                      "oldPosition": {
+                          "x": 50,
+                          "y": 550
+                      }
+                  },
+                  "selected": true,
+                  "positionAbsolute": {
+                      "x": 50,
+                      "y": 550
+                  }
+              },
+              {
+                  "width": 315,
+                  "height": 81,
+                  "id": "e8",
+                  "type": "textUpdater",
+                  "position": {
+                      "x": 50,
+                      "y": 650
+                  },
+                  "data": {
+                      "label": "Ethernet 8",
+                      "size": "10G SFP+",
+                      "oldPosition": {
+                          "x": 50,
+                          "y": 650
+                      }
+                  },
+                  "selected": true,
+                  "positionAbsolute": {
+                      "x": 50,
+                      "y": 650
+                  }
+              }
+          ],
+          "childNodesId": [
+              "e5",
+              "e7",
+              "e8"
+          ]
+      },
+      "style": {
+          "backgroundColor": "rgba(255, 0, 0, 0.2)",
+          "width": "330px",
+          "height": "304px",
+          "zIndex": "none"
+      },
+      "width": 330,
+      "height": 304
+  }
+]
+const dbEdges = [
+  {
+      "id": "f4",
+      "source": "e2",
+      "target": "f4",
+      "markerEnd": {
+          "type": "arrow",
+          "height": "50",
+          "width": "30",
+          "color": "blue"
+      }
+  },
+  {
+      "source": "e3",
+      "sourceHandle": null,
+      "target": "f4",
+      "targetHandle": null,
+      "markerEnd": {
+          "type": "arrow",
+          "height": "50",
+          "width": "30",
+          "color": "blue"
+      },
+      "id": "reactflow__edge-e3-f4"
+  },
+  {
+      "id": "f103",
+      "source": "e4",
+      "target": "f103",
+      "markerEnd": {
+          "type": "arrow",
+          "height": "50",
+          "width": "30",
+          "color": "blue"
+      }
+  },
+  {
+      "id": "f13",
+      "source": "e1",
+      "target": "f13",
+      "markerEnd": {
+          "type": "arrow",
+          "height": "50",
+          "width": "30",
+          "color": "blue"
+      }
+  },
+  {
+      "source": "f103",
+      "sourceHandle": null,
+      "target": "e6",
+      "targetHandle": null,
+      "markerEnd": {
+          "type": "arrow",
+          "height": "50",
+          "width": "30",
+          "color": "blue"
+      },
+      "id": "reactflow__edge-f103-e6"
+  },
+  {
+      "source": "f4",
+      "sourceHandle": null,
+      "target": "p24",
+      "targetHandle": null,
+      "markerEnd": {
+          "type": "arrow",
+          "height": "50",
+          "width": "30",
+          "color": "blue"
+      },
+      "id": "reactflow__edge-f4-p24"
+  }
+]
+  const [nodes, setNodes, onNodesChange] = useNodesState(dbNodes);
+  const [edges, setEdges, onEdgesChange] = useEdgesState(dbEdges);
+  const instance = useReactFlow();
 
-  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
-  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
+  useEffect(() => {
+    console.log(edges);
+  }, [edges]);
+
+  useEffect(() => {
+    console.log(nodes);
+  }, [nodes]);
 
   const onConnect = useCallback(
-    (params) =>
-      setEdges((eds) =>
-        addEdge({ ...params, markerEnd: { type: 'arrow', height: '50', width: "30", color: "blue" } }, eds)
-      ),
-    []
+    (params) => {
+      setEdges((eds) => addEdge({ ...params, markerEnd: { type: 'arrow', height: '50', width: "30", color: "blue" }, }, eds))
+      if (params.source.startsWith('f') && params.target.startsWith('e')) {
+        console.log('starts with f');
+
+        nodes.map(node => 
+          {
+            if (node.id.includes(params.source)) {
+              node.data.mappedPorts.to.push(params.target)
+              setPorts(current => [...current, node]);
+            }
+        });
+      } else if (params.source.startsWith('e')) {
+        console.log('starts with e');
+        nodes.map(node => 
+          {
+            if (node.id.includes(params.target)) {
+              node.data.mappedPorts.from.push(params.source)
+              setPorts(current => [...current, node]);
+            }
+        });
+      } else if (params.source.startsWith('f') && params.target.startsWith('p')) {
+        console.log(nodes);
+        nodes.map(node => 
+          
+          {
+            if (node.id.includes(params.source)) {
+              node.data.mappedPorts.to.push({'toolPortGroup': nodes.find(node => node.id === params.target).data.childNodesId})
+              setPorts(current => [...current, node]);
+            }
+        });
+      }
+      console.log(nodes);
+    }
   );
 
   const id = getId();
   const newFilterNode = {
     id,
     position: { x: 0, y: 0 },
-    data: { label: `Filter Map Id : ${id}` },
+    data: { label: `Filter Map Id : ${id}`, mappedPorts: { from: [], to: [] } },
     type: "textUpdater",
     connectable: true
   };
   const id1 = getParentNodeId();
-  const newParentNode = { id: getParentNodeId(), position: { x: 0, y: 0 }, type: "input", sourcePosition: Position.Right, data: { label: '', childNodes: [], childNodesId: [] }, };
+  const newParentNode = { id: getParentNodeId(), position: { x: 0, y: 0 }, type: "output", targetPosition: Position.Left, data: { label: '', childNodes: [], childNodesId: [] }, };
 
 
-  const onConnectStart = useCallback((_, { nodeId }) => {
-    connectingNodeId.current = nodeId;
-  }, []);
+  const onConnectStart = useCallback((event, params) => {
+    console.log(event, params);
+    connectingNodeId.current = params.nodeId;
+    console.log(connectingNodeId.current);
+  }, [])
 
   const onConnectEnd = useCallback((event) => {
     console.log(event);
+    console.log(edges);
     const targetIsPane = event.target.classList.contains('react-flow__pane');
     console.log(event);
     if ((connectingNodeId.current.startsWith('e') || connectingNodeId.current.startsWith('p')) && targetIsPane) {
       newFilterNode.position.x = event.x;
       newFilterNode.position.y = event.y;
+      newFilterNode.data.mappedPorts.from.push(connectingNodeId.current)
       setNodes(nds => nds.concat(newFilterNode));
-      setEdges(eds => eds.concat({ id, source: connectingNodeId.current, target: id, markerEnd: { type: 'arrow', height: '50', width: "30", color: "blue" } }));
+      setEdges(eds =>
+        eds.concat({ id, source: connectingNodeId.current, target: id, markerEnd: { type: 'arrow', height: '50', width: "30", color: "blue" } })
+      );
     }
   }
   );
@@ -102,6 +550,7 @@ const DeviceManagentSetup = (props) => {
   const [ports, setPorts] = useState([]);
   const [groupOperation, setgroupOperation] = useState('');
   const [contextMenuOption, setContextMenuOption] = useState([]);
+  const [mappedPorts, setMappedPorts] = useState({ from: [], to: [] });
 
   const onNodeClick = useCallback((event, node) => {
     console.log(event, node);
@@ -261,6 +710,8 @@ const DeviceManagentSetup = (props) => {
     }, [setNodes])
   };
 
+  const onSelectionChange = (nodes, edges) => console.log(nodes, edges);
+
   return (
     <Row style={{ width: "85vw", height: "100vh", paddingLeft: "50px", paddingRight: "50px", paddingTop: "30px" }}>
       <RightContext context={context} setContext={setContext} xYPosistion={xYPosistion} setXyPosistion={setXyPosistion} handleClick={handleClick} contextMenuOption={contextMenuOption} />
@@ -283,6 +734,7 @@ const DeviceManagentSetup = (props) => {
           onEdgeContextMenu={onEdgeContextMenu}
           onNodeDragStart={onNodeDragStart}
           onNodeDragStop={onNodeDragStop}
+          onSelectionChange={onSelectionChange}
         >
           <Background color="#00000" variant='dots' />
           <Panel className='' position="top-left">Network Ports</Panel>
@@ -295,4 +747,10 @@ const DeviceManagentSetup = (props) => {
   )
 };
 
-export default DeviceManagentSetup;
+export default function DeviceManagentSetup(props) {
+  return (
+    <ReactFlowProvider>
+      <DeviceManagentSetupFlow />
+    </ReactFlowProvider>
+  )
+}

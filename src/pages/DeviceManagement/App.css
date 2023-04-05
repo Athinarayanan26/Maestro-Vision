@@ -107,3 +107,11 @@
   color: rgb(62, 102, 3);
   background-color: #0000;
 }
+
+.react-flow .react-flow__handle {
+  width: -50px;
+  height: 14px;
+  border-radius: 3px;
+  background-color: #784be8;
+  /* pointer-events:visible; */
+}

@@ -16,7 +16,7 @@ function TextUpdaterNode({ data, isConnectable }) {
     return (
 
         <div className="container border border-dark w-100 rounded-3 custom-node-background d-flex justify-content-between p-2">
-            <Handle type="target" position={Position.Left} isConnectable={isConnectable} />
+            <Handle type="target" position={Position.Left}  isConnectable={isConnectable} />
             <Handle type="source" position={Position.Right} isConnectable={isConnectable} />
             <div className="row">
                 <div className="col d-flex flex-column justify-content-around">
