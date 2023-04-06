@@ -17,9 +17,8 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class DeviceService {
@@ -370,7 +369,7 @@ public class DeviceService {
                     "                                },\n" +
                     "                                \"state\": {\n" +
                     "                                    \"id\": 3,\n" +
-                    "                                    \"management-address\": \"172.26.1.127\",\n" +
+                    "                                    \"management-address\": \"172.26.1.128\",\n" +
                     "                                    \"port-description\": \"eth0\",\n" +
                     "                                    \"ttl\": \"120\",\n" +
                     "                                    \"age\": \"0 day, 02:06:58\",\n" +
@@ -970,41 +969,46 @@ public class DeviceService {
                     "        }\n" +
                     "    }\n" +
                     "}");
-            //interfaceList = restTemplate.getForObject("https://" + device.getDeviceId() + "/restconf/data/openconfig-interfaces:interfaces",
-            //       Object.class);
+            Object interfaceList = restTemplate.getForObject("https://" + device.getDeviceId() + "/restconf/data/openconfig-interfaces:interfaces",
+                    Object.class);
             // String lldpStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/NMS/lldp",
             //         String.class);
-            System.out.println(jsonObject.getJSONObject("lldp").getJSONObject("interfaces"));
 
             JSONArray interfaces = jsonObject.getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
 
-            device.setInterfaces(jsonObject.getJSONObject("lldp").getJSONObject("interfaces").toMap());
+            device.setInterfaces(interfaceList);
             device.setLldp(jsonObject.getJSONObject("lldp").getJSONObject("interfaces").toMap());
             deviceRepository.save(device);
 
-            LOGGER.info("Updating device: " + device.getDeviceId());
+            LOGGER.info("Updating device: " + device);
 
-            updateInterfaces(interfaces, device.getDeviceId());
+            updateInterfaces(interfaces, device);
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
     }
 
-    private void updateInterfaces(JSONArray interfaces, String deviceId) {
+    private void updateInterfaces(JSONArray interfaces, Device device) {
         List<Interfaces> interfacesList = new ArrayList<>();
         List<InterfaceEdge> interfaceEdgeList = new ArrayList<>();
         Interfaces interfaceFrom = new Interfaces();
+        String deviceId = device.getDeviceId();
+
+        Optional<Interfaces> interfacesOptional = interfacesRepository.findByDeviceId(deviceId);
+        interfaceFrom = interfacesOptional.orElseGet(Interfaces::new);
+        interfaceFrom.setName(deviceId);
+        interfaceFrom.setDeviceId(deviceId);
+        interfaceFrom.setDirection("from");
+        interfaceFrom.setHostname(deviceId);
+        interfaceFrom.setStatus("Active");
+        interfacesList.add(interfaceFrom);
+
+        List<Interfaces> existingInterfaces = interfacesRepository.findByHostname(deviceId);
+
+        List<InterfaceEdge> existingInterfaceEdges = interfaceEdgeRepository.findByFrom(interfaceFrom.getArangoId());
 
         for (int i = 0; i < interfaces.length(); i++) {
             JSONObject interfaceNode = interfaces.getJSONObject(i);
-            if (i == 0) {
-                Optional<Interfaces> interfacesOptional = interfacesRepository.findByDeviceId(deviceId);
-                interfaceFrom = interfacesOptional.orElseGet(Interfaces::new);
-                interfaceFrom.setName(deviceId);
-                interfaceFrom.setDeviceId(deviceId);
-                interfaceFrom.setDirection("from");
-                interfacesList.add(interfaceFrom);
-            }
             JSONArray neighbors = interfaceNode.getJSONObject("neighbors").getJSONArray("neighbor");
             for (int j = 0; j < neighbors.length(); j++) {
                 InterfaceEdge interfaceEdge;
@@ -1012,22 +1016,53 @@ public class DeviceService {
 
                 JSONObject state = neighbors.getJSONObject(j).getJSONObject("state");
 
-                Optional<Interfaces> interfacesOptional = interfacesRepository.findByNameAndDeviceId(state.get("port-description").toString(), state.get("management-address").toString());
-                interfaceEntity = interfacesOptional.orElseGet(Interfaces::new);
+                if (!state.isEmpty()) {
 
-                interfaceEntity.setName(state.get("port-description").toString());
-                interfaceEntity.setDeviceId(state.get("management-address").toString());
-                interfaceEntity.setDirection("to");
-                interfacesList.add(interfaceEntity);
+                    Optional<Interfaces> interfaceOptional = interfacesRepository.findByNameAndDeviceId(state.get("port-description").toString(), state.get("management-address").toString());
+                    interfaceEntity = interfaceOptional.orElseGet(Interfaces::new);
 
-                Optional<InterfaceEdge> interfaceEdgeOptional = interfaceEdgeRepository.findByFromAndTo(interfaceFrom.getArangoId(), interfaceEntity.getArangoId());
-                interfaceEdge = interfaceEdgeOptional.orElseGet(InterfaceEdge::new);
+                    interfaceEntity.setName(state.get("port-description").toString());
+                    interfaceEntity.setDeviceId(state.get("management-address").toString());
+                    interfaceEntity.setDirection("to");
+                    interfaceEntity.setHostname(deviceId);
+                    interfaceEntity.setStatus("Active");
+                    interfacesList.add(interfaceEntity);
 
-                interfaceEdge.setFrom(interfaceFrom);
-                interfaceEdge.setTo(interfaceEntity);
-                interfaceEdgeList.add(interfaceEdge);
+                    Optional<InterfaceEdge> interfaceEdgeOptional = Optional.empty();
+                    if (interfaceFrom.getArangoId() != null && interfaceEntity.getArangoId() != null)
+                        interfaceEdgeOptional = interfaceEdgeRepository.findByFromAndTo(interfaceFrom.getArangoId(), interfaceEntity.getArangoId());
+                    interfaceEdge = interfaceEdgeOptional.orElseGet(InterfaceEdge::new);
+
+                    interfaceEdge.setFrom(interfaceFrom);
+                    interfaceEdge.setTo(interfaceEntity);
+                    interfaceEdge.setStatus("Active");
+                    interfaceEdgeList.add(interfaceEdge);
+                }
             }
         }
+        if (!existingInterfaces.isEmpty() && !interfacesList.isEmpty()) {
+            Set<Interfaces> interfacesSet = new HashSet<>(interfacesList);
+            existingInterfaces.removeAll(interfacesSet);
+            if (existingInterfaces.size() > 0) {
+                existingInterfaces.forEach(existingInterface -> {
+                    existingInterface.setStatus("InActive");
+                    interfacesList.add(existingInterface);
+                });
+            }
+            if (existingInterfaceEdges.size() > 0) {
+                existingInterfaceEdges.forEach(existingInterfaceEdge -> {
+                    existingInterfaces.forEach(existingInterface -> {
+                        if (existingInterfaceEdge.getTo().getArangoId() == existingInterface.getArangoId()) {
+                            existingInterfaceEdge.setStatus("InActive");
+                            interfaceEdgeList.add(existingInterfaceEdge);
+                        }
+                    });
+
+                });
+            }
+
+        }
+
         interfacesRepository.saveAll(interfacesList);
         interfaceEdgeRepository.saveAll(interfaceEdgeList);
         LOGGER.info("Interfaces saved!");

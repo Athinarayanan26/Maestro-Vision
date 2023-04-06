@@ -29,6 +29,10 @@ public class Interfaces {
 
     private String direction;
 
+    private String hostname;
+
+    private String status;
+
     @JsonIgnore
     @Relations(edges = InterfaceEdge.class, lazy = true)
     private Collection<Interfaces> interfaces;

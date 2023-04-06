@@ -27,4 +27,6 @@ public class InterfaceEdge {
     @To
     private Interfaces to;
 
+    private String status;
+
 }
