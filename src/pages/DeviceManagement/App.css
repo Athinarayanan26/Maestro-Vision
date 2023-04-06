@@ -115,3 +115,18 @@
   background-color: #784be8;
   /* pointer-events:visible; */
 }
+
+
+.modal-content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 180%;
+  color: var(--vz-modal-color);
+  pointer-events: auto;
+  background-color: var(--vz-modal-bg);
+  background-clip: padding-box;
+  border: var(--vz-modal-border-width) solid var(--vz-modal-border-color);
+  border-radius: var(--vz-modal-border-radius);
+  outline: 0;
+}

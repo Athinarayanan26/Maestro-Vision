@@ -468,8 +468,8 @@ const dbEdges = [
       "id": "reactflow__edge-f4-p24"
   }
 ]
-  const [nodes, setNodes, onNodesChange] = useNodesState(dbNodes);
-  const [edges, setEdges, onEdgesChange] = useEdgesState(dbEdges);
+  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
+  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
   const instance = useReactFlow();
 
   useEffect(() => {
