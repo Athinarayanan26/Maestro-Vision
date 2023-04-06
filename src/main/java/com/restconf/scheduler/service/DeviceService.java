@@ -701,7 +701,7 @@ public class DeviceService {
                     "                                },\n" +
                     "                                \"state\": {\n" +
                     "                                    \"id\": 3,\n" +
-                    "                                    \"management-address\": \"172.26.1.127\",\n" +
+                    "                                    \"management-address\": \"172.26.1.130\",\n" +
                     "                                    \"port-description\": \"Ethernet48\",\n" +
                     "                                    \"ttl\": \"120\",\n" +
                     "                                    \"age\": \"0 day, 02:06:09\",\n" +
@@ -784,7 +784,7 @@ public class DeviceService {
                     "                                },\n" +
                     "                                \"state\": {\n" +
                     "                                    \"id\": 3,\n" +
-                    "                                    \"management-address\": \"172.26.1.127\",\n" +
+                    "                                    \"management-address\": \"172.26.1.128\",\n" +
                     "                                    \"port-description\": \"Ethernet49\",\n" +
                     "                                    \"ttl\": \"120\",\n" +
                     "                                    \"age\": \"0 day, 02:06:09\",\n" +
@@ -969,20 +969,28 @@ public class DeviceService {
                     "        }\n" +
                     "    }\n" +
                     "}");
-            Object interfaceList = restTemplate.getForObject("https://" + device.getDeviceId() + "/restconf/data/openconfig-interfaces:interfaces",
-                    Object.class);
+            //Object interfaceList = restTemplate.getForObject("https://" + device.getDeviceId() + "/restconf/data/openconfig-interfaces:interfaces",
+             //       Object.class);
             // String lldpStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/NMS/lldp",
             //         String.class);
 
-            JSONArray interfaces = jsonObject.getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
+            JSONArray lldpList = jsonObject.getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
 
-            device.setInterfaces(interfaceList);
-            device.setLldp(jsonObject.getJSONObject("lldp").getJSONObject("interfaces").toMap());
-            deviceRepository.save(device);
+            System.out.println(Arrays.asList(device.getInterfaces()).equals(lldpList.toList()));
+            System.out.println(new JSONObject(lldpList));
+            System.out.println(new JSONObject(device.getLldp()));
+            System.out.println(lldpList.similar(new JSONArray(device.getLldp())));
 
-            LOGGER.info("Updating device: " + device);
+            if (device != null && !device.getInterfaces().equals(lldpList) || !lldpList.similar(device.getLldp())) {
+                device.setInterfaces(lldpList.toList());
+                device.setLldp(lldpList.toList());
+                deviceRepository.save(device);
+                LOGGER.info("Updated device: " + device.getDeviceId());
 
-            updateInterfaces(interfaces, device);
+                if (!lldpList.similar(device.getLldp())) {
+                    updateInterfaces(lldpList, device);
+                }
+            }
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
@@ -991,7 +999,7 @@ public class DeviceService {
     private void updateInterfaces(JSONArray interfaces, Device device) {
         List<Interfaces> interfacesList = new ArrayList<>();
         List<InterfaceEdge> interfaceEdgeList = new ArrayList<>();
-        Interfaces interfaceFrom = new Interfaces();
+        Interfaces interfaceFrom;
         String deviceId = device.getDeviceId();
 
         Optional<Interfaces> interfacesOptional = interfacesRepository.findByDeviceId(deviceId);
@@ -1001,7 +1009,9 @@ public class DeviceService {
         interfaceFrom.setDirection("from");
         interfaceFrom.setHostname(deviceId);
         interfaceFrom.setStatus("Active");
-        interfacesList.add(interfaceFrom);
+        interfaceFrom = interfacesRepository.save(interfaceFrom);
+
+//        interfacesList.add(interfaceFrom);
 
         List<Interfaces> existingInterfaces = interfacesRepository.findByHostname(deviceId);
 
@@ -1041,12 +1051,14 @@ public class DeviceService {
             }
         }
         if (!existingInterfaces.isEmpty() && !interfacesList.isEmpty()) {
-            Set<Interfaces> interfacesSet = new HashSet<>(interfacesList);
-            existingInterfaces.removeAll(interfacesSet);
+         //   Set<Interfaces> interfacesSet = new HashSet<>(interfacesList);
+            existingInterfaces.removeAll(interfacesList);
             if (existingInterfaces.size() > 0) {
                 existingInterfaces.forEach(existingInterface -> {
-                    existingInterface.setStatus("InActive");
-                    interfacesList.add(existingInterface);
+                    if (!existingInterface.getDirection().equalsIgnoreCase("from")) {
+                        existingInterface.setStatus("InActive");
+                        interfacesList.add(existingInterface);
+                    }
                 });
             }
             if (existingInterfaceEdges.size() > 0) {
@@ -1059,9 +1071,7 @@ public class DeviceService {
                     });
                 });
             }
-
         }
-
         interfacesRepository.saveAll(interfacesList);
         interfaceEdgeRepository.saveAll(interfaceEdgeList);
         LOGGER.info("Interfaces saved!");
