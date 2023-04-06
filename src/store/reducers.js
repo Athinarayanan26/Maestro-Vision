@@ -68,6 +68,10 @@ import Todos from "./todos/reducer"
 //Job 
 import Jobs from "./job/reducer";
 
+// Device Management
+import {addMapsReducers,DashboardManagement} from './DeviceManagement/reducer'
+
+
 //API Key
 import APIKey from "./apikey/reducer";
 const rootReducer = combineReducers({
@@ -98,7 +102,9 @@ const rootReducer = combineReducers({
     FileManager,
     Todos,
     Jobs,
-    APIKey
+    APIKey,
+    // NMS
+    addMapsReducers,
 });
 
 export default rootReducer;

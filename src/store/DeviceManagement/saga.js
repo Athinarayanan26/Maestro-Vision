@@ -1,45 +1,30 @@
 import { call, put, takeEvery, all, fork } from "redux-saga/effects";
 
 // Crypto Redux States
-import { GET_REVENUE_CHARTS_DATA } from "./actionType";
-import { dashboardEcommerceApiSuccess, dashboardEcommerceApiError } from "./action";
+import { ADD_MAP_DATA } from "./actionType";
+import { ADD_MAP_SUCCESS, ADD_MAP_ERROR, } from "./action";
 
 //Include Both Helper File with needed methods
 import {
-  getAllRevenueData,
-  getMonthRevenueData,
-  getHalfYearRevenueData,
-  getYearRevenueData
+  addMapsConf
 }
   from "../../helpers/fakebackend_helper";
 
-function* getRevenueChartsData({ payload: data }) {
+function* addMapsConfiguration({ payload: data }) {
   try {
-    var response;
-    if (data === "all") {
-      response = yield call(getAllRevenueData, data);
-    }
-    if (data === "month") {
-      response = yield call(getMonthRevenueData, data);
-    }
-    if (data === "halfyear") {
-      response = yield call(getHalfYearRevenueData, data);
-    }
-    if (data === "year") {
-      response = yield call(getYearRevenueData, data);
-    }
-    yield put(dashboardEcommerceApiSuccess(GET_REVENUE_CHARTS_DATA, response));
+    const response = yield call(addMapsConf);
+    yield put(ADD_MAP_SUCCESS(ADD_MAP_DATA, response));
   } catch (error) {
-    yield put(dashboardEcommerceApiError(GET_REVENUE_CHARTS_DATA, error));
+    yield put(ADD_MAP_ERROR(ADD_MAP_DATA, error));
   }
 }
 
-export function* watchGetRevenueChartsData() {
-  yield takeEvery(GET_REVENUE_CHARTS_DATA, getRevenueChartsData);
+export function* watchAddedMapData() {
+  yield takeEvery(ADD_MAP_DATA, addMapsConfiguration);
 }
 
-function* dashboardEcommerceSaga() {
-  yield all([fork(watchGetRevenueChartsData)]);
+function* dashboardDeviceManagement() {
+  yield all([fork(watchAddedMapData)]);
 }
 
-export default dashboardEcommerceSaga;
+export default dashboardDeviceManagement;

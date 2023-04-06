@@ -10,6 +10,11 @@ import ReactFlow, {
   Position,
   useOnSelectionChange
 } from 'reactflow';
+
+//import {addMapsConfiguration} from "../../store/DeviceManagement"
+//redux
+import { useSelector, useDispatch } from 'react-redux';
+
 import { Row } from 'react-bootstrap';
 import { Modals } from '../DeviceManagement/Modal';
 import RightContext from '../DeviceManagement/RightContext';
@@ -19,6 +24,8 @@ import '../DeviceManagement/style.css'
 import TextUpdaterNode from '../DeviceManagement/custom-node';
 import ParentChildGroupNode from '../DeviceManagement/ParentNode';
 import InterfaceJson from '../DeviceManagement/interfaces.json';
+
+import {getAddedMaps} from '../../store/DeviceManagement/action'
 
 const initialNodes = [
   { id: 'e1', type: 'textUpdater', position: { x: 50, y: 50 }, data: { label: 'Ethernet 1', size: "10G SFP+" }, selectable: true },
@@ -54,6 +61,9 @@ const DeviceManagentSetupFlow = (props) => {
   const connectedNodeId = useRef(null);
   const selectingEdgeId = useRef(null);
   const draggedNodeId = useRef(null);
+
+  const dispatch = useDispatch();
+
 const dbNodes = [
   {
       "id": "e1",
@@ -468,7 +478,17 @@ const dbEdges = [
 
   useEffect(() => {
     console.log(nodes);
+    const dummy = {
+      "from":"Ethernet2,Ethernet3,Ethernet33",
+      "to":"Ethernet3",
+      "push-vlan":"20"
+}
+    dispatch(getAddedMaps())
   }, [nodes]);
+
+
+
+
 
   const onConnect = useCallback(
     (params) => {

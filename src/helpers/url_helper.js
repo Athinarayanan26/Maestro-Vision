@@ -225,3 +225,6 @@ export const GET_APPLICATION_LIST = "/application-list";
 
 //JOB APPLICATION
 export const GET_API_KEY = "/api-key";
+
+// Map Operations
+export const ADD_MAPS_URL = "https://dummy.restapiexample.com/api/v1/employees";

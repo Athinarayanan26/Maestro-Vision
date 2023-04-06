@@ -1,8 +1,8 @@
 import { call, put, takeEvery, all, fork } from "redux-saga/effects";
 
 // Crypto Redux States
-import { GET_REVENUE_CHARTS_DATA } from "./actionType";
-import { dashboardEcommerceApiSuccess, dashboardEcommerceApiError } from "./action";
+import { GET_REVENUE_CHARTS_DATA,ADD_MAP_DATA } from "./actionType";
+import { dashboardEcommerceApiSuccess, dashboardEcommerceApiError,addMapSuccess,addMapError } from "./action";
 
 //Include Both Helper File with needed methods
 import {

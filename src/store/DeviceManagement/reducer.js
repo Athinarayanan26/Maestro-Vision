@@ -1,7 +1,9 @@
 import {
-  API_RESPONSE_SUCCESS,
-  API_RESPONSE_ERROR,
-  GET_REVENUE_CHARTS_DATA,
+  // Add Maps
+  ADD_MAP_SUCCESS,
+  ADD_MAP_DATA,
+  ADD_MAP_ERROR
+
 } from "./actionType";
 
 const INIT_STATE = {
@@ -9,30 +11,35 @@ const INIT_STATE = {
   error: {}
 };
 
-const DashboardEcommerce = (state = INIT_STATE, action) => {
-  switch (action.type) {
-    case API_RESPONSE_SUCCESS:
+
+// Add Maps
+const ADD_MAP_INIT_STATE = {
+  mapsData: [],
+  error: {}
+};
+export const addMapsReducers = (state = ADD_MAP_INIT_STATE, action) => {
+  switch(action.type){
+    case ADD_MAP_SUCCESS:
       switch (action.payload.actionType) {
-        case GET_REVENUE_CHARTS_DATA:
+        case ADD_MAP_DATA:
           return {
             ...state,
-            revenueData: action.payload.data
+            mapsData: action.payload.data
           };
         default:
           return state;
       }
-    case API_RESPONSE_ERROR:
+    case ADD_MAP_ERROR:
       switch (action.payload.actionType) {
-        case GET_REVENUE_CHARTS_DATA:
+        case ADD_MAP_DATA:
           return {
             ...state,
             error: action.payload.error
           };
         default:
           return state;
-      }
-    default:
+    }      
+    default :
       return state;
   }
-};
-export default DashboardEcommerce;
+}

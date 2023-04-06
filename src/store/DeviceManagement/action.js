@@ -1,23 +1,24 @@
 import {
-  API_RESPONSE_SUCCESS,
-  API_RESPONSE_ERROR,
-  GET_REVENUE_CHARTS_DATA,
-} from "./actionType";
+  // Add Maps
+  ADD_MAP_SUCCESS,
+  ADD_MAP_DATA,
+  ADD_MAP_ERROR
 
-// common success
-export const dashboardEcommerceApiSuccess = (actionType, data) => ({
-  type: API_RESPONSE_SUCCESS,
+
+} from "./actionType";
+/* ============== Map actions ================ */
+
+// Add Maps
+
+export const addMapSuccess = (actionType, data) => ({
+  type: ADD_MAP_SUCCESS,
   payload: { actionType, data },
 });
-
-// common error
-export const dashboardEcommerceApiError = (actionType, error) => ({
-  type: API_RESPONSE_ERROR,
+export const addMapError = (actionType, error) => ({
+  type: ADD_MAP_ERROR,
   payload: { actionType, error },
 });
-
-// revenue
-export const getRevenueChartsData = (revenueData) => ({
-  type: GET_REVENUE_CHARTS_DATA,
-  payload: revenueData
+export const getAddedMaps = mapsData => ({
+  type: ADD_MAP_DATA,
+  payload: mapsData
 });
