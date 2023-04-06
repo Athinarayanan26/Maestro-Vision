@@ -21,6 +21,7 @@ public class MapService {
     public ResponseEntity<String> saveMapData(MapRequestDTO requestDTO) {
         try {
             MapEntity mapEntity = new MapEntity();
+            mapEntity.setDeviceId(requestDTO.getDeviceId());
             mapEntity.setMapData(new JSONObject(requestDTO.getMapData()).toMap());
             mapRepository.save(mapEntity);
         } catch (Exception e) {

@@ -19,6 +19,8 @@ public class MapEntity {
     @ArangoId // db document field: _id
     private String arangoId;
 
+    private String deviceId;
+
     private Object mapData;
 
 }

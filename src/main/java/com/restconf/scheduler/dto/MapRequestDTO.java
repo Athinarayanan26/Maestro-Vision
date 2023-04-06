@@ -9,5 +9,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class MapRequestDTO {
 
+    private String deviceId;
+
     private String mapData;
 }
