@@ -1050,14 +1050,13 @@ public class DeviceService {
                 });
             }
             if (existingInterfaceEdges.size() > 0) {
-                existingInterfaceEdges.forEach(existingInterfaceEdge -> {
-                    existingInterfaces.forEach(existingInterface -> {
-                        if (existingInterfaceEdge.getTo().getArangoId() == existingInterface.getArangoId()) {
+                existingInterfaces.forEach(existingInterface -> {
+                    existingInterfaceEdges.forEach(existingInterfaceEdge -> {
+                        if (existingInterface.getArangoId().equals(existingInterfaceEdge.getTo().getArangoId())) {
                             existingInterfaceEdge.setStatus("InActive");
                             interfaceEdgeList.add(existingInterfaceEdge);
                         }
                     });
-
                 });
             }
 
