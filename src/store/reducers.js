@@ -71,6 +71,9 @@ import Jobs from "./job/reducer";
 // Device Management
 import {addMapsReducers,DashboardManagement} from './DeviceManagement/reducer'
 
+import Demo from "./demo/reducer";
+
+import DeviceMapData from './DeviceManagement/reducer'
 
 //API Key
 import APIKey from "./apikey/reducer";
@@ -104,7 +107,8 @@ const rootReducer = combineReducers({
     Jobs,
     APIKey,
     // NMS
-    addMapsReducers,
+    Demo,
+    DeviceMapData
 });
 
 export default rootReducer;

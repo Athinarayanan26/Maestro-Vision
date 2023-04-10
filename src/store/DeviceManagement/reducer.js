@@ -1,45 +1,263 @@
 import {
-  // Add Maps
-  ADD_MAP_SUCCESS,
-  ADD_MAP_DATA,
-  ADD_MAP_ERROR
+  // Get Map config
+  GET_MAP_CONFIG_DATA_SUCCESS,
+  GET_MAP_CONFIG_DATA_FAIL,  
+  // Set Map config
+  SET_MAP_CONFIG_DATA_SUCCESS,
+  SET_MAP_CONFIG_DATA_FAIL,
+    
+  // MAP
+  //GET
+  GET_MAP_DATA_SUCCESS,
+  GET_MAP_DATA_FAIL,
+  //POST
+  SET_MAP_DATA_SUCCESS,
+  SET_MAP_DATA_FAIL,
+  //PUT
+  UPDATE_MAP_DATA_SUCCESS,
+  UPDATE_MAP_DATA_FAIL,
+  //DELETE
+  DELETE_MAP_DATA_SUCCESS,
+  DELETE_MAP_DATA_FAIL,
+  
+  // RULES
+  //GET
+  GET_RULE_DATA_SUCCESS,
+  GET_RULE_DATA_FAIL,
+  //POST
+  SET_RULE_DATA_SUCCESS,
+  SET_RULE_DATA_FAIL,
+  //PUT
+  UPDATE_RULE_DATA_SUCCESS,
+  UPDATE_RULE_DATA_FAIL,
+  //DELETE
+  DELETE_RULE_DATA_SUCCESS,
+  DELETE_RULE_DATA_FAIL,
 
-} from "./actionType";
+  // PORTCHANNEL
+  //GET
+  GET_PORTCHANNEL_DATA_SUCCESS,
+  GET_PORTCHANNEL_DATA_FAIL,
+  //POST
+  SET_PORTCHANNEL_DATA_SUCCESS,
+  SET_PORTCHANNEL_DATA_FAIL,
+  //PUT
+  UPDATE_PORTCHANNEL_DATA_SUCCESS,
+  UPDATE_PORTCHANNEL_DATA_FAIL,
+  //DELETE
+  DELETE_PORTCHANNEL_DATA_SUCCESS,
+  DELETE_PORTCHANNEL_DATA_FAIL,
+
+  // INTERFACE COUNTER
+  //GET
+  GET_INTERFACE_COUNT_SUCCESS,
+  GET_INTERFACE_COUNT_FAIL,
+
+  // DPBSTAT
+  //GET
+  GET_DPBSTAT_SUCCESS,
+  GET_DPBSTAT_FAIL,
+} from "./actionTypes";
 
 const INIT_STATE = {
-  revenueData: [],
-  error: {}
+  getMapData: [],
 };
 
+const DeviceMapData = (state = INIT_STATE, action) => {
+  switch (action.type) {
+    // Map configuration
+    case GET_MAP_CONFIG_DATA_SUCCESS:
+      return {
+        ...state,
+        getMapData: action.payload,
+      };
 
-// Add Maps
-const ADD_MAP_INIT_STATE = {
-  mapsData: [],
-  error: {}
-};
-export const addMapsReducers = (state = ADD_MAP_INIT_STATE, action) => {
-  switch(action.type){
-    case ADD_MAP_SUCCESS:
-      switch (action.payload.actionType) {
-        case ADD_MAP_DATA:
-          return {
-            ...state,
-            mapsData: action.payload.data
-          };
-        default:
-          return state;
-      }
-    case ADD_MAP_ERROR:
-      switch (action.payload.actionType) {
-        case ADD_MAP_DATA:
-          return {
-            ...state,
-            error: action.payload.error
-          };
-        default:
-          return state;
-    }      
-    default :
+    case GET_MAP_CONFIG_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    
+    case SET_MAP_CONFIG_DATA_SUCCESS:
+      return {
+        ...state,
+        getMapData: action.payload,
+      };
+  
+    case SET_MAP_CONFIG_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };  
+
+    // MAP
+    //GET
+    case GET_MAP_DATA_SUCCESS:
+      return {
+        ...state,
+        getMapData: action.payload,
+      };
+    case GET_MAP_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    //POST
+    case SET_MAP_DATA_SUCCESS:
+      return {
+        ...state,
+        getMapData: action.payload,
+      };
+    case SET_MAP_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    //PUT
+    case UPDATE_MAP_DATA_SUCCESS:
+      return {
+        ...state,
+        getMapData: action.payload,
+      };
+    case UPDATE_MAP_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    //DELETE
+    case DELETE_MAP_DATA_SUCCESS:
+      return {
+        ...state,
+        getMapData: action.payload,
+      };
+    case DELETE_MAP_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    
+    // RULES
+    //GET
+    case GET_RULE_DATA_SUCCESS:
+      return {
+        ...state,
+        getMapData: action.payload,
+      };
+    case GET_RULE_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    //POST
+    case SET_RULE_DATA_SUCCESS:
+      return {
+        ...state,
+        getMapData: action.payload,
+      };
+    case SET_RULE_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    //PUT
+    case UPDATE_RULE_DATA_SUCCESS:
+      return {
+        ...state,
+        getMapData: action.payload,
+      };
+    case UPDATE_RULE_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    //DELETE
+    case DELETE_RULE_DATA_SUCCESS:
+      return {
+        ...state,
+        getMapData: action.payload,
+      };
+    case DELETE_RULE_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+
+    // PORTCHANNEL
+    //GET
+    case GET_PORTCHANNEL_DATA_SUCCESS:
+      return {
+        ...state,
+        getMapData: action.payload,
+      };
+    case GET_PORTCHANNEL_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    //POST
+    case SET_PORTCHANNEL_DATA_SUCCESS:
+      return {
+        ...state,
+        getMapData: action.payload,
+      };
+    case SET_PORTCHANNEL_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    //PUT
+    case UPDATE_PORTCHANNEL_DATA_SUCCESS:
+      return {
+        ...state,
+        getMapData: action.payload,
+      };
+    case UPDATE_PORTCHANNEL_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    //DELETE
+    case DELETE_PORTCHANNEL_DATA_SUCCESS:
+      return {
+        ...state,
+        getMapData: action.payload,
+      };
+    case DELETE_PORTCHANNEL_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+
+    // INTERFACE COUNTER
+    //GET
+    case GET_INTERFACE_COUNT_SUCCESS:
+      return {
+        ...state,
+        getMapData: action.payload,
+      };
+    case GET_INTERFACE_COUNT_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+
+    // DPBSTAT
+    //GET
+    case GET_DPBSTAT_SUCCESS:
+      return {
+        ...state,
+        getMapData: action.payload,
+      };
+    case GET_DPBSTAT_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+
+
+    default:
       return state;
   }
-}
+};
+
+export default DeviceMapData;

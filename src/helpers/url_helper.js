@@ -54,7 +54,7 @@ export const DELETE_CUSTOMER = "/apps/customer";
 export const GET_SELLERS = "/sellers";
 
 // Project list
-export const GET_PROJECT_LIST = "/project/list";
+export const GET_PROJECT_LIST = "/project/list";   
 
 // Task
 export const GET_TASK_LIST = "/apps/task";
@@ -227,4 +227,43 @@ export const GET_APPLICATION_LIST = "/application-list";
 export const GET_API_KEY = "/api-key";
 
 // Map Operations
-export const ADD_MAPS_URL = "https://dummy.restapiexample.com/api/v1/employees";
+export const ADD_MAPS_URL = "/maps/1";
+
+
+export const GET_DEMO_DATA = "http://127.0.0.1:8888/map";
+
+export const GET_MAP_CONFIG_DATA = "http://127.0.0.1:8888/map";
+
+export const SET_MAP_CONFIG_DATA = "http://127.0.0.1:8888/map";
+
+
+// Map
+export const GET_MAP_DATA = "http://127.0.0.1:8090/maps";
+export const SET_MAP_DATA = "http://127.0.0.1:8090/maps/<map-id>";
+export const UPDATE_MAP_DATA = "http://127.0.0.1:8090/maps/<map-id>";
+export const DELETE_MAP_DATA = "http://127.0.0.1:8090/maps/<map-id>";
+// Rules
+export const GET_RULE_DATA = "http://127.0.0.1:8090/maps/<map-id>/rules";
+export const SET_RULE_DATA = "http://127.0.0.1:8090/rules/<map-id>/<rule-id>";
+export const UPDATE_RULE_DATA = "";
+export const DELETE_RULE_DATA = "http://127.0.0.1:8090/maps/<map-id>/rules/<rule-id>";
+// Port Channel
+export const GET_PORTCHANNEL_DATA = "http://127.0.0.1:8090/channelgroup";
+export const SET_PORTCHANNEL_DATA = "http://127.0.0.1:8090/channelgroup/<groupid>";
+export const UPDATE_PORTCHANNEL_DATA = "http://127.0.0.1:8090/channelgroup/<port-id>";
+export const DELETE_PORTCHANNEL_DATA = "http://127.0.0.1:8090/channelgroup/<port-id>";
+// Interface counter
+export const GET_INTERFACE_COUNT = "http://127.0.0.1:8090/intfcounter";
+// DPBSTAT
+export const GET_DPBSTAT = "http://127.0.0.1:8090/dpbstat";
+
+
+
+
+
+
+
+
+
+
+

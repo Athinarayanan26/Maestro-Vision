@@ -1,4 +1,11 @@
 import React, { useCallback, useState, useRef, useEffect, } from 'react';
+
+//redux
+import { useSelector, useDispatch } from "react-redux";
+
+// actions
+import { getMapConfigData,setMapConfigData } from "../../store/DeviceManagement/action";
+
 import ReactFlow, {
   Background,
   useReactFlow,
@@ -11,9 +18,6 @@ import ReactFlow, {
   useOnSelectionChange
 } from 'reactflow';
 
-//import {addMapsConfiguration} from "../../store/DeviceManagement"
-//redux
-import { useSelector, useDispatch } from 'react-redux';
 
 import { Row } from 'react-bootstrap';
 import { Modals } from '../DeviceManagement/Modal';
@@ -24,8 +28,6 @@ import '../DeviceManagement/style.css'
 import TextUpdaterNode from '../DeviceManagement/custom-node';
 import ParentChildGroupNode from '../DeviceManagement/ParentNode';
 import InterfaceJson from '../DeviceManagement/interfaces.json';
-
-import {getAddedMaps} from '../../store/DeviceManagement/action'
 
 const initialNodes = [
   { id: 'e1', type: 'textUpdater', position: { x: 50, y: 50 }, data: { label: 'Ethernet 1', size: "10G SFP+" }, selectable: true },
@@ -63,6 +65,13 @@ const DeviceManagentSetupFlow = (props) => {
   const draggedNodeId = useRef(null);
 
   const dispatch = useDispatch();
+  const { getMapData } = useSelector(state => ({
+    getMapData: state.DeviceMapData.getMapData,
+  }));
+
+  // const { getMapData } = useSelector(state => ({
+  //   demoData: state.Demo.demoData,
+  // }));
 
 const dbNodes = [
   {
@@ -478,16 +487,16 @@ const dbEdges = [
 
   useEffect(() => {
     console.log(nodes);
-    const dummy = {
-      "from":"Ethernet2,Ethernet3,Ethernet33",
-      "to":"Ethernet3",
-      "push-vlan":"20"
-}
-    dispatch(getAddedMaps())
+
   }, [nodes]);
 
-
-
+  useEffect(() => {
+    dispatch(getMapConfigData());
+    dispatch(setMapConfigData({
+      "deviceId": "172.1.26.127",
+      "mapData": "{\"172.1.26.127\":[{\"state\":\"sonic\"},{\"state\":\"sonic\"},{\"state\":\"sonic\"}]}"
+  }));
+  }, [dispatch]);
 
 
   const onConnect = useCallback(

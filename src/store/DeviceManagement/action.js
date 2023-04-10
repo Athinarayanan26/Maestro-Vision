@@ -1,24 +1,322 @@
 import {
-  // Add Maps
-  ADD_MAP_SUCCESS,
-  ADD_MAP_DATA,
-  ADD_MAP_ERROR
+  // Get map config data
+  GET_MAP_CONFIG_DATA,
+  GET_MAP_CONFIG_DATA_SUCCESS,
+  GET_MAP_CONFIG_DATA_FAIL,
+  // Set map config data
+  SET_MAP_CONFIG_DATA_SUCCESS,
+  SET_MAP_CONFIG_DATA_FAIL,
+  SET_MAP_CONFIG_DATA,
+  
+  // MAP
+  //GET
+  GET_MAP_DATA_SUCCESS,
+  GET_MAP_DATA_FAIL,
+  GET_MAP_DATA,
+  //POST
+  SET_MAP_DATA_SUCCESS,
+  SET_MAP_DATA_FAIL,
+  SET_MAP_DATA,
+  //PUT
+  UPDATE_MAP_DATA_SUCCESS,
+  UPDATE_MAP_DATA_FAIL,
+  UPDATE_MAP_DATA,
+  //DELETE
+  DELETE_MAP_DATA_SUCCESS,
+  DELETE_MAP_DATA_FAIL,
+  DELETE_MAP_DATA,
+
+  // RULES
+  //GET
+  GET_RULE_DATA_SUCCESS,
+  GET_RULE_DATA_FAIL,
+  GET_RULE_DATA,
+  //POST
+  SET_RULE_DATA_SUCCESS,
+  SET_RULE_DATA_FAIL,
+  SET_RULE_DATA,
+  //PUT
+  UPDATE_RULE_DATA_SUCCESS,
+  UPDATE_RULE_DATA_FAIL,
+  UPDATE_RULE_DATA,
+  //DELETE
+  DELETE_RULE_DATA_SUCCESS,
+  DELETE_RULE_DATA_FAIL,
+  DELETE_RULE_DATA,
+
+  // PORTCHANNEL
+  //GET
+  GET_PORTCHANNEL_DATA_SUCCESS,
+  GET_PORTCHANNEL_DATA_FAIL,
+  GET_PORTCHANNEL_DATA,
+  //POST
+  SET_PORTCHANNEL_DATA_SUCCESS,
+  SET_PORTCHANNEL_DATA_FAIL,
+  SET_PORTCHANNEL_DATA,
+  //PUT
+  UPDATE_PORTCHANNEL_DATA_SUCCESS,
+  UPDATE_PORTCHANNEL_DATA_FAIL,
+  UPDATE_PORTCHANNEL_DATA,
+  //DELETE
+  DELETE_PORTCHANNEL_DATA_SUCCESS,
+  DELETE_PORTCHANNEL_DATA_FAIL,
+  DELETE_PORTCHANNEL_DATA,
+
+  // INTERFACE COUNTER
+  //GET
+  GET_INTERFACE_COUNT_SUCCESS,
+  GET_INTERFACE_COUNT_FAIL,
+  GET_INTERFACE_COUNT,
+
+  // DPBSTAT
+  //GET
+  GET_DPBSTAT_SUCCESS,
+  GET_DPBSTAT_FAIL,
+  GET_DPBSTAT,
+} from "./actionTypes";
 
 
-} from "./actionType";
-/* ============== Map actions ================ */
 
-// Add Maps
-
-export const addMapSuccess = (actionType, data) => ({
-  type: ADD_MAP_SUCCESS,
-  payload: { actionType, data },
+export const getMapConfigSuccess = data => ({
+  type: GET_MAP_CONFIG_DATA_SUCCESS,
+  payload: data,
 });
-export const addMapError = (actionType, error) => ({
-  type: ADD_MAP_ERROR,
-  payload: { actionType, error },
+
+export const getMapConfigFail = error => ({
+  type: GET_MAP_CONFIG_DATA_FAIL,
+  payload: error,
 });
-export const getAddedMaps = mapsData => ({
-  type: ADD_MAP_DATA,
-  payload: mapsData
+
+export const getMapConfigData = () => ({
+  type: GET_MAP_CONFIG_DATA,
 });
+
+// Set Map configuration into database
+export const setMapConfigSuccess = data => ({
+  type: SET_MAP_CONFIG_DATA_SUCCESS,
+  payload: data,
+});
+
+export const setMapConfigFail = error => ({
+  type: SET_MAP_CONFIG_DATA_FAIL,
+  payload: error,
+});
+
+export const setMapConfigData = (mapdata) => ({
+  type: SET_MAP_CONFIG_DATA,
+  payload: mapdata,
+});
+
+// Map
+  //Get
+  export const getMapSuccess = data => ({
+    type: GET_MAP_DATA_SUCCESS,
+    payload: data,
+  });
+
+  export const getMapFail = error => ({
+    type: GET_MAP_DATA_FAIL,
+    payload: error,
+  });
+
+  export const getMapData = () => ({
+    type: GET_MAP_DATA,
+  });
+  //POST
+  export const setMapSuccess = data => ({
+    type: SET_MAP_DATA_SUCCESS,
+    payload: data,
+  });
+  
+  export const setMapFail = error => ({
+    type: SET_MAP_DATA_FAIL,
+    payload: error,
+  });
+  
+  export const setMapData = (mapdata) => ({
+    type: SET_MAP_DATA,
+    payload: mapdata,
+  });
+  //PUT
+  export const putMapSuccess = data => ({
+    type: UPDATE_MAP_DATA_SUCCESS,
+    payload: data,
+  });
+  
+  export const putMapFail = error => ({
+    type: UPDATE_MAP_DATA_FAIL,
+    payload: error,
+  });
+  
+  export const putMapData = (mapdata) => ({
+    type: UPDATE_MAP_DATA,
+    payload: mapdata,
+  });
+  //DELETE
+  export const deleteMapSuccess = data => ({
+    type: DELETE_MAP_DATA_SUCCESS,
+    payload: data,
+  });
+  
+  export const deleteMapFail = error => ({
+    type: DELETE_MAP_DATA_FAIL,
+    payload: error,
+  });
+  
+  export const deleteMapData = (mapdata) => ({
+    type: DELETE_MAP_DATA,
+    payload: mapdata,
+  });
+
+
+  // RULES
+  //Get
+  export const getRuleSuccess = data => ({
+    type: GET_RULE_DATA_SUCCESS,
+    payload: data,
+  });
+
+  export const getRuleFail = error => ({
+    type: GET_RULE_DATA_FAIL,
+    payload: error,
+  });
+
+  export const getRuleData = () => ({
+    type: GET_RULE_DATA,
+  });
+  //POST
+  export const setRuleSuccess = data => ({
+    type: SET_RULE_DATA_SUCCESS,
+    payload: data,
+  });
+  
+  export const setRuleFail = error => ({
+    type: SET_RULE_DATA_FAIL,
+    payload: error,
+  });
+  
+  export const setRuleData = (mapdata) => ({
+    type: SET_RULE_DATA,
+    payload: mapdata,
+  });
+  //PUT
+  export const putRuleSuccess = data => ({
+    type: UPDATE_RULE_DATA_SUCCESS,
+    payload: data,
+  });
+  
+  export const putRuleFail = error => ({
+    type: UPDATE_RULE_DATA_FAIL,
+    payload: error,
+  });
+  
+  export const putRuleData = (mapdata) => ({
+    type: UPDATE_RULE_DATA,
+    payload: mapdata,
+  });
+  //DELETE
+  export const deleteRuleSuccess = data => ({
+    type: DELETE_RULE_DATA_SUCCESS,
+    payload: data,
+  });
+  
+  export const deleteRuleFail = error => ({
+    type:  DELETE_RULE_DATA_FAIL,
+    payload: error,
+  });
+  
+  export const deleteRuleData = (mapdata) => ({
+    type: DELETE_RULE_DATA,
+    payload: mapdata,
+  });
+
+  // PORTCHANNEL
+  //Get
+  export const getPortchannelSuccess = data => ({
+    type: GET_PORTCHANNEL_DATA_SUCCESS,
+    payload: data,
+  });
+
+  export const getPortchannelFail = error => ({
+    type: GET_PORTCHANNEL_DATA_FAIL,
+    payload: error,
+  });
+
+  export const getPortchannelData = () => ({
+    type: GET_PORTCHANNEL_DATA,
+  });
+  //POST
+  export const setPortchannelSuccess = data => ({
+    type: SET_PORTCHANNEL_DATA_SUCCESS,
+    payload: data,
+  });
+  
+  export const setPortchannelFail = error => ({
+    type: SET_PORTCHANNEL_DATA_FAIL,
+    payload: error,
+  });
+  
+  export const setPortchannelData = (mapdata) => ({
+    type: SET_PORTCHANNEL_DATA,
+    payload: mapdata,
+  });
+  //PUT
+  export const putPortchannelSuccess = data => ({
+    type: UPDATE_PORTCHANNEL_DATA_SUCCESS,
+    payload: data,
+  });
+  
+  export const putPortchannelFail = error => ({
+    type: UPDATE_PORTCHANNEL_DATA_FAIL,
+    payload: error,
+  });
+  
+  export const putPortchannelData = (mapdata) => ({
+    type: UPDATE_PORTCHANNEL_DATA,
+    payload: mapdata,
+  });
+  //DELETE
+  export const deletePortchannelSuccess = data => ({
+    type: DELETE_PORTCHANNEL_DATA_SUCCESS,
+    payload: data,
+  });
+  
+  export const deletePortchannelFail = error => ({
+    type:  DELETE_PORTCHANNEL_DATA_FAIL,
+    payload: error,
+  });
+  
+  export const deletePortchannelData = (mapdata) => ({
+    type: DELETE_PORTCHANNEL_DATA,
+    payload: mapdata,
+  });
+
+    // INTERFACE COUNTER
+  //Get
+  export const getInterfacecountSuccess = data => ({
+    type: GET_INTERFACE_COUNT_SUCCESS,
+    payload: data,
+  });
+
+  export const getInterfacecountFail = error => ({
+    type: GET_INTERFACE_COUNT_FAIL,
+    payload: error,
+  });
+
+  export const getInterfacecountData = () => ({
+    type: GET_INTERFACE_COUNT,
+  });
+  // DPBSTAT
+  export const getDPBSTATSuccess = data => ({
+    type: GET_DPBSTAT_SUCCESS,
+    payload: data,
+  });
+
+  export const getDPBSTATFail = error => ({
+    type: GET_DPBSTAT_FAIL,
+    payload: error,
+  });
+
+  export const getDPBSTATData = () => ({
+    type: GET_DPBSTAT,
+  });

@@ -365,3 +365,29 @@ export const getAPIKey = () => api.get(url.GET_API_KEY);
 
 // Map Operations
 export const getAddedMaps = () => api.get(url.ADD_MAPS_URL);
+
+export const getDemoData = () => api.get(url.GET_DEMO_DATA);
+// Map configuration
+export const getMapConfigData = () => api.get(url.GET_MAP_CONFIG_DATA);
+export const setMapConfigData = mapdata => api.create(url.SET_MAP_CONFIG_DATA, mapdata);
+
+// Maps
+export const getMapData = () =>api.get();
+export const setMapData = mapdata => api.create(url.SET_MAP_CONFIG_DATA, mapdata);
+export const putMapData = mapdata => api.put(url.SET_MAP_CONFIG_DATA, mapdata);
+export const deleteMapData = mapdata => api.delete(url.SET_MAP_CONFIG_DATA, mapdata);
+// Rules 
+export const getRuleData = () =>api.get();
+export const setRuleData = mapdata => api.create(url.SET_MAP_CONFIG_DATA, mapdata);
+export const putRuleData = mapdata => api.put(url.SET_MAP_CONFIG_DATA, mapdata);
+export const deleteRuleData = mapdata => api.delete(url.SET_MAP_CONFIG_DATA, mapdata);
+// Portchannel
+export const getPortchannelData = () =>api.get();
+export const setPortchannelData = mapdata => api.create(url.SET_MAP_CONFIG_DATA, mapdata);
+export const putPortchannelData = mapdata => api.put(url.SET_MAP_CONFIG_DATA, mapdata);
+export const deletePortchannelData = mapdata => api.delete(url.SET_MAP_CONFIG_DATA, mapdata);
+// Interface counter
+export const getInterfacecountData = () =>api.get();
+
+// DPBSTAT
+export const getDPBSTATData = () =>api.get();

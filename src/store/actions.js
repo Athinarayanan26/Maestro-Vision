@@ -50,3 +50,7 @@ export * from "./job/action";
 
 //API Key
 export * from "./apikey/action";
+//Demo
+export * from "./demo/action";
+//Device Management
+export * from "./DeviceManagement/action";

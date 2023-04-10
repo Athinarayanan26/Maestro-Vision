@@ -63,6 +63,11 @@ import jobSaga from "./job/saga";
 //API Key
 import APIKeysaga from "./apikey/saga";
 
+import demoSaga from "./demo/saga";
+
+// Device Management
+import getMapSaga from "./DeviceManagement/saga"
+
 export default function* rootSaga() {
   yield all([
     //public
@@ -92,5 +97,7 @@ export default function* rootSaga() {
     fork(todos),
     fork(jobSaga),
     fork(APIKeysaga),
+    fork(demoSaga),
+    fork(getMapSaga),
   ]);
 }
