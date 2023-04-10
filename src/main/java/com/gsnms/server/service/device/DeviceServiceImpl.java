@@ -50,16 +50,16 @@ public class DeviceServiceImpl implements DeviceService {
             }
         });
         Iterable<DeviceEntity> existingDevices = deviceRepository.findAll();
-        List<String> existingDeviceIps = StreamSupport.stream(existingDevices.spliterator(), false).collect(Collectors.toList()).stream().map(DeviceEntity::getDeviceIp).collect(Collectors.toList());
-        Map<String, DeviceEntity> existingDeviceMap = StreamSupport.stream(existingDevices.spliterator(), false).collect(Collectors.toList()).stream().collect(Collectors.toMap(DeviceEntity::getDeviceIp, Function.identity()));
+        List<String> existingDeviceIps = StreamSupport.stream(existingDevices.spliterator(), false).collect(Collectors.toList()).stream().map(DeviceEntity::getDeviceId).collect(Collectors.toList());
+        Map<String, DeviceEntity> existingDeviceMap = StreamSupport.stream(existingDevices.spliterator(), false).collect(Collectors.toList()).stream().collect(Collectors.toMap(DeviceEntity::getDeviceId, Function.identity()));
         List<DeviceEntity> newDevices = new ArrayList<>();
         Map<String, String> osVersionsMap = getOSVersions(inputDeviceIps);
         inputDeviceIps.forEach(inputDeviceIp -> {
             DeviceEntity device = new DeviceEntity();
-            device.setDeviceIp(inputDeviceIp);
+            device.setDeviceId(inputDeviceIp);
             device.setOsVersion(osVersionsMap.get(inputDeviceIp));
-            if (existingDeviceIps.contains(device.getDeviceIp())) {
-                DeviceEntity existDevice = existingDeviceMap.get(device.getDeviceIp());
+            if (existingDeviceIps.contains(device.getDeviceId())) {
+                DeviceEntity existDevice = existingDeviceMap.get(device.getDeviceId());
                 device.setId(existDevice.getId());
                 device.setPreviousOsVersion(existDevice.getOsVersion());
                 newDevices.add(device);
@@ -74,14 +74,14 @@ public class DeviceServiceImpl implements DeviceService {
     public Iterable<DeviceEntity> saveDevices(DeviceDTO deviceDTO) throws IOException {
         ipDraftRepository.save(IpDraft.mapFromDeviceDTO(deviceDTO));
         List<String> inputDeviceIps = getIpAddressList(deviceDTO.getIpAddress(), deviceDTO.getStartIp(), deviceDTO.getEndIp());
-        List<String> existingDeviceIps = deviceRepository.findByDeviceIpIn(inputDeviceIps).stream().map(DeviceEntity::getDeviceIp).collect(Collectors.toList());
+        List<String> existingDeviceIps = deviceRepository.findByDeviceIdIn(inputDeviceIps).stream().map(DeviceEntity::getDeviceId).collect(Collectors.toList());
         List<String> newDeviceIps = inputDeviceIps.stream().filter(ip -> !existingDeviceIps.contains(ip)).collect(Collectors.toList());
         List<DeviceEntity> newDevices = new ArrayList<>();
         Map<String, String> osVersionsMap = getOSVersions(newDeviceIps);
         newDeviceIps.forEach(newDeviceIp -> {
             DeviceEntity device = new DeviceEntity();
-            device.setDeviceIp(newDeviceIp);
-            device.setOsVersion(osVersionsMap.get(device.getDeviceIp()));
+            device.setDeviceId(newDeviceIp);
+            device.setOsVersion(osVersionsMap.get(device.getDeviceId()));
             if (isValidOS(device.getOsVersion())) newDevices.add(device);
         });
         return deviceRepository.saveAll(newDevices);

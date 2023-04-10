@@ -1,5 +1,6 @@
 package com.gsnms.server.entity;
 
+import com.arangodb.springframework.annotation.ArangoId;
 import com.arangodb.springframework.annotation.Document;
 import com.gsnms.server.dto.DeviceDTO;
 import lombok.AllArgsConstructor;
@@ -15,6 +16,9 @@ public class IpDraft {
 
     @Id
     private String id;
+
+    @ArangoId // db document field: _id
+    private String arangoId;
 
     private String ipAddress;
 

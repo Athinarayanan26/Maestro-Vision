@@ -31,7 +31,7 @@ public class CommonUtils {
 
     public static Boolean isValidOS(String os) {
         List<String> validOSVersions = new ArrayList<>();
-        validOSVersions.add("sonicOS");
+        validOSVersions.add("sonic");
         return validOSVersions.contains(os);
     }
 
@@ -97,7 +97,7 @@ public class CommonUtils {
                     mibResponseDTO.setOid(responsePDU.getVariableBindings().get(0).getOid().toString());
                     mibResponseDTO.setValue(responsePDU.getVariableBindings().get(0).getVariable().toString());
                     mibResponseDTO.setType(responsePDU.getVariableBindings().get(0).getVariable().getSyntaxString());
-                    return mibResponseDTO.getValue().contains("SONiC") ? "sonicOS" : "Others";
+                    return mibResponseDTO.getValue().contains("SONiC") ? "sonic" : "Others";
                 } else {
                     LOGGER.error("Error: Request Failed");
                     LOGGER.error("Error Status = " + errorStatus);

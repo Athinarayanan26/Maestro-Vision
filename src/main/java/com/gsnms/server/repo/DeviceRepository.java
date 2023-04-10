@@ -9,6 +9,6 @@ import java.util.List;
 @Repository
 public interface DeviceRepository extends ArangoRepository<DeviceEntity, String> {
 
-    List<DeviceEntity> findByDeviceIpIn(List<String> deviceIps);
+    List<DeviceEntity> findByDeviceIdIn(List<String> deviceIps);
 
 }

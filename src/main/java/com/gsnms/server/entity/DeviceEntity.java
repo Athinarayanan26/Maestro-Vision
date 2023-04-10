@@ -1,12 +1,13 @@
 package com.gsnms.server.entity;
 
+import com.arangodb.springframework.annotation.ArangoId;
 import com.arangodb.springframework.annotation.Document;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 
-@Document(collection = "device")
+@Document(collection = "devices")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -15,10 +16,18 @@ public class DeviceEntity {
     @Id
     private String id;
 
-    private String deviceIp;
+    @ArangoId // db document field: _id
+    private String arangoId;
+
+    private String deviceId;
 
     private String previousOsVersion;
 
     private String osVersion;
+
+    private Object interfaces;
+
+    private Object lldp;
+
 
 }
