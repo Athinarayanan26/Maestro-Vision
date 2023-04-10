@@ -976,12 +976,12 @@ public class DeviceService {
 
             JSONArray lldpList = jsonObject.getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
 
-            System.out.println(Arrays.asList(device.getInterfaces()).equals(lldpList.toList()));
-            System.out.println(new JSONObject(lldpList));
-            System.out.println(new JSONObject(device.getLldp()));
-            System.out.println(lldpList.similar(new JSONArray(device.getLldp())));
+//            System.out.println(Arrays.asList(device.getInterfaces()).equals(lldpList.toList()));
+//            System.out.println(new JSONObject(lldpList));
+//            System.out.println(new JSONObject(device.getLldp()));
+//            System.out.println(lldpList.similar(device.getLldp()));
 
-            if (device != null && !device.getInterfaces().equals(lldpList) || !lldpList.similar(device.getLldp())) {
+          //  if (device != null && !device.getInterfaces().equals(lldpList) || !lldpList.similar(device.getLldp())) {
                 device.setInterfaces(lldpList.toList());
                 device.setLldp(lldpList.toList());
                 deviceRepository.save(device);
@@ -990,7 +990,7 @@ public class DeviceService {
                 if (!lldpList.similar(device.getLldp())) {
                     updateInterfaces(lldpList, device);
                 }
-            }
+         //   }
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
