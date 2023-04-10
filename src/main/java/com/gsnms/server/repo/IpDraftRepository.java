@@ -1,10 +1,10 @@
 package com.gsnms.server.repo;
 
-import com.gsnms.server.model.IpDraft;
-import org.springframework.data.mongodb.repository.MongoRepository;
+import com.arangodb.springframework.repository.ArangoRepository;
+import com.gsnms.server.entity.IpDraft;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface IpDraftRepository extends MongoRepository<IpDraft, String> {
+public interface IpDraftRepository extends ArangoRepository<IpDraft, String> {
 
 }

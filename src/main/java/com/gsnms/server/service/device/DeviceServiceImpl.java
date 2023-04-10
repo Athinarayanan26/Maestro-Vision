@@ -1,11 +1,17 @@
 package com.gsnms.server.service.device;
 
 import com.gsnms.server.dto.DeviceDTO;
-import com.gsnms.server.model.Device;
-import com.gsnms.server.model.IpDraft;
+import com.gsnms.server.dto.InterfaceEdgesResponseDTO;
+import com.gsnms.server.entity.DeviceEntity;
+import com.gsnms.server.entity.InterfaceEdgeEntity;
+import com.gsnms.server.entity.InterfacesEntity;
+import com.gsnms.server.entity.IpDraft;
 import com.gsnms.server.repo.DeviceRepository;
+import com.gsnms.server.repo.InterfaceEdgeRepository;
+import com.gsnms.server.repo.InterfacesRepository;
 import com.gsnms.server.repo.IpDraftRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -14,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 import static com.gsnms.server.utils.CommonUtils.*;
 
@@ -26,8 +33,14 @@ public class DeviceServiceImpl implements DeviceService {
     @Autowired
     private IpDraftRepository ipDraftRepository;
 
+    @Autowired
+    private InterfacesRepository interfacesRepository;
+
+    @Autowired
+    private InterfaceEdgeRepository interfaceEdgeRepository;
+
     public void syncDevices() throws IOException {
-        List<IpDraft> ipDrafts = ipDraftRepository.findAll();
+        Iterable<IpDraft> ipDrafts = ipDraftRepository.findAll();
         List<String> inputDeviceIps = new ArrayList<>();
         ipDrafts.forEach(ipDraft -> {
             try {
@@ -36,17 +49,17 @@ public class DeviceServiceImpl implements DeviceService {
                 throw new RuntimeException(e);
             }
         });
-        List<Device> existingDevices = deviceRepository.findAll();
-        List<String> existingDeviceIps = existingDevices.stream().map(Device::getDeviceIp).collect(Collectors.toList());
-        Map<String, Device> existingDeviceMap = existingDevices.stream().collect(Collectors.toMap(Device::getDeviceIp, Function.identity()));
-        List<Device> newDevices = new ArrayList<>();
+        Iterable<DeviceEntity> existingDevices = deviceRepository.findAll();
+        List<String> existingDeviceIps = StreamSupport.stream(existingDevices.spliterator(), false).collect(Collectors.toList()).stream().map(DeviceEntity::getDeviceIp).collect(Collectors.toList());
+        Map<String, DeviceEntity> existingDeviceMap = StreamSupport.stream(existingDevices.spliterator(), false).collect(Collectors.toList()).stream().collect(Collectors.toMap(DeviceEntity::getDeviceIp, Function.identity()));
+        List<DeviceEntity> newDevices = new ArrayList<>();
         Map<String, String> osVersionsMap = getOSVersions(inputDeviceIps);
         inputDeviceIps.forEach(inputDeviceIp -> {
-            Device device = new Device();
+            DeviceEntity device = new DeviceEntity();
             device.setDeviceIp(inputDeviceIp);
             device.setOsVersion(osVersionsMap.get(inputDeviceIp));
             if (existingDeviceIps.contains(device.getDeviceIp())) {
-                Device existDevice = existingDeviceMap.get(device.getDeviceIp());
+                DeviceEntity existDevice = existingDeviceMap.get(device.getDeviceIp());
                 device.setId(existDevice.getId());
                 device.setPreviousOsVersion(existDevice.getOsVersion());
                 newDevices.add(device);
@@ -57,15 +70,16 @@ public class DeviceServiceImpl implements DeviceService {
         deviceRepository.saveAll(newDevices);
     }
 
-    public List<Device> saveDevices(DeviceDTO deviceDTO) throws IOException {
+    @Override
+    public Iterable<DeviceEntity> saveDevices(DeviceDTO deviceDTO) throws IOException {
         ipDraftRepository.save(IpDraft.mapFromDeviceDTO(deviceDTO));
         List<String> inputDeviceIps = getIpAddressList(deviceDTO.getIpAddress(), deviceDTO.getStartIp(), deviceDTO.getEndIp());
-        List<String> existingDeviceIps = deviceRepository.findByDeviceIpIn(inputDeviceIps).stream().map(Device::getDeviceIp).collect(Collectors.toList());
+        List<String> existingDeviceIps = deviceRepository.findByDeviceIpIn(inputDeviceIps).stream().map(DeviceEntity::getDeviceIp).collect(Collectors.toList());
         List<String> newDeviceIps = inputDeviceIps.stream().filter(ip -> !existingDeviceIps.contains(ip)).collect(Collectors.toList());
-        List<Device> newDevices = new ArrayList<>();
+        List<DeviceEntity> newDevices = new ArrayList<>();
         Map<String, String> osVersionsMap = getOSVersions(newDeviceIps);
         newDeviceIps.forEach(newDeviceIp -> {
-            Device device = new Device();
+            DeviceEntity device = new DeviceEntity();
             device.setDeviceIp(newDeviceIp);
             device.setOsVersion(osVersionsMap.get(device.getDeviceIp()));
             if (isValidOS(device.getOsVersion())) newDevices.add(device);
@@ -73,8 +87,22 @@ public class DeviceServiceImpl implements DeviceService {
         return deviceRepository.saveAll(newDevices);
     }
 
-    public List<Device> fetchDevices() {
+    @Override
+    public Iterable<DeviceEntity> fetchDevices() {
         return deviceRepository.findAll();
+    }
+
+    @Override
+    public ResponseEntity<Iterable<InterfacesEntity>> getInterfaces() {
+        return ResponseEntity.ok(interfacesRepository.findAll());
+    }
+
+    @Override
+    public ResponseEntity<List<InterfaceEdgesResponseDTO>> getInterfaceEdges() {
+        List<InterfaceEdgesResponseDTO> interfaceEdgesResponseDTOList = new ArrayList<>();
+        Iterable<InterfaceEdgeEntity> interfaceEdgeIterable = interfaceEdgeRepository.findAll();
+        interfaceEdgeIterable.forEach(interfaceEdge -> interfaceEdgesResponseDTOList.add(new InterfaceEdgesResponseDTO(interfaceEdge)));
+        return ResponseEntity.ok(interfaceEdgesResponseDTOList);
     }
 
 }

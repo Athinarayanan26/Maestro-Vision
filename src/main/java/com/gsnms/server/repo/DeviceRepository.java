@@ -1,14 +1,14 @@
 package com.gsnms.server.repo;
 
-import com.gsnms.server.model.Device;
-import org.springframework.data.mongodb.repository.MongoRepository;
+import com.arangodb.springframework.repository.ArangoRepository;
+import com.gsnms.server.entity.DeviceEntity;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
 @Repository
-public interface DeviceRepository extends MongoRepository<Device, String> {
+public interface DeviceRepository extends ArangoRepository<DeviceEntity, String> {
 
-    List<Device> findByDeviceIpIn(List<String> deviceIps);
+    List<DeviceEntity> findByDeviceIpIn(List<String> deviceIps);
 
 }

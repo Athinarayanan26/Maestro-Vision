@@ -1,6 +1,6 @@
 package com.gsnms.server.dto;
 
-import com.gsnms.server.model.IpDraft;
+import com.gsnms.server.entity.IpDraft;
 import lombok.Data;
 
 import java.util.List;
