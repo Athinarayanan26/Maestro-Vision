@@ -1,6 +1,5 @@
 package com.restconf.scheduler.service;
 
-import com.restconf.scheduler.dto.InterfaceEdgesResponseDTO;
 import com.restconf.scheduler.model.Device;
 import com.restconf.scheduler.model.InterfaceEdge;
 import com.restconf.scheduler.model.Interfaces;
@@ -18,7 +17,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 public class DeviceService {
@@ -1077,14 +1075,4 @@ public class DeviceService {
         LOGGER.info("Interfaces saved!");
     }
 
-    public ResponseEntity<Iterable<Interfaces>> getInterfaces() {
-        return ResponseEntity.ok(interfacesRepository.findAll());
-    }
-
-    public ResponseEntity<List<InterfaceEdgesResponseDTO>> getInterfaceEdges() {
-        List<InterfaceEdgesResponseDTO> interfaceEdgesResponseDTOList = new ArrayList<>();
-        Iterable<InterfaceEdge> interfaceEdgeIterable = interfaceEdgeRepository.findAll();
-        interfaceEdgeIterable.forEach(interfaceEdge -> interfaceEdgesResponseDTOList.add(new InterfaceEdgesResponseDTO(interfaceEdge)));
-        return ResponseEntity.ok(interfaceEdgesResponseDTOList);
-    }
 }
