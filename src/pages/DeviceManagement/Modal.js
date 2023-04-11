@@ -5,7 +5,7 @@ import Modal from 'react-bootstrap/Modal';
 import { Tabs, Tab } from 'react-bootstrap';
 import FilterPopup from '../DeviceManagement/Filter-Popup';
 
-export function Modals({ showModal, setShowModal }) {
+export function Modals({ showModal, setShowModal, configuringMap, configuringRule }) {
     console.log(showModal);
     const modalRef = useRef();
 
@@ -52,10 +52,10 @@ export function Modals({ showModal, setShowModal }) {
                             className="mb-3"
                         >
                             <Tab eventKey="general" title="General">
-                                <FilterPopup sectionName={'general'} />
+                                <FilterPopup sectionName={'general'} configuringMap={(e) => configuringMap(e)} />
                             </Tab>
                             <Tab eventKey="filterCriteria" title="Filter Criteria">
-                                <FilterPopup sectionName={'filterCriteria'} />
+                                <FilterPopup sectionName={'filterCriteria'}configuringRule={(e) => configuringRule(e)} />
                             </Tab>
                             <Tab eventKey="vlan" title="VLAN" disabled>
                                 {/* <Sonnet /> */}

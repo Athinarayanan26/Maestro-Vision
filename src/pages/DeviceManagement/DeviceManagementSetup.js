@@ -4,7 +4,7 @@ import React, { useCallback, useState, useRef, useEffect, } from 'react';
 import { useSelector, useDispatch } from "react-redux";
 
 // actions
-import { getMapConfigData,setMapConfigData } from "../../store/DeviceManagement/action";
+import { getMapConfigData,setMapConfigData, setMapData, setRuleData } from "../../store/DeviceManagement/action";
 
 import ReactFlow, {
   Background,
@@ -30,14 +30,14 @@ import ParentChildGroupNode from '../DeviceManagement/ParentNode';
 import InterfaceJson from '../DeviceManagement/interfaces.json';
 
 const initialNodes = [
-  { id: 'e1', type: 'textUpdater', position: { x: 50, y: 50 }, data: { label: 'Ethernet 1', size: "10G SFP+" }, selectable: true },
-  { id: 'e2', type: 'textUpdater', position: { x: 50, y: 150 }, data: { label: 'Ethernet 2', size: "10G SFP+" } },
-  { id: 'e3', type: 'textUpdater', position: { x: 50, y: 250 }, data: { label: 'Ethernet 3', size: "10G SFP+" } },
-  { id: 'e4', type: 'textUpdater', position: { x: 50, y: 350 }, data: { label: 'Ethernet 4', size: "10G SFP+" } },
-  { id: 'e5', type: 'textUpdater', position: { x: 50, y: 450 }, data: { label: 'Ethernet 5', size: "10G SFP+" } },
-  { id: 'e6', type: 'textUpdater', position: { x: 50, y: 550 }, data: { label: 'Ethernet 6', size: "10G SFP+" } },
-  { id: 'e7', type: 'textUpdater', position: { x: 50, y: 650 }, data: { label: 'Ethernet 7', size: "10G SFP+" } },
-  { id: 'e8', type: 'textUpdater', position: { x: 50, y: 750 }, data: { label: 'Ethernet 8', size: "10G SFP+" }, },
+  { id: 'Ethernet1', type: 'textUpdater', position: { x: 50, y: 50 }, data: { label: 'Ethernet 1', size: "10G SFP+" }, selectable: true },
+  { id: 'Ethernet2', type: 'textUpdater', position: { x: 50, y: 150 }, data: { label: 'Ethernet 2', size: "10G SFP+" } },
+  { id: 'Ethernet3', type: 'textUpdater', position: { x: 50, y: 250 }, data: { label: 'Ethernet 3', size: "10G SFP+" } },
+  { id: 'Ethernet4', type: 'textUpdater', position: { x: 50, y: 350 }, data: { label: 'Ethernet 4', size: "10G SFP+" } },
+  { id: 'Ethernet5', type: 'textUpdater', position: { x: 50, y: 450 }, data: { label: 'Ethernet 5', size: "10G SFP+" } },
+  { id: 'Ethernet6', type: 'textUpdater', position: { x: 50, y: 550 }, data: { label: 'Ethernet 6', size: "10G SFP+" } },
+  { id: 'Ethernet7', type: 'textUpdater', position: { x: 50, y: 650 }, data: { label: 'Ethernet 7', size: "10G SFP+" } },
+  { id: 'Ethernet8', type: 'textUpdater', position: { x: 50, y: 750 }, data: { label: 'Ethernet 8', size: "10G SFP+" }, },
 ];
 
 const initialNodes1 = [];
@@ -491,6 +491,7 @@ const dbEdges = [
   }, [nodes]);
 
   useEffect(() => {
+    console.log('testing...');
     dispatch(getMapConfigData());
     dispatch(setMapConfigData({
       "deviceId": "172.1.26.127",
@@ -502,7 +503,7 @@ const dbEdges = [
   const onConnect = useCallback(
     (params) => {
       setEdges((eds) => addEdge({ ...params, markerEnd: { type: 'arrow', height: '50', width: "30", color: "blue" }, }, eds))
-      if (params.source.startsWith('f') && params.target.startsWith('e')) {
+      if (params.source.startsWith('f') && params.target.startsWith('E')) {
         console.log('starts with f');
 
         nodes.map(node => 
@@ -510,9 +511,11 @@ const dbEdges = [
             if (node.id.includes(params.source)) {
               node.data.mappedPorts.to.push(params.target)
               setPorts(current => [...current, node]);
+              if (node.data.mappedPorts.from.length > 0 && node.data.mappedPorts.to.length === 1)
+                setShowModal(true);
             }
         });
-      } else if (params.source.startsWith('e')) {
+      } else if (params.source.startsWith('E')) {
         console.log('starts with e');
         nodes.map(node => 
           {
@@ -559,7 +562,7 @@ const dbEdges = [
     console.log(edges);
     const targetIsPane = event.target.classList.contains('react-flow__pane');
     console.log(event);
-    if ((connectingNodeId.current.startsWith('e') || connectingNodeId.current.startsWith('p')) && targetIsPane) {
+    if ((connectingNodeId.current.startsWith('E') || connectingNodeId.current.startsWith('p')) && targetIsPane) {
       newFilterNode.position.x = event.x;
       newFilterNode.position.y = event.y;
       newFilterNode.data.mappedPorts.from.push(connectingNodeId.current)
@@ -583,7 +586,8 @@ const dbEdges = [
 
   const onNodeClick = useCallback((event, node) => {
     console.log(event, node);
-    if (node.id.startsWith('f'))
+    connectingNodeId.current = node.id;
+    if (node.id.startsWith('f') && (node.data.mappedPorts.from.length > 0 && node.data.mappedPorts.to.length > 0))
       setShowModal(true);
   });
 
@@ -741,6 +745,38 @@ const dbEdges = [
 
   const onSelectionChange = (nodes, edges) => console.log(nodes, edges);
 
+const configuringMap = (e) => {
+  console.log(e);
+  console.log('mapName');
+  console.log(connectingNodeId.current);
+  nodes.map(node => 
+    {
+      if (node.id.includes(connectingNodeId.current)) {
+        dispatch(setMapData( {
+                'mapName': e.name,
+                'mapId': e.id,
+                'from': node.data.mappedPorts.from,
+                'to': node.data.mappedPorts.to,
+                'push-vlan':"20",
+              }
+          ));
+      }
+      // console.log();
+  });
+}
+
+const configuringRule = (e) => {
+  console.log(e);
+  dispatch(setRuleData({
+    "action" : e.filteringMode, 
+    "ipdst" : e.l3.ipdst, 
+    "ttl" : e.l3.ttl, 
+    "protocol":e.l4.protocol, 
+    "counters":e.matchAll, 
+    "priority":"25"  //todo
+  }))
+}
+
   return (
     <Row style={{ width: "85vw", height: "100vh", paddingLeft: "50px", paddingRight: "50px", paddingTop: "30px" }}>
       <RightContext context={context} setContext={setContext} xYPosistion={xYPosistion} setXyPosistion={setXyPosistion} handleClick={handleClick} contextMenuOption={contextMenuOption} />
@@ -771,7 +807,7 @@ const dbEdges = [
           <Panel position="top-right">Tool Ports</Panel>
         </ReactFlow>
       </ReactFlowProvider>
-      <Modals showModal={showModal} setShowModal={setShowModal} />
+      <Modals showModal={showModal} setShowModal={setShowModal} configuringMap={configuringMap} configuringRule={configuringRule}/>
     </Row>
   )
 };

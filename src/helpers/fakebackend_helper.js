@@ -369,16 +369,16 @@ export const getAddedMaps = () => api.get(url.ADD_MAPS_URL);
 export const getDemoData = () => api.get(url.GET_DEMO_DATA);
 // Map configuration
 export const getMapConfigData = () => api.get(url.GET_MAP_CONFIG_DATA);
-export const setMapConfigData = mapdata => api.create(url.SET_MAP_CONFIG_DATA, mapdata);
+export const setMapConfigData = mapdata => api.create(url.SET_MAP_DATA, mapdata);
 
 // Maps
 export const getMapData = () =>api.get();
-export const setMapData = mapdata => api.create(url.SET_MAP_CONFIG_DATA, mapdata);
+export const setMapData = mapdata => api.create(url.SET_MAP_DATA +'/'+ mapdata.mapId, mapdata);
 export const putMapData = mapdata => api.put(url.SET_MAP_CONFIG_DATA, mapdata);
 export const deleteMapData = mapdata => api.delete(url.SET_MAP_CONFIG_DATA, mapdata);
 // Rules 
 export const getRuleData = () =>api.get();
-export const setRuleData = mapdata => api.create(url.SET_MAP_CONFIG_DATA, mapdata);
+export const setRuleData = mapdata => api.create(url.SET_RULE_DATA, mapdata);
 export const putRuleData = mapdata => api.put(url.SET_MAP_CONFIG_DATA, mapdata);
 export const deleteRuleData = mapdata => api.delete(url.SET_MAP_CONFIG_DATA, mapdata);
 // Portchannel

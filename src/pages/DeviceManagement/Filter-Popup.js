@@ -10,8 +10,12 @@ import {
 } from "react-bootstrap";
 import { MdModeEditOutline, MdDelete } from "react-icons/md";
 
-export default function FilterPopup({ sectionName }) {
+export default function FilterPopup({ sectionName, configuringMap, configuringRule }) {
   const [key, setKey] = useState(sectionName);
+  const [mapGeneral, setMapGeneral] = useState({
+    name:'',
+    id:null
+  })
   const [ruleForm, setRuleForm] = useState({
     ruleId: null,
     filteringMode: "",
@@ -41,6 +45,14 @@ export default function FilterPopup({ sectionName }) {
     });
   };
 
+  const onMapGeneralInput = (value, id) => {
+    setMapGeneral({
+      ...mapGeneral,
+      [id]: value,
+    });
+  };
+
+
   const availableFilterOutput = (value, laneKey, portKey) => {
     setRuleForm((prevState) => ({
       ...prevState,
@@ -66,13 +78,29 @@ export default function FilterPopup({ sectionName }) {
                 label="Name"
                 className="mb-3"
               >
-                <Form.Control type="text" placeholder="name@example.com" />
+                <Form.Control type="text" placeholder="name@example.com" onChange={(event) =>
+                          onMapGeneralInput(event.target.value, "name")
+                        }/>
               </FloatingLabel>
             </Col>
             <Col md>
               <FloatingLabel label="ID">
-                <Form.Control type="text" placeholder="Password" />
+                <Form.Control type="text" placeholder="Password" onChange={(event) =>
+                          onMapGeneralInput(event.target.value, "id")
+                        }/>
               </FloatingLabel>
+            </Col>
+          </Row>
+          <Row>
+            <Col>
+              <div className="d-grid gap-2">
+                <Button variant="primary" size="lg" type="submit" onClick={() => configuringMap(mapGeneral)}>
+                  Create
+                </Button>
+                <Button variant="danger" type="submit" hidden>
+                  Delete
+                </Button>
+              </div>
             </Col>
           </Row>
           <br />
@@ -102,10 +130,10 @@ export default function FilterPopup({ sectionName }) {
             </tbody>
           </Table>
           <br />
-          <Row>
+          {/* <Row>
             <Col>
               <Button variant="primary" type="submit">
-                Next
+                Create
               </Button>
             </Col>
             <Col>
@@ -113,7 +141,7 @@ export default function FilterPopup({ sectionName }) {
                 Delete
               </Button>
             </Col>
-          </Row>
+          </Row> */}
         </div>
       );
     case "filterCriteria":
@@ -141,7 +169,7 @@ export default function FilterPopup({ sectionName }) {
                   </Col>
                   <Col>
                     <div key="inline-radio" className="mb-1">
-                    <span className="fw-bold">Action : </span> &nbsp;
+                      <span className="fw-bold">Action : </span> &nbsp;
                       <Form.Check
                         inline
                         label="Permit"
@@ -391,7 +419,7 @@ export default function FilterPopup({ sectionName }) {
                   <Row className="g-2">
                     <Col>
                       <div key="inline-radio" className="mb-3">
-                      <span className="fw-bold">Stats : </span> &nbsp;
+                        <span className="fw-bold">Stats : </span> &nbsp;
                         <Form.Check
                           inline
                           label="Yes"
@@ -418,7 +446,7 @@ export default function FilterPopup({ sectionName }) {
                     </Col>
                     <Col md>
                       <div key="inline-radio" className="mb-3">
-                      <span className="fw-bold">Match All : </span> &nbsp;
+                        <span className="fw-bold">Match All : </span> &nbsp;
                         <Form.Check
                           inline
                           label="Yes"
@@ -446,7 +474,7 @@ export default function FilterPopup({ sectionName }) {
                   </Row>
                   <br />
                   <div className="d-grid gap-2">
-                    <Button variant="primary" size="lg" onClick={onFormSubmit}>
+                    <Button variant="primary" size="lg"  onClick={() => configuringRule(ruleForm)}>
                       Add Rule
                     </Button>
                   </div>
