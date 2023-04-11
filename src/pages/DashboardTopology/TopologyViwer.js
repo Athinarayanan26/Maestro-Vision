@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 
 //redux
 import { useSelector, useDispatch } from "react-redux";
@@ -14,31 +14,32 @@ import ReactNetworkTopology, {
 
 import '../DashboardTopology/TopologyViewer.css'
 
-console.log(TestData);
-console.log(NodeType);
-
-
-
 const TopologyViewer = (props) => {
+  let [interfacesList, setInterfaceList] = useState([]);
   const dispatch = useDispatch();
   const { demoData } = useSelector((state) => ({
     demoData: state.Demo.demoData,
   }));
 
+  const fetchInterfaces = async () => {
+    const response = await fetch('http://localhost:8081/device/interface_edge');
+    interfacesList = await response.json();
+    setInterfaceList(interfacesList);
+};
+
   /*
   get data
   */
   useEffect(() => {
-    dispatch(getDemoData());
-  }, [dispatch]);
+    fetchInterfaces();
+  }, []);
 
   // your API's response data will be in demoData variable.
-  console.log(demoData);
 
   const links = [];
 const nodeList = [];
 
-TestData.map((node, index) => {
+interfacesList.map((node, index) => {
   if (index === 0) {
     nodeList.push({
       name: node.from.name,
@@ -66,17 +67,12 @@ if (index > 0)
   });
 })
 
-console.log(nodeList, links);
-
   const nodes = nodeList.map((node) => {
     console.log(node);
     const n = new HostNode(node.name, Number(node.seq), node.nodeType);
     n.setNodeType(node.nodeType);
     return n;
   });
-
-  console.log(nodes);
-  console.log(links);
 
   return (
     <div>
