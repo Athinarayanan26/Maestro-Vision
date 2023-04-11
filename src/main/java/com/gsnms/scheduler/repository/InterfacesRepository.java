@@ -1,7 +1,7 @@
-package com.restconf.scheduler.repository;
+package com.gsnms.scheduler.repository;
 
 import com.arangodb.springframework.repository.ArangoRepository;
-import com.restconf.scheduler.model.Interfaces;
+import com.gsnms.scheduler.model.Interfaces;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;

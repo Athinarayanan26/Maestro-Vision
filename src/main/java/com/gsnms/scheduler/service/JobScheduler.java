@@ -1,14 +1,13 @@
-package com.restconf.scheduler.service;
+package com.gsnms.scheduler.service;
 
-import com.restconf.scheduler.model.Device;
-import com.restconf.scheduler.repository.DeviceRepository;
+import com.gsnms.scheduler.model.Device;
+import com.gsnms.scheduler.repository.DeviceRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.support.CronTrigger;
 import org.springframework.stereotype.Component;
 
 import java.util.Collection;
-import java.util.List;
 
 @Component
 public class JobScheduler {

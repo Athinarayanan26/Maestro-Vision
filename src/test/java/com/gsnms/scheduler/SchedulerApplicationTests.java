@@ -1,4 +1,4 @@
-package com.restconf.scheduler;
+package com.gsnms.scheduler;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

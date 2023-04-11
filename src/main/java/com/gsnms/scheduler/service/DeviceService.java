@@ -1,17 +1,16 @@
-package com.restconf.scheduler.service;
+package com.gsnms.scheduler.service;
 
-import com.restconf.scheduler.model.Device;
-import com.restconf.scheduler.model.InterfaceEdge;
-import com.restconf.scheduler.model.Interfaces;
-import com.restconf.scheduler.repository.DeviceRepository;
-import com.restconf.scheduler.repository.InterfaceEdgeRepository;
-import com.restconf.scheduler.repository.InterfacesRepository;
+import com.gsnms.scheduler.model.Device;
+import com.gsnms.scheduler.model.InterfaceEdge;
+import com.gsnms.scheduler.model.Interfaces;
+import com.gsnms.scheduler.repository.DeviceRepository;
+import com.gsnms.scheduler.repository.InterfaceEdgeRepository;
+import com.gsnms.scheduler.repository.InterfacesRepository;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;

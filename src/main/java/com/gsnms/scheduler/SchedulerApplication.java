@@ -1,4 +1,4 @@
-package com.restconf.scheduler;
+package com.gsnms.scheduler;
 
 import org.apache.http.conn.ssl.NoopHostnameVerifier;
 import org.apache.http.impl.client.CloseableHttpClient;

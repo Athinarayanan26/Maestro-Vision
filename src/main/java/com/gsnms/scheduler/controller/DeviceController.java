@@ -1,8 +1,8 @@
-package com.restconf.scheduler.controller;
+package com.gsnms.scheduler.controller;
 
-import com.restconf.scheduler.dto.CronRequestDTO;
-import com.restconf.scheduler.service.DeviceService;
-import com.restconf.scheduler.service.JobScheduler;
+import com.gsnms.scheduler.dto.CronRequestDTO;
+import com.gsnms.scheduler.service.DeviceService;
+import com.gsnms.scheduler.service.JobScheduler;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;

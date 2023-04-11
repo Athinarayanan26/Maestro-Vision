@@ -1,19 +1,17 @@
-package com.restconf.scheduler.model;
+package com.gsnms.scheduler.model;
 
 import com.arangodb.springframework.annotation.ArangoId;
-import com.arangodb.springframework.annotation.Edge;
-import com.arangodb.springframework.annotation.From;
-import com.arangodb.springframework.annotation.To;
+import com.arangodb.springframework.annotation.Document;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 
+@Document("devices")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Edge("interface_edge")
-public class InterfaceEdge {
+public class Device {
 
     @Id // db document field: _key
     private String id;
@@ -21,12 +19,11 @@ public class InterfaceEdge {
     @ArangoId // db document field: _id
     private String arangoId;
 
-    @From
-    private Interfaces from;
+    private String deviceId;
 
-    @To
-    private Interfaces to;
+    private String osVersion;
 
-    private String status;
+    private Object interfaces;
 
+    private Object lldp;
 }

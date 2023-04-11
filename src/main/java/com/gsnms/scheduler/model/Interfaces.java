@@ -1,4 +1,4 @@
-package com.restconf.scheduler.model;
+package com.gsnms.scheduler.model;
 
 import com.arangodb.springframework.annotation.ArangoId;
 import com.arangodb.springframework.annotation.Document;
