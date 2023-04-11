@@ -1,0 +1,266 @@
+[
+    {
+        "id": "386043",
+        "arangoId": "interface_edge/386043",
+        "from": {
+            "id": "386001",
+            "arangoId": "interfaces/386001",
+            "name": "172.26.1.129",
+            "deviceId": "172.26.1.129",
+            "direction": "from",
+            "hostname": "172.26.1.129",
+            "status": "Active"
+        },
+        "to": {
+            "id": "386030",
+            "arangoId": "interfaces/386030",
+            "name": "eth0",
+            "deviceId": "240.127.1.1",
+            "direction": "to",
+            "hostname": "172.26.1.129",
+            "status": "Active"
+        },
+        "_from": "172.26.1.129",
+        "_to": "240.127.1.1"
+    },
+    {
+        "id": "386045",
+        "arangoId": "interface_edge/386045",
+        "from": {
+            "id": "386001",
+            "arangoId": "interfaces/386001",
+            "name": "172.26.1.129",
+            "deviceId": "172.26.1.129",
+            "direction": "from",
+            "hostname": "172.26.1.129",
+            "status": "Active"
+        },
+        "to": {
+            "id": "386032",
+            "arangoId": "interfaces/386032",
+            "name": "enp7s0",
+            "deviceId": "192.168.122.180",
+            "direction": "to",
+            "hostname": "172.26.1.129",
+            "status": "Active"
+        },
+        "_from": "172.26.1.129",
+        "_to": "192.168.122.180"
+    },
+    {
+        "id": "386046",
+        "arangoId": "interface_edge/386046",
+        "from": {
+            "id": "386001",
+            "arangoId": "interfaces/386001",
+            "name": "172.26.1.129",
+            "deviceId": "172.26.1.129",
+            "direction": "from",
+            "hostname": "172.26.1.129",
+            "status": "Active"
+        },
+        "to": {
+            "id": "386033",
+            "arangoId": "interfaces/386033",
+            "name": "eth0",
+            "deviceId": "172.26.1.128",
+            "direction": "to",
+            "hostname": "172.26.1.129",
+            "status": "Active"
+        },
+        "_from": "172.26.1.129",
+        "_to": "172.26.1.128"
+    },
+    {
+        "id": "386047",
+        "arangoId": "interface_edge/386047",
+        "from": {
+            "id": "386001",
+            "arangoId": "interfaces/386001",
+            "name": "172.26.1.129",
+            "deviceId": "172.26.1.129",
+            "direction": "from",
+            "hostname": "172.26.1.129",
+            "status": "Active"
+        },
+        "to": {
+            "id": "386034",
+            "arangoId": "interfaces/386034",
+            "name": "eth0",
+            "deviceId": "172.26.1.131",
+            "direction": "to",
+            "hostname": "172.26.1.129",
+            "status": "Active"
+        },
+        "_from": "172.26.1.129",
+        "_to": "172.26.1.131"
+    },
+    {
+        "id": "386048",
+        "arangoId": "interface_edge/386048",
+        "from": {
+            "id": "386001",
+            "arangoId": "interfaces/386001",
+            "name": "172.26.1.129",
+            "deviceId": "172.26.1.129",
+            "direction": "from",
+            "hostname": "172.26.1.129",
+            "status": "Active"
+        },
+        "to": {
+            "id": "386035",
+            "arangoId": "interfaces/386035",
+            "name": "Ethernet2",
+            "deviceId": "240.127.1.1",
+            "direction": "to",
+            "hostname": "172.26.1.129",
+            "status": "Active"
+        },
+        "_from": "172.26.1.129",
+        "_to": "240.127.1.1"
+    },
+    {
+        "id": "386049",
+        "arangoId": "interface_edge/386049",
+        "from": {
+            "id": "386001",
+            "arangoId": "interfaces/386001",
+            "name": "172.26.1.129",
+            "deviceId": "172.26.1.129",
+            "direction": "from",
+            "hostname": "172.26.1.129",
+            "status": "Active"
+        },
+        "to": {
+            "id": "386036",
+            "arangoId": "interfaces/386036",
+            "name": "Ethernet4",
+            "deviceId": "240.127.1.1",
+            "direction": "to",
+            "hostname": "172.26.1.129",
+            "status": "Active"
+        },
+        "_from": "172.26.1.129",
+        "_to": "240.127.1.1"
+    },
+    {
+        "id": "386050",
+        "arangoId": "interface_edge/386050",
+        "from": {
+            "id": "386001",
+            "arangoId": "interfaces/386001",
+            "name": "172.26.1.129",
+            "deviceId": "172.26.1.129",
+            "direction": "from",
+            "hostname": "172.26.1.129",
+            "status": "Active"
+        },
+        "to": {
+            "id": "386037",
+            "arangoId": "interfaces/386037",
+            "name": "Ethernet48",
+            "deviceId": "172.26.1.130",
+            "direction": "to",
+            "hostname": "172.26.1.129",
+            "status": "Active"
+        },
+        "_from": "172.26.1.129",
+        "_to": "172.26.1.130"
+    },
+    {
+        "id": "386051",
+        "arangoId": "interface_edge/386051",
+        "from": {
+            "id": "386001",
+            "arangoId": "interfaces/386001",
+            "name": "172.26.1.129",
+            "deviceId": "172.26.1.129",
+            "direction": "from",
+            "hostname": "172.26.1.129",
+            "status": "Active"
+        },
+        "to": {
+            "id": "386038",
+            "arangoId": "interfaces/386038",
+            "name": "Ethernet49",
+            "deviceId": "172.26.1.128",
+            "direction": "to",
+            "hostname": "172.26.1.129",
+            "status": "Active"
+        },
+        "_from": "172.26.1.129",
+        "_to": "172.26.1.128"
+    },
+    {
+        "id": "386052",
+        "arangoId": "interface_edge/386052",
+        "from": {
+            "id": "386001",
+            "arangoId": "interfaces/386001",
+            "name": "172.26.1.129",
+            "deviceId": "172.26.1.129",
+            "direction": "from",
+            "hostname": "172.26.1.129",
+            "status": "Active"
+        },
+        "to": {
+            "id": "386039",
+            "arangoId": "interfaces/386039",
+            "name": "Ethernet50",
+            "deviceId": "172.26.1.127",
+            "direction": "to",
+            "hostname": "172.26.1.129",
+            "status": "Active"
+        },
+        "_from": "172.26.1.129",
+        "_to": "172.26.1.127"
+    },
+    {
+        "id": "386053",
+        "arangoId": "interface_edge/386053",
+        "from": {
+            "id": "386001",
+            "arangoId": "interfaces/386001",
+            "name": "172.26.1.129",
+            "deviceId": "172.26.1.129",
+            "direction": "from",
+            "hostname": "172.26.1.129",
+            "status": "Active"
+        },
+        "to": {
+            "id": "386040",
+            "arangoId": "interfaces/386040",
+            "name": "Ethernet51",
+            "deviceId": "172.26.1.127",
+            "direction": "to",
+            "hostname": "172.26.1.129",
+            "status": "Active"
+        },
+        "_from": "172.26.1.129",
+        "_to": "172.26.1.127"
+    },
+    {
+        "id": "386044",
+        "arangoId": "interface_edge/386044",
+        "from": {
+            "id": "386001",
+            "arangoId": "interfaces/386001",
+            "name": "172.26.1.129",
+            "deviceId": "172.26.1.129",
+            "direction": "from",
+            "hostname": "172.26.1.129",
+            "status": "Active"
+        },
+        "to": {
+            "id": "386031",
+            "arangoId": "interfaces/386031",
+            "name": "eth0",
+            "deviceId": "240.127.1.1",
+            "direction": "to",
+            "hostname": "172.26.1.129",
+            "status": "InActive"
+        },
+        "_from": "172.26.1.129",
+        "_to": "240.127.1.1"
+    }
+]
