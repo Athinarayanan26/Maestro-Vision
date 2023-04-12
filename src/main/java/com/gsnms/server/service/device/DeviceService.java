@@ -2,6 +2,7 @@ package com.gsnms.server.service.device;
 
 import com.gsnms.server.dto.DeviceDTO;
 import com.gsnms.server.dto.InterfaceEdgesResponseDTO;
+import com.gsnms.server.dto.InterfaceResponseDTO;
 import com.gsnms.server.entity.DeviceEntity;
 import com.gsnms.server.entity.InterfacesEntity;
 import org.springframework.http.ResponseEntity;
@@ -19,5 +20,5 @@ public interface DeviceService {
 
     ResponseEntity<List<InterfaceEdgesResponseDTO>> getInterfaceEdges();
 
-    ResponseEntity<Iterable<InterfacesEntity>> getInterfaces();
+    ResponseEntity<List<InterfaceResponseDTO>> getInterfaces();
 }

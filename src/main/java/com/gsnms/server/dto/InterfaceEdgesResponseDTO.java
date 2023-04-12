@@ -13,22 +13,28 @@ public class InterfaceEdgesResponseDTO {
 
     private String id;
 
-    private String arangoId;
+  //  private String arangoId;
 
-    private InterfacesEntity from;
+    private String from;
 
-    private InterfacesEntity to;
+    private String to;
 
     private String _from;
 
     private String _to;
 
+    private String _id;
+
+    private String _key;
+
     public InterfaceEdgesResponseDTO(InterfaceEdgeEntity interfaceEdge) {
-        this.id = interfaceEdge.getId();
-        this.arangoId = interfaceEdge.getArangoId();
-        this.from = interfaceEdge.getFrom();
-        this.to = interfaceEdge.getTo();
-        this._from = interfaceEdge.getFrom().getDeviceId();
-        this._to = interfaceEdge.getTo().getDeviceId();
+       // this.id = interfaceEdge.getId();
+        //this.arangoId = interfaceEdge.getArangoId();
+        this.from = "nodes/" + interfaceEdge.getFrom().getDeviceId();
+        this.to = "nodes/" + interfaceEdge.getTo().getDeviceId();
+        this._from = "nodes/" + interfaceEdge.getFrom().getDeviceId();
+        this._to = "nodes/" + interfaceEdge.getTo().getDeviceId();
+        this._id = "links/" + interfaceEdge.getTo().getName();
+        this._key = interfaceEdge.getTo().getName();
     }
 }

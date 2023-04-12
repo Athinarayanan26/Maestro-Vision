@@ -2,6 +2,7 @@ package com.gsnms.server.service.device;
 
 import com.gsnms.server.dto.DeviceDTO;
 import com.gsnms.server.dto.InterfaceEdgesResponseDTO;
+import com.gsnms.server.dto.InterfaceResponseDTO;
 import com.gsnms.server.entity.DeviceEntity;
 import com.gsnms.server.entity.InterfaceEdgeEntity;
 import com.gsnms.server.entity.InterfacesEntity;
@@ -15,9 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
@@ -93,8 +92,15 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public ResponseEntity<Iterable<InterfacesEntity>> getInterfaces() {
-        return ResponseEntity.ok(interfacesRepository.findAll());
+    public ResponseEntity<List<InterfaceResponseDTO>> getInterfaces() {
+        Iterable<InterfacesEntity> interfaceList = interfacesRepository.findAll();
+        Set<InterfaceResponseDTO> interfaceResponseDTOList = new HashSet<>();
+
+        interfaceList.forEach(interfaceNode -> {
+            interfaceResponseDTOList.add(new InterfaceResponseDTO(interfaceNode));
+        });
+
+        return ResponseEntity.ok(new ArrayList<>(interfaceResponseDTOList));
     }
 
     @Override

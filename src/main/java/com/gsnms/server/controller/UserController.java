@@ -1,12 +1,9 @@
 package com.gsnms.server.controller;
 
-import com.gsnms.server.dto.DeviceDTO;
 import com.gsnms.server.dto.UserRequestDTO;
-import com.gsnms.server.entity.DeviceEntity;
 import com.gsnms.server.entity.UserEntity;
 import com.gsnms.server.service.user.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
