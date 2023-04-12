@@ -15,6 +15,7 @@ const TopologyViewerData = (state = INIT_STATE, action) => {
   switch (action.type) {
     // GET nodes data
     case GET_NODES_DATA_SUCCESS:
+      console.log("success", action.payload)
       return {
         ...state,
         getNodesData: action.payload,

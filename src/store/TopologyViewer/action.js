@@ -23,7 +23,6 @@ export const getNodesDataFail = (error) => ({
 });
 
 export const getNodesData = () => {
-    console.log("Coming here")
     return {
         type: GET_NODES_DATA,
       }

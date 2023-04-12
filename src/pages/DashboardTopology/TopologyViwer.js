@@ -1,98 +1,104 @@
-import React, { useEffect, useState } from "react";
-
-//redux
-import { useSelector, useDispatch } from "react-redux";
-
-// actions
-import { getDemoData } from "../../store/demo/action";
-
+import React, { Fragment, useState, useEffect } from "react";
+import { connect, useDispatch, useSelector } from "react-redux";
+import Graph from "react-graph-vis";
+import "vis-network/styles/vis-network.css";
 import { getNodesData, getEdgesData } from "../../store/TopologyViewer/action";
 
-import TestData from "./TestData.json";
-import ReactNetworkTopology, {
-  HostNode,
-  NodeType,
-} from "../../../node_modules/react-network-topology/dist/lib";
 
-import '../DashboardTopology/TopologyViewer.css'
-
-const TopologyViewer = (props) => {
-  let [interfacesList, setInterfaceList] = useState([]);
+const Topologydata = ({globalState}) => {
   const dispatch = useDispatch();
-  const { demoData } = useSelector((state) => ({
-    demoData: state.Demo.demoData,
-  }));
+  const [node, setNode] = useState([]);
+  const [open, setOpen] = useState(false);
 
-  const fetchInterfaces = async () => {
-    const response = await fetch('http://localhost:8081/device/interface_edge');
-    interfacesList = await response.json();
-    setInterfaceList(interfacesList);
-};
-
-  /*
-  get data
-  */
   useEffect(() => {
-    console.log('Calling');
-    dispatch(getNodesData())
-    dispatch(getEdgesData())
+      dispatch(getNodesData());
+      dispatch(getEdgesData());
   }, [dispatch]);
+  
+  const nodesData  = useSelector(
+    (state) => state.TopologyViewerData.getNodesData
+  );
 
-  // your API's response data will be in demoData variable.
+  const edgesData = useSelector((state) => state.TopologyViewerData.getEdgesData);
 
-  const links = [];
-const nodeList = [];
+  console.log(nodesData, " ", edgesData);
 
-interfacesList.map((node, index) => {
-  if (index === 0) {
-    nodeList.push({
-      name: node.from.name,
-      id: Number(node.from.id),
-      "nodeType": NodeType.NODE_SWITCH,
-      seq: index,
-    });
-  } else {
-    nodeList.push({
-      name: node.to.name,
-      id: Number(node.to.id),
-      "nodeType": NodeType.NODE_EDGE,
-      seq: index,
+  const graph = {
+    nodes:
+      nodesData && Object.keys(nodesData).length != 0  ? nodesData : [],
+    edges:
+    edgesData && Object.keys(edgesData).length != 0 ? edgesData : [],
+  };
+
+  console.log("graph", graph);
+  const options = {
+    layout: {
+      hierarchical: true,
+    },
+    edges: {
+      color: "#000000",
+    },
+    height: "500px",
+  };
+  var selectedNode = {};
+  const event = {
+    click: function (event) {
+      var { nodes, edges } = event;
+
+      const nodeid = nodes[0].split("/");
+
+      //console.log(vertices_get_all_data[1])
+
+      Object.entries(nodesData).map((item) => {
+        Object.values(item).map((values) => {
+          if (values["id"] == nodes) {
+            setNode({ values });
+            setOpen(true);
+            console.log(node);
+          }
+        });
+      });
+
+      //setNode(nodeid[1])
+    },
+  };
+  var vertices = [];
+  var vervalue = [];
+  var result = [];
+  if (Object.keys(node).length > 0) {
+    vertices = [];
+    vervalue = [];
+    result = [];
+    Object.keys(node).map((item) => {
+      console.log(item);
+      result.push(Object.entries(node[item]));
+      Object.entries(node[item]).map((key, value) => {
+        console.log(key[0], key[1]);
+        vertices.push(key[0]);
+        vervalue.push(key[1]);
+      });
     });
   }
-});
+  const handleClose = () => {
+    setOpen(false);
+  };
 
-nodeList.map((node, index) => {
-  console.log(nodeList, node);
-if (index > 0)
-  links.push({
-    source: nodeList[0].seq,
-    target: node.seq,
-    distance: 90,
-  });
-})
-
-  const nodes = nodeList.map((node) => {
-    console.log(node);
-    const n = new HostNode(node.name, Number(node.seq), node.nodeType);
-    n.setNodeType(node.nodeType);
-    return n;
-  });
 
   return (
-    <div>
-      Topology viewer
-      <div style={{width:100, height:100}}>
-        <ReactNetworkTopology
-          nodes={nodes}
-          links={links}
-          width={1024}
-          height={800}
-          id={"network"}
-          onClick={(node) => console.log("Node clicked : " + node)}
-        />
-      </div>
-    </div>
+    <Fragment>
+      <Graph
+        graph={graph}
+        options={options}
+        events={event}
+        getNetwork={network => {
+          //  if you want access to vis.js network api you can set the state in a parent component using this property
+        }}
+      />
+    </Fragment>
   );
 };
 
-export default TopologyViewer;
+function mapStateToProps(state) {
+  return { globalState: state }
+  }
+  export default connect(mapStateToProps)(Topologydata)
