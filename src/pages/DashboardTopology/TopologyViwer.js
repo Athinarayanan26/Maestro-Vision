@@ -6,6 +6,8 @@ import { useSelector, useDispatch } from "react-redux";
 // actions
 import { getDemoData } from "../../store/demo/action";
 
+import { getNodesData, getEdgesData } from "../../store/TopologyViewer/action";
+
 import TestData from "./TestData.json";
 import ReactNetworkTopology, {
   HostNode,
@@ -31,8 +33,10 @@ const TopologyViewer = (props) => {
   get data
   */
   useEffect(() => {
-    fetchInterfaces();
-  }, []);
+    console.log('Calling');
+    dispatch(getNodesData())
+    dispatch(getEdgesData())
+  }, [dispatch]);
 
   // your API's response data will be in demoData variable.
 

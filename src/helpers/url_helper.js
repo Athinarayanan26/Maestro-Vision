@@ -256,7 +256,9 @@ export const DELETE_PORTCHANNEL_DATA = "http://127.0.0.1:8090/channelgroup/<port
 export const GET_INTERFACE_COUNT = "http://127.0.0.1:8090/intfcounter";
 // DPBSTAT
 export const GET_DPBSTAT = "http://127.0.0.1:8090/dpbstat";
-
+// TOPOLOGY VIEWER
+export const GET_NODES_DATA = "http://localhost:8081/device/nodes";
+export const GET_EDGES_DATA = "http://localhost:8081/device/links";
 
 
 

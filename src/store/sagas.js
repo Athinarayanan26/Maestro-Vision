@@ -67,6 +67,7 @@ import demoSaga from "./demo/saga";
 
 // Device Management
 import getMapSaga from "./DeviceManagement/saga"
+import TopologySaga from "./TopologyViewer/saga"
 
 export default function* rootSaga() {
   yield all([
@@ -99,5 +100,6 @@ export default function* rootSaga() {
     fork(APIKeysaga),
     fork(demoSaga),
     fork(getMapSaga),
+    fork(TopologySaga),
   ]);
 }
