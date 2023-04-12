@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 
 import java.util.Date;
+import java.util.List;
 
 @Document(collection = "users")
 @Data
@@ -21,6 +22,8 @@ public class UserEntity {
     @ArangoId // db document field: _id
     private String arangoId;
 
+    private String email;
+
     private String username;
 
     private String password;
@@ -29,6 +32,11 @@ public class UserEntity {
 
     private Date lastLoginInfo;
 
-    private RoleEntity roleId;
+    private List<RoleEnum> roles;
 
+    public UserEntity(String username, String email, String password) {
+        this.username = username;
+        this.email = email;
+        this.password = password;
+    }
 }

@@ -1,5 +1,6 @@
 package com.gsnms.server.dto;
 
+import com.gsnms.server.entity.RoleEnum;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -13,5 +14,5 @@ public class UserRequestDTO {
 
     private String password;
 
-    private String roleId;
+    private RoleEnum role;
 }

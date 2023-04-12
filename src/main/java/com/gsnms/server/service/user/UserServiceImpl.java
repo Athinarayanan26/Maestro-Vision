@@ -11,6 +11,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
+import java.util.Arrays;
+
 @Service
 public class UserServiceImpl implements UserService {
 
@@ -28,7 +30,7 @@ public class UserServiceImpl implements UserService {
         try {
             userEntity.setUsername(requestDTO.getUsername());
             userEntity.setPassword(requestDTO.getPassword()); // Need to add encryption
-            userEntity.setRoleId(getRoleById(requestDTO.getRoleId()));
+            userEntity.setRoles(Arrays.asList(requestDTO.getRole()));
             userRepository.save(userEntity);
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
