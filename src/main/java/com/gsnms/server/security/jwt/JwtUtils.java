@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 import java.util.Date;
 
 @Component
-public class JwtUtils {
+public class JwtUtils  {
   private static final Logger logger = LoggerFactory.getLogger(JwtUtils.class);
 
   @Value("${gsnms.app.jwtSecret}")
@@ -25,8 +25,8 @@ public class JwtUtils {
 
   public String generateTokenFromUsername(String username) {
     return Jwts.builder().setSubject(username).setIssuedAt(new Date())
-        .setExpiration(new Date((new Date()).getTime() + jwtExpirationMs)).signWith(SignatureAlgorithm.HS512, jwtSecret)
-        .compact();
+            .setExpiration(new Date((new Date()).getTime() + 60000)).signWith(SignatureAlgorithm.HS512, "gsnmsSecretKey")
+            .compact();
   }
 
   public String getUserNameFromJwtToken(String token) {
