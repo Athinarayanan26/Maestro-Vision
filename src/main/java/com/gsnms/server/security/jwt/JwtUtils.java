@@ -25,7 +25,7 @@ public class JwtUtils  {
 
   public String generateTokenFromUsername(String username) {
     return Jwts.builder().setSubject(username).setIssuedAt(new Date())
-            .setExpiration(new Date((new Date()).getTime() + 60000)).signWith(SignatureAlgorithm.HS512, "gsnmsSecretKey")
+            .setExpiration(new Date((new Date()).getTime() + jwtExpirationMs)).signWith(SignatureAlgorithm.HS512, jwtSecret)
             .compact();
   }
 
