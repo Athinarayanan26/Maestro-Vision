@@ -4,7 +4,7 @@ import React, { useCallback, useState, useRef, useEffect, } from 'react';
 import { useSelector, useDispatch } from "react-redux";
 
 // actions
-import { getMapConfigData,setMapConfigData, setMapData, setRuleData } from "../../store/DeviceManagement/action";
+import { getMapConfigData,setMapConfigData,getMapData, setMapData, setRuleData } from "../../store/DeviceManagement/action";
 
 import ReactFlow, {
   Background,
@@ -65,9 +65,9 @@ const DeviceManagentSetupFlow = (props) => {
   const draggedNodeId = useRef(null);
 
   const dispatch = useDispatch();
-  const { getMapData } = useSelector(state => ({
-    getMapData: state.DeviceMapData.getMapData,
-  }));
+  // const { getMapData } = useSelector(state => ({
+  //   getMapData: state.DeviceMapData.getMapData,
+  // }));
 
   // const { getMapData } = useSelector(state => ({
   //   demoData: state.Demo.demoData,
@@ -491,12 +491,13 @@ const dbEdges = [
   }, [nodes]);
 
   useEffect(() => {
-    console.log('testing...');
-    dispatch(getMapConfigData());
-    dispatch(setMapConfigData({
-      "deviceId": "172.1.26.127",
-      "mapData": "{\"172.1.26.127\":[{\"state\":\"sonic\"},{\"state\":\"sonic\"},{\"state\":\"sonic\"}]}"
-  }));
+  dispatch(getMapData())
+  //   console.log('testing...');
+  //   dispatch(getMapConfigData());
+  //   dispatch(setMapConfigData({
+  //     "deviceId": "172.1.26.127",
+  //     "mapData": "{\"172.1.26.127\":[{\"state\":\"sonic\"},{\"state\":\"sonic\"},{\"state\":\"sonic\"}]}"
+  // }));
   }, [dispatch]);
 
 
@@ -754,13 +755,13 @@ const configuringMap = (e) => {
   nodes.map(node => 
     {
       if (node.id.includes(connectingNodeId.current)) {
-        dispatch(setMapData( {
-                'mapName': e.name,
-                'mapId': e.id,
+        dispatch(setMapData(JSON.stringify({
+                // 'mapName': e.name,
+                // 'mapId': e.id,
                 'from': node.data.mappedPorts.from,
                 'to': node.data.mappedPorts.to,
-                'push-vlan':"20",
-              }
+                'push-vlan':e.pushvlan,
+              })
           ));
       }
       // console.log();

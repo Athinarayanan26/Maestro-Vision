@@ -9,7 +9,7 @@ const Gallery = () => {
 
   const [displayCategory, setCategory] = useState("All");
 
-  document.title = "Gallery | Velzon - React Admin & Dashboard Template";
+  document.title = "Gallery | Palc - React Admin & Dashboard Template";
 
   return (
     <React.Fragment>

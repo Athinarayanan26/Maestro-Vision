@@ -131,7 +131,7 @@ const Footer = () => {
               <div>
                 <p className="copy-rights mb-0">
                   {new Date().getFullYear()} ©
-                  Velzon - Themesbrand
+                 Palc - Themesbrand
                 </p>
               </div>
             </Col>

@@ -372,8 +372,8 @@ export const getMapConfigData = () => api.get(url.GET_MAP_CONFIG_DATA);
 export const setMapConfigData = mapdata => api.create(url.SET_MAP_DATA, mapdata);
 
 // Maps
-export const getMapData = () =>api.get();
-export const setMapData = mapdata => api.create(url.SET_MAP_DATA +'/'+ mapdata.mapId, mapdata);
+export const getMapData = () =>api.get(url.GET_MAP_DATA);
+export const setMapData = mapdata => api.create(url.SET_MAP_DATA, mapdata);
 export const putMapData = mapdata => api.put(url.SET_MAP_CONFIG_DATA, mapdata);
 export const deleteMapData = mapdata => api.delete(url.SET_MAP_CONFIG_DATA, mapdata);
 // Rules 

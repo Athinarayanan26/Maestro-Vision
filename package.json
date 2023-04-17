@@ -5,12 +5,19 @@
   "dependencies": {
     "@ckeditor/ckeditor5-build-classic": "^36.0.1",
     "@ckeditor/ckeditor5-react": "^5.1.0",
+    "@date-io/date-fns": "^2.16.0",
+    "@emotion/react": "^11.10.6",
+    "@emotion/styled": "^11.10.6",
     "@fullcalendar/bootstrap": "^6.1.4",
     "@fullcalendar/core": "^6.1.4",
     "@fullcalendar/daygrid": "^6.1.4",
     "@fullcalendar/interaction": "^6.1.4",
     "@fullcalendar/list": "^6.1.4",
     "@fullcalendar/react": "^6.1.4",
+    "@mui/icons-material": "^5.11.16",
+    "@mui/material": "^5.11.16",
+    "@mui/styled-engine-sc": "^5.11.11",
+    "@mui/styles": "^5.11.16",
     "@reduxjs/toolkit": "^1.9.3",
     "@simonwep/pickr": "^1.8.2",
     "@testing-library/jest-dom": "^5.16.5",
@@ -97,10 +104,11 @@
     "remixicon-react": "^1.0.0",
     "save": "^2.9.0",
     "simplebar-react": "^3.2.1",
-    "styled-components": "^5.3.6",
+    "styled-components": "^5.3.9",
     "swiper": "^9.0.5",
+    "tss-react": "^4.8.2",
     "web-vitals": "^3.1.1",
-    "yup": "^1.0.0"
+    "yup": "^1.1.1"
   },
   "scripts": {
     "start": "react-scripts start",
@@ -171,5 +179,6 @@
   },
   "devDependencies": {
     "babel-plugin-prismjs": "^2.1.0"
-  }
+  },
+  "proxy": "http://172.26.1.129:8080"
 }

@@ -1,9 +1,9 @@
 //REGISTER
-export const POST_FAKE_REGISTER = "/auth/signup";
+export const POST_FAKE_REGISTER = "/api/auth/signup";
 
 //LOGIN
-export const POST_FAKE_LOGIN = "/auth/signin";
-export const POST_FAKE_JWT_LOGIN = "/post-jwt-login";
+export const POST_FAKE_LOGIN = "/api/auth/signin"; //api/auth/signin
+export const POST_FAKE_JWT_LOGIN = "/api/auth/signin"; //post-jwt-login
 export const POST_FAKE_PASSWORD_FORGET = "/auth/forgot-password";
 export const POST_FAKE_JWT_PASSWORD_FORGET = "/jwt-forget-pwd";
 export const SOCIAL_LOGIN = "/social-login";
@@ -230,35 +230,37 @@ export const GET_API_KEY = "/api-key";
 export const ADD_MAPS_URL = "/maps/1";
 
 
-export const GET_DEMO_DATA = "http://127.0.0.1:8888/map";
+export const GET_DEMO_DATA = "http://127.0.0.1:8081/map";
 
-export const GET_MAP_CONFIG_DATA = "http://127.0.0.1:8888/map";
+export const GET_MAP_CONFIG_DATA = "http://127.0.0.1:8081/map";
 
-export const SET_MAP_CONFIG_DATA = "http://127.0.0.1:8888/map";
+export const SET_MAP_CONFIG_DATA = "http://127.0.0.1:8081/map";
 
 
 // Map
-export const GET_MAP_DATA = "http://127.0.0.1:8090/maps";
-export const SET_MAP_DATA = "http://172.26.1.129:8090/maps";
-export const UPDATE_MAP_DATA = "http://127.0.0.1:8090/maps/<map-id>";
-export const DELETE_MAP_DATA = "http://127.0.0.1:8090/maps/<map-id>";
+export const GET_MAP_DATA = "http://172.26.1.129:8080/maps/1000";
+export const SET_MAP_DATA = "http://172.26.1.129:8080/maps/1051";
+export const UPDATE_MAP_DATA = "http://172.26.1.129:8080/maps/<map-id>";
+export const DELETE_MAP_DATA = "http://172.26.1.129:8080/maps/<map-id>";
 // Rules
-export const GET_RULE_DATA = "http://127.0.0.1:8090/maps/<map-id>/rules";
-export const SET_RULE_DATA = "http://127.0.0.1:8090/rules/<map-id>/<rule-id>";
+export const GET_RULE_DATA = "http://172.26.1.129:8080/maps/<map-id>/rules";
+export const SET_RULE_DATA = "http://172.26.1.129:8080/rules/<map-id>/<rule-id>";
 export const UPDATE_RULE_DATA = "";
-export const DELETE_RULE_DATA = "http://127.0.0.1:8090/maps/<map-id>/rules/<rule-id>";
+export const DELETE_RULE_DATA = "http://172.26.1.129:8080/maps/<map-id>/rules/<rule-id>";
 // Port Channel
-export const GET_PORTCHANNEL_DATA = "http://127.0.0.1:8090/channelgroup";
-export const SET_PORTCHANNEL_DATA = "http://127.0.0.1:8090/channelgroup/<groupid>";
-export const UPDATE_PORTCHANNEL_DATA = "http://127.0.0.1:8090/channelgroup/<port-id>";
-export const DELETE_PORTCHANNEL_DATA = "http://127.0.0.1:8090/channelgroup/<port-id>";
+export const GET_PORTCHANNEL_DATA = "http://172.26.1.129:8080/channelgroup";
+export const SET_PORTCHANNEL_DATA = "http://172.26.1.129:8080/channelgroup/<groupid>";
+export const UPDATE_PORTCHANNEL_DATA = "http://172.26.1.129:8080/channelgroup/<port-id>";
+export const DELETE_PORTCHANNEL_DATA = "http://172.26.1.129:8080/channelgroup/<port-id>";
 // Interface counter
-export const GET_INTERFACE_COUNT = "http://127.0.0.1:8090/intfcounter";
+export const GET_INTERFACE_COUNT = "http://172.26.1.129:8080/intfcounter";
 // DPBSTAT
-export const GET_DPBSTAT = "http://127.0.0.1:8090/dpbstat";
+//export const GET_DPBSTAT = "http://127.0.0.1:8090/dpbstat";
 // TOPOLOGY VIEWER
 export const GET_NODES_DATA = "http://localhost:8081/device/nodes";
 export const GET_EDGES_DATA = "http://localhost:8081/device/links";
+export const GET_DPBSTAT = "http://172.26.1.129:8080/dpbstat";
+
 
 
 

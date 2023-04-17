@@ -9,7 +9,7 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 
 const CoverSignUp = () => {
-    document.title = "Cover SignUp | Velzon - React Admin & Dashboard Template";
+    document.title = "Cover SignUp | Palc - React Admin & Dashboard Template";
 
     const [passwordShow, setPasswordShow] = useState(false);
 
@@ -28,7 +28,7 @@ const CoverSignUp = () => {
                 .required("This field is required"),
         }),
         onSubmit: (values) => {
-            // console.log(values);
+             console.log(values);
         }
     });
     return (

@@ -4,6 +4,7 @@ import Button from 'react-bootstrap/Button';
 import Modal from 'react-bootstrap/Modal';
 import { Tabs, Tab } from 'react-bootstrap';
 import FilterPopup from '../DeviceManagement/Filter-Popup';
+import MapRulesconfig from './MapRulesconfig';
 
 export function Modals({ showModal, setShowModal, configuringMap, configuringRule }) {
     console.log(showModal);
@@ -42,6 +43,7 @@ export function Modals({ showModal, setShowModal, configuringMap, configuringRul
                         <Modal.Title>Dynamic Filter</Modal.Title>
                     </Modal.Header>
                     <Modal.Body>
+                        <MapRulesconfig/>
                         <Tabs
                             id="controlled-tab-example"
                             activeKey={key}

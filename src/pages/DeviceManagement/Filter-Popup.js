@@ -35,6 +35,7 @@ export default function FilterPopup({ sectionName, configuringMap, configuringRu
   });
 
   const onFormSubmit = () => {
+
     console.log(ruleForm);
   };
 
@@ -72,21 +73,22 @@ export default function FilterPopup({ sectionName, configuringMap, configuringRu
       return (
         <div>
           <Row className="g-2">
-            <Col md>
-              <FloatingLabel
-                controlId="floatingInput"
-                label="Name"
-                className="mb-3"
-              >
-                <Form.Control type="text" placeholder="name@example.com" onChange={(event) =>
-                          onMapGeneralInput(event.target.value, "name")
-                        }/>
-              </FloatingLabel>
-            </Col>
+            
             <Col md>
               <FloatingLabel label="ID">
                 <Form.Control type="text" placeholder="Password" onChange={(event) =>
                           onMapGeneralInput(event.target.value, "id")
+                        }/>
+              </FloatingLabel>
+            </Col>
+            <Col md>
+              <FloatingLabel
+                controlId="floatingInput"
+                label="Push Vlan"
+                className="mb-3"
+              >
+                <Form.Control type="number" placeholder="push-vlan" onChange={(event) =>
+                          onMapGeneralInput(event.target.value, "pushvlan")
                         }/>
               </FloatingLabel>
             </Col>
@@ -97,7 +99,7 @@ export default function FilterPopup({ sectionName, configuringMap, configuringRu
                 <Button variant="primary" size="lg" type="submit" onClick={() => configuringMap(mapGeneral)}>
                   Create
                 </Button>
-                <Button variant="danger" type="submit" hidden>
+                <Button variant="danger" hidden type="submit" onClick={()=> alert("On delete function")}>
                   Delete
                 </Button>
               </div>
@@ -250,7 +252,7 @@ export default function FilterPopup({ sectionName, configuringMap, configuringRu
                           />
                         </td>
                       </tr>
-                      <tr rowspan={4}>
+                      <tr rowSpan={4}>
                         <td>L3</td>
                         <td colSpan={3}>
                           <tr>
