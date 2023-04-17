@@ -22,8 +22,8 @@ function RightContext({context, setContext, xYPosistion, setXyPosistion, handleC
                         style={{ top: xYPosistion.y, left: xYPosistion.x, width:'10%' }}
                         className="rightClick"
                     >
-                        <div className="menuElement" onClick={() => handleClick(contextMenuOption)}>
-                            {contextMenuOption}
+                        <div className="menuElement" onClick={(event) => handleClick(event)}>
+                            {contextMenuOption.map(opt =>  <p key={opt}>{opt}</p>) }
                         </div>
                     </div>
                 )}

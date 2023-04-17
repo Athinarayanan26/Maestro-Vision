@@ -109,11 +109,21 @@
 }
 
 .react-flow .react-flow__handle {
-  width: -50px;
-  height: 14px;
+  width: 10px;
+  height: 25px;
   border-radius: 3px;
   background-color: #784be8;
-  /* pointer-events:visible; */
+  pointer-events: auto;
+  cursor:crosshair;
+  z-index: 1;
+}
+
+.react-flow .react-flow__handle-right {
+  right: -5px;
+}
+
+.react-flow .react-flow__handle-left {
+  left: -5px;
 }
 
 

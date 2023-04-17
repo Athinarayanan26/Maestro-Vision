@@ -590,7 +590,6 @@ const dbEdges = [
     if (node.id.startsWith('f') && (node.data.mappedPorts.from.length > 0 && node.data.mappedPorts.to.length > 0))
       setShowModal(true);
   });
-
   const onEdgeContextMenu = useCallback((event, edge) => {
     selectingEdgeId.current = edge.id;
     console.log(selectingEdgeId.current);
@@ -729,6 +728,8 @@ const dbEdges = [
 
   const onNodeDragStop = (event, node) => {
     console.log(node);
+   if (node.position.x > 250) {
+    console.log('Entering');
     setNodes(nds => {
       return nds.map((data, index) => {
         if (data.id === draggedNodeId.current.id && draggedNodeId.current.position.x === 50) {
@@ -741,6 +742,7 @@ const dbEdges = [
         return data
       })
     }, [setNodes])
+   }
   };
 
   const onSelectionChange = (nodes, edges) => console.log(nodes, edges);
