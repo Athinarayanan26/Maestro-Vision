@@ -106,8 +106,24 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public ResponseEntity<List<InterfaceEdgesResponseDTO>> getInterfaceEdges() {
         List<InterfaceEdgesResponseDTO> interfaceEdgesResponseDTOList = new ArrayList<>();
+        List<InterfaceEdgesResponseDTO> link2ResponseDTOList = new ArrayList<>();
         Iterable<InterfaceEdgeEntity> interfaceEdgeIterable = interfaceEdgeRepository.findAll();
         interfaceEdgeIterable.forEach(interfaceEdge -> interfaceEdgesResponseDTOList.add(new InterfaceEdgesResponseDTO(interfaceEdge)));
+
+        for (int i = 0; i < interfaceEdgesResponseDTOList.size(); i++) {
+            for (int j = i + 1; j < interfaceEdgesResponseDTOList.size(); j++) {
+                if (interfaceEdgesResponseDTOList.get(i).getFrom().equals(interfaceEdgesResponseDTOList.get(j).getTo()) && interfaceEdgesResponseDTOList.get(i).getTo().equals(interfaceEdgesResponseDTOList.get(j).getFrom()) && interfaceEdgesResponseDTOList.get(i).getFromLinkName().equals(interfaceEdgesResponseDTOList.get(j).getToLinkName()) && interfaceEdgesResponseDTOList.get(i).getToLinkName().equals(interfaceEdgesResponseDTOList.get(j).getFromLinkName())) {
+                    interfaceEdgesResponseDTOList.get(i).setArrows("from, to");
+                    link2ResponseDTOList.add(interfaceEdgesResponseDTOList.get(j));
+                } else {
+                    interfaceEdgesResponseDTOList.get(i).setArrows("from");
+                }
+            }
+        }
+        link2ResponseDTOList.forEach(response -> {
+            interfaceEdgesResponseDTOList.remove(response);
+        });
+
         return ResponseEntity.ok(interfaceEdgesResponseDTOList);
     }
 

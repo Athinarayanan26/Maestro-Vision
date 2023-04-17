@@ -10,9 +10,4 @@ import java.util.Optional;
 @Repository
 public interface InterfacesRepository extends ArangoRepository<InterfacesEntity, String> {
 
-    Optional<InterfacesEntity> findByDeviceId(String deviceId);
-
-    Optional<InterfacesEntity> findByNameAndDeviceId(String name, String deviceId);
-
-    List<InterfacesEntity> findByHostname(String deviceId);
 }

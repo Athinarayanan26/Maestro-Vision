@@ -23,7 +23,9 @@ public class InterfacesEntity {
     @ArangoId // db document field: _id
     private String arangoId;
 
-    private String name;
+    private String toLinkName;
+
+    private String fromLinkName;
 
     private String deviceId;
 
@@ -34,7 +36,7 @@ public class InterfacesEntity {
     private String status;
 
     @JsonIgnore
-    @Relations(edges = com.gsnms.server.entity.InterfaceEdgeEntity.class, lazy = true)
+    @Relations(edges = InterfaceEdgeEntity.class, lazy = true)
     private Collection<InterfacesEntity> interfaces;
 
 }
