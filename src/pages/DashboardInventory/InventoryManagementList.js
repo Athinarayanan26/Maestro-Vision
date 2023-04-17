@@ -59,6 +59,7 @@ const InventoryManagementList = () => {
     const fetchDevices = async () => {
         const response = await fetch('http://localhost:8081/device');
         const items = await response.json();
+        console.log("items", items);
         setDeviceList(items);
     };
 
@@ -105,8 +106,12 @@ const InventoryManagementList = () => {
                                                                 <input className="form-check-input" type="checkbox" id="checkAll" value="option" />
                                                             </div>
                                                         </th>
-                                                        <th className="sort" data-sort="device_ip">Device IP</th>
-                                                        <th className="sort" data-sort="os_version">OS Version</th>
+                                                        <th className="sort" data-sort="device_ip">Node Name</th>
+                                                        <th className="sort" data-sort="os_version">Vendor</th>
+                                                        <th className="sort" data-sort="os_version">OS</th>
+                                                        <th className="sort" data-sort="os_version">MAC Address</th>
+                                                        <th className="sort" data-sort="os_version">Model</th>
+                                                        <th className="sort" data-sort="os_version">Topology Name</th>
                                                         <th className="sort" data-sort="action">Action</th>
                                                     </tr>
                                                 </thead>
@@ -118,8 +123,12 @@ const InventoryManagementList = () => {
                                                                     <input className="form-check-input" type="checkbox" name="chk_child" value="option" />
                                                                 </div>
                                                             </th>
-                                                            <td>{item.deviceIp}</td>
+                                                            <td>{item.deviceId}</td>
                                                             <td>{item.osVersion}</td>
+                                                            <td>{item.osVersion}</td>
+                                                            <td>{item.osVersion}</td>
+                                                            <td>{item.osVersion}</td>
+                                                            <td>topo</td>
                                                             <td>
                                                                 <div className="d-flex gap-2">
                                                                     <div className="edit">

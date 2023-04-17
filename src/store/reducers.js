@@ -75,6 +75,8 @@ import Demo from "./demo/reducer";
 
 import DeviceMapData from './DeviceManagement/reducer'
 
+import TopologyViewerData from "./TopologyViewer/reducer";
+
 //API Key
 import APIKey from "./apikey/reducer";
 const rootReducer = combineReducers({
@@ -108,7 +110,8 @@ const rootReducer = combineReducers({
     APIKey,
     // NMS
     Demo,
-    DeviceMapData
+    DeviceMapData,
+    TopologyViewerData,
 });
 
 export default rootReducer;

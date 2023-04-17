@@ -391,3 +391,10 @@ export const getInterfacecountData = () =>api.get();
 
 // DPBSTAT
 export const getDPBSTATData = () =>api.get();
+
+
+// TOPOLOGY VIEWER
+export const getNodesData = () => {
+  console.log("Coming lwaw")
+  return api.get(url.GET_NODES_DATA)};
+export const getEdgesData = () => api.get(url.GET_EDGES_DATA);
