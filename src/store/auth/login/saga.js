@@ -17,6 +17,7 @@ const fireBaseBackend = getFirebaseBackend();
 function* loginUser({ payload: { user, history } }) {
   try {
     if (process.env.REACT_APP_DEFAULTAUTH === "firebase") {
+      console.log("** Flag 2")
       const response = yield call(
         fireBaseBackend.loginUser,
         user.email,
@@ -29,10 +30,12 @@ function* loginUser({ payload: { user, history } }) {
         yield put(apiError(response));
       }
     } else if (process.env.REACT_APP_DEFAULTAUTH === "jwt") {
+      console.log(user)
       const response = yield call(postJwtLogin, {
-        email: user.email,
+        username: user.email,
         password: user.password,
       });
+      console.log(response)
       sessionStorage.setItem("authUser", JSON.stringify(response));
       if (response) {
         yield put(loginSuccess(response));

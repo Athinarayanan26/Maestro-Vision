@@ -47,6 +47,7 @@ const Register = () => {
             })
         }),
         onSubmit: (values) => {
+            console.log(values)
             dispatch(registerUser(values));
         }
     });
@@ -72,7 +73,7 @@ const Register = () => {
 
     }, [dispatch, success, error, history]);
 
-    document.title = "Basic SignUp | Velzon - React Admin & Dashboard Template";
+    document.title = "Basic SignUp | Palc - React Admin & Dashboard Template";
 
     return (
         <React.Fragment>
@@ -87,7 +88,7 @@ const Register = () => {
                                             <img src={logoLight} alt="" height="20" />
                                         </Link>
                                     </div>
-                                    <p className="mt-3 fs-15 fw-medium">Premium Admin & Dashboard Template</p>
+                                    <p className="mt-3 fs-15 fw-medium">Regisger Dashboard </p>
                                 </div>
                             </Col>
                         </Row>
@@ -122,7 +123,7 @@ const Register = () => {
 
                                                 {error && error ? (
                                                     <Alert color="danger"><div>
-                                                        {/* {registrationError} */}
+                                                        {registrationError}
                                                         Email has been Register Before, Please Use Another Email Address... </div></Alert>
                                                 ) : null}
 

@@ -5,7 +5,12 @@ import { api } from "../config";
 axios.defaults.baseURL = api.API_URL;
 // content type
 axios.defaults.headers.post["Content-Type"] = "application/json";
-
+axios.defaults.headers.post["Accept"] = "*/*";
+axios.defaults.headers.post["maxBodyLength"] = Infinity;
+axios.defaults.headers.post["Access-Control-Expose-Headers"] = "*";
+axios.defaults.headers.post["Access-Control-Allow-Headers"] = "*/*";
+axios.defaults.headers.post["Accept-Encoding"] = "gzip, deflate, br";
+axios.defaults.headers.post["Access-Control-Request-Headers"] = "X-PINGOTHER, Content-Type";
 // content type
 const token = JSON.parse(sessionStorage.getItem("authUser")) ? JSON.parse(sessionStorage.getItem("authUser")).token : null;
 if (token)

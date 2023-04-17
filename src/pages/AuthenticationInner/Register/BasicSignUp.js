@@ -11,7 +11,7 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 
 const BasicSignUp = () => {
-    document.title = "Basic SignUp | Velzon - React Admin & Dashboard Template";
+    document.title = "Basic SignUp | Palc - React Admin & Dashboard Template";
 
     const [passwordShow, setPasswordShow] = useState(false);
 
@@ -30,7 +30,7 @@ const BasicSignUp = () => {
                 .required("This field is required"),
         }),
         onSubmit: (values) => {
-            // console.log(values);
+             console.log(values);
         }
     });
 
