@@ -7,6 +7,7 @@ import DashboardTopology from "../pages/DashboardTopology";
 import Invenory from "../pages/DashboardInventory";
 import PacketProker from "../pages/Routing/PacketProker";
 import Interface from "../pages/Routing/Interface";
+import User from "../pages/User";
 
 
 
@@ -65,6 +66,7 @@ const authProtectedRoutes = [
   { path: "/inventory", component:<Invenory/>},
   { path: "/routing/packetproker", component:<PacketProker/>},
   { path: "/routing/interface", component:<Interface/>},
+  { path: "/user", component:<User/>},
 
 
 

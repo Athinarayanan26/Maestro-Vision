@@ -150,28 +150,14 @@ const Navdata = () => {
         },        
         {
             id: "topology",
-            label: "Topology",
+            label: "Home",
             icon: "ri-dashboard-2-line",
-            link: "/#",
+            link: "/dashboard",
             stateVariables: isDashboard,
-            click: function (e) {
-                e.preventDefault();
-                setIsDashboard(!isDashboard);
-                setIscurrentState('Dashboard');
-                updateIconSidebar(e);
-            },
-            subItems: [
-                {
-                    id: "topologyviewer",
-                    label: "Topology",
-                    link: "/dashboard",
-                    parentId: "dashboard",
-                }
-            ],
         },        
         {
             id: "inventory",
-            label: "Inventory",
+            label: "Device Management",
             icon: "ri-dashboard-2-line",
             link: "/#",
             stateVariables: isInventory,
@@ -184,7 +170,7 @@ const Navdata = () => {
             subItems: [
                 {
                     id: "inventorylist",
-                    label: "Inventory List",
+                    label: "Device list",
                     link: "/inventory",
                     parentId: "dashboard",
                 }
@@ -216,7 +202,14 @@ const Navdata = () => {
                     parentId: "dashboard",
                 },
             ],
-        },
+        },              
+        {
+            id: "user",
+            label: "User",
+            icon: "ri-dashboard-2-line",
+            link: "/user",
+            stateVariables: isDashboard,
+        }, 
         // {
         //     id: "dashboard",
         //     label: "Dashboards",
