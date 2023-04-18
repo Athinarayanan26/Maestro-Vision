@@ -53,6 +53,6 @@ export * from "./apikey/action";
 //Demo
 export * from "./demo/action";
 //Device Management
-export * from "./DeviceManagement/action";
+export * from "./PacketProker/action";
 
 export * from "./TopologyViewer/action"

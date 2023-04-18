@@ -1,11 +1,11 @@
 import React, {Fragment,useCallback, useState, useRef, useEffect, } from 'react';
-import { useForm, Form } from '../Formfields/useForm'
-import Controls from '../Formfields/Controls'
-import MaterialUI from '../Formfields/MaterialUI'
-import {setMapData} from '../../store/DeviceManagement/action'
+import { useForm, Form } from '../../Formfields/useForm'
+import Controls from '../../Formfields/Controls'
+import MaterialUI from '../../Formfields/MaterialUI'
+import {setMapData} from '../../../store/PacketProker/action'
 //redux
 import { useSelector, useDispatch } from "react-redux";
-import { getMapConfigData,setMapConfigData, getMapData, setRuleData } from "../../store/DeviceManagement/action";
+import { getMapConfigData,setMapConfigData, getMapData, setRuleData } from "../../../store/PacketProker/action";
 
 
 const MapRulesconfig = (mappedData) => {

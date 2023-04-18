@@ -4,7 +4,7 @@ import React, { useCallback, useState, useRef, useEffect, } from 'react';
 import { useSelector, useDispatch } from "react-redux";
 
 // actions
-import { getMapConfigData,setMapConfigData,getMapData, setMapData, setRuleData } from "../../store/DeviceManagement/action";
+import { getMapConfigData,setMapConfigData,getMapData, setMapData, setRuleData } from "../../../store/PacketProker/action";
 
 import ReactFlow, {
   Background,
@@ -20,14 +20,14 @@ import ReactFlow, {
 
 
 import { Row } from 'react-bootstrap';
-import { Modals } from '../DeviceManagement/Modal';
-import RightContext from '../DeviceManagement/RightContext';
-import PortGroup from '../DeviceManagement/PortGroup';
+import { Modals } from '../PacketProker/Modal';
+import RightContext from '../PacketProker/RightContext';
+import PortGroup from '../PacketProker/PortGroup';
 import 'reactflow/dist/style.css';
-import '../DeviceManagement/style.css'
-import TextUpdaterNode from '../DeviceManagement/custom-node';
-import ParentChildGroupNode from '../DeviceManagement/ParentNode';
-import InterfaceJson from '../DeviceManagement/interfaces.json';
+import '../PacketProker/style.css'
+import TextUpdaterNode from '../PacketProker/custom-node';
+import ParentChildGroupNode from '../PacketProker/ParentNode';
+import InterfaceJson from '../PacketProker/interfaces.json';
 
 const initialNodes = [
   { id: 'Ethernet1', type: 'textUpdater', position: { x: 50, y: 50 }, data: { label: 'Ethernet 1', size: "10G SFP+" }, selectable: true },
@@ -815,7 +815,7 @@ const configuringRule = (e) => {
   )
 };
 
-export default function DeviceManagentSetup(props) {
+export default function PacketProkerSetup(props) {
   return (
     <ReactFlowProvider>
       <DeviceManagentSetupFlow />

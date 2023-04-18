@@ -3,7 +3,7 @@ import { connect, useDispatch, useSelector } from "react-redux";
 import Graph from "react-graph-vis";
 import "vis-network/styles/vis-network.css";
 import { getNodesData, getEdgesData } from "../../store/TopologyViewer/action";
-import RightContext from "../DeviceManagement/RightContext";
+import RightContext from "../Routing/PacketProker/RightContext";
 
 const Topologydata = ({ globalState }) => {
   const dispatch = useDispatch();

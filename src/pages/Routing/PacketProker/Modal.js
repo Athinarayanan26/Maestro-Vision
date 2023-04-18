@@ -1,9 +1,9 @@
 import React, { useRef, useEffect, useCallback, useState } from 'react';
-import "../DeviceManagement/App.css";
+import "../PacketProker/App.css";
 import Button from 'react-bootstrap/Button';
 import Modal from 'react-bootstrap/Modal';
 import { Tabs, Tab } from 'react-bootstrap';
-import FilterPopup from '../DeviceManagement/Filter-Popup';
+import FilterPopup from '../PacketProker/Filter-Popup';
 import MapRulesconfig from './MapRulesconfig';
 
 export function Modals({ showModal, setShowModal, configuringMap, configuringRule }) {

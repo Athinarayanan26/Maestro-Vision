@@ -192,23 +192,29 @@ const Navdata = () => {
         },,        
         {
             id: "devicemanagement",
-            label: "Device Management",
+            label: "Routing",
             icon: "ri-dashboard-2-line",
             link: "/#",
             stateVariables: isDeviceMgmt,
             click: function (e) {
                 e.preventDefault();
                 setIsDeviceMgmt(!isDeviceMgmt);
-                setIscurrentState('Device Management');
+                setIscurrentState('Routing');
                 updateIconSidebar(e);
             },
             subItems: [
                 {
-                    id: "devicemgmtsetup",
-                    label: "Device Setup",
-                    link: "/devicemanagement",
+                    id: "packetproker",
+                    label: "Packet broker",
+                    link: "/routing/packetproker",
                     parentId: "dashboard",
-                }
+                },
+                {
+                    id: "interface",
+                    label: "Interface",
+                    link: "/routing/interface",
+                    parentId: "dashboard",
+                },
             ],
         },
         // {
