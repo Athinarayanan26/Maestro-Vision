@@ -728,8 +728,7 @@ const dbEdges = [
   };
 
   const onNodeDragStop = (event, node) => {
-    console.log(node);
-   if (node.position.x > 250) {
+   if (node.position.x > 900) {
     console.log('Entering');
     setNodes(nds => {
       return nds.map((data, index) => {
@@ -739,6 +738,16 @@ const dbEdges = [
             console.log(nds[i]);
             nds[i].position.y = nds[i].position.y - 100
           }
+        }
+        return data
+      })
+    }, [setNodes])
+   } else {
+    console.log(draggedNodeId.current, node);
+    setNodes(nds => {
+      return nds.map((data, index) => {
+        if (data.id === draggedNodeId.current.id && draggedNodeId.current.position.x === 50) {
+          data.position = draggedNodeId.current.position
         }
         return data
       })
