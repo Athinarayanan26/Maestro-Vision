@@ -1,4 +1,5 @@
 import React, { Fragment, useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { connect, useDispatch, useSelector } from "react-redux";
 import Graph from "react-graph-vis";
 import "vis-network/styles/vis-network.css";
@@ -6,6 +7,7 @@ import { getNodesData, getEdgesData } from "../../store/TopologyViewer/action";
 import RightContext from "../Routing/PacketProker/RightContext";
 
 const Topologydata = ({ globalState }) => {
+  const history = useNavigate();
   const dispatch = useDispatch();
   const [node, setNode] = useState([]);
   const [open, setOpen] = useState(false);
@@ -200,7 +202,12 @@ const Topologydata = ({ globalState }) => {
         size: 30,
 
         vendorName: "SONIC",
-        title: "149 checking",
+        title: `172.26.1.149
+        - SONIC
+        - Learn CSS
+        - Learn JavaScript
+        Use freeCodeCamp to learn all the above and much, much more !
+        `,
       },
 
       {
@@ -338,7 +345,7 @@ const Topologydata = ({ globalState }) => {
         _id: "links/172.26.1.181",
 
         _key: "172.26.1.181",
-        title: "checking....",
+        title: "nodes/172.26.1.129 | nodes/172.26.1.181",
       },
 
       {
@@ -876,6 +883,7 @@ const Topologydata = ({ globalState }) => {
   const handleClick = (n) => {
     console.log(n.target.textContent);
     setContext(false);
+    history("/devicemanagement");
   };
 
   return (
