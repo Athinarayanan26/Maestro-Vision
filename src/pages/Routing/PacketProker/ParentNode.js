@@ -15,10 +15,38 @@ function ParentChildGroupNode({ data, position, isConnectable }) {
     }, []);
 
     return (
-
-        <div className="w-100 custom-node-background">
-            <h2>{data.label}</h2>
+<>
+      <Handle
+        type="target"
+        position={Position.Left}
+        isConnectable={isConnectable}
+      />
+      <Handle
+        type="source"
+        position={Position.Right}
+        isConnectable={isConnectable}
+      />
+      <div className="border border-dark w-100 rounded custom-node-background d-flex justify-content-around p-3">
+        <div className="row">
+          {/* <div className="col d-flex flex-column justify-content-around">
+            <FaFlag />
+            <FaServer />
+          </div> */}
+          {/* <div className="col d-flex align-items-center">
+            <span htmlFor="text">{data.label}</span>
+          </div> */}
+          <div className="col d-flex align-items-center flex-column justify-content-start">
+            <BsCheckCircle />
+            <span htmlFor="text">{data.label}</span>
+            <img src={newtworkTap} width={90} height={50} />
+          </div>
+          {/* <div className="col d-flex flex-column align-items-center">
+            <CgArrowLongRightL />
+            {data.size}
+          </div> */}
         </div>
+      </div>
+    </>
     );
 }
 
