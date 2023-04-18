@@ -28,10 +28,9 @@ function RightContext({
             left: `${xYPosistion.x - 200}px`,
             minWidth: "10%",
           }}
-          onClick={(event) => handleClick(event)}
         >
           {contextMenuOption.map((opt) => (
-            <Dropdown.Item key={opt} className="fw-bold fs-6">
+            <Dropdown.Item key={opt} onClick={(event) => handleClick(event)} className="fw-bold fs-6">
               <GoChevronRight />
               {opt}
             </Dropdown.Item>
