@@ -71,7 +71,7 @@ useEffect(() => {
     });
 });
 
-document.title = "Listjs | Velzon - React Admin & Dashboard Template";
+document.title = "Palc | User Management";
 
 return (
     <React.Fragment>
@@ -131,7 +131,7 @@ return (
                                                     <td className="name">Mary Cousar</td>
                                                     <td className="email">marycousar@palcnetworks.com</td>
                                                     <td className="password">580-464-4694</td>
-                                                    <td className="phone">06 Apr, 2021</td>
+                                                    <td className="phone">9876543210</td>
                                                     <td className="role"><span className="badge badge-soft-success text-uppercase">Admin</span></td>
                                                     <td>
                                                         <div className="d-flex gap-2">
@@ -155,7 +155,7 @@ return (
                                                     <td className="name">Jeff Taylor</td>
                                                     <td className="email">jefftaylor@palcnetworks.com</td>
                                                     <td className="password">863-577-5537</td>
-                                                    <td className="phone">15 Feb, 2021</td>
+                                                    <td className="phone">9876543210</td>
                                                     <td className="role"><span className="badge badge-soft-success text-uppercase">Admin</span></td>
                                                     <td>
                                                         <div className="d-flex gap-2">
@@ -179,7 +179,7 @@ return (
                                                     <td className="name">Robert McMahon</td>
                                                     <td className="email">robertmcmahon@palcnetworks.com</td>
                                                     <td className="password">786-253-9927</td>
-                                                    <td className="phone">12 Jan, 2021</td>
+                                                    <td className="phone">9876543210</td>
                                                     <td className="role"><span className="badge badge-soft-success text-uppercase">Admin</span></td>
                                                     <td>
                                                         <div className="d-flex gap-2">
@@ -203,7 +203,7 @@ return (
                                                     <td className="name">Michael Morris</td>
                                                     <td className="email">michaelmorris@palcnetworks.com</td>
                                                     <td className="password">805-447-8398</td>
-                                                    <td className="phone">19 May, 2021</td>
+                                                    <td className="phone">9876543210</td>
                                                     <td className="role"><span className="badge badge-soft-danger text-uppercase">User</span></td>
                                                     <td>
                                                         <div className="d-flex gap-2">
@@ -227,7 +227,7 @@ return (
                                                     <td className="name">Kevin Dawson</td>
                                                     <td className="email">kevindawson@palcnetworks.com</td>
                                                     <td className="password">213-741-4294</td>
-                                                    <td className="phone">14 Apr, 2021</td>
+                                                    <td className="phone">9876543210</td>
                                                     <td className="role"><span className="badge badge-soft-success text-uppercase">Admin</span></td>
                                                     <td>
                                                         <div className="d-flex gap-2">
@@ -443,7 +443,7 @@ return (
 
         {/* Add Modal */}
         <Modal isOpen={modal_list} toggle={() => { tog_list(); }} centered >
-            <ModalHeader className="bg-light p-3" toggle={() => { tog_list(); }}> Add Customer </ModalHeader>
+            <ModalHeader className="bg-light p-3" toggle={() => { tog_list(); }}> Add User </ModalHeader>
             <form className="tablelist-form">
                 <ModalBody>
                     <div className="mb-3" id="modal-id" style={{ display: "none" }}>
@@ -452,7 +452,7 @@ return (
                     </div>
 
                     <div className="mb-3">
-                        <label htmlFor="customername-field" className="form-label">Customer Name</label>
+                        <label htmlFor="customername-field" className="form-label">User Name</label>
                         <input type="text" id="customername-field" className="form-control" placeholder="Enter Name" required />
                     </div>
 
@@ -462,34 +462,27 @@ return (
                     </div>
 
                     <div className="mb-3">
-                        <label htmlFor="phone-field" className="form-label">Phone</label>
-                        <input type="text" id="phone-field" className="form-control" placeholder="Enter Phone no." required />
+                        <label htmlFor="phone-field" className="form-label">Password</label>
+                        <input type="text" id="phone-field" className="form-control" placeholder="Enter Password." required />
                     </div>
 
                     <div className="mb-3">
-                        <label htmlFor="date-field" className="form-label">Joining Date</label>
-                        <Flatpickr
-                            className="form-control"
-                            options={{
-                                dateFormat: "d M, Y"
-                            }}
-                            placeholder="Select Date"
-                        />
+                        <label htmlFor="phone-field" className="form-label">Phone</label>
+                        <input type="text" id="phone-field" className="form-control" placeholder="Enter Phone no." required />
                     </div>
-
                     <div>
-                        <label htmlFor="status-field" className="form-label">Status</label>
+                        <label htmlFor="status-field" className="form-label">Role</label>
                         <select className="form-control" data-trigger name="status-field" id="status-field" required>
-                            <option value="">Status</option>
-                            <option value="Active">Active</option>
-                            <option value="Block">Block</option>
+                            <option value="">Select Role</option>
+                            <option value="Active">Admin</option>
+                            <option value="Block">User</option>
                         </select>
                     </div>
                 </ModalBody>
                 <ModalFooter>
                     <div className="hstack gap-2 justify-content-end">
                         <button type="button" className="btn btn-light" onClick={() => setmodal_list(false)}>Close</button>
-                        <button type="submit" className="btn btn-success" id="add-btn">Add Customer</button>
+                        <button type="submit" className="btn btn-success" id="add-btn">Add New User</button>
                         {/* <button type="button" className="btn btn-success" id="edit-btn">Update</button> */}
                     </div>
                 </ModalFooter>
