@@ -69,11 +69,11 @@ import Todos from "./todos/reducer"
 import Jobs from "./job/reducer";
 
 // Device Management
-import {addMapsReducers,DashboardManagement} from './DeviceManagement/reducer'
+import {addMapsReducers,DashboardManagement} from './PacketProker/reducer'
 
 import Demo from "./demo/reducer";
 
-import DeviceMapData from './DeviceManagement/reducer'
+import DeviceMapData from './PacketProker/reducer'
 
 import TopologyViewerData from "./TopologyViewer/reducer";
 

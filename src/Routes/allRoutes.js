@@ -5,7 +5,8 @@ import { Navigate } from "react-router-dom";
 
 import DashboardTopology from "../pages/DashboardTopology";
 import Invenory from "../pages/DashboardInventory";
-import DeviceManagement from "../pages/DeviceManagement";
+import PacketProker from "../pages/Routing/PacketProker";
+import Interface from "../pages/Routing/Interface";
 
 
 
@@ -62,7 +63,8 @@ const authProtectedRoutes = [
   { path: "/dashboard", component: <DashboardTopology /> },
   { path: "/index", component:<DashboardTopology/>},
   { path: "/inventory", component:<Invenory/>},
-  { path: "/devicemanagement", component:<DeviceManagement/>},
+  { path: "/routing/packetproker", component:<PacketProker/>},
+  { path: "/routing/interface", component:<Interface/>},
 
 
 

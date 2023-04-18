@@ -29,22 +29,30 @@ const Register = () => {
         enableReinitialize: true,
 
         initialValues: {
-            email: '',
-            first_name: '',
-            password: '',
-            confirm_password: ''
+            // email: '',
+            // first_name: '',
+            // password: '',
+            // confirm_password: ''
+            username:'',
+            email:'',
+            password:'',
+            role:''
         },
-        validationSchema: Yup.object({
+        validationSchema: Yup.object({            
+            username: Yup.string().required("Please Enter Your User name"),
             email: Yup.string().required("Please Enter Your Email"),
-            first_name: Yup.string().required("Please Enter Your Username"),
             password: Yup.string().required("Please Enter Your Password"),
-            confirm_password: Yup.string().when("password", {
-                is: val => (val && val.length > 0 ? true : false),
-                then: Yup.string().oneOf(
-                    [Yup.ref("password")],
-                    "Confirm Password Isn't Match"
-                )
-            })
+            role: Yup.string().required("Please Select Your Role"),
+            // email: Yup.string().required("Please Enter Your Email"),
+            // first_name: Yup.string().required("Please Enter Your Username"),
+            // password: Yup.string().required("Please Enter Your Password"),
+            // confirm_password: Yup.string().when("password", {
+            //     is: val => (val && val.length > 0 ? true : false),
+            //     then: Yup.string().oneOf(
+            //         [Yup.ref("password")],
+            //         "Confirm Password Isn't Match"
+            //     )
+            // })
         }),
         onSubmit: (values) => {
             console.log(values)
@@ -100,7 +108,7 @@ const Register = () => {
                                     <CardBody className="p-4">
                                         <div className="text-center mt-2">
                                             <h5 className="text-primary">Create New Account</h5>
-                                            <p className="text-muted">Get your free velzon account now</p>
+                                            <p className="text-muted">Get your free Packet Proker account now</p>
                                         </div>
                                         <div className="p-2 mt-4">
                                             <Form
@@ -150,18 +158,18 @@ const Register = () => {
                                                 <div className="mb-3">
                                                     <Label htmlFor="username" className="form-label">Username <span className="text-danger">*</span></Label>
                                                     <Input
-                                                        name="first_name"
+                                                        name="username"
                                                         type="text"
                                                         placeholder="Enter username"
                                                         onChange={validation.handleChange}
                                                         onBlur={validation.handleBlur}
-                                                        value={validation.values.first_name || ""}
+                                                        value={validation.values.username || ""}
                                                         invalid={
-                                                            validation.touched.first_name && validation.errors.first_name ? true : false
+                                                            validation.touched.username && validation.errors.username ? true : false
                                                         }
                                                     />
-                                                    {validation.touched.first_name && validation.errors.first_name ? (
-                                                        <FormFeedback type="invalid"><div>{validation.errors.first_name}</div></FormFeedback>
+                                                    {validation.touched.username && validation.errors.username ? (
+                                                        <FormFeedback type="invalid"><div>{validation.errors.username}</div></FormFeedback>
                                                     ) : null}
 
                                                 </div>
@@ -185,7 +193,7 @@ const Register = () => {
 
                                                 </div>
 
-                                                <div className="mb-2">
+                                                {/* <div className="mb-3">
                                                     <Label htmlFor="confirmPassword" className="form-label">Confirm Password <span className="text-danger">*</span></Label>
                                                     <Input
                                                         name="confirm_password"
@@ -202,10 +210,25 @@ const Register = () => {
                                                         <FormFeedback type="invalid"><div>{validation.errors.confirm_password}</div></FormFeedback>
                                                     ) : null}
 
+                                                </div> */}
+
+                                                <div className="mb-2">
+                                                    <Label htmlFor="Role" className="form-label">Select Role <span className="text-danger">*</span></Label>
+                                                    <select name="role" className="form-select" id="t-status" data-choices data-choices-search-false aria-label="Default select example"
+                                                    onChange={validation.handleChange}
+                                                    onBlur={validation.handleBlur}
+                                                    value={validation.values.role || ""}>
+                                                        <option value>Select Role</option>
+                                                        <option defaultValue="admin">Admin</option>
+                                                        <option value="user">User</option>
+                                                    </select>
+                                                    {validation.touched.role && validation.errors.role ? (
+                                                        <FormFeedback type="invalid"><div>{validation.errors.role}</div></FormFeedback>
+                                                    ) : null}
                                                 </div>
 
                                                 <div className="mb-4">
-                                                    <p className="mb-0 fs-12 text-muted fst-italic">By registering you agree to the Velzon
+                                                    <p className="mb-0 fs-12 text-muted fst-italic">By registering you agree to the Packet Proker &nbsp;
                                                         <Link to="#" className="text-primary text-decoration-underline fst-normal fw-medium">Terms of Use</Link></p>
                                                 </div>
 
@@ -213,7 +236,7 @@ const Register = () => {
                                                     <button className="btn btn-success w-100" type="submit">Sign Up</button>
                                                 </div>
 
-                                                <div className="mt-4 text-center">
+                                                {/* <div className="mt-4 text-center">
                                                     <div className="signin-other-title">
                                                         <h5 className="fs-13 mb-4 title text-muted">Create account with</h5>
                                                     </div>
@@ -224,7 +247,7 @@ const Register = () => {
                                                         <button type="button" className="btn btn-dark btn-icon waves-effect waves-light"><i className="ri-github-fill fs-16"></i></button>{" "}
                                                         <button type="button" className="btn btn-info btn-icon waves-effect waves-light"><i className="ri-twitter-fill fs-16"></i></button>
                                                     </div>
-                                                </div>
+                                                </div> */}
                                             </Form>
                                         </div>
                                     </CardBody>

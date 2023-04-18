@@ -66,7 +66,7 @@ import APIKeysaga from "./apikey/saga";
 import demoSaga from "./demo/saga";
 
 // Device Management
-import getMapSaga from "./DeviceManagement/saga"
+import getMapSaga from "./PacketProker/saga"
 import TopologySaga from "./TopologyViewer/saga"
 
 export default function* rootSaga() {

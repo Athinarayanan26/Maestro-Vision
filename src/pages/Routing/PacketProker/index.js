@@ -1,9 +1,9 @@
 import React, { useState } from "react";
 import { Col, Container, Row } from "reactstrap";
-import DeviceManagementSetup from "../DeviceManagement/DeviceManagementSetup";
-import BreadCrumb from "../../Components/Common/BreadCrumb";
+import PacketProkerSetup from "../PacketProker/PacketProkerSetup";
+import BreadCrumb from "../../../Components/Common/BreadCrumb";
 
-const DeviceManagement = (props) => {
+const PacketProker = (props) => {
     document.title ="PALC | Topology Viewer";
 
     const [rightColumn, setRightColumn] = useState(true);
@@ -21,7 +21,7 @@ const DeviceManagement = (props) => {
                 <div className="h-100">
                   <Row>
                     <Col xl={12}>
-                      <DeviceManagementSetup/>
+                      <PacketProkerSetup/>
                     </Col>
                   </Row>
                 </div>
@@ -33,4 +33,4 @@ const DeviceManagement = (props) => {
     )
   };
   
-export default DeviceManagement;
+export default PacketProker;

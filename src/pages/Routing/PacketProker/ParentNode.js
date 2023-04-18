@@ -3,8 +3,8 @@ import { Handle, Position } from 'reactflow';
 import { FaFlag, FaServer } from 'react-icons/fa';
 import { BsCheckCircle } from "react-icons/bs";
 import { CgArrowLongRightL } from "react-icons/cg";
-import "../DeviceManagement/App.css";
-import newtworkTap from '../../assets/images/nw-taps.png'
+import "../PacketProker/App.css";
+import newtworkTap from '../../../assets/images/nw-taps.png'
 
 const handleStyle = { left: 10 };
 
