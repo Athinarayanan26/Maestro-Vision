@@ -1,4 +1,4 @@
-import React, { Fragment, useState, useEffect } from "react";
+import React, { Fragment, useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { connect, useDispatch, useSelector } from "react-redux";
 import Graph from "react-graph-vis";
@@ -9,6 +9,7 @@ import RightContext from "../Routing/PacketProker/RightContext";
 const Topologydata = ({ globalState }) => {
   const history = useNavigate();
   const dispatch = useDispatch();
+  const selectedNodeId = useRef(null);
   const [node, setNode] = useState([]);
   const [open, setOpen] = useState(false);
   const [contextMenuOption, setContextMenuOption] = useState([]);
@@ -130,6 +131,9 @@ const Topologydata = ({ globalState }) => {
   var selectedNode = {};
   const event = {
     click: function (event) {
+      if (!this.getNodeAt(event.pointer.DOM)) {
+        setContext(false);
+      }
       console.log("Testing", event);
       // var { nodes, edges } = event;
 
@@ -149,16 +153,20 @@ const Topologydata = ({ globalState }) => {
 
       //setNode(nodeid[1])
     },
-    oncontext: (event) => {
-      console.log(event);
+    oncontext: function (event) {
       event.event.preventDefault();
       const positionChange = {
         x: event.event.pageX,
         y: event.event.pageY,
       };
-      setXyPosistion(positionChange);
-      setContext(true);
-      setContextMenuOption(["Configure Interface", "Configure DPB"]);
+      selectedNodeId.current = this.getNodeAt(event.pointer.DOM);
+      if (this.getNodeAt(event.pointer.DOM)) {
+        setXyPosistion(positionChange);
+        setContext(true);
+        setContextMenuOption(["Configure Interface", "Configure DPB"]);
+      } else {
+        setContext(false);
+      }
     },
   };
   var vertices = [];
@@ -862,7 +870,6 @@ const Topologydata = ({ globalState }) => {
     ],
   };
 
-  console.log("Initial Links Array", graph1.edges, graph1.edges.length);
   let draftEdges = [];
   graph1.edges.forEach((edge) => {
     let identity = `${edge._id}${edge._key}${edge.to.split(".").reverse()[0]}${
@@ -878,12 +885,13 @@ const Topologydata = ({ globalState }) => {
     }
   });
   graph1.edges = draftEdges;
-  console.log("Processed Links Array", graph1.edges, graph1.edges.length);
 
   const handleClick = (n) => {
     console.log(n.target.textContent);
     setContext(false);
-    history("/devicemanagement");
+    console.log(selectedNodeId.current);
+    history("/routing/packetproker");
+    // history("/routing/packetproker" + selectedNodeId.current);
   };
 
   return (
