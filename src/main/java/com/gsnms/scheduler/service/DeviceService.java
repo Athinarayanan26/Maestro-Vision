@@ -1,6 +1,6 @@
 package com.gsnms.scheduler.service;
 
-import com.gsnms.scheduler.model.Device;
+import com.gsnms.scheduler.model.Devices;
 import com.gsnms.scheduler.model.InterfaceEdge;
 import com.gsnms.scheduler.model.Interfaces;
 import com.gsnms.scheduler.repository.DeviceRepository;
@@ -35,7 +35,7 @@ public class DeviceService {
     private static final Logger LOGGER = LoggerFactory.getLogger(DeviceService.class);
 
     @Async
-    public void updateSonicDevice(Device device) {
+    public void updateSonicDevice(Devices device) {
         try {
 
             JSONObject jsonObject = new JSONObject("{\n" +
@@ -966,10 +966,12 @@ public class DeviceService {
                     "        }\n" +
                     "    }\n" +
                     "}");
-            //Object interfaceList = restTemplate.getForObject("https://" + device.getDeviceId() + "/restconf/data/openconfig-interfaces:interfaces",
-             //       Object.class);
-            // String lldpStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/NMS/lldp",
-            //         String.class);
+            Object interfaceList = restTemplate.getForObject("https://" + device.getDeviceId() + "/restconf/data/openconfig-interfaces:interfaces",
+                    Object.class);
+          //   String lldpStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/NMS/lldp",
+           //         String.class);
+
+          //  JSONArray lldpList = new JSONObject(lldpStr).getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
 
             JSONArray lldpList = jsonObject.getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
 
@@ -979,21 +981,20 @@ public class DeviceService {
 //            System.out.println(lldpList.similar(device.getLldp()));
 
           //  if (device != null && !device.getInterfaces().equals(lldpList) || !lldpList.similar(device.getLldp())) {
-                device.setInterfaces(lldpList.toList());
-                device.setLldp(lldpList.toList());
+                device.setInterfaces(interfaceList);
+                device.setLldp(jsonObject.toMap());
                 deviceRepository.save(device);
                 LOGGER.info("Updated device: " + device.getDeviceId());
 
-                if (!lldpList.similar(device.getLldp())) {
-                    updateInterfaces(lldpList, device);
-                }
+                updateInterfaces(lldpList, device);
+
          //   }
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
     }
 
-    private void updateInterfaces(JSONArray interfaces, Device device) {
+    private void updateInterfaces(JSONArray interfaces, Devices device) {
         List<Interfaces> interfacesList = new ArrayList<>();
         List<InterfaceEdge> interfaceEdgeList = new ArrayList<>();
         Interfaces interfaceFrom;
@@ -1001,7 +1002,8 @@ public class DeviceService {
 
         Optional<Interfaces> interfacesOptional = interfacesRepository.findByDeviceId(deviceId);
         interfaceFrom = interfacesOptional.orElseGet(Interfaces::new);
-        interfaceFrom.setName(deviceId);
+        interfaceFrom.setFromLinkName(deviceId);
+        interfaceFrom.setToLinkName(deviceId);
         interfaceFrom.setDeviceId(deviceId);
         interfaceFrom.setDirection("from");
         interfaceFrom.setHostname(deviceId);
@@ -1025,10 +1027,11 @@ public class DeviceService {
 
                 if (!state.isEmpty()) {
 
-                    Optional<Interfaces> interfaceOptional = interfacesRepository.findByNameAndDeviceId(state.get("port-description").toString(), state.get("management-address").toString());
+                    Optional<Interfaces> interfaceOptional = interfacesRepository.findByFromLinkNameAndToLinkNameAndDeviceId(interfaces.getJSONObject(i).getString("name"), state.get("port-description").toString(), state.get("management-address").toString());
                     interfaceEntity = interfaceOptional.orElseGet(Interfaces::new);
 
-                    interfaceEntity.setName(state.get("port-description").toString());
+                    interfaceEntity.setFromLinkName(interfaces.getJSONObject(i).getString("name"));
+                    interfaceEntity.setToLinkName(state.get("port-description").toString());
                     interfaceEntity.setDeviceId(state.get("management-address").toString());
                     interfaceEntity.setDirection("to");
                     interfaceEntity.setHostname(deviceId);

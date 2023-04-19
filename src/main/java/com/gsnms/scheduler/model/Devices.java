@@ -11,9 +11,9 @@ import org.springframework.data.annotation.Id;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class Device {
+public class Devices {
 
-    @Id // db document field: _key
+    @Id
     private String id;
 
     @ArangoId // db document field: _id
@@ -21,9 +21,16 @@ public class Device {
 
     private String deviceId;
 
+    private String previousOsVersion;
+
     private String osVersion;
+
+    private String username;
+
+    private String password;
 
     private Object interfaces;
 
     private Object lldp;
+
 }

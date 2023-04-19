@@ -12,7 +12,7 @@ public interface InterfacesRepository extends ArangoRepository<Interfaces, Strin
 
     Optional<Interfaces> findByDeviceId(String deviceId);
 
-    Optional<Interfaces> findByNameAndDeviceId(String name, String deviceId);
-
     List<Interfaces> findByHostname(String deviceId);
+
+    Optional<Interfaces> findByFromLinkNameAndToLinkNameAndDeviceId(String name, String toString, String toString1);
 }

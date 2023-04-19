@@ -12,6 +12,10 @@ repositories {
 	mavenCentral()
 	maven { url 'https://repo.spring.io/milestone' }
 	maven { url 'https://repo.spring.io/snapshot' }
+	mavenLocal()
+	maven {
+		url "https://repo.opennms.org/maven2/"
+	}
 }
 
 dependencies {
@@ -23,6 +27,7 @@ dependencies {
 	annotationProcessor 'org.projectlombok:lombok'
 	implementation 'org.apache.httpcomponents:httpclient:4.5'
 	implementation 'org.json:json:20230227'
+	compileOnly  group: 'net.juniper.netconf', name: 'netconf-java', version: '2.1.1.7'
 }
 
 tasks.named('test') {

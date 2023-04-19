@@ -23,7 +23,9 @@ public class Interfaces {
     @ArangoId // db document field: _id
     private String arangoId;
 
-    private String name;
+    private String toLinkName;
+
+    private String fromLinkName;
 
     private String deviceId;
 

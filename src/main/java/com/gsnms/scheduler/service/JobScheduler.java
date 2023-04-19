@@ -1,6 +1,6 @@
 package com.gsnms.scheduler.service;
 
-import com.gsnms.scheduler.model.Device;
+import com.gsnms.scheduler.model.Devices;
 import com.gsnms.scheduler.repository.DeviceRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.TaskScheduler;
@@ -21,14 +21,21 @@ public class JobScheduler {
     @Autowired
     private DeviceService deviceService;
 
+    @Autowired
+    private OcnosDeviceService ocnosDeviceService;
+
     public void scheduleJob(String cronExpression) {
         Runnable job = () -> {
-            Iterable<Device> deviceList = deviceRepository.findAll();
+            Iterable<Devices> deviceList = deviceRepository.findAll();
 
             if(((Collection<?>)deviceList).size() > 0) {
                 deviceList.forEach(device -> {
-                    if (device.getDeviceId() != null && device.getOsVersion().equalsIgnoreCase("sonic"))
-                        deviceService.updateSonicDevice(device);
+                    if (device.getDeviceId() != null) {
+                        if(device.getOsVersion().equalsIgnoreCase("sonic"))
+                            deviceService.updateSonicDevice(device);
+                        else if (device.getOsVersion().equalsIgnoreCase("ocnos"))
+                            ocnosDeviceService.updateOcnosDevice(device);
+                    }
                 });
             }
         };
