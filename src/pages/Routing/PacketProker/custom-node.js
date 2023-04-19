@@ -1,5 +1,5 @@
 import { useCallback } from "react";
-import { Handle, Position } from "reactflow";
+import { Handle, Position, NodeToolbar } from "reactflow";
 import { FaFlag, FaServer } from "react-icons/fa";
 import { BsCheckCircle } from "react-icons/bs";
 import { CgArrowLongRightL } from "react-icons/cg";
@@ -25,24 +25,23 @@ function TextUpdaterNode({ data, isConnectable }) {
         position={Position.Right}
         isConnectable={isConnectable}
       />
-      <div className="border border-dark w-100 rounded-circle custom-node-background d-flex justify-content-around p-3">
+      <div className="container border border-dark w-100 rounded-3 custom-node-background d-flex justify-content-between p-2">
         <div className="row">
-          {/* <div className="col d-flex flex-column justify-content-around">
+          <div className="col d-flex flex-column justify-content-around">
             <FaFlag />
             <FaServer />
-          </div> */}
-          {/* <div className="col d-flex align-items-center">
+          </div>
+          <div className="col d-flex align-items-center">
             <span htmlFor="text">{data.label}</span>
-          </div> */}
-          <div className="col d-flex align-items-center flex-column justify-content-start">
+          </div>
+          <div className="col d-flex align-items-center flex-column justify-content-between">
             <BsCheckCircle />
-            <span htmlFor="text">{data.label}</span>
             <img src={newtworkTap} width={90} height={50} />
           </div>
-          {/* <div className="col d-flex flex-column align-items-center">
+          <div className="col d-flex flex-column align-items-center">
             <CgArrowLongRightL />
             {data.size}
-          </div> */}
+          </div>
         </div>
       </div>
     </>

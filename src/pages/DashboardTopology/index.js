@@ -26,14 +26,14 @@ const DashboardTopology = () => {
         <Container fluid>
           <Row>
             <Col>
-              <div className="h-100">
+              <div >
                 <Row>
-                  <Col xl={8}>
+                  <Col >
                     <TopologyViewer/>
                   </Col>
-                  <Col xl={8}>
+                  {/* <Col xl={8}>
                     <TopologyLogs/>
-                  </Col>
+                  </Col> */}
                 </Row>
               </div>
             </Col>

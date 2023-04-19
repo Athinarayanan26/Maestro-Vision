@@ -39,50 +39,50 @@ const initialNodes = [
   {
     id: "Ethernet1",
     type: "textUpdater",
-    position: { x: 135, y: 50 },
+    position: { x: 50, y: 50 },
     data: { label: "Ethernet 1", size: "10G SFP+" },
     selectable: true,
   },
   {
     id: "Ethernet2",
     type: "textUpdater",
-    position: { x: 135, y: 200 },
+    position: { x: 50, y: 150 },
     data: { label: "Ethernet 2", size: "10G SFP+" },
   },
   {
     id: "Ethernet3",
     type: "textUpdater",
-    position: { x: 135, y: 350 },
+    position: { x: 50, y: 250 },
     data: { label: "Ethernet 3", size: "10G SFP+" },
   },
   {
     id: "Ethernet4",
     type: "textUpdater",
-    position: { x: 135, y: 500 },
+    position: { x: 50, y: 350 },
     data: { label: "Ethernet 4", size: "10G SFP+" },
   },
   {
     id: "Ethernet5",
     type: "textUpdater",
-    position: { x: 135, y: 650 },
+    position: { x: 50, y: 450 },
     data: { label: "Ethernet 5", size: "10G SFP+" },
   },
   {
     id: "Ethernet6",
     type: "textUpdater",
-    position: { x: 135, y: 800 },
+    position: { x: 50, y: 550 },
     data: { label: "Ethernet 6", size: "10G SFP+" },
   },
   {
     id: "Ethernet7",
     type: "textUpdater",
-    position: { x: 135, y: 950 },
+    position: { x: 50, y: 650 },
     data: { label: "Ethernet 7", size: "10G SFP+" },
   },
   {
     id: "Ethernet8",
     type: "textUpdater",
-    position: { x: 135, y: 1100 },
+    position: { x: 50, y: 750 },
     data: { label: "Ethernet 8", size: "10G SFP+" },
   },
 ];
@@ -600,7 +600,7 @@ const DeviceManagentSetupFlow = (props) => {
     id,
     position: { x: 0, y: 0 },
     data: { label: `Filter Map Id : ${id}`, mappedPorts: { from: [], to: [] } },
-    type: "parentChildGroupNode",
+    type: "textUpdater",
     connectable: true,
   };
   const id1 = getParentNodeId();
@@ -741,7 +741,7 @@ const DeviceManagentSetupFlow = (props) => {
           };
           n.position = {
             x: 10,
-            y: i * 140 - 110,
+            y: i * 90 - 60,
           };
           n.parentNode = newParentNode.id;
           n.extent = "parent";
@@ -753,8 +753,8 @@ const DeviceManagentSetupFlow = (props) => {
     });
     newParentNode.position = parentXYPosistion;
     newParentNode.data.label = g.target.value;
-    let h = [...new Set(newParentNode.data.childNodesId)].length * 140 + 25;
-    let w = 140;
+    let h = [...new Set(newParentNode.data.childNodesId)].length * 90 + 25;
+    let w = 330;
     newParentNode.style = {
       backgroundColor: "rgba(255, 0, 0, 0.2)",
       width: `${w}px`,
@@ -823,6 +823,8 @@ const DeviceManagentSetupFlow = (props) => {
   };
 
   const onNodeDragStop = (event, node) => {
+    setXyPosistion({x: event.pageX, y: event.pageY})
+    console.log(event, node);
     if (node.position.x > 900) {
       console.log("Entering");
       setNodes(
@@ -830,12 +832,31 @@ const DeviceManagentSetupFlow = (props) => {
           return nds.map((data, index) => {
             if (
               data.id === draggedNodeId.current.id &&
-              draggedNodeId.current.position.x === 135
+              draggedNodeId.current.position.x === 50
             ) {
+              if (draggedNodeId.current.id.startsWith("p")) {
+                index = nds.findIndex((object) => {
+                  return (
+                    object.id ===
+                    draggedNodeId.current.data.childNodes[
+                      draggedNodeId.current.data.childNodes.length - 1
+                    ].id
+                  );
+                });
+              }
               for (let i = index + 1; i < nds.length; i++) {
-                console.log(i);
-                console.log(nds[i]);
-                nds[i].position.y = nds[i].position.y - 150;
+                console.log(i, index);
+                console.log(nds[i], nds[index + 1]);
+                if (
+                  draggedNodeId.current.id.startsWith("p") &&
+                  nds[i].id != draggedNodeId.current.id && nds[i].position.x === 50
+                ) {
+                  nds[i].position.y =
+                    nds[i].position.y -
+                    draggedNodeId.current.data.childNodesId.length * 100;
+                } else if (nds[i].id != draggedNodeId.current.id && nds[i].position.x === 50) {
+                  nds[i].position.y = nds[i].position.y - 100;
+                }
               }
             }
             return data;
@@ -844,19 +865,19 @@ const DeviceManagentSetupFlow = (props) => {
         [setNodes]
       );
     } else {
-      console.log(draggedNodeId.current, node);
       setNodes(
         (nds) => {
           return nds.map((data, index) => {
             if (
               data.id === draggedNodeId.current.id &&
-              draggedNodeId.current.position.x === 135
+              draggedNodeId.current.position.x === 50
             ) {
               data.position = draggedNodeId.current.position;
             }
             return data;
           });
         },
+
         [setNodes]
       );
     }
