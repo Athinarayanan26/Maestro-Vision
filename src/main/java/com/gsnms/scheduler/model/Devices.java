@@ -16,7 +16,7 @@ public class Devices {
     @Id
     private String id;
 
-    @ArangoId // db document field: _id
+    @ArangoId
     private String arangoId;
 
     private String deviceId;

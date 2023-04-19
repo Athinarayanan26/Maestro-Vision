@@ -977,11 +977,6 @@ public class DeviceService {
 
             JSONArray lldpList = jsonObject.getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
 
-//            System.out.println(Arrays.asList(device.getInterfaces()).equals(lldpList.toList()));
-//            System.out.println(new JSONObject(lldpList));
-//            System.out.println(new JSONObject(device.getLldp()));
-//            System.out.println(lldpList.similar(device.getLldp()));
-
           //  if (device != null && !device.getInterfaces().equals(lldpList) || !lldpList.similar(device.getLldp())) {
                 device.setInterfaces(interfaceList);
                 device.setLldp(jsonObject.toMap());
