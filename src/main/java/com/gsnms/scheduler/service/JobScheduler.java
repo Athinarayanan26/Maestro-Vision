@@ -1,6 +1,6 @@
 package com.gsnms.scheduler.service;
 
-import com.gsnms.scheduler.model.Devices;
+import com.gsnms.scheduler.entity.DevicesEntity;
 import com.gsnms.scheduler.repository.DeviceRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.TaskScheduler;
@@ -26,7 +26,7 @@ public class JobScheduler {
 
     public void scheduleJob(String cronExpression) {
         Runnable job = () -> {
-            Iterable<Devices> deviceList = deviceRepository.findAll();
+            Iterable<DevicesEntity> deviceList = deviceRepository.findAll();
 
             if(((Collection<?>)deviceList).size() > 0) {
                 deviceList.forEach(device -> {

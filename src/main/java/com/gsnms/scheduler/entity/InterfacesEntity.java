@@ -1,4 +1,4 @@
-package com.gsnms.scheduler.model;
+package com.gsnms.scheduler.entity;
 
 import com.arangodb.springframework.annotation.ArangoId;
 import com.arangodb.springframework.annotation.Document;
@@ -15,7 +15,7 @@ import java.util.Collection;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class Interfaces {
+public class InterfacesEntity {
 
     @Id // db document field: _key
     private String id;
@@ -36,7 +36,7 @@ public class Interfaces {
     private String status;
 
     @JsonIgnore
-    @Relations(edges = InterfaceEdge.class, lazy = true)
-    private Collection<Interfaces> interfaces;
+    @Relations(edges = InterfaceEdgeEntity.class, lazy = true)
+    private Collection<InterfacesEntity> interfaces;
 
 }

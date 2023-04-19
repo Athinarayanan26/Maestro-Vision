@@ -1,9 +1,9 @@
 package com.gsnms.scheduler.service;
 
 import com.gsnms.scheduler.dto.NetConfRequestDTO;
-import com.gsnms.scheduler.model.Devices;
-import com.gsnms.scheduler.model.InterfaceEdge;
-import com.gsnms.scheduler.model.Interfaces;
+import com.gsnms.scheduler.entity.DevicesEntity;
+import com.gsnms.scheduler.entity.InterfaceEdgeEntity;
+import com.gsnms.scheduler.entity.InterfacesEntity;
 import com.gsnms.scheduler.repository.DeviceRepository;
 import com.gsnms.scheduler.repository.InterfaceEdgeRepository;
 import com.gsnms.scheduler.repository.InterfacesRepository;
@@ -42,9 +42,9 @@ public class OcnosDeviceService {
     private static final Logger LOGGER = LoggerFactory.getLogger(OcnosDeviceService.class);
 
     @Async
-    public void updateOcnosDevice(Devices device) {
-        NetConfRequestDTO netConfInterfaceRequestDTO = createNetconfRequest(device, AppUtils.INTERFACE_NAMESPACE);
-        NetConfRequestDTO netConfLldpRequestDTO = createNetconfRequest(device, AppUtils.LLDP_NAMESPACE);
+    public void updateOcnosDevice(DevicesEntity device) {
+        NetConfRequestDTO netConfInterfaceRequestDTO = createNetconfRequest(device, AppUtils.INTERFACE_CMDTEXT);
+        NetConfRequestDTO netConfLldpRequestDTO = createNetconfRequest(device, AppUtils.LLDP_CMDTEXT);
         String interfaceStr = getConfiguration(netConfInterfaceRequestDTO).toString();
         String lldpStr = getConfiguration(netConfLldpRequestDTO).toString();
 
@@ -61,13 +61,13 @@ public class OcnosDeviceService {
         updateInterfaces(lldpList, device);
     }
 
-    private NetConfRequestDTO createNetconfRequest(Devices device, String namespace) {
+    private NetConfRequestDTO createNetconfRequest(DevicesEntity device, String cmdText) {
         NetConfRequestDTO netConfRequestDTO = new NetConfRequestDTO();
         netConfRequestDTO.setHost(device.getDeviceId());
         netConfRequestDTO.setUser(device.getUsername());
         netConfRequestDTO.setPassword(device.getPassword());
         netConfRequestDTO.setCommand(AppUtils.EXECMD);
-        netConfRequestDTO.setCommandText("<rpc>\n  <get>\n      <filter type=\"subtree\">\n          <interfaces xmlns=\"" + namespace + "\">\n          </interfaces>\n\n    </filter>\n  </get>\n</rpc>");
+        netConfRequestDTO.setCommandText(cmdText);
         return netConfRequestDTO;
     }
 
@@ -116,14 +116,14 @@ public class OcnosDeviceService {
                 .build();
     }
 
-    private void updateInterfaces(JSONArray interfaces, Devices device) {
-        List<Interfaces> interfacesList = new ArrayList<>();
-        List<InterfaceEdge> interfaceEdgeList = new ArrayList<>();
-        Interfaces interfaceFrom;
+    private void updateInterfaces(JSONArray interfaces, DevicesEntity device) {
+        List<InterfacesEntity> interfacesList = new ArrayList<>();
+        List<InterfaceEdgeEntity> interfaceEdgeList = new ArrayList<>();
+        InterfacesEntity interfaceFrom;
         String deviceId = device.getDeviceId();
 
-        Optional<Interfaces> interfacesOptional = interfacesRepository.findByDeviceId(deviceId);
-        interfaceFrom = interfacesOptional.orElseGet(Interfaces::new);
+        Optional<InterfacesEntity> interfacesOptional = interfacesRepository.findByDeviceId(deviceId);
+        interfaceFrom = interfacesOptional.orElseGet(InterfacesEntity::new);
         interfaceFrom.setFromLinkName(deviceId);
         interfaceFrom.setToLinkName(deviceId);
         interfaceFrom.setDeviceId(deviceId);
@@ -134,23 +134,23 @@ public class OcnosDeviceService {
 
 //        interfacesList.add(interfaceFrom);
 
-        List<Interfaces> existingInterfaces = interfacesRepository.findByHostname(deviceId);
+        List<InterfacesEntity> existingInterfaces = interfacesRepository.findByHostname(deviceId);
 
-        List<InterfaceEdge> existingInterfaceEdges = interfaceEdgeRepository.findByFrom(interfaceFrom.getArangoId());
+        List<InterfaceEdgeEntity> existingInterfaceEdges = interfaceEdgeRepository.findByFrom(interfaceFrom.getArangoId());
 
         for (int i = 0; i < interfaces.length(); i++) {
             JSONObject interfaceNode = interfaces.getJSONObject(i);
             JSONArray neighbors = interfaceNode.getJSONObject("neighbors").getJSONArray("neighbor");
             for (int j = 0; j < neighbors.length(); j++) {
-                InterfaceEdge interfaceEdge;
-                Interfaces interfaceEntity;
+                InterfaceEdgeEntity interfaceEdge;
+                InterfacesEntity interfaceEntity;
 
                 JSONObject state = neighbors.getJSONObject(j).getJSONObject("state");
 
                 if (!state.isEmpty()) {
 
-                    Optional<Interfaces> interfaceOptional = interfacesRepository.findByFromLinkNameAndToLinkNameAndDeviceId(interfaces.getJSONObject(i).getString("name"), state.get("port-description").toString(), state.get("management-address").toString());
-                    interfaceEntity = interfaceOptional.orElseGet(Interfaces::new);
+                    Optional<InterfacesEntity> interfaceOptional = interfacesRepository.findByFromLinkNameAndToLinkNameAndDeviceId(interfaces.getJSONObject(i).getString("name"), state.get("port-description").toString(), state.get("management-address").toString());
+                    interfaceEntity = interfaceOptional.orElseGet(InterfacesEntity::new);
 
                     interfaceEntity.setFromLinkName(interfaces.getJSONObject(i).getString("name"));
                     interfaceEntity.setToLinkName(state.get("port-description").toString());
@@ -160,10 +160,10 @@ public class OcnosDeviceService {
                     interfaceEntity.setStatus("Active");
                     interfacesList.add(interfaceEntity);
 
-                    Optional<InterfaceEdge> interfaceEdgeOptional = Optional.empty();
+                    Optional<InterfaceEdgeEntity> interfaceEdgeOptional = Optional.empty();
                     if (interfaceFrom.getArangoId() != null && interfaceEntity.getArangoId() != null)
                         interfaceEdgeOptional = interfaceEdgeRepository.findByFromAndTo(interfaceFrom.getArangoId(), interfaceEntity.getArangoId());
-                    interfaceEdge = interfaceEdgeOptional.orElseGet(InterfaceEdge::new);
+                    interfaceEdge = interfaceEdgeOptional.orElseGet(InterfaceEdgeEntity::new);
 
                     interfaceEdge.setFrom(interfaceFrom);
                     interfaceEdge.setTo(interfaceEntity);

@@ -2,10 +2,14 @@ package com.gsnms.scheduler.utils;
 
 public class AppUtils {
 
-    public static final String INTERFACE_NAMESPACE = "http://www.ipinfusion.com/yang/ocnos/ipi-interface";
-
     public static final String EXECMD = "EXECMD";
 
+    public static final String INTERFACE_NAMESPACE = "http://www.ipinfusion.com/yang/ocnos/ipi-interface";
+
     public static final String LLDP_NAMESPACE = "http://www.ipinfusion.com/yang/ocnos/ipi-lldpv2";
+
+    public static final String INTERFACE_CMDTEXT = "<rpc>\n  <get>\n      <filter type=\"subtree\">\n          <interfaces xmlns=\"" + INTERFACE_NAMESPACE + "\">\n          </interfaces>\n\n    </filter>\n  </get>\n</rpc>";
+
+    public static final String LLDP_CMDTEXT = "<rpc>\n  <get>\n <filter type=\"subtree\">\n          <lldp xmlns=\"" + LLDP_NAMESPACE + "\">\n            <interfaces xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-lldpv2\">\n   </interfaces>\n          </lldp>\n\n    </filter>\n  </get>\n</rpc>";
 
 }

@@ -1,4 +1,4 @@
-package com.gsnms.scheduler.model;
+package com.gsnms.scheduler.entity;
 
 import com.arangodb.springframework.annotation.ArangoId;
 import com.arangodb.springframework.annotation.Document;
@@ -11,7 +11,7 @@ import org.springframework.data.annotation.Id;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class Devices {
+public class DevicesEntity {
 
     @Id
     private String id;

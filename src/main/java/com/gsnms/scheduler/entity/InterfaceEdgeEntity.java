@@ -1,4 +1,4 @@
-package com.gsnms.scheduler.model;
+package com.gsnms.scheduler.entity;
 
 import com.arangodb.springframework.annotation.ArangoId;
 import com.arangodb.springframework.annotation.Edge;
@@ -13,7 +13,7 @@ import org.springframework.data.annotation.Id;
 @AllArgsConstructor
 @NoArgsConstructor
 @Edge("interface_edge")
-public class InterfaceEdge {
+public class InterfaceEdgeEntity {
 
     @Id // db document field: _key
     private String id;
@@ -22,10 +22,10 @@ public class InterfaceEdge {
     private String arangoId;
 
     @From
-    private Interfaces from;
+    private InterfacesEntity from;
 
     @To
-    private Interfaces to;
+    private InterfacesEntity to;
 
     private String status;
 

@@ -1,16 +1,16 @@
 package com.gsnms.scheduler.repository;
 
 import com.arangodb.springframework.repository.ArangoRepository;
-import com.gsnms.scheduler.model.InterfaceEdge;
+import com.gsnms.scheduler.entity.InterfaceEdgeEntity;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface InterfaceEdgeRepository extends ArangoRepository<InterfaceEdge, String> {
+public interface InterfaceEdgeRepository extends ArangoRepository<InterfaceEdgeEntity, String> {
 
-    Optional<InterfaceEdge> findByFromAndTo(String interfaceFrom, String interfaceEntity);
+    Optional<InterfaceEdgeEntity> findByFromAndTo(String interfaceFrom, String interfaceEntity);
 
-    List<InterfaceEdge> findByFrom(String deviceId);
+    List<InterfaceEdgeEntity> findByFrom(String deviceId);
 }
