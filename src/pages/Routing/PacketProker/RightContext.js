@@ -26,7 +26,7 @@ function RightContext({
           style={{
             top: `${xYPosistion.y - 100}px`,
             left: `${xYPosistion.x - 200}px`,
-            minWidth: "10%",
+            width: "16%",
           }}
         >
           {contextMenuOption.map((opt) => (
