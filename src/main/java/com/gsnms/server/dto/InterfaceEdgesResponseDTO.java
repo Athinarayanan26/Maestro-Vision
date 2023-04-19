@@ -1,7 +1,6 @@
 package com.gsnms.server.dto;
 
 import com.gsnms.server.entity.InterfaceEdgeEntity;
-import com.gsnms.server.entity.InterfacesEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
