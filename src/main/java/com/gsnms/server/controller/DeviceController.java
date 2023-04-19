@@ -4,7 +4,6 @@ import com.gsnms.server.dto.DeviceDTO;
 import com.gsnms.server.dto.InterfaceEdgesResponseDTO;
 import com.gsnms.server.dto.InterfaceResponseDTO;
 import com.gsnms.server.entity.DeviceEntity;
-import com.gsnms.server.entity.InterfacesEntity;
 import com.gsnms.server.service.device.DeviceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;

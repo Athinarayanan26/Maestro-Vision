@@ -2,7 +2,7 @@ package com.gsnms.server.service.map;
 
 import com.gsnms.server.dto.MapRequestDTO;
 import com.gsnms.server.entity.MapEntity;
-import com.gsnms.server.repo.MapRepository;
+import com.gsnms.server.repository.MapRepository;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

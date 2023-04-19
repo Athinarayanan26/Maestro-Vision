@@ -1,11 +1,8 @@
-package com.gsnms.server.repo;
+package com.gsnms.server.repository;
 
 import com.arangodb.springframework.repository.ArangoRepository;
 import com.gsnms.server.entity.InterfacesEntity;
 import org.springframework.stereotype.Repository;
-
-import java.util.List;
-import java.util.Optional;
 
 @Repository
 public interface InterfacesRepository extends ArangoRepository<InterfacesEntity, String> {

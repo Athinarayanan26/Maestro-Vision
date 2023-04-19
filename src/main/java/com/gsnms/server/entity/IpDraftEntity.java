@@ -12,7 +12,7 @@ import org.springframework.data.annotation.Id;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class IpDraft {
+public class IpDraftEntity {
 
     @Id
     private String id;
@@ -26,8 +26,8 @@ public class IpDraft {
 
     private String endIp;
 
-    public static IpDraft mapFromDeviceDTO(DeviceDTO deviceDTO) {
-        IpDraft ipDraft = new IpDraft();
+    public static IpDraftEntity mapFromDeviceDTO(DeviceDTO deviceDTO) {
+        IpDraftEntity ipDraft = new IpDraftEntity();
         ipDraft.setIpAddress(deviceDTO.getIpAddress());
         ipDraft.setStartIp(deviceDTO.getStartIp());
         ipDraft.setEndIp(deviceDTO.getEndIp());

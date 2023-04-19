@@ -6,11 +6,11 @@ import com.gsnms.server.dto.InterfaceResponseDTO;
 import com.gsnms.server.entity.DeviceEntity;
 import com.gsnms.server.entity.InterfaceEdgeEntity;
 import com.gsnms.server.entity.InterfacesEntity;
-import com.gsnms.server.entity.IpDraft;
-import com.gsnms.server.repo.DeviceRepository;
-import com.gsnms.server.repo.InterfaceEdgeRepository;
-import com.gsnms.server.repo.InterfacesRepository;
-import com.gsnms.server.repo.IpDraftRepository;
+import com.gsnms.server.entity.IpDraftEntity;
+import com.gsnms.server.repository.DeviceRepository;
+import com.gsnms.server.repository.InterfaceEdgeRepository;
+import com.gsnms.server.repository.InterfacesRepository;
+import com.gsnms.server.repository.IpDraftRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -39,7 +39,7 @@ public class DeviceServiceImpl implements DeviceService {
     private InterfaceEdgeRepository interfaceEdgeRepository;
 
     public void syncDevices() throws IOException {
-        Iterable<IpDraft> ipDrafts = ipDraftRepository.findAll();
+        Iterable<IpDraftEntity> ipDrafts = ipDraftRepository.findAll();
         List<String> inputDeviceIps = new ArrayList<>();
         ipDrafts.forEach(ipDraft -> {
             try {
@@ -71,7 +71,7 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public Iterable<DeviceEntity> saveDevices(DeviceDTO deviceDTO) throws IOException {
-        ipDraftRepository.save(IpDraft.mapFromDeviceDTO(deviceDTO));
+        ipDraftRepository.save(IpDraftEntity.mapFromDeviceDTO(deviceDTO));
         List<String> inputDeviceIps = getIpAddressList(deviceDTO.getIpAddress(), deviceDTO.getStartIp(), deviceDTO.getEndIp());
         List<String> existingDeviceIps = deviceRepository.findByDeviceIdIn(inputDeviceIps).stream().map(DeviceEntity::getDeviceId).collect(Collectors.toList());
         List<String> newDeviceIps = inputDeviceIps.stream().filter(ip -> !existingDeviceIps.contains(ip)).collect(Collectors.toList());
@@ -120,9 +120,7 @@ public class DeviceServiceImpl implements DeviceService {
                 }
             }
         }
-        link2ResponseDTOList.forEach(response -> {
-            interfaceEdgesResponseDTOList.remove(response);
-        });
+        link2ResponseDTOList.forEach(response -> interfaceEdgesResponseDTOList.remove(response));
 
         return ResponseEntity.ok(interfaceEdgesResponseDTOList);
     }

@@ -1,7 +1,7 @@
 package com.gsnms.server.security.services;
 
 import com.gsnms.server.entity.UserEntity;
-import com.gsnms.server.repo.UserRepository;
+import com.gsnms.server.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;

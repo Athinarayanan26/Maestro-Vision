@@ -1,6 +1,6 @@
 package com.gsnms.server.dto;
 
-import com.gsnms.server.entity.IpDraft;
+import com.gsnms.server.entity.IpDraftEntity;
 import lombok.Data;
 
 import java.util.List;
@@ -17,11 +17,11 @@ public class DeviceDTO {
 
     private String endIp;
 
-    public static List<DeviceDTO> mapFromIpDrafts(List<IpDraft> ipDrafts) {
+    public static List<DeviceDTO> mapFromIpDrafts(List<IpDraftEntity> ipDrafts) {
         return ipDrafts.stream().map(DeviceDTO::mapFromIpDraft).collect(Collectors.toList());
     }
 
-    public static DeviceDTO mapFromIpDraft(IpDraft ipDraft) {
+    public static DeviceDTO mapFromIpDraft(IpDraftEntity ipDraft) {
         DeviceDTO deviceDTO = new DeviceDTO();
         deviceDTO.setId(ipDraft.getId());
         deviceDTO.setIpAddress(ipDraft.getIpAddress());

@@ -1,4 +1,4 @@
-package com.gsnms.server.repo;
+package com.gsnms.server.repository;
 
 import com.arangodb.springframework.repository.ArangoRepository;
 import com.gsnms.server.entity.UserEntity;

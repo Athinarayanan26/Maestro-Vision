@@ -2,8 +2,8 @@ package com.gsnms.server.security.services;
 
 import com.gsnms.server.entity.RefreshTokenEntity;
 import com.gsnms.server.exception.TokenRefreshException;
-import com.gsnms.server.repo.RefreshTokenRepository;
-import com.gsnms.server.repo.UserRepository;
+import com.gsnms.server.repository.RefreshTokenRepository;
+import com.gsnms.server.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
