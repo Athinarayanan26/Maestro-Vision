@@ -2,13 +2,10 @@ package com.gsnms.scheduler.service;
 
 import com.gsnms.scheduler.dto.NetConfRequestDTO;
 import com.gsnms.scheduler.model.Devices;
-import net.juniper.netconf.XML;
 import net.juniper.netconf.Device;
 import net.juniper.netconf.NetconfException;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import net.juniper.netconf.XML;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
@@ -21,14 +18,20 @@ public class OcnosDeviceService {
 
     @Async
     public void updateOcnosDevice(Devices device) {
-        Object interfaceList = restTemplate.getForObject("https://" + device.getDeviceId() + "/restconf/data/openconfig-interfaces:interfaces",
-                Object.class);
+        NetConfRequestDTO netConfRequestDTO = new NetConfRequestDTO();
+        netConfRequestDTO.setHost(device.getDeviceId());
+        netConfRequestDTO.setUser("ocnos");
+        netConfRequestDTO.setPassword("ocnos");
+        netConfRequestDTO.setCommand("EXECMD");
+        netConfRequestDTO.setCommandText("<rpc>\n  <get>\n      <filter type=\"subtree\">\n          <interfaces xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-interface\">\n          </interfaces>\n\n    </filter>\n  </get>\n</rpc>");
+
+        Object interfaceList = getConfiguration(netConfRequestDTO);
 
         Object lldpList = restTemplate.getForObject("https://" + device.getDeviceId() + "/restconf/data/openconfig-interfaces:interfaces",
                 Object.class);
     }
 
-    public ResponseEntity<Object> getConfiguration(NetConfRequestDTO request) {
+    public Object getConfiguration(NetConfRequestDTO request) {
         StringBuilder sb = new StringBuilder();
         try {
 
@@ -44,7 +47,7 @@ public class OcnosDeviceService {
             System.out.println("Error: " + ex.getMessage());
             sb.append("Error: " + ex.getMessage());
         }
-        return ResponseEntity.ok(sb);
+        return sb;
     }
 
     private String executeThroughNetConf(NetConfRequestDTO request) {
