@@ -1,11 +1,15 @@
 package com.gsnms.server.controller;
 
+import com.gsnms.server.dto.BaseResponseDTO;
 import com.gsnms.server.dto.UserRequestDTO;
+import com.gsnms.server.dto.UserResponseDTO;
 import com.gsnms.server.entity.UserEntity;
 import com.gsnms.server.service.user.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @CrossOrigin(origins = "*")
 @RestController
@@ -15,18 +19,24 @@ public class UserController {
     @Autowired
     private UserService userService;
 
-    @PostMapping
-    public ResponseEntity<String> registerUser(@RequestBody UserRequestDTO requestDTO) {
-        return userService.registerUser(requestDTO);
-    }
-
     @GetMapping
-    public ResponseEntity<Iterable<UserEntity>> getUsers() {
+    public ResponseEntity<List<UserResponseDTO>> getUsers() {
         return userService.getUsers();
     }
 
     @GetMapping("/{userId}")
-    public ResponseEntity<UserEntity> getUserById(@PathVariable String userId) {
+    public ResponseEntity<Object> getUserById(@PathVariable String userId) {
         return userService.getUserById(userId);
     }
+
+    @PutMapping
+    public ResponseEntity<Object> updateUser(@RequestBody UserRequestDTO userRequestDTO) {
+        return userService.updateUser(userRequestDTO);
+    }
+
+    @DeleteMapping("/{userId}")
+    public ResponseEntity<BaseResponseDTO> deleteUserById(@PathVariable String userId) {
+        return userService.deleteUserById(userId);
+    }
+
 }

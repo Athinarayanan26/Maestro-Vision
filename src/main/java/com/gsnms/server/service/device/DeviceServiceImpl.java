@@ -3,7 +3,7 @@ package com.gsnms.server.service.device;
 import com.gsnms.server.dto.DeviceDTO;
 import com.gsnms.server.dto.InterfaceEdgesResponseDTO;
 import com.gsnms.server.dto.InterfaceResponseDTO;
-import com.gsnms.server.entity.DeviceEntity;
+import com.gsnms.server.entity.DevicesEntity;
 import com.gsnms.server.entity.InterfaceEdgeEntity;
 import com.gsnms.server.entity.InterfacesEntity;
 import com.gsnms.server.entity.IpDraftEntity;
@@ -48,19 +48,21 @@ public class DeviceServiceImpl implements DeviceService {
                 throw new RuntimeException(e);
             }
         });
-        Iterable<DeviceEntity> existingDevices = deviceRepository.findAll();
-        List<String> existingDeviceIps = StreamSupport.stream(existingDevices.spliterator(), false).collect(Collectors.toList()).stream().map(DeviceEntity::getDeviceId).collect(Collectors.toList());
-        Map<String, DeviceEntity> existingDeviceMap = StreamSupport.stream(existingDevices.spliterator(), false).collect(Collectors.toList()).stream().collect(Collectors.toMap(DeviceEntity::getDeviceId, Function.identity()));
-        List<DeviceEntity> newDevices = new ArrayList<>();
+        Iterable<DevicesEntity> existingDevices = deviceRepository.findAll();
+        List<String> existingDeviceIps = StreamSupport.stream(existingDevices.spliterator(), false).collect(Collectors.toList()).stream().map(DevicesEntity::getDeviceId).collect(Collectors.toList());
+        Map<String, DevicesEntity> existingDeviceMap = StreamSupport.stream(existingDevices.spliterator(), false).collect(Collectors.toList()).stream().collect(Collectors.toMap(DevicesEntity::getDeviceId, Function.identity()));
+        List<DevicesEntity> newDevices = new ArrayList<>();
         Map<String, String> osVersionsMap = getOSVersions(inputDeviceIps);
         inputDeviceIps.forEach(inputDeviceIp -> {
-            DeviceEntity device = new DeviceEntity();
+            DevicesEntity device = new DevicesEntity();
             device.setDeviceId(inputDeviceIp);
             device.setOsVersion(osVersionsMap.get(inputDeviceIp));
             if (existingDeviceIps.contains(device.getDeviceId())) {
-                DeviceEntity existDevice = existingDeviceMap.get(device.getDeviceId());
+                DevicesEntity existDevice = existingDeviceMap.get(device.getDeviceId());
                 device.setId(existDevice.getId());
                 device.setPreviousOsVersion(existDevice.getOsVersion());
+                device.setUsername(existDevice.getUsername());
+                device.setPassword(existDevice.getPassword());
                 newDevices.add(device);
             } else if (isValidOS(device.getOsVersion())) {
                 newDevices.add(device);
@@ -70,16 +72,18 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public Iterable<DeviceEntity> saveDevices(DeviceDTO deviceDTO) throws IOException {
+    public Iterable<DevicesEntity> saveDevices(DeviceDTO deviceDTO) throws IOException {
         ipDraftRepository.save(IpDraftEntity.mapFromDeviceDTO(deviceDTO));
         List<String> inputDeviceIps = getIpAddressList(deviceDTO.getIpAddress(), deviceDTO.getStartIp(), deviceDTO.getEndIp());
-        List<String> existingDeviceIps = deviceRepository.findByDeviceIdIn(inputDeviceIps).stream().map(DeviceEntity::getDeviceId).collect(Collectors.toList());
+        List<String> existingDeviceIps = deviceRepository.findByDeviceIdIn(inputDeviceIps).stream().map(DevicesEntity::getDeviceId).collect(Collectors.toList());
         List<String> newDeviceIps = inputDeviceIps.stream().filter(ip -> !existingDeviceIps.contains(ip)).collect(Collectors.toList());
-        List<DeviceEntity> newDevices = new ArrayList<>();
+        List<DevicesEntity> newDevices = new ArrayList<>();
         Map<String, String> osVersionsMap = getOSVersions(newDeviceIps);
         newDeviceIps.forEach(newDeviceIp -> {
-            DeviceEntity device = new DeviceEntity();
+            DevicesEntity device = new DevicesEntity();
             device.setDeviceId(newDeviceIp);
+            device.setUsername(deviceDTO.getUsername());
+            device.setPassword(deviceDTO.getPassword());
             device.setOsVersion(osVersionsMap.get(device.getDeviceId()));
             if (isValidOS(device.getOsVersion())) newDevices.add(device);
         });
@@ -87,7 +91,7 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public Iterable<DeviceEntity> fetchDevices() {
+    public Iterable<DevicesEntity> fetchDevices() {
         return deviceRepository.findAll();
     }
 

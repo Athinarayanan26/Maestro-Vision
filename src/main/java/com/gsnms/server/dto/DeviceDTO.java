@@ -13,6 +13,10 @@ public class DeviceDTO {
 
     private String ipAddress;
 
+    private String username;
+
+    private String password;
+
     private String startIp;
 
     private String endIp;

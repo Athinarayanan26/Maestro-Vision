@@ -79,7 +79,7 @@ public class AuthController {
 
     // Create new user's account
     UserEntity user = new UserEntity(signUpRequest.getUsername(), signUpRequest.getEmail(),
-        encoder.encode(signUpRequest.getPassword()));
+        encoder.encode(signUpRequest.getPassword()), signUpRequest.getPhoneNumber());
 
     Set<String> strRoles = signUpRequest.getRole();
     List<RoleEnum> roles = new ArrayList<>();

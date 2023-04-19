@@ -11,7 +11,7 @@ import org.springframework.data.annotation.Id;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class DeviceEntity {
+public class DevicesEntity {
 
     @Id
     private String id;
@@ -24,6 +24,10 @@ public class DeviceEntity {
     private String previousOsVersion;
 
     private String osVersion;
+
+    private String username;
+
+    private String password;
 
     private Object interfaces;
 

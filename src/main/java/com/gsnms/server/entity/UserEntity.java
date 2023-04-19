@@ -28,15 +28,18 @@ public class UserEntity {
 
     private String password;
 
+    private String phoneNumber;
+
     private Date createdDate;
 
     private Date lastLoginInfo;
 
     private List<RoleEnum> roles;
 
-    public UserEntity(String username, String email, String password) {
+    public UserEntity(String username, String email, String password, String phoneNumber) {
         this.username = username;
         this.email = email;
         this.password = password;
+        this.phoneNumber = phoneNumber;
     }
 }

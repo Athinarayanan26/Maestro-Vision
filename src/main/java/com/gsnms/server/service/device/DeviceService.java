@@ -3,7 +3,7 @@ package com.gsnms.server.service.device;
 import com.gsnms.server.dto.DeviceDTO;
 import com.gsnms.server.dto.InterfaceEdgesResponseDTO;
 import com.gsnms.server.dto.InterfaceResponseDTO;
-import com.gsnms.server.entity.DeviceEntity;
+import com.gsnms.server.entity.DevicesEntity;
 import org.springframework.http.ResponseEntity;
 
 import java.io.IOException;
@@ -13,9 +13,9 @@ public interface DeviceService {
 
     void syncDevices() throws IOException;
 
-    Iterable<DeviceEntity> saveDevices(DeviceDTO deviceDTO) throws IOException;
+    Iterable<DevicesEntity> saveDevices(DeviceDTO deviceDTO) throws IOException;
 
-    Iterable<DeviceEntity> fetchDevices();
+    Iterable<DevicesEntity> fetchDevices();
 
     ResponseEntity<List<InterfaceEdgesResponseDTO>> getInterfaceEdges();
 
