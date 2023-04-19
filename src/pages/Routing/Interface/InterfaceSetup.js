@@ -1,6 +1,11 @@
-import React from 'react';
+import React, { useCallback, useState, useRef, useEffect } from "react";
+
+//redux
+import { useSelector, useDispatch } from "react-redux";
+
 import CountUp from "react-countup";
 import { Card, CardBody, Col } from 'reactstrap';
+import {getMapInt} from '../../../store/Interfaces/action'
 
 const cyptoWidgets = [
   {
@@ -51,6 +56,16 @@ const cyptoWidgets = [
 
 
 const InterfaceSetup = (props) => {
+
+  const dispatch = useDispatch();
+  const { AllMapData } = useSelector(state => ({
+    AllMapData: state.Interfaces_reducer.AllMapData,
+  }));
+  
+  useEffect(() => {
+    dispatch(getMapInt())
+  }, [dispatch]);
+
   return (
     <React.Fragment>
     {(cyptoWidgets || []).map((item, key) => (

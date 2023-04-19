@@ -97,6 +97,8 @@ function* onGetMap() {
   try {
     const response = yield call(getMapData)
     yield put(getMapSuccess(response))
+    console.log("Map data list : ************")
+    console.log(response.mapdata)
   } catch (error) {
     yield put(getMapFail(error))
   }

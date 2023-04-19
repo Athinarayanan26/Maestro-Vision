@@ -73,10 +73,11 @@ import {addMapsReducers,DashboardManagement} from './PacketProker/reducer'
 
 import Demo from "./demo/reducer";
 
-import DeviceMapData from './PacketProker/reducer'
+import PacketProker_reducer from './PacketProker/reducer'
 
 import TopologyViewerData from "./TopologyViewer/reducer";
 
+import Interfaces_reducer from "./Interfaces/reducer"
 //API Key
 import APIKey from "./apikey/reducer";
 const rootReducer = combineReducers({
@@ -86,32 +87,11 @@ const rootReducer = combineReducers({
     Account,
     ForgetPassword,
     Profile,
-    Calendar,
-    chat,
-    Projects,
-    Ecommerce,
-    Tasks,
-    changeNumber,
-    Crypto,
-    Tickets,
-    Crm,
-    Invoice,
-    Mailbox,
-    DashboardAnalytics,
-    DashboardCRM,
-    DashboardEcommerce,
-    DashboardCrypto,
-    DashboardProject,
-    DashboardNFT,
-    Team,
-    FileManager,
-    Todos,
-    Jobs,
-    APIKey,
     // NMS
     Demo,
-    DeviceMapData,
+    PacketProker_reducer,
     TopologyViewerData,
+    Interfaces_reducer,
 });
 
 export default rootReducer;

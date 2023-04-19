@@ -69,6 +69,8 @@ import demoSaga from "./demo/saga";
 import getMapSaga from "./PacketProker/saga"
 import TopologySaga from "./TopologyViewer/saga"
 
+import interfacesSaga from "./Interfaces/interface";
+
 export default function* rootSaga() {
   yield all([
     //public
@@ -101,5 +103,6 @@ export default function* rootSaga() {
     fork(demoSaga),
     fork(getMapSaga),
     fork(TopologySaga),
+    fork(interfacesSaga),
   ]);
 }

@@ -11,7 +11,8 @@ import {
   setMapData,
   setRuleData,
 } from "../../../store/PacketProker/action";
-
+import {getDemoData} from "../../../store/demo/action"
+import {getMapInt} from "../../../store/Interfaces/action";
 import ReactFlow, {
   Background,
   useReactFlow,
@@ -126,13 +127,16 @@ const DeviceManagentSetupFlow = (props) => {
   const draggedNodeId = useRef(null);
 
   const dispatch = useDispatch();
-  // const { getMapData } = useSelector(state => ({
-  //   getMapData: state.DeviceMapData.getMapData,
-  // }));
+  const { MapData } = useSelector(state => ({
+    MapData: state.PacketProker_reducer.MapData,
+  }));
+  console.log(MapData)
+  const { demoData } = useSelector(state => ({
+    demoData: state.Demo.demoData,
+  }));
 
-  // const { getMapData } = useSelector(state => ({
-  //   demoData: state.Demo.demoData,
-  // }));
+  console.log("demo final value")
+  console.log(demoData)
 
   const dbNodes = [
     {
@@ -534,7 +538,9 @@ const DeviceManagentSetupFlow = (props) => {
   }, [nodes]);
 
   useEffect(() => {
-    dispatch(getMapData());
+    dispatch(getMapInt())
+    dispatch(getDemoData())
+    //console.log(dispatch(getMapData()));
     //   console.log('testing...');
     //   dispatch(getMapConfigData());
     //   dispatch(setMapConfigData({
@@ -542,6 +548,13 @@ const DeviceManagentSetupFlow = (props) => {
     //     "mapData": "{\"172.1.26.127\":[{\"state\":\"sonic\"},{\"state\":\"sonic\"},{\"state\":\"sonic\"}]}"
     // }));
   }, [dispatch]);
+
+  const { AllMapData } = useSelector(state => ({
+    AllMapData: state.Interfaces_reducer.AllMapData,
+  }));
+
+  console.log("All Map Data")
+  console.log(AllMapData)
 
   const onConnect = useCallback((params) => {
     setEdges((eds) =>

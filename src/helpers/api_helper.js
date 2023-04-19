@@ -3,12 +3,13 @@ import { api } from "../config";
 
 // default
 axios.defaults.baseURL = api.API_URL;
-// content type
+// content type Access-Control-Allow-Origin' ' 
 axios.defaults.headers.post["Content-Type"] = "application/json";
 axios.defaults.headers.post["Accept"] = "*/*";
 axios.defaults.headers.post["maxBodyLength"] = Infinity;
 axios.defaults.headers.post["Access-Control-Expose-Headers"] = "*";
 axios.defaults.headers.post["Access-Control-Allow-Headers"] = "*/*";
+axios.defaults.headers.post["Access-Control-Allow-Origin"] = "*";
 axios.defaults.headers.post["Accept-Encoding"] = "gzip, deflate, br";
 axios.defaults.headers.post["Access-Control-Request-Headers"] = "X-PINGOTHER, Content-Type";
 // content type

@@ -109,18 +109,19 @@ export const setMapConfigData = (mapdata) => ({
 
 // Map
   //Get
-  export const getMapSuccess = data => ({
+  export const getMapSuccess = (data) => ({
     type: GET_MAP_DATA_SUCCESS,
     payload: data,
   });
 
-  export const getMapFail = error => ({
+  export const getMapFail = (error) => ({
     type: GET_MAP_DATA_FAIL,
     payload: error,
   });
 
-  export const getMapData = () => ({
+  export const getMapData = (mapdata) => ({
     type: GET_MAP_DATA,
+    payload: mapdata
   });
   //POST
   export const setMapSuccess = data => ({
