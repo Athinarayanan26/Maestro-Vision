@@ -200,55 +200,10 @@ const Login = (props) => {
                                                         Sign In
                                                     </Button>
                                                 </div>
-{/* 
-                                                <div className="mt-4 text-center">
-                                                    <div className="signin-other-title">
-                                                        <h5 className="fs-13 mb-4 title">Sign In with</h5>
-                                                    </div>
-                                                    <div>
-                                                        <FacebookLogin
-                                                            appId={facebook.APP_ID}
-                                                            autoLoad={false}
-                                                            callback={facebookResponse}
-                                                            render={renderProps => (
-                                                                <Button color="primary"
-                                                                    className="btn-icon me-1"
-                                                                    onClick={renderProps.onClick}
-                                                                >
-                                                                    <i className="ri-facebook-fill fs-16" />
-                                                                </Button>
-                                                            )}
-                                                        />
-                                                        <GoogleLogin
-                                                            clientId={
-                                                                google.CLIENT_ID ? google.CLIENT_ID : ""
-                                                            }
-                                                            render={renderProps => (
-                                                                <Button color="danger"
-                                                                    to="#"
-                                                                    className="btn-icon me-1"
-                                                                    onClick={renderProps.onClick}
-                                                                >
-                                                                    <i className="ri-google-fill fs-16" />
-                                                                </Button>
-                                                            )}
-                                                            onSuccess={googleResponse}
-                                                            onFailure={(error) => {
-                                                            }}
-                                                        />
-                                                        <Button color="dark" className="btn-icon"><i className="ri-github-fill fs-16"></i></Button>{" "}
-                                                        <Button color="info" className="btn-icon"><i className="ri-twitter-fill fs-16"></i></Button>
-                                                    </div>
-                                                </div> */}
                                             </Form>
                                         </div>
                                     </CardBody>
                                 </Card>
-
-                                <div className="mt-4 text-center">
-                                    <p className="mb-0">Don't have an account ? <Link to="/register" className="fw-semibold text-primary text-decoration-underline"> Signup </Link> </p>
-                                </div>
-
                             </Col>
                         </Row>
                     </Container>
