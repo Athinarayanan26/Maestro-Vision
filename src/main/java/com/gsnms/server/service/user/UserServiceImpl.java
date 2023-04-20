@@ -11,8 +11,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.sql.Timestamp;
 import java.util.*;
 
 @Service
@@ -24,6 +26,9 @@ public class UserServiceImpl implements UserService {
     @Autowired
     private RoleRepository roleRepository;
 
+    @Autowired
+    private BCryptPasswordEncoder bCryptPasswordEncoder;
+
     private static final Logger LOGGER = LoggerFactory.getLogger(UserServiceImpl.class);
 
     @Override
@@ -31,7 +36,7 @@ public class UserServiceImpl implements UserService {
         List<UserResponseDTO> userResponseDTOList = new ArrayList<>();
         Iterable<UserEntity> userEntityIterable = userRepository.findAll();
 
-        if (((Collection<?>)userEntityIterable).size() > 0) {
+        if (((Collection<?>) userEntityIterable).size() > 0) {
             userEntityIterable.forEach(userEntity -> {
                 userResponseDTOList.add(new UserResponseDTO(userEntity));
             });
@@ -50,8 +55,34 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public ResponseEntity<Object> updateUser(UserRequestDTO userRequestDTO) {
-        Optional<UserEntity> userEntityOptional = findUserById(userRequestDTO.getPhoneNumber());
-        return null;
+        UserEntity userEntity;
+        Optional<UserEntity> userEntityOptional = findUserById(userRequestDTO.getUserId());
+
+        if (userEntityOptional.isEmpty()) {
+            return ResponseEntity.ok(new BaseResponseDTO("Given user is not found", 400));
+        }
+        userEntity = userEntityOptional.get();
+        if (userRequestDTO.getEmail() != null) {
+            if (userRepository.existsByEmail(userRequestDTO.getEmail())) {
+                return ResponseEntity.ok(new BaseResponseDTO("Given mail id already registered", 400));
+            } else {
+                userEntity.setEmail(userRequestDTO.getEmail());
+            }
+        }
+        if (userRequestDTO.getNewPassword() != null) {
+            if (!bCryptPasswordEncoder.matches(userRequestDTO.getCurrentPassword(), userEntity.getPassword())) {
+                return ResponseEntity.ok(new BaseResponseDTO("Given old password is incorrect", 400));
+            } else if (bCryptPasswordEncoder.matches(userRequestDTO.getNewPassword(), userEntity.getPassword())) {
+                return ResponseEntity.ok(new BaseResponseDTO("Given new and current passwords are same", 400));
+            } else if (bCryptPasswordEncoder.matches(userRequestDTO.getCurrentPassword(), userEntity.getPassword())) {
+                userEntity.setPassword(bCryptPasswordEncoder.encode(userRequestDTO.getNewPassword()));
+            }
+        }
+        if (userRequestDTO.getPhoneNumber() != null) {
+            userEntity.setPhoneNumber(userRequestDTO.getPhoneNumber());
+        }
+        userRepository.save(userEntity);
+        return ResponseEntity.ok(new BaseResponseDTO("Given user details updated successfully", 200));
     }
 
     @Override

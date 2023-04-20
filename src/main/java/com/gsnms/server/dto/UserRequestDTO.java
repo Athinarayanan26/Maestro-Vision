@@ -9,6 +9,14 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class UserRequestDTO {
 
+    private String userId;
+
+    private String email;
+
+    private String currentPassword;
+
+    private String newPassword;
+
     private String phoneNumber;
 
 }
