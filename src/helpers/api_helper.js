@@ -57,6 +57,9 @@ class APIClient {
   //  get = (url, params) => {
   //   return axios.get(url, params);
   // };
+  getAll = (url) => {
+    return axios.get(url);
+  };
   get = (url, params) => {
     let response;
 

@@ -15,7 +15,7 @@ const PacketProker = (props) => {
       <React.Fragment>
         <div className="page-content">
           <Container fluid>
-          <BreadCrumb title="Inventory" pageTitle="Dashboards" />
+          <BreadCrumb title="Packet Proker" pageTitle="Dashboards" />
             <Row>
               <Col>
                 <div className="h-100">

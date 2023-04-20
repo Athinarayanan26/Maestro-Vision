@@ -11,8 +11,6 @@ import {
   setMapData,
   setRuleData,
 } from "../../../store/PacketProker/action";
-import {getDemoData} from "../../../store/demo/action"
-import {getMapInt} from "../../../store/Interfaces/action";
 import ReactFlow, {
   Background,
   useReactFlow,
@@ -127,16 +125,6 @@ const DeviceManagentSetupFlow = (props) => {
   const draggedNodeId = useRef(null);
 
   const dispatch = useDispatch();
-  const { MapData } = useSelector(state => ({
-    MapData: state.PacketProker_reducer.MapData,
-  }));
-  console.log(MapData)
-  const { demoData } = useSelector(state => ({
-    demoData: state.Demo.demoData,
-  }));
-
-  console.log("demo final value")
-  console.log(demoData)
 
   const dbNodes = [
     {
@@ -537,9 +525,25 @@ const DeviceManagentSetupFlow = (props) => {
     console.log(nodes);
   }, [nodes]);
 
+
+  const { mapDataList } = useSelector(state => ({
+    mapDataList: state.PacketProker_reducer.mapDataList,
+  }));
+
+  console.log('mapDataList')
+  console.log(mapDataList)
+
   useEffect(() => {
-    dispatch(getMapInt())
-    dispatch(getDemoData())
+    dispatch(getMapData())
+    // dispatch(setMapData(1005,{
+    //   // 'mapName': e.name,
+    //   // 'mapId': e.id,
+    //   from: "Ethernet67,Ethernet68",
+    //   to: "Ethernet70",
+    //   "push-vlan": "20",
+    //    }
+    //   )
+    // )
     //console.log(dispatch(getMapData()));
     //   console.log('testing...');
     //   dispatch(getMapConfigData());
@@ -548,13 +552,6 @@ const DeviceManagentSetupFlow = (props) => {
     //     "mapData": "{\"172.1.26.127\":[{\"state\":\"sonic\"},{\"state\":\"sonic\"},{\"state\":\"sonic\"}]}"
     // }));
   }, [dispatch]);
-
-  const { AllMapData } = useSelector(state => ({
-    AllMapData: state.Interfaces_reducer.AllMapData,
-  }));
-
-  console.log("All Map Data")
-  console.log(AllMapData)
 
   const onConnect = useCallback((params) => {
     setEdges((eds) =>
@@ -899,24 +896,17 @@ const DeviceManagentSetupFlow = (props) => {
   const onSelectionChange = (nodes, edges) => console.log(nodes, edges);
 
   const configuringMap = (e) => {
-    console.log(e);
-    console.log("mapName");
-    console.log(connectingNodeId.current);
     nodes.map((node) => {
       if (node.id.includes(connectingNodeId.current)) {
         dispatch(
-          setMapData(
-            JSON.stringify({
-              // 'mapName': e.name,
-              // 'mapId': e.id,
-              from: node.data.mappedPorts.from,
-              to: node.data.mappedPorts.to,
+          setMapData(e.id,{
+              from: node.data.mappedPorts.from[0],
+              to: node.data.mappedPorts.to[0],
               "push-vlan": e.pushvlan,
-            })
+            }
           )
         );
       }
-      // console.log();
     });
   };
 

@@ -63,7 +63,7 @@ getDPBSTATFail,
 
 } from "./action"
                                       
-import { getMapConfigData,setMapConfigData,getMapData,setMapData,putMapData,deleteMapData,getRuleData,setRuleData,putRuleData,deleteRuleData,getPortchannelData,setPortchannelData,putPortchannelData,deletePortchannelData,getInterfacecountData,getDPBSTATData } from "../../helpers/fakebackend_helper";
+import { getMapConfigData,setMapConfigData,getMapDataList,setMapData,putMapData,deleteMapData,getRuleData,setRuleData,putRuleData,deleteRuleData,getPortchannelData,setPortchannelData,putPortchannelData,deletePortchannelData,getInterfacecountData,getDPBSTATData } from "../../helpers/fakebackend_helper";
 
 // Map configuration 
 
@@ -95,17 +95,15 @@ export function* watchSetMapConfigData() {
 // Map
 function* onGetMap() {
   try {
-    const response = yield call(getMapData)
+    const response = yield call(getMapDataList)
     yield put(getMapSuccess(response))
-    console.log("Map data list : ************")
-    console.log(response.mapdata)
   } catch (error) {
     yield put(getMapFail(error))
   }
 }
-function* onSetMap({ payload: data }) {
+function* onSetMap({ payload: {id,data} }) {
   try {
-      const response = yield call(setMapData, data);
+      const response = yield call(setMapData,id,data);
       yield put(setMapSuccess(response));
       toast.success("Map Config Added Successfully", { autoClose: 3000 });
   } catch (error) {
@@ -159,10 +157,10 @@ function* onSetRule({ payload: data }) {
   try {
       const response = yield call(setRuleData, data);
       yield put(setRuleSuccess(response));
-      toast.success("Map Config Added Successfully", { autoClose: 3000 });
+      toast.success("Map Added Successfully", { autoClose: 3000 });
   } catch (error) {
       yield put(setRuleFail(error));
-      toast.error("Map Config Added Failed", { autoClose: 3000 });
+      toast.error("Map Added Failed", { autoClose: 3000 });
   }
 }  
 function* onPutRule({ payload: data }) {

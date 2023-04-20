@@ -230,7 +230,7 @@ export const GET_API_KEY = "/api-key";
 export const ADD_MAPS_URL = "/maps/1";
 
 
-export const GET_DEMO_DATA = "http://172.26.1.129:8090/maps/1053";
+export const GET_DEMO_DATA = "https://jsonplaceholder.typicode.com/users";
 
 export const GET_MAP_CONFIG_DATA = "http://127.0.0.1:8081/map";
 
@@ -238,8 +238,8 @@ export const SET_MAP_CONFIG_DATA = "http://127.0.0.1:8081/map";
 
 
 // Map
-export const GET_MAP_DATA = "http://172.26.1.129:8090/maps/1110";
-export const SET_MAP_DATA = "http://172.26.1.129:8090/maps/1051";
+export const GET_MAP_DATA = "http://172.26.1.129:8090/maps";
+export const SET_MAP_DATA = "http://172.26.1.129:8090/maps";
 export const UPDATE_MAP_DATA = "http://172.26.1.129:8090/maps/<map-id>";
 export const DELETE_MAP_DATA = "http://172.26.1.129:8090/maps/<map-id>";
 // Rules

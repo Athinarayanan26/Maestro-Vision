@@ -18,6 +18,7 @@ const UserManagement = (props) => {
 const [modal_list, setmodal_list] = useState(false);
 const tog_list = () => {
     setmodal_list(!modal_list);
+    console.log(modal_list)
 };
 
 const [modal_delete, setmodal_delete] = useState(false);

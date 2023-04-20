@@ -371,9 +371,9 @@ export const getDemoData = () => api.get(url.GET_DEMO_DATA);
 export const getMapConfigData = () => api.get(url.GET_MAP_CONFIG_DATA);
 export const setMapConfigData = mapdata => api.create(url.SET_MAP_DATA, mapdata);
 
-// Maps
-export const getMapData = () => api.get('http://172.26.1.129:8090/maps/1110');
-export const setMapData = mapdata => api.create(url.SET_MAP_DATA, mapdata);
+// Maps  = (project) => api.get(url.GET_PROJECTS, project);
+export const getMapDataList = () => api.get(url.GET_MAP_DATA);
+export const setMapData = (id,data) => api.create(url.SET_MAP_DATA+"/"+id, data);
 export const putMapData = mapdata => api.put(url.SET_MAP_CONFIG_DATA, mapdata);
 export const deleteMapData = mapdata => api.delete(url.SET_MAP_CONFIG_DATA, mapdata);
 // Rules 
@@ -387,7 +387,7 @@ export const setPortchannelData = mapdata => api.create(url.SET_MAP_CONFIG_DATA,
 export const putPortchannelData = mapdata => api.put(url.SET_MAP_CONFIG_DATA, mapdata);
 export const deletePortchannelData = mapdata => api.delete(url.SET_MAP_CONFIG_DATA, mapdata);
 // Interface counter
-export const getInterfacecountData = () =>api.get();
+export const getInterfacecountData = () =>api.get(url.GET_INTERFACE_COUNT);
 
 // DPBSTAT
 export const getDPBSTATData = () =>api.get();

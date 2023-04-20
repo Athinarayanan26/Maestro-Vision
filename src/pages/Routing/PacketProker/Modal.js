@@ -43,7 +43,6 @@ export function Modals({ showModal, setShowModal, configuringMap, configuringRul
                         <Modal.Title>Dynamic Filter</Modal.Title>
                     </Modal.Header>
                     <Modal.Body>
-                        <MapRulesconfig/>
                         <Tabs
                             id="controlled-tab-example"
                             activeKey={key}

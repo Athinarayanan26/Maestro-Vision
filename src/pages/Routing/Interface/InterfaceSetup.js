@@ -5,8 +5,8 @@ import { useSelector, useDispatch } from "react-redux";
 
 import CountUp from "react-countup";
 import { Card, CardBody, Col } from 'reactstrap';
-import {getMapInt} from '../../../store/Interfaces/action'
-
+import {getInterfaceData} from '../../../store/Interfaces/action'
+import {getDemoData} from '../../../store/demo/action'
 const cyptoWidgets = [
   {
       id: 1,
@@ -58,12 +58,17 @@ const cyptoWidgets = [
 const InterfaceSetup = (props) => {
 
   const dispatch = useDispatch();
-  const { AllMapData } = useSelector(state => ({
-    AllMapData: state.Interfaces_reducer.AllMapData,
+  const { interfaceData } = useSelector(state => ({
+    interfaceData: state.Interface_reducer.interfaceData,
   }));
-  
+  const { demoData } = useSelector(state => ({
+    demoData: state.Demo.demoData,
+  }));
+  console.log(interfaceData)
+  console.log(demoData)
   useEffect(() => {
-    dispatch(getMapInt())
+    dispatch(getInterfaceData())
+    dispatch(getDemoData())
   }, [dispatch]);
 
   return (

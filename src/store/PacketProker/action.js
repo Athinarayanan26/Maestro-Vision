@@ -119,9 +119,8 @@ export const setMapConfigData = (mapdata) => ({
     payload: error,
   });
 
-  export const getMapData = (mapdata) => ({
+  export const getMapData = () => ({
     type: GET_MAP_DATA,
-    payload: mapdata
   });
   //POST
   export const setMapSuccess = data => ({
@@ -134,9 +133,9 @@ export const setMapConfigData = (mapdata) => ({
     payload: error,
   });
   
-  export const setMapData = (mapdata) => ({
+  export const setMapData = (id,data) => ({
     type: SET_MAP_DATA,
-    payload: mapdata,
+    payload: {id,data},
   });
   //PUT
   export const putMapSuccess = data => ({
