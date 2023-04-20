@@ -51,10 +51,12 @@ public class OcnosDeviceService {
         JSONObject interfaceObj = org.json.XML.toJSONObject(interfaceStr);
         JSONObject lldpObj = org.json.XML.toJSONObject(lldpStr);
 
-        JSONArray lldpList = lldpObj.getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
+        JSONArray interfaceList = interfaceObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").getJSONArray("interface");
 
-        device.setInterfaces(interfaceObj.toMap());
-        device.setLldp(lldpObj.toMap());
+        JSONArray lldpList = lldpObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
+
+        device.setInterfaces(interfaceList.toList());
+        device.setLldp(lldpList.toList());
         deviceRepository.save(device);
         LOGGER.info("Updated device: " + device.getDeviceId());
 
@@ -76,7 +78,7 @@ public class OcnosDeviceService {
         try {
 
             String command = request.getCommand();
-            switch(command) {
+            switch (command) {
                 case "EXECMD":
                     sb.append(executeThroughNetConf(request));
                     break;
@@ -99,7 +101,7 @@ public class OcnosDeviceService {
             XML rpc_reply = device.executeRPC(request.getCommandText());
 
             sb.append(rpc_reply);
-        } catch(Exception ex) {
+        } catch (Exception ex) {
             System.out.println("Error: " + ex.getMessage());
             sb.append(ex.getMessage());
         }
@@ -140,21 +142,27 @@ public class OcnosDeviceService {
 
         for (int i = 0; i < interfaces.length(); i++) {
             JSONObject interfaceNode = interfaces.getJSONObject(i);
-            JSONArray neighbors = interfaceNode.getJSONObject("neighbors").getJSONArray("neighbor");
-            for (int j = 0; j < neighbors.length(); j++) {
+            JSONArray neighborsArray = new JSONArray();
+            Object neighbors = interfaceNode.getJSONObject("neighbors").getJSONObject("agent").get("neighbor");
+            if (neighbors instanceof JSONArray) {
+                neighborsArray = (JSONArray) neighbors;
+            } else {
+                neighborsArray.put(neighbors);
+            }
+            for (int j = 0; j < neighborsArray.length(); j++) {
                 InterfaceEdgeEntity interfaceEdge;
                 InterfacesEntity interfaceEntity;
 
-                JSONObject state = neighbors.getJSONObject(j).getJSONObject("state");
+                JSONObject state = neighborsArray.getJSONObject(j).getJSONObject("state");
 
                 if (!state.isEmpty()) {
 
-                    Optional<InterfacesEntity> interfaceOptional = interfacesRepository.findByFromLinkNameAndToLinkNameAndDeviceId(interfaces.getJSONObject(i).getString("name"), state.get("port-description").toString(), state.get("management-address").toString());
+                    Optional<InterfacesEntity> interfaceOptional = interfacesRepository.findByFromLinkNameAndToLinkNameAndDeviceId(interfaces.getJSONObject(i).getString("name"), state.get("port-description").toString(), state.getJSONObject("management-list").get("address").toString());
                     interfaceEntity = interfaceOptional.orElseGet(InterfacesEntity::new);
 
                     interfaceEntity.setFromLinkName(interfaces.getJSONObject(i).getString("name"));
                     interfaceEntity.setToLinkName(state.get("port-description").toString());
-                    interfaceEntity.setDeviceId(state.get("management-address").toString());
+                    interfaceEntity.setDeviceId(state.getJSONObject("management-list").get("address").toString());
                     interfaceEntity.setDirection("to");
                     interfaceEntity.setHostname(deviceId);
                     interfaceEntity.setStatus("Active");
