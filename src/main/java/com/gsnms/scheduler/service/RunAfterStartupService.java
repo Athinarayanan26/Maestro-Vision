@@ -13,6 +13,6 @@ public class RunAfterStartupService {
 
     @EventListener(ApplicationReadyEvent.class)
     public void runAfterStartup() {
-        jobScheduler.scheduleJob("*/60 * * * * *");
+        jobScheduler.scheduleJob("*/10 * * * * *");
     }
 }
