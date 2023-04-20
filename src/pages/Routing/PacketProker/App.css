@@ -117,13 +117,28 @@
 }
 
 .react-flow .react-flow__handle-right {
+  width: 10px;
+  height: 25px;
+  border-radius: 3px;
+  background-color: red;
+  pointer-events: auto;
+  cursor:crosshair;
+  z-index: 1;
   right: -5px;
+  top: 60px;
 }
 
 .react-flow .react-flow__handle-left {
+   width: 10px;
+  height: 25px;
+  border-radius: 3px;
+  background-color: red;
+  pointer-events: auto;
+  cursor:crosshair;
+  z-index: 1;
   left: -5px;
+  top: 60px;
 }
-
 
 .modal-content {
   position: relative;

@@ -125,8 +125,10 @@ const Topologydata = ({ globalState }) => {
       hover: true,
       tooltipDelay: 300,
       hoverConnectedEdges: true,
+      navigationButtons: true,
+      keyboard: true,
     },
-    height: 1000,
+    height: 650,
   };
   var selectedNode = {};
   const event = {

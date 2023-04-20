@@ -6,9 +6,11 @@ import { CgArrowLongRightL } from "react-icons/cg";
 import "../PacketProker/App.css";
 import newtworkTap from "../../../assets/images/nw-taps.png";
 
-const handleStyle = { left: 10 };
+const leftHandleStyle = { left: -5, top: 40, backgroundColor: '#b911e3' };
+const rightHandleStyle = { right: -5, top: 40, backgroundColor: '#b911e3'  };
 
-function TextUpdaterNode({ data, isConnectable }) {
+
+function CustomInterfaceNode({ data, isConnectable }) {
   const onChange = useCallback((evt) => {
     console.log(evt.target.value);
   }, []);
@@ -18,11 +20,13 @@ function TextUpdaterNode({ data, isConnectable }) {
       <Handle
         type="target"
         position={Position.Left}
+        style={leftHandleStyle}
         isConnectable={isConnectable}
       />
       <Handle
         type="source"
         position={Position.Right}
+        style={rightHandleStyle}
         isConnectable={isConnectable}
       />
       <div className="container border border-dark w-100 rounded-3 custom-node-background d-flex justify-content-between p-2">
@@ -48,4 +52,4 @@ function TextUpdaterNode({ data, isConnectable }) {
   );
 }
 
-export default TextUpdaterNode;
+export default CustomInterfaceNode;

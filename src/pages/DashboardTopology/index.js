@@ -13,7 +13,7 @@ import TopologyLogs from "../DashboardTopology/TopologyLogs";
 // import TopSellers from "./TopSellers";
 
 const DashboardTopology = () => {
-  document.title ="PALC | Topology Viewer";
+  document.title = "PALC | Topology Viewer";
 
   const [rightColumn, setRightColumn] = useState(true);
   const toggleRightColumn = () => {
@@ -23,22 +23,22 @@ const DashboardTopology = () => {
   return (
     <React.Fragment>
       <div className="page-content">
-        <Container fluid>
-          <Row>
-            <Col>
-              <div >
-                <Row>
-                  <Col >
-                    <TopologyViewer/>
-                  </Col>
-                  {/* <Col xl={8}>
-                    <TopologyLogs/>
-                  </Col> */}
-                </Row>
-              </div>
-            </Col>
-          </Row>
-        </Container>
+        {/* <Container fluid> */}
+
+        <Row style={{ resize: "both", overflow: "scroll" }}>
+          <Col>
+            <TopologyViewer />
+          </Col>
+        </Row>
+        <Row>
+          <hr></hr>
+        </Row>
+        <Row>
+          <Col>
+            <TopologyLogs />
+          </Col>
+        </Row>
+        {/* </Container> */}
       </div>
     </React.Fragment>
   );
