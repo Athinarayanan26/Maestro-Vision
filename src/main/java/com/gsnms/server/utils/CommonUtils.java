@@ -32,6 +32,8 @@ public class CommonUtils {
     public static Boolean isValidOS(String os) {
         List<String> validOSVersions = new ArrayList<>();
         validOSVersions.add("sonic");
+        validOSVersions.add("ocnos");
+        validOSVersions.add("goldstone");
         return validOSVersions.contains(os);
     }
 
@@ -97,7 +99,7 @@ public class CommonUtils {
                     mibResponseDTO.setOid(responsePDU.getVariableBindings().get(0).getOid().toString());
                     mibResponseDTO.setValue(responsePDU.getVariableBindings().get(0).getVariable().toString());
                     mibResponseDTO.setType(responsePDU.getVariableBindings().get(0).getVariable().getSyntaxString());
-                    return mibResponseDTO.getValue().contains("SONiC") ? "sonic" : "Others";
+                    return mibResponseDTO.getValue().contains("SONiC") ? "sonic" : "ocnos";
                 } else {
                     LOGGER.error("Error: Request Failed");
                     LOGGER.error("Error Status = " + errorStatus);
@@ -111,7 +113,7 @@ public class CommonUtils {
         } else {
             LOGGER.error("Error: Agent Timeout... ");
         }
-        return "Others - failed";
+        return "ocnos";
     }
 
     private static CommunityTarget getCommunityTarget(String address) {
