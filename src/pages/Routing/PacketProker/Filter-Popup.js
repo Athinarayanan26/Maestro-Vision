@@ -1,4 +1,7 @@
-import { React, useState, useEffect } from "react";
+import React, { useCallback, useState, useRef, useEffect } from "react";
+
+//redux
+import { useSelector, useDispatch } from "react-redux";
 import {
   Form,
   Button,
@@ -10,28 +13,66 @@ import {
 } from "react-bootstrap";
 import { MdModeEditOutline, MdDelete } from "react-icons/md";
 
+import {
+getRuleData 
+} from "../../../store/PacketProker/action";
+
+
 export default function FilterPopup({ sectionName, configuringMap, configuringRule }) {
+
+  const dispatch = useDispatch();
+
   const [key, setKey] = useState(sectionName);
   const [mapGeneral, setMapGeneral] = useState({
     name:'',
     id:null
   })
+  const [isReadOnly, setIsReadOnly] = useState(false)
+
+  useEffect(() => {
+    
+  }, [dispatch]);
+
+  const { getRule_red } = useSelector(state => ({
+    getRule_red: state.PacketProker_reducer.getRule_red,
+  }));
+
+  console.log(getRule_red)
+  var rulesList ;
+  if(getRule_red != undefined){
+    rulesList = getRule_red.rules
+  }
+
+
+
+
+
+
+
+
+  const [selected, setSelected] = useState(true);
+  const [statChecked, setStatChecked] = useState(true);
+  const [actionChecked, setActionChecked] = useState(true);
+
   const [ruleForm, setRuleForm] = useState({
     ruleId: null,
-    filteringMode: "",
-    l2: { srcmac: "", destmac: "", vlan: "", ethertype: "" },
-    l3: {
-      ipdst: "",
-      ipsrc: "",
-      srcipv6: "",
-      smask: "",
-      dstipv6: "",
-      dmask: "",
-      ttl: "",
-    },
-    l4: { src_l4port: "", dst_l4port: "", protocol: "" },
-    stats: "",
-    match_all: "",
+    action: "permit",
+    srcmac: "", 
+    destmac: "", 
+    vlan: "", 
+    ethertype: "",
+    ipdst: "",
+    ipsrc: "",
+    srcipv6: "",
+    smask: "",
+    dstipv6: "",
+    dmask: "",
+    ttl: "",
+    src_l4port: "", 
+    dst_l4port: "", 
+    protocol: "",
+    stats: "disable",
+    match_all: "disable",
   });
 
   const onFormSubmit = () => {
@@ -66,7 +107,10 @@ export default function FilterPopup({ sectionName, configuringMap, configuringRu
 
   useEffect(() => {
     console.log(ruleForm);
+    //dispatch(getRuleData("1001"))
   }, [ruleForm]);
+
+
 
   switch (key) {
     case "general":
@@ -105,45 +149,6 @@ export default function FilterPopup({ sectionName, configuringMap, configuringRu
               </div>
             </Col>
           </Row>
-          <br />
-          <Table striped bordered hover>
-            <thead>
-              <tr>
-                <th colSpan={2}>Configured Filters (Summary and Stats)</th>
-              </tr>
-              <tr>
-                <th>Rule Id</th>
-                <th>Stats</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>1</td>
-                <td>100</td>
-              </tr>
-              <tr>
-                <td>2</td>
-                <td>200</td>
-              </tr>
-              <tr>
-                <td>3</td>
-                <td>300</td>
-              </tr>
-            </tbody>
-          </Table>
-          <br />
-          {/* <Row>
-            <Col>
-              <Button variant="primary" type="submit">
-                Create
-              </Button>
-            </Col>
-            <Col>
-              <Button variant="danger" type="submit">
-                Delete
-              </Button>
-            </Col>
-          </Row> */}
         </div>
       );
     case "filterCriteria":
@@ -153,6 +158,7 @@ export default function FilterPopup({ sectionName, configuringMap, configuringRu
             <Col>
               <Form name="ruleForm">
                 <Form.Group>
+                  
                   <Col>
                     <FloatingLabel
                       controlId="floatingInput"
@@ -166,9 +172,75 @@ export default function FilterPopup({ sectionName, configuringMap, configuringRu
                         }
                         name="ruleId"
                         placeholder="name@example.com"
+                        size='sm'
                       />
                     </FloatingLabel>
                   </Col>
+                  <Col md>
+                      <div key="inline-radio" className="mb-3">
+                        <span className="fw-bold">Match All : </span> &nbsp;
+                        <Form.Check
+                          inline
+                          label="Enable"
+                          type="radio"
+                          id="enable"
+                          name="enableDisable"
+                          value="enable"
+                          
+                          onChange={(event) =>{                    
+                            setIsReadOnly(true)
+                            onInput(event.target.value, "match_all")
+                          }
+                          }
+                        />
+                        <Form.Check
+                          inline
+                          label="Disable"
+                          type="radio"
+                          name="enableDisable"
+                          value="disable"
+                          id="disable"
+                          defaultChecked={selected}
+                          onChange={(event) =>{                            
+                            setIsReadOnly(false)
+                            onInput(event.target.value, "match_all")
+                          }
+                          }
+                        />
+                      </div>
+                    </Col>
+
+
+                    <Col>
+                      <div key="inline-radio" className="mb-3">
+                        <span className="fw-bold">Stats : </span> &nbsp;
+                        <Form.Check
+                          inline
+                          label="Enable"
+                          type="radio"
+                          id="enable"
+                          name="stats"
+                          value="enable"
+                          onChange={(event) =>{ 
+                            onInput(event.target.value, "stats")}
+                          }
+                        />
+                        <Form.Check
+                          inline
+                          label="Disable"
+                          type="radio"
+                          name="stats"
+                          value="disable"
+                          id="disable"
+                          defaultChecked={statChecked}
+                          onChange={(event) =>{   
+                            onInput(event.target.value, "stats")}
+                          }
+                        />
+                      </div>
+                    </Col>
+
+
                   <Col>
                     <div key="inline-radio" className="mb-1">
                       <span className="fw-bold">Action : </span> &nbsp;
@@ -177,21 +249,22 @@ export default function FilterPopup({ sectionName, configuringMap, configuringRu
                         label="Permit"
                         type="radio"
                         id="permit"
-                        name="stats"
-                        value="permit"
-                        onChange={(event) =>
-                          onInput(event.target.value, "filteringMode")
+                        name="action"
+                        value="permit"                        
+                        defaultChecked={actionChecked}
+                        onChange={(event) =>{  
+                          onInput(event.target.value, "action")}
                         }
                       />
                       <Form.Check
                         inline
                         label="Deny"
                         type="radio"
-                        name="stats"
+                        name="action"
                         value="deny"
                         id="deny"
-                        onChange={(event) =>
-                          onInput(event.target.value, "filteringMode")
+                        onChange={(event) =>{   
+                          onInput(event.target.value, "action")}
                         }
                       />
                     </div>
@@ -212,12 +285,9 @@ export default function FilterPopup({ sectionName, configuringMap, configuringRu
                             name="srcmac"
                             type="input"
                             id="srcmac"
-                            onChange={(event) =>
-                              availableFilterOutput(
-                                event.target.value,
-                                "l2",
-                                "srcmac"
-                              )
+                            disabled={isReadOnly}
+                            onChange={(event) =>{
+                              onInput(event.target.value, "srcmac")}
                             }
                           />
                         </td>
@@ -227,12 +297,9 @@ export default function FilterPopup({ sectionName, configuringMap, configuringRu
                             name="destmac"
                             type="input"
                             id="destmac"
-                            onChange={(event) =>
-                              availableFilterOutput(
-                                event.target.value,
-                                "l2",
-                                "destmac"
-                              )
+                            disabled={isReadOnly}
+                            onChange={(event) =>{ 
+                              onInput(event.target.value, "destmac")}
                             }
                           />
                         </td>
@@ -242,12 +309,9 @@ export default function FilterPopup({ sectionName, configuringMap, configuringRu
                             name="ethertype"
                             type="input"
                             id="ethertype"
-                            onChange={(event) =>
-                              availableFilterOutput(
-                                event.target.value,
-                                "l2",
-                                "ethertype"
-                              )
+                            disabled={isReadOnly}
+                            onChange={(event) =>{ 
+                              onInput(event.target.value, "ethertype")}
                             }
                           />
                         </td>
@@ -262,12 +326,9 @@ export default function FilterPopup({ sectionName, configuringMap, configuringRu
                                 name="ipdst"
                                 type="input"
                                 id="ipdst"
-                                onChange={(event) =>
-                                  availableFilterOutput(
-                                    event.target.value,
-                                    "l3",
-                                    "ipdst"
-                                  )
+                                disabled={isReadOnly}
+                                onChange={(event) =>{ 
+                                  onInput(event.target.value, "ipdst")}
                                 }
                               />
                             </td>
@@ -277,12 +338,9 @@ export default function FilterPopup({ sectionName, configuringMap, configuringRu
                                 name="ipsrc"
                                 type="input"
                                 id="ipsrc"
-                                onChange={(event) =>
-                                  availableFilterOutput(
-                                    event.target.value,
-                                    "l3",
-                                    "ipsrc"
-                                  )
+                                disabled={isReadOnly}
+                                onChange={(event) =>{  
+                                  onInput(event.target.value, "ipsrc")}
                                 }
                               />
                             </td>
@@ -292,12 +350,9 @@ export default function FilterPopup({ sectionName, configuringMap, configuringRu
                                 name="srcipv6"
                                 type="input"
                                 id="srcipv6"
-                                onChange={(event) =>
-                                  availableFilterOutput(
-                                    event.target.value,
-                                    "l3",
-                                    "srcipv6"
-                                  )
+                                disabled={isReadOnly}
+                                onChange={(event) =>{ 
+                                  onInput(event.target.value, "srcipv6")}
                                 }
                               />
                             </td>
@@ -307,12 +362,9 @@ export default function FilterPopup({ sectionName, configuringMap, configuringRu
                                 name="smask"
                                 type="input"
                                 id="smask"
-                                onChange={(event) =>
-                                  availableFilterOutput(
-                                    event.target.value,
-                                    "l3",
-                                    "smask"
-                                  )
+                                disabled={isReadOnly}
+                                onChange={(event) =>{ 
+                                  onInput(event.target.value, "smask")}
                                 }
                               />
                             </td>
@@ -325,12 +377,9 @@ export default function FilterPopup({ sectionName, configuringMap, configuringRu
                                 name="dstipv6"
                                 type="input"
                                 id="dstipv6"
-                                onChange={(event) =>
-                                  availableFilterOutput(
-                                    event.target.value,
-                                    "l3",
-                                    "dstipv6"
-                                  )
+                                disabled={isReadOnly}
+                                onChange={(event) =>{  
+                                  onInput(event.target.value, "dstipv6")}
                                 }
                               />
                             </td>
@@ -340,12 +389,9 @@ export default function FilterPopup({ sectionName, configuringMap, configuringRu
                                 name="dmask"
                                 type="input"
                                 id="dmask"
-                                onChange={(event) =>
-                                  availableFilterOutput(
-                                    event.target.value,
-                                    "l3",
-                                    "dmask"
-                                  )
+                                disabled={isReadOnly}
+                                onChange={(event) =>{  
+                                  onInput(event.target.value, "dmask")}
                                 }
                               />
                             </td>
@@ -355,12 +401,9 @@ export default function FilterPopup({ sectionName, configuringMap, configuringRu
                                 name="ttl"
                                 type="input"
                                 id="ttl"
-                                onChange={(event) =>
-                                  availableFilterOutput(
-                                    event.target.value,
-                                    "l3",
-                                    "ttl"
-                                  )
+                                disabled={isReadOnly}
+                                onChange={(event) =>{ 
+                                  onInput(event.target.value, "ttl")}
                                 }
                               />
                             </td>
@@ -375,12 +418,9 @@ export default function FilterPopup({ sectionName, configuringMap, configuringRu
                             name="src_l4port"
                             type="input"
                             id="src_l4port"
-                            onChange={(event) =>
-                              availableFilterOutput(
-                                event.target.value,
-                                "l4",
-                                "src_l4port"
-                              )
+                            disabled={isReadOnly}
+                            onChange={(event) =>{  
+                              onInput(event.target.value, "src_l4port")}
                             }
                           />
                         </td>
@@ -390,12 +430,9 @@ export default function FilterPopup({ sectionName, configuringMap, configuringRu
                             name="dst_l4port"
                             type="input"
                             id="dst_l4port"
-                            onChange={(event) =>
-                              availableFilterOutput(
-                                event.target.value,
-                                "l4",
-                                "dst_l4port"
-                              )
+                            disabled={isReadOnly}
+                            onChange={(event) =>{  
+                              onInput(event.target.value, "dst_l4port")}
                             }
                           />
                         </td>
@@ -405,75 +442,15 @@ export default function FilterPopup({ sectionName, configuringMap, configuringRu
                             name="protocol"
                             type="input"
                             id="protocol"
-                            onChange={(event) =>
-                              availableFilterOutput(
-                                event.target.value,
-                                "l4",
-                                "protocol"
-                              )
+                            disabled={isReadOnly}
+                            onChange={(event) =>{ 
+                              onInput(event.target.value, "protocol")}
                             }
                           />
                         </td>
                       </tr>
                     </tbody>
                   </Table>
-                  <br />
-                  <Row className="g-2">
-                    <Col>
-                      <div key="inline-radio" className="mb-3">
-                        <span className="fw-bold">Stats : </span> &nbsp;
-                        <Form.Check
-                          inline
-                          label="Yes"
-                          type="radio"
-                          id="yes"
-                          name="permitDeny"
-                          value="yes"
-                          onChange={(event) =>
-                            onInput(event.target.value, "stats")
-                          }
-                        />
-                        <Form.Check
-                          inline
-                          label="No"
-                          type="radio"
-                          name="permitDeny"
-                          value="no"
-                          id="no"
-                          onChange={(event) =>
-                            onInput(event.target.value, "stats")
-                          }
-                        />
-                      </div>
-                    </Col>
-                    <Col md>
-                      <div key="inline-radio" className="mb-3">
-                        <span className="fw-bold">Match All : </span> &nbsp;
-                        <Form.Check
-                          inline
-                          label="Yes"
-                          type="radio"
-                          id="yes"
-                          name="enableDisable"
-                          value="enable"
-                          onChange={(event) =>
-                            onInput(event.target.value, "matchAll")
-                          }
-                        />
-                        <Form.Check
-                          inline
-                          label="No"
-                          type="radio"
-                          name="enableDisable"
-                          value="disable"
-                          id="no"
-                          onChange={(event) =>
-                            onInput(event.target.value, "matchAll")
-                          }
-                        />
-                      </div>
-                    </Col>
-                  </Row>
                   <br />
                   <div className="d-grid gap-2">
                     <Button variant="primary" size="lg"  onClick={() => configuringRule(ruleForm)}>
@@ -485,6 +462,9 @@ export default function FilterPopup({ sectionName, configuringMap, configuringRu
             </Col>
             <Col>
               <br />
+
+
+
               <Table striped bordered hover>
                 <thead>
                   <tr>
@@ -498,54 +478,50 @@ export default function FilterPopup({ sectionName, configuringMap, configuringRu
                   </tr>
                 </thead>
                 <tbody>
-                  <tr>
-                    <td>1</td>
-                    <td></td>
-                    <td>100</td>
-                    <td>
-                      <ButtonGroup aria-label="Basic example">
-                        <Button variant="primary">
-                          <MdModeEditOutline />
-                        </Button>
-                        &nbsp;
-                        <Button variant="secondary">
-                          <MdDelete />
-                        </Button>
-                      </ButtonGroup>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>2</td>
-                    <td></td>
-                    <td>200</td>
-                    <td>
-                      <ButtonGroup aria-label="Basic example">
-                        <Button variant="primary">
-                          <MdModeEditOutline />
-                        </Button>
-                        &nbsp;
-                        <Button variant="secondary">
-                          <MdDelete />
-                        </Button>
-                      </ButtonGroup>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>3</td>
-                    <td></td>
-                    <td>300</td>
-                    <td>
-                      <ButtonGroup aria-label="Basic example">
-                        <Button variant="primary">
-                          <MdModeEditOutline />
-                        </Button>
-                        &nbsp;
-                        <Button variant="secondary">
-                          <MdDelete />
-                        </Button>
-                      </ButtonGroup>
-                    </td>
-                  </tr>
+
+
+              {(rulesList != undefined) ? <>
+                {Object.keys(rulesList).map(key => (
+                  <tr key={key}>
+                  <td>{rulesList[key].rule_id}</td>
+                  <td>
+                  {(rulesList[key].match_all == 'disable') ? <>
+                  <span>
+                    {rulesList[key].action},
+                    {rulesList[key].match_all},
+                    {rulesList[key].srcmac},
+                    {rulesList[key].destmac},
+                    {rulesList[key].vlan},
+                    {rulesList[key].ethertype},
+                    {rulesList[key].ipdst},
+                    {rulesList[key].ipsrc}
+                  </span>
+                  </> :<>
+                  <span>
+                    {rulesList[key].action},
+                    {rulesList[key].stats},
+                    {rulesList[key].match_all}
+                  </span>
+                  </>}
+                  </td>
+                  <td>{rulesList[key].counters}</td>
+                  <td>
+                    <ButtonGroup aria-label="Basic example">
+                      <Button variant="primary">
+                        <MdModeEditOutline />
+                      </Button>
+                      &nbsp;
+                      <Button variant="secondary">
+                        <MdDelete />
+                      </Button>
+                    </ButtonGroup>
+                  </td>
+                </tr> 
+                ))}
+              </>:<></>}
+
+
+
                 </tbody>
               </Table>
             </Col>

@@ -181,8 +181,9 @@ export const setMapConfigData = (mapdata) => ({
     payload: error,
   });
 
-  export const getRuleData = () => ({
+  export const getRuleData = (mid) => ({
     type: GET_RULE_DATA,
+    payload: mid,
   });
   //POST
   export const setRuleSuccess = data => ({
@@ -195,9 +196,9 @@ export const setMapConfigData = (mapdata) => ({
     payload: error,
   });
   
-  export const setRuleData = (mapdata) => ({
+  export const setRuleData = (mid,rid,data) => ({
     type: SET_RULE_DATA,
-    payload: mapdata,
+    payload: {mid,rid,data},
   });
   //PUT
   export const putRuleSuccess = data => ({

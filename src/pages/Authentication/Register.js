@@ -108,7 +108,7 @@ const Register = () => {
                                     <CardBody className="p-4">
                                         <div className="text-center mt-2">
                                             <h5 className="text-primary">Create New Account</h5>
-                                            <p className="text-muted">Get your free Packet Proker account now</p>
+                                            <p className="text-muted">Get your free Packet Broker account now</p>
                                         </div>
                                         <div className="p-2 mt-4">
                                             <Form
@@ -228,7 +228,7 @@ const Register = () => {
                                                 </div>
 
                                                 <div className="mb-4">
-                                                    <p className="mb-0 fs-12 text-muted fst-italic">By registering you agree to the Packet Proker &nbsp;
+                                                    <p className="mb-0 fs-12 text-muted fst-italic">By registering you agree to the Packet Broker &nbsp;
                                                         <Link to="#" className="text-primary text-decoration-underline fst-normal fw-medium">Terms of Use</Link></p>
                                                 </div>
 

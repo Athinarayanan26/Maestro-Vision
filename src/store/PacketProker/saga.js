@@ -145,17 +145,17 @@ export function* watchonDeleteMap() {
 }
 
 // Rules
-function* onGetRule() {
+function* onGetRule({ payload: mid}) {
   try {
-    const response = yield call(getRuleData)
+    const response = yield call(getRuleData,mid)
     yield put(getRuleSuccess(response))
   } catch (error) {
     yield put(getRuleFail(error))
   }
 }
-function* onSetRule({ payload: data }) {
+function* onSetRule({ payload: {mid,rid,data} }) {
   try {
-      const response = yield call(setRuleData, data);
+      const response = yield call(setRuleData, mid,rid,data);
       yield put(setRuleSuccess(response));
       toast.success("Map Added Successfully", { autoClose: 3000 });
   } catch (error) {

@@ -58,9 +58,6 @@ export function Modals({ showModal, setShowModal, configuringMap, configuringRul
                             <Tab eventKey="filterCriteria" title="Filter Criteria">
                                 <FilterPopup sectionName={'filterCriteria'}configuringRule={(e) => configuringRule(e)} />
                             </Tab>
-                            <Tab eventKey="vlan" title="VLAN" disabled>
-                                {/* <Sonnet /> */}
-                            </Tab>
                         </Tabs>
                     </Modal.Body>
                     {/* <Modal.Footer>

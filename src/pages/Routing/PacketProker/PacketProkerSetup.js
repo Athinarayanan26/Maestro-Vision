@@ -10,6 +10,7 @@ import {
   getMapData,
   setMapData,
   setRuleData,
+  getRuleData,
 } from "../../../store/PacketProker/action";
 import ReactFlow, {
   Background,
@@ -912,16 +913,39 @@ const DeviceManagentSetupFlow = (props) => {
 
   const configuringRule = (e) => {
     console.log(e);
-    dispatch(
-      setRuleData({
-        action: e.filteringMode,
-        ipdst: e.l3.ipdst,
-        ttl: e.l3.ttl,
-        protocol: e.l4.protocol,
-        counters: e.matchAll,
-        priority: "25", //todo
-      })
-    );
+    if(e.match_all == "disable"){
+      dispatch(
+        setRuleData(1001,e.ruleId,{
+          action:e.action,
+          srcmac:e.srcmac,
+          destmac:e.destmac,
+          vlan:e.vlan,
+          ethertype:e.ethertype,
+          ipdst:e.ipdst,
+          ipsrc:e.ipsrc,
+          srcipv6:e.srcipv6,
+          smask:e.smask,
+          dstipv6:e.dstipv6,
+          dmask:e.dmask,
+          ttl:e.ttl,
+          src_l4port:e.src_l4port, 
+          dst_l4port:e.dst_l4port,
+          protocol:e.protocol,
+          stats:e.stats,
+          match_all:e.match_all,
+        })
+      ); 
+      dispatch(getRuleData("1001"))     
+    }else{
+      dispatch(
+        setRuleData(1001,e.ruleId,{
+          action:e.action,
+          stats:e.stats,
+          match_all:e.match_all,
+        })
+      );  
+      dispatch(getRuleData("1001"))
+    }
   };
 
   return (

@@ -243,8 +243,8 @@ export const SET_MAP_DATA = "http://172.26.1.129:8090/maps";
 export const UPDATE_MAP_DATA = "http://172.26.1.129:8090/maps/<map-id>";
 export const DELETE_MAP_DATA = "http://172.26.1.129:8090/maps/<map-id>";
 // Rules
-export const GET_RULE_DATA = "http://172.26.1.129:8090/maps/<map-id>/rules";
-export const SET_RULE_DATA = "http://172.26.1.129:8090/rules/<map-id>/<rule-id>";
+export const GET_RULE_DATA = "http://172.26.1.129:8090/maps";
+export const SET_RULE_DATA = "http://172.26.1.129:8090/rules";
 export const UPDATE_RULE_DATA = "";
 export const DELETE_RULE_DATA = "http://172.26.1.129:8090/maps/<map-id>/rules/<rule-id>";
 // Port Channel

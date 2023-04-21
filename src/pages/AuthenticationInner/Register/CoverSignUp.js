@@ -140,7 +140,7 @@ const CoverSignUp = () => {
                         <div className="row">
                             <div className="col-lg-12">
                                 <div className="text-center">
-                                    <p className="mb-0">{new Date().getFullYear()} Packet Proker. Crafted with <i className="mdi mdi-heart text-danger"></i> by Packet Proker</p>
+                                    <p className="mb-0">{new Date().getFullYear()} Packet Broker. Crafted with <i className="mdi mdi-heart text-danger"></i> by Packet Broker</p>
                                 </div>
                             </div>
                         </div>
