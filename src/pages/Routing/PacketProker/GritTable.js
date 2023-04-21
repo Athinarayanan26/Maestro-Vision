@@ -13,23 +13,22 @@ const data = [
   ["10", "Tyrone", "tyrone@example.com", "Senior Response Liaison"],
 ];
 
-const GridTable = (tabledata) => {
+const GridTable = ({tabledata}) => {
     return (
-        <div>
             <Grid
-                data={data}
+                data={tabledata}
                 columns={[{
-                    name: 'ID',
+                    name: 'Rule id',
                     formatter: (cell) => _(<span className="fw-semibold">{cell}</span>)
                 },
-                    "Name",
+                    "Filters",
                 {
-                    name: 'Email',
+                    name: 'stats',
                     formatter: (cell) => _(<a href="/#"> {cell} </a>)
                 },
                 {
                     name: 'Actions',
-                    width: '120px',
+                    width: '80px',
                     formatter: (cell) => _(<a href='/#' className='text-reset text-decoration-underline'> Details </a>)
                 },
                 ]}
@@ -37,7 +36,6 @@ const GridTable = (tabledata) => {
                 sort={true}
                 pagination={{ enabled: true, limit: 20, }}
             />
-        </div>
     );
 };
 
