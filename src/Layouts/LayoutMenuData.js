@@ -192,7 +192,7 @@ const Navdata = () => {
             subItems: [
                 {
                     id: "xconnect",
-                    label: "Layer",
+                    label: "XConnect",
                     link: "/layer/xconnect",
                     parentId: "dashboard",
                 }

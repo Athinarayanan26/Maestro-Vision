@@ -43,11 +43,31 @@ export default function FilterPopup({ sectionName, configuringMap, configuringRu
     rulesList = getRule_red.rules
   }
 
+var configFilter = []  
+
+if(rulesList != undefined){
+  Object.keys(rulesList).map(key => {
+    console.log(rulesList[key])
+    var insertArr = []
+    Object.keys(rulesList[key]).map(keys => {
+      if(keys == 'rule_id'){
+        console.log(keys)
+        console.log(rulesList[keys])
+        console.log(rulesList[key][keys])
+        insertArr.push(rulesList[key][keys])
+      }else if(keys == 'action'){
+        insertArr.push(rulesList[key][keys])
+      }else if(keys == 'counters'){
+        insertArr.push(rulesList[key][keys])
+      }      
+    })   
+    configFilter.push(insertArr) 
+    insertArr = []
+  })
+}
 
 
-
-
-
+console.log(configFilter)
 
 
   const [selected, setSelected] = useState(true);
@@ -462,10 +482,10 @@ export default function FilterPopup({ sectionName, configuringMap, configuringRu
             </Col>
             <Col>
               <br />
+{(configFilter.length > 0) ? <GridTable tabledata = {configFilter}/> : <></>}
 
-<GridTable/>
 
-              <Table striped bordered hover>
+              {/* <Table striped bordered hover>
                 <thead>
                   <tr>
                     <th colSpan={3}>Configured Filters</th>
@@ -523,7 +543,7 @@ export default function FilterPopup({ sectionName, configuringMap, configuringRu
 
 
                 </tbody>
-              </Table>
+              </Table> */}
             </Col>
           </Row>
         </>

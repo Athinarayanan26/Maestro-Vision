@@ -38,7 +38,7 @@ export function Modals({ showModal, setShowModal, configuringMap, configuringRul
     return (
         <>
             {showModal ? (
-                <Modal show={showModal} onHide={closeModal}>
+                <Modal  size="xl"  show={showModal} onHide={closeModal}>
                     <Modal.Header closeButton>
                         <Modal.Title>Dynamic Filter</Modal.Title>
                     </Modal.Header>
