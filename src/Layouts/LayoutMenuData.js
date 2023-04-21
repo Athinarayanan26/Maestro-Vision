@@ -176,6 +176,28 @@ const Navdata = () => {
                     parentId: "dashboard",
                 }
             ],
+        },                
+        {
+            id: "layer",
+            label: "Layer 1",
+            icon: "ri-dashboard-2-line",
+            link: "/#",
+            stateVariables: isLayer,
+            click: function (e) {
+                e.preventDefault();
+                setIsLayer(!isLayer);
+                setIscurrentState('Layer');
+                updateIconSidebar(e);
+            },
+            subItems: [
+                {
+                    id: "xconnect",
+                    label: "Layer",
+                    link: "/layer/xconnect",
+                    parentId: "dashboard",
+                }
+                
+            ],
         },      
         {
             id: "routing",
@@ -202,28 +224,6 @@ const Navdata = () => {
                     link: "/routing/interface",
                     parentId: "dashboard",
                 },
-            ],
-        },                
-        {
-            id: "layer",
-            label: "Layer",
-            icon: "ri-dashboard-2-line",
-            link: "/#",
-            stateVariables: isLayer,
-            click: function (e) {
-                e.preventDefault();
-                setIsLayer(!isLayer);
-                setIscurrentState('Layer');
-                updateIconSidebar(e);
-            },
-            subItems: [
-                {
-                    id: "xconnect",
-                    label: "Layer",
-                    link: "/layer/xconnect",
-                    parentId: "dashboard",
-                }
-                
             ],
         },             
         {
