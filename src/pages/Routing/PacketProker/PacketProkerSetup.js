@@ -31,57 +31,58 @@ import RightContext from "../PacketProker/RightContext";
 import PortGroup from "../PacketProker/PortGroup";
 import "reactflow/dist/style.css";
 import "../PacketProker/style.css";
-import TextUpdaterNode from "../PacketProker/custom-node";
+import CustomInterfaceNode from "./Custom_Interface_Node";
+import CustomFilterNode from "../PacketProker/Custom_Filter_Node";
 import ParentChildGroupNode from "../PacketProker/ParentNode";
 import InterfaceJson from "../PacketProker/interfaces.json";
 
 const initialNodes = [
   {
     id: "Ethernet1",
-    type: "textUpdater",
+    type: "customInterfaceNode",
     position: { x: 50, y: 50 },
     data: { label: "Ethernet 1", size: "10G SFP+" },
     selectable: true,
   },
   {
     id: "Ethernet2",
-    type: "textUpdater",
+    type: "customInterfaceNode",
     position: { x: 50, y: 150 },
     data: { label: "Ethernet 2", size: "10G SFP+" },
   },
   {
     id: "Ethernet3",
-    type: "textUpdater",
+    type: "customInterfaceNode",
     position: { x: 50, y: 250 },
     data: { label: "Ethernet 3", size: "10G SFP+" },
   },
   {
     id: "Ethernet4",
-    type: "textUpdater",
+    type: "customInterfaceNode",
     position: { x: 50, y: 350 },
     data: { label: "Ethernet 4", size: "10G SFP+" },
   },
   {
     id: "Ethernet5",
-    type: "textUpdater",
+    type: "customInterfaceNode",
     position: { x: 50, y: 450 },
     data: { label: "Ethernet 5", size: "10G SFP+" },
   },
   {
     id: "Ethernet6",
-    type: "textUpdater",
+    type: "customInterfaceNode",
     position: { x: 50, y: 550 },
     data: { label: "Ethernet 6", size: "10G SFP+" },
   },
   {
     id: "Ethernet7",
-    type: "textUpdater",
+    type: "customInterfaceNode",
     position: { x: 50, y: 650 },
     data: { label: "Ethernet 7", size: "10G SFP+" },
   },
   {
     id: "Ethernet8",
-    type: "textUpdater",
+    type: "customInterfaceNode",
     position: { x: 50, y: 750 },
     data: { label: "Ethernet 8", size: "10G SFP+" },
   },
@@ -91,7 +92,8 @@ const initialNodes1 = [];
 
 const initialEdges = [];
 const nodeTypes = {
-  textUpdater: TextUpdaterNode,
+  customInterfaceNode: CustomInterfaceNode,
+  customFilterNode: CustomFilterNode,
   parentChildGroupNode: ParentChildGroupNode,
 };
 
@@ -106,7 +108,7 @@ InterfaceJson["openconfig-interfaces:interfaces"].interface.map(
     i = i === 0 ? 1 : i;
     initialNodes1.push({
       id: element.name,
-      type: "textUpdater",
+      type: "customInterfaceNode",
       position: { x: 50, y: 100 * i },
       data: {
         label: element.name,
@@ -130,7 +132,7 @@ const DeviceManagentSetupFlow = (props) => {
   const dbNodes = [
     {
       id: "e1",
-      type: "textUpdater",
+      type: "customInterfaceNode",
       position: {
         x: 50,
         y: 50,
@@ -145,7 +147,7 @@ const DeviceManagentSetupFlow = (props) => {
     },
     {
       id: "e2",
-      type: "textUpdater",
+      type: "customInterfaceNode",
       position: {
         x: 50,
         y: 150,
@@ -159,7 +161,7 @@ const DeviceManagentSetupFlow = (props) => {
     },
     {
       id: "e3",
-      type: "textUpdater",
+      type: "customInterfaceNode",
       position: {
         x: 50,
         y: 250,
@@ -173,7 +175,7 @@ const DeviceManagentSetupFlow = (props) => {
     },
     {
       id: "e4",
-      type: "textUpdater",
+      type: "customInterfaceNode",
       position: {
         x: 50,
         y: 350,
@@ -187,7 +189,7 @@ const DeviceManagentSetupFlow = (props) => {
     },
     {
       id: "e5",
-      type: "textUpdater",
+      type: "customInterfaceNode",
       position: {
         x: 10,
         y: 30,
@@ -209,7 +211,7 @@ const DeviceManagentSetupFlow = (props) => {
     },
     {
       id: "e6",
-      type: "textUpdater",
+      type: "customInterfaceNode",
       position: {
         x: 639,
         y: 630,
@@ -229,7 +231,7 @@ const DeviceManagentSetupFlow = (props) => {
     },
     {
       id: "e7",
-      type: "textUpdater",
+      type: "customInterfaceNode",
       position: {
         x: 10,
         y: 120,
@@ -251,7 +253,7 @@ const DeviceManagentSetupFlow = (props) => {
     },
     {
       id: "e8",
-      type: "textUpdater",
+      type: "customInterfaceNode",
       position: {
         x: 10,
         y: 210,
@@ -288,7 +290,7 @@ const DeviceManagentSetupFlow = (props) => {
           ],
         },
       },
-      type: "textUpdater",
+      type: "customInterfaceNode",
       connectable: true,
       width: 306,
       height: 81,
@@ -312,7 +314,7 @@ const DeviceManagentSetupFlow = (props) => {
           to: ["e6"],
         },
       },
-      type: "textUpdater",
+      type: "customInterfaceNode",
       connectable: true,
       width: 318,
       height: 81,
@@ -336,7 +338,7 @@ const DeviceManagentSetupFlow = (props) => {
           to: [],
         },
       },
-      type: "textUpdater",
+      type: "customInterfaceNode",
       connectable: true,
       width: 310,
       height: 81,
@@ -362,7 +364,7 @@ const DeviceManagentSetupFlow = (props) => {
             width: 315,
             height: 81,
             id: "e5",
-            type: "textUpdater",
+            type: "customInterfaceNode",
             position: {
               x: 50,
               y: 450,
@@ -385,7 +387,7 @@ const DeviceManagentSetupFlow = (props) => {
             width: 314,
             height: 81,
             id: "e7",
-            type: "textUpdater",
+            type: "customInterfaceNode",
             position: {
               x: 50,
               y: 550,
@@ -408,7 +410,7 @@ const DeviceManagentSetupFlow = (props) => {
             width: 315,
             height: 81,
             id: "e8",
-            type: "textUpdater",
+            type: "customInterfaceNode",
             position: {
               x: 50,
               y: 650,
@@ -611,7 +613,7 @@ const DeviceManagentSetupFlow = (props) => {
     id,
     position: { x: 0, y: 0 },
     data: { label: `Filter Map Id : ${id}`, mappedPorts: { from: [], to: [] } },
-    type: "textUpdater",
+    type: "customFilterNode",
     connectable: true,
   };
   const id1 = getParentNodeId();

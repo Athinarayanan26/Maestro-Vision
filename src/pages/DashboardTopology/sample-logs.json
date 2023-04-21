@@ -1,0 +1,215 @@
+    {
+        "sampleLogs": [
+            {
+                "timeStamp": "Apr 19, 2023 @ 16:04:28 pm",
+                "log": "@timestamp:Apr 19, 2023 @ 16:04:28 pm ecs.version:1.0.0m@version:1 log.offset:36748853 log.file.path:/var/log/daemon.log input.type:log agent.id:7039012d9-cbcb-4e66-a056-cd55379bb578 agent.hostname: localhost agent.version: 7.2.0 agent.type:filebeat agent.ephemeral_id:b8ea0542-86d4-4d6d-a928-f7bca9d8c87b host.id:346b730cdb994e6fa199f08edec603a0 host.containerized: host.os.kernal:5.4.40-OpenNetworkLinux host.os.codename:buster host os.platform:debian",
+                "message": "message: Apr 19, 2023 @ 16:04:28 pm localhost gssouthd-system[1668]: DEBUG rest request I.184 | response body: b'{\n 'major':'1',\n 'gitVersion':'v1.22.2+k3s-',\n 'gitCommit':'',\n 'gitTreeState':'clean',\n 'buildDate':'2022-06-02T08:22:18Z',\n 'goVersion':'go1.16.8',\n 'compiler':'gc',\n 'platform':'linux/amd64'\n}"
+            },
+            {
+                "timeStamp": "Apr 19, 2023 @ 16:04:28 pm",
+                "log": "@timestamp:Apr 19, 2023 @ 16:04:28 pm ecs.version:1.0.0m@version:1 log.offset:36748853 log.file.path:/var/log/daemon.log input.type:log agent.id:7039012d9-cbcb-4e66-a056-cd55379bb578 agent.hostname: localhost agent.version: 7.2.0 agent.type:filebeat agent.ephemeral_id:b8ea0542-86d4-4d6d-a928-f7bca9d8c87b host.id:346b730cdb994e6fa199f08edec603a0 host.containerized: host.os.kernal:5.4.40-OpenNetworkLinux host.os.codename:buster host os.platform:debian",
+                "message": "message: Apr 19, 2023 @ 16:04:28 pm localhost gssouthd-system[1668]: DEBUG rest request I.184 | response body: b'{\n 'major':'1',\n 'gitVersion':'v1.22.2+k3s-',\n 'gitCommit':'',\n 'gitTreeState':'clean',\n 'buildDate':'2022-06-02T08:22:18Z',\n 'goVersion':'go1.16.8',\n 'compiler':'gc',\n 'platform':'linux/amd64'\n}"
+            },
+            {
+                "timeStamp": "Apr 19, 2023 @ 16:04:28 pm",
+                "log": "@timestamp:Apr 19, 2023 @ 16:04:28 pm ecs.version:1.0.0m@version:1 log.offset:36748853 log.file.path:/var/log/daemon.log input.type:log agent.id:7039012d9-cbcb-4e66-a056-cd55379bb578 agent.hostname: localhost agent.version: 7.2.0 agent.type:filebeat agent.ephemeral_id:b8ea0542-86d4-4d6d-a928-f7bca9d8c87b host.id:346b730cdb994e6fa199f08edec603a0 host.containerized: host.os.kernal:5.4.40-OpenNetworkLinux host.os.codename:buster host os.platform:debian",
+                "message": "message: Apr 19, 2023 @ 16:04:28 pm localhost gssouthd-system[1668]: DEBUG rest request I.184 | response body: b'{\n 'major':'1',\n 'gitVersion':'v1.22.2+k3s-',\n 'gitCommit':'',\n 'gitTreeState':'clean',\n 'buildDate':'2022-06-02T08:22:18Z',\n 'goVersion':'go1.16.8',\n 'compiler':'gc',\n 'platform':'linux/amd64'\n}"
+            },
+            {
+                "timeStamp": "Apr 19, 2023 @ 16:04:28 pm",
+                "log": "@timestamp:Apr 19, 2023 @ 16:04:28 pm ecs.version:1.0.0m@version:1 log.offset:36748853 log.file.path:/var/log/daemon.log input.type:log agent.id:7039012d9-cbcb-4e66-a056-cd55379bb578 agent.hostname: localhost agent.version: 7.2.0 agent.type:filebeat agent.ephemeral_id:b8ea0542-86d4-4d6d-a928-f7bca9d8c87b host.id:346b730cdb994e6fa199f08edec603a0 host.containerized: host.os.kernal:5.4.40-OpenNetworkLinux host.os.codename:buster host os.platform:debian",
+                "message": "message: Apr 19, 2023 @ 16:04:28 pm localhost gssouthd-system[1668]: DEBUG rest request I.184 | response body: b'{\n 'major':'1',\n 'gitVersion':'v1.22.2+k3s-',\n 'gitCommit':'',\n 'gitTreeState':'clean',\n 'buildDate':'2022-06-02T08:22:18Z',\n 'goVersion':'go1.16.8',\n 'compiler':'gc',\n 'platform':'linux/amd64'}"
+            },
+            {
+                "timeStamp": "Apr 19, 2023 @ 16:04:28 pm",
+                "log": "@timestamp:Apr 19, 2023 @ 16:04:28 pm ecs.version:1.0.0m@version:1 log.offset:36748853 log.file.path:/var/log/daemon.log input.type:log agent.id:7039012d9-cbcb-4e66-a056-cd55379bb578 agent.hostname: localhost agent.version: 7.2.0 agent.type:filebeat agent.ephemeral_id:b8ea0542-86d4-4d6d-a928-f7bca9d8c87b host.id:346b730cdb994e6fa199f08edec603a0 host.containerized: host.os.kernal:5.4.40-OpenNetworkLinux host.os.codename:buster host os.platform:debian",
+                "message": "message: Apr 19, 2023 @ 16:04:28 pm localhost gssouthd-system[1668]: DEBUG rest request I.184 | response body: b'{\n 'major':'1',\n 'gitVersion':'v1.22.2+k3s-',\n 'gitCommit':'',\n 'gitTreeState':'clean',\n 'buildDate':'2022-06-02T08:22:18Z',\n 'goVersion':'go1.16.8',\n 'compiler':'gc',\n 'platform':'linux/amd64'}"
+            },
+            {
+                "timeStamp": "Apr 19, 2023 @ 16:04:28 pm",
+                "log": "@timestamp:Apr 19, 2023 @ 16:04:28 pm ecs.version:1.0.0m@version:1 log.offset:36748853 log.file.path:/var/log/daemon.log input.type:log agent.id:7039012d9-cbcb-4e66-a056-cd55379bb578 agent.hostname: localhost agent.version: 7.2.0 agent.type:filebeat agent.ephemeral_id:b8ea0542-86d4-4d6d-a928-f7bca9d8c87b host.id:346b730cdb994e6fa199f08edec603a0 host.containerized: host.os.kernal:5.4.40-OpenNetworkLinux host.os.codename:buster host os.platform:debian",
+                "message": "message: Apr 19, 2023 @ 16:04:28 pm localhost gssouthd-system[1668]: DEBUG rest request I.184 | response body: b'{\n 'major':'1',\n 'gitVersion':'v1.22.2+k3s-',\n 'gitCommit':'',\n 'gitTreeState':'clean',\n 'buildDate':'2022-06-02T08:22:18Z',\n 'goVersion':'go1.16.8',\n 'compiler':'gc',\n 'platform':'linux/amd64'}"
+            },
+            {
+                "timeStamp": "Apr 19, 2023 @ 16:04:28 pm",
+                "log": "@timestamp:Apr 19, 2023 @ 16:04:28 pm ecs.version:1.0.0m@version:1 log.offset:36748853 log.file.path:/var/log/daemon.log input.type:log agent.id:7039012d9-cbcb-4e66-a056-cd55379bb578 agent.hostname: localhost agent.version: 7.2.0 agent.type:filebeat agent.ephemeral_id:b8ea0542-86d4-4d6d-a928-f7bca9d8c87b host.id:346b730cdb994e6fa199f08edec603a0 host.containerized: host.os.kernal:5.4.40-OpenNetworkLinux host.os.codename:buster host os.platform:debian",
+                "message": "message: Apr 19, 2023 @ 16:04:28 pm localhost gssouthd-system[1668]: DEBUG rest request I.184 | response body: b'{\n 'major':'1',\n 'gitVersion':'v1.22.2+k3s-',\n 'gitCommit':'',\n 'gitTreeState':'clean',\n 'buildDate':'2022-06-02T08:22:18Z',\n 'goVersion':'go1.16.8',\n 'compiler':'gc',\n 'platform':'linux/amd64'}"
+            },
+            {
+                "timeStamp": "Apr 19, 2023 @ 16:04:28 pm",
+                "log": "@timestamp:Apr 19, 2023 @ 16:04:28 pm ecs.version:1.0.0m@version:1 log.offset:36748853 log.file.path:/var/log/daemon.log input.type:log agent.id:7039012d9-cbcb-4e66-a056-cd55379bb578 agent.hostname: localhost agent.version: 7.2.0 agent.type:filebeat agent.ephemeral_id:b8ea0542-86d4-4d6d-a928-f7bca9d8c87b host.id:346b730cdb994e6fa199f08edec603a0 host.containerized: host.os.kernal:5.4.40-OpenNetworkLinux host.os.codename:buster host os.platform:debian",
+                "message": "message: Apr 19, 2023 @ 16:04:28 pm localhost gssouthd-system[1668]: DEBUG rest request I.184 | response body: b'{\n 'major':'1',\n 'gitVersion':'v1.22.2+k3s-',\n 'gitCommit':'',\n 'gitTreeState':'clean',\n 'buildDate':'2022-06-02T08:22:18Z',\n 'goVersion':'go1.16.8',\n 'compiler':'gc',\n 'platform':'linux/amd64'}"
+            },
+            {
+                "timeStamp": "Apr 19, 2023 @ 16:04:28 pm",
+                "log": "@timestamp:Apr 19, 2023 @ 16:04:28 pm ecs.version:1.0.0m@version:1 log.offset:36748853 log.file.path:/var/log/daemon.log input.type:log agent.id:7039012d9-cbcb-4e66-a056-cd55379bb578 agent.hostname: localhost agent.version: 7.2.0 agent.type:filebeat agent.ephemeral_id:b8ea0542-86d4-4d6d-a928-f7bca9d8c87b host.id:346b730cdb994e6fa199f08edec603a0 host.containerized: host.os.kernal:5.4.40-OpenNetworkLinux host.os.codename:buster host os.platform:debian",
+                "message": "message: Apr 19, 2023 @ 16:04:28 pm localhost gssouthd-system[1668]: DEBUG rest request I.184 | response body: b'{\n 'major':'1',\n 'gitVersion':'v1.22.2+k3s-',\n 'gitCommit':'',\n 'gitTreeState':'clean',\n 'buildDate':'2022-06-02T08:22:18Z',\n 'goVersion':'go1.16.8',\n 'compiler':'gc',\n 'platform':'linux/amd64'}"
+            },
+            {
+                "timeStamp": "Apr 19, 2023 @ 16:04:28 pm",
+                "log": "@timestamp:Apr 19, 2023 @ 16:04:28 pm ecs.version:1.0.0m@version:1 log.offset:36748853 log.file.path:/var/log/daemon.log input.type:log agent.id:7039012d9-cbcb-4e66-a056-cd55379bb578 agent.hostname: localhost agent.version: 7.2.0 agent.type:filebeat agent.ephemeral_id:b8ea0542-86d4-4d6d-a928-f7bca9d8c87b host.id:346b730cdb994e6fa199f08edec603a0 host.containerized: host.os.kernal:5.4.40-OpenNetworkLinux host.os.codename:buster host os.platform:debian",
+                "message": "message: Apr 19, 2023 @ 16:04:28 pm localhost gssouthd-system[1668]: DEBUG rest request I.184 | response body: b'{\n 'major':'1',\n 'gitVersion':'v1.22.2+k3s-',\n 'gitCommit':'',\n 'gitTreeState':'clean',\n 'buildDate':'2022-06-02T08:22:18Z',\n 'goVersion':'go1.16.8',\n 'compiler':'gc',\n 'platform':'linux/amd64'}"
+            },
+            {
+                "timeStamp": "Apr 19, 2023 @ 16:04:28 pm",
+                "log": "@timestamp:Apr 19, 2023 @ 16:04:28 pm ecs.version:1.0.0m@version:1 log.offset:36748853 log.file.path:/var/log/daemon.log input.type:log agent.id:7039012d9-cbcb-4e66-a056-cd55379bb578 agent.hostname: localhost agent.version: 7.2.0 agent.type:filebeat agent.ephemeral_id:b8ea0542-86d4-4d6d-a928-f7bca9d8c87b host.id:346b730cdb994e6fa199f08edec603a0 host.containerized: host.os.kernal:5.4.40-OpenNetworkLinux host.os.codename:buster host os.platform:debian",
+                "message": "message: Apr 19, 2023 @ 16:04:28 pm localhost gssouthd-system[1668]: DEBUG rest request I.184 | response body: b'{\n 'major':'1',\n 'gitVersion':'v1.22.2+k3s-',\n 'gitCommit':'',\n 'gitTreeState':'clean',\n 'buildDate':'2022-06-02T08:22:18Z',\n 'goVersion':'go1.16.8',\n 'compiler':'gc',\n 'platform':'linux/amd64'}"
+            }
+        ],
+        "logs":[
+            {
+                "timestamp":"Apr 19, 2023 @ 16:04:28 pm",
+                "device":"172.26.1.127",
+                "severity":"Critical",
+                "alarmType":"Link Down",
+                "description":"Interface51 is DOWN"
+            },
+            {
+                "timestamp":"Apr 19, 2023 @ 16:04:28 pm",
+                "device":"172.26.1.127",
+                "severity":"Critical",
+                "alarmType":"Link Down",
+                "description":"Interface51 is DOWN"
+            },
+            {
+                "timestamp":"Apr 19, 2023 @ 16:04:28 pm",
+                "device":"172.26.1.127",
+                "severity":"Critical",
+                "alarmType":"Link Down",
+                "description":"Interface51 is DOWN"
+            },
+            {
+                "timestamp":"Apr 19, 2023 @ 16:04:28 pm",
+                "device":"172.26.1.127",
+                "severity":"Critical",
+                "alarmType":"Link Down",
+                "description":"Interface51 is DOWN"
+            },
+            {
+                "timestamp":"Apr 19, 2023 @ 16:04:28 pm",
+                "device":"172.26.1.127",
+                "severity":"Critical",
+                "alarmType":"Link Down",
+                "description":"Interface51 is DOWN"
+            },
+            {
+                "timestamp":"Apr 19, 2023 @ 16:04:28 pm",
+                "device":"172.26.1.127",
+                "severity":"Critical",
+                "alarmType":"Link Down",
+                "description":"Interface51 is DOWN"
+            },
+            {
+                "timestamp":"Apr 19, 2023 @ 16:04:28 pm",
+                "device":"172.26.1.127",
+                "severity":"Critical",
+                "alarmType":"Link Down",
+                "description":"Interface51 is DOWN"
+            },
+            {
+                "timestamp":"Apr 19, 2023 @ 16:04:28 pm",
+                "device":"172.26.1.127",
+                "severity":"Critical",
+                "alarmType":"Link Down",
+                "description":"Interface51 is DOWN"
+            },
+            {
+                "timestamp":"Apr 19, 2023 @ 16:04:28 pm",
+                "device":"172.26.1.127",
+                "severity":"Critical",
+                "alarmType":"Link Down",
+                "description":"Interface51 is DOWN"
+            },
+            {
+                "timestamp":"Apr 19, 2023 @ 16:04:28 pm",
+                "device":"172.26.1.127",
+                "severity":"Critical",
+                "alarmType":"Link Down",
+                "description":"Interface51 is DOWN"
+            },
+            {
+                "timestamp":"Apr 19, 2023 @ 16:04:28 pm",
+                "device":"172.26.1.127",
+                "severity":"Critical",
+                "alarmType":"Link Down",
+                "description":"Interface51 is DOWN"
+            },
+            {
+                "timestamp":"Apr 19, 2023 @ 16:04:28 pm",
+                "device":"172.26.1.127",
+                "severity":"Critical",
+                "alarmType":"Link Down",
+                "description":"Interface51 is DOWN"
+            },
+            {
+                "timestamp":"Apr 19, 2023 @ 16:04:28 pm",
+                "device":"172.26.1.127",
+                "severity":"Critical",
+                "alarmType":"Link Down",
+                "description":"Interface51 is DOWN"
+            },
+            {
+                "timestamp":"Apr 19, 2023 @ 16:04:28 pm",
+                "device":"172.26.1.127",
+                "severity":"Critical",
+                "alarmType":"Link Down",
+                "description":"Interface51 is DOWN"
+            },
+            {
+                "timestamp":"Apr 19, 2023 @ 16:04:28 pm",
+                "device":"172.26.1.127",
+                "severity":"Critical",
+                "alarmType":"Link Down",
+                "description":"Interface51 is DOWN"
+            },
+            {
+                "timestamp":"Apr 19, 2023 @ 16:04:28 pm",
+                "device":"172.26.1.127",
+                "severity":"Critical",
+                "alarmType":"Link Down",
+                "description":"Interface51 is DOWN"
+            },
+            {
+                "timestamp":"Apr 19, 2023 @ 16:04:28 pm",
+                "device":"172.26.1.127",
+                "severity":"Critical",
+                "alarmType":"Link Down",
+                "description":"Interface51 is DOWN"
+            },
+            {
+                "timestamp":"Apr 19, 2023 @ 16:04:28 pm",
+                "device":"172.26.1.127",
+                "severity":"Critical",
+                "alarmType":"Link Down",
+                "description":"Interface51 is DOWN"
+            },
+            {
+                "timestamp":"Apr 19, 2023 @ 16:04:28 pm",
+                "device":"172.26.1.127",
+                "severity":"Critical",
+                "alarmType":"Link Down",
+                "description":"Interface51 is DOWN"
+            },
+            {
+                "timestamp":"Apr 19, 2023 @ 16:04:28 pm",
+                "device":"172.26.1.127",
+                "severity":"Critical",
+                "alarmType":"Link Down",
+                "description":"Interface51 is DOWN"
+            },
+            {
+                "timestamp":"Apr 19, 2023 @ 16:04:28 pm",
+                "device":"172.26.1.127",
+                "severity":"Critical",
+                "alarmType":"Link Down",
+                "description":"Interface51 is DOWN"
+            },
+            {
+                "timestamp":"Apr 19, 2023 @ 16:04:28 pm",
+                "device":"172.26.1.127",
+                "severity":"Critical",
+                "alarmType":"Link Down",
+                "description":"Interface51 is DOWN"
+            }
+        ]
+    }
