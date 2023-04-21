@@ -1,0 +1,534 @@
+import React, { useCallback, useState, useRef, useEffect } from "react";
+import GridTable from "./GritTable";
+//redux
+import { useSelector, useDispatch } from "react-redux";
+import {
+  Form,
+  Button,
+  FloatingLabel,
+  Row,
+  Col,
+  Table,
+  ButtonGroup,
+} from "react-bootstrap";
+import { MdModeEditOutline, MdDelete } from "react-icons/md";
+
+import {
+getRuleData 
+} from "../../../store/PacketProker/action";
+
+
+export default function FilterPopup({ sectionName, configuringMap, configuringRule }) {
+
+  const dispatch = useDispatch();
+
+  const [key, setKey] = useState(sectionName);
+  const [mapGeneral, setMapGeneral] = useState({
+    name:'',
+    id:null
+  })
+  const [isReadOnly, setIsReadOnly] = useState(false)
+
+  useEffect(() => {
+    
+  }, [dispatch]);
+
+  const { getRule_red } = useSelector(state => ({
+    getRule_red: state.PacketProker_reducer.getRule_red,
+  }));
+
+  console.log(getRule_red)
+  var rulesList ;
+  if(getRule_red != undefined){
+    rulesList = getRule_red.rules
+  }
+
+
+
+
+
+
+
+
+  const [selected, setSelected] = useState(true);
+  const [statChecked, setStatChecked] = useState(true);
+  const [actionChecked, setActionChecked] = useState(true);
+
+  const [ruleForm, setRuleForm] = useState({
+    ruleId: null,
+    action: "permit",
+    srcmac: "", 
+    destmac: "", 
+    vlan: "", 
+    ethertype: "",
+    ipdst: "",
+    ipsrc: "",
+    srcipv6: "",
+    smask: "",
+    dstipv6: "",
+    dmask: "",
+    ttl: "",
+    src_l4port: "", 
+    dst_l4port: "", 
+    protocol: "",
+    stats: "disable",
+    match_all: "disable",
+  });
+
+  const onFormSubmit = () => {
+
+    console.log(ruleForm);
+  };
+
+  const onInput = (value, id) => {
+    setRuleForm({
+      ...ruleForm,
+      [id]: value,
+    });
+  };
+
+  const onMapGeneralInput = (value, id) => {
+    setMapGeneral({
+      ...mapGeneral,
+      [id]: value,
+    });
+  };
+
+
+  const availableFilterOutput = (value, laneKey, portKey) => {
+    setRuleForm((prevState) => ({
+      ...prevState,
+      [laneKey]: {
+        ...prevState[laneKey],
+        [portKey]: value,
+      },
+    }));
+  };
+
+  useEffect(() => {
+    console.log(ruleForm);
+    //dispatch(getRuleData("1001"))
+  }, [ruleForm]);
+
+
+
+  switch (key) {
+    case "general":
+      return (
+        <div>
+          <Row className="g-2">
+            
+            <Col md>
+              <FloatingLabel label="ID">
+                <Form.Control type="text" placeholder="Password" onChange={(event) =>
+                          onMapGeneralInput(event.target.value, "id")
+                        }/>
+              </FloatingLabel>
+            </Col>
+            <Col md>
+              <FloatingLabel
+                controlId="floatingInput"
+                label="Push Vlan"
+                className="mb-3"
+              >
+                <Form.Control type="number" placeholder="push-vlan" onChange={(event) =>
+                          onMapGeneralInput(event.target.value, "pushvlan")
+                        }/>
+              </FloatingLabel>
+            </Col>
+          </Row>
+          <Row>
+            <Col>
+              <div className="d-grid gap-2">
+                <Button variant="primary" size="lg" type="submit" onClick={() => configuringMap(mapGeneral)}>
+                  Create
+                </Button>
+                <Button variant="danger" hidden type="submit" onClick={()=> alert("On delete function")}>
+                  Delete
+                </Button>
+              </div>
+            </Col>
+          </Row>
+        </div>
+      );
+    case "filterCriteria":
+      return (
+        <>
+          <Row>
+            <Col>
+              <Form name="ruleForm">
+                <Form.Group>
+                  
+                  <Col>
+                    <FloatingLabel
+                      controlId="floatingInput"
+                      label="Rule ID"
+                      className="mb-3"
+                    >
+                      <Form.Control
+                        type="text"
+                        onChange={(event) =>
+                          onInput(event.target.value, "ruleId")
+                        }
+                        name="ruleId"
+                        placeholder="name@example.com"
+                        size='sm'
+                      />
+                    </FloatingLabel>
+                  </Col>
+                  <Col md>
+                      <div key="inline-radio" className="mb-3">
+                        <span className="fw-bold">Match All : </span> &nbsp;
+                        <Form.Check
+                          inline
+                          label="Enable"
+                          type="radio"
+                          id="enable"
+                          name="enableDisable"
+                          value="enable"
+                          
+                          onChange={(event) =>{                    
+                            setIsReadOnly(true)
+                            onInput(event.target.value, "match_all")
+                          }
+                          }
+                        />
+                        <Form.Check
+                          inline
+                          label="Disable"
+                          type="radio"
+                          name="enableDisable"
+                          value="disable"
+                          id="disable"
+                          defaultChecked={selected}
+                          onChange={(event) =>{                            
+                            setIsReadOnly(false)
+                            onInput(event.target.value, "match_all")
+                          }
+                          }
+                        />
+                      </div>
+                    </Col>
+
+
+                    <Col>
+                      <div key="inline-radio" className="mb-3">
+                        <span className="fw-bold">Stats : </span> &nbsp;
+                        <Form.Check
+                          inline
+                          label="Enable"
+                          type="radio"
+                          id="enable"
+                          name="stats"
+                          value="enable"
+                          onChange={(event) =>{ 
+                            onInput(event.target.value, "stats")}
+                          }
+                        />
+                        <Form.Check
+                          inline
+                          label="Disable"
+                          type="radio"
+                          name="stats"
+                          value="disable"
+                          id="disable"
+                          defaultChecked={statChecked}
+                          onChange={(event) =>{   
+                            onInput(event.target.value, "stats")}
+                          }
+                        />
+                      </div>
+                    </Col>
+
+
+                  <Col>
+                    <div key="inline-radio" className="mb-1">
+                      <span className="fw-bold">Action : </span> &nbsp;
+                      <Form.Check
+                        inline
+                        label="Permit"
+                        type="radio"
+                        id="permit"
+                        name="action"
+                        value="permit"                        
+                        defaultChecked={actionChecked}
+                        onChange={(event) =>{  
+                          onInput(event.target.value, "action")}
+                        }
+                      />
+                      <Form.Check
+                        inline
+                        label="Deny"
+                        type="radio"
+                        name="action"
+                        value="deny"
+                        id="deny"
+                        onChange={(event) =>{   
+                          onInput(event.target.value, "action")}
+                        }
+                      />
+                    </div>
+                  </Col>
+                  <br />
+                  <Table striped bordered hover>
+                    <thead>
+                      <tr>
+                        <th colSpan={4}>Available Filters</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>L2</td>
+                        <td>
+                          <Form.Label>SMAC</Form.Label>
+                          <Form.Control
+                            name="srcmac"
+                            type="input"
+                            id="srcmac"
+                            disabled={isReadOnly}
+                            onChange={(event) =>{
+                              onInput(event.target.value, "srcmac")}
+                            }
+                          />
+                        </td>
+                        <td>
+                          <Form.Label>DMAC</Form.Label>
+                          <Form.Control
+                            name="destmac"
+                            type="input"
+                            id="destmac"
+                            disabled={isReadOnly}
+                            onChange={(event) =>{ 
+                              onInput(event.target.value, "destmac")}
+                            }
+                          />
+                        </td>
+                        <td>
+                          <Form.Label>Ether Type</Form.Label>
+                          <Form.Control
+                            name="ethertype"
+                            type="input"
+                            id="ethertype"
+                            disabled={isReadOnly}
+                            onChange={(event) =>{ 
+                              onInput(event.target.value, "ethertype")}
+                            }
+                          />
+                        </td>
+                      </tr>
+                      <tr rowSpan={4}>
+                        <td>L3</td>
+                        <td colSpan={3}>
+                          <tr>
+                            <td>
+                              <Form.Label>DIP</Form.Label>
+                              <Form.Control
+                                name="ipdst"
+                                type="input"
+                                id="ipdst"
+                                disabled={isReadOnly}
+                                onChange={(event) =>{ 
+                                  onInput(event.target.value, "ipdst")}
+                                }
+                              />
+                            </td>
+                            <td>
+                              <Form.Label>SIP</Form.Label>
+                              <Form.Control
+                                name="ipsrc"
+                                type="input"
+                                id="ipsrc"
+                                disabled={isReadOnly}
+                                onChange={(event) =>{  
+                                  onInput(event.target.value, "ipsrc")}
+                                }
+                              />
+                            </td>
+                            <td>
+                              <Form.Label>SIP V6</Form.Label>
+                              <Form.Control
+                                name="srcipv6"
+                                type="input"
+                                id="srcipv6"
+                                disabled={isReadOnly}
+                                onChange={(event) =>{ 
+                                  onInput(event.target.value, "srcipv6")}
+                                }
+                              />
+                            </td>
+                            <td>
+                              <Form.Label>SMASK </Form.Label>
+                              <Form.Control
+                                name="smask"
+                                type="input"
+                                id="smask"
+                                disabled={isReadOnly}
+                                onChange={(event) =>{ 
+                                  onInput(event.target.value, "smask")}
+                                }
+                              />
+                            </td>
+                          </tr>
+                          <br />
+                          <tr>
+                            <td>
+                              <Form.Label>DIP V6</Form.Label>
+                              <Form.Control
+                                name="dstipv6"
+                                type="input"
+                                id="dstipv6"
+                                disabled={isReadOnly}
+                                onChange={(event) =>{  
+                                  onInput(event.target.value, "dstipv6")}
+                                }
+                              />
+                            </td>
+                            <td>
+                              <Form.Label>DMASK</Form.Label>
+                              <Form.Control
+                                name="dmask"
+                                type="input"
+                                id="dmask"
+                                disabled={isReadOnly}
+                                onChange={(event) =>{  
+                                  onInput(event.target.value, "dmask")}
+                                }
+                              />
+                            </td>
+                            <td>
+                              <Form.Label>TTL</Form.Label>
+                              <Form.Control
+                                name="ttl"
+                                type="input"
+                                id="ttl"
+                                disabled={isReadOnly}
+                                onChange={(event) =>{ 
+                                  onInput(event.target.value, "ttl")}
+                                }
+                              />
+                            </td>
+                          </tr>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td>L4</td>
+                        <td>
+                          <Form.Label>S Port</Form.Label>
+                          <Form.Control
+                            name="src_l4port"
+                            type="input"
+                            id="src_l4port"
+                            disabled={isReadOnly}
+                            onChange={(event) =>{  
+                              onInput(event.target.value, "src_l4port")}
+                            }
+                          />
+                        </td>
+                        <td>
+                          <Form.Label>D Port</Form.Label>
+                          <Form.Control
+                            name="dst_l4port"
+                            type="input"
+                            id="dst_l4port"
+                            disabled={isReadOnly}
+                            onChange={(event) =>{  
+                              onInput(event.target.value, "dst_l4port")}
+                            }
+                          />
+                        </td>
+                        <td>
+                          <Form.Label>Protocol</Form.Label>
+                          <Form.Control
+                            name="protocol"
+                            type="input"
+                            id="protocol"
+                            disabled={isReadOnly}
+                            onChange={(event) =>{ 
+                              onInput(event.target.value, "protocol")}
+                            }
+                          />
+                        </td>
+                      </tr>
+                    </tbody>
+                  </Table>
+                  <br />
+                  <div className="d-grid gap-2">
+                    <Button variant="primary" size="lg"  onClick={() => configuringRule(ruleForm)}>
+                      Add Rule
+                    </Button>
+                  </div>
+                </Form.Group>
+              </Form>
+            </Col>
+            <Col>
+              <br />
+
+<GridTable/>
+
+              <Table striped bordered hover>
+                <thead>
+                  <tr>
+                    <th colSpan={3}>Configured Filters</th>
+                  </tr>
+                  <tr>
+                    <th>Rule Id</th>
+                    <th>Filters</th>
+                    <th>Stats</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+
+
+              {(rulesList != undefined) ? <>
+                {Object.keys(rulesList).map(key => (
+                  <tr key={key}>
+                  <td>{rulesList[key].rule_id}</td>
+                  <td>
+                  {(rulesList[key].match_all == 'disable') ? <>
+                  <span>
+                    {rulesList[key].action},
+                    {rulesList[key].match_all},
+                    {rulesList[key].srcmac},
+                    {rulesList[key].destmac},
+                    {rulesList[key].vlan},
+                    {rulesList[key].ethertype},
+                    {rulesList[key].ipdst},
+                    {rulesList[key].ipsrc}
+                  </span>
+                  </> :<>
+                  <span>
+                    {rulesList[key].action},
+                    {rulesList[key].stats},
+                    {rulesList[key].match_all}
+                  </span>
+                  </>}
+                  </td>
+                  <td>{rulesList[key].counters}</td>
+                  <td>
+                    <ButtonGroup aria-label="Basic example">
+                      <Button variant="primary">
+                        <MdModeEditOutline />
+                      </Button>
+                      &nbsp;
+                      <Button variant="secondary">
+                        <MdDelete />
+                      </Button>
+                    </ButtonGroup>
+                  </td>
+                </tr> 
+                ))}
+              </>:<></>}
+
+
+
+                </tbody>
+              </Table>
+            </Col>
+          </Row>
+        </>
+      );
+    default:
+      return null;
+  }
+}

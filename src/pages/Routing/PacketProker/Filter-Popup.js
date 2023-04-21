@@ -1,5 +1,5 @@
 import React, { useCallback, useState, useRef, useEffect } from "react";
-
+import GridTable from "./GritTable";
 //redux
 import { useSelector, useDispatch } from "react-redux";
 import {
@@ -463,7 +463,7 @@ export default function FilterPopup({ sectionName, configuringMap, configuringRu
             <Col>
               <br />
 
-
+<GridTable/>
 
               <Table striped bordered hover>
                 <thead>

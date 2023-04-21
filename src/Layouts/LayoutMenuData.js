@@ -6,6 +6,7 @@ const Navdata = () => {
     //state data
     const [isInventory, setIsInventory] = useState(false);
     const [isDeviceMgmt, setIsDeviceMgmt] = useState(false);
+    const [isLayer, setIsLayer] = useState(false);
 
     const [isDashboard, setIsDashboard] = useState(false);
     const [isApps, setIsApps] = useState(false);
@@ -175,9 +176,9 @@ const Navdata = () => {
                     parentId: "dashboard",
                 }
             ],
-        },,        
+        },      
         {
-            id: "devicemanagement",
+            id: "routing",
             label: "Routing",
             icon: "ri-dashboard-2-line",
             link: "/#",
@@ -202,7 +203,29 @@ const Navdata = () => {
                     parentId: "dashboard",
                 },
             ],
-        },              
+        },                
+        {
+            id: "layer",
+            label: "Layer",
+            icon: "ri-dashboard-2-line",
+            link: "/#",
+            stateVariables: isLayer,
+            click: function (e) {
+                e.preventDefault();
+                setIsLayer(!isLayer);
+                setIscurrentState('Layer');
+                updateIconSidebar(e);
+            },
+            subItems: [
+                {
+                    id: "xconnect",
+                    label: "Layer",
+                    link: "/layer/xconnect",
+                    parentId: "dashboard",
+                }
+                
+            ],
+        },             
         {
             id: "user",
             label: "User",

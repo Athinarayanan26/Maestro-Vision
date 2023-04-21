@@ -5,9 +5,10 @@ import { Navigate } from "react-router-dom";
 
 import DashboardTopology from "../pages/DashboardTopology";
 import Invenory from "../pages/DashboardInventory";
-import PacketProker from "../pages/Routing/PacketProker";
+import PacketBroker from "../pages/Routing/PacketProker";
 import Interface from "../pages/Routing/Interface";
 import User from "../pages/User";
+import XConnect from "../pages/Layer/XConnect";
 
 
 
@@ -64,9 +65,10 @@ const authProtectedRoutes = [
   { path: "/dashboard", component: <DashboardTopology /> },
   { path: "/index", component:<DashboardTopology/>},
   { path: "/inventory", component:<Invenory/>},
-  { path: "/routing/packetproker", component:<PacketProker/>},
+  { path: "/routing/packetproker", component:<PacketBroker/>},
   { path: "/routing/interface", component:<Interface/>},
   { path: "/user", component:<User/>},
+  { path: "/layer/xconnect", component:<XConnect/>},
 
 
 

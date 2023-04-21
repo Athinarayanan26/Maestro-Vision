@@ -3,7 +3,7 @@ import { Col, Container, Row } from "reactstrap";
 import PacketProkerSetup from "../PacketProker/PacketProkerSetup";
 import BreadCrumb from "../../../Components/Common/BreadCrumb";
 
-const PacketProker = (props) => {
+const PacketBroker = (props) => {
     document.title ="PALC | Topology Viewer";
 
     const [rightColumn, setRightColumn] = useState(true);
@@ -33,4 +33,4 @@ const PacketProker = (props) => {
     )
   };
   
-export default PacketProker;
+export default PacketBroker;
