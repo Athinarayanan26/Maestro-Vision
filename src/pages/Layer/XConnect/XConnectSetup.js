@@ -25,7 +25,7 @@ import ReactFlow, {
   PanOnScrollMode,
 } from "reactflow";
 
-import { Row } from "react-bootstrap";
+import { Button, Row } from "react-bootstrap";
 import { Modals } from "../XConnect/Modal";
 import RightContext from "../XConnect/RightContext";
 import PortGroup from "../XConnect/PortGroup";
@@ -1002,10 +1002,12 @@ const DeviceManagentSetupFlow = (props) => {
         >
           <Background color="#00000" variant="dots" />
           <Panel className="" position="top-left">
-            Network Ports
+            Endpoint 1
           </Panel>
-          <Panel position="top-center">Filters</Panel>
-          <Panel position="top-right">Tool Ports</Panel>
+          <Panel  position="top-center" style={{top:25}}><Button variant="success"><i className="ri-add-line align-bottom me-1"></i> Add</Button></Panel>
+          {/* style={{top:35, left:785}} */}
+          <Panel position="top-center">X Connect</Panel>
+          <Panel position="top-right">Endpoint 2</Panel>
         </ReactFlow>
       </ReactFlowProvider>
       <Modals

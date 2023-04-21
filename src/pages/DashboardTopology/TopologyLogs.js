@@ -1,4 +1,4 @@
-import React from "react";
+import { React, useEffect } from "react";
 import SampleLogs from "./sample-logs.json";
 import { Row, Col, Container } from 'react-bootstrap';
 const s = { x: [], y: [], z: [] };
@@ -6,6 +6,15 @@ const s = { x: [], y: [], z: [] };
 SampleLogs.sampleLogs.concat(SampleLogs.sampleLogs)
 
 const TopologyLogs = (props) => {
+  useEffect(() => {
+    let interval = setInterval(() => {
+      const res = SampleLogs.logs;
+      console.log("result", res);
+    }, 2000);
+    return () => {
+      clearInterval(interval);
+    };
+  }, []);
   return (
     <div>
       <Container fluid>
