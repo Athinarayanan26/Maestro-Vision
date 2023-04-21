@@ -528,16 +528,15 @@ const DeviceManagentSetupFlow = (props) => {
     console.log(nodes);
   }, [nodes]);
 
-
-  const { mapDataList } = useSelector(state => ({
+  const { mapDataList } = useSelector((state) => ({
     mapDataList: state.PacketProker_reducer.mapDataList,
   }));
 
-  console.log('mapDataList')
-  console.log(mapDataList)
+  console.log("mapDataList");
+  console.log(mapDataList);
 
   useEffect(() => {
-    dispatch(getMapData())
+    dispatch(getMapData());
     // dispatch(setMapData(1005,{
     //   // 'mapName': e.name,
     //   // 'mapId': e.id,
@@ -563,17 +562,15 @@ const DeviceManagentSetupFlow = (props) => {
           ...params,
           markerEnd: {
             type: "arrow",
-            height: "50",
-            width: "30",
+            height: "70",
+            width: "45",
             color: "blue",
           },
         },
         eds
       )
     );
-    if (params.source.startsWith("f") && params.target.startsWith("E")) {
-      console.log("starts with f");
-
+    if (params.source.startsWith("f") && (params.target.startsWith("E") || (params.target.startsWith("p")))) {
       nodes.map((node) => {
         if (node.id.includes(params.source)) {
           node.data.mappedPorts.to.push(params.target);
@@ -582,11 +579,11 @@ const DeviceManagentSetupFlow = (props) => {
             node.data.mappedPorts.from.length > 0 &&
             node.data.mappedPorts.to.length === 1
           )
-            setShowModal(true);
+          setModalProps({ section: "xConnect" });
+          setShowModal(true);
         }
       });
     } else if (params.source.startsWith("E")) {
-      console.log("starts with e");
       nodes.map((node) => {
         if (node.id.includes(params.target)) {
           node.data.mappedPorts.from.push(params.source);
@@ -594,7 +591,6 @@ const DeviceManagentSetupFlow = (props) => {
         }
       });
     } else if (params.source.startsWith("f") && params.target.startsWith("p")) {
-      console.log(nodes);
       nodes.map((node) => {
         if (node.id.includes(params.source)) {
           node.data.mappedPorts.to.push({
@@ -662,6 +658,7 @@ const DeviceManagentSetupFlow = (props) => {
   });
 
   const [showModal, setShowModal] = useState(false);
+  const [modalProps, setModalProps] = useState();
   const [portGroup, setPortGroup] = useState(false);
   const [context, setContext] = useState(false);
   const [xYPosistion, setXyPosistion] = React.useState({ x: 0, y: 0 });
@@ -682,7 +679,8 @@ const DeviceManagentSetupFlow = (props) => {
       node.data.mappedPorts.from.length > 0 &&
       node.data.mappedPorts.to.length > 0
     )
-      setShowModal(true);
+    setModalProps({ section: "xConnect" });
+    setShowModal(true);
   });
   const onEdgeContextMenu = useCallback((event, edge) => {
     selectingEdgeId.current = edge.id;
@@ -836,7 +834,7 @@ const DeviceManagentSetupFlow = (props) => {
   };
 
   const onNodeDragStop = (event, node) => {
-    setXyPosistion({x: event.pageX, y: event.pageY})
+    setXyPosistion({ x: event.pageX, y: event.pageY });
     console.log(event, node);
     if (node.position.x > 900) {
       console.log("Entering");
@@ -862,12 +860,16 @@ const DeviceManagentSetupFlow = (props) => {
                 console.log(nds[i], nds[index + 1]);
                 if (
                   draggedNodeId.current.id.startsWith("p") &&
-                  nds[i].id != draggedNodeId.current.id && nds[i].position.x === 50
+                  nds[i].id != draggedNodeId.current.id &&
+                  nds[i].position.x === 50
                 ) {
                   nds[i].position.y =
                     nds[i].position.y -
                     draggedNodeId.current.data.childNodesId.length * 100;
-                } else if (nds[i].id != draggedNodeId.current.id && nds[i].position.x === 50) {
+                } else if (
+                  nds[i].id != draggedNodeId.current.id &&
+                  nds[i].position.x === 50
+                ) {
                   nds[i].position.y = nds[i].position.y - 100;
                 }
               }
@@ -902,12 +904,11 @@ const DeviceManagentSetupFlow = (props) => {
     nodes.map((node) => {
       if (node.id.includes(connectingNodeId.current)) {
         dispatch(
-          setMapData(e.id,{
-              from: node.data.mappedPorts.from[0],
-              to: node.data.mappedPorts.to[0],
-              "push-vlan": e.pushvlan,
-            }
-          )
+          setMapData(e.id, {
+            from: node.data.mappedPorts.from[0],
+            to: node.data.mappedPorts.to[0],
+            "push-vlan": e.pushvlan,
+          })
         );
       }
     });
@@ -915,38 +916,38 @@ const DeviceManagentSetupFlow = (props) => {
 
   const configuringRule = (e) => {
     console.log(e);
-    if(e.match_all == "disable"){
+    if (e.match_all == "disable") {
       dispatch(
-        setRuleData(1001,e.ruleId,{
-          action:e.action,
-          srcmac:e.srcmac,
-          destmac:e.destmac,
-          vlan:e.vlan,
-          ethertype:e.ethertype,
-          ipdst:e.ipdst,
-          ipsrc:e.ipsrc,
-          srcipv6:e.srcipv6,
-          smask:e.smask,
-          dstipv6:e.dstipv6,
-          dmask:e.dmask,
-          ttl:e.ttl,
-          src_l4port:e.src_l4port, 
-          dst_l4port:e.dst_l4port,
-          protocol:e.protocol,
-          stats:e.stats,
-          match_all:e.match_all,
+        setRuleData(1001, e.ruleId, {
+          action: e.action,
+          srcmac: e.srcmac,
+          destmac: e.destmac,
+          vlan: e.vlan,
+          ethertype: e.ethertype,
+          ipdst: e.ipdst,
+          ipsrc: e.ipsrc,
+          srcipv6: e.srcipv6,
+          smask: e.smask,
+          dstipv6: e.dstipv6,
+          dmask: e.dmask,
+          ttl: e.ttl,
+          src_l4port: e.src_l4port,
+          dst_l4port: e.dst_l4port,
+          protocol: e.protocol,
+          stats: e.stats,
+          match_all: e.match_all,
         })
-      ); 
-      dispatch(getRuleData("1001"))     
-    }else{
+      );
+      dispatch(getRuleData("1001"));
+    } else {
       dispatch(
-        setRuleData(1001,e.ruleId,{
-          action:e.action,
-          stats:e.stats,
-          match_all:e.match_all,
+        setRuleData(1001, e.ruleId, {
+          action: e.action,
+          stats: e.stats,
+          match_all: e.match_all,
         })
-      );  
-      dispatch(getRuleData("1001"))
+      );
+      dispatch(getRuleData("1001"));
     }
   };
 
@@ -1010,6 +1011,8 @@ const DeviceManagentSetupFlow = (props) => {
       <Modals
         showModal={showModal}
         setShowModal={setShowModal}
+        modalProps={modalProps}
+        setModalProps={setModalProps}
         configuringMap={configuringMap}
         configuringRule={configuringRule}
       />

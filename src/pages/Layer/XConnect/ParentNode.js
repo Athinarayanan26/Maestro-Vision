@@ -6,7 +6,9 @@ import { CgArrowLongRightL } from "react-icons/cg";
 import "../XConnect/App.css";
 import newtworkTap from '../../../assets/images/nw-taps.png'
 
-const handleStyle = { left: 10 };
+const leftHandleStyle = { left: -5, top: 50, backgroundColor: '#b911e3' };
+const rightHandleStyle = { right: -5, top: 30, backgroundColor: '#b911e3'  };
+
 
 function ParentChildGroupNode({ data, position, isConnectable }) {
     console.log(position, data);
@@ -19,11 +21,29 @@ function ParentChildGroupNode({ data, position, isConnectable }) {
       <Handle
         type="target"
         position={Position.Left}
+        id="a"
+        style={leftHandleStyle}
         isConnectable={isConnectable}
       />
       <Handle
         type="source"
         position={Position.Right}
+        style={rightHandleStyle}
+        id="a"
+        isConnectable={isConnectable}
+      />
+       <Handle
+        type="target"
+        position={Position.Left}
+        style={leftHandleStyle}
+        id="b"
+        isConnectable={isConnectable}
+      />
+      <Handle
+        type="source"
+        position={Position.Right}
+        style={rightHandleStyle}
+        id="b"
         isConnectable={isConnectable}
       />
       <div className="border border-dark w-100 rounded custom-node-background d-flex justify-content-around p-3">

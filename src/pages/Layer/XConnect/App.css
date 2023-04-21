@@ -73,9 +73,8 @@
 }
 
 .react-flow__nodesselection-rect {
-
-  background-color: rgba(240, 240, 240, 0.25);
-  border: 30px dashed rgba(0, 89, 220, 0.8);
+  background-color: rgba(131, 29, 29, 0.25);
+  border: 3px dashed rgba(0, 89, 220, 0.8);
 }
 
 .contextContainer {

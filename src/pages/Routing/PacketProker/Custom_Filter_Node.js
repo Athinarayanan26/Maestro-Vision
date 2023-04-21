@@ -6,8 +6,8 @@ import { CgArrowLongRightL } from "react-icons/cg";
 import "../PacketProker/App.css";
 import newtworkTap from "../../../assets/images/nw-taps.png";
 
-const leftHandleStyle = { left: -5, top: 20, backgroundColor: '#b911e3' };
-const rightHandleStyle = { right: -5, top: 20, backgroundColor: '#b911e3'  };
+const leftHandleStyle = { left: -5, top: 40, backgroundColor: '#b911e3' };
+const rightHandleStyle = { right: -5, top: 40, backgroundColor: '#b911e3'  };
 
 function CustomFilterNode({ data, isConnectable }) {
   const onChange = useCallback((evt) => {
@@ -18,28 +18,14 @@ function CustomFilterNode({ data, isConnectable }) {
     <>
       <Handle
         type="target"
-        id="a"
-        position={Position.Left}
-        isConnectable={isConnectable}
-      />
-      <Handle
-        type="source"
-        id="a"
-        position={Position.Right}
-        isConnectable={isConnectable}
-      />
-       <Handle
-        type="target"
-        id="b"
         position={Position.Left}
         style={leftHandleStyle}
         isConnectable={isConnectable}
       />
       <Handle
-        id="b"
         type="source"
-        style={rightHandleStyle}
         position={Position.Right}
+        style={rightHandleStyle}
         isConnectable={isConnectable}
       />
       <div className="container border border-dark w-100 rounded-3 custom-node-background d-flex justify-content-between p-2">
