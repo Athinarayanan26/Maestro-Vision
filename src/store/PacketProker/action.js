@@ -163,9 +163,9 @@ export const setMapConfigData = (mapdata) => ({
     payload: error,
   });
   
-  export const deleteMapData = (mapdata) => ({
+  export const deleteMapData = (mid,rid) => ({
     type: DELETE_MAP_DATA,
-    payload: mapdata,
+    payload: {mid,rid},
   });
 
 
@@ -226,9 +226,9 @@ export const setMapConfigData = (mapdata) => ({
     payload: error,
   });
   
-  export const deleteRuleData = (mapdata) => ({
+  export const deleteRuleData = (mid,rid) => ({
     type: DELETE_RULE_DATA,
-    payload: mapdata,
+    payload: {mid,rid},
   });
 
   // PORTCHANNEL

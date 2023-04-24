@@ -173,14 +173,14 @@ function* onPutRule({ payload: data }) {
       toast.error("Map Config Added Failed", { autoClose: 3000 });
   }
 }   
-function* onDeleteRule({ payload: data }) {
+function* onDeleteRule({ payload: {mid,rid} }) {
   try {
-      const response = yield call(deleteRuleData, data);
+      const response = yield call(deleteRuleData, mid,rid);
       yield put(deleteRuleSuccess(response));
-      toast.success("Map Config Added Successfully", { autoClose: 3000 });
+      toast.success("Rule Deleted Successfully", { autoClose: 3000 });
   } catch (error) {
       yield put(deleteRuleFail(error));
-      toast.error("Map Config Added Failed", { autoClose: 3000 });
+      toast.error("Delete Rule Failed", { autoClose: 3000 });
   }
 }   
 export function* watchonGetRule() {

@@ -6,7 +6,7 @@ import { Tabs, Tab } from 'react-bootstrap';
 import FilterPopup from '../PacketProker/Filter-Popup';
 import MapRulesconfig from './MapRulesconfig';
 
-export function Modals({ showModal, setShowModal, configuringMap, configuringRule }) {
+export function Modals({ showModal, setShowModal, configuringMap, configuringRule,deleteRule }) {
     console.log(showModal);
     const modalRef = useRef();
 
@@ -56,7 +56,7 @@ export function Modals({ showModal, setShowModal, configuringMap, configuringRul
                                 <FilterPopup sectionName={'general'} configuringMap={(e) => configuringMap(e)} />
                             </Tab>
                             <Tab eventKey="filterCriteria" title="Filter Criteria">
-                                <FilterPopup sectionName={'filterCriteria'}configuringRule={(e) => configuringRule(e)} />
+                                <FilterPopup sectionName={'filterCriteria'}configuringRule={(e) => configuringRule(e)} deleteRule={(ruleid => deleteRule(ruleid))} />
                             </Tab>
                         </Tabs>
                     </Modal.Body>

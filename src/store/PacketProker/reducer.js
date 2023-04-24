@@ -64,6 +64,7 @@ const INIT_STATE = {
   addMapData:[],
   getRule_red:[],
   setRule_red:[],
+  delRule_red:[],
   error: {},
 };
 
@@ -116,7 +117,18 @@ const PacketProker_reducer = (state = INIT_STATE, action) => {
         return {
           ...state,
           error: action.payload,
-        };
+        };  
+        case DELETE_RULE_DATA_SUCCESS:
+          return {
+            ...state,
+            delRule_red: action.payload,
+          };
+    
+        case DELETE_RULE_DATA_FAIL:
+          return {
+            ...state,
+            error: action.payload,
+          };
       default:
         return state;
     }
