@@ -7,4 +7,5 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface InterfacesRepository extends ArangoRepository<InterfacesEntity, String> {
 
+    Iterable<InterfacesEntity> findByHostnameAndDirection(String deviceId, String hostname);
 }

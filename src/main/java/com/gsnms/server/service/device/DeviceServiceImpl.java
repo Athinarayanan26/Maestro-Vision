@@ -108,6 +108,16 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
+    public ResponseEntity<List<InterfaceResponseDTO>> getInterfacesByDeviceId(String deviceId) {
+        List<InterfaceResponseDTO> interfaceResponseDTOList = new ArrayList<>();
+        Iterable<InterfacesEntity> interfacesEntityIterable = interfacesRepository.findByHostnameAndDirection(deviceId, "to");
+        interfacesEntityIterable.forEach(interfaceNode -> {
+            interfaceResponseDTOList.add(new InterfaceResponseDTO(interfaceNode));
+        });
+        return ResponseEntity.ok(interfaceResponseDTOList);
+    }
+
+    @Override
     public ResponseEntity<List<InterfaceEdgesResponseDTO>> getInterfaceEdges() {
         List<InterfaceEdgesResponseDTO> interfaceEdgesResponseDTOList = new ArrayList<>();
         List<InterfaceEdgesResponseDTO> link2ResponseDTOList = new ArrayList<>();

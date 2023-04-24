@@ -2,6 +2,7 @@ package com.gsnms.server.controller;
 
 import com.gsnms.server.dto.DeviceDTO;
 import com.gsnms.server.dto.InterfaceEdgesResponseDTO;
+import com.gsnms.server.dto.InterfaceListRequestDTO;
 import com.gsnms.server.dto.InterfaceResponseDTO;
 import com.gsnms.server.entity.DevicesEntity;
 import com.gsnms.server.service.device.DeviceService;
@@ -38,6 +39,11 @@ public class DeviceController {
     @GetMapping("/links")
     public ResponseEntity<List<InterfaceEdgesResponseDTO>> getInterfaceEdges() {
         return deviceService.getInterfaceEdges();
+    }
+
+    @PostMapping("/id")
+    public ResponseEntity<List<InterfaceResponseDTO>> getInterfacesByDeviceId(@RequestBody InterfaceListRequestDTO interfaceListRequestDTO) throws Exception {
+        return deviceService.getInterfacesByDeviceId(interfaceListRequestDTO.getDeviceId());
     }
 
 }

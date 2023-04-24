@@ -20,4 +20,6 @@ public interface DeviceService {
     ResponseEntity<List<InterfaceEdgesResponseDTO>> getInterfaceEdges();
 
     ResponseEntity<List<InterfaceResponseDTO>> getInterfaces();
+
+    ResponseEntity<List<InterfaceResponseDTO>> getInterfacesByDeviceId(String deviceId);
 }
