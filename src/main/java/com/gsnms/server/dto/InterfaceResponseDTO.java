@@ -28,14 +28,17 @@ public class InterfaceResponseDTO {
 
     private Integer size;
 
+    private String title;
+
     public InterfaceResponseDTO(InterfacesEntity interfaceNode) {
         this.id = "nodes/" + interfaceNode.getDeviceId();
         this._key = interfaceNode.getDeviceId();
         this._id = "nodes/" + interfaceNode.getDeviceId();
-        this.VendorName = "SONIC";
+        this.VendorName = interfaceNode.getOsVersion();
         this.image = "https://cdn-icons-png.flaticon.com/512/2729/2729125.png";
         this.label = interfaceNode.getDeviceId();
         this.size = 30;
         this.shape = "image";
+        this.title = interfaceNode.getDeviceId() + "\n- " + interfaceNode.getOsVersion();
     }
 }

@@ -1,14 +1,12 @@
 package com.gsnms.server.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.gsnms.server.entity.RoleEnum;
 import com.gsnms.server.entity.UserEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.Date;
-import java.util.List;
 
 @Data
 @AllArgsConstructor

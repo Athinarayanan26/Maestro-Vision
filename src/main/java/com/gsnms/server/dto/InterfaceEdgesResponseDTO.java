@@ -39,6 +39,6 @@ public class InterfaceEdgesResponseDTO {
         this._to = "nodes/" + interfaceEdge.getTo().getDeviceId();
         this.fromLinkName = interfaceEdge.getTo().getFromLinkName();
         this.toLinkName = interfaceEdge.getTo().getToLinkName();
-        this.title = interfaceEdge.getTo().getFromLinkName() + ", " + interfaceEdge.getTo().getToLinkName();
+        this.title = "nodes/" + interfaceEdge.getFrom().getDeviceId() + " | nodes/" + interfaceEdge.getTo().getDeviceId();
     }
 }
