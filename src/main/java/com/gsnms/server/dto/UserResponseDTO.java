@@ -26,14 +26,14 @@ public class UserResponseDTO {
     @JsonFormat(pattern = "yyyy-MM-dd")
     private Date createdDate;
 
-    private List<RoleEnum> roles;
+    private String roles;
 
     public UserResponseDTO(UserEntity userEntity) {
         this.userId = userEntity.getId();
         this.email = userEntity.getEmail();
         this.username = userEntity.getUsername();
         this.phoneNumber = userEntity.getPhoneNumber();
-        this.roles = userEntity.getRoles();
+        this.roles = userEntity.getRoles().get(0).toString();
         this.createdDate = userEntity.getCreatedDate();
     }
 }
