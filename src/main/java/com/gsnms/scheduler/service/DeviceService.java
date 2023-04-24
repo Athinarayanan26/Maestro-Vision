@@ -1000,6 +1000,7 @@ public class DeviceService {
         Optional<InterfacesEntity> interfacesOptional = interfacesRepository.findByDeviceId(deviceId);
         interfaceFrom = interfacesOptional.orElseGet(InterfacesEntity::new);
         interfaceFrom.setFromLinkName(deviceId);
+        interfaceFrom.setOsVersion(device.getOsVersion());
         interfaceFrom.setToLinkName(deviceId);
         interfaceFrom.setDeviceId(deviceId);
         interfaceFrom.setDirection("from");
@@ -1033,6 +1034,7 @@ public class DeviceService {
                     interfaceEntity.setDirection("to");
                     interfaceEntity.setHostname(deviceId);
                     interfaceEntity.setStatus("Active");
+                    interfaceFrom.setOsVersion(device.getOsVersion());
                     interfacesList.add(interfaceEntity);
 
                     Optional<InterfaceEdgeEntity> interfaceEdgeOptional = Optional.empty();

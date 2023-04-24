@@ -51,16 +51,18 @@ public class OcnosDeviceService {
         JSONObject interfaceObj = org.json.XML.toJSONObject(interfaceStr);
         JSONObject lldpObj = org.json.XML.toJSONObject(lldpStr);
 
-        JSONArray interfaceList = interfaceObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").getJSONArray("interface");
+        if (interfaceObj.has("rpc-reply") && lldpObj.has("rpc-reply")) {
+            JSONArray interfaceList = interfaceObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").getJSONArray("interface");
 
-        JSONArray lldpList = lldpObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
+            JSONArray lldpList = lldpObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
 
-        device.setInterfaces(interfaceList.toList());
-        device.setLldp(lldpList.toList());
-        deviceRepository.save(device);
-        LOGGER.info("Updated device: " + device.getDeviceId());
+            device.setInterfaces(interfaceList.toList());
+            device.setLldp(lldpList.toList());
+            deviceRepository.save(device);
+            LOGGER.info("Updated device: " + device.getDeviceId());
 
-        updateInterfaces(lldpList, device);
+            updateInterfaces(lldpList, device);
+        }
     }
 
     private NetConfRequestDTO createNetconfRequest(DevicesEntity device, String cmdText) {
@@ -132,6 +134,7 @@ public class OcnosDeviceService {
         interfaceFrom.setDirection("from");
         interfaceFrom.setHostname(deviceId);
         interfaceFrom.setStatus("Active");
+        interfaceFrom.setOsVersion(device.getOsVersion());
         interfaceFrom = interfacesRepository.save(interfaceFrom);
 
 //        interfacesList.add(interfaceFrom);
@@ -166,6 +169,7 @@ public class OcnosDeviceService {
                     interfaceEntity.setDirection("to");
                     interfaceEntity.setHostname(deviceId);
                     interfaceEntity.setStatus("Active");
+                    interfaceFrom.setOsVersion(device.getOsVersion());
                     interfacesList.add(interfaceEntity);
 
                     Optional<InterfaceEdgeEntity> interfaceEdgeOptional = Optional.empty();

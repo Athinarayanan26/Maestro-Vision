@@ -35,6 +35,8 @@ public class InterfacesEntity {
 
     private String status;
 
+    private String osVersion;
+
     @JsonIgnore
     @Relations(edges = InterfaceEdgeEntity.class, lazy = true)
     private Collection<InterfacesEntity> interfaces;
