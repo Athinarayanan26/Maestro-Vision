@@ -1,11 +1,11 @@
 import {
   // Get Map config
   GET_MAP_CONFIG_DATA_SUCCESS,
-  GET_MAP_CONFIG_DATA_FAIL,  
+  GET_MAP_CONFIG_DATA_FAIL,
   // Set Map config
   SET_MAP_CONFIG_DATA_SUCCESS,
   SET_MAP_CONFIG_DATA_FAIL,
-    
+
   // MAP
   //GET
   GET_MAP_DATA_SUCCESS,
@@ -19,11 +19,13 @@ import {
   //DELETE
   DELETE_MAP_DATA_SUCCESS,
   DELETE_MAP_DATA_FAIL,
-  
+
   // RULES
   //GET
   GET_RULE_DATA_SUCCESS,
   GET_RULE_DATA_FAIL,
+  GET_ONE_RULE_DATA_SUCCESS,
+  GET_ONE_RULE_DATA_FAIL,
   //POST
   SET_RULE_DATA_SUCCESS,
   SET_RULE_DATA_FAIL,
@@ -60,78 +62,92 @@ import {
 } from "./actionTypes";
 
 const INIT_STATE = {
-  mapDataList:[],
-  addMapData:[],
-  getRule_red:[],
-  setRule_red:[],
-  delRule_red:[],
+  mapDataList: [],
+  addMapData: [],
+  getRule_red: [],
+  getOneRule_red: [],
+  setRule_red: [],
+  delRule_red: [],
   error: {},
 };
 
 const PacketProker_reducer = (state = INIT_STATE, action) => {
-    switch (action.type) {
-      case GET_MAP_DATA_SUCCESS:
-        return {
-          ...state,
-          mapDataList: action.payload,
-        };
-  
-      case GET_MAP_DATA_FAIL:
-        return {
-          ...state,
-          error: action.payload,
-        };
-      // Set map
-      
-      case SET_MAP_DATA_SUCCESS:
-        return {
-          ...state,
-          addMapData: action.payload,
-        };
-  
-      case SET_MAP_DATA_FAIL:
-        return {
-          ...state,
-          error: action.payload,
-        };
-      // Get Rule  
-      case GET_RULE_DATA_SUCCESS:
-        return {
-          ...state,
-          getRule_red: action.payload,
-        };
-  
-      case GET_RULE_DATA_FAIL:
-        return {
-          ...state,
-          error: action.payload,
-        };
-      // Set Rule      
-      case SET_RULE_DATA_SUCCESS:
-        return {
-          ...state,
-          setRule_red: action.payload,
-        };
-  
-      case SET_RULE_DATA_FAIL:
-        return {
-          ...state,
-          error: action.payload,
-        };  
-        case DELETE_RULE_DATA_SUCCESS:
-          return {
-            ...state,
-            delRule_red: action.payload,
-          };
-    
-        case DELETE_RULE_DATA_FAIL:
-          return {
-            ...state,
-            error: action.payload,
-          };
-      default:
-        return state;
-    }
-  };
+  switch (action.type) {
+    case GET_MAP_DATA_SUCCESS:
+      return {
+        ...state,
+        mapDataList: action.payload,
+      };
+
+    case GET_MAP_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    // Set map
+
+    case SET_MAP_DATA_SUCCESS:
+      return {
+        ...state,
+        addMapData: action.payload,
+      };
+
+    case SET_MAP_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    // Get Rule
+    case GET_RULE_DATA_SUCCESS:
+      return {
+        ...state,
+        getRule_red: action.payload,
+      };
+
+    case GET_RULE_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    // Get One Rule
+
+    case GET_ONE_RULE_DATA_SUCCESS:
+      return {
+        ...state,
+        getOneRule_red: action.payload,
+      };
+
+    case GET_ONE_RULE_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    // Set Rule
+    case SET_RULE_DATA_SUCCESS:
+      return {
+        ...state,
+        setRule_red: action.payload,
+      };
+
+    case SET_RULE_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    case DELETE_RULE_DATA_SUCCESS:
+      return {
+        ...state,
+        delRule_red: action.payload,
+      };
+
+    case DELETE_RULE_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    default:
+      return state;
+  }
+};
 
 export default PacketProker_reducer;

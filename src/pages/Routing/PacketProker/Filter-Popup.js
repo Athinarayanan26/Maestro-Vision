@@ -14,7 +14,10 @@ import {
 } from "react-bootstrap";
 import { MdModeEditOutline, MdDelete } from "react-icons/md";
 
-import { getRuleData } from "../../../store/PacketProker/action";
+import {
+  getRuleData,
+  getOneRuleData,
+} from "../../../store/PacketProker/action";
 
 export default function FilterPopup({
   sectionName,
@@ -35,14 +38,20 @@ export default function FilterPopup({
 
   useEffect(() => {}, [dispatch]);
 
-  const { getRule_red } = useSelector((state) => ({
+  const { getRule_red, getOneRule_red } = useSelector((state) => ({
     getRule_red: state.PacketProker_reducer.getRule_red,
+    getOneRule_red: state.PacketProker_reducer.getOneRule_red,
   }));
   const { addMapData } = useSelector((state) => ({
     addMapData: state.PacketProker_reducer.addMapData,
   }));
 
-  console.log(getRule_red);
+  const editdata = [];
+  if (getOneRule_red !== undefined && getOneRule_red.length > 0) {
+    editdata.push(getOneRule_red.rules[0]);
+  }
+  console.log(editdata);
+
   var rulesList;
   if (getRule_red != undefined) {
     rulesList = getRule_red.rules;
@@ -132,6 +141,13 @@ export default function FilterPopup({
     });
   };
 
+  const onEditInput = (value, id) => {
+    setEditRuleForm({
+      ...editRuleForm,
+      [id]: value,
+    });
+  };
+
   const onMapGeneralInput = (value, id) => {
     setMapGeneral({
       ...mapGeneral,
@@ -154,6 +170,7 @@ export default function FilterPopup({
 
   const onEditRules = (editid) => {
     console.log(editid);
+    dispatch(getOneRuleData(1001, editid));
     setIsEdit(true);
   };
 
@@ -556,323 +573,408 @@ export default function FilterPopup({
               </>
             ) : (
               <>
-                <span>edit page</span>
-                <Col>
-                  <Form name="ruleForm">
-                    <Form.Group>
-                      <Col>
-                        <FloatingLabel
-                          controlId="floatingInput"
-                          label="Rule ID"
-                          className="mb-3"
-                        >
-                          <Form.Control
-                            type="text"
-                            onChange={(event) =>
-                              onInput(event.target.value, "ruleId")
-                            }
-                            name="update_ruleId"
-                            placeholder="name@example.com"
-                            size="sm"
-                          />
-                        </FloatingLabel>
-                      </Col>
-                      <Col md>
-                        <div key="inline-radio" className="mb-3">
-                          <span className="fw-bold">Match All : </span> &nbsp;
-                          <Form.Check
-                            inline
-                            label="Enable"
-                            type="radio"
-                            id="enable"
-                            name="update_enableDisable"
-                            value="enable"
-                            onChange={(event) => {
-                              setIsReadOnly(true);
-                              onInput(event.target.value, "match_all");
-                            }}
-                          />
-                          <Form.Check
-                            inline
-                            label="Disable"
-                            type="radio"
-                            name="update_enableDisable"
-                            value="disable"
-                            id="disable"
-                            defaultChecked={selected}
-                            onChange={(event) => {
-                              setIsReadOnly(false);
-                              onInput(event.target.value, "match_all");
-                            }}
-                          />
-                        </div>
-                      </Col>
+                {getOneRule_red != undefined ? (
+                  <>
+                    <span>edit page</span>
+                    <Col>
+                      <Form name="ruleForm">
+                        <Form.Group>
+                          <Col>
+                            <FloatingLabel
+                              controlId="floatingInput"
+                              label="Rule ID"
+                              className="mb-3"
+                            >
+                              <Form.Control
+                                type="text"
+                                onChange={(event) =>
+                                  onEditInput(
+                                    event.target.value,
+                                    "update_ruleId"
+                                  )
+                                }
+                                readOnly="readOnly"
+                                name="update_ruleId"
+                                defaultValue={getOneRule_red.rules[0].rule_id}
+                                placeholder="name@example.com"
+                                size="sm"
+                              />
+                            </FloatingLabel>
+                          </Col>
+                          <Col md>
+                            <div key="inline-radio" className="mb-3">
+                              <span className="fw-bold">Match All : </span>{" "}
+                              &nbsp;
+                              <Form.Check
+                                inline
+                                label="Enable"
+                                type="radio"
+                                id="edit_enable"
+                                name="update_enable"
+                                value="enable"
+                                // checked={
+                                //   getOneRule_red.rules[0].match_all === "enable"
+                                // }
+                                onChange={(event) => {
+                                  setIsReadOnly(true);
+                                  onEditInput(
+                                    event.target.value,
+                                    "update_match_all"
+                                  );
+                                }}
+                              />
+                              <Form.Check
+                                inline
+                                label="Disable"
+                                type="radio"
+                                name="update_disable"
+                                value="disable"
+                                id="edit_disable"
+                                checked={
+                                  getOneRule_red.rules[0].match_all ===
+                                  "disable"
+                                }
+                                onChange={(event) => {
+                                  setIsReadOnly(false);
+                                  onEditInput(
+                                    event.target.value,
+                                    "update_match_all"
+                                  );
+                                }}
+                              />
+                            </div>
+                          </Col>
 
-                      <Col>
-                        <div key="inline-radio" className="mb-3">
-                          <span className="fw-bold">Stats : </span> &nbsp;
-                          <Form.Check
-                            inline
-                            label="Enable"
-                            type="radio"
-                            id="enable"
-                            name="update_stats"
-                            value="enable"
-                            onChange={(event) => {
-                              onInput(event.target.value, "stats");
-                            }}
-                          />
-                          <Form.Check
-                            inline
-                            label="Disable"
-                            type="radio"
-                            name="update_stats"
-                            value="disable"
-                            id="disable"
-                            defaultChecked={statChecked}
-                            onChange={(event) => {
-                              onInput(event.target.value, "stats");
-                            }}
-                          />
-                        </div>
-                      </Col>
+                          <Col>
+                            <div key="inline-radio" className="mb-3">
+                              <span className="fw-bold">Stats : </span> &nbsp;
+                              <Form.Check
+                                inline
+                                label="Enable"
+                                type="radio"
+                                id="edit_enable"
+                                name="update_stats"
+                                value="enable"
+                                checked={
+                                  getOneRule_red.rules[0].stats === "enable"
+                                }
+                                onChange={(event) => {
+                                  onEditInput(
+                                    event.target.value,
+                                    "update_stats"
+                                  );
+                                }}
+                              />
+                              <Form.Check
+                                inline
+                                label="Disable"
+                                type="radio"
+                                name="update_stats"
+                                value="disable"
+                                id="edit_disable"
+                                // checked={
+                                //   getOneRule_red.rules[0].stats === "disable"
+                                // }
+                                onChange={(event) => {
+                                  onEditInput(
+                                    event.target.value,
+                                    "update_stats"
+                                  );
+                                }}
+                              />
+                            </div>
+                          </Col>
 
-                      <Col>
-                        <div key="inline-radio" className="mb-1">
-                          <span className="fw-bold">Action : </span> &nbsp;
-                          <Form.Check
-                            inline
-                            label="Permit"
-                            type="radio"
-                            id="permit"
-                            name="update_action"
-                            value="permit"
-                            defaultChecked={actionChecked}
-                            onChange={(event) => {
-                              onInput(event.target.value, "action");
-                            }}
-                          />
-                          <Form.Check
-                            inline
-                            label="Deny"
-                            type="radio"
-                            name="update_action"
-                            value="deny"
-                            id="deny"
-                            onChange={(event) => {
-                              onInput(event.target.value, "action");
-                            }}
-                          />
-                        </div>
-                      </Col>
-                      <br />
-                      <Table striped bordered hover>
-                        <thead>
-                          <tr>
-                            <th colSpan={4}>Available Filters</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          <tr>
-                            <td>L2</td>
-                            <td>
-                              <Form.Label>SMAC</Form.Label>
-                              <Form.Control
-                                name="update_srcmac"
-                                type="input"
-                                id="srcmac"
-                                disabled={isReadOnly}
+                          <Col>
+                            <div key="inline-radio" className="mb-1">
+                              <span className="fw-bold">Action : </span> &nbsp;
+                              <Form.Check
+                                inline
+                                label="Permit"
+                                type="radio"
+                                id="permit"
+                                name="update_action"
+                                value="permit"
+                                // checked={
+                                //   getOneRule_red.rules[0].action === "permit"
+                                // }
                                 onChange={(event) => {
-                                  onInput(event.target.value, "srcmac");
+                                  onEditInput(
+                                    event.target.value,
+                                    "update_action"
+                                  );
                                 }}
                               />
-                            </td>
-                            <td>
-                              <Form.Label>DMAC</Form.Label>
-                              <Form.Control
-                                name="update_destmac"
-                                type="input"
-                                id="destmac"
-                                disabled={isReadOnly}
+                              <Form.Check
+                                inline
+                                label="Deny"
+                                type="radio"
+                                name="update_action"
+                                value="deny"
+                                id="deny"
+                                // checked={
+                                //   getOneRule_red.rules[0].action === "deny"
+                                // }
                                 onChange={(event) => {
-                                  onInput(event.target.value, "destmac");
+                                  onEditInput(
+                                    event.target.value,
+                                    "update_action"
+                                  );
                                 }}
                               />
-                            </td>
-                            <td>
-                              <Form.Label>Ether Type</Form.Label>
-                              <Form.Control
-                                name="update_ethertype"
-                                type="input"
-                                id="ethertype"
-                                disabled={isReadOnly}
-                                onChange={(event) => {
-                                  onInput(event.target.value, "ethertype");
-                                }}
-                              />
-                            </td>
-                          </tr>
-                          <tr rowSpan={4}>
-                            <td>L3</td>
-                            <td colSpan={3}>
+                            </div>
+                          </Col>
+                          <br />
+                          <Table striped bordered hover>
+                            <thead>
                               <tr>
+                                <th colSpan={4}>Available Filters</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td>L2</td>
                                 <td>
-                                  <Form.Label>DIP</Form.Label>
+                                  <Form.Label>SMAC</Form.Label>
                                   <Form.Control
-                                    name="update_ipdst"
+                                    name="update_srcmac"
                                     type="input"
-                                    id="ipdst"
+                                    id="srcmac"
                                     disabled={isReadOnly}
                                     onChange={(event) => {
-                                      onInput(event.target.value, "ipdst");
+                                      onEditInput(
+                                        event.target.value,
+                                        "update_srcmac"
+                                      );
                                     }}
                                   />
                                 </td>
                                 <td>
-                                  <Form.Label>SIP</Form.Label>
+                                  <Form.Label>DMAC</Form.Label>
                                   <Form.Control
-                                    name="update_ipsrc"
+                                    name="update_destmac"
                                     type="input"
-                                    id="ipsrc"
+                                    id="destmac"
                                     disabled={isReadOnly}
                                     onChange={(event) => {
-                                      onInput(event.target.value, "ipsrc");
+                                      onEditInput(
+                                        event.target.value,
+                                        "update_destmac"
+                                      );
                                     }}
                                   />
                                 </td>
                                 <td>
-                                  <Form.Label>SIP V6</Form.Label>
+                                  <Form.Label>Ether Type</Form.Label>
                                   <Form.Control
-                                    name="update_srcipv6"
+                                    name="update_ethertype"
                                     type="input"
-                                    id="srcipv6"
+                                    id="ethertype"
                                     disabled={isReadOnly}
                                     onChange={(event) => {
-                                      onInput(event.target.value, "srcipv6");
-                                    }}
-                                  />
-                                </td>
-                                <td>
-                                  <Form.Label>SMASK </Form.Label>
-                                  <Form.Control
-                                    name="update_smask"
-                                    type="input"
-                                    id="smask"
-                                    disabled={isReadOnly}
-                                    onChange={(event) => {
-                                      onInput(event.target.value, "smask");
+                                      onEditInput(
+                                        event.target.value,
+                                        "update_ethertype"
+                                      );
                                     }}
                                   />
                                 </td>
                               </tr>
-                              <br />
+                              <tr rowSpan={4}>
+                                <td>L3</td>
+                                <td colSpan={3}>
+                                  <tr>
+                                    <td>
+                                      <Form.Label>DIP</Form.Label>
+                                      <Form.Control
+                                        name="update_ipdst"
+                                        type="input"
+                                        id="ipdst"
+                                        disabled={isReadOnly}
+                                        onChange={(event) => {
+                                          onEditInput(
+                                            event.target.value,
+                                            "update_ipdst"
+                                          );
+                                        }}
+                                      />
+                                    </td>
+                                    <td>
+                                      <Form.Label>SIP</Form.Label>
+                                      <Form.Control
+                                        name="update_ipsrc"
+                                        type="input"
+                                        id="ipsrc"
+                                        disabled={isReadOnly}
+                                        onChange={(event) => {
+                                          onEditInput(
+                                            event.target.value,
+                                            "update_ipsrc"
+                                          );
+                                        }}
+                                      />
+                                    </td>
+                                    <td>
+                                      <Form.Label>SIP V6</Form.Label>
+                                      <Form.Control
+                                        name="update_srcipv6"
+                                        type="input"
+                                        id="srcipv6"
+                                        disabled={isReadOnly}
+                                        onChange={(event) => {
+                                          onEditInput(
+                                            event.target.value,
+                                            "update_srcipv6"
+                                          );
+                                        }}
+                                      />
+                                    </td>
+                                    <td>
+                                      <Form.Label>SMASK </Form.Label>
+                                      <Form.Control
+                                        name="update_smask"
+                                        type="input"
+                                        id="smask"
+                                        disabled={isReadOnly}
+                                        onChange={(event) => {
+                                          onEditInput(
+                                            event.target.value,
+                                            "update_smask"
+                                          );
+                                        }}
+                                      />
+                                    </td>
+                                  </tr>
+                                  <br />
+                                  <tr>
+                                    <td>
+                                      <Form.Label>DIP V6</Form.Label>
+                                      <Form.Control
+                                        name="update_dstipv6"
+                                        type="input"
+                                        id="dstipv6"
+                                        disabled={isReadOnly}
+                                        onChange={(event) => {
+                                          onEditInput(
+                                            event.target.value,
+                                            "update_dstipv6"
+                                          );
+                                        }}
+                                      />
+                                    </td>
+                                    <td>
+                                      <Form.Label>DMASK</Form.Label>
+                                      <Form.Control
+                                        name="update_dmask"
+                                        type="input"
+                                        id="dmask"
+                                        disabled={isReadOnly}
+                                        onChange={(event) => {
+                                          onEditInput(
+                                            event.target.value,
+                                            "update_dmask"
+                                          );
+                                        }}
+                                      />
+                                    </td>
+                                    <td>
+                                      <Form.Label>TTL</Form.Label>
+                                      <Form.Control
+                                        name="update_ttl"
+                                        type="input"
+                                        id="ttl"
+                                        disabled={isReadOnly}
+                                        onChange={(event) => {
+                                          onEditInput(
+                                            event.target.value,
+                                            "update_ttl"
+                                          );
+                                        }}
+                                      />
+                                    </td>
+                                  </tr>
+                                </td>
+                              </tr>
                               <tr>
+                                <td>L4</td>
                                 <td>
-                                  <Form.Label>DIP V6</Form.Label>
+                                  <Form.Label>S Port</Form.Label>
                                   <Form.Control
-                                    name="update_dstipv6"
+                                    name="update_src_l4port"
                                     type="input"
-                                    id="dstipv6"
+                                    id="src_l4port"
                                     disabled={isReadOnly}
                                     onChange={(event) => {
-                                      onInput(event.target.value, "dstipv6");
+                                      onEditInput(
+                                        event.target.value,
+                                        "update_src_l4port"
+                                      );
                                     }}
                                   />
                                 </td>
                                 <td>
-                                  <Form.Label>DMASK</Form.Label>
+                                  <Form.Label>D Port</Form.Label>
                                   <Form.Control
-                                    name="update_dmask"
+                                    name="update_dst_l4port"
                                     type="input"
-                                    id="dmask"
+                                    id="dst_l4port"
                                     disabled={isReadOnly}
                                     onChange={(event) => {
-                                      onInput(event.target.value, "dmask");
+                                      onEditInput(
+                                        event.target.value,
+                                        "update_dst_l4port"
+                                      );
                                     }}
                                   />
                                 </td>
                                 <td>
-                                  <Form.Label>TTL</Form.Label>
+                                  <Form.Label>Protocol</Form.Label>
                                   <Form.Control
-                                    name="update_ttl"
+                                    name="update_protocol"
                                     type="input"
-                                    id="ttl"
+                                    id="protocol"
                                     disabled={isReadOnly}
                                     onChange={(event) => {
-                                      onInput(event.target.value, "ttl");
+                                      onEditInput(
+                                        event.target.value,
+                                        "update_protocol"
+                                      );
                                     }}
                                   />
                                 </td>
                               </tr>
-                            </td>
-                          </tr>
-                          <tr>
-                            <td>L4</td>
-                            <td>
-                              <Form.Label>S Port</Form.Label>
-                              <Form.Control
-                                name="update_src_l4port"
-                                type="input"
-                                id="src_l4port"
-                                disabled={isReadOnly}
-                                onChange={(event) => {
-                                  onInput(event.target.value, "src_l4port");
-                                }}
-                              />
-                            </td>
-                            <td>
-                              <Form.Label>D Port</Form.Label>
-                              <Form.Control
-                                name="update_dst_l4port"
-                                type="input"
-                                id="dst_l4port"
-                                disabled={isReadOnly}
-                                onChange={(event) => {
-                                  onInput(event.target.value, "dst_l4port");
-                                }}
-                              />
-                            </td>
-                            <td>
-                              <Form.Label>Protocol</Form.Label>
-                              <Form.Control
-                                name="update_protocol"
-                                type="input"
-                                id="protocol"
-                                disabled={isReadOnly}
-                                onChange={(event) => {
-                                  onInput(event.target.value, "protocol");
-                                }}
-                              />
-                            </td>
-                          </tr>
-                        </tbody>
-                      </Table>
-                      <br />
-                      <Row>
-                        <Col>
-                          <div className="d-grid gap-2">
-                            <Button
-                              variant="secondary"
-                              onClick={() => setIsEdit(false)}
-                            >
-                              Cancel
-                            </Button>
-                          </div>
-                        </Col>
-                        <Col>
-                          <div className="d-grid gap-2">
-                            <Button
-                              variant="primary"
-                              onClick={() => configuringRule(ruleForm)}
-                            >
-                              Update Rule
-                            </Button>
-                          </div>
-                        </Col>
-                      </Row>
-                    </Form.Group>
-                  </Form>
-                </Col>
+                            </tbody>
+                          </Table>
+                          <br />
+                          <Row>
+                            <Col>
+                              <div className="d-grid gap-2">
+                                <Button
+                                  variant="secondary"
+                                  onClick={() => setIsEdit(false)}
+                                >
+                                  Cancel
+                                </Button>
+                              </div>
+                            </Col>
+                            <Col>
+                              <div className="d-grid gap-2">
+                                <Button
+                                  variant="primary"
+                                  onClick={() => configuringRule(ruleForm)}
+                                >
+                                  Update Rule
+                                </Button>
+                              </div>
+                            </Col>
+                          </Row>
+                        </Form.Group>
+                      </Form>
+                    </Col>
+                  </>
+                ) : (
+                  <></>
+                )}
               </>
             )}
 
