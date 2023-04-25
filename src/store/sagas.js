@@ -71,6 +71,9 @@ import TopologySaga from "./TopologyViewer/saga"
 
 import interfacesSaga from "./Interfaces/interface";
 
+// Devices
+import getDevicesSaga from "./DevicesList/saga";
+
 export default function* rootSaga() {
   yield all([
     //public
@@ -104,5 +107,6 @@ export default function* rootSaga() {
     fork(getMapSaga),
     fork(TopologySaga),
     fork(interfacesSaga),
+    fork(getDevicesSaga),
   ]);
 }

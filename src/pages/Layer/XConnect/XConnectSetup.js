@@ -30,6 +30,7 @@ import { Button, Row } from "react-bootstrap";
 import { Modals } from "../XConnect/Modal";
 import RightContext from "../XConnect/RightContext";
 import PortGroup from "../XConnect/PortGroup";
+import Devices from "../../DeviceList/Devices";
 import "reactflow/dist/style.css";
 import "../XConnect/App.css";
 import CustomInterfaceNode from "./Custom_Interface_Node";
@@ -674,6 +675,8 @@ const DeviceManagentSetupFlow = (props) => {
   const [groupOperation, setgroupOperation] = useState("");
   const [contextMenuOption, setContextMenuOption] = useState([]);
   const [mappedPorts, setMappedPorts] = useState({ from: [], to: [] });
+  const [showDeviceSelection, setShowDeviceSelection] = useState(true);
+  const [deviceInfo, setDeviceInfo] = useState({});
 
   const onNodeClick = useCallback((event, node) => {
     console.log(event, node);
@@ -956,18 +959,24 @@ const DeviceManagentSetupFlow = (props) => {
   };
 
   const onEdgeUpdate = useCallback(
-    (oldEdge, newConnection) => setEdges((els) => updateEdge(oldEdge, newConnection, els)),
+    (oldEdge, newConnection) =>
+      setEdges((els) => updateEdge(oldEdge, newConnection, els)),
     []
   );
 
   const addDynamicFilterNode = (e) => {
-
     console.log(e);
-    newFilterNode.position.x = e.screenX - 250
-    newFilterNode.position.y = e.screenY - 250
+    newFilterNode.position.x = e.screenX - 250;
+    newFilterNode.position.y = e.screenY - 250;
     setNodes((nds) => nds.concat(newFilterNode));
   };
 
+  const chosenDeviceInfo = (event, deviceInfo) => {
+    setShowDeviceSelection(false);
+    console.log(event, deviceInfo);
+    setDeviceInfo(deviceInfo);
+    // dispatch(get)
+  };
   return (
     <Row
       style={{
@@ -978,6 +987,11 @@ const DeviceManagentSetupFlow = (props) => {
         paddingTop: "30px",
       }}
     >
+      <Devices
+        showDeviceSelection={showDeviceSelection}
+        setShowDeviceSelection={setShowDeviceSelection}
+        chosenDeviceInfo={chosenDeviceInfo}
+      />
       <RightContext
         context={context}
         setContext={setContext}
@@ -996,41 +1010,59 @@ const DeviceManagentSetupFlow = (props) => {
         groupOperation={groupOperation}
         setgroupOperation={setgroupOperation}
       />
-      <ReactFlowProvider style={{ padding: "20px" }}>
-        <ReactFlow
-          nodes={nodes}
-          edges={edges}
-          onNodesChange={onNodesChange}
-          onEdgesChange={onEdgesChange}
-          onConnect={onConnect}
-          onConnectStart={onConnectStart}
-          onConnectEnd={onConnectEnd}
-          onSelectionContextMenu={onSelectionContextMenu}
-          onNodeContextMenu={onNodeContextMenu}
-          onNodeClick={onNodeClick}
-          nodeTypes={nodeTypes}
-          zoomOnScroll={false}
-          onPaneClick={onPaneClick}
-          onEdgeContextMenu={onEdgeContextMenu}
-          onEdgeUpdate={onEdgeUpdate}
-          onNodeDragStart={onNodeDragStart}
-          onNodeDragStop={onNodeDragStop}
-          onSelectionChange={onSelectionChange}
-          panOnScrollMode={PanOnScrollMode.Vertical}
-        >
-          <Background color="#00000" variant="dots" />
-          <Panel className="" position="top-left">
-            Endpoint 1
-          </Panel>
-          <Panel position="top-center" className="d-flex align-items-center">
-            X Connect &nbsp;
-            <Button variant="success" size="sm" onClick={addDynamicFilterNode}>
-                <i className="ri-add-line align-bottom me-1"></i> Add
+      {Object.keys(deviceInfo).length > 0 && !showDeviceSelection ? (
+        <>
+          <div className="d-flex justify-content-end">
+            <Button variant="primary" size="sm" onClick={() => setShowDeviceSelection(true)}>
+              Choose Device
             </Button>
-          </Panel>
-          <Panel position="top-right">Endpoint 2</Panel>
-        </ReactFlow>
-      </ReactFlowProvider>
+          </div>
+          <ReactFlowProvider style={{ padding: "20px" }}>
+            <ReactFlow
+              nodes={nodes}
+              edges={edges}
+              onNodesChange={onNodesChange}
+              onEdgesChange={onEdgesChange}
+              onConnect={onConnect}
+              onConnectStart={onConnectStart}
+              onConnectEnd={onConnectEnd}
+              onSelectionContextMenu={onSelectionContextMenu}
+              onNodeContextMenu={onNodeContextMenu}
+              onNodeClick={onNodeClick}
+              nodeTypes={nodeTypes}
+              zoomOnScroll={false}
+              onPaneClick={onPaneClick}
+              onEdgeContextMenu={onEdgeContextMenu}
+              onEdgeUpdate={onEdgeUpdate}
+              onNodeDragStart={onNodeDragStart}
+              onNodeDragStop={onNodeDragStop}
+              onSelectionChange={onSelectionChange}
+              panOnScrollMode={PanOnScrollMode.Vertical}
+            >
+              <Background color="#00000" variant="dots" />
+              <Panel className="" position="top-left">
+                Endpoint 1
+              </Panel>
+              <Panel
+                position="top-center"
+                className="d-flex align-items-center"
+              >
+                X Connect &nbsp;
+                <Button
+                  variant="success"
+                  size="sm"
+                  onClick={addDynamicFilterNode}
+                >
+                  <i className="ri-add-line align-bottom me-1"></i> Add
+                </Button>
+              </Panel>
+              <Panel position="top-right">Endpoint 2</Panel>
+            </ReactFlow>
+          </ReactFlowProvider>
+        </>
+      ) : (
+        ""
+      )}
       <Modals
         showModal={showModal}
         setShowModal={setShowModal}

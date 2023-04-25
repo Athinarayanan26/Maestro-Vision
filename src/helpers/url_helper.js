@@ -260,6 +260,8 @@ export const GET_DPBSTAT = "http://localhost:8081/dpbstat";
 export const GET_NODES_DATA = "http://localhost:8081/device/nodes";
 export const GET_EDGES_DATA = "http://localhost:8081/device/links";
 //export const GET_DPBSTAT = "http://172.26.1.129:8090/dpbstat";
+// Devices List
+export const GET_DEVICES_DATA = "http://localhost:8081/device"
 
 
 

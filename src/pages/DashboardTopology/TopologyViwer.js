@@ -18,8 +18,13 @@ const Topologydata = ({ globalState }) => {
   const [xYPosistion, setXyPosistion] = React.useState({ x: 0, y: 0 });
 
   useEffect(() => {
-    dispatch(getEdgesData());
-    dispatch(getNodesData());
+    let interval = setInterval(() => {
+      dispatch(getEdgesData());
+      dispatch(getNodesData());
+    }, 2000);
+    return () => {
+      clearInterval(interval);
+    };
   }, [dispatch]);
 
   const nodesData = useSelector(

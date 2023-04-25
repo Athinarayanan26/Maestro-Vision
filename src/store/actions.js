@@ -59,3 +59,6 @@ export * from "./TopologyViewer/action"
 
 //Interface
 export * from "./Interfaces/action";
+
+//Devices
+export * from "./DevicesList/action"
