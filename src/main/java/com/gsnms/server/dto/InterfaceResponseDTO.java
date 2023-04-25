@@ -39,6 +39,6 @@ public class InterfaceResponseDTO {
         this.label = interfaceNode.getDeviceId();
         this.size = 30;
         this.shape = "image";
-        this.title = interfaceNode.getDeviceId() + "\n- " + interfaceNode.getOsVersion();
+        this.title = "Device : " + interfaceNode.getDeviceId() + "\nOS : " + interfaceNode.getOsVersion();
     }
 }
