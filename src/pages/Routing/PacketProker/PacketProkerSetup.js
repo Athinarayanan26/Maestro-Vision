@@ -11,6 +11,7 @@ import {
   setMapData,
   setRuleData,
   getRuleData,
+  deleteRuleData,
 } from "../../../store/PacketProker/action";
 import ReactFlow, {
   Background,
@@ -537,6 +538,7 @@ const DeviceManagentSetupFlow = (props) => {
 
   useEffect(() => {
     dispatch(getMapData());
+    dispatch(getRuleData(1001));
     // dispatch(setMapData(1005,{
     //   // 'mapName': e.name,
     //   // 'mapId': e.id,
@@ -943,8 +945,13 @@ const DeviceManagentSetupFlow = (props) => {
     });
   };
 
+  const deleteRule = (ruleid) => {
+    console.log(ruleid);
+    dispatch(deleteRuleData(1001, ruleid));
+    dispatch(getRuleData(1001));
+  };
+
   const configuringRule = (e) => {
-    console.log(e);
     if (e.match_all == "disable") {
       dispatch(
         setRuleData(1001, e.ruleId, {
@@ -967,7 +974,7 @@ const DeviceManagentSetupFlow = (props) => {
           match_all: e.match_all,
         })
       );
-      dispatch(getRuleData("1001"));
+      dispatch(getRuleData(1001));
     } else {
       dispatch(
         setRuleData(1001, e.ruleId, {
@@ -976,7 +983,7 @@ const DeviceManagentSetupFlow = (props) => {
           match_all: e.match_all,
         })
       );
-      dispatch(getRuleData("1001"));
+      dispatch(getRuleData(1001));
     }
   };
 
@@ -1042,6 +1049,7 @@ const DeviceManagentSetupFlow = (props) => {
         setShowModal={setShowModal}
         configuringMap={configuringMap}
         configuringRule={configuringRule}
+        deleteRule={deleteRule}
       />
     </Row>
   );

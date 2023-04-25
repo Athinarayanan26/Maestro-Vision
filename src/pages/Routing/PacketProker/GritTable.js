@@ -1,24 +1,31 @@
-import React from "react"
+import React, { useCallback, useState, useRef, useEffect } from "react";
 import { Grid, _ } from 'gridjs-react';
-const data = [
-  ["01", "Jonathan", "jonathan@example.com", "Senior Implementation Architect"],
-  ["02", "Harold", "harold@example.com", "Forward Creative Coordinator"],
-  ["03", "Shannon", "shannon@example.com", "Legacy Functionality Associate"],
-  ["04", "Robert", "robert@example.com", "Product Accounts Technician"],
-  ["05", "Noel", "noel@example.com", "Customer Data Director"],
-  ["06", "Traci", "traci@example.com", "Corporate Identity Director"],
-  ["07", "Kerry", "kerry@example.com", "Lead Applications Associate"],
-  ["08", "Patsy", "patsy@example.com", "Dynamic Assurance Director"],
-  ["09", "Cathy", "cathy@example.com", "Customer Data Director"],
-  ["10", "Tyrone", "tyrone@example.com", "Senior Response Liaison"],
-];
+import { useSelector, useDispatch } from "react-redux";
+// actions
+import {
+    deleteRuleData,
+    getRuleData,
+  } from "../../../store/PacketProker/action";
 
-const GridTable = ({tabledata}) => {
+const GridTable = ({mapid,tabledata}) => {
+    const dispatch = useDispatch();
+    useEffect(() => {
+        dispatch(getRuleData(1001))
+      }, [dispatch]);
+    const deleteRules = (deleteid) => {
+        console.log(mapid.map_name,deleteid)
+        dispatch(deleteRuleData(mapid.map_name,deleteid))
+        dispatch(getRuleData(1001))
+    }
+    const editRules = (editid) => {
+        
+    }
+
     return (
             <Grid
                 data={tabledata}
                 columns={[{
-                    name: 'Rule id',
+                    name: 'Rule Id',
                     formatter: (cell) => _(<span className="fw-semibold">{cell}</span>)
                 },
                     "Filters",
@@ -29,12 +36,22 @@ const GridTable = ({tabledata}) => {
                 {
                     name: 'Actions',
                     width: '80px',
-                    formatter: (cell) => _(<a href='/#' className='text-reset text-decoration-underline'> Details </a>)
+                    formatter: (cell,row) => _(<td>
+                                                        <div className="d-flex gap-2">
+                                                            <div className="edit">
+                                                                <button className="btn btn-sm btn-success edit-item-btn" onClick={()=>alert(row._cells[0].data)}
+                                                                    data-bs-toggle="modal" data-bs-target="#showModal">Edit</button>
+                                                            </div>
+                                                            <div className="remove">
+                                                                <button className="btn btn-sm btn-danger remove-item-btn" onClick={()=>deleteRules(row._cells[0].data)} data-bs-toggle="modal" data-bs-target="#deleteRecordModal">Del</button>
+                                                            </div>
+                                                        </div>
+                                                    </td>)
                 },
                 ]}
                 search={true}
                 sort={true}
-                pagination={{ enabled: true, limit: 20, }}
+                pagination={{ enabled: false, limit: 20, }}
             />
     );
 };
