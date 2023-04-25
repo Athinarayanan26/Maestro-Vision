@@ -33,10 +33,10 @@ public class InterfaceEdgesResponseDTO {
     public InterfaceEdgesResponseDTO(InterfaceEdgeEntity interfaceEdge) {
         this.id = interfaceEdge.getId();
         //this.arangoId = interfaceEdge.getArangoId();
-        this.from = interfaceEdge.getFrom().getDeviceId();
-        this.to = interfaceEdge.getTo().getDeviceId();
-        this._from = "nodes/" + interfaceEdge.getFrom().getDeviceId();
-        this._to = "nodes/" + interfaceEdge.getTo().getDeviceId();
+        this.from = "nodes/" + interfaceEdge.getFrom().getDeviceId();
+        this.to = "nodes/" + interfaceEdge.getTo().getDeviceId();
+        this._from = interfaceEdge.getFrom().getDeviceId();
+        this._to = interfaceEdge.getTo().getDeviceId();
         this.fromLinkName = interfaceEdge.getTo().getFromLinkName();
         this.toLinkName = interfaceEdge.getTo().getToLinkName();
         this.title = "nodes/" + interfaceEdge.getFrom().getDeviceId() + " | nodes/" + interfaceEdge.getTo().getDeviceId();
