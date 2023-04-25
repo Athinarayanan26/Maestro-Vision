@@ -6,15 +6,15 @@ const s = { x: [], y: [], z: [] };
 SampleLogs.sampleLogs.concat(SampleLogs.sampleLogs)
 
 const TopologyLogs = (props) => {
-  useEffect(() => {
-    let interval = setInterval(() => {
-      const res = SampleLogs.logs;
-      console.log("result", res);
-    }, 2000);
-    return () => {
-      clearInterval(interval);
-    };
-  }, []);
+  // useEffect(() => {
+  //   let interval = setInterval(() => {
+  //     const res = SampleLogs.logs;
+  //     console.log("result", res);
+  //   }, 2000);
+  //   return () => {
+  //     clearInterval(interval);
+  //   };
+  // }, []);
   return (
     <div>
       <Container fluid>

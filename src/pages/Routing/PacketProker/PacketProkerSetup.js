@@ -528,16 +528,15 @@ const DeviceManagentSetupFlow = (props) => {
     console.log(nodes);
   }, [nodes]);
 
-
-  const { mapDataList } = useSelector(state => ({
+  const { mapDataList } = useSelector((state) => ({
     mapDataList: state.PacketProker_reducer.mapDataList,
   }));
 
-  console.log('mapDataList')
-  console.log(mapDataList)
+  console.log("mapDataList");
+  console.log(mapDataList);
 
   useEffect(() => {
-    dispatch(getMapData())
+    dispatch(getMapData());
     // dispatch(setMapData(1005,{
     //   // 'mapName': e.name,
     //   // 'mapId': e.id,
@@ -704,10 +703,31 @@ const DeviceManagentSetupFlow = (props) => {
   });
 
   const handleClick = (n) => {
-    setContext(false);
-    setgroupOperation(n[0]);
-    setPortGroup(true);
-    setEdges((eds) => eds.filter((e) => e.id !== selectingEdgeId.current));
+    switch (n.target.textContent) {
+      case "Delete Map":
+        setContext(false);
+        setNodes((nds) =>
+          nds.filter((e) => e.id !== connectedNodeId.current.id)
+        );
+        break;
+
+      case "group":
+        setContext(false);
+        setgroupOperation(n.target.textContent);
+        setPortGroup(true);
+
+      case "ungroup":
+        setContext(false);
+        setgroupOperation(n.target.textContent);
+        setPortGroup(true);
+
+      case "Delete":
+        setContext(false);
+        setEdges((eds) => eds.filter((e) => e.id !== selectingEdgeId.current));
+
+      default:
+        break;
+    }
   };
 
   const onSelectionContextMenu = (event, nodes) => {
@@ -781,7 +801,7 @@ const DeviceManagentSetupFlow = (props) => {
   const onNodeContextMenu = (event, node) => {
     console.log(node);
     setPorts([]);
-    node.data.childNodes.map((node) => {
+    node.data?.childNodes?.map((node) => {
       setPorts((current) => [...current, node]);
     });
     connectedNodeId.current = node;
@@ -791,6 +811,13 @@ const DeviceManagentSetupFlow = (props) => {
     if (node.id.startsWith("p")) {
       setContextMenuOption(["ungroup"]);
       setContext(true);
+    }
+    if (node.id.startsWith("f")) {
+      console.log("into f");
+      setContextMenuOption(["Delete Map"]);
+      setContext(true);
+    } else if (node.id.startsWith("E")) {
+      setContext(false);
     }
   };
 
@@ -836,7 +863,7 @@ const DeviceManagentSetupFlow = (props) => {
   };
 
   const onNodeDragStop = (event, node) => {
-    setXyPosistion({x: event.pageX, y: event.pageY})
+    setXyPosistion({ x: event.pageX, y: event.pageY });
     console.log(event, node);
     if (node.position.x > 900) {
       console.log("Entering");
@@ -862,12 +889,16 @@ const DeviceManagentSetupFlow = (props) => {
                 console.log(nds[i], nds[index + 1]);
                 if (
                   draggedNodeId.current.id.startsWith("p") &&
-                  nds[i].id != draggedNodeId.current.id && nds[i].position.x === 50
+                  nds[i].id != draggedNodeId.current.id &&
+                  nds[i].position.x === 50
                 ) {
                   nds[i].position.y =
                     nds[i].position.y -
                     draggedNodeId.current.data.childNodesId.length * 100;
-                } else if (nds[i].id != draggedNodeId.current.id && nds[i].position.x === 50) {
+                } else if (
+                  nds[i].id != draggedNodeId.current.id &&
+                  nds[i].position.x === 50
+                ) {
                   nds[i].position.y = nds[i].position.y - 100;
                 }
               }
@@ -902,12 +933,11 @@ const DeviceManagentSetupFlow = (props) => {
     nodes.map((node) => {
       if (node.id.includes(connectingNodeId.current)) {
         dispatch(
-          setMapData(e.id,{
-              from: node.data.mappedPorts.from[0],
-              to: node.data.mappedPorts.to[0],
-              "push-vlan": e.pushvlan,
-            }
-          )
+          setMapData(e.id, {
+            from: node.data.mappedPorts.from[0],
+            to: node.data.mappedPorts.to[0],
+            "push-vlan": e.pushvlan,
+          })
         );
       }
     });
@@ -915,38 +945,38 @@ const DeviceManagentSetupFlow = (props) => {
 
   const configuringRule = (e) => {
     console.log(e);
-    if(e.match_all == "disable"){
+    if (e.match_all == "disable") {
       dispatch(
-        setRuleData(1001,e.ruleId,{
-          action:e.action,
-          srcmac:e.srcmac,
-          destmac:e.destmac,
-          vlan:e.vlan,
-          ethertype:e.ethertype,
-          ipdst:e.ipdst,
-          ipsrc:e.ipsrc,
-          srcipv6:e.srcipv6,
-          smask:e.smask,
-          dstipv6:e.dstipv6,
-          dmask:e.dmask,
-          ttl:e.ttl,
-          src_l4port:e.src_l4port, 
-          dst_l4port:e.dst_l4port,
-          protocol:e.protocol,
-          stats:e.stats,
-          match_all:e.match_all,
+        setRuleData(1001, e.ruleId, {
+          action: e.action,
+          srcmac: e.srcmac,
+          destmac: e.destmac,
+          vlan: e.vlan,
+          ethertype: e.ethertype,
+          ipdst: e.ipdst,
+          ipsrc: e.ipsrc,
+          srcipv6: e.srcipv6,
+          smask: e.smask,
+          dstipv6: e.dstipv6,
+          dmask: e.dmask,
+          ttl: e.ttl,
+          src_l4port: e.src_l4port,
+          dst_l4port: e.dst_l4port,
+          protocol: e.protocol,
+          stats: e.stats,
+          match_all: e.match_all,
         })
-      ); 
-      dispatch(getRuleData("1001"))     
-    }else{
+      );
+      dispatch(getRuleData("1001"));
+    } else {
       dispatch(
-        setRuleData(1001,e.ruleId,{
-          action:e.action,
-          stats:e.stats,
-          match_all:e.match_all,
+        setRuleData(1001, e.ruleId, {
+          action: e.action,
+          stats: e.stats,
+          match_all: e.match_all,
         })
-      );  
-      dispatch(getRuleData("1001"))
+      );
+      dispatch(getRuleData("1001"));
     }
   };
 

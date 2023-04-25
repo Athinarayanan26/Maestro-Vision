@@ -18,6 +18,7 @@ import ReactFlow, {
   useNodesState,
   useEdgesState,
   addEdge,
+  updateEdge,
   Panel,
   ReactFlowProvider,
   Position,
@@ -570,7 +571,10 @@ const DeviceManagentSetupFlow = (props) => {
         eds
       )
     );
-    if (params.source.startsWith("f") && (params.target.startsWith("E") || (params.target.startsWith("p")))) {
+    if (
+      params.source.startsWith("f") &&
+      (params.target.startsWith("E") || params.target.startsWith("p"))
+    ) {
       nodes.map((node) => {
         if (node.id.includes(params.source)) {
           node.data.mappedPorts.to.push(params.target);
@@ -579,7 +583,7 @@ const DeviceManagentSetupFlow = (props) => {
             node.data.mappedPorts.from.length > 0 &&
             node.data.mappedPorts.to.length === 1
           )
-          setModalProps({ section: "xConnect" });
+            setModalProps({ section: "xConnect" });
           setShowModal(true);
         }
       });
@@ -679,7 +683,7 @@ const DeviceManagentSetupFlow = (props) => {
       node.data.mappedPorts.from.length > 0 &&
       node.data.mappedPorts.to.length > 0
     )
-    setModalProps({ section: "xConnect" });
+      setModalProps({ section: "xConnect" });
     setShowModal(true);
   });
   const onEdgeContextMenu = useCallback((event, edge) => {
@@ -951,6 +955,19 @@ const DeviceManagentSetupFlow = (props) => {
     }
   };
 
+  const onEdgeUpdate = useCallback(
+    (oldEdge, newConnection) => setEdges((els) => updateEdge(oldEdge, newConnection, els)),
+    []
+  );
+
+  const addDynamicFilterNode = (e) => {
+
+    console.log(e);
+    newFilterNode.position.x = e.screenX - 250
+    newFilterNode.position.y = e.screenY - 250
+    setNodes((nds) => nds.concat(newFilterNode));
+  };
+
   return (
     <Row
       style={{
@@ -995,6 +1012,7 @@ const DeviceManagentSetupFlow = (props) => {
           zoomOnScroll={false}
           onPaneClick={onPaneClick}
           onEdgeContextMenu={onEdgeContextMenu}
+          onEdgeUpdate={onEdgeUpdate}
           onNodeDragStart={onNodeDragStart}
           onNodeDragStop={onNodeDragStop}
           onSelectionChange={onSelectionChange}
@@ -1004,9 +1022,12 @@ const DeviceManagentSetupFlow = (props) => {
           <Panel className="" position="top-left">
             Endpoint 1
           </Panel>
-          <Panel  position="top-center" style={{top:25}}><Button variant="success"><i className="ri-add-line align-bottom me-1"></i> Add</Button></Panel>
-          {/* style={{top:35, left:785}} */}
-          <Panel position="top-center">X Connect</Panel>
+          <Panel position="top-center" className="d-flex align-items-center">
+            X Connect &nbsp;
+            <Button variant="success" size="sm" onClick={addDynamicFilterNode}>
+                <i className="ri-add-line align-bottom me-1"></i> Add
+            </Button>
+          </Panel>
           <Panel position="top-right">Endpoint 2</Panel>
         </ReactFlow>
       </ReactFlowProvider>
