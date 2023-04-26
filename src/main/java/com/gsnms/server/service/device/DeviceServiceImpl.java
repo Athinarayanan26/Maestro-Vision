@@ -101,7 +101,7 @@ public class DeviceServiceImpl implements DeviceService {
         Set<InterfaceResponseDTO> interfaceResponseDTOList = new HashSet<>();
 
         interfaceList.forEach(interfaceNode -> {
-            interfaceResponseDTOList.add(new InterfaceResponseDTO(interfaceNode));
+                interfaceResponseDTOList.add(new InterfaceResponseDTO(interfaceNode));
         });
 
         return ResponseEntity.ok(new ArrayList<>(interfaceResponseDTOList));
@@ -122,7 +122,10 @@ public class DeviceServiceImpl implements DeviceService {
         List<InterfaceEdgesResponseDTO> interfaceEdgesResponseDTOList = new ArrayList<>();
         List<InterfaceEdgesResponseDTO> link2ResponseDTOList = new ArrayList<>();
         Iterable<InterfaceEdgeEntity> interfaceEdgeIterable = interfaceEdgeRepository.findAll();
-        interfaceEdgeIterable.forEach(interfaceEdge -> interfaceEdgesResponseDTOList.add(new InterfaceEdgesResponseDTO(interfaceEdge)));
+        interfaceEdgeIterable.forEach(interfaceEdge -> {
+            if (!interfaceEdge.getTo().getFromLinkName().equals("eth0"))
+                interfaceEdgesResponseDTOList.add(new InterfaceEdgesResponseDTO(interfaceEdge));
+        });
 
         for (int i = 0; i < interfaceEdgesResponseDTOList.size(); i++) {
             for (int j = i + 1; j < interfaceEdgesResponseDTOList.size(); j++) {
