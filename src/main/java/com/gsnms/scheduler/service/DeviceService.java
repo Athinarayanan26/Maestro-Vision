@@ -1034,7 +1034,7 @@ public class DeviceService {
                     interfaceEntity.setDirection("to");
                     interfaceEntity.setHostname(deviceId);
                     interfaceEntity.setStatus("Active");
-                    interfaceFrom.setOsVersion(device.getOsVersion());
+                    interfaceEntity.setOsVersion(device.getOsVersion());
                     interfacesList.add(interfaceEntity);
 
                     Optional<InterfaceEdgeEntity> interfaceEdgeOptional = Optional.empty();

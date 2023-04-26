@@ -1,5 +1,6 @@
 package com.gsnms.scheduler.service;
 
+import com.gsnms.scheduler.dto.DeviceInterfaceDTO;
 import com.gsnms.scheduler.dto.NetConfRequestDTO;
 import com.gsnms.scheduler.entity.DevicesEntity;
 import com.gsnms.scheduler.entity.InterfaceEdgeEntity;
@@ -55,8 +56,15 @@ public class OcnosDeviceService {
             JSONArray interfaceList = interfaceObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").getJSONArray("interface");
 
             JSONArray lldpList = lldpObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
+            
+            List<DeviceInterfaceDTO> deviceInterfaceDTOList = new ArrayList<>();
+            
+            for (int i = 0; i < interfaceList.length(); i++) {
+            	JSONObject interfaceObj1 = interfaceList.getJSONObject(i);
+            	deviceInterfaceDTOList.add(new DeviceInterfaceDTO(interfaceObj1.get("name").toString(), interfaceObj1.getJSONObject("ethernet").getJSONObject("extended-ethernet").getJSONObject("state").get("default-speed").toString(), interfaceObj1.getJSONObject("state").get("oper-status").toString()));
+            }
 
-            device.setInterfaces(interfaceList.toList());
+            device.setInterfaces(deviceInterfaceDTOList);
             device.setLldp(lldpList.toList());
             deviceRepository.save(device);
             LOGGER.info("Updated device: " + device.getDeviceId());
@@ -125,21 +133,23 @@ public class OcnosDeviceService {
         List<InterfaceEdgeEntity> interfaceEdgeList = new ArrayList<>();
         InterfacesEntity interfaceFrom;
         String deviceId = device.getDeviceId();
+        
+        String macAddress = device.getDeviceId().equals("172.26.199") ? "0800.271d.da29" : "0800.27d2.cc0a";
 
-        Optional<InterfacesEntity> interfacesOptional = interfacesRepository.findByDeviceId(deviceId);
+        Optional<InterfacesEntity> interfacesOptional = interfacesRepository.findByDeviceId(macAddress);
         interfaceFrom = interfacesOptional.orElseGet(InterfacesEntity::new);
-        interfaceFrom.setFromLinkName(deviceId);
-        interfaceFrom.setToLinkName(deviceId);
-        interfaceFrom.setDeviceId(deviceId);
+        interfaceFrom.setFromLinkName(macAddress);
+        interfaceFrom.setToLinkName(macAddress);
+        interfaceFrom.setDeviceId(macAddress);
         interfaceFrom.setDirection("from");
-        interfaceFrom.setHostname(deviceId);
+        interfaceFrom.setHostname(macAddress);
         interfaceFrom.setStatus("Active");
         interfaceFrom.setOsVersion(device.getOsVersion());
         interfaceFrom = interfacesRepository.save(interfaceFrom);
 
 //        interfacesList.add(interfaceFrom);
 
-        List<InterfacesEntity> existingInterfaces = interfacesRepository.findByHostname(deviceId);
+        List<InterfacesEntity> existingInterfaces = interfacesRepository.findByHostname(macAddress);
 
         List<InterfaceEdgeEntity> existingInterfaceEdges = interfaceEdgeRepository.findByFrom(interfaceFrom.getArangoId());
 
@@ -167,9 +177,9 @@ public class OcnosDeviceService {
                     interfaceEntity.setToLinkName(state.get("port-description").toString());
                     interfaceEntity.setDeviceId(state.getJSONObject("management-list").get("address").toString());
                     interfaceEntity.setDirection("to");
-                    interfaceEntity.setHostname(deviceId);
+                    interfaceEntity.setHostname(macAddress);
                     interfaceEntity.setStatus("Active");
-                    interfaceFrom.setOsVersion(device.getOsVersion());
+                    interfaceEntity.setOsVersion(device.getOsVersion());
                     interfacesList.add(interfaceEntity);
 
                     Optional<InterfaceEdgeEntity> interfaceEdgeOptional = Optional.empty();
