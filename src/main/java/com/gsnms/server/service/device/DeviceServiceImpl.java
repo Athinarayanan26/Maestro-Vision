@@ -110,7 +110,9 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public ResponseEntity<List<InterfaceResponseDTO>> getInterfacesByDeviceId(String deviceId) {
         List<InterfaceResponseDTO> interfaceResponseDTOList = new ArrayList<>();
-        Iterable<InterfacesEntity> interfacesEntityIterable = interfacesRepository.findByHostnameAndDirection(deviceId, "to");
+        String macAddress = deviceId == "172.26.199" ? "0800.271d.da29" : "0800.27d2.cc0a";
+
+        Iterable<InterfacesEntity> interfacesEntityIterable = interfacesRepository.findByHostnameAndDirection(macAddress, "to");
         interfacesEntityIterable.forEach(interfaceNode -> {
             interfaceResponseDTOList.add(new InterfaceResponseDTO(interfaceNode));
         });
