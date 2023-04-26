@@ -1,7 +1,6 @@
 import {
     GET_INTERFACE_DATA_SUCCESS,
-    GET_INTERFACE_DATA_FAIL,
-    GET_INTERFACE_DATA
+    GET_INTERFACE_DATA_FAIL
   } from './actionTypes'
 
   const INIT_STATE = {

@@ -262,6 +262,9 @@ export const GET_EDGES_DATA = "http://localhost:8081/device/links";
 //export const GET_DPBSTAT = "http://172.26.1.129:8090/dpbstat";
 // Devices List
 export const GET_DEVICES_DATA = "http://localhost:8081/device"
+// Interfaces List
+export const GET_INTERFACES_DATA = "http://localhost:8081/device/id"
+
 
 
 

@@ -69,7 +69,7 @@ import demoSaga from "./demo/saga";
 import getMapSaga from "./PacketProker/saga"
 import TopologySaga from "./TopologyViewer/saga"
 
-import interfacesSaga from "./Interfaces/interface";
+import getInterfaceSaga from "./Interfaces/saga";
 
 // Devices
 import getDevicesSaga from "./DevicesList/saga";
@@ -106,7 +106,7 @@ export default function* rootSaga() {
     fork(demoSaga),
     fork(getMapSaga),
     fork(TopologySaga),
-    fork(interfacesSaga),
+    fork(getInterfaceSaga),
     fork(getDevicesSaga),
   ]);
 }

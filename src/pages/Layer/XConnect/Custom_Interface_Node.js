@@ -3,12 +3,13 @@ import { Handle, Position, NodeToolbar } from "reactflow";
 import { FaFlag, FaServer } from "react-icons/fa";
 import { BsCheckCircle } from "react-icons/bs";
 import { CgArrowLongRightL } from "react-icons/cg";
+import { BsFillCaretUpSquareFill } from "react-icons/bs";
+
 import "../XConnect/App.css";
 import newtworkTap from "../../../assets/images/nw-taps.png";
 
-const leftHandleStyle = { left: -5, top: 40, backgroundColor: '#b911e3' };
-const rightHandleStyle = { right: -5, top: 40, backgroundColor: '#b911e3'  };
-
+const leftHandleStyle = { left: -5, top: 40, backgroundColor: "#b911e3" };
+const rightHandleStyle = { right: -5, top: 40, backgroundColor: "#b911e3" };
 
 function CustomInterfaceNode({ data, isConnectable }) {
   const onChange = useCallback((evt) => {
@@ -29,23 +30,28 @@ function CustomInterfaceNode({ data, isConnectable }) {
         style={rightHandleStyle}
         isConnectable={isConnectable}
       />
-      <div className="container border border-dark w-100 rounded-3 custom-node-background d-flex justify-content-between p-2">
-        <div className="row">
-          <div className="col d-flex flex-column justify-content-around">
-            <FaFlag />
-            <FaServer />
-          </div>
-          <div className="col d-flex align-items-center">
-            <span htmlFor="text">{data.label}</span>
-          </div>
-          <div className="col d-flex align-items-center flex-column justify-content-between">
-            <BsCheckCircle />
-            <img src={newtworkTap} width={90} height={50} />
-          </div>
-          <div className="col d-flex flex-column align-items-center">
-            <CgArrowLongRightL />
-            {data.size}
-          </div>
+      <div className="container border border-dark rounded-3 custom-node-background d-flex align-items-center justify-content-between p-2" style={{minWidth:"12vw"}}>
+        <div>
+          {data.operationStatus === "up" ? (
+            <BsFillCaretUpSquareFill
+              className="fs-2"
+              style={{ color: "green" }}
+            />
+          ) : (
+            <BsFillCaretUpSquareFill
+              className="fs-2"
+              style={{ color: "red" }}
+            />
+          )}
+        </div>
+          <span htmlFor="text" className="ps-2">{data.label}</span>
+        <div className="d-flex align-items-center flex-column justify-content-between">
+          <BsCheckCircle />
+          <img src={newtworkTap} width={90} height={50} />
+        </div>
+        <div className="d-flex flex-column align-items-center">
+          <CgArrowLongRightL />
+          {data.size}
         </div>
       </div>
     </>
