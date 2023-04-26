@@ -112,22 +112,13 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public ResponseEntity<List<DeviceInterfaceResponseDTO>> getInterfacesByDeviceId(String deviceId) {
-//        List<InterfaceResponseDTO> interfaceResponseDTOList = new ArrayList<>();
-//        String macAddress = deviceId.equals("172.26.199") ? "0800.271d.da29" : "0800.27d2.cc0a";
         List<DeviceInterfaceResponseDTO> deviceInterfaceResponseDTOList = new ArrayList<>();
         Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceId);
 
         if (devicesEntityOptional.isPresent()) {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
-            if (devicesEntity.getOsVersion().equalsIgnoreCase("ocnos")) {
                 deviceInterfaceResponseDTOList = (List<DeviceInterfaceResponseDTO>) devicesEntity.getInterfaces();
-            }
         }
-
-//        Iterable<InterfacesEntity> interfacesEntityIterable = interfacesRepository.findByHostnameAndDirection(macAddress, "to");
-//        interfacesEntityIterable.forEach(interfaceNode -> {
-//            interfaceResponseDTOList.add(new InterfaceResponseDTO(interfaceNode));
-//        });
         return ResponseEntity.ok(deviceInterfaceResponseDTOList);
     }
 
