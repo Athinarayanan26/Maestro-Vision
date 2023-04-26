@@ -1,5 +1,6 @@
 package com.gsnms.scheduler.service;
 
+import com.gsnms.scheduler.dto.DeviceInterfaceDTO;
 import com.gsnms.scheduler.entity.DevicesEntity;
 import com.gsnms.scheduler.entity.InterfaceEdgeEntity;
 import com.gsnms.scheduler.entity.InterfacesEntity;
@@ -17,6 +18,7 @@ import org.springframework.web.client.RestTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -968,9 +970,20 @@ public class DeviceService {
                     "        }\n" +
                     "    }\n" +
                     "}");
-            Object interfaceList = restTemplate.getForObject("https://" + device.getDeviceId() + "/restconf/data/openconfig-interfaces:interfaces",
-                    Object.class);
-          //   String lldpStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/NMS/lldp",
+            String interfaceStr = restTemplate.getForObject("https://" + device.getDeviceId() + "/restconf/data/openconfig-interfaces:interfaces",
+            		String.class);
+            
+            JSONObject interfaceObj = new JSONObject(interfaceStr);
+            System.out.println(interfaceObj);
+            JSONArray interfaceList = interfaceObj.getJSONObject("openconfig-interfaces:interfaces").getJSONArray("interface");
+            List<DeviceInterfaceDTO> deviceInterfaceDTOList = new ArrayList<>();
+            
+            for (int i = 0; i < interfaceList.length(); i++) {
+            	JSONObject interfaceObj1 = interfaceList.getJSONObject(i);
+            	if (interfaceObj1.has("openconfig-if-ethernet:ethernet")) 
+            		deviceInterfaceDTOList.add(new DeviceInterfaceDTO(interfaceObj1.get("name").toString(), interfaceObj1.getJSONObject("openconfig-if-ethernet:ethernet").getJSONObject("config").get("port-speed").toString(), interfaceObj1.getJSONObject("state").get("oper-status").toString()));
+            }
+//             String lldpStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/NMS/lldp",
            //         String.class);
 
           //  JSONArray lldpList = new JSONObject(lldpStr).getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
@@ -978,7 +991,7 @@ public class DeviceService {
             JSONArray lldpList = jsonObject.getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
 
           //  if (device != null && !device.getInterfaces().equals(lldpList) || !lldpList.similar(device.getLldp())) {
-                device.setInterfaces(interfaceList);
+                device.setInterfaces(deviceInterfaceDTOList);
                 device.setLldp(jsonObject.toMap());
                 deviceRepository.save(device);
                 LOGGER.info("Updated device: " + device.getDeviceId());
