@@ -1,6 +1,7 @@
 package com.gsnms.server.service.device;
 
 import com.gsnms.server.dto.DeviceDTO;
+import com.gsnms.server.dto.DeviceInterfaceResponseDTO;
 import com.gsnms.server.dto.InterfaceEdgesResponseDTO;
 import com.gsnms.server.dto.InterfaceResponseDTO;
 import com.gsnms.server.entity.DevicesEntity;
@@ -11,6 +12,8 @@ import com.gsnms.server.repository.DeviceRepository;
 import com.gsnms.server.repository.InterfaceEdgeRepository;
 import com.gsnms.server.repository.InterfacesRepository;
 import com.gsnms.server.repository.IpDraftRepository;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -101,22 +104,31 @@ public class DeviceServiceImpl implements DeviceService {
         Set<InterfaceResponseDTO> interfaceResponseDTOList = new HashSet<>();
 
         interfaceList.forEach(interfaceNode -> {
-                interfaceResponseDTOList.add(new InterfaceResponseDTO(interfaceNode));
+            interfaceResponseDTOList.add(new InterfaceResponseDTO(interfaceNode));
         });
 
         return ResponseEntity.ok(new ArrayList<>(interfaceResponseDTOList));
     }
 
     @Override
-    public ResponseEntity<List<InterfaceResponseDTO>> getInterfacesByDeviceId(String deviceId) {
-        List<InterfaceResponseDTO> interfaceResponseDTOList = new ArrayList<>();
-        String macAddress = deviceId == "172.26.199" ? "0800.271d.da29" : "0800.27d2.cc0a";
+    public ResponseEntity<List<DeviceInterfaceResponseDTO>> getInterfacesByDeviceId(String deviceId) {
+//        List<InterfaceResponseDTO> interfaceResponseDTOList = new ArrayList<>();
+//        String macAddress = deviceId.equals("172.26.199") ? "0800.271d.da29" : "0800.27d2.cc0a";
+        List<DeviceInterfaceResponseDTO> deviceInterfaceResponseDTOList = new ArrayList<>();
+        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceId);
 
-        Iterable<InterfacesEntity> interfacesEntityIterable = interfacesRepository.findByHostnameAndDirection(macAddress, "to");
-        interfacesEntityIterable.forEach(interfaceNode -> {
-            interfaceResponseDTOList.add(new InterfaceResponseDTO(interfaceNode));
-        });
-        return ResponseEntity.ok(interfaceResponseDTOList);
+        if (devicesEntityOptional.isPresent()) {
+            DevicesEntity devicesEntity = devicesEntityOptional.get();
+            if (devicesEntity.getOsVersion().equalsIgnoreCase("ocnos")) {
+                deviceInterfaceResponseDTOList = (List<DeviceInterfaceResponseDTO>) devicesEntity.getInterfaces();
+            }
+        }
+
+//        Iterable<InterfacesEntity> interfacesEntityIterable = interfacesRepository.findByHostnameAndDirection(macAddress, "to");
+//        interfacesEntityIterable.forEach(interfaceNode -> {
+//            interfaceResponseDTOList.add(new InterfaceResponseDTO(interfaceNode));
+//        });
+        return ResponseEntity.ok(deviceInterfaceResponseDTOList);
     }
 
     @Override

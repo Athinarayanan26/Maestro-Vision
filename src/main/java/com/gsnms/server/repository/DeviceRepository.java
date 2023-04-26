@@ -5,10 +5,12 @@ import com.gsnms.server.entity.DevicesEntity;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface DeviceRepository extends ArangoRepository<DevicesEntity, String> {
 
     List<DevicesEntity> findByDeviceIdIn(List<String> deviceIps);
 
+    Optional<DevicesEntity> findByDeviceId(String deviceId);
 }

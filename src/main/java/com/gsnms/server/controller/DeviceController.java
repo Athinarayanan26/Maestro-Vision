@@ -1,9 +1,6 @@
 package com.gsnms.server.controller;
 
-import com.gsnms.server.dto.DeviceDTO;
-import com.gsnms.server.dto.InterfaceEdgesResponseDTO;
-import com.gsnms.server.dto.InterfaceListRequestDTO;
-import com.gsnms.server.dto.InterfaceResponseDTO;
+import com.gsnms.server.dto.*;
 import com.gsnms.server.entity.DevicesEntity;
 import com.gsnms.server.service.device.DeviceService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,7 +39,7 @@ public class DeviceController {
     }
 
     @PostMapping("/id")
-    public ResponseEntity<List<InterfaceResponseDTO>> getInterfacesByDeviceId(@RequestBody InterfaceListRequestDTO interfaceListRequestDTO) throws Exception {
+    public ResponseEntity<List<DeviceInterfaceResponseDTO>> getInterfacesByDeviceId(@RequestBody InterfaceListRequestDTO interfaceListRequestDTO) throws Exception {
         return deviceService.getInterfacesByDeviceId(interfaceListRequestDTO.getDeviceId());
     }
 
