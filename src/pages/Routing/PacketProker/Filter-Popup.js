@@ -24,6 +24,7 @@ export default function FilterPopup({
   configuringMap,
   configuringRule,
   deleteRule,
+  editRule,
 }) {
   const dispatch = useDispatch();
 
@@ -45,12 +46,6 @@ export default function FilterPopup({
   const { addMapData } = useSelector((state) => ({
     addMapData: state.PacketProker_reducer.addMapData,
   }));
-
-  const editdata = [];
-  if (getOneRule_red !== undefined && getOneRule_red.length > 0) {
-    editdata.push(getOneRule_red.rules[0]);
-  }
-  console.log(editdata);
 
   var rulesList;
   if (getRule_red != undefined) {
@@ -108,11 +103,15 @@ export default function FilterPopup({
     stats: "disable",
     match_all: "disable",
   });
-
   const [editRuleForm, setEditRuleForm] = useState({
-    update_ruleId: null,
-    update_action: "permit",
-    update_srcmac: "",
+    update_ruleId:
+      getOneRule_red.rules != undefined
+        ? getOneRule_red.rules[0].rule_id
+        : null,
+    update_action:
+      getOneRule_red.rules != undefined ? getOneRule_red.rules[0].action : "",
+    update_srcmac:
+      getOneRule_red.rules != undefined ? getOneRule_red.rules[0].srcmac : "",
     update_destmac: "",
     update_vlan: "",
     update_ethertype: "",
@@ -126,8 +125,12 @@ export default function FilterPopup({
     update_src_l4port: "",
     update_dst_l4port: "",
     update_protocol: "",
-    update_stats: "disable",
-    update_match_all: "disable",
+    update_stats:
+      getOneRule_red.rules != undefined ? getOneRule_red.rules[0].stats : "",
+    update_match_all:
+      getOneRule_red.rules != undefined
+        ? getOneRule_red.rules[0].match_all
+        : "",
   });
 
   const onFormSubmit = () => {
@@ -139,6 +142,14 @@ export default function FilterPopup({
       ...ruleForm,
       [id]: value,
     });
+  };
+
+  const handleChange = (e) => {
+    e.persist();
+    setEditRuleForm((prevState) => ({
+      ...prevState,
+      kindOfStand: e.target.value,
+    }));
   };
 
   const onEditInput = (value, id) => {
@@ -171,6 +182,7 @@ export default function FilterPopup({
   const onEditRules = (editid) => {
     console.log(editid);
     dispatch(getOneRuleData(1001, editid));
+
     setIsEdit(true);
   };
 
@@ -587,15 +599,9 @@ export default function FilterPopup({
                             >
                               <Form.Control
                                 type="text"
-                                onChange={(event) =>
-                                  onEditInput(
-                                    event.target.value,
-                                    "update_ruleId"
-                                  )
-                                }
                                 readOnly="readOnly"
                                 name="update_ruleId"
-                                defaultValue={getOneRule_red.rules[0].rule_id}
+                                defaultValue={editRuleForm.update_ruleId}
                                 placeholder="name@example.com"
                                 size="sm"
                               />
@@ -603,18 +609,17 @@ export default function FilterPopup({
                           </Col>
                           <Col md>
                             <div key="inline-radio" className="mb-3">
-                              <span className="fw-bold">Match All : </span>{" "}
-                              &nbsp;
+                              <span className="fw-bold">Match All : </span>
                               <Form.Check
                                 inline
                                 label="Enable"
                                 type="radio"
-                                id="edit_enable"
-                                name="update_enable"
+                                id="update_match_all"
+                                name="update_match_all"
                                 value="enable"
-                                // checked={
-                                //   getOneRule_red.rules[0].match_all === "enable"
-                                // }
+                                checked={
+                                  editRuleForm.update_match_all === "enable"
+                                }
                                 onChange={(event) => {
                                   setIsReadOnly(true);
                                   onEditInput(
@@ -627,12 +632,11 @@ export default function FilterPopup({
                                 inline
                                 label="Disable"
                                 type="radio"
-                                name="update_disable"
+                                name="update_match_all"
                                 value="disable"
-                                id="edit_disable"
+                                id="update_match_all"
                                 checked={
-                                  getOneRule_red.rules[0].match_all ===
-                                  "disable"
+                                  editRuleForm.update_match_all === "disable"
                                 }
                                 onChange={(event) => {
                                   setIsReadOnly(false);
@@ -652,12 +656,10 @@ export default function FilterPopup({
                                 inline
                                 label="Enable"
                                 type="radio"
-                                id="edit_enable"
+                                id="update_stats"
                                 name="update_stats"
                                 value="enable"
-                                checked={
-                                  getOneRule_red.rules[0].stats === "enable"
-                                }
+                                checked={editRuleForm.update_stats === "enable"}
                                 onChange={(event) => {
                                   onEditInput(
                                     event.target.value,
@@ -671,10 +673,10 @@ export default function FilterPopup({
                                 type="radio"
                                 name="update_stats"
                                 value="disable"
-                                id="edit_disable"
-                                // checked={
-                                //   getOneRule_red.rules[0].stats === "disable"
-                                // }
+                                id="update_stats"
+                                checked={
+                                  editRuleForm.update_stats === "disable"
+                                }
                                 onChange={(event) => {
                                   onEditInput(
                                     event.target.value,
@@ -695,9 +697,9 @@ export default function FilterPopup({
                                 id="permit"
                                 name="update_action"
                                 value="permit"
-                                // checked={
-                                //   getOneRule_red.rules[0].action === "permit"
-                                // }
+                                checked={
+                                  editRuleForm.update_action === "permit"
+                                }
                                 onChange={(event) => {
                                   onEditInput(
                                     event.target.value,
@@ -712,9 +714,7 @@ export default function FilterPopup({
                                 name="update_action"
                                 value="deny"
                                 id="deny"
-                                // checked={
-                                //   getOneRule_red.rules[0].action === "deny"
-                                // }
+                                checked={editRuleForm.update_action === "deny"}
                                 onChange={(event) => {
                                   onEditInput(
                                     event.target.value,
@@ -961,7 +961,7 @@ export default function FilterPopup({
                               <div className="d-grid gap-2">
                                 <Button
                                   variant="primary"
-                                  onClick={() => configuringRule(ruleForm)}
+                                  onClick={() => editRule(editRuleForm)}
                                 >
                                   Update Rule
                                 </Button>

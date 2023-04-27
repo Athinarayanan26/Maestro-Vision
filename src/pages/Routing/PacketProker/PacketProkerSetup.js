@@ -951,6 +951,10 @@ const DeviceManagentSetupFlow = (props) => {
     dispatch(getRuleData(1001));
   };
 
+  const editRule = (e) => {
+    console.log(e);
+  };
+
   const configuringRule = (e) => {
     if (e.match_all == "disable") {
       dispatch(
@@ -1050,6 +1054,7 @@ const DeviceManagentSetupFlow = (props) => {
         configuringMap={configuringMap}
         configuringRule={configuringRule}
         deleteRule={deleteRule}
+        editRule={editRule}
       />
     </Row>
   );
