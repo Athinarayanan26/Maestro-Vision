@@ -12,6 +12,7 @@ export const getInterfaceDataFail = error => ({
   type:GET_INTERFACE_DATA_FAIL,
   payload:error,
 })
-export const getInterfaceData = () => ({
-  type:GET_INTERFACE_DATA,
+export const getInterfaceData = (deviceId) =>({
+  type: GET_INTERFACE_DATA,
+  payload: deviceId
 })

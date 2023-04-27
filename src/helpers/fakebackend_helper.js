@@ -468,3 +468,9 @@ export const getNodesData = () => {
   return api.get(url.GET_NODES_DATA);
 };
 export const getEdgesData = () => api.get(url.GET_EDGES_DATA);
+
+// Devices List
+export const getDevicesData = () => api.get(url.GET_DEVICES_DATA);
+
+// Interfaces List
+export const getInterfacesData = (deviceId) => api.create(url.GET_INTERFACES_DATA,{deviceId: deviceId});

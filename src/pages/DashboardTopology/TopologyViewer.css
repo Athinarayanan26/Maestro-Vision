@@ -55,7 +55,7 @@ div.vis-network div.vis-navigation div.vis-button:hover {
 
 .vis-button:after {
   font-size: 2.5em;
-  color: gray;
+  color: rgb(191, 179, 179);
 }
 
 .vis-button:hover:after {

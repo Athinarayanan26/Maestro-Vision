@@ -80,6 +80,9 @@ import TopologyViewerData from "./TopologyViewer/reducer";
 import Interface_reducer from "./Interfaces/reducer"
 //API Key
 import APIKey from "./apikey/reducer";
+
+// Devices
+import DevicesListData from "./DevicesList/reducer";
 const rootReducer = combineReducers({
     // public
     Layout,
@@ -92,6 +95,7 @@ const rootReducer = combineReducers({
     PacketProker_reducer,
     TopologyViewerData,
     Interface_reducer,
+    DevicesListData,
 });
 
 export default rootReducer;
