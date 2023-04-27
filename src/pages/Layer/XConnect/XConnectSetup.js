@@ -895,46 +895,41 @@ const DeviceManagentSetupFlow = (props) => {
     setNodes((nds) => nds.concat(newFilterNode));
   };
 
-  const chosenDeviceInfo = (event, deviceInfo) => {
-    setShowDeviceSelection(false);
-    setDeviceInfo(deviceInfo);
-    dispatch(getInterfaceData(deviceInfo.deviceId));
-    console.log('pre-calling');
-  };
-
   const [initNodes, setInitNodes] = useState([]);
   const initEdges = [];
 
+  const chosenDeviceInfo = (event, deviceInfo) => {
+    setNodes(initNodes);
+    setShowDeviceSelection(false);
+    setDeviceInfo(deviceInfo);
+    dispatch(getInterfaceData(deviceInfo.deviceId));
+  };
+
   const interfaceDataSet = useSelector(
     (state) => state.Interface_reducer.interfaceData
-  ); 
+  );
 
-  useEffect(() =>{
-    console.log(interfaceDataSet);
+  useEffect(() => {
     postFn();
-
-  }, [interfaceDataSet])
+  }, [interfaceDataSet]);
 
   const postFn = () => {
-  
-    console.log('calling....');
-    console.log(interfaceDataSet);
     interfaceDataSet.map((interfaces, index) => {
-      interfaces['id']= `E${index}`;
+      interfaces["id"] = `E${index}`;
       interfaces.type = "customInterfaceNode";
       interfaces.position = { x: 50, y: index * 100 + 75 };
-      interfaces.data = { label: interfaces.name, size: interfaces.port_speed, operationStatus: interfaces.operation_status };
+      interfaces.data = {
+        label: interfaces.name,
+        size: interfaces.port_speed,
+        operationStatus: interfaces.operation_status,
+      };
       interfaces.selectable = true;
-      const temp = initNodes
-      temp.push(interfaces)
-      setInitNodes(temp)
-      console.log(interfaces);
-      console.log(initNodes);
+      const temp = initNodes;
+      temp.push(interfaces);
+      setInitNodes(temp);
     });
-  }
-  console.log(initNodes, initNodes.length, typeof initNodes);
+  };
 
- console.log(initNodes, initNodes.length, typeof initNodes);
   const [nodes, setNodes, onNodesChange] = useNodesState(initNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initEdges);
   const instance = useReactFlow();
@@ -943,17 +938,19 @@ const DeviceManagentSetupFlow = (props) => {
     <Row
       style={{
         width: "85vw",
-        height: initNodes.length > 0 ? '100vh' : '',
+        height: initNodes.length > 0 ? "100vh" : "",
         paddingLeft: "50px",
         paddingRight: "50px",
         paddingTop: "30px",
       }}
     >
-      <Devices
-        showDeviceSelection={showDeviceSelection}
-        setShowDeviceSelection={setShowDeviceSelection}
-        chosenDeviceInfo={chosenDeviceInfo}
-      />
+      <div className="d-flex flex-column">
+        <Devices
+          showDeviceSelection={showDeviceSelection}
+          setShowDeviceSelection={setShowDeviceSelection}
+          chosenDeviceInfo={chosenDeviceInfo}
+        />
+      </div>
       <RightContext
         context={context}
         setContext={setContext}
@@ -979,8 +976,8 @@ const DeviceManagentSetupFlow = (props) => {
               variant="primary"
               size="sm"
               onClick={() => {
-                setShowDeviceSelection(true)
-                setInitNodes([])
+                setShowDeviceSelection(true);
+                setInitNodes([]);
               }}
             >
               Choose Device
