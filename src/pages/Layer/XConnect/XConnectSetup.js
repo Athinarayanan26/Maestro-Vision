@@ -1007,7 +1007,7 @@ const DeviceManagentSetupFlow = (props) => {
                 onSelectionChange={onSelectionChange}
                 panOnScrollMode={PanOnScrollMode.Vertical}
               >
-                <Background color="#00000" variant="dots" />
+                <Background color="#00000" variant="none" />
                 <Panel className="" position="top-left">
                   Endpoint 1
                 </Panel>

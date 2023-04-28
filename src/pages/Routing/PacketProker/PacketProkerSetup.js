@@ -18,6 +18,7 @@ import ReactFlow, {
   useReactFlow,
   useNodesState,
   useEdgesState,
+  updateEdge,
   addEdge,
   Panel,
   ReactFlowProvider,
@@ -26,7 +27,7 @@ import ReactFlow, {
   PanOnScrollMode,
 } from "reactflow";
 
-import { Row } from "react-bootstrap";
+import { Row, Button } from "react-bootstrap";
 import { Modals } from "../PacketProker/Modal";
 import RightContext from "../PacketProker/RightContext";
 import PortGroup from "../PacketProker/PortGroup";
@@ -36,7 +37,8 @@ import CustomInterfaceNode from "./Custom_Interface_Node";
 import CustomFilterNode from "../PacketProker/Custom_Filter_Node";
 import ParentChildGroupNode from "../PacketProker/ParentNode";
 import InterfaceJson from "../PacketProker/interfaces.json";
-
+import Devices from "../../DeviceList/Devices";
+import { getInterfaceData } from "../../../store/Interfaces/action";
 const initialNodes = [
   {
     id: "Ethernet1",
@@ -517,17 +519,14 @@ const DeviceManagentSetupFlow = (props) => {
       id: "reactflow__edge-f4-p24",
     },
   ];
-  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
-  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
-  const instance = useReactFlow();
 
-  useEffect(() => {
-    console.log(edges);
-  }, [edges]);
+  // useEffect(() => {
+  //   console.log(edges);
+  // }, [edges]);
 
-  useEffect(() => {
-    console.log(nodes);
-  }, [nodes]);
+  // useEffect(() => {
+  //   console.log(nodes);
+  // }, [nodes]);
 
   const { mapDataList } = useSelector((state) => ({
     mapDataList: state.PacketProker_reducer.mapDataList,
@@ -674,6 +673,8 @@ const DeviceManagentSetupFlow = (props) => {
   const [groupOperation, setgroupOperation] = useState("");
   const [contextMenuOption, setContextMenuOption] = useState([]);
   const [mappedPorts, setMappedPorts] = useState({ from: [], to: [] });
+  const [showDeviceSelection, setShowDeviceSelection] = useState(true);
+  const [deviceInfo, setDeviceInfo] = useState({});
 
   const onNodeClick = useCallback((event, node) => {
     console.log(event, node);
@@ -991,16 +992,75 @@ const DeviceManagentSetupFlow = (props) => {
     }
   };
 
+  const onEdgeUpdate = useCallback(
+    (oldEdge, newConnection) =>
+      setEdges((els) => updateEdge(oldEdge, newConnection, els)),
+    []
+  );
+
+  const addDynamicFilterNode = (e) => {
+    console.log(e);
+    newFilterNode.position.x = e.screenX - 250;
+    newFilterNode.position.y = e.screenY - 250;
+    setNodes((nds) => nds.concat(newFilterNode));
+  };
+
+  const [initNodes, setInitNodes] = useState([]);
+  const initEdges = [];
+
+  const chosenDeviceInfo = (event, deviceInfo) => {
+    setNodes(initNodes);
+    setShowDeviceSelection(false);
+    setDeviceInfo(deviceInfo);
+    dispatch(getInterfaceData(deviceInfo.deviceId));
+  };
+
+  const interfaceDataSet = useSelector(
+    (state) => state.Interface_reducer.interfaceData
+  );
+
+  useEffect(() => {
+    postFn();
+  }, [interfaceDataSet]);
+
+  const postFn = () => {
+    interfaceDataSet.map((interfaces, index) => {
+      interfaces["id"] = `E${index}`;
+      interfaces.type = "customInterfaceNode";
+      interfaces.position = { x: 50, y: index * 100 + 75 };
+      interfaces.data = {
+        label: interfaces.name,
+        size: interfaces.port_speed,
+        operationStatus: interfaces.operation_status,
+      };
+      interfaces.selectable = true;
+      const temp = initNodes;
+      temp.push(interfaces);
+      setInitNodes(temp);
+    });
+  };
+
+  const [nodes, setNodes, onNodesChange] = useNodesState(initNodes);
+  const [edges, setEdges, onEdgesChange] = useEdgesState(initEdges);
+  const instance = useReactFlow();
+
   return (
     <Row
       style={{
         width: "85vw",
-        height: "100vh",
+        height: initNodes.length > 0 ? "100vh" : "",
         paddingLeft: "50px",
         paddingRight: "50px",
         paddingTop: "30px",
       }}
     >
+      <div className="d-flex flex-column">
+        <Devices
+          showDeviceSelection={showDeviceSelection}
+          setShowDeviceSelection={setShowDeviceSelection}
+          chosenDeviceInfo={chosenDeviceInfo}
+        />
+      </div>
       <RightContext
         context={context}
         setContext={setContext}
@@ -1019,35 +1079,71 @@ const DeviceManagentSetupFlow = (props) => {
         groupOperation={groupOperation}
         setgroupOperation={setgroupOperation}
       />
-      <ReactFlowProvider style={{ padding: "20px" }}>
-        <ReactFlow
-          nodes={nodes}
-          edges={edges}
-          onNodesChange={onNodesChange}
-          onEdgesChange={onEdgesChange}
-          onConnect={onConnect}
-          onConnectStart={onConnectStart}
-          onConnectEnd={onConnectEnd}
-          onSelectionContextMenu={onSelectionContextMenu}
-          onNodeContextMenu={onNodeContextMenu}
-          onNodeClick={onNodeClick}
-          nodeTypes={nodeTypes}
-          zoomOnScroll={false}
-          onPaneClick={onPaneClick}
-          onEdgeContextMenu={onEdgeContextMenu}
-          onNodeDragStart={onNodeDragStart}
-          onNodeDragStop={onNodeDragStop}
-          onSelectionChange={onSelectionChange}
-          panOnScrollMode={PanOnScrollMode.Vertical}
-        >
-          <Background color="#00000" variant="dots" />
-          <Panel className="" position="top-left">
-            Network Ports
-          </Panel>
-          <Panel position="top-center">Filters</Panel>
-          <Panel position="top-right">Tool Ports</Panel>
-        </ReactFlow>
-      </ReactFlowProvider>
+      {Object.keys(deviceInfo).length > 0 && !showDeviceSelection ? (
+        <>
+          <div className="d-flex justify-content-end">
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                setShowDeviceSelection(true);
+                setInitNodes([]);
+              }}
+            >
+              Choose Device
+            </Button>
+          </div>
+          <p>{initNodes.length > 0}</p>
+          {initNodes.length > 0 ? (
+            <ReactFlowProvider style={{ padding: "20px" }}>
+              <ReactFlow
+                nodes={nodes}
+                edges={edges}
+                onNodesChange={onNodesChange}
+                onEdgesChange={onEdgesChange}
+                onConnect={onConnect}
+                onConnectStart={onConnectStart}
+                onConnectEnd={onConnectEnd}
+                onSelectionContextMenu={onSelectionContextMenu}
+                onNodeContextMenu={onNodeContextMenu}
+                onNodeClick={onNodeClick}
+                nodeTypes={nodeTypes}
+                zoomOnScroll={false}
+                onPaneClick={onPaneClick}
+                onEdgeContextMenu={onEdgeContextMenu}
+                onEdgeUpdate={onEdgeUpdate}
+                onNodeDragStart={onNodeDragStart}
+                onNodeDragStop={onNodeDragStop}
+                onSelectionChange={onSelectionChange}
+                panOnScrollMode={PanOnScrollMode.Vertical}
+              >
+                <Background color="#00000" variant="dots" />
+                <Panel className="" position="top-left">
+                  Endpoint 1
+                </Panel>
+                <Panel
+                  position="top-center"
+                  className="d-flex align-items-center"
+                >
+                  X Connect &nbsp;
+                  <Button
+                    variant="success"
+                    size="sm"
+                    onClick={addDynamicFilterNode}
+                  >
+                    <i className="ri-add-line align-bottom me-1"></i> Add
+                  </Button>
+                </Panel>
+                <Panel position="top-right">Endpoint 2</Panel>
+              </ReactFlow>
+            </ReactFlowProvider>
+          ) : (
+            <p>False block</p>
+          )}
+        </>
+      ) : (
+        ""
+      )}
       <Modals
         showModal={showModal}
         setShowModal={setShowModal}

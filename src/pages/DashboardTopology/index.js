@@ -25,7 +25,7 @@ const DashboardTopology = () => {
       <div className="page-content">
         {/* <Container fluid> */}
 
-        <Row style={{resize: "both", overflow: "scroll", height:"60vh" }}>
+        <Row style={{ resize: "both", overflow: "scroll", height:"70vh" }}>
           <Col>
             <TopologyViewer />
           </Col>
@@ -33,7 +33,7 @@ const DashboardTopology = () => {
         <Row>
           <hr></hr>
         </Row>
-        <Row style={{resize: "both", overflow: "scroll", height:"40vh" }}>
+        <Row style={{ resize: "both", overflow: "scroll", height:"30vh" }}>
           <Col>
             <TopologyLogs />
           </Col>
@@ -42,6 +42,6 @@ const DashboardTopology = () => {
       </div>
     </React.Fragment>
   );
-};
+}; 
 
 export default DashboardTopology;
