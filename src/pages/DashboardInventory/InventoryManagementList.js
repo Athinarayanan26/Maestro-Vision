@@ -164,7 +164,7 @@ const InventoryManagementList = () => {
                           Model
                         </th>
                         <th className="sort" data-sort="os_version">
-                          Topology Name
+                          Device Status
                         </th>
                         <th className="sort" data-sort="action">
                           Action
@@ -189,7 +189,7 @@ const InventoryManagementList = () => {
                           <td>{item.osVersion}</td>
                           <td>{item.osVersion}</td>
                           <td>{item.osVersion}</td>
-                          <td>topo</td>
+                          <td>{item.status}</td>
                           <td>
                             <div className="d-flex gap-2">
                               <div className="edit">
