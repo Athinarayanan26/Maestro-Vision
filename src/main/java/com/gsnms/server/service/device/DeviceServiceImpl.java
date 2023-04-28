@@ -1,9 +1,6 @@
 package com.gsnms.server.service.device;
 
-import com.gsnms.server.dto.DeviceDTO;
-import com.gsnms.server.dto.DeviceInterfaceResponseDTO;
-import com.gsnms.server.dto.InterfaceEdgesResponseDTO;
-import com.gsnms.server.dto.InterfaceResponseDTO;
+import com.gsnms.server.dto.*;
 import com.gsnms.server.entity.DevicesEntity;
 import com.gsnms.server.entity.InterfaceEdgeEntity;
 import com.gsnms.server.entity.InterfacesEntity;
@@ -12,8 +9,11 @@ import com.gsnms.server.repository.DeviceRepository;
 import com.gsnms.server.repository.InterfaceEdgeRepository;
 import com.gsnms.server.repository.InterfacesRepository;
 import com.gsnms.server.repository.IpDraftRepository;
+import com.gsnms.server.utils.CommonUtils;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -41,6 +41,8 @@ public class DeviceServiceImpl implements DeviceService {
     @Autowired
     private InterfaceEdgeRepository interfaceEdgeRepository;
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(DeviceServiceImpl.class);
+
     public void syncDevices() throws IOException {
         Iterable<IpDraftEntity> ipDrafts = ipDraftRepository.findAll();
         List<String> inputDeviceIps = new ArrayList<>();
@@ -66,12 +68,15 @@ public class DeviceServiceImpl implements DeviceService {
                 device.setPreviousOsVersion(existDevice.getOsVersion());
                 device.setUsername(existDevice.getUsername());
                 device.setPassword(existDevice.getPassword());
+                device.setInterfaces(existDevice.getInterfaces());
+                device.setLldp(existDevice.getLldp());
                 newDevices.add(device);
             } else if (isValidOS(device.getOsVersion())) {
                 newDevices.add(device);
             }
         });
         deviceRepository.saveAll(newDevices);
+        LOGGER.info("Devices updated!" + newDevices);
     }
 
     @Override
@@ -100,7 +105,7 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public ResponseEntity<List<InterfaceResponseDTO>> getInterfaces() {
-        Iterable<InterfacesEntity> interfaceList = interfacesRepository.findAll();
+        Iterable<InterfacesEntity> interfaceList = interfacesRepository.findByDirection("from");
         Set<InterfaceResponseDTO> interfaceResponseDTOList = new HashSet<>();
 
         interfaceList.forEach(interfaceNode -> {
@@ -120,6 +125,18 @@ public class DeviceServiceImpl implements DeviceService {
                 deviceInterfaceResponseDTOList = (List<DeviceInterfaceResponseDTO>) devicesEntity.getInterfaces();
         }
         return ResponseEntity.ok(deviceInterfaceResponseDTOList);
+    }
+
+    @Override
+    public ResponseEntity<BaseResponseDTO> deleteUserById(DeviceListRequestDTO deviceListRequestDTO) {
+        List<DevicesEntity> devicesEntityList = deviceRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
+        List<IpDraftEntity> ipDraftEntityList = ipDraftRepository.findByIpAddressIn(deviceListRequestDTO.getDeviceId());
+
+        if (!devicesEntityList.isEmpty()) {
+            deviceRepository.deleteAll(devicesEntityList);
+            ipDraftRepository.deleteAll(ipDraftEntityList);
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Given devices deleted successfully", 200));
     }
 
     @Override

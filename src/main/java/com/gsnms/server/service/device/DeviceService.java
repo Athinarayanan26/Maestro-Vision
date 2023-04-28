@@ -1,9 +1,6 @@
 package com.gsnms.server.service.device;
 
-import com.gsnms.server.dto.DeviceDTO;
-import com.gsnms.server.dto.DeviceInterfaceResponseDTO;
-import com.gsnms.server.dto.InterfaceEdgesResponseDTO;
-import com.gsnms.server.dto.InterfaceResponseDTO;
+import com.gsnms.server.dto.*;
 import com.gsnms.server.entity.DevicesEntity;
 import org.springframework.http.ResponseEntity;
 
@@ -23,4 +20,6 @@ public interface DeviceService {
     ResponseEntity<List<InterfaceResponseDTO>> getInterfaces();
 
     ResponseEntity<List<DeviceInterfaceResponseDTO>> getInterfacesByDeviceId(String deviceId);
+
+    ResponseEntity<BaseResponseDTO> deleteUserById(DeviceListRequestDTO deviceListRequestDTO);
 }

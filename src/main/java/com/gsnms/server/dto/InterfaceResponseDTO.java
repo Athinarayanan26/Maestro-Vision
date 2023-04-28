@@ -36,7 +36,7 @@ public class InterfaceResponseDTO {
         this._id = "nodes/" + interfaceNode.getDeviceId();
         this.VendorName = interfaceNode.getOsVersion();
         this.image = "https://cdn-icons-png.flaticon.com/512/2729/2729125.png";
-        this.label = interfaceNode.getDeviceId();
+        this.label = interfaceNode.getIpAddress();
         this.size = 30;
         this.shape = "image";
         this.title = "Device : " + interfaceNode.getDeviceId() + "\nOS : " + interfaceNode.getOsVersion();

@@ -27,7 +27,7 @@ public class CommonUtils {
 
     private static String community = "public";
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(DeviceServiceImpl.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(CommonUtils.class);
 
     public static Boolean isValidOS(String os) {
         List<String> validOSVersions = new ArrayList<>();

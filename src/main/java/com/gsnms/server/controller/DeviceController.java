@@ -43,4 +43,8 @@ public class DeviceController {
         return deviceService.getInterfacesByDeviceId(interfaceListRequestDTO.getDeviceId());
     }
 
+    @DeleteMapping
+    public ResponseEntity<BaseResponseDTO> deleteDeviceByDeviceId(@RequestBody DeviceListRequestDTO deviceListRequestDTO) {
+        return deviceService.deleteUserById(deviceListRequestDTO);
+    }
 }
