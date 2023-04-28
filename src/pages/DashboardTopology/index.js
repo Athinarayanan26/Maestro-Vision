@@ -25,7 +25,7 @@ const DashboardTopology = () => {
       <div className="page-content">
         {/* <Container fluid> */}
 
-        <Row style={{ resize: "both", overflow: "scroll" }}>
+        <Row style={{resize: "both", overflow: "scroll", height:"60vh" }}>
           <Col>
             <TopologyViewer />
           </Col>
@@ -33,7 +33,7 @@ const DashboardTopology = () => {
         <Row>
           <hr></hr>
         </Row>
-        <Row>
+        <Row style={{resize: "both", overflow: "scroll", height:"40vh" }}>
           <Col>
             <TopologyLogs />
           </Col>
