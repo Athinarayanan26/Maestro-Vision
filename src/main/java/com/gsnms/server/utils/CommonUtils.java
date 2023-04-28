@@ -98,7 +98,12 @@ public class CommonUtils {
                     mibResponseDTO.setOid(responsePDU.getVariableBindings().get(0).getOid().toString());
                     mibResponseDTO.setValue(responsePDU.getVariableBindings().get(0).getVariable().toString());
                     mibResponseDTO.setType(responsePDU.getVariableBindings().get(0).getVariable().getSyntaxString());
-                    return mibResponseDTO.getValue().contains("SONiC") ? "sonic" : "ocnos";
+                    if (mibResponseDTO.getValue().contains("SONiC"))
+                        return "sonic";
+                    else if (mibResponseDTO.getValue().contains("OcNOS"))
+                        return "ocnos";
+                    else if (mibResponseDTO.getValue().contains("Goldstone"))
+                        return "goldstone";
                 } else {
                     LOGGER.error("Error: Request Failed");
                     LOGGER.error("Error Status = " + errorStatus);

@@ -154,6 +154,8 @@ public class DeviceServiceImpl implements DeviceService {
                 interfaceEdgesResponseDTOList.add(new InterfaceEdgesResponseDTO(interfaceEdge));
         });
 
+        int k = 0;
+
         for (int i = 0; i < interfaceEdgesResponseDTOList.size(); i++) {
             for (int j = i + 1; j < interfaceEdgesResponseDTOList.size(); j++) {
                 if (interfaceEdgesResponseDTOList.get(i).getFrom().equals(interfaceEdgesResponseDTOList.get(j).getTo()) && interfaceEdgesResponseDTOList.get(i).getTo().equals(interfaceEdgesResponseDTOList.get(j).getFrom()) && interfaceEdgesResponseDTOList.get(i).getFromLinkName().equals(interfaceEdgesResponseDTOList.get(j).getToLinkName()) && interfaceEdgesResponseDTOList.get(i).getToLinkName().equals(interfaceEdgesResponseDTOList.get(j).getFromLinkName())) {
@@ -161,6 +163,12 @@ public class DeviceServiceImpl implements DeviceService {
                     link2ResponseDTOList.add(interfaceEdgesResponseDTOList.get(j));
                 } else {
                     interfaceEdgesResponseDTOList.get(i).setArrows("from");
+                }
+                if (interfaceEdgesResponseDTOList.get(i).getFrom().equals(interfaceEdgesResponseDTOList.get(j).getFrom()) && interfaceEdgesResponseDTOList.get(i).getTo().equals(interfaceEdgesResponseDTOList.get(j).getTo())) {
+                    String roundness = k == 0 ? "0.1" : "0." + (k + 1);
+                    SmoothDTO smoothDTO = new SmoothDTO(true, "curvedCW", roundness);
+                    interfaceEdgesResponseDTOList.get(i).setSmooth(smoothDTO);
+                    k++;
                 }
             }
         }

@@ -3,7 +3,6 @@ package com.gsnms.server.controller;
 import com.gsnms.server.dto.BaseResponseDTO;
 import com.gsnms.server.dto.UserRequestDTO;
 import com.gsnms.server.dto.UserResponseDTO;
-import com.gsnms.server.entity.UserEntity;
 import com.gsnms.server.service.user.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;

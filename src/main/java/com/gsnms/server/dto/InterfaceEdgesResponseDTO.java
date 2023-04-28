@@ -30,6 +30,8 @@ public class InterfaceEdgesResponseDTO {
 
     private String title;
 
+    private SmoothDTO smooth;
+
     public InterfaceEdgesResponseDTO(InterfaceEdgeEntity interfaceEdge) {
         this.id = interfaceEdge.getId();
         //this.arangoId = interfaceEdge.getArangoId();
