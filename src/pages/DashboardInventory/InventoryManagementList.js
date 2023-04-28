@@ -13,8 +13,13 @@ import {
   ModalFooter,
   ModalHeader,
   Row,
-  FormGroup, Label, Input
+  FormGroup,
+  Label,
+  Input,
 } from "reactstrap";
+import { AiTwotoneStar } from "react-icons/ai";
+import * as Yup from 'yup';
+
 import BreadCrumb from "../../Components/Common/BreadCrumb";
 import SimpleBar from "simplebar-react";
 import { Link } from "react-router-dom";
@@ -28,6 +33,15 @@ import avatar2 from "../../assets/images/users/avatar-2.jpg";
 import avatar3 from "../../assets/images/users/avatar-3.jpg";
 import avatar4 from "../../assets/images/users/avatar-4.jpg";
 import avatar5 from "../../assets/images/users/avatar-5.jpg";
+
+
+function validateIpAddress(value) {
+  let error;
+  if (value === '') {
+    error = 'Ip Address field is mandatory';
+  }
+  return error;
+}
 
 const InventoryManagementList = () => {
   const [modal_list, setmodal_list] = useState(false);
@@ -54,14 +68,14 @@ const InventoryManagementList = () => {
       formData = {
         ipAddress: event.target.elements["ip-address-field"].value,
         username: event.target.elements["username"].value,
-        password: event.target.elements["password"].value
+        password: event.target.elements["password"].value,
       };
     } else if (event.target.elements["device-type-field"].value === "M") {
       formData = {
         startIp: event.target.elements["start-ip-field"].value,
         endIp: event.target.elements["end-ip-field"].value,
         username: event.target.elements["username"].value,
-        password: event.target.elements["password"].value
+        password: event.target.elements["password"].value,
       };
     }
     fetch("http://localhost:8081/device", {
@@ -164,7 +178,7 @@ const InventoryManagementList = () => {
                           Model
                         </th>
                         <th className="sort" data-sort="os_version">
-                          Topology Name
+                          State
                         </th>
                         <th className="sort" data-sort="action">
                           Action
@@ -267,12 +281,18 @@ const InventoryManagementList = () => {
           {" "}
           Add Device{" "}
         </ModalHeader>
-        <form className="tablelist-form" onSubmit={(event) => handleSubmit(event)}>
+        <form
+          className="tablelist-form"
+          onSubmit={(event) => handleSubmit(event)}
+        >
           <ModalBody>
             <div className="mb-3">
               <label htmlFor="device-type-field" className="form-label">
                 Type
               </label>
+              <span className="text-danger ps-1" style={{ fontSize: "0.5rem" }}>
+                <AiTwotoneStar />
+              </span>
               <select
                 className="form-control"
                 data-trigger
@@ -290,6 +310,12 @@ const InventoryManagementList = () => {
                 <label htmlFor="ip-address-field" className="form-label">
                   IP Address
                 </label>
+                <span
+                  className="text-danger ps-1"
+                  style={{ fontSize: "0.5rem" }}
+                >
+                  <AiTwotoneStar />
+                </span>
                 <input
                   type="text"
                   id="ip-address-field"
@@ -304,6 +330,12 @@ const InventoryManagementList = () => {
                   <label htmlFor="start-ip-field" className="form-label">
                     Start Addres
                   </label>
+                  <span
+                    className="text-danger ps-1"
+                    style={{ fontSize: "0.5rem" }}
+                  >
+                    <AiTwotoneStar />
+                  </span>
                   <input
                     type="text"
                     id="start-ip-field"
@@ -315,6 +347,12 @@ const InventoryManagementList = () => {
                   <label htmlFor="end-ip-field" className="form-label">
                     End Address
                   </label>
+                  <span
+                    className="text-danger ps-1"
+                    style={{ fontSize: "0.5rem" }}
+                  >
+                    <AiTwotoneStar />
+                  </span>
                   <input
                     type="text"
                     id="end-ip-field"
@@ -326,19 +364,11 @@ const InventoryManagementList = () => {
             )}
             <FormGroup>
               <Label htmlFor="username">Username</Label>
-              <Input
-                id="username"
-                placeholder="username"
-                type="text"
-              />
+              <Input id="username" placeholder="username" type="text" />
             </FormGroup>
             <FormGroup>
               <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                placeholder="password"
-                type="password"
-              />
+              <Input id="password" placeholder="password" type="password" />
             </FormGroup>
           </ModalBody>
           <ModalFooter>

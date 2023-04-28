@@ -1,30 +1,146 @@
-import React, { useState } from "react";
-import { Col, Container, Row } from "reactstrap";
-import InterfaceSetup from "../Interface/InterfaceSetup";
+import React, { useEffect, useState } from "react";
+import { Col, Container, Row, Card, CardBody } from "reactstrap";
+import Devices from "../../DeviceList/Devices";
 import BreadCrumb from "../../../Components/Common/BreadCrumb";
+import { useSelector, useDispatch } from "react-redux";
+import { getInterfaceData } from "../../../store/Interfaces/action";
+import { BsCheckCircle } from "react-icons/bs";
+import { CgArrowLongRightL } from "react-icons/cg";
+import { BsFillCaretUpSquareFill } from "react-icons/bs";
+import { Button } from "react-bootstrap";
+import { Modals } from "../../Layer/XConnect/Modal";
 
+// import "../XConnect/App.css";
+import newtworkTap from "../../../assets/images/nw-taps.png";
 const Interface = (props) => {
-    document.title ="PALC | Interface";
-    const [rightColumn, setRightColumn] = useState(true);
-    const toggleRightColumn = () => {
-      setRightColumn(!rightColumn);
-    };
+  document.title = "PALC | Interface";
+  const dispatch = useDispatch();
+
+  const [rightColumn, setRightColumn] = useState(true);
+  const [interfaceData, setInterfaceData] = useState([]);
+  const [showDeviceSelection, setShowDeviceSelection] = useState(true);
+  const [listViewShow, setListViewShow] = useState(true);
+  const [deviceInfo, setDeviceInfo] = useState({});
+  const [showModal, setShowModal] = useState(false);
+  const [modalProps, setModalProps] = useState();
+  const toggleRightColumn = () => {
+    setRightColumn(!rightColumn);
+  };
+  const [initNodes, setInitNodes] = useState([]);
+  const initEdges = [];
+  const chosenDeviceInfo = (event, deviceInfo) => {
+    // setNodes(initNodes);
+    setShowDeviceSelection(false);
+    setDeviceInfo(deviceInfo);
+    dispatch(getInterfaceData(deviceInfo.deviceId));
+  };
+
+  const interfaceDataSet = useSelector(
+    (state) => state.Interface_reducer.interfaceData
+  );
+
+  useEffect(() => {
+    setInterfaceData(interfaceDataSet);
+  }, [interfaceDataSet]);
+
   return (
     <React.Fragment>
-    <div className="page-content">
-      <Container fluid>
-      <BreadCrumb title="Interface" pageTitle="Dashboards" />
-        <Row>
-          <Col className="col-xxl-9 order-xxl-0 order-first">
-              <Row>
-                  <InterfaceSetup/>
-              </Row>
-          </Col>
-        </Row>
-      </Container>
-    </div>
-  </React.Fragment>
-  )
+      <div className="page-content">
+        {showDeviceSelection && interfaceDataSet ? (
+          <Container fluid>
+            <BreadCrumb title="Interface" pageTitle="Dashboards" />
+            <Row>
+              <Col className="col-xxl-12 order-xxl-0 order-first">
+                <Row>
+                  <Devices
+                    showDeviceSelection={showDeviceSelection}
+                    setShowDeviceSelection={setShowDeviceSelection}
+                    chosenDeviceInfo={chosenDeviceInfo}
+                  />
+                </Row>
+              </Col>
+            </Row>
+          </Container>
+        ) : (
+          ""
+        )}
+      </div>
+      {!showDeviceSelection ? (
+        <div className="d-flex justify-content-end px-5">
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => {
+              setShowDeviceSelection(true);
+              setInterfaceData([]);
+            }}
+          >
+            Choose Device
+          </Button>
+        </div>
+      ) : (
+        ""
+      )}
+      {interfaceData.length > 0 ? (
+        <>
+          <br />
+          <div
+            className="d-flex flex-wrap gap-3 justify-content-around"
+            style={{ width: "85vw" }}
+          >
+            {(interfaceData || []).map((interfaces) => {
+              return (
+                <div
+                  key={interfaces}
+                  className="border border-dark rounded-3 d-flex align-items-center p-2"
+                  style={{ minWidth: "10%", cursor: "pointer" }}
+                  onClick={() => {
+                    setModalProps(["map"]);
+                    setShowModal(true);
+                  }}
+                >
+                  <div>
+                    {interfaces.operationStatus === "up" ? (
+                      <BsFillCaretUpSquareFill
+                        className="fs-2"
+                        style={{ color: "green" }}
+                      />
+                    ) : (
+                      <BsFillCaretUpSquareFill
+                        className="fs-2"
+                        style={{ color: "red" }}
+                      />
+                    )}
+                  </div>
+                  <span htmlFor="text" className="ps-2">
+                    {interfaces.name}
+                  </span>
+                  <div className="d-flex align-items-center flex-column justify-content-between">
+                    <BsCheckCircle />
+                    <img src={newtworkTap} width={90} height={50} />
+                  </div>
+                  <div className="d-flex flex-column align-items-center flex-wrap">
+                    <CgArrowLongRightL />
+                    {interfaces.port_speed}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <Modals
+            showModal={showModal}
+            setShowModal={setShowModal}
+            modalProps={modalProps}
+            setModalProps={setModalProps}
+            // configuringMap={configuringMap}
+            // configuringRule={configuringRule}
+          />
+        </>
+      ) : (
+        ""
+      )}
+    </React.Fragment>
+  );
 };
 
 export default Interface;

@@ -42,7 +42,7 @@ export default function Devices({
   return (
     <>
       {showDeviceSelection ? (
-        <>
+        <div>
           <div className="d-flex align-items-end flex-column">
             <InputGroup className="mb-3 border border-dark w-25" style={{float:'inline-end'}}>
               <Form.Control
@@ -86,7 +86,7 @@ export default function Devices({
               </Card>
             ))}
           </Col>
-        </>
+        </div>
       ) : (
         ""
       )}
