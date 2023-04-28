@@ -13,7 +13,7 @@ public interface DeviceService {
 
     Iterable<DevicesEntity> saveDevices(DeviceDTO deviceDTO) throws IOException;
 
-    Iterable<DevicesEntity> fetchDevices();
+    ResponseEntity<List<DeviceListResponseDTO>> fetchDevices();
 
     ResponseEntity<List<InterfaceEdgesResponseDTO>> getInterfaceEdges();
 

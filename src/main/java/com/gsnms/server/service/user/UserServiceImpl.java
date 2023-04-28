@@ -3,7 +3,6 @@ package com.gsnms.server.service.user;
 import com.gsnms.server.dto.BaseResponseDTO;
 import com.gsnms.server.dto.UserRequestDTO;
 import com.gsnms.server.dto.UserResponseDTO;
-import com.gsnms.server.entity.RoleEntity;
 import com.gsnms.server.entity.UserEntity;
 import com.gsnms.server.repository.RoleRepository;
 import com.gsnms.server.repository.UserRepository;

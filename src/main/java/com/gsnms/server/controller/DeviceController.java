@@ -24,8 +24,8 @@ public class DeviceController {
     }
 
     @GetMapping
-    public ResponseEntity<Iterable<DevicesEntity>> listDevices() {
-        return new ResponseEntity<>(deviceService.fetchDevices(), HttpStatus.OK);
+    public ResponseEntity<List<DeviceListResponseDTO>> listDevices() {
+        return deviceService.fetchDevices();
     }
 
     @GetMapping("/nodes")

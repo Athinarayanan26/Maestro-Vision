@@ -1,7 +1,6 @@
 package com.gsnms.server.utils;
 
 import com.gsnms.server.dto.MIBResponseDTO;
-import com.gsnms.server.service.device.DeviceServiceImpl;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.snmp4j.CommunityTarget;
@@ -105,7 +104,7 @@ public class CommonUtils {
                     LOGGER.error("Error Status = " + errorStatus);
                     LOGGER.error("Error Index = " + errorIndex);
                     LOGGER.error("Error Status Text = " + errorStatusText);
-                    return "Others - failed";
+                    return "inActive";
                 }
             } else {
                 LOGGER.error("Error: Response PDU is null");
@@ -113,7 +112,7 @@ public class CommonUtils {
         } else {
             LOGGER.error("Error: Agent Timeout... ");
         }
-        return "ocnos";
+        return "inActive";
     }
 
     private static CommunityTarget getCommunityTarget(String address) {

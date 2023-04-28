@@ -61,7 +61,6 @@ public class DeviceServiceImpl implements DeviceService {
         inputDeviceIps.forEach(inputDeviceIp -> {
             DevicesEntity device = new DevicesEntity();
             device.setDeviceId(inputDeviceIp);
-            device.setOsVersion(osVersionsMap.get(inputDeviceIp));
             if (existingDeviceIps.contains(device.getDeviceId())) {
                 DevicesEntity existDevice = existingDeviceMap.get(device.getDeviceId());
                 device.setId(existDevice.getId());
@@ -69,7 +68,9 @@ public class DeviceServiceImpl implements DeviceService {
                 device.setUsername(existDevice.getUsername());
                 device.setPassword(existDevice.getPassword());
                 device.setInterfaces(existDevice.getInterfaces());
+                device.setOsVersion(existDevice.getOsVersion());
                 device.setLldp(existDevice.getLldp());
+                device.setStatus(osVersionsMap.get(device.getDeviceId()).equals("inActive") ? "Not Reachable" : "Reachable");
                 newDevices.add(device);
             } else if (isValidOS(device.getOsVersion())) {
                 newDevices.add(device);
@@ -93,14 +94,18 @@ public class DeviceServiceImpl implements DeviceService {
             device.setUsername(deviceDTO.getUsername());
             device.setPassword(deviceDTO.getPassword());
             device.setOsVersion(osVersionsMap.get(device.getDeviceId()));
+            device.setStatus(osVersionsMap.get(device.getDeviceId()).equals("inActive") ? "Not Reachable" : "Reachable");
             if (isValidOS(device.getOsVersion())) newDevices.add(device);
         });
         return deviceRepository.saveAll(newDevices);
     }
 
     @Override
-    public Iterable<DevicesEntity> fetchDevices() {
-        return deviceRepository.findAll();
+    public ResponseEntity<List<DeviceListResponseDTO>> fetchDevices() {
+        List<DeviceListResponseDTO> deviceListResponseDTOList = new ArrayList<>();
+        Iterable<DevicesEntity> devicesEntityIterable = deviceRepository.findAll();
+        devicesEntityIterable.forEach(devicesEntity -> deviceListResponseDTOList.add(new DeviceListResponseDTO(devicesEntity)));
+        return ResponseEntity.ok(deviceListResponseDTOList);
     }
 
     @Override

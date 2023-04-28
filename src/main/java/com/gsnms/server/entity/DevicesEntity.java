@@ -29,6 +29,8 @@ public class DevicesEntity {
 
     private String password;
 
+    private String status;
+
     private Object interfaces;
 
     private Object lldp;
