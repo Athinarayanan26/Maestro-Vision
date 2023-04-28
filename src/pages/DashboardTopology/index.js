@@ -42,6 +42,6 @@ const DashboardTopology = () => {
       </div>
     </React.Fragment>
   );
-};
+}; 
 
 export default DashboardTopology;
