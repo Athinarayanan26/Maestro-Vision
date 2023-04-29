@@ -24,23 +24,41 @@ export default function Devices({
     (state) => state.DevicesListData.getDevicesData
   );
 
+  useEffect(() => {
+    setFilterDeviceList(deviceList);
+  }, [deviceList]);
+
+  const searchByDeviceId = (val) => {
+    if (!val) {
+      setFilterDeviceList(deviceList);
+    } else {
+      setFilterDeviceList(
+        deviceList.filter((device) => device.deviceId.includes(val))
+      );
+    }
+  };
+  const [filteredDeviceList, setFilterDeviceList] = useState([]);
+
   return (
     <>
       {showDeviceSelection ? (
-        <>
-          <div className="float-end d-flex justify-content-end">
-            <InputGroup className="mb-3 border border-dark">
+        <div>
+          <div className="d-flex align-items-end flex-column">
+            <InputGroup className="mb-3 border border-dark w-25" style={{float:'inline-end'}}>
               <Form.Control
                 placeholder="Device Id"
                 aria-label="Recipient's username"
                 aria-describedby="basic-addon2"
+                onChange={(e) => searchByDeviceId(e.target.value)}
               />
-             <BsSearch className="fs-2 bg-light m-2" onClick={(event) => console.log(event.target.value)}/>
+              <BsSearch
+                className="fs-2 bg-light m-2"
+                onClick={(event) => console.log(event.target.value)}
+              />
             </InputGroup>
           </div>
-
-          <Col className="d-flex flex-col align-items-start justify-content-around w-75">
-            {(deviceList || []).map((item, key) => (
+          <Col className="d-flex justify-content-around">
+            {(filteredDeviceList || []).map((item, key) => (
               <Card
                 key={key}
                 onClick={(e) => chosenDeviceInfo(e, item)}
@@ -68,7 +86,7 @@ export default function Devices({
               </Card>
             ))}
           </Col>
-        </>
+        </div>
       ) : (
         ""
       )}
