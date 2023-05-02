@@ -983,12 +983,12 @@ public class DeviceService {
             	if (interfaceObj1.has("openconfig-if-ethernet:ethernet")) 
             		deviceInterfaceDTOList.add(new DeviceInterfaceDTO(interfaceObj1.get("name").toString(), interfaceObj1.getJSONObject("openconfig-if-ethernet:ethernet").getJSONObject("config").get("port-speed").toString(), interfaceObj1.getJSONObject("state").get("oper-status").toString()));
             }
-//             String lldpStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/NMS/lldp",
-           //         String.class);
+            String lldpStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/lldp",
+                    String.class);
 
-          //  JSONArray lldpList = new JSONObject(lldpStr).getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
+            JSONArray lldpList = new JSONObject(lldpStr).getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
 
-            JSONArray lldpList = jsonObject.getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
+//            JSONArray lldpList = jsonObject.getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
 
           //  if (device != null && !device.getInterfaces().equals(lldpList) || !lldpList.similar(device.getLldp())) {
                 device.setInterfaces(deviceInterfaceDTOList);
@@ -996,7 +996,7 @@ public class DeviceService {
                 deviceRepository.save(device);
                 LOGGER.info("Updated device: " + device.getDeviceId());
 
-                updateInterfaces(lldpList, device);
+               updateInterfaces(lldpList, device);
 
          //   }
         } catch (Exception e) {
@@ -1019,6 +1019,7 @@ public class DeviceService {
         interfaceFrom.setDirection("from");
         interfaceFrom.setHostname(deviceId);
         interfaceFrom.setStatus("Active");
+        interfaceFrom.setIpAddress(deviceId);
         interfaceFrom = interfacesRepository.save(interfaceFrom);
 
 //        interfacesList.add(interfaceFrom);
@@ -1048,6 +1049,7 @@ public class DeviceService {
                     interfaceEntity.setHostname(deviceId);
                     interfaceEntity.setStatus("Active");
                     interfaceEntity.setOsVersion(device.getOsVersion());
+                    interfaceEntity.setIpAddress(deviceId);
                     interfacesList.add(interfaceEntity);
 
                     Optional<InterfaceEdgeEntity> interfaceEdgeOptional = Optional.empty();

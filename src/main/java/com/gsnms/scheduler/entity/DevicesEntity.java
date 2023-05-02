@@ -7,7 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 
-@Document("devices")
+@Document(collection = "devices")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -16,7 +16,7 @@ public class DevicesEntity {
     @Id
     private String id;
 
-    @ArangoId
+    @ArangoId // db document field: _id
     private String arangoId;
 
     private String deviceId;
@@ -28,6 +28,8 @@ public class DevicesEntity {
     private String username;
 
     private String password;
+
+    private String status;
 
     private Object interfaces;
 

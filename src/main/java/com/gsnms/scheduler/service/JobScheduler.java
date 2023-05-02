@@ -23,6 +23,9 @@ public class JobScheduler {
 
     @Autowired
     private OcnosDeviceService ocnosDeviceService;
+    
+    @Autowired
+    private GoldstoneDeviceService goldstoneDeviceService;
 
     public void scheduleJob(String cronExpression) {
         Runnable job = () -> {
@@ -35,6 +38,8 @@ public class JobScheduler {
                             deviceService.updateSonicDevice(device);
                         else if (device.getOsVersion().equalsIgnoreCase("ocnos"))
                             ocnosDeviceService.updateOcnosDevice(device);
+                        else if (device.getOsVersion().equalsIgnoreCase("goldstone"))
+                        	goldstoneDeviceService.updateOcnosDevice(device);
                     }
                 });
             }
