@@ -17,6 +17,7 @@ import net.juniper.netconf.XML;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -37,7 +38,7 @@ public class OcnosDeviceService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(OcnosDeviceService.class);
 
-	//@Async
+	@Async
 	public void updateOcnosDevice(DevicesEntity device) {
 		NetConfRequestDTO netConfInterfaceRequestDTO = createNetconfRequest(device, AppUtils.INTERFACE_CMDTEXT);
 		NetConfRequestDTO netConfLldpRequestDTO = createNetconfRequest(device, AppUtils.LLDP_CMDTEXT);

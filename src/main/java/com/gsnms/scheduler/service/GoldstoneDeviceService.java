@@ -11,7 +11,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
 
 import com.gsnms.scheduler.dto.DeviceInterfaceDTO;
 import com.gsnms.scheduler.dto.NetConfRequestDTO;
@@ -68,7 +67,7 @@ public class GoldstoneDeviceService {
             deviceRepository.save(device);
             LOGGER.info("Updated device: " + device.getDeviceId());
 
-          //  updateInterfaces(lldpList, device);
+            updateInterfaces(lldpList, device);
         }
     }
 
