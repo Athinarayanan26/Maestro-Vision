@@ -148,7 +148,7 @@ public class DeviceServiceImpl implements DeviceService {
     public ResponseEntity<List<InterfaceEdgesResponseDTO>> getInterfaceEdges() {
         List<InterfaceEdgesResponseDTO> interfaceEdgesResponseDTOList = new ArrayList<>();
         List<InterfaceEdgesResponseDTO> link2ResponseDTOList = new ArrayList<>();
-        Iterable<InterfaceEdgeEntity> interfaceEdgeIterable = interfaceEdgeRepository.findAll();
+        Iterable<InterfaceEdgeEntity> interfaceEdgeIterable = interfaceEdgeRepository.findByStatus("Active");
         interfaceEdgeIterable.forEach(interfaceEdge -> {
             if (!interfaceEdge.getTo().getFromLinkName().equals("eth0"))
                 interfaceEdgesResponseDTOList.add(new InterfaceEdgesResponseDTO(interfaceEdge));
@@ -157,6 +157,7 @@ public class DeviceServiceImpl implements DeviceService {
         int k = 0;
 
         for (int i = 0; i < interfaceEdgesResponseDTOList.size(); i++) {
+            interfaceEdgesResponseDTOList.get(i).setArrows("from");
             for (int j = i + 1; j < interfaceEdgesResponseDTOList.size(); j++) {
                 if (interfaceEdgesResponseDTOList.get(i).getFrom().equals(interfaceEdgesResponseDTOList.get(j).getTo()) && interfaceEdgesResponseDTOList.get(i).getTo().equals(interfaceEdgesResponseDTOList.get(j).getFrom()) && interfaceEdgesResponseDTOList.get(i).getFromLinkName().equals(interfaceEdgesResponseDTOList.get(j).getToLinkName()) && interfaceEdgesResponseDTOList.get(i).getToLinkName().equals(interfaceEdgesResponseDTOList.get(j).getFromLinkName())) {
                     interfaceEdgesResponseDTOList.get(i).setArrows("from, to");

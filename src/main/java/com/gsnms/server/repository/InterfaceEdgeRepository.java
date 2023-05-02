@@ -14,4 +14,6 @@ public interface InterfaceEdgeRepository extends ArangoRepository<InterfaceEdgeE
     Optional<InterfaceEdgeEntity> findByFromAndTo(String interfaceFrom, String interfaceEntity);
 
     List<InterfaceEdgeEntity> findByFrom(String deviceId);
+
+    Iterable<InterfaceEdgeEntity> findByStatus(String active);
 }
