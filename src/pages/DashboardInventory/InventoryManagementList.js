@@ -294,7 +294,7 @@ const InventoryManagementList = () => {
                 <AiTwotoneStar />
               </span>
               <select
-                className="form-control"
+                className="form-select"
                 data-trigger
                 name="device-type-field"
                 id="device-type-field"

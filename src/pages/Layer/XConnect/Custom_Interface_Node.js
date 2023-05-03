@@ -32,7 +32,7 @@ function CustomInterfaceNode({ data, isConnectable }) {
       />
       <div className="container border border-dark rounded-3 custom-node-background d-flex align-items-center justify-content-between p-2" style={{minWidth:"12vw"}}>
         <div>
-          {data.operationStatus === "up" ? (
+          {data.operationStatus.toString().toLowerCase() === 'up' ? (
             <BsFillCaretUpSquareFill
               className="fs-2"
               style={{ color: "green" }}

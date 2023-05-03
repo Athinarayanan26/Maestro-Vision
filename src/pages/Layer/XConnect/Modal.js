@@ -1,6 +1,6 @@
 import React, { useRef, useEffect, useCallback, useState } from "react";
 import "../XConnect/App.css";
-import Button from "react-bootstrap/Button";
+import { Button, Container, Row, Col } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
 import { Tabs, Tab } from "react-bootstrap";
 import FilterPopup from "../XConnect/Filter-Popup";
@@ -40,57 +40,76 @@ export function Modals({
 
   return (
     <>
-      {showModal && modalProps.section != "xConnect" ? (
-        <Modal show={showModal} onHide={closeModal}>
-          <Modal.Header closeButton>
-            <Modal.Title>Dynamic Filter</Modal.Title>
-          </Modal.Header>
-          <Modal.Body>
-            <Tabs
-              id="controlled-tab-example"
-              activeKey={key}
-              onSelect={(k) => {
-                setKey(k);
-              }}
-              className="mb-3"
-            >
-              <Tab eventKey="general" title="General">
-                <FilterPopup
-                  sectionName={"general"}
-                  configuringMap={(e) => configuringMap(e)}
-                />
-              </Tab>
-              <Tab eventKey="filterCriteria" title="Filter Criteria">
-                <FilterPopup
-                  sectionName={"filterCriteria"}
-                  configuringRule={(e) => configuringRule(e)}
-                />
-              </Tab>
-            </Tabs>
-          </Modal.Body>
-          {/* <Modal.Footer>
-                        <Button variant="secondary" onClick={closeModal}>
-                            Close
-                        </Button>
-                        <Button variant="primary" onClick={closeModal}>
-                            Save Changes
-                        </Button>
-                    </Modal.Footer> */}
-        </Modal>
-      ) : null}
-
-      {showModal && modalProps.section === "xConnect" ? (
-        <Modal show={showModal} onHide={closeModal}>
-          <Modal.Header closeButton>
-            <Modal.Title>{modalProps.section}</Modal.Title>
-          </Modal.Header>
-          <Modal.Body>
-            <FilterPopup
-              sectionName={modalProps.section}
-            />
-          </Modal.Body>
-        </Modal>
-      ) : null}
+      {(() => {
+        switch (modalProps.section) {
+          case "ocnos":
+            return (
+              <Modal show={showModal} onHide={closeModal} dialogClassName="modal-90w" size="xl" fullscreen="true">
+                <Modal.Header closeButton>
+                  <Modal.Title>GoldStone Device Configuration</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                <Modal.Body >
+                  <FilterPopup sectionName={modalProps.section} />
+                </Modal.Body>
+                </Modal.Body>
+              </Modal>
+            );
+          case "dynamicFilter":
+            return (
+              <Modal show={showModal} onHide={closeModal}>
+                <Modal.Header closeButton>
+                  <Modal.Title>Dynamic Filter</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                  <Tabs
+                    id="controlled-tab-example"
+                    activeKey={key}
+                    onSelect={(k) => {
+                      setKey(k);
+                    }}
+                    className="mb-3"
+                  >
+                    <Tab eventKey="general" title="General">
+                      <FilterPopup
+                        sectionName={"general"}
+                        configuringMap={(e) => configuringMap(e)}
+                      />
+                    </Tab>
+                    <Tab eventKey="filterCriteria" title="Filter Criteria">
+                      <FilterPopup
+                        sectionName={"filterCriteria"}
+                        configuringRule={(e) => configuringRule(e)}
+                      />
+                    </Tab>
+                  </Tabs>
+                </Modal.Body>
+              </Modal>
+            );
+          case "xConnect":
+            return (
+              <Modal show={showModal} onHide={closeModal}>
+                <Modal.Header closeButton>
+                  <Modal.Title>{modalProps.section}</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                  <FilterPopup sectionName={modalProps.section} />
+                </Modal.Body>
+              </Modal>
+            );
+          default:
+            return (
+              <Modal show={showModal} onHide={closeModal}>
+                <Modal.Header closeButton>
+                  <Modal.Title>{modalProps.section}</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                  <FilterPopup sectionName="dynamicFilter" />
+                </Modal.Body>
+              </Modal>
+            );
+        }
+      })()}
     </>
   );
 }

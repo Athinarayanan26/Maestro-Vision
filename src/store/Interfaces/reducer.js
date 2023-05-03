@@ -1,27 +1,27 @@
 import {
-    GET_INTERFACE_DATA_SUCCESS,
-    GET_INTERFACE_DATA_FAIL
-  } from './actionTypes'
+  GET_INTERFACE_DATA_SUCCESS,
+  GET_INTERFACE_DATA_FAIL,
+} from "./actionTypes";
 
-  const INIT_STATE = {
-    interfaceData:[],
-  };
+const INIT_STATE = {
+  interfaceData: [],
+};
 
-  const Interface_reducer = (state = INIT_STATE,action) => {
-    switch(action.type){
-        case GET_INTERFACE_DATA_SUCCESS:
-            return{
-                ...state,
-                interfaceData:action.payload,
-            };
-        case GET_INTERFACE_DATA_FAIL:
-            return{
-                ...state,
-                error: action.payload,
-            };
-        default:
-            return state;    
-    }
+const Interface_reducer = (state = INIT_STATE, action) => {
+  switch (action.type) {
+    case GET_INTERFACE_DATA_SUCCESS:
+      return {
+        ...state,
+        interfaceData: action.payload,
+      };
+    case GET_INTERFACE_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    default:
+      return state;
   }
+};
 
-  export default Interface_reducer;
+export default Interface_reducer;

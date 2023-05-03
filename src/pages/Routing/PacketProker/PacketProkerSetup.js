@@ -674,6 +674,7 @@ const DeviceManagentSetupFlow = (props) => {
   const [contextMenuOption, setContextMenuOption] = useState([]);
   const [mappedPorts, setMappedPorts] = useState({ from: [], to: [] });
   const [showDeviceSelection, setShowDeviceSelection] = useState(true);
+  const [filterDevice, setFilterDevice] = useState("sonic");
   const [deviceInfo, setDeviceInfo] = useState({});
 
   const onNodeClick = useCallback((event, node) => {
@@ -1057,6 +1058,7 @@ const DeviceManagentSetupFlow = (props) => {
       <div className="d-flex flex-column">
         <Devices
           showDeviceSelection={showDeviceSelection}
+          filterDevice={filterDevice}
           setShowDeviceSelection={setShowDeviceSelection}
           chosenDeviceInfo={chosenDeviceInfo}
         />
@@ -1119,13 +1121,13 @@ const DeviceManagentSetupFlow = (props) => {
               >
                 <Background color="#00000" variant="dots" />
                 <Panel className="" position="top-left">
-                  Endpoint 1
+                  Network Ports
                 </Panel>
                 <Panel
                   position="top-center"
                   className="d-flex align-items-center"
                 >
-                  X Connect &nbsp;
+                 Filters &nbsp;
                   <Button
                     variant="success"
                     size="sm"
@@ -1134,7 +1136,7 @@ const DeviceManagentSetupFlow = (props) => {
                     <i className="ri-add-line align-bottom me-1"></i> Add
                   </Button>
                 </Panel>
-                <Panel position="top-right">Endpoint 2</Panel>
+                <Panel position="top-right">Tool Ports</Panel>
               </ReactFlow>
             </ReactFlowProvider>
           ) : (
