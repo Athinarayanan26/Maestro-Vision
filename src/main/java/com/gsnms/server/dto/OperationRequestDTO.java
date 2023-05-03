@@ -5,6 +5,8 @@ import lombok.Data;
 @Data
 public class OperationRequestDTO {
 
+    private String deviceId;
+
     private String connectionName;
 
     private String port1;
@@ -16,4 +18,8 @@ public class OperationRequestDTO {
     private String backup2;
 
     private Boolean mode;
+
+    private Object links;
+
+    private Object nodes;
 }

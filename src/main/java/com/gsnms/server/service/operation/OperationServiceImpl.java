@@ -2,8 +2,13 @@ package com.gsnms.server.service.operation;
 
 import com.gsnms.server.dto.NetConfRequestDTO;
 import com.gsnms.server.dto.OperationRequestDTO;
+import com.gsnms.server.dto.XconnectResponseDTO;
 import com.gsnms.server.entity.DevicesEntity;
+import com.gsnms.server.entity.XConnectEntity;
+import com.gsnms.server.repository.DeviceRepository;
+import com.gsnms.server.repository.XconnectRepository;
 import com.gsnms.server.utils.AppUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
@@ -11,17 +16,49 @@ import net.juniper.netconf.Device;
 import net.juniper.netconf.NetconfException;
 import net.juniper.netconf.XML;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Service
 public class OperationServiceImpl implements OperationService {
 
+    @Autowired
+    private DeviceRepository deviceRepository;
+
+    @Autowired
+    private XconnectRepository xconnectRepository;
+
     @Override
     public ResponseEntity<String> setConnection(OperationRequestDTO operationRequestDTO) {
-        DevicesEntity devicesEntity = new DevicesEntity();
-        devicesEntity.setDeviceId("172.26.1.175");
-        devicesEntity.setUsername("root");
-        devicesEntity.setPassword("x1");
+        DevicesEntity devicesEntity = deviceRepository.findById(operationRequestDTO.getDeviceId()).get();
+        devicesEntity.setDeviceId(devicesEntity.getDeviceId());
+        devicesEntity.setUsername(devicesEntity.getUsername());
+        devicesEntity.setPassword(devicesEntity.getPassword());
         NetConfRequestDTO netConfInterfaceRequestDTO = createNetconfRequest(devicesEntity, createConnectRequest(operationRequestDTO));
+
+        // create Xconnect data
+        createXconnectData(operationRequestDTO);
+
         return ResponseEntity.ok(getConfiguration(netConfInterfaceRequestDTO).toString());
+    }
+
+    @Override
+    public ResponseEntity<List<XconnectResponseDTO>> getConnection(String deviceId) {
+        List<XconnectResponseDTO> xconnectResponseDTOList = new ArrayList<>();
+        Iterable<XConnectEntity> xConnectEntityIterable = xconnectRepository.findByDeviceId(deviceId);
+        xConnectEntityIterable.forEach(xConnectEntity -> {
+            xconnectResponseDTOList.add(new XconnectResponseDTO(xConnectEntity.getDeviceId(), xConnectEntity.getNodes(), xConnectEntity.getLinks()));
+        });
+        return ResponseEntity.ok(xconnectResponseDTOList);
+    }
+
+    private void createXconnectData(OperationRequestDTO operationRequestDTO) {
+        XConnectEntity xConnectEntity = new XConnectEntity();
+        xConnectEntity.setDeviceId(operationRequestDTO.getDeviceId());
+        xConnectEntity.setLinks(operationRequestDTO.getLinks());
+        xConnectEntity.setNodes(operationRequestDTO.getNodes());
+
+        xconnectRepository.save(xConnectEntity);
     }
 
     private String createConnectRequest(OperationRequestDTO operationRequestDTO) {
