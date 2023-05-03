@@ -141,9 +141,6 @@ const Topologydata = ({ globalState }) => {
       tooltipDelay: 300,
       hoverConnectedEdges: true,
       navigationButtons: true,
-      StyleSheet: {
-        color: "red",
-      },
       keyboard: true,
     },
     height: "650",

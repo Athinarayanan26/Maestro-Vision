@@ -587,7 +587,7 @@ const DeviceManagentSetupFlow = (props) => {
   });
 
   const [showModal, setShowModal] = useState(false);
-  const [modalProps, setModalProps] = useState();
+  const [modalProps, setModalProps] = useState({ section: "" });
   const [portGroup, setPortGroup] = useState(false);
   const [context, setContext] = useState(false);
   const [xYPosistion, setXyPosistion] = React.useState({ x: 0, y: 0 });
@@ -600,6 +600,7 @@ const DeviceManagentSetupFlow = (props) => {
   const [contextMenuOption, setContextMenuOption] = useState([]);
   const [mappedPorts, setMappedPorts] = useState({ from: [], to: [] });
   const [showDeviceSelection, setShowDeviceSelection] = useState(true);
+  const [filterDevice, setFilterDevice] = useState("ocnos");
   const [deviceInfo, setDeviceInfo] = useState({});
 
   const onNodeClick = useCallback((event, node) => {
@@ -610,7 +611,7 @@ const DeviceManagentSetupFlow = (props) => {
       node.data.mappedPorts.from.length > 0 &&
       node.data.mappedPorts.to.length > 0
     )
-      setModalProps({ section: "xConnect" });
+    setModalProps({ section: "xConnect" });
     setShowModal(true);
   });
   const onEdgeContextMenu = useCallback((event, edge) => {
@@ -947,6 +948,7 @@ const DeviceManagentSetupFlow = (props) => {
       <div className="d-flex flex-column">
         <Devices
           showDeviceSelection={showDeviceSelection}
+          filterDevice={filterDevice}
           setShowDeviceSelection={setShowDeviceSelection}
           chosenDeviceInfo={chosenDeviceInfo}
         />

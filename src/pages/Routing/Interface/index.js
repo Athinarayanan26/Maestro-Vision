@@ -18,26 +18,29 @@ const Interface = (props) => {
 
   const [rightColumn, setRightColumn] = useState(true);
   const [interfaceData, setInterfaceData] = useState([]);
+  const [filterDevice, setFilterDevice] = useState("none");
   const [showDeviceSelection, setShowDeviceSelection] = useState(true);
+  const [i, sI] = useState(false);
   const [listViewShow, setListViewShow] = useState(true);
   const [deviceInfo, setDeviceInfo] = useState({});
   const [showModal, setShowModal] = useState(false);
-  const [modalProps, setModalProps] = useState();
+  const [modalProps, setModalProps] = useState({ section: "" });
   const toggleRightColumn = () => {
     setRightColumn(!rightColumn);
   };
+
   const [initNodes, setInitNodes] = useState([]);
   const initEdges = [];
   const chosenDeviceInfo = (event, deviceInfo) => {
-    // setNodes(initNodes);
+    setInterfaceData([]);
     setShowDeviceSelection(false);
     setDeviceInfo(deviceInfo);
     dispatch(getInterfaceData(deviceInfo.deviceId));
   };
 
-  const interfaceDataSet = useSelector(
-    (state) => state.Interface_reducer.interfaceData
-  );
+  const interfaceDataSet = useSelector((state) => {
+    return state.Interface_reducer.interfaceData;
+  });
 
   useEffect(() => {
     setInterfaceData(interfaceDataSet);
@@ -46,7 +49,7 @@ const Interface = (props) => {
   return (
     <React.Fragment>
       <div className="page-content">
-        {showDeviceSelection && interfaceDataSet ? (
+        {showDeviceSelection ? (
           <Container fluid>
             <BreadCrumb title="Interface" pageTitle="Dashboards" />
             <Row>
@@ -55,6 +58,7 @@ const Interface = (props) => {
                   <Devices
                     showDeviceSelection={showDeviceSelection}
                     setShowDeviceSelection={setShowDeviceSelection}
+                    filterDevice={filterDevice}
                     chosenDeviceInfo={chosenDeviceInfo}
                   />
                 </Row>
@@ -81,7 +85,7 @@ const Interface = (props) => {
       ) : (
         ""
       )}
-      {interfaceData.length > 0 ? (
+      {interfaceData.length > 0 && !showDeviceSelection ? (
         <>
           <br />
           <div
@@ -95,7 +99,7 @@ const Interface = (props) => {
                   className="border border-dark rounded-3 d-flex align-items-center p-2"
                   style={{ minWidth: "10%", cursor: "pointer" }}
                   onClick={() => {
-                    setModalProps(["map"]);
+                    setModalProps({ section: deviceInfo.osVersion });
                     setShowModal(true);
                   }}
                 >

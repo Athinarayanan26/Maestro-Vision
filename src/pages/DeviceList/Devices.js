@@ -13,6 +13,7 @@ export default function Devices({
   showDeviceSelection,
   setShowDeviceSelection,
   chosenDeviceInfo,
+  filterDevice
 }) {
   const dispatch = useDispatch();
 
@@ -25,7 +26,9 @@ export default function Devices({
   );
 
   useEffect(() => {
-    setFilterDeviceList(deviceList);
+    if (filterDevice != 'none')
+    setFilterDeviceList(deviceList.filter(device => device.osVersion === filterDevice));
+    else setFilterDeviceList(deviceList)
   }, [deviceList]);
 
   const searchByDeviceId = (val) => {
