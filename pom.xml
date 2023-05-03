@@ -81,6 +81,11 @@
 			<artifactId>spring-boot-starter-security</artifactId>
 			<version>2.7.0</version>
 		</dependency>
+		<dependency>
+			<groupId>net.juniper.netconf</groupId>
+			<artifactId>netconf-java</artifactId>
+			<version>2.1.1.7</version>
+		</dependency>
 	</dependencies>
 
 	<build>

@@ -9,9 +9,6 @@ import com.gsnms.server.repository.DeviceRepository;
 import com.gsnms.server.repository.InterfaceEdgeRepository;
 import com.gsnms.server.repository.InterfacesRepository;
 import com.gsnms.server.repository.IpDraftRepository;
-import com.gsnms.server.utils.CommonUtils;
-import org.json.JSONArray;
-import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -162,14 +159,15 @@ public class DeviceServiceImpl implements DeviceService {
                 if (interfaceEdgesResponseDTOList.get(i).getFrom().equals(interfaceEdgesResponseDTOList.get(j).getTo()) && interfaceEdgesResponseDTOList.get(i).getTo().equals(interfaceEdgesResponseDTOList.get(j).getFrom()) && interfaceEdgesResponseDTOList.get(i).getFromLinkName().equals(interfaceEdgesResponseDTOList.get(j).getToLinkName()) && interfaceEdgesResponseDTOList.get(i).getToLinkName().equals(interfaceEdgesResponseDTOList.get(j).getFromLinkName())) {
                     interfaceEdgesResponseDTOList.get(i).setArrows("from, to");
                     link2ResponseDTOList.add(interfaceEdgesResponseDTOList.get(j));
-                } else {
-                    interfaceEdgesResponseDTOList.get(i).setArrows("from");
                 }
                 if (interfaceEdgesResponseDTOList.get(i).getFrom().equals(interfaceEdgesResponseDTOList.get(j).getFrom()) && interfaceEdgesResponseDTOList.get(i).getTo().equals(interfaceEdgesResponseDTOList.get(j).getTo())) {
                     String roundness = k == 0 ? "0.1" : "0." + (k + 1);
                     SmoothDTO smoothDTO = new SmoothDTO(true, "curvedCW", roundness);
                     interfaceEdgesResponseDTOList.get(i).setSmooth(smoothDTO);
                     k++;
+                } else {
+                    SmoothDTO smoothDTO = new SmoothDTO(false, null, null);
+                    interfaceEdgesResponseDTOList.get(i).setSmooth(smoothDTO);
                 }
             }
         }
