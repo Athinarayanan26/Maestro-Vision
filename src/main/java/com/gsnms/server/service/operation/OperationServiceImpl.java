@@ -1,11 +1,11 @@
 package com.gsnms.server.service.operation;
 
-import com.gsnms.server.dto.NetConfRequestDTO;
-import com.gsnms.server.dto.OperationRequestDTO;
-import com.gsnms.server.dto.XconnectResponseDTO;
+import com.gsnms.server.dto.*;
 import com.gsnms.server.entity.DevicesEntity;
+import com.gsnms.server.entity.XConnectCoordinatesEntity;
 import com.gsnms.server.entity.XConnectEntity;
 import com.gsnms.server.repository.DeviceRepository;
+import com.gsnms.server.repository.XConnectCoordinatesRepository;
 import com.gsnms.server.repository.XconnectRepository;
 import com.gsnms.server.utils.AppUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +18,7 @@ import net.juniper.netconf.XML;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class OperationServiceImpl implements OperationService {
@@ -28,18 +29,38 @@ public class OperationServiceImpl implements OperationService {
     @Autowired
     private XconnectRepository xconnectRepository;
 
+    @Autowired
+    private XConnectCoordinatesRepository xConnectCoordinatesRepository;
+
     @Override
-    public ResponseEntity<String> setConnection(OperationRequestDTO operationRequestDTO) {
-        DevicesEntity devicesEntity = deviceRepository.findById(operationRequestDTO.getDeviceId()).get();
+    public ResponseEntity<BaseResponseDTO> setConnection(OperationRequestDTO operationRequestDTO) {
+        DevicesEntity devicesEntity = deviceRepository.findByDeviceId(operationRequestDTO.getDeviceId()).get();
         devicesEntity.setDeviceId(devicesEntity.getDeviceId());
         devicesEntity.setUsername(devicesEntity.getUsername());
         devicesEntity.setPassword(devicesEntity.getPassword());
-        NetConfRequestDTO netConfInterfaceRequestDTO = createNetconfRequest(devicesEntity, createConnectRequest(operationRequestDTO));
+
+        //create map record using netconf
+        createNetconfRequest(devicesEntity, createConnectRequest(operationRequestDTO));
 
         // create Xconnect data
         createXconnectData(operationRequestDTO);
 
-        return ResponseEntity.ok(getConfiguration(netConfInterfaceRequestDTO).toString());
+        // create Xconnect coordinates
+        createXconnectCoordinates(operationRequestDTO);
+
+        return ResponseEntity.ok(new BaseResponseDTO("Connection is successfully made", 200));
+    }
+
+    private void createXconnectCoordinates(OperationRequestDTO operationRequestDTO) {
+        Optional<XConnectCoordinatesEntity> xConnectCoordinatesEntityOptional = xConnectCoordinatesRepository.findByDeviceId(operationRequestDTO.getDeviceId());
+
+        XConnectCoordinatesEntity xConnectCoordinatesEntity = xConnectCoordinatesEntityOptional.isPresent() ? xConnectCoordinatesEntityOptional.get() : new XConnectCoordinatesEntity();
+
+        xConnectCoordinatesEntity.setDeviceId(operationRequestDTO.getDeviceId());
+        xConnectCoordinatesEntity.setLinks(operationRequestDTO.getLinks());
+        xConnectCoordinatesEntity.setNodes(operationRequestDTO.getNodes());
+
+        xConnectCoordinatesRepository.save(xConnectCoordinatesEntity);
     }
 
     @Override
@@ -47,16 +68,39 @@ public class OperationServiceImpl implements OperationService {
         List<XconnectResponseDTO> xconnectResponseDTOList = new ArrayList<>();
         Iterable<XConnectEntity> xConnectEntityIterable = xconnectRepository.findByDeviceId(deviceId);
         xConnectEntityIterable.forEach(xConnectEntity -> {
-            xconnectResponseDTOList.add(new XconnectResponseDTO(xConnectEntity.getDeviceId(), xConnectEntity.getNodes(), xConnectEntity.getLinks()));
+            xconnectResponseDTOList.add(new XconnectResponseDTO(xConnectEntity));
         });
         return ResponseEntity.ok(xconnectResponseDTOList);
     }
 
+    @Override
+    public ResponseEntity<BaseResponseDTO> setCoordinates(OperationRequestDTO operationRequestDTO) {
+        createXconnectCoordinates(operationRequestDTO);
+        return ResponseEntity.ok(new BaseResponseDTO("Given coordinates are updated successfully", 200));
+    }
+
+    @Override
+    public ResponseEntity<Object> getCoordinates(String deviceId) {
+        Optional<XConnectCoordinatesEntity> xConnectCoordinatesEntityOptional = xConnectCoordinatesRepository.findByDeviceId(deviceId);
+        if (xConnectCoordinatesEntityOptional.isPresent()) {
+            return ResponseEntity.ok(new XconnectCoordinatesResponseDTO(xConnectCoordinatesEntityOptional.get()));
+        }
+
+        return ResponseEntity.ok(new BaseResponseDTO("Xconnect coordinates data is not found for given device", 400));
+    }
+
     private void createXconnectData(OperationRequestDTO operationRequestDTO) {
-        XConnectEntity xConnectEntity = new XConnectEntity();
+        Optional<XConnectEntity> xConnectEntityOptional = xconnectRepository.findByConnectionName(operationRequestDTO.getConnectionName());
+
+        XConnectEntity xConnectEntity = xConnectEntityOptional.isPresent() ? xConnectEntityOptional.get() : new XConnectEntity();
+
         xConnectEntity.setDeviceId(operationRequestDTO.getDeviceId());
-        xConnectEntity.setLinks(operationRequestDTO.getLinks());
-        xConnectEntity.setNodes(operationRequestDTO.getNodes());
+        xConnectEntity.setConnectionName(operationRequestDTO.getConnectionName());
+        xConnectEntity.setPort1(operationRequestDTO.getPort1());
+        xConnectEntity.setPort2(operationRequestDTO.getPort2());
+        xConnectEntity.setBackup1(operationRequestDTO.getBackup1());
+        xConnectEntity.setBackup2(operationRequestDTO.getBackup2());
+        xConnectEntity.setMode(operationRequestDTO.getMode());
 
         xconnectRepository.save(xConnectEntity);
     }

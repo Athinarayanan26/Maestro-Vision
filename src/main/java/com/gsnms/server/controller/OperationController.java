@@ -1,10 +1,8 @@
 package com.gsnms.server.controller;
 
 import com.gsnms.server.dto.*;
-import com.gsnms.server.entity.DevicesEntity;
 import com.gsnms.server.service.operation.OperationService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,14 +16,24 @@ public class OperationController {
     @Autowired
     private OperationService operationService;
 
-    @PostMapping
-    public ResponseEntity<String> setConnection(@RequestBody OperationRequestDTO operationRequestDTO) {
+    @PostMapping("/xconnect")
+    public ResponseEntity<BaseResponseDTO> setConnection(@RequestBody OperationRequestDTO operationRequestDTO) {
         return operationService.setConnection(operationRequestDTO);
     }
 
-    @PostMapping("/deviceId")
+    @PostMapping("/xconnect/deviceId")
     public ResponseEntity<List<XconnectResponseDTO>> getConnection(@RequestBody OperationRequestDTO operationRequestDTO) {
         return operationService.getConnection(operationRequestDTO.getDeviceId());
+    }
+
+    @PostMapping("/coordinates")
+    public ResponseEntity<BaseResponseDTO> setCoordinates(@RequestBody OperationRequestDTO operationRequestDTO) {
+        return operationService.setCoordinates(operationRequestDTO);
+    }
+
+    @PostMapping("/coordinates/deviceId")
+    public ResponseEntity<Object> getCoordinates(@RequestBody OperationRequestDTO operationRequestDTO) {
+        return operationService.getCoordinates(operationRequestDTO.getDeviceId());
     }
 
 }

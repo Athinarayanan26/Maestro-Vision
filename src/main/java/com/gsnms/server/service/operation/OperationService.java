@@ -9,7 +9,11 @@ import java.util.List;
 
 public interface OperationService {
 
-    ResponseEntity<String> setConnection(OperationRequestDTO operationRequestDTO);
+    ResponseEntity<BaseResponseDTO> setConnection(OperationRequestDTO operationRequestDTO);
 
     ResponseEntity<List<XconnectResponseDTO>> getConnection(String deviceId);
+
+    ResponseEntity<BaseResponseDTO> setCoordinates(OperationRequestDTO operationRequestDTO);
+
+    ResponseEntity<Object> getCoordinates(String deviceId);
 }

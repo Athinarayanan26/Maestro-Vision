@@ -21,7 +21,16 @@ public class XConnectEntity {
 
     private String deviceId;
 
-    private Object nodes;
+    private String connectionName;
 
-    private Object links;
+    private String port1;
+
+    private String port2;
+
+    private String backup1;
+
+    private String backup2;
+
+    private Boolean mode;
+
 }
