@@ -572,11 +572,13 @@ const DeviceManagentSetupFlow = (props) => {
       )
     );
     if (params.source.startsWith("f") && params.target.startsWith("E")) {
-      console.log("starts with f");
-
+      let sourceNode;
       nodes.map((node) => {
-        if (node.id.includes(params.source)) {
-          node.data.mappedPorts.to.push(params.target);
+        if (node.id === params.target){
+          sourceNode = node
+        }
+        if (node.id === params.source) {
+          node.data.mappedPorts.to.push(sourceNode.name);
           setPorts((current) => [...current, node]);
           if (
             node.data.mappedPorts.from.length > 0 &&
@@ -586,21 +588,20 @@ const DeviceManagentSetupFlow = (props) => {
         }
       });
     } else if (params.source.startsWith("E")) {
-      console.log("starts with e");
+     let sourceNode;
       nodes.map((node) => {
-        if (node.id.includes(params.target)) {
-          node.data.mappedPorts.from.push(params.source);
+        if (node.id === params.source){
+          sourceNode = node
+        }
+        if (node.id === params.target) {
+          node.data.mappedPorts.from.push(sourceNode.name);
           setPorts((current) => [...current, node]);
         }
       });
     } else if (params.source.startsWith("f") && params.target.startsWith("p")) {
-      console.log(nodes);
       nodes.map((node) => {
-        if (node.id.includes(params.source)) {
-          node.data.mappedPorts.to.push({
-            toolPortGroup: nodes.find((node) => node.id === params.target).data
-              .childNodesId,
-          });
+        if (node.id === params.source) {
+          node.data.mappedPorts.to.push(nodes.find((node) => node.id === params.target).data.childNodesName);
           setPorts((current) => [...current, node]);
         }
       });
@@ -622,7 +623,7 @@ const DeviceManagentSetupFlow = (props) => {
     position: { x: 0, y: 0 },
     type: "output",
     targetPosition: Position.Left,
-    data: { label: "", childNodes: [], childNodesId: [] },
+    data: { label: "", childNodes: [], childNodesId: [], childNodesName: [] },
   };
 
   const onConnectStart = useCallback((event, params) => {
@@ -631,35 +632,7 @@ const DeviceManagentSetupFlow = (props) => {
     console.log(connectingNodeId.current);
   }, []);
 
-  const onConnectEnd = useCallback((event) => {
-    console.log(event);
-    console.log(edges);
-    const targetIsPane = event.target.classList.contains("react-flow__pane");
-    console.log(event);
-    if (
-      (connectingNodeId.current.startsWith("E") ||
-        connectingNodeId.current.startsWith("p")) &&
-      targetIsPane
-    ) {
-      newFilterNode.position.x = event.x;
-      newFilterNode.position.y = event.y;
-      newFilterNode.data.mappedPorts.from.push(connectingNodeId.current);
-      setNodes((nds) => nds.concat(newFilterNode));
-      setEdges((eds) =>
-        eds.concat({
-          id,
-          source: connectingNodeId.current,
-          target: id,
-          markerEnd: {
-            type: "arrow",
-            height: "50",
-            width: "30",
-            color: "blue",
-          },
-        })
-      );
-    }
-  });
+  const onConnectEnd = useCallback((event) => {});
 
   const [showModal, setShowModal] = useState(false);
   const [portGroup, setPortGroup] = useState(false);
@@ -767,6 +740,10 @@ const DeviceManagentSetupFlow = (props) => {
       newParentNode.data.childNodesId = [
         ...newParentNode.data.childNodesId,
         element.id,
+      ];
+      newParentNode.data.childNodesName = [
+        ...newParentNode.data.childNodesName,
+        element.name,
       ];
     });
     setNodes((nds) => {
@@ -889,8 +866,6 @@ const DeviceManagentSetupFlow = (props) => {
                 });
               }
               for (let i = index + 1; i < nds.length; i++) {
-                console.log(i, index);
-                console.log(nds[i], nds[index + 1]);
                 if (
                   draggedNodeId.current.id.startsWith("p") &&
                   nds[i].id != draggedNodeId.current.id &&
