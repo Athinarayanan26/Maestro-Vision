@@ -89,7 +89,7 @@ const Interface = (props) => {
         <>
           <br />
           <div
-            className="d-flex flex-wrap gap-3 justify-content-around"
+            className="d-flex flex-wrap gap-3 justify-content-around px-2"
             style={{ width: "85vw" }}
           >
             {(interfaceData || []).map((interfaces) => {
@@ -125,7 +125,7 @@ const Interface = (props) => {
                   </div>
                   <div className="d-flex flex-column align-items-center flex-wrap">
                     <CgArrowLongRightL />
-                    {interfaces.port_speed}
+                    {deviceInfo.osVersion === 'sonic' ? interfaces.port_speed.split('_')[1] : interfaces.port_speed} 
                   </div>
                 </div>
               );
