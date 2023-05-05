@@ -575,7 +575,7 @@ const DeviceManagentSetupFlow = (props) => {
 
   const onConnectEnd = useCallback((event) => {
     let formData = {
-      deviceId: "172.26.1.175",
+      deviceId: deviceInfo.deviceId,
       nodes: nodes,
       links: edges,
     };
@@ -824,7 +824,7 @@ const DeviceManagentSetupFlow = (props) => {
       );
     }
     let formData = {
-      deviceId: "172.26.1.175",
+      deviceId: deviceInfo.deviceId,
       nodes: nodes,
       links: edges,
     };
@@ -898,21 +898,6 @@ const DeviceManagentSetupFlow = (props) => {
     []
   );
 
-  const addDynamicFilterNode = (e) => {
-    console.log(e);
-    newFilterNode.position.x = e.screenX - 250;
-    newFilterNode.position.y = e.screenY - 250;
-    setNodes((nds) => nds.concat(newFilterNode));
-    // setInterval(() => {
-      let formData = {
-        deviceId: deviceInfo.deviceId,
-        nodes: nodes,
-        links: edges,
-      };
-      dispatch(setInterfaceConfigData(formData));
-    // }, 3000);
-  };
-
   const [initNodes, setInitNodes] = useState([]);
   const initEdges = [];
 
@@ -956,6 +941,26 @@ const DeviceManagentSetupFlow = (props) => {
   useEffect(() => {
     console.log(nodes, edges);
   }, [nodes, edges]);
+
+  const coOrdinatesUpdate = () => {
+    console.log(nodes, edges);
+  }
+
+  const addDynamicFilterNode = (e) => {
+    console.log(e);
+    newFilterNode.position.x = e.screenX - 250;
+    newFilterNode.position.y = e.screenY - 250;
+    setNodes((nds) => nds.concat(newFilterNode));
+    coOrdinatesUpdate();
+    // setInterval(() => {
+      let formData = {
+        deviceId: deviceInfo.deviceId,
+        nodes: nodes,
+        links: edges,
+      };
+      dispatch(setInterfaceConfigData(formData));
+    // }, 3000);
+  };
 
   return (
     <Row
