@@ -507,7 +507,7 @@ const DeviceManagentSetupFlow = (props) => {
     ) {
       let sourceNode;
       nodes.map((node) => {
-        if (node.id.includes(params.target)) {
+        if (node.id === params.target) {
           sourceNode = node;
         }
         if (node.id.includes(params.source)) {
@@ -524,7 +524,7 @@ const DeviceManagentSetupFlow = (props) => {
     } else if (params.source.startsWith("E")) {
       let sourceNode;
       nodes.map((node) => {
-        if (node.id.includes(params.source)) {
+        if (node.id === params.source) {
           sourceNode = node;
         }
         if (node.id.includes(params.target)) {
@@ -536,7 +536,7 @@ const DeviceManagentSetupFlow = (props) => {
     } else if (params.source.startsWith("f") && params.target.startsWith("p")) {
       let sourceNode;
       nodes.map((node) => {
-        if (node.id.includes(params.source)) {
+        if (node.id === params.source) {
           sourceNode = node;
         }
         if (node.id.includes(params.source)) {
