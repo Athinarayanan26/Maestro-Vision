@@ -474,3 +474,10 @@ export const getDevicesData = () => api.get(url.GET_DEVICES_DATA);
 
 // Interfaces List
 export const getInterfacesData = (deviceId) => api.create(url.GET_INTERFACES_DATA,{deviceId: deviceId});
+
+// Interfaces X-Connect
+export const getXConnectInterfaceData = (deviceId) => api.get(url.GET_X_CONNECT_INTERFACES_DATA,{deviceId: deviceId})
+export const setXConnectInterfaceData = (interfaceData) => api.create(url.SET_X_CONNECT_INTERFACES_DATA, interfaceData)
+export const getXConnectData = (xConnectId) => api.get(url.GET_X_CONNECT_DATA,{xConnectId: xConnectId})
+export const setXConnectData = (xConnectData) => api.create(url.SET_X_CONNECT_DATA, xConnectData)
+export const deleteXConnectData = (xConnectId) => api.get(url.DELETE_X_CONNECT_DATA,{xConnectId: xConnectId})

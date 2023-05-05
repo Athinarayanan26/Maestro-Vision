@@ -264,6 +264,14 @@ export const GET_EDGES_DATA = "http://localhost:8081/device/links";
 export const GET_DEVICES_DATA = "http://localhost:8081/device"
 // Interfaces List
 export const GET_INTERFACES_DATA = "http://localhost:8081/device/id"
+// X-Connect Interfaces List
+export const GET_X_CONNECT_INTERFACES_DATA = "http://localhost:8081/operation/coordinates/deviceId"
+export const SET_X_CONNECT_INTERFACES_DATA = "http://localhost:8081/operation/coordinates";
+// X-Connect X-Connect List
+export const GET_X_CONNECT_DATA = "http://localhost:8081/operation/xconnect/deviceId"
+export const SET_X_CONNECT_DATA = "http://localhost:8081/operation/xconnect";
+export const DELETE_X_CONNECT_DATA = ""
+
 
 
 

@@ -34,9 +34,9 @@ function CustomFilterNode({ data, isConnectable }) {
             <FaFlag />
             <FaServer />
           </div>
-          <div className="col d-flex align-items-center">
+          {/* <div className="col d-flex align-items-center">
             <span htmlFor="text">{data.label}</span>
-          </div>
+          </div> */}
           <div className="col d-flex align-items-center flex-column justify-content-between">
             <BsCheckCircle />
             <img src={newtworkTap} width={90} height={50} />
