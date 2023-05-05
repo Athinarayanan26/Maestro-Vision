@@ -850,6 +850,7 @@ const DeviceManagentSetupFlow = (props) => {
         dispatch(
           setXConnectConfigData(formData)
         );
+        setShowModal(false)
       }
     });
   };

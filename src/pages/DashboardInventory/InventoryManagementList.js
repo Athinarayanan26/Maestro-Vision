@@ -314,12 +314,12 @@ const InventoryManagementList = () => {
         </ModalHeader>
         <form
           className="tablelist-form"
-          // onSubmit={(event) => handleSubmit(event)}
-          onSubmit={(e) => {
-            e.preventDefault()
-            deviceManagementForm.handleSubmit()
-          return false;
-          }}
+          onSubmit={(event) => handleSubmit(event)}
+          // onSubmit={(e) => {
+          //   e.preventDefault()
+          //   deviceManagementForm.handleSubmit()
+          // return false;
+          // }}
         >
           <ModalBody>
             <div className="mb-3">
