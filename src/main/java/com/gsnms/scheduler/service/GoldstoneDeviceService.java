@@ -52,22 +52,30 @@ public class GoldstoneDeviceService {
 
         if (interfaceObj.has("rpc-reply") && lldpObj.has("rpc-reply")) {
             JSONArray interfaceList = interfaceObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").getJSONArray("interface");
+            JSONArray lldpArray = new JSONArray();
 
-            JSONArray lldpList = lldpObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
+            Object lldpInterfaces = lldpObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("lldp").getJSONObject("interfaces").get("interface");
+            
+            if (lldpInterfaces instanceof JSONArray) {
+            	lldpArray = (JSONArray) lldpInterfaces;
+            } else {
+            	lldpArray.put(lldpInterfaces);
+            }
             
             List<DeviceInterfaceDTO> deviceInterfaceDTOList = new ArrayList<>();
             
             for (int i = 0; i < interfaceList.length(); i++) {
             	JSONObject interfaceObj1 = interfaceList.getJSONObject(i);
-            	deviceInterfaceDTOList.add(new DeviceInterfaceDTO(interfaceObj1.get("name").toString(), interfaceObj1.getJSONObject("ethernet").getJSONObject("extended-ethernet").getJSONObject("state").get("default-speed").toString(), interfaceObj1.getJSONObject("state").get("oper-status").toString()));
+            	deviceInterfaceDTOList.add(new DeviceInterfaceDTO(interfaceObj1.get("name").toString(), interfaceObj1.getJSONObject("ethernet").getJSONObject("state").get("speed").toString(), interfaceObj1.getJSONObject("state").get("oper-status").toString()));
             }
 
             device.setInterfaces(deviceInterfaceDTOList);
-            device.setLldp(lldpList.toList());
+            device.setLldp(lldpArray.toList());
+            device.setInterfaceResult(interfaceObj.toString());
             deviceRepository.save(device);
             LOGGER.info("Updated device: " + device.getDeviceId());
 
-            updateInterfaces(lldpList, device);
+            updateInterfaces(lldpArray, device);
         }
     }
 
@@ -153,7 +161,7 @@ public class GoldstoneDeviceService {
         for (int i = 0; i < interfaces.length(); i++) {
             JSONObject interfaceNode = interfaces.getJSONObject(i);
             JSONArray neighborsArray = new JSONArray();
-            Object neighbors = interfaceNode.getJSONObject("neighbors").getJSONObject("agent").get("neighbor");
+            Object neighbors = interfaceNode.getJSONObject("neighbors").get("neighbor");
             if (neighbors instanceof JSONArray) {
                 neighborsArray = (JSONArray) neighbors;
             } else {
@@ -167,12 +175,12 @@ public class GoldstoneDeviceService {
 
                 if (!state.isEmpty()) {
 
-                    Optional<InterfacesEntity> interfaceOptional = interfacesRepository.findByFromLinkNameAndToLinkNameAndDeviceId(interfaces.getJSONObject(i).getString("name"), state.get("port-description").toString(), state.getJSONObject("management-list").get("address").toString());
+                    Optional<InterfacesEntity> interfaceOptional = interfacesRepository.findByFromLinkNameAndToLinkNameAndDeviceId(interfaces.getJSONObject(i).getString("name"), state.get("port-description").toString(), state.get("management-address").toString());
                     interfaceEntity = interfaceOptional.orElseGet(InterfacesEntity::new);
 
                     interfaceEntity.setFromLinkName(interfaces.getJSONObject(i).getString("name"));
                     interfaceEntity.setToLinkName(state.get("port-description").toString());
-                    interfaceEntity.setDeviceId(state.getJSONObject("management-list").get("address").toString());
+                    interfaceEntity.setDeviceId(state.get("management-address").toString());
                     interfaceEntity.setDirection("to");
                     interfaceEntity.setHostname(deviceId);
                     interfaceEntity.setStatus("Active");
