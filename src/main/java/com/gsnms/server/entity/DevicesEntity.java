@@ -35,4 +35,5 @@ public class DevicesEntity {
 
     private Object lldp;
 
+    private String interfaceResult;
 }

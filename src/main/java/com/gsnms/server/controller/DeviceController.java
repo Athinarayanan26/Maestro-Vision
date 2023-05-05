@@ -47,4 +47,14 @@ public class DeviceController {
     public ResponseEntity<BaseResponseDTO> deleteDeviceByDeviceId(@RequestBody DeviceListRequestDTO deviceListRequestDTO) {
         return deviceService.deleteUserById(deviceListRequestDTO);
     }
+
+    @PostMapping("/interfaces")
+    public ResponseEntity<Object> getInterfaceByDeviceId(@RequestBody InterfaceListRequestDTO interfaceListRequestDTO) {
+        return deviceService.getInterfaceByDeviceId(interfaceListRequestDTO);
+    }
+
+    @PostMapping("/interfaces/update")
+    public ResponseEntity<Object> setInterfaceByDevice(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return deviceService.setInterfaceByDevice(deviceIfRequestDTO);
+    }
 }

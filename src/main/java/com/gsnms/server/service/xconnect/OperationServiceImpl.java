@@ -1,4 +1,4 @@
-package com.gsnms.server.service.operation;
+package com.gsnms.server.service.xconnect;
 
 import com.gsnms.server.dto.*;
 import com.gsnms.server.entity.DevicesEntity;
@@ -39,16 +39,20 @@ public class OperationServiceImpl implements OperationService {
         devicesEntity.setUsername(devicesEntity.getUsername());
         devicesEntity.setPassword(devicesEntity.getPassword());
 
+        NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createConnectRequest(operationRequestDTO));
+
         //create map record using netconf
-        createNetconfRequest(devicesEntity, createConnectRequest(operationRequestDTO));
+        String response = getConfiguration(netConfRequestDTO).toString();
 
         // create Xconnect data
         createXconnectData(operationRequestDTO);
+//
+//        // create Xconnect coordinates
+//        createXconnectCoordinates(operationRequestDTO);
 
-        // create Xconnect coordinates
-        createXconnectCoordinates(operationRequestDTO);
+        Integer statusCode = response.contains("error") ? 400 : 200;
 
-        return ResponseEntity.ok(new BaseResponseDTO("Connection is successfully made", 200));
+        return ResponseEntity.ok(new BaseResponseDTO(response, statusCode));
     }
 
     private void createXconnectCoordinates(OperationRequestDTO operationRequestDTO) {
@@ -85,8 +89,24 @@ public class OperationServiceImpl implements OperationService {
         if (xConnectCoordinatesEntityOptional.isPresent()) {
             return ResponseEntity.ok(new XconnectCoordinatesResponseDTO(xConnectCoordinatesEntityOptional.get()));
         }
-
         return ResponseEntity.ok(new BaseResponseDTO("Xconnect coordinates data is not found for given device", 400));
+    }
+
+    @Override
+    public ResponseEntity<BaseResponseDTO> deleteConnection(OperationRequestDTO operationRequestDTO) {
+        DevicesEntity devicesEntity = deviceRepository.findByDeviceId(operationRequestDTO.getDeviceId()).get();
+        devicesEntity.setDeviceId(devicesEntity.getDeviceId());
+        devicesEntity.setUsername(devicesEntity.getUsername());
+        devicesEntity.setPassword(devicesEntity.getPassword());
+
+        NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, deleteConnectRequest(operationRequestDTO));
+
+        //create map record using netconf
+        String response = getConfiguration(netConfRequestDTO).toString();
+
+        Integer statusCode = response.contains("error") ? 400 : 200;
+
+        return ResponseEntity.ok(new BaseResponseDTO(response, statusCode));
     }
 
     private void createXconnectData(OperationRequestDTO operationRequestDTO) {
@@ -106,7 +126,18 @@ public class OperationServiceImpl implements OperationService {
     }
 
     private String createConnectRequest(OperationRequestDTO operationRequestDTO) {
-        return "<xconnect xmlns=\"http://goldstone.net/yang/goldstone-xconnect\">\n <XCON>\n <xconname>" + operationRequestDTO.getConnectionName() + "</xconname>\n <PORT1>" + operationRequestDTO.getPort1() + "</PORT1>\n <PORT2> " + operationRequestDTO.getPort2() + " </PORT2>\n <BACKUP1> " + operationRequestDTO.getBackup1() + " </BACKUP1>\n <BACKUP2> " + operationRequestDTO.getBackup2() + " </BACKUP2>\n <MODE> " + operationRequestDTO.getMode() + " </MODE>\n </XCON>\n </xconnect>";
+        String backupRequest = "";
+        if (operationRequestDTO.getBackup1() != null && !operationRequestDTO.getBackup1().isBlank()) {
+            backupRequest += "<BACKUP1>" + operationRequestDTO.getBackup1() + "</BACKUP1>\n";
+        }
+        if (operationRequestDTO.getBackup2() != null && !operationRequestDTO.getBackup2().isBlank()) {
+            backupRequest += "<BACKUP2>" + operationRequestDTO.getBackup1() + "</BACKUP2>\n";
+        }
+        return "<rpc>\n  <edit-config>\n    <target>\n      <running/>\n    </target>\n    <config>\n <xconnect xmlns=\"http://goldstone.net/yang/goldstone-xconnect\">\n <XCON>\n <xconname>" + operationRequestDTO.getConnectionName() + "</xconname>\n <PORT1>" + operationRequestDTO.getPort1() + "</PORT1>\n <PORT2>" + operationRequestDTO.getPort2() + "</PORT2>\n " + backupRequest + "<MODE>" + operationRequestDTO.getMode() + "</MODE>\n </XCON>\n </xconnect>\n </config>\n    <default-operation>merge</default-operation>\n  </edit-config>\n</rpc>";
+    }
+
+    private String deleteConnectRequest(OperationRequestDTO operationRequestDTO) {
+        return "<rpc>\n  <edit-config>\n    <target>\n      <running/>\n    </target>\n    <config>\n<xconnect xmlns=\"http://goldstone.net/yang/goldstone-xconnect\">\n <XCON xmlns:xc=\"urn:ietf:params:xml:ns:netconf:base:1.0\" xc:operation=\"delete\">\n <xconname>" + operationRequestDTO.getConnectionName() + "</xconname>\n </XCON>\n </xconnect>\n </config>\n    <default-operation>merge</default-operation>\n  </edit-config>\n</rpc>";
     }
 
     private NetConfRequestDTO createNetconfRequest(DevicesEntity device, String cmdText) {
@@ -122,7 +153,6 @@ public class OperationServiceImpl implements OperationService {
     public StringBuilder getConfiguration(NetConfRequestDTO request) {
         StringBuilder sb = new StringBuilder();
         try {
-
             String command = request.getCommand();
             switch (command) {
                 case "EXECMD":

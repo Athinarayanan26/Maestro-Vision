@@ -1,4 +1,4 @@
-package com.gsnms.server.service.operation;
+package com.gsnms.server.service.xconnect;
 
 import com.gsnms.server.dto.BaseResponseDTO;
 import com.gsnms.server.dto.OperationRequestDTO;
@@ -16,4 +16,6 @@ public interface OperationService {
     ResponseEntity<BaseResponseDTO> setCoordinates(OperationRequestDTO operationRequestDTO);
 
     ResponseEntity<Object> getCoordinates(String deviceId);
+
+    ResponseEntity<BaseResponseDTO> deleteConnection(OperationRequestDTO operationRequestDTO);
 }

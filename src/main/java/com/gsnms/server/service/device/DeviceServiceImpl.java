@@ -1,14 +1,17 @@
 package com.gsnms.server.service.device;
 
 import com.gsnms.server.dto.*;
-import com.gsnms.server.entity.DevicesEntity;
-import com.gsnms.server.entity.InterfaceEdgeEntity;
-import com.gsnms.server.entity.InterfacesEntity;
-import com.gsnms.server.entity.IpDraftEntity;
+import com.gsnms.server.entity.*;
 import com.gsnms.server.repository.DeviceRepository;
 import com.gsnms.server.repository.InterfaceEdgeRepository;
 import com.gsnms.server.repository.InterfacesRepository;
 import com.gsnms.server.repository.IpDraftRepository;
+import com.gsnms.server.utils.AppUtils;
+import net.juniper.netconf.Device;
+import net.juniper.netconf.NetconfException;
+import net.juniper.netconf.XML;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -108,10 +111,10 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public ResponseEntity<List<InterfaceResponseDTO>> getInterfaces() {
         Iterable<InterfacesEntity> interfaceList = interfacesRepository.findByDirection("from");
-        Set<InterfaceResponseDTO> interfaceResponseDTOList = new HashSet<>();
+        Set<com.gsnms.server.dto.InterfaceResponseDTO> interfaceResponseDTOList = new HashSet<>();
 
         interfaceList.forEach(interfaceNode -> {
-            interfaceResponseDTOList.add(new InterfaceResponseDTO(interfaceNode));
+            interfaceResponseDTOList.add(new com.gsnms.server.dto.InterfaceResponseDTO(interfaceNode));
         });
 
         return ResponseEntity.ok(new ArrayList<>(interfaceResponseDTOList));
@@ -176,4 +179,114 @@ public class DeviceServiceImpl implements DeviceService {
         return ResponseEntity.ok(interfaceEdgesResponseDTOList);
     }
 
+    @Override
+    public ResponseEntity<Object> getInterfaceByDeviceId(InterfaceListRequestDTO interfaceListRequestDTO) {
+        DevicesEntity devicesEntity = deviceRepository.findByDeviceId(interfaceListRequestDTO.getDeviceId()).get();
+        JSONObject interfaceResultObj;
+        if (devicesEntity.getInterfaceResult() != null) {
+            interfaceResultObj = new JSONObject(devicesEntity.getInterfaceResult());
+            JSONArray interfaceArray = interfaceResultObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").getJSONArray("interface");
+            for (int i = 0; i < interfaceArray.length(); i++) {
+                if (interfaceArray.getJSONObject(i).get("name").equals(interfaceListRequestDTO.getInterfaceName()))
+                    if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone"))
+                        return ResponseEntity.ok(new DeviceIfResponseDTO(interfaceArray.getJSONObject(i)));
+                    else if (devicesEntity.getOsVersion().equalsIgnoreCase("ocnos"))
+                        return ResponseEntity.ok(new DeviceIfResponseDTO(devicesEntity.getOsVersion(), interfaceArray.getJSONObject(i)));
+            }
+        }
+
+        return ResponseEntity.ok(new BaseResponseDTO("Interfaces for given device is not found", 400));
+    }
+
+    @Override
+    public ResponseEntity<Object> setInterfaceByDevice(DeviceIfRequestDTO deviceIfRequestDTO) {
+        DevicesEntity devicesEntity = deviceRepository.findByDeviceId(deviceIfRequestDTO.getDeviceId()).get();
+
+        NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createConnectRequest(deviceIfRequestDTO));
+
+        System.out.println(createConnectRequest(deviceIfRequestDTO));
+        String response = getConfiguration(netConfRequestDTO).toString();
+
+        Integer statusCode = response.contains("error") ? 400 : 200;
+
+        return ResponseEntity.ok(new BaseResponseDTO(response, statusCode));
+    }
+
+    public StringBuilder getConfiguration(NetConfRequestDTO request) {
+        StringBuilder sb = new StringBuilder();
+        try {
+            String command = request.getCommand();
+            switch (command) {
+                case "EXECMD":
+                    sb.append(executeThroughNetConf(request));
+                    break;
+                default:
+                    break;
+            }
+        } catch (Exception ex) {
+            System.out.println("Error: " + ex.getMessage());
+            sb.append("Error: " + ex.getMessage());
+        }
+        return sb;
+    }
+
+    private String executeThroughNetConf(NetConfRequestDTO request) {
+        StringBuilder sb = new StringBuilder();
+        try {
+            Device device = connectDevice(request);
+            device.connect();
+
+            XML rpc_reply = device.executeRPC(request.getCommandText());
+
+            sb.append(rpc_reply);
+        } catch (Exception ex) {
+            System.out.println("Error: " + ex.getMessage());
+            sb.append(ex.getMessage());
+        }
+        return sb.toString();
+    }
+
+    private String createConnectRequest(DeviceIfRequestDTO deviceIfRequestDTO) {
+        String nameRequest = "<name>" + deviceIfRequestDTO.getName() + "</name>\n";
+        String configRequest = "<config>\n" + nameRequest, ethernetRequest = "";
+        if (deviceIfRequestDTO.getAdminStatus() != null) {
+            configRequest += "<admin-status>" + (deviceIfRequestDTO.getAdminStatus() ? "UP" : "DOWN") + "</admin-status>\n </config>\n <ethernet>\n <config>";
+        }
+        if (deviceIfRequestDTO.getMtu() != null) {
+            ethernetRequest += "<mtu>" + deviceIfRequestDTO.getMtu() + "</mtu>\n";
+        }
+        if (deviceIfRequestDTO.getFec() != null) {
+            ethernetRequest += "<fec>" + deviceIfRequestDTO.getFec() + "</fec>\n";
+        }
+        if (deviceIfRequestDTO.getInterfaceType() != null) {
+            ethernetRequest += "<interface-type>" + deviceIfRequestDTO.getInterfaceType() + "</interface-type>\n";
+        }
+        if (deviceIfRequestDTO.getSpeed() != null) {
+            ethernetRequest += "<speed>" + deviceIfRequestDTO.getSpeed() + "</speed>\n";
+        }
+        if (deviceIfRequestDTO.getAutoNegotiate() != null) {
+            ethernetRequest += "</config>\n <auto-negotiate>\n <config>\n <enabled>" + deviceIfRequestDTO.getAutoNegotiate() + "</enabled>\n </config>\n </auto-negotiate>\n </ethernet>";
+        }
+        return AppUtils.EDIT_RPC_PREFIX + "<interfaces xmlns=\"http://goldstone.net/yang/goldstone-interfaces\">\n <interface>\n " + nameRequest + configRequest + ethernetRequest + "</interface>\n  </interfaces>" + AppUtils.EDIT_RPC_SUFFIX;
+    }
+
+    private NetConfRequestDTO createNetconfRequest(DevicesEntity device, String cmdText) {
+        NetConfRequestDTO netConfRequestDTO = new NetConfRequestDTO();
+        netConfRequestDTO.setHost(device.getDeviceId());
+        netConfRequestDTO.setUser(device.getUsername());
+        netConfRequestDTO.setPassword(device.getPassword());
+        netConfRequestDTO.setCommand(AppUtils.EXECMD);
+        netConfRequestDTO.setCommandText(cmdText);
+        return netConfRequestDTO;
+    }
+
+    private Device connectDevice(NetConfRequestDTO request) throws NetconfException {
+        return Device.builder()
+                .hostName(request.getHost())
+                .userName(request.getUser())
+                .password(request.getPassword())
+                .keyBasedAuthentication(false)
+                .strictHostKeyChecking(false)
+                .build();
+    }
 }

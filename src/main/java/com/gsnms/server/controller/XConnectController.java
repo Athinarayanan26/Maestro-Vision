@@ -1,7 +1,7 @@
 package com.gsnms.server.controller;
 
 import com.gsnms.server.dto.*;
-import com.gsnms.server.service.operation.OperationService;
+import com.gsnms.server.service.xconnect.OperationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -11,7 +11,7 @@ import java.util.List;
 @CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
 @RequestMapping("/operation")
-public class OperationController {
+public class XConnectController {
 
     @Autowired
     private OperationService operationService;
@@ -34,6 +34,11 @@ public class OperationController {
     @PostMapping("/coordinates/deviceId")
     public ResponseEntity<Object> getCoordinates(@RequestBody OperationRequestDTO operationRequestDTO) {
         return operationService.getCoordinates(operationRequestDTO.getDeviceId());
+    }
+
+    @DeleteMapping("/xconnect")
+    public ResponseEntity<BaseResponseDTO> deleteConnection(@RequestBody OperationRequestDTO operationRequestDTO) {
+        return operationService.deleteConnection(operationRequestDTO);
     }
 
 }

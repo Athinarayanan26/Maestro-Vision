@@ -6,4 +6,6 @@ import lombok.Data;
 public class InterfaceListRequestDTO {
 
     private String deviceId;
+
+    private String interfaceName;
 }
