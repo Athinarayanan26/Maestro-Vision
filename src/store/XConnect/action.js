@@ -32,8 +32,9 @@ export const getInterfaceConfigFail = (error) => ({
   payload: error,
 });
 
-export const getInterfaceConfigData = () => ({
+export const getInterfaceConfigData = (deviceId) => ({
   type: GET_INTERFACE_CONFIG_DATA,
+  payload: deviceId
 });
 
 // Set Interface configuration into database
@@ -62,12 +63,12 @@ export const getXConnectConfigSuccess = (data) => ({
 });
 
 export const getXConnectConfigFail = (error) => ({
-  type: GET_INTERFACE_CONFIG_DATA_FAIL,
+  type: GET_X_CONNECT_CONFIG_DATA_FAIL,
   payload: error,
 });
 
 export const getXConnectConfigData = () => ({
-  type: GET_X_CONNECT_CONFIG_DATA,
+  type: GET_X_CONNECT_CONFIG_DATA
 });
 
 // Set Interface configuration into database

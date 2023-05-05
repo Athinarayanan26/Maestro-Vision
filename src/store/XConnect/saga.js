@@ -41,9 +41,9 @@ import {
 
 // Interface configuration
 
-function* fetchInterfaceData() {
+function* fetchInterfaceData(deviceId) {
   try {
-    const response = yield call(getXConnectInterfaceData);
+    const response = yield call(getXConnectInterfaceData, deviceId.payload);
     yield put(getInterfaceConfigSuccess(response));
   } catch (error) {
     yield put(getInterfaceConfigFail(error));
@@ -71,9 +71,9 @@ export function* watchSetInterfaceData() {
 
 // Interface configuration
 
-function* fetchXConnectData() {
+function* fetchXConnectData(deviceId) {
   try {
-    const response = yield call(getXConnectData);
+    const response = yield call(getXConnectData, deviceId.payload);
     yield put(getXConnectConfigSuccess(response));
   } catch (error) {
     yield put(getXConnectConfigFail(error));

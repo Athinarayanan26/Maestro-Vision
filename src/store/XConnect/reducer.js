@@ -23,6 +23,7 @@ import {
 
 const INIT_STATE = {
   mapDataList: [],
+  coOrdinateDataSet: [],
   addMapData: [],
   getRule_red: [],
   getOneRule_red: [],
@@ -35,9 +36,10 @@ const XConnect_Reducer = (state = INIT_STATE, action) => {
   switch (action.type) {
     // Get interface
     case GET_INTERFACE_CONFIG_DATA_SUCCESS:
+      console.log(action);
       return {
         ...state,
-        mapDataList: action.payload,
+        coOrdinateDataSet: action.payload,
       };
 
     case GET_INTERFACE_CONFIG_DATA_FAIL:
