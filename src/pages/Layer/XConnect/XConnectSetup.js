@@ -16,7 +16,7 @@ import {
   getInterfaceConfigData,
   setInterfaceConfigData,
   setXConnectConfigData,
-  deleteXConnectConfigData
+  deleteXConnectConfigData,
 } from "../../../store/XConnect/action";
 import { getInterfaceData } from "../../../store/Interfaces/action";
 
@@ -46,8 +46,7 @@ import CustomFilterNode from "../XConnect/Custom_Filter_Node";
 import ParentChildGroupNode from "../XConnect/ParentNode";
 import InterfaceJson from "../XConnect/interfaces.json";
 
-
-import { toast } from 'react-toastify';
+import { toast } from "react-toastify";
 
 const nodeTypes = {
   customInterfaceNode: CustomInterfaceNode,
@@ -119,12 +118,19 @@ const DeviceManagentSetupFlow = (props) => {
         if (node.id === params.target) {
           sourceNode = node;
         }
-        if (node.id.includes(params.source)) {
-          node.data.mappedPorts.to = sourceNode.name;
+        if (node.id === params.source) {
+          if (params.sourceHandle === "b") {
+            node.data.mappedPorts.to = sourceNode.name;
+          } else {
+            node.data.mappedPorts.backup2 = sourceNode.name;
+          }
+          node.data.deviceId = sourceNode.data.deviceId;
           setPorts((current) => [...current, node]);
           if (
-            node.data.mappedPorts.from != "" &&
-            node.data.mappedPorts.to != ""
+            (node.data.mappedPorts.from != "" ||
+              node.data.mappedPorts.backup1 != "") &&
+            (node.data.mappedPorts.to != "" ||
+              node.data.mappedPorts.backup2 != "")
           )
             setModalProps({ section: "xConnect" });
           setShowModal(true);
@@ -136,8 +142,12 @@ const DeviceManagentSetupFlow = (props) => {
         if (node.id === params.source) {
           sourceNode = node;
         }
-        if (node.id.includes(params.target)) {
-          node.data.mappedPorts.from = sourceNode.name;
+        if (node.id === params.target) {
+          if (params.targetHandle === "b") {
+            node.data.mappedPorts.from = sourceNode.name;
+          } else {
+            node.data.mappedPorts.backup1 = sourceNode.name;
+          }
           node.data.deviceId = sourceNode.data.deviceId;
           setPorts((current) => [...current, node]);
         }
@@ -213,11 +223,11 @@ const DeviceManagentSetupFlow = (props) => {
     connectingNodeId.current = node.id;
     if (
       node.id.startsWith("f") &&
-     ( node.data.mappedPorts.from.length > 0 &&
-      node.data.mappedPorts.to.length > 0)
+      node.data.mappedPorts.from.length > 0 &&
+      node.data.mappedPorts.to.length > 0
     )
       setModalProps({ section: "xConnect" });
-      setMapData({name:node.data.mapName, revertion: node.data.mapRevertion})
+    setMapData({ name: node.data.mapName, revertion: node.data.mapRevertion });
     setShowModal(true);
   });
   const onEdgeContextMenu = useCallback((event, edge) => {
@@ -241,29 +251,64 @@ const DeviceManagentSetupFlow = (props) => {
   });
 
   const handleClick = (n) => {
-    let formData = {
+    let deleteMapFormData = {
       deviceId: "",
       connectionName: "",
     };
-    let filterNode;
     if (deletingEdgeId.current.source.startsWith("E")) {
-      filterNode = nodes.find(
-        (node) => node.id === deletingEdgeId.current.target
-      );
-      formData.deviceId = filterNode.data.deviceId;
-      formData.connectionName = filterNode.data.mapName;
+      console.log("Starts with E");
+      setNodes((nds) => {
+        return nds.find((node) => {
+          if (node.id === deletingEdgeId.current.target) {
+            console.log(node);
+            deletingEdgeId.current.targetHandle === "b"
+              ? (node.data.mappedPorts.from = "")
+              : (node.data.mappedPorts.backup1 = "");
+            deleteMapFormData.deviceId = node.data.deviceId;
+            deleteMapFormData.connectionName = node.data.mapName;
+            let formData = {
+              deviceId: node.data.deviceId,
+              connectionName: node.data.mapName,
+              port1: node.data?.mappedPorts?.from,
+              port2: node.data?.mappedPorts?.to,
+              backup1: node.data?.mappedPorts?.backup1,
+              backup2: node.data?.mappedPorts?.backup2,
+              mode: node.data.mapRevertion,
+            };
+            console.log(formData);
+            dispatch(setXConnectConfigData(formData));
+          }
+        });
+      });
     } else {
-      filterNode = nodes.find(
-        (node) => node.id === deletingEdgeId.current.source
-      );
-      formData.deviceId = filterNode.data.deviceId;
-      formData.connectionName = filterNode.data.mapName;
+      console.log("Starts with F");
+      setNodes((nds) => {
+        return nds.find((node) => {
+          if (node.id === deletingEdgeId.current.source) {
+            console.log(node);
+            deletingEdgeId.current.sourceHandle === "b"
+              ? (node.data.mappedPorts.to = "")
+              : (node.data.mappedPorts.backup2 = "");
+            deleteMapFormData.deviceId = node.data.deviceId;
+            deleteMapFormData.connectionName = node.data.mapName;
+            let formData = {
+              deviceId: node.data.deviceId,
+              connectionName: node.data.mapName,
+              port1: node.data?.mappedPorts?.from,
+              port2: node.data?.mappedPorts?.to,
+              backup1: node.data?.mappedPorts?.backup1,
+              backup2: node.data?.mappedPorts?.backup2,
+              mode: node.data.mapRevertion,
+            };
+            console.log(formData);
+            dispatch(setXConnectConfigData(formData));
+          }
+          return node;
+        });
+      });
     }
-    console.log(formData);
-    dispatch(deleteXConnectConfigData(formData));
+    dispatch(deleteXConnectConfigData(deleteMapFormData));
     setContext(false);
-    // setgroupOperation(n[0]);
-    // setPortGroup(true);
     setEdges((eds) => eds.filter((e) => e.id !== selectingEdgeId.current));
   };
 
@@ -475,12 +520,14 @@ const DeviceManagentSetupFlow = (props) => {
           connectionName: node.data.mapName,
           port1: node.data.mappedPorts.from,
           port2: node.data.mappedPorts.to,
-          backup1: "",
-          backup2: "",
+          backup1: node.data?.mappedPorts?.backup1,
+          backup2: node.data?.mappedPorts?.backup2,
           mode: node.data.mapRevertion,
         };
         console.log(formData);
-        dispatch(setXConnectConfigData(formData));
+        if (formData.deviceId != "" && formData.connectionName != "" && formData.port1 != "" && formData.port2 != "") {
+          dispatch(setXConnectConfigData(formData));
+        }
         setShowModal(false);
       }
     });
@@ -525,6 +572,53 @@ const DeviceManagentSetupFlow = (props) => {
 
   const onEdgeUpdate = useCallback((oldEdge, newConnection) => {
     console.log(oldEdge, newConnection);
+    if (newConnection.source.startsWith("E")) {
+      setNodes(
+        (nds) => {
+          return nds.map((n) => {
+            if (n.id === newConnection.target) {
+              if (
+                oldEdge.targetHandle === "a" &&
+                newConnection.targetHandle === "b"
+              ) {
+                // backup to primary
+                n.data.mappedPorts.from = n.data.mappedPorts.backup1;
+                n.data.mappedPorts.backup1 = "";
+              } else {
+                // primary to backup
+                n.data.mappedPorts.backup1 = n.data.mappedPorts.from;
+                n.data.mappedPorts.from = "";
+              }
+            }
+            return n;
+          });
+        },
+        [setNodes]
+      );
+    } else {
+      setNodes(
+        (nds) => {
+          return nds.map((n) => {
+            if (n.id === newConnection.source) {
+              if (
+                oldEdge.sourceHandle === "a" &&
+                newConnection.sourceHandle === "b"
+              ) {
+                // backup to primary
+                n.data.mappedPorts.to = n.data.mappedPorts.backup2;
+                n.data.mappedPorts.backup2 = "";
+              } else {
+                // primary to backup
+                n.data.mappedPorts.backup2 = n.data.mappedPorts.to;
+                n.data.mappedPorts.to = "";
+              }
+            }
+            return n;
+          });
+        },
+        [setNodes]
+      );
+    }
     return setEdges((els) => updateEdge(oldEdge, newConnection, els));
   }, []);
 

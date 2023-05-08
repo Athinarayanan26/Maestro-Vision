@@ -33,8 +33,8 @@ export default function FilterPopup({
     id: null,
   });
   const [mapXConnect, setMapXConnect] = useState({
-    name: mapData.name,
-    revertion: mapData.revertion,
+    name: mapData?.name,
+    revertion: mapData?.revertion,
   });
  
   const [isReadOnly, setIsReadOnly] = useState(false);
