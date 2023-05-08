@@ -9,10 +9,10 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 
+@Edge("interface_edge")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@Edge("interface_edge")
 public class InterfaceEdgeEntity {
 
     @Id // db document field: _key

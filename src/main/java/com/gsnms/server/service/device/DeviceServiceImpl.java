@@ -204,7 +204,6 @@ public class DeviceServiceImpl implements DeviceService {
 
         NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createConnectRequest(deviceIfRequestDTO));
 
-        System.out.println(createConnectRequest(deviceIfRequestDTO));
         String response = getConfiguration(netConfRequestDTO).toString();
 
         Integer statusCode = response.contains("error") ? 400 : 200;
