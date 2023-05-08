@@ -4,6 +4,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -30,4 +32,10 @@ public class DeviceIfRequestDTO {
     private String osVersion;
 
     private String deviceId;
+
+    private String description;
+
+    private List<String> ipv4Address;
+
+    private List<String> ipv6Address;
 }

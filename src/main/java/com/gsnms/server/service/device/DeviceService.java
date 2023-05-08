@@ -26,4 +26,6 @@ public interface DeviceService {
     ResponseEntity<Object> getInterfaceByDeviceId(InterfaceListRequestDTO interfaceListRequestDTO);
 
     ResponseEntity<Object> setInterfaceByDevice(DeviceIfRequestDTO deviceIfRequestDTO);
+
+    ResponseEntity<Object> performNetconf(NetConfRequestDTO netConfRequestDTO);
 }

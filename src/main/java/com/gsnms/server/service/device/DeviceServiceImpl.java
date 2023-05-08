@@ -127,7 +127,7 @@ public class DeviceServiceImpl implements DeviceService {
 
         if (devicesEntityOptional.isPresent()) {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
-                deviceInterfaceResponseDTOList = (List<DeviceInterfaceResponseDTO>) devicesEntity.getInterfaces();
+            deviceInterfaceResponseDTOList = (List<DeviceInterfaceResponseDTO>) devicesEntity.getInterfaces();
         }
         return ResponseEntity.ok(deviceInterfaceResponseDTOList);
     }
@@ -202,13 +202,55 @@ public class DeviceServiceImpl implements DeviceService {
     public ResponseEntity<Object> setInterfaceByDevice(DeviceIfRequestDTO deviceIfRequestDTO) {
         DevicesEntity devicesEntity = deviceRepository.findByDeviceId(deviceIfRequestDTO.getDeviceId()).get();
 
-        NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createConnectRequest(deviceIfRequestDTO));
+        NetConfRequestDTO netConfRequestDTO = new NetConfRequestDTO();
+        NetConfRequestDTO netConfCommitRequest = new NetConfRequestDTO();
 
-        String response = getConfiguration(netConfRequestDTO).toString();
+        Boolean isOcnos = devicesEntity.getOsVersion().equalsIgnoreCase("ocnos");
+
+        if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone"))
+            netConfRequestDTO = createNetconfRequest(devicesEntity, createConnectRequestForGoldStone(deviceIfRequestDTO));
+        else if (isOcnos) {
+            netConfRequestDTO = createNetconfRequest(devicesEntity, createConnectRequestForOcnos(deviceIfRequestDTO));
+            netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
+        }
+
+        String response = getConfiguration(isOcnos ? netConfCommitRequest : netConfRequestDTO).toString();
 
         Integer statusCode = response.contains("error") ? 400 : 200;
 
         return ResponseEntity.ok(new BaseResponseDTO(response, statusCode));
+    }
+
+    @Override
+    public ResponseEntity<Object> performNetconf(NetConfRequestDTO netConfRequestDTO) {
+        return ResponseEntity.ok(getConfiguration(netConfRequestDTO).toString());
+    }
+
+    private String createConnectRequestForOcnos(DeviceIfRequestDTO deviceIfRequestDTO) {
+        String nameRequest = "<name>" + deviceIfRequestDTO.getName() + "</name>\n";
+        String configRequest = "<config>\n" + nameRequest, ipv4Request = "", ipv6Request = "";
+        if (deviceIfRequestDTO.getAdminStatus() != null) {
+            configRequest += "<admin-status>" + (deviceIfRequestDTO.getAdminStatus() ? "up" : "down") + "</admin-status>\n";
+        }
+        if (deviceIfRequestDTO.getDescription() != null) {
+            configRequest += "<description>" + deviceIfRequestDTO.getDescription() + "</description>\n </config>\n";
+        }
+//        if (deviceIfRequestDTO.getMtu() != null) {
+//            ethernetRequest += "<mtu>" + deviceIfRequestDTO.getMtu() + "</mtu>\n";
+//        }
+//        if (deviceIfRequestDTO.getFec() != null) {
+//            ethernetRequest += "<fec>" + deviceIfRequestDTO.getFec() + "</fec>\n";
+//        }
+//        if (deviceIfRequestDTO.getSpeed() != null) {
+//            ethernetRequest += "<speed>" + deviceIfRequestDTO.getSpeed() + "</speed>\n";
+//        }
+        if (deviceIfRequestDTO.getIpv4Address() != null) {
+            ipv4Request += "<ipv4 xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-if-ip\">\n <config>\n <primary-ip-addr>\n" + deviceIfRequestDTO.getIpv4Address().get(0) + "</primary-ip-addr>\n </config>\n </ipv4>\n";
+        }
+        if (deviceIfRequestDTO.getIpv6Address() != null) {
+            ipv6Request += "<ipv6 xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-if-ip\">\n <addresses>\n <config>\n <ipv6-address>\n" + deviceIfRequestDTO.getIpv6Address().get(0) + "</ipv6-address>\n </config>\n </addresses>\n </ipv6>\n";
+        }
+        return AppUtils.OCNOS_EDIT_RPC_PREFIX + "<interfaces xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-interface\">\n <interface>\n " + nameRequest + configRequest + ipv4Request + ipv6Request + "</interface>\n  </interfaces>" + AppUtils.EDIT_RPC_SUFFIX;
     }
 
     public StringBuilder getConfiguration(NetConfRequestDTO request) {
@@ -245,7 +287,7 @@ public class DeviceServiceImpl implements DeviceService {
         return sb.toString();
     }
 
-    private String createConnectRequest(DeviceIfRequestDTO deviceIfRequestDTO) {
+    private String createConnectRequestForGoldStone(DeviceIfRequestDTO deviceIfRequestDTO) {
         String nameRequest = "<name>" + deviceIfRequestDTO.getName() + "</name>\n";
         String configRequest = "<config>\n" + nameRequest, ethernetRequest = "";
         if (deviceIfRequestDTO.getAdminStatus() != null) {

@@ -57,4 +57,10 @@ public class DeviceController {
     public ResponseEntity<Object> setInterfaceByDevice(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return deviceService.setInterfaceByDevice(deviceIfRequestDTO);
     }
+
+    @PostMapping("/netconf")
+    public ResponseEntity<Object> performNetconf(@RequestBody NetConfRequestDTO netConfRequestDTO) {
+        return deviceService.performNetconf(netConfRequestDTO);
+    }
+
 }
