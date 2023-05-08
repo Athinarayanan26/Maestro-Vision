@@ -270,7 +270,7 @@ export const SET_X_CONNECT_INTERFACES_DATA = "http://localhost:8081/operation/co
 // X-Connect X-Connect List
 export const GET_X_CONNECT_DATA = "http://localhost:8081/operation/xconnect/deviceId"
 export const SET_X_CONNECT_DATA = "http://localhost:8081/operation/xconnect";
-export const DELETE_X_CONNECT_DATA = ""
+export const DELETE_X_CONNECT_DATA = "http://localhost:8081/operation/xconnect"
 
 
 

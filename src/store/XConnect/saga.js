@@ -92,9 +92,10 @@ function* createXConnectData({ payload: data }) {
   }
 }
 
-function* removeXConnectData() {
+function* removeXConnectData(removingEdgeInfo) {
   try {
-    const response = yield call(deleteXConnectData);
+    console.log(removingEdgeInfo);
+    const response = yield call(deleteXConnectData, removingEdgeInfo.payload);
     yield put(deleteXConnectConfigSuccess(response));
   } catch (error) {
     yield put(deleteXConnectConfigFail(error));

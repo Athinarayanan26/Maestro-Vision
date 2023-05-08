@@ -480,4 +480,4 @@ export const getXConnectInterfaceData = (deviceId) => api.create(url.GET_X_CONNE
 export const setXConnectInterfaceData = (interfaceData) => api.create(url.SET_X_CONNECT_INTERFACES_DATA, interfaceData)
 export const getXConnectData = (xConnectId) => api.get(url.GET_X_CONNECT_DATA,{xConnectId: xConnectId})
 export const setXConnectData = (xConnectData) => api.create(url.SET_X_CONNECT_DATA, xConnectData)
-export const deleteXConnectData = (xConnectId) => api.get(url.DELETE_X_CONNECT_DATA,{xConnectId: xConnectId})
+export const deleteXConnectData = (xConnectData) => api.delete(url.DELETE_X_CONNECT_DATA, { data: {deviceId: xConnectData.deviceId, connectionName: xConnectData.connectionName} })

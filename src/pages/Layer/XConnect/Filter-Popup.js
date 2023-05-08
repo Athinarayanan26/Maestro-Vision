@@ -23,18 +23,20 @@ export default function FilterPopup({
   sectionName,
   configuringMap,
   configuringRule,
+  mapData,
+  setMapData
 }) {
   const dispatch = useDispatch();
-
   const [key, setKey] = useState(sectionName);
   const [mapGeneral, setMapGeneral] = useState({
     name: "",
     id: null,
   });
   const [mapXConnect, setMapXConnect] = useState({
-    name: "",
-    revertion: false,
+    name: mapData.name,
+    revertion: mapData.revertion,
   });
+ 
   const [isReadOnly, setIsReadOnly] = useState(false);
 
   useEffect(() => {}, [dispatch]);
@@ -622,6 +624,7 @@ export default function FilterPopup({
                   onChange={(event) =>
                     onXConnectInput(event.target.value, "name")
                   }
+                  value={mapXConnect.name}
                   name="name"
                   placeholder="name@example.com"
                   size="sm"
@@ -636,7 +639,7 @@ export default function FilterPopup({
                   type="radio"
                   id="enable"
                   name="stats"
-                  value="true"
+                  value={Boolean(mapXConnect.revertion)}
                   onChange={(event) =>
                     onXConnectInput(event.target.value, "revertion")
                   }
@@ -646,7 +649,7 @@ export default function FilterPopup({
                   label="Non-Revertive"
                   type="radio"
                   name="stats"
-                  value="false"
+                  value={Boolean(mapXConnect.revertion)}
                   id="disable"
                   defaultChecked={statChecked}
                   onChange={(event) =>

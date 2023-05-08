@@ -16,6 +16,7 @@ import {
   getInterfaceConfigData,
   setInterfaceConfigData,
   setXConnectConfigData,
+  deleteXConnectConfigData
 } from "../../../store/XConnect/action";
 import { getInterfaceData } from "../../../store/Interfaces/action";
 
@@ -45,6 +46,9 @@ import CustomFilterNode from "../XConnect/Custom_Filter_Node";
 import ParentChildGroupNode from "../XConnect/ParentNode";
 import InterfaceJson from "../XConnect/interfaces.json";
 
+
+import { toast } from 'react-toastify';
+
 const nodeTypes = {
   customInterfaceNode: CustomInterfaceNode,
   customFilterNode: CustomFilterNode,
@@ -60,6 +64,7 @@ const DeviceManagentSetupFlow = (props) => {
   const connectedNodeId = useRef(null);
   const selectingEdgeId = useRef(null);
   const draggedNodeId = useRef(null);
+  const deletingEdgeId = useRef(null);
 
   const dispatch = useDispatch();
 
@@ -188,6 +193,7 @@ const DeviceManagentSetupFlow = (props) => {
 
   const [showModal, setShowModal] = useState(false);
   const [modalProps, setModalProps] = useState({ section: "" });
+  const [mapData, setMapData] = useState({ name: "", revertion: "" });
   const [portGroup, setPortGroup] = useState(false);
   const [context, setContext] = useState(false);
   const [xYPosistion, setXyPosistion] = React.useState({ x: 0, y: 0 });
@@ -207,15 +213,17 @@ const DeviceManagentSetupFlow = (props) => {
     connectingNodeId.current = node.id;
     if (
       node.id.startsWith("f") &&
-      node.data.mappedPorts.from != "" &&
-      node.data.mappedPorts.to != ""
+     ( node.data.mappedPorts.from.length > 0 &&
+      node.data.mappedPorts.to.length > 0)
     )
       setModalProps({ section: "xConnect" });
+      setMapData({name:node.data.mapName, revertion: node.data.mapRevertion})
     setShowModal(true);
   });
   const onEdgeContextMenu = useCallback((event, edge) => {
     selectingEdgeId.current = edge.id;
-    console.log(selectingEdgeId.current);
+    deletingEdgeId.current = edge;
+    console.log(edge, event);
     event.preventDefault();
     setContext(false);
     const positionChange = {
@@ -233,12 +241,30 @@ const DeviceManagentSetupFlow = (props) => {
   });
 
   const handleClick = (n) => {
-    console.log(selectingEdgeId.current);
-    console.log(n.target.textContent);
-    // setContext(false);
+    let formData = {
+      deviceId: "",
+      connectionName: "",
+    };
+    let filterNode;
+    if (deletingEdgeId.current.source.startsWith("E")) {
+      filterNode = nodes.find(
+        (node) => node.id === deletingEdgeId.current.target
+      );
+      formData.deviceId = filterNode.data.deviceId;
+      formData.connectionName = filterNode.data.mapName;
+    } else {
+      filterNode = nodes.find(
+        (node) => node.id === deletingEdgeId.current.source
+      );
+      formData.deviceId = filterNode.data.deviceId;
+      formData.connectionName = filterNode.data.mapName;
+    }
+    console.log(formData);
+    dispatch(deleteXConnectConfigData(formData));
+    setContext(false);
     // setgroupOperation(n[0]);
     // setPortGroup(true);
-    // setEdges((eds) => eds.filter((e) => e.id !== selectingEdgeId.current));
+    setEdges((eds) => eds.filter((e) => e.id !== selectingEdgeId.current));
   };
 
   const onSelectionContextMenu = (event, nodes) => {
@@ -687,6 +713,8 @@ const DeviceManagentSetupFlow = (props) => {
       <Modals
         showModal={showModal}
         setShowModal={setShowModal}
+        mapData={mapData}
+        setMapData={setMapData}
         modalProps={modalProps}
         setModalProps={setModalProps}
         configuringMap={configuringMap}

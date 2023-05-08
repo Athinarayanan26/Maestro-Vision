@@ -10,6 +10,8 @@ export function Modals({
   showModal,
   setShowModal,
   modalProps,
+  mapData,
+  setMapData,
   configuringMap,
   configuringRule,
 }) {
@@ -118,7 +120,7 @@ export function Modals({
                   <Modal.Title>{modalProps.section}</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
-                <FilterPopup sectionName={modalProps.section} configuringMap={(e) => configuringMap(e)}/>
+                <FilterPopup sectionName={modalProps.section} mapData={mapData} setMapData={setMapData} configuringMap={(e) => configuringMap(e)}/>
                 </Modal.Body>
               </Modal>
             );
