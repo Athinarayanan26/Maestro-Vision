@@ -137,6 +137,7 @@ const DeviceManagentSetupFlow = (props) => {
                 setModalProps({ section: "xConnect" });
               setShowModal(true);
             }
+            return node;
           });
         },
         [setNodes]
@@ -158,6 +159,7 @@ const DeviceManagentSetupFlow = (props) => {
               node.data.deviceId = sourceNode.data.deviceId;
               setPorts((current) => [...current, node]);
             }
+            return node
           });
         },
         [setNodes]
