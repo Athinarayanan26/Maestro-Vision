@@ -116,7 +116,7 @@ const DeviceManagentSetupFlow = (props) => {
       let sourceNode;
       setNodes(
         (nds) => {
-          return nds.map((n) => {
+          return nds.map((node) => {
             if (node.id === params.target) {
               sourceNode = node;
             }
@@ -145,7 +145,7 @@ const DeviceManagentSetupFlow = (props) => {
       let sourceNode;
       setNodes(
         (nds) => {
-          return nds.map((n) => {
+          return nds.map((node) => {
             if (node.id === params.source) {
               sourceNode = node;
             }
