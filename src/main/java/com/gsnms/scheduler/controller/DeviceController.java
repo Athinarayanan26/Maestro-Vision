@@ -1,7 +1,7 @@
 package com.gsnms.scheduler.controller;
 
 import com.gsnms.scheduler.dto.CronRequestDTO;
-import com.gsnms.scheduler.service.DeviceService;
+import com.gsnms.scheduler.service.SonicDeviceService;
 import com.gsnms.scheduler.service.JobScheduler;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -15,7 +15,7 @@ public class DeviceController {
     private JobScheduler jobScheduler;
 
     @Autowired
-    private DeviceService deviceService;
+    private SonicDeviceService deviceService;
 
     @PostMapping("/scheduleJob")
     public void scheduleJob(@RequestBody CronRequestDTO requestDTO) {

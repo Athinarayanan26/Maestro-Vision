@@ -19,7 +19,7 @@ public class JobScheduler {
     private DeviceRepository deviceRepository;
 
     @Autowired
-    private DeviceService deviceService;
+    private SonicDeviceService deviceService;
 
     @Autowired
     private OcnosDeviceService ocnosDeviceService;

@@ -14,6 +14,8 @@ public class DeviceInterfaceDTO {
     private String port_speed;
 
     private String operation_status;
+    
+    private String deviceId;
 
 }
 
