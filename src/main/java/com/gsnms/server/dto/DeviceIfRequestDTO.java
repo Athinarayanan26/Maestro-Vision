@@ -38,4 +38,28 @@ public class DeviceIfRequestDTO {
     private List<String> ipv4Address;
 
     private List<String> ipv6Address;
+
+    private String berPeriod;
+
+    private String ch1Frequency;
+
+    private String netifyLoopbackType;
+
+    private String modulationFormat;
+
+    private String outputPower;
+
+    private String prbsType;
+
+    private Boolean pulseShaping;
+
+    private Boolean txDisable;
+
+    private String txLaserFrequency;
+
+    private String signalRate;
+
+    private String fecType;
+
+    private String loopback;
 }

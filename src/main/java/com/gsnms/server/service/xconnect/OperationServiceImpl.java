@@ -34,22 +34,21 @@ public class OperationServiceImpl implements OperationService {
 
     @Override
     public ResponseEntity<BaseResponseDTO> setConnection(OperationRequestDTO operationRequestDTO) {
+        if (operationRequestDTO.getIsDeleted() != null && operationRequestDTO.getIsDeleted()) {
+            // create Xconnect data
+            createXconnectData(operationRequestDTO);
+            return ResponseEntity.ok(new BaseResponseDTO("xconnect record successfully", 200));
+        }
+
         DevicesEntity devicesEntity = deviceRepository.findByDeviceId(operationRequestDTO.getDeviceId()).get();
         devicesEntity.setDeviceId(devicesEntity.getDeviceId());
         devicesEntity.setUsername(devicesEntity.getUsername());
         devicesEntity.setPassword(devicesEntity.getPassword());
 
+        //create map record using netconf
         NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createConnectRequest(operationRequestDTO));
 
-        //create map record using netconf
         String response = getConfiguration(netConfRequestDTO).toString();
-
-        // create Xconnect data
-        createXconnectData(operationRequestDTO);
-//
-//        // create Xconnect coordinates
-//        createXconnectCoordinates(operationRequestDTO);
-
         Integer statusCode = response.contains("error") ? 400 : 200;
 
         return ResponseEntity.ok(new BaseResponseDTO(response, statusCode));

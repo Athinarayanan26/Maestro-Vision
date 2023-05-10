@@ -15,4 +15,6 @@ public class DeviceInterfaceResponseDTO {
 
     private String operation_status;
 
+    private String deviceId;
+
 }

@@ -289,7 +289,7 @@ public class DeviceServiceImpl implements DeviceService {
 
     private String createConnectRequestForGoldStone(DeviceIfRequestDTO deviceIfRequestDTO) {
         String nameRequest = "<name>" + deviceIfRequestDTO.getName() + "</name>\n";
-        String configRequest = "<config>\n" + nameRequest, ethernetRequest = "";
+        String configRequest = "<config>\n" + nameRequest, ethernetRequest = "", networkInterfaceRequest = "";
         if (deviceIfRequestDTO.getAdminStatus() != null) {
             configRequest += "<admin-status>" + (deviceIfRequestDTO.getAdminStatus() ? "UP" : "DOWN") + "</admin-status>\n </config>\n <ethernet>\n <config>";
         }
@@ -308,7 +308,34 @@ public class DeviceServiceImpl implements DeviceService {
         if (deviceIfRequestDTO.getAutoNegotiate() != null) {
             ethernetRequest += "</config>\n <auto-negotiate>\n <config>\n <enabled>" + deviceIfRequestDTO.getAutoNegotiate() + "</enabled>\n </config>\n </auto-negotiate>\n </ethernet>";
         }
-        return AppUtils.EDIT_RPC_PREFIX + "<interfaces xmlns=\"http://goldstone.net/yang/goldstone-interfaces\">\n <interface>\n " + nameRequest + configRequest + ethernetRequest + "</interface>\n  </interfaces>" + AppUtils.EDIT_RPC_SUFFIX;
+        if (deviceIfRequestDTO.getBerPeriod() != null) {
+            networkInterfaceRequest += "<network-interface>\n <config>\n <ber-period>\n" + deviceIfRequestDTO.getBerPeriod() + "</ber-period>\n";
+        }
+        if (deviceIfRequestDTO.getCh1Frequency() != null) {
+            networkInterfaceRequest += "<ch1-freq>\n" + deviceIfRequestDTO.getCh1Frequency() + "</ch1-freq>\n";
+        }
+        if (deviceIfRequestDTO.getNetifyLoopbackType() != null) {
+            networkInterfaceRequest += "<loopback-type>\n" + deviceIfRequestDTO.getNetifyLoopbackType() + "</loopback-type>\n";
+        }
+        if (deviceIfRequestDTO.getModulationFormat() != null) {
+            networkInterfaceRequest += "<modulation-format>\n" + deviceIfRequestDTO.getModulationFormat() + "</modulation-format>\n";
+        }
+        if (deviceIfRequestDTO.getOutputPower() != null) {
+            networkInterfaceRequest += "<output-power>\n" + deviceIfRequestDTO.getOutputPower() + "</output-power>\n";
+        }
+        if (deviceIfRequestDTO.getPrbsType() != null) {
+            networkInterfaceRequest += "<prbs-type>\n" + deviceIfRequestDTO.getPrbsType() + "</prbs-type>\n";
+        }
+        if (deviceIfRequestDTO.getPulseShaping() != null) {
+            networkInterfaceRequest += "<pulse-shaping-tx>\n" + deviceIfRequestDTO.getPulseShaping() + "</pulse-shaping-tx>\n";
+        }
+        if (deviceIfRequestDTO.getTxDisable() != null) {
+            networkInterfaceRequest += "<tx-dis>\n" + deviceIfRequestDTO.getTxDisable() + "</tx-dis>\n";
+        }
+        if (deviceIfRequestDTO.getTxLaserFrequency() != null) {
+            networkInterfaceRequest += "<tx-laser-freq>\n" + deviceIfRequestDTO.getTxLaserFrequency() + "</tx-laser-freq>\n </config>\n </network-interface>";
+        }
+        return AppUtils.EDIT_RPC_PREFIX + "<interfaces xmlns=\"http://goldstone.net/yang/goldstone-interfaces\">\n <interface>\n " + nameRequest + configRequest + ethernetRequest + networkInterfaceRequest + "</interface>\n  </interfaces>" + AppUtils.EDIT_RPC_SUFFIX;
     }
 
     private NetConfRequestDTO createNetconfRequest(DevicesEntity device, String cmdText) {

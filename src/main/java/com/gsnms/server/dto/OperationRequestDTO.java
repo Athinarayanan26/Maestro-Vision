@@ -22,4 +22,6 @@ public class OperationRequestDTO {
     private Object links;
 
     private Object nodes;
+
+    private Boolean isDeleted;
 }
