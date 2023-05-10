@@ -16,8 +16,13 @@ function GoldstoneinterfaceCofig(props) {
     });
     console.log("interfaceConfigDataSet",interfaceConfigDataSet)
 
-    const [requestBody, setRequestBody] = useState({
+    const interfaceDataSet = useSelector((state) => {
+        return state.Interface_reducer.interfaceData;
+      });
+      console.log("interfaceDataSet()()()()9", interfaceDataSet[0].deviceId)
 
+    const [requestBody, setRequestBody] = useState({
+        deviceId:interfaceDataSet[0].deviceId,
         adminStatus: false,
         mtu: '',
         fec: '',
