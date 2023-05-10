@@ -14,17 +14,19 @@ function GoldstoneinterfaceCofig(props) {
     const interfaceConfigDataSet = useSelector((state) => {
         return state.Interface_reducer.interfaceConfigData;
     });
-    console.log("interfaceConfigDataSet",interfaceConfigDataSet)
+    console.log("interfaceConfigDataSet", interfaceConfigDataSet)
 
     const interfaceDataSet = useSelector((state) => {
         return state.Interface_reducer.interfaceData;
-      });
-      console.log("interfaceDataSet()()()()9", interfaceDataSet[0].deviceId)
+    });
+ 
+
 
     const [requestBody, setRequestBody] = useState({
-        deviceId:interfaceDataSet[0].deviceId,
-        adminStatus: false,
-        mtu: '',
+        deviceId: interfaceDataSet[0].deviceId,
+        name:interfaceDataSet[0].name,
+        adminStatus: interfaceConfigDataSet?.adminStatus,
+        mtu: interfaceConfigDataSet?.mtu,
         fec: '',
         interfaceType: '',
         autoNegotiate: false,
@@ -45,8 +47,8 @@ function GoldstoneinterfaceCofig(props) {
     console.log("requestBody", requestBody)
 
 
-    
-   
+
+
 
 
     const handleSubmit = (event) => {
