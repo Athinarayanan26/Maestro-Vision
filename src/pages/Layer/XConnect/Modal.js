@@ -5,13 +5,12 @@ import Modal from "react-bootstrap/Modal";
 import { Tabs, Tab } from "react-bootstrap";
 import FilterPopup from "../XConnect/Filter-Popup";
 import MapRulesconfig from "./MapRulesconfig";
+import GoldstoneinterfaceCofig from "../../Routing/Interface/goldstoneinterfaceCofig.modal";
 
 export function Modals({
   showModal,
   setShowModal,
   modalProps,
-  mapData,
-  setMapData,
   configuringMap,
   configuringRule,
 }) {
@@ -44,24 +43,9 @@ export function Modals({
     <>
       {(() => {
         switch (modalProps.section) {
-          case "ocnos":
+          case "goldstone":
             return (
-              <Modal
-                show={showModal}
-                onHide={closeModal}
-                dialogClassName="modal-90w"
-                size="xl"
-                fullscreen="true"
-              >
-                <Modal.Header closeButton>
-                  <Modal.Title>GoldStone Device Configuration</Modal.Title>
-                </Modal.Header>
-                <Modal.Body>
-                  <Modal.Body>
-                    <FilterPopup sectionName={modalProps.section} configuringMap={(e) => configuringMap(e)}/>
-                  </Modal.Body>
-                </Modal.Body>
-              </Modal>
+                    <GoldstoneinterfaceCofig showModal={showModal} setShowModal={setShowModal}/>
             );
           case "sonic":
             return (
@@ -120,7 +104,7 @@ export function Modals({
                   <Modal.Title>{modalProps.section}</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
-                <FilterPopup sectionName={modalProps.section} mapData={mapData} setMapData={setMapData} configuringMap={(e) => configuringMap(e)}/>
+                  <FilterPopup sectionName={modalProps.section} configuringMap={(e) => configuringMap(e)} />
                 </Modal.Body>
               </Modal>
             );

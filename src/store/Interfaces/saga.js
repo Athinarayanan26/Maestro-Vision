@@ -3,13 +3,15 @@ import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
 import {
- GET_INTERFACE_DATA
+  GET_INTERFACE_DATA,
+  UPDATE_INTERFACE_CONFIG_DATA
 } from "./actionTypes";
 import {
-  getInterfaceDataSuccess, getInterfaceDataFail
+  getInterfaceDataSuccess, getInterfaceDataFail, updateInterfaceConfigDataSuccess, updateInterfaceConfigDataFail
 } from "./action";
 
-import { getInterfacesData } from "../../helpers/fakebackend_helper";
+
+import { getInterfacesData ,updateInteterfacesData } from "../../helpers/fakebackend_helper";
 
 // INTERFACES LIST
 
@@ -27,8 +29,23 @@ export function* watchInterfaceData() {
   yield takeEvery(GET_INTERFACE_DATA, fetchInterfaceDataById);
 }
 
+function* updateInterfaceConfigData(interfaceConfigData) {
+  try {
+    console.log("UPDATEINTERFACEDATA", interfaceConfigData);
+    const response = yield call(updateInteterfacesData, interfaceConfigData.payload);
+    yield put(updateInterfaceConfigDataSuccess(response));
+  } catch (error) {
+    yield put(updateInterfaceConfigDataFail(error));
+  }
+}
+
+export function* watchInterfaceConfigData() {
+  yield takeEvery(UPDATE_INTERFACE_CONFIG_DATA, updateInterfaceConfigData);
+}
+
 function* getInterfaceSaga() {
   yield all([fork(watchInterfaceData)]);
+  yield all([fork(watchInterfaceConfigData)]);
 }
 
 export default getInterfaceSaga;

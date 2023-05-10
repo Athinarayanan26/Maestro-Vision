@@ -1,10 +1,14 @@
 import {
   GET_INTERFACE_DATA_SUCCESS,
   GET_INTERFACE_DATA_FAIL,
+  UPDATE_INTERFACE_CONFIG_DATA_FAIL,
+  UPDATE_INTERFACE_CONFIG_DATA_SUCCESS
 } from "./actionTypes";
 
 const INIT_STATE = {
   interfaceData: [],
+  interfaceConfigData: {}
+
 };
 
 const Interface_reducer = (state = INIT_STATE, action) => {
@@ -19,9 +23,23 @@ const Interface_reducer = (state = INIT_STATE, action) => {
         ...state,
         error: action.payload,
       };
+    case UPDATE_INTERFACE_CONFIG_DATA_SUCCESS:
+      return {
+        ...state,
+        interfaceConfigData: action.payload,
+      };
+    case UPDATE_INTERFACE_CONFIG_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+
+
+
     default:
       return state;
   }
+
 };
 
 export default Interface_reducer;
