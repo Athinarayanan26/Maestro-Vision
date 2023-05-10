@@ -2,7 +2,10 @@ import {
   GET_INTERFACE_DATA_SUCCESS,
   GET_INTERFACE_DATA_FAIL,
   UPDATE_INTERFACE_CONFIG_DATA_FAIL,
-  UPDATE_INTERFACE_CONFIG_DATA_SUCCESS
+  UPDATE_INTERFACE_CONFIG_DATA_SUCCESS,
+  GET_INTERFACE_CONFIG_DATA_FAIL,
+  GET_INTERFACE_CONFIG_DATA_SUCCESS,
+  
 } from "./actionTypes";
 
 const INIT_STATE = {
@@ -33,6 +36,16 @@ const Interface_reducer = (state = INIT_STATE, action) => {
         ...state,
         error: action.payload,
       };
+      case GET_INTERFACE_CONFIG_DATA_SUCCESS:
+        return {
+          ...state,
+          interfaceConfigData: action.payload,
+        };
+      case GET_INTERFACE_CONFIG_DATA_FAIL:
+        return {
+          ...state,
+          error: action.payload,
+        };
 
 
 

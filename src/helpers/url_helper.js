@@ -268,6 +268,7 @@ export const GET_DEVICES_DATA = "http://localhost:8081/device"
 // Interfaces List
 export const GET_INTERFACES_DATA = "http://localhost:8081/device/id"
 export const UPDATE_INTERFACES_DATA = `${ENVIRONMENT_URL}/device/interfaces/update`;
+export const GET_INTERFACE_DATA = `${ENVIRONMENT_URL}/device/interfaces`;
 
 
 // X-Connect Interfaces List

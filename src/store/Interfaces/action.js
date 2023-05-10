@@ -4,7 +4,10 @@ import {
   GET_INTERFACE_DATA,
   UPDATE_INTERFACE_CONFIG_DATA,
   UPDATE_INTERFACE_CONFIG_DATA_FAIL,
-  UPDATE_INTERFACE_CONFIG_DATA_SUCCESS
+  UPDATE_INTERFACE_CONFIG_DATA_SUCCESS,
+  GET_INTERFACE_CONFIG_DATA,
+  GET_INTERFACE_CONFIG_DATA_SUCCESS,
+  GET_INTERFACE_CONFIG_DATA_FAIL
 } from './actionTypes'
 
 export const getInterfaceDataSuccess = data => ({
@@ -31,5 +34,18 @@ export const updateInterfaceConfigDataFail = error => ({
 })
 export const updateInterfaceConfigData = (interfaceConfigData) =>({
   type: UPDATE_INTERFACE_CONFIG_DATA,
+  payload: interfaceConfigData
+})
+
+export const getInterfaceConfigDataSuccess = data => ({
+  type:GET_INTERFACE_CONFIG_DATA_SUCCESS,
+  payload:data,
+})
+export const getInterfaceConfigDataFail = error => ({
+  type:GET_INTERFACE_CONFIG_DATA_FAIL,
+  payload:error,
+})
+export const getInterfaceConfigDatas = (interfaceConfigData) =>({
+  type: GET_INTERFACE_CONFIG_DATA,
   payload: interfaceConfigData
 })

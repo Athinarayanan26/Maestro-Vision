@@ -4,14 +4,15 @@ import "react-toastify/dist/ReactToastify.css";
 
 import {
   GET_INTERFACE_DATA,
-  UPDATE_INTERFACE_CONFIG_DATA
+  UPDATE_INTERFACE_CONFIG_DATA,
+  GET_INTERFACE_CONFIG_DATA
 } from "./actionTypes";
 import {
-  getInterfaceDataSuccess, getInterfaceDataFail, updateInterfaceConfigDataSuccess, updateInterfaceConfigDataFail
+  getInterfaceDataSuccess, getInterfaceDataFail, updateInterfaceConfigDataSuccess, updateInterfaceConfigDataFail ,getInterfaceConfigDataFail,getInterfaceConfigDataSuccess
 } from "./action";
 
 
-import { getInterfacesData ,updateInteterfacesData } from "../../helpers/fakebackend_helper";
+import { getInterfacesData ,updateInteterfacesData, getInterfaceConfigData } from "../../helpers/fakebackend_helper";
 
 // INTERFACES LIST
 
@@ -43,9 +44,24 @@ export function* watchInterfaceConfigData() {
   yield takeEvery(UPDATE_INTERFACE_CONFIG_DATA, updateInterfaceConfigData);
 }
 
+function* getInterfaceConfigDatum(interfaceConfigData) {
+  try {
+    console.log("GETINTERFACECONFIGDATA", interfaceConfigData);
+    const response = yield call(getInterfaceConfigData, interfaceConfigData.payload);
+    yield put(getInterfaceConfigDataSuccess(response));
+  } catch (error) {
+    yield put(getInterfaceConfigDataFail(error));
+  }
+}
+
+export function* watchGetInterfaceConfigData() {
+  yield takeEvery(GET_INTERFACE_CONFIG_DATA, getInterfaceConfigDatum);
+}
+
 function* getInterfaceSaga() {
   yield all([fork(watchInterfaceData)]);
   yield all([fork(watchInterfaceConfigData)]);
+  yield all([fork(watchGetInterfaceConfigData)]);
 }
 
 export default getInterfaceSaga;

@@ -11,46 +11,45 @@ import { updateInterfaceConfigData } from "../../../store/Interfaces/action";
 function GoldstoneinterfaceCofig(props) {
     const dispatch = useDispatch();
 
+    const interfaceConfigDataSet = useSelector((state) => {
+        return state.Interface_reducer.interfaceConfigData;
+    });
+    console.log("interfaceConfigDataSet",interfaceConfigDataSet)
 
     const [requestBody, setRequestBody] = useState({
+
         adminStatus: false,
         mtu: '',
+        fec: '',
         interfaceType: '',
+        autoNegotiate: false,
         speed: '',
-        autoNegotiateSpeed: '',
-        channelNumber: '',
-        speed: ''
         // berPeriod: '',
         // chlFrequency: '',
         // netifyLoopbackType: '',
-        // moudulationFormat: '',
+        // modulationFormat: '',
         // outputPower: '',
         // prbsType: '',
         // pulseShaping: '',
         // txDisable: '',
         // txLaserFrequency: '',
-        // signalRatio: '',
+        // signalRate: '',
         // fecType: '',
-        // loopBack: ''
-
+        // 'loopback-type': ''
     });
     console.log("requestBody", requestBody)
 
 
+    
+   
+
+
     const handleSubmit = (event) => {
-        dispatch(updateInterfaceConfigData(requestBody  ));
+        dispatch(updateInterfaceConfigData(requestBody));
         closeModal();
     };
-    
-
-
-
-
-
 
     const closeModal = () => props.setShowModal(false);
-
-
 
 
     return (
@@ -67,7 +66,7 @@ function GoldstoneinterfaceCofig(props) {
                 </Modal.Header>
                 <Modal.Body>
                     <Modal.Body>
-                        <Formik initialValues={requestBody} >
+                        <Formik initialValues={requestBody} onSubmit={handleSubmit}>
                             {({ isSubmitting }) => (
                                 <Form>
                                     <Row className="d-flex justify-content-between">
@@ -157,12 +156,12 @@ function GoldstoneinterfaceCofig(props) {
                                                     <Field type="checkbox"
                                                         className="form-check-input"
                                                         id="autonegotiate"
-                                                        name="autonegotiate"
-                                                        checked={requestBody.autonegotiate}
+                                                        name="autoNegotiate"
+                                                        checked={requestBody.autoNegotiate}
                                                         onChange={(e) => {
                                                             setRequestBody({
                                                                 ...requestBody,
-                                                                autonegotiate: e.target.checked
+                                                                autoNegotiate: e.target.checked
                                                             });
                                                         }}
                                                     />
@@ -291,12 +290,12 @@ function GoldstoneinterfaceCofig(props) {
                                                         type="text"
                                                         className="form-control"
                                                         placeholder="Moudulation Format"
-                                                        name="moudulationFormat"
-                                                        value={requestBody.moudulationFormat}
+                                                        name="modulationFormat"
+                                                        value={requestBody.modulationFormat}
                                                         onChange={(e) => {
                                                             setRequestBody({
                                                                 ...requestBody,
-                                                                moudulationFormat: e.target.value
+                                                                modulationFormat: e.target.value
                                                             });
                                                         }}
                                                     />
@@ -409,12 +408,12 @@ function GoldstoneinterfaceCofig(props) {
                                                         type="text"
                                                         className="form-control"
                                                         placeholder="Signal Ratio"
-                                                        name="signalRatio"
-                                                        value={requestBody.signalRatio}
+                                                        name="signalRate"
+                                                        value={requestBody.signalRate}
                                                         onChange={(e) => {
                                                             setRequestBody({
                                                                 ...requestBody,
-                                                                signalRatio: e.target.value
+                                                                signalRate: e.target.value
                                                             });
                                                         }}
                                                     />
@@ -447,12 +446,12 @@ function GoldstoneinterfaceCofig(props) {
                                                         type="text"
                                                         className="form-control"
                                                         placeholder="Loopback"
-                                                        name="loopBack"
-                                                        value={requestBody.loopBack}
+                                                        name="loopback"
+                                                        value={requestBody.loopback}
                                                         onChange={(e) => {
                                                             setRequestBody({
                                                                 ...requestBody,
-                                                                loopBack: e.target.value
+                                                                'loopback-type': e.target.value
                                                             });
                                                         }}
 

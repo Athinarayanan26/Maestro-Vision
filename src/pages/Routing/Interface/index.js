@@ -3,7 +3,7 @@ import { Col, Container, Row, Card, CardBody } from "reactstrap";
 import Devices from "../../DeviceList/Devices";
 import BreadCrumb from "../../../Components/Common/BreadCrumb";
 import { useSelector, useDispatch } from "react-redux";
-import { getInterfaceData } from "../../../store/Interfaces/action";
+import { getInterfaceData, getInterfaceConfigDatas} from "../../../store/Interfaces/action";
 import { BsCheckCircle } from "react-icons/bs";
 import { CgArrowLongRightL } from "react-icons/cg";
 import { BsFillCaretUpSquareFill } from "react-icons/bs";
@@ -41,6 +41,7 @@ const Interface = (props) => {
   const interfaceDataSet = useSelector((state) => {
     return state.Interface_reducer.interfaceData;
   });
+  console.log("interfaceDataSet()()()()9", interfaceDataSet[0])
 
   useEffect(() => {
     setInterfaceData(interfaceDataSet);
@@ -99,6 +100,7 @@ const Interface = (props) => {
                   className="border border-dark rounded-3 d-flex align-items-center p-2"
                   style={{ minWidth: "10%", cursor: "pointer" }}
                   onClick={() => {
+                    dispatch(getInterfaceConfigDatas({deviceId: interfaceDataSet[0].deviceId, interfaceName: interfaceDataSet[0].name}))
                     setModalProps({ section: deviceInfo.osVersion });
                     setShowModal(true);
                   }}
