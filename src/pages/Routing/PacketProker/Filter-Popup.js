@@ -58,14 +58,14 @@ export default function FilterPopup({
 
   if (rulesList != undefined) {
     Object.keys(rulesList).map((key) => {
-      console.log(rulesList[key]);
+      //console.log(rulesList[key]);
       mapidconfig = rulesList[key];
       var insertArr = [];
       Object.keys(rulesList[key]).map((keys) => {
         if (keys == "rule_id") {
-          console.log(keys);
-          console.log(rulesList[keys]);
-          console.log(rulesList[key][keys]);
+          //console.log(keys);
+          ///console.log(rulesList[keys]);
+          //console.log(rulesList[key][keys]);
           insertArr.push(rulesList[key][keys]);
         } else if (keys == "action") {
           insertArr.push(rulesList[key][keys]);
@@ -78,12 +78,12 @@ export default function FilterPopup({
     });
   }
 
-  console.log(configFilter);
+  //console.log(configFilter);
 
   const [selected, setSelected] = useState(true);
   const [statChecked, setStatChecked] = useState(true);
   const [actionChecked, setActionChecked] = useState(true);
-  console.log(currentmapid != undefined ? currentmapid : null)
+  //console.log(currentmapid != undefined ? currentmapid : null)
   const [ruleForm, setRuleForm] = useState({
 	mapid:currentmapid,  
     ruleId: null,
@@ -103,7 +103,7 @@ export default function FilterPopup({
     dst_l4port: "",
     protocol: "",
     stats: "disabled",
-    match_all: "disable",
+    //match_all: "disable",
   });
   const [editRuleForm, setEditRuleForm] = useState({
     update_ruleId:
@@ -136,7 +136,7 @@ export default function FilterPopup({
   });
 
   const onFormSubmit = () => {
-    console.log(ruleForm);
+    //console.log(ruleForm);
   };
 
   const onInput = (value, id) => {
@@ -182,14 +182,14 @@ export default function FilterPopup({
   };
 
   const onEditRules = (id,editid) => {
-    console.log(editid);
+    //console.log(editid);
     dispatch(getOneRuleData(id, editid));
 
     setIsEdit(true);
   };
 
   useEffect(() => {
-    console.log(ruleForm);
+    //console.log(ruleForm);
     //dispatch(getRuleData(""))
   }, [ruleForm]);
 
@@ -302,7 +302,7 @@ export default function FilterPopup({
                           />
                         </FloatingLabel>
                       </Col>
-                      <Col md>
+                      {/* <Col md>
                         <div key="inline-radio" className="mb-3">
                           <span className="fw-bold">Match All : </span> &nbsp;
                           <Form.Check
@@ -331,7 +331,7 @@ export default function FilterPopup({
                             }}
                           />
                         </div>
-                      </Col>
+                      </Col> */}
 
                       <Col>
                         <div key="inline-radio" className="mb-3">
@@ -1037,7 +1037,7 @@ export default function FilterPopup({
                                   <button
                                     className="btn btn-sm btn-danger remove-item-btn"
                                     onClick={() =>
-                                      deleteRule(row._cells[0].data)
+                                      deleteRule(currentmapid,row._cells[0].data)
                                     }
                                     data-bs-toggle="modal"
                                     data-bs-target="#deleteRecordModal"

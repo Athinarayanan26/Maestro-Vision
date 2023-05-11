@@ -52,10 +52,12 @@ const UserManagement = (props) => {
 
     const userEdit = (userId) => {
         dispatch(getUserDataById(parseInt(userId)));
+        dispatch(getUserData())
         setmodal_edit(!modal_edit);
     };
+
     const deleteUser = (userId) => {
-        //console.log(parseInt(userId))
+        console.log(usersDataList)
         dispatch(deleteUserData(parseInt(userId)))
         dispatch(getUserData())
     };
@@ -252,7 +254,6 @@ const UserManagement = (props) => {
                                                         <td className="name" key={user}>{user.username}</td>
                                                         <td className="email" key={user}>{user.email}</td>
                                                         <td className="phone" key={user}>{user.phoneNumber}</td>
-                                                        
                                                         <td className="role"><span className="badge badge-soft-success text-uppercase" key={user}>{user.roles}</span></td>
                                                         <td>
                                                             <div className="d-flex gap-2">
@@ -269,6 +270,7 @@ const UserManagement = (props) => {
                                                                         className="btn btn-sm btn-danger remove-item-btn"
                                                                         data-bs-toggle="modal"
                                                                         data-bs-target="#deleteRecordModal"
+                                            
                                                                     >
                                                                         Remove
                                                                     </button>

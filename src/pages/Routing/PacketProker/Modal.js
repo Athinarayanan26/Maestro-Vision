@@ -15,7 +15,7 @@ export function Modals({
   deleteRule,
   editRule,
 }) {
-  console.log(showModal);
+  //console.log(showModal);
   const modalRef = useRef();
 
   const closeModal = (e) => {
@@ -23,12 +23,12 @@ export function Modals({
     setShowModal(false);
     // }
   };
-console.log("inside modal:" + defaultMapId)
+//console.log("inside modal:" + defaultMapId)
   const keyPress = useCallback(
     (e) => {
       if (e.key === "Escape" && showModal) {
         setShowModal(false);
-        console.log("I pressed");
+        //console.log("I pressed");
       }
     },
     [setShowModal, showModal]
@@ -67,7 +67,7 @@ console.log("inside modal:" + defaultMapId)
                 <FilterPopup
                   sectionName={"filterCriteria"}
                   configuringRule={(e) => configuringRule(e)}
-                  deleteRule={(ruleid) => deleteRule(ruleid)}
+                  deleteRule={(delmapid,ruleid) => deleteRule(delmapid,ruleid)}
                   editRule={(e) => editRule(e)}				  
                   currentmapid = {defaultMapId}
                 />
