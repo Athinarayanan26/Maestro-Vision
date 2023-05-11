@@ -18,7 +18,8 @@ import {
   Input,
 } from "reactstrap";
 import { AiTwotoneStar } from "react-icons/ai";
-import * as Yup from 'yup';
+import * as Yup from "yup";
+import { useFormik } from "formik";
 
 import BreadCrumb from "../../Components/Common/BreadCrumb";
 import SimpleBar from "simplebar-react";
@@ -34,19 +35,11 @@ import avatar3 from "../../assets/images/users/avatar-3.jpg";
 import avatar4 from "../../assets/images/users/avatar-4.jpg";
 import avatar5 from "../../assets/images/users/avatar-5.jpg";
 
-
-function validateIpAddress(value) {
-  let error;
-  if (value === '') {
-    error = 'Ip Address field is mandatory';
-  }
-  return error;
-}
-
 const InventoryManagementList = () => {
   const [modal_list, setmodal_list] = useState(false);
   const [deviceType, setDeviceType] = useState("S");
   const [deviceList, setDeviceList] = useState([]);
+  const [checkedDevices, setCheckedDevices] = useState([]);
 
   const tog_list = () => {
     setmodal_list(!modal_list);
@@ -56,6 +49,27 @@ const InventoryManagementList = () => {
   const tog_delete = () => {
     setmodal_delete(!modal_delete);
   };
+
+  const deviceManagementForm = useFormik({
+    // enableReinitialize : use this flag when initial values needs to be changed
+    enableReinitialize: true,
+
+    initialValues: {
+      ipAddress: '',
+      startIpAddress: '',
+      endIpAddress: '',
+      username: '',
+      password: '',
+      endIpAddress: '',
+    },
+    validationSchema: Yup.object({
+      ipAddress: Yup.string().required("Please Enter IP Address"),
+    }),
+    onSubmit: (values) => {
+      console.log(values);
+      // dispatch(userForgetPassword(values, props.history));
+    }
+  });
 
   const handleChange = (event) => {
     setDeviceType(event.target.value);
@@ -100,6 +114,10 @@ const InventoryManagementList = () => {
   useEffect(() => {
     fetchDevices();
   }, []);
+
+  const deleteDevicesById = () => {
+    console.log(checkedDevices);
+  };
 
   return (
     <React.Fragment>
@@ -194,7 +212,20 @@ const InventoryManagementList = () => {
                                 className="form-check-input"
                                 type="checkbox"
                                 name="chk_child"
-                                value="option"
+                                value={item.deviceId}
+                                onChange={(event) => {
+                                  setCheckedDevices((dvs) => {
+                                    console.log(
+                                      dvs.includes(event.target.value)
+                                    );
+                                    return  dvs.includes(event.target.value)
+                                      ? dvs.filter((device) => {
+                                          return device !== event.target.value;
+                                        })
+                                      : [...checkedDevices, event.target.value];
+                                  });
+                                  deleteDevicesById();
+                                }}
                               />
                             </div>
                           </th>
@@ -284,6 +315,11 @@ const InventoryManagementList = () => {
         <form
           className="tablelist-form"
           onSubmit={(event) => handleSubmit(event)}
+          // onSubmit={(e) => {
+          //   e.preventDefault()
+          //   deviceManagementForm.handleSubmit()
+          // return false;
+          // }}
         >
           <ModalBody>
             <div className="mb-3">
@@ -319,6 +355,7 @@ const InventoryManagementList = () => {
                 <input
                   type="text"
                   id="ip-address-field"
+                  name="ipAddress"
                   className="form-control"
                   placeholder="Enter IP Address"
                 />
@@ -364,7 +401,7 @@ const InventoryManagementList = () => {
             )}
             <FormGroup>
               <Label htmlFor="username">Username</Label>
-              <Input id="username" placeholder="username" type="text" />
+              <Input id="username" name="username" placeholder="username" type="text" />
             </FormGroup>
             <FormGroup>
               <Label htmlFor="password">Password</Label>
