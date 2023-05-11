@@ -671,7 +671,7 @@ export default function FilterPopup({
           </Row>
         </>
       );
-    case "ocnos":
+    case "goldstone":
       return (
         <>
           <Row className="d-flex justify-content-between">
@@ -862,7 +862,7 @@ export default function FilterPopup({
           </Row>
         </>
       );
-    case "sonic":
+    case "ocnos":
       return (
         <>
           <Row className="d-flex justify-content-between">

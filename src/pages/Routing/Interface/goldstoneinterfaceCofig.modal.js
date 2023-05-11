@@ -1,5 +1,15 @@
+/**
+@CreatedBy        : Vasanth V
+@CreatedTime      : May 8 2023
+@ModifiedBy       : Vasanth V
+@ModifiedTime     : May 11 2023
+@Description      : This file contain Goldstone config form 
+**/
+
+
+import { speedOptions, interfaceTypeOptions, portSpeedOptions, FecMode } from "./interfaceCommonConfigData";
 import { updateInterfaceConfigData } from "../../../store/Interfaces/action";
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { Form, Row, Col } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
@@ -8,12 +18,14 @@ import { Formik, Field } from 'formik';
 
 
 function GoldstoneinterfaceCofig(props) {
-    
+
     const dispatch = useDispatch();
+
 
     const interfaceConfigDataSet = useSelector((state) => {
         return state.Interface_reducer.interfaceConfigData;
     });
+
 
     const [requestBody, setRequestBody] = useState({
         deviceId: '',
@@ -24,6 +36,8 @@ function GoldstoneinterfaceCofig(props) {
         interfaceType: '',
         autoNegotiate: false,
         speed: '',
+        numchannel: '',
+        channelspeed: '',
         // berPeriod: '',
         // chlFrequency: '',
         // netifyLoopbackType: '',
@@ -38,9 +52,12 @@ function GoldstoneinterfaceCofig(props) {
         // 'loopback-type': ''
     });
 
+
     useEffect(() => {
         if (interfaceConfigDataSet) {
+
             setRequestBody(prevState => ({
+
                 ...prevState,
                 deviceId: props?.goldstonemodalProps?.deviceId,
                 name: props?.goldstonemodalProps?.name,
@@ -49,7 +66,8 @@ function GoldstoneinterfaceCofig(props) {
                 fec: interfaceConfigDataSet.fec,
                 interfaceType: interfaceConfigDataSet.interfaceType,
                 autoNegotiate: interfaceConfigDataSet.autoNegotiate,
-                speed: interfaceConfigDataSet.speed
+                speed: interfaceConfigDataSet.speed,
+
             }));
         }
     }, [interfaceConfigDataSet]);
@@ -77,7 +95,7 @@ function GoldstoneinterfaceCofig(props) {
                 <Modal.Body>
                     <Modal.Body>
                         <Formik initialValues={requestBody} onSubmit={handleSubmit}>
-                            {({ isSubmitting }) => (
+                            {({ }) => (
                                 <Form>
                                     <Row className="d-flex justify-content-between">
                                         <Col>
@@ -115,18 +133,15 @@ function GoldstoneinterfaceCofig(props) {
                                                             mtu: e.target.value
                                                         });
                                                     }}
-
-
                                                 />
                                             </div>
                                             <div className="mb-3">
-                                                <label htmlFor="fecMode" className="form-label">FEC Mode (in capital):</label>
+                                                <label htmlFor="fecMode" className="form-label">FEC Mode:</label>
                                                 <Field
-                                                    type="text"
-                                                    className="form-control"
+                                                    as="select"
+                                                    className="form-select"
                                                     id="fecMode"
                                                     name="fec"
-                                                    placeholder="FEC Mode (in capital)"
                                                     value={requestBody.fec}
                                                     onChange={(e) => {
                                                         setRequestBody({
@@ -134,18 +149,21 @@ function GoldstoneinterfaceCofig(props) {
                                                             fec: e.target.value
                                                         });
                                                     }}
-
-
-                                                />
+                                                >
+                                                    {FecMode.map((option) => (
+                                                        <option key={option.value} value={option.value}>
+                                                            {option.label}
+                                                        </option>
+                                                    ))}
+                                                </Field>
                                             </div>
                                             <div className="mb-3">
                                                 <label htmlFor="interfaceType" className="form-label">Interface Type:</label>
                                                 <Field
-                                                    type="text"
-                                                    className="form-control"
-                                                    id="interfaceType"
+                                                    as="select"
+                                                    className="form-select"
+                                                    id="interfaceType-type"
                                                     name="interfaceType"
-                                                    placeholder="Interface Type"
                                                     value={requestBody.interfaceType}
                                                     onChange={(e) => {
                                                         setRequestBody({
@@ -153,9 +171,13 @@ function GoldstoneinterfaceCofig(props) {
                                                             interfaceType: e.target.value
                                                         });
                                                     }}
-
-
-                                                />
+                                                >
+                                                    {interfaceTypeOptions.map((option) => (
+                                                        <option key={option.value} value={option.value}>
+                                                            {option.label}
+                                                        </option>
+                                                    ))}
+                                                </Field>
                                             </div>
                                         </Col>
                                         <Col>
@@ -180,12 +202,11 @@ function GoldstoneinterfaceCofig(props) {
 
                                             <div className="mb-3">
 
-                                                <label htmlFor="autonegotiatespeed" className="form-label">Auto Negotiate Speed:</label>
+                                                <label htmlFor="autonegotiatespeed" className="form-label">Speed:</label>
                                                 <Field
-                                                    type="text"
-                                                    className="form-control"
-                                                    id="autonegotiatespeed"
-                                                    placeholder="Auto Negotiate Speed"
+                                                    as="select"
+                                                    className="form-select"
+                                                    id="speed"
                                                     name="autoNegotiateSpeed"
                                                     value={requestBody.autoNegotiateSpeed}
                                                     onChange={(e) => {
@@ -194,26 +215,41 @@ function GoldstoneinterfaceCofig(props) {
                                                             autoNegotiateSpeed: e.target.value
                                                         });
                                                     }}
-                                                />
+                                                >
+                                                    {speedOptions.map((option) => (
+                                                        <option key={option.value} value={option.value}>
+                                                            {option.label}
+                                                        </option>
+                                                    ))}
+                                                </Field>
                                             </div>
                                             <div className="mb-3" >
-                                                <label htmlFor="channalnumber" className="form-label">Channel Number:</label>
+                                                <label htmlFor="channalnumber" className="form-label">Port breakout:</label>
                                                 <Field
-                                                    type="text"
-                                                    className="form-control"
-                                                    id="channelnumber"
-                                                    placeholder="Channel Number"
-                                                    name="channelNumber"
-                                                    value={requestBody.channelNumber}
+                                                    as="select"
+                                                    className="form-select"
+                                                    id="portSpeed"
+                                                    name="portbreakout"
+                                                    value={`${requestBody.numchannel}X${requestBody.channelspeed}`}
                                                     onChange={(e) => {
+                                                        const selectedValue = e.target.value;
+                                                        const [numChannels, channelspeed] = selectedValue.split("X");
                                                         setRequestBody({
                                                             ...requestBody,
-                                                            channelNumber: e.target.value
+                                                            numchannel: numChannels,
+                                                            channelspeed: channelspeed
                                                         });
                                                     }}
-                                                />
+                                                >
+                                                    {portSpeedOptions.map((option) => (
+                                                        <option key={option.value} value={option.value}>
+                                                            {option.label}
+                                                        </option>
+                                                    ))}
+                                                </Field>
+
                                             </div>
-                                            <div className="mb-3">
+                                            {/* <div className="mb-3">
                                                 <label htmlFor="speed" className="form-label">Speed:</label>
                                                 <Field
                                                     type="text"
@@ -230,7 +266,7 @@ function GoldstoneinterfaceCofig(props) {
                                                     }}
 
                                                 />
-                                            </div>
+                                            </div> */}
                                         </Col>
                                     </Row>
                                     <hr />
