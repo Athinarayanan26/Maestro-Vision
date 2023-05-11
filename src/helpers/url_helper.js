@@ -268,15 +268,10 @@ export const GET_X_CONNECT_DATA = "http://localhost:8081/operation/xconnect/devi
 export const SET_X_CONNECT_DATA = "http://localhost:8081/operation/xconnect";
 export const DELETE_X_CONNECT_DATA = "http://localhost:8081/operation/xconnect"
 
-
-
-
-
-
-
-
-
-
-
-
-
+// User 
+export const GET_USER_DATA = "/user";
+export const GET_USER_DATA_BY_ID = "/user";
+export const SET_USER_DATA = "/api/auth/signup"; // localhost:8081/api/auth/signup
+export const PUT_USER_DATA = "/user";
+export const DELETE_USER_DATA = "/user"
+export const ADD_USER_DATA = "/api/auth/signup";
