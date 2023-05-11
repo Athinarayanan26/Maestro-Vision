@@ -1,28 +1,23 @@
-import { Formik, Field } from 'formik';
-import Modal from "react-bootstrap/Modal";
-import React, { useState, useRef, useEffect } from "react";
-import { Form, Row, Col } from "react-bootstrap";
-import { useSelector, useDispatch } from "react-redux";
 import { updateInterfaceConfigData } from "../../../store/Interfaces/action";
-
+import React, { useState, useRef, useEffect } from "react";
+import { useSelector, useDispatch } from "react-redux";
+import { Form, Row, Col } from "react-bootstrap";
+import Modal from "react-bootstrap/Modal";
+import { Formik, Field } from 'formik';
 
 
 
 function GoldstoneinterfaceCofig(props) {
+    
     const dispatch = useDispatch();
-
 
     const interfaceConfigDataSet = useSelector((state) => {
         return state.Interface_reducer.interfaceConfigData;
     });
 
-    const interfaceDataSet = useSelector((state) => {
-        return state.Interface_reducer.interfaceData;
-    });
-
     const [requestBody, setRequestBody] = useState({
-        deviceId: interfaceDataSet[0].deviceId,
-        name: interfaceDataSet[0].name,
+        deviceId: '',
+        name: ' ',
         adminStatus: false,
         mtu: '',
         fec: '',
@@ -42,12 +37,13 @@ function GoldstoneinterfaceCofig(props) {
         // fecType: '',
         // 'loopback-type': ''
     });
-    console.log("requestBody", requestBody)
 
     useEffect(() => {
         if (interfaceConfigDataSet) {
             setRequestBody(prevState => ({
                 ...prevState,
+                deviceId: props?.goldstonemodalProps?.deviceId,
+                name: props?.goldstonemodalProps?.name,
                 adminStatus: interfaceConfigDataSet.adminStatus,
                 mtu: interfaceConfigDataSet.mtu,
                 fec: interfaceConfigDataSet.fec,

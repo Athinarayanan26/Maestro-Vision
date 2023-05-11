@@ -3,7 +3,7 @@ import { Col, Container, Row, Card, CardBody } from "reactstrap";
 import Devices from "../../DeviceList/Devices";
 import BreadCrumb from "../../../Components/Common/BreadCrumb";
 import { useSelector, useDispatch } from "react-redux";
-import { getInterfaceData, getInterfaceConfigDatas} from "../../../store/Interfaces/action";
+import { getInterfaceData, getInterfaceConfigDatas } from "../../../store/Interfaces/action";
 import { BsCheckCircle } from "react-icons/bs";
 import { CgArrowLongRightL } from "react-icons/cg";
 import { BsFillCaretUpSquareFill } from "react-icons/bs";
@@ -18,26 +18,29 @@ const Interface = (props) => {
 
   //redux data
   const interfaceDataSet = useSelector((state) => state.Interface_reducer.interfaceData);
-
-  const [rightColumn, setRightColumn] = useState(true);
-  const [interfaceData, setInterfaceData] = useState([]);
-  const [filterDevice, setFilterDevice] = useState("none");
+  
   const [showDeviceSelection, setShowDeviceSelection] = useState(true);
-  const [i, sI] = useState(false);
-  const [listViewShow, setListViewShow] = useState(true);
-  const [deviceInfo, setDeviceInfo] = useState({});
-  const [showModal, setShowModal] = useState(false);
+  const toggleRightColumn = () => { setRightColumn(!rightColumn); };
+  const [goldstonemodalProps, setGoldstoneModalProps] = useState()
   const [modalProps, setModalProps] = useState({ section: "" });
-  const toggleRightColumn = () => {setRightColumn(!rightColumn);};
+  const [filterDevice, setFilterDevice] = useState("none");
+  const [listViewShow, setListViewShow] = useState(true);
+  const [interfaceData, setInterfaceData] = useState([]);
+  const [rightColumn, setRightColumn] = useState(true);
+  const [showModal, setShowModal] = useState(false);
+  const [deviceInfo, setDeviceInfo] = useState({});
+  const [i, sI] = useState(false);
   const [initNodes, setInitNodes] = useState([]);
   const initEdges = [];
+
+
   const chosenDeviceInfo = (event, deviceInfo) => {
     setInterfaceData([]);
     setShowDeviceSelection(false);
     setDeviceInfo(deviceInfo);
     dispatch(getInterfaceData(deviceInfo.deviceId));
   };
-  
+
   useEffect(() => {
     setInterfaceData(interfaceDataSet);
   }, [interfaceDataSet]);
@@ -95,7 +98,8 @@ const Interface = (props) => {
                   className="border border-dark rounded-3 d-flex align-items-center p-2"
                   style={{ minWidth: "10%", cursor: "pointer" }}
                   onClick={() => {
-                    dispatch(getInterfaceConfigDatas({deviceId: interfaces.deviceId, interfaceName: interfaces.name}))
+                    dispatch(getInterfaceConfigDatas({ deviceId: interfaces.deviceId, interfaceName: interfaces.name }))
+                    setGoldstoneModalProps(interfaces)
                     setModalProps({ section: deviceInfo.osVersion });
                     setShowModal(true);
                   }}
@@ -122,7 +126,7 @@ const Interface = (props) => {
                   </div>
                   <div className="d-flex flex-column align-items-center flex-wrap">
                     <CgArrowLongRightL />
-                    {deviceInfo.osVersion === 'sonic' ? interfaces.port_speed.split('_')[1] : interfaces.port_speed} 
+                    {deviceInfo.osVersion === 'sonic' ? interfaces.port_speed.split('_')[1] : interfaces.port_speed}
                   </div>
                 </div>
               );
@@ -132,9 +136,9 @@ const Interface = (props) => {
             showModal={showModal}
             setShowModal={setShowModal}
             modalProps={modalProps}
-            setModalProps={setModalProps}
-            // configuringMap={configuringMap}
-            // configuringRule={configuringRule}
+            goldstonemodalProps={goldstonemodalProps}
+          // configuringMap={configuringMap}
+          // configuringRule={configuringRule}
           />
         </>
       ) : (

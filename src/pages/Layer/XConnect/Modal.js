@@ -13,8 +13,8 @@ export function Modals({
   modalProps,
   configuringMap,
   configuringRule,
-}) {
-  console.log(showModal, modalProps);
+  goldstonemodalProps}) {
+    
   const modalRef = useRef();
 
   const closeModal = (e) => {
@@ -45,7 +45,7 @@ export function Modals({
         switch (modalProps.section) {
           case "goldstone":
             return (
-                    <GoldstoneinterfaceCofig showModal={showModal} setShowModal={setShowModal}/>
+                    <GoldstoneinterfaceCofig showModal={showModal} setShowModal={setShowModal} goldstonemodalProps = {goldstonemodalProps}/>
             );
           case "sonic":
             return (
