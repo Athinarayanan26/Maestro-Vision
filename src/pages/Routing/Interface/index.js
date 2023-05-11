@@ -16,6 +16,9 @@ const Interface = (props) => {
   document.title = "PALC | Interface";
   const dispatch = useDispatch();
 
+  //redux data
+  const interfaceDataSet = useSelector((state) => state.Interface_reducer.interfaceData);
+
   const [rightColumn, setRightColumn] = useState(true);
   const [interfaceData, setInterfaceData] = useState([]);
   const [filterDevice, setFilterDevice] = useState("none");
@@ -25,10 +28,7 @@ const Interface = (props) => {
   const [deviceInfo, setDeviceInfo] = useState({});
   const [showModal, setShowModal] = useState(false);
   const [modalProps, setModalProps] = useState({ section: "" });
-  const toggleRightColumn = () => {
-    setRightColumn(!rightColumn);
-  };
-
+  const toggleRightColumn = () => {setRightColumn(!rightColumn);};
   const [initNodes, setInitNodes] = useState([]);
   const initEdges = [];
   const chosenDeviceInfo = (event, deviceInfo) => {
@@ -37,12 +37,7 @@ const Interface = (props) => {
     setDeviceInfo(deviceInfo);
     dispatch(getInterfaceData(deviceInfo.deviceId));
   };
-
-  const interfaceDataSet = useSelector((state) => {
-    return state.Interface_reducer.interfaceData;
-  });
-  console.log("interfaceDataSet()()()()9", interfaceDataSet[0])
-
+  
   useEffect(() => {
     setInterfaceData(interfaceDataSet);
   }, [interfaceDataSet]);
@@ -100,7 +95,7 @@ const Interface = (props) => {
                   className="border border-dark rounded-3 d-flex align-items-center p-2"
                   style={{ minWidth: "10%", cursor: "pointer" }}
                   onClick={() => {
-                    dispatch(getInterfaceConfigDatas({deviceId: interfaceDataSet[0].deviceId, interfaceName: interfaceDataSet[0].name}))
+                    dispatch(getInterfaceConfigDatas({deviceId: interfaces.deviceId, interfaceName: interfaces.name}))
                     setModalProps({ section: deviceInfo.osVersion });
                     setShowModal(true);
                   }}

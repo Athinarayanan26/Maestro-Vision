@@ -1,6 +1,6 @@
 import { Formik, Field } from 'formik';
 import Modal from "react-bootstrap/Modal";
-import React, { useState, useRef, } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { Form, Row, Col } from "react-bootstrap";
 import { useSelector, useDispatch } from "react-redux";
 import { updateInterfaceConfigData } from "../../../store/Interfaces/action";
@@ -11,22 +11,20 @@ import { updateInterfaceConfigData } from "../../../store/Interfaces/action";
 function GoldstoneinterfaceCofig(props) {
     const dispatch = useDispatch();
 
+
     const interfaceConfigDataSet = useSelector((state) => {
         return state.Interface_reducer.interfaceConfigData;
     });
-    console.log("interfaceConfigDataSet", interfaceConfigDataSet)
 
     const interfaceDataSet = useSelector((state) => {
         return state.Interface_reducer.interfaceData;
     });
- 
-
 
     const [requestBody, setRequestBody] = useState({
         deviceId: interfaceDataSet[0].deviceId,
-        name:interfaceDataSet[0].name,
-        adminStatus: interfaceConfigDataSet?.adminStatus,
-        mtu: interfaceConfigDataSet?.mtu,
+        name: interfaceDataSet[0].name,
+        adminStatus: false,
+        mtu: '',
         fec: '',
         interfaceType: '',
         autoNegotiate: false,
@@ -46,10 +44,19 @@ function GoldstoneinterfaceCofig(props) {
     });
     console.log("requestBody", requestBody)
 
-
-
-
-
+    useEffect(() => {
+        if (interfaceConfigDataSet) {
+            setRequestBody(prevState => ({
+                ...prevState,
+                adminStatus: interfaceConfigDataSet.adminStatus,
+                mtu: interfaceConfigDataSet.mtu,
+                fec: interfaceConfigDataSet.fec,
+                interfaceType: interfaceConfigDataSet.interfaceType,
+                autoNegotiate: interfaceConfigDataSet.autoNegotiate,
+                speed: interfaceConfigDataSet.speed
+            }));
+        }
+    }, [interfaceConfigDataSet]);
 
     const handleSubmit = (event) => {
         dispatch(updateInterfaceConfigData(requestBody));
@@ -461,7 +468,6 @@ function GoldstoneinterfaceCofig(props) {
                                                                 'loopback-type': e.target.value
                                                             });
                                                         }}
-
                                                     />
                                                 </div>
                                             </Col>
