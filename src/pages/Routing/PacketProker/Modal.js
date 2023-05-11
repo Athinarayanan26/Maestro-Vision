@@ -9,6 +9,7 @@ import MapRulesconfig from "./MapRulesconfig";
 export function Modals({
   showModal,
   setShowModal,
+  defaultMapId,
   configuringMap,
   configuringRule,
   deleteRule,
@@ -22,7 +23,7 @@ export function Modals({
     setShowModal(false);
     // }
   };
-
+console.log("inside modal:" + defaultMapId)
   const keyPress = useCallback(
     (e) => {
       if (e.key === "Escape" && showModal) {
@@ -59,6 +60,7 @@ export function Modals({
                 <FilterPopup
                   sectionName={"general"}
                   configuringMap={(e) => configuringMap(e)}
+                  currentmapid = {defaultMapId}
                 />
               </Tab>
               <Tab eventKey="filterCriteria" title="Filter Criteria">
@@ -66,7 +68,8 @@ export function Modals({
                   sectionName={"filterCriteria"}
                   configuringRule={(e) => configuringRule(e)}
                   deleteRule={(ruleid) => deleteRule(ruleid)}
-                  editRule={(e) => editRule(e)}
+                  editRule={(e) => editRule(e)}				  
+                  currentmapid = {defaultMapId}
                 />
               </Tab>
             </Tabs>

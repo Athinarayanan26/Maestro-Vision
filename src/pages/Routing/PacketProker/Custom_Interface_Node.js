@@ -51,7 +51,7 @@ function CustomInterfaceNode({ data, isConnectable }) {
         </div>
         <div className="d-flex flex-column align-items-center">
           <CgArrowLongRightL />
-          {data.size}
+          {data.size.split('_')[1]}
         </div>
       </div>
     </>

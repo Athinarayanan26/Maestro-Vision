@@ -22,6 +22,7 @@ import {
 export default function FilterPopup({
   sectionName,
   configuringMap,
+  currentmapid,
   configuringRule,
   deleteRule,
   editRule,
@@ -33,7 +34,7 @@ export default function FilterPopup({
   const [delruleconfig, setDelruleconfig] = useState({ id: null });
   const [mapGeneral, setMapGeneral] = useState({
     name: "",
-    id: null,
+    id: currentmapid,
   });
   const [isReadOnly, setIsReadOnly] = useState(false);
 
@@ -82,8 +83,9 @@ export default function FilterPopup({
   const [selected, setSelected] = useState(true);
   const [statChecked, setStatChecked] = useState(true);
   const [actionChecked, setActionChecked] = useState(true);
-
+  console.log(currentmapid != undefined ? currentmapid : null)
   const [ruleForm, setRuleForm] = useState({
+	mapid:currentmapid,  
     ruleId: null,
     action: "permit",
     srcmac: "",
@@ -100,7 +102,7 @@ export default function FilterPopup({
     src_l4port: "",
     dst_l4port: "",
     protocol: "",
-    stats: "disable",
+    stats: "disabled",
     match_all: "disable",
   });
   const [editRuleForm, setEditRuleForm] = useState({
@@ -179,16 +181,16 @@ export default function FilterPopup({
     }));
   };
 
-  const onEditRules = (editid) => {
+  const onEditRules = (id,editid) => {
     console.log(editid);
-    dispatch(getOneRuleData(1001, editid));
+    dispatch(getOneRuleData(id, editid));
 
     setIsEdit(true);
   };
 
   useEffect(() => {
     console.log(ruleForm);
-    //dispatch(getRuleData("1001"))
+    //dispatch(getRuleData(""))
   }, [ruleForm]);
 
   switch (key) {
@@ -201,9 +203,7 @@ export default function FilterPopup({
                 <Form.Control
                   type="text"
                   placeholder="mapid"
-                  onChange={(event) =>
-                    onMapGeneralInput(event.target.value, "id")
-                  }
+                  defaultValue={currentmapid}
                 />
               </FloatingLabel>
             </Col>
@@ -269,6 +269,22 @@ export default function FilterPopup({
                 <Col>
                   <Form name="ruleForm">
                     <Form.Group>
+					
+                      <Col>
+                        <FloatingLabel
+                          controlId="floatingInput"
+                          label="Map ID"
+                          className="mb-3"
+                        >
+                          <Form.Control
+                            type="number"
+                            defaultValue={currentmapid != "" ? currentmapid : null}
+                            name="mapid"
+                            placeholder="name@example.com"
+                            size="sm"
+                          />
+                        </FloatingLabel>
+                      </Col>
                       <Col>
                         <FloatingLabel
                           controlId="floatingInput"
@@ -294,7 +310,7 @@ export default function FilterPopup({
                             label="Enable"
                             type="radio"
                             id="enable"
-                            name="enableDisable"
+                            name="enable"
                             value="enable"
                             onChange={(event) => {
                               setIsReadOnly(true);
@@ -305,7 +321,7 @@ export default function FilterPopup({
                             inline
                             label="Disable"
                             type="radio"
-                            name="enableDisable"
+                            name="Disable"
                             value="disable"
                             id="disable"
                             defaultChecked={selected}
@@ -326,7 +342,7 @@ export default function FilterPopup({
                             type="radio"
                             id="enable"
                             name="stats"
-                            value="enable"
+                            value="enabled"
                             onChange={(event) => {
                               onInput(event.target.value, "stats");
                             }}
@@ -336,7 +352,7 @@ export default function FilterPopup({
                             label="Disable"
                             type="radio"
                             name="stats"
-                            value="disable"
+                            value="disabled"
                             id="disable"
                             defaultChecked={statChecked}
                             onChange={(event) => {

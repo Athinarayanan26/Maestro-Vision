@@ -532,12 +532,14 @@ const DeviceManagentSetupFlow = (props) => {
     mapDataList: state.PacketProker_reducer.mapDataList,
   }));
 
+  const[currentMapId, setCurrentMapId]=useState(0)
+
   console.log("mapDataList");
   console.log(mapDataList);
 
   useEffect(() => {
     dispatch(getMapData());
-    dispatch(getRuleData(1001));
+    dispatch(getRuleData(id));
     // dispatch(setMapData(1005,{
     //   // 'mapName': e.name,
     //   // 'mapId': e.id,
@@ -588,7 +590,7 @@ const DeviceManagentSetupFlow = (props) => {
         }
       });
     } else if (params.source.startsWith("E")) {
-     let sourceNode;
+    let sourceNode;
       nodes.map((node) => {
         if (node.id === params.source){
           sourceNode = node
@@ -628,7 +630,6 @@ const DeviceManagentSetupFlow = (props) => {
 
   const onConnectStart = useCallback((event, params) => {
     console.log(event, params);
-    connectingNodeId.current = params.nodeId;
     console.log(connectingNodeId.current);
   }, []);
 
@@ -653,6 +654,10 @@ const DeviceManagentSetupFlow = (props) => {
   const onNodeClick = useCallback((event, node) => {
     console.log(event, node);
     connectingNodeId.current = node.id;
+    console.log(connectingNodeId.current)
+	setCurrentMapId(0)
+    setCurrentMapId(parseInt(connectingNodeId.current.split('f')[1]))
+    console.log(currentMapId)
     if (
       node.id.startsWith("f") &&
       node.data.mappedPorts.from.length > 0 &&
@@ -911,6 +916,8 @@ const DeviceManagentSetupFlow = (props) => {
   const configuringMap = (e) => {
     nodes.map((node) => {
       if (node.id.includes(connectingNodeId.current)) {
+		console.log(e.id)
+        console.log(e.pushvlan)		
         dispatch(
           setMapData(e.id, {
             from: node.data.mappedPorts.from[0],
@@ -924,8 +931,8 @@ const DeviceManagentSetupFlow = (props) => {
 
   const deleteRule = (ruleid) => {
     console.log(ruleid);
-    dispatch(deleteRuleData(1001, ruleid));
-    dispatch(getRuleData(1001));
+    dispatch(deleteRuleData(id, ruleid));
+    dispatch(getRuleData(id));
   };
 
   const editRule = (e) => {
@@ -934,8 +941,9 @@ const DeviceManagentSetupFlow = (props) => {
 
   const configuringRule = (e) => {
     if (e.match_all == "disable") {
+      console.log(parseInt(e.mapid))
       dispatch(
-        setRuleData(1001, e.ruleId, {
+        setRuleData(parseInt(e.mapid), e.ruleId, {
           action: e.action,
           srcmac: e.srcmac,
           destmac: e.destmac,
@@ -955,16 +963,16 @@ const DeviceManagentSetupFlow = (props) => {
           match_all: e.match_all,
         })
       );
-      dispatch(getRuleData(1001));
+      dispatch(getRuleData(e.mapid));
     } else {
       dispatch(
-        setRuleData(1001, e.ruleId, {
+        setRuleData(e.mapid, e.ruleId, {
           action: e.action,
           stats: e.stats,
           match_all: e.match_all,
         })
       );
-      dispatch(getRuleData(1001));
+      dispatch(getRuleData(e.mapid));
     }
   };
 
@@ -1124,6 +1132,7 @@ const DeviceManagentSetupFlow = (props) => {
       <Modals
         showModal={showModal}
         setShowModal={setShowModal}
+		defaultMapId = {currentMapId}
         configuringMap={configuringMap}
         configuringRule={configuringRule}
         deleteRule={deleteRule}
