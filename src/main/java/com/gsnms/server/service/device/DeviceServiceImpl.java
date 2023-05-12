@@ -171,6 +171,7 @@ public class DeviceServiceImpl implements DeviceService {
                 } else {
                     SmoothDTO smoothDTO = new SmoothDTO(false, null, null);
                     interfaceEdgesResponseDTOList.get(i).setSmooth(smoothDTO);
+                    interfaceEdgesResponseDTOList.get(j).setSmooth(smoothDTO);
                 }
             }
         }
@@ -204,21 +205,41 @@ public class DeviceServiceImpl implements DeviceService {
 
         NetConfRequestDTO netConfRequestDTO = new NetConfRequestDTO();
         NetConfRequestDTO netConfCommitRequest = new NetConfRequestDTO();
+        String result = "";
 
-        Boolean isOcnos = devicesEntity.getOsVersion().equalsIgnoreCase("ocnos");
+        String osVersion = devicesEntity.getOsVersion();
 
-        if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone"))
+        if (osVersion.equalsIgnoreCase("goldstone"))
             netConfRequestDTO = createNetconfRequest(devicesEntity, createConnectRequestForGoldStone(deviceIfRequestDTO));
-        else if (isOcnos) {
+        else if (osVersion.equalsIgnoreCase("ocnos")) {
             netConfRequestDTO = createNetconfRequest(devicesEntity, createConnectRequestForOcnos(deviceIfRequestDTO));
+            result = getConfiguration(netConfRequestDTO).toString();
             netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
         }
 
-        String response = getConfiguration(isOcnos ? netConfCommitRequest : netConfRequestDTO).toString();
+        String response = getConfiguration(osVersion.equalsIgnoreCase("ocnos") ? netConfCommitRequest : netConfRequestDTO).toString();
+
+        if (response.contains("error") && osVersion.equalsIgnoreCase("goldstone")) {
+            JSONObject interfaceResult = new JSONObject(devicesEntity.getInterfaceResult());
+            JSONArray interfaceArray = interfaceResult.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").getJSONArray("interface");
+            for (int i = 0; i < interfaceArray.length(); i++) {
+                if (interfaceArray.getJSONObject(i).get("name").equals(deviceIfRequestDTO.getName())) {
+                    interfaceArray.getJSONObject(i).getJSONObject("state").put("admin-status", deviceIfRequestDTO.getAdminStatus() ? "up" : "down");
+                    interfaceArray.getJSONObject(i).getJSONObject("ethernet").getJSONObject("state").put("mtu", deviceIfRequestDTO.getMtu());
+                    interfaceArray.getJSONObject(i).getJSONObject("ethernet").getJSONObject("state").put("interface-type", deviceIfRequestDTO.getInterfaceType());
+                    interfaceArray.getJSONObject(i).getJSONObject("ethernet").getJSONObject("state").put("speed", deviceIfRequestDTO.getSpeed());
+                    interfaceArray.getJSONObject(i).getJSONObject("ethernet").getJSONObject("state").put("fec", deviceIfRequestDTO.getFec());
+                    interfaceArray.getJSONObject(i).getJSONObject("ethernet").getJSONObject("auto-negotiate").getJSONObject("state").put("enabled", deviceIfRequestDTO.getAutoNegotiate());
+                }
+            }
+            interfaceResult.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").put("interface", interfaceArray);
+            devicesEntity.setInterfaceResult(interfaceResult.toString());
+            deviceRepository.save(devicesEntity);
+        }
 
         Integer statusCode = response.contains("error") ? 400 : 200;
 
-        return ResponseEntity.ok(new BaseResponseDTO(response, statusCode));
+        return ResponseEntity.ok(new BaseResponseDTO(osVersion.equalsIgnoreCase("ocnos") ? result : response, statusCode));
     }
 
     @Override

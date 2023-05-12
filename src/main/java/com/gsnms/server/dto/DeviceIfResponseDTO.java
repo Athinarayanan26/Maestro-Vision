@@ -63,7 +63,7 @@ public class DeviceIfResponseDTO {
         this.adminStatus = interfaceResultObj.getJSONObject("state").get("admin-status").toString().equalsIgnoreCase("up") ? true : false;
         if (interfaceResultObj.has("ethernet")) {
             this.mtu = interfaceResultObj.getJSONObject("ethernet").getJSONObject("state").get("mtu").toString();
-            this.interfaceType = interfaceResultObj.getJSONObject("ethernet").getJSONObject("state").get("interface-type").toString();
+            this.interfaceType = interfaceResultObj.getJSONObject("ethernet").getJSONObject("state").has("interface-type") ? interfaceResultObj.getJSONObject("ethernet").getJSONObject("state").get("interface-type").toString() : null;
             this.autoNegotiate = interfaceResultObj.getJSONObject("ethernet").getJSONObject("auto-negotiate").getJSONObject("state").get("enabled").toString().equalsIgnoreCase("false") ? false : true;
             this.speed = interfaceResultObj.getJSONObject("ethernet").getJSONObject("state").get("speed").toString();
             this.fec = interfaceResultObj.getJSONObject("ethernet").getJSONObject("state").has("fec")  ? interfaceResultObj.getJSONObject("ethernet").getJSONObject("state").get("fec").toString() : null;
@@ -94,7 +94,7 @@ public class DeviceIfResponseDTO {
         this.description = "";
         this.mtu = "";
         this.speed = "";
-        this.ipAddress = jsonObject.getJSONObject("ipv4").getJSONObject("state").get("dhcp-ip-adddress").toString();
+        this.ipAddress = jsonObject.has("ipv4") ? jsonObject.getJSONObject("ipv4").getJSONObject("state").get("dhcp-ip-adddress").toString() : null;
         this.fec = "";
         this.ipv6Address = jsonObject.getJSONObject("ethernet").has("addresses")  ? jsonObject.getJSONObject("ethernet").getJSONObject("addresses").get("ipv6-address").toString() : null;
     }
