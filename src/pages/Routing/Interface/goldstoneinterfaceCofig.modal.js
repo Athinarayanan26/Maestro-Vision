@@ -2,7 +2,7 @@
 @CreatedBy        : Vasanth V
 @CreatedTime      : May 8 2023
 @ModifiedBy       : Vasanth V
-@ModifiedTime     : May 11 2023
+@ModifiedTime     : May 12 2023
 @Description      : This file contain Goldstone config form 
 **/
 
@@ -232,7 +232,6 @@ function GoldstoneinterfaceCofig(props) {
                                                             ...requestBody,
                                                             autoNegotiateSpeed: e.target.value
                                                         });
-                                                        'loopback-type'
                                                     }}
                                                 >
                                                     {speedOptions.map((option) => (
