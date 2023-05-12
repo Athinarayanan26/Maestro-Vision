@@ -6,7 +6,6 @@ import Flatpickr from "react-flatpickr";
 
 //import images
 import progileBg from '../../../../assets/images/profile-bg.jpg';
-import avatar1 from '../../../../assets/images/users/avatar-1.jpg';
 
 const Settings = () => {
     const [activeTab, setActiveTab] = useState("1");
@@ -44,9 +43,8 @@ const Settings = () => {
                                 <CardBody className="p-4">
                                     <div className="text-center">
                                         <div className="profile-user position-relative d-inline-block mx-auto  mb-4">
-                                            <img src={avatar1}
-                                                className="rounded-circle avatar-xl img-thumbnail user-profile-image"
-                                                alt="user-profile" />
+                                           
+                                           
                                             <div className="avatar-xs p-0 rounded-circle profile-photo-edit">
                                                 <Input id="profile-img-file-input" type="file"
                                                     className="profile-img-file-input" />

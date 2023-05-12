@@ -1,8 +1,6 @@
 import React from "react";
 import { Navigate } from "react-router-dom";
 
-
-
 import DashboardTopology from "../pages/DashboardTopology";
 import Invenory from "../pages/DashboardInventory";
 import PacketBroker from "../pages/Routing/PacketProker";
@@ -10,31 +8,26 @@ import Interface from "../pages/Routing/Interface";
 import User from "../pages/User";
 import XConnect from "../pages/Layer/XConnect";
 
-
-
 //AuthenticationInner pages
-import BasicSignIn from '../pages/AuthenticationInner/Login/BasicSignIn';
-import CoverSignIn from '../pages/AuthenticationInner/Login/CoverSignIn';
-import BasicSignUp from '../pages/AuthenticationInner/Register/BasicSignUp';
+import BasicSignIn from "../pages/AuthenticationInner/Login/BasicSignIn";
+import CoverSignIn from "../pages/AuthenticationInner/Login/CoverSignIn";
+import BasicSignUp from "../pages/AuthenticationInner/Register/BasicSignUp";
 import CoverSignUp from "../pages/AuthenticationInner/Register/CoverSignUp";
-import BasicPasswReset from '../pages/AuthenticationInner/PasswordReset/BasicPasswReset';
+import BasicPasswReset from "../pages/AuthenticationInner/PasswordReset/BasicPasswReset";
 
-import Maintenance from '../pages/Pages/Maintenance/Maintenance';
-import ComingSoon from '../pages/Pages/ComingSoon/ComingSoon';
-
-import CoverPasswReset from '../pages/AuthenticationInner/PasswordReset/CoverPasswReset';
-import BasicLockScreen from '../pages/AuthenticationInner/LockScreen/BasicLockScr';
-import CoverLockScreen from '../pages/AuthenticationInner/LockScreen/CoverLockScr';
-import BasicLogout from '../pages/AuthenticationInner/Logout/BasicLogout';
-import CoverLogout from '../pages/AuthenticationInner/Logout/CoverLogout';
-import BasicSuccessMsg from '../pages/AuthenticationInner/SuccessMessage/BasicSuccessMsg';
-import CoverSuccessMsg from '../pages/AuthenticationInner/SuccessMessage/CoverSuccessMsg';
-import BasicTwosVerify from '../pages/AuthenticationInner/TwoStepVerification/BasicTwosVerify';
-import CoverTwosVerify from '../pages/AuthenticationInner/TwoStepVerification/CoverTwosVerify';
-import Basic404 from '../pages/AuthenticationInner/Errors/Basic404';
-import Cover404 from '../pages/AuthenticationInner/Errors/Cover404';
-import Alt404 from '../pages/AuthenticationInner/Errors/Alt404';
-import Error500 from '../pages/AuthenticationInner/Errors/Error500';
+import CoverPasswReset from "../pages/AuthenticationInner/PasswordReset/CoverPasswReset";
+import BasicLockScreen from "../pages/AuthenticationInner/LockScreen/BasicLockScr";
+import CoverLockScreen from "../pages/AuthenticationInner/LockScreen/CoverLockScr";
+import BasicLogout from "../pages/AuthenticationInner/Logout/BasicLogout";
+import CoverLogout from "../pages/AuthenticationInner/Logout/CoverLogout";
+import BasicSuccessMsg from "../pages/AuthenticationInner/SuccessMessage/BasicSuccessMsg";
+import CoverSuccessMsg from "../pages/AuthenticationInner/SuccessMessage/CoverSuccessMsg";
+import BasicTwosVerify from "../pages/AuthenticationInner/TwoStepVerification/BasicTwosVerify";
+import CoverTwosVerify from "../pages/AuthenticationInner/TwoStepVerification/CoverTwosVerify";
+import Basic404 from "../pages/AuthenticationInner/Errors/Basic404";
+import Cover404 from "../pages/AuthenticationInner/Errors/Cover404";
+import Alt404 from "../pages/AuthenticationInner/Errors/Alt404";
+import Error500 from "../pages/AuthenticationInner/Errors/Error500";
 
 import BasicPasswCreate from "../pages/AuthenticationInner/PasswordCreate/BasicPasswCreate";
 import CoverPasswCreate from "../pages/AuthenticationInner/PasswordCreate/CoverPasswCreate";
@@ -49,28 +42,17 @@ import ForgetPasswordPage from "../pages/Authentication/ForgetPassword";
 import Logout from "../pages/Authentication/Logout";
 import Register from "../pages/Authentication/Register";
 
-
-// Landing Index
-import OnePage from "../pages/Landing/OnePage";
-import NFTLanding from "../pages/Landing/NFTLanding";
-
-import JobLanding from "../pages/Job_Landing/Job";
-
 // User Profile
 import UserProfile from "../pages/Authentication/user-profile";
 
-
 const authProtectedRoutes = [
-  
   { path: "/dashboard", component: <DashboardTopology /> },
-  { path: "/index", component:<DashboardTopology/>},
-  { path: "/inventory", component:<Invenory/>},
-  { path: "/routing/packetproker", component:<PacketBroker/>},
-  { path: "/routing/interface", component:<Interface/>},
-  { path: "/user", component:<User/>},
-  { path: "/layer/xconnect", component:<XConnect/>},
-
-
+  { path: "/index", component: <DashboardTopology /> },
+  { path: "/inventory", component: <Invenory /> },
+  { path: "/routing/packetproker", component: <PacketBroker /> },
+  { path: "/routing/interface", component: <Interface /> },
+  { path: "/user", component: <User /> },
+  { path: "/layer/xconnect", component: <XConnect /> },
 
   //User Profile
   { path: "/profile", component: <UserProfile /> },
@@ -111,17 +93,10 @@ const publicRoutes = [
   { path: "/auth-404-cover", component: <Cover404 /> },
   { path: "/auth-404-alt", component: <Alt404 /> },
   { path: "/auth-500", component: <Error500 /> },
-  { path: "/pages-maintenance", component: <Maintenance /> },
-  { path: "/pages-coming-soon", component: <ComingSoon /> },
-
-  { path: "/landing", component: <OnePage /> },
-  { path: "/nft-landing", component: <NFTLanding /> },
-  { path: "/job-landing", component: <JobLanding /> },
 
   { path: "/auth-pass-change-basic", component: <BasicPasswCreate /> },
   { path: "/auth-pass-change-cover", component: <CoverPasswCreate /> },
   { path: "/auth-offline", component: <Offlinepage /> },
-
 ];
 
 export { authProtectedRoutes, publicRoutes };
