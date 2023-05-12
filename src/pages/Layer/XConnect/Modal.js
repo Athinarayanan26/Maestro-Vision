@@ -2,7 +2,7 @@
 
 import GoldstoneinterfaceCofig from "../../Routing/Interface/goldstoneinterfaceCofig.modal";
 import Ocnosinterfaceconfig from "../../Routing/Interface/ocnosinterfaceConfig";
-import React, { useRef, useEffect, useCallback, useState } from "react";
+import React, { useEffect, useCallback, useState } from "react";
 import FilterPopup from "../XConnect/Filter-Popup";
 import { Tabs, Tab } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
@@ -17,14 +17,10 @@ export function Modals({
   configuringRule,
   goldstonemodalProps }) {
 
-    console.log("OS VERSION", modalProps)
-
-  const modalRef = useRef();
-
   const closeModal = (e) => {
     // if (modalRef.current === e.target) {
     setShowModal(false);
-    
+
     // }
   };
 
@@ -54,7 +50,7 @@ export function Modals({
             );
           case "ocnos":
             return (
-              <Ocnosinterfaceconfig showModal={showModal} setShowModal={setShowModal}/>
+              <Ocnosinterfaceconfig showModal={showModal} setShowModal={setShowModal} />
             );
           case "dynamicFilter":
             return (

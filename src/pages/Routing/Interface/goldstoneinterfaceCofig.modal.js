@@ -7,13 +7,23 @@
 **/
 
 
-import { speedOptions, interfaceTypeOptions, portSpeedOptions, FecMode } from "./interfaceCommonConfigData";
 import { updateInterfaceConfigData } from "../../../store/Interfaces/action";
 import React, { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { Form, Row, Col } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
 import { Formik, Field } from 'formik';
+import {
+    speedOptions,
+    interfaceTypeOptions,
+    portSpeedOptions,
+    FecMode,
+    NeftyLoopBackType,
+    ModulationFormat,
+    PrbsType,
+    FecType,
+    HostSignalRate
+} from "./interfaceCommonConfigData";
 
 
 
@@ -38,19 +48,20 @@ function GoldstoneinterfaceCofig(props) {
         speed: '',
         numchannel: '',
         channelspeed: '',
-        // berPeriod: '',
-        // chlFrequency: '',
-        // netifyLoopbackType: '',
-        // modulationFormat: '',
-        // outputPower: '',
-        // prbsType: '',
-        // pulseShaping: '',
-        // txDisable: '',
-        // txLaserFrequency: '',
-        // signalRate: '',
-        // fecType: '',
-        // 'loopback-type': ''
+        berPeriod: '',
+        chlFrequency: '',
+        netifyLoopbackType: '',
+        modulationFormat: '',
+        outputPower: '',
+        prbsType: '',
+        pulseShaping: false,
+        txDisable: false,
+        txLaserFrequency: '',
+        signalRate: '',
+        fecType: '',
+        'loopback-type': ''
     });
+
 
 
     useEffect(() => {
@@ -67,6 +78,9 @@ function GoldstoneinterfaceCofig(props) {
                 interfaceType: interfaceConfigDataSet.interfaceType,
                 autoNegotiate: interfaceConfigDataSet.autoNegotiate,
                 speed: interfaceConfigDataSet.speed,
+                berPeriod: interfaceConfigDataSet.berPeriod,
+                chlFrequency: interfaceConfigDataSet.chlFrequency,
+                pulseShaping: interfaceConfigDataSet.pulseShaping,
 
             }));
         }
@@ -96,8 +110,12 @@ function GoldstoneinterfaceCofig(props) {
                     <Modal.Body>
                         <Formik initialValues={requestBody} onSubmit={handleSubmit}>
                             {({ }) => (
+
                                 <Form>
+
+                                    <label className="form-label fw-bold"><h4>Interface</h4></label>
                                     <Row className="d-flex justify-content-between">
+
                                         <Col>
                                             <div className="mb-3">
                                                 <label htmlFor="adminStatus" className="form-label fw-bold">Admin Status:</label>
@@ -214,6 +232,7 @@ function GoldstoneinterfaceCofig(props) {
                                                             ...requestBody,
                                                             autoNegotiateSpeed: e.target.value
                                                         });
+                                                        'loopback-type'
                                                     }}
                                                 >
                                                     {speedOptions.map((option) => (
@@ -249,27 +268,10 @@ function GoldstoneinterfaceCofig(props) {
                                                 </Field>
 
                                             </div>
-                                            {/* <div className="mb-3">
-                                                <label htmlFor="speed" className="form-label">Speed:</label>
-                                                <Field
-                                                    type="text"
-                                                    className="form-control"
-                                                    id="speed"
-                                                    placeholder="Speed"
-                                                    name="speed"
-                                                    value={requestBody.speed}
-                                                    onChange={(e) => {
-                                                        setRequestBody({
-                                                            ...requestBody,
-                                                            speed: e.target.value
-                                                        });
-                                                    }}
-
-                                                />
-                                            </div> */}
                                         </Col>
                                     </Row>
                                     <hr />
+                                    <label className="form-label fw-bold"><h4>Netif Parameters</h4></label>
                                     <Row className="d-flex justify-content-between">
                                         <Row className="d-flex align-items-center justify-content-between">
                                             <Col>
@@ -277,7 +279,7 @@ function GoldstoneinterfaceCofig(props) {
                                                     <label htmlFor="berperiod" className="form-label">Ber period:</label>
 
                                                     <Field
-                                                        type="text"
+                                                        type="number"
                                                         className="form-control"
                                                         placeholder="Ber period"
                                                         name="berPeriod"
@@ -295,11 +297,11 @@ function GoldstoneinterfaceCofig(props) {
                                                 <div className="mb-3" >
                                                     <label htmlFor="chlfrequency" className="form-label">Chl Frequency:</label>
                                                     <Field
-                                                        type="text"
+                                                        type="number"
                                                         className="form-control"
                                                         placeholder="Chl Frequency"
                                                         name="chlFrequency"
-                                                        value={requestBody.chlFrequency}
+                                                        value={requestBody?.chlFrequency}
                                                         onChange={(e) => {
                                                             setRequestBody({
                                                                 ...requestBody,
@@ -313,18 +315,24 @@ function GoldstoneinterfaceCofig(props) {
                                                 <div className="mb-3">
                                                     <label htmlFor="netifyloopbacktype" className="form-label">Netify Loopback Type:</label>
                                                     <Field
-                                                        type="text"
-                                                        className="form-control"
-                                                        placeholder="Netify Loopback Type"
                                                         name="netifyLoopbackType"
+                                                        as="select"
+                                                        className="form-select"
+                                                        id="netifyloopbacktype"
                                                         value={requestBody.netifyLoopbackType}
                                                         onChange={(e) => {
                                                             setRequestBody({
                                                                 ...requestBody,
                                                                 netifyLoopbackType: e.target.value
                                                             });
-                                                        }}
-                                                    />
+                                                        }}>
+                                                        {NeftyLoopBackType.map((option) => (
+                                                            <option key={option.value} value={option.value}>
+                                                                {option.label}
+                                                            </option>
+                                                        ))}
+
+                                                    </Field>
                                                 </div>
                                             </Col>
                                         </Row>
@@ -333,9 +341,9 @@ function GoldstoneinterfaceCofig(props) {
                                                 <div className="mb-3">
                                                     <label htmlFor="modulationformat" className="form-label">Moudulation Format:</label>
                                                     <Field
-                                                        type="text"
-                                                        className="form-control"
-                                                        placeholder="Moudulation Format"
+                                                        as="select"
+                                                        className="form-select"
+                                                        id="modulationformat"
                                                         name="modulationFormat"
                                                         value={requestBody.modulationFormat}
                                                         onChange={(e) => {
@@ -344,14 +352,21 @@ function GoldstoneinterfaceCofig(props) {
                                                                 modulationFormat: e.target.value
                                                             });
                                                         }}
-                                                    />
+                                                    >
+                                                        {ModulationFormat.map((option) => (
+                                                            <option key={option.value} value={option.value}>
+                                                                {option.label}
+                                                            </option>
+                                                        ))}
+
+                                                    </Field>
                                                 </div>
                                             </Col>
                                             <Col>
                                                 <div className="mb-3">
                                                     <label htmlFor="outputpower" className="form-label">Output Power:</label>
                                                     <Field
-                                                        type="text"
+                                                        type="number"
                                                         placeholder="Output Power"
                                                         className="form-control"
                                                         name="outputPower"
@@ -369,9 +384,9 @@ function GoldstoneinterfaceCofig(props) {
                                                 <div className="mb-3">
                                                     <label htmlFor="prbstype" className="form-label">PRBS Type:</label>
                                                     <Field
-                                                        type="text"
-                                                        className="form-control"
-                                                        placeholder="PRBS Type"
+                                                        as="select"
+                                                        className="form-select"
+                                                        id="prbsType"
                                                         name="prbsType"
                                                         value={requestBody.prbsType}
                                                         onChange={(e) => {
@@ -380,7 +395,14 @@ function GoldstoneinterfaceCofig(props) {
                                                                 prbsType: e.target.value
                                                             });
                                                         }}
-                                                    />
+                                                    >
+                                                        {PrbsType.map((option) => (
+                                                            <option key={option.value} value={option.value}>
+                                                                {option.label}
+                                                            </option>
+                                                        ))}
+
+                                                    </Field>
                                                 </div>
                                             </Col>
                                         </Row>
@@ -388,44 +410,46 @@ function GoldstoneinterfaceCofig(props) {
                                             <Col>
                                                 <div className="mb-3">
                                                     <label htmlFor="pulseshaping" className="form-label">Pulse Shaping:</label>
-                                                    <Field
-                                                        type="text"
-                                                        className="form-control"
-                                                        placeholder="Pulse Shaping"
-                                                        name="pulseShaping"
-                                                        value={requestBody.pulseShaping}
-                                                        onChange={(e) => {
-                                                            setRequestBody({
-                                                                ...requestBody,
-                                                                pulseShaping: e.target.value
-                                                            });
-                                                        }}
-                                                    />
+                                                    <div className="form-check form-switch">
+                                                        <Field
+                                                            type="checkbox"
+                                                            className="form-check-input"
+                                                            id="pulseShaping"
+                                                            // value={requestBody.pulseShaping}
+                                                            onChange={(e) => {
+                                                                setRequestBody({
+                                                                    ...requestBody,
+                                                                    pulseShaping: e.target.checked
+                                                                });
+                                                            }}
+                                                        />
+                                                    </div>
                                                 </div>
                                             </Col>
                                             <Col>
                                                 <div className="mb-3">
                                                     <label htmlFor="txdisable" className="form-label">TX Disable:</label>
-                                                    <Field
-                                                        type="text"
-                                                        className="form-control"
-                                                        placeholder="TX Disable"
-                                                        name="txDisable"
-                                                        value={requestBody.txDisable}
-                                                        onChange={(e) => {
-                                                            setRequestBody({
-                                                                ...requestBody,
-                                                                txDisable: e.target.value
-                                                            });
-                                                        }}
-                                                    />
+                                                    <div className="form-check form-switch">
+                                                        <Field
+                                                            type="checkbox"
+                                                            className="form-check-input"
+                                                            name="txDisable"
+                                                            value={requestBody.txDisable}
+                                                            onChange={(e) => {
+                                                                setRequestBody({
+                                                                    ...requestBody,
+                                                                    txDisable: e.target.value
+                                                                });
+                                                            }}
+                                                        />
+                                                    </div>
                                                 </div>
                                             </Col>
                                             <Col>
                                                 <div className="mb-3">
                                                     <label htmlFor="txlaserfrequency" className="form-label">Tx Laser Frequency:</label>
                                                     <Field
-                                                        type="text"
+                                                        type="number"
                                                         className="form-control"
                                                         placeholder="Tx Laser Frequency"
                                                         name="txLaserFrequency"
@@ -441,19 +465,17 @@ function GoldstoneinterfaceCofig(props) {
                                             </Col>
                                         </Row>
                                     </Row>
-
-
-                                    {/* Transponder Hostify Commands... */}
                                     <hr />
+                                    <label className="form-label fw-bold"><h4>Hostif Parameters</h4></label>
                                     <Row className="d-flex justify-content-between">
                                         <Row className="d-flex align-items-center justify-content-between">
                                             <Col>
                                                 <div className="mb-3" >
-                                                    <label htmlFor="signalratio" className="form-label">Signal Ratio:</label>
+                                                    <label htmlFor="signalratio" className="form-label">Signal Rate:</label>
                                                     <Field
-                                                        type="text"
-                                                        className="form-control"
-                                                        placeholder="Signal Ratio"
+                                                        as="select"
+                                                        className="form-select"
+                                                        id="signalRate"
                                                         name="signalRate"
                                                         value={requestBody.signalRate}
                                                         onChange={(e) => {
@@ -461,17 +483,22 @@ function GoldstoneinterfaceCofig(props) {
                                                                 ...requestBody,
                                                                 signalRate: e.target.value
                                                             });
-                                                        }}
-                                                    />
+                                                        }}>
+                                                        {HostSignalRate.map((option) => (
+                                                            <option key={option.value} value={option.value}>
+                                                                {option.label}
+                                                            </option>
+                                                        ))}
+
+                                                    </Field>
                                                 </div>
                                             </Col>
                                             <Col>
                                                 <div className="mb-3" >
                                                     <label htmlFor="fectype" className="form-label">FEC Type:</label>
                                                     <Field
-                                                        type="text"
-                                                        className="form-control"
-                                                        placeholder="FEC Type"
+                                                        as="select"
+                                                        className="form-select"
                                                         name="fecType"
                                                         value={requestBody.fecType}
                                                         onChange={(e) => {
@@ -479,19 +506,22 @@ function GoldstoneinterfaceCofig(props) {
                                                                 ...requestBody,
                                                                 fecType: e.target.value
                                                             });
-                                                        }}
+                                                        }}>
+                                                        {FecType.map((option) => (
+                                                            <option key={option.value} value={option.value}>
+                                                                {option.label}
+                                                            </option>
+                                                        ))}
 
-
-                                                    />
+                                                    </Field>
                                                 </div>
                                             </Col>
                                             <Col>
                                                 <div className="mb-3" >
                                                     <label htmlFor="loopback" className="form-label">Loopback:</label>
                                                     <Field
-                                                        type="text"
-                                                        className="form-control"
-                                                        placeholder="Loopback"
+                                                        as="select"
+                                                        className="form-select"
                                                         name="loopback"
                                                         value={requestBody.loopback}
                                                         onChange={(e) => {
@@ -499,8 +529,13 @@ function GoldstoneinterfaceCofig(props) {
                                                                 ...requestBody,
                                                                 'loopback-type': e.target.value
                                                             });
-                                                        }}
-                                                    />
+                                                        }}>
+                                                        {NeftyLoopBackType.map((option) => (
+                                                            <option key={option.value} value={option.value}>
+                                                                {option.label}
+                                                            </option>
+                                                        ))}
+                                                    </Field>
                                                 </div>
                                             </Col>
                                         </Row>

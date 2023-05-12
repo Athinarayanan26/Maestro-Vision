@@ -1,3 +1,14 @@
+/**
+@CreatedBy        : Vasanth V
+@CreatedTime      : May 11 2023
+@ModifiedBy       : Vasanth V
+@ModifiedTime     : May 11 2023
+@Description      : This file contain form Config Field Data 
+**/
+
+
+
+
 export const speedOptions = [
 
     { value: "", label: "Select Speed" },
@@ -16,7 +27,7 @@ export const speedOptions = [
     { value: "SPEED_400G", label: "400 Gbps" },
 ];
 
- export const interfaceTypeOptions = [
+export const interfaceTypeOptions = [
     { value: "", label: "Select Interface Type" },
     { value: "SR", label: "SR" },
     { value: "SR2", label: "SR2" },
@@ -49,3 +60,62 @@ export const FecMode = [
     { value: "RS", label: "RS" },
     { value: "NONE", label: "NONE" }
 ];
+
+
+export const NeftyLoopBackType = [
+    { value: "", label: "Select LoopBackType" },
+    { value: "none", label: "none" },
+    { value: "shallow", label: "shallow" },
+    { value: "deep", label: "deep" }
+];
+
+export const ModulationFormat = [
+    { value: "", label: "Select Modulation Format" },
+    { value: "unknown", label: "unknown" },
+    { value: "bpsk", label: "bpsk" },
+    { value: "dp-bpsk", label: "dp-bpsk" },
+    { value: "qpsk", label: "qpsk" },
+    { value: "dp-qpsk", label: "dp-qpsk" },
+    { value: "8-qam", label: "8-qam" },
+    { value: "dp-8-qam", label: "dp-8-qam" },
+    { value: "16-qam", label: "16-qam" },
+    { value: "dp-16-qam", label: "dp-16-qam" },
+    { value: "32-qam", label: "32-qam" },
+    { value: "dp-32-qam", label: "dp-32-qam" },
+    { value: "64-qam", label: "64-qam" },
+    { value: "dp-64-qam", label: "dp-64-qam" },
+];
+
+
+export const PrbsType = [
+    { value: "", label: "Select Prbs-Type" },
+    { value: "none", label: "none" },
+    { value: "prbs7", label: "prbs7" },
+    { value: "prbs9", label: "prbs9" },
+    { value: "prbs11", label: "prbs11" },
+    { value: "prbs15", label: "prbs15" },
+    { value: "prbs20m", label: "prbs20" },
+    { value: "prbs23", label: "prbs23" },
+    { value: "16-qam", label: "16-qam" },
+    { value: "prbs31", label: "prbs31" },
+];
+
+export const FecType = [
+    { value: "", label: "Select Fec Type" },
+    { value: "FC", label: "FC" },
+    { value: "RS", label: "RS" },
+    { value: "NONE", label: "NONE" },
+    { value: "GFEC", label: "GFEC" }
+];
+
+export const HostSignalRate = [
+    { value: "", label: "Select Signal Rate" },
+    { value: "unknown", label: "unknown" },
+    { value: "100-gbe", label: "100-gbe" },
+    { value: "200-gbe", label: "200-gbe" },
+    { value: "400-gbe", label: "400-gbe" },
+    { value: "otu4", label: "otu4" }
+];
+
+
+

@@ -5,7 +5,7 @@
 @ModifiedTime     : May 11 2023
 @Description      : This file contain Ocnos config form 
 **/
-import { speedOptions, interfaceTypeOptions, portSpeedOptions, FecMode } from "./interfaceCommonConfigData";
+import { speedOptions,FecMode } from "./interfaceCommonConfigData";
 import React, { useState, useEffect } from "react";
 import { Form, Row, Col } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
