@@ -485,3 +485,11 @@ export const setXConnectInterfaceData = (interfaceData) => api.create(url.SET_X_
 export const getXConnectData = (xConnectId) => api.get(url.GET_X_CONNECT_DATA,{xConnectId: xConnectId})
 export const setXConnectData = (xConnectData) => api.create(url.SET_X_CONNECT_DATA, xConnectData)
 export const deleteXConnectData = (xConnectData) => api.delete(url.DELETE_X_CONNECT_DATA, { data: {deviceId: xConnectData.deviceId, connectionName: xConnectData.connectionName} })
+
+// User
+export const getUserData = () => api.get(url.GET_USER_DATA);
+export const getUserDataById = (userId) => api.get(url.GET_USER_DATA_BY_ID + '/' + userId);
+export const setUserData = userdata => api.create(url.SET_USER_DATA, userdata);
+export const putUserData = (userdata) => api.put(url.PUT_USER_DATA, userdata);
+export const deleteUserById = (userId) => api.delete(url.GET_USER_DATA + "/" + userId);
+export const adduserData = (data) => api.create(url.SET_USER_DATA, data);

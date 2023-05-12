@@ -7,9 +7,6 @@ import {
   DropdownToggle,
 } from "reactstrap";
 
-//import images
-import avatar1 from "../../assets/images/users/avatar-1.jpg";
-
 const ProfileDropdown = () => {
   const { user } = useSelector((state) => ({
     user: state.Profile.user,
@@ -66,34 +63,7 @@ const ProfileDropdown = () => {
             <i className="mdi mdi-account-circle text-muted fs-16 align-middle me-1"></i>
             <span className="align-middle">Profile</span>
           </DropdownItem>
-          <DropdownItem href={process.env.PUBLIC_URL + "/apps-chat"}>
-            <i className="mdi mdi-message-text-outline text-muted fs-16 align-middle me-1"></i>{" "}
-            <span className="align-middle">Messages</span>
-          </DropdownItem>
-          <DropdownItem href="#">
-            <i className="mdi mdi-calendar-check-outline text-muted fs-16 align-middle me-1"></i>{" "}
-            <span className="align-middle">Taskboard</span>
-          </DropdownItem>
-          <DropdownItem href={process.env.PUBLIC_URL + "/pages-faqs"}>
-            <i className="mdi mdi-lifebuoy text-muted fs-16 align-middle me-1"></i>{" "}
-            <span className="align-middle">Help</span>
-          </DropdownItem>
-          <div className="dropdown-divider"></div>
-          <DropdownItem href={process.env.PUBLIC_URL + "/pages-profile"}>
-            <i className="mdi mdi-wallet text-muted fs-16 align-middle me-1"></i>{" "}
-            <span className="align-middle">
-              Balance : <b>$5971.67</b>
-            </span>
-          </DropdownItem>
-          <DropdownItem
-            href={process.env.PUBLIC_URL + "/pages-profile-settings"}
-          >
-            <span className="badge bg-soft-success text-success mt-1 float-end">
-              New
-            </span>
-            <i className="mdi mdi-cog-outline text-muted fs-16 align-middle me-1"></i>{" "}
-            <span className="align-middle">Settings</span>
-          </DropdownItem>
+
           <DropdownItem
             href={process.env.PUBLIC_URL + "/auth-lockscreen-basic"}
           >

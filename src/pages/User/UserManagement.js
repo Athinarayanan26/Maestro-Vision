@@ -1,516 +1,680 @@
-import React, { useState, useEffect } from 'react';
-import { Button, Card, CardBody, CardHeader, Col, Container, ListGroup, ListGroupItem, Modal, ModalBody, ModalFooter, ModalHeader, Row } from 'reactstrap';
-import BreadCrumb from '../../Components/Common/BreadCrumb';
-import SimpleBar from 'simplebar-react';
-import { Link } from 'react-router-dom';
-import List from 'list.js';
+import React, { useState, useEffect } from "react";
+import {
+  Button,
+  Card,
+  CardBody,
+  CardHeader,
+  Col,
+  Container,
+  ListGroup,
+  ListGroupItem,
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+  Row,
+} from "reactstrap";
+import BreadCrumb from "../../Components/Common/BreadCrumb";
+import SimpleBar from "simplebar-react";
+import { Link } from "react-router-dom";
+import List from "list.js";
+import { ToastContainer, toast } from "react-toastify";
+
 //Import Flatepicker
 import Flatpickr from "react-flatpickr";
 
-// Import Images
-import avatar1 from "../../assets/images/users/avatar-1.jpg";
-import avatar2 from "../../assets/images/users/avatar-2.jpg";
-import avatar3 from "../../assets/images/users/avatar-3.jpg";
-import avatar4 from "../../assets/images/users/avatar-4.jpg";
-import avatar5 from "../../assets/images/users/avatar-5.jpg";
+//redux
+import { useSelector, useDispatch } from "react-redux";
+
+// Formik validation
+import * as Yup from "yup";
+import { useFormik } from "formik";
+
+import {
+  addUserData,
+  getUserData,
+  updateUserDataById,
+  deleteUserData,
+  getUserDataById,
+} from "../../store/user/action";
 
 const UserManagement = (props) => {
-const [modal_list, setmodal_list] = useState(false);
-const tog_list = () => {
+  const dispatch = useDispatch();
+
+  const [modal_list, setmodal_list] = useState(false);
+  const tog_list = () => {
     setmodal_list(!modal_list);
-    console.log(modal_list)
-};
-
-const [modal_delete, setmodal_delete] = useState(false);
-const tog_delete = () => {
+  };
+  const [modal_edit, setmodal_edit] = useState(false);
+  const tog_edit = () => {
+    setmodal_edit(!modal_edit);
+  };
+  const [modal_delete, setmodal_delete] = useState(false);
+  const tog_delete = () => {
     setmodal_delete(!modal_delete);
-};
+  };
+  const [modal_update, setmodal_update] = useState(false);
+  const tog_update = () => {
+    setmodal_update(!modal_update);
+  };
+  useEffect(() => {}, [dispatch]);
 
-useEffect(() => {
+  const userEdit = (userId) => {
+    dispatch(getUserDataById(parseInt(userId)));
+    dispatch(getUserData());
+    setmodal_edit(!modal_edit);
+  };
 
+  const deleteUser = (userId) => {
+    console.log(usersDataList);
+    dispatch(deleteUserData(parseInt(userId)));
+    dispatch(getUserData());
+  };
+  const userAddData = useFormik({
+    // enableReinitialize : use this flag when initial values needs to be changed
+    enableReinitialize: false,
+    initialValues: {
+      username: "",
+      email: "",
+      role: [],
+      password: "",
+      phoneNumber: "",
+    },
+    onSubmit: (values) => {
+      values.role = values.role.split();
+      dispatch(addUserData(values));
+      setmodal_list(false);
+      dispatch(getUserData());
+    },
+  });
+
+  const {
+    usersDataList,
+    editUserData,
+    deleteUserDataList,
+    updateUserDataList,
+  } = useSelector((state) => ({
+    usersDataList: state.Users.usersDataList,
+    editUserData: state.Users.editUserData,
+    deleteUserDataList: state.Users.deleteUserDataList,
+    updateUserDataList: state.Users.updateUserDataList,
+  }));
+
+  const userUpdateData = useFormik({
+    // enableReinitialize : use this flag when initial values needs to be changed
+    enableReinitialize: true,
+    initialValues: {
+      username: editUserData !== undefined ? editUserData.username : "",
+      userId: editUserData !== undefined ? editUserData.userId : null,
+      email: editUserData !== undefined ? editUserData.email : "",
+      phoneNumber: editUserData !== undefined ? editUserData.phoneNumber : "",
+    },
+    onSubmit: (values) => {
+      console.log(values);
+      setmodal_edit(!modal_edit);
+      dispatch(updateUserDataById(values));
+      dispatch(getUserData());
+    },
+  });
+
+  const userOnEdit = (userid) => {
+    setmodal_update(!modal_update);
+    dispatch(getUserDataById(userid));
+  };
+
+  const userEditData = useFormik({
+    enableReinitialize: false,
+    initialValues: {
+      username: "",
+      userId: "",
+      email: "",
+      phoneNumber: "",
+    },
+    onSubmit: (values) => {
+      console.log(values);
+      setmodal_update(!modal_update);
+      dispatch(getUserDataById(values));
+    },
+  });
+
+  console.log(editUserData);
+
+  const [updateFields, setUpdateFields] = useState({
+    userId: editUserData !== undefined ? editUserData.userId : null,
+    username: editUserData !== undefined ? editUserData.username : "",
+    email: editUserData !== undefined ? editUserData.email : "",
+    phoneNumber: editUserData !== undefined ? editUserData.phoneNumber : "",
+  });
+
+  //console.log(editUserData)
+  useEffect(() => {
+    dispatch(updateUserDataById());
+  }, [dispatch]);
+
+  //console.log(usersDataList)
+  useEffect(() => {
+    dispatch(getUserData());
+  }, [dispatch]);
+
+  useEffect(() => {
     const attroptions = {
-        valueNames: [
-            'name',
-            'born',
-            {
-                data: ['id']
-            },
-            {
-                attr: 'src',
-                name: 'image'
-            },
-            {
-                attr: 'href',
-                name: 'link'
-            },
-            {
-                attr: 'data-timestamp',
-                name: 'timestamp'
-            }
-        ]
+      valueNames: [
+        "name",
+        "born",
+        {
+          data: ["id"],
+        },
+        {
+          attr: "src",
+          name: "image",
+        },
+        {
+          attr: "href",
+          name: "link",
+        },
+        {
+          attr: "data-timestamp",
+          name: "timestamp",
+        },
+      ],
     };
 
     // Existing List
 
     const existOptionsList = {
-        valueNames: ['contact-name', 'contact-message']
+      valueNames: ["contact-name", "contact-message"],
     };
 
-    new List('contact-existing-list', existOptionsList);
+    new List("contact-existing-list", existOptionsList);
 
     // Fuzzy Search list
-    new List('fuzzysearch-list', {
-        valueNames: ['name']
+    new List("fuzzysearch-list", {
+      valueNames: ["name"],
     });
 
     // pagination list
 
-    new List('pagination-list', {
-        valueNames: ['pagi-list'],
-        page: 3,
-        pagination: true
+    new List("pagination-list", {
+      valueNames: ["pagi-list"],
+      page: 3,
+      pagination: true,
     });
-});
+  });
 
-document.title = "Palc | User Management";
+  document.title = "Palc | User Management";
 
-return (
+  return (
     <React.Fragment>
-                <Row>
-                    <Col lg={12}>
-                        <Card>
-                            <CardHeader>
-                                <h4 className="card-title mb-0">User Management</h4>
-                            </CardHeader>
+      <Row>
+        <Col lg={12}>
+          <Card>
+            <CardHeader>
+              <h4 className="card-title mb-0">User Management</h4>
+            </CardHeader>
 
-                            <CardBody>
-                                <div id="customerList">
-                                    <Row className="g-4 mb-3">
-                                        <Col className="col-sm-auto">
-                                            <div>
-                                                <Button color="success" className="add-btn me-1" onClick={() => tog_list()} id="create-btn"><i className="ri-add-line align-bottom me-1"></i> Add</Button>
-                                                <Button className="btn btn-soft-danger"
-                                                // onClick="deleteMultiple()"
-                                                ><i className="ri-delete-bin-2-line"></i></Button>
-                                            </div>
-                                        </Col>
-                                        <Col className="col-sm">
-                                            <div className="d-flex justify-content-sm-end">
-                                                <div className="search-box ms-2">
-                                                    <input type="text" className="form-control search" placeholder="Search..." />
-                                                    <i className="ri-search-line search-icon"></i>
-                                                </div>
-                                            </div>
-                                        </Col>
-                                    </Row>
-
-                                    <div className="table-responsive table-card mt-3 mb-1">
-                                        <table className="table align-middle table-nowrap" id="customerTable">
-                                            <thead className="table-light">
-                                                <tr>
-                                                    <th scope="col" style={{ width: "50px" }}>
-                                                        <div className="form-check">
-                                                            <input className="form-check-input" type="checkbox" id="checkAll" value="option" />
-                                                        </div>
-                                                    </th>
-                                                    <th className="sort" data-sort="customer_name">Name</th>
-                                                    <th className="sort" data-sort="email">Email</th>
-                                                    <th className="sort" data-sort="password">Password</th>
-                                                    <th className="sort" data-sort="phone">Phone</th>
-                                                    <th className="sort" data-sort="status">Role</th>
-                                                    <th className="sort" data-sort="action">Action</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody className="list form-check-all">
-                                                <tr>
-                                                    <th scope="row">
-                                                        <div className="form-check">
-                                                            <input className="form-check-input" type="checkbox" name="chk_child" value="option1" />
-                                                        </div>
-                                                    </th>
-                                                    <td className="id" style={{ display: "none" }}><Link to="#" className="fw-medium link-primary">#VZ2101</Link></td>
-                                                    <td className="name">Mary Cousar</td>
-                                                    <td className="email">marycousar@palcnetworks.com</td>
-                                                    <td className="password">580-464-4694</td>
-                                                    <td className="phone">9876543210</td>
-                                                    <td className="role"><span className="badge badge-soft-success text-uppercase">Admin</span></td>
-                                                    <td>
-                                                        <div className="d-flex gap-2">
-                                                            <div className="edit">
-                                                                <button className="btn btn-sm btn-success edit-item-btn"
-                                                                    data-bs-toggle="modal" data-bs-target="#showModal">Edit</button>
-                                                            </div>
-                                                            <div className="remove">
-                                                                <button className="btn btn-sm btn-danger remove-item-btn" data-bs-toggle="modal" data-bs-target="#deleteRecordModal">Remove</button>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <th scope="row">
-                                                        <div className="form-check">
-                                                            <input className="form-check-input" type="checkbox" name="checkAll" value="option2" />
-                                                        </div>
-                                                    </th>
-                                                    <td className="id" style={{ display: "none" }}><Link to="#" className="fw-medium link-primary">#VZ2102</Link></td>
-                                                    <td className="name">Jeff Taylor</td>
-                                                    <td className="email">jefftaylor@palcnetworks.com</td>
-                                                    <td className="password">863-577-5537</td>
-                                                    <td className="phone">9876543210</td>
-                                                    <td className="role"><span className="badge badge-soft-success text-uppercase">Admin</span></td>
-                                                    <td>
-                                                        <div className="d-flex gap-2">
-                                                            <div className="edit">
-                                                                <button className="btn btn-sm btn-success edit-item-btn"
-                                                                    data-bs-toggle="modal" data-bs-target="#showModal">Edit</button>
-                                                            </div>
-                                                            <div className="remove">
-                                                                <button className="btn btn-sm btn-danger remove-item-btn" data-bs-toggle="modal" data-bs-target="#deleteRecordModal">Remove</button>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <th scope="row">
-                                                        <div className="form-check">
-                                                            <input className="form-check-input" type="checkbox" name="checkAll" value="option3" />
-                                                        </div>
-                                                    </th>
-                                                    <td className="id" style={{ display: "none" }}><Link to="#" className="fw-medium link-primary">#VZ2103</Link></td>
-                                                    <td className="name">Robert McMahon</td>
-                                                    <td className="email">robertmcmahon@palcnetworks.com</td>
-                                                    <td className="password">786-253-9927</td>
-                                                    <td className="phone">9876543210</td>
-                                                    <td className="role"><span className="badge badge-soft-success text-uppercase">Admin</span></td>
-                                                    <td>
-                                                        <div className="d-flex gap-2">
-                                                            <div className="edit">
-                                                                <button className="btn btn-sm btn-success edit-item-btn"
-                                                                    data-bs-toggle="modal" data-bs-target="#showModal">Edit</button>
-                                                            </div>
-                                                            <div className="remove">
-                                                                <button className="btn btn-sm btn-danger remove-item-btn" data-bs-toggle="modal" data-bs-target="#deleteRecordModal">Remove</button>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <th scope="row">
-                                                        <div className="form-check">
-                                                            <input className="form-check-input" type="checkbox" name="checkAll" value="option4" />
-                                                        </div>
-                                                    </th>
-                                                    <td className="id" style={{ display: "none" }}><Link to="#" className="fw-medium link-primary">#VZ2104</Link></td>
-                                                    <td className="name">Michael Morris</td>
-                                                    <td className="email">michaelmorris@palcnetworks.com</td>
-                                                    <td className="password">805-447-8398</td>
-                                                    <td className="phone">9876543210</td>
-                                                    <td className="role"><span className="badge badge-soft-danger text-uppercase">User</span></td>
-                                                    <td>
-                                                        <div className="d-flex gap-2">
-                                                            <div className="edit">
-                                                                <button className="btn btn-sm btn-success edit-item-btn"
-                                                                    data-bs-toggle="modal" data-bs-target="#showModal">Edit</button>
-                                                            </div>
-                                                            <div className="remove">
-                                                                <button className="btn btn-sm btn-danger remove-item-btn" data-bs-toggle="modal" data-bs-target="#deleteRecordModal">Remove</button>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <th scope="row">
-                                                        <div className="form-check">
-                                                            <input className="form-check-input" type="checkbox" name="checkAll" value="option5" />
-                                                        </div>
-                                                    </th>
-                                                    <td className="id" style={{ display: "none" }}><Link to="#" className="fw-medium link-primary">#VZ2105</Link></td>
-                                                    <td className="name">Kevin Dawson</td>
-                                                    <td className="email">kevindawson@palcnetworks.com</td>
-                                                    <td className="password">213-741-4294</td>
-                                                    <td className="phone">9876543210</td>
-                                                    <td className="role"><span className="badge badge-soft-success text-uppercase">Admin</span></td>
-                                                    <td>
-                                                        <div className="d-flex gap-2">
-                                                            <div className="edit">
-                                                                <button className="btn btn-sm btn-success edit-item-btn"
-                                                                    data-bs-toggle="modal" data-bs-target="#showModal">Edit</button>
-                                                            </div>
-                                                            <div className="remove">
-                                                                <button className="btn btn-sm btn-danger remove-item-btn" data-bs-toggle="modal" data-bs-target="#deleteRecordModal">Remove</button>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <th scope="row">
-                                                        <div className="form-check">
-                                                            <input className="form-check-input" type="checkbox" name="checkAll" value="option6" />
-                                                        </div>
-                                                    </th>
-                                                    <td className="id" style={{ display: "none" }}><Link to="#" className="fw-medium link-primary">#VZ2106</Link></td>
-                                                    <td className="name">Carolyn Jones</td>
-                                                    <td className="email">carolynjones@palcnetworks.com</td>
-                                                    <td className="password">414-453-5725</td>
-                                                    <td className="phone">9876543210</td>
-                                                    <td className="role"><span className="badge badge-soft-success text-uppercase">Admin</span></td>
-                                                    <td>
-                                                        <div className="d-flex gap-2">
-                                                            <div className="edit">
-                                                                <button className="btn btn-sm btn-success edit-item-btn"
-                                                                    data-bs-toggle="modal" data-bs-target="#showModal">Edit</button>
-                                                            </div>
-                                                            <div className="remove">
-                                                                <button className="btn btn-sm btn-danger remove-item-btn" data-bs-toggle="modal" data-bs-target="#deleteRecordModal">Remove</button>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <th scope="row">
-                                                        <div className="form-check">
-                                                            <input className="form-check-input" type="checkbox" name="checkAll" value="option7" />
-                                                        </div>
-                                                    </th>
-                                                    <td className="id" style={{ display: "none" }}><Link to="#" className="fw-medium link-primary">#VZ2107</Link></td>
-                                                    <td className="name">Glen Matney</td>
-                                                    <td className="email">glenmatney@palcnetworks.com</td>
-                                                    <td className="password">515-395-1069</td>
-                                                    <td className="phone">9876543210</td>
-                                                    <td className="role"><span className="badge badge-soft-success text-uppercase">Admin</span></td>
-                                                    <td>
-                                                        <div className="d-flex gap-2">
-                                                            <div className="edit">
-                                                                <button className="btn btn-sm btn-success edit-item-btn"
-                                                                    data-bs-toggle="modal" data-bs-target="#showModal">Edit</button>
-                                                            </div>
-                                                            <div className="remove">
-                                                                <button className="btn btn-sm btn-danger remove-item-btn" data-bs-toggle="modal" data-bs-target="#deleteRecordModal">Remove</button>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <th scope="row">
-                                                        <div className="form-check">
-                                                            <input className="form-check-input" type="checkbox" name="checkAll" value="option8" />
-                                                        </div>
-                                                    </th>
-                                                    <td className="id" style={{ display: "none" }}><Link to="#"
-                                                        className="fw-medium link-primary">#VZ2108</Link></td>
-                                                    <td className="name">Charles Kubik</td>
-                                                    <td className="email">charleskubik@palcnetworks.com</td>
-                                                    <td className="password">231-480-8536</td>
-                                                    <td className="phone">9876543210</td>
-                                                    <td className="role"><span className="badge badge-soft-danger text-uppercase">User</span></td>
-                                                    <td>
-                                                        <div className="d-flex gap-2">
-                                                            <div className="edit">
-                                                                <button className="btn btn-sm btn-success edit-item-btn"
-                                                                    data-bs-toggle="modal" data-bs-target="#showModal">Edit</button>
-                                                            </div>
-                                                            <div className="remove">
-                                                                <button className="btn btn-sm btn-danger remove-item-btn" data-bs-toggle="modal" data-bs-target="#deleteRecordModal">Remove</button>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <th scope="row">
-                                                        <div className="form-check">
-                                                            <input className="form-check-input" type="checkbox" name="checkAll" value="option9" />
-                                                        </div>
-                                                    </th>
-                                                    <td className="id" style={{ display: "none" }}><Link to="#" className="fw-medium link-primary">#VZ2109</Link></td>
-                                                    <td className="name">Herbert Stokes</td>
-                                                    <td className="email">herbertstokes@palcnetworks.com</td>
-                                                    <td className="password">312-944-1448</td>
-                                                    <td className="phone">9876543210</td>
-                                                    <td className="role"><span className="badge badge-soft-danger text-uppercase">User</span></td>
-                                                    <td>
-                                                        <div className="d-flex gap-2">
-                                                            <div className="edit">
-                                                                <button className="btn btn-sm btn-success edit-item-btn"
-                                                                    data-bs-toggle="modal" data-bs-target="#showModal">Edit</button>
-                                                            </div>
-                                                            <div className="remove">
-                                                                <button className="btn btn-sm btn-danger remove-item-btn" data-bs-toggle="modal" data-bs-target="#deleteRecordModal">Remove</button>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <th scope="row">
-                                                        <div className="form-check">
-                                                            <input className="form-check-input" type="checkbox" name="checkAll" value="option10" />
-                                                        </div>
-                                                    </th>
-                                                    <td className="id" style={{ display: "none" }}><Link to="#" className="fw-medium link-primary">#VZ2110</Link></td>
-                                                    <td className="name">Timothy Smith</td>
-                                                    <td className="email">timothysmith@palcnetworks.com</td>
-                                                    <td className="password">973-277-6950</td>
-                                                    <td className="phone">9876543210</td>
-                                                    <td className="role"><span className="badge badge-soft-success text-uppercase">Admin</span></td>
-                                                    <td>
-                                                        <div className="d-flex gap-2">
-                                                            <div className="edit">
-                                                                <button className="btn btn-sm btn-success edit-item-btn"
-                                                                    data-bs-toggle="modal" data-bs-target="#showModal">Edit</button>
-                                                            </div>
-                                                            <div className="remove">
-                                                                <button className="btn btn-sm btn-danger remove-item-btn" data-bs-toggle="modal" data-bs-target="#deleteRecordModal">Remove</button>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <th scope="row">
-                                                        <div className="form-check">
-                                                            <input className="form-check-input" type="checkbox" name="checkAll" value="option11" />
-                                                        </div>
-                                                    </th>
-                                                    <td className="id" style={{ display: "none" }}><Link to="#" className="fw-medium link-primary">#VZ2111</Link></td>
-                                                    <td className="name">Johnny Evans</td>
-                                                    <td className="email">johnnyevans@palcnetworks.com</td>
-                                                    <td className="password">407-645-1767</td>
-                                                    <td className="phone">9876543210</td>
-                                                    <td className="role"><span className="badge badge-soft-danger text-uppercase">User</span></td>
-                                                    <td>
-                                                        <div className="d-flex gap-2">
-                                                            <div className="edit">
-                                                                <button className="btn btn-sm btn-success edit-item-btn"
-                                                                    data-bs-toggle="modal" data-bs-target="#showModal">Edit</button>
-                                                            </div>
-                                                            <div className="remove">
-                                                                <button className="btn btn-sm btn-danger remove-item-btn" data-bs-toggle="modal" data-bs-target="#deleteRecordModal">Remove</button>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <th scope="row">
-                                                        <div className="form-check">
-                                                            <input className="form-check-input" type="checkbox" name="checkAll" value="option12" />
-                                                        </div>
-                                                    </th>
-                                                    <td className="id" style={{ display: "none" }}><Link to="#" className="fw-medium link-primary">#VZ2112</Link></td>
-                                                    <td className="name">Kevin Dawson</td>
-                                                    <td className="email">kevindawson@palcnetworks.com</td>
-                                                    <td className="password">213-741-4294</td>
-                                                    <td className="phone">9876543210</td>
-                                                    <td className="role"><span className="badge badge-soft-success text-uppercase">Admin</span></td>
-                                                    <td>
-                                                        <div className="d-flex gap-2">
-                                                            <div className="edit">
-                                                                <button className="btn btn-sm btn-success edit-item-btn"
-                                                                    data-bs-toggle="modal" data-bs-target="#showModal">Edit</button>
-                                                            </div>
-                                                            <div className="remove">
-                                                                <button className="btn btn-sm btn-danger remove-item-btn" data-bs-toggle="modal" data-bs-target="#deleteRecordModal">Remove</button>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                        <div className="noresult" style={{ display: "none" }}>
-                                            <div className="text-center">
-                                                <lord-icon src="https://cdn.lordicon.com/msoeawqm.json" trigger="loop"
-                                                    colors="primary:#121331,secondary:#08a88a" style={{ width: "75px", height: "75px" }}>
-                                                </lord-icon>
-                                                <h5 className="mt-2">Sorry! No Result Found</h5>
-                                                <p className="text-muted mb-0">We've searched more than 150+ Orders We did not find any
-                                                    orders for you search.</p>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div className="d-flex justify-content-end">
-                                        <div className="pagination-wrap hstack gap-2">
-                                            <Link className="page-item pagination-prev disabled" to="#">
-                                                Previous
-                                            </Link>
-                                            <ul className="pagination listjs-pagination mb-0"></ul>
-                                            <Link className="page-item pagination-next" to="#">
-                                                Next
-                                            </Link>
-                                        </div>
-                                    </div>
-                                </div>
-                            </CardBody>
-                        </Card>
-                    </Col>
-                </Row>              
-
-        {/* Add Modal */}
-        <Modal isOpen={modal_list} toggle={() => { tog_list(); }} centered >
-            <ModalHeader className="bg-light p-3" toggle={() => { tog_list(); }}> Add User </ModalHeader>
-            <form className="tablelist-form">
-                <ModalBody>
-                    <div className="mb-3" id="modal-id" style={{ display: "none" }}>
-                        <label htmlFor="id-field" className="form-label">ID</label>
-                        <input type="text" id="id-field" className="form-control" placeholder="ID" readOnly />
-                    </div>
-
-                    <div className="mb-3">
-                        <label htmlFor="customername-field" className="form-label">User Name</label>
-                        <input type="text" id="customername-field" className="form-control" placeholder="Enter Name" required />
-                    </div>
-
-                    <div className="mb-3">
-                        <label htmlFor="email-field" className="form-label">Email</label>
-                        <input type="email" id="email-field" className="form-control" placeholder="Enter Email" required />
-                    </div>
-
-                    <div className="mb-3">
-                        <label htmlFor="phone-field" className="form-label">Password</label>
-                        <input type="text" id="phone-field" className="form-control" placeholder="Enter Password." required />
-                    </div>
-
-                    <div className="mb-3">
-                        <label htmlFor="phone-field" className="form-label">Phone</label>
-                        <input type="text" id="phone-field" className="form-control" placeholder="Enter Phone no." required />
-                    </div>
+            <CardBody>
+              <div id="customerList">
+                <Row className="g-4 mb-3">
+                  <Col className="col-sm-auto">
                     <div>
-                        <label htmlFor="status-field" className="form-label">Role</label>
-                        <select className="form-control" data-trigger name="status-field" id="status-field" required>
-                            <option value="">Select Role</option>
-                            <option value="Active">Admin</option>
-                            <option value="Block">User</option>
-                        </select>
+                      <Button
+                        color="success"
+                        className="add-btn me-1"
+                        onClick={() => tog_list()}
+                        id="create-btn"
+                      >
+                        <i className="ri-add-line align-bottom me-1"></i> Add
+                      </Button>
+                      <Button
+                        className="btn btn-soft-danger"
+                        // onClick="deleteMultiple()"
+                      >
+                        <i className="ri-delete-bin-2-line"></i>
+                      </Button>
                     </div>
-                </ModalBody>
-                <ModalFooter>
-                    <div className="hstack gap-2 justify-content-end">
-                        <button type="button" className="btn btn-light" onClick={() => setmodal_list(false)}>Close</button>
-                        <button type="submit" className="btn btn-success" id="add-btn">Add New User</button>
-                        {/* <button type="button" className="btn btn-success" id="edit-btn">Update</button> */}
+                  </Col>
+                  <Col className="col-sm">
+                    <div className="d-flex justify-content-sm-end">
+                      <div className="search-box ms-2">
+                        <input
+                          type="text"
+                          className="form-control search"
+                          placeholder="Search..."
+                        />
+                        <i className="ri-search-line search-icon"></i>
+                      </div>
                     </div>
-                </ModalFooter>
-            </form>
-        </Modal>
+                  </Col>
+                </Row>
+                <div className="table-responsive table-card mt-3 mb-1">
+                  <table
+                    className="table align-middle table-nowrap"
+                    id="customerTable"
+                  >
+                    <thead className="table-light">
+                      <tr>
+                        <th scope="col" style={{ width: "50px" }}>
+                          <div className="form-check">
+                            <input
+                              className="form-check-input"
+                              type="checkbox"
+                              id="checkAll"
+                              value="option"
+                            />
+                          </div>
+                        </th>
+                        <th className="sort" data-sort="customer_name">
+                          Name
+                        </th>
+                        <th className="sort" data-sort="email">
+                          Email
+                        </th>
+                        <th className="sort" data-sort="phone">
+                          Phone
+                        </th>
+                        <th className="sort" data-sort="status">
+                          Role
+                        </th>
+                        <th className="sort" data-sort="action">
+                          Action
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="list form-check-all">
+                      {usersDataList.map((user) => {
+                        return (
+                          <tr key={user}>
+                            <th scope="row" key={user}>
+                              <div className="form-check">
+                                <input
+                                  className="form-check-input"
+                                  type="checkbox"
+                                  name="chk_child"
+                                  value="option1"
+                                />
+                              </div>
+                            </th>
+                            <td className="id" style={{ display: "none" }}>
+                              <Link
+                                to="#"
+                                className="fw-medium link-primary"
+                                key={user}
+                              >
+                                {user.userId}
+                              </Link>
+                            </td>
+                            <td className="name" key={user}>
+                              {user.username}
+                            </td>
+                            <td className="email" key={user}>
+                              {user.email}
+                            </td>
+                            <td className="phone" key={user}>
+                              {user.phoneNumber}
+                            </td>
+                            <td className="role">
+                              <span
+                                className="badge badge-soft-success text-uppercase"
+                                key={user}
+                              >
+                                {user.roles}
+                              </span>
+                            </td>
+                            <td>
+                              <div className="d-flex gap-2">
+                                <div className="edit">
+                                  <button
+                                    onClick={() => userEdit(user.userId)}
+                                    className="btn btn-sm btn-success edit-item-btn"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#showModal"
+                                  >
+                                    Edit
+                                  </button>
+                                </div>
+                                <div className="remove">
+                                  <button
+                                    onClick={() => deleteUser(user.userId)}
+                                    className="btn btn-sm btn-danger remove-item-btn"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#deleteRecordModal"
+                                  >
+                                    Remove
+                                  </button>
+                                </div>
+                              </div>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                  <div className="noresult" style={{ display: "none" }}>
+                    <div className="text-center">
+                      <lord-icon
+                        src="https://cdn.lordicon.com/msoeawqm.json"
+                        trigger="loop"
+                        colors="primary:#121331,secondary:#08a88a"
+                        style={{ width: "75px", height: "75px" }}
+                      ></lord-icon>
+                      <h5 className="mt-2">Sorry! No Result Found</h5>
+                      <p className="text-muted mb-0">
+                        We've searched more than 150+ Orders We did not find any
+                        orders for you search.
+                      </p>
+                    </div>
+                  </div>
+                </div>
 
-        {/* Remove Modal */}
-        <Modal isOpen={modal_delete} toggle={() => { tog_delete(); }} className="modal fade zoomIn" id="deleteRecordModal" centered >
-            <ModalHeader toggle={() => { tog_delete(); }}></ModalHeader>
-            <ModalBody>
-                <div className="mt-2 text-center">
-                    <lord-icon src="https://cdn.lordicon.com/gsqxdxog.json" trigger="loop"
-                        colors="primary:#f7b84b,secondary:#f06548" style={{ width: "100px", height: "100px" }}></lord-icon>
-                    <div className="mt-4 pt-2 fs-15 mx-4 mx-sm-5">
-                        <h4>Are you sure ?</h4>
-                        <p className="text-muted mx-4 mb-0">Are you Sure You want to Remove this Record ?</p>
-                    </div>
+                <div className="d-flex justify-content-end">
+                  <div className="pagination-wrap hstack gap-2">
+                    <Link className="page-item pagination-prev disabled" to="#">
+                      Previous
+                    </Link>
+                    <ul className="pagination listjs-pagination mb-0"></ul>
+                    <Link className="page-item pagination-next" to="#">
+                      Next
+                    </Link>
+                  </div>
                 </div>
-                <div className="d-flex gap-2 justify-content-center mt-4 mb-2">
-                    <button type="button" className="btn w-sm btn-light" onClick={() => setmodal_delete(false)}>Close</button>
-                    <button type="button" className="btn w-sm btn-danger " id="delete-record">Yes, Delete It!</button>
-                </div>
-            </ModalBody>
-        </Modal>
+              </div>
+            </CardBody>
+          </Card>
+        </Col>
+      </Row>
+
+      {/* Add Modal */}
+      <Modal
+        isOpen={modal_list}
+        toggle={() => {
+          tog_list();
+        }}
+        centered
+      >
+        <ModalHeader
+          className="bg-light p-3"
+          toggle={() => {
+            tog_list();
+          }}
+        >
+          {" "}
+          Add User{" "}
+        </ModalHeader>
+        <form
+          className="tablelist-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            userAddData.handleSubmit();
+            return false;
+          }}
+          action="#"
+        >
+          <ModalBody>
+            <div className="mb-3" id="modal-id" style={{ display: "none" }}>
+              <label htmlFor="id-field" className="form-label">
+                ID
+              </label>
+              <input
+                type="text"
+                id="id-field"
+                className="form-control"
+                placeholder="ID"
+                readOnly
+              />
+            </div>
+
+            <div className="mb-3">
+              <label htmlFor="username" className="form-label">
+                User Name
+              </label>
+              <input
+                type="text"
+                id="username"
+                className="form-control"
+                onChange={userAddData.handleChange}
+                onBlur={userAddData.handleBlur}
+                placeholder="Enter Name"
+                required
+              />
+            </div>
+
+            <div className="mb-3">
+              <label htmlFor="email" className="form-label">
+                Email
+              </label>
+              <input
+                type="email"
+                id="email"
+                className="form-control"
+                onChange={userAddData.handleChange}
+                onBlur={userAddData.handleBlur}
+                placeholder="Enter Email"
+                required
+              />
+            </div>
+
+            <div className="mb-3">
+              <label htmlFor="password" className="form-label">
+                Password
+              </label>
+              <input
+                type="text"
+                id="password"
+                className="form-control"
+                onChange={userAddData.handleChange}
+                onBlur={userAddData.handleBlur}
+                placeholder="Enter Password."
+                required
+              />
+            </div>
+
+            <div className="mb-3">
+              <label htmlFor="phoneNumber" className="form-label">
+                Phone
+              </label>
+              <input
+                type="text"
+                id="phoneNumber"
+                className="form-control"
+                onChange={userAddData.handleChange}
+                onBlur={userAddData.handleBlur}
+                placeholder="Enter Phone no."
+                required
+              />
+            </div>
+            <div>
+              <label htmlFor="role" className="form-label">
+                Role
+              </label>
+              <select
+                className="form-control"
+                data-trigger
+                name="role"
+                onChange={userAddData.handleChange}
+                onBlur={userAddData.handleBlur}
+                id="role"
+                required
+              >
+                <option value="">Select Role</option>
+                <option value="admin">Admin</option>
+                <option value="Block">User</option>
+              </select>
+            </div>
+          </ModalBody>
+          <ModalFooter>
+            <div className="hstack gap-2 justify-content-end">
+              <button
+                type="button"
+                className="btn btn-light"
+                onClick={() => setmodal_list(false)}
+              >
+                Close
+              </button>
+              <button type="submit" className="btn btn-success" id="add-btn">
+                Add New User
+              </button>
+              {/*<button type="button" className="btn btn-success" id="edit-btn">Update</button>*/}
+            </div>
+          </ModalFooter>
+        </form>
+      </Modal>
+      <ToastContainer />
+      {/* Edit Modal */}
+      <Modal
+        isOpen={modal_edit}
+        toggle={() => {
+          tog_edit();
+        }}
+        centered
+      >
+        <ModalHeader
+          className="bg-light p-3"
+          toggle={() => {
+            tog_edit();
+          }}
+        >
+          {" "}
+          Edit User{" "}
+        </ModalHeader>
+        <form
+          className="tablelist-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            userUpdateData.handleSubmit();
+            return false;
+          }}
+          action="#"
+        >
+          <ModalBody>
+            <div className="mb-3" id="modal-id">
+              <label htmlFor="userId" className="form-label">
+                ID
+              </label>
+              <input
+                type="number"
+                id="userId"
+                name="userId"
+                readOnly
+                defaultValue={editUserData.userId}
+                onChange={userUpdateData.handleChange}
+                className="form-control"
+                placeholder="ID"
+              />
+            </div>
+            <div className="mb-3">
+              <label htmlFor="username" className="form-label">
+                User Name
+              </label>
+              <input
+                type="text"
+                id="username"
+                readOnly
+                name="username"
+                defaultValue={editUserData.username}
+                onChange={userUpdateData.handleChange}
+                className="form-control"
+                placeholder="Enter Name"
+              />
+            </div>
+            <div className="mb-3">
+              <label htmlFor="email" className="form-label">
+                Email
+              </label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                defaultValue={editUserData.email}
+                onChange={userUpdateData.handleChange}
+                className="form-control"
+                onBlur={userUpdateData.handleBlur}
+                placeholder="Enter Email"
+              />
+            </div>
+            <div className="mb-3">
+              <label htmlFor="phoneNumber" className="form-label">
+                Phone
+              </label>
+              <input
+                type="text"
+                id="phoneNumber"
+                name="phoneNumber"
+                defaultValue={editUserData.phoneNumber}
+                onChange={userUpdateData.handleChange}
+                className="form-control"
+                onBlur={userUpdateData.handleBlur}
+                placeholder="Enter Phone no."
+              />
+            </div>
+          </ModalBody>
+          <ModalFooter>
+            <div className="hstack gap-2 justify-content-end">
+              <button
+                type="button"
+                className="btn btn-light"
+                onClick={() => setmodal_edit(false)}
+              >
+                Close
+              </button>
+              <button type="submit" className="btn btn-success" id="add-btn">
+                Update
+              </button>
+              {/*<button type="button" className="btn btn-success" id="edit-btn">Update</button>*/}
+            </div>
+          </ModalFooter>
+        </form>
+      </Modal>
+
+      {/* Remove Modal */}
+      <Modal
+        isOpen={modal_delete}
+        toggle={() => {
+          tog_delete();
+        }}
+        className="modal fade zoomIn"
+        id="deleteRecordModal"
+        centered
+      >
+        <ModalHeader
+          toggle={() => {
+            tog_delete();
+          }}
+        ></ModalHeader>
+        <ModalBody>
+          <div className="mt-2 text-center">
+            <lord-icon
+              src="https://cdn.lordicon.com/gsqxdxog.json"
+              trigger="loop"
+              colors="primary:#f7b84b,secondary:#f06548"
+              style={{ width: "100px", height: "100px" }}
+            ></lord-icon>
+            <div className="mt-4 pt-2 fs-15 mx-4 mx-sm-5">
+              <h4>Are you sure ?</h4>
+              <p className="text-muted mx-4 mb-0">
+                Are you Sure You want to Remove this Record ?
+              </p>
+            </div>
+          </div>
+          <div className="d-flex gap-2 justify-content-center mt-4 mb-2">
+            <button
+              type="button"
+              className="btn w-sm btn-light"
+              onClick={() => setmodal_delete(false)}
+            >
+              Close
+            </button>
+            <button
+              type="button"
+              className="btn w-sm btn-danger "
+              id="delete-record"
+            >
+              Yes, Delete It!
+            </button>
+          </div>
+        </ModalBody>
+      </Modal>
     </React.Fragment>
-);
+  );
 };
-
 
 export default UserManagement;

@@ -231,14 +231,9 @@ export const GET_API_KEY = "/api-key";
 
 // Map Operations
 export const ADD_MAPS_URL = "/maps/1";
-
-
 export const GET_DEMO_DATA = "https://jsonplaceholder.typicode.com/users";
-
 export const GET_MAP_CONFIG_DATA = "http://127.0.0.1:8081/map";
-
 export const SET_MAP_CONFIG_DATA = "http://127.0.0.1:8081/map";
-
 
 // Map
 export const GET_MAP_DATA = "http://172.26.1.129:8090/maps";
@@ -263,6 +258,7 @@ export const GET_DPBSTAT = "http://localhost:8081/dpbstat";
 export const GET_NODES_DATA = "http://localhost:8081/device/nodes";
 export const GET_EDGES_DATA = "http://localhost:8081/device/links";
 //export const GET_DPBSTAT = "http://172.26.1.129:8090/dpbstat";
+
 // Devices List
 export const GET_DEVICES_DATA = "http://localhost:8081/device"
 // Interfaces List
@@ -279,15 +275,10 @@ export const GET_X_CONNECT_DATA = "http://localhost:8081/operation/xconnect/devi
 export const SET_X_CONNECT_DATA = "http://localhost:8081/operation/xconnect";
 export const DELETE_X_CONNECT_DATA = "http://localhost:8081/operation/xconnect"
 
-
-
-
-
-
-
-
-
-
-
-
-
+// User 
+export const GET_USER_DATA = "/user";
+export const GET_USER_DATA_BY_ID = "/user";
+export const SET_USER_DATA = "/api/auth/signup"; // localhost:8081/api/auth/signup
+export const PUT_USER_DATA = "/user";
+export const DELETE_USER_DATA = "/user"
+export const ADD_USER_DATA = "/api/auth/signup";

@@ -28,13 +28,6 @@ import List from "list.js";
 //Import Flatepicker
 import Flatpickr from "react-flatpickr";
 
-// Import Images
-import avatar1 from "../../assets/images/users/avatar-1.jpg";
-import avatar2 from "../../assets/images/users/avatar-2.jpg";
-import avatar3 from "../../assets/images/users/avatar-3.jpg";
-import avatar4 from "../../assets/images/users/avatar-4.jpg";
-import avatar5 from "../../assets/images/users/avatar-5.jpg";
-
 const InventoryManagementList = () => {
   const [modal_list, setmodal_list] = useState(false);
   const [deviceType, setDeviceType] = useState("S");
@@ -55,12 +48,12 @@ const InventoryManagementList = () => {
     enableReinitialize: true,
 
     initialValues: {
-      ipAddress: '',
-      startIpAddress: '',
-      endIpAddress: '',
-      username: '',
-      password: '',
-      endIpAddress: '',
+      ipAddress: "",
+      startIpAddress: "",
+      endIpAddress: "",
+      username: "",
+      password: "",
+      endIpAddress: "",
     },
     validationSchema: Yup.object({
       ipAddress: Yup.string().required("Please Enter IP Address"),
@@ -68,7 +61,7 @@ const InventoryManagementList = () => {
     onSubmit: (values) => {
       console.log(values);
       // dispatch(userForgetPassword(values, props.history));
-    }
+    },
   });
 
   const handleChange = (event) => {
@@ -218,7 +211,7 @@ const InventoryManagementList = () => {
                                     console.log(
                                       dvs.includes(event.target.value)
                                     );
-                                    return  dvs.includes(event.target.value)
+                                    return dvs.includes(event.target.value)
                                       ? dvs.filter((device) => {
                                           return device !== event.target.value;
                                         })
@@ -401,7 +394,12 @@ const InventoryManagementList = () => {
             )}
             <FormGroup>
               <Label htmlFor="username">Username</Label>
-              <Input id="username" name="username" placeholder="username" type="text" />
+              <Input
+                id="username"
+                name="username"
+                placeholder="username"
+                type="text"
+              />
             </FormGroup>
             <FormGroup>
               <Label htmlFor="password">Password</Label>

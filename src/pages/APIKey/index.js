@@ -23,7 +23,7 @@ import BreadCrumb from "../../Components/Common/BreadCrumb";
 import Widgets from "./Widgets";
 import TableContainer from "../../Components/Common/TableContainer";
 import { APIKeys, CreatedBy, ExpiryDate, Name, Status } from "./APIKeyCol";
-import { CreateDate } from "../SupportTickets/ListView/TicketCol";
+
 import { useDispatch, useSelector } from "react-redux";
 import { getAPIKey } from "../../store/actions";
 
@@ -137,14 +137,7 @@ const APIKey = () => {
           return <Status {...cellProps} />;
         },
       },
-      {
-        Header: "Created Date",
-        accessor: "create_date",
-        filterable: true,
-        Cell: (cellProps) => {
-          return <CreateDate {...cellProps} />;
-        },
-      },
+
       {
         Header: "Expiry Date",
         accessor: "expiry_date",
@@ -330,11 +323,7 @@ const APIKey = () => {
                 >
                   Close
                 </Button>
-                <Button
-                  type="button"
-                  color="primary"
-                  id="createApi-btn"
-                >
+                <Button type="button" color="primary" id="createApi-btn">
                   Create API
                 </Button>
               </div>

@@ -68,8 +68,8 @@ const Login = (props) => {
     enableReinitialize: true,
 
     initialValues: {
-      email: userLogin.email || "kvignesh@palcnetworks.com" || "",
-      password: userLogin.password || "123" || "",
+      email: userLogin.email || "" || "",
+      password: userLogin.password || "" || "",
     },
     validationSchema: Yup.object({
       email: Yup.string().required("Please Enter Your Email"),
@@ -129,7 +129,7 @@ const Login = (props) => {
       <ParticlesAuth>
         <div className="auth-page-content">
           <Container>
-            <Row>
+            {/* <Row>
               <Col lg={12}>
                 <div className="text-center mt-sm-5 mb-4 text-white-50">
                   <div>
@@ -139,7 +139,7 @@ const Login = (props) => {
                   </div>
                 </div>
               </Col>
-            </Row>
+            </Row> */}
 
             <Row className="justify-content-center">
               <Col md={8} lg={6} xl={5}>
@@ -148,7 +148,7 @@ const Login = (props) => {
                     {errorMsg && errorMsg ? (
                       <Alert color="danger"> {errorMsg} </Alert>
                     ) : null}
-                    <div className="p-2 mt-4">
+                    <div className="p-2 mt-1">
                       <Form
                         onSubmit={(e) => {
                           e.preventDefault();
@@ -157,6 +157,16 @@ const Login = (props) => {
                         }}
                         action="#"
                       >
+                        <Col lg={12}>
+                          <div className="text-left mb-4 text-white-50">
+                            <div>
+                              <Link to="/" className="d-inline-block auth-logo">
+                                <img src={logoLight} alt="" height="80" />
+                              </Link>
+                            </div>
+                          </div>
+                        </Col>
+
                         <div className="mb-3">
                           <Label htmlFor="email" className="form-label">
                             Email
