@@ -1,0 +1,20 @@
+{
+    "inline-bookmarks.view.showVisibleFilesOnly": true,
+    "editor.bracketPairColorization.independentColorPoolPerBracketType": true,
+    "editor.defaultColorDecorators": true,
+    "editor.definitionLinkOpensInPeek": true,
+    "editor.experimental.pasteActions.enabled": true,
+    "editor.foldingImportsByDefault": true,
+    "editor.inlayHints.padding": true,
+    "terminal.integrated.tabs.focusMode": "singleClick",
+    "emmet.triggerExpansionOnTab": false,
+    "workbench.editor.highlightModifiedTabs": true,
+    "workbench.editor.tabCloseButton": "right",
+    "workbench.editor.tabSizing": "shrink",
+    "workbench.editor.wrapTabs": false,
+    "terminal.integrated.tabs.defaultColor": "terminal.ansiRed",
+    "terminal.integrated.tabs.location": "right",
+    "workbench.colorCustomizations": {
+        "tab.activeBorderTop": "#78fa2e8c", "tab.activeBackground": "#11ff001a",  "tab.activeBorder": "#6afb36"
+    }
+}

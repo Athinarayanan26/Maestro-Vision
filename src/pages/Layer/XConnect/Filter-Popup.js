@@ -13,27 +13,95 @@ import {
 } from "react-bootstrap";
 import { MdModeEditOutline, MdDelete } from "react-icons/md";
 
+// Formik
+import * as Yup from "yup";
+import { useFormik } from "formik";
+
 import { getRuleData } from "../../../store/PacketProker/action";
 
 export default function FilterPopup({
   sectionName,
   configuringMap,
   configuringRule,
+  mapData,
+  setMapData
 }) {
   const dispatch = useDispatch();
-
   const [key, setKey] = useState(sectionName);
   const [mapGeneral, setMapGeneral] = useState({
     name: "",
     id: null,
   });
   const [mapXConnect, setMapXConnect] = useState({
-    name: "",
-    revertion: false,
+    name: mapData?.name,
+    revertion: mapData?.revertion,
   });
+ 
   const [isReadOnly, setIsReadOnly] = useState(false);
 
   useEffect(() => {}, [dispatch]);
+
+  const validation = useFormik({
+    // enableReinitialize : use this flag when initial values needs to be changed
+    enableReinitialize: true,
+
+    initialValues: {
+        // id: (ticket && ticket.id) || '',
+        // title: (ticket && ticket.title) || '',
+        // client: (ticket && ticket.client) || '',
+        // assigned: (ticket && ticket.assigned) || '',
+        // create: (ticket && ticket.create) || '',
+        // due: (ticket && ticket.due) || '',
+        // status: (ticket && ticket.status) || '',
+        // priority: (ticket && ticket.priority) || '',
+    },
+    validationSchema: Yup.object({
+        // id: Yup.string().required("Please Enter id"),
+        // title: Yup.string().required("Please Enter Title"),
+        // client: Yup.string().required("Please Enter Client Name"),
+        // assigned: Yup.string().required("Please Enter Assigned Name"),
+        // // create: Yup.string().required("Please Enter Create Date"),
+        // // due: Yup.string().required("Please Enter Your Due Date"),
+        // status: Yup.string().required("Please Enter Your Joining status"),
+        // priority: Yup.string().required("Please Enter Your Priority")
+    }),
+    onSubmit: (values) => {
+      console.log(values);
+        // if (isEdit) {
+        //     const updateTickets = {
+        //         _id: ticket ? ticket._id : 0,
+        //         id: values.id,
+        //         title: values.title,
+        //         client: values.client,
+        //         assigned: values.assigned,
+        //         create: credate,
+        //         due: duedate,
+        //         status: values.status,
+        //         priority: values.priority,
+        //     };
+        //     // update ticket
+        //     dispatch(updateTicket(updateTickets));
+        //     validation.resetForm();
+        // } else {
+
+        //     const newTicket = {
+        //         _id: (Math.floor(Math.random() * (30 - 20)) + 20).toString(),
+        //         id: values["id"],
+        //         title: values["title"],
+        //         client: values["client"],
+        //         assigned: values["assigned"],
+        //         create: credate,
+        //         due: duedate,
+        //         status: values["status"],
+        //         priority: values["priority"],
+        //     };
+        //     // save new ticket
+        //     dispatch(addNewTicket(newTicket));
+        //     validation.resetForm();
+        // }
+        // toggle();
+    },
+});
 
   const { getRule_red } = useSelector((state) => ({
     getRule_red: state.PacketProker_reducer.getRule_red,
@@ -556,6 +624,7 @@ export default function FilterPopup({
                   onChange={(event) =>
                     onXConnectInput(event.target.value, "name")
                   }
+                  value={mapXConnect.name}
                   name="name"
                   placeholder="name@example.com"
                   size="sm"
@@ -570,7 +639,7 @@ export default function FilterPopup({
                   type="radio"
                   id="enable"
                   name="stats"
-                  value="revertive"
+                  value={Boolean(mapXConnect.revertion)}
                   onChange={(event) =>
                     onXConnectInput(event.target.value, "revertion")
                   }
@@ -580,7 +649,7 @@ export default function FilterPopup({
                   label="Non-Revertive"
                   type="radio"
                   name="stats"
-                  value="nonRevertive"
+                  value={Boolean(mapXConnect.revertion)}
                   id="disable"
                   defaultChecked={statChecked}
                   onChange={(event) =>
@@ -593,7 +662,7 @@ export default function FilterPopup({
                   size="lg"
                   type="submit"
                   variant="primary"
-                  onClick={() => console.log(mapXConnect)}
+                  onClick={() => configuringMap(mapXConnect)}
                 >
                   Add
                 </Button>
@@ -602,179 +671,273 @@ export default function FilterPopup({
           </Row>
         </>
       );
-
     case "ocnos":
       return (
         <>
           <Row className="d-flex justify-content-between">
-            <Col>
-            <h3>Interface Commands</h3>
-              <Row className="d-flex align-items-center justify-content-between">
-                <Col>
-                  <Form.Group className="mb-3" controlId="adminStatus">
-                    <Form.Label>Admin Status</Form.Label>
-                    <Form.Control type="text" placeholder="Admin Status" />
-                  </Form.Group>
-                </Col>
-                <Col>
-                  <Form.Group className="mb-3" controlId="mtu">
-                    <Form.Label>MTU</Form.Label>
-                    <Form.Control type="text" placeholder="MTU" />
-                  </Form.Group>
-                </Col>
-                <Col>
-                  <Form.Group className="mb-3" controlId="fecMode">
-                    <Form.Label>FEC Mode(in capital)</Form.Label>
-                    <Form.Control
-                      type="text"
-                      placeholder="FEC Mode(in capital)"
+            <Row className="d-flex align-items-center justify-content-between">
+              <Col>
+                <Form.Group className="mb-3" controlId="adminStatus">
+                  <div key="inline-radio" className="mb-3">
+                    <span className="fw-bold">Admin Status</span> &nbsp;
+                    <Form.Check
+                      inline
+                      label="Enabled"
+                      type="radio"
+                      id="enable"
+                      name="stats"
+                      value="enabled"
                     />
-                  </Form.Group>
-                </Col>
-                <Col>
-                  <Form.Group className="mb-3" controlId="interfaceType">
-                    <Form.Label>Interface Type</Form.Label>
-                    <Form.Control type="text" placeholder="Interface Type" />
-                  </Form.Group>
-                </Col>
-                <Col>
-                  <Form.Group className="mb-3" controlId="autoNegotiate">
-                    <div key="inline-radio" className="mb-3">
-                      <span className="fw-bold">Auto Negotiate :</span> &nbsp;
-                      <Form.Check
-                        inline
-                        label="Enabled"
-                        type="radio"
-                        id="enable"
-                        name="stats"
-                        value="enabled"
-                      />
-                      <Form.Check
-                        inline
-                        label="Disabled"
-                        type="radio"
-                        name="stats"
-                        value="disabled"
-                        id="disable"
-                        defaultChecked={statChecked}
-                      />
-                    </div>
-                    <Form.Label>Auto Negotiate Speed</Form.Label>
-                    <Form.Control
-                      type="text"
-                      placeholder="Auto Negotiate Speed"
+                    <Form.Check
+                      inline
+                      label="Disabled"
+                      type="radio"
+                      name="stats"
+                      value="disabled"
+                      id="disable"
+                      defaultChecked={statChecked}
                     />
-                  </Form.Group>
-                </Col>
-                <Col>
-                  <Form.Group className="mb-3" controlId="breakout">
-                    <Form.Label>Channel Number</Form.Label>
-                    <Form.Control type="text" placeholder="Channel Number" />
-                    <Form.Label>Speed</Form.Label>
-                    <Form.Control type="text" placeholder="Speed" />
-                  </Form.Group>
-                </Col>
-                <Col>
-                  <Form.Group className="mb-3" controlId="vlanSwitchPort">
-                    <Form.Label>VLAN Switch Port</Form.Label>
-                    <Form.Control type="text" placeholder="VLAN Switch Port" />
-                  </Form.Group>
-                </Col>
-              </Row>
-            </Col>
-            <Col>
-              <Row className="d-flex align-items-center justify-content-between">
-                <h3>Transponder Netify Commands</h3>
-                <Col>
-                  <Form.Group className="mb-3" controlId="berPeriod">
-                    <Form.Label>Ber period</Form.Label>
-                    <Form.Control type="text" placeholder="Ber period" />
-                  </Form.Group>
-                </Col>
-                <Col>
-                  <Form.Group className="mb-3" controlId="chlFrequency">
-                    <Form.Label>Chl Frequency</Form.Label>
-                    <Form.Control type="text" placeholder="Chl Frequency" />
-                  </Form.Group>
-                </Col>
-                <Col>
-                  <Form.Group className="mb-3" controlId="netifyLoopbackType">
-                    <Form.Label>Netify Loopback Type</Form.Label>
-                    <Form.Control
-                      type="text"
-                      placeholder="Netify Loopback Type"
+                  </div>
+                </Form.Group>
+              </Col>
+              <Col>
+                <Form.Group className="mb-3" controlId="mtu">
+                  <Form.Label>MTU</Form.Label>
+                  <Form.Control type="text" placeholder="MTU" />
+                </Form.Group>
+              </Col>
+              <Col>
+                <Form.Group className="mb-3" controlId="fecMode">
+                  <Form.Label>FEC Mode(in capital)</Form.Label>
+                  <Form.Control
+                    type="text"
+                    placeholder="FEC Mode(in capital)"
+                  />
+                </Form.Group>
+              </Col>
+              <Col>
+                <Form.Group className="mb-3" controlId="interfaceType">
+                  <Form.Label>Interface Type</Form.Label>
+                  <Form.Control type="text" placeholder="Interface Type" />
+                </Form.Group>
+              </Col>
+            </Row>
+            <Row className="d-flex align-items-center justify-content-between">
+              <Col>
+                <Form.Group className="mb-3" controlId="autoNegotiate">
+                  <div key="inline-radio" className="mb-3">
+                    <span className="fw-bold">Auto Negotiate :</span> &nbsp;
+                    <Form.Check
+                      inline
+                      label="Enabled"
+                      type="radio"
+                      id="enable"
+                      name="stats"
+                      value="enabled"
                     />
-                  </Form.Group>
-                </Col>
-                <Col>
-                  <Form.Group className="mb-3" controlId="modulationFormat">
-                    <Form.Label>Moudulation Format</Form.Label>
-                    <Form.Control
-                      type="text"
-                      placeholder="Moudulation Format"
+                    <Form.Check
+                      inline
+                      label="Disabled"
+                      type="radio"
+                      name="stats"
+                      value="disabled"
+                      id="disable"
+                      defaultChecked={statChecked}
                     />
-                  </Form.Group>
-                </Col>
-                <Col>
-                  <Form.Group className="mb-3" controlId="outputPower">
-                    <Form.Label>Output Power</Form.Label>
-                    <Form.Control type="text" placeholder="Output Power" />
-                  </Form.Group>
-                </Col>
-                <Col>
-                  <Form.Group className="mb-3" controlId="prbsType">
-                    <Form.Label>PRBS Type</Form.Label>
-                    <Form.Control type="text" placeholder="PRBS Type" />
-                  </Form.Group>
-                </Col>
-                <Col>
-                  <Form.Group className="mb-3" controlId="pulseShaping">
-                    <Form.Label>Pulse Shaping</Form.Label>
-                    <Form.Control type="text" placeholder="Pulse Shaping" />
-                  </Form.Group>
-                </Col>
-                <Col>
-                  <Form.Group className="mb-3" controlId="txDisable">
-                    <Form.Label>TX Disable</Form.Label>
-                    <Form.Control type="text" placeholder="TX Disable" />
-                  </Form.Group>
-                </Col>
-                <Col>
-                  <Form.Group className="mb-3" controlId="txLaserFrequency">
-                    <Form.Label>Tx Laser Frequency</Form.Label>
-                    <Form.Control
-                      type="text"
-                      placeholder="Tx Laser Frequency"
-                    />
-                  </Form.Group>
-                </Col>
-              </Row>
-            </Col>
+                  </div>
+                  <Form.Label>Auto Negotiate Speed</Form.Label>
+                  <Form.Control
+                    type="text"
+                    placeholder="Auto Negotiate Speed"
+                  />
+                </Form.Group>
+              </Col>
+              <Col>
+                <Form.Group className="mb-3" controlId="breakout">
+                  <Form.Label>Channel Number</Form.Label>
+                  <Form.Control type="text" placeholder="Channel Number" />
+                  <Form.Label>Speed</Form.Label>
+                  <Form.Control type="text" placeholder="Speed" />
+                </Form.Group>
+              </Col>
+              <Col>
+                <Form.Group className="mb-3" controlId="vlanSwitchPort">
+                  <Form.Label>VLAN Switch Port</Form.Label>
+                  <Form.Control type="text" placeholder="VLAN Switch Port" />
+                </Form.Group>
+              </Col>
+            </Row>
+          </Row>
 
-            <Col>
-              <Row className="d-flex align-items-center justify-content-between">
-                <h3>Transponder Hostify Commands</h3>
+          {/* Transponder Netify Commands... */}
+          <hr />
 
-                <Col>
-                  <Form.Group className="mb-3" controlId="signalRatio">
-                    <Form.Label>Signal Ratio</Form.Label>
-                    <Form.Control type="text" placeholder="Signal Ratio" />
-                  </Form.Group>
-                </Col>
-                <Col>
-                  <Form.Group className="mb-3" controlId="fecType">
-                    <Form.Label>FEC Type</Form.Label>
-                    <Form.Control type="text" placeholder="FEC Type" />
-                  </Form.Group>
-                </Col>
-                <Col>
-                  <Form.Group className="mb-3" controlId="loopback">
-                    <Form.Label>Loopback</Form.Label>
-                    <Form.Control type="text" placeholder="Loopback" />
-                  </Form.Group>
-                </Col>
-              </Row>
-            </Col>
+          <Row className="d-flex justify-content-between">
+            <Row className="d-flex align-items-center justify-content-between">
+              <Col>
+                <Form.Group className="mb-3" controlId="berPeriod">
+                  <Form.Label>Ber period</Form.Label>
+                  <Form.Control type="text" placeholder="Ber period" />
+                </Form.Group>
+              </Col>
+              <Col>
+                <Form.Group className="mb-3" controlId="chlFrequency">
+                  <Form.Label>Chl Frequency</Form.Label>
+                  <Form.Control type="text" placeholder="Chl Frequency" />
+                </Form.Group>
+              </Col>
+              <Col>
+                <Form.Group className="mb-3" controlId="netifyLoopbackType">
+                  <Form.Label>Netify Loopback Type</Form.Label>
+                  <Form.Control
+                    type="text"
+                    placeholder="Netify Loopback Type"
+                  />
+                </Form.Group>
+              </Col>
+              <Col>
+                <Form.Group className="mb-3" controlId="modulationFormat">
+                  <Form.Label>Moudulation Format</Form.Label>
+                  <Form.Control type="text" placeholder="Moudulation Format" />
+                </Form.Group>
+              </Col>
+              <Col>
+                <Form.Group className="mb-3" controlId="outputPower">
+                  <Form.Label>Output Power</Form.Label>
+                  <Form.Control type="text" placeholder="Output Power" />
+                </Form.Group>
+              </Col>
+            </Row>
+            <Row className="d-flex align-items-center justify-content-between">
+              <Col>
+                <Form.Group className="mb-3" controlId="prbsType">
+                  <Form.Label>PRBS Type</Form.Label>
+                  <Form.Control type="text" placeholder="PRBS Type" />
+                </Form.Group>
+              </Col>
+              <Col>
+                <Form.Group className="mb-3" controlId="pulseShaping">
+                  <Form.Label>Pulse Shaping</Form.Label>
+                  <Form.Control type="text" placeholder="Pulse Shaping" />
+                </Form.Group>
+              </Col>
+              <Col>
+                <Form.Group className="mb-3" controlId="txDisable">
+                  <Form.Label>TX Disable</Form.Label>
+                  <Form.Control type="text" placeholder="TX Disable" />
+                </Form.Group>
+              </Col>
+              <Col>
+                <Form.Group className="mb-3" controlId="txLaserFrequency">
+                  <Form.Label>Tx Laser Frequency</Form.Label>
+                  <Form.Control type="text" placeholder="Tx Laser Frequency" />
+                </Form.Group>
+              </Col>
+            </Row>
+          </Row>
+
+          {/* Transponder Hostify Commands... */}
+          <hr />
+          <Row className="d-flex justify-content-between">
+            <Row className="d-flex align-items-center justify-content-between">
+              <Col>
+                <Form.Group className="mb-3" controlId="signalRatio">
+                  <Form.Label>Signal Ratio</Form.Label>
+                  <Form.Control type="text" placeholder="Signal Ratio" />
+                </Form.Group>
+              </Col>
+              <Col>
+                <Form.Group className="mb-3" controlId="fecType">
+                  <Form.Label>FEC Type</Form.Label>
+                  <Form.Control type="text" placeholder="FEC Type" />
+                </Form.Group>
+              </Col>
+              <Col>
+                <Form.Group className="mb-3" controlId="loopback">
+                  <Form.Label>Loopback</Form.Label>
+                  <Form.Control type="text" placeholder="Loopback" />
+                </Form.Group>
+              </Col>
+            </Row>
+          </Row>
+        </>
+      );
+    case "sonic":
+      return (
+        <>
+          <Row className="d-flex justify-content-between">
+            <Row className="d-flex align-items-center justify-content-between">
+              <Col>
+              <span className="fw-bold">Admin State</span> &nbsp;
+                <Form.Group className="mb-3" controlId="adminStatus">
+                  <div key="inline-radio" className="mb-3">
+                    <Form.Check
+                      inline
+                      label="Enabled"
+                      type="radio"
+                      id="enable"
+                      name="stats"
+                      value="enabled"
+                    />
+                    <Form.Check
+                      inline
+                      label="Disabled"
+                      type="radio"
+                      name="stats"
+                      value="disabled"
+                      id="disable"
+                      defaultChecked={statChecked}
+                    />
+                  </div>
+                </Form.Group>
+              </Col>
+              <Col>
+                <Form.Group className="mb-3" controlId="mtu">
+                  <Form.Label>Description</Form.Label>
+                  <Form.Control type="text" placeholder="MTU" />
+                </Form.Group>
+              </Col>
+              <Col>
+                <Form.Group className="mb-3" controlId="mtu">
+                  <Form.Label>MTU</Form.Label>
+                  <Form.Control type="number" placeholder="MTU" />
+                </Form.Group>
+              </Col>
+              <Col>
+                <Form.Group className="mb-3" controlId="fecMode">
+                  <Form.Label>Speed</Form.Label>
+                  <Form.Select size="sm">
+                    <option>1G</option>
+                    <option>10G</option>
+                    <option>25G</option>
+                    <option>40G</option>
+                    <option>100G</option>
+                    <option>400G</option>
+                  </Form.Select>
+                </Form.Group>
+              </Col>
+            </Row>
+            <Row className="d-flex align-items-center justify-content-between">
+              <Col>
+                <Form.Group className="mb-3" controlId="interfaceType">
+                  <Form.Label>IP Address</Form.Label>
+                  <Form.Control type="text" placeholder="Interface Type" />
+                </Form.Group>
+              </Col>
+              <Col>
+                <Form.Group className="mb-3" controlId="interfaceType">
+                  <Form.Label>IPV6 Address</Form.Label>
+                  <Form.Control type="text" placeholder="Interface Type" />
+                </Form.Group>
+              </Col>
+              <Col>
+                <Form.Group className="mb-3" controlId="interfaceType">
+                  <Form.Label>FEC</Form.Label>
+                  <Form.Control type="text" placeholder="Interface Type" />
+                </Form.Group>
+              </Col>
+            </Row>
+            <Row className="d-flex align-items-center justify-content-between"></Row>
           </Row>
         </>
       );

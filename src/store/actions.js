@@ -62,3 +62,9 @@ export * from "./Interfaces/action";
 
 //Devices
 export * from "./DevicesList/action"
+
+//XConnect
+export * from "./XConnect/action"
+
+//User Management
+export * from "./user/action";

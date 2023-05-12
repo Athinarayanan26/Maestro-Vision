@@ -10,6 +10,8 @@ export function Modals({
   showModal,
   setShowModal,
   modalProps,
+  mapData,
+  setMapData,
   configuringMap,
   configuringRule,
 }) {
@@ -44,14 +46,39 @@ export function Modals({
         switch (modalProps.section) {
           case "ocnos":
             return (
-              <Modal show={showModal} onHide={closeModal} dialogClassName="modal-90w" size="xl" fullscreen="true">
+              <Modal
+                show={showModal}
+                onHide={closeModal}
+                dialogClassName="modal-90w"
+                size="xl"
+                fullscreen="true"
+              >
                 <Modal.Header closeButton>
                   <Modal.Title>GoldStone Device Configuration</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
-                <Modal.Body >
-                  <FilterPopup sectionName={modalProps.section} />
+                  <Modal.Body>
+                    <FilterPopup sectionName={modalProps.section} configuringMap={(e) => configuringMap(e)}/>
+                  </Modal.Body>
                 </Modal.Body>
+              </Modal>
+            );
+          case "sonic":
+            return (
+              <Modal
+                show={showModal}
+                onHide={closeModal}
+                dialogClassName="modal-90w"
+                size="xl"
+                fullscreen="true"
+              >
+                <Modal.Header closeButton>
+                  <Modal.Title>{modalProps.section} Device Configuration</Modal.Title>
+                </Modal.Header>
+                <Modal.Body>
+                  <Modal.Body>
+                    <FilterPopup sectionName={modalProps.section} />
+                  </Modal.Body>
                 </Modal.Body>
               </Modal>
             );
@@ -93,7 +120,7 @@ export function Modals({
                   <Modal.Title>{modalProps.section}</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
-                  <FilterPopup sectionName={modalProps.section} />
+                <FilterPopup sectionName={modalProps.section} mapData={mapData} setMapData={setMapData} configuringMap={(e) => configuringMap(e)}/>
                 </Modal.Body>
               </Modal>
             );

@@ -55,7 +55,7 @@ function CustomFilterNode({ data, isConnectable }) {
             <FaServer />
           </div>
           <div className="col d-flex align-items-center">
-            <span htmlFor="text">{data.label}</span>
+            <span htmlFor="text">{data?.mapName}</span>
           </div>
           <div className="col d-flex align-items-center flex-column justify-content-between">
             <BsCheckCircle />

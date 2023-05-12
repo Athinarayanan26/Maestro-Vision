@@ -74,6 +74,12 @@ import getInterfaceSaga from "./Interfaces/saga";
 // Devices
 import getDevicesSaga from "./DevicesList/saga";
 
+// XConnect
+import getXConnectSaga from "./XConnect/saga";
+
+//Users Management
+import accountSaga from "./user/saga";
+
 export default function* rootSaga() {
   yield all([
     //public
@@ -108,5 +114,7 @@ export default function* rootSaga() {
     fork(TopologySaga),
     fork(getInterfaceSaga),
     fork(getDevicesSaga),
+    fork(getXConnectSaga),
+    fork(accountSaga),
   ]);
 }

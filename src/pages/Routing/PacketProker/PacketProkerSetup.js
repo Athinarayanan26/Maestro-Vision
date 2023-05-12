@@ -92,7 +92,6 @@ const initialNodes = [
 ];
 
 const initialNodes1 = [];
-
 const initialEdges = [];
 const nodeTypes = {
   customInterfaceNode: CustomInterfaceNode,
@@ -532,12 +531,14 @@ const DeviceManagentSetupFlow = (props) => {
     mapDataList: state.PacketProker_reducer.mapDataList,
   }));
 
-  console.log("mapDataList");
-  console.log(mapDataList);
+  const[currentMapId, setCurrentMapId]=useState(0)
+
+  //console.log("mapDataList");
+  //console.log(mapDataList);
 
   useEffect(() => {
     dispatch(getMapData());
-    dispatch(getRuleData(1001));
+    dispatch(getRuleData(id));
     // dispatch(setMapData(1005,{
     //   // 'mapName': e.name,
     //   // 'mapId': e.id,
@@ -572,11 +573,13 @@ const DeviceManagentSetupFlow = (props) => {
       )
     );
     if (params.source.startsWith("f") && params.target.startsWith("E")) {
-      console.log("starts with f");
-
+      let sourceNode;
       nodes.map((node) => {
-        if (node.id.includes(params.source)) {
-          node.data.mappedPorts.to.push(params.target);
+        if (node.id === params.target){
+          sourceNode = node
+        }
+        if (node.id === params.source) {
+          node.data.mappedPorts.to.push(sourceNode.name);
           setPorts((current) => [...current, node]);
           if (
             node.data.mappedPorts.from.length > 0 &&
@@ -586,26 +589,25 @@ const DeviceManagentSetupFlow = (props) => {
         }
       });
     } else if (params.source.startsWith("E")) {
-      console.log("starts with e");
+    let sourceNode;
       nodes.map((node) => {
-        if (node.id.includes(params.target)) {
-          node.data.mappedPorts.from.push(params.source);
+        if (node.id === params.source){
+          sourceNode = node
+        }
+        if (node.id === params.target) {
+          node.data.mappedPorts.from.push(sourceNode.name);
           setPorts((current) => [...current, node]);
         }
       });
     } else if (params.source.startsWith("f") && params.target.startsWith("p")) {
-      console.log(nodes);
       nodes.map((node) => {
-        if (node.id.includes(params.source)) {
-          node.data.mappedPorts.to.push({
-            toolPortGroup: nodes.find((node) => node.id === params.target).data
-              .childNodesId,
-          });
+        if (node.id === params.source) {
+          node.data.mappedPorts.to.push(nodes.find((node) => node.id === params.target).data.childNodesName);
           setPorts((current) => [...current, node]);
         }
       });
     }
-    console.log(nodes);
+    //console.log(nodes);
   });
 
   const id = getId();
@@ -622,44 +624,15 @@ const DeviceManagentSetupFlow = (props) => {
     position: { x: 0, y: 0 },
     type: "output",
     targetPosition: Position.Left,
-    data: { label: "", childNodes: [], childNodesId: [] },
+    data: { label: "", childNodes: [], childNodesId: [], childNodesName: [] },
   };
 
   const onConnectStart = useCallback((event, params) => {
-    console.log(event, params);
-    connectingNodeId.current = params.nodeId;
-    console.log(connectingNodeId.current);
+    //console.log(event, params);
+    //console.log(connectingNodeId.current);
   }, []);
 
-  const onConnectEnd = useCallback((event) => {
-    console.log(event);
-    console.log(edges);
-    const targetIsPane = event.target.classList.contains("react-flow__pane");
-    console.log(event);
-    if (
-      (connectingNodeId.current.startsWith("E") ||
-        connectingNodeId.current.startsWith("p")) &&
-      targetIsPane
-    ) {
-      newFilterNode.position.x = event.x;
-      newFilterNode.position.y = event.y;
-      newFilterNode.data.mappedPorts.from.push(connectingNodeId.current);
-      setNodes((nds) => nds.concat(newFilterNode));
-      setEdges((eds) =>
-        eds.concat({
-          id,
-          source: connectingNodeId.current,
-          target: id,
-          markerEnd: {
-            type: "arrow",
-            height: "50",
-            width: "30",
-            color: "blue",
-          },
-        })
-      );
-    }
-  });
+  const onConnectEnd = useCallback((event) => {});
 
   const [showModal, setShowModal] = useState(false);
   const [portGroup, setPortGroup] = useState(false);
@@ -678,8 +651,12 @@ const DeviceManagentSetupFlow = (props) => {
   const [deviceInfo, setDeviceInfo] = useState({});
 
   const onNodeClick = useCallback((event, node) => {
-    console.log(event, node);
+    //console.log(event, node);
     connectingNodeId.current = node.id;
+    //.log(connectingNodeId.current)
+	setCurrentMapId(0)
+    setCurrentMapId(parseInt(connectingNodeId.current.split('f')[1]))
+    //console.log(currentMapId)
     if (
       node.id.startsWith("f") &&
       node.data.mappedPorts.from.length > 0 &&
@@ -689,7 +666,7 @@ const DeviceManagentSetupFlow = (props) => {
   });
   const onEdgeContextMenu = useCallback((event, edge) => {
     selectingEdgeId.current = edge.id;
-    console.log(selectingEdgeId.current);
+    //console.log(selectingEdgeId.current);
     event.preventDefault();
     setContext(false);
     const positionChange = {
@@ -703,7 +680,7 @@ const DeviceManagentSetupFlow = (props) => {
 
   const onPaneClick = useCallback((event) => {
     setContext(false);
-    console.log(event);
+    //console.log(event);
   });
 
   const handleClick = (n) => {
@@ -736,7 +713,7 @@ const DeviceManagentSetupFlow = (props) => {
 
   const onSelectionContextMenu = (event, nodes) => {
     setPorts([]);
-    console.log(nodes[0].position);
+    //console.log(nodes[0].position);
     setParentXYPosistion({
       x: nodes[0].position.x,
       y: nodes[0].position.y,
@@ -745,12 +722,12 @@ const DeviceManagentSetupFlow = (props) => {
       x: event.pageX,
       y: event.pageY,
     });
-    console.log(event, nodes);
+    //console.log(event, nodes);
     event.preventDefault();
     nodes.map((node) => {
       setPorts((current) => [...current, node]);
     });
-    console.log(setPorts);
+    //console.log(setPorts);
     if (nodes.length > 0) {
       setContextMenuOption(["group"]);
       setContext(true);
@@ -767,6 +744,10 @@ const DeviceManagentSetupFlow = (props) => {
       newParentNode.data.childNodesId = [
         ...newParentNode.data.childNodesId,
         element.id,
+      ];
+      newParentNode.data.childNodesName = [
+        ...newParentNode.data.childNodesName,
+        element.name,
       ];
     });
     setNodes((nds) => {
@@ -803,13 +784,13 @@ const DeviceManagentSetupFlow = (props) => {
   };
 
   const onNodeContextMenu = (event, node) => {
-    console.log(node);
+    //console.log(node);
     setPorts([]);
     node.data?.childNodes?.map((node) => {
       setPorts((current) => [...current, node]);
     });
     connectedNodeId.current = node;
-    console.log(event, node);
+    //console.log(event, node);
     setXyPosistion({ x: event.pageX, y: event.pageY });
     event.preventDefault();
     if (node.id.startsWith("p")) {
@@ -817,7 +798,7 @@ const DeviceManagentSetupFlow = (props) => {
       setContext(true);
     }
     if (node.id.startsWith("f")) {
-      console.log("into f");
+      //console.log("into f");
       setContextMenuOption(["Delete Map"]);
       setContext(true);
     } else if (node.id.startsWith("E")) {
@@ -826,9 +807,9 @@ const DeviceManagentSetupFlow = (props) => {
   };
 
   const removeGroup = (f) => {
-    console.log(f);
-    console.log(xYPosistion);
-    console.log(connectedNodeId.current.id);
+    //console.log(f);
+    //console.log(xYPosistion);
+    //console.log(connectedNodeId.current.id);
     setNodes(
       (nds) => {
         return nds.filter((data) => data.id != connectedNodeId.current.id);
@@ -868,9 +849,9 @@ const DeviceManagentSetupFlow = (props) => {
 
   const onNodeDragStop = (event, node) => {
     setXyPosistion({ x: event.pageX, y: event.pageY });
-    console.log(event, node);
+    //console.log(event, node);
     if (node.position.x > 900) {
-      console.log("Entering");
+      //console.log("Entering");
       setNodes(
         (nds) => {
           return nds.map((data, index) => {
@@ -889,8 +870,6 @@ const DeviceManagentSetupFlow = (props) => {
                 });
               }
               for (let i = index + 1; i < nds.length; i++) {
-                console.log(i, index);
-                console.log(nds[i], nds[index + 1]);
                 if (
                   draggedNodeId.current.id.startsWith("p") &&
                   nds[i].id != draggedNodeId.current.id &&
@@ -936,6 +915,8 @@ const DeviceManagentSetupFlow = (props) => {
   const configuringMap = (e) => {
     nodes.map((node) => {
       if (node.id.includes(connectingNodeId.current)) {
+		//console.log(e.id)
+        //console.log(e.pushvlan)		
         dispatch(
           setMapData(e.id, {
             from: node.data.mappedPorts.from[0],
@@ -947,20 +928,21 @@ const DeviceManagentSetupFlow = (props) => {
     });
   };
 
-  const deleteRule = (ruleid) => {
-    console.log(ruleid);
-    dispatch(deleteRuleData(1001, ruleid));
-    dispatch(getRuleData(1001));
+  const deleteRule = (delmapid,ruleid) => {
+    console.log(id,ruleid);
+    console.log("deleting rule it ");
+    dispatch(deleteRuleData(delmapid, parseInt(ruleid)));
+    dispatch(getRuleData(delmapid));
   };
 
   const editRule = (e) => {
-    console.log(e);
+    //console.log(e);
   };
 
   const configuringRule = (e) => {
-    if (e.match_all == "disable") {
+      //console.log(parseInt(e.mapid))
       dispatch(
-        setRuleData(1001, e.ruleId, {
+        setRuleData(parseInt(e.mapid), e.ruleId, {
           action: e.action,
           srcmac: e.srcmac,
           destmac: e.destmac,
@@ -977,20 +959,11 @@ const DeviceManagentSetupFlow = (props) => {
           dst_l4port: e.dst_l4port,
           protocol: e.protocol,
           stats: e.stats,
-          match_all: e.match_all,
+          //match_all: e.match_all,
         })
       );
-      dispatch(getRuleData(1001));
-    } else {
-      dispatch(
-        setRuleData(1001, e.ruleId, {
-          action: e.action,
-          stats: e.stats,
-          match_all: e.match_all,
-        })
-      );
-      dispatch(getRuleData(1001));
-    }
+      dispatch(getRuleData(e.mapid));
+
   };
 
   const onEdgeUpdate = useCallback(
@@ -1000,7 +973,7 @@ const DeviceManagentSetupFlow = (props) => {
   );
 
   const addDynamicFilterNode = (e) => {
-    console.log(e);
+    //console.log(e);
     newFilterNode.position.x = e.screenX - 250;
     newFilterNode.position.y = e.screenY - 250;
     setNodes((nds) => nds.concat(newFilterNode));
@@ -1149,6 +1122,7 @@ const DeviceManagentSetupFlow = (props) => {
       <Modals
         showModal={showModal}
         setShowModal={setShowModal}
+		defaultMapId = {currentMapId}
         configuringMap={configuringMap}
         configuringRule={configuringRule}
         deleteRule={deleteRule}

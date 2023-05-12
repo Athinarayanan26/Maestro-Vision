@@ -68,8 +68,8 @@ const Login = (props) => {
     enableReinitialize: true,
 
     initialValues: {
-      email: userLogin.email || "kvignesh@palcnetworks.com" || "",
-      password: userLogin.password || "123" || "",
+      email: userLogin.email || "" || "",
+      password: userLogin.password || "" || "",
     },
     validationSchema: Yup.object({
       email: Yup.string().required("Please Enter Your Email"),

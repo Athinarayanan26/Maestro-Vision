@@ -9,12 +9,13 @@ import MapRulesconfig from "./MapRulesconfig";
 export function Modals({
   showModal,
   setShowModal,
+  defaultMapId,
   configuringMap,
   configuringRule,
   deleteRule,
   editRule,
 }) {
-  console.log(showModal);
+  //console.log(showModal);
   const modalRef = useRef();
 
   const closeModal = (e) => {
@@ -22,12 +23,12 @@ export function Modals({
     setShowModal(false);
     // }
   };
-
+//console.log("inside modal:" + defaultMapId)
   const keyPress = useCallback(
     (e) => {
       if (e.key === "Escape" && showModal) {
         setShowModal(false);
-        console.log("I pressed");
+        //console.log("I pressed");
       }
     },
     [setShowModal, showModal]
@@ -59,14 +60,16 @@ export function Modals({
                 <FilterPopup
                   sectionName={"general"}
                   configuringMap={(e) => configuringMap(e)}
+                  currentmapid = {defaultMapId}
                 />
               </Tab>
               <Tab eventKey="filterCriteria" title="Filter Criteria">
                 <FilterPopup
                   sectionName={"filterCriteria"}
                   configuringRule={(e) => configuringRule(e)}
-                  deleteRule={(ruleid) => deleteRule(ruleid)}
-                  editRule={(e) => editRule(e)}
+                  deleteRule={(delmapid,ruleid) => deleteRule(delmapid,ruleid)}
+                  editRule={(e) => editRule(e)}				  
+                  currentmapid = {defaultMapId}
                 />
               </Tab>
             </Tabs>
