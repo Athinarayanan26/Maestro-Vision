@@ -1,26 +1,26 @@
-import React, { useRef, useEffect, useCallback, useState } from "react";
-import "../XConnect/App.css";
-import { Button, Container, Row, Col } from "react-bootstrap";
-import Modal from "react-bootstrap/Modal";
-import { Tabs, Tab } from "react-bootstrap";
+
+
+import GoldstoneinterfaceCofig from "../../Routing/Interface/goldstoneinterfaceCofig.modal";
+import Ocnosinterfaceconfig from "../../Routing/Interface/ocnosinterfaceConfig";
+import React, { useEffect, useCallback, useState } from "react";
 import FilterPopup from "../XConnect/Filter-Popup";
-import MapRulesconfig from "./MapRulesconfig";
+import { Tabs, Tab } from "react-bootstrap";
+import Modal from "react-bootstrap/Modal";
+import "../XConnect/App.css";
+
 
 export function Modals({
   showModal,
   setShowModal,
   modalProps,
-  mapData,
-  setMapData,
   configuringMap,
   configuringRule,
-}) {
-  console.log(showModal, modalProps);
-  const modalRef = useRef();
+  goldstonemodalProps }) {
 
   const closeModal = (e) => {
     // if (modalRef.current === e.target) {
     setShowModal(false);
+
     // }
   };
 
@@ -44,43 +44,13 @@ export function Modals({
     <>
       {(() => {
         switch (modalProps.section) {
+          case "goldstone":
+            return (
+              <GoldstoneinterfaceCofig showModal={showModal} setShowModal={setShowModal} goldstonemodalProps={goldstonemodalProps} />
+            );
           case "ocnos":
             return (
-              <Modal
-                show={showModal}
-                onHide={closeModal}
-                dialogClassName="modal-90w"
-                size="xl"
-                fullscreen="true"
-              >
-                <Modal.Header closeButton>
-                  <Modal.Title>GoldStone Device Configuration</Modal.Title>
-                </Modal.Header>
-                <Modal.Body>
-                  <Modal.Body>
-                    <FilterPopup sectionName={modalProps.section} configuringMap={(e) => configuringMap(e)}/>
-                  </Modal.Body>
-                </Modal.Body>
-              </Modal>
-            );
-          case "sonic":
-            return (
-              <Modal
-                show={showModal}
-                onHide={closeModal}
-                dialogClassName="modal-90w"
-                size="xl"
-                fullscreen="true"
-              >
-                <Modal.Header closeButton>
-                  <Modal.Title>{modalProps.section} Device Configuration</Modal.Title>
-                </Modal.Header>
-                <Modal.Body>
-                  <Modal.Body>
-                    <FilterPopup sectionName={modalProps.section} />
-                  </Modal.Body>
-                </Modal.Body>
-              </Modal>
+              <Ocnosinterfaceconfig showModal={showModal} setShowModal={setShowModal} />
             );
           case "dynamicFilter":
             return (
@@ -120,7 +90,7 @@ export function Modals({
                   <Modal.Title>{modalProps.section}</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
-                <FilterPopup sectionName={modalProps.section} mapData={mapData} setMapData={setMapData} configuringMap={(e) => configuringMap(e)}/>
+                  <FilterPopup sectionName={modalProps.section} configuringMap={(e) => configuringMap(e)} />
                 </Modal.Body>
               </Modal>
             );

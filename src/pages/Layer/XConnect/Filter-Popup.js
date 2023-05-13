@@ -36,72 +36,72 @@ export default function FilterPopup({
     name: mapData?.name,
     revertion: mapData?.revertion,
   });
- 
+
   const [isReadOnly, setIsReadOnly] = useState(false);
 
-  useEffect(() => {}, [dispatch]);
+  useEffect(() => { }, [dispatch]);
 
   const validation = useFormik({
     // enableReinitialize : use this flag when initial values needs to be changed
     enableReinitialize: true,
 
     initialValues: {
-        // id: (ticket && ticket.id) || '',
-        // title: (ticket && ticket.title) || '',
-        // client: (ticket && ticket.client) || '',
-        // assigned: (ticket && ticket.assigned) || '',
-        // create: (ticket && ticket.create) || '',
-        // due: (ticket && ticket.due) || '',
-        // status: (ticket && ticket.status) || '',
-        // priority: (ticket && ticket.priority) || '',
+      // id: (ticket && ticket.id) || '',
+      // title: (ticket && ticket.title) || '',
+      // client: (ticket && ticket.client) || '',
+      // assigned: (ticket && ticket.assigned) || '',
+      // create: (ticket && ticket.create) || '',
+      // due: (ticket && ticket.due) || '',
+      // status: (ticket && ticket.status) || '',
+      // priority: (ticket && ticket.priority) || '',
     },
     validationSchema: Yup.object({
-        // id: Yup.string().required("Please Enter id"),
-        // title: Yup.string().required("Please Enter Title"),
-        // client: Yup.string().required("Please Enter Client Name"),
-        // assigned: Yup.string().required("Please Enter Assigned Name"),
-        // // create: Yup.string().required("Please Enter Create Date"),
-        // // due: Yup.string().required("Please Enter Your Due Date"),
-        // status: Yup.string().required("Please Enter Your Joining status"),
-        // priority: Yup.string().required("Please Enter Your Priority")
+      // id: Yup.string().required("Please Enter id"),
+      // title: Yup.string().required("Please Enter Title"),
+      // client: Yup.string().required("Please Enter Client Name"),
+      // assigned: Yup.string().required("Please Enter Assigned Name"),
+      // // create: Yup.string().required("Please Enter Create Date"),
+      // // due: Yup.string().required("Please Enter Your Due Date"),
+      // status: Yup.string().required("Please Enter Your Joining status"),
+      // priority: Yup.string().required("Please Enter Your Priority")
     }),
     onSubmit: (values) => {
       console.log(values);
-        // if (isEdit) {
-        //     const updateTickets = {
-        //         _id: ticket ? ticket._id : 0,
-        //         id: values.id,
-        //         title: values.title,
-        //         client: values.client,
-        //         assigned: values.assigned,
-        //         create: credate,
-        //         due: duedate,
-        //         status: values.status,
-        //         priority: values.priority,
-        //     };
-        //     // update ticket
-        //     dispatch(updateTicket(updateTickets));
-        //     validation.resetForm();
-        // } else {
+      // if (isEdit) {
+      //     const updateTickets = {
+      //         _id: ticket ? ticket._id : 0,
+      //         id: values.id,
+      //         title: values.title,
+      //         client: values.client,
+      //         assigned: values.assigned,
+      //         create: credate,
+      //         due: duedate,
+      //         status: values.status,
+      //         priority: values.priority,
+      //     };
+      //     // update ticket
+      //     dispatch(updateTicket(updateTickets));
+      //     validation.resetForm();
+      // } else {
 
-        //     const newTicket = {
-        //         _id: (Math.floor(Math.random() * (30 - 20)) + 20).toString(),
-        //         id: values["id"],
-        //         title: values["title"],
-        //         client: values["client"],
-        //         assigned: values["assigned"],
-        //         create: credate,
-        //         due: duedate,
-        //         status: values["status"],
-        //         priority: values["priority"],
-        //     };
-        //     // save new ticket
-        //     dispatch(addNewTicket(newTicket));
-        //     validation.resetForm();
-        // }
-        // toggle();
+      //     const newTicket = {
+      //         _id: (Math.floor(Math.random() * (30 - 20)) + 20).toString(),
+      //         id: values["id"],
+      //         title: values["title"],
+      //         client: values["client"],
+      //         assigned: values["assigned"],
+      //         create: credate,
+      //         due: duedate,
+      //         status: values["status"],
+      //         priority: values["priority"],
+      //     };
+      //     // save new ticket
+      //     dispatch(addNewTicket(newTicket));
+      //     validation.resetForm();
+      // }
+      // toggle();
     },
-});
+  });
 
   const { getRule_red } = useSelector((state) => ({
     getRule_red: state.PacketProker_reducer.getRule_red,
@@ -671,7 +671,7 @@ export default function FilterPopup({
           </Row>
         </>
       );
-    case "ocnos":
+    case "goldstone":
       return (
         <>
           <Row className="d-flex justify-content-between">
@@ -862,13 +862,13 @@ export default function FilterPopup({
           </Row>
         </>
       );
-    case "sonic":
+    case "ocnos":
       return (
         <>
           <Row className="d-flex justify-content-between">
             <Row className="d-flex align-items-center justify-content-between">
               <Col>
-              <span className="fw-bold">Admin State</span> &nbsp;
+                <span className="fw-bold">Admin State</span> &nbsp;
                 <Form.Group className="mb-3" controlId="adminStatus">
                   <div key="inline-radio" className="mb-3">
                     <Form.Check
