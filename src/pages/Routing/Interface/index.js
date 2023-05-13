@@ -88,16 +88,12 @@ const Interface = (props) => {
       {interfaceData.length > 0 && !showDeviceSelection ? (
         <>
           <br />
-          <div
-            className="d-flex flex-wrap gap-3 justify-content-around px-2"
-            style={{ width: "85vw" }}
-          >
+          <div className="d-flex flex-wrap gap-3 justify-content-around px-2">
             {(interfaceData || []).map((interfaces) => {
               return (
                 <div
                   key={interfaces}
-                  className="border border-dark rounded-3 d-flex align-items-center p-2"
-                  style={{ minWidth: "10%", cursor: "pointer" }}
+                  className="border border-dark rounded-3 d-flex align-items-center p-2 interfaces-list"
                   onClick={() => {
                     setModalProps({ section: deviceInfo.osVersion });
                     setShowModal(true);
@@ -125,7 +121,9 @@ const Interface = (props) => {
                   </div>
                   <div className="d-flex flex-column align-items-center flex-wrap">
                     <CgArrowLongRightL />
-                    {deviceInfo.osVersion === 'sonic' ? interfaces.port_speed.split('_')[1] : interfaces.port_speed} 
+                    {deviceInfo.osVersion === "sonic"
+                      ? interfaces.port_speed.split("_")[1]
+                      : interfaces.port_speed}
                   </div>
                 </div>
               );

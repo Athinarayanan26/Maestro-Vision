@@ -13,7 +13,7 @@ export default function Devices({
   showDeviceSelection,
   setShowDeviceSelection,
   chosenDeviceInfo,
-  filterDevice
+  filterDevice,
 }) {
   const dispatch = useDispatch();
 
@@ -26,9 +26,11 @@ export default function Devices({
   );
 
   useEffect(() => {
-    if (filterDevice != 'none')
-    setFilterDeviceList(deviceList.filter(device => device.osVersion === filterDevice));
-    else setFilterDeviceList(deviceList)
+    if (filterDevice != "none")
+      setFilterDeviceList(
+        deviceList.filter((device) => device.osVersion === filterDevice)
+      );
+    else setFilterDeviceList(deviceList);
   }, [deviceList]);
 
   const searchByDeviceId = (val) => {
@@ -47,25 +49,26 @@ export default function Devices({
       {showDeviceSelection ? (
         <div>
           <div className="d-flex align-items-end flex-column">
-            <InputGroup className="mb-3 border border-dark w-25" style={{float:'inline-end'}}>
-              <Form.Control
-                placeholder="Device Id"
-                aria-label="Recipient's username"
-                aria-describedby="basic-addon2"
-                onChange={(e) => searchByDeviceId(e.target.value)}
-              />
-              <BsSearch
-                className="fs-2 bg-light m-2"
-                onClick={(event) => console.log(event.target.value)}
-              />
-            </InputGroup>
+            <Col className="col-sm">
+              <div className="d-flex justify-content-sm-end">
+                <div className="search-box ms-2">
+                  <input
+                    type="text"
+                    className="form-control search"
+                    placeholder="Search Device id"
+                    onChange={(e) => searchByDeviceId(e.target.value)}
+                  />
+                  <i className="ri-search-line search-icon"></i>
+                </div>
+              </div>
+            </Col>
           </div>
-          <Col className="d-flex justify-content-around">
+          <Col md={12}>
             {(filteredDeviceList || []).map((item, key) => (
               <Card
                 key={key}
                 onClick={(e) => chosenDeviceInfo(e, item)}
-                style={{ cursor: "pointer" }}
+                className="device-card"
               >
                 <CardBody>
                   <div className="d-flex align-items-center">
@@ -79,7 +82,7 @@ export default function Devices({
                       </span>
                     </div>
                     <div className="flex-grow-1 ms-3">
-                      <p className="text-uppercase fw-semibold fs-2 text-muted mb-1">
+                      <p className="text-uppercase text-muted mb-1 device-arragement">
                         {item.deviceId}
                       </p>
                       <h4 className=" mb-0">{item.osVersion}</h4>
