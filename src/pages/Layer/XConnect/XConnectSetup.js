@@ -330,7 +330,7 @@ const DeviceManagentSetupFlow = (props) => {
   const [groupOperation, setgroupOperation] = useState("");
   const [contextMenuOption, setContextMenuOption] = useState([]);
   const [showDeviceSelection, setShowDeviceSelection] = useState(true);
-  const [filterDevice, setFilterDevice] = useState("ocnos");
+  const [filterDevice, setFilterDevice] = useState("goldstone");
   const [deviceInfo, setDeviceInfo] = useState({});
   const [deviceId, setDeviceId] = useState("");
 
