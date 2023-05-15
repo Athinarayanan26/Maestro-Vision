@@ -47,7 +47,8 @@ import CustomFilterNode from "../XConnect/Custom_Filter_Node";
 import ParentChildGroupNode from "../XConnect/ParentNode";
 import InterfaceJson from "../XConnect/interfaces.json";
 
-import { toast } from "react-toastify";
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const nodeTypes = {
   customInterfaceNode: CustomInterfaceNode,
@@ -329,7 +330,7 @@ const DeviceManagentSetupFlow = (props) => {
   const [groupOperation, setgroupOperation] = useState("");
   const [contextMenuOption, setContextMenuOption] = useState([]);
   const [showDeviceSelection, setShowDeviceSelection] = useState(true);
-  const [filterDevice, setFilterDevice] = useState("goldstone");
+  const [filterDevice, setFilterDevice] = useState("ocnos");
   const [deviceInfo, setDeviceInfo] = useState({});
   const [deviceId, setDeviceId] = useState("");
 
@@ -1177,6 +1178,7 @@ const DeviceManagentSetupFlow = (props) => {
       />
       {Object.keys(deviceInfo)?.length > 0 && !showDeviceSelection ? (
         <>
+        <ToastContainer autoClose={false}/>
           <div className="d-flex justify-content-end">
             <Button
               variant="primary"

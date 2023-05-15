@@ -12,7 +12,8 @@ import { CgArrowLongRightL } from "react-icons/cg";
 import { BsFillCaretUpSquareFill } from "react-icons/bs";
 import { Button } from "react-bootstrap";
 import { Modals } from "../../Layer/XConnect/Modal";
-
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 // import "../XConnect/App.css";
 import newtworkTap from "../../../assets/images/nw-taps.png";
 const Interface = (props) => {
@@ -53,6 +54,7 @@ const Interface = (props) => {
 
   return (
     <React.Fragment>
+        <ToastContainer autoClose={false}/>
       <div className="page-content">
         {showDeviceSelection ? (
           <Container fluid>

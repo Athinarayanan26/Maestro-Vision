@@ -1,6 +1,6 @@
 import { takeEvery, put, call, all, fork } from "redux-saga/effects";
-import { toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import 'react-toastify/dist/ReactToastify.css';
+import { toast, ToastContainer } from 'react-toastify';
 
 // Login Redux States
 import {
@@ -99,10 +99,10 @@ function* onSetMapConfigData({ payload: data }) {
   try {
     const response = yield call(setMapConfigData, data);
     yield put(setMapConfigSuccess(response));
-    toast.success("Map Config Added Successfully", { autoClose: 3000 });
+    toast.success("Successfully applied packet broker configuration");
   } catch (error) {
     yield put(setMapConfigFail(error));
-    toast.error("Map Config Added Failed", { autoClose: 3000 });
+    toast.error("Failed to apply packet broker configuration");
   }
 }
 export function* watchFetchMapData() {
@@ -125,30 +125,30 @@ function* onSetMap({ payload: { id, data } }) {
   try {
     const response = yield call(setMapData, id, data);
     yield put(setMapSuccess(response));
-    toast.success("Map Config Added Successfully", { autoClose: 3000 });
+    toast.success("Successful applied packet broker configuration");
   } catch (error) {
     yield put(setMapFail(error));
-    toast.error("Map Config Added Failed", { autoClose: 3000 });
+    toast.error("Failed to apply packet broker configuration");
   }
 }
 function* onPutMap({ payload: data }) {
   try {
     const response = yield call(putMapData, data);
     yield put(putMapSuccess(response));
-    toast.success("Map Config Added Successfully", { autoClose: 3000 });
+    toast.success("Successful applied packet broker configuration");
   } catch (error) {
     yield put(putMapFail(error));
-    toast.error("Map Config Added Failed", { autoClose: 3000 });
+    toast.error("Failed to apply packet broker configuration");
   }
 }
 function* onDeleteMap({ payload: data }) {
   try {
     const response = yield call(deleteMapData, data);
     yield put(deleteMapSuccess(response));
-    toast.success("Map Config Added Successfully", { autoClose: 3000 });
+    toast.success("Successful applied packet broker configuration");
   } catch (error) {
     yield put(deleteMapFail(error));
-    toast.error("Map Config Added Failed", { autoClose: 3000 });
+    toast.error("Failed to apply packet broker configuration");
   }
 }
 export function* watchonGetMap() {
@@ -186,30 +186,30 @@ function* onSetRule({ payload: { mid, rid, data } }) {
   try {
     const response = yield call(setRuleData, mid, rid, data);
     yield put(setRuleSuccess(response));
-    toast.success("Map Added Successfully", { autoClose: 3000 });
+    toast.success("Successful applied packet broker configuration");
   } catch (error) {
     yield put(setRuleFail(error));
-    toast.error("Map Added Failed", { autoClose: 3000 });
+    toast.error("Failed to apply packet broker configuration");
   }
 }
 function* onPutRule({ payload: data }) {
   try {
     const response = yield call(putRuleData, data);
     yield put(putRuleSuccess(response));
-    toast.success("Map Config Added Successfully", { autoClose: 3000 });
+    toast.success("Successful applied packet broker configuration");
   } catch (error) {
     yield put(putRuleFail(error));
-    toast.error("Map Config Added Failed", { autoClose: 3000 });
+    toast.error("Failed to apply packet broker configuration");
   }
 }
 function* onDeleteRule({ payload: { mid, rid } }) {
   try {
     const response = yield call(deleteRuleData, mid, rid);
     yield put(deleteRuleSuccess(response));
-    toast.success("Rule Deleted Successfully", { autoClose: 3000 });
+    toast.success("Successful applied packet broker configuration");
   } catch (error) {
     yield put(deleteRuleFail(error));
-    toast.error("Delete Rule Failed", { autoClose: 3000 });
+    toast.error("Failed to apply packet broker configuration");
   }
 }
 export function* watchonGetRule() {

@@ -39,6 +39,9 @@ import ParentChildGroupNode from "../PacketProker/ParentNode";
 import InterfaceJson from "../PacketProker/interfaces.json";
 import Devices from "../../DeviceList/Devices";
 import { getInterfaceData } from "../../../store/Interfaces/action";
+import { toast, ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+
 const initialNodes = [
   {
     id: "Ethernet1",
@@ -998,7 +1001,7 @@ const DeviceManagentSetupFlow = (props) => {
   }, [interfaceDataSet]);
 
   const postFn = () => {
-    interfaceDataSet.map((interfaces, index) => {
+    (interfaceDataSet || []).map((interfaces, index) => {
       interfaces["id"] = `E${index}`;
       interfaces.type = "customInterfaceNode";
       interfaces.position = { x: 50, y: index * 100 + 75 };
@@ -1028,6 +1031,7 @@ const DeviceManagentSetupFlow = (props) => {
         paddingTop: "30px",
       }}
     >
+        <ToastContainer autoClose={false}/>
       <div className="d-flex flex-column">
         <Devices
           showDeviceSelection={showDeviceSelection}
