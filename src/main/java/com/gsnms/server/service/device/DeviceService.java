@@ -19,7 +19,7 @@ public interface DeviceService {
 
     ResponseEntity<List<InterfaceResponseDTO>> getInterfaces();
 
-    ResponseEntity<List<DeviceInterfaceResponseDTO>> getInterfacesByDeviceId(String deviceId);
+    ResponseEntity<Object> getInterfacesByDeviceId(String deviceId);
 
     ResponseEntity<BaseResponseDTO> deleteUserById(DeviceListRequestDTO deviceListRequestDTO);
 

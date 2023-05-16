@@ -122,15 +122,18 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public ResponseEntity<List<DeviceInterfaceResponseDTO>> getInterfacesByDeviceId(String deviceId) {
+    public ResponseEntity<Object> getInterfacesByDeviceId(String deviceId) {
+        InterfacePIUResponseDTO interfacePIUResponseDTO = new InterfacePIUResponseDTO();
         List<DeviceInterfaceResponseDTO> deviceInterfaceResponseDTOList = new ArrayList<>();
         Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceId);
 
         if (devicesEntityOptional.isPresent()) {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
             deviceInterfaceResponseDTOList = (List<DeviceInterfaceResponseDTO>) devicesEntity.getInterfaces();
+            interfacePIUResponseDTO.setInterfaceList(deviceInterfaceResponseDTOList);
+            interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
         }
-        return ResponseEntity.ok(deviceInterfaceResponseDTOList);
+        return ResponseEntity.ok(interfacePIUResponseDTO);
     }
 
     @Override
@@ -210,9 +213,12 @@ public class DeviceServiceImpl implements DeviceService {
 
         String osVersion = devicesEntity.getOsVersion();
 
-        if (osVersion.equalsIgnoreCase("goldstone"))
-            netConfRequestDTO = createNetconfRequest(devicesEntity, createConnectRequestForGoldStone(deviceIfRequestDTO));
-        else if (osVersion.equalsIgnoreCase("ocnos")) {
+        if (osVersion.equalsIgnoreCase("goldstone")) {
+            if (deviceIfRequestDTO.getIsInterface())
+                netConfRequestDTO = createNetconfRequest(devicesEntity, createConnectRequestForGoldStone(deviceIfRequestDTO));
+            else
+                netConfRequestDTO = createNetconfRequest(devicesEntity, createConnectRequestForGoldStoneTransponder(deviceIfRequestDTO));
+        } else if (osVersion.equalsIgnoreCase("ocnos")) {
             netConfRequestDTO = createNetconfRequest(devicesEntity, createConnectRequestForOcnos(deviceIfRequestDTO));
             result = getConfiguration(netConfRequestDTO).toString();
             netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
@@ -241,6 +247,59 @@ public class DeviceServiceImpl implements DeviceService {
         Integer statusCode = response.contains("error") ? 400 : 200;
 
         return ResponseEntity.ok(new BaseResponseDTO(osVersion.equalsIgnoreCase("ocnos") ? result : response, statusCode));
+    }
+
+    private String createConnectRequestForGoldStoneTransponder(DeviceIfRequestDTO deviceIfRequestDTO) {
+        String networkInterfaceRequest = "", nameRequest = "<name>" + deviceIfRequestDTO.getName() + "</name>";
+        String configRequest = "<config>\n" + nameRequest, hostIfRequest = "";
+        if (deviceIfRequestDTO.getAdminStatus() != null) {
+            configRequest += "<admin-status>" + (deviceIfRequestDTO.getAdminStatus() ? "up" : "down") + "</admin-status>\n </config>";
+        }
+        if (deviceIfRequestDTO.getBerPeriod() != null) {
+            networkInterfaceRequest += "<network-interface>\n <name>0</name>\n <config>\n <name>0</name>\n <ber-period>\n" + deviceIfRequestDTO.getBerPeriod() + "</ber-period>\n";
+        }
+        if (deviceIfRequestDTO.getCh1Frequency() != null) {
+            networkInterfaceRequest += "<ch1-freq>\n" + deviceIfRequestDTO.getCh1Frequency() + "</ch1-freq>\n";
+        }
+        if (deviceIfRequestDTO.getNetifyLoopbackType() != null) {
+            networkInterfaceRequest += "<loopback-type>\n" + deviceIfRequestDTO.getNetifyLoopbackType() + "</loopback-type>\n";
+        }
+        if (deviceIfRequestDTO.getModulationFormat() != null) {
+            networkInterfaceRequest += "<modulation-format>\n" + deviceIfRequestDTO.getModulationFormat() + "</modulation-format>\n";
+        }
+        if (deviceIfRequestDTO.getOutputPower() != null) {
+            networkInterfaceRequest += "<output-power>\n" + deviceIfRequestDTO.getOutputPower() + "</output-power>\n";
+        }
+        if (deviceIfRequestDTO.getPrbsType() != null) {
+            networkInterfaceRequest += "<prbs-type>\n" + deviceIfRequestDTO.getPrbsType() + "</prbs-type>\n";
+        }
+        if (deviceIfRequestDTO.getPulseShaping() != null) {
+            networkInterfaceRequest += "<pulse-shaping-tx>\n" + deviceIfRequestDTO.getPulseShaping() + "</pulse-shaping-tx>\n";
+        }
+        if (deviceIfRequestDTO.getTxDisable() != null) {
+            networkInterfaceRequest += "<tx-dis>\n" + deviceIfRequestDTO.getTxDisable() + "</tx-dis>\n";
+        }
+        if (deviceIfRequestDTO.getTxLaserFrequency() != null) {
+            networkInterfaceRequest += "<tx-laser-freq>\n" + deviceIfRequestDTO.getTxLaserFrequency() + "</tx-laser-freq>\n </config>\n </network-interface>";
+        }
+        for (int i = 0; i < deviceIfRequestDTO.getHostIfRequestList().size(); i++) {
+            HostIfRequestDTO hostIfRequestDTO = deviceIfRequestDTO.getHostIfRequestList().get(i);
+            if (i == 0)
+                hostIfRequest = "<host-interface>\n <name>0</name>\n <config>";
+            if (hostIfRequestDTO.getSignalRate() != null) {
+                hostIfRequest += "<signal-rate>" + hostIfRequestDTO.getSignalRate() + "</signal-rate>";
+            }
+            if (hostIfRequestDTO.getFecType() != null) {
+                hostIfRequest += "<fec-type>" + hostIfRequestDTO.getFecType() + "</fec-type>";
+            }
+            if (hostIfRequestDTO.getLoopBack() != null) {
+                hostIfRequest += "<loopback-type>" + hostIfRequestDTO.getLoopBack() + "</loopback-type>";
+            }
+            if (i == deviceIfRequestDTO.getHostIfRequestList().size() - 1)
+                hostIfRequest += "</config>\n </host-interface>\n";
+        }
+
+        return AppUtils.EDIT_RPC_PREFIX + "<modules xmlns=\"http://goldstone.net/yang/transponder\">\n <module>\n " + nameRequest + configRequest + networkInterfaceRequest + hostIfRequest +  "</module>\n  </modules>" + AppUtils.EDIT_RPC_SUFFIX;
     }
 
     @Override
@@ -311,7 +370,7 @@ public class DeviceServiceImpl implements DeviceService {
 
     private String createConnectRequestForGoldStone(DeviceIfRequestDTO deviceIfRequestDTO) {
         String nameRequest = "<name>" + deviceIfRequestDTO.getName() + "</name>\n";
-        String configRequest = "<config>\n" + nameRequest, ethernetRequest = "", networkInterfaceRequest = "";
+        String configRequest = "<config>\n" + nameRequest, ethernetRequest = "";
         if (deviceIfRequestDTO.getAdminStatus() != null) {
             configRequest += "<admin-status>" + (deviceIfRequestDTO.getAdminStatus() ? "UP" : "DOWN") + "</admin-status>\n </config>\n <ethernet>\n <config>";
         }
@@ -330,34 +389,7 @@ public class DeviceServiceImpl implements DeviceService {
         if (deviceIfRequestDTO.getAutoNegotiate() != null) {
             ethernetRequest += "</config>\n <auto-negotiate>\n <config>\n <enabled>" + deviceIfRequestDTO.getAutoNegotiate() + "</enabled>\n </config>\n </auto-negotiate>\n </ethernet>";
         }
-        if (deviceIfRequestDTO.getBerPeriod() != null) {
-            networkInterfaceRequest += "<network-interface>\n <config>\n <ber-period>\n" + deviceIfRequestDTO.getBerPeriod() + "</ber-period>\n";
-        }
-        if (deviceIfRequestDTO.getCh1Frequency() != null) {
-            networkInterfaceRequest += "<ch1-freq>\n" + deviceIfRequestDTO.getCh1Frequency() + "</ch1-freq>\n";
-        }
-        if (deviceIfRequestDTO.getNetifyLoopbackType() != null) {
-            networkInterfaceRequest += "<loopback-type>\n" + deviceIfRequestDTO.getNetifyLoopbackType() + "</loopback-type>\n";
-        }
-        if (deviceIfRequestDTO.getModulationFormat() != null) {
-            networkInterfaceRequest += "<modulation-format>\n" + deviceIfRequestDTO.getModulationFormat() + "</modulation-format>\n";
-        }
-        if (deviceIfRequestDTO.getOutputPower() != null) {
-            networkInterfaceRequest += "<output-power>\n" + deviceIfRequestDTO.getOutputPower() + "</output-power>\n";
-        }
-        if (deviceIfRequestDTO.getPrbsType() != null) {
-            networkInterfaceRequest += "<prbs-type>\n" + deviceIfRequestDTO.getPrbsType() + "</prbs-type>\n";
-        }
-        if (deviceIfRequestDTO.getPulseShaping() != null) {
-            networkInterfaceRequest += "<pulse-shaping-tx>\n" + deviceIfRequestDTO.getPulseShaping() + "</pulse-shaping-tx>\n";
-        }
-        if (deviceIfRequestDTO.getTxDisable() != null) {
-            networkInterfaceRequest += "<tx-dis>\n" + deviceIfRequestDTO.getTxDisable() + "</tx-dis>\n";
-        }
-        if (deviceIfRequestDTO.getTxLaserFrequency() != null) {
-            networkInterfaceRequest += "<tx-laser-freq>\n" + deviceIfRequestDTO.getTxLaserFrequency() + "</tx-laser-freq>\n </config>\n </network-interface>";
-        }
-        return AppUtils.EDIT_RPC_PREFIX + "<interfaces xmlns=\"http://goldstone.net/yang/goldstone-interfaces\">\n <interface>\n " + nameRequest + configRequest + ethernetRequest + networkInterfaceRequest + "</interface>\n  </interfaces>" + AppUtils.EDIT_RPC_SUFFIX;
+        return AppUtils.EDIT_RPC_PREFIX + "<interfaces xmlns=\"http://goldstone.net/yang/goldstone-interfaces\">\n <interface>\n " + nameRequest + configRequest + ethernetRequest + "</interface>\n  </interfaces>" + AppUtils.EDIT_RPC_SUFFIX;
     }
 
     private NetConfRequestDTO createNetconfRequest(DevicesEntity device, String cmdText) {

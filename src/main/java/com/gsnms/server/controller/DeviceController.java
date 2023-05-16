@@ -39,7 +39,7 @@ public class DeviceController {
     }
 
     @PostMapping("/id")
-    public ResponseEntity<List<DeviceInterfaceResponseDTO>> getInterfacesByDeviceId(@RequestBody InterfaceListRequestDTO interfaceListRequestDTO) throws Exception {
+    public ResponseEntity<Object> getInterfacesByDeviceId(@RequestBody InterfaceListRequestDTO interfaceListRequestDTO) throws Exception {
         return deviceService.getInterfacesByDeviceId(interfaceListRequestDTO.getDeviceId());
     }
 

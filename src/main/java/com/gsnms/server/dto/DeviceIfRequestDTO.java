@@ -62,4 +62,8 @@ public class DeviceIfRequestDTO {
     private String fecType;
 
     private String loopback;
+
+    private Boolean isInterface;
+
+    private List<HostIfRequestDTO> hostIfRequestList;
 }
