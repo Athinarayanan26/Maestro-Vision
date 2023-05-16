@@ -6,6 +6,7 @@ import com.gsnms.server.repository.DeviceRepository;
 import com.gsnms.server.repository.InterfaceEdgeRepository;
 import com.gsnms.server.repository.InterfacesRepository;
 import com.gsnms.server.repository.IpDraftRepository;
+import com.gsnms.server.service.common.CommonService;
 import com.gsnms.server.utils.AppUtils;
 import net.juniper.netconf.Device;
 import net.juniper.netconf.NetconfException;
@@ -16,6 +17,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -40,6 +42,9 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Autowired
     private InterfaceEdgeRepository interfaceEdgeRepository;
+
+    @Autowired
+    private CommonService commonService;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DeviceServiceImpl.class);
 
@@ -97,6 +102,11 @@ public class DeviceServiceImpl implements DeviceService {
             device.setOsVersion(osVersionsMap.get(device.getDeviceId()));
             device.setStatus(osVersionsMap.get(device.getDeviceId()).equals("inActive") ? "Not Reachable" : "Reachable");
             if (isValidOS(device.getOsVersion())) newDevices.add(device);
+        });
+
+        newDevices.forEach(device -> {
+            // Capturing alarms
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SIGNUP_ALARM_DESC, AppUtils.REGISTER_ALARM_TYPE, device.getDeviceId());
         });
         return deviceRepository.saveAll(newDevices);
     }

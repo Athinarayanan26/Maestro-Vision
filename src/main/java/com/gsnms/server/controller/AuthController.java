@@ -10,6 +10,8 @@ import com.gsnms.server.repository.UserRepository;
 import com.gsnms.server.security.jwt.JwtUtils;
 import com.gsnms.server.security.services.RefreshTokenService;
 import com.gsnms.server.security.services.UserDetailsImpl;
+import com.gsnms.server.service.common.CommonService;
+import com.gsnms.server.utils.AppUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -46,6 +48,9 @@ public class AuthController {
   @Autowired
   private RefreshTokenService refreshTokenService;
 
+  @Autowired
+  private CommonService commonService;
+
   @PostMapping("/signin")
   public ResponseEntity<?> authenticateUser(@RequestBody LoginRequest loginRequest) {
 
@@ -62,6 +67,9 @@ public class AuthController {
         .collect(Collectors.toList());
 
     RefreshTokenEntity refreshToken = refreshTokenService.createRefreshToken(userDetails.getId());
+
+    // Capturing alarms
+    commonService.captureAlarm(loginRequest.getUsername(), AppUtils.LOGIN_ALARM_DESC, AppUtils.LOGIN_ALARM_TYPE, null);
 
     return ResponseEntity.ok(new JwtResponse(jwt, refreshToken.getToken(), userDetails.getId(),
         userDetails.getUsername(), userDetails.getEmail(), roles));
@@ -103,6 +111,9 @@ public class AuthController {
 
     user.setRoles(roles);
     userRepository.save(user);
+
+    // Capturing alarms
+    commonService.captureAlarm(signUpRequest.getUsername(), AppUtils.SIGNUP_ALARM_DESC, AppUtils.REGISTER_ALARM_TYPE, null);
 
     return ResponseEntity.ok(new MessageResponse("User registered successfully!"));
   }

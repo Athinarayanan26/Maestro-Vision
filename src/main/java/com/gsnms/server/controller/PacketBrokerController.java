@@ -1,0 +1,27 @@
+package com.gsnms.server.controller;
+
+import com.gsnms.server.dto.BaseResponseDTO;
+import com.gsnms.server.dto.OperationRequestDTO;
+import com.gsnms.server.service.PacketBroker.PacketBrokerService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@CrossOrigin(origins = "*", maxAge = 3600)
+@RestController
+@RequestMapping("/packet-broker")
+public class PacketBrokerController {
+
+    @Autowired
+    private PacketBrokerService packetBrokerService;
+
+    @PostMapping("/coordinates")
+    public ResponseEntity<BaseResponseDTO> setCoordinates(@RequestBody OperationRequestDTO operationRequestDTO) {
+        return packetBrokerService.setCoordinates(operationRequestDTO);
+    }
+
+    @PostMapping("/coordinates/deviceId")
+    public ResponseEntity<Object> getCoordinates(@RequestBody OperationRequestDTO operationRequestDTO) {
+        return packetBrokerService.getCoordinates(operationRequestDTO.getDeviceId());
+    }
+}
