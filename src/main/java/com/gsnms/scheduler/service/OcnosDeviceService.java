@@ -62,7 +62,7 @@ public class OcnosDeviceService {
 				deviceInterfaceDTOList.add(new DeviceInterfaceDTO(interfaceObj1.get("name").toString(),
 						interfaceObj1.getJSONObject("ethernet").getJSONObject("extended-ethernet")
 								.getJSONObject("state").get("default-speed").toString(),
-						interfaceObj1.getJSONObject("state").get("oper-status").toString(), device.getDeviceId()));
+						interfaceObj1.getJSONObject("state").get("admin-status").toString(), device.getDeviceId()));
 			}
 			
 		//	if (!device.getInterfaces().equals(deviceInterfaceDTOList) || !device.getLldp().equals(lldpList.toList())) {
