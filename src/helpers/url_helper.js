@@ -286,3 +286,9 @@ export const SET_USER_DATA = "/api/auth/signup"; // localhost:8081/api/auth/sign
 export const PUT_USER_DATA = "/user";
 export const DELETE_USER_DATA = "/user"
 export const ADD_USER_DATA = "/api/auth/signup";
+
+
+//Alarms
+
+export const GET_ALARMS_DATA = `${ENVIRONMENT_URL}/device/alarms`;
+

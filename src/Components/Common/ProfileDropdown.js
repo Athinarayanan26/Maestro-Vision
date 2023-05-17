@@ -1,3 +1,4 @@
+import { Avatar } from "@mui/material";
 import React, { useState, useEffect } from "react";
 import { useSelector } from "react-redux";
 import {
@@ -25,8 +26,8 @@ const ProfileDropdown = () => {
               : obj.data.first_name
             : "Admin" || "Admin"
           : process.env.REACT_APP_DEFAULTAUTH === "firebase"
-          ? obj.providerData[0].email
-          : "Admin"
+            ? obj.providerData[0].email
+            : "Admin"
       );
     }
   }, [userName, user]);
@@ -36,26 +37,31 @@ const ProfileDropdown = () => {
   const toggleProfileDropdown = () => {
     setIsProfileDropdown(!isProfileDropdown);
   };
+
+
   return (
     <React.Fragment>
       <Dropdown
         isOpen={isProfileDropdown}
         toggle={toggleProfileDropdown}
         className="ms-sm-3 header-item topbar-user"
+
+
       >
-        <DropdownToggle tag="button" type="button" className="btn">
+        <DropdownToggle tag="button" type="button" className="btn" class>
           <span className="d-flex align-items-center">
             {/* <img className="rounded-circle header-profile-user" src={avatar1}
                             alt="Header Avatar" /> */}
-            <span className="text-start ms-xl-2">
-              <span className="d-none d-xl-inline-block ms-1 fw-medium user-name-text">
-                {userName}
-              </span>
-              {/* <span className="d-none d-xl-block ms-1 fs-12 text-muted user-name-sub-text">
+            {/* <span className="text-start ms-xl-2"> */}
+            <Avatar  style={{ backgroundColor: '#4e81b5' , width: '60px', height: '60px'  }}>
+              {userName}
+              
+            </Avatar >
+            {/* <span className="d-none d-xl-block ms-1 fs-12 text-muted user-name-sub-text">
                 Founder
               </span> */}
-            </span>
           </span>
+          {/* </span> */}
         </DropdownToggle>
         <DropdownMenu className="dropdown-menu-end">
           <h6 className="dropdown-header">Welcome {userName}!</h6>

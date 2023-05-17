@@ -1066,10 +1066,7 @@ const DeviceManagentSetupFlow = (props) => {
     setDeviceInfo(deviceInfo);
     dispatch(getInterfaceConfigData(deviceInfo.deviceId));
   };
-  console.log(
-    "🚀 ~ file: XConnectSetup.js:832 ~ chosenDeviceInfo ~ deviceId:",
-    deviceId
-  );
+
 
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);

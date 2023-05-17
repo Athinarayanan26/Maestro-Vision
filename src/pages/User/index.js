@@ -15,7 +15,7 @@ const User = (props) => {
       <Container fluid>
       <BreadCrumb title="Users" pageTitle="Dashboards" />
         <Row>
-          <Col className="col-xxl-9 order-xxl-0 order-first">
+          <Col className="col-xxl-12 order-xxl-0 order-first">
               <Row>
                   <UserManagement/>
               </Row>
