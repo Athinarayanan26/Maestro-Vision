@@ -57,11 +57,11 @@ public class OperationServiceImpl implements OperationService {
         Integer statusCode;
 
         if (response.contains("error")) {
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.XCONNECT_CONFIG_FAIL_DESC, AppUtils.XCONNECT_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId(), response, "400");
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.XCONNECT_CONFIG_FAIL_DESC, AppUtils.XCONNECT_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId() + operationRequestDTO.getConnectionName(), response, "400");
             statusCode = 400;
 
         } else {
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.XCONNECT_CONFIG_DESC, AppUtils.XCONNECT_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId(), response, "200");
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.XCONNECT_CONFIG_DESC, AppUtils.XCONNECT_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId(), response + operationRequestDTO.getConnectionName(), "200");
             statusCode = 200;
         }
 
@@ -120,10 +120,10 @@ public class OperationServiceImpl implements OperationService {
         Integer statusCode;
 
         if (response.contains("error")) {
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.XCONNECT_DELETED_FAIL_DESC, AppUtils.XCONNECT_DELETED_FAIL_ALARM_TYPE, devicesEntity.getDeviceId(), response, "400");
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.XCONNECT_DELETED_FAIL_DESC, AppUtils.XCONNECT_DELETED_FAIL_ALARM_TYPE, devicesEntity.getDeviceId() + operationRequestDTO.getConnectionName(), response, "400");
             statusCode = 400;
         } else {
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.XCONNECT_DELETED_DESC, AppUtils.XCONNECT_DELETED_ALARM_TYPE, devicesEntity.getDeviceId(), response, "200");
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.XCONNECT_DELETED_DESC, AppUtils.XCONNECT_DELETED_ALARM_TYPE, devicesEntity.getDeviceId() + operationRequestDTO.getConnectionName(), response, "200");
             statusCode = 200;
         }
         return ResponseEntity.ok(new BaseResponseDTO(response, statusCode));

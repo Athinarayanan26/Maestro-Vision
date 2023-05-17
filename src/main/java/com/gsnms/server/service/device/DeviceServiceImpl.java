@@ -106,9 +106,56 @@ public class DeviceServiceImpl implements DeviceService {
 
         newDevices.forEach(device -> {
             // Capturing alarms
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SIGNUP_ALARM_DESC, AppUtils.REGISTER_ALARM_TYPE, device.getDeviceId(), device.getStatus(), device.getStatus().equalsIgnoreCase("Reachable") ? "200" : "400");
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_ALARM_DESC, AppUtils.DEVICE_ALARM_TYPE, device.getDeviceId(), device.getStatus(), device.getStatus().equalsIgnoreCase("Reachable") ? "200" : "400");
+            if (device.getOsVersion().equalsIgnoreCase("goldstone")) {
+                //NetConfRequestDTO netConfRequestDTO = createNetconfRequest(device, createChasisHardwareRequest());
+                //String sysInfoStr = getConfiguration(netConfRequestDTO).toString();
+                String sysInfoStr = "{\n" +
+                        "  \"rpc-reply\": {\n" +
+                        "{\n" +
+                        "  \"data\": {\n" +
+                        "    \"components\": {\n" +
+                        "      \"component\": {\n" +
+                        "        \"name\": \"SYS\",\n" +
+                        "        \"state\": {\n" +
+                        "          \"type\": \"SYS\",\n" +
+                        "          \"description\": \"System Information\"\n" +
+                        "        },\n" +
+                        "        \"sys\": {\n" +
+                        "          \"state\": {\n" +
+                        "            \"onie-info\": {\n" +
+                        "              \"product-name\": \"7716-24SC-O-AC-F\",\n" +
+                        "              \"part-number\": \"FP3ZZ7624004A\",\n" +
+                        "              \"serial-number\": \"771624SC2226044\",\n" +
+                        "              \"mac\": \"e0:01:a6:aa:c6:94\",\n" +
+                        "              \"manufacture-date\": \"07/28/2022 08:51:41\",\n" +
+                        "              \"label-revision\": \"R01D\",\n" +
+                        "              \"platform-name\": \"x86_64-accton_as7716_24xc-r0\",\n" +
+                        "              \"onie-version\": \"2020.11.00.06\",\n" +
+                        "              \"mac-range\": 131,\n" +
+                        "              \"manufacturer\": \"Accton\",\n" +
+                        "              \"country-code\": \"TW\",\n" +
+                        "              \"vendor\": \"Edgecore\",\n" +
+                        "              \"diag-version\": \"0.0.0.23\"\n" +
+                        "            }\n" +
+                        "          }\n" +
+                        "        }\n" +
+                        "      }\n" +
+                        "    }\n" +
+                        "  }\n" +
+                        "  }\n" +
+                        "  }\n" +
+                        "}";
+                JSONObject sysInfoObj = org.json.XML.toJSONObject(sysInfoStr);
+                JSONObject sysInfo = sysInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONObject("component").getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info");
+                device.setSystemInfo(sysInfo);
+            }
         });
         return deviceRepository.saveAll(newDevices);
+    }
+
+    private String createChasisHardwareRequest() {
+        return "<rpc>\n  <get>\n   <filter type=\"subtree\">\n <components xmlns=\"http://goldstone.net/yang/platform\">\n <component>\n <name>SYS</name>\n </component>\n </components>\n </filter>\n  </get>\n </rpc>";
     }
 
     @Override
@@ -257,10 +304,10 @@ public class DeviceServiceImpl implements DeviceService {
         Integer statusCode;
 
         if (response.contains("error")) {
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.INTERFACE_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId(), response, "400");
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.INTERFACE_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId() + deviceIfRequestDTO.getName(), response, "400");
             statusCode = 400;
         } else {
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.INTERFACE_CONFIG_DESC, AppUtils.INTERFACE_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId(), response, "200");
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.INTERFACE_CONFIG_DESC, AppUtils.INTERFACE_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId() + deviceIfRequestDTO.getName(), response, "200");
             statusCode = 200;
         }
         return ResponseEntity.ok(new BaseResponseDTO(osVersion.equalsIgnoreCase("ocnos") ? result : response, statusCode));

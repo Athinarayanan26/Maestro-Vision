@@ -18,6 +18,10 @@ public class AppUtils {
 
     public static final String SIGNUP_ALARM_DESC = " user registered successfully";
 
+    public static final String DEVICE_ALARM_TYPE = "DEVICE_REGISTER";
+
+    public static final String DEVICE_ALARM_DESC = " device registered successfully";
+
     public static final String INTERFACE_CONFIG_ALARM_TYPE = "INTERFACE_CONFIG_SUCCESS";
 
     public static final String INTERFACE_CONFIG_FAIL_ALARM_TYPE = "INTERFACE_CONFIG_FAIL";
