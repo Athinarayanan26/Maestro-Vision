@@ -7,9 +7,11 @@ import com.gsnms.server.entity.XConnectEntity;
 import com.gsnms.server.repository.DeviceRepository;
 import com.gsnms.server.repository.XConnectCoordinatesRepository;
 import com.gsnms.server.repository.XconnectRepository;
+import com.gsnms.server.service.common.CommonService;
 import com.gsnms.server.utils.AppUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import net.juniper.netconf.Device;
@@ -32,6 +34,9 @@ public class OperationServiceImpl implements OperationService {
     @Autowired
     private XConnectCoordinatesRepository xConnectCoordinatesRepository;
 
+    @Autowired
+    private CommonService commonService;
+
     @Override
     public ResponseEntity<BaseResponseDTO> setConnection(OperationRequestDTO operationRequestDTO) {
         if (operationRequestDTO.getIsDeleted() != null && operationRequestDTO.getIsDeleted()) {
@@ -49,7 +54,14 @@ public class OperationServiceImpl implements OperationService {
         NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createConnectRequest(operationRequestDTO));
 
         String response = getConfiguration(netConfRequestDTO).toString();
-        Integer statusCode = response.contains("error") ? 400 : 200;
+        Integer statusCode;
+
+        if (response.contains("error"))
+            statusCode = 400;
+        else {
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.XCONNECT_CONFIG_DESC, AppUtils.XCONNECT_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId());
+            statusCode = 200;
+        }
 
         return ResponseEntity.ok(new BaseResponseDTO(response, statusCode));
     }
@@ -103,8 +115,14 @@ public class OperationServiceImpl implements OperationService {
         //create map record using netconf
         String response = getConfiguration(netConfRequestDTO).toString();
 
-        Integer statusCode = response.contains("error") ? 400 : 200;
+        Integer statusCode;
 
+        if (response.contains("error"))
+            statusCode = 400;
+        else {
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.XCONNECT_DELETED_DESC, AppUtils.XCONNECT_DELETED_ALARM_TYPE, devicesEntity.getDeviceId());
+            statusCode = 200;
+        }
         return ResponseEntity.ok(new BaseResponseDTO(response, statusCode));
     }
 

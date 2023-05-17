@@ -254,8 +254,14 @@ public class DeviceServiceImpl implements DeviceService {
             deviceRepository.save(devicesEntity);
         }
 
-        Integer statusCode = response.contains("error") ? 400 : 200;
+        Integer statusCode;
 
+        if (response.contains("error"))
+            statusCode = 400;
+        else {
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.INTERFACE_CONFIG_DESC, AppUtils.INTERFACE_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId());
+            statusCode = 200;
+        }
         return ResponseEntity.ok(new BaseResponseDTO(osVersion.equalsIgnoreCase("ocnos") ? result : response, statusCode));
     }
 
@@ -309,7 +315,7 @@ public class DeviceServiceImpl implements DeviceService {
                 hostIfRequest += "</config>\n </host-interface>\n";
         }
 
-        return AppUtils.EDIT_RPC_PREFIX + "<modules xmlns=\"http://goldstone.net/yang/transponder\">\n <module>\n " + nameRequest + configRequest + networkInterfaceRequest + hostIfRequest +  "</module>\n  </modules>" + AppUtils.EDIT_RPC_SUFFIX;
+        return AppUtils.EDIT_RPC_PREFIX + "<modules xmlns=\"http://goldstone.net/yang/transponder\">\n <module>\n " + nameRequest + configRequest + networkInterfaceRequest + hostIfRequest + "</module>\n  </modules>" + AppUtils.EDIT_RPC_SUFFIX;
     }
 
     @Override
