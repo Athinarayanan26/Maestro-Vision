@@ -23,9 +23,7 @@ const Interface = (props) => {
 
   //redux data
   const interfaceDataSet = useSelector((state) => state.Interface_reducer.interfaceData);
-
-
-
+  
   const [showDeviceSelection, setShowDeviceSelection] = useState(true);
   const toggleRightColumn = () => {
     setRightColumn(!rightColumn);
@@ -35,6 +33,7 @@ const Interface = (props) => {
   const [filterDevice, setFilterDevice] = useState("none");
   const [listViewShow, setListViewShow] = useState(true);
   const [interfaceData, setInterfaceData] = useState([]);
+  const [piuInterfaceData, setPiuInterfaceData] = useState([]);
   const [rightColumn, setRightColumn] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [deviceInfo, setDeviceInfo] = useState({});
@@ -49,14 +48,10 @@ const Interface = (props) => {
     setDeviceInfo(deviceInfo);
     dispatch(getInterfaceData(deviceInfo.deviceId));
   };
-  const inter = useSelector((state) => {
-    return state.TopologyLogsData;
-});
-console.log("inter",inter)
-
 
   useEffect(() => {
-    setInterfaceData(interfaceDataSet);
+    setInterfaceData(interfaceDataSet?.interfaceList);
+    setPiuInterfaceData(interfaceDataSet?.piuList);
     
   }, [interfaceDataSet]);
 
@@ -116,7 +111,7 @@ console.log("inter",inter)
       ) : (
         ""
       )}
-      {interfaceData.length > 0 && !showDeviceSelection ? (
+      {interfaceDataSet?.interfaceList?.length  > 0 && !showDeviceSelection ? (
         <>
 
 
@@ -134,10 +129,10 @@ console.log("inter",inter)
                 className="d-flex flex-wrap gap-3 justify-content-around px-2"
                 style={{ width: "85vw" }}
               >
-                {PIUINTERFACE.map((piu, interfaces) => {
+                {piuInterfaceData.map((piu) => {
                   return (
                     <div
-                      key={piu.piu}
+                      key={piu.name}
                       className="border rounded-3 d-flex align-items-center p-2"
                       style={{
                         backgroundColor: '#ffffff',
@@ -147,13 +142,13 @@ console.log("inter",inter)
                         }
                       }}
                       onClick={() => {
-                        dispatch(getInterfaceConfigDatas({ deviceId: interfaces.deviceId, interfaceName: interfaces.name }));
-                        setGoldstoneModalProps(interfaces);
+                        // dispatch(getInterfaceConfigDatas({ deviceId: interfaces.deviceId, interfaceName: interfaces.name }));
+                        setGoldstoneModalProps(piu);
                         setModalProps({ section: deviceInfo.osVersion });
                         setShowModal(true);
                       }}
                     >
-                      <span className="ps-2">{piu.piu}</span>
+                      <span className="ps-2">{piu.name}</span>
                       <div className="d-flex align-items-center flex-column justify-content-between">
                         <img src={newtworkTap} width={90} height={50} />
                       </div>

@@ -36,13 +36,6 @@ function GoldstoneinterfaceCofig(props) {
         return state.Interface_reducer.interfaceConfigData;
     });
 
-
-
-
-
- 
-
-
     const [interfacerequestBody, setInterfaceRequestBody] = useState({
         deviceId: '',
         name: ' ',
@@ -86,14 +79,6 @@ function GoldstoneinterfaceCofig(props) {
         ]
     });
 
-    console.log('%c⧭', 'color: #8a73e5', piurequestBody);
-
-
-
-
-
-
-
 
     useEffect(() => {
         if (interfaceConfigDataSet) {
@@ -123,7 +108,7 @@ function GoldstoneinterfaceCofig(props) {
                 txLaserFrequency: interfaceConfigDataSet?.txLaserFrequency,
                 // signalRate: interfaceConfigDataSet?.hostIfRequestList[0]?.signalRate,
                 // fecType: interfaceConfigDataSet?.hostIfRequestList[0]?.fecType
-                
+
 
 
             }));
@@ -568,185 +553,187 @@ function GoldstoneinterfaceCofig(props) {
                                                         ))}
                                                     </Field>
                                                 </div>
+
                                             </Col>
                                         </Row>
                                     </Row>
 
 
+                                    {/* form2  */}
+
+                                    <label className="form-label fw-bold"><h4>Interface</h4></label>
+                                    <Row className="d-flex justify-content-between">
+                                        <Col>
+                                            <div className="mb-3">
+                                                <label htmlFor="adminStatus" className="form-label fw-bold">Admin Status:</label>
+                                                <div className="form-check form-switch">
+                                                    <Field
+                                                        type="checkbox"
+                                                        className="form-check-input"
+                                                        id="adminStatus"
+                                                        name="adminStatus"
+                                                        checked={interfacerequestBody.adminStatus}
+                                                        onChange={(e) => {
+                                                            setInterfaceRequestBody({
+                                                                ...interfacerequestBody,
+                                                                adminStatus: e.target.checked
+                                                            });
+                                                        }}
+
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div className="mb-3">
+                                                <label htmlFor="mtu" className="form-label">MTU:</label>
+                                                <Field
+                                                    type="text"
+                                                    className="form-control"
+                                                    id="mtu"
+                                                    name="mtu"
+                                                    placeholder="MTU"
+                                                    value={interfacerequestBody.mtu}
+                                                    onChange={(e) => {
+                                                        setInterfaceRequestBody({
+                                                            ...interfacerequestBody,
+                                                            mtu: e.target.value
+                                                        });
+                                                    }}
+                                                />
+                                            </div>
+                                            <div className="mb-3">
+                                                <label htmlFor="fecMode" className="form-label">FEC Mode:</label>
+                                                <Field
+                                                    as="select"
+                                                    className="form-select"
+                                                    id="fecMode"
+                                                    name="fec"
+                                                    value={interfacerequestBody.fec}
+                                                    onChange={(e) => {
+                                                        setInterfaceRequestBody({
+                                                            ...interfacerequestBody,
+                                                            fec: e.target.value
+                                                        });
+                                                    }}
+                                                >
+                                                    {FecMode.map((option) => (
+                                                        <option key={option.value} value={option.value}>
+                                                            {option.label}
+                                                        </option>
+                                                    ))}
+                                                </Field>
+                                            </div>
+                                            <div className="mb-3">
+                                                <label htmlFor="interfaceType" className="form-label">Interface Type:</label>
+                                                <Field
+                                                    as="select"
+                                                    className="form-select"
+                                                    id="interfaceType-type"
+                                                    name="interfaceType"
+                                                    value={interfacerequestBody.interfaceType}
+                                                    onChange={(e) => {
+                                                        setInterfaceRequestBody({
+                                                            ...interfacerequestBody,
+                                                            interfaceType: e.target.value
+                                                        });
+                                                    }}
+                                                >
+                                                    {interfaceTypeOptions.map((option) => (
+                                                        <option key={option.value} value={option.value}>
+                                                            {option.label}
+                                                        </option>
+                                                    ))}
+                                                </Field>
+                                            </div>
+                                        </Col>
+                                        <Col>
+                                            <div className="mb-3">
+
+                                                <label htmlFor="autonegotiatespeed" className="form-label">Type:</label>
+                                                <Field
+                                                    type="text"
+                                                    className="form-control"
+                                                    id="mtu"
+                                                    name="alias"
+                                                    placeholder="alias"
+                                                    value={interfacerequestBody.alias}
+
+                                                />
+                                            </div>
+
+                                            <div className="mb-3">
+                                                <label htmlFor="interfaceType" className="form-label fw-bold">Auto Negotiate :</label>
+                                                <div class="form-check form-switch">
+                                                    <Field type="checkbox"
+                                                        className="form-check-input"
+                                                        id="autonegotiate"
+                                                        name="speed"
+                                                        checked={interfacerequestBody.speed}
+                                                        onChange={(e) => {
+                                                            setInterfaceRequestBody({
+                                                                ...interfacerequestBody,
+                                                                speed: e.target.checked
+                                                            });
+                                                        }}
+                                                    />
+                                                </div>
+                                            </div>
+
+
+                                            <div className="mb-3">
+
+                                                <label htmlFor="autonegotiatespeed" className="form-label">Speed:</label>
+                                                <Field
+                                                    as="select"
+                                                    className="form-select"
+                                                    id="speed"
+                                                    name="speed"
+                                                    value={interfacerequestBody.speed}
+                                                    onChange={(e) => {
+                                                        setInterfaceRequestBody({
+                                                            ...interfacerequestBody,
+                                                            speedSpeed: e.target.value
+                                                        });
+                                                    }}
+                                                >
+                                                    {speedOptions.map((option) => (
+                                                        <option key={option.value} value={option.value}>
+                                                            {option.label}
+                                                        </option>
+                                                    ))}
+                                                </Field>
+                                            </div>
+
+
+                                            <div className="mb-3" >
+                                                <label htmlFor="channalnumber" className="form-label">Port breakout:</label>
+                                                <Field
+                                                    as="select"
+                                                    className="form-select"
+                                                    id="portSpeed"
+                                                    name="portbreakout"
+                                                    value={`${interfacerequestBody.numchannel}X${interfacerequestBody.channelspeed}`}
+                                                    onChange={(e) => {
+                                                        const selectedValue = e.target.value;
+                                                        const [numChannels, channelspeed] = selectedValue.split("X");
+                                                        setInterfaceRequestBody({
+                                                            ...interfacerequestBody,
+                                                            numchannel: numChannels,
+                                                            channelspeed: channelspeed
+                                                        });
+                                                    }}
+                                                >
+                                                    {portSpeedOptions.map((option) => (
+                                                        <option key={option.value} value={option.value}>
+                                                            {option.label}
+                                                        </option>
+                                                    ))}
+                                                </Field>
+                                            </div>
+
+                                        </Col>
+                                    </Row>
+
                                 </Form>
-                                // <Form>
-                                //     <label className="form-label fw-bold"><h4>Interface</h4></label>
-                                //     <Row className="d-flex justify-content-between">
-                                //         <Col>
-                                //             <div className="mb-3">
-                                //                 <label htmlFor="adminStatus" className="form-label fw-bold">Admin Status:</label>
-                                //                 <div className="form-check form-switch">
-                                //                     <Field
-                                //                         type="checkbox"
-                                //                         className="form-check-input"
-                                //                         id="adminStatus"
-                                //                         name="adminStatus"
-                                //                         checked={interfacerequestBody.adminStatus}
-                                //                         onChange={(e) => {
-                                //                             setInterfaceRequestBody({
-                                //                                 ...interfacerequestBody,
-                                //                                 adminStatus: e.target.checked
-                                //                             });
-                                //                         }}
-
-                                //                     />
-                                //                 </div>
-                                //             </div>
-                                //             <div className="mb-3">
-                                //                 <label htmlFor="mtu" className="form-label">MTU:</label>
-                                //                 <Field
-                                //                     type="text"
-                                //                     className="form-control"
-                                //                     id="mtu"
-                                //                     name="mtu"
-                                //                     placeholder="MTU"
-                                //                     value={interfacerequestBody.mtu}
-                                //                     onChange={(e) => {
-                                //                         setInterfaceRequestBody({
-                                //                             ...interfacerequestBody,
-                                //                             mtu: e.target.value
-                                //                         });
-                                //                     }}
-                                //                 />
-                                //             </div>
-                                //             <div className="mb-3">
-                                //                 <label htmlFor="fecMode" className="form-label">FEC Mode:</label>
-                                //                 <Field
-                                //                     as="select"
-                                //                     className="form-select"
-                                //                     id="fecMode"
-                                //                     name="fec"
-                                //                     value={interfacerequestBody.fec}
-                                //                     onChange={(e) => {
-                                //                         setInterfaceRequestBody({
-                                //                             ...interfacerequestBody,
-                                //                             fec: e.target.value
-                                //                         });
-                                //                     }}
-                                //                 >
-                                //                     {FecMode.map((option) => (
-                                //                         <option key={option.value} value={option.value}>
-                                //                             {option.label}
-                                //                         </option>
-                                //                     ))}
-                                //                 </Field>
-                                //             </div>
-                                //             <div className="mb-3">
-                                //                 <label htmlFor="interfaceType" className="form-label">Interface Type:</label>
-                                //                 <Field
-                                //                     as="select"
-                                //                     className="form-select"
-                                //                     id="interfaceType-type"
-                                //                     name="interfaceType"
-                                //                     value={interfacerequestBody.interfaceType}
-                                //                     onChange={(e) => {
-                                //                         setInterfaceRequestBody({
-                                //                             ...interfacerequestBody,
-                                //                             interfaceType: e.target.value
-                                //                         });
-                                //                     }}
-                                //                 >
-                                //                     {interfaceTypeOptions.map((option) => (
-                                //                         <option key={option.value} value={option.value}>
-                                //                             {option.label}
-                                //                         </option>
-                                //                     ))}
-                                //                 </Field>
-                                //             </div>
-                                //         </Col>
-                                //         <Col>
-                                //             <div className="mb-3">
-
-                                //                 <label htmlFor="autonegotiatespeed" className="form-label">Type:</label>
-                                //                 <Field
-                                //                     type="text"
-                                //                     className="form-control"
-                                //                     id="mtu"
-                                //                     name="alias"
-                                //                     placeholder="alias"
-                                //                     value={interfacerequestBody.alias}
-
-                                //                 />
-                                //             </div>
-
-                                //             <div className="mb-3">
-                                //                 <label htmlFor="interfaceType" className="form-label fw-bold">Auto Negotiate :</label>
-                                //                 <div class="form-check form-switch">
-                                //                     <Field type="checkbox"
-                                //                         className="form-check-input"
-                                //                         id="autonegotiate"
-                                //                         name="speed"
-                                //                         checked={interfacerequestBody.speed}
-                                //                         onChange={(e) => {
-                                //                             setInterfaceRequestBody({
-                                //                                 ...interfacerequestBody,
-                                //                                 speed: e.target.checked
-                                //                             });
-                                //                         }}
-                                //                     />
-                                //                 </div>
-                                //             </div>
-
-
-                                //             <div className="mb-3">
-
-                                //                 <label htmlFor="autonegotiatespeed" className="form-label">Speed:</label>
-                                //                 <Field
-                                //                     as="select"
-                                //                     className="form-select"
-                                //                     id="speed"
-                                //                     name="speed"
-                                //                     value={interfacerequestBody.speed}
-                                //                     onChange={(e) => {
-                                //                         setInterfaceRequestBody({
-                                //                             ...interfacerequestBody,
-                                //                             speedSpeed: e.target.value
-                                //                         });
-                                //                     }}
-                                //                 >
-                                //                     {speedOptions.map((option) => (
-                                //                         <option key={option.value} value={option.value}>
-                                //                             {option.label}
-                                //                         </option>
-                                //                     ))}
-                                //                 </Field>
-                                //             </div>
-
-
-                                //             <div className="mb-3" >
-                                //                 <label htmlFor="channalnumber" className="form-label">Port breakout:</label>
-                                //                 <Field
-                                //                     as="select"
-                                //                     className="form-select"
-                                //                     id="portSpeed"
-                                //                     name="portbreakout"
-                                //                     value={`${interfacerequestBody.numchannel}X${interfacerequestBody.channelspeed}`}
-                                //                     onChange={(e) => {
-                                //                         const selectedValue = e.target.value;
-                                //                         const [numChannels, channelspeed] = selectedValue.split("X");
-                                //                         setInterfaceRequestBody({
-                                //                             ...interfacerequestBody,
-                                //                             numchannel: numChannels,
-                                //                             channelspeed: channelspeed
-                                //                         });
-                                //                     }}
-                                //                 >
-                                //                     {portSpeedOptions.map((option) => (
-                                //                         <option key={option.value} value={option.value}>
-                                //                             {option.label}
-                                //                         </option>
-                                //                     ))}
-                                //                 </Field>
-                                //             </div>
-
-                                //         </Col>
-                                //     </Row>
-                                // </Form>
                             )}
 
                         </Formik>
@@ -758,11 +745,13 @@ function GoldstoneinterfaceCofig(props) {
                     <button type="button" class="btn btn-light" onClick={closeModal}>Cancel</button>
                     <button type="button" class="btn btn-success" onClick={handleSubmit}>Save</button>
                 </Modal.Footer>
-            </Modal>
+            </Modal >
         </>
     )
 
 }
+
+
 
 
 export default GoldstoneinterfaceCofig;
