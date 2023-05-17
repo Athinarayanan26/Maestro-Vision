@@ -7,6 +7,8 @@ import { useSelector, useDispatch } from "react-redux";
 import {
   getMapConfigData,
   setMapConfigData,
+  getInterfacesData,
+  setInterfacesData,
   getMapData,
   setMapData,
   setRuleData,
@@ -39,6 +41,9 @@ import ParentChildGroupNode from "../PacketProker/ParentNode";
 import InterfaceJson from "../PacketProker/interfaces.json";
 import Devices from "../../DeviceList/Devices";
 import { getInterfaceData } from "../../../store/Interfaces/action";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
+
 const initialNodes = [
   {
     id: "Ethernet1",
@@ -532,30 +537,31 @@ const DeviceManagentSetupFlow = (props) => {
   }));
 
   const [currentMapId, setCurrentMapId] = useState(0);
+  // const [currentMapId, setCurrentMapId] = useState(0);
 
   //console.log("mapDataList");
   //console.log(mapDataList);
 
-  useEffect(() => {
-    dispatch(getMapData());
-    dispatch(getRuleData(id));
-    // dispatch(setMapData(1005,{
-    //   // 'mapName': e.name,
-    //   // 'mapId': e.id,
-    //   from: "Ethernet67,Ethernet68",
-    //   to: "Ethernet70",
-    //   "push-vlan": "20",
-    //    }
-    //   )
-    // )
-    //console.log(dispatch(getMapData()));
-    //   console.log('testing...');
-    //   dispatch(getMapConfigData());
-    //   dispatch(setMapConfigData({
-    //     "deviceId": "172.1.26.127",
-    //     "mapData": "{\"172.1.26.127\":[{\"state\":\"sonic\"},{\"state\":\"sonic\"},{\"state\":\"sonic\"}]}"
-    // }));
-  }, [dispatch]);
+  // useEffect(() => {
+  //   // dispatch(getMapData());
+  //   // dispatch(getRuleData(id));
+  //   // dispatch(setMapData(1005,{
+  //   //   // 'mapName': e.name,
+  //   //   // 'mapId': e.id,
+  //   //   from: "Ethernet67,Ethernet68",
+  //   //   to: "Ethernet70",
+  //   //   "push-vlan": "20",
+  //   //    }
+  //   //   )
+  //   // )
+  //   //console.log(dispatch(getMapData()));
+  //   //   console.log('testing...');
+  //   //   dispatch(getMapConfigData());
+  //   //   dispatch(setMapConfigData({
+  //   //     "deviceId": "172.1.26.127",
+  //   //     "mapRuleData": "{\"172.1.26.127\":[{\"state\":\"sonic\"},{\"state\":\"sonic\"},{\"state\":\"sonic\"}]}"
+  //   // }));
+  // }, [dispatch]);
 
   const onConnect = useCallback((params) => {
     setEdges((eds) =>
@@ -581,11 +587,22 @@ const DeviceManagentSetupFlow = (props) => {
         if (node.id === params.source) {
           node.data.mappedPorts.to.push(sourceNode.name);
           setPorts((current) => [...current, node]);
+          let formData = {
+            deviceId: node.data.deviceId,
+            nodes: nodes,
+            links: edges,
+          };
+          console.log(formData);
+          dispatch(setInterfacesData(formData));
           if (
             node.data.mappedPorts.from.length > 0 &&
-            node.data.mappedPorts.to.length === 1
-          )
+            node.data.mappedPorts.to.length > 0
+          ) {
+            console.log(node);
+            setMapGeneralData({ mapId: node.id.split("f")[1] });
+            setMapRuleData({ mapId: node.id.split("f")[1] });
             setShowModal(true);
+          }
         }
       });
     } else if (params.source.startsWith("E")) {
@@ -597,6 +614,23 @@ const DeviceManagentSetupFlow = (props) => {
         if (node.id === params.target) {
           node.data.mappedPorts.from.push(sourceNode.name);
           setPorts((current) => [...current, node]);
+          console.log(node);
+          let formData = {
+            deviceId: node.data.deviceId,
+            nodes: nodes,
+            links: edges,
+          };
+          console.log(formData);
+          dispatch(setInterfacesData(formData));
+          if (
+            node.data.mappedPorts.from.length > 0 &&
+            node.data.mappedPorts.to.length > 0
+          ) {
+            console.log(node);
+            setMapGeneralData({ mapId: node.id.split("f")[1] });
+            setMapRuleData({ mapId: node.id.split("f")[1] });
+            setShowModal(true);
+          }
         }
       });
     } else if (params.source.startsWith("f") && params.target.startsWith("p")) {
@@ -616,7 +650,12 @@ const DeviceManagentSetupFlow = (props) => {
   const newFilterNode = {
     id,
     position: { x: 0, y: 0 },
-    data: { label: `Filter Map Id : ${id}`, mappedPorts: { from: [], to: [] } },
+    data: {
+      label: `Filter Map Id : ${id}`,
+      mappedPorts: { from: [], to: [] },
+      mapId: "",
+      deviceId: "",
+    },
     type: "customFilterNode",
     connectable: true,
   };
@@ -630,13 +669,20 @@ const DeviceManagentSetupFlow = (props) => {
   };
 
   const onConnectStart = useCallback((event, params) => {
+    console.log(
+      "🚀 ~ file: PacketProkerSetup.js:638 ~ onConnectStart ~ params:",
+      params
+    );
     //console.log(event, params);
     //console.log(connectingNodeId.current);
+    connectingNodeId.current = params.nodeId;
   }, []);
 
   const onConnectEnd = useCallback((event) => {});
 
   const [showModal, setShowModal] = useState(false);
+  const [mapRuleData, setMapRuleData] = useState({});
+  const [mapGeneralData, setMapGeneralData] = useState({});
   const [portGroup, setPortGroup] = useState(false);
   const [context, setContext] = useState(false);
   const [xYPosistion, setXyPosistion] = React.useState({ x: 0, y: 0 });
@@ -663,8 +709,11 @@ const DeviceManagentSetupFlow = (props) => {
       node.id.startsWith("f") &&
       node.data.mappedPorts.from.length > 0 &&
       node.data.mappedPorts.to.length > 0
-    )
+    ) {
+      setMapGeneralData({ mapId: node.id.split("f")[1] });
+      setMapRuleData({ mapId: node.id.split("f")[1] });
       setShowModal(true);
+    }
   });
   const onEdgeContextMenu = useCallback((event, edge) => {
     selectingEdgeId.current = edge.id;
@@ -782,6 +831,11 @@ const DeviceManagentSetupFlow = (props) => {
       zIndex: "none",
     };
     setNodes((nds) => [...nds, newParentNode]);
+    console.log(
+      "🚀 ~ file: PacketProkerSetup.js:814 ~ createGroup ~ newParentNode:",
+      newParentNode
+    );
+
     setPortGroup(false);
   };
 
@@ -812,6 +866,11 @@ const DeviceManagentSetupFlow = (props) => {
     //console.log(f);
     //console.log(xYPosistion);
     //console.log(connectedNodeId.current.id);
+    console.log(
+      "🚀 ~ file: PacketProkerSetup.js:847 ~ removeGroup ~ connectedNodeId:",
+      connectedNodeId
+    );
+
     setNodes(
       (nds) => {
         return nds.filter((data) => data.id != connectedNodeId.current.id);
@@ -915,6 +974,8 @@ const DeviceManagentSetupFlow = (props) => {
   const onSelectionChange = (nodes, edges) => console.log(nodes, edges);
 
   const configuringMap = (e) => {
+    console.log(e);
+    console.log(connectingNodeId.current);
     nodes.map((node) => {
       if (node.id.includes(connectingNodeId.current)) {
         //console.log(e.id)
@@ -977,30 +1038,79 @@ const DeviceManagentSetupFlow = (props) => {
     //console.log(e);
     newFilterNode.position.x = e.screenX - 250;
     newFilterNode.position.y = e.screenY - 250;
+    newFilterNode.data.deviceId = deviceInfo.deviceId;
+    // newFilterNode.data.mapId = deviceInfo.deviceId
     setNodes((nds) => nds.concat(newFilterNode));
+    const updatedNodes = [...nodes, newFilterNode];
+    let formData = {
+      deviceId: deviceInfo.deviceId,
+      nodes: updatedNodes,
+      links: edges,
+    };
+    console.log(formData);
+    dispatch(setInterfacesData(formData));
   };
 
   const [initNodes, setInitNodes] = useState([]);
   const initEdges = [];
 
   const chosenDeviceInfo = (event, deviceInfo) => {
+    console.log(
+      "🚀 ~ file: PacketProkerSetup.js:1001 ~ chosenDeviceInfo ~ deviceInfo:",
+      deviceInfo
+    );
     setNodes(initNodes);
     setShowDeviceSelection(false);
     setDeviceInfo(deviceInfo);
-    dispatch(getInterfaceData(deviceInfo.deviceId));
+    dispatch(getInterfacesData(deviceInfo.deviceId));
   };
+
+  const [nodes, setNodes, onNodesChange] = useNodesState();
+  const [edges, setEdges, onEdgesChange] = useEdgesState();
+  const instance = useReactFlow();
 
   const interfaceDataSet = useSelector(
     (state) => state.Interface_reducer.interfaceData
   );
+  console.log(
+    "🚀 ~ file: PacketProkerSetup.js:1011 ~ DeviceManagentSetupFlow ~ interfaceDataSet:",
+    interfaceDataSet
+  );
+
+  const interfaceCoOrdinateDataSet = useSelector(
+    (state) => state.PacketProker_reducer.coOrdinateDataSet
+  );
+  console.log(
+    "🚀 ~ file: PacketProkerSetup.js:1015 ~ DeviceManagentSetupFlow ~ interfaceCoOrdinateDataSet:",
+    interfaceCoOrdinateDataSet
+  );
+
+  useEffect(() => {
+    if (interfaceCoOrdinateDataSet.statusCode === 400) {
+      console.log("No Previous Data");
+      dispatch(getInterfaceData(deviceInfo.deviceId));
+    } else {
+      setNodes([]);
+      setEdges([]);
+      setNodes(
+        interfaceCoOrdinateDataSet?.nodes
+          ? interfaceCoOrdinateDataSet.nodes
+          : []
+      );
+      setEdges(
+        interfaceCoOrdinateDataSet?.links
+          ? interfaceCoOrdinateDataSet.links
+          : []
+      );
+    }
+  }, [interfaceCoOrdinateDataSet]);
 
   useEffect(() => {
     postFn();
   }, [interfaceDataSet]);
 
   const postFn = () => {
-    console.log(interfaceDataSet);
-    interfaceDataSet.map((interfaces, index) => {
+    (interfaceDataSet.interfaceList || []).map((interfaces, index) => {
       interfaces["id"] = `E${index}`;
       interfaces.type = "customInterfaceNode";
       interfaces.position = { x: 50, y: index * 100 + 75 };
@@ -1008,6 +1118,7 @@ const DeviceManagentSetupFlow = (props) => {
         label: interfaces.name,
         size: interfaces.port_speed,
         operationStatus: interfaces.operation_status,
+        deviceId: deviceInfo.deviceId,
       };
       interfaces.selectable = true;
       const temp = initNodes;
@@ -1016,12 +1127,16 @@ const DeviceManagentSetupFlow = (props) => {
     });
   };
 
-  const [nodes, setNodes, onNodesChange] = useNodesState(initNodes);
-  const [edges, setEdges, onEdgesChange] = useEdgesState(initEdges);
-  const instance = useReactFlow();
-
   return (
-    <Row>
+    <Row
+      style={{
+        width: "85vw",
+        height: initNodes.length > 0 ? "100vh" : "",
+        paddingLeft: "50px",
+        paddingRight: "50px",
+        paddingTop: "30px",
+      }}
+    >
       <div className="d-flex flex-column">
         <Devices
           showDeviceSelection={showDeviceSelection}
@@ -1063,7 +1178,7 @@ const DeviceManagentSetupFlow = (props) => {
             </Button>
           </div>
           <p>{initNodes.length > 0}</p>
-          {initNodes.length > 0 ? (
+          {nodes.length > 0 ? (
             <ReactFlowProvider style={{ padding: "20px" }}>
               <ReactFlow
                 nodes={nodes}

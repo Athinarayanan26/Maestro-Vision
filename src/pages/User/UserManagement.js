@@ -57,7 +57,7 @@ const UserManagement = (props) => {
   const tog_update = () => {
     setmodal_update(!modal_update);
   };
-  useEffect(() => {}, [dispatch]);
+  useEffect(() => { }, [dispatch]);
 
   const userEdit = (userId) => {
     dispatch(getUserDataById(parseInt(userId)));
@@ -178,7 +178,6 @@ const UserManagement = (props) => {
         },
       ],
     };
-
     // Existing List
 
     const existOptionsList = {
@@ -201,6 +200,13 @@ const UserManagement = (props) => {
     });
   });
 
+  const headerConfig = [
+    { label: "Name", key: "username" },
+    { label: "Email", key: "email" },
+    { label: "Phone", key: "phoneNumber" },
+    { label: "Role", key: "roles" },
+    { label: "Action", key: "action" },
+  ];
   document.title = "Palc | User Management";
 
   return (
@@ -227,7 +233,7 @@ const UserManagement = (props) => {
                       </Button>
                       <Button
                         className="btn btn-soft-danger"
-                        // onClick="deleteMultiple()"
+                      // onClick="deleteMultiple()"
                       >
                         <i className="ri-delete-bin-2-line"></i>
                       </Button>
@@ -263,21 +269,11 @@ const UserManagement = (props) => {
                             />
                           </div>
                         </th>
-                        <th className="sort" data-sort="customer_name">
-                          Name
-                        </th>
-                        <th className="sort" data-sort="email">
-                          Email
-                        </th>
-                        <th className="sort" data-sort="phone">
-                          Phone
-                        </th>
-                        <th className="sort" data-sort="status">
-                          Role
-                        </th>
-                        <th className="sort" data-sort="action">
-                          Action
-                        </th>
+                        {headerConfig.map((column) => (
+                          <th className="sort" data-sort={column.key} key={column.key}>
+                            {column.label}
+                          </th>
+                        ))}
                       </tr>
                     </thead>
                     <tbody className="list form-check-all">

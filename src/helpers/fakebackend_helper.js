@@ -425,6 +425,11 @@ export const getAPIKey = () => api.get(url.GET_API_KEY);
 export const getAddedMaps = () => api.get(url.ADD_MAPS_URL);
 
 export const getDemoData = () => api.get(url.GET_DEMO_DATA);
+
+// Packet Broker Interfaces
+export const getPacketBrokerInterfacesData = (deviceId) => api.create(url.GET_PACKET_BROKER_INTERFACES_DATA,{deviceId: deviceId})
+export const setPacketBrokerInterfacesData = (interfaceData) => api.create(url.SET_PACKET_BROKER_INTERFACES_DATA, interfaceData)
+
 // Map configuration
 export const getMapConfigData = () => api.get(url.GET_MAP_CONFIG_DATA);
 export const setMapConfigData = (mapdata) =>
@@ -493,3 +498,7 @@ export const setUserData = userdata => api.create(url.SET_USER_DATA, userdata);
 export const putUserData = (userdata) => api.put(url.PUT_USER_DATA, userdata);
 export const deleteUserById = (userId) => api.delete(url.GET_USER_DATA + "/" + userId);
 export const adduserData = (data) => api.create(url.SET_USER_DATA, data);
+
+
+// Alarms 
+export const getAlarmsData = () => api.get(url.GET_ALARMS_DATA);

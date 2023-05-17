@@ -6,6 +6,18 @@ import {
   SET_MAP_CONFIG_DATA_SUCCESS,
   SET_MAP_CONFIG_DATA_FAIL,
 
+  // Packet Broker Interfaces
+
+  // GET
+  GET_PACKET_BROKER_INTERFACES_DATA,
+  GET_PACKET_BROKER_INTERFACES_DATA_FAIL,
+  GET_PACKET_BROKER_INTERFACES_DATA_SUCCESS,
+
+  // SET
+  SET_PACKET_BROKER_INTERFACES_DATA,
+  SET_PACKET_BROKER_INTERFACES_DATA_FAIL,
+  SET_PACKET_BROKER_INTERFACES_DATA_SUCCESS,
+
   // MAP
   //GET
   GET_MAP_DATA_SUCCESS,
@@ -69,6 +81,7 @@ const INIT_STATE = {
   setRule_red: [],
   delRule_red: [],
   error: {},
+  coOrdinateDataSet: [],
 };
 
 const PacketProker_reducer = (state = INIT_STATE, action) => {
@@ -145,6 +158,34 @@ const PacketProker_reducer = (state = INIT_STATE, action) => {
         ...state,
         error: action.payload,
       };
+
+      // Get interface
+    case GET_PACKET_BROKER_INTERFACES_DATA_SUCCESS:
+      console.log(action);
+      return {
+        ...state,
+        coOrdinateDataSet: action.payload,
+      };
+
+    case GET_PACKET_BROKER_INTERFACES_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+
+    // Set interface
+    case SET_PACKET_BROKER_INTERFACES_DATA_SUCCESS:
+      return {
+        ...state,
+        addMapData: action.payload,
+      };
+
+    case SET_PACKET_BROKER_INTERFACES_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+
     default:
       return state;
   }

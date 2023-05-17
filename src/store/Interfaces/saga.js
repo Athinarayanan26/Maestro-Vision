@@ -1,6 +1,6 @@
 import { takeEvery, put, call, all, fork } from "redux-saga/effects";
-import { toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import 'react-toastify/dist/ReactToastify.css';
+import { toast, ToastContainer } from 'react-toastify';
 
 import {
   GET_INTERFACE_DATA,
@@ -35,8 +35,14 @@ function* updateInterfaceConfigData(interfaceConfigData) {
     console.log("UPDATEINTERFACEDATA", interfaceConfigData);
     const response = yield call(updateInteterfacesData, interfaceConfigData.payload);
     yield put(updateInterfaceConfigDataSuccess(response));
+    toast.success("Successfully applied interface configuration")
   } catch (error) {
     yield put(updateInterfaceConfigDataFail(error));
+    toast.error('Failed to update interface config data', {
+      position: toast.POSITION.TOP_RIGHT
+    });
+
+
   }
 }
 
@@ -53,6 +59,7 @@ function* getInterfaceConfigDatum(interfaceConfigData) {
     yield put(getInterfaceConfigDataFail(error));
   }
 }
+
 
 export function* watchGetInterfaceConfigData() {
   yield takeEvery(GET_INTERFACE_CONFIG_DATA, getInterfaceConfigDatum);

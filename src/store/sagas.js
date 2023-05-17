@@ -25,6 +25,12 @@ import getXConnectSaga from "./XConnect/saga";
 //Users Management
 import accountSaga from "./user/saga";
 
+
+
+//Topology logs
+import getAlarmSaga from "./TopologyLogs/saga"
+
+
 export default function* rootSaga() {
   yield all([
     //public
@@ -41,5 +47,6 @@ export default function* rootSaga() {
     fork(getDevicesSaga),
     fork(getXConnectSaga),
     fork(accountSaga),
+    fork(getAlarmSaga)
   ]);
 }

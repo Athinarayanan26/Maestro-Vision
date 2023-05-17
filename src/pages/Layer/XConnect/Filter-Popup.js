@@ -24,7 +24,7 @@ export default function FilterPopup({
   configuringMap,
   configuringRule,
   mapData,
-  setMapData
+  setMapData,
 }) {
   const dispatch = useDispatch();
   const [key, setKey] = useState(sectionName);
@@ -39,7 +39,7 @@ export default function FilterPopup({
 
   const [isReadOnly, setIsReadOnly] = useState(false);
 
-  useEffect(() => { }, [dispatch]);
+  useEffect(() => {}, [dispatch]);
 
   const validation = useFormik({
     // enableReinitialize : use this flag when initial values needs to be changed
@@ -622,9 +622,12 @@ export default function FilterPopup({
                 <Form.Control
                   type="text"
                   onChange={(event) =>
-                    onXConnectInput(event.target.value, "name")
+                    setMapData({
+                      name: event.target.value,
+                      revertion: mapData.revertion,
+                    })
                   }
-                  value={mapXConnect.name}
+                  value={mapData.name}
                   name="name"
                   placeholder="name@example.com"
                   size="sm"
@@ -632,16 +635,17 @@ export default function FilterPopup({
               </FloatingLabel>
 
               <div key="inline-radio" className="mb-3">
-                <span className="fw-bold">Revertion :</span> &nbsp;
+                <span className="fw-bold">Revertion:</span> &nbsp;
                 <Form.Check
                   inline
                   label="Revertive"
                   type="radio"
-                  id="enable"
+                  id="true"
                   name="stats"
-                  value={Boolean(mapXConnect.revertion)}
+                  checked={mapData.revertion === "true"}
+                  value="true"
                   onChange={(event) =>
-                    onXConnectInput(event.target.value, "revertion")
+                    setMapData({ name: mapData.name, revertion: "true" })
                   }
                 />
                 <Form.Check
@@ -649,11 +653,11 @@ export default function FilterPopup({
                   label="Non-Revertive"
                   type="radio"
                   name="stats"
-                  value={Boolean(mapXConnect.revertion)}
-                  id="disable"
-                  defaultChecked={statChecked}
+                  value="false"
+                  id="false"
+                  checked={mapData.revertion === "false"}
                   onChange={(event) =>
-                    onXConnectInput(event.target.value, "revertion")
+                    setMapData({ name: mapData.name, revertion: "false" })
                   }
                 />
               </div>
@@ -662,7 +666,7 @@ export default function FilterPopup({
                   size="lg"
                   type="submit"
                   variant="primary"
-                  onClick={() => configuringMap(mapXConnect)}
+                  onClick={() => configuringMap(mapData)}
                 >
                   Add
                 </Button>

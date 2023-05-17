@@ -47,7 +47,8 @@ import CustomFilterNode from "../XConnect/Custom_Filter_Node";
 import ParentChildGroupNode from "../XConnect/ParentNode";
 import InterfaceJson from "../XConnect/interfaces.json";
 
-import { toast } from "react-toastify";
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const nodeTypes = {
   customInterfaceNode: CustomInterfaceNode,
@@ -334,16 +335,19 @@ const DeviceManagentSetupFlow = (props) => {
   const [deviceId, setDeviceId] = useState("");
 
   const onNodeClick = useCallback((event, node) => {
-    console.log(event, node);
     connectingNodeId.current = node.id;
-    if (
-      node.id.startsWith("f") &&
-      node.data.mappedPorts.from.length > 0 &&
-      node.data.mappedPorts.to.length > 0
-    )
+    if (node.id.startsWith("f")) {
       setModalProps({ section: "xConnect" });
-    setMapData({ name: node.data.mapName, revertion: node.data.mapRevertion });
-    setShowModal(true);
+      if (node.data.mapName.length > 0) {
+        setMapData({
+          name: node.data.mapName,
+          revertion: node.data.mapRevertion,
+        });
+      } else {
+        setMapData({ name: "", revertion: "true" });
+      }
+      setShowModal(true);
+    }
   });
   const onEdgeContextMenu = useCallback((event, edge) => {
     console.log(
@@ -1062,10 +1066,7 @@ const DeviceManagentSetupFlow = (props) => {
     setDeviceInfo(deviceInfo);
     dispatch(getInterfaceConfigData(deviceInfo.deviceId));
   };
-  console.log(
-    "🚀 ~ file: XConnectSetup.js:832 ~ chosenDeviceInfo ~ deviceId:",
-    deviceId
-  );
+
 
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
@@ -1169,6 +1170,7 @@ const DeviceManagentSetupFlow = (props) => {
       />
       {Object.keys(deviceInfo)?.length > 0 && !showDeviceSelection ? (
         <>
+          <ToastContainer autoClose={false} />
           <div className="d-flex justify-content-end">
             <Button
               variant="primary"

@@ -64,14 +64,14 @@ const Navdata = () => {
     {
       id: "topology",
       label: "Home",
-      icon: "ri-dashboard-2-line",
+      icon: "ri-home-wifi-line",
       link: "/dashboard",
       stateVariables: isDashboard,
     },
     {
       id: "inventory",
       label: "Device Management",
-      icon: "ri-dashboard-2-line",
+      icon: "ri-device-line",
       link: "/#",
       stateVariables: isInventory,
       click: function (e) {
@@ -92,7 +92,7 @@ const Navdata = () => {
     {
       id: "layer",
       label: "Layer 1",
-      icon: "ri-dashboard-2-line",
+      icon: "ri-stack-line",
       link: "/#",
       stateVariables: isLayer,
       click: function (e) {
@@ -105,6 +105,7 @@ const Navdata = () => {
         {
           id: "xconnect",
           label: "XConnect",
+          icon:"ri-links-line",
           link: "/layer/xconnect",
           parentId: "layer",
         },
@@ -113,7 +114,7 @@ const Navdata = () => {
     {
       id: "routing",
       label: "Routing",
-      icon: "ri-dashboard-2-line",
+      icon: "ri-router-line",
       link: "/#",
       stateVariables: isRouting,
       click: function (e) {
@@ -140,7 +141,7 @@ const Navdata = () => {
     {
       id: "user",
       label: "User",
-      icon: "ri-dashboard-2-line",
+      icon: "ri-user-line",
       link: "/user",
       stateVariables: isDashboard,
     },

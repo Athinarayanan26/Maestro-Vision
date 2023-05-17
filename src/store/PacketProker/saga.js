@@ -1,6 +1,6 @@
 import { takeEvery, put, call, all, fork } from "redux-saga/effects";
-import { toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import 'react-toastify/dist/ReactToastify.css';
+import { toast, ToastContainer } from 'react-toastify';
 
 // Login Redux States
 import {
@@ -21,6 +21,17 @@ import {
   DELETE_PORTCHANNEL_DATA,
   GET_INTERFACE_COUNT,
   GET_DPBSTAT,
+   // Packet Broker Interfaces
+
+  // GET
+  GET_PACKET_BROKER_INTERFACES_DATA,
+  GET_PACKET_BROKER_INTERFACES_DATA_FAIL,
+  GET_PACKET_BROKER_INTERFACES_DATA_SUCCESS,
+
+  // SET
+  SET_PACKET_BROKER_INTERFACES_DATA,
+  SET_PACKET_BROKER_INTERFACES_DATA_FAIL,
+  SET_PACKET_BROKER_INTERFACES_DATA_SUCCESS,
 } from "./actionTypes";
 import {
   // Map configuration
@@ -28,6 +39,14 @@ import {
   getMapConfigFail,
   setMapConfigSuccess,
   setMapConfigFail,
+  // Interfaces
+  getInterfacesData,
+  getInterfacesDataSuccess,
+  getInterfacesDataFail,
+  setInterfacesData,
+  setInterfacesDataSuccess,
+  setInterfacesDataFail,
+
   // Map
   getMapSuccess,
   getMapFail,
@@ -68,6 +87,8 @@ import {
 import {
   getMapConfigData,
   setMapConfigData,
+  getPacketBrokerInterfacesData,
+  setPacketBrokerInterfacesData,
   getMapDataList,
   setMapData,
   putMapData,
@@ -99,10 +120,10 @@ function* onSetMapConfigData({ payload: data }) {
   try {
     const response = yield call(setMapConfigData, data);
     yield put(setMapConfigSuccess(response));
-    toast.success("Map Config Added Successfully", { autoClose: 3000 });
+    toast.success("Successfully applied packet broker configuration");
   } catch (error) {
     yield put(setMapConfigFail(error));
-    toast.error("Map Config Added Failed", { autoClose: 3000 });
+    toast.error("Failed to apply packet broker configuration");
   }
 }
 export function* watchFetchMapData() {
@@ -110,6 +131,33 @@ export function* watchFetchMapData() {
 }
 export function* watchSetMapConfigData() {
   yield takeEvery(SET_MAP_CONFIG_DATA, onSetMapConfigData);
+}
+
+
+// Interface configuration
+
+function* fetchPacketBrokerInterfaceData(deviceId) {
+  try {
+    const response = yield call(getPacketBrokerInterfacesData, deviceId.payload);
+    yield put(getInterfacesDataSuccess(response));
+  } catch (error) {
+    yield put(getInterfacesDataFail(error));
+  }
+}
+function* createPacketBrokerInterfaceData({ payload: data }) {
+  console.log(data);
+  try {
+    const response = yield call(setPacketBrokerInterfacesData, data);
+    yield put(setInterfacesDataSuccess(response));
+  } catch (error) {
+    yield put(setInterfacesDataFail(error));
+  }
+}
+export function* watchFetchPacketBrokerInterfaceData() {
+  yield takeEvery(GET_PACKET_BROKER_INTERFACES_DATA, fetchPacketBrokerInterfaceData);
+}
+export function* watchSetPacketBrokerInterfaceData() {
+  yield takeEvery(SET_PACKET_BROKER_INTERFACES_DATA, createPacketBrokerInterfaceData);
 }
 
 // Map
@@ -125,30 +173,30 @@ function* onSetMap({ payload: { id, data } }) {
   try {
     const response = yield call(setMapData, id, data);
     yield put(setMapSuccess(response));
-    toast.success("Map Config Added Successfully", { autoClose: 3000 });
+    toast.success("Successful applied packet broker configuration");
   } catch (error) {
     yield put(setMapFail(error));
-    toast.error("Map Config Added Failed", { autoClose: 3000 });
+    toast.error("Failed to apply packet broker configuration");
   }
 }
 function* onPutMap({ payload: data }) {
   try {
     const response = yield call(putMapData, data);
     yield put(putMapSuccess(response));
-    toast.success("Map Config Added Successfully", { autoClose: 3000 });
+    toast.success("Successful applied packet broker configuration");
   } catch (error) {
     yield put(putMapFail(error));
-    toast.error("Map Config Added Failed", { autoClose: 3000 });
+    toast.error("Failed to apply packet broker configuration");
   }
 }
 function* onDeleteMap({ payload: data }) {
   try {
     const response = yield call(deleteMapData, data);
     yield put(deleteMapSuccess(response));
-    toast.success("Map Config Added Successfully", { autoClose: 3000 });
+    toast.success("Successful applied packet broker configuration");
   } catch (error) {
     yield put(deleteMapFail(error));
-    toast.error("Map Config Added Failed", { autoClose: 3000 });
+    toast.error("Failed to apply packet broker configuration");
   }
 }
 export function* watchonGetMap() {
@@ -186,30 +234,30 @@ function* onSetRule({ payload: { mid, rid, data } }) {
   try {
     const response = yield call(setRuleData, mid, rid, data);
     yield put(setRuleSuccess(response));
-    toast.success("Map Added Successfully", { autoClose: 3000 });
+    toast.success("Successful applied packet broker configuration");
   } catch (error) {
     yield put(setRuleFail(error));
-    toast.error("Map Added Failed", { autoClose: 3000 });
+    toast.error("Failed to apply packet broker configuration");
   }
 }
 function* onPutRule({ payload: data }) {
   try {
     const response = yield call(putRuleData, data);
     yield put(putRuleSuccess(response));
-    toast.success("Map Config Added Successfully", { autoClose: 3000 });
+    toast.success("Successful applied packet broker configuration");
   } catch (error) {
     yield put(putRuleFail(error));
-    toast.error("Map Config Added Failed", { autoClose: 3000 });
+    toast.error("Failed to apply packet broker configuration");
   }
 }
 function* onDeleteRule({ payload: { mid, rid } }) {
   try {
     const response = yield call(deleteRuleData, mid, rid);
     yield put(deleteRuleSuccess(response));
-    toast.success("Rule Deleted Successfully", { autoClose: 3000 });
+    toast.success("Successful applied packet broker configuration");
   } catch (error) {
     yield put(deleteRuleFail(error));
-    toast.error("Delete Rule Failed", { autoClose: 3000 });
+    toast.error("Failed to apply packet broker configuration");
   }
 }
 export function* watchonGetRule() {
@@ -310,6 +358,9 @@ export function* watchonGetDPBSTAT() {
 function* getMapSaga() {
   yield all([fork(watchFetchMapData)]);
   yield all([fork(watchSetMapConfigData)]);
+  // Interfaces
+  yield all([fork(watchFetchPacketBrokerInterfaceData)])
+  yield all([fork(watchSetPacketBrokerInterfaceData)])
   // Map
   yield all([fork(watchonGetMap)]);
   yield all([fork(watchonSetMap)]);

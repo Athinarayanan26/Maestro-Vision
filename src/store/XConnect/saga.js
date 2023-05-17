@@ -1,6 +1,6 @@
 import { takeEvery, put, call, all, fork } from "redux-saga/effects";
-import { toast } from "react-toastify";
-import "react-toastify/dist/ReactToastify.css";
+import 'react-toastify/dist/ReactToastify.css';
+import { toast, ToastContainer } from 'react-toastify';
 
 // Login Redux States
 import {
@@ -54,10 +54,8 @@ function* setInterfaceData({ payload: data }) {
   try {
     const response = yield call(setXConnectInterfaceData, data);
     yield put(setInterfaceConfigSuccess(response));
-    toast.success("Map Config Added Successfully", { autoClose: 3000 });
   } catch (error) {
     yield put(setInterfaceConfigFail(error));
-    toast.error("Map Config Added Failed", { autoClose: 3000 });
   }
 }
 export function* watchFetchInterfaceData() {
@@ -75,8 +73,10 @@ function* fetchXConnectData(deviceId) {
   try {
     const response = yield call(getXConnectData, deviceId.payload);
     yield put(getXConnectConfigSuccess(response));
+    toast.success("Xconnect config fetch successful");
   } catch (error) {
     yield put(getXConnectConfigFail(error));
+    toast.error("Xconnect config fetch failed");
   }
 }
 
@@ -84,21 +84,22 @@ function* createXConnectData({ payload: data }) {
   console.log(data);
   try {
     const response = yield call(setXConnectData, data);
+    toast.success("Xconnect config update successfully");
     yield put(setXConnectConfigSuccess(response));
-    toast.success("Map Config Added Successfully", { autoClose: 3000 });
   } catch (error) {
     yield put(setXConnectConfigFail(error));
-    toast.error("Map Config Added Failed", { autoClose: 3000 });
+    toast.error("Xconnect config update failed");
   }
 }
 
 function* removeXConnectData(removingEdgeInfo) {
   try {
-    console.log(removingEdgeInfo);
     const response = yield call(deleteXConnectData, removingEdgeInfo.payload);
+    toast.success("Xconnect config update successfully");
     yield put(deleteXConnectConfigSuccess(response));
   } catch (error) {
     yield put(deleteXConnectConfigFail(error));
+    toast.error("Xconnect config update failed");
   }
 }
 
