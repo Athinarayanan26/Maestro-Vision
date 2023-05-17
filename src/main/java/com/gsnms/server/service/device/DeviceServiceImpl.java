@@ -76,6 +76,7 @@ public class DeviceServiceImpl implements DeviceService {
                 device.setOsVersion(existDevice.getOsVersion());
                 device.setLldp(existDevice.getLldp());
                 device.setInterfaceResult(existDevice.getInterfaceResult());
+                device.setSystemInfo(existDevice.getSystemInfo());
                 device.setStatus(osVersionsMap.get(device.getDeviceId()).equals("inActive") ? "Not Reachable" : "Reachable");
                 newDevices.add(device);
             } else if (isValidOS(device.getOsVersion())) {
