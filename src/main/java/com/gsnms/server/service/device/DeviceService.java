@@ -28,4 +28,6 @@ public interface DeviceService {
     ResponseEntity<Object> setInterfaceByDevice(DeviceIfRequestDTO deviceIfRequestDTO);
 
     ResponseEntity<Object> performNetconf(NetConfRequestDTO netConfRequestDTO);
+
+    ResponseEntity<List<AlarmResponseDTO>> fetchAlarms();
 }

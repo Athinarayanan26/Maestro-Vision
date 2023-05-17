@@ -63,4 +63,9 @@ public class DeviceController {
         return deviceService.performNetconf(netConfRequestDTO);
     }
 
+    @GetMapping("/alarms")
+    public ResponseEntity<List<AlarmResponseDTO>> getAlarms() {
+        return deviceService.fetchAlarms();
+    }
+
 }

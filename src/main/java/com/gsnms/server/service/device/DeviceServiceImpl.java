@@ -2,10 +2,7 @@ package com.gsnms.server.service.device;
 
 import com.gsnms.server.dto.*;
 import com.gsnms.server.entity.*;
-import com.gsnms.server.repository.DeviceRepository;
-import com.gsnms.server.repository.InterfaceEdgeRepository;
-import com.gsnms.server.repository.InterfacesRepository;
-import com.gsnms.server.repository.IpDraftRepository;
+import com.gsnms.server.repository.*;
 import com.gsnms.server.service.common.CommonService;
 import com.gsnms.server.utils.AppUtils;
 import net.juniper.netconf.Device;
@@ -45,6 +42,9 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Autowired
     private CommonService commonService;
+
+    @Autowired
+    private AlarmRepository alarmRepository;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DeviceServiceImpl.class);
 
@@ -315,6 +315,16 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public ResponseEntity<Object> performNetconf(NetConfRequestDTO netConfRequestDTO) {
         return ResponseEntity.ok(getConfiguration(netConfRequestDTO).toString());
+    }
+
+    @Override
+    public ResponseEntity<List<AlarmResponseDTO>> fetchAlarms() {
+        Iterable<AlarmEntity> alarmEntityIterable = alarmRepository.findAll();
+        List<AlarmResponseDTO> alarmResponseDTOArrayList = new ArrayList<>();
+        alarmEntityIterable.forEach(alarmEntity -> {
+            alarmResponseDTOArrayList.add(new AlarmResponseDTO(alarmEntity));
+        });
+        return ResponseEntity.ok(alarmResponseDTOArrayList);
     }
 
     private String createConnectRequestForOcnos(DeviceIfRequestDTO deviceIfRequestDTO) {
