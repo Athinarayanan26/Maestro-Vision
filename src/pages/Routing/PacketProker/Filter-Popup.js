@@ -31,17 +31,15 @@ export default function FilterPopup({
   deleteRule,
   editRule,
 }) {
-
   // const useEffect
-  console.log("MAP DATA:", mapRuleData);
   const dispatch = useDispatch();
 
   const [key, setKey] = useState(sectionName);
   const [isEdit, setIsEdit] = useState(false);
   const [delruleconfig, setDelruleconfig] = useState({ id: null });
   const [mapGeneral, setMapGeneral] = useState({
-    name: "",
-    id: "",
+    mapId: mapGeneralData?.mapId,
+    pushvlan: "",
   });
   const [isReadOnly, setIsReadOnly] = useState(false);
 
@@ -225,7 +223,8 @@ export default function FilterPopup({
                 <Form.Control
                   type="number"
                   placeholder="push-vlan"
-                  onChange={(event) =>
+                  onChange={
+                    (event) =>
                     onMapGeneralInput(event.target.value, "pushvlan")
                   }
                 />

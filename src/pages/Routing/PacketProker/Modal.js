@@ -19,7 +19,6 @@ export function Modals({
   deleteRule,
   editRule,
 }) {
-  console.log(mapRuleData);
   //console.log(showModal);
   const modalRef = useRef();
 
