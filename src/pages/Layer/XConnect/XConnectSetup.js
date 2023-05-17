@@ -867,7 +867,7 @@ const DeviceManagentSetupFlow = (props) => {
                       id: port1Id,
                     };
                   } else {
-                    return eds
+                    return eds;
                   }
                 });
                 let formData = {
@@ -907,7 +907,7 @@ const DeviceManagentSetupFlow = (props) => {
                       id: port1Id,
                     };
                   } else {
-                    return eds
+                    return eds;
                   }
                 });
                 console.log(updatedEdges);
@@ -988,7 +988,7 @@ const DeviceManagentSetupFlow = (props) => {
                       id: port2Id,
                     };
                   } else {
-                    return eds
+                    return eds;
                   }
                 });
                 let formData = {
@@ -1028,7 +1028,7 @@ const DeviceManagentSetupFlow = (props) => {
                       id: port2Id,
                     };
                   } else {
-                    return eds
+                    return eds;
                   }
                 });
                 let formData = {
@@ -1140,15 +1140,7 @@ const DeviceManagentSetupFlow = (props) => {
   };
 
   return (
-    <Row
-      style={{
-        width: "85vw",
-        height: nodes?.length > 0 ? "100vh" : "",
-        paddingLeft: "50px",
-        paddingRight: "50px",
-        paddingTop: "30px",
-      }}
-    >
+    <Row>
       <div className="d-flex flex-column">
         <Devices
           showDeviceSelection={showDeviceSelection}
