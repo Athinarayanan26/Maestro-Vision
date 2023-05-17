@@ -1,24 +1,36 @@
 import { React, useEffect } from "react";
 import SampleLogs from "./sample-logs.json";
 import { Row, Col, Container } from 'react-bootstrap';
-const s = { x: [], y: [], z: [] };
+import { getAlarmsData } from "../../store/TopologyLogs/action";
+import { connect, useDispatch, useSelector } from "react-redux";
+import moment from 'moment';
 
 SampleLogs.sampleLogs.concat(SampleLogs.sampleLogs)
 
 const TopologyLogs = (props) => {
-  // useEffect(() => {
-  //   let interval = setInterval(() => {
-  //     const res = SampleLogs.logs;
-  //     console.log("result", res);
-  //   }, 2000);
-  //   return () => {
-  //     clearInterval(interval);
-  //   };
-  // }, []);
+  const dispatch = useDispatch();
+  const s = { x: [], y: [], z: [] };
+  useEffect(() => {
+    let interval = setInterval(() => {
+      dispatch(getAlarmsData())
+    }, 2000);
+    return () => {
+      clearInterval(interval);
+    };
+  }, []);
+
+  const AlarmsLogData = useSelector((state) => {
+    return state.TopologyLogsData.getAlarmsData;
+  });
+  console.log("interfaceConfigData************************************************", AlarmsLogData)
+
+
+
+
   return (
     <div>
       <Container fluid>
-      <Row className="d-flex justify-content-between fs-4 text-primary fw-bold" style={{ position: "sticky", top: 0 }}>
+        <Row className="d-flex justify-content-between fs-4 text-primary fw-bold" style={{ position: "sticky", top: 0 }}>
           <Col>
             <p>Timestamp</p>
           </Col>
@@ -37,27 +49,27 @@ const TopologyLogs = (props) => {
         </Row>
         <Row className="d-flex justify-content-between">
           <Col>
-            {SampleLogs.logs.map((log) => (
-              <p key={log}>{log.timestamp}</p>
+            {AlarmsLogData.map((log) => (
+              <p key={log}>{moment(log.approvedDate).format('DD-MM-YYYY, h:mm:ss a')}</p>
             ))}
           </Col>
           <Col>
-            {SampleLogs.logs.map((log) => (
-              <p key={log}>{log.device}</p>
+            {AlarmsLogData.map((log) => (
+              <p key={log}>{log.deviceId}</p>
             ))}
           </Col>
           <Col>
-            {SampleLogs.logs.map((log) => (
+            {AlarmsLogData.map((log) => (
               <p key={log}>{log.severity}</p>
             ))}
           </Col>
           <Col>
-            {SampleLogs.logs.map((log) => (
+            {AlarmsLogData.map((log) => (
               <p key={log}>{log.alarmType}</p>
             ))}
           </Col>
           <Col>
-            {SampleLogs.logs.map((log) => (
+            {AlarmsLogData.map((log) => (
               <p key={log}>{log.description}</p>
             ))}
           </Col>

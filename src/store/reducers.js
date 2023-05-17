@@ -29,6 +29,11 @@ import XConnect_Reducer from "./XConnect/reducer";
 //Users Management
 import Users from "./user/reducer";
 
+//Topology Logs
+import TopologyLogsData from "./TopologyLogs/reducer"
+
+
+
 const rootReducer = combineReducers({
   // public
   Layout,
@@ -43,6 +48,7 @@ const rootReducer = combineReducers({
   DevicesListData,
   XConnect_Reducer,
   Users,
+  TopologyLogsData
 });
 
 export default rootReducer;

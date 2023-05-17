@@ -24,6 +24,8 @@ const Interface = (props) => {
   //redux data
   const interfaceDataSet = useSelector((state) => state.Interface_reducer.interfaceData);
 
+
+
   const [showDeviceSelection, setShowDeviceSelection] = useState(true);
   const toggleRightColumn = () => {
     setRightColumn(!rightColumn);
@@ -47,9 +49,15 @@ const Interface = (props) => {
     setDeviceInfo(deviceInfo);
     dispatch(getInterfaceData(deviceInfo.deviceId));
   };
+  const inter = useSelector((state) => {
+    return state.TopologyLogsData;
+});
+console.log("inter",inter)
+
 
   useEffect(() => {
     setInterfaceData(interfaceDataSet);
+    
   }, [interfaceDataSet]);
 
 
@@ -170,7 +178,7 @@ const Interface = (props) => {
               return (
                 <div
                   key={interfaces}
-                   className="border border-dark rounded-3 d-flex align-items-center p-2 interfaces-list"
+                  className="border border-dark rounded-3 d-flex align-items-center p-2 interfaces-list"
                   onClick={() => {
                     dispatch(
                       getInterfaceConfigDatas({
@@ -183,7 +191,7 @@ const Interface = (props) => {
                     setShowModal(true);
                   }}
                 >
-                  
+
                   <div>
                     {interfaces.operationStatus === "up" ? (
                       <BsFillCaretUpSquareFill
