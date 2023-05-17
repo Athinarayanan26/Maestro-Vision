@@ -38,7 +38,11 @@ function* updateInterfaceConfigData(interfaceConfigData) {
     toast.success("Successfully applied interface configuration")
   } catch (error) {
     yield put(updateInterfaceConfigDataFail(error));
-    toast.error("Failed to apply packet broker configuration")
+    toast.error('Failed to update interface config data', {
+      position: toast.POSITION.TOP_RIGHT
+    });
+
+
   }
 }
 
@@ -55,6 +59,7 @@ function* getInterfaceConfigDatum(interfaceConfigData) {
     yield put(getInterfaceConfigDataFail(error));
   }
 }
+
 
 export function* watchGetInterfaceConfigData() {
   yield takeEvery(GET_INTERFACE_CONFIG_DATA, getInterfaceConfigDatum);

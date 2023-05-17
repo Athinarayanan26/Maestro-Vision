@@ -536,6 +536,7 @@ const DeviceManagentSetupFlow = (props) => {
     mapDataList: state.PacketProker_reducer.mapDataList,
   }));
 
+  const [currentMapId, setCurrentMapId] = useState(0);
   // const [currentMapId, setCurrentMapId] = useState(0);
 
   //console.log("mapDataList");
@@ -768,8 +769,8 @@ const DeviceManagentSetupFlow = (props) => {
     //console.log(event, node);
     connectingNodeId.current = node.id;
     //.log(connectingNodeId.current)
-    // setCurrentMapId(0);
-    // setCurrentMapId(parseInt(connectingNodeId.current.split("f")[1]));
+    setCurrentMapId(0);
+    setCurrentMapId(parseInt(connectingNodeId.current.split("f")[1]));
     //console.log(currentMapId)
     if (
       node.id.startsWith("f") &&
@@ -1200,13 +1201,12 @@ const DeviceManagentSetupFlow = (props) => {
     <Row
       style={{
         width: "85vw",
-        height: nodes?.length > 0 ? "100vh" : "",
+        height: initNodes.length > 0 ? "100vh" : "",
         paddingLeft: "50px",
         paddingRight: "50px",
         paddingTop: "30px",
       }}
     >
-      {/* <ToastContainer autoClose={false} /> */}
       <div className="d-flex flex-column">
         <Devices
           showDeviceSelection={showDeviceSelection}
@@ -1301,11 +1301,7 @@ const DeviceManagentSetupFlow = (props) => {
       <Modals
         showModal={showModal}
         setShowModal={setShowModal}
-        mapRuleData={mapRuleData}
-        setMapRuleData={setMapRuleData}
-        mapGeneralData={mapGeneralData}
-        setMapGeneralData={setMapGeneralData}
-        // defaultMapId={currentMapId}
+        defaultMapId={currentMapId}
         configuringMap={configuringMap}
         configuringRule={configuringRule}
         deleteRule={deleteRule}

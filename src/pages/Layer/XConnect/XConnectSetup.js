@@ -1066,10 +1066,7 @@ const DeviceManagentSetupFlow = (props) => {
     setDeviceInfo(deviceInfo);
     dispatch(getInterfaceConfigData(deviceInfo.deviceId));
   };
-  console.log(
-    "🚀 ~ file: XConnectSetup.js:832 ~ chosenDeviceInfo ~ deviceId:",
-    deviceId
-  );
+
 
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
@@ -1144,15 +1141,7 @@ const DeviceManagentSetupFlow = (props) => {
   };
 
   return (
-    <Row
-      style={{
-        width: "85vw",
-        height: nodes?.length > 0 ? "100vh" : "",
-        paddingLeft: "50px",
-        paddingRight: "50px",
-        paddingTop: "30px",
-      }}
-    >
+    <Row>
       <div className="d-flex flex-column">
         <Devices
           showDeviceSelection={showDeviceSelection}

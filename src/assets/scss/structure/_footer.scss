@@ -3,7 +3,7 @@
 // 
 
 .footer {
-    bottom: 0;
+    bottom: -100px;
     padding: 20px calc(#{$grid-gutter-width} * 0.5);
     position: absolute;
     right: 0;

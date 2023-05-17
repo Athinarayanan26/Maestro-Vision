@@ -16,15 +16,14 @@ import { toast, ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 // import "../XConnect/App.css";
 import newtworkTap from "../../../assets/images/nw-taps.png";
+import { SpaceBar } from "@mui/icons-material";
 const Interface = (props) => {
   document.title = "PALC | Interface";
   const dispatch = useDispatch();
 
   //redux data
-  const interfaceDataSet = useSelector(
-    (state) => state.Interface_reducer.interfaceData
-  );
-
+  const interfaceDataSet = useSelector((state) => state.Interface_reducer.interfaceData);
+  
   const [showDeviceSelection, setShowDeviceSelection] = useState(true);
   const toggleRightColumn = () => {
     setRightColumn(!rightColumn);
@@ -34,6 +33,7 @@ const Interface = (props) => {
   const [filterDevice, setFilterDevice] = useState("none");
   const [listViewShow, setListViewShow] = useState(true);
   const [interfaceData, setInterfaceData] = useState([]);
+  const [piuInterfaceData, setPiuInterfaceData] = useState([]);
   const [rightColumn, setRightColumn] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [deviceInfo, setDeviceInfo] = useState({});
@@ -42,6 +42,7 @@ const Interface = (props) => {
   const initEdges = [];
 
   const chosenDeviceInfo = (event, deviceInfo) => {
+    console.log()
     setInterfaceData([]);
     setShowDeviceSelection(false);
     setDeviceInfo(deviceInfo);
@@ -49,12 +50,26 @@ const Interface = (props) => {
   };
 
   useEffect(() => {
-    setInterfaceData(interfaceDataSet);
+    setInterfaceData(interfaceDataSet?.interfaceList);
+    setPiuInterfaceData(interfaceDataSet?.piuList);
+    
   }, [interfaceDataSet]);
+
+
+  const PIUINTERFACE = [
+    { piu: "PIU 1" },
+    { piu: "PIU 2" },
+    { piu: "PIU 3" },
+    { piu: "PIU 4" },
+    { piu: "PIU5" },
+    { piu: "PIU6" },
+    { piu: "PIU7" },
+    { piu: "PIU8" },
+
+  ];
 
   return (
     <React.Fragment>
-        <ToastContainer autoClose={false}/>
       <div className="page-content">
         {showDeviceSelection ? (
           <Container fluid>
@@ -76,26 +91,84 @@ const Interface = (props) => {
           ""
         )}
       </div>
+
+
       {!showDeviceSelection ? (
-        <div className="d-flex justify-content-end px-5">
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => {
-              setShowDeviceSelection(true);
-              setInterfaceData([]);
-            }}
-          >
-            Choose Device
-          </Button>
-        </div>
+        <>
+          <div className="d-flex justify-content-end px-5 ">
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => {
+                setShowDeviceSelection(true);
+                setInterfaceData([]);
+              }}
+            >
+              Choose Device
+            </Button>
+          </div>
+        </>
       ) : (
         ""
       )}
-      {interfaceData.length > 0 && !showDeviceSelection ? (
+      {interfaceDataSet?.interfaceList?.length  > 0 && !showDeviceSelection ? (
         <>
-          <br />
-          <div className="d-flex flex-wrap gap-3 justify-content-around px-2">
+
+
+
+          {deviceInfo.osVersion === "goldstone" && (
+            <div className="mb-5">
+              <h1 className="Interface-Space" style={{ paddingLeft: '15px' }}><b>Transponder</b></h1>
+
+            </div>
+          )}
+
+          <div className="mb-5">
+            {deviceInfo.osVersion === "goldstone" && (
+              <div
+                className="d-flex flex-wrap gap-3 justify-content-around px-2"
+                style={{ width: "85vw" }}
+              >
+                {piuInterfaceData.map((piu) => {
+                  return (
+                    <div
+                      key={piu.name}
+                      className="border rounded-3 d-flex align-items-center p-2"
+                      style={{
+                        backgroundColor: '#ffffff',
+                        transition: 'background-color 0.3s ease',
+                        ':hover': {
+                          backgroundColor: 'red',
+                        }
+                      }}
+                      onClick={() => {
+                        // dispatch(getInterfaceConfigDatas({ deviceId: interfaces.deviceId, interfaceName: interfaces.name }));
+                        setGoldstoneModalProps(piu);
+                        setModalProps({ section: deviceInfo.osVersion });
+                        setShowModal(true);
+                      }}
+                    >
+                      <span className="ps-2">{piu.name}</span>
+                      <div className="d-flex align-items-center flex-column justify-content-between">
+                        <img src={newtworkTap} width={90} height={50} />
+                      </div>
+                    </div>
+                  );
+                })}
+                <hr />
+              </div>
+
+            )}
+          </div>
+
+          <div className="mb-5">
+            <h1 style={{ paddingLeft: '15px' }}><b>Ethernet</b></h1>
+          </div>
+
+          <div
+            className="d-flex flex-wrap gap-3 justify-content-around px-2"
+            style={{ width: "80vw" }}
+          >
             {(interfaceData || []).map((interfaces) => {
               return (
                 <div
@@ -113,6 +186,7 @@ const Interface = (props) => {
                     setShowModal(true);
                   }}
                 >
+
                   <div>
                     {interfaces.operationStatus === "up" ? (
                       <BsFillCaretUpSquareFill
@@ -138,9 +212,7 @@ const Interface = (props) => {
                     {deviceInfo.osVersion === "sonic"
                       ? interfaces.port_speed.split("_")[1]
                       : interfaces.port_speed}
-                    {deviceInfo.osVersion === "sonic"
-                      ? interfaces.port_speed.split("_")[1]
-                      : interfaces.port_speed}
+
                   </div>
                 </div>
               );
@@ -151,8 +223,8 @@ const Interface = (props) => {
             setShowModal={setShowModal}
             modalProps={modalProps}
             goldstonemodalProps={goldstonemodalProps}
-            // configuringMap={configuringMap}
-            // configuringRule={configuringRule}
+          // configuringMap={configuringMap}
+          // configuringRule={configuringRule}
           />
         </>
       ) : (

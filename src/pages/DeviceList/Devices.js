@@ -51,7 +51,7 @@ export default function Devices({
           <div className="d-flex align-items-end flex-column">
             <Col className="col-sm">
               <div className="d-flex justify-content-sm-end">
-                <div className="search-box ms-2">
+                <div className="search-box ms-2 mb-3">
                   <input
                     type="text"
                     className="form-control search"
@@ -74,11 +74,7 @@ export default function Devices({
                   <div className="d-flex align-items-center">
                     <div className="avatar-sm flex-shrink-0">
                       <span className="avatar-title bg-light text-primary rounded-circle fs-3">
-                        <i
-                          className={
-                            "align-middle " + "ri-money-dollar-circle-fill"
-                          }
-                        ></i>
+                        <i className={"align-middle " + "ri-server-fill"}></i>
                       </span>
                     </div>
                     <div className="flex-grow-1 ms-3">

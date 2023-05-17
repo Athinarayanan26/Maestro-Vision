@@ -498,3 +498,7 @@ export const setUserData = userdata => api.create(url.SET_USER_DATA, userdata);
 export const putUserData = (userdata) => api.put(url.PUT_USER_DATA, userdata);
 export const deleteUserById = (userId) => api.delete(url.GET_USER_DATA + "/" + userId);
 export const adduserData = (data) => api.create(url.SET_USER_DATA, data);
+
+
+// Alarms 
+export const getAlarmsData = () => api.get(url.GET_ALARMS_DATA);
