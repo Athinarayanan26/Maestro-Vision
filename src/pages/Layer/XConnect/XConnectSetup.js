@@ -47,8 +47,8 @@ import CustomFilterNode from "../XConnect/Custom_Filter_Node";
 import ParentChildGroupNode from "../XConnect/ParentNode";
 import InterfaceJson from "../XConnect/interfaces.json";
 
-import { toast, ToastContainer } from 'react-toastify';
-import 'react-toastify/dist/ReactToastify.css';
+import { toast, ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const nodeTypes = {
   customInterfaceNode: CustomInterfaceNode,
@@ -330,21 +330,24 @@ const DeviceManagentSetupFlow = (props) => {
   const [groupOperation, setgroupOperation] = useState("");
   const [contextMenuOption, setContextMenuOption] = useState([]);
   const [showDeviceSelection, setShowDeviceSelection] = useState(true);
-  const [filterDevice, setFilterDevice] = useState("ocnos");
+  const [filterDevice, setFilterDevice] = useState("goldstone");
   const [deviceInfo, setDeviceInfo] = useState({});
   const [deviceId, setDeviceId] = useState("");
 
   const onNodeClick = useCallback((event, node) => {
-    console.log(event, node);
     connectingNodeId.current = node.id;
-    if (
-      node.id.startsWith("f") &&
-      node.data.mappedPorts.from.length > 0 &&
-      node.data.mappedPorts.to.length > 0
-    )
+    if (node.id.startsWith("f")) {
       setModalProps({ section: "xConnect" });
-    setMapData({ name: node.data.mapName, revertion: node.data.mapRevertion });
-    setShowModal(true);
+      if (node.data.mapName.length > 0) {
+        setMapData({
+          name: node.data.mapName,
+          revertion: node.data.mapRevertion,
+        });
+      } else {
+        setMapData({ name: "", revertion: "true" });
+      }
+      setShowModal(true);
+    }
   });
   const onEdgeContextMenu = useCallback((event, edge) => {
     console.log(
@@ -868,7 +871,7 @@ const DeviceManagentSetupFlow = (props) => {
                       id: port1Id,
                     };
                   } else {
-                    return eds
+                    return eds;
                   }
                 });
                 let formData = {
@@ -908,7 +911,7 @@ const DeviceManagentSetupFlow = (props) => {
                       id: port1Id,
                     };
                   } else {
-                    return eds
+                    return eds;
                   }
                 });
                 console.log(updatedEdges);
@@ -989,7 +992,7 @@ const DeviceManagentSetupFlow = (props) => {
                       id: port2Id,
                     };
                   } else {
-                    return eds
+                    return eds;
                   }
                 });
                 let formData = {
@@ -1029,7 +1032,7 @@ const DeviceManagentSetupFlow = (props) => {
                       id: port2Id,
                     };
                   } else {
-                    return eds
+                    return eds;
                   }
                 });
                 let formData = {
@@ -1175,7 +1178,7 @@ const DeviceManagentSetupFlow = (props) => {
       />
       {Object.keys(deviceInfo)?.length > 0 && !showDeviceSelection ? (
         <>
-        <ToastContainer autoClose={false}/>
+          <ToastContainer autoClose={false} />
           <div className="d-flex justify-content-end">
             <Button
               variant="primary"

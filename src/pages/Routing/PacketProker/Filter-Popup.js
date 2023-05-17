@@ -21,12 +21,19 @@ import {
 
 export default function FilterPopup({
   sectionName,
+  mapRuleData,
+  setMapRuleData,
+  mapGeneralData,
+  setMapGeneralData,
   configuringMap,
-  currentmapid,
+  // currentmapid,
   configuringRule,
   deleteRule,
   editRule,
 }) {
+
+  // const useEffect
+  console.log("MAP DATA:", mapRuleData);
   const dispatch = useDispatch();
 
   const [key, setKey] = useState(sectionName);
@@ -34,7 +41,7 @@ export default function FilterPopup({
   const [delruleconfig, setDelruleconfig] = useState({ id: null });
   const [mapGeneral, setMapGeneral] = useState({
     name: "",
-    id: currentmapid,
+    id: "",
   });
   const [isReadOnly, setIsReadOnly] = useState(false);
 
@@ -85,7 +92,7 @@ export default function FilterPopup({
   const [actionChecked, setActionChecked] = useState(true);
   //console.log(currentmapid != undefined ? currentmapid : null)
   const [ruleForm, setRuleForm] = useState({
-	mapid:currentmapid,  
+    mapid: "",
     ruleId: null,
     action: "permit",
     srcmac: "",
@@ -181,7 +188,7 @@ export default function FilterPopup({
     }));
   };
 
-  const onEditRules = (id,editid) => {
+  const onEditRules = (id, editid) => {
     //console.log(editid);
     dispatch(getOneRuleData(id, editid));
 
@@ -203,7 +210,9 @@ export default function FilterPopup({
                 <Form.Control
                   type="text"
                   placeholder="mapid"
-                  defaultValue={currentmapid}
+                  // defaultValue={currentmapid}
+                  value={mapGeneralData.mapId}
+                  readOnly
                 />
               </FloatingLabel>
             </Col>
@@ -269,7 +278,6 @@ export default function FilterPopup({
                 <Col>
                   <Form name="ruleForm">
                     <Form.Group>
-					
                       <Col>
                         <FloatingLabel
                           controlId="floatingInput"
@@ -278,7 +286,8 @@ export default function FilterPopup({
                         >
                           <Form.Control
                             type="number"
-                            defaultValue={currentmapid != "" ? currentmapid : null}
+                            // defaultValue={currentmapid != "" ? currentmapid : null}
+                            value={mapRuleData.mapId}
                             name="mapid"
                             placeholder="name@example.com"
                             size="sm"
@@ -293,9 +302,14 @@ export default function FilterPopup({
                         >
                           <Form.Control
                             type="text"
-                            onChange={(event) =>
-                              onInput(event.target.value, "ruleId")
-                            }
+                            onChange={(event) => {
+                              setMapRuleData((ruleData) => ({
+                                ...ruleData,
+                                ruleId: event.target.value,
+                              }));
+                              console.log("RULE_ID", mapRuleData);
+                              onInput(event.target.value, "ruleId");
+                            }}
                             name="ruleId"
                             placeholder="name@example.com"
                             size="sm"
@@ -344,6 +358,10 @@ export default function FilterPopup({
                             name="stats"
                             value="enabled"
                             onChange={(event) => {
+                              setMapRuleData((ruleData) => ({
+                                ...ruleData,
+                                stats: event.target.value,
+                              }));
                               onInput(event.target.value, "stats");
                             }}
                           />
@@ -356,6 +374,10 @@ export default function FilterPopup({
                             id="disable"
                             defaultChecked={statChecked}
                             onChange={(event) => {
+                              setMapRuleData((ruleData) => ({
+                                ...ruleData,
+                                stats: event.target.value,
+                              }));
                               onInput(event.target.value, "stats");
                             }}
                           />
@@ -374,6 +396,10 @@ export default function FilterPopup({
                             value="permit"
                             defaultChecked={actionChecked}
                             onChange={(event) => {
+                              setMapRuleData((ruleData) => ({
+                                ...ruleData,
+                                action: event.target.value,
+                              }));
                               onInput(event.target.value, "action");
                             }}
                           />
@@ -385,6 +411,10 @@ export default function FilterPopup({
                             value="deny"
                             id="deny"
                             onChange={(event) => {
+                              setMapRuleData((ruleData) => ({
+                                ...ruleData,
+                                action: event.target.value,
+                              }));
                               onInput(event.target.value, "action");
                             }}
                           />
@@ -408,6 +438,10 @@ export default function FilterPopup({
                                 id="srcmac"
                                 disabled={isReadOnly}
                                 onChange={(event) => {
+                                  setMapRuleData((ruleData) => ({
+                                    ...ruleData,
+                                    srcmac: event.target.value,
+                                  }));
                                   onInput(event.target.value, "srcmac");
                                 }}
                               />
@@ -420,6 +454,10 @@ export default function FilterPopup({
                                 id="destmac"
                                 disabled={isReadOnly}
                                 onChange={(event) => {
+                                  setMapRuleData((ruleData) => ({
+                                    ...ruleData,
+                                    destmac: event.target.value,
+                                  }));
                                   onInput(event.target.value, "destmac");
                                 }}
                               />
@@ -432,6 +470,10 @@ export default function FilterPopup({
                                 id="ethertype"
                                 disabled={isReadOnly}
                                 onChange={(event) => {
+                                  setMapRuleData((ruleData) => ({
+                                    ...ruleData,
+                                    ethertype: event.target.value,
+                                  }));
                                   onInput(event.target.value, "ethertype");
                                 }}
                               />
@@ -449,6 +491,10 @@ export default function FilterPopup({
                                     id="ipdst"
                                     disabled={isReadOnly}
                                     onChange={(event) => {
+                                      setMapRuleData((ruleData) => ({
+                                        ...ruleData,
+                                        ipdst: event.target.value,
+                                      }));
                                       onInput(event.target.value, "ipdst");
                                     }}
                                   />
@@ -461,6 +507,10 @@ export default function FilterPopup({
                                     id="ipsrc"
                                     disabled={isReadOnly}
                                     onChange={(event) => {
+                                      setMapRuleData((ruleData) => ({
+                                        ...ruleData,
+                                        ipsrc: event.target.value,
+                                      }));
                                       onInput(event.target.value, "ipsrc");
                                     }}
                                   />
@@ -473,6 +523,10 @@ export default function FilterPopup({
                                     id="srcipv6"
                                     disabled={isReadOnly}
                                     onChange={(event) => {
+                                      setMapRuleData((ruleData) => ({
+                                        ...ruleData,
+                                        srcipv6: event.target.value,
+                                      }));
                                       onInput(event.target.value, "srcipv6");
                                     }}
                                   />
@@ -485,6 +539,10 @@ export default function FilterPopup({
                                     id="smask"
                                     disabled={isReadOnly}
                                     onChange={(event) => {
+                                      setMapRuleData((ruleData) => ({
+                                        ...ruleData,
+                                        smask: event.target.value,
+                                      }));
                                       onInput(event.target.value, "smask");
                                     }}
                                   />
@@ -500,6 +558,10 @@ export default function FilterPopup({
                                     id="dstipv6"
                                     disabled={isReadOnly}
                                     onChange={(event) => {
+                                      setMapRuleData((ruleData) => ({
+                                        ...ruleData,
+                                        dstipv6: event.target.value,
+                                      }));
                                       onInput(event.target.value, "dstipv6");
                                     }}
                                   />
@@ -512,6 +574,10 @@ export default function FilterPopup({
                                     id="dmask"
                                     disabled={isReadOnly}
                                     onChange={(event) => {
+                                      setMapRuleData((ruleData) => ({
+                                        ...ruleData,
+                                        dmask: event.target.value,
+                                      }));
                                       onInput(event.target.value, "dmask");
                                     }}
                                   />
@@ -524,6 +590,10 @@ export default function FilterPopup({
                                     id="ttl"
                                     disabled={isReadOnly}
                                     onChange={(event) => {
+                                      setMapRuleData((ruleData) => ({
+                                        ...ruleData,
+                                        ttl: event.target.value,
+                                      }));
                                       onInput(event.target.value, "ttl");
                                     }}
                                   />
@@ -541,6 +611,10 @@ export default function FilterPopup({
                                 id="src_l4port"
                                 disabled={isReadOnly}
                                 onChange={(event) => {
+                                  setMapRuleData((ruleData) => ({
+                                    ...ruleData,
+                                    src_l4port: event.target.value,
+                                  }));
                                   onInput(event.target.value, "src_l4port");
                                 }}
                               />
@@ -553,6 +627,10 @@ export default function FilterPopup({
                                 id="dst_l4port"
                                 disabled={isReadOnly}
                                 onChange={(event) => {
+                                  setMapRuleData((ruleData) => ({
+                                    ...ruleData,
+                                    dst_l4port: event.target.value,
+                                  }));
                                   onInput(event.target.value, "dst_l4port");
                                 }}
                               />
@@ -565,6 +643,10 @@ export default function FilterPopup({
                                 id="protocol"
                                 disabled={isReadOnly}
                                 onChange={(event) => {
+                                  setMapRuleData((ruleData) => ({
+                                    ...ruleData,
+                                    protocol: event.target.value,
+                                  }));
                                   onInput(event.target.value, "protocol");
                                 }}
                               />
@@ -1037,7 +1119,10 @@ export default function FilterPopup({
                                   <button
                                     className="btn btn-sm btn-danger remove-item-btn"
                                     onClick={() =>
-                                      deleteRule(currentmapid,row._cells[0].data)
+                                      deleteRule(
+                                        mapRuleData.mapId,
+                                        row._cells[0].data
+                                      )
                                     }
                                     data-bs-toggle="modal"
                                     data-bs-target="#deleteRecordModal"

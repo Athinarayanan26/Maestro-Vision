@@ -9,12 +9,17 @@ import MapRulesconfig from "./MapRulesconfig";
 export function Modals({
   showModal,
   setShowModal,
-  defaultMapId,
+  mapRuleData,
+  setMapRuleData,
+  mapGeneralData,
+  setMapGeneralData,
+  // defaultMapId,
   configuringMap,
   configuringRule,
   deleteRule,
   editRule,
 }) {
+  console.log(mapRuleData);
   //console.log(showModal);
   const modalRef = useRef();
 
@@ -23,7 +28,7 @@ export function Modals({
     setShowModal(false);
     // }
   };
-//console.log("inside modal:" + defaultMapId)
+  //console.log("inside modal:" + defaultMapId)
   const keyPress = useCallback(
     (e) => {
       if (e.key === "Escape" && showModal) {
@@ -59,17 +64,23 @@ export function Modals({
               <Tab eventKey="general" title="General">
                 <FilterPopup
                   sectionName={"general"}
+                  mapGeneralData={mapGeneralData}
+                  setMapGeneralData={setMapGeneralData}
                   configuringMap={(e) => configuringMap(e)}
-                  currentmapid = {defaultMapId}
+                  // currentmapid = {defaultMapId}
                 />
               </Tab>
               <Tab eventKey="filterCriteria" title="Filter Criteria">
                 <FilterPopup
                   sectionName={"filterCriteria"}
+                  mapRuleData={mapRuleData}
+                  setMapRuleData={setMapRuleData}
                   configuringRule={(e) => configuringRule(e)}
-                  deleteRule={(delmapid,ruleid) => deleteRule(delmapid,ruleid)}
-                  editRule={(e) => editRule(e)}				  
-                  currentmapid = {defaultMapId}
+                  deleteRule={(delmapid, ruleid) =>
+                    deleteRule(delmapid, ruleid)
+                  }
+                  editRule={(e) => editRule(e)}
+                  // currentmapid = {defaultMapId}
                 />
               </Tab>
             </Tabs>

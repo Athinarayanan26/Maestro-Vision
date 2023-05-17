@@ -1,5 +1,3 @@
-
-
 import GoldstoneinterfaceCofig from "../../Routing/Interface/goldstoneinterfaceCofig.modal";
 import Ocnosinterfaceconfig from "../../Routing/Interface/ocnosinterfaceConfig";
 import React, { useEffect, useCallback, useState } from "react";
@@ -8,15 +6,16 @@ import { Tabs, Tab } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
 import "../XConnect/App.css";
 
-
 export function Modals({
   showModal,
   setShowModal,
+  mapData,
+  setMapData,
   modalProps,
   configuringMap,
   configuringRule,
-  goldstonemodalProps }) {
-
+  goldstonemodalProps,
+}) {
   const closeModal = (e) => {
     // if (modalRef.current === e.target) {
     setShowModal(false);
@@ -46,11 +45,18 @@ export function Modals({
         switch (modalProps.section) {
           case "goldstone":
             return (
-              <GoldstoneinterfaceCofig showModal={showModal} setShowModal={setShowModal} goldstonemodalProps={goldstonemodalProps} />
+              <GoldstoneinterfaceCofig
+                showModal={showModal}
+                setShowModal={setShowModal}
+                goldstonemodalProps={goldstonemodalProps}
+              />
             );
           case "ocnos":
             return (
-              <Ocnosinterfaceconfig showModal={showModal} setShowModal={setShowModal} />
+              <Ocnosinterfaceconfig
+                showModal={showModal}
+                setShowModal={setShowModal}
+              />
             );
           case "dynamicFilter":
             return (
@@ -90,7 +96,12 @@ export function Modals({
                   <Modal.Title>{modalProps.section}</Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
-                  <FilterPopup sectionName={modalProps.section} configuringMap={(e) => configuringMap(e)} />
+                  <FilterPopup
+                    sectionName={modalProps.section}
+                    mapData={mapData}
+                    setMapData={setMapData}
+                    configuringMap={(e) => configuringMap(e)}
+                  />
                 </Modal.Body>
               </Modal>
             );

@@ -8,6 +8,18 @@ import {
   SET_MAP_CONFIG_DATA_FAIL,
   SET_MAP_CONFIG_DATA,
 
+  // Packet Broker Interfaces
+
+  // GET
+  GET_PACKET_BROKER_INTERFACES_DATA,
+  GET_PACKET_BROKER_INTERFACES_DATA_FAIL,
+  GET_PACKET_BROKER_INTERFACES_DATA_SUCCESS,
+
+  // SET
+  SET_PACKET_BROKER_INTERFACES_DATA,
+  SET_PACKET_BROKER_INTERFACES_DATA_FAIL,
+  SET_PACKET_BROKER_INTERFACES_DATA_SUCCESS,
+
   // MAP
   //GET
   GET_MAP_DATA_SUCCESS,
@@ -107,6 +119,45 @@ export const setMapConfigData = (mapdata) => ({
   type: SET_MAP_CONFIG_DATA,
   payload: mapdata,
 });
+
+// Packet Broker Interfaces
+
+// Get Interface configuration from database
+export const getInterfacesDataSuccess = (data) => ({
+  type: GET_PACKET_BROKER_INTERFACES_DATA_SUCCESS,
+  payload: data,
+});
+
+export const getInterfacesDataFail = (error) => ({
+  type: GET_PACKET_BROKER_INTERFACES_DATA_FAIL,
+  payload: error,
+});
+
+export const getInterfacesData = (deviceId) => ({
+  type: GET_PACKET_BROKER_INTERFACES_DATA,
+  payload: deviceId,
+});
+
+// Set Interface configuration into database
+export const setInterfacesDataSuccess = (data) => ({
+  type: SET_PACKET_BROKER_INTERFACES_DATA_SUCCESS,
+  payload: data,
+});
+
+export const setInterfacesDataFail = (error) => ({
+  type: SET_PACKET_BROKER_INTERFACES_DATA_FAIL,
+  payload: error,
+});
+
+export const setInterfacesData = (interfaceData) => {
+  console.log(interfaceData);
+  return {
+    type: SET_PACKET_BROKER_INTERFACES_DATA,
+    payload: interfaceData,
+  };
+};
+
+// SET
 
 // Map
 //Get
