@@ -22,8 +22,6 @@ const TopologyLogs = (props) => {
   const AlarmsLogData = useSelector((state) => {
     return state.TopologyLogsData.getAlarmsData;
   });
-  console.log("interfaceConfigData************************************************", AlarmsLogData)
-
 
 
 
@@ -31,48 +29,29 @@ const TopologyLogs = (props) => {
     <div>
       <Container fluid>
         <Row className="d-flex justify-content-between fs-4 text-primary fw-bold" style={{ position: "sticky", top: 0 }}>
-          <Col>
-            <p>Timestamp</p>
-          </Col>
-          <Col>
-            <p>Device</p>
-          </Col>
-          <Col>
-            <p>Severity</p>
-          </Col>
-          <Col>
-            <p>Alarm Type</p>
-          </Col>
-          <Col>
-            <p>Description</p>
-          </Col>
-        </Row>
-        <Row className="d-flex justify-content-between">
-          <Col>
-            {AlarmsLogData.map((log) => (
-              <p key={log}>{moment(log.approvedDate).format('DD-MM-YYYY, h:mm:ss a')}</p>
-            ))}
-          </Col>
-          <Col>
-            {AlarmsLogData.map((log) => (
-              <p key={log}>{log.deviceId}</p>
-            ))}
-          </Col>
-          <Col>
-            {AlarmsLogData.map((log) => (
-              <p key={log}>{log.severity}</p>
-            ))}
-          </Col>
-          <Col>
-            {AlarmsLogData.map((log) => (
-              <p key={log}>{log.alarmType}</p>
-            ))}
-          </Col>
-          <Col>
-            {AlarmsLogData.map((log) => (
-              <p key={log}>{log.description}</p>
-            ))}
-          </Col>
+        <table  >
+  <thead>
+    <tr>
+      <th >Timestamp</th>
+      <th     >Device</th>
+      <th>Severity</th>
+      <th>Event Type</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  
+  <tbody className="LogTable"  >
+    {AlarmsLogData.map((log) => (
+      <tr  key={log}>
+        <td >{moment(log.createdDate).format('MMM DD, YYYY @ hh:mm:ss A')}</td>
+        <td>{log.deviceId || "     -"}</td>
+        <td>-</td>
+        <td>{log.alarmType}</td>
+        <td>{log.description}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
         </Row>
       </Container>
     </div>
