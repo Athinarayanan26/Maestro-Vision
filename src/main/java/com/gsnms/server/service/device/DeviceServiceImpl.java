@@ -283,7 +283,7 @@ public class DeviceServiceImpl implements DeviceService {
 
         String response = getConfiguration(osVersion.equalsIgnoreCase("ocnos") ? netConfCommitRequest : netConfRequestDTO).toString();
 
-        if (response.contains("error") && osVersion.equalsIgnoreCase("goldstone")) {
+        if (deviceIfRequestDTO.getIsInterface() && response.contains("error") && osVersion.equalsIgnoreCase("goldstone")) {
             JSONObject interfaceResult = new JSONObject(devicesEntity.getInterfaceResult());
             JSONArray interfaceArray = interfaceResult.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").getJSONArray("interface");
             for (int i = 0; i < interfaceArray.length(); i++) {
@@ -373,11 +373,15 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public ResponseEntity<List<AlarmResponseDTO>> fetchAlarms() {
-        Iterable<AlarmEntity> alarmEntityIterable = alarmRepository.findAll();
+        List<AlarmEntity> alarmEntityList = new ArrayList<>();
         List<AlarmResponseDTO> alarmResponseDTOArrayList = new ArrayList<>();
-        alarmEntityIterable.forEach(alarmEntity -> {
-            alarmResponseDTOArrayList.add(new AlarmResponseDTO(alarmEntity));
-        });
+        Iterable<AlarmEntity> alarmEntityIterable = alarmRepository.findAll();
+
+        alarmEntityIterable.forEach(alarmEntityList::add);
+        alarmEntityList.sort(Comparator.comparing(AlarmEntity::getCreatedDate).reversed());
+        alarmEntityList = alarmEntityList.stream().limit(20).collect(Collectors.toList());
+
+        alarmEntityList.forEach(alarmEntity -> alarmResponseDTOArrayList.add(new AlarmResponseDTO(alarmEntity)));
         return ResponseEntity.ok(alarmResponseDTOArrayList);
     }
 
