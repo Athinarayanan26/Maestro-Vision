@@ -19,7 +19,7 @@ public class CommonServiceImpl implements CommonService {
     public void captureAlarm(String username, String alarmDesc, String alarmType, String deviceId, String result, String status) {
         AlarmEntity alarmEntity = new AlarmEntity();
         alarmEntity.setAlarmType(alarmType);
-        alarmEntity.setDescription(username + " " + deviceId + alarmDesc);
+        alarmEntity.setDescription(username + deviceId != null ? " " +  deviceId : "" + alarmDesc);
         alarmEntity.setCreatedDate(Instant.now());
         alarmEntity.setDeviceId(deviceId != null ? username + " @ " + deviceId : null);
         alarmEntity.setResult(result);
