@@ -30,6 +30,7 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
+
   @Autowired
   private AuthenticationManager authenticationManager;
 
@@ -69,7 +70,7 @@ public class AuthController {
     RefreshTokenEntity refreshToken = refreshTokenService.createRefreshToken(userDetails.getId());
 
     // Capturing alarms
-    commonService.captureAlarm(loginRequest.getUsername(), AppUtils.LOGIN_ALARM_DESC, AppUtils.LOGIN_ALARM_TYPE, null);
+    commonService.captureAlarm(loginRequest.getUsername(), AppUtils.LOGIN_ALARM_DESC, AppUtils.LOGIN_ALARM_TYPE, null, null, "200");
 
     return ResponseEntity.ok(new JwtResponse(jwt, refreshToken.getToken(), userDetails.getId(),
         userDetails.getUsername(), userDetails.getEmail(), roles));
@@ -113,7 +114,7 @@ public class AuthController {
     userRepository.save(user);
 
     // Capturing alarms
-    commonService.captureAlarm(signUpRequest.getUsername(), AppUtils.SIGNUP_ALARM_DESC, AppUtils.REGISTER_ALARM_TYPE, null);
+    commonService.captureAlarm(signUpRequest.getUsername(), AppUtils.SIGNUP_ALARM_DESC, AppUtils.REGISTER_ALARM_TYPE, null, null, "200");
 
     return ResponseEntity.ok(new MessageResponse("User registered successfully!"));
   }

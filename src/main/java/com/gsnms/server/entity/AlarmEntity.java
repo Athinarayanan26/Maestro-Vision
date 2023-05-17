@@ -28,4 +28,8 @@ public class AlarmEntity {
     private Instant createdDate;
 
     private String description;
+
+    private String status;
+
+    private String result;
 }

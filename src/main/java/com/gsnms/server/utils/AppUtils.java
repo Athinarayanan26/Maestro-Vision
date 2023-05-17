@@ -18,15 +18,27 @@ public class AppUtils {
 
     public static final String SIGNUP_ALARM_DESC = " user registered successfully";
 
-    public static final String INTERFACE_CONFIG_ALARM_TYPE = "INTERFACE_CONFIG";
+    public static final String INTERFACE_CONFIG_ALARM_TYPE = "INTERFACE_CONFIG_SUCCESS";
+
+    public static final String INTERFACE_CONFIG_FAIL_ALARM_TYPE = "INTERFACE_CONFIG_FAIL";
 
     public static final String INTERFACE_CONFIG_DESC = " interface configured successfully";
 
+    public static final String INTERFACE_CONFIG_FAIL_DESC = " interface configuration failed";
+
     public static final String XCONNECT_CONFIG_DESC = " XConnect configured successfully";
 
-    public static final String XCONNECT_CONFIG_ALARM_TYPE = "XCONNECT_CONFIG";
+    public static final String XCONNECT_CONFIG_FAIL_DESC = " XConnect configuration failed";
+
+    public static final String XCONNECT_CONFIG_ALARM_TYPE = "XCONNECT_CONFIG_SUCCESS";
+
+    public static final String XCONNECT_CONFIG_FAIL_ALARM_TYPE = "XCONNECT_CONFIG_FAIL";
 
     public static final String XCONNECT_DELETED_DESC = " XConnect deleted successfully";
 
-    public static final String XCONNECT_DELETED_ALARM_TYPE = "XCONNECT_DELETED";
+    public static final String XCONNECT_DELETED_FAIL_DESC = " XConnect deletion failed";
+
+    public static final String XCONNECT_DELETED_ALARM_TYPE = "XCONNECT_DELETED_SUCCESS";
+
+    public static final String XCONNECT_DELETED_FAIL_ALARM_TYPE = "XCONNECT_DELETED_FAIL";
 }

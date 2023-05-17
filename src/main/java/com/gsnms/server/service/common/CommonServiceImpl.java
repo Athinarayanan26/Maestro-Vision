@@ -16,12 +16,14 @@ public class CommonServiceImpl implements CommonService {
 
     @Async
     @Override
-    public void captureAlarm(String username, String alarmDesc, String alarmType, String deviceId) {
+    public void captureAlarm(String username, String alarmDesc, String alarmType, String deviceId, String result, String status) {
         AlarmEntity alarmEntity = new AlarmEntity();
         alarmEntity.setAlarmType(alarmType);
         alarmEntity.setDescription(username + alarmDesc);
         alarmEntity.setCreatedDate(Instant.now());
         alarmEntity.setDeviceId(deviceId != null ? username + " @ " + deviceId : null);
+        alarmEntity.setResult(result);
+        alarmEntity.setStatus(status);
         alarmRepository.save(alarmEntity);
     }
 }
