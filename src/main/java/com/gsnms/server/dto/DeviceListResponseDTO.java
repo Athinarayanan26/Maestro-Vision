@@ -28,6 +28,8 @@ public class DeviceListResponseDTO {
 
     private String status;
 
+    private Object systemInfo;
+
     public DeviceListResponseDTO(DevicesEntity devicesEntity) {
         this.id = devicesEntity.getId();
         this.arangoId = devicesEntity.getArangoId();
@@ -36,5 +38,6 @@ public class DeviceListResponseDTO {
         this.osVersion = devicesEntity.getOsVersion();
         this.username = devicesEntity.getUsername();
         this.status = devicesEntity.getStatus();
+        this.systemInfo = devicesEntity.getSystemInfo();
     }
 }

@@ -109,9 +109,9 @@ public class DeviceServiceImpl implements DeviceService {
             // Capturing alarms
             commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_ALARM_DESC, AppUtils.DEVICE_ALARM_TYPE, device.getDeviceId(), device.getStatus(), device.getStatus().equalsIgnoreCase("Reachable") ? "200" : "400");
             if (device.getOsVersion().equalsIgnoreCase("goldstone")) {
-                //NetConfRequestDTO netConfRequestDTO = createNetconfRequest(device, createChasisHardwareRequest());
-                //String sysInfoStr = getConfiguration(netConfRequestDTO).toString();
-                String sysInfoStr = "{\n" +
+                NetConfRequestDTO netConfRequestDTO = createNetconfRequest(device, createChasisHardwareRequest());
+                String sysInfoStr = getConfiguration(netConfRequestDTO).toString();
+                String sysInfoStr1 = "{\n" +
                         "  \"rpc-reply\": {\n" +
                         "{\n" +
                         "  \"data\": {\n" +
@@ -149,7 +149,7 @@ public class DeviceServiceImpl implements DeviceService {
                         "}";
                 JSONObject sysInfoObj = org.json.XML.toJSONObject(sysInfoStr);
                 JSONObject sysInfo = sysInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONObject("component").getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info");
-                device.setSystemInfo(sysInfo);
+                device.setSystemInfo(sysInfo.toMap());
             }
         });
         return deviceRepository.saveAll(newDevices);
