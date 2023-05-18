@@ -2,7 +2,7 @@
 @CreatedBy        : Vasanth V
 @CreatedTime      : May 11 2023
 @ModifiedBy       : Vasanth V
-@ModifiedTime     : May 12 2023
+@ModifiedTime     : May 18 2023
 @Description      : This file contain form Config Field Data 
 **/
 
@@ -56,9 +56,9 @@ export const portSpeedOptions = [
 
 export const FecMode = [
     { value: "", label: "Select Fec Mode" },
-    { value: "FC", label: "FC" },
-    { value: "RS", label: "RS" },
-    { value: "NONE", label: "NONE" }
+    { value: "fc", label: "FC" },
+    { value: "rs", label: "RS" },
+    { value: "none", label: "NONE" }
 ];
 
 
@@ -102,10 +102,10 @@ export const PrbsType = [
 
 export const FecType = [
     { value: "", label: "Select Fec Type" },
-    { value: "FC", label: "FC" },
-    { value: "RS", label: "RS" },
-    { value: "NONE", label: "NONE" },
-    { value: "GFEC", label: "GFEC" }
+    { value: "fc", label: "FC" },
+    { value: "rs", label: "RS" },
+    { value: "none", label: "NONE" },
+    { value: "gfec", label: "GFEC" }
 ];
 
 export const HostSignalRate = [

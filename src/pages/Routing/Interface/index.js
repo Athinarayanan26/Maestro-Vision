@@ -23,7 +23,7 @@ const Interface = (props) => {
 
   //redux data
   const interfaceDataSet = useSelector((state) => state.Interface_reducer.interfaceData);
-  
+
   const [showDeviceSelection, setShowDeviceSelection] = useState(true);
   const toggleRightColumn = () => {
     setRightColumn(!rightColumn);
@@ -37,12 +37,12 @@ const Interface = (props) => {
   const [rightColumn, setRightColumn] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [deviceInfo, setDeviceInfo] = useState({});
-  const [i, sI] = useState(false);
-  const [initNodes, setInitNodes] = useState([]);
-  const initEdges = [];
+  const [deviceID, setDeviceID] = useState()
+
+
+
 
   const chosenDeviceInfo = (event, deviceInfo) => {
-    console.log()
     setInterfaceData([]);
     setShowDeviceSelection(false);
     setDeviceInfo(deviceInfo);
@@ -52,21 +52,7 @@ const Interface = (props) => {
   useEffect(() => {
     setInterfaceData(interfaceDataSet?.interfaceList);
     setPiuInterfaceData(interfaceDataSet?.piuList);
-    
   }, [interfaceDataSet]);
-
-
-  const PIUINTERFACE = [
-    { piu: "PIU 1" },
-    { piu: "PIU 2" },
-    { piu: "PIU 3" },
-    { piu: "PIU 4" },
-    { piu: "PIU5" },
-    { piu: "PIU6" },
-    { piu: "PIU7" },
-    { piu: "PIU8" },
-
-  ];
 
   return (
     <React.Fragment>
@@ -111,7 +97,7 @@ const Interface = (props) => {
       ) : (
         ""
       )}
-      {interfaceDataSet?.interfaceList?.length  > 0 && !showDeviceSelection ? (
+      {interfaceDataSet?.interfaceList?.length > 0 && !showDeviceSelection ? (
         <>
 
 
@@ -129,10 +115,11 @@ const Interface = (props) => {
                 className="d-flex flex-wrap gap-3 justify-content-around px-2"
                 style={{ width: "85vw" }}
               >
-                {piuInterfaceData.map((piu) => {
+                {(piuInterfaceData || []).map((piu, diviceID) => {
+
                   return (
                     <div
-                      key={piu.name}
+                      key={piu?.name}
                       className="border rounded-3 d-flex align-items-center p-2"
                       style={{
                         backgroundColor: '#ffffff',
@@ -142,13 +129,13 @@ const Interface = (props) => {
                         }
                       }}
                       onClick={() => {
-                        // dispatch(getInterfaceConfigDatas({ deviceId: interfaces.deviceId, interfaceName: interfaces.name }));
                         setGoldstoneModalProps(piu);
                         setModalProps({ section: deviceInfo.osVersion });
+                        setDeviceID(interfaceDataSet.interfaceList[0].deviceId)
                         setShowModal(true);
                       }}
                     >
-                      <span className="ps-2">{piu.name}</span>
+                      <span className="ps-2">{piu?.name}</span>
                       <div className="d-flex align-items-center flex-column justify-content-between">
                         <img src={newtworkTap} width={90} height={50} />
                       </div>
@@ -183,6 +170,7 @@ const Interface = (props) => {
                     );
                     setGoldstoneModalProps(interfaces);
                     setModalProps({ section: deviceInfo.osVersion });
+
                     setShowModal(true);
                   }}
                 >
@@ -223,8 +211,7 @@ const Interface = (props) => {
             setShowModal={setShowModal}
             modalProps={modalProps}
             goldstonemodalProps={goldstonemodalProps}
-          // configuringMap={configuringMap}
-          // configuringRule={configuringRule}
+            deviceID={deviceID}
           />
         </>
       ) : (
