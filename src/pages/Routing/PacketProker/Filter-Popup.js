@@ -31,17 +31,15 @@ export default function FilterPopup({
   deleteRule,
   editRule,
 }) {
-
   // const useEffect
-  console.log("MAP DATA:", mapRuleData);
   const dispatch = useDispatch();
 
   const [key, setKey] = useState(sectionName);
   const [isEdit, setIsEdit] = useState(false);
   const [delruleconfig, setDelruleconfig] = useState({ id: null });
   const [mapGeneral, setMapGeneral] = useState({
-    name: "",
-    id: "",
+    mapId: mapGeneralData?.mapId,
+    pushvlan: "",
   });
   const [isReadOnly, setIsReadOnly] = useState(false);
 
@@ -211,7 +209,7 @@ export default function FilterPopup({
                   type="text"
                   placeholder="mapid"
                   // defaultValue={currentmapid}
-                  value={mapGeneralData.mapId}
+                  value={mapGeneralData?.mapId}
                   readOnly
                 />
               </FloatingLabel>
@@ -225,7 +223,8 @@ export default function FilterPopup({
                 <Form.Control
                   type="number"
                   placeholder="push-vlan"
-                  onChange={(event) =>
+                  onChange={
+                    (event) =>
                     onMapGeneralInput(event.target.value, "pushvlan")
                   }
                 />
@@ -287,7 +286,7 @@ export default function FilterPopup({
                           <Form.Control
                             type="number"
                             // defaultValue={currentmapid != "" ? currentmapid : null}
-                            value={mapRuleData.mapId}
+                            value={mapRuleData?.mapId}
                             name="mapid"
                             placeholder="name@example.com"
                             size="sm"
@@ -670,7 +669,7 @@ export default function FilterPopup({
                           <div className="d-grid gap-2">
                             <Button
                               variant="primary"
-                              onClick={() => configuringRule(ruleForm)}
+                              onClick={() => configuringRule(mapRuleData)}
                             >
                               Add Rule
                             </Button>

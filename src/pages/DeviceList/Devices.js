@@ -48,19 +48,20 @@ export default function Devices({
     <>
       {showDeviceSelection ? (
         <div>
-          <div className="d-flex align-items-end flex-column" >
-            <InputGroup className="mb-3 border border-dark w-25" >
-              <Form.Control
-                placeholder="Device Id"
-                aria-label="Recipient's username"
-                aria-describedby="basic-addon2"
-                onChange={(e) => searchByDeviceId(e.target.value)}
-              />
-              <BsSearch
-                className="fs-2 bg-light m-2"
-                onClick={(event) => console.log(event.target.value)}
-              />
-            </InputGroup>
+          <div className="d-flex align-items-end flex-column">
+            <Col className="col-sm">
+              <div className="d-flex justify-content-sm-end">
+                <div className="search-box ms-2 mb-3">
+                  <input
+                    type="text"
+                    className="form-control search"
+                    placeholder="Search Device id"
+                    onChange={(e) => searchByDeviceId(e.target.value)}
+                  />
+                  <i className="ri-search-line search-icon"></i>
+                </div>
+              </div>
+            </Col>
           </div>
           <Col md={12}>
             {(filteredDeviceList || []).map((item, key) => (
@@ -73,11 +74,7 @@ export default function Devices({
                   <div className="d-flex align-items-center">
                     <div className="avatar-sm flex-shrink-0">
                       <span className="avatar-title bg-light text-primary rounded-circle fs-3">
-                        <i
-                          className={
-                            "align-middle " + "ri-server-fill"
-                          }
-                        ></i>
+                        <i className={"align-middle " + "ri-server-fill"}></i>
                       </span>
                     </div>
                     <div className="flex-grow-1 ms-3">
