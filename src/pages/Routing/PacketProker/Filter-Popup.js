@@ -209,7 +209,7 @@ export default function FilterPopup({
                   type="text"
                   placeholder="mapid"
                   // defaultValue={currentmapid}
-                  value={mapGeneralData.mapId}
+                  value={mapGeneralData?.mapId}
                   readOnly
                 />
               </FloatingLabel>
@@ -286,7 +286,7 @@ export default function FilterPopup({
                           <Form.Control
                             type="number"
                             // defaultValue={currentmapid != "" ? currentmapid : null}
-                            value={mapRuleData.mapId}
+                            value={mapRuleData?.mapId}
                             name="mapid"
                             placeholder="name@example.com"
                             size="sm"
@@ -669,7 +669,7 @@ export default function FilterPopup({
                           <div className="d-grid gap-2">
                             <Button
                               variant="primary"
-                              onClick={() => configuringRule(ruleForm)}
+                              onClick={() => configuringRule(mapRuleData)}
                             >
                               Add Rule
                             </Button>

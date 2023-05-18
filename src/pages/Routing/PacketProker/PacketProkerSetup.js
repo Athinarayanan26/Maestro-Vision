@@ -732,7 +732,13 @@ const DeviceManagentSetupFlow = (props) => {
     position: { x: 0, y: 0 },
     type: "output",
     targetPosition: Position.Left,
-    data: { label: "", childNodes: [], childNodesId: [], childNodesName: [], deviceId: "" },
+    data: {
+      label: "",
+      childNodes: [],
+      childNodesId: [],
+      childNodesName: [],
+      deviceId: "",
+    },
   };
 
   const onConnectStart = useCallback((event, params) => {
@@ -780,6 +786,7 @@ const DeviceManagentSetupFlow = (props) => {
       setMapGeneralData({ mapId: node.id.split("f")[1] });
       setMapRuleData({ mapId: node.id.split("f")[1] });
       setShowModal(true);
+      dispatch(getMapData(node.id));
     }
   });
   const onEdgeContextMenu = useCallback((event, edge) => {
@@ -1073,29 +1080,20 @@ const DeviceManagentSetupFlow = (props) => {
   };
 
   const configuringRule = (e) => {
-    //console.log(parseInt(e.mapid))
+    const mapRuleVal = {...e}
+    const ruleObj = e;
+    const mapId = mapRuleVal.mapId;
+    const ruleId = mapRuleVal.ruleId
+    Object.keys(ruleObj).forEach((key) => {
+      if (ruleObj[key].trim().length === 0 || key === "mapId" || key === "ruleId") {
+        delete ruleObj[key];
+      }
+    });
+    setRuleData(e.mapId, e.ruleId, )
     dispatch(
-      setRuleData(parseInt(e.mapid), e.ruleId, {
-        action: e.action,
-        srcmac: e.srcmac,
-        destmac: e.destmac,
-        vlan: e.vlan,
-        ethertype: e.ethertype,
-        ipdst: e.ipdst,
-        ipsrc: e.ipsrc,
-        srcipv6: e.srcipv6,
-        smask: e.smask,
-        dstipv6: e.dstipv6,
-        dmask: e.dmask,
-        ttl: e.ttl,
-        src_l4port: e.src_l4port,
-        dst_l4port: e.dst_l4port,
-        protocol: e.protocol,
-        stats: e.stats,
-        //match_all: e.match_all,
-      })
+      setRuleData(parseInt(mapId), ruleId, ruleObj)
     );
-    dispatch(getRuleData(e.mapid));
+    dispatch(getRuleData(mapId));
   };
 
   const onEdgeUpdate = useCallback(
@@ -1201,7 +1199,7 @@ const DeviceManagentSetupFlow = (props) => {
     <Row
       style={{
         width: "85vw",
-        height: initNodes.length > 0 ? "100vh" : "",
+        height: nodes?.length > 0 ? "100vh" : "",
         paddingLeft: "50px",
         paddingRight: "50px",
         paddingTop: "30px",
@@ -1301,6 +1299,10 @@ const DeviceManagentSetupFlow = (props) => {
       <Modals
         showModal={showModal}
         setShowModal={setShowModal}
+        mapGeneralData={mapGeneralData}
+        setMapGeneralData={setMapGeneralData}
+        mapRuleData={mapRuleData}
+        setMapRuleData={setMapRuleData}
         defaultMapId={currentMapId}
         configuringMap={configuringMap}
         configuringRule={configuringRule}
