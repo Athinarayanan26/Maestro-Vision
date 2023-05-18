@@ -96,9 +96,9 @@ public class GoldstoneDeviceService {
 						interfaceObj1.getJSONObject("state").get("admin-status").toString(), device.getDeviceId()));
 			}
 
-			device.setInterfaces(device.getInterfaces());
-			device.setLldp(device.getLldp());
-			device.setInterfaceResult(device.getInterfaceResult());
+			device.setInterfaces(deviceInterfaceDTOList);
+			device.setLldp(lldpArray.toList());
+			device.setInterfaceResult(interfaceObj.toString());
 			device.setPiuResult(piuResponseDTOList);
 			deviceRepository.save(device);
 			LOGGER.info("Updated device: " + device.getDeviceId());
