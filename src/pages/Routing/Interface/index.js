@@ -120,10 +120,7 @@ const Interface = (props) => {
 
             <div className="mb-5">
               {deviceInfo.osVersion === "goldstone" && (
-                <div
-                  className="d-flex flex-wrap gap-3 justify-content-around px-2"
-                  style={{ width: "85vw" }}
-                >
+                <div className="d-flex flex-wrap gap-3 justify-content-around px-2">
                   {piuInterfaceData.map((piu) => {
                     return (
                       <div
@@ -161,10 +158,7 @@ const Interface = (props) => {
               </h1>
             </div>
 
-            <div
-              className="d-flex flex-wrap gap-3 justify-content-around px-2"
-              style={{ width: "80vw" }}
-            >
+            <div className="d-flex flex-wrap gap-3 justify-content-around px-2">
               {(interfaceData || []).map((interfaces) => {
                 return (
                   <div
