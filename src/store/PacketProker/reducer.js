@@ -80,6 +80,10 @@ const INIT_STATE = {
   getOneRule_red: [],
   setRule_red: [],
   delRule_red: [],
+  setPortChannel:[],
+  getPortchannel:[],
+  deletePortchannel:[],
+  updateportchannel:[],
   error: {},
   coOrdinateDataSet: [],
 };
@@ -185,7 +189,54 @@ const PacketProker_reducer = (state = INIT_STATE, action) => {
         ...state,
         error: action.payload,
       };
+      
+      //set PortChannel
+    case SET_PORTCHANNEL_DATA_SUCCESS:
+      return {
+        ...state,
+        setPortChannel: action.payload,
+      };
+    case SET_PORTCHANNEL_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
 
+    //Get portchannel
+    case GET_PORTCHANNEL_DATA_SUCCESS:
+      return {
+        ...state,
+        getPortchannel: action.payload,
+      };
+
+    case GET_PORTCHANNEL_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+
+      //delete portchannel
+    case DELETE_PORTCHANNEL_DATA_SUCCESS:
+      return {
+        ...state,
+        deletePortchannel: action.payload
+      };
+    case DELETE_PORTCHANNEL_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      }
+    //updating portchannel
+    case UPDATE_PORTCHANNEL_DATA_SUCCESS:
+      return {
+        ...state,
+        updateportchannel: action.payload
+      };
+    case UPDATE_PORTCHANNEL_DATA_FAIL:
+      return {
+        ...state,
+        error:action.payload,
+      };
     default:
       return state;
   }

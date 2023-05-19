@@ -14,6 +14,10 @@ import {
   setRuleData,
   getRuleData,
   deleteRuleData,
+  setPortchannelData,
+  putPortchannelData,
+  deletePortchannelData,
+  getPortchannelData,
 } from "../../../store/PacketProker/action";
 import ReactFlow, {
   Background,
@@ -536,6 +540,7 @@ const DeviceManagentSetupFlow = (props) => {
     mapDataList: state.PacketProker_reducer.mapDataList,
   }));
 
+
   // const [currentMapId, setCurrentMapId] = useState(0);
 
   //console.log("mapDataList");
@@ -561,7 +566,7 @@ const DeviceManagentSetupFlow = (props) => {
   //   //     "mapRuleData": "{\"172.1.26.127\":[{\"state\":\"sonic\"},{\"state\":\"sonic\"},{\"state\":\"sonic\"}]}"
   //   // }));
   // }, [dispatch]);
-
+  useEffect(() => {}, [dispatch]);
   const onConnect = useCallback((params) => {
     setEdges((eds) =>
       addEdge(
@@ -678,6 +683,7 @@ const DeviceManagentSetupFlow = (props) => {
   const [showModal, setShowModal] = useState(false);
   const [mapRuleData, setMapRuleData] = useState({});
   const [mapGeneralData, setMapGeneralData] = useState({});
+  const [portchannelData, setPortChannelData] = useState({});
   const [portGroup, setPortGroup] = useState(false);
   const [context, setContext] = useState(false);
   const [xYPosistion, setXyPosistion] = React.useState({ x: 0, y: 0 });
@@ -816,7 +822,8 @@ const DeviceManagentSetupFlow = (props) => {
       });
     });
     newParentNode.position = parentXYPosistion;
-    newParentNode.data.label = g.target.value;
+    // newParentNode.data.label = g.target.value;
+    newParentNode.data.label = `PortChannel${g}`;
     let h = [...new Set(newParentNode.data.childNodesId)].length * 90 + 25;
     let w = 330;
     newParentNode.style = {
@@ -826,11 +833,17 @@ const DeviceManagentSetupFlow = (props) => {
       zIndex: "none",
     };
     setNodes((nds) => [...nds, newParentNode]);
-    console.log(
-      "🚀 ~ file: PacketProkerSetup.js:814 ~ createGroup ~ newParentNode:",
-      newParentNode
-    );
-
+    const memberPorts = num.map((element) => element.name).join(","); 
+    const formData = {
+      admin_status: "up",
+      member_ports: memberPorts,
+    };
+    console.log(g)
+    //console.log(ports)
+    //console.log(typeof (parseInt(newParentNode.id.split("p")[1])))
+    //const portId = parseInt(newParentNode.id.split("p")[1]);
+    //console.log(portId)
+    dispatch(setPortchannelData(g, formData));
     setPortGroup(false);
   };
 
@@ -857,14 +870,14 @@ const DeviceManagentSetupFlow = (props) => {
     }
   };
 
-  const removeGroup = (f) => {
+  const removeGroup = (port,groupname) => {
     //console.log(f);
     //console.log(xYPosistion);
     //console.log(connectedNodeId.current.id);
-    console.log(
-      "🚀 ~ file: PacketProkerSetup.js:847 ~ removeGroup ~ connectedNodeId:",
-      connectedNodeId
-    );
+    // console.log(
+    //   "🚀 ~ file: PacketProkerSetup.js:847 ~ removeGroup ~ connectedNodeId:",
+    //   connectedNodeId
+    // );
 
     setNodes(
       (nds) => {
@@ -895,6 +908,9 @@ const DeviceManagentSetupFlow = (props) => {
       },
       [setNodes]
     );
+    console.log(groupname,port,"delete portchannel");
+    dispatch(deletePortchannelData(groupname));
+    console.log("after delete")
     setPorts([]);
     setPortGroup(false);
   };
@@ -966,7 +982,6 @@ const DeviceManagentSetupFlow = (props) => {
     }
   };
 
-  const onSelectionChange = (nodes, edges) => console.log(nodes, edges);
 
   const configuringMap = (e) => {
     console.log(e);
@@ -1050,10 +1065,7 @@ const DeviceManagentSetupFlow = (props) => {
   const initEdges = [];
 
   const chosenDeviceInfo = (event, deviceInfo) => {
-    console.log(
-      "🚀 ~ file: PacketProkerSetup.js:1001 ~ chosenDeviceInfo ~ deviceInfo:",
-      deviceInfo
-    );
+
     setNodes(initNodes);
     setShowDeviceSelection(false);
     setDeviceInfo(deviceInfo);
@@ -1067,18 +1079,12 @@ const DeviceManagentSetupFlow = (props) => {
   const interfaceDataSet = useSelector(
     (state) => state.Interface_reducer.interfaceData
   );
-  console.log(
-    "🚀 ~ file: PacketProkerSetup.js:1011 ~ DeviceManagentSetupFlow ~ interfaceDataSet:",
-    interfaceDataSet
-  );
+
 
   const interfaceCoOrdinateDataSet = useSelector(
     (state) => state.PacketProker_reducer.coOrdinateDataSet
   );
-  console.log(
-    "🚀 ~ file: PacketProkerSetup.js:1015 ~ DeviceManagentSetupFlow ~ interfaceCoOrdinateDataSet:",
-    interfaceCoOrdinateDataSet
-  );
+
 
   useEffect(() => {
     if (interfaceCoOrdinateDataSet.statusCode === 400) {
@@ -1194,7 +1200,7 @@ const DeviceManagentSetupFlow = (props) => {
                 onEdgeUpdate={onEdgeUpdate}
                 onNodeDragStart={onNodeDragStart}
                 onNodeDragStop={onNodeDragStop}
-                onSelectionChange={onSelectionChange}
+                //onSelectionChange={onSelectionChange}
                 panOnScrollMode={PanOnScrollMode.Vertical}
               >
                 <Background color="#00000" variant="dots" />
@@ -1230,6 +1236,7 @@ const DeviceManagentSetupFlow = (props) => {
         mapRuleData={mapRuleData}
         setMapRuleData={setMapRuleData}
         mapGeneralData={mapGeneralData}
+        portchannelData={portchannelData}
         setMapGeneralData={setMapGeneralData}
         // defaultMapId={currentMapId}
         configuringMap={configuringMap}

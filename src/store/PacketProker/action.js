@@ -314,7 +314,7 @@ export const getPortchannelFail = (error) => ({
 export const getPortchannelData = () => ({
   type: GET_PORTCHANNEL_DATA,
 });
-//POST
+//Post 
 export const setPortchannelSuccess = (data) => ({
   type: SET_PORTCHANNEL_DATA_SUCCESS,
   payload: data,
@@ -325,10 +325,14 @@ export const setPortchannelFail = (error) => ({
   payload: error,
 });
 
-export const setPortchannelData = (mapdata) => ({
+export const setPortchannelData = (portid,portdata) => ({
+  //console.log(portdata,portid);
+ // return {
   type: SET_PORTCHANNEL_DATA,
-  payload: mapdata,
+  payload: {portid,portdata}, 
+  //};
 });
+
 //PUT
 export const putPortchannelSuccess = (data) => ({
   type: UPDATE_PORTCHANNEL_DATA_SUCCESS,
@@ -340,9 +344,9 @@ export const putPortchannelFail = (error) => ({
   payload: error,
 });
 
-export const putPortchannelData = (mapdata) => ({
+export const putPortchannelData = (portdata) => ({
   type: UPDATE_PORTCHANNEL_DATA,
-  payload: mapdata,
+  payload: portdata,
 });
 //DELETE
 export const deletePortchannelSuccess = (data) => ({
@@ -355,9 +359,12 @@ export const deletePortchannelFail = (error) => ({
   payload: error,
 });
 
-export const deletePortchannelData = (mapdata) => ({
+export const deletePortchannelData = (portid) => ({
+  // console.log(portid);
+  // return{
   type: DELETE_PORTCHANNEL_DATA,
-  payload: mapdata,
+  payload: portid,
+  // };
 });
 
 // INTERFACE COUNTER

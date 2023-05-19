@@ -30,10 +30,10 @@ export default function FilterPopup({
   configuringRule,
   deleteRule,
   editRule,
-}) {
+}) 
+{
 
   // const useEffect
-  console.log("MAP DATA:", mapRuleData);
   const dispatch = useDispatch();
 
   const [key, setKey] = useState(sectionName);
