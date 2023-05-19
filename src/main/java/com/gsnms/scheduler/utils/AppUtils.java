@@ -12,5 +12,5 @@ public class AppUtils {
 
     public static final String LLDP_CMDTEXT = "<rpc>\n  <get>\n <filter type=\"subtree\">\n          <lldp xmlns=\"" + LLDP_NAMESPACE + "\">\n            <interfaces xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-lldpv2\">\n   </interfaces>\n          </lldp>\n\n    </filter>\n  </get>\n</rpc>";
     
-    public static final String PIU_CMDTEXT = "<rpc>\n  <get>\n   <filter type=\"subtree\">\n <modules xmlns=\"http://goldstone.net/yang/tai\">\n </modules>\n  </filter>\n  </get>\n </rpc>";
+    public static final String PIU_CMDTEXT = "<rpc>\n  <get>\n   <filter type=\"subtree\">\n <modules xmlns=\"http://goldstone.net/yang/transponder\">\n <module>\n  </module>\n </modules>\n  </filter>\n  </get>\n </rpc>";
 }

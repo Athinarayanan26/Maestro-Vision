@@ -55,12 +55,11 @@ public class GoldstoneDeviceService {
 		JSONObject piuObj = org.json.XML.toJSONObject(piuStr);
 		List<PIUResponseDTO> piuResponseDTOList = new ArrayList<>();
 
-		if (piuObj.has("modules") && piuObj.getJSONObject("modules").has("module")) {
+		if (piuObj.has("rpc-reply") && piuObj.getJSONObject("rpc-reply").getJSONObject("data").has("modules")) {
 			JSONArray modulesArray = new JSONArray();
 
-			Object modules = piuObj.getJSONObject("modules").get("module");
+			Object modules = piuObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("modules").get("module");
 
-			if (piuObj.has("rpc-reply")) {
 				if (modules instanceof JSONArray) {
 					modulesArray = (JSONArray) modules;
 				} else {
@@ -71,22 +70,24 @@ public class GoldstoneDeviceService {
 					piuResponseDTOList.add(new PIUResponseDTO(modulesArray.getJSONObject(i)));
 				}
 			}
-		}
 
 		JSONArray interfaceList = new JSONArray(), lldpArray = new JSONArray();
 		if (interfaceObj.getJSONObject("rpc-reply").has("data"))
 			interfaceList = interfaceObj.getJSONObject("rpc-reply").getJSONObject("data")
 					.getJSONObject("interfaces").getJSONArray("interface");
 		if(lldpObj.getJSONObject("rpc-reply").get("data") instanceof JSONObject && lldpObj.getJSONObject("rpc-reply").getJSONObject("data").has("lldp")) {
-			Object lldpInterfaces = lldpObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("lldp")
-					.getJSONObject("interfaces").get("interface");
+			if (lldpObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("lldp")
+					.has("interfaces")) {
+				Object lldpInterfaces = lldpObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("lldp")
+						.getJSONObject("interfaces").get("interface");
 
-			if (lldpInterfaces instanceof JSONArray) {
-				lldpArray = (JSONArray) lldpInterfaces;
-			} else {
-				lldpArray.put(lldpInterfaces);
+				if (lldpInterfaces instanceof JSONArray) {
+					lldpArray = (JSONArray) lldpInterfaces;
+				} else {
+					lldpArray.put(lldpInterfaces);
+				}
+
 			}
-
 		}
 			List<DeviceInterfaceDTO> deviceInterfaceDTOList = new ArrayList<>();
 
@@ -208,7 +209,7 @@ public class GoldstoneDeviceService {
 
 					interfaceEntity.setFromLinkName(interfaces.getJSONObject(i).getString("name"));
 					interfaceEntity.setToLinkName(state.get("port-description").toString());
-					interfaceEntity.setDeviceId(state.get("management-address").toString());
+					interfaceEntity.setDeviceId(state.get("management-address") instanceof JSONArray ? new JSONArray(state.get("management-address")).get(0).toString() : state.get("management-address").toString());
 					interfaceEntity.setDirection("to");
 					interfaceEntity.setHostname(deviceId);
 					interfaceEntity.setStatus("Active");
