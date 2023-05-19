@@ -5,6 +5,10 @@ import Modal from "react-bootstrap/Modal";
 import { Tabs, Tab } from "react-bootstrap";
 import FilterPopup from "../PacketProker/Filter-Popup";
 import MapRulesconfig from "./MapRulesconfig";
+import { getRuleData } from "../../../store/PacketProker/action";
+
+//redux
+import { useSelector, useDispatch } from "react-redux";
 
 export function Modals({
   showModal,
@@ -19,13 +23,15 @@ export function Modals({
   deleteRule,
   editRule,
 }) {
-  console.log(mapRuleData);
+  const dispatch = useDispatch();
+  const [activeTab, setActiveTab] = useState('general');
   //console.log(showModal);
   const modalRef = useRef();
 
   const closeModal = (e) => {
     // if (modalRef.current === e.target) {
-    setShowModal(false);
+      setActiveTab('general')
+      setShowModal(false);
     // }
   };
   //console.log("inside modal:" + defaultMapId)
@@ -55,8 +61,12 @@ export function Modals({
           <Modal.Body>
             <Tabs
               id="controlled-tab-example"
-              activeKey={key}
+              activeKey={activeTab}
               onSelect={(k) => {
+                if (k === "filterCriteria") {
+                  setActiveTab(k)
+                  dispatch(getRuleData(mapRuleData.mapId));
+                }
                 setKey(k);
               }}
               className="mb-3"

@@ -30,9 +30,7 @@ export default function FilterPopup({
   configuringRule,
   deleteRule,
   editRule,
-}) 
-{
-
+}) {
   // const useEffect
   const dispatch = useDispatch();
 
@@ -40,8 +38,8 @@ export default function FilterPopup({
   const [isEdit, setIsEdit] = useState(false);
   const [delruleconfig, setDelruleconfig] = useState({ id: null });
   const [mapGeneral, setMapGeneral] = useState({
-    name: "",
-    id: "",
+    mapId: mapGeneralData?.mapId,
+    pushvlan: "",
   });
   const [isReadOnly, setIsReadOnly] = useState(false);
 
@@ -189,11 +187,29 @@ export default function FilterPopup({
   };
 
   const onEditRules = (id, editid) => {
+    console.log("Edit", id, mapRuleData.mapId);
     //console.log(editid);
-    dispatch(getOneRuleData(id, editid));
+    dispatch(getOneRuleData(mapRuleData.mapId, id));
 
-    setIsEdit(true);
+    // setIsEdit(true);
   };
+
+  const ruleInfoEdit = useSelector(
+    (state) => state.PacketProker_reducer.getOneRule_red
+  );
+
+  // const populateRuleDataForEdit = () => {
+  //   setMapRuleData((ruleData) => ({
+  //     ...ruleData,
+  //     ruleInfoEdit,
+  //   }));
+  // };
+
+  useEffect(() => {
+    // populateRuleDataForEdit()
+  }, [ruleInfoEdit]); 
+
+  console.log(ruleInfoEdit);
 
   useEffect(() => {
     //console.log(ruleForm);
@@ -211,7 +227,7 @@ export default function FilterPopup({
                   type="text"
                   placeholder="mapid"
                   // defaultValue={currentmapid}
-                  value={mapGeneralData.mapId}
+                  value={mapGeneralData?.mapId}
                   readOnly
                 />
               </FloatingLabel>
@@ -287,7 +303,7 @@ export default function FilterPopup({
                           <Form.Control
                             type="number"
                             // defaultValue={currentmapid != "" ? currentmapid : null}
-                            value={mapRuleData.mapId}
+                            value={mapRuleData?.mapId}
                             name="mapid"
                             placeholder="name@example.com"
                             size="sm"
@@ -670,7 +686,7 @@ export default function FilterPopup({
                           <div className="d-grid gap-2">
                             <Button
                               variant="primary"
-                              onClick={() => configuringRule(ruleForm)}
+                              onClick={() => configuringRule(mapRuleData)}
                             >
                               Add Rule
                             </Button>

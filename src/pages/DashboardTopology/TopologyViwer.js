@@ -226,7 +226,7 @@ const Topologydata = ({ globalState }) => {
         contextMenuOption={contextMenuOption}
       />
 
-      {edgesData.length > 0 ? (
+      {nodesData?.length > 0 || edgesData?.length > 0? (
         <Graph
           graph={graph}
           options={options}

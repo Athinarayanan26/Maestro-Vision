@@ -4,8 +4,8 @@ import { toast, ToastContainer } from 'react-toastify';
 
 // Login Redux States
 import {
-  GET_INTERFACE_CONFIG_DATA,
-  SET_INTERFACE_CONFIG_DATA,
+  GET_INTERFACES_CONFIG_DATA,
+  SET_INTERFACES_CONFIG_DATA,
   GET_X_CONNECT_CONFIG_DATA,
   SET_X_CONNECT_CONFIG_DATA,
   DELETE_X_CONNECT_CONFIG_DATA,
@@ -59,10 +59,10 @@ function* setInterfaceData({ payload: data }) {
   }
 }
 export function* watchFetchInterfaceData() {
-  yield takeEvery(GET_INTERFACE_CONFIG_DATA, fetchInterfaceData);
+  yield takeEvery(GET_INTERFACES_CONFIG_DATA, fetchInterfaceData);
 }
 export function* watchSetInterfaceData() {
-  yield takeEvery(SET_INTERFACE_CONFIG_DATA, setInterfaceData);
+  yield takeEvery(SET_INTERFACES_CONFIG_DATA, setInterfaceData);
 }
 
 // X-Connect Configuration

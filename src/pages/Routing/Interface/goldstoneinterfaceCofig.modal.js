@@ -2,7 +2,7 @@
 @CreatedBy        : Vasanth V
 @CreatedTime      : May 8 2023
 @ModifiedBy       : Vasanth V
-@ModifiedTime     : May 12 2023
+@ModifiedTime     : May 18 2023
 @Description      : This file contain Goldstone config form 
 **/
 
@@ -28,20 +28,8 @@ import {
 
 
 function GoldstoneinterfaceCofig(props) {
-
-
     const dispatch = useDispatch();
-
-    const interfaceConfigDataSet = useSelector((state) => {
-        return state.Interface_reducer.interfaceConfigData;
-    });
-
-
-
-
-
- 
-
+    const interfaceConfigDataSet = useSelector((state) => state.Interface_reducer?.interfaceConfigData);
 
     const [interfacerequestBody, setInterfaceRequestBody] = useState({
         deviceId: '',
@@ -53,7 +41,8 @@ function GoldstoneinterfaceCofig(props) {
         speed: false,
         numchannel: '',
         channelspeed: '',
-        isInterface: true
+        isInterface: true,
+        autoNegotiate: ''
     });
 
     const [piurequestBody, setPiuRequestBody] = useState({
@@ -72,7 +61,7 @@ function GoldstoneinterfaceCofig(props) {
         isInterface: false,
 
         hostIfRequestList: [{
-            signalRate: '',
+            'signal-rate': '',
             fecType: '',
             loopBack: ''
 
@@ -85,62 +74,66 @@ function GoldstoneinterfaceCofig(props) {
         },
         ]
     });
-
-    console.log('%c⧭', 'color: #8a73e5', piurequestBody);
-
-
-
-
-
-
-
+    console.log("interfacerequestBody", piurequestBody)
 
     useEffect(() => {
         if (interfaceConfigDataSet) {
             setInterfaceRequestBody(prevState => ({
                 ...prevState,
-                deviceId: props?.goldstonemodalProps?.deviceId,
-                name: props?.goldstonemodalProps?.name,
-                adminStatus: interfaceConfigDataSet.adminStatus,
-                mtu: interfaceConfigDataSet.mtu,
-                fec: interfaceConfigDataSet.fec,
-                interfaceType: interfaceConfigDataSet.interfaceType,
-                speed: interfaceConfigDataSet.speed,
-                alias: interfaceConfigDataSet.alias
+                deviceId: props?.goldstonemodalProps?.deviceId || "",
+                name: props?.goldstonemodalProps?.name || "",
+                adminStatus: interfaceConfigDataSet?.adminStatus || false,
+                mtu: interfaceConfigDataSet?.mtu || "",
+                fec: interfaceConfigDataSet?.fec || "",
+                interfaceType: interfaceConfigDataSet?.interfaceType || "",
+                speed: interfaceConfigDataSet?.speed || "", 
+                alias: interfaceConfigDataSet?.alias || "",
+                autoNegotiate: interfaceConfigDataSet?.autoNegotiate || ""
 
             }));
+
             setPiuRequestBody(prevState => ({
                 ...prevState,
-                deviceId: props?.goldstonemodalProps?.deviceId,
-                name: props?.goldstonemodalProps?.name,
-                adminStatus: interfaceConfigDataSet?.adminStatus,
-                berPeriod: interfaceConfigDataSet?.berPeriod,
-                ch1Frequency: interfaceConfigDataSet?.ch1Frequency,
-                netifyLoopbackType: interfaceConfigDataSet?.netifyLoopbackType,
-                modulationFormat: interfaceConfigDataSet?.modulationFormat,
-                outputPower: interfaceConfigDataSet?.outputPower,
-                prbsType: interfaceConfigDataSet?.prbsType,
-                txLaserFrequency: interfaceConfigDataSet?.txLaserFrequency,
-                // signalRate: interfaceConfigDataSet?.hostIfRequestList[0]?.signalRate,
-                // fecType: interfaceConfigDataSet?.hostIfRequestList[0]?.fecType
-                
-
-
+                deviceId: props?.deviceID || "",
+                name: props?.goldstonemodalProps?.name || "",
+                adminStatus: props?.goldstonemodalProps?.adminStatus || false,
+                berPeriod: props?.goldstonemodalProps?.berPeriod || "",
+                ch1Frequency: props?.goldstonemodalProps?.ch1Frequency || "",
+                netifyLoopbackType: props?.goldstonemodalProps?.netifyLoopbackType || "",
+                modulationFormat: props?.goldstonemodalProps?.modulationFormat || "",
+                outputPower: props?.goldstonemodalProps?.outputPower || "", 
+                prbsType: props?.goldstonemodalProps?.prbsType || "",
+                txLaserFrequency: props?.goldstonemodalProps?.txLaserFrequency || "",
+                pulseShaping: props?.goldstonemodalProps?.pulseShaping || false,
+                txDisable: props?.goldstonemodalProps?.txDisable || false,
+                hostIfRequestList: [{
+                    'signal-rate': props.goldstonemodalProps?.hostIf?.[0]?.state?.['signal-rate'] || "",
+                    'fec-type': props.goldstonemodalProps?.hostIf?.[0]?.state?.['fec-type'] || "",
+                    'loopback-type': props.goldstonemodalProps?.hostIf?.[0]?.state?.['loopback-type'] || "",
+                },
+                {
+                    'signal-rate': props.goldstonemodalProps?.hostIf?.[0]?.state?.['signal-rate'] || "",
+                    'fec-type': props.goldstonemodalProps?.hostIf?.[0]?.state?.['fec-type'] || "",
+                    'loopback-type': props.goldstonemodalProps?.hostIf?.[0]?.state?.['loopback-type'] || "",
+                }]
             }));
-
         }
     }
-        , [interfaceConfigDataSet]);
+        , [interfaceConfigDataSet, props.goldstonemodalProps]);
 
 
 
     const handleSubmit = (event) => {
-        dispatch(updateInterfaceConfigData(interfacerequestBody));
+
+        if (props?.goldstonemodalProps?.name.startsWith('piu')) {
+            dispatch(updateInterfaceConfigData(piurequestBody));
+        } else {
+            dispatch(updateInterfaceConfigData(interfacerequestBody));
+        }
         closeModal();
     };
 
     const closeModal = () => props.setShowModal(false);
-
 
     return (
         <>
@@ -158,611 +151,621 @@ function GoldstoneinterfaceCofig(props) {
                     <Modal.Body>
                         <Formik onSubmit={handleSubmit}>
                             {({ }) => (
-
                                 <Form>
                                     {/* <label className="form-label fw-bold"><h4>Interface</h4></label> */}
-                                    <div className="mb-3">
-                                        <Row>
-                                            <div className="col-5">
-                                                <Row>
-                                                    <div className="col-4">
-                                                        <label htmlFor="adminStatus" className="form-label fw-bold">Admin Status:</label>
-                                                    </div>
-                                                    <div className="col-8">
-                                                        <div className="form-check form-switch">
+                                    {
+                                        props?.goldstonemodalProps?.name.startsWith('piu')
+                                            ?
+                                            <>
+                                                <div className="mb-3">
+                                                    <Row>
+                                                        <div className="col-5">
+                                                            <Row>
+                                                                <div className="col-4">
+                                                                    <label htmlFor="adminStatus" className="form-label fw-bold">Admin Status:</label>
+                                                                </div>
+                                                                <div className="col-8">
+                                                                    <div className="form-check form-switch">
+                                                                        <Field
+                                                                            type="checkbox"
+                                                                            className="form-check-input"
+                                                                            id="adminStatus"
+                                                                            name="adminStatus"
+                                                                            checked={piurequestBody.adminStatus}
+                                                                            onChange={(e) => {
+                                                                                setPiuRequestBody({
+                                                                                    ...piurequestBody,
+                                                                                    adminStatus: e.target.checked
+                                                                                });
+                                                                            }}
+
+                                                                        />
+                                                                    </div>
+                                                                </div>
+
+                                                            </Row>
+
+                                                        </div>
+                                                        <div className="col-7 ">
+
+                                                        </div>
+                                                    </Row>
+                                                </div>
+                                                <hr />
+                                                <label className="form-label fw-bold"><h4>Netif </h4></label>
+                                                <Row className="d-flex justify-content-between">
+                                                    <Row className="d-flex align-items-center justify-content-between">
+                                                        <Col>
+                                                            <div className="mb-3">
+                                                                <label htmlFor="berperiod" className="form-label">Ber period:</label>
+
+                                                                <Field
+                                                                    type="number"
+                                                                    className="form-control"
+                                                                    placeholder="Ber period"
+                                                                    name="berPeriod"
+                                                                    value={piurequestBody.berPeriod}
+                                                                    onChange={(e) => {
+                                                                        setPiuRequestBody({
+                                                                            ...piurequestBody,
+                                                                            berPeriod: e.target.value
+                                                                        });
+                                                                    }}
+                                                                />
+                                                            </div>
+                                                        </Col>
+                                                        <Col>
+                                                            <div className="mb-3" >
+                                                                <label htmlFor="ch1Frequency" className="form-label">Ch1 Frequency:</label>
+                                                                <Field
+                                                                    type="number"
+                                                                    className="form-control"
+                                                                    placeholder="Chl Frequency"
+                                                                    name="ch1Frequency"
+                                                                    value={piurequestBody?.ch1Frequency}
+                                                                    onChange={(e) => {
+                                                                        setPiuRequestBody({
+                                                                            ...piurequestBody,
+                                                                            ch1Frequency: e.target.value
+                                                                        });
+                                                                    }}
+                                                                />
+                                                            </div>
+                                                        </Col>
+                                                        <Col>
+                                                            <div className="mb-3">
+                                                                <label htmlFor="netifyloopbacktype" className="form-label">Netify Loopback Type:</label>
+                                                                <Field
+                                                                    name="netifyLoopbackType"
+                                                                    as="select"
+                                                                    className="form-select"
+                                                                    id="netifyloopbacktype"
+                                                                    value={piurequestBody.netifyLoopbackType}
+                                                                    onChange={(e) => {
+                                                                        setPiuRequestBody({
+                                                                            ...piurequestBody,
+                                                                            netifyLoopbackType: e.target.value
+                                                                        });
+                                                                    }}>
+                                                                    {NeftyLoopBackType.map((option) => (
+                                                                        <option key={option.value} value={option.value}>
+                                                                            {option.label}
+                                                                        </option>
+                                                                    ))}
+
+                                                                </Field>
+                                                            </div>
+                                                        </Col>
+                                                    </Row>
+                                                    <Row className="d-flex align-items-center justify-content-between">
+                                                        <Col>
+                                                            <div className="mb-3">
+                                                                <label htmlFor="modulationformat" className="form-label">Moudulation Format:</label>
+                                                                <Field
+                                                                    as="select"
+                                                                    className="form-select"
+                                                                    id="modulationformat"
+                                                                    name="modulationFormat"
+                                                                    value={piurequestBody.modulationFormat}
+                                                                    onChange={(e) => {
+                                                                        setPiuRequestBody({
+                                                                            ...piurequestBody,
+                                                                            modulationFormat: e.target.value
+                                                                        });
+                                                                    }}
+                                                                >
+                                                                    {ModulationFormat.map((option) => (
+                                                                        <option key={option.value} value={option.value}>
+                                                                            {option.label}
+                                                                        </option>
+                                                                    ))}
+
+                                                                </Field>
+                                                            </div>
+                                                        </Col>
+                                                        <Col>
+                                                            <div className="mb-3">
+                                                                <label htmlFor="outputpower" className="form-label">Output Power:</label>
+                                                                <Field
+                                                                    type="number"
+                                                                    placeholder="Output Power"
+                                                                    className="form-control"
+                                                                    name="outputPower"
+                                                                    value={piurequestBody.outputPower}
+                                                                    onChange={(e) => {
+                                                                        setPiuRequestBody({
+                                                                            ...piurequestBody,
+                                                                            outputPower: e.target.value
+                                                                        });
+                                                                    }}
+                                                                />
+                                                            </div>
+                                                        </Col>
+                                                        <Col>
+                                                            <div className="mb-3">
+                                                                <label htmlFor="prbstype" className="form-label">PRBS Type:</label>
+                                                                <Field
+                                                                    as="select"
+                                                                    className="form-select"
+                                                                    id="prbsType"
+                                                                    name="prbsType"
+                                                                    value={piurequestBody.prbsType}
+                                                                    onChange={(e) => {
+                                                                        setPiuRequestBody({
+                                                                            ...piurequestBody,
+                                                                            prbsType: e.target.value
+                                                                        });
+                                                                    }}
+                                                                >
+                                                                    {PrbsType.map((option) => (
+                                                                        <option key={option.value} value={option.value}>
+                                                                            {option.label}
+                                                                        </option>
+                                                                    ))}
+
+                                                                </Field>
+                                                            </div>
+                                                        </Col>
+                                                    </Row>
+                                                    <Row>
+                                                        <Col>
+                                                            <div className="mb-3">
+                                                                <label htmlFor="pulseShaping" className="form-label">Pulse Shaping:</label>
+                                                                <div className="form-check form-switch">
+                                                                    <Field
+                                                                        type="checkbox"
+                                                                        className="form-check-input"
+                                                                        id="pulseShaping"
+                                                                        name="pulseShaping"
+                                                                        checked={piurequestBody.pulseShaping}
+                                                                        onChange={(e) => {
+                                                                            setPiuRequestBody({
+                                                                                ...piurequestBody,
+                                                                                pulseShaping: e.target.checked
+                                                                            });
+                                                                        }}
+
+                                                                    />
+                                                                </div>
+                                                            </div>
+                                                        </Col>
+                                                        <Col>
+                                                            <div className="mb-3">
+                                                                <label htmlFor="txDisable" className="form-label">TX Disable:</label>
+                                                                <div className="form-check form-switch">
+                                                                    <Field
+                                                                        type="checkbox"
+                                                                        className="form-check-input"
+                                                                        id="txDisable"
+                                                                        name="txDisable"
+                                                                        checked={piurequestBody.txDisable}
+                                                                        onChange={(e) => {
+                                                                            setPiuRequestBody({
+                                                                                ...piurequestBody,
+                                                                                txDisable: e.target.checked
+                                                                            });
+                                                                        }}
+
+                                                                    />
+                                                                </div>
+                                                            </div>
+                                                        </Col>
+                                                        <Col>
+                                                            <div className="mb-3">
+                                                                <label htmlFor="txlaserfrequency" className="form-label">Tx Laser Frequency:</label>
+                                                                <Field
+                                                                    type="number"
+                                                                    className="form-control"
+                                                                    placeholder="Tx Laser Frequency"
+                                                                    name="txLaserFrequency"
+                                                                    value={piurequestBody.txLaserFrequency}
+                                                                    onChange={(e) => {
+                                                                        setPiuRequestBody({
+                                                                            ...piurequestBody,
+                                                                            txLaserFrequency: e.target.value
+                                                                        });
+                                                                    }}
+                                                                />
+                                                            </div>
+                                                        </Col>
+                                                    </Row>
+                                                </Row>
+                                                <hr />
+                                                <label className="form-label fw-bold"><h4>Hostif 0</h4></label>
+                                                <Row className="d-flex justify-content-between">
+                                                    <Row className="d-flex align-items-center justify-content-between">
+                                                        <Col>
+                                                            <div className="mb-3" >
+                                                                <label htmlFor="signal-rate" className="form-label">Signal Rate:</label>
+                                                                <Field
+                                                                    as="select"
+                                                                    className="form-select"
+                                                                    id="signal-rate"
+                                                                    name="signal-rate"
+                                                                    value={piurequestBody.hostIfRequestList[0]['signal-rate']}
+                                                                    onChange={(e) => {
+                                                                        setPiuRequestBody((prevState) => ({
+                                                                            ...prevState,
+                                                                            hostIfRequestList: [
+                                                                                {
+                                                                                    ...prevState.hostIfRequestList[0],
+                                                                                    'signal-rate': e.target.value
+                                                                                },
+                                                                                ...prevState.hostIfRequestList.slice(1)
+                                                                            ]
+                                                                        }));
+                                                                    }}
+                                                                >
+                                                                    {HostSignalRate.map((option) => (
+                                                                        <option key={option.value} value={option.value}>
+                                                                            {option.label}
+                                                                        </option>
+                                                                    ))}
+
+                                                                </Field>
+                                                            </div>
+                                                        </Col>
+                                                        <Col>
+                                                            <div className="mb-3" >
+                                                                <label htmlFor="fec-type" className="form-label">FEC Type:</label>
+                                                                <Field
+                                                                    as="select"
+                                                                    className="form-select"
+                                                                    name="fec-type"
+                                                                    value={piurequestBody.hostIfRequestList[0]['fec-type']}
+                                                                    onChange={(e) => {
+                                                                        setPiuRequestBody((prevState) => ({
+                                                                            ...prevState,
+                                                                            hostIfRequestList: [
+                                                                                {
+                                                                                    ...prevState.hostIfRequestList[0],
+                                                                                    'fec-type': e.target.value
+                                                                                },
+                                                                                ...prevState.hostIfRequestList.slice(1)
+                                                                            ]
+                                                                        }));
+                                                                    }}>
+                                                                    {FecType.map((option) => (
+                                                                        <option key={option.value} value={option.value}>
+                                                                            {option.label}
+                                                                        </option>
+                                                                    ))}
+
+                                                                </Field>
+                                                            </div>
+                                                        </Col>
+                                                        <Col>
+                                                            <div className="mb-3" >
+                                                                <label htmlFor="loopback-type" className="form-label">Loopback:</label>
+                                                                <Field
+                                                                    as="select"
+                                                                    className="form-select"
+                                                                    name="loopback-type"
+                                                                    value={piurequestBody.hostIfRequestList[0]['loopback-type']}
+                                                                    onChange={(e) => {
+                                                                        setPiuRequestBody((prevState) => ({
+                                                                            ...prevState,
+                                                                            hostIfRequestList: [
+                                                                                {
+                                                                                    ...prevState.hostIfRequestList[0],
+                                                                                    'loopback-type': e.target.value
+                                                                                },
+                                                                                ...prevState.hostIfRequestList.slice(1)
+                                                                            ]
+                                                                        }));
+                                                                    }}>
+                                                                    {NeftyLoopBackType.map((option) => (
+                                                                        <option key={option.value} value={option.value}>
+                                                                            {option.label}
+                                                                        </option>
+                                                                    ))}
+                                                                </Field>
+                                                            </div>
+                                                        </Col>
+                                                    </Row>
+                                                </Row>
+                                                <label className="form-label fw-bold"><h4>Hostif 1</h4></label>
+                                                <Row className="d-flex justify-content-between">
+                                                    <Row className="d-flex align-items-center justify-content-between">
+                                                        <Col>
+                                                            <div className="mb-3" >
+                                                                <label htmlFor="signalratio" className="form-label">Signal Rate:</label>
+                                                                <Field
+                                                                    as="select"
+                                                                    className="form-select"
+                                                                    id="signalRate"
+                                                                    name="signalRate"
+                                                                    value={piurequestBody.hostIfRequestList[1]['signal-rate']}
+                                                                    onChange={(e) => {
+                                                                        setPiuRequestBody((prevState) => ({
+                                                                            ...prevState,
+                                                                            hostIfRequestList: [
+                                                                                prevState.hostIfRequestList[0],
+                                                                                {
+                                                                                    ...prevState.hostIfRequestList[1],
+                                                                                    'signal-rate': e.target.value
+                                                                                },
+                                                                                ...prevState.hostIfRequestList.slice(2)
+                                                                            ]
+                                                                        }));
+                                                                    }}
+                                                                >
+                                                                    {HostSignalRate.map((option) => (
+                                                                        <option key={option.value} value={option.value}>
+                                                                            {option.label}
+                                                                        </option>
+                                                                    ))}
+
+                                                                </Field>
+                                                            </div>
+                                                        </Col>
+                                                        <Col>
+                                                            <div className="mb-3" >
+                                                                <label htmlFor="fec-type" className="form-label">FEC Type:</label>
+                                                                <Field
+                                                                    as="select"
+                                                                    className="form-select"
+                                                                    name="fec-type"
+                                                                    value={piurequestBody.hostIfRequestList[1]['fec-type']}
+                                                                    onChange={(e) => {
+                                                                        setPiuRequestBody((prevState) => ({
+                                                                            ...prevState,
+                                                                            hostIfRequestList: [
+                                                                                prevState.hostIfRequestList[0],
+                                                                                {
+                                                                                    ...prevState.hostIfRequestList[1],
+                                                                                    'fec-type': e.target.value
+                                                                                },
+                                                                                ...prevState.hostIfRequestList.slice(2)
+                                                                            ]
+                                                                        }));
+                                                                    }}>
+                                                                    {FecType.map((option) => (
+                                                                        <option key={option.value} value={option.value}>
+                                                                            {option.label}
+                                                                        </option>
+                                                                    ))}
+
+                                                                </Field>
+                                                            </div>
+                                                        </Col>
+                                                        <Col>
+                                                            <div className="mb-3" >
+                                                                <label htmlFor="loopback-type" className="form-label">Loopback:</label>
+                                                                <Field
+                                                                    as="select"
+                                                                    className="form-select"
+                                                                    name="loopback-type"
+                                                                    value={piurequestBody.hostIfRequestList[1]['loopback-type']}
+                                                                    onChange={(e) => {
+                                                                        setPiuRequestBody((prevState) => ({
+                                                                            ...prevState,
+                                                                            hostIfRequestList: [
+                                                                                prevState.hostIfRequestList[0],
+                                                                                {
+                                                                                    ...prevState.hostIfRequestList[1],
+                                                                                    'loopback-type': e.target.value
+                                                                                },
+                                                                                ...prevState.hostIfRequestList.slice(2)
+                                                                            ]
+                                                                        }));
+                                                                    }}>
+                                                                    {NeftyLoopBackType.map((option) => (
+                                                                        <option key={option.value} value={option.value}>
+                                                                            {option.label}
+                                                                        </option>
+                                                                    ))}
+                                                                </Field>
+                                                            </div>
+
+                                                        </Col>
+                                                    </Row>
+                                                </Row>
+                                            </>
+                                            :
+                                            <>
+                                                <label className="form-label fw-bold"><h4>Interface</h4></label>
+                                                <Row className="d-flex justify-content-between">
+                                                    <Col>
+                                                        <div className="mb-3">
+                                                            <label htmlFor="adminStatus" className="form-label fw-bold">Admin Status:</label>
+                                                            <div className="form-check form-switch">
+                                                                <Field
+                                                                    type="checkbox"
+                                                                    className="form-check-input"
+                                                                    id="adminStatus"
+                                                                    name="adminStatus"
+                                                                    checked={interfacerequestBody.adminStatus}
+                                                                    onChange={(e) => {
+                                                                        setInterfaceRequestBody({
+                                                                            ...interfacerequestBody,
+                                                                            adminStatus: e.target.checked
+                                                                        });
+                                                                    }}
+
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                        <div className="mb-3">
+                                                            <label htmlFor="mtu" className="form-label">MTU:</label>
                                                             <Field
-                                                                type="checkbox"
-                                                                className="form-check-input"
-                                                                id="adminStatus"
-                                                                name="adminStatus"
-                                                                checked={piurequestBody.adminStatus}
+                                                                type="text"
+                                                                className="form-control"
+                                                                id="mtu"
+                                                                name="mtu"
+                                                                placeholder="MTU"
+                                                                value={interfacerequestBody.mtu}
                                                                 onChange={(e) => {
-                                                                    setPiuRequestBody({
-                                                                        ...piurequestBody,
-                                                                        adminStatus: e.target.checked
+                                                                    setInterfaceRequestBody({
+                                                                        ...interfacerequestBody,
+                                                                        mtu: e.target.value
                                                                     });
                                                                 }}
+                                                            />
+                                                        </div>
+                                                        <div className="mb-3">
+                                                            <label htmlFor="fecMode" className="form-label">FEC Mode:</label>
+                                                            <Field
+                                                                as="select"
+                                                                className="form-select"
+                                                                id="fecMode"
+                                                                name="fec"
+                                                                value={interfacerequestBody.fec}
+                                                                onChange={(e) => {
+                                                                    setInterfaceRequestBody({
+                                                                        ...interfacerequestBody,
+                                                                        fec: e.target.value
+                                                                    });
+                                                                }}
+                                                            >
+                                                                {FecMode.map((option) => (
+                                                                    <option key={option.value} value={option.value}>
+                                                                        {option.label}
+                                                                    </option>
+                                                                ))}
+                                                            </Field>
+                                                        </div>
+                                                        <div className="mb-3">
+                                                            <label htmlFor="interfaceType" className="form-label">Interface Type:</label>
+                                                            <Field
+                                                                as="select"
+                                                                className="form-select"
+                                                                id="interfaceType-type"
+                                                                name="interfaceType"
+                                                                value={interfacerequestBody.interfaceType}
+                                                                onChange={(e) => {
+                                                                    setInterfaceRequestBody({
+                                                                        ...interfacerequestBody,
+                                                                        interfaceType: e.target.value
+                                                                    });
+                                                                }}
+                                                            >
+                                                                {interfaceTypeOptions.map((option) => (
+                                                                    <option key={option.value} value={option.value}>
+                                                                        {option.label}
+                                                                    </option>
+                                                                ))}
+                                                            </Field>
+                                                        </div>
+                                                    </Col>
+                                                    <Col>
+                                                        <div className="mb-3">
+
+                                                            <label htmlFor="autonegotiatespeed" className="form-label">Type:</label>
+                                                            <Field
+                                                                type="text"
+                                                                className="form-control"
+                                                                id="mtu"
+                                                                name="alias"
+                                                                placeholder="alias"
+                                                                value={interfacerequestBody.alias}
 
                                                             />
                                                         </div>
-                                                    </div>
-
+                                                        <div className="mb-3">
+                                                            <label htmlFor="interfaceType" className="form-label fw-bold">Auto Negotiate :</label>
+                                                            <div class="form-check form-switch">
+                                                                <Field type="checkbox"
+                                                                    className="form-check-input"
+                                                                    id="autoNegotiate"
+                                                                    name="speed"
+                                                                    checked={interfacerequestBody.autoNegotiate}
+                                                                    onChange={(e) => {
+                                                                        setInterfaceRequestBody({
+                                                                            ...interfacerequestBody,
+                                                                            autoNegotiate: e.target.checked
+                                                                        });
+                                                                    }}
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                        <div className="mb-3">
+                                                            <label htmlFor="autonegotiatespeed" className="form-label">Speed:</label>
+                                                            <Field
+                                                                as="select"
+                                                                className="form-select"
+                                                                id="speed"
+                                                                name="speed"
+                                                                value={interfacerequestBody.speed}
+                                                                onChange={(e) => {
+                                                                    setInterfaceRequestBody({
+                                                                        ...interfacerequestBody,
+                                                                        speedSpeed: e.target.value
+                                                                    });
+                                                                }}
+                                                            >
+                                                                {speedOptions.map((option) => (
+                                                                    <option key={option.value} value={option.value}>
+                                                                        {option.label}
+                                                                    </option>
+                                                                ))}
+                                                            </Field>
+                                                        </div>
+                                                        <div className="mb-3" >
+                                                            <label htmlFor="channalnumber" className="form-label">Port breakout:</label>
+                                                            <Field
+                                                                as="select"
+                                                                className="form-select"
+                                                                id="portSpeed"
+                                                                name="portbreakout"
+                                                                value={`${interfacerequestBody.numchannel}X${interfacerequestBody.channelspeed}`}
+                                                                onChange={(e) => {
+                                                                    const selectedValue = e.target.value;
+                                                                    const [numChannels, channelspeed] = selectedValue.split("X");
+                                                                    setInterfaceRequestBody({
+                                                                        ...interfacerequestBody,
+                                                                        numchannel: numChannels,
+                                                                        channelspeed: channelspeed
+                                                                    });
+                                                                }}
+                                                            >
+                                                                {portSpeedOptions.map((option) => (
+                                                                    <option key={option.value} value={option.value}>
+                                                                        {option.label}
+                                                                    </option>
+                                                                ))}
+                                                            </Field>
+                                                        </div>
+                                                    </Col>
                                                 </Row>
-
-                                            </div>
-                                            <div className="col-7 ">
-
-                                            </div>
-                                        </Row>
-
-
-                                    </div>
-                                    <hr />
-                                    <label className="form-label fw-bold"><h4>Netif </h4></label>
-                                    <Row className="d-flex justify-content-between">
-                                        <Row className="d-flex align-items-center justify-content-between">
-                                            <Col>
-                                                <div className="mb-3">
-                                                    <label htmlFor="berperiod" className="form-label">Ber period:</label>
-
-                                                    <Field
-                                                        type="number"
-                                                        className="form-control"
-                                                        placeholder="Ber period"
-                                                        name="berPeriod"
-                                                        value={piurequestBody.berPeriod}
-                                                        onChange={(e) => {
-                                                            setPiuRequestBody({
-                                                                ...piurequestBody,
-                                                                berPeriod: e.target.value
-                                                            });
-                                                        }}
-                                                    />
-                                                </div>
-                                            </Col>
-                                            <Col>
-                                                <div className="mb-3" >
-                                                    <label htmlFor="ch1Frequency" className="form-label">Ch1 Frequency:</label>
-                                                    <Field
-                                                        type="number"
-                                                        className="form-control"
-                                                        placeholder="Chl Frequency"
-                                                        name="ch1Frequency"
-                                                        value={piurequestBody?.ch1Frequency}
-                                                        onChange={(e) => {
-                                                            setPiuRequestBody({
-                                                                ...piurequestBody,
-                                                                ch1Frequency: e.target.value
-                                                            });
-                                                        }}
-                                                    />
-                                                </div>
-                                            </Col>
-                                            <Col>
-                                                <div className="mb-3">
-                                                    <label htmlFor="netifyloopbacktype" className="form-label">Netify Loopback Type:</label>
-                                                    <Field
-                                                        name="netifyLoopbackType"
-                                                        as="select"
-                                                        className="form-select"
-                                                        id="netifyloopbacktype"
-                                                        value={piurequestBody.netifyLoopbackType}
-                                                        onChange={(e) => {
-                                                            setPiuRequestBody({
-                                                                ...piurequestBody,
-                                                                netifyLoopbackType: e.target.value
-                                                            });
-                                                        }}>
-                                                        {NeftyLoopBackType.map((option) => (
-                                                            <option key={option.value} value={option.value}>
-                                                                {option.label}
-                                                            </option>
-                                                        ))}
-
-                                                    </Field>
-                                                </div>
-                                            </Col>
-                                        </Row>
-                                        <Row className="d-flex align-items-center justify-content-between">
-                                            <Col>
-                                                <div className="mb-3">
-                                                    <label htmlFor="modulationformat" className="form-label">Moudulation Format:</label>
-                                                    <Field
-                                                        as="select"
-                                                        className="form-select"
-                                                        id="modulationformat"
-                                                        name="modulationFormat"
-                                                        value={piurequestBody.modulationFormat}
-                                                        onChange={(e) => {
-                                                            setPiuRequestBody({
-                                                                ...piurequestBody,
-                                                                modulationFormat: e.target.value
-                                                            });
-                                                        }}
-                                                    >
-                                                        {ModulationFormat.map((option) => (
-                                                            <option key={option.value} value={option.value}>
-                                                                {option.label}
-                                                            </option>
-                                                        ))}
-
-                                                    </Field>
-                                                </div>
-                                            </Col>
-                                            <Col>
-                                                <div className="mb-3">
-                                                    <label htmlFor="outputpower" className="form-label">Output Power:</label>
-                                                    <Field
-                                                        type="number"
-                                                        placeholder="Output Power"
-                                                        className="form-control"
-                                                        name="outputPower"
-                                                        value={piurequestBody.outputPower}
-                                                        onChange={(e) => {
-                                                            setPiuRequestBody({
-                                                                ...piurequestBody,
-                                                                outputPower: e.target.value
-                                                            });
-                                                        }}
-                                                    />
-                                                </div>
-                                            </Col>
-                                            <Col>
-                                                <div className="mb-3">
-                                                    <label htmlFor="prbstype" className="form-label">PRBS Type:</label>
-                                                    <Field
-                                                        as="select"
-                                                        className="form-select"
-                                                        id="prbsType"
-                                                        name="prbsType"
-                                                        value={piurequestBody.prbsType}
-                                                        onChange={(e) => {
-                                                            setPiuRequestBody({
-                                                                ...piurequestBody,
-                                                                prbsType: e.target.value
-                                                            });
-                                                        }}
-                                                    >
-                                                        {PrbsType.map((option) => (
-                                                            <option key={option.value} value={option.value}>
-                                                                {option.label}
-                                                            </option>
-                                                        ))}
-
-                                                    </Field>
-                                                </div>
-                                            </Col>
-                                        </Row>
-                                        <Row>
-                                            <Col>
-                                                <div className="mb-3">
-                                                    <label htmlFor="pulseshaping" className="form-label">Pulse Shaping:</label>
-                                                    <div className="form-check form-switch">
-                                                        <Field
-                                                            type="checkbox"
-                                                            className="form-check-input"
-                                                            id="pulseShaping"
-                                                            value={piurequestBody.pulseShaping}
-                                                            onChange={(e) => {
-                                                                setPiuRequestBody({
-                                                                    ...piurequestBody,
-                                                                    pulseShaping: e.target.checked
-                                                                });
-                                                            }}
-                                                        />
-                                                    </div>
-                                                </div>
-                                            </Col>
-                                            <Col>
-                                                <div className="mb-3">
-                                                    <label htmlFor="txdisable" className="form-label">TX Disable:</label>
-                                                    <div className="form-check form-switch">
-                                                        <Field
-                                                            type="checkbox"
-                                                            className="form-check-input"
-                                                            name="txDisable"
-                                                            value={piurequestBody.txDisable}
-                                                            onChange={(e) => {
-                                                                setPiuRequestBody({
-                                                                    ...piurequestBody,
-                                                                    txDisable: e.target.value
-                                                                });
-                                                            }}
-                                                        />
-                                                    </div>
-                                                </div>
-                                            </Col>
-                                            <Col>
-                                                <div className="mb-3">
-                                                    <label htmlFor="txlaserfrequency" className="form-label">Tx Laser Frequency:</label>
-                                                    <Field
-                                                        type="number"
-                                                        className="form-control"
-                                                        placeholder="Tx Laser Frequency"
-                                                        name="txLaserFrequency"
-                                                        value={piurequestBody.txLaserFrequency}
-                                                        onChange={(e) => {
-                                                            setPiuRequestBody({
-                                                                ...piurequestBody,
-                                                                txLaserFrequency: e.target.value
-                                                            });
-                                                        }}
-                                                    />
-                                                </div>
-                                            </Col>
-                                        </Row>
-                                    </Row>
-                                    <hr />
-                                    <label className="form-label fw-bold"><h4>Hostif 0</h4></label>
-                                    <Row className="d-flex justify-content-between">
-                                        <Row className="d-flex align-items-center justify-content-between">
-                                            <Col>
-                                                <div className="mb-3" >
-                                                    <label htmlFor="signalratio" className="form-label">Signal Rate:</label>
-                                                    <Field
-                                                        as="select"
-                                                        className="form-select"
-                                                        id="signalRate"
-                                                        name="signalRate"
-                                                        value={piurequestBody.hostIfRequestList[0].signalRate}
-                                                        onChange={(e) => {
-                                                            setPiuRequestBody({
-                                                                ...piurequestBody,
-                                                                hostIfRequestList: [
-                                                                    {
-                                                                        ...piurequestBody.hostIfRequestList[0],
-                                                                        signalRate: e.target.value
-                                                                    }
-                                                                ]
-                                                            });
-                                                        }}>
-                                                        {HostSignalRate.map((option) => (
-                                                            <option key={option.value} value={option.value}>
-                                                                {option.label}
-                                                            </option>
-                                                        ))}
-
-                                                    </Field>
-                                                </div>
-                                            </Col>
-                                            <Col>
-                                                <div className="mb-3" >
-                                                    <label htmlFor="fectype" className="form-label">FEC Type:</label>
-                                                    <Field
-                                                        as="select"
-                                                        className="form-select"
-                                                        name="fecType"
-                                                        value={piurequestBody.hostIfRequestList[0].fecType}
-                                                        onChange={(e) => {
-                                                            setPiuRequestBody({
-                                                                ...piurequestBody,
-                                                                hostIfRequestList: [
-                                                                    {
-                                                                        ...piurequestBody.hostIfRequestList[0],
-                                                                        fecType: e.target.value
-                                                                    }
-                                                                ]
-                                                            });
-                                                        }}>
-                                                        {FecType.map((option) => (
-                                                            <option key={option.value} value={option.value}>
-                                                                {option.label}
-                                                            </option>
-                                                        ))}
-
-                                                    </Field>
-                                                </div>
-                                            </Col>
-                                            <Col>
-                                                <div className="mb-3" >
-                                                    <label htmlFor="loopback" className="form-label">Loopback:</label>
-                                                    <Field
-                                                        as="select"
-                                                        className="form-select"
-                                                        name="loopback"
-                                                        value={piurequestBody.hostIfRequestList[0].loopback}
-                                                        onChange={(e) => {
-                                                            setPiuRequestBody({
-                                                                ...piurequestBody,
-                                                                hostIfRequestList: [
-                                                                    {
-                                                                        ...piurequestBody.hostIfRequestList[0],
-                                                                        loopback: e.target.value
-                                                                    }
-                                                                ]
-                                                            });
-                                                        }}>
-                                                        {NeftyLoopBackType.map((option) => (
-                                                            <option key={option.value} value={option.value}>
-                                                                {option.label}
-                                                            </option>
-                                                        ))}
-                                                    </Field>
-                                                </div>
-                                            </Col>
-                                        </Row>
-                                    </Row>
-                                    <label className="form-label fw-bold"><h4>Hostif 1</h4></label>
-                                    <Row className="d-flex justify-content-between">
-                                        <Row className="d-flex align-items-center justify-content-between">
-                                            <Col>
-                                                <div className="mb-3" >
-                                                    <label htmlFor="signalratio" className="form-label">Signal Rate:</label>
-                                                    <Field
-                                                        as="select"
-                                                        className="form-select"
-                                                        id="signalRate"
-                                                        name="signalRate"
-                                                        value={piurequestBody.hostIfRequestList[1].signalRate}
-                                                        onChange={(e) => {
-                                                            setPiuRequestBody({
-                                                                ...piurequestBody,
-                                                                hostIfRequestList: [
-                                                                    {
-                                                                        ...piurequestBody.hostIfRequestList[1],
-                                                                        signalRate: e.target.value
-                                                                    }
-                                                                ]
-                                                            });
-                                                        }}>
-                                                        {HostSignalRate.map((option) => (
-                                                            <option key={option.value} value={option.value}>
-                                                                {option.label}
-                                                            </option>
-                                                        ))}
-
-                                                    </Field>
-                                                </div>
-                                            </Col>
-                                            <Col>
-                                                <div className="mb-3" >
-                                                    <label htmlFor="fectype" className="form-label">FEC Type:</label>
-                                                    <Field
-                                                        as="select"
-                                                        className="form-select"
-                                                        name="fecType"
-                                                        value={piurequestBody.hostIfRequestList[1].fecType}
-                                                        onChange={(e) => {
-                                                            setPiuRequestBody({
-                                                                ...piurequestBody,
-                                                                hostIfRequestList: [
-                                                                    {
-                                                                        ...piurequestBody.hostIfRequestList[1],
-                                                                        fecType: e.target.value
-                                                                    }
-                                                                ]
-                                                            });
-                                                        }}>
-                                                        {FecType.map((option) => (
-                                                            <option key={option.value} value={option.value}>
-                                                                {option.label}
-                                                            </option>
-                                                        ))}
-
-                                                    </Field>
-                                                </div>
-                                            </Col>
-                                            <Col>
-                                                <div className="mb-3" >
-                                                    <label htmlFor="loopback" className="form-label">Loopback:</label>
-                                                    <Field
-                                                        as="select"
-                                                        className="form-select"
-                                                        name="loopback"
-                                                        value={piurequestBody.hostIfRequestList[1].loopback}
-                                                        onChange={(e) => {
-                                                            setPiuRequestBody({
-                                                                ...piurequestBody,
-                                                                hostIfRequestList: [
-                                                                    {
-                                                                        ...piurequestBody.hostIfRequestList[1],
-                                                                        loopback: e.target.value
-                                                                    }
-                                                                ]
-                                                            });
-                                                        }}>
-                                                        {NeftyLoopBackType.map((option) => (
-                                                            <option key={option.value} value={option.value}>
-                                                                {option.label}
-                                                            </option>
-                                                        ))}
-                                                    </Field>
-                                                </div>
-                                            </Col>
-                                        </Row>
-                                    </Row>
-
-
+                                            </>
+                                    }
                                 </Form>
-                                // <Form>
-                                //     <label className="form-label fw-bold"><h4>Interface</h4></label>
-                                //     <Row className="d-flex justify-content-between">
-                                //         <Col>
-                                //             <div className="mb-3">
-                                //                 <label htmlFor="adminStatus" className="form-label fw-bold">Admin Status:</label>
-                                //                 <div className="form-check form-switch">
-                                //                     <Field
-                                //                         type="checkbox"
-                                //                         className="form-check-input"
-                                //                         id="adminStatus"
-                                //                         name="adminStatus"
-                                //                         checked={interfacerequestBody.adminStatus}
-                                //                         onChange={(e) => {
-                                //                             setInterfaceRequestBody({
-                                //                                 ...interfacerequestBody,
-                                //                                 adminStatus: e.target.checked
-                                //                             });
-                                //                         }}
-
-                                //                     />
-                                //                 </div>
-                                //             </div>
-                                //             <div className="mb-3">
-                                //                 <label htmlFor="mtu" className="form-label">MTU:</label>
-                                //                 <Field
-                                //                     type="text"
-                                //                     className="form-control"
-                                //                     id="mtu"
-                                //                     name="mtu"
-                                //                     placeholder="MTU"
-                                //                     value={interfacerequestBody.mtu}
-                                //                     onChange={(e) => {
-                                //                         setInterfaceRequestBody({
-                                //                             ...interfacerequestBody,
-                                //                             mtu: e.target.value
-                                //                         });
-                                //                     }}
-                                //                 />
-                                //             </div>
-                                //             <div className="mb-3">
-                                //                 <label htmlFor="fecMode" className="form-label">FEC Mode:</label>
-                                //                 <Field
-                                //                     as="select"
-                                //                     className="form-select"
-                                //                     id="fecMode"
-                                //                     name="fec"
-                                //                     value={interfacerequestBody.fec}
-                                //                     onChange={(e) => {
-                                //                         setInterfaceRequestBody({
-                                //                             ...interfacerequestBody,
-                                //                             fec: e.target.value
-                                //                         });
-                                //                     }}
-                                //                 >
-                                //                     {FecMode.map((option) => (
-                                //                         <option key={option.value} value={option.value}>
-                                //                             {option.label}
-                                //                         </option>
-                                //                     ))}
-                                //                 </Field>
-                                //             </div>
-                                //             <div className="mb-3">
-                                //                 <label htmlFor="interfaceType" className="form-label">Interface Type:</label>
-                                //                 <Field
-                                //                     as="select"
-                                //                     className="form-select"
-                                //                     id="interfaceType-type"
-                                //                     name="interfaceType"
-                                //                     value={interfacerequestBody.interfaceType}
-                                //                     onChange={(e) => {
-                                //                         setInterfaceRequestBody({
-                                //                             ...interfacerequestBody,
-                                //                             interfaceType: e.target.value
-                                //                         });
-                                //                     }}
-                                //                 >
-                                //                     {interfaceTypeOptions.map((option) => (
-                                //                         <option key={option.value} value={option.value}>
-                                //                             {option.label}
-                                //                         </option>
-                                //                     ))}
-                                //                 </Field>
-                                //             </div>
-                                //         </Col>
-                                //         <Col>
-                                //             <div className="mb-3">
-
-                                //                 <label htmlFor="autonegotiatespeed" className="form-label">Type:</label>
-                                //                 <Field
-                                //                     type="text"
-                                //                     className="form-control"
-                                //                     id="mtu"
-                                //                     name="alias"
-                                //                     placeholder="alias"
-                                //                     value={interfacerequestBody.alias}
-
-                                //                 />
-                                //             </div>
-
-                                //             <div className="mb-3">
-                                //                 <label htmlFor="interfaceType" className="form-label fw-bold">Auto Negotiate :</label>
-                                //                 <div class="form-check form-switch">
-                                //                     <Field type="checkbox"
-                                //                         className="form-check-input"
-                                //                         id="autonegotiate"
-                                //                         name="speed"
-                                //                         checked={interfacerequestBody.speed}
-                                //                         onChange={(e) => {
-                                //                             setInterfaceRequestBody({
-                                //                                 ...interfacerequestBody,
-                                //                                 speed: e.target.checked
-                                //                             });
-                                //                         }}
-                                //                     />
-                                //                 </div>
-                                //             </div>
-
-
-                                //             <div className="mb-3">
-
-                                //                 <label htmlFor="autonegotiatespeed" className="form-label">Speed:</label>
-                                //                 <Field
-                                //                     as="select"
-                                //                     className="form-select"
-                                //                     id="speed"
-                                //                     name="speed"
-                                //                     value={interfacerequestBody.speed}
-                                //                     onChange={(e) => {
-                                //                         setInterfaceRequestBody({
-                                //                             ...interfacerequestBody,
-                                //                             speedSpeed: e.target.value
-                                //                         });
-                                //                     }}
-                                //                 >
-                                //                     {speedOptions.map((option) => (
-                                //                         <option key={option.value} value={option.value}>
-                                //                             {option.label}
-                                //                         </option>
-                                //                     ))}
-                                //                 </Field>
-                                //             </div>
-
-
-                                //             <div className="mb-3" >
-                                //                 <label htmlFor="channalnumber" className="form-label">Port breakout:</label>
-                                //                 <Field
-                                //                     as="select"
-                                //                     className="form-select"
-                                //                     id="portSpeed"
-                                //                     name="portbreakout"
-                                //                     value={`${interfacerequestBody.numchannel}X${interfacerequestBody.channelspeed}`}
-                                //                     onChange={(e) => {
-                                //                         const selectedValue = e.target.value;
-                                //                         const [numChannels, channelspeed] = selectedValue.split("X");
-                                //                         setInterfaceRequestBody({
-                                //                             ...interfacerequestBody,
-                                //                             numchannel: numChannels,
-                                //                             channelspeed: channelspeed
-                                //                         });
-                                //                     }}
-                                //                 >
-                                //                     {portSpeedOptions.map((option) => (
-                                //                         <option key={option.value} value={option.value}>
-                                //                             {option.label}
-                                //                         </option>
-                                //                     ))}
-                                //                 </Field>
-                                //             </div>
-
-                                //         </Col>
-                                //     </Row>
-                                // </Form>
                             )}
-
                         </Formik>
-
-
                     </Modal.Body>
                 </Modal.Body>
                 <Modal.Footer>
                     <button type="button" class="btn btn-light" onClick={closeModal}>Cancel</button>
                     <button type="button" class="btn btn-success" onClick={handleSubmit}>Save</button>
                 </Modal.Footer>
-            </Modal>
+            </Modal >
         </>
     )
 
 }
+
+
 
 
 export default GoldstoneinterfaceCofig;

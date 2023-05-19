@@ -242,10 +242,21 @@ input:-webkit-autofill:active {
   font-weight: 600 !important;
   color: #299cdb !important;
 }
+
+
 .interfaces-list {
-  min-width: 10%;
   cursor: pointer;
   background: white;
-  border: 1px solid #e9e9e9 !important;
-  border-radius: 0px !important;
+  border: 2px solid #fffefe;
+  border-radius: 0;
+  display: inline-flex;
+  margin-right: 1%;
+  margin-bottom: 1%;
+  padding: 7px 14px;
+  box-shadow: 10px 10px 10px rgba(206, 199, 199, 0.2);
 }
+
+.interfaces-list:hover {
+  background: #f1f1f1;
+}
+

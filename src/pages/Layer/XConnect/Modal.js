@@ -15,7 +15,11 @@ export function Modals({
   configuringMap,
   configuringRule,
   goldstonemodalProps,
-}) {
+  deviceID
+}) 
+
+{
+
   const closeModal = (e) => {
     // if (modalRef.current === e.target) {
     setShowModal(false);
@@ -27,7 +31,6 @@ export function Modals({
     (e) => {
       if (e.key === "Escape" && showModal) {
         setShowModal(false);
-        console.log("I pressed");
       }
     },
     [setShowModal, showModal]
@@ -49,6 +52,7 @@ export function Modals({
                 showModal={showModal}
                 setShowModal={setShowModal}
                 goldstonemodalProps={goldstonemodalProps}
+                deviceID = {deviceID}
               />
             );
           case "ocnos":
