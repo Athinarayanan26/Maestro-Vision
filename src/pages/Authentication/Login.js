@@ -123,7 +123,7 @@ const Login = (props) => {
     }
   }, [dispatch, error]);
 
-  document.title = "Basic SignIn | Palc - React Admin & Dashboard Template";
+  document.title = "GSNMS Login";
   return (
     <React.Fragment>
       <ParticlesAuth>
