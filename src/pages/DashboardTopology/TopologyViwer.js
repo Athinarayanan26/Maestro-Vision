@@ -19,8 +19,8 @@ const Topologydata = ({ globalState }) => {
 
   useEffect(() => {
     let interval = setInterval(() => {
-      dispatch(getEdgesData());
-      dispatch(getNodesData());
+    dispatch(getEdgesData());
+    dispatch(getNodesData());
     }, 2000);
     return () => {
       clearInterval(interval);
@@ -180,7 +180,7 @@ const Topologydata = ({ globalState }) => {
       if (this.getNodeAt(event.pointer.DOM)) {
         setXyPosistion(positionChange);
         setContext(true);
-        setContextMenuOption(["Configure Interface", "Configure DPB"]);
+        setContextMenuOption(["Configure Interface", "Configure DPB", "Configure xConnect"]);
       } else {
         setContext(false);
       }
@@ -210,8 +210,22 @@ const Topologydata = ({ globalState }) => {
   const handleClick = (n) => {
     console.log(n.target.textContent);
     setContext(false);
+    switch (n.target.textContent) {
+      case "Configure DPB":
+        history("/routing/packetproker");
+        break;
+      case "Configure Interface":
+        history("/routing/interface");
+        break;
+      case "Configure xConnect":
+        history("/layer/xConnect");
+        break;
+
+      default:
+        break;
+    }
     console.log(selectedNodeId.current);
-    history("/routing/packetproker");
+    // history("/routing/packetproker");
     // history("/routing/packetproker" + selectedNodeId.current);
   };
 
@@ -226,7 +240,7 @@ const Topologydata = ({ globalState }) => {
         contextMenuOption={contextMenuOption}
       />
 
-      {nodesData?.length > 0 || edgesData?.length > 0? (
+      {nodesData?.length > 0 || edgesData?.length > 0 ? (
         <Graph
           graph={graph}
           options={options}
