@@ -53,7 +53,7 @@ const ProfileDropdown = () => {
             {/* <img className="rounded-circle header-profile-user" src={avatar1}
                             alt="Header Avatar" /> */}
             {/* <span className="text-start ms-xl-2"> */}
-            <Avatar  style={{ backgroundColor: '#4e81b5' , width: '60px', height: '60px'  }}>
+            <Avatar  style={{ backgroundColor: '#495057' , width: '58px', height: '58px'  }}>
               {userName}
               
             </Avatar >

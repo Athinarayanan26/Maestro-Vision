@@ -41,7 +41,8 @@ function GoldstoneinterfaceCofig(props) {
         speed: false,
         numchannel: '',
         channelspeed: '',
-        isInterface: true
+        isInterface: true,
+        autoNegotiate: ''
     });
 
     const [piurequestBody, setPiuRequestBody] = useState({
@@ -79,40 +80,41 @@ function GoldstoneinterfaceCofig(props) {
         if (interfaceConfigDataSet) {
             setInterfaceRequestBody(prevState => ({
                 ...prevState,
-                deviceId: props?.goldstonemodalProps?.deviceId,
-                name: props?.goldstonemodalProps?.name,
-                adminStatus: interfaceConfigDataSet?.adminStatus,
-                mtu: interfaceConfigDataSet?.mtu,
-                fec: interfaceConfigDataSet?.fec,
-                interfaceType: interfaceConfigDataSet?.interfaceType,
-                speed: interfaceConfigDataSet?.speed,
-                alias: interfaceConfigDataSet?.alias
+                deviceId: props?.goldstonemodalProps?.deviceId || "",
+                name: props?.goldstonemodalProps?.name || "",
+                adminStatus: interfaceConfigDataSet?.adminStatus || false,
+                mtu: interfaceConfigDataSet?.mtu || "",
+                fec: interfaceConfigDataSet?.fec || "",
+                interfaceType: interfaceConfigDataSet?.interfaceType || "",
+                speed: interfaceConfigDataSet?.speed || "", 
+                alias: interfaceConfigDataSet?.alias || "",
+                autoNegotiate: interfaceConfigDataSet?.autoNegotiate || ""
 
             }));
 
             setPiuRequestBody(prevState => ({
                 ...prevState,
-                deviceId: props?.deviceID,
-                name: props?.goldstonemodalProps?.name,
-                adminStatus: props?.goldstonemodalProps?.adminStatus,
-                berPeriod: props?.goldstonemodalProps?.berPeriod,
-                ch1Frequency: props?.goldstonemodalProps?.ch1Frequency,
-                netifyLoopbackType: props?.goldstonemodalProps?.netifyLoopbackType,
-                modulationFormat: props?.goldstonemodalProps?.modulationFormat,
-                outputPower: props?.goldstonemodalProps?.outputPower,
-                prbsType: props?.goldstonemodalProps?.prbsType,
-                txLaserFrequency: props?.goldstonemodalProps?.txLaserFrequency,
-                pulseShaping: props?.goldstonemodalProps?.pulseShaping,
-                txDisable: props?.goldstonemodalProps?.txDisable,
+                deviceId: props?.deviceID || "",
+                name: props?.goldstonemodalProps?.name || "",
+                adminStatus: props?.goldstonemodalProps?.adminStatus || false,
+                berPeriod: props?.goldstonemodalProps?.berPeriod || "",
+                ch1Frequency: props?.goldstonemodalProps?.ch1Frequency || "",
+                netifyLoopbackType: props?.goldstonemodalProps?.netifyLoopbackType || "",
+                modulationFormat: props?.goldstonemodalProps?.modulationFormat || "",
+                outputPower: props?.goldstonemodalProps?.outputPower || "", 
+                prbsType: props?.goldstonemodalProps?.prbsType || "",
+                txLaserFrequency: props?.goldstonemodalProps?.txLaserFrequency || "",
+                pulseShaping: props?.goldstonemodalProps?.pulseShaping || false,
+                txDisable: props?.goldstonemodalProps?.txDisable || false,
                 hostIfRequestList: [{
-                    'signal-rate': props.goldstonemodalProps?.hostIf?.[0]?.state?.['signal-rate'],
-                    'fec-type': props.goldstonemodalProps?.hostIf?.[0]?.state?.['fec-type'],
-                    'loopback-type': props.goldstonemodalProps?.hostIf?.[0]?.state?.['loopback-type'],
+                    'signal-rate': props.goldstonemodalProps?.hostIf?.[0]?.state?.['signal-rate'] || "",
+                    'fec-type': props.goldstonemodalProps?.hostIf?.[0]?.state?.['fec-type'] || "",
+                    'loopback-type': props.goldstonemodalProps?.hostIf?.[0]?.state?.['loopback-type'] || "",
                 },
                 {
-                    'signal-rate': props.goldstonemodalProps?.hostIf?.[0]?.state?.['signal-rate'],
-                    'fec-type': props.goldstonemodalProps?.hostIf?.[0]?.state?.['fec-type'],
-                    'loopback-type': props.goldstonemodalProps?.hostIf?.[0]?.state?.['loopback-type'],
+                    'signal-rate': props.goldstonemodalProps?.hostIf?.[0]?.state?.['signal-rate'] || "",
+                    'fec-type': props.goldstonemodalProps?.hostIf?.[0]?.state?.['fec-type'] || "",
+                    'loopback-type': props.goldstonemodalProps?.hostIf?.[0]?.state?.['loopback-type'] || "",
                 }]
             }));
         }
@@ -123,7 +125,7 @@ function GoldstoneinterfaceCofig(props) {
 
     const handleSubmit = (event) => {
 
-        if ( props?.goldstonemodalProps?.name.startsWith('piu')) {
+        if (props?.goldstonemodalProps?.name.startsWith('piu')) {
             dispatch(updateInterfaceConfigData(piurequestBody));
         } else {
             dispatch(updateInterfaceConfigData(interfacerequestBody));
@@ -685,13 +687,13 @@ function GoldstoneinterfaceCofig(props) {
                                                             <div class="form-check form-switch">
                                                                 <Field type="checkbox"
                                                                     className="form-check-input"
-                                                                    id="autonegotiate"
+                                                                    id="autoNegotiate"
                                                                     name="speed"
-                                                                    checked={interfacerequestBody.speed}
+                                                                    checked={interfacerequestBody.autoNegotiate}
                                                                     onChange={(e) => {
                                                                         setInterfaceRequestBody({
                                                                             ...interfacerequestBody,
-                                                                            speed: e.target.checked
+                                                                            autoNegotiate: e.target.checked
                                                                         });
                                                                     }}
                                                                 />

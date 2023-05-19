@@ -56,6 +56,7 @@ const Interface = (props) => {
 
   return (
     <React.Fragment>
+      <ToastContainer />
       <div className="page-content">
         {showDeviceSelection ? (
           <Container fluid>
@@ -98,82 +99,39 @@ const Interface = (props) => {
         {interfaceDataSet?.interfaceList?.length > 0 && !showDeviceSelection ? (
           <>
             {deviceInfo.osVersion === "goldstone" && (
-              <div
+
+              <><div className="mb-5">
+                <h1 style={{ paddingLeft: "15px" }}>
+                  <b>Transponder</b>
+                </h1>
+              </div><div
                 className="d-flex flex-wrap gap-3 justify-content-around px-2"
-                style={{ width: "85vw" }}
+                style={{ minWidth: '218px !important' }}
               >
-                {(piuInterfaceData || []).map((piu) => {
+                  {(piuInterfaceData || []).map((piu) => {
 
-                  return (
-                    <div
-                      key={piu?.name}
-                      className="border rounded-3 d-flex align-items-center p-2"
-                      style={{
-                        backgroundColor: '#ffffff',
-                        transition: 'background-color 0.3s ease',
-                        ':hover': {
-                          backgroundColor: 'red',
-                          width: "85vw"
-                        }
-                      }}
-                      onClick={() => {
-                        setGoldstoneModalProps(piu);
-                        setModalProps({ section: deviceInfo.osVersion });
-                        setDeviceID(interfaceDataSet.interfaceList[0].deviceId)
-                        setShowModal(true);
-                      }}
-                    >
-                      <span className="ps-2">{piu?.name}</span>
-                      <div className="d-flex align-items-center flex-column justify-content-between">
-                        <img src={newtworkTap} width={90} height={50} />
-                      </div>
-                    </div>
-                  );
-                })}
-                <hr />
-              </div>
-            )}
 
-            {/* <div className="mb-5">
-              {deviceInfo.osVersion === "goldstone" && (
-                <div
-                className="d-flex flex-wrap gap-3 justify-content-around px-2"
-                style={{ width: "85vw" }}
-                  key={interfaces}
-                  onClick={() => {
-                    dispatch(
-                      getInterfaceConfigDatas({
-                        deviceId: interfaces.deviceId,
-                        interfaceName: interfaces.name,
-                      })
-                    );
-                    setGoldstoneModalProps(interfaces);
-                    setModalProps({ section: deviceInfo.osVersion });
-
-                    setShowModal(true);
-                  }}
-                 
-                >
-                  {piuInterfaceData.map((piu) => {
                     return (
+
+
                       <div
-                        key={piu.name}
-                        className="border rounded-3 d-flex align-items-center p-2"
+                        key={piu?.name}
+                        className="border rounded-3 d-flex align-items-center px-2"
                         style={{
-                          backgroundColor: "#ffffff",
-                          transition: "background-color 0.3s ease",
-                          ":hover": {
-                            backgroundColor: "red",
-                          },
+                          backgroundColor: '#ffffff',
+                          transition: 'background-color 0.3s ease',
+                          ':hover': {
+                            backgroundColor: 'red',
+                          }
                         }}
                         onClick={() => {
-                          // dispatch(getInterfaceConfigDatas({ deviceId: interfaces.deviceId, interfaceName: interfaces.name }));
                           setGoldstoneModalProps(piu);
                           setModalProps({ section: deviceInfo.osVersion });
+                          setDeviceID(interfaceDataSet.interfaceList[0].deviceId);
                           setShowModal(true);
-                        }}
+                        } }
                       >
-                        <span className="ps-2">{piu.name}</span>
+                        <span className="ps-2">{piu?.name}</span>
                         <div className="d-flex align-items-center flex-column justify-content-between">
                           <img src={newtworkTap} width={90} height={50} />
                         </div>
@@ -181,13 +139,11 @@ const Interface = (props) => {
                     );
                   })}
                   <hr />
-                </div>
-              )}
-            </div> */}
-
+                </div></>
+            )}
             <div className="mb-5">
               <h1 style={{ paddingLeft: "15px" }}>
-                <b>Ethernet</b>
+                <b>Interface</b>
               </h1>
             </div>
 
@@ -248,8 +204,8 @@ const Interface = (props) => {
               modalProps={modalProps}
               goldstonemodalProps={goldstonemodalProps}
               deviceID={deviceID}
-              // configuringMap={configuringMap}
-              // configuringRule={configuringRule}
+            // configuringMap={configuringMap}
+            // configuringRule={configuringRule}
             />
           </>
         ) : (
