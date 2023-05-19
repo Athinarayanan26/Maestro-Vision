@@ -1,12 +1,12 @@
 import {
   // Get interface config data
-  GET_INTERFACE_CONFIG_DATA,
-  GET_INTERFACE_CONFIG_DATA_FAIL,
-  GET_INTERFACE_CONFIG_DATA_SUCCESS,
+  GET_INTERFACES_CONFIG_DATA,
+  GET_INTERFACES_CONFIG_DATA_FAIL,
+  GET_INTERFACES_CONFIG_DATA_SUCCESS,
   // Set interface config data
-  SET_INTERFACE_CONFIG_DATA,
-  SET_INTERFACE_CONFIG_DATA_FAIL,
-  SET_INTERFACE_CONFIG_DATA_SUCCESS,
+  SET_INTERFACES_CONFIG_DATA,
+  SET_INTERFACES_CONFIG_DATA_FAIL,
+  SET_INTERFACES_CONFIG_DATA_SUCCESS,
   // Get x-connect config data
   GET_X_CONNECT_CONFIG_DATA,
   GET_X_CONNECT_CONFIG_DATA_FAIL,
@@ -35,27 +35,27 @@ const INIT_STATE = {
 const XConnect_Reducer = (state = INIT_STATE, action) => {
   switch (action.type) {
     // Get interface
-    case GET_INTERFACE_CONFIG_DATA_SUCCESS:
+    case GET_INTERFACES_CONFIG_DATA_SUCCESS:
       console.log(action);
       return {
         ...state,
         coOrdinateDataSet: action.payload,
       };
 
-    case GET_INTERFACE_CONFIG_DATA_FAIL:
+    case GET_INTERFACES_CONFIG_DATA_FAIL:
       return {
         ...state,
         error: action.payload,
       };
 
     // Set interface
-    case SET_INTERFACE_CONFIG_DATA_SUCCESS:
+    case SET_INTERFACES_CONFIG_DATA_SUCCESS:
       return {
         ...state,
         addMapData: action.payload,
       };
 
-    case SET_INTERFACE_CONFIG_DATA_FAIL:
+    case SET_INTERFACES_CONFIG_DATA_FAIL:
       return {
         ...state,
         error: action.payload,

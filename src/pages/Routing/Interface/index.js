@@ -22,7 +22,10 @@ const Interface = (props) => {
   const dispatch = useDispatch();
 
   //redux data
-  const interfaceDataSet = useSelector((state) => state.Interface_reducer.interfaceData);
+  const interfaceDataSet = useSelector(
+    (state) => state.Interface_reducer.interfaceData
+  );
+  
 
   const [showDeviceSelection, setShowDeviceSelection] = useState(true);
   const toggleRightColumn = () => {
@@ -37,10 +40,7 @@ const Interface = (props) => {
   const [rightColumn, setRightColumn] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [deviceInfo, setDeviceInfo] = useState({});
-  const [deviceID, setDeviceID] = useState()
-
-
-
+  const [deviceID, setDeviceID] = useState();
 
   const chosenDeviceInfo = (event, deviceInfo) => {
     setInterfaceData([]);
@@ -147,10 +147,7 @@ const Interface = (props) => {
               </h1>
             </div>
 
-            <div
-              className="d-flex flex-wrap gap-3 justify-content-around px-2"
-              style={{ width: "80vw" }}
-            >
+            <div className="d-flex flex-wrap gap-3 justify-content-around px-2">
               {(interfaceData || []).map((interfaces) => {
                 return (
                   <div

@@ -1,12 +1,12 @@
 import {
   // Get interface config data
-  GET_INTERFACE_CONFIG_DATA,
-  GET_INTERFACE_CONFIG_DATA_FAIL,
-  GET_INTERFACE_CONFIG_DATA_SUCCESS,
+  GET_INTERFACES_CONFIG_DATA,
+  GET_INTERFACES_CONFIG_DATA_FAIL,
+  GET_INTERFACES_CONFIG_DATA_SUCCESS,
   // Set interface config data
-  SET_INTERFACE_CONFIG_DATA,
-  SET_INTERFACE_CONFIG_DATA_FAIL,
-  SET_INTERFACE_CONFIG_DATA_SUCCESS,
+  SET_INTERFACES_CONFIG_DATA,
+  SET_INTERFACES_CONFIG_DATA_FAIL,
+  SET_INTERFACES_CONFIG_DATA_SUCCESS,
   // Get x-connect config data
   GET_X_CONNECT_CONFIG_DATA,
   GET_X_CONNECT_CONFIG_DATA_FAIL,
@@ -23,35 +23,35 @@ import {
 
 // Get Interface configuration from database
 export const getInterfaceConfigSuccess = (data) => ({
-  type: GET_INTERFACE_CONFIG_DATA_SUCCESS,
+  type: GET_INTERFACES_CONFIG_DATA_SUCCESS,
   payload: data,
 });
 
 export const getInterfaceConfigFail = (error) => ({
-  type: GET_INTERFACE_CONFIG_DATA_FAIL,
+  type: GET_INTERFACES_CONFIG_DATA_FAIL,
   payload: error,
 });
 
 export const getInterfaceConfigData = (deviceId) => ({
-  type: GET_INTERFACE_CONFIG_DATA,
+  type: GET_INTERFACES_CONFIG_DATA,
   payload: deviceId
 });
 
 // Set Interface configuration into database
 export const setInterfaceConfigSuccess = (data) => ({
-  type: SET_INTERFACE_CONFIG_DATA_SUCCESS,
+  type: SET_INTERFACES_CONFIG_DATA_SUCCESS,
   payload: data,
 });
 
 export const setInterfaceConfigFail = (error) => ({
-  type: SET_INTERFACE_CONFIG_DATA_FAIL,
+  type: SET_INTERFACES_CONFIG_DATA_FAIL,
   payload: error,
 });
 
 export const setInterfaceConfigData = (interfaceData) => {
   console.log(interfaceData);
   return {
-    type: SET_INTERFACE_CONFIG_DATA,
+    type: SET_INTERFACES_CONFIG_DATA,
     payload: interfaceData,
   };
 };

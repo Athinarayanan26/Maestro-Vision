@@ -1080,20 +1080,24 @@ const DeviceManagentSetupFlow = (props) => {
   };
 
   const configuringRule = (e) => {
-    const mapRuleVal = {...e}
+    const mapRuleVal = { ...e };
     const ruleObj = e;
     const mapId = mapRuleVal.mapId;
-    const ruleId = mapRuleVal.ruleId
+    const ruleId = mapRuleVal.ruleId;
     Object.keys(ruleObj).forEach((key) => {
-      if (ruleObj[key].trim().length === 0 || key === "mapId" || key === "ruleId") {
+      if (
+        ruleObj[key].trim().length === 0 ||
+        key === "mapId" ||
+        key === "ruleId"
+      ) {
         delete ruleObj[key];
       }
     });
-    setRuleData(e.mapId, e.ruleId, )
-    dispatch(
-      setRuleData(parseInt(mapId), ruleId, ruleObj)
-    );
-    dispatch(getRuleData(mapId));
+    setRuleData(e.mapId, e.ruleId);
+    dispatch(setRuleData(parseInt(mapId), ruleId, ruleObj));
+    setTimeout(() => {
+      dispatch(getRuleData(mapId));
+    }, 2000);
   };
 
   const onEdgeUpdate = useCallback(
@@ -1196,15 +1200,7 @@ const DeviceManagentSetupFlow = (props) => {
   };
 
   return (
-    <Row
-      style={{
-        width: "85vw",
-        height: nodes?.length > 0 ? "100vh" : "",
-        paddingLeft: "50px",
-        paddingRight: "50px",
-        paddingTop: "30px",
-      }}
-    >
+    <Row>
       <div className="d-flex flex-column">
         <Devices
           showDeviceSelection={showDeviceSelection}
