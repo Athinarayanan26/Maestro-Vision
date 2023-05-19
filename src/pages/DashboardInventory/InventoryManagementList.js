@@ -67,6 +67,7 @@ const InventoryManagementList = () => {
   const handleChange = (event) => {
     setDeviceType(event.target.value);
   };
+  const token = JSON.parse(sessionStorage.getItem("authUser")) ? JSON.parse(sessionStorage.getItem("authUser")).token : null;
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -89,6 +90,7 @@ const InventoryManagementList = () => {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        "Authorization": `Bearer${token}`
       },
       body: JSON.stringify(formData),
     }).then(() => {

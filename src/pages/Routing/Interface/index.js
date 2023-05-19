@@ -16,6 +16,8 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 // import "../XConnect/App.css";
 import newtworkTap from "../../../assets/images/nw-taps.png";
+import Transpond from "../../../assets/images/transpondor.png";
+
 import { SpaceBar } from "@mui/icons-material";
 const Interface = (props) => {
   document.title = "PALC | Interface";
@@ -133,7 +135,7 @@ const Interface = (props) => {
                       >
                         <span className="ps-2">{piu?.name}</span>
                         <div className="d-flex align-items-center flex-column justify-content-between">
-                          <img src={newtworkTap} width={90} height={50} />
+                          <img src={Transpond} width={90} height={50} />
                         </div>
                       </div>
                     );
