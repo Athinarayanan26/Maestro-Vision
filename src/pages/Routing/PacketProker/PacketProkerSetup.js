@@ -1205,7 +1205,13 @@ const DeviceManagentSetupFlow = (props) => {
   };
 
   return (
-    <Row>
+    <Row style={{
+      width: "85vw",
+      height: nodes?.length > 0 ? "100vh" : "",
+      paddingLeft: "50px",
+      paddingRight: "50px",
+      paddingTop: "30px",
+    }}>
       <div className="d-flex flex-column">
         <Devices
           showDeviceSelection={showDeviceSelection}
