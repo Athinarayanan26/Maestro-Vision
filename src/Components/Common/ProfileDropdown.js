@@ -26,8 +26,8 @@ const ProfileDropdown = () => {
               : obj.data.first_name
             : "Admin" || "Admin"
           : process.env.REACT_APP_DEFAULTAUTH === "firebase"
-            ? obj.providerData[0].email
-            : "Admin"
+          ? obj.providerData[0].email
+          : "Admin"
       );
     }
   }, [userName, user]);
@@ -38,25 +38,22 @@ const ProfileDropdown = () => {
     setIsProfileDropdown(!isProfileDropdown);
   };
 
-
   return (
     <React.Fragment>
       <Dropdown
         isOpen={isProfileDropdown}
         toggle={toggleProfileDropdown}
         className="ms-sm-3 header-item topbar-user"
-
-
       >
         <DropdownToggle tag="button" type="button" className="btn" class>
           <span className="d-flex align-items-center">
             {/* <img className="rounded-circle header-profile-user" src={avatar1}
                             alt="Header Avatar" /> */}
             {/* <span className="text-start ms-xl-2"> */}
-            <Avatar  style={{ backgroundColor: '#495057' , width: '58px', height: '58px'  }}>
-              {userName}
-              
-            </Avatar >
+            {/* <Avatar  style={{ backgroundColor: '#4e81b5' , width: '60px', height: '60px'  }}> */}
+            {userName}&nbsp;
+            <i className="mdi mdi-chevron-down text-muted fs-16 align-middle me-1"></i>
+            {/* </Avatar > */}
             {/* <span className="d-none d-xl-block ms-1 fs-12 text-muted user-name-sub-text">
                 Founder
               </span> */}
