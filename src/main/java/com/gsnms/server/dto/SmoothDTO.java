@@ -9,9 +9,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class SmoothDTO {
 
-    private Boolean enabled;
+    private Boolean enabled = false;
 
-    private String type;
+    private String type = null;
 
-    private String roundness;
+    private String roundness = null;
 }

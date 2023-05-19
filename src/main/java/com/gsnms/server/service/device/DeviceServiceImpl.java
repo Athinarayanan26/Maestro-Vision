@@ -89,12 +89,15 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public Iterable<DevicesEntity> saveDevices(DeviceDTO deviceDTO) throws IOException {
-        ipDraftRepository.save(IpDraftEntity.mapFromDeviceDTO(deviceDTO));
+//        ipDraftRepository.save(IpDraftEntity.mapFromDeviceDTO(deviceDTO));
         List<String> inputDeviceIps = getIpAddressList(deviceDTO.getIpAddress(), deviceDTO.getStartIp(), deviceDTO.getEndIp());
         List<String> existingDeviceIps = deviceRepository.findByDeviceIdIn(inputDeviceIps).stream().map(DevicesEntity::getDeviceId).collect(Collectors.toList());
         List<String> newDeviceIps = inputDeviceIps.stream().filter(ip -> !existingDeviceIps.contains(ip)).collect(Collectors.toList());
         List<DevicesEntity> newDevices = new ArrayList<>();
         Map<String, String> osVersionsMap = getOSVersions(newDeviceIps);
+        if(newDeviceIps.size() > 0){
+            ipDraftRepository.save(IpDraftEntity.mapFromDeviceDTO(deviceDTO));
+        }
         newDeviceIps.forEach(newDeviceIp -> {
             DevicesEntity device = new DevicesEntity();
             device.setDeviceId(newDeviceIp);
@@ -102,8 +105,8 @@ public class DeviceServiceImpl implements DeviceService {
             device.setPassword(deviceDTO.getPassword());
             device.setOsVersion(osVersionsMap.get(device.getDeviceId()));
             device.setStatus(osVersionsMap.get(device.getDeviceId()).equals("inActive") ? "Not Reachable" : "Reachable");
-            if (isValidOS(device.getOsVersion())) newDevices.add(device);
-        });
+            newDevices.add(device);
+        }) ;
 
         newDevices.forEach(device -> {
             // Capturing alarms
@@ -220,6 +223,8 @@ public class DeviceServiceImpl implements DeviceService {
         int k = 0;
 
         for (int i = 0; i < interfaceEdgesResponseDTOList.size(); i++) {
+            SmoothDTO smoothDTO = new SmoothDTO(false, null, null);
+            interfaceEdgesResponseDTOList.get(i).setSmooth(smoothDTO);
             interfaceEdgesResponseDTOList.get(i).setArrows("from");
             for (int j = i + 1; j < interfaceEdgesResponseDTOList.size(); j++) {
                 if (interfaceEdgesResponseDTOList.get(i).getFrom().equals(interfaceEdgesResponseDTOList.get(j).getTo()) && interfaceEdgesResponseDTOList.get(i).getTo().equals(interfaceEdgesResponseDTOList.get(j).getFrom()) && interfaceEdgesResponseDTOList.get(i).getFromLinkName().equals(interfaceEdgesResponseDTOList.get(j).getToLinkName()) && interfaceEdgesResponseDTOList.get(i).getToLinkName().equals(interfaceEdgesResponseDTOList.get(j).getFromLinkName())) {
@@ -228,11 +233,11 @@ public class DeviceServiceImpl implements DeviceService {
                 }
                 if (interfaceEdgesResponseDTOList.get(i).getFrom().equals(interfaceEdgesResponseDTOList.get(j).getFrom()) && interfaceEdgesResponseDTOList.get(i).getTo().equals(interfaceEdgesResponseDTOList.get(j).getTo())) {
                     String roundness = k == 0 ? "0.1" : "0." + (k + 1);
-                    SmoothDTO smoothDTO = new SmoothDTO(true, "curvedCW", roundness);
+                    smoothDTO = new SmoothDTO(true, "curvedCW", roundness);
                     interfaceEdgesResponseDTOList.get(i).setSmooth(smoothDTO);
                     k++;
                 } else {
-                    SmoothDTO smoothDTO = new SmoothDTO(false, null, null);
+                    smoothDTO = new SmoothDTO(false, null, null);
                     interfaceEdgesResponseDTOList.get(i).setSmooth(smoothDTO);
                     interfaceEdgesResponseDTOList.get(j).setSmooth(smoothDTO);
                 }

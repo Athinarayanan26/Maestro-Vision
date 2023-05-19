@@ -59,7 +59,6 @@ public class OperationServiceImpl implements OperationService {
         if (response.contains("error")) {
             commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.XCONNECT_CONFIG_FAIL_DESC, AppUtils.XCONNECT_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId() + " " + operationRequestDTO.getConnectionName(), response, "400");
             statusCode = 400;
-
         } else {
             commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.XCONNECT_CONFIG_DESC, AppUtils.XCONNECT_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId(), response + " " + operationRequestDTO.getConnectionName(), "200");
             statusCode = 200;
