@@ -1209,7 +1209,7 @@ const DeviceManagentSetupFlow = (props) => {
   };
 
   return (
-    <Row  style={{
+    <Row style={{
       width: "85vw",
       height: nodes?.length > 0 ? "100vh" : "",
       paddingLeft: "50px",

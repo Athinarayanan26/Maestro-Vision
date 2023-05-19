@@ -42,7 +42,7 @@ function GoldstoneinterfaceCofig(props) {
         numchannel: '',
         channelspeed: '',
         isInterface: true,
-        autoNegotiate: ''
+        autoNegotiate: false
     });
 
     const [piurequestBody, setPiuRequestBody] = useState({
@@ -88,7 +88,7 @@ function GoldstoneinterfaceCofig(props) {
                 interfaceType: interfaceConfigDataSet?.interfaceType || "",
                 speed: interfaceConfigDataSet?.speed || "", 
                 alias: interfaceConfigDataSet?.alias || "",
-                autoNegotiate: interfaceConfigDataSet?.autoNegotiate || ""
+                autoNegotiate: interfaceConfigDataSet?.autoNegotiate || false
 
             }));
 
