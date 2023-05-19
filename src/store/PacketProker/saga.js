@@ -285,36 +285,37 @@ function* onGetPortChannel() {
     yield put(getPortchannelFail(error));
   }
 }
-function* onSetPortChannel({ payload: data }) {
+function* onSetPortChannel({ payload: {portid,portdata} }) {
   try {
-    const response = yield call(setPortchannelData, data);
+    const response = yield call(setPortchannelData, portid,portdata);
     yield put(setPortchannelSuccess(response));
-    toast.success("Map Config Added Successfully", { autoClose: 3000 });
+    toast.success("Portchannel created Successfully", { autoClose: 3000 });
   } catch (error) {
     yield put(setPortchannelFail(error));
-    toast.error("Map Config Added Failed", { autoClose: 3000 });
+    toast.error("Portchannel Creation Failed", { autoClose: 3000 });
   }
 }
 function* onPutPortChannel({ payload: data }) {
   try {
     const response = yield call(putPortchannelData, data);
     yield put(putPortchannelSuccess(response));
-    toast.success("Map Config Added Successfully", { autoClose: 3000 });
+    toast.success("Porchannel Updated Successfully", { autoClose: 3000 });
   } catch (error) {
     yield put(putPortchannelFail(error));
-    toast.error("Map Config Added Failed", { autoClose: 3000 });
+    toast.error("Porchannel Updation Failed", { autoClose: 3000 });
   }
 }
-function* onDeletePortChannel({ payload: data }) {
+function* onDeletePortChannel({ payload: portid }) {
   try {
-    const response = yield call(deletePortchannelData, data);
+    const response = yield call(deletePortchannelData, portid);
     yield put(deletePortchannelSuccess(response));
-    toast.success("Map Config Added Successfully", { autoClose: 3000 });
+    toast.success("PortChannel Deletion Successful", { autoClose: 3000 });
   } catch (error) {
     yield put(deletePortchannelFail(error));
-    toast.error("Map Config Added Failed", { autoClose: 3000 });
+    toast.error("PortChannel Deletion Failed", { autoClose: 3000 });
   }
 }
+
 export function* watchonGetPortChannel() {
   yield takeEvery(GET_PORTCHANNEL_DATA, onGetPortChannel);
 }

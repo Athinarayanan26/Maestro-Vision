@@ -455,14 +455,25 @@ export const putRuleData = (mapdata) =>
 export const deleteRuleData = (mid, rid) =>
   api.delete(url.DELETE_RULE_DATA + "/" + mid + "/rules/" + rid);
 // Portchannel
-export const getPortchannelData = () => api.get();
-export const setPortchannelData = (mapdata) =>
-  api.create(url.SET_MAP_CONFIG_DATA, mapdata);
-export const putPortchannelData = (mapdata) =>
-  api.put(url.SET_MAP_CONFIG_DATA, mapdata);
-export const deletePortchannelData = (mapdata) =>
-  api.delete(url.SET_MAP_CONFIG_DATA, mapdata);
+export const getPortchannelData = () => api.get(url.GET_PORTCHANNEL_DATA);
+export const setPortchannelData = (portid,portdata) =>
+  api.create(url.SET_PORTCHANNEL_DATA + "/" + portid, portdata);
+export const putPortchannelData = (portdata) =>
+  api.put(url.UPDATE_PORTCHANNEL_DATA, portdata);
+export const deletePortchannelData = (portid) => api.delete(url.DELETE_PORTCHANNEL_DATA + "/" + portid+"/all");
+export const deletePortchannelallmembers = (pid) =>
+  api.delete(url.DELETE_PORTCHANNEL_ALL_MEMBERS + "/" + pid + "all");
+
+
 // Interface counter
+// // Portchannel
+// export const getPortchannelData = () => api.get();
+// export const setPortchannelData = (mapdata) =>
+//   api.create(url.SET_MAP_CONFIG_DATA, mapdata);
+// export const putPortchannelData = (mapdata) =>
+//   api.put(url.SET_MAP_CONFIG_DATA, mapdata);
+// export const deletePortchannelData = (mapdata) =>
+//   api.delete(url.SET_MAP_CONFIG_DATA, mapdata);
 export const getInterfacecountData = () => api.get(url.GET_INTERFACE_COUNT);
 
 // DPBSTAT

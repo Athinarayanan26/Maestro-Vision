@@ -47,6 +47,10 @@ const UserManagement = (props) => {
   };
   const [modal_edit, setmodal_edit] = useState(false);
   const tog_edit = () => {
+    editUserData.userId = ""
+    editUserData.userName = ""
+    editUserData.email = ""
+    editUserData.phoneNumber = ""
     setmodal_edit(!modal_edit);
   };
   const [modal_delete, setmodal_delete] = useState(false);
@@ -233,7 +237,7 @@ const UserManagement = (props) => {
                       </Button>
                       <Button
                         className="btn btn-soft-danger"
-                      // onClick="deleteMultiple()"
+                        // onClick="deleteMultiple()"
                       >
                         <i className="ri-delete-bin-2-line"></i>
                       </Button>
@@ -270,7 +274,11 @@ const UserManagement = (props) => {
                           </div>
                         </th>
                         {headerConfig.map((column) => (
-                          <th className="sort" data-sort={column.key} key={column.key}>
+                          <th
+                            className="sort"
+                            data-sort={column.key}
+                            key={column.key}
+                          >
                             {column.label}
                           </th>
                         ))}
@@ -523,14 +531,9 @@ const UserManagement = (props) => {
         }}
         centered
       >
-        <ModalHeader
-          className="bg-light p-3"
-          toggle={() => {
-            tog_edit();
-          }}
-        >
-          {" "}
-          Edit User{" "}
+        <ModalHeader className="bg-light p-3" toggle={tog_edit}>
+          Edit User <br /> ID: {editUserData.userId} <br /> Username:{" "}
+          {editUserData.username}
         </ModalHeader>
         <form
           className="tablelist-form"
@@ -542,36 +545,6 @@ const UserManagement = (props) => {
           action="#"
         >
           <ModalBody>
-            <div className="mb-3" id="modal-id">
-              <label htmlFor="userId" className="form-label">
-                ID
-              </label>
-              <input
-                type="number"
-                id="userId"
-                name="userId"
-                readOnly
-                defaultValue={editUserData.userId}
-                onChange={userUpdateData.handleChange}
-                className="form-control"
-                placeholder="ID"
-              />
-            </div>
-            <div className="mb-3">
-              <label htmlFor="username" className="form-label">
-                User Name
-              </label>
-              <input
-                type="text"
-                id="username"
-                readOnly
-                name="username"
-                defaultValue={editUserData.username}
-                onChange={userUpdateData.handleChange}
-                className="form-control"
-                placeholder="Enter Name"
-              />
-            </div>
             <div className="mb-3">
               <label htmlFor="email" className="form-label">
                 Email
