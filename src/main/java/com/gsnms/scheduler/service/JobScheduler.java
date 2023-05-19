@@ -39,7 +39,7 @@ public class JobScheduler {
                         else if (device.getOsVersion().equalsIgnoreCase("ocnos"))
                             ocnosDeviceService.updateOcnosDevice(device);
                         else if (device.getOsVersion().equalsIgnoreCase("goldstone"))
-                        	goldstoneDeviceService.updateOcnosDevice(device);
+                        	goldstoneDeviceService.updateGoldstoneDevice(device);
                     }
                 });
             }

@@ -40,4 +40,7 @@ public class DevicesEntity {
     private Object piuResult;
     
     private Boolean isPIU;
+
+    private Object systemInfo;
+
 }

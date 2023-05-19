@@ -42,7 +42,7 @@ public class GoldstoneDeviceService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(OcnosDeviceService.class);
 
 	@Async
-	public void updateOcnosDevice(DevicesEntity device) {
+	public void updateGoldstoneDevice(DevicesEntity device) {
 		NetConfRequestDTO netConfInterfaceRequestDTO = createNetconfRequest(device, AppUtils.INTERFACE_CMDTEXT);
 		NetConfRequestDTO netConfLldpRequestDTO = createNetconfRequest(device, AppUtils.LLDP_CMDTEXT);
 		NetConfRequestDTO netConfPIURequestDTO = createNetconfRequest(device, AppUtils.PIU_CMDTEXT);
@@ -55,7 +55,7 @@ public class GoldstoneDeviceService {
 		JSONObject piuObj = org.json.XML.toJSONObject(piuStr);
 		List<PIUResponseDTO> piuResponseDTOList = new ArrayList<>();
 
-		if (piuObj.getJSONObject("modules").has("module")) {
+		if (piuObj.has("modules") && piuObj.getJSONObject("modules").has("module")) {
 			JSONArray modulesArray = new JSONArray();
 
 			Object modules = piuObj.getJSONObject("modules").get("module");
@@ -73,11 +73,11 @@ public class GoldstoneDeviceService {
 			}
 		}
 
-		if (interfaceObj.has("rpc-reply") && lldpObj.has("rpc-reply")) {
-			JSONArray interfaceList = interfaceObj.getJSONObject("rpc-reply").getJSONObject("data")
+		JSONArray interfaceList = new JSONArray(), lldpArray = new JSONArray();
+		if (interfaceObj.getJSONObject("rpc-reply").has("data"))
+			interfaceList = interfaceObj.getJSONObject("rpc-reply").getJSONObject("data")
 					.getJSONObject("interfaces").getJSONArray("interface");
-			JSONArray lldpArray = new JSONArray();
-
+		if(lldpObj.getJSONObject("rpc-reply").get("data") instanceof JSONObject && lldpObj.getJSONObject("rpc-reply").getJSONObject("data").has("lldp")) {
 			Object lldpInterfaces = lldpObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("lldp")
 					.getJSONObject("interfaces").get("interface");
 
@@ -87,6 +87,7 @@ public class GoldstoneDeviceService {
 				lldpArray.put(lldpInterfaces);
 			}
 
+		}
 			List<DeviceInterfaceDTO> deviceInterfaceDTOList = new ArrayList<>();
 
 			for (int i = 0; i < interfaceList.length(); i++) {
@@ -103,8 +104,8 @@ public class GoldstoneDeviceService {
 			deviceRepository.save(device);
 			LOGGER.info("Updated device: " + device.getDeviceId());
 
-			updateInterfaces(lldpArray, device);
-		}
+		//	if (!lldpArray.isEmpty())
+				updateInterfaces(lldpArray, device);
 	}
 
 	private NetConfRequestDTO createNetconfRequest(DevicesEntity device, String cmdText) {
