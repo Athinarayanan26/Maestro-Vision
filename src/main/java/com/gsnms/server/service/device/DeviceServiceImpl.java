@@ -306,10 +306,10 @@ public class DeviceServiceImpl implements DeviceService {
         Integer statusCode;
 
         if (response.contains("error")) {
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.INTERFACE_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId() + deviceIfRequestDTO.getName(), response, "400");
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.INTERFACE_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId() + " " + deviceIfRequestDTO.getName(), response, "400");
             statusCode = 400;
         } else {
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.INTERFACE_CONFIG_DESC, AppUtils.INTERFACE_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId() + deviceIfRequestDTO.getName(), response, "200");
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.INTERFACE_CONFIG_DESC, AppUtils.INTERFACE_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId() + " " + deviceIfRequestDTO.getName(), response, "200");
             statusCode = 200;
         }
         return ResponseEntity.ok(new BaseResponseDTO(osVersion.equalsIgnoreCase("ocnos") ? result : response, statusCode));
