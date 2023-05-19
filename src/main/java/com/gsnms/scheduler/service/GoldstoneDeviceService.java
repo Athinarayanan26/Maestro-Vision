@@ -72,7 +72,7 @@ public class GoldstoneDeviceService {
 			}
 
 		JSONArray interfaceList = new JSONArray(), lldpArray = new JSONArray();
-		if (interfaceObj.getJSONObject("rpc-reply").has("data"))
+		if (interfaceObj.has("rpc-reply") && interfaceObj.getJSONObject("rpc-reply").has("data"))
 			interfaceList = interfaceObj.getJSONObject("rpc-reply").getJSONObject("data")
 					.getJSONObject("interfaces").getJSONArray("interface");
 		if(lldpObj.getJSONObject("rpc-reply").get("data") instanceof JSONObject && lldpObj.getJSONObject("rpc-reply").getJSONObject("data").has("lldp")) {
@@ -209,7 +209,7 @@ public class GoldstoneDeviceService {
 
 					interfaceEntity.setFromLinkName(interfaces.getJSONObject(i).getString("name"));
 					interfaceEntity.setToLinkName(state.get("port-description").toString());
-					interfaceEntity.setDeviceId(state.get("management-address") instanceof JSONArray ? new JSONArray(state.get("management-address")).get(0).toString() : state.get("management-address").toString());
+					interfaceEntity.setDeviceId(state.get("management-address").toString().contains("['") ? state.get("management-address").toString().split("',")[0].replace("['", "") : state.get("management-address").toString());
 					interfaceEntity.setDirection("to");
 					interfaceEntity.setHostname(deviceId);
 					interfaceEntity.setStatus("Active");

@@ -39,17 +39,20 @@ public class PIUResponseDTO {
 		this.name = module.getString("name");
 		this.adminStatus = module.getJSONObject("state").getString("admin-status").equalsIgnoreCase("up") ? true
 				: false;
-		this.berPeriod = module.getJSONObject("network-interface").getJSONObject("state").get("ber-period").toString();
-		this.ch1Frequency = module.getJSONObject("network-interface").getJSONObject("state").get("ch1-freq").toString();
-		this.netifyLoopbackType = module.getJSONObject("network-interface").getJSONObject("state").get("loopback-type").toString();
-		this.modulationFormat = module.getJSONObject("network-interface").getJSONObject("state").get("modulation-format").toString();
-		this.outputPower = module.getJSONObject("network-interface").getJSONObject("state").get("output-power").toString();
-		this.prbsType = module.getJSONObject("network-interface").getJSONObject("state").get("prbs-type").toString();
-		this.pulseShaping = module.getJSONObject("network-interface").getJSONObject("state").get("pulse-shaping-tx").toString()
-				.equalsIgnoreCase("true") ? true : false;
-		this.txDisable = module.getJSONObject("network-interface").getJSONObject("state").get("tx-dis").toString().equalsIgnoreCase("true") ? true
-				: false;
-		this.txLaserFrequency = module.getJSONObject("network-interface").getJSONObject("state").get("tx-laser-freq").toString();
+		if (module.has("network-interface") && module.getJSONObject("network-interface").has("state")) {
+			JSONObject networkInterfaceStateObj = module.getJSONObject("network-interface").getJSONObject("state");
+			this.berPeriod = networkInterfaceStateObj.has("ber-period") ? networkInterfaceStateObj.get("ber-period").toString() : "";
+			this.ch1Frequency = networkInterfaceStateObj.has("ch1-freq") ? networkInterfaceStateObj.get("ch1-freq").toString() : "";
+			this.netifyLoopbackType = networkInterfaceStateObj.has("loopback-type") ?  networkInterfaceStateObj.get("loopback-type").toString() : "";
+			this.modulationFormat = networkInterfaceStateObj.has("modulation-format") ? networkInterfaceStateObj.get("modulation-format").toString() : "";
+			this.outputPower = networkInterfaceStateObj.has("output-power") ? networkInterfaceStateObj.get("output-power").toString() : "";
+			this.prbsType = networkInterfaceStateObj.has("prbs-type") ? networkInterfaceStateObj.get("prbs-type").toString() : "";
+			this.pulseShaping = networkInterfaceStateObj.has("pulse-shaping-tx") ? networkInterfaceStateObj.get("pulse-shaping-tx").toString()
+					.equalsIgnoreCase("true") ? true : false : false;
+			this.txDisable = networkInterfaceStateObj.has("tx-dis") ? networkInterfaceStateObj.get("tx-dis").toString().equalsIgnoreCase("true") ? true
+					: false : false;
+			this.txLaserFrequency = networkInterfaceStateObj.has("tx-laser-freq") ? networkInterfaceStateObj.get("tx-laser-freq").toString() : "";
+		}
 		this.hostIf = module.getJSONArray("host-interface").toList();
 	}
 
