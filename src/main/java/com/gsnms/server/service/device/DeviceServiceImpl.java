@@ -173,7 +173,8 @@ public class DeviceServiceImpl implements DeviceService {
         Set<com.gsnms.server.dto.InterfaceResponseDTO> interfaceResponseDTOList = new HashSet<>();
 
         interfaceList.forEach(interfaceNode -> {
-            interfaceResponseDTOList.add(new com.gsnms.server.dto.InterfaceResponseDTO(interfaceNode));
+            DevicesEntity devicesEntity = deviceRepository.findByDeviceId(interfaceNode.getDeviceId()).get();
+            interfaceResponseDTOList.add(new InterfaceResponseDTO(interfaceNode, devicesEntity));
         });
 
         return ResponseEntity.ok(new ArrayList<>(interfaceResponseDTOList));

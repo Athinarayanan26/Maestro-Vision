@@ -1,9 +1,13 @@
 package com.gsnms.server.dto;
 
+import com.gsnms.server.entity.DevicesEntity;
 import com.gsnms.server.entity.InterfacesEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.json.JSONObject;
+
+import java.util.Map;
 
 @Data
 @AllArgsConstructor
@@ -30,7 +34,14 @@ public class InterfaceResponseDTO {
 
     private String title;
 
-    public InterfaceResponseDTO(InterfacesEntity interfaceNode) {
+    public InterfaceResponseDTO(InterfacesEntity interfaceNode, DevicesEntity devicesEntity) {
+        Map<String, String> systemInfoDTO;
+        if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone")) {
+            systemInfoDTO = (Map<String, String>) devicesEntity.getSystemInfo();
+            this.title = "Device : " + interfaceNode.getIpAddress() + "\nOS : " + interfaceNode.getOsVersion() + "\nVendor: " + systemInfoDTO.get("vendor") + "\nMAC Address: " + systemInfoDTO.get("mac") + "\nModel: " + systemInfoDTO.get("platform-name");
+        } else {
+            this.title = "Device : " + interfaceNode.getIpAddress() + "\nOS : " + interfaceNode.getOsVersion();
+        }
         this.id = "nodes/" + interfaceNode.getDeviceId();
         this._key = interfaceNode.getDeviceId();
         this._id = "nodes/" + interfaceNode.getDeviceId();
@@ -39,6 +50,6 @@ public class InterfaceResponseDTO {
         this.label = interfaceNode.getIpAddress();
         this.size = 30;
         this.shape = "image";
-        this.title = "Device : " + interfaceNode.getIpAddress() + "\nOS : " + interfaceNode.getOsVersion();
     }
+
 }
