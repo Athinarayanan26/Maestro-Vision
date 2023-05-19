@@ -20,7 +20,11 @@ import {
     DELETE_USER_DATA_FAIL,
     DELETE_USER_DATA_SUCCESS_BY_ID,
     DELETE_USER_DATA_FAIL_BY_ID,
-    DELETE_USER_DATA_BY_ID
+    DELETE_USER_DATA_BY_ID,
+
+    CHANGE_PASSWORD,
+    CHANGE_PASSWORD_SUCCESS,
+    CHANGE_PASSWORD_FAIL,
 } from './actionType'
 
 // Get user
@@ -94,4 +98,18 @@ export const updateUserDataById = (userdata) => {
         payload: userdata
     })
 }
+
+//update user Password
+export const changePassword = (userdata) => ({
+    type: CHANGE_PASSWORD,
+    payload: userdata
+})
+export const changePasswordSuccess = (data) => ({
+    type: CHANGE_PASSWORD_SUCCESS,
+    payload: data
+})
+export const changePasswordFail = (error) => ({
+    type: CHANGE_PASSWORD_FAIL,
+    payload: error
+})
 

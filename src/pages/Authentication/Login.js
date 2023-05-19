@@ -169,13 +169,13 @@ const Login = (props) => {
 
                         <div className="mb-3">
                           <Label htmlFor="email" className="form-label">
-                            Email
+                            UserName
                           </Label>
                           <Input
                             name="email"
                             className="form-control"
-                            placeholder="Enter email"
-                            type="email"
+                            placeholder="Enter Username"
+                            type="text"
                             onChange={validation.handleChange}
                             onBlur={validation.handleBlur}
                             value={validation.values.email || ""}
@@ -196,9 +196,9 @@ const Login = (props) => {
 
                         <div className="mb-3">
                           <div className="float-end">
-                            <Link to="/forgot-password" className="text-muted">
+                            {/* <Link to="/forgot-password" className="text-muted">
                               Forgot password?
-                            </Link>
+                            </Link> */}
                           </div>
                           <Label
                             className="form-label"

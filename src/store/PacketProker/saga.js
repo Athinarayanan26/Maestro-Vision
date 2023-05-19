@@ -18,7 +18,9 @@ import {
   GET_PORTCHANNEL_DATA,
   SET_PORTCHANNEL_DATA,
   UPDATE_PORTCHANNEL_DATA,
-  DELETE_PORTCHANNEL_DATA,
+  DELETE_PORTCHANNEL,
+  DELETE_PORTCHANNEL_ALL_MEMBERS,
+  DELETE_PORTCHANNEL_PARTICULAR_MEMBERS,
   GET_INTERFACE_COUNT,
   GET_DPBSTAT,
    // Packet Broker Interfaces
@@ -76,6 +78,10 @@ import {
   putPortchannelFail,
   deletePortchannelSuccess,
   deletePortchannelFail,
+  deletePortchannelAllMembersSuccess,
+  deletePortchannelAllMembersFail,
+  deletePortchannelParticularMembersSuccess,
+  deletePortchannelParticularMembersFail,
   // Interfaces
   getInterfacecountSuccess,
   getInterfacecountFail,
@@ -102,6 +108,8 @@ import {
   setPortchannelData,
   putPortchannelData,
   deletePortchannelData,
+  deletePortchannelallmembers,
+  deletePortchannelParticularMembersData,
   getInterfacecountData,
   getDPBSTATData,
 } from "../../helpers/fakebackend_helper";
@@ -315,7 +323,26 @@ function* onDeletePortChannel({ payload: portid }) {
     toast.error("PortChannel Deletion Failed", { autoClose: 3000 });
   }
 }
-
+function* onDeleteAllPortChannelMembers({ payload: portid }) {
+  try {
+    const response = yield call(deletePortchannelallmembers, portid);
+    yield put(deletePortchannelAllMembersSuccess(response));
+    toast.success("All PortChannel Members Have Been Removed Successful", { autoClose: 3000 });
+  } catch (error) {
+    yield put(deletePortchannelAllMembersFail(error));
+    toast.error("Removing All PortChannel Members Have Been Failed", { autoClose: 3000 });
+  }
+}
+function* onDeleteParticularPortChannelMembers({ payload: { portid, ports } }) {
+  try {
+    const response = yield call(deletePortchannelParticularMembersData,portid,ports);
+    yield put(deletePortchannelParticularMembersSuccess(response));
+    toast.success("Removing ", { autoClose: 3000 });
+  } catch (error) {
+    yield put(deletePortchannelParticularMembersFail(error));
+    toast.error("Removing ", { autoClose: 3000 });
+  }
+}
 export function* watchonGetPortChannel() {
   yield takeEvery(GET_PORTCHANNEL_DATA, onGetPortChannel);
 }
@@ -326,9 +353,14 @@ export function* watchonPutPortChannel() {
   yield takeEvery(UPDATE_PORTCHANNEL_DATA, onPutPortChannel);
 }
 export function* watchonDeletePortChannel() {
-  yield takeEvery(DELETE_PORTCHANNEL_DATA, onDeletePortChannel);
+  yield takeEvery(DELETE_PORTCHANNEL, onDeletePortChannel);
 }
-
+export function* watchonDeleteAllPortchannelMembers() {
+  yield takeEvery(DELETE_PORTCHANNEL_ALL_MEMBERS, onDeleteAllPortChannelMembers);
+}
+export function* watchonDeleteParticularPortchannelMembers() {
+  yield takeEvery(DELETE_PORTCHANNEL_PARTICULAR_MEMBERS, onDeleteParticularPortChannelMembers);
+}
 // Interface counters
 function* onGetInterfaceCounter() {
   try {
@@ -377,7 +409,9 @@ function* getMapSaga() {
   yield all([fork(watchonGetPortChannel)]);
   yield all([fork(watchonSetPortChannel)]);
   yield all([fork(watchonPutPortChannel)]);
-  yield all([fork(watchonPutPortChannel)]);
+  yield all([fork(watchonDeletePortChannel)]);
+  yield all([fork(watchonDeleteAllPortchannelMembers)]);
+  yield all([fork(watchonDeleteParticularPortchannelMembers)]);
   // Interface counters
   yield all([fork(watchonGetInterfaceCounter)]);
   // DPBSTAT

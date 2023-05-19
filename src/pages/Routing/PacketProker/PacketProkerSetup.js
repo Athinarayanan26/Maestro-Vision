@@ -17,6 +17,8 @@ import {
   setPortchannelData,
   putPortchannelData,
   deletePortchannelData,
+  deletePortchannelAllMembersData,
+  deletePortchannelParticularMembersData,
   getPortchannelData,
 } from "../../../store/PacketProker/action";
 import ReactFlow, {
@@ -679,9 +681,10 @@ const DeviceManagentSetupFlow = (props) => {
         if (node.id === params.target) {
           sourceNode = node;
         }
+        console.log(sourceNode)
         if (node.id === params.source) {
           node.data.mappedPorts.to.push(
-            nodes.find((node) => node.id === params.target).data.childNodesName
+            nodes.find((node) => node.id === params.target).data.label
           );
           node.data.deviceId = sourceNode.data.deviceId;
           setPorts((current) => [...current, node]);
@@ -746,10 +749,10 @@ const DeviceManagentSetupFlow = (props) => {
   };
 
   const onConnectStart = useCallback((event, params) => {
-    console.log(
-      "🚀 ~ file: PacketProkerSetup.js:638 ~ onConnectStart ~ params:",
-      params
-    );
+    // console.log(
+    //   "🚀 ~ file: PacketProkerSetup.js:638 ~ onConnectStart ~ params:",
+    //   params
+    // );
     //console.log(event, params);
     //console.log(connectingNodeId.current);
     connectingNodeId.current = params.nodeId;
@@ -949,7 +952,7 @@ const DeviceManagentSetupFlow = (props) => {
     }
   };
 
-  const removeGroup = (port,groupname) => {
+  const removeGroup = async (port,groupname) => {
     //console.log(f);
     //console.log(xYPosistion);
     //console.log(connectedNodeId.current.id);
@@ -988,7 +991,8 @@ const DeviceManagentSetupFlow = (props) => {
       [setNodes]
     );
     console.log(groupname,port,"delete portchannel");
-    dispatch(deletePortchannelData(groupname));
+    await dispatch(deletePortchannelAllMembersData(groupname));
+      dispatch(deletePortchannelData(groupname));
     console.log("after delete")
     setPorts([]);
     setPortGroup(false);
@@ -1205,7 +1209,13 @@ const DeviceManagentSetupFlow = (props) => {
   };
 
   return (
-    <Row>
+    <Row  style={{
+      width: "85vw",
+      height: nodes?.length > 0 ? "100vh" : "",
+      paddingLeft: "50px",
+      paddingRight: "50px",
+      paddingTop: "30px",
+    }}>
       <div className="d-flex flex-column">
         <Devices
           showDeviceSelection={showDeviceSelection}

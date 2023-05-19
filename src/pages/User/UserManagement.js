@@ -63,16 +63,16 @@ const UserManagement = (props) => {
   };
   useEffect(() => { }, [dispatch]);
 
-  const userEdit = (userId) => {
-    dispatch(getUserDataById(parseInt(userId)));
+  const userEdit = async (userId) => {
+    await dispatch(getUserDataById(parseInt(userId)));
     dispatch(getUserData());
     setmodal_edit(!modal_edit);
   };
 
-  const deleteUser = (userId) => {
+  const deleteUser = async (userId) => {
     console.log(usersDataList);
-    dispatch(deleteUserData(parseInt(userId)));
-    dispatch(getUserData());
+    await dispatch(deleteUserData(parseInt(userId)));
+      dispatch(getUserData());
   };
   const userAddData = useFormik({
     // enableReinitialize : use this flag when initial values needs to be changed
@@ -84,11 +84,11 @@ const UserManagement = (props) => {
       password: "",
       phoneNumber: "",
     },
-    onSubmit: (values) => {
+    onSubmit: async (values) => {
       values.role = values.role.split();
-      dispatch(addUserData(values));
-      setmodal_list(false);
-      dispatch(getUserData());
+      await dispatch(addUserData(values));
+        dispatch(getUserData());
+        setmodal_list(false);
     },
   });
 
@@ -105,18 +105,19 @@ const UserManagement = (props) => {
   }));
 
   const userUpdateData = useFormik({
-    // enableReinitialize : use this flag when initial values needs to be changed
     enableReinitialize: true,
     initialValues: {
       username: editUserData !== undefined ? editUserData.username : "",
       userId: editUserData !== undefined ? editUserData.userId : null,
       email: editUserData !== undefined ? editUserData.email : "",
       phoneNumber: editUserData !== undefined ? editUserData.phoneNumber : "",
+      // password: "",
     },
-    onSubmit: (values) => {
+    onSubmit: async (values) => {
       console.log(values);
       setmodal_edit(!modal_edit);
-      dispatch(updateUserDataById(values));
+
+      await dispatch(updateUserDataById(values));
       dispatch(getUserData());
     },
   });
@@ -532,7 +533,7 @@ const UserManagement = (props) => {
         centered
       >
         <ModalHeader className="bg-light p-3" toggle={tog_edit}>
-          Edit User <br /> ID: {editUserData.userId} <br /> Username:{" "}
+          Edit User  <br /> Username:{" "}
           {editUserData.username}
         </ModalHeader>
         <form
@@ -575,6 +576,19 @@ const UserManagement = (props) => {
                 placeholder="Enter Phone no."
               />
             </div>
+            {/* <div className="mb-3">
+              <label htmlFor="password" className="form-label">
+                New Password
+              </label>
+              <input
+                type="text"
+                id="password"
+                className="form-control"
+                onChange={userUpdateData.handleChange}
+                onBlur={userUpdateData.handleBlur}
+                placeholder="Enter Password."
+              />
+            </div> */}
           </ModalBody>
           <ModalFooter>
             <div className="hstack gap-2 justify-content-end">

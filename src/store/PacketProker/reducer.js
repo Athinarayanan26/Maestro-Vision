@@ -58,6 +58,10 @@ import {
   //PUT
   UPDATE_PORTCHANNEL_DATA_SUCCESS,
   UPDATE_PORTCHANNEL_DATA_FAIL,
+  DELETE_PORTCHANNEL_ALL_MEMBERS_SUCCESS,
+  DELETE_PORTCHANNEL_ALL_MEMBERS_FAIL,
+  DELETE_PORTCHANNEL_PARTICULAR_MEMBERS_SUCCESS,
+  DELETE_PORTCHANNEL_PARTICULAR_MEMBERS_FAIL,
   //DELETE
   DELETE_PORTCHANNEL_DATA_SUCCESS,
   DELETE_PORTCHANNEL_DATA_FAIL,
@@ -71,6 +75,7 @@ import {
   //GET
   GET_DPBSTAT_SUCCESS,
   GET_DPBSTAT_FAIL,
+  
 } from "./actionTypes";
 
 const INIT_STATE = {
@@ -84,6 +89,8 @@ const INIT_STATE = {
   getPortchannel:[],
   deletePortchannel:[],
   updateportchannel:[],
+  deleteAllPortchannelMembers:[],
+  deleteParticularPortchannelMembers:[],
   error: {},
   coOrdinateDataSet: [],
 };
@@ -222,6 +229,27 @@ const PacketProker_reducer = (state = INIT_STATE, action) => {
         deletePortchannel: action.payload
       };
     case DELETE_PORTCHANNEL_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+      //delete portchannel all members 
+    case DELETE_PORTCHANNEL_ALL_MEMBERS_SUCCESS:
+      return {
+        ...state,
+        deleteAllPortchannelMembers: action.payload,
+      };
+    case DELETE_PORTCHANNEL_ALL_MEMBERS_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    case DELETE_PORTCHANNEL_PARTICULAR_MEMBERS_SUCCESS:
+      return {
+        ...state,
+        deleteParticularPortchannelMembers:action.payload,
+      }
+    case DELETE_PORTCHANNEL_PARTICULAR_MEMBERS_FAIL:
       return {
         ...state,
         error: action.payload,
