@@ -166,7 +166,7 @@ const Interface = (props) => {
                     }}
                   >
                     <div>
-                      {interfaces.operationStatus === "up" ? (
+                      {interfaces?.operation_status?.toLowerCase() === "up" ? (
                         <BsFillCaretUpSquareFill
                           className="fs-2"
                           style={{ color: "green" }}
