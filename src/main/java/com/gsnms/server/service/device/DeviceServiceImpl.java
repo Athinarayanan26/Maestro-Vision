@@ -107,7 +107,7 @@ public class DeviceServiceImpl implements DeviceService {
 
         newDevices.forEach(device -> {
             // Capturing alarms
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_ALARM_DESC, AppUtils.DEVICE_ALARM_TYPE, device.getDeviceId(), device.getStatus(), device.getStatus().equalsIgnoreCase("Reachable") ? "200" : "400");
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_ALARM_DESC, AppUtils.DEVICE_ALARM_TYPE, device.getDeviceId(), device.getStatus(), device.getStatus().equalsIgnoreCase("Reachable") ? "200" : "400", device.getStatus());
             if (device.getOsVersion().equalsIgnoreCase("goldstone")) {
                 NetConfRequestDTO netConfRequestDTO = createNetconfRequest(device, createChasisHardwareRequest());
                 String sysInfoStr = getConfiguration(netConfRequestDTO).toString();
