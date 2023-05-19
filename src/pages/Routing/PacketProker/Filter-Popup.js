@@ -187,11 +187,29 @@ export default function FilterPopup({
   };
 
   const onEditRules = (id, editid) => {
+    console.log("Edit", id, mapRuleData.mapId);
     //console.log(editid);
-    dispatch(getOneRuleData(id, editid));
+    dispatch(getOneRuleData(mapRuleData.mapId, id));
 
-    setIsEdit(true);
+    // setIsEdit(true);
   };
+
+  const ruleInfoEdit = useSelector(
+    (state) => state.PacketProker_reducer.getOneRule_red
+  );
+
+  // const populateRuleDataForEdit = () => {
+  //   setMapRuleData((ruleData) => ({
+  //     ...ruleData,
+  //     ruleInfoEdit,
+  //   }));
+  // };
+
+  useEffect(() => {
+    // populateRuleDataForEdit()
+  }, [ruleInfoEdit]); 
+
+  console.log(ruleInfoEdit);
 
   useEffect(() => {
     //console.log(ruleForm);
@@ -223,8 +241,7 @@ export default function FilterPopup({
                 <Form.Control
                   type="number"
                   placeholder="push-vlan"
-                  onChange={
-                    (event) =>
+                  onChange={(event) =>
                     onMapGeneralInput(event.target.value, "pushvlan")
                   }
                 />

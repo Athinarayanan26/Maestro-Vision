@@ -1095,7 +1095,9 @@ const DeviceManagentSetupFlow = (props) => {
     });
     setRuleData(e.mapId, e.ruleId);
     dispatch(setRuleData(parseInt(mapId), ruleId, ruleObj));
-    dispatch(getRuleData(mapId));
+    setTimeout(() => {
+      dispatch(getRuleData(mapId));
+    }, 2000);
   };
 
   const onEdgeUpdate = useCallback(
