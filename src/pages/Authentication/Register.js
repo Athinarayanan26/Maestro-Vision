@@ -29,10 +29,6 @@ const Register = () => {
         enableReinitialize: true,
 
         initialValues: {
-            // email: '',
-            // first_name: '',
-            // password: '',
-            // confirm_password: ''
             username:'',
             email:'',
             password:'',

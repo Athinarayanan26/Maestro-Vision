@@ -3,8 +3,8 @@ import 'react-toastify/dist/ReactToastify.css';
 import { ToastContainer, toast } from 'react-toastify';
 
 //Account Redux states
-import { ADD_USER_DATA, GET_USER_DATA, UPDATE_USER_DATA, DELETE_USER_DATA_BY_ID, GET_USER_DATA_BY_ID } from "./actionType";
-import { addUserSuccessful, addUserFail, getUserSuccess, getUserFail, deleteUserSuccess, deleteUserFail, updateUserFail, updateUserSuccess, getUserDataByIdFail, getUserDataByIdSuccess } from "./action";
+import { ADD_USER_DATA, GET_USER_DATA, UPDATE_USER_DATA, DELETE_USER_DATA_BY_ID, GET_USER_DATA_BY_ID, CHANGE_PASSWORD } from "./actionType";
+import { addUserSuccessful, addUserFail, getUserSuccess, getUserFail, deleteUserSuccess, deleteUserFail, updateUserFail, updateUserSuccess, getUserDataByIdFail, getUserDataByIdSuccess, changePasswordSuccess, changePasswordFail } from "./action";
 
 //Include Both Helper File with needed methods
 import {
@@ -13,7 +13,8 @@ import {
     getUserData,
     putUserData,
     deleteUserById,
-    getUserDataById
+    getUserDataById,
+    changePassword,
 } from "../../helpers/fakebackend_helper";
 
 // Is user register successfull then direct plot user in redux.
@@ -63,7 +64,6 @@ function* deleteUsersDataById({ payload: userId }) {
 
 function* onUpdateUser({ payload: userdata }) {
     console.log(userdata)
-
     try {
         console.log("saga file on update user func",userdata)
         const response = yield call(putUserData, userdata);
@@ -73,6 +73,16 @@ function* onUpdateUser({ payload: userdata }) {
     }
 }
 
+function* onChangePassword({payload: userdata }) {
+    console.log(userdata)
+    try {
+        console.log("saga file on update user func",userdata)
+        const response = yield call(changePassword, userdata);
+        yield put(changePasswordSuccess(response));
+    } catch (error) {
+        yield put(changePasswordFail(error));
+    }
+}
 
 export function* watchUser() {
     yield takeEvery(ADD_USER_DATA, AddUser);
@@ -93,11 +103,15 @@ export function* watchDeleteUserDataById() {
 export function* watchUpdateUser() {
     yield takeEvery(UPDATE_USER_DATA, onUpdateUser);
 }
+export function* watchchangepassword() {
+    yield takeEvery(CHANGE_PASSWORD, onChangePassword);
+}
 function* accountSaga() {
     yield all([fork(watchUser)]);
     yield all([fork(watchGetUser)]);
     yield all([fork(watchDeleteUserDataById)]);
     yield all([fork(watchUpdateUser)]);
     yield all([fork(watchGetuserbyid)]);
+    yield all([fork(watchchangepassword)]);
 }
 export default accountSaga;

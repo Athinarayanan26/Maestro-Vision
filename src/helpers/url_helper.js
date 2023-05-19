@@ -253,8 +253,11 @@ export const DELETE_RULE_DATA = "http://172.26.1.227:8090/maps";
 export const GET_PORTCHANNEL_DATA = "http://172.26.1.227:8090/channelgroup";
 export const SET_PORTCHANNEL_DATA = "http://172.26.1.227:8090/channelgroup";
 export const UPDATE_PORTCHANNEL_DATA = "http://172.26.1.227:8090/channelgroup";
-export const DELETE_PORTCHANNEL_DATA = "http://172.26.1.227:8090/channelgroup";
+export const DELETE_PORTCHANNEL = "http://172.26.1.227:8090/channelgroup";
+
 export const DELETE_PORTCHANNEL_ALL_MEMBERS =  "http://172.26.1.227:8090/channelgroup";
+export const DELETE_PORTCHANNEL_PARTICULAR_MEMBERS = "http://172.26.1.227:8090";
+
 // Interface counter
 export const GET_INTERFACE_COUNT = "http://172.26.1.129:8090/intfcounter";
 // DPBSTAT
@@ -287,7 +290,7 @@ export const SET_USER_DATA = "/api/auth/signup"; // localhost:8081/api/auth/sign
 export const PUT_USER_DATA = "/user";
 export const DELETE_USER_DATA = "/user"
 export const ADD_USER_DATA = "/api/auth/signup";
-
+export const CHANGE_PASSWORD = "/api/auth/signup";
 
 //Alarms
 

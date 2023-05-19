@@ -75,7 +75,13 @@ import {
   //DELETE
   DELETE_PORTCHANNEL_DATA_SUCCESS,
   DELETE_PORTCHANNEL_DATA_FAIL,
-  DELETE_PORTCHANNEL_DATA,
+  DELETE_PORTCHANNEL,
+  DELETE_PORTCHANNEL_ALL_MEMBERS,
+  DELETE_PORTCHANNEL_ALL_MEMBERS_SUCCESS,
+  DELETE_PORTCHANNEL_ALL_MEMBERS_FAIL,
+  DELETE_PORTCHANNEL_PARTICULAR_MEMBERS,
+  DELETE_PORTCHANNEL_PARTICULAR_MEMBERS_FAIL,
+  DELETE_PORTCHANNEL_PARTICULAR_MEMBERS_SUCCESS,
 
   // INTERFACE COUNTER
   //GET
@@ -348,7 +354,7 @@ export const putPortchannelData = (portdata) => ({
   type: UPDATE_PORTCHANNEL_DATA,
   payload: portdata,
 });
-//DELETE
+//DELETE PORTCHANNEL
 export const deletePortchannelSuccess = (data) => ({
   type: DELETE_PORTCHANNEL_DATA_SUCCESS,
   payload: data,
@@ -362,11 +368,50 @@ export const deletePortchannelFail = (error) => ({
 export const deletePortchannelData = (portid) => ({
   // console.log(portid);
   // return{
-  type: DELETE_PORTCHANNEL_DATA,
+  type: DELETE_PORTCHANNEL,
   payload: portid,
   // };
 });
 
+
+// DELETE ALL MEMBERS
+export const deletePortchannelAllMembersSuccess = (data) => ({
+  type: DELETE_PORTCHANNEL_ALL_MEMBERS_SUCCESS,
+  payload: data,
+});
+
+export const deletePortchannelAllMembersFail = (error) => ({
+  type: DELETE_PORTCHANNEL_ALL_MEMBERS_FAIL,
+  payload: error,
+});
+
+export const deletePortchannelAllMembersData = (portid) => ({
+  // console.log(portid);
+  // return{
+  type: DELETE_PORTCHANNEL_ALL_MEMBERS,
+  payload: portid,
+  // };
+});
+
+
+// DELETE PARTICULAR MEMBERS
+export const deletePortchannelParticularMembersSuccess = (data) => ({
+  type: DELETE_PORTCHANNEL_PARTICULAR_MEMBERS_SUCCESS,
+  payload: data,
+});
+
+export const deletePortchannelParticularMembersFail = (error) => ({
+  type: DELETE_PORTCHANNEL_PARTICULAR_MEMBERS_FAIL,
+  payload: error,
+});
+
+export const deletePortchannelParticularMembersData = (portid,ports) => ({
+  // console.log(portid);
+  // return{
+  type: DELETE_PORTCHANNEL_PARTICULAR_MEMBERS,
+  payload: portid,
+  // };
+});
 // INTERFACE COUNTER
 //Get
 export const getInterfacecountSuccess = (data) => ({
