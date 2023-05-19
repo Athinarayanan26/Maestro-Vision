@@ -188,12 +188,16 @@ const InventoryManagementList = () => {
                         <th className="sort" data-sort="os_version">
                           Model
                         </th>
+                        <th className="sort" data-sort="action">
+                          System Info
+                        </th>
                         <th className="sort" data-sort="os_version">
                           State
                         </th>
                         <th className="sort" data-sort="action">
                           Action
                         </th>
+                       
                       </tr>
                     </thead>
                     <tbody className="list form-check-all">
@@ -222,12 +226,13 @@ const InventoryManagementList = () => {
                               />
                             </div>
                           </th>
-                          <td>{item.deviceId}</td>
-                          <td>{item.osVersion}</td>
-                          <td>{item.osVersion}</td>
-                          <td>{item.osVersion}</td>
-                          <td>{item.osVersion}</td>
-                          <td>{item.status}</td>
+                          <td>{item?.deviceId}</td>
+                          <td>{item?.systemInfo?.vendor}</td>
+                          <td>{item?.osVersion}</td>
+                          <td>{item?.systemInfo?.mac}</td>
+                          <td>{item?.systemInfo?.['platform-name']}</td>
+                          <td>{item?.osVersion}</td>
+                          <td>{item?.status}</td>
                           <td>
                             <div className="d-flex gap-2">
                               <div className="edit">
