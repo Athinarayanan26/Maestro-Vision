@@ -45,7 +45,7 @@ public class DeviceController {
 
     @DeleteMapping
     public ResponseEntity<BaseResponseDTO> deleteDeviceByDeviceId(@RequestBody DeviceListRequestDTO deviceListRequestDTO) {
-        return deviceService.deleteUserById(deviceListRequestDTO);
+        return deviceService.deleteDeviceByDeviceId(deviceListRequestDTO);
     }
 
     @PostMapping("/interfaces")

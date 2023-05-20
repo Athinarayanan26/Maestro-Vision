@@ -199,9 +199,23 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public ResponseEntity<BaseResponseDTO> deleteUserById(DeviceListRequestDTO deviceListRequestDTO) {
+    public ResponseEntity<BaseResponseDTO> deleteDeviceByDeviceId(DeviceListRequestDTO deviceListRequestDTO) {
+        List<InterfacesEntity> interfacesEntityList = new ArrayList<>();
+        List<InterfaceEdgeEntity> interfaceEdgeEntityList = new ArrayList<>();
         List<DevicesEntity> devicesEntityList = deviceRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
         List<IpDraftEntity> ipDraftEntityList = ipDraftRepository.findByIpAddressIn(deviceListRequestDTO.getDeviceId());
+
+        for (int i = 0; i < deviceListRequestDTO.getDeviceId().size(); i++) {
+            interfacesEntityList = interfacesRepository.findByFromLinkNameOrToLinkName(deviceListRequestDTO.getDeviceId().get(i), deviceListRequestDTO.getDeviceId().get(i));
+            interfacesRepository.deleteAll(interfacesEntityList);
+        }
+
+        for (int i = 0; i < interfacesEntityList.size(); i++) {
+            interfaceEdgeEntityList = interfaceEdgeRepository.findByFromOrTo(interfacesEntityList.get(i), interfacesEntityList.get(i));
+            interfaceEdgeRepository.deleteAll(interfaceEdgeEntityList);
+        }
+
+
 
         if (!devicesEntityList.isEmpty()) {
             deviceRepository.deleteAll(devicesEntityList);

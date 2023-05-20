@@ -21,7 +21,7 @@ public interface DeviceService {
 
     ResponseEntity<Object> getInterfacesByDeviceId(String deviceId);
 
-    ResponseEntity<BaseResponseDTO> deleteUserById(DeviceListRequestDTO deviceListRequestDTO);
+    ResponseEntity<BaseResponseDTO> deleteDeviceByDeviceId(DeviceListRequestDTO deviceListRequestDTO);
 
     ResponseEntity<Object> getInterfaceByDeviceId(InterfaceListRequestDTO interfaceListRequestDTO);
 
