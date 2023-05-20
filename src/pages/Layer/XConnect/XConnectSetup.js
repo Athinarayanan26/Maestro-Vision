@@ -660,7 +660,7 @@ const DeviceManagentSetupFlow = (props) => {
   const onNodeDragStop = (event, node) => {
     setXyPosistion({ x: event.pageX, y: event.pageY });
     console.log(event, node);
-    if (node.position.x > 900) {
+    if (Object.keys(node).length > 0 && node?.position?.x > 900) {
       console.log("Entering");
       setNodes(
         (nds) => {
@@ -1076,6 +1076,11 @@ const DeviceManagentSetupFlow = (props) => {
     (state) => state.Interface_reducer.interfaceData
   );
 
+  const xConnectConfig = useSelector(
+    (state) => console.log(state.Interface_reducer)
+  );
+
+  console.log(xConnectConfig);
   console.log(interfaceDataSet);
 
   const interfaceCoOrdinateDataSet = useSelector(
