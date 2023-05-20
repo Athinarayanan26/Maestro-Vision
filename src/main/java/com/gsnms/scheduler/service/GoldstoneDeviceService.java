@@ -75,7 +75,7 @@ public class GoldstoneDeviceService {
 		if (interfaceObj.has("rpc-reply") && interfaceObj.getJSONObject("rpc-reply").has("data"))
 			interfaceList = interfaceObj.getJSONObject("rpc-reply").getJSONObject("data")
 					.getJSONObject("interfaces").getJSONArray("interface");
-		if(lldpObj.getJSONObject("rpc-reply").get("data") instanceof JSONObject && lldpObj.getJSONObject("rpc-reply").getJSONObject("data").has("lldp")) {
+		if(lldpObj.has("rpc-reply") && lldpObj.getJSONObject("rpc-reply").get("data") instanceof JSONObject && lldpObj.getJSONObject("rpc-reply").getJSONObject("data").has("lldp")) {
 			if (lldpObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("lldp")
 					.has("interfaces")) {
 				Object lldpInterfaces = lldpObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("lldp")
@@ -105,7 +105,7 @@ public class GoldstoneDeviceService {
 			deviceRepository.save(device);
 			LOGGER.info("Updated device: " + device.getDeviceId());
 
-		//	if (!lldpArray.isEmpty())
+			//if (!lldpArray.isEmpty())
 				updateInterfaces(lldpArray, device);
 	}
 
@@ -165,7 +165,7 @@ public class GoldstoneDeviceService {
 		InterfacesEntity interfaceFrom;
 		String deviceId = device.getDeviceId();
 
-		Optional<InterfacesEntity> interfacesOptional = interfacesRepository.findByDeviceId(deviceId);
+		Optional<InterfacesEntity> interfacesOptional = interfacesRepository.findByDeviceIdAndDirection(deviceId, "from");
 		interfaceFrom = interfacesOptional.orElseGet(InterfacesEntity::new);
 		interfaceFrom.setFromLinkName(deviceId);
 		interfaceFrom.setToLinkName(deviceId);
@@ -179,7 +179,7 @@ public class GoldstoneDeviceService {
 
 //        interfacesList.add(interfaceFrom);
 
-		List<InterfacesEntity> existingInterfaces = interfacesRepository.findByHostname(deviceId);
+		List<InterfacesEntity> existingInterfaces = interfacesRepository.findByHostnameAndDirection(deviceId, "to");
 
 		List<InterfaceEdgeEntity> existingInterfaceEdges = interfaceEdgeRepository
 				.findByFrom(interfaceFrom.getArangoId());
@@ -200,16 +200,17 @@ public class GoldstoneDeviceService {
 				JSONObject state = neighborsArray.getJSONObject(j).getJSONObject("state");
 
 				if (!state.isEmpty()) {
+					String managementAddress = state.get("management-address").toString().contains("['") ? state.get("management-address").toString().split("',")[0].replace("['", "") : state.get("management-address").toString();
 
 					Optional<InterfacesEntity> interfaceOptional = interfacesRepository
 							.findByFromLinkNameAndToLinkNameAndDeviceId(interfaces.getJSONObject(i).getString("name"),
 									state.get("port-description").toString(),
-									state.get("management-address").toString());
+									managementAddress);
 					interfaceEntity = interfaceOptional.orElseGet(InterfacesEntity::new);
 
 					interfaceEntity.setFromLinkName(interfaces.getJSONObject(i).getString("name"));
 					interfaceEntity.setToLinkName(state.get("port-description").toString());
-					interfaceEntity.setDeviceId(state.get("management-address").toString().contains("['") ? state.get("management-address").toString().split("',")[0].replace("['", "") : state.get("management-address").toString());
+					interfaceEntity.setDeviceId(managementAddress);
 					interfaceEntity.setDirection("to");
 					interfaceEntity.setHostname(deviceId);
 					interfaceEntity.setStatus("Active");
@@ -233,15 +234,12 @@ public class GoldstoneDeviceService {
 		if (!existingInterfaces.isEmpty() && !interfacesList.isEmpty()) {
 			// Set<Interfaces> interfacesSet = new HashSet<>(interfacesList);
 			existingInterfaces.removeAll(interfacesList);
-			if (existingInterfaces.size() > 0) {
 				existingInterfaces.forEach(existingInterface -> {
 					if (!existingInterface.getDirection().equalsIgnoreCase("from")) {
 						existingInterface.setStatus("InActive");
 						interfacesList.add(existingInterface);
 					}
 				});
-			}
-			if (existingInterfaceEdges.size() > 0) {
 				existingInterfaces.forEach(existingInterface -> {
 					existingInterfaceEdges.forEach(existingInterfaceEdge -> {
 						if (existingInterface.getArangoId().equals(existingInterfaceEdge.getTo().getArangoId())) {
@@ -250,7 +248,6 @@ public class GoldstoneDeviceService {
 						}
 					});
 				});
-			}
 		}
 		interfacesRepository.saveAll(interfacesList);
 		interfaceEdgeRepository.saveAll(interfaceEdgeList);

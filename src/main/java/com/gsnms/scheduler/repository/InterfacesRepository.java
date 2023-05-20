@@ -19,4 +19,6 @@ public interface InterfacesRepository extends ArangoRepository<InterfacesEntity,
 	List<InterfacesEntity> findByHostnameAndFromLinkName(String macAddress, String interfaceName);
 
 	Optional<InterfacesEntity> findByDeviceIdAndDirection(String macAddress, String direction);
+
+    List<InterfacesEntity> findByHostnameAndDirection(String deviceId, String to);
 }
