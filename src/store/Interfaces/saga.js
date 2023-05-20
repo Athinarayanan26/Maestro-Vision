@@ -8,11 +8,11 @@ import {
   GET_INTERFACE_CONFIG_DATA
 } from "./actionTypes";
 import {
-  getInterfaceDataSuccess, getInterfaceDataFail, updateInterfaceConfigDataSuccess, updateInterfaceConfigDataFail ,getInterfaceConfigDataFail,getInterfaceConfigDataSuccess
+  getInterfaceDataSuccess, getInterfaceDataFail, updateInterfaceConfigDataSuccess, updateInterfaceConfigDataFail, getInterfaceConfigDataFail, getInterfaceConfigDataSuccess
 } from "./action";
 
 
-import { getInterfacesData ,updateInteterfacesData, getInterfaceConfigData } from "../../helpers/fakebackend_helper";
+import { getInterfacesData, updateInteterfacesData, getInterfaceConfigData } from "../../helpers/fakebackend_helper";
 
 // INTERFACES LIST
 
@@ -35,14 +35,18 @@ function* updateInterfaceConfigData(interfaceConfigData) {
     console.log("UPDATEINTERFACEDATA", interfaceConfigData);
     const response = yield call(updateInteterfacesData, interfaceConfigData.payload);
     yield put(updateInterfaceConfigDataSuccess(response));
-    toast.success("Successfully applied interface configuration")
+    if (response.statusCode == 200)
+      toast.success("Successfully applied interface configuration");
+    else
+      toast.error('Failed to update interface config data', {
+        position: toast.POSITION.TOP_RIGHT
+      });
+
   } catch (error) {
     yield put(updateInterfaceConfigDataFail(error));
     toast.error('Failed to update interface config data', {
       position: toast.POSITION.TOP_RIGHT
     });
-
-
   }
 }
 

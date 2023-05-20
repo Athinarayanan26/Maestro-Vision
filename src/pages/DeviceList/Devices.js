@@ -64,7 +64,7 @@ export default function Devices({
             </Col>
           </div>
           <Col md={12}>
-            {(filteredDeviceList || []).map((item, key) => (
+            {(filteredDeviceList?.length > 0 ? filteredDeviceList : []).map((item, key) => (
               <Card
                 key={key}
                 onClick={(e) => chosenDeviceInfo(e, item)}
