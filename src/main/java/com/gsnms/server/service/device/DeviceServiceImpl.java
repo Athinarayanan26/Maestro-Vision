@@ -320,6 +320,15 @@ public class DeviceServiceImpl implements DeviceService {
             interfaceResult.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").put("interface", interfaceArray);
             devicesEntity.setInterfaceResult(interfaceResult.toString());
             deviceRepository.save(devicesEntity);
+        } else if (!deviceIfRequestDTO.getIsInterface() && response.contains("error") && osVersion.equalsIgnoreCase("goldstone")){
+            JSONArray piuResult = new JSONArray(devicesEntity.getPiuResult());
+            for (int i = 0; i < piuResult.length(); i++) {
+                if (piuResult.getJSONObject(i).get("name").equals(deviceIfRequestDTO.getName())) {
+                    piuResult.getJSONObject(i).put("adminStatus", deviceIfRequestDTO.getAdminStatus());
+                }
+                devicesEntity.setPiuResult(piuResult.toList());
+                deviceRepository.save(devicesEntity);
+            }
         }
 
         Integer statusCode;
