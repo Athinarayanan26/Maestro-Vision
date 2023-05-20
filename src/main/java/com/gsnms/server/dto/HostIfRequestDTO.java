@@ -13,6 +13,6 @@ public class HostIfRequestDTO {
 
     private String fecType;
 
-    private String loopBack;
+    private String loopbackType;
 
 }

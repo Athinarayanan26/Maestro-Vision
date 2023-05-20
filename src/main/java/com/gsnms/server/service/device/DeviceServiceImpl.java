@@ -215,8 +215,6 @@ public class DeviceServiceImpl implements DeviceService {
             interfaceEdgeRepository.deleteAll(interfaceEdgeEntityList);
         }
 
-
-
         if (!devicesEntityList.isEmpty()) {
             deviceRepository.deleteAll(devicesEntityList);
             ipDraftRepository.deleteAll(ipDraftEntityList);
@@ -239,7 +237,7 @@ public class DeviceServiceImpl implements DeviceService {
         for (int i = 0; i < interfaceEdgesResponseDTOList.size(); i++) {
             SmoothDTO smoothDTO = new SmoothDTO(false, null, null);
             interfaceEdgesResponseDTOList.get(i).setSmooth(smoothDTO);
-            interfaceEdgesResponseDTOList.get(i).setArrows("from");
+            interfaceEdgesResponseDTOList.get(i).setArrows("to");
             for (int j = i + 1; j < interfaceEdgesResponseDTOList.size(); j++) {
                 if (interfaceEdgesResponseDTOList.get(i).getFrom().equals(interfaceEdgesResponseDTOList.get(j).getTo()) && interfaceEdgesResponseDTOList.get(i).getTo().equals(interfaceEdgesResponseDTOList.get(j).getFrom()) && interfaceEdgesResponseDTOList.get(i).getFromLinkName().equals(interfaceEdgesResponseDTOList.get(j).getToLinkName()) && interfaceEdgesResponseDTOList.get(i).getToLinkName().equals(interfaceEdgesResponseDTOList.get(j).getFromLinkName())) {
                     interfaceEdgesResponseDTOList.get(i).setArrows("from, to");
@@ -302,6 +300,8 @@ public class DeviceServiceImpl implements DeviceService {
             netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
         }
 
+        System.out.print(netConfRequestDTO.getCommandText());
+
         String response = getConfiguration(osVersion.equalsIgnoreCase("ocnos") ? netConfCommitRequest : netConfRequestDTO).toString();
 
         if (deviceIfRequestDTO.getIsInterface() && response.contains("error") && osVersion.equalsIgnoreCase("goldstone")) {
@@ -349,49 +349,53 @@ public class DeviceServiceImpl implements DeviceService {
         if (deviceIfRequestDTO.getAdminStatus() != null) {
             configRequest += "<admin-status>" + (deviceIfRequestDTO.getAdminStatus() ? "up" : "down") + "</admin-status>\n </config>";
         }
-        if (deviceIfRequestDTO.getBerPeriod() != null) {
-            networkInterfaceRequest += "<network-interface>\n <name>0</name>\n <config>\n <name>0</name>\n <ber-period>\n" + deviceIfRequestDTO.getBerPeriod() + "</ber-period>\n";
-        }
-        if (deviceIfRequestDTO.getCh1Frequency() != null) {
-            networkInterfaceRequest += "<ch1-freq>\n" + deviceIfRequestDTO.getCh1Frequency() + "</ch1-freq>\n";
-        }
-        if (deviceIfRequestDTO.getNetifyLoopbackType() != null) {
-            networkInterfaceRequest += "<loopback-type>\n" + deviceIfRequestDTO.getNetifyLoopbackType() + "</loopback-type>\n";
-        }
-        if (deviceIfRequestDTO.getModulationFormat() != null) {
-            networkInterfaceRequest += "<modulation-format>\n" + deviceIfRequestDTO.getModulationFormat() + "</modulation-format>\n";
-        }
-        if (deviceIfRequestDTO.getOutputPower() != null) {
-            networkInterfaceRequest += "<output-power>\n" + deviceIfRequestDTO.getOutputPower() + "</output-power>\n";
-        }
-        if (deviceIfRequestDTO.getPrbsType() != null) {
-            networkInterfaceRequest += "<prbs-type>\n" + deviceIfRequestDTO.getPrbsType() + "</prbs-type>\n";
-        }
-        if (deviceIfRequestDTO.getPulseShaping() != null) {
-            networkInterfaceRequest += "<pulse-shaping-tx>\n" + deviceIfRequestDTO.getPulseShaping() + "</pulse-shaping-tx>\n";
-        }
-        if (deviceIfRequestDTO.getTxDisable() != null) {
-            networkInterfaceRequest += "<tx-dis>\n" + deviceIfRequestDTO.getTxDisable() + "</tx-dis>\n";
-        }
-        if (deviceIfRequestDTO.getTxLaserFrequency() != null) {
-            networkInterfaceRequest += "<tx-laser-freq>\n" + deviceIfRequestDTO.getTxLaserFrequency() + "</tx-laser-freq>\n </config>\n </network-interface>";
-        }
-        for (int i = 0; i < deviceIfRequestDTO.getHostIfRequestList().size(); i++) {
-            HostIfRequestDTO hostIfRequestDTO = deviceIfRequestDTO.getHostIfRequestList().get(i);
-            if (i == 0)
-                hostIfRequest = "<host-interface>\n <name>0</name>\n <config>";
-            if (hostIfRequestDTO.getSignalRate() != null) {
-                hostIfRequest += "<signal-rate>" + hostIfRequestDTO.getSignalRate() + "</signal-rate>";
-            }
-            if (hostIfRequestDTO.getFecType() != null) {
-                hostIfRequest += "<fec-type>" + hostIfRequestDTO.getFecType() + "</fec-type>";
-            }
-            if (hostIfRequestDTO.getLoopBack() != null) {
-                hostIfRequest += "<loopback-type>" + hostIfRequestDTO.getLoopBack() + "</loopback-type>";
-            }
-            if (i == deviceIfRequestDTO.getHostIfRequestList().size() - 1)
-                hostIfRequest += "</config>\n </host-interface>\n";
-        }
+//        networkInterfaceRequest += "<network-interface>\n <name>0</name>\n <config>\n <name>0</name>\n ";
+//        if (!deviceIfRequestDTO.getBerPeriod().isBlank()) {
+//            networkInterfaceRequest += "<ber-period>" + deviceIfRequestDTO.getBerPeriod() + "</ber-period>\n";
+//        }
+//        if (!deviceIfRequestDTO.getCh1Frequency().isBlank()) {
+//            networkInterfaceRequest += "<ch1-freq>" + deviceIfRequestDTO.getCh1Frequency() + "</ch1-freq>\n";
+//        }
+//        if (!deviceIfRequestDTO.getNetifyLoopbackType().isBlank()) {
+//            networkInterfaceRequest += "<loopback-type>" + deviceIfRequestDTO.getNetifyLoopbackType() + "</loopback-type>\n";
+//        }
+//        if (!deviceIfRequestDTO.getModulationFormat().isBlank()) {
+//            networkInterfaceRequest += "<modulation-format>" + deviceIfRequestDTO.getModulationFormat() + "</modulation-format>\n";
+//        }
+//        if (!deviceIfRequestDTO.getOutputPower().isBlank()) {
+//            networkInterfaceRequest += "<output-power>" + deviceIfRequestDTO.getOutputPower() + "</output-power>\n";
+//        }
+//        if (!deviceIfRequestDTO.getPrbsType().isBlank()) {
+//            networkInterfaceRequest += "<prbs-type>" + deviceIfRequestDTO.getPrbsType() + "</prbs-type>\n";
+//        }
+//        if (deviceIfRequestDTO.getPulseShaping() != null) {
+//            networkInterfaceRequest += "<pulse-shaping-tx>" + deviceIfRequestDTO.getPulseShaping() + "</pulse-shaping-tx>\n";
+//        }
+//        if (deviceIfRequestDTO.getTxDisable() != null) {
+//            networkInterfaceRequest += "<tx-dis>" + deviceIfRequestDTO.getTxDisable() + "</tx-dis>\n";
+//        }
+//        if (!deviceIfRequestDTO.getTxLaserFrequency().isBlank()) {
+//            networkInterfaceRequest += "<tx-laser-freq>" + deviceIfRequestDTO.getTxLaserFrequency() + "</tx-laser-freq>\n ";
+//        }
+//        networkInterfaceRequest += "</config>\n </network-interface>\n";
+//        for (int i = 0; i < deviceIfRequestDTO.getHostIfRequestList().size(); i++) {
+//            HostIfRequestDTO hostIfRequestDTO = deviceIfRequestDTO.getHostIfRequestList().get(i);
+//            if (i == 0)
+//                hostIfRequest = "<host-interface>\n <name>0</name>\n <config>\n";
+//            else
+//                hostIfRequest += "</config>\n </host-interface>\n <host-interface>\n <name>1</name>\n <config>\n ";
+//            if (hostIfRequestDTO.getSignalRate() != null) {
+//                hostIfRequest += "<signal-rate>" + hostIfRequestDTO.getSignalRate() + "</signal-rate>\n";
+//            }
+//            if (hostIfRequestDTO.getFecType() != null) {
+//                hostIfRequest += "<fec-type>" + hostIfRequestDTO.getFecType() + "</fec-type>\n";
+//            }
+//            if (hostIfRequestDTO.getLoopbackType() != null) {
+//                hostIfRequest += "<loopback-type>" + hostIfRequestDTO.getLoopbackType() + "</loopback-type>\n";
+//            }
+//            if (i == deviceIfRequestDTO.getHostIfRequestList().size() - 1)
+//                hostIfRequest += "</config>\n </host-interface>\n";
+//        }
 
         return AppUtils.EDIT_RPC_PREFIX + "<modules xmlns=\"http://goldstone.net/yang/transponder\">\n <module>\n " + nameRequest + configRequest + networkInterfaceRequest + hostIfRequest + "</module>\n  </modules>" + AppUtils.EDIT_RPC_SUFFIX;
     }
