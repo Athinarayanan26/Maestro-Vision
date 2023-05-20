@@ -63,14 +63,14 @@ export default function FilterPopup({
 
   if (rulesList != undefined) {
     Object.keys(rulesList).map((key) => {
-      //console.log(rulesList[key]);
+      console.log(rulesList[key]);
       mapidconfig = rulesList[key];
       var insertArr = [];
       Object.keys(rulesList[key]).map((keys) => {
         if (keys == "rule_id") {
-          //console.log(keys);
-          ///console.log(rulesList[keys]);
-          //console.log(rulesList[key][keys]);
+          console.log(keys);
+          console.log(rulesList[keys]);
+          console.log(rulesList[key][keys]);
           insertArr.push(rulesList[key][keys]);
         } else if (keys == "action") {
           insertArr.push(rulesList[key][keys]);
@@ -83,7 +83,7 @@ export default function FilterPopup({
     });
   }
 
-  //console.log(configFilter);
+  console.log(configFilter);
 
   const [selected, setSelected] = useState(true);
   const [statChecked, setStatChecked] = useState(true);
@@ -98,7 +98,6 @@ export default function FilterPopup({
     vlan: "",
     ethertype: "",
     ipdst: "",
-    ipsrc: "",
     srcipv6: "",
     smask: "",
     dstipv6: "",
@@ -110,6 +109,61 @@ export default function FilterPopup({
     stats: "disabled",
     //match_all: "disable",
   });
+
+  const BrokerUpdateRuleDataSet = useSelector(
+    (state) => state?.PacketProker_reducer?.getOneRule_red
+  );
+
+  console.log("%c⧭", "color: #00e600", BrokerUpdateRuleDataSet);
+
+  const [brokerRequestBody, setBrokerRequestBody] = useState({
+    counters: "",
+    map_id: "",
+    rule_id: "",
+    stats: "",
+    action: "",
+    srcmac: "",
+    destmac: "",
+    ethertype: "",
+    ipdst: "",
+    ipsrc: "",
+    srcipv6: "",
+    smask: "",
+    dstipv6: "",
+    dmask: "",
+    ttl: "",
+    src_l4port: "",
+    dst_l4port: "",
+    protocol: "",
+  });
+  console.log("brokerRequestBodyPPPPPPPPPP", brokerRequestBody);
+
+  useEffect(() => {
+    if (BrokerUpdateRuleDataSet && BrokerUpdateRuleDataSet?.rules?.length > 0) {
+      setBrokerRequestBody((prevState) => ({
+        ...prevState,
+        counters: BrokerUpdateRuleDataSet?.rules[0]?.counters,
+        map_id: BrokerUpdateRuleDataSet?.rules[0]?.map_id,
+        rule_id: BrokerUpdateRuleDataSet?.rules[0]?.rule_id,
+        stats: BrokerUpdateRuleDataSet?.rules[0]?.stats,
+        action: BrokerUpdateRuleDataSet?.rules[0]?.action,
+        srcmac: BrokerUpdateRuleDataSet?.rules[0]?.srcmac,
+        destmac: BrokerUpdateRuleDataSet?.rules[0]?.destmac,
+        ethertype: BrokerUpdateRuleDataSet?.rules[0]?.ethertype,
+        ipdst: BrokerUpdateRuleDataSet?.rules[0]?.ipdst,
+        ipsrc: BrokerUpdateRuleDataSet?.rules[0]?.ipsrc,
+        srcipv6: BrokerUpdateRuleDataSet?.rules[0]?.srcipv6,
+        smask: BrokerUpdateRuleDataSet?.rules[0]?.smask,
+        dstipv6: BrokerUpdateRuleDataSet?.rules[0]?.dstipv6,
+        dmask: BrokerUpdateRuleDataSet?.rules[0]?.dmask,
+        ttl: BrokerUpdateRuleDataSet?.rules[0]?.ttl,
+        src_l4port: BrokerUpdateRuleDataSet?.rules[0]?.src_l4port,
+        dst_l4port: BrokerUpdateRuleDataSet?.rules[0]?.dst_l4port,
+        protocol: BrokerUpdateRuleDataSet?.rules[0]?.protocol,
+      }));
+    }
+  }, [BrokerUpdateRuleDataSet]);
+
   const [editRuleForm, setEditRuleForm] = useState({
     update_ruleId:
       getOneRule_red.rules != undefined
@@ -123,7 +177,8 @@ export default function FilterPopup({
     update_vlan: "",
     update_ethertype: "",
     update_ipdst: "",
-    update_ipsrc: "",
+    update_ipsrc:
+      getOneRule_red.rules != undefined ? getOneRule_red.rules[0].ipsrc : "",
     update_srcipv6: "",
     update_smask: "",
     update_dstipv6: "",
@@ -191,12 +246,21 @@ export default function FilterPopup({
     //console.log(editid);
     dispatch(getOneRuleData(mapRuleData.mapId, id));
 
-    // setIsEdit(true);
+    setIsEdit(true);
   };
 
   const ruleInfoEdit = useSelector(
     (state) => state.PacketProker_reducer.getOneRule_red
   );
+
+  // const ruleInfoEdit = useSelector(
+  //   (state) => state?.PacketProker_reducer?.getOneRule_red
+  //   // setMapRuleData((ruleData) => ({
+  //   //   ...ruleData,
+  //   //   state.PacketProker_reducer.getOneRule_red[0]
+  //   // }))
+  //   // setMapRuleData(state.PacketProker_reducer.getOneRule_red.rules[0])
+  // );
 
   // const populateRuleDataForEdit = () => {
   //   setMapRuleData((ruleData) => ({
@@ -205,16 +269,23 @@ export default function FilterPopup({
   //   }));
   // };
 
-  useEffect(() => {
-    // populateRuleDataForEdit()
-  }, [ruleInfoEdit]); 
+  // useEffect(() => {
+  //   setMapRuleData((ruleData) =>
+  //     ({
+  //       ...ruleData,
+  //       ruleId: ruleInfoEdit.rules[0].rule_id,
+  //       ipsrc: ruleInfoEdit.rules[0].ipsrc,
+  //     })
+  //   );
+  // }, [ruleInfoEdit]);
 
-  console.log(ruleInfoEdit);
+  // console.log(ruleInfoEdit.rules[0]);
+  // console.log(ruleInfoEdit.rules[0].ipsrc);
 
-  useEffect(() => {
-    //console.log(ruleForm);
-    //dispatch(getRuleData(""))
-  }, [ruleForm]);
+  // useEffect(() => {
+  //   //console.log(ruleForm);
+  //   //dispatch(getRuleData(""))
+  // }, [ruleForm]);
 
   switch (key) {
     case "general":
@@ -318,6 +389,7 @@ export default function FilterPopup({
                         >
                           <Form.Control
                             type="text"
+                            // defaultValue={mapRuleData.rule_id}
                             onChange={(event) => {
                               setMapRuleData((ruleData) => ({
                                 ...ruleData,
@@ -522,6 +594,7 @@ export default function FilterPopup({
                                     type="input"
                                     id="ipsrc"
                                     disabled={isReadOnly}
+                                    // defaultValue={mapRuleData.ipsrc}
                                     onChange={(event) => {
                                       setMapRuleData((ruleData) => ({
                                         ...ruleData,
@@ -713,15 +786,15 @@ export default function FilterPopup({
                             >
                               <Form.Control
                                 type="text"
-                                readOnly="readOnly"
-                                name="update_ruleId"
-                                defaultValue={editRuleForm.update_ruleId}
+                                name="rule_id"
+                                readOnly
+                                Value={brokerRequestBody?.rule_id}
                                 placeholder="name@example.com"
                                 size="sm"
                               />
                             </FloatingLabel>
                           </Col>
-                          <Col md>
+                          {/* <Col md>
                             <div key="inline-radio" className="mb-3">
                               <span className="fw-bold">Match All : </span>
                               <Form.Check
@@ -761,7 +834,7 @@ export default function FilterPopup({
                                 }}
                               />
                             </div>
-                          </Col>
+                          </Col> */}
 
                           <Col>
                             <div key="inline-radio" className="mb-3">
@@ -771,31 +844,30 @@ export default function FilterPopup({
                                 label="Enable"
                                 type="radio"
                                 id="update_stats"
-                                name="update_stats"
-                                value="enable"
-                                checked={editRuleForm.update_stats === "enable"}
-                                onChange={(event) => {
-                                  onEditInput(
-                                    event.target.value,
-                                    "update_stats"
-                                  );
+                                name="stats"
+                                value="enabled"
+                                checked={brokerRequestBody?.stats === "enabled"}
+                                onChange={(e) => {
+                                  setBrokerRequestBody({
+                                    ...brokerRequestBody,
+                                    stats: e.target.value,
+                                  });
                                 }}
                               />
                               <Form.Check
                                 inline
                                 label="Disable"
                                 type="radio"
-                                name="update_stats"
-                                value="disable"
-                                id="update_stats"
+                                name="stats"
+                                value="disabled"
                                 checked={
-                                  editRuleForm.update_stats === "disable"
+                                  brokerRequestBody?.stats === "disabled"
                                 }
-                                onChange={(event) => {
-                                  onEditInput(
-                                    event.target.value,
-                                    "update_stats"
-                                  );
+                                onChange={(e) => {
+                                  setBrokerRequestBody({
+                                    ...brokerRequestBody,
+                                    stats: e.target.value,
+                                  });
                                 }}
                               />
                             </div>
@@ -809,31 +881,29 @@ export default function FilterPopup({
                                 label="Permit"
                                 type="radio"
                                 id="permit"
-                                name="update_action"
+                                name="action"
                                 value="permit"
-                                checked={
-                                  editRuleForm.update_action === "permit"
-                                }
-                                onChange={(event) => {
-                                  onEditInput(
-                                    event.target.value,
-                                    "update_action"
-                                  );
+                                checked={brokerRequestBody?.stats === "permit"}
+                                onChange={(e) => {
+                                  setBrokerRequestBody({
+                                    ...brokerRequestBody,
+                                    action: e.target.value,
+                                  });
                                 }}
                               />
                               <Form.Check
                                 inline
                                 label="Deny"
                                 type="radio"
-                                name="update_action"
+                                name="action"
                                 value="deny"
                                 id="deny"
-                                checked={editRuleForm.update_action === "deny"}
-                                onChange={(event) => {
-                                  onEditInput(
-                                    event.target.value,
-                                    "update_action"
-                                  );
+                                checked={brokerRequestBody?.stats === "deny"}
+                                onChange={(e) => {
+                                  setBrokerRequestBody({
+                                    ...brokerRequestBody,
+                                    stats: e.target.value,
+                                  });
                                 }}
                               />
                             </div>
@@ -851,45 +921,48 @@ export default function FilterPopup({
                                 <td>
                                   <Form.Label>SMAC</Form.Label>
                                   <Form.Control
-                                    name="update_srcmac"
+                                    name="srcmac"
                                     type="input"
                                     id="srcmac"
-                                    disabled={isReadOnly}
-                                    onChange={(event) => {
-                                      onEditInput(
-                                        event.target.value,
-                                        "update_srcmac"
-                                      );
+                                    // disabled={isReadOnly}
+                                    value={brokerRequestBody?.srcmac}
+                                    onChange={(e) => {
+                                      setBrokerRequestBody({
+                                        ...brokerRequestBody,
+                                        srcmac: e.target.value,
+                                      });
                                     }}
                                   />
                                 </td>
                                 <td>
                                   <Form.Label>DMAC</Form.Label>
                                   <Form.Control
-                                    name="update_destmac"
+                                    name="destmac"
                                     type="input"
                                     id="destmac"
-                                    disabled={isReadOnly}
-                                    onChange={(event) => {
-                                      onEditInput(
-                                        event.target.value,
-                                        "update_destmac"
-                                      );
+                                    // disabled={isReadOnly}
+                                    value={brokerRequestBody?.destmac}
+                                    onChange={(e) => {
+                                      setBrokerRequestBody({
+                                        ...brokerRequestBody,
+                                        destmac: e.target.value,
+                                      });
                                     }}
                                   />
                                 </td>
                                 <td>
                                   <Form.Label>Ether Type</Form.Label>
                                   <Form.Control
-                                    name="update_ethertype"
+                                    name="ethertype"
                                     type="input"
                                     id="ethertype"
-                                    disabled={isReadOnly}
-                                    onChange={(event) => {
-                                      onEditInput(
-                                        event.target.value,
-                                        "update_ethertype"
-                                      );
+                                    // disabled={isReadOnly}
+                                    value={brokerRequestBody?.ethertype}
+                                    onChange={(e) => {
+                                      setBrokerRequestBody({
+                                        ...brokerRequestBody,
+                                        ethertype: e.target.value,
+                                      });
                                     }}
                                   />
                                 </td>
@@ -901,60 +974,62 @@ export default function FilterPopup({
                                     <td>
                                       <Form.Label>DIP</Form.Label>
                                       <Form.Control
-                                        name="update_ipdst"
+                                        name="ipdst"
                                         type="input"
                                         id="ipdst"
-                                        disabled={isReadOnly}
-                                        onChange={(event) => {
-                                          onEditInput(
-                                            event.target.value,
-                                            "update_ipdst"
-                                          );
+                                        value={brokerRequestBody.ipdst || ""}
+                                        onChange={(e) => {
+                                          setBrokerRequestBody({
+                                            ...brokerRequestBody,
+                                            ipdst: e.target.value,
+                                          });
                                         }}
                                       />
                                     </td>
                                     <td>
                                       <Form.Label>SIP</Form.Label>
                                       <Form.Control
-                                        name="update_ipsrc"
+                                        name="ipsrc"
                                         type="input"
                                         id="ipsrc"
-                                        disabled={isReadOnly}
-                                        onChange={(event) => {
-                                          onEditInput(
-                                            event.target.value,
-                                            "update_ipsrc"
-                                          );
+                                        value={brokerRequestBody?.ipsrc}
+                                        onChange={(e) => {
+                                          setBrokerRequestBody({
+                                            ...brokerRequestBody,
+                                            ipsrc: e.target.value,
+                                          });
                                         }}
                                       />
                                     </td>
                                     <td>
                                       <Form.Label>SIP V6</Form.Label>
                                       <Form.Control
-                                        name="update_srcipv6"
+                                        name="srcipv6"
                                         type="input"
                                         id="srcipv6"
-                                        disabled={isReadOnly}
-                                        onChange={(event) => {
-                                          onEditInput(
-                                            event.target.value,
-                                            "update_srcipv6"
-                                          );
+                                        // disabled={isReadOnly}
+                                        value={brokerRequestBody?.srcipv6}
+                                        onChange={(e) => {
+                                          setBrokerRequestBody({
+                                            ...brokerRequestBody,
+                                            srcipv6: e.target.value,
+                                          });
                                         }}
                                       />
                                     </td>
                                     <td>
                                       <Form.Label>SMASK </Form.Label>
                                       <Form.Control
-                                        name="update_smask"
+                                        name="smask"
                                         type="input"
                                         id="smask"
-                                        disabled={isReadOnly}
-                                        onChange={(event) => {
-                                          onEditInput(
-                                            event.target.value,
-                                            "update_smask"
-                                          );
+                                        // disabled={isReadOnly}
+                                        value={brokerRequestBody?.smask}
+                                        onChange={(e) => {
+                                          setBrokerRequestBody({
+                                            ...brokerRequestBody,
+                                            smask: e.target.value,
+                                          });
                                         }}
                                       />
                                     </td>
@@ -964,45 +1039,48 @@ export default function FilterPopup({
                                     <td>
                                       <Form.Label>DIP V6</Form.Label>
                                       <Form.Control
-                                        name="update_dstipv6"
+                                        name="dstipv6"
                                         type="input"
                                         id="dstipv6"
-                                        disabled={isReadOnly}
-                                        onChange={(event) => {
-                                          onEditInput(
-                                            event.target.value,
-                                            "update_dstipv6"
-                                          );
+                                        // disabled={isReadOnly}
+                                        value={brokerRequestBody?.dstipv6}
+                                        onChange={(e) => {
+                                          setBrokerRequestBody({
+                                            ...brokerRequestBody,
+                                            dstipv6: e.target.value,
+                                          });
                                         }}
                                       />
                                     </td>
                                     <td>
                                       <Form.Label>DMASK</Form.Label>
                                       <Form.Control
-                                        name="update_dmask"
+                                        name="dmask"
                                         type="input"
                                         id="dmask"
-                                        disabled={isReadOnly}
-                                        onChange={(event) => {
-                                          onEditInput(
-                                            event.target.value,
-                                            "update_dmask"
-                                          );
+                                        // disabled={isReadOnly}
+                                        value={brokerRequestBody?.dmask}
+                                        onChange={(e) => {
+                                          setBrokerRequestBody({
+                                            ...brokerRequestBody,
+                                            dmask: e.target.value,
+                                          });
                                         }}
                                       />
                                     </td>
                                     <td>
                                       <Form.Label>TTL</Form.Label>
                                       <Form.Control
-                                        name="update_ttl"
+                                        name="ttl"
                                         type="input"
                                         id="ttl"
-                                        disabled={isReadOnly}
-                                        onChange={(event) => {
-                                          onEditInput(
-                                            event.target.value,
-                                            "update_ttl"
-                                          );
+                                        // disabled={isReadOnly}
+                                        value={brokerRequestBody?.ttl}
+                                        onChange={(e) => {
+                                          setBrokerRequestBody({
+                                            ...brokerRequestBody,
+                                            ttl: e.target.value,
+                                          });
                                         }}
                                       />
                                     </td>
@@ -1014,45 +1092,48 @@ export default function FilterPopup({
                                 <td>
                                   <Form.Label>S Port</Form.Label>
                                   <Form.Control
-                                    name="update_src_l4port"
+                                    name="src_l4port"
                                     type="input"
                                     id="src_l4port"
-                                    disabled={isReadOnly}
-                                    onChange={(event) => {
-                                      onEditInput(
-                                        event.target.value,
-                                        "update_src_l4port"
-                                      );
+                                    // disabled={isReadOnly}
+                                    value={brokerRequestBody?.src_l4port}
+                                    onChange={(e) => {
+                                      setBrokerRequestBody({
+                                        ...brokerRequestBody,
+                                        src_l4port: e.target.value,
+                                      });
                                     }}
                                   />
                                 </td>
                                 <td>
                                   <Form.Label>D Port</Form.Label>
                                   <Form.Control
-                                    name="update_dst_l4port"
+                                    name="dst_l4port"
                                     type="input"
                                     id="dst_l4port"
-                                    disabled={isReadOnly}
-                                    onChange={(event) => {
-                                      onEditInput(
-                                        event.target.value,
-                                        "update_dst_l4port"
-                                      );
+                                    // disabled={isReadOnly}
+                                    value={brokerRequestBody?.dst_l4port}
+                                    onChange={(e) => {
+                                      setBrokerRequestBody({
+                                        ...brokerRequestBody,
+                                        dst_l4port: e.target.value,
+                                      });
                                     }}
                                   />
                                 </td>
                                 <td>
                                   <Form.Label>Protocol</Form.Label>
                                   <Form.Control
-                                    name="update_protocol"
+                                    name="protocol"
                                     type="input"
                                     id="protocol"
-                                    disabled={isReadOnly}
-                                    onChange={(event) => {
-                                      onEditInput(
-                                        event.target.value,
-                                        "update_protocol"
-                                      );
+                                    // disabled={isReadOnly}
+                                    value={brokerRequestBody?.protocol}
+                                    onChange={(e) => {
+                                      setBrokerRequestBody({
+                                        ...brokerRequestBody,
+                                        protocol: e.target.value,
+                                      });
                                     }}
                                   />
                                 </td>

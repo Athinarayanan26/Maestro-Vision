@@ -1,10 +1,13 @@
 import {
   GET_DEVICES_DATA_SUCCESS,
-  GET_DEVICES_DATA_FAIL
+  GET_DEVICES_DATA_FAIL,
+  DELETE_DEVICES_DATA_SUCCESS,
+  DELETE_DEVICES_DATA_FAIL
 } from "./actionTypes";
 
 const INIT_STATE = {
   getDevicesData: [],
+  deleteDevicesData: [],
 };
 
 const DevicesListData = (state = INIT_STATE, action) => {
@@ -22,6 +25,20 @@ const DevicesListData = (state = INIT_STATE, action) => {
       return {
         ...state,
         getDevicesData: action.payload,
+      };
+
+      // DELETE devices data
+      case DELETE_DEVICES_DATA_SUCCESS:
+      console.log("success", action.payload)
+      return {
+        ...state,
+        deleteDevicesData: action.payload,
+      };
+
+    case DELETE_DEVICES_DATA_FAIL:
+      return {
+        ...state,
+        deleteDevicesData: action.payload,
       };
     
     default:

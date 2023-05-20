@@ -765,7 +765,4 @@ function GoldstoneinterfaceCofig(props) {
 
 }
 
-
-
-
 export default GoldstoneinterfaceCofig;

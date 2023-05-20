@@ -791,6 +791,7 @@ const DeviceManagentSetupFlow = (props) => {
       node.data.mappedPorts.from.length > 0 &&
       node.data.mappedPorts.to.length > 0
     ) {
+      console.log("push-vlan", node.data.pushVlan, node);
       setMapGeneralData({ mapId: node.id.split("f")[1] });
       setMapRuleData({ mapId: node.id.split("f")[1] });
       setShowModal(true);
@@ -1069,20 +1070,30 @@ const DeviceManagentSetupFlow = (props) => {
   const configuringMap = (e) => {
     console.log(e);
     console.log(connectingNodeId.current);
-    nodes.map((node) => {
-      if (node.id.includes(connectingNodeId.current)) {
-        //console.log(e.id)
-        //console.log(e.pushvlan)
-        node.data.mapId = e.mapId;
-        node.data.pushVlan = e.pushvlan;
-        dispatch(
-          setMapData(e.mapId, {
-            from: node.data.mappedPorts.from[0],
-            to: node.data.mappedPorts.to[0],
-            "push-vlan": e.pushvlan,
-          })
-        );
-      }
+    setNodes((nodes) => {
+      nodes.map((node) => {
+        if (node.id === connectingNodeId.current) {
+          //console.log(e.id)
+          //console.log(e.pushvlan)
+          node.data.mapId = e.mapId;
+          node.data.pushVlan = e.pushvlan;
+          console.log(node);
+          // dispatch(
+          //   setMapData(e.mapId, {
+          //     from: node.data.mappedPorts.from[0],
+          //     to: node.data.mappedPorts.to[0],
+          //     "push-vlan": e.pushvlan,
+          //   })
+          // );
+          let formData = {
+            deviceId: node.data.deviceId,
+            nodes: nodes,
+            links: edges,
+          };
+          console.log(formData);
+          dispatch(setInterfacesData(formData));
+        }
+      });
     });
   };
 
@@ -1111,11 +1122,12 @@ const DeviceManagentSetupFlow = (props) => {
         delete ruleObj[key];
       }
     });
-    setRuleData(e.mapId, e.ruleId);
-    dispatch(setRuleData(parseInt(mapId), ruleId, ruleObj));
-    setTimeout(() => {
-      dispatch(getRuleData(mapId));
-    }, 2000);
+    console.log(parseInt(mapId), ruleId, ruleObj);
+    // setRuleData(e.mapId, e.ruleId);
+    // dispatch(setRuleData(parseInt(mapId), ruleId, ruleObj));
+    // setTimeout(() => {
+    //   dispatch(getRuleData(mapId));
+    // }, 2000);
   };
 
   const onEdgeUpdate = useCallback(
@@ -1209,13 +1221,15 @@ const DeviceManagentSetupFlow = (props) => {
   };
 
   return (
-    <Row style={{
-      width: "85vw",
-      height: nodes?.length > 0 ? "100vh" : "",
-      paddingLeft: "50px",
-      paddingRight: "50px",
-      paddingTop: "30px",
-    }}>
+    <Row
+      style={{
+        width: "85vw",
+        height: nodes?.length > 0 ? "100vh" : "",
+        paddingLeft: "50px",
+        paddingRight: "50px",
+        paddingTop: "30px",
+      }}
+    >
       <div className="d-flex flex-column">
         <Devices
           showDeviceSelection={showDeviceSelection}
@@ -1242,7 +1256,7 @@ const DeviceManagentSetupFlow = (props) => {
         groupOperation={groupOperation}
         setgroupOperation={setgroupOperation}
       />
-      {Object.keys(deviceInfo).length > 0 && !showDeviceSelection ? (
+      {Object.keys(deviceInfo)?.length > 0 && !showDeviceSelection ? (
         <>
           <div className="d-flex justify-content-end">
             <Button
@@ -1256,8 +1270,8 @@ const DeviceManagentSetupFlow = (props) => {
               Choose Device
             </Button>
           </div>
-          <p>{initNodes.length > 0}</p>
-          {nodes.length > 0 ? (
+          {/* <p>{initNodes.length > 0}</p> */}
+          {nodes?.length > 0 ? (
             <ReactFlowProvider style={{ padding: "20px" }}>
               <ReactFlow
                 nodes={nodes}

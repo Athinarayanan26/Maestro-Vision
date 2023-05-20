@@ -27,12 +27,16 @@ import { Link } from "react-router-dom";
 import List from "list.js";
 //Import Flatepicker
 import Flatpickr from "react-flatpickr";
+//redux
+import { useSelector, useDispatch } from "react-redux";
 
+import { deleteDevicesData, getDevicesData } from "../../store/DevicesList/action";
 const InventoryManagementList = () => {
   const [modal_list, setmodal_list] = useState(false);
   const [deviceType, setDeviceType] = useState("S");
   const [deviceList, setDeviceList] = useState([]);
   const [checkedDevices, setCheckedDevices] = useState([]);
+  const dispatch = useDispatch();
 
   const tog_list = () => {
     setmodal_list(!modal_list);
@@ -114,6 +118,18 @@ const InventoryManagementList = () => {
     console.log(checkedDevices);
   };
 
+  const deleteDevices = async (deviceId) => {
+    await dispatch(deleteDevicesData(deviceId));
+    dispatch(getDevicesData());
+  };
+
+  const filteredDevicesList = useSelector(
+    (state) => state.DevicesListData.getDevicesData
+  );
+
+  useEffect(() => {
+    setDeviceList(filteredDevicesList)
+  }, [filteredDevicesList])
   return (
     <React.Fragment>
       <Row>
@@ -203,7 +219,7 @@ const InventoryManagementList = () => {
                       </tr>
                     </thead>
                     <tbody className="list form-check-all">
-                      {deviceList.map((item, index) => (
+                      {deviceList?.map((item, index) => (
                         <tr key={index}>
                           <th scope="row">
                             <div className="form-check">
@@ -251,6 +267,7 @@ const InventoryManagementList = () => {
                                   className="btn btn-sm btn-danger remove-item-btn"
                                   data-bs-toggle="modal"
                                   data-bs-target="#deleteRecordModal"
+                                  onClick={() => deleteDevices(item.deviceId)}
                                 >
                                   Remove
                                 </button>

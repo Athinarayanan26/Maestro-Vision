@@ -269,6 +269,7 @@ export const GET_EDGES_DATA = "http://localhost:8081/device/links";
 
 // Devices List
 export const GET_DEVICES_DATA = "http://localhost:8081/device"
+export const DELETE_DEVICES_DATA = "http://localhost:8081/device"
 // Interfaces List
 export const GET_INTERFACES_DATA = "http://localhost:8081/device/id"
 export const UPDATE_INTERFACES_DATA = `${ENVIRONMENT_URL}/device/interfaces/update`;

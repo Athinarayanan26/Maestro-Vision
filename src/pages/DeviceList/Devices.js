@@ -28,7 +28,7 @@ export default function Devices({
   useEffect(() => {
     if (filterDevice != "none")
       setFilterDeviceList(
-        deviceList.filter((device) => device.osVersion === filterDevice)
+        deviceList?.filter((device) => device.osVersion === filterDevice)
       );
     else setFilterDeviceList(deviceList);
   }, [deviceList]);
@@ -38,7 +38,7 @@ export default function Devices({
       setFilterDeviceList(deviceList);
     } else {
       setFilterDeviceList(
-        deviceList.filter((device) => device.deviceId.includes(val))
+        deviceList?.filter((device) => device.deviceId.includes(val))
       );
     }
   };
