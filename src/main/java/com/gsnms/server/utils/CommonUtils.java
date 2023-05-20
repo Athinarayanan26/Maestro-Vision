@@ -102,7 +102,7 @@ public class CommonUtils {
                         return "sonic";
                     else if (mibResponseDTO.getValue().contains("OcNOS"))
                         return "ocnos";
-                    else if (mibResponseDTO.getValue().contains("Goldstone"))
+                    else if (mibResponseDTO.getValue().contains("Goldstone") || mibResponseDTO.getValue().contains("OpenNetworkLinux"))
                         return "goldstone";
                 } else {
                     LOGGER.error("Error: Request Failed");
