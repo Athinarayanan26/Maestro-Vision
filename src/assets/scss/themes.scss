@@ -243,20 +243,21 @@ input:-webkit-autofill:active {
   color: #299cdb !important;
 }
 
-
 .interfaces-list {
-  cursor: pointer;
+  cursor: grab;
   background: white;
-  border: 2px solid #fffefe;
+  border: 1px solid #fffefe;
   border-radius: 0;
   display: inline-flex;
   margin-right: 1%;
   margin-bottom: 1%;
   padding: 7px 14px;
-  box-shadow: 10px 10px 10px rgba(206, 199, 199, 0.2);
+  box-shadow: 1px 1px 1px #405189;
+  transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
 }
 
 .interfaces-list:hover {
-  background: #f1f1f1;
+  background: #ffffff;
+  transform: translate(2px, 2px);
+  box-shadow: 7px 7px 5px #405189;
 }
-

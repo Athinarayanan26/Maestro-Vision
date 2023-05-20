@@ -27,7 +27,7 @@ const Interface = (props) => {
   const interfaceDataSet = useSelector(
     (state) => state.Interface_reducer.interfaceData
   );
-  
+
 
   const [showDeviceSelection, setShowDeviceSelection] = useState(true);
   const toggleRightColumn = () => {
@@ -102,14 +102,19 @@ const Interface = (props) => {
           <>
             {deviceInfo.osVersion === "goldstone" && (
 
-              <><div className="mb-5">
-                <h1 style={{ paddingLeft: "15px" }}>
-                  <b>Transponder</b>
-                </h1>
-              </div><div
-                className="d-flex flex-wrap gap-3 justify-content-around px-2"
-                style={{ minWidth: '218px !important' }}
-              >
+              <>
+                {piuInterfaceData?.length !== 0 && (
+                  <div className="mb-5">
+                    <h1 style={{ paddingLeft: "15px" }}>
+                      <b>Transponder</b>
+                    </h1>
+                    {/* Other transponder content */}
+                  </div>
+                )}
+                <div
+                  className="d-flex flex-wrap gap-3 justify-content-around px-2"
+                  style={{ minWidth: '218px !important' }}
+                >
                   {(piuInterfaceData || []).map((piu) => {
 
 
@@ -131,7 +136,7 @@ const Interface = (props) => {
                           setModalProps({ section: deviceInfo.osVersion });
                           setDeviceID(interfaceDataSet.interfaceList[0].deviceId);
                           setShowModal(true);
-                        } }
+                        }}
                       >
                         <span className="ps-2">{piu?.name}</span>
                         <div className="d-flex align-items-center flex-column justify-content-between">

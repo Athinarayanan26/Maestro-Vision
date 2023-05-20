@@ -24,12 +24,20 @@ import {
     FecType,
     HostSignalRate
 } from "./interfaceCommonConfigData";
+import {
+    getInterfaceData,
+    getInterfaceConfigDatas,
+} from "../../../store/Interfaces/action";
 
 
 
 function GoldstoneinterfaceCofig(props) {
+
     const dispatch = useDispatch();
     const interfaceConfigDataSet = useSelector((state) => state.Interface_reducer?.interfaceConfigData);
+
+    const interfaceUpdateError = useSelector((state) => state?.Interface_reducer?.error);
+
 
     const [interfacerequestBody, setInterfaceRequestBody] = useState({
         deviceId: '',
@@ -74,7 +82,7 @@ function GoldstoneinterfaceCofig(props) {
         },
         ]
     });
-    console.log("interfacerequestBody", piurequestBody)
+    
 
     useEffect(() => {
         if (interfaceConfigDataSet) {
@@ -86,11 +94,12 @@ function GoldstoneinterfaceCofig(props) {
                 mtu: interfaceConfigDataSet?.mtu || "",
                 fec: interfaceConfigDataSet?.fec || "",
                 interfaceType: interfaceConfigDataSet?.interfaceType || "",
-                speed: interfaceConfigDataSet?.speed || "", 
+                speed: interfaceConfigDataSet?.speed || "",
                 alias: interfaceConfigDataSet?.alias || "",
                 autoNegotiate: interfaceConfigDataSet?.autoNegotiate || false
 
             }));
+
 
             setPiuRequestBody(prevState => ({
                 ...prevState,
@@ -101,27 +110,25 @@ function GoldstoneinterfaceCofig(props) {
                 ch1Frequency: props?.goldstonemodalProps?.ch1Frequency || "",
                 netifyLoopbackType: props?.goldstonemodalProps?.netifyLoopbackType || "",
                 modulationFormat: props?.goldstonemodalProps?.modulationFormat || "",
-                outputPower: props?.goldstonemodalProps?.outputPower || "", 
+                outputPower: props?.goldstonemodalProps?.outputPower || "",
                 prbsType: props?.goldstonemodalProps?.prbsType || "",
                 txLaserFrequency: props?.goldstonemodalProps?.txLaserFrequency || "",
                 pulseShaping: props?.goldstonemodalProps?.pulseShaping || false,
                 txDisable: props?.goldstonemodalProps?.txDisable || false,
                 hostIfRequestList: [{
-                    'signalRate': props.goldstonemodalProps?.hostIf?.[0]?.state?.['signal-rate'] || "",
-                    'fecType': props.goldstonemodalProps?.hostIf?.[0]?.state?.['fec-type'] || "",
-                    'loopbackType': props.goldstonemodalProps?.hostIf?.[0]?.state?.['loopback-type'] || "",
+                    signalRate: props.goldstonemodalProps?.hostIf?.[0]?.state?.['signal-rate'] || "",
+                    fecType: props.goldstonemodalProps?.hostIf?.[0]?.state?.['fec-type'] || "",
+                    loopBack: props.goldstonemodalProps?.hostIf?.[0]?.state?.['loopback-type'] || "",
                 },
                 {
-                    'signalRate': props.goldstonemodalProps?.hostIf?.[1]?.state?.['signal-rate'] || "",
-                    'fecType': props.goldstonemodalProps?.hostIf?.[1]?.state?.['fec-type'] || "",
-                    'loopbackType': props.goldstonemodalProps?.hostIf?.[1]?.state?.['loopback-type'] || "",
+                    signalRate: props.goldstonemodalProps?.hostIf?.[1]?.state?.['signal-rate'] || "",
+                    fecType: props.goldstonemodalProps?.hostIf?.[1]?.state?.['fec-type'] || "",
+                    loopBack: props.goldstonemodalProps?.hostIf?.[1]?.state?.['loopback-type'] || "",
                 }]
             }));
         }
     }
         , [interfaceConfigDataSet, props.goldstonemodalProps]);
-
-
 
     const handleSubmit = (event) => {
 
@@ -130,8 +137,12 @@ function GoldstoneinterfaceCofig(props) {
         } else {
             dispatch(updateInterfaceConfigData(interfacerequestBody));
         }
+        setTimeout(() => {
+        dispatch(getInterfaceData(props?.deviceID));
+    }, 3000);
         closeModal();
     };
+
 
     const closeModal = () => props.setShowModal(false);
 
@@ -402,14 +413,14 @@ function GoldstoneinterfaceCofig(props) {
                                                                     className="form-select"
                                                                     id="signal-rate"
                                                                     name="signalRate"
-                                                                    value={piurequestBody.hostIfRequestList[0]['signal-rate']}
+                                                                    value={piurequestBody.hostIfRequestList[0]?.signalRate}
                                                                     onChange={(e) => {
                                                                         setPiuRequestBody((prevState) => ({
                                                                             ...prevState,
                                                                             hostIfRequestList: [
                                                                                 {
                                                                                     ...prevState.hostIfRequestList[0],
-                                                                                    'signalRate': e.target.value
+                                                                                    signalRate: e.target.value
                                                                                 },
                                                                                 ...prevState.hostIfRequestList.slice(1)
                                                                             ]
@@ -432,14 +443,14 @@ function GoldstoneinterfaceCofig(props) {
                                                                     as="select"
                                                                     className="form-select"
                                                                     name="fecType"
-                                                                    value={piurequestBody.hostIfRequestList[0]['fec-type']}
+                                                                    value={piurequestBody.hostIfRequestList[0]?.fecType}
                                                                     onChange={(e) => {
                                                                         setPiuRequestBody((prevState) => ({
                                                                             ...prevState,
                                                                             hostIfRequestList: [
                                                                                 {
                                                                                     ...prevState.hostIfRequestList[0],
-                                                                                    'fecType': e.target.value
+                                                                                    fecType: e.target.value
                                                                                 },
                                                                                 ...prevState.hostIfRequestList.slice(1)
                                                                             ]
@@ -460,15 +471,15 @@ function GoldstoneinterfaceCofig(props) {
                                                                 <Field
                                                                     as="select"
                                                                     className="form-select"
-                                                                    name="loopbackType"
-                                                                    value={piurequestBody.hostIfRequestList[0]['loopback-type']}
+                                                                    name="loopBack"
+                                                                    value={piurequestBody.hostIfRequestList[0]?.loopBack}
                                                                     onChange={(e) => {
                                                                         setPiuRequestBody((prevState) => ({
                                                                             ...prevState,
                                                                             hostIfRequestList: [
                                                                                 {
                                                                                     ...prevState.hostIfRequestList[0],
-                                                                                    'loopbackType': e.target.value
+                                                                                    loopBack: e.target.value
                                                                                 },
                                                                                 ...prevState.hostIfRequestList.slice(1)
                                                                             ]
@@ -495,7 +506,7 @@ function GoldstoneinterfaceCofig(props) {
                                                                     className="form-select"
                                                                     id="signalRate"
                                                                     name="signalRate"
-                                                                    value={piurequestBody.hostIfRequestList[1]['signal-rate']}
+                                                                    value={piurequestBody.hostIfRequestList[1].signalRate}
                                                                     onChange={(e) => {
                                                                         setPiuRequestBody((prevState) => ({
                                                                             ...prevState,
@@ -503,7 +514,7 @@ function GoldstoneinterfaceCofig(props) {
                                                                                 prevState.hostIfRequestList[0],
                                                                                 {
                                                                                     ...prevState.hostIfRequestList[1],
-                                                                                    'signal-rate': e.target.value
+                                                                                    signalRate: e.target.value
                                                                                 },
                                                                                 ...prevState.hostIfRequestList.slice(2)
                                                                             ]
@@ -526,7 +537,7 @@ function GoldstoneinterfaceCofig(props) {
                                                                     as="select"
                                                                     className="form-select"
                                                                     name="fecType"
-                                                                    value={piurequestBody.hostIfRequestList[1]['fec-type']}
+                                                                    value={piurequestBody.hostIfRequestList[1]?.fecType}
                                                                     onChange={(e) => {
                                                                         setPiuRequestBody((prevState) => ({
                                                                             ...prevState,
@@ -534,7 +545,7 @@ function GoldstoneinterfaceCofig(props) {
                                                                                 prevState.hostIfRequestList[0],
                                                                                 {
                                                                                     ...prevState.hostIfRequestList[1],
-                                                                                    'fecType': e.target.value
+                                                                                    fecType: e.target.value
                                                                                 },
                                                                                 ...prevState.hostIfRequestList.slice(2)
                                                                             ]
@@ -555,8 +566,8 @@ function GoldstoneinterfaceCofig(props) {
                                                                 <Field
                                                                     as="select"
                                                                     className="form-select"
-                                                                    name="loopbackType"
-                                                                    value={piurequestBody.hostIfRequestList[1]['loopback-type']}
+                                                                    name="loopBack"
+                                                                    value={piurequestBody.hostIfRequestList[1]?.loopBack}
                                                                     onChange={(e) => {
                                                                         setPiuRequestBody((prevState) => ({
                                                                             ...prevState,
@@ -564,7 +575,7 @@ function GoldstoneinterfaceCofig(props) {
                                                                                 prevState.hostIfRequestList[0],
                                                                                 {
                                                                                     ...prevState.hostIfRequestList[1],
-                                                                                    'loopbackType': e.target.value
+                                                                                    loopBack: e.target.value
                                                                                 },
                                                                                 ...prevState.hostIfRequestList.slice(2)
                                                                             ]
