@@ -21,7 +21,7 @@ public class CommonServiceImpl implements CommonService {
         alarmEntity.setAlarmType(alarmType);
         alarmEntity.setDescription(username.split("@")[0] + (deviceId != null ? " " +  deviceId : "") + alarmDesc);
         alarmEntity.setCreatedDate(Instant.now());
-        alarmEntity.setDeviceId(deviceId != null ? username.split("@")[0] + " @ " + deviceId : null);
+        alarmEntity.setDeviceId(deviceId != null ? username.split("@")[0] + " @ " + deviceId.split(" ")[0] : null);
         alarmEntity.setResult(result);
         alarmEntity.setStatus(status);
         alarmRepository.save(alarmEntity);
