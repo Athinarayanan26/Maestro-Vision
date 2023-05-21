@@ -179,6 +179,7 @@ const DeviceManagentSetupFlow = (props) => {
                 node.data.mapName.length == 0
               ) {
                 connectingNodeId.current = params.source;
+                setMapData({ name: "", revertion: "true" });
                 setModalProps({ section: "xConnect" });
                 setShowModal(true);
               }
@@ -269,6 +270,7 @@ const DeviceManagentSetupFlow = (props) => {
                 node.data.mapName.length == 0
               ) {
                 connectingNodeId.current = params.target;
+                setMapData({ name: "", revertion: "true" });
                 setModalProps({ section: "xConnect" });
                 setShowModal(true);
               }
@@ -339,15 +341,26 @@ const DeviceManagentSetupFlow = (props) => {
     connectingNodeId.current = node.id;
     if (node.id.startsWith("f")) {
       setModalProps({ section: "xConnect" });
-      if (node.data.mapName.length > 0) {
+      if (
+        node.data?.mapName?.length > 0 &&
+        node.data?.mappedPorts?.from?.length > 0 &&
+        node.data?.mappedPorts?.to?.length > 0
+      ) {
         setMapData({
-          name: node.data.mapName,
-          revertion: node.data.mapRevertion,
+          name: node?.data?.mapName,
+          revertion: node?.data?.mapRevertion,
         });
-      } else {
+        setShowModal(true);
+      } else if (
+        node.data?.mapName?.length == 0 &&
+        node.data?.mappedPorts?.from?.length > 0 &&
+        node.data?.mappedPorts?.to?.length > 0
+      ) {
         setMapData({ name: "", revertion: "true" });
+        setShowModal(true);
+      } else {
+        setShowModal(false);
       }
-      setShowModal(true);
     }
   });
   const onEdgeContextMenu = useCallback((event, edge) => {
@@ -661,7 +674,11 @@ const DeviceManagentSetupFlow = (props) => {
   const onNodeDragStop = (event, node) => {
     setXyPosistion({ x: event.pageX, y: event.pageY });
     console.log(event, node);
-    if (Object.keys(node).length > 0 && node?.position?.x > 900 && node?.position?.y === node?.position?.y) {
+    if (
+      Object.keys(node).length > 0 &&
+      node?.position?.x > 900 &&
+      node?.position?.y === node?.position?.y
+    ) {
       console.log("Entering");
       setNodes(
         (nds) => {
@@ -1076,8 +1093,8 @@ const DeviceManagentSetupFlow = (props) => {
     (state) => state.Interface_reducer.interfaceData
   );
 
-  const xConnectConfig = useSelector(
-    (state) => console.log(state.Interface_reducer)
+  const xConnectConfig = useSelector((state) =>
+    console.log(state.Interface_reducer)
   );
 
   console.log(xConnectConfig);
@@ -1222,9 +1239,7 @@ const DeviceManagentSetupFlow = (props) => {
             {nodes?.length > 0 ? (
               <div style={{ width: "100%", height: "80vh" }}>
                 <ReactFlowProvider>
-                  <div
-                    style={{ width: "100%", height: "100%" }}
-                  >
+                  <div style={{ width: "100%", height: "100%" }}>
                     <ReactFlow
                       nodes={nodes}
                       edges={edges}
@@ -1272,7 +1287,10 @@ const DeviceManagentSetupFlow = (props) => {
                 </ReactFlowProvider>
               </div>
             ) : (
-              <p>Currently the interfaces list are not found for this device {deviceInfo?.deviceId}</p>
+              <h3>
+                Currently the interfaces list are not found for this device{" "}
+                {deviceInfo?.deviceId}
+              </h3>
             )}
           </>
         ) : (
