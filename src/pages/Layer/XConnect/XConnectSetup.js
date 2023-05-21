@@ -66,6 +66,7 @@ const DeviceManagentSetupFlow = (props) => {
   const selectingEdgeId = useRef(null);
   const draggedNodeId = useRef(null);
   const deletingEdgeId = useRef(null);
+  const reactFlowWrapper = useRef(null);
 
   const dispatch = useDispatch();
 
@@ -660,7 +661,7 @@ const DeviceManagentSetupFlow = (props) => {
   const onNodeDragStop = (event, node) => {
     setXyPosistion({ x: event.pageX, y: event.pageY });
     console.log(event, node);
-    if (node.position.x > 900) {
+    if (Object.keys(node).length > 0 && node?.position?.x > 900) {
       console.log("Entering");
       setNodes(
         (nds) => {
@@ -1067,7 +1068,6 @@ const DeviceManagentSetupFlow = (props) => {
     dispatch(getInterfaceConfigData(deviceInfo.deviceId));
   };
 
-
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const instance = useReactFlow();
@@ -1076,6 +1076,11 @@ const DeviceManagentSetupFlow = (props) => {
     (state) => state.Interface_reducer.interfaceData
   );
 
+  const xConnectConfig = useSelector(
+    (state) => console.log(state.Interface_reducer)
+  );
+
+  console.log(xConnectConfig);
   console.log(interfaceDataSet);
 
   const interfaceCoOrdinateDataSet = useSelector(
@@ -1140,116 +1145,150 @@ const DeviceManagentSetupFlow = (props) => {
     dispatch(setInterfaceConfigData(formData));
   };
 
+  useEffect(() => {
+    const reactFlowInstance = reactFlowWrapper?.current?.getInstance();
+    console.log(reactFlowInstance);
+
+    if (reactFlowInstance) {
+      // Access the zoomIn, zoomOut, and fitView functions from the reactFlowInstance
+      const { zoomIn, zoomOut, fitView } = reactFlowInstance;
+
+      // Call the fitView function to adjust the initial view
+      fitView();
+
+      // Retrieve the default zoom level
+      const defaultZoom = reactFlowInstance.transform;
+      console.log("Default Zoom Level:", defaultZoom);
+
+      // You can also call zoomIn or zoomOut to adjust the zoom level programmatically
+      // Example:
+      // zoomIn();
+      // zoomOut();
+    }
+  }, []);
+
   return (
-    <Row  style={{
-      width: "85vw",
-      height: nodes?.length > 0 ? "100vh" : "",
-      paddingLeft: "50px",
-      paddingRight: "50px",
-      paddingTop: "30px",
-    }}>
-      <div className="d-flex flex-column">
-        <Devices
-          showDeviceSelection={showDeviceSelection}
-          filterDevice={filterDevice}
-          setShowDeviceSelection={setShowDeviceSelection}
-          chosenDeviceInfo={chosenDeviceInfo}
+    <Row
+    // style={{
+    //   width: "85vw",
+    //   height: nodes?.length > 0 ? "100vh" : "",
+    //   paddingLeft: "50px",
+    //   paddingRight: "50px",
+    //   paddingTop: "30px",
+    // }}
+    >
+      <div>
+        <div className="d-flex flex-column">
+          <Devices
+            showDeviceSelection={showDeviceSelection}
+            filterDevice={filterDevice}
+            setShowDeviceSelection={setShowDeviceSelection}
+            chosenDeviceInfo={chosenDeviceInfo}
+          />
+        </div>
+        <RightContext
+          context={context}
+          setContext={setContext}
+          xYPosistion={xYPosistion}
+          setXyPosistion={setXyPosistion}
+          handleClick={handleClick}
+          contextMenuOption={contextMenuOption}
+        />
+        <PortGroup
+          portGroup={portGroup}
+          setPortGroup={setPortGroup}
+          ports={ports}
+          setPorts={setPorts}
+          createGroup={createGroup}
+          removeGroup={removeGroup}
+          groupOperation={groupOperation}
+          setgroupOperation={setgroupOperation}
+        />
+        {Object.keys(deviceInfo)?.length > 0 && !showDeviceSelection ? (
+          <>
+            <ToastContainer autoClose={false} />
+            <div className="d-flex justify-content-end">
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => {
+                  setShowDeviceSelection(true);
+                  setInitNodes([]);
+                }}
+              >
+                Choose Device
+              </Button>
+            </div>
+            {nodes?.length > 0 ? (
+              <div style={{ width: "100%", height: "80vh" }}>
+                <ReactFlowProvider>
+                  <div
+                    style={{ width: "100%", height: "100%" }}
+                  >
+                    <ReactFlow
+                      nodes={nodes}
+                      edges={edges}
+                      onNodesChange={onNodesChange}
+                      onEdgesChange={onEdgesChange}
+                      onConnect={onConnect}
+                      onConnectStart={onConnectStart}
+                      onConnectEnd={onConnectEnd}
+                      onSelectionContextMenu={onSelectionContextMenu}
+                      onNodeContextMenu={onNodeContextMenu}
+                      onNodeClick={onNodeClick}
+                      nodeTypes={nodeTypes}
+                      zoomOnScroll={false}
+                      onPaneClick={onPaneClick}
+                      onEdgeContextMenu={onEdgeContextMenu}
+                      onEdgeUpdate={onEdgeUpdate}
+                      onNodeDragStart={onNodeDragStart}
+                      onNodeDragStop={onNodeDragStop}
+                      onSelectionChange={onSelectionChange}
+                      panOnScrollMode={PanOnScrollMode.Vertical}
+                      fitView={false}
+                      panOnScroll={true}
+                      selectionOnDrag={true}
+                    >
+                      <Background color="#00000" variant="none" />
+                      <Panel className="" position="top-left">
+                        Endpoint 1
+                      </Panel>
+                      <Panel
+                        position="top-center"
+                        className="d-flex align-items-center"
+                      >
+                        X Connect &nbsp;
+                        <Button
+                          variant="success"
+                          size="sm"
+                          onClick={addDynamicFilterNode}
+                        >
+                          <i className="ri-add-line align-bottom me-1"></i> Add
+                        </Button>
+                      </Panel>
+                      <Panel position="top-right">Endpoint 2</Panel>
+                    </ReactFlow>
+                  </div>
+                </ReactFlowProvider>
+              </div>
+            ) : (
+              <p>False block</p>
+            )}
+          </>
+        ) : (
+          ""
+        )}
+        <Modals
+          showModal={showModal}
+          setShowModal={setShowModal}
+          mapData={mapData}
+          setMapData={setMapData}
+          modalProps={modalProps}
+          setModalProps={setModalProps}
+          configuringMap={configuringMap}
+          configuringRule={configuringRule}
         />
       </div>
-      <RightContext
-        context={context}
-        setContext={setContext}
-        xYPosistion={xYPosistion}
-        setXyPosistion={setXyPosistion}
-        handleClick={handleClick}
-        contextMenuOption={contextMenuOption}
-      />
-      <PortGroup
-        portGroup={portGroup}
-        setPortGroup={setPortGroup}
-        ports={ports}
-        setPorts={setPorts}
-        createGroup={createGroup}
-        removeGroup={removeGroup}
-        groupOperation={groupOperation}
-        setgroupOperation={setgroupOperation}
-      />
-      {Object.keys(deviceInfo)?.length > 0 && !showDeviceSelection ? (
-        <>
-          <ToastContainer autoClose={false} />
-          <div className="d-flex justify-content-end">
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => {
-                setShowDeviceSelection(true);
-                setInitNodes([]);
-              }}
-            >
-              Choose Device
-            </Button>
-          </div>
-          {/* <h2>{initNodes?.length}</h2> */}
-          {nodes?.length > 0 ? (
-            <ReactFlowProvider style={{ padding: "20px" }}>
-              <ReactFlow
-                nodes={nodes}
-                edges={edges}
-                onNodesChange={onNodesChange}
-                onEdgesChange={onEdgesChange}
-                onConnect={onConnect}
-                onConnectStart={onConnectStart}
-                onConnectEnd={onConnectEnd}
-                onSelectionContextMenu={onSelectionContextMenu}
-                onNodeContextMenu={onNodeContextMenu}
-                onNodeClick={onNodeClick}
-                nodeTypes={nodeTypes}
-                zoomOnScroll={false}
-                onPaneClick={onPaneClick}
-                onEdgeContextMenu={onEdgeContextMenu}
-                onEdgeUpdate={onEdgeUpdate}
-                onNodeDragStart={onNodeDragStart}
-                onNodeDragStop={onNodeDragStop}
-                onSelectionChange={onSelectionChange}
-                panOnScrollMode={PanOnScrollMode.Vertical}
-              >
-                <Background color="#00000" variant="none" />
-                <Panel className="" position="top-left">
-                  Endpoint 1
-                </Panel>
-                <Panel
-                  position="top-center"
-                  className="d-flex align-items-center"
-                >
-                  X Connect &nbsp;
-                  <Button
-                    variant="success"
-                    size="sm"
-                    onClick={addDynamicFilterNode}
-                  >
-                    <i className="ri-add-line align-bottom me-1"></i> Add
-                  </Button>
-                </Panel>
-                <Panel position="top-right">Endpoint 2</Panel>
-              </ReactFlow>
-            </ReactFlowProvider>
-          ) : (
-            <p>False block</p>
-          )}
-        </>
-      ) : (
-        ""
-      )}
-      <Modals
-        showModal={showModal}
-        setShowModal={setShowModal}
-        mapData={mapData}
-        setMapData={setMapData}
-        modalProps={modalProps}
-        setModalProps={setModalProps}
-        configuringMap={configuringMap}
-        configuringRule={configuringRule}
-      />
     </Row>
   );
 };

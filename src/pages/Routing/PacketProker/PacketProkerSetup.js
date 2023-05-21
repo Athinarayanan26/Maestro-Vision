@@ -1073,18 +1073,18 @@ const DeviceManagentSetupFlow = (props) => {
     setNodes((nodes) => {
       nodes.map((node) => {
         if (node.id === connectingNodeId.current) {
-          //console.log(e.id)
-          //console.log(e.pushvlan)
+          console.log(e.id)
+          console.log(e.pushvlan)
           node.data.mapId = e.mapId;
           node.data.pushVlan = e.pushvlan;
           console.log(node);
-          // dispatch(
-          //   setMapData(e.mapId, {
-          //     from: node.data.mappedPorts.from[0],
-          //     to: node.data.mappedPorts.to[0],
-          //     "push-vlan": e.pushvlan,
-          //   })
-          // );
+          dispatch(
+            setMapData(e.mapId, {
+              from: node.data.mappedPorts.from[0],
+              to: node.data.mappedPorts.to[0],
+              "push-vlan": e.pushvlan,
+            })
+          );
           let formData = {
             deviceId: node.data.deviceId,
             nodes: nodes,
