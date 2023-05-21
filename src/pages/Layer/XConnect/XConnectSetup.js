@@ -603,18 +603,18 @@ const DeviceManagentSetupFlow = (props) => {
 
   const onNodeContextMenu = (event, node) => {
     console.log(node);
-    setPorts([]);
-    node.data.childNodes.map((node) => {
-      setPorts((current) => [...current, node]);
-    });
-    connectedNodeId.current = node;
-    console.log(event, node);
-    setXyPosistion({ x: event.pageX, y: event.pageY });
-    event.preventDefault();
-    if (node.id.startsWith("p")) {
-      setContextMenuOption(["ungroup"]);
-      setContext(true);
-    }
+    // setPorts([]);
+    // node.data.childNodes.map((node) => {
+    //   setPorts((current) => [...current, node]);
+    // });
+    // connectedNodeId.current = node;
+    // console.log(event, node);
+    // setXyPosistion({ x: event.pageX, y: event.pageY });
+    // event.preventDefault();
+    // if (node.id.startsWith("p")) {
+    //   setContextMenuOption(["ungroup"]);
+    //   setContext(true);
+    // }
   };
 
   const removeGroup = (f) => {
@@ -661,7 +661,7 @@ const DeviceManagentSetupFlow = (props) => {
   const onNodeDragStop = (event, node) => {
     setXyPosistion({ x: event.pageX, y: event.pageY });
     console.log(event, node);
-    if (Object.keys(node).length > 0 && node?.position?.x > 900) {
+    if (Object.keys(node).length > 0 && node?.position?.x > 900 && node?.position?.y === node?.position?.y) {
       console.log("Entering");
       setNodes(
         (nds) => {
@@ -1272,7 +1272,7 @@ const DeviceManagentSetupFlow = (props) => {
                 </ReactFlowProvider>
               </div>
             ) : (
-              <p>False block</p>
+              <p>Currently the interfaces list are not found for this device {deviceInfo?.deviceId}</p>
             )}
           </>
         ) : (
