@@ -11,7 +11,7 @@ public interface DeviceService {
 
     void syncDevices() throws IOException;
 
-    Iterable<DevicesEntity> saveDevices(DeviceDTO deviceDTO) throws IOException;
+    ResponseEntity<BaseResponseDTO> saveDevices(DeviceDTO deviceDTO) throws IOException;
 
     ResponseEntity<List<DeviceListResponseDTO>> fetchDevices();
 

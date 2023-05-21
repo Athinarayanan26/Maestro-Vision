@@ -19,8 +19,8 @@ public class DeviceController {
     private DeviceService deviceService;
 
     @PostMapping
-    public ResponseEntity<Iterable<DevicesEntity>> addDevices(@RequestBody DeviceDTO deviceDTO) throws Exception {
-        return new ResponseEntity<>(deviceService.saveDevices(deviceDTO), HttpStatus.OK);
+    public ResponseEntity<BaseResponseDTO> addDevices(@RequestBody DeviceDTO deviceDTO) throws Exception {
+        return deviceService.saveDevices(deviceDTO);
     }
 
     @GetMapping
