@@ -123,14 +123,14 @@ const Interface = (props) => {
 
                       <div
                         key={piu?.name}
-                        className="border rounded-3 d-flex align-items-center px-2"
-                        style={{
-                          backgroundColor: '#ffffff',
-                          transition: 'background-color 0.3s ease',
-                          ':hover': {
-                            backgroundColor: 'red',
-                          }
-                        }}
+                        className="border border-dark rounded-3 d-flex align-items-center p-2 interfaces-list"
+                        // style={{
+                        //   backgroundColor: '#ffffff',
+                        //   transition: 'background-color 0.3s ease',
+                        //   ':hover': {
+                        //     backgroundColor: 'red',
+                        //   }
+                        // }}
                         onClick={() => {
                           setGoldstoneModalProps(piu);
                           setModalProps({ section: deviceInfo.osVersion });
@@ -138,7 +138,7 @@ const Interface = (props) => {
                           setShowModal(true);
                         }}
                       >
-                        <span className="ps-2">{piu?.name}</span>
+                        <span className="ps-2"><b><h5>{piu?.name}</h5></b></span>
                         <div className="d-flex align-items-center flex-column justify-content-between">
                           <img src={Transpond} width={90} height={50} />
                         </div>
