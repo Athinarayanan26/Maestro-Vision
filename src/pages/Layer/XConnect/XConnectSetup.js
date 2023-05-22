@@ -1183,17 +1183,18 @@ const DeviceManagentSetupFlow = (props) => {
   const addDynamicFilterNode = (e) => {
     onPaneClick(e);
     console.log(e);
-    newFilterNode.position.x = e.screenX - 250;
-    newFilterNode.position.y = e.screenY - 250;
-    setNodes((nds) => [...nds, newFilterNode]);
-    const updatedNodes = [...nodes, newFilterNode];
-    let formData = {
-      deviceId: deviceInfo.deviceId,
-      nodes: updatedNodes,
-      links: edges,
-    };
-    console.log(formData);
-    dispatch(setInterfaceConfigData(formData));
+    console.log(instance);
+    // newFilterNode.position.x = e.screenX - 250;
+    // newFilterNode.position.y = e.screenY - 250;
+    // setNodes((nds) => [...nds, newFilterNode]);
+    // const updatedNodes = [...nodes, newFilterNode];
+    // let formData = {
+    //   deviceId: deviceInfo.deviceId,
+    //   nodes: updatedNodes,
+    //   links: edges,
+    // };
+    // console.log(formData);
+    // dispatch(setInterfaceConfigData(formData));
   };
 
   useEffect(() => {
@@ -1217,6 +1218,10 @@ const DeviceManagentSetupFlow = (props) => {
       // zoomOut();
     }
   }, []);
+
+  const onPaneScroll = (event) => {
+    console.log(event);
+  }
 
   return (
     <Row
@@ -1274,7 +1279,7 @@ const DeviceManagentSetupFlow = (props) => {
               <div style={{ width: "100%", height: "80vh" }}>
                 <ReactFlowProvider>
                   <div style={{ width: "100%", height: "100%" }}>
-                    <ReactFlow
+                    <ReactFlow ref={instance}
                       nodes={nodes}
                       edges={edges}
                       onNodesChange={onNodesChange}
@@ -1296,7 +1301,10 @@ const DeviceManagentSetupFlow = (props) => {
                       panOnScrollMode={PanOnScrollMode.Vertical}
                       fitView={false}
                       panOnScroll={true}
+                      onPaneScroll={onPaneScroll}
                       selectionOnDrag={true}
+                      maxZoom={1}
+                      minZoom={1}
                     >
                       <Background color="#00000" variant="none" />
                       <Panel className="" position="top-left">
