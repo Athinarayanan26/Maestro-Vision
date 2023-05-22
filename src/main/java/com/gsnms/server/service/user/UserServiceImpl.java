@@ -3,6 +3,7 @@ package com.gsnms.server.service.user;
 import com.gsnms.server.dto.BaseResponseDTO;
 import com.gsnms.server.dto.UserRequestDTO;
 import com.gsnms.server.dto.UserResponseDTO;
+import com.gsnms.server.entity.RoleEnum;
 import com.gsnms.server.entity.UserEntity;
 import com.gsnms.server.repository.RoleRepository;
 import com.gsnms.server.repository.UserRepository;
@@ -78,6 +79,9 @@ public class UserServiceImpl implements UserService {
         }
         if (userRequestDTO.getPhoneNumber() != null) {
             userEntity.setPhoneNumber(userRequestDTO.getPhoneNumber());
+        }
+        if (!userRequestDTO.getRole().isBlank()) {
+            userEntity.setRoles(Arrays.asList(userRequestDTO.getRole().equalsIgnoreCase("admin") ? RoleEnum.ROLE_ADMIN : RoleEnum.ROLE_USER));
         }
         userRepository.save(userEntity);
         return ResponseEntity.ok(new BaseResponseDTO("Given user details updated successfully", 200));

@@ -19,4 +19,6 @@ public class UserRequestDTO {
 
     private String phoneNumber;
 
+    private String role;
+
 }
