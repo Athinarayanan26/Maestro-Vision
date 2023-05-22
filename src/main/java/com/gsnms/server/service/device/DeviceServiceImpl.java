@@ -309,7 +309,7 @@ public class DeviceServiceImpl implements DeviceService {
 
         String response = getConfiguration(osVersion.equalsIgnoreCase("ocnos") ? netConfCommitRequest : netConfRequestDTO).toString();
 
-        if (deviceIfRequestDTO.getIsInterface() && response.contains("error") && osVersion.equalsIgnoreCase("goldstone")) {
+        if (deviceIfRequestDTO.getIsInterface() && !response.contains("error") && osVersion.equalsIgnoreCase("goldstone")) {
             JSONObject interfaceResult = new JSONObject(devicesEntity.getInterfaceResult());
             JSONArray interfaceArray = interfaceResult.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").getJSONArray("interface");
             for (int i = 0; i < interfaceArray.length(); i++) {
@@ -325,7 +325,7 @@ public class DeviceServiceImpl implements DeviceService {
             interfaceResult.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").put("interface", interfaceArray);
             devicesEntity.setInterfaceResult(interfaceResult.toString());
             deviceRepository.save(devicesEntity);
-        } else if (!deviceIfRequestDTO.getIsInterface() && response.contains("error") && osVersion.equalsIgnoreCase("goldstone")){
+        } else if (!deviceIfRequestDTO.getIsInterface() && !response.contains("error") && osVersion.equalsIgnoreCase("goldstone")){
             JSONArray piuResult = new JSONArray(devicesEntity.getPiuResult());
             for (int i = 0; i < piuResult.length(); i++) {
                 if (piuResult.getJSONObject(i).get("name").equals(deviceIfRequestDTO.getName())) {
@@ -338,7 +338,7 @@ public class DeviceServiceImpl implements DeviceService {
 
         Integer statusCode;
 
-        if (response.contains("error")) {
+        if (response.contains("error")  || response.contains("Error")) {
             commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.INTERFACE_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId() + " " + deviceIfRequestDTO.getName(), response, "400");
             statusCode = 400;
         } else {

@@ -56,7 +56,7 @@ public class OperationServiceImpl implements OperationService {
         String response = getConfiguration(netConfRequestDTO).toString();
         Integer statusCode;
 
-        if (response.contains("error")) {
+        if (response.contains("error") || response.contains("Error")) {
             commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.XCONNECT_CONFIG_FAIL_DESC, AppUtils.XCONNECT_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId() + " " + operationRequestDTO.getConnectionName(), response, "400");
             statusCode = 400;
         } else {
@@ -118,7 +118,7 @@ public class OperationServiceImpl implements OperationService {
 
         Integer statusCode;
 
-        if (response.contains("error")) {
+        if (response.contains("error") || response.contains("Error")) {
             commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.XCONNECT_DELETED_FAIL_DESC, AppUtils.XCONNECT_DELETED_FAIL_ALARM_TYPE, devicesEntity.getDeviceId() + " " + operationRequestDTO.getConnectionName(), response, "400");
             statusCode = 400;
         } else {
