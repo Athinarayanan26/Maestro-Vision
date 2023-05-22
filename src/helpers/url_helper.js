@@ -291,7 +291,7 @@ export const SET_USER_DATA = "/api/auth/signup"; // localhost:8081/api/auth/sign
 export const PUT_USER_DATA = "/user";
 export const DELETE_USER_DATA = "/user"
 export const ADD_USER_DATA = "/api/auth/signup";
-export const CHANGE_PASSWORD = "/api/auth/signup";
+export const CHANGE_PASSWORD = "/user";
 
 //Alarms
 

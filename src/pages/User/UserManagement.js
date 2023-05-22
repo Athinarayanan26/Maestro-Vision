@@ -73,6 +73,9 @@ const UserManagement = (props) => {
     console.log(usersDataList);
     await dispatch(deleteUserData(parseInt(userId)));
       dispatch(getUserData());
+      setTimeout(() => {
+        dispatch(getUserData());
+      }, 3000);
   };
   const userAddData = useFormik({
     // enableReinitialize : use this flag when initial values needs to be changed
@@ -87,8 +90,11 @@ const UserManagement = (props) => {
     onSubmit: async (values) => {
       values.role = values.role.split();
       await dispatch(addUserData(values));
+      await dispatch(getUserData());
+      setTimeout(() => {
         dispatch(getUserData());
-        setmodal_list(false);
+      }, 3000);
+      setmodal_list(false);
     },
   });
 
@@ -111,17 +117,37 @@ const UserManagement = (props) => {
       userId: editUserData !== undefined ? editUserData.userId : null,
       email: editUserData !== undefined ? editUserData.email : "",
       phoneNumber: editUserData !== undefined ? editUserData.phoneNumber : "",
-      // password: "",
+      newPassword: null,
+      role: editUserData !== undefined ? editUserData.roles : "",
     },
     onSubmit: async (values) => {
       console.log(values);
       setmodal_edit(!modal_edit);
-
-      await dispatch(updateUserDataById(values));
+  
+      const editedFields = Object.keys(values).filter(
+        (key) => values[key] !== editUserData[key]
+      );
+      const editedValues = editedFields.reduce(
+        (obj, key) => ({ ...obj, [key]: values[key] }),
+        {}
+      );
+  
+      if (values.newPassword !== "") {
+        editedValues.newPassword = values.newPassword;
+      }
+  
+      editedValues.userId = values.userId;
+  
+      await dispatch(updateUserDataById(editedValues));
       dispatch(getUserData());
     },
   });
-
+  
+  
+  
+  const reloadData = () => {
+    dispatch(getUserData());
+  };
   const userOnEdit = (userid) => {
     setmodal_update(!modal_update);
     dispatch(getUserDataById(userid));
@@ -241,6 +267,13 @@ const UserManagement = (props) => {
                         // onClick="deleteMultiple()"
                       >
                         <i className="ri-delete-bin-2-line"></i>
+                      </Button>
+                      <Button
+                        color="success"
+                        className="add-btn me-1"
+                        onClick={() => reloadData()}
+                      >
+                        <i class="ri-refresh-line"></i>
                       </Button>
                     </div>
                   </Col>
@@ -576,19 +609,36 @@ const UserManagement = (props) => {
                 placeholder="Enter Phone no."
               />
             </div>
-            {/* <div className="mb-3">
-              <label htmlFor="password" className="form-label">
+            <div className="mb-3">
+              <label htmlFor="newPassword" className="form-label">
                 New Password
               </label>
               <input
                 type="text"
-                id="password"
+                id="newPassword"
                 className="form-control"
                 onChange={userUpdateData.handleChange}
                 onBlur={userUpdateData.handleBlur}
                 placeholder="Enter Password."
               />
-            </div> */}
+            </div>
+            <div>
+              <label htmlFor="role" className="form-label">
+                Role
+              </label>
+              <select
+                className="form-control"
+                data-trigger
+                name="role"
+                onChange={userUpdateData.handleChange}
+                onBlur={userUpdateData.handleBlur}
+                id="role"
+              >
+                <option value=""></option>
+                <option value="admin">Admin</option>
+                <option value="user">User</option>
+              </select>
+            </div>
           </ModalBody>
           <ModalFooter>
             <div className="hstack gap-2 justify-content-end">

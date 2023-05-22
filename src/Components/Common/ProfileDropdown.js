@@ -13,24 +13,29 @@ const ProfileDropdown = () => {
     user: state.Profile.user,
   }));
 
-  const [userName, setUserName] = useState("Admin");
-
+  const [username, setUserName] = useState();
   useEffect(() => {
     if (sessionStorage.getItem("authUser")) {
       const obj = JSON.parse(sessionStorage.getItem("authUser"));
-      setUserName(
-        process.env.REACT_APP_DEFAULTAUTH === "fake"
-          ? obj.username === undefined
-            ? user.first_name
-              ? user.first_name
-              : obj.data.first_name
-            : "Admin" || "Admin"
-          : process.env.REACT_APP_DEFAULTAUTH === "firebase"
-          ? obj.providerData[0].email
-          : "Admin"
-      );
+      setUserName(obj.username);
     }
-  }, [userName, user]);
+  }, [username, user]);
+  // useEffect(() => {
+  //   if (sessionStorage.getItem("authUser")) {
+  //     const obj = JSON.parse(sessionStorage.getItem("authUser"));
+  //     setUserName(
+  //       process.env.REACT_APP_DEFAULTAUTH === "fake"
+  //         ? obj.username === undefined
+  //           ? user.username
+  //             ? user.username
+  //             : obj.username
+  //           : "Admin" || "Admin"
+  //         : process.env.REACT_APP_DEFAULTAUTH === "firebase"
+  //         ? obj.providerData[0].email
+  //         : "Admin"
+  //     );
+  //   }
+  // }, [username, user]);
 
   //Dropdown Toggle
   const [isProfileDropdown, setIsProfileDropdown] = useState(false);
@@ -51,7 +56,7 @@ const ProfileDropdown = () => {
                             alt="Header Avatar" /> */}
             {/* <span className="text-start ms-xl-2"> */}
             {/* <Avatar  style={{ backgroundColor: '#4e81b5' , width: '60px', height: '60px'  }}> */}
-            {userName}&nbsp;
+            {username}&nbsp;
             <i className="mdi mdi-chevron-down text-muted fs-16 align-middle me-1"></i>
             {/* </Avatar > */}
             {/* <span className="d-none d-xl-block ms-1 fs-12 text-muted user-name-sub-text">
@@ -61,12 +66,11 @@ const ProfileDropdown = () => {
           {/* </span> */}
         </DropdownToggle>
         <DropdownMenu className="dropdown-menu-end">
-          <h6 className="dropdown-header">Welcome {userName}!</h6>
+          <h6 className="dropdown-header">Welcome {username}!</h6>
           <DropdownItem href={process.env.PUBLIC_URL + "/profile"}>
             <i className="mdi mdi-account-circle text-muted fs-16 align-middle me-1"></i>
             <span className="align-middle">Profile</span>
           </DropdownItem>
-
           <DropdownItem
             href={process.env.PUBLIC_URL + "/auth-lockscreen-basic"}
           >

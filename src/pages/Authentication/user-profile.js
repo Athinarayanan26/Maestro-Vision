@@ -13,15 +13,7 @@ import {
   Input,
   FormFeedback,
   Form,
-  CardHeader,
-  ListGroup,
-  ListGroupItem,
-  Modal,
-  ModalBody,
-  ModalFooter,
-  ModalHeader,
 } from "reactstrap";
-
 
 // Formik Validation
 import * as Yup from "yup";
@@ -31,16 +23,17 @@ import { useFormik } from "formik";
 import { useSelector, useDispatch } from "react-redux";
 
 // import avatar from "../../assets/images/users/avatar-1.jpg";
-// actions
-
-import { editProfile, resetProfileFlag, changePassword, getUserDataById, getUserData } from "../../store/actions";
+// // actions
+import { editProfile, resetProfileFlag, changePassword } from "../../store/actions";
 
 const UserProfile = () => {
   const dispatch = useDispatch();
-
-  const [email, setemail] = useState("admin@gmail.com");
-
-  const [userName, setUserName] = useState("Admin");
+  const [] = useState();
+  const [email, setemail] = useState();
+  const [id, setUserId] = useState("");
+  const [username, setUserName] = useState();
+  const [roles, setrole ] = useState();
+  const [newPassword, setnewpassword] = useState();
 
   const { user, success, error } = useSelector(state => ({
     user: state.Profile.user,
@@ -48,62 +41,26 @@ const UserProfile = () => {
     error: state.Profile.error
   }));
 
-
-  const [modal_edit, setmodal_edit] = useState(false);
-  const tog_edit = () => {
-    setmodal_edit(!modal_edit);
-  }
-  const userEdit = (userId) => {
-    //console.log(parseInt(userId))
-    dispatch(getUserDataById(parseInt(userId)));
-    setmodal_edit(!modal_edit);
-  };
-
-  const [modal_list, setmodal_list] = useState(false);
-  const tog_list = () => {
-    setmodal_list(!modal_list);
-  };
-  const { usersDataList, editUserData, deleteUserDataList, updateUserDataList } = useSelector(state => ({
-    usersDataList: state.Users.usersDataList,
-    editUserData: state.Users.editUserData,
-    deleteUserDataList: state.Users.deleteUserDataList,
-    updateUserDataList: state.Users.updateUserDataList,
-  }));
   useEffect(() => {
     if (sessionStorage.getItem("authUser")) {
       const obj = JSON.parse(sessionStorage.getItem("authUser"));
-
+  
       if (!isEmpty(user)) {
         obj.data.username = user.username;
         sessionStorage.removeItem("authUser");
         sessionStorage.setItem("authUser", JSON.stringify(obj));
       }
 
+      setUserId(obj.id);
       setUserName(obj.username);
       setemail(obj.email);
-
-
+      setrole(obj.roles);
       setTimeout(() => {
-        dispatch(resetProfileFlag());
+        dispatch(changePassword());
       }, 3000);
     }
   }, [dispatch, user]);
-
-
-
-  const userUpdateData = useFormik({
-    // enableReinitialize : use this flag when initial values needs to be changed
-    enableReinitialize: true,
-    initialValues: {
-      
-    },
-    onSubmit: (values) => {
-      console.log(values)
-      setmodal_edit(!modal_edit);
-      dispatch(changePassword(values));
-    }
-  });
-
+  
 
 
 
@@ -112,13 +69,12 @@ const UserProfile = () => {
     enableReinitialize: true,
 
     initialValues: {
-      username: userName ,
+      userId: id,
+      newPassword: "",
     },
-    validationSchema: Yup.object({
-      username: Yup.string().required("Please Enter Your New Password"),
-    }),
     onSubmit: (values) => {
-      dispatch(editProfile(values));
+      dispatch(changePassword(values));
+      console.log(values)
     }
   });
 
@@ -129,21 +85,24 @@ const UserProfile = () => {
         <Container fluid>
           <Row>
             <Col lg="12">
+              {error && error ? <Alert color="danger">{error}</Alert> : null}
+              {success ? <Alert color="success">Username Updated To </Alert> : null}
+
               <Card>
                 <CardBody>
                   <div className="d-flex">
                     <div className="mx-3">
-                      {/* <img
-                        src={avatar}
+                      <img
+                        // src={avatar}
                         alt=""
                         className="avatar-md rounded-circle img-thumbnail"
-                      /> */}
+                      />
                     </div>
                     <div className="flex-grow-1 align-self-center">
                       <div className="text-muted">
-                        <h5>{userName || "Admin"}</h5>
+                        <h5>{username}</h5>
                         <p className="mb-1">Email Id : {email}</p>
-                        
+                        <p className="mb-1">Role : {roles}</p>
                       </div>
                     </div>
                   </div>
@@ -152,7 +111,7 @@ const UserProfile = () => {
             </Col>
           </Row>
 
-          <h4 className="card-title mb-4">Change Password</h4>
+          {/* <h4 className="card-title mb-4">Change User Name</h4>
 
           <Card>
             <CardBody>
@@ -165,15 +124,16 @@ const UserProfile = () => {
                 }}
               >
                 <div className="form-group">
-                  <Label className="form-label"></Label>
+                  <Label className="form-label">User Name</Label>
                   <Input
                     name="username"
                     // value={name}
                     className="form-control"
-                    placeholder="Enter Your New Password"
+                    placeholder="Enter User Name"
                     type="text"
                     onChange={validation.handleChange}
                     onBlur={validation.handleBlur}
+                    value={validation.values.username || ""}
                     invalid={
                       validation.touched.username && validation.errors.username ? true : false
                     }
@@ -181,19 +141,51 @@ const UserProfile = () => {
                   {validation.touched.username && validation.errors.username ? (
                     <FormFeedback type="invalid">{validation.errors.username}</FormFeedback>
                   ) : null}
-                  
+                  <Input name="idx" value={id} type="hidden" />
                 </div>
                 <div className="text-center mt-4">
-                  {/* <Button type="submit" color="danger">
+                  <Button type="submit" color="danger">
                     Update User Name
-                  </Button> */}
-                </div >
+                  </Button>
+                </div>
+              </Form>
+            </CardBody>
+          </Card> */}
+
+          <h4 className="card-title mb-4">Change Password for {username}</h4>
+
+          <Card>
+            <CardBody>
+              <Form
+                className="form-horizontal"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  validation.handleSubmit();
+                  return false;
+                }}
+              >
+                <Input name="id" value={id} type="hidden"/>
+                <div className="form-group">
+                  <Label className="form-label">Change Password</Label>
+                  <Input
+                    name="newPassword"
+                    // value={name}
+                    className="form-control"
+                    placeholder="Enter Your New Password"
+                    type="text"
+                    onChange={validation.handleChange}
+                onBlur={validation.handleBlur}
+                  />
+                </div>
                 <div className="text-center mt-4">
-                  <Button type="submit" color="danger" class="btn btn-warning"  id="reset-btn"><i className="ri-add-line align-bottom me-1"></i> Change Password</Button>
+                  <Button type="submit" color="danger">
+                    Update Password
+                  </Button>
                 </div>
               </Form>
             </CardBody>
           </Card>
+
         </Container>
       </div>
     </React.Fragment>

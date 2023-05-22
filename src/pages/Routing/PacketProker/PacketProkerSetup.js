@@ -954,13 +954,6 @@ const DeviceManagentSetupFlow = (props) => {
   };
 
   const removeGroup = async (port,groupname) => {
-    //console.log(f);
-    //console.log(xYPosistion);
-    //console.log(connectedNodeId.current.id);
-    // console.log(
-    //   "🚀 ~ file: PacketProkerSetup.js:847 ~ removeGroup ~ connectedNodeId:",
-    //   connectedNodeId
-    // );
 
     setNodes(
       (nds) => {
