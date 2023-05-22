@@ -66,6 +66,7 @@ const DeviceManagentSetupFlow = (props) => {
   const selectingEdgeId = useRef(null);
   const draggedNodeId = useRef(null);
   const deletingEdgeId = useRef(null);
+  const deletingMapNodeId = useRef(null);
   const reactFlowWrapper = useRef(null);
 
   const dispatch = useDispatch();
@@ -409,141 +410,174 @@ const DeviceManagentSetupFlow = (props) => {
       "🚀 ~ file: XConnectSetup.js:275 ~ handleClick ~ deletingEdgeId:",
       deletingEdgeId
     );
-
-    if (deletingEdgeId.current.source.startsWith("E")) {
-      console.log("Starts with E");
-      setNodes((nds) => {
-        return nds.find((node) => {
-          if (node.id === deletingEdgeId.current.target) {
-            console.log(node);
-            deletingEdgeId.current.targetHandle === "b"
-              ? (node.data.mappedPorts.from = "")
-              : (node.data.mappedPorts.backup1 = "");
-            if (
-              node.data?.mappedPorts?.from?.length == 0 &&
-              node.data?.mappedPorts?.to?.length > 0 &&
-              (node.data?.mapName?.length > 0 || !node.data?.isDeleted)
-            ) {
-              deleteMapFormData.deviceId = node.data.deviceId;
-              deleteMapFormData.connectionName = node.data.mapName;
-              dispatch(deleteXConnectConfigData(deleteMapFormData));
-              let formData = {
+    if (!Object.is(deletingEdgeId.current, null)) {
+      if (deletingEdgeId.current.source.startsWith("E")) {
+        console.log("Starts with E");
+        setNodes((nds) => {
+          return nds.find((node) => {
+            if (node.id === deletingEdgeId.current.target) {
+              console.log(node);
+              deletingEdgeId.current.targetHandle === "b"
+                ? (node.data.mappedPorts.from = "")
+                : (node.data.mappedPorts.backup1 = "");
+              if (
+                node.data?.mappedPorts?.from?.length == 0 &&
+                node.data?.mappedPorts?.to?.length > 0 &&
+                (node.data?.mapName?.length > 0 || !node.data?.isDeleted)
+              ) {
+                deleteMapFormData.deviceId = node.data.deviceId;
+                deleteMapFormData.connectionName = node.data.mapName;
+                dispatch(deleteXConnectConfigData(deleteMapFormData));
+                let formData = {
+                  deviceId: node.data.deviceId,
+                  connectionName: node.data.mapName,
+                  port1: node.data?.mappedPorts?.from,
+                  port2: node.data?.mappedPorts?.to,
+                  backup1: node.data?.mappedPorts?.backup1,
+                  backup2: node.data?.mappedPorts?.backup2,
+                  mode: node.data.mapRevertion,
+                  isDeleted: true,
+                };
+                dispatch(setXConnectConfigData(formData));
+                node.data.mapName = "";
+              }
+              if (
+                node.data?.mappedPorts?.from?.length > 0 &&
+                node.data?.mappedPorts?.to?.length > 0 &&
+                node.data?.mapName?.length > 0 &&
+                node?.data?.mappedPorts?.backup1?.length == 0
+              ) {
+                let formData = {
+                  deviceId: node.data.deviceId,
+                  connectionName: node.data.mapName,
+                  port1: node.data?.mappedPorts?.from,
+                  port2: node.data?.mappedPorts?.to,
+                  backup1: node.data?.mappedPorts?.backup1,
+                  backup2: node.data?.mappedPorts?.backup2,
+                  mode: node.data.mapRevertion,
+                  isDeleted: false,
+                };
+                dispatch(setXConnectConfigData(formData));
+              }
+              setEdges((eds) =>
+                eds.filter((e) => e.id !== deletingEdgeId.current.id)
+              );
+              const updatedEdges = edges.filter(
+                (eds) => eds.id != deletingEdgeId.current.id
+              );
+              let formData1 = {
                 deviceId: node.data.deviceId,
-                connectionName: node.data.mapName,
-                port1: node.data?.mappedPorts?.from,
-                port2: node.data?.mappedPorts?.to,
-                backup1: node.data?.mappedPorts?.backup1,
-                backup2: node.data?.mappedPorts?.backup2,
-                mode: node.data.mapRevertion,
-                isDeleted: true,
+                nodes: nodes,
+                links: updatedEdges,
               };
-              dispatch(setXConnectConfigData(formData));
-              node.data.mapName = "";
+              dispatch(setInterfaceConfigData(formData1));
+              setInterval(() => {
+                dispatch(getInterfaceConfigData(node.data.deviceId));
+              }, 3000);
             }
-            if (
-              node.data?.mappedPorts?.from?.length > 0 &&
-              node.data?.mappedPorts?.to?.length > 0 &&
-              node.data?.mapName?.length > 0 &&
-              node?.data?.mappedPorts?.backup1?.length == 0
-            ) {
-              let formData = {
-                deviceId: node.data.deviceId,
-                connectionName: node.data.mapName,
-                port1: node.data?.mappedPorts?.from,
-                port2: node.data?.mappedPorts?.to,
-                backup1: node.data?.mappedPorts?.backup1,
-                backup2: node.data?.mappedPorts?.backup2,
-                mode: node.data.mapRevertion,
-                isDeleted: false,
-              };
-              dispatch(setXConnectConfigData(formData));
-            }
-            setEdges((eds) =>
-              eds.filter((e) => e.id !== deletingEdgeId.current.id)
-            );
-            const updatedEdges = edges.filter(
-              (eds) => eds.id != deletingEdgeId.current.id
-            );
-            let formData1 = {
-              deviceId: node.data.deviceId,
-              nodes: nodes,
-              links: updatedEdges,
-            };
-            dispatch(setInterfaceConfigData(formData1));
-            setInterval(() => {
-              dispatch(getInterfaceConfigData(node.data.deviceId));
-            }, 3000);
-          }
+          });
         });
-      });
-    } else {
-      console.log("Starts with F");
-      setNodes((nds) => {
-        return nds.find((node) => {
-          if (node.id === deletingEdgeId.current.source) {
-            console.log(node);
-            deletingEdgeId.current.sourceHandle === "b"
-              ? (node.data.mappedPorts.to = "")
-              : (node.data.mappedPorts.backup2 = "");
-            if (
-              node.data?.mappedPorts?.from?.length > 0 &&
-              node.data?.mappedPorts?.to?.length == 0 &&
-              (node.data?.mapName?.length > 0 || !node.data?.isDeleted)
-            ) {
-              deleteMapFormData.deviceId = node.data.deviceId;
-              deleteMapFormData.connectionName = node.data.mapName;
-              dispatch(deleteXConnectConfigData(deleteMapFormData));
-              let formData = {
+      } else {
+        console.log("Starts with F");
+        setNodes((nds) => {
+          return nds.find((node) => {
+            if (node.id === deletingEdgeId.current.source) {
+              console.log(node);
+              deletingEdgeId.current.sourceHandle === "b"
+                ? (node.data.mappedPorts.to = "")
+                : (node.data.mappedPorts.backup2 = "");
+              if (
+                node.data?.mappedPorts?.from?.length > 0 &&
+                node.data?.mappedPorts?.to?.length == 0 &&
+                (node.data?.mapName?.length > 0 || !node.data?.isDeleted)
+              ) {
+                deleteMapFormData.deviceId = node.data.deviceId;
+                deleteMapFormData.connectionName = node.data.mapName;
+                dispatch(deleteXConnectConfigData(deleteMapFormData));
+                let formData = {
+                  deviceId: node.data.deviceId,
+                  connectionName: node.data.mapName,
+                  port1: node.data?.mappedPorts?.from,
+                  port2: node.data?.mappedPorts?.to,
+                  backup1: node.data?.mappedPorts?.backup1,
+                  backup2: node.data?.mappedPorts?.backup2,
+                  mode: node.data.mapRevertion,
+                  isDeleted: true,
+                };
+                dispatch(setXConnectConfigData(formData));
+                node.data.mapName = "";
+              }
+              if (
+                node.data?.mappedPorts?.from?.length > 0 &&
+                node.data?.mappedPorts?.to?.length > 0 &&
+                node.data?.mapName?.length > 0 &&
+                node?.data?.mappedPorts?.backup2?.length == 0
+              ) {
+                let formData = {
+                  deviceId: node.data.deviceId,
+                  connectionName: node.data.mapName,
+                  port1: node.data?.mappedPorts?.from,
+                  port2: node.data?.mappedPorts?.to,
+                  backup1: node.data?.mappedPorts?.backup1,
+                  backup2: node.data?.mappedPorts?.backup2,
+                  mode: node.data.mapRevertion,
+                  isDeleted: false,
+                };
+                dispatch(setXConnectConfigData(formData));
+              }
+              setEdges((eds) =>
+                eds.filter((e) => e.id !== deletingEdgeId.current.id)
+              );
+              const updatedEdges = edges.filter(
+                (eds) => eds.id != deletingEdgeId.current.id
+              );
+              let formData1 = {
                 deviceId: node.data.deviceId,
-                connectionName: node.data.mapName,
-                port1: node.data?.mappedPorts?.from,
-                port2: node.data?.mappedPorts?.to,
-                backup1: node.data?.mappedPorts?.backup1,
-                backup2: node.data?.mappedPorts?.backup2,
-                mode: node.data.mapRevertion,
-                isDeleted: true,
+                nodes: nodes,
+                links: updatedEdges,
               };
-              dispatch(setXConnectConfigData(formData));
-              node.data.mapName = "";
+              dispatch(setInterfaceConfigData(formData1));
+              setInterval(() => {
+                dispatch(getInterfaceConfigData(node.data.deviceId));
+              }, 3000);
             }
-            if (
-              node.data?.mappedPorts?.from?.length > 0 &&
-              node.data?.mappedPorts?.to?.length > 0 &&
-              node.data?.mapName?.length > 0 &&
-              node?.data?.mappedPorts?.backup2?.length == 0
-            ) {
-              let formData = {
-                deviceId: node.data.deviceId,
-                connectionName: node.data.mapName,
-                port1: node.data?.mappedPorts?.from,
-                port2: node.data?.mappedPorts?.to,
-                backup1: node.data?.mappedPorts?.backup1,
-                backup2: node.data?.mappedPorts?.backup2,
-                mode: node.data.mapRevertion,
-                isDeleted: false,
-              };
-              dispatch(setXConnectConfigData(formData));
-            }
-            setEdges((eds) =>
-              eds.filter((e) => e.id !== deletingEdgeId.current.id)
-            );
-            const updatedEdges = edges.filter(
-              (eds) => eds.id != deletingEdgeId.current.id
-            );
-            let formData1 = {
-              deviceId: node.data.deviceId,
-              nodes: nodes,
-              links: updatedEdges,
-            };
-            dispatch(setInterfaceConfigData(formData1));
-            setInterval(() => {
-              dispatch(getInterfaceConfigData(node.data.deviceId));
-            }, 3000);
-          }
+          });
         });
+      }
+      setContext(false);
+    } else if (!Object.is(deletingMapNodeId.current, null)) {
+      setNodes((nodes) =>
+        nodes.filter((node) => node.id != deletingMapNodeId.current.id)
+      );
+      const updatedNodes = nodes.filter(
+        (node) => node.id != deletingMapNodeId.current.id
+      );
+      setEdges((edges) =>
+        edges.filter(
+          (edge) =>
+            edge.source != deletingMapNodeId.current.id ||
+            edge.target != deletingMapNodeId.current.id
+        )
+      );
+      const updatedEdges = edges.filter((edge) => {
+        return ![edge.source, edge.target].includes(
+          deletingMapNodeId.current.id
+        );
       });
+      deleteMapFormData.deviceId = deletingMapNodeId.current.data.deviceId;
+      deleteMapFormData.connectionName = deletingMapNodeId.current.data.mapName;
+      dispatch(deleteXConnectConfigData(deleteMapFormData));
+      let formData1 = {
+        deviceId: deletingMapNodeId.current.data.deviceId,
+        nodes: updatedNodes,
+        links: updatedEdges,
+      };
+      dispatch(setInterfaceConfigData(formData1));
+      setInterval(() => {
+        dispatch(getInterfaceConfigData(deletingMapNodeId.current.data.deviceId));
+      }, 3000);
+      setContext(false);
     }
-    setContext(false);
   };
 
   const onSelectionContextMenu = (event, nodes) => {
@@ -615,19 +649,19 @@ const DeviceManagentSetupFlow = (props) => {
   };
 
   const onNodeContextMenu = (event, node) => {
+    deletingMapNodeId.current = node;
     console.log(node);
-    // setPorts([]);
-    // node.data.childNodes.map((node) => {
-    //   setPorts((current) => [...current, node]);
-    // });
-    // connectedNodeId.current = node;
-    // console.log(event, node);
-    // setXyPosistion({ x: event.pageX, y: event.pageY });
-    // event.preventDefault();
-    // if (node.id.startsWith("p")) {
-    //   setContextMenuOption(["ungroup"]);
-    //   setContext(true);
-    // }
+    if (node.id.startsWith("f")) {
+      event.preventDefault();
+      setContext(false);
+      const positionChange = {
+        x: event.pageX,
+        y: event.pageY,
+      };
+      setXyPosistion(positionChange);
+      setContextMenuOption(["Delete"]);
+      setContext(true);
+    }
   };
 
   const removeGroup = (f) => {
@@ -1149,17 +1183,18 @@ const DeviceManagentSetupFlow = (props) => {
   const addDynamicFilterNode = (e) => {
     onPaneClick(e);
     console.log(e);
-    newFilterNode.position.x = e.screenX - 250;
-    newFilterNode.position.y = e.screenY - 250;
-    setNodes((nds) => [...nds, newFilterNode]);
-    const updatedNodes = [...nodes, newFilterNode];
-    let formData = {
-      deviceId: deviceInfo.deviceId,
-      nodes: updatedNodes,
-      links: edges,
-    };
-    console.log(formData);
-    dispatch(setInterfaceConfigData(formData));
+    console.log(instance);
+    // newFilterNode.position.x = e.screenX - 250;
+    // newFilterNode.position.y = e.screenY - 250;
+    // setNodes((nds) => [...nds, newFilterNode]);
+    // const updatedNodes = [...nodes, newFilterNode];
+    // let formData = {
+    //   deviceId: deviceInfo.deviceId,
+    //   nodes: updatedNodes,
+    //   links: edges,
+    // };
+    // console.log(formData);
+    // dispatch(setInterfaceConfigData(formData));
   };
 
   useEffect(() => {
@@ -1183,6 +1218,10 @@ const DeviceManagentSetupFlow = (props) => {
       // zoomOut();
     }
   }, []);
+
+  const onPaneScroll = (event) => {
+    console.log(event);
+  }
 
   return (
     <Row
@@ -1240,7 +1279,7 @@ const DeviceManagentSetupFlow = (props) => {
               <div style={{ width: "100%", height: "80vh" }}>
                 <ReactFlowProvider>
                   <div style={{ width: "100%", height: "100%" }}>
-                    <ReactFlow
+                    <ReactFlow ref={instance}
                       nodes={nodes}
                       edges={edges}
                       onNodesChange={onNodesChange}
@@ -1262,7 +1301,10 @@ const DeviceManagentSetupFlow = (props) => {
                       panOnScrollMode={PanOnScrollMode.Vertical}
                       fitView={false}
                       panOnScroll={true}
+                      onPaneScroll={onPaneScroll}
                       selectionOnDrag={true}
+                      maxZoom={1}
+                      minZoom={1}
                     >
                       <Background color="#00000" variant="none" />
                       <Panel className="" position="top-left">
