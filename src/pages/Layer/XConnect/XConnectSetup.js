@@ -1,5 +1,31 @@
-import React, { useCallback, useState, useRef, useEffect } from "react";
-
+import React, {
+  useCallback,
+  useState,
+  useRef,
+  useEffect,
+  Fragment,
+} from "react";
+import {
+  Button,
+  Badge,
+  Card,
+  CardBody,
+  CardHeader,
+  Col,
+  Container,
+  ListGroup,
+  ListGroupItem,
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+  Row,
+  FormGroup,
+  Label,
+  Input,
+  UncontrolledTooltip,
+} from "reactstrap";
+import notfound from "../../../assets/images/modals/notfound.PNG";
 //redux
 import { useSelector, useDispatch } from "react-redux";
 
@@ -35,7 +61,7 @@ import ReactFlow, {
   PanOnScrollMode,
 } from "reactflow";
 
-import { Button, Row } from "react-bootstrap";
+// import { Button, Row } from "react-bootstrap";
 import { Modals } from "../XConnect/Modal";
 import RightContext from "../XConnect/RightContext";
 import PortGroup from "../XConnect/PortGroup";
@@ -574,7 +600,9 @@ const DeviceManagentSetupFlow = (props) => {
       };
       dispatch(setInterfaceConfigData(formData1));
       setInterval(() => {
-        dispatch(getInterfaceConfigData(deletingMapNodeId.current.data.deviceId));
+        dispatch(
+          getInterfaceConfigData(deletingMapNodeId.current.data.deviceId)
+        );
       }, 3000);
       setContext(false);
     }
@@ -1221,135 +1249,282 @@ const DeviceManagentSetupFlow = (props) => {
 
   const onPaneScroll = (event) => {
     console.log(event);
-  }
+  };
 
   return (
-    <Row
-    // style={{
-    //   width: "85vw",
-    //   height: nodes?.length > 0 ? "100vh" : "",
-    //   paddingLeft: "50px",
-    //   paddingRight: "50px",
-    //   paddingTop: "30px",
-    // }}
-    >
-      <div>
-        <div className="d-flex flex-column">
-          <Devices
-            showDeviceSelection={showDeviceSelection}
-            filterDevice={filterDevice}
-            setShowDeviceSelection={setShowDeviceSelection}
-            chosenDeviceInfo={chosenDeviceInfo}
+    <Fragment>
+      <Row
+      // style={{
+      //   width: "85vw",
+      //   height: nodes?.length > 0 ? "100vh" : "",
+      //   paddingLeft: "50px",
+      //   paddingRight: "50px",
+      //   paddingTop: "30px",
+      // }}
+      >
+        <div>
+          <div className="d-flex flex-column">
+            <Devices
+              showDeviceSelection={showDeviceSelection}
+              filterDevice={filterDevice}
+              setShowDeviceSelection={setShowDeviceSelection}
+              chosenDeviceInfo={chosenDeviceInfo}
+            />
+          </div>
+          <RightContext
+            context={context}
+            setContext={setContext}
+            xYPosistion={xYPosistion}
+            setXyPosistion={setXyPosistion}
+            handleClick={handleClick}
+            contextMenuOption={contextMenuOption}
+          />
+          <PortGroup
+            portGroup={portGroup}
+            setPortGroup={setPortGroup}
+            ports={ports}
+            setPorts={setPorts}
+            createGroup={createGroup}
+            removeGroup={removeGroup}
+            groupOperation={groupOperation}
+            setgroupOperation={setgroupOperation}
+          />
+          {Object.keys(deviceInfo)?.length > 0 && !showDeviceSelection ? (
+            <>
+              <Row className="mb-3 pb-1">
+                <Col xs={12}>
+                  <div className="d-flex align-items-lg-center flex-lg-row flex-column">
+                    <div className="flex-grow-1">
+                      <h4 className="fs-18 mb-1">
+                        Total Devices (25){" "}
+                        <Badge color="success" id="reachabledevice">
+                          18 <i className="ri-arrow-up-line"></i>
+                        </Badge>
+                        <UncontrolledTooltip
+                          placement="bottom"
+                          target="reachabledevice"
+                        >
+                          Reachable Devices
+                        </UncontrolledTooltip>
+                        &nbsp;
+                        <Badge color="danger" id="unreachabledevices">
+                          17 <i className="ri-arrow-down-line"></i>
+                        </Badge>
+                        <UncontrolledTooltip
+                          placement="bottom"
+                          target="unreachabledevices"
+                        >
+                          Unreachable Devices
+                        </UncontrolledTooltip>
+                        &nbsp;
+                        <i
+                          className="ri-arrow-left-circle-fill label-icon align-middle fs-24 me-1"
+                          id="gobacktodevices"
+                          onClick={() => {
+                            setShowDeviceSelection(true);
+                            setInitNodes([]);
+                          }}
+                        ></i>
+                        <UncontrolledTooltip
+                          placement="bottom"
+                          target="gobacktodevices"
+                        >
+                          Go back to Devices
+                        </UncontrolledTooltip>
+                      </h4>
+                      {/* <p className="text mb-0 fs-16">
+                18 <i className="ri-arrow-up-line fs-20 text-success"></i>, 7
+                <i className="ri-arrow-down-line fs-20 text-danger"></i>
+              </p> */}
+                    </div>
+                    <div className="mt-3 mt-lg-0">
+                      <form action="#">
+                        <Row className="g-3 mb-0 align-items-center">
+                          {/* <div className="col-sm-auto">
+                    <div className="input-group">
+                      <Flatpickr
+                        className="form-control border-0 dash-filter-picker shadow"
+                        options={{
+                          mode: "range",
+                          dateFormat: "d M, Y",
+                          defaultDate: ["01 Jan 2022", "31 Jan 2022"],
+                        }}
+                      />
+                      <div className="input-group-text bg-primary border-primary text-white">
+                        <i className="ri-calendar-2-line"></i>
+                      </div>
+                    </div>
+                  </div> */}
+                          <div className="col-auto"></div>
+                          {/* <div className="col-auto">
+                            <Col className="col-sm">
+                              <div className="d-flex justify-content-sm-end">
+                                <div className="search-box ms-2">
+                                  <input
+                                    type="text"
+                                    className="form-control search"
+                                    placeholder="Search Device id"
+                                    id="searchdevicelist"
+                                    onChange={() => {}}
+                                  />
+                                  <i className="ri-search-line search-icon"></i>
+                                </div>
+                              </div>
+                              <UncontrolledTooltip
+                                placement="bottom"
+                                target="searchdevicelist"
+                              >
+                                Give Device IP Address to search
+                              </UncontrolledTooltip>
+                            </Col>
+                          </div> */}
+                          <div className="col-auto">
+                            <button
+                              type="button"
+                              className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
+                              onClick={props.rightClickBtn}
+                              id="tooltipBottom"
+                            >
+                              <i className="ri-refresh-line"></i>
+                            </button>
+                            <UncontrolledTooltip
+                              placement="bottom"
+                              target="tooltipBottom"
+                            >
+                              Refresh
+                            </UncontrolledTooltip>
+                          </div>
+                        </Row>
+                      </form>
+                    </div>
+                  </div>
+                </Col>
+              </Row>
+              <ToastContainer autoClose={false} />
+              {/* <div className="d-flex justify-content-end">
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => {
+                    setShowDeviceSelection(true);
+                    setInitNodes([]);
+                  }}
+                >
+                  Choose Device
+                </Button>
+              </div> */}
+              {nodes?.length > 0 ? (
+                <div style={{ width: "100%", height: "80vh" }}>
+                  <ReactFlowProvider>
+                    <div style={{ width: "100%", height: "100%" }}>
+                      <ReactFlow
+                        ref={instance}
+                        nodes={nodes}
+                        edges={edges}
+                        onNodesChange={onNodesChange}
+                        onEdgesChange={onEdgesChange}
+                        onConnect={onConnect}
+                        onConnectStart={onConnectStart}
+                        onConnectEnd={onConnectEnd}
+                        onSelectionContextMenu={onSelectionContextMenu}
+                        onNodeContextMenu={onNodeContextMenu}
+                        onNodeClick={onNodeClick}
+                        nodeTypes={nodeTypes}
+                        zoomOnScroll={false}
+                        onPaneClick={onPaneClick}
+                        onEdgeContextMenu={onEdgeContextMenu}
+                        onEdgeUpdate={onEdgeUpdate}
+                        onNodeDragStart={onNodeDragStart}
+                        onNodeDragStop={onNodeDragStop}
+                        onSelectionChange={onSelectionChange}
+                        panOnScrollMode={PanOnScrollMode.Vertical}
+                        fitView={false}
+                        panOnScroll={true}
+                        onPaneScroll={onPaneScroll}
+                        selectionOnDrag={true}
+                        maxZoom={1}
+                        minZoom={1}
+                      >
+                        <Background color="#00000" variant="none" />
+                        <Panel className="" position="top-left">
+                          Endpoint 1
+                        </Panel>
+                        <Panel
+                          position="top-center"
+                          className="d-flex align-items-center"
+                        >
+                          X Connect &nbsp;
+                          <Button
+                            variant="success"
+                            size="sm"
+                            onClick={addDynamicFilterNode}
+                          >
+                            <i className="ri-add-line align-bottom me-1"></i>{" "}
+                            Add
+                          </Button>
+                        </Panel>
+                        <Panel position="top-right">Endpoint 2</Panel>
+                      </ReactFlow>
+                    </div>
+                  </ReactFlowProvider>
+                </div>
+              ) : (
+                <Row className="justify-content-center mt-2">
+                  <Col sm={4}>
+                    <div
+                      className="mt-2 p-4 text-center"
+                      style={{ background: "white" }}
+                    >
+                      <lord-icon
+                        src="https://cdn.lordicon.com/tqywkdcz.json"
+                        trigger="hover"
+                        style={{ width: "150px", height: "150px" }}
+                      ></lord-icon>
+                      <img
+                        src={notfound}
+                        width="140"
+                        alt="Mac"
+                        className="img-fluid"
+                      />
+                      <h4 className="mb-3 mt-4">
+                        No interface for {deviceInfo?.deviceId}
+                      </h4>
+                      <p className="text-muted fs-15 mb-4">
+                        Currently we do not have any interface for device IP{" "}
+                        {deviceInfo?.deviceId}
+                      </p>
+                      <div className="hstack gap-2 justify-content-center">
+                        <button
+                          className="btn btn-warning"
+                          onClick={() => {
+                            setShowDeviceSelection(true);
+                            setInitNodes([]);
+                          }}
+                        >
+                          Back to Devices
+                        </button>
+                      </div>
+                    </div>
+                  </Col>
+                </Row>
+              )}
+            </>
+          ) : (
+            ""
+          )}
+          <Modals
+            showModal={showModal}
+            setShowModal={setShowModal}
+            mapData={mapData}
+            setMapData={setMapData}
+            modalProps={modalProps}
+            setModalProps={setModalProps}
+            configuringMap={configuringMap}
+            configuringRule={configuringRule}
           />
         </div>
-        <RightContext
-          context={context}
-          setContext={setContext}
-          xYPosistion={xYPosistion}
-          setXyPosistion={setXyPosistion}
-          handleClick={handleClick}
-          contextMenuOption={contextMenuOption}
-        />
-        <PortGroup
-          portGroup={portGroup}
-          setPortGroup={setPortGroup}
-          ports={ports}
-          setPorts={setPorts}
-          createGroup={createGroup}
-          removeGroup={removeGroup}
-          groupOperation={groupOperation}
-          setgroupOperation={setgroupOperation}
-        />
-        {Object.keys(deviceInfo)?.length > 0 && !showDeviceSelection ? (
-          <>
-            <ToastContainer autoClose={false} />
-            <div className="d-flex justify-content-end">
-              <Button
-                variant="primary"
-                size="sm"
-                onClick={() => {
-                  setShowDeviceSelection(true);
-                  setInitNodes([]);
-                }}
-              >
-                Choose Device
-              </Button>
-            </div>
-            {nodes?.length > 0 ? (
-              <div style={{ width: "100%", height: "80vh" }}>
-                <ReactFlowProvider>
-                  <div style={{ width: "100%", height: "100%" }}>
-                    <ReactFlow ref={instance}
-                      nodes={nodes}
-                      edges={edges}
-                      onNodesChange={onNodesChange}
-                      onEdgesChange={onEdgesChange}
-                      onConnect={onConnect}
-                      onConnectStart={onConnectStart}
-                      onConnectEnd={onConnectEnd}
-                      onSelectionContextMenu={onSelectionContextMenu}
-                      onNodeContextMenu={onNodeContextMenu}
-                      onNodeClick={onNodeClick}
-                      nodeTypes={nodeTypes}
-                      zoomOnScroll={false}
-                      onPaneClick={onPaneClick}
-                      onEdgeContextMenu={onEdgeContextMenu}
-                      onEdgeUpdate={onEdgeUpdate}
-                      onNodeDragStart={onNodeDragStart}
-                      onNodeDragStop={onNodeDragStop}
-                      onSelectionChange={onSelectionChange}
-                      panOnScrollMode={PanOnScrollMode.Vertical}
-                      fitView={false}
-                      panOnScroll={true}
-                      onPaneScroll={onPaneScroll}
-                      selectionOnDrag={true}
-                      maxZoom={1}
-                      minZoom={1}
-                    >
-                      <Background color="#00000" variant="none" />
-                      <Panel className="" position="top-left">
-                        Endpoint 1
-                      </Panel>
-                      <Panel
-                        position="top-center"
-                        className="d-flex align-items-center"
-                      >
-                        X Connect &nbsp;
-                        <Button
-                          variant="success"
-                          size="sm"
-                          onClick={addDynamicFilterNode}
-                        >
-                          <i className="ri-add-line align-bottom me-1"></i> Add
-                        </Button>
-                      </Panel>
-                      <Panel position="top-right">Endpoint 2</Panel>
-                    </ReactFlow>
-                  </div>
-                </ReactFlowProvider>
-              </div>
-            ) : (
-              <h3>
-                Currently the interfaces list are not found for this device{" "}
-                {deviceInfo?.deviceId}
-              </h3>
-            )}
-          </>
-        ) : (
-          ""
-        )}
-        <Modals
-          showModal={showModal}
-          setShowModal={setShowModal}
-          mapData={mapData}
-          setMapData={setMapData}
-          modalProps={modalProps}
-          setModalProps={setModalProps}
-          configuringMap={configuringMap}
-          configuringRule={configuringRule}
-        />
-      </div>
-    </Row>
+      </Row>
+    </Fragment>
   );
 };
 

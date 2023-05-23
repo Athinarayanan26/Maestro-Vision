@@ -252,12 +252,10 @@ input:-webkit-autofill:active {
   margin-right: 1%;
   margin-bottom: 1%;
   padding: 7px 14px;
-  box-shadow: 1px 1px 1px #405189;
   transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
 }
 
 .interfaces-list:hover {
-  background: #ffffff;
-  transform: translate(2px, 2px);
-  box-shadow: 7px 7px 5px #405189;
+  transform: translateY(calc(-1.5rem / 5));
+  box-shadow: 0 5px 10px rgba(30, 32, 37, 0.12);
 }
