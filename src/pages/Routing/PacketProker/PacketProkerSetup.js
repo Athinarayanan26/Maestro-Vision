@@ -1213,6 +1213,10 @@ const DeviceManagentSetupFlow = (props) => {
     });
   };
 
+  // const [interfaceNodes, ups, downs] = [nodes?.filter(node => node?.id.startsWith('E')), nodes?.filter(node => node?.operation_status?.toLowerCase() == "up"), nodes?.filter(node => node?.operation_status?.toLowerCase() == "down")]
+  // console.log("🚀 ~ file: UserManagement.js:122 ~ UserManagement ~ ups, downs:", interfaceNodes, ups, downs)
+
+
   return (
     <Row
       style={{

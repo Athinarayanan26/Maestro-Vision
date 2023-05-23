@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import {
   Button,
+  Badge,
   Card,
   CardBody,
   CardHeader,
@@ -13,6 +14,10 @@ import {
   ModalFooter,
   ModalHeader,
   Row,
+  FormGroup,
+  Label,
+  Input,
+  UncontrolledTooltip,
 } from "reactstrap";
 import BreadCrumb from "../../Components/Common/BreadCrumb";
 import SimpleBar from "simplebar-react";
@@ -109,6 +114,9 @@ const UserManagement = (props) => {
     deleteUserDataList: state.Users.deleteUserDataList,
     updateUserDataList: state.Users.updateUserDataList,
   }));
+
+  const [admins, users] = [usersDataList?.filter(user => user.roles === 'ROLE_ADMIN'), usersDataList?.filter(user => user.roles === 'ROLE_USER')]
+  console.log("🚀 ~ file: UserManagement.js:122 ~ UserManagement ~ admins, users:", admins, users)
 
   const userUpdateData = useFormik({
     enableReinitialize: true,
@@ -242,17 +250,144 @@ const UserManagement = (props) => {
 
   return (
     <React.Fragment>
+       <Row className="mb-3 pb-1">
+        <Col xs={12}>
+          <div className="d-flex align-items-lg-center flex-lg-row flex-column">
+            <div className="flex-grow-1">
+              <h4 className="fs-18 mb-1">
+                Total Users ({usersDataList?.length}){" "}
+                <Badge color="success" id="reachabledevice">
+                  {admins?.length} <i class="ri-user-2-line"></i>
+                </Badge>
+                <UncontrolledTooltip
+                  placement="bottom"
+                  target="reachabledevice"
+                >
+                  Admin
+                </UncontrolledTooltip>
+                &nbsp;
+                <Badge color="danger" id="unreachabledevices">
+                {users?.length} <i class="ri-user-3-line"></i>
+                </Badge>
+                <UncontrolledTooltip
+                  placement="bottom"
+                  target="unreachabledevices"
+                >
+                  User
+                </UncontrolledTooltip>
+              </h4>
+              {/* <p className="text mb-0 fs-16">
+                18 <i className="ri-arrow-up-line fs-20 text-success"></i>, 7
+                <i className="ri-arrow-down-line fs-20 text-danger"></i>
+              </p> */}
+            </div>
+            <div className="mt-3 mt-lg-0">
+              <form action="#">
+                <Row className="g-3 mb-0 align-items-center">
+                  {/* <div className="col-sm-auto">
+                    <div className="input-group">
+                      <Flatpickr
+                        className="form-control border-0 dash-filter-picker shadow"
+                        options={{
+                          mode: "range",
+                          dateFormat: "d M, Y",
+                          defaultDate: ["01 Jan 2022", "31 Jan 2022"],
+                        }}
+                      />
+                      <div className="input-group-text bg-primary border-primary text-white">
+                        <i className="ri-calendar-2-line"></i>
+                      </div>
+                    </div>
+                  </div> */}
+                  <div className="col-auto"></div>
+
+                  <div className="col-auto">
+                    <Col className="col-sm">
+                      <div className="d-flex justify-content-sm-end">
+                        <div className="search-box ms-2">
+                          <input
+                            type="text"
+                            className="form-control search"
+                            placeholder="Search..."
+                            id="searchdevicelist"
+                          />
+                          <i className="ri-search-line search-icon"></i>
+                        </div>
+                      </div>
+                      <UncontrolledTooltip
+                        placement="bottom"
+                        target="searchdevicelist"
+                      >
+                        Search User
+                      </UncontrolledTooltip>
+                    </Col>
+                  </div>
+                  <div className="col-auto">
+                    <button
+                      type="button"
+                      className="btn btn-success d-flex align-items-center gap-1"
+                      onClick={() => tog_list()}
+                      id="addnewdevices"
+                    >
+                      <i class="ri-user-add-fill"></i>{" "}
+                      Add
+                    </button>
+                    <UncontrolledTooltip
+                      placement="bottom"
+                      target="addnewdevices"
+                    >
+                      Add New User
+                    </UncontrolledTooltip>
+                  </div>
+                  <div className="col-auto">
+                    <button
+                      type="button"
+                      className="btn btn-danger btn-icon waves-effect waves-light layout-rightside-btn"
+                      onClick={props.rightClickBtn}
+                      id="deletedevices"
+                    >
+                      <i className="ri-delete-bin-line"></i>
+                    </button>
+                    <UncontrolledTooltip
+                      placement="bottom"
+                      target="deletedevices"
+                    >
+                      Delete All Users
+                    </UncontrolledTooltip>
+                  </div>
+                  <div className="col-auto">
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
+                      onClick={props.rightClickBtn}
+                      id="tooltipBottom"
+                    >
+                      <i className="ri-refresh-line"></i>
+                    </button>
+                    <UncontrolledTooltip
+                      placement="bottom"
+                      target="tooltipBottom"
+                    >
+                      Refresh
+                    </UncontrolledTooltip>
+                  </div>
+                </Row>
+              </form>
+            </div>
+          </div>
+        </Col>
+      </Row>
       <Row>
         <Col lg={12}>
           <Card>
-            <CardHeader>
+            {/* <CardHeader>
               <h4 className="card-title mb-0">User Management</h4>
-            </CardHeader>
+            </CardHeader> */}
 
             <CardBody>
               <div id="customerList">
                 <Row className="g-4 mb-3">
-                  <Col className="col-sm-auto">
+                  {/* <Col className="col-sm-auto">
                     <div>
                       <Button
                         color="success"
@@ -276,8 +411,8 @@ const UserManagement = (props) => {
                         <i class="ri-refresh-line"></i>
                       </Button>
                     </div>
-                  </Col>
-                  <Col className="col-sm">
+                  </Col> */}
+                  {/* <Col className="col-sm">
                     <div className="d-flex justify-content-sm-end">
                       <div className="search-box ms-2">
                         <input
@@ -288,7 +423,7 @@ const UserManagement = (props) => {
                         <i className="ri-search-line search-icon"></i>
                       </div>
                     </div>
-                  </Col>
+                  </Col> */}
                 </Row>
                 <div className="table-responsive table-card mt-3 mb-1">
                   <table
@@ -319,7 +454,7 @@ const UserManagement = (props) => {
                       </tr>
                     </thead>
                     <tbody className="list form-check-all">
-                      {usersDataList.map((user) => {
+                      {(usersDataList || []).map((user) => {
                         return (
                           <tr key={user}>
                             <th scope="row" key={user}>
@@ -404,7 +539,7 @@ const UserManagement = (props) => {
                   </div>
                 </div>
 
-                <div className="d-flex justify-content-end">
+                {/* <div className="d-flex justify-content-end">
                   <div className="pagination-wrap hstack gap-2">
                     <Link className="page-item pagination-prev disabled" to="#">
                       Previous
@@ -414,7 +549,7 @@ const UserManagement = (props) => {
                       Next
                     </Link>
                   </div>
-                </div>
+                </div> */}
               </div>
             </CardBody>
           </Card>
@@ -525,7 +660,7 @@ const UserManagement = (props) => {
                 Role
               </label>
               <select
-                className="form-control"
+                className="form-select"
                 data-trigger
                 name="role"
                 onChange={userAddData.handleChange}
