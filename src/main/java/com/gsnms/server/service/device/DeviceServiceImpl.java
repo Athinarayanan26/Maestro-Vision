@@ -327,13 +327,15 @@ public class DeviceServiceImpl implements DeviceService {
             devicesEntity.setInterfaceResult(interfaceResult.toString());
             deviceRepository.save(devicesEntity);
         } else if (devicesEntity.getPiuResult() != null && !deviceIfRequestDTO.getIsInterface() && !response.contains("error") && osVersion.equalsIgnoreCase("goldstone")) {
-            System.out.println(devicesEntity.getPiuResult());
-            JSONArray piuResult = new JSONArray(Arrays.asList(devicesEntity.getPiuResult()).get(0));
-            for (int i = 0; i < piuResult.length(); i++) {
-                if (piuResult.getJSONObject(i).get("name").equals(deviceIfRequestDTO.getName())) {
-                    piuResult.getJSONObject(i).put("adminStatus", deviceIfRequestDTO.getAdminStatus());
+            JSONArray piuResult = new JSONArray(Arrays.asList(devicesEntity.getPiuResult()));
+            for (int i = 0; i < piuResult.getJSONArray(0).length(); i++) {
+                if (piuResult.getJSONArray(0).getJSONObject(i).get("name").equals(deviceIfRequestDTO.getName())) {
+                    piuResult.getJSONArray(0).getJSONObject(i).put("adminStatus", deviceIfRequestDTO.getAdminStatus());
+                    piuResult.getJSONArray(0).getJSONObject(i).put("modulationFormat", deviceIfRequestDTO.getModulationFormat());
+                    piuResult.getJSONArray(0).getJSONObject(i).put("txLaserFrequency", deviceIfRequestDTO.getTxLaserFrequency());
+                    piuResult.getJSONArray(0).getJSONObject(i).put("outputPower", deviceIfRequestDTO.getOutputPower());
                 }
-                devicesEntity.setPiuResult(piuResult.toList());
+                devicesEntity.setPiuResult(piuResult.getJSONArray(0).toList());
                 deviceRepository.save(devicesEntity);
             }
         }
