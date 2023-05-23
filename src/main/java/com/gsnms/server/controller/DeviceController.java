@@ -1,13 +1,12 @@
 package com.gsnms.server.controller;
 
 import com.gsnms.server.dto.*;
-import com.gsnms.server.entity.DevicesEntity;
 import com.gsnms.server.service.device.DeviceService;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
 import java.util.List;
 
 @CrossOrigin(origins = "*")
@@ -66,6 +65,12 @@ public class DeviceController {
     @GetMapping("/alarms")
     public ResponseEntity<List<AlarmResponseDTO>> getAlarms() {
         return deviceService.fetchAlarms();
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<Object> refreshDevice() throws IOException {
+        deviceService.syncDevices();
+        return ResponseEntity.ok("Refreshed Successfully");
     }
 
 }

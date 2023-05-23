@@ -178,13 +178,13 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public ResponseEntity<List<InterfaceResponseDTO>> getInterfaces() {
         Iterable<InterfacesEntity> interfaceList = interfacesRepository.findByDirection("from");
-        Set<com.gsnms.server.dto.InterfaceResponseDTO> interfaceResponseDTOList = new HashSet<>();
+        Set<InterfaceResponseDTO> interfaceResponseDTOList = new HashSet<>();
 
         interfaceList.forEach(interfaceNode -> {
             DevicesEntity devicesEntity = deviceRepository.findByDeviceId(interfaceNode.getDeviceId()).get();
-            interfaceResponseDTOList.add(new InterfaceResponseDTO(interfaceNode, devicesEntity));
+            if (devicesEntity.getStatus().equalsIgnoreCase("Reachable"))
+                interfaceResponseDTOList.add(new InterfaceResponseDTO(interfaceNode, devicesEntity));
         });
-
         return ResponseEntity.ok(new ArrayList<>(interfaceResponseDTOList));
     }
 
@@ -325,7 +325,7 @@ public class DeviceServiceImpl implements DeviceService {
             interfaceResult.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").put("interface", interfaceArray);
             devicesEntity.setInterfaceResult(interfaceResult.toString());
             deviceRepository.save(devicesEntity);
-        } else if (!deviceIfRequestDTO.getIsInterface() && !response.contains("error") && osVersion.equalsIgnoreCase("goldstone")){
+        } else if (!deviceIfRequestDTO.getIsInterface() && !response.contains("error") && osVersion.equalsIgnoreCase("goldstone")) {
             JSONArray piuResult = new JSONArray(devicesEntity.getPiuResult());
             for (int i = 0; i < piuResult.length(); i++) {
                 if (piuResult.getJSONObject(i).get("name").equals(deviceIfRequestDTO.getName())) {
@@ -338,7 +338,7 @@ public class DeviceServiceImpl implements DeviceService {
 
         Integer statusCode;
 
-        if (response.contains("error")  || response.contains("Error")) {
+        if (response.contains("error") || response.contains("Error")) {
             commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.INTERFACE_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId() + " " + deviceIfRequestDTO.getName(), response, "400");
             statusCode = 400;
         } else {
@@ -354,7 +354,7 @@ public class DeviceServiceImpl implements DeviceService {
         if (deviceIfRequestDTO.getAdminStatus() != null) {
             configRequest += "<admin-status>" + (deviceIfRequestDTO.getAdminStatus() ? "up" : "down") + "</admin-status>\n </config>";
         }
-//        networkInterfaceRequest += "<network-interface>\n <name>0</name>\n <config>\n <name>0</name>\n ";
+          networkInterfaceRequest += "<network-interface>\n <name>0</name>\n <config>\n <name>0</name>\n ";
 //        if (!deviceIfRequestDTO.getBerPeriod().isBlank()) {
 //            networkInterfaceRequest += "<ber-period>" + deviceIfRequestDTO.getBerPeriod() + "</ber-period>\n";
 //        }
@@ -364,12 +364,12 @@ public class DeviceServiceImpl implements DeviceService {
 //        if (!deviceIfRequestDTO.getNetifyLoopbackType().isBlank()) {
 //            networkInterfaceRequest += "<loopback-type>" + deviceIfRequestDTO.getNetifyLoopbackType() + "</loopback-type>\n";
 //        }
-//        if (!deviceIfRequestDTO.getModulationFormat().isBlank()) {
-//            networkInterfaceRequest += "<modulation-format>" + deviceIfRequestDTO.getModulationFormat() + "</modulation-format>\n";
-//        }
-//        if (!deviceIfRequestDTO.getOutputPower().isBlank()) {
-//            networkInterfaceRequest += "<output-power>" + deviceIfRequestDTO.getOutputPower() + "</output-power>\n";
-//        }
+        if (deviceIfRequestDTO.getModulationFormat().isBlank()) {
+            networkInterfaceRequest += "<modulation-format>" + deviceIfRequestDTO.getModulationFormat() + "</modulation-format>\n";
+        }
+        if (deviceIfRequestDTO.getOutputPower().isBlank()) {
+            networkInterfaceRequest += "<output-power>" + deviceIfRequestDTO.getOutputPower() + "</output-power>\n";
+        }
 //        if (!deviceIfRequestDTO.getPrbsType().isBlank()) {
 //            networkInterfaceRequest += "<prbs-type>" + deviceIfRequestDTO.getPrbsType() + "</prbs-type>\n";
 //        }
@@ -379,10 +379,10 @@ public class DeviceServiceImpl implements DeviceService {
 //        if (deviceIfRequestDTO.getTxDisable() != null) {
 //            networkInterfaceRequest += "<tx-dis>" + deviceIfRequestDTO.getTxDisable() + "</tx-dis>\n";
 //        }
-//        if (!deviceIfRequestDTO.getTxLaserFrequency().isBlank()) {
-//            networkInterfaceRequest += "<tx-laser-freq>" + deviceIfRequestDTO.getTxLaserFrequency() + "</tx-laser-freq>\n ";
-//        }
-//        networkInterfaceRequest += "</config>\n </network-interface>\n";
+        if (!deviceIfRequestDTO.getTxLaserFrequency().isBlank()) {
+            networkInterfaceRequest += "<tx-laser-freq>" + deviceIfRequestDTO.getTxLaserFrequency() + "</tx-laser-freq>\n ";
+        }
+        networkInterfaceRequest += "</config>\n </network-interface>\n";
 //        for (int i = 0; i < deviceIfRequestDTO.getHostIfRequestList().size(); i++) {
 //            HostIfRequestDTO hostIfRequestDTO = deviceIfRequestDTO.getHostIfRequestList().get(i);
 //            if (i == 0)
