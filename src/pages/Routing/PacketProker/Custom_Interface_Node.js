@@ -52,7 +52,6 @@ function CustomInterfaceNode({ data, isConnectable }) {
         </span>
         <div className="d-flex align-items-center flex-column justify-content-between">
           <BsCheckCircle />
-          123
           <img src={newtworkTap} width={90} height={50} />
         </div>
         <div className="d-flex flex-column align-items-center">
