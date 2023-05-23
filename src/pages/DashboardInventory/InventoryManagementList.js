@@ -137,6 +137,10 @@ const InventoryManagementList = (props) => {
   useEffect(() => {
     setDeviceList(filteredDevicesList);
   }, [filteredDevicesList]);
+
+  const [ups, downs] = [deviceList?.filter(device => device?.status == "Reachable"), deviceList?.filter(device => device?.status != "Reachable")]
+  console.log("🚀 ~ file: UserManagement.js:122 ~ UserManagement ~ ups, downs:", ups, downs)
+
   return (
     <React.Fragment>
       <Row className="mb-3 pb-1">
@@ -144,9 +148,9 @@ const InventoryManagementList = (props) => {
           <div className="d-flex align-items-lg-center flex-lg-row flex-column">
             <div className="flex-grow-1">
               <h4 className="fs-18 mb-1">
-                Total Devices (25){" "}
+                Total Devices ({deviceList?.length}){" "}
                 <Badge color="success" id="reachabledevice">
-                  18 <i className="ri-arrow-up-line"></i>
+                  {ups?.length} <i className="ri-arrow-up-line"></i>
                 </Badge>
                 <UncontrolledTooltip
                   placement="bottom"
@@ -156,7 +160,7 @@ const InventoryManagementList = (props) => {
                 </UncontrolledTooltip>
                 &nbsp;
                 <Badge color="danger" id="unreachabledevices">
-                  7 <i className="ri-arrow-down-line"></i>
+                {downs?.length} <i className="ri-arrow-down-line"></i>
                 </Badge>
                 <UncontrolledTooltip
                   placement="bottom"

@@ -23,22 +23,11 @@ const DashboardTopology = () => {
   return (
     <React.Fragment>
       <div className="page-content">
-        {/* <Container fluid> */}
-
-        <Row style={{ resize: "both", overflow: "scroll", height:"70vh" }}>
+        <Row >
           <Col>
             <TopologyViewer />
           </Col>
         </Row>
-        <Row>
-          <hr></hr>
-        </Row>
-        <Row style={{ resize: "both", overflow: "scroll", height:"30vh" }}>
-          <Col>
-            <TopologyLogs />
-          </Col>
-        </Row>
-        {/* </Container> */}
       </div>
     </React.Fragment>
   );

@@ -13,7 +13,7 @@ const User = (props) => {
     <React.Fragment>
     <div className="page-content">
       <Container fluid>
-      <BreadCrumb title="Users" pageTitle="Dashboards" />
+      {/* <BreadCrumb title="Users" pageTitle="Dashboards" /> */}
         <Row>
           <Col className="col-xxl-12 order-xxl-0 order-first">
               <Row>

@@ -1,24 +1,5 @@
 import React, { useCallback, useState, useRef, useEffect } from "react";
-import {
-  Button,
-  Badge,
-  Card,
-  CardBody,
-  CardHeader,
-  Col,
-  Container,
-  ListGroup,
-  ListGroupItem,
-  Modal,
-  ModalBody,
-  ModalFooter,
-  ModalHeader,
-  Row,
-  FormGroup,
-  Label,
-  Input,
-  UncontrolledTooltip,
-} from "reactstrap";
+
 //redux
 import { useSelector, useDispatch } from "react-redux";
 
@@ -54,6 +35,7 @@ import ReactFlow, {
   PanOnScrollMode,
 } from "reactflow";
 
+import { Row, Button } from "react-bootstrap";
 import { Modals } from "../PacketProker/Modal";
 import RightContext from "../PacketProker/RightContext";
 import PortGroup from "../PacketProker/PortGroup";
@@ -699,7 +681,7 @@ const DeviceManagentSetupFlow = (props) => {
         if (node.id === params.target) {
           sourceNode = node;
         }
-        console.log(sourceNode);
+        console.log(sourceNode)
         if (node.id === params.source) {
           node.data.mappedPorts.to.push(
             nodes.find((node) => node.id === params.target).data.label
@@ -934,12 +916,12 @@ const DeviceManagentSetupFlow = (props) => {
       zIndex: "none",
     };
     setNodes((nds) => [...nds, newParentNode]);
-    const memberPorts = num.map((element) => element.name).join(",");
+    const memberPorts = num.map((element) => element.name).join(","); 
     const formData = {
       admin_status: "up",
       member_ports: memberPorts,
     };
-    console.log(g);
+    console.log(g)
     //console.log(ports)
     //console.log(typeof (parseInt(newParentNode.id.split("p")[1])))
     //const portId = parseInt(newParentNode.id.split("p")[1]);
@@ -971,7 +953,8 @@ const DeviceManagentSetupFlow = (props) => {
     }
   };
 
-  const removeGroup = async (port, groupname) => {
+  const removeGroup = async (port,groupname) => {
+
     setNodes(
       (nds) => {
         return nds.filter((data) => data.id != connectedNodeId.current.id);
@@ -1001,10 +984,10 @@ const DeviceManagentSetupFlow = (props) => {
       },
       [setNodes]
     );
-    console.log(groupname, port, "delete portchannel");
+    console.log(groupname,port,"delete portchannel");
     await dispatch(deletePortchannelAllMembersData(groupname));
-    dispatch(deletePortchannelData(groupname));
-    console.log("after delete");
+      dispatch(deletePortchannelData(groupname));
+    console.log("after delete")
     setPorts([]);
     setPortGroup(false);
   };
@@ -1076,14 +1059,15 @@ const DeviceManagentSetupFlow = (props) => {
     }
   };
 
+
   const configuringMap = (e) => {
     console.log(e);
     console.log(connectingNodeId.current);
     setNodes((nodes) => {
       nodes.map((node) => {
         if (node.id === connectingNodeId.current) {
-          console.log(e.id);
-          console.log(e.pushvlan);
+          console.log(e.id)
+          console.log(e.pushvlan)
           node.data.mapId = e.mapId;
           node.data.pushVlan = e.pushvlan;
           console.log(node);
@@ -1166,6 +1150,7 @@ const DeviceManagentSetupFlow = (props) => {
   const initEdges = [];
 
   const chosenDeviceInfo = (event, deviceInfo) => {
+
     setNodes(initNodes);
     setShowDeviceSelection(false);
     setDeviceInfo(deviceInfo);
@@ -1180,9 +1165,11 @@ const DeviceManagentSetupFlow = (props) => {
     (state) => state.Interface_reducer.interfaceData
   );
 
+
   const interfaceCoOrdinateDataSet = useSelector(
     (state) => state.PacketProker_reducer.coOrdinateDataSet
   );
+
 
   useEffect(() => {
     if (interfaceCoOrdinateDataSet.statusCode === 400) {
@@ -1226,8 +1213,20 @@ const DeviceManagentSetupFlow = (props) => {
     });
   };
 
+  // const [interfaceNodes, ups, downs] = [nodes?.filter(node => node?.id.startsWith('E')), nodes?.filter(node => node?.operation_status?.toLowerCase() == "up"), nodes?.filter(node => node?.operation_status?.toLowerCase() == "down")]
+  // console.log("🚀 ~ file: UserManagement.js:122 ~ UserManagement ~ ups, downs:", interfaceNodes, ups, downs)
+
+
   return (
-    <Row>
+    <Row
+      style={{
+        width: "85vw",
+        height: nodes?.length > 0 ? "100vh" : "",
+        paddingLeft: "50px",
+        paddingRight: "50px",
+        paddingTop: "30px",
+      }}
+    >
       <div className="d-flex flex-column">
         <Devices
           showDeviceSelection={showDeviceSelection}
@@ -1256,116 +1255,7 @@ const DeviceManagentSetupFlow = (props) => {
       />
       {Object.keys(deviceInfo)?.length > 0 && !showDeviceSelection ? (
         <>
-          <Row className="mb-3 pb-1">
-            <Col xs={12}>
-              <div className="d-flex align-items-lg-center flex-lg-row flex-column">
-                <div className="flex-grow-1">
-                  <h4 className="fs-18 mb-1">
-                    Total Devices (25){" "}
-                    <Badge color="success" id="reachabledevice">
-                      18 <i className="ri-arrow-up-line"></i>
-                    </Badge>
-                    <UncontrolledTooltip
-                      placement="bottom"
-                      target="reachabledevice"
-                    >
-                      Reachable Devices
-                    </UncontrolledTooltip>
-                    &nbsp;
-                    <Badge color="danger" id="unreachabledevices">
-                      17 <i className="ri-arrow-down-line"></i>
-                    </Badge>
-                    <UncontrolledTooltip
-                      placement="bottom"
-                      target="unreachabledevices"
-                    >
-                      Unreachable Devices
-                    </UncontrolledTooltip>
-                    &nbsp;
-                    <i
-                      className="ri-arrow-left-circle-fill label-icon align-middle fs-24 me-1"
-                      id="gobacktodevices"
-                      onClick={() => {
-                        setShowDeviceSelection(true);
-                        setInitNodes([]);
-                      }}
-                    ></i>
-                    <UncontrolledTooltip
-                      placement="bottom"
-                      target="gobacktodevices"
-                    >
-                      Go back to Devices
-                    </UncontrolledTooltip>
-                  </h4>
-                  {/* <p className="text mb-0 fs-16">
-                18 <i className="ri-arrow-up-line fs-20 text-success"></i>, 7
-                <i className="ri-arrow-down-line fs-20 text-danger"></i>
-              </p> */}
-                </div>
-                <div className="mt-3 mt-lg-0">
-                  <form action="#">
-                    <Row className="g-3 mb-0 align-items-center">
-                      {/* <div className="col-sm-auto">
-                    <div className="input-group">
-                      <Flatpickr
-                        className="form-control border-0 dash-filter-picker shadow"
-                        options={{
-                          mode: "range",
-                          dateFormat: "d M, Y",
-                          defaultDate: ["01 Jan 2022", "31 Jan 2022"],
-                        }}
-                      />
-                      <div className="input-group-text bg-primary border-primary text-white">
-                        <i className="ri-calendar-2-line"></i>
-                      </div>
-                    </div>
-                  </div> */}
-                      <div className="col-auto"></div>
-                      {/* <div className="col-auto">
-                            <Col className="col-sm">
-                              <div className="d-flex justify-content-sm-end">
-                                <div className="search-box ms-2">
-                                  <input
-                                    type="text"
-                                    className="form-control search"
-                                    placeholder="Search Device id"
-                                    id="searchdevicelist"
-                                    onChange={() => {}}
-                                  />
-                                  <i className="ri-search-line search-icon"></i>
-                                </div>
-                              </div>
-                              <UncontrolledTooltip
-                                placement="bottom"
-                                target="searchdevicelist"
-                              >
-                                Give Device IP Address to search
-                              </UncontrolledTooltip>
-                            </Col>
-                          </div> */}
-                      <div className="col-auto">
-                        <button
-                          type="button"
-                          className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
-                          onClick={props.rightClickBtn}
-                          id="tooltipBottom"
-                        >
-                          <i className="ri-refresh-line"></i>
-                        </button>
-                        <UncontrolledTooltip
-                          placement="bottom"
-                          target="tooltipBottom"
-                        >
-                          Refresh
-                        </UncontrolledTooltip>
-                      </div>
-                    </Row>
-                  </form>
-                </div>
-              </div>
-            </Col>
-          </Row>
-          {/* <div className="d-flex justify-content-end">
+          <div className="d-flex justify-content-end">
             <Button
               variant="primary"
               size="sm"
@@ -1376,7 +1266,7 @@ const DeviceManagentSetupFlow = (props) => {
             >
               Choose Device
             </Button>
-          </div> */}
+          </div>
           {/* <p>{initNodes.length > 0}</p> */}
           {nodes?.length > 0 ? (
             <ReactFlowProvider style={{ padding: "20px" }}>

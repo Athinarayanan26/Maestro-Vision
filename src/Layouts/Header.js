@@ -110,7 +110,24 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
               </button>
 
               {/* <SearchOption /> */}
-              <h2 className="fs-20 mt-4 mb-1">Inventory Management</h2>
+              {(() => {
+                switch (window.location.pathname) {
+                  case "/user":
+                    return <h2 className="fs-20 mt-4 mb-1">User Management</h2>;
+                  case "/dashboard":
+                    return <h2 className="fs-20 mt-4 mb-1">Topology Viewer</h2>;
+                  case "/inventory":
+                    return <h2 className="fs-20 mt-4 mb-1">Inventory Management</h2>;
+                  case "/layer/xconnect":
+                    return <h2 className="fs-20 mt-4 mb-1">X-Connect</h2>;
+                  case "/routing/packetproker":
+                    return <h2 className="fs-20 mt-4 mb-1">Packet Broker</h2>;
+                  case "/routing/interface":
+                    return <h2 className="fs-20 mt-4 mb-1">Interfaces</h2>;
+                  default:
+                    return null;
+                }
+              })()}
             </div>
 
             <div className="d-flex align-items-center">

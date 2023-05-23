@@ -1251,6 +1251,10 @@ const DeviceManagentSetupFlow = (props) => {
     console.log(event);
   };
 
+  const [interfaceNodes, ups, downs] = [nodes?.filter(node => node?.id.startsWith('E')), nodes?.filter(node => node?.operation_status?.toLowerCase() == "up"), nodes?.filter(node => node?.operation_status?.toLowerCase() == "down")]
+  console.log("🚀 ~ file: UserManagement.js:122 ~ UserManagement ~ ups, downs:", interfaceNodes, ups, downs)
+
+
   return (
     <Fragment>
       <Row
@@ -1296,9 +1300,9 @@ const DeviceManagentSetupFlow = (props) => {
                   <div className="d-flex align-items-lg-center flex-lg-row flex-column">
                     <div className="flex-grow-1">
                       <h4 className="fs-18 mb-1">
-                        Total Devices (25){" "}
+                        Total Devices ({interfaceNodes?.length}){" "}
                         <Badge color="success" id="reachabledevice">
-                          18 <i className="ri-arrow-up-line"></i>
+                        {ups?.length} <i className="ri-arrow-up-line"></i>
                         </Badge>
                         <UncontrolledTooltip
                           placement="bottom"
@@ -1308,7 +1312,7 @@ const DeviceManagentSetupFlow = (props) => {
                         </UncontrolledTooltip>
                         &nbsp;
                         <Badge color="danger" id="unreachabledevices">
-                          17 <i className="ri-arrow-down-line"></i>
+                        {downs?.length} <i className="ri-arrow-down-line"></i>
                         </Badge>
                         <UncontrolledTooltip
                           placement="bottom"
