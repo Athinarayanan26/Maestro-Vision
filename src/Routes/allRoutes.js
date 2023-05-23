@@ -44,6 +44,7 @@ import Register from "../pages/Authentication/Register";
 
 // User Profile
 import UserProfile from "../pages/Authentication/user-profile";
+import TopologyLogs from "../pages/DashboardTopology/TopologyLogs";
 
 const authProtectedRoutes = [
   { path: "/dashboard", component: <DashboardTopology /> },
@@ -53,6 +54,7 @@ const authProtectedRoutes = [
   { path: "/routing/interface", component: <Interface /> },
   { path: "/user", component: <User /> },
   { path: "/layer/xconnect", component: <XConnect /> },
+  { path: "/events", component: <TopologyLogs /> },
 
   //User Profile
   { path: "/profile", component: <UserProfile /> },

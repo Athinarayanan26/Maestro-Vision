@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import React, { useRef, useState, useEffect } from "react";
 import {
   Col,
   Dropdown,
@@ -8,59 +8,36 @@ import {
   UncontrolledTooltip,
 } from "reactstrap";
 import { Link } from "react-router-dom";
-
+import { useSelector } from "react-redux";
+import moment from 'moment';
 //SimpleBar
 import SimpleBar from "simplebar-react";
 
-//import images
-import image1 from "../../assets/images/products/img-1.png";
-import image2 from "../../assets/images/products/img-2.png";
-import image3 from "../../assets/images/products/img-3.png";
-import image6 from "../../assets/images/products/img-6.png";
-import image5 from "../../assets/images/products/img-5.png";
 
 const MyCartDropdown = () => {
   const cardItemTotal = useRef(null);
-
-  const cartData = [
-    {
-      id: 1,
-      img: image1,
-      product: "Branded T-Shirts",
-      quantity: 10,
-      price: 32,
-    },
-    { id: 2, img: image2, product: "Bentwood Chair", quantity: 5, price: 18 },
-    {
-      id: 3,
-      img: image3,
-      product: "Borosil Paper Cup",
-      quantity: 3,
-      price: 250,
-    },
-    {
-      id: 4,
-      img: image6,
-      product: "Gray Styled T-Shirt",
-      quantity: 1,
-      price: 1250,
-    },
-    {
-      id: 5,
-      img: image5,
-      product: "Stillbird Helmet",
-      quantity: 2,
-      price: 495,
-    },
-  ];
-
+  const [firstTwoLetters, setFirstTwoLetters] = useState('');
   const [isCartDropdown, setIsCartDropdown] = useState(false);
 
-  const [cartItem, setCartItem] = useState(cartData.length);
+  const AlarmsLogData = useSelector((state) => {
+    const alarmsData = state.TopologyLogsData.getAlarmsData;
+    const firstFiveLogs = alarmsData.slice(0, 5);
+    return firstFiveLogs;
+  });
+
+  useEffect(() => {
+    if (AlarmsLogData.length > 0) {
+      const lastLog = AlarmsLogData[AlarmsLogData.length - 1];
+      const description = lastLog.description;
+      if (description && description.length >= 2) {
+        const firstTwoLetters = description.substring(0, 2);
+        setFirstTwoLetters(firstTwoLetters);
+      }
+    }
+  }, [AlarmsLogData]);
 
   const toggleCartDropdown = () => {
     setIsCartDropdown(!isCartDropdown);
-    setCartItem(cartData.length);
   };
 
   const removeItem = (ele) => {
@@ -81,7 +58,6 @@ const MyCartDropdown = () => {
       ecart.style.display = "none";
     }
 
-    setCartItem(element);
   };
 
   return (
@@ -99,7 +75,7 @@ const MyCartDropdown = () => {
         >
           <i className="bx bx bx-calendar fs-22"></i>
           <span className="position-absolute cartitem-badge topbar-badge fs-10 translate-middle badge rounded-pill bg-info">
-            {cartItem}
+            {AlarmsLogData.length}
             <span className="visually-hidden">unread messages</span>
           </span>
         </DropdownToggle>
@@ -117,66 +93,46 @@ const MyCartDropdown = () => {
               </Col>
               <div className="col-auto">
                 <span className="badge badge-soft-warning fs-13">
-                  <span className="cartitem-badge"> {cartItem} </span> items
+                  <span className="cartitem-badge"> {AlarmsLogData.length} </span> LOGS
                 </span>
               </div>
             </Row>
           </div>
           <SimpleBar style={{ maxHeight: "300px" }}>
             <div className="p-2">
-              <div
-                className="text-center empty-cart"
-                id="empty-cart"
-                style={{ display: "none" }}
-              >
-                <div className="avatar-md mx-auto my-3">
-                  <div className="avatar-title bg-soft-info text-info fs-36 rounded-circle">
-                    <i className="bx bx-cart"></i>
-                  </div>
-                </div>
-                <h5 className="mb-3">Your Cart is Empty!</h5>
-                <Link
-                  to="/apps-ecommerce-products"
-                  className="btn btn-success w-md mb-3"
-                >
-                  Shop Now
-                </Link>
-              </div>
-
-              {cartData.map((item, key) => (
+              {AlarmsLogData.map((item, intex) => (
                 <div
                   className="d-block dropdown-item text-wrap dropdown-item-cart px-3 py-2"
-                  key={key}
+                  key={intex}
                 >
                   <div className="d-flex align-items-center">
                     <img
-                      src={item.img}
+                      src={`data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><text x="50" y="50" font-size="80  " text-anchor="middle" alignment-baseline="middle">${firstTwoLetters}</text></svg>`}
                       className="me-3 rounded-circle avatar-sm p-2 bg-light"
                       alt="user-pic"
                     />
                     <div className="flex-1">
-                      <h6 className="mt-0 mb-1 fs-14">
-                        <Link
-                          to="/apps-ecommerce-product-details"
-                          className="text-reset"
-                        >
-                          {item.product}
+                      <h6 className="mt-0 mb-1 fs-12">
+                        <Link className="text-reset">
+                          {item.alarmType}
+                          {item.deviceId && <> / {item.deviceId}</>}
                         </Link>
                       </h6>
-                      <p className="mb-0 fs-12 text-muted">
-                        Quantity:{" "}
-                        <span>
-                          {item.quantity} x ${item.price}
-                        </span>
-                      </p>
+                      {item.description !== " null" && (
+                        <p className="mb-0 fs-12 text-muted">
+                          <b>Desc:</b> <span>{item.description}</span>
+                        </p>
+                      )}
+
+
+
                     </div>
                     <div className="px-2">
-                      <h5 className="m-0 fw-normal">
-                        $
+                      <h6 className="m-0 fw-normal fs-10">
                         <span className="cart-item-price">
-                          {item.quantity * item.price}
+                          <b> {moment(item.createdDate).format('hh:mm A')}</b>
                         </span>
-                      </h5>
+                      </h6>
                     </div>
                     <div className="ps-2">
                       <button
@@ -186,7 +142,7 @@ const MyCartDropdown = () => {
                           removeItem(e.target);
                         }}
                       >
-                        <i className="ri-close-fill fs-16"></i>
+                        {/* <i className="ri-close-fill fs-16"></i> */}
                       </button>
                     </div>
                   </div>
@@ -199,7 +155,7 @@ const MyCartDropdown = () => {
             id="checkout-elem"
           >
             <Link
-              to="/apps-ecommerce-checkout"
+              to="/events"
               className="btn btn-success text-center w-100"
             >
               View All Events

@@ -1,19 +1,21 @@
-import { React, useEffect } from "react";
-import SampleLogs from "./sample-logs.json";
-import { Row, Col, Container } from 'react-bootstrap';
-import { getAlarmsData } from "../../store/TopologyLogs/action";
-import { connect, useDispatch, useSelector } from "react-redux";
 import moment from 'moment';
+import { React, useEffect, useState } from "react";
+import Loader from "../../Components/Common/Loader";
+import {  useDispatch, useSelector } from "react-redux";
+import { Row, Container, Card } from 'react-bootstrap';
+import { getAlarmsData } from "../../store/TopologyLogs/action";
 
-SampleLogs.sampleLogs.concat(SampleLogs.sampleLogs)
 
 const TopologyLogs = (props) => {
+
   const dispatch = useDispatch();
-  const s = { x: [], y: [], z: [] };
+  const [loading, setLoading] = useState(true);
+  const tableHeaders = ['Timestamp', 'Device', 'Event Type', 'Description'];
+
   useEffect(() => {
     let interval = setInterval(() => {
       dispatch(getAlarmsData())
-    }, 2000);
+    }, 5000);
     return () => {
       clearInterval(interval);
     };
@@ -24,35 +26,46 @@ const TopologyLogs = (props) => {
   });
 
 
+  useEffect(() => {
+    if (AlarmsLogData.length > 0) {
+      setLoading(false);
+    }
+  }, [AlarmsLogData]);
 
   return (
-    <div>
-      <Container fluid>
-        <Row className="d-flex justify-content-between fs-4 text-primary fw-bold" style={{ position: "sticky", top: 0 }}>
-          <table  >
-            <thead>
-              <tr>
-                <th>Timestamp</th>
-                <th>Device</th>
-                <th>Event Type</th>
-                <th>Description</th>
-              </tr>
-            </thead>
+    <Container fluid className="page-content">
+      <Row className="justify-content-center">
 
-            <tbody className="LogTable"  >
-              {AlarmsLogData.map((log) => (
-                <tr key={log}>
-                  <td >{moment(log.createdDate).format('MMM DD, YYYY @ hh:mm:ss A')}</td>
-                  <td>{log.deviceId || "-"}</td>
-                  <td>{log.alarmType}</td>
-                  <td>{log.description === null ? "-" : log.description}</td>
+        <Card>
+          <div className="table-responsive table-card p-2 mb-1">
+            <table className="table align-middle table-nowrap" id="customerTable">
+              <thead align="center" className="table-light">
+                <tr>
+                  {tableHeaders.map((header) => (
+                    <th key={header}>{header}</th>
+                  ))}
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </Row>
-      </Container>
-    </div>
+              </thead>
+              {loading ? (
+                <td colSpan={8}><Loader /></td>
+              ) : (
+                <tbody  className="list form-check-all">
+                  {AlarmsLogData.map((log, index) => (
+                    <tr key={index} className="hover-effect">
+                      <td align="center">{moment(log.createdDate).format('MMM DD, YYYY @ hh:mm:ss A')}</td>
+                      <td align="center">{log.deviceId || "-"}</td>
+                      <td align="center"> {log.alarmType}</td>
+                      <td align="center">{log.description === " null" ? "-" : log.description}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              )}
+            </table>
+          </div>
+        </Card>
+
+      </Row>
+    </Container>
   );
 };
 

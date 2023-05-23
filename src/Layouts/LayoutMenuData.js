@@ -105,7 +105,7 @@ const Navdata = () => {
         {
           id: "xconnect",
           label: "XConnect",
-          icon:"ri-links-line",
+          icon: "ri-links-line",
           link: "/layer/xconnect",
           parentId: "layer",
         },
@@ -139,12 +139,19 @@ const Navdata = () => {
       ],
     },
     {
+      id: "events",
+      label: "Events",
+      icon: "ri-history-line",
+      link: "/events",
+    },
+    {
       id: "user",
-      label: "User",
+      label: "User Management",
       icon: "ri-user-line",
       link: "/user",
       stateVariables: isDashboard,
-    },
+    }
+
   ];
   return <React.Fragment>{menuItems}</React.Fragment>;
 };
