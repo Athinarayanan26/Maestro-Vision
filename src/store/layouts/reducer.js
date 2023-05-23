@@ -29,7 +29,7 @@ import {
 } from "../../Components/constants/layout";
 
 const INIT_STATE = {
-  layoutType: layoutTypes.SEMIBOX,
+  layoutType: layoutTypes.HORIZONTAL,
   leftSidebarType: leftSidebarTypes.LIGHT,
   layoutModeType: layoutModeTypes.LIGHTMODE,
   layoutWidthType: layoutWidthTypes.FLUID,
