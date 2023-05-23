@@ -172,7 +172,10 @@ public class DeviceServiceImpl implements DeviceService {
     public ResponseEntity<List<DeviceListResponseDTO>> fetchDevices() {
         List<DeviceListResponseDTO> deviceListResponseDTOList = new ArrayList<>();
         Iterable<DevicesEntity> devicesEntityIterable = deviceRepository.findAll();
-        devicesEntityIterable.forEach(devicesEntity -> deviceListResponseDTOList.add(new DeviceListResponseDTO(devicesEntity)));
+        devicesEntityIterable.forEach(devicesEntity ->{
+        if(!devicesEntity.getStatus().equals("Not Reachable")){
+            deviceListResponseDTOList.add(new DeviceListResponseDTO(devicesEntity));
+        }});
         return ResponseEntity.ok(deviceListResponseDTOList);
     }
 
@@ -197,9 +200,11 @@ public class DeviceServiceImpl implements DeviceService {
 
         if (devicesEntityOptional.isPresent()) {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
-            deviceInterfaceResponseDTOList = (List<DeviceInterfaceResponseDTO>) devicesEntity.getInterfaces();
-            interfacePIUResponseDTO.setInterfaceList(deviceInterfaceResponseDTOList);
-            interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
+            if(!devicesEntity.getStatus().equals("Not Reachable")) {
+                deviceInterfaceResponseDTOList = (List<DeviceInterfaceResponseDTO>) devicesEntity.getInterfaces();
+                interfacePIUResponseDTO.setInterfaceList(deviceInterfaceResponseDTOList);
+                interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
+            }
         }
         return ResponseEntity.ok(interfacePIUResponseDTO);
     }
