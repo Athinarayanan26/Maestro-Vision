@@ -376,9 +376,9 @@ public class DeviceServiceImpl implements DeviceService {
 //        if (deviceIfRequestDTO.getPulseShaping() != null) {
 //            networkInterfaceRequest += "<pulse-shaping-tx>" + deviceIfRequestDTO.getPulseShaping() + "</pulse-shaping-tx>\n";
 //        }
-//        if (deviceIfRequestDTO.getTxDisable() != null) {
-//            networkInterfaceRequest += "<tx-dis>" + deviceIfRequestDTO.getTxDisable() + "</tx-dis>\n";
-//        }
+        if (deviceIfRequestDTO.getTxDisable() != null) {
+            networkInterfaceRequest += "<tx-dis>" + deviceIfRequestDTO.getTxDisable() + "</tx-dis>\n";
+        }
         if (!deviceIfRequestDTO.getTxLaserFrequency().isBlank()) {
             networkInterfaceRequest += "<tx-laser-freq>" + deviceIfRequestDTO.getTxLaserFrequency() + "</tx-laser-freq>\n ";
         }
