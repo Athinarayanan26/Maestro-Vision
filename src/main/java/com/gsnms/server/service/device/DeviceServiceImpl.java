@@ -10,6 +10,7 @@ import net.juniper.netconf.NetconfException;
 import net.juniper.netconf.XML;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.json.JSONTokener;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -305,7 +306,7 @@ public class DeviceServiceImpl implements DeviceService {
             netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
         }
 
-        System.out.print(netConfRequestDTO.getCommandText());
+//        System.out.print(netConfRequestDTO.getCommandText());
 
         String response = getConfiguration(osVersion.equalsIgnoreCase("ocnos") ? netConfCommitRequest : netConfRequestDTO).toString();
 
@@ -325,8 +326,9 @@ public class DeviceServiceImpl implements DeviceService {
             interfaceResult.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").put("interface", interfaceArray);
             devicesEntity.setInterfaceResult(interfaceResult.toString());
             deviceRepository.save(devicesEntity);
-        } else if (!deviceIfRequestDTO.getIsInterface() && !response.contains("error") && osVersion.equalsIgnoreCase("goldstone")) {
-            JSONArray piuResult = new JSONArray(devicesEntity.getPiuResult());
+        } else if (devicesEntity.getPiuResult() != null && !deviceIfRequestDTO.getIsInterface() && !response.contains("error") && osVersion.equalsIgnoreCase("goldstone")) {
+            System.out.println(devicesEntity.getPiuResult());
+            JSONArray piuResult = new JSONArray(Arrays.asList(devicesEntity.getPiuResult()).get(0));
             for (int i = 0; i < piuResult.length(); i++) {
                 if (piuResult.getJSONObject(i).get("name").equals(deviceIfRequestDTO.getName())) {
                     piuResult.getJSONObject(i).put("adminStatus", deviceIfRequestDTO.getAdminStatus());
@@ -376,9 +378,9 @@ public class DeviceServiceImpl implements DeviceService {
 //        if (deviceIfRequestDTO.getPulseShaping() != null) {
 //            networkInterfaceRequest += "<pulse-shaping-tx>" + deviceIfRequestDTO.getPulseShaping() + "</pulse-shaping-tx>\n";
 //        }
-        if (deviceIfRequestDTO.getTxDisable() != null) {
-            networkInterfaceRequest += "<tx-dis>" + deviceIfRequestDTO.getTxDisable() + "</tx-dis>\n";
-        }
+//        if (deviceIfRequestDTO.getTxDisable() != null) {
+//            networkInterfaceRequest += "<tx-dis>" + deviceIfRequestDTO.getTxDisable() + "</tx-dis>\n";
+//        }
         if (!deviceIfRequestDTO.getTxLaserFrequency().isBlank()) {
             networkInterfaceRequest += "<tx-laser-freq>" + deviceIfRequestDTO.getTxLaserFrequency() + "</tx-laser-freq>\n ";
         }
