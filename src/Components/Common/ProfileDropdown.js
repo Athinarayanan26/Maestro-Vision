@@ -43,6 +43,10 @@ const ProfileDropdown = () => {
     setIsProfileDropdown(!isProfileDropdown);
   };
 
+  const capitalize = (str) => {
+    return str.charAt(0).toUpperCase() + str.slice(1);
+  };
+
   return (
     <React.Fragment>
       <Dropdown
@@ -56,7 +60,8 @@ const ProfileDropdown = () => {
                             alt="Header Avatar" /> */}
             {/* <span className="text-start ms-xl-2"> */}
             {/* <Avatar  style={{ backgroundColor: '#4e81b5' , width: '60px', height: '60px'  }}> */}
-            {username}&nbsp;
+            {username != undefined ? capitalize(username.split("@")[0]) : ""}
+            &nbsp;
             <i className="mdi mdi-chevron-down text-muted fs-16 align-middle me-1"></i>
             {/* </Avatar > */}
             {/* <span className="d-none d-xl-block ms-1 fs-12 text-muted user-name-sub-text">
@@ -66,7 +71,10 @@ const ProfileDropdown = () => {
           {/* </span> */}
         </DropdownToggle>
         <DropdownMenu className="dropdown-menu-end">
-          <h6 className="dropdown-header">Welcome {username}!</h6>
+          <h6 className="dropdown-header">
+            Welcome{" "}
+            {username != undefined ? capitalize(username.split("@")[0]) : ""}!
+          </h6>
           <DropdownItem href={process.env.PUBLIC_URL + "/profile"}>
             <i className="mdi mdi-account-circle text-muted fs-16 align-middle me-1"></i>
             <span className="align-middle">Profile</span>

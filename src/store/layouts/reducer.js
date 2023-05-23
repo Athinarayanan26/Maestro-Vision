@@ -10,8 +10,8 @@ import {
   CHANGE_SIDEBAR_IMAGE_TYPE,
   RESET_VALUE,
   CHANGE_PRELOADER,
-  CHANGE_SIDEBAR_VISIBILITY
-} from './actionType';
+  CHANGE_SIDEBAR_VISIBILITY,
+} from "./actionType";
 
 //constants
 import {
@@ -25,12 +25,12 @@ import {
   leftSidebarViewTypes,
   leftSidebarImageTypes,
   preloaderTypes,
-  sidebarVisibilitytypes
+  sidebarVisibilitytypes,
 } from "../../Components/constants/layout";
 
 const INIT_STATE = {
-  layoutType: layoutTypes.VERTICAL,
-  leftSidebarType: leftSidebarTypes.DARK,
+  layoutType: layoutTypes.SEMIBOX,
+  leftSidebarType: leftSidebarTypes.LIGHT,
   layoutModeType: layoutModeTypes.LIGHTMODE,
   layoutWidthType: layoutWidthTypes.FLUID,
   layoutPositionType: layoutPositionTypes.FIXED,
@@ -39,7 +39,7 @@ const INIT_STATE = {
   leftSidebarViewType: leftSidebarViewTypes.DEFAULT,
   leftSidebarImageType: leftSidebarImageTypes.NONE,
   preloader: preloaderTypes.DISABLE,
-  sidebarVisibilitytype: sidebarVisibilitytypes.SHOW
+  sidebarVisibilitytype: sidebarVisibilitytypes.SHOW,
 };
 
 const Layout = (state = INIT_STATE, action) => {

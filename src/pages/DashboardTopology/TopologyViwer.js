@@ -1,4 +1,4 @@
-  import React, { Fragment, useState, useEffect, useRef } from "react";
+import React, { Fragment, useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { connect, useDispatch, useSelector } from "react-redux";
 import Graph from "react-graph-vis";
@@ -19,8 +19,8 @@ const Topologydata = ({ globalState }) => {
 
   useEffect(() => {
     let interval = setInterval(() => {
-    dispatch(getEdgesData());
-    dispatch(getNodesData());
+      dispatch(getEdgesData());
+      dispatch(getNodesData());
     }, 2000);
     return () => {
       clearInterval(interval);
@@ -43,7 +43,8 @@ const Topologydata = ({ globalState }) => {
   // }
 
   const graph = {
-    nodes: Object.keys(nodesData).length > 0 ? nodesData : [],
+    nodes:
+      nodesData.length > 0 && typeof nodesData != "string" ? nodesData : [],
     edges: Object.keys(edgesData).length > 0 ? edgesData : [],
   };
 
@@ -180,7 +181,11 @@ const Topologydata = ({ globalState }) => {
       if (this.getNodeAt(event.pointer.DOM)) {
         setXyPosistion(positionChange);
         setContext(true);
-        setContextMenuOption(["Configure Interface", "Configure DPB", "Configure xConnect"]);
+        setContextMenuOption([
+          "Configure Interface",
+          "Configure DPB",
+          "Configure xConnect",
+        ]);
       } else {
         setContext(false);
       }

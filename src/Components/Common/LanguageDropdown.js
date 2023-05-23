@@ -4,6 +4,7 @@ import {
   DropdownItem,
   DropdownMenu,
   DropdownToggle,
+  UncontrolledTooltip,
 } from "reactstrap";
 import { get } from "lodash";
 
@@ -41,6 +42,7 @@ const LanguageDropdown = () => {
         <DropdownToggle
           className="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle"
           tag="button"
+          id="selectyourcountry"
         >
           {/* <img
                         src={get(languages, `${selectedLang}.flag`)}
@@ -49,6 +51,9 @@ const LanguageDropdown = () => {
                         className="rounded"
                     /> */}
         </DropdownToggle>
+        <UncontrolledTooltip placement="bottom" target="selectyourcountry">
+          Language
+        </UncontrolledTooltip>
         <DropdownMenu className="notify-item language py-2">
           {Object.keys(languages).map((key) => (
             <DropdownItem

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import {
   Button,
+  Badge,
   Card,
   CardBody,
   CardHeader,
@@ -16,6 +17,7 @@ import {
   FormGroup,
   Label,
   Input,
+  UncontrolledTooltip,
 } from "reactstrap";
 import { AiTwotoneStar } from "react-icons/ai";
 import * as Yup from "yup";
@@ -30,8 +32,11 @@ import Flatpickr from "react-flatpickr";
 //redux
 import { useSelector, useDispatch } from "react-redux";
 
-import { deleteDevicesData, getDevicesData } from "../../store/DevicesList/action";
-const InventoryManagementList = () => {
+import {
+  deleteDevicesData,
+  getDevicesData,
+} from "../../store/DevicesList/action";
+const InventoryManagementList = (props) => {
   const [modal_list, setmodal_list] = useState(false);
   const [deviceType, setDeviceType] = useState("S");
   const [deviceList, setDeviceList] = useState([]);
@@ -71,7 +76,9 @@ const InventoryManagementList = () => {
   const handleChange = (event) => {
     setDeviceType(event.target.value);
   };
-  const token = JSON.parse(sessionStorage.getItem("authUser")) ? JSON.parse(sessionStorage.getItem("authUser")).token : null;
+  const token = JSON.parse(sessionStorage.getItem("authUser"))
+    ? JSON.parse(sessionStorage.getItem("authUser")).token
+    : null;
 
   const handleSubmit = (event) => {
     event.preventDefault();
@@ -94,7 +101,7 @@ const InventoryManagementList = () => {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${token}`
+        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify(formData),
     }).then(() => {
@@ -128,20 +135,229 @@ const InventoryManagementList = () => {
   );
 
   useEffect(() => {
-    setDeviceList(filteredDevicesList)
-  }, [filteredDevicesList])
+    setDeviceList(filteredDevicesList);
+  }, [filteredDevicesList]);
   return (
     <React.Fragment>
+      <Row className="mb-3 pb-1">
+        <Col xs={12}>
+          <div className="d-flex align-items-lg-center flex-lg-row flex-column">
+            <div className="flex-grow-1">
+              <h4 className="fs-18 mb-1">
+                Total Devices (25){" "}
+                <Badge color="success" id="reachabledevice">
+                  18 <i className="ri-arrow-up-line"></i>
+                </Badge>
+                <UncontrolledTooltip
+                  placement="bottom"
+                  target="reachabledevice"
+                >
+                  Reachable Devices
+                </UncontrolledTooltip>
+                &nbsp;
+                <Badge color="danger" id="unreachabledevices">
+                  7 <i className="ri-arrow-down-line"></i>
+                </Badge>
+                <UncontrolledTooltip
+                  placement="bottom"
+                  target="unreachabledevices"
+                >
+                  Unreachable Devices
+                </UncontrolledTooltip>
+              </h4>
+              {/* <p className="text mb-0 fs-16">
+                18 <i className="ri-arrow-up-line fs-20 text-success"></i>, 7
+                <i className="ri-arrow-down-line fs-20 text-danger"></i>
+              </p> */}
+            </div>
+            <div className="mt-3 mt-lg-0">
+              <form action="#">
+                <Row className="g-3 mb-0 align-items-center">
+                  {/* <div className="col-sm-auto">
+                    <div className="input-group">
+                      <Flatpickr
+                        className="form-control border-0 dash-filter-picker shadow"
+                        options={{
+                          mode: "range",
+                          dateFormat: "d M, Y",
+                          defaultDate: ["01 Jan 2022", "31 Jan 2022"],
+                        }}
+                      />
+                      <div className="input-group-text bg-primary border-primary text-white">
+                        <i className="ri-calendar-2-line"></i>
+                      </div>
+                    </div>
+                  </div> */}
+                  <div className="col-auto"></div>
+
+                  <div className="col-auto">
+                    <Col className="col-sm">
+                      <div className="d-flex justify-content-sm-end">
+                        <div className="search-box ms-2">
+                          <input
+                            type="text"
+                            className="form-control search"
+                            placeholder="Search..."
+                            id="searchdevicelist"
+                          />
+                          <i className="ri-search-line search-icon"></i>
+                        </div>
+                      </div>
+                      <UncontrolledTooltip
+                        placement="bottom"
+                        target="searchdevicelist"
+                      >
+                        Search Device IP Address
+                      </UncontrolledTooltip>
+                    </Col>
+                  </div>
+                  <div className="col-auto">
+                    <button
+                      type="button"
+                      className="btn btn-success"
+                      onClick={() => tog_list()}
+                      id="addnewdevices"
+                    >
+                      <i className="ri-add-circle-line align-middle me-1"></i>{" "}
+                      Add Device
+                    </button>
+                    <UncontrolledTooltip
+                      placement="bottom"
+                      target="addnewdevices"
+                    >
+                      Add New Devices
+                    </UncontrolledTooltip>
+                  </div>
+                  <div className="col-auto">
+                    <button
+                      type="button"
+                      className="btn btn-danger btn-icon waves-effect waves-light layout-rightside-btn"
+                      onClick={props.rightClickBtn}
+                      id="deletedevices"
+                    >
+                      <i className="ri-delete-bin-line"></i>
+                    </button>
+                    <UncontrolledTooltip
+                      placement="bottom"
+                      target="deletedevices"
+                    >
+                      Delete Devices
+                    </UncontrolledTooltip>
+                  </div>
+                  <div className="col-auto">
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
+                      onClick={props.rightClickBtn}
+                      id="tooltipBottom"
+                    >
+                      <i className="ri-refresh-line"></i>
+                    </button>
+                    <UncontrolledTooltip
+                      placement="bottom"
+                      target="tooltipBottom"
+                    >
+                      Refresh
+                    </UncontrolledTooltip>
+                  </div>
+                </Row>
+              </form>
+            </div>
+          </div>
+        </Col>
+      </Row>
       <Row>
         <Col lg={12}>
           <Card>
-            <CardHeader>
+            {/* <CardHeader>
               <h4 className="card-title mb-0">Inventory Management</h4>
-            </CardHeader>
+              <Row className="g-3 mb-0 align-items-center">
+                <div className="col-sm-auto">
+                  <div className="input-group">
+                    <Flatpickr
+                      className="form-control border-0 dash-filter-picker shadow"
+                      options={{
+                        mode: "range",
+                        dateFormat: "d M, Y",
+                        defaultDate: ["01 Jan 2022", "31 Jan 2022"],
+                      }}
+                    />
+                    <div className="input-group-text bg-primary border-primary text-white">
+                      <i className="ri-calendar-2-line"></i>
+                    </div>
+                  </div>
+                </div>
+                <div className="col-auto"></div>
+
+                <div className="col-auto">
+                  <Col className="col-sm">
+                    <div className="d-flex justify-content-sm-end">
+                      <div className="search-box ms-2">
+                        <input
+                          type="text"
+                          className="form-control search"
+                          placeholder="Search..."
+                        />
+                        <i className="ri-search-line search-icon"></i>
+                      </div>
+                    </div>
+                  </Col>
+                </div>
+                <div className="col-auto">
+                  <button
+                    type="button"
+                    className="btn btn-success"
+                    onClick={() => tog_list()}
+                    id="addnewdevices"
+                  >
+                    <i className="ri-add-circle-line align-middle me-1"></i> Add
+                    Device
+                  </button>
+                  <UncontrolledTooltip
+                    placement="bottom"
+                    target="addnewdevices"
+                  >
+                    Add New Devices
+                  </UncontrolledTooltip>
+                </div>
+                <div className="col-auto">
+                  <button
+                    type="button"
+                    className="btn btn-danger btn-icon waves-effect waves-light layout-rightside-btn"
+                    onClick={props.rightClickBtn}
+                    id="deletedevices"
+                  >
+                    <i className="ri-delete-bin-line"></i>
+                  </button>
+                  <UncontrolledTooltip
+                    placement="bottom"
+                    target="deletedevices"
+                  >
+                    Delete Devices
+                  </UncontrolledTooltip>
+                </div>
+                <div className="col-auto">
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
+                    onClick={props.rightClickBtn}
+                    id="tooltipBottom"
+                  >
+                    <i className="ri-refresh-line"></i>
+                  </button>
+                  <UncontrolledTooltip
+                    placement="bottom"
+                    target="tooltipBottom"
+                  >
+                    Refresh
+                  </UncontrolledTooltip>
+                </div>
+              </Row>
+            </CardHeader> */}
 
             <CardBody>
               <div id="deviceList">
-                <Row className="g-4 mb-3">
+                {/* <Row className="g-4 mb-3">
                   <Col className="col-sm-auto">
                     <div>
                       <Button
@@ -172,9 +388,9 @@ const InventoryManagementList = () => {
                       </div>
                     </div>
                   </Col>
-                </Row>
+                </Row> */}
 
-                <div className="table-responsive table-card mt-3 mb-1">
+                <div className="table-responsive table-card p-2 mb-1">
                   <table
                     className="table align-middle table-nowrap"
                     id="customerTable"
@@ -215,7 +431,6 @@ const InventoryManagementList = () => {
                         <th className="sort" data-sort="action">
                           Action
                         </th>
-                       
                       </tr>
                     </thead>
                     <tbody className="list form-check-all">
@@ -248,9 +463,35 @@ const InventoryManagementList = () => {
                           <td>{item?.systemInfo?.vendor}</td>
                           <td>{item?.osVersion}</td>
                           <td>{item?.systemInfo?.mac}</td>
-                          <td>{item?.systemInfo?.['platform-name']}</td>
+                          <td>{item?.systemInfo?.["platform-name"]}</td>
                           <td>{item?.osVersion}</td>
-                          <td>{item?.status}</td>
+                          <td>
+                            {item?.status == "Reachable" ? (
+                              <>
+                                <Badge color="success" id="reachabledevice443">
+                                  <i className="ri-arrow-up-line"></i>
+                                </Badge>
+                                <UncontrolledTooltip
+                                  placement="bottom"
+                                  target="reachabledevice443"
+                                >
+                                  Device is reachable
+                                </UncontrolledTooltip>
+                              </>
+                            ) : (
+                              <>
+                                <Badge color="danger" id="unreachabledevice443">
+                                  <i className="ri-arrow-down-line"></i>
+                                </Badge>{" "}
+                                <UncontrolledTooltip
+                                  placement="bottom"
+                                  target="unreachabledevice443"
+                                >
+                                  Device is unreachable
+                                </UncontrolledTooltip>
+                              </>
+                            )}
+                          </td>
                           <td>
                             <div className="d-flex gap-2">
                               <div className="edit">
@@ -258,9 +499,16 @@ const InventoryManagementList = () => {
                                   className="btn btn-sm btn-success edit-item-btn"
                                   data-bs-toggle="modal"
                                   data-bs-target="#showModal"
+                                  id="viewdeviceinfo343"
                                 >
                                   Details
                                 </button>
+                                <UncontrolledTooltip
+                                  placement="bottom"
+                                  target="viewdeviceinfo343"
+                                >
+                                  View Device Information
+                                </UncontrolledTooltip>
                               </div>
                               <div className="remove">
                                 <button
@@ -269,7 +517,7 @@ const InventoryManagementList = () => {
                                   data-bs-target="#deleteRecordModal"
                                   onClick={() => deleteDevices(item.deviceId)}
                                 >
-                                  Remove
+                                  <i className="ri-delete-bin-line"></i>
                                 </button>
                               </div>
                             </div>
