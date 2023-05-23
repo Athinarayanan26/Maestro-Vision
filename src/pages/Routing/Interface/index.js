@@ -73,6 +73,22 @@ const Interface = (props) => {
     setPiuInterfaceData(interfaceDataSet?.piuList);
   }, [interfaceDataSet]);
 
+  const [interfaceNodes, ups, downs] = [
+    interfaceDataSet?.interfaceList?.length + interfaceDataSet?.piuList?.length,
+    interfaceDataSet?.interfaceList?.filter(
+      (interfaces) => interfaces.operation_status?.toLowerCase() === "up"
+    ),
+    interfaceDataSet?.interfaceList?.filter(
+      (interfaces) => interfaces.operation_status?.toLowerCase() === "down"
+    ),
+  ];
+  console.log(
+    "🚀 ~ file: UserManagement.js:122 ~ UserManagement ~ ups, downs:",
+    interfaceNodes,
+    ups,
+    downs
+  );
+
   return (
     <React.Fragment>
       <ToastContainer />
@@ -103,9 +119,9 @@ const Interface = (props) => {
                 <div className="d-flex align-items-lg-center flex-lg-row flex-column">
                   <div className="flex-grow-1">
                     <h4 className="fs-18 mb-1">
-                      Total Devices (25){" "}
+                      Total Devices ({interfaceNodes}){" "}
                       <Badge color="success" id="reachabledevice">
-                        18 <i className="ri-arrow-up-line"></i>
+                        {ups?.length} <i className="ri-arrow-up-line"></i>
                       </Badge>
                       <UncontrolledTooltip
                         placement="bottom"
@@ -115,7 +131,7 @@ const Interface = (props) => {
                       </UncontrolledTooltip>
                       &nbsp;
                       <Badge color="danger" id="unreachabledevices">
-                        17 <i className="ri-arrow-down-line"></i>
+                      {downs?.length} <i className="ri-arrow-down-line"></i>
                       </Badge>
                       <UncontrolledTooltip
                         placement="bottom"
