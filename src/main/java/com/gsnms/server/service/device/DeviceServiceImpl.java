@@ -368,10 +368,10 @@ public class DeviceServiceImpl implements DeviceService {
 //        if (!deviceIfRequestDTO.getNetifyLoopbackType().isBlank()) {
 //            networkInterfaceRequest += "<loopback-type>" + deviceIfRequestDTO.getNetifyLoopbackType() + "</loopback-type>\n";
 //        }
-        if (deviceIfRequestDTO.getModulationFormat().isBlank()) {
+        if (!deviceIfRequestDTO.getModulationFormat().isBlank()) {
             networkInterfaceRequest += "<modulation-format>" + deviceIfRequestDTO.getModulationFormat() + "</modulation-format>\n";
         }
-        if (deviceIfRequestDTO.getOutputPower().isBlank()) {
+        if (!deviceIfRequestDTO.getOutputPower().isBlank()) {
             networkInterfaceRequest += "<output-power>" + deviceIfRequestDTO.getOutputPower() + "</output-power>\n";
         }
 //        if (!deviceIfRequestDTO.getPrbsType().isBlank()) {
