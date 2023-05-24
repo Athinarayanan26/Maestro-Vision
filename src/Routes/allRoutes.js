@@ -8,6 +8,7 @@ import Interface from "../pages/Routing/Interface";
 import User from "../pages/User";
 import XConnect from "../pages/Layer/XConnect";
 import Home from "../pages/Home";
+import DeviceManagement from "../pages/DeviceManagement";
 
 //AuthenticationInner pages
 import BasicSignIn from "../pages/AuthenticationInner/Login/BasicSignIn";
@@ -55,7 +56,8 @@ const authProtectedRoutes = [
   { path: "/routing/interface", component: <Interface /> },
   { path: "/user", component: <User /> },
   { path: "/layer/xconnect", component: <XConnect /> },
-  { path: "/events", component: <TopologyLogs /> },
+  { path: "/events", component: <TopologyLogs /> }, //DeviceManagement
+  { path: "/device/:id", component: <DeviceManagement /> },
 
   //User Profile
   { path: "/profile", component: <UserProfile /> },
