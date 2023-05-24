@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useState } from "react";
+import { Col, Container, Row } from "reactstrap";
 import DeviceComponents from "./DeviceComponents";
 import {
   BrowserRouter as Router,
@@ -6,13 +7,23 @@ import {
   Route,
   useParams,
 } from "react-router-dom";
-const DeviceManagement = (props) => {
-  let { id } = useParams();
+
+const DeviceManagement = () => {
+  document.title = "PALC | Device Management";
+
+  const [rightColumn, setRightColumn] = useState(true);
+  const toggleRightColumn = () => {
+    setRightColumn(!rightColumn);
+  };
+
   return (
-    <div style={{ marginTop: "150px" }}>
-      <span>{id}</span>
-      <DeviceComponents />
-    </div>
+    <React.Fragment>
+      <div className="page-content">
+        {/* <Container fluid> */}
+        <DeviceComponents />
+        {/* </Container> */}
+      </div>
+    </React.Fragment>
   );
 };
 
