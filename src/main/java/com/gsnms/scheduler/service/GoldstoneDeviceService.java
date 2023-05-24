@@ -187,54 +187,56 @@ public class GoldstoneDeviceService {
 
 		for (int i = 0; i < interfaces.length(); i++) {
 			JSONObject interfaceNode = interfaces.getJSONObject(i);
-			JSONArray neighborsArray = new JSONArray();
-			Object neighbors = interfaceNode.getJSONObject("neighbors").get("neighbor");
-			if (neighbors instanceof JSONArray) {
-				neighborsArray = (JSONArray) neighbors;
-			} else {
-				neighborsArray.put(neighbors);
-			}
-			for (int j = 0; j < neighborsArray.length(); j++) {
-				InterfaceEdgeEntity interfaceEdge;
-				InterfacesEntity interfaceEntity;
+			if (interfaceNode.has("neighbors")) {
+				JSONArray neighborsArray = new JSONArray();
+				Object neighbors = interfaceNode.getJSONObject("neighbors").get("neighbor");
+				if (neighbors instanceof JSONArray) {
+					neighborsArray = (JSONArray) neighbors;
+				} else {
+					neighborsArray.put(neighbors);
+				}
+				for (int j = 0; j < neighborsArray.length(); j++) {
+					InterfaceEdgeEntity interfaceEdge;
+					InterfacesEntity interfaceEntity;
 
-				JSONObject state = neighborsArray.getJSONObject(j).getJSONObject("state");
+					JSONObject state = neighborsArray.getJSONObject(j).getJSONObject("state");
 
-				if (!state.isEmpty()) {
-					String managementAddress = state.get("management-address").toString().contains("['") ? state.get("management-address").toString().split("',")[0].replace("['", "") : state.get("management-address").toString();
+					if (!state.isEmpty()) {
+						String managementAddress = state.get("management-address").toString().contains("['") ? state.get("management-address").toString().split("',")[0].replace("['", "") : state.get("management-address").toString();
 
-					Optional<InterfacesEntity> interfaceOptional = interfacesRepository
-							.findByFromLinkNameAndToLinkNameAndDeviceId(interfaces.getJSONObject(i).getString("name"),
-									state.get("port-description").toString(),
-									managementAddress);
-					interfaceEntity = interfaceOptional.orElseGet(InterfacesEntity::new);
+						Optional<InterfacesEntity> interfaceOptional = interfacesRepository
+								.findByFromLinkNameAndToLinkNameAndDeviceId(interfaces.getJSONObject(i).getString("name"),
+										state.get("port-description").toString(),
+										managementAddress);
+						interfaceEntity = interfaceOptional.orElseGet(InterfacesEntity::new);
 
-					interfaceEntity.setFromLinkName(interfaces.getJSONObject(i).getString("name"));
-					interfaceEntity.setToLinkName(state.get("port-description").toString());
-					interfaceEntity.setDeviceId(managementAddress);
-					interfaceEntity.setDirection("to");
-					interfaceEntity.setHostname(deviceId);
-					interfaceEntity.setStatus("Active");
-					interfaceEntity.setOsVersion(device.getOsVersion());
-					interfaceEntity.setIpAddress(deviceId);
-					interfacesList.add(interfaceEntity);
+						interfaceEntity.setFromLinkName(interfaces.getJSONObject(i).getString("name"));
+						interfaceEntity.setToLinkName(state.get("port-description").toString());
+						interfaceEntity.setDeviceId(managementAddress);
+						interfaceEntity.setDirection("to");
+						interfaceEntity.setHostname(deviceId);
+						interfaceEntity.setStatus("Active");
+						interfaceEntity.setOsVersion(device.getOsVersion());
+						interfaceEntity.setIpAddress(deviceId);
+						interfacesList.add(interfaceEntity);
 
-					Optional<InterfaceEdgeEntity> interfaceEdgeOptional = Optional.empty();
-					if (interfaceFrom.getArangoId() != null && interfaceEntity.getArangoId() != null)
-						interfaceEdgeOptional = interfaceEdgeRepository.findByFromAndTo(interfaceFrom.getArangoId(),
-								interfaceEntity.getArangoId());
-					interfaceEdge = interfaceEdgeOptional.orElseGet(InterfaceEdgeEntity::new);
+						Optional<InterfaceEdgeEntity> interfaceEdgeOptional = Optional.empty();
+						if (interfaceFrom.getArangoId() != null && interfaceEntity.getArangoId() != null)
+							interfaceEdgeOptional = interfaceEdgeRepository.findByFromAndTo(interfaceFrom.getArangoId(),
+									interfaceEntity.getArangoId());
+						interfaceEdge = interfaceEdgeOptional.orElseGet(InterfaceEdgeEntity::new);
 
-					interfaceEdge.setFrom(interfaceFrom);
-					interfaceEdge.setTo(interfaceEntity);
-					interfaceEdge.setStatus("Active");
-					interfaceEdgeList.add(interfaceEdge);
+						interfaceEdge.setFrom(interfaceFrom);
+						interfaceEdge.setTo(interfaceEntity);
+						interfaceEdge.setStatus("Active");
+						interfaceEdgeList.add(interfaceEdge);
+					}
 				}
 			}
 		}
-		if (!existingInterfaces.isEmpty() && !interfacesList.isEmpty()) {
-			// Set<Interfaces> interfacesSet = new HashSet<>(interfacesList);
-			existingInterfaces.removeAll(interfacesList);
+			if (!existingInterfaces.isEmpty() && !interfacesList.isEmpty()) {
+				// Set<Interfaces> interfacesSet = new HashSet<>(interfacesList);
+				existingInterfaces.removeAll(interfacesList);
 				existingInterfaces.forEach(existingInterface -> {
 					if (!existingInterface.getDirection().equalsIgnoreCase("from")) {
 						existingInterface.setStatus("InActive");
@@ -249,10 +251,9 @@ public class GoldstoneDeviceService {
 						}
 					});
 				});
+			}
+			interfacesRepository.saveAll(interfacesList);
+			interfaceEdgeRepository.saveAll(interfaceEdgeList);
+			LOGGER.info("Interfaces saved!");
 		}
-		interfacesRepository.saveAll(interfacesList);
-		interfaceEdgeRepository.saveAll(interfaceEdgeList);
-		LOGGER.info("Interfaces saved!");
-	}
-
 }
