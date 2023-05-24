@@ -10,7 +10,6 @@ import net.juniper.netconf.NetconfException;
 import net.juniper.netconf.XML;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.json.JSONTokener;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -395,6 +394,21 @@ public class DeviceServiceImpl implements DeviceService {
 
         alarmEntityList.forEach(alarmEntity -> alarmResponseDTOArrayList.add(new AlarmResponseDTO(alarmEntity)));
         return ResponseEntity.ok(alarmResponseDTOArrayList);
+    }
+
+    @Override
+    public ResponseEntity<DashboardResponseDTO> getDashboardInfo() {
+        List<DevicesEntity> devicesEntityList = (List<DevicesEntity>) deviceRepository.findAll();
+
+        List<DeviceListResponseDTO> deviceListResponseDTO = new ArrayList<>();
+        Integer reachableCount = 0, notReachableCount = 0;
+        for (int i = 0; i < devicesEntityList.size(); i++) {
+            Boolean reachable = devicesEntityList.get(i).getStatus().equalsIgnoreCase("Reachable");
+            reachableCount = reachableCount + (reachable ? 1 : 0);
+            notReachableCount = notReachableCount + (reachable ? 0 : 1);
+            deviceListResponseDTO.add(new DeviceListResponseDTO(devicesEntityList.get(i)));
+        }
+        return ResponseEntity.ok(new DashboardResponseDTO(devicesEntityList.size(), reachableCount, notReachableCount, deviceListResponseDTO));
     }
 
     private String createConnectRequestForOcnos(DeviceIfRequestDTO deviceIfRequestDTO) {

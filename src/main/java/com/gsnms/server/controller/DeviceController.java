@@ -73,4 +73,9 @@ public class DeviceController {
         return ResponseEntity.ok("Refreshed Successfully");
     }
 
+    @GetMapping("/dashboard")
+    public ResponseEntity<DashboardResponseDTO> getDashboardInfo() {
+        return deviceService.getDashboardInfo();
+    }
+
 }
