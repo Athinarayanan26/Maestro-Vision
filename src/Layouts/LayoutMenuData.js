@@ -70,9 +70,9 @@ const Navdata = () => {
     },
     {
       id: "inventory",
-      label: "Device Management",
+      label: "Devices",
       icon: "ri-device-line",
-      link: "/#",
+      link: "/inventory",
       stateVariables: isInventory,
       click: function (e) {
         e.preventDefault();
@@ -83,25 +83,10 @@ const Navdata = () => {
       subItems: [
         {
           id: "inventorylist",
-          label: "Device list",
+          label: "Devices",
           link: "/inventory",
           parentId: "dashboard",
         },
-      ],
-    },
-    {
-      id: "layer",
-      label: "Layer 1",
-      icon: "ri-stack-line",
-      link: "/#",
-      stateVariables: isLayer,
-      click: function (e) {
-        e.preventDefault();
-        setIsLayer(!isLayer);
-        setIscurrentState("Layer");
-        updateIconSidebar(e);
-      },
-      subItems: [
         {
           id: "xconnect",
           label: "XConnect",
@@ -109,21 +94,6 @@ const Navdata = () => {
           link: "/layer/xconnect",
           parentId: "layer",
         },
-      ],
-    },
-    {
-      id: "routing",
-      label: "Routing",
-      icon: "ri-router-line",
-      link: "/#",
-      stateVariables: isRouting,
-      click: function (e) {
-        e.preventDefault();
-        setIsRouting(!isRouting);
-        setIscurrentState("Routing");
-        updateIconSidebar(e);
-      },
-      subItems: [
         {
           id: "packetproker",
           label: "Packet broker",
@@ -138,6 +108,55 @@ const Navdata = () => {
         },
       ],
     },
+    // {
+    //   id: "layer",
+    //   label: "Layer 1",
+    //   icon: "ri-stack-line",
+    //   link: "/#",
+    //   stateVariables: isLayer,
+    //   click: function (e) {
+    //     e.preventDefault();
+    //     setIsLayer(!isLayer);
+    //     setIscurrentState("Layer");
+    //     updateIconSidebar(e);
+    //   },
+    //   subItems: [
+    //     {
+    //       id: "xconnect",
+    //       label: "XConnect",
+    //       icon: "ri-links-line",
+    //       link: "/layer/xconnect",
+    //       parentId: "layer",
+    //     },
+    //   ],
+    // },
+    // {
+    //   id: "routing",
+    //   label: "Routing",
+    //   icon: "ri-router-line",
+    //   link: "/#",
+    //   stateVariables: isRouting,
+    //   click: function (e) {
+    //     e.preventDefault();
+    //     setIsRouting(!isRouting);
+    //     setIscurrentState("Routing");
+    //     updateIconSidebar(e);
+    //   },
+    //   subItems: [
+    //     {
+    //       id: "packetproker",
+    //       label: "Packet broker",
+    //       link: "/routing/packetproker",
+    //       parentId: "routing",
+    //     },
+    //     {
+    //       id: "interface",
+    //       label: "Interface",
+    //       link: "/routing/interface",
+    //       parentId: "routing",
+    //     },
+    //   ],
+    // },
     {
       id: "events",
       label: "Events",
@@ -150,8 +169,7 @@ const Navdata = () => {
       icon: "ri-user-line",
       link: "/user",
       stateVariables: isDashboard,
-    }
-
+    },
   ];
   return <React.Fragment>{menuItems}</React.Fragment>;
 };

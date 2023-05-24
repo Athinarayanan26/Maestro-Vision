@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, Fragment } from "react";
 import {
   Col,
   Dropdown,
@@ -40,7 +40,7 @@ const NotificationDropdown = () => {
     }
   };
   return (
-    <React.Fragment>
+    <Fragment>
       <Dropdown
         isOpen={isNotificationDropdown}
         toggle={toggleNotificationDropdown}
@@ -57,10 +57,7 @@ const NotificationDropdown = () => {
             3<span className="visually-hidden">unread messages</span>
           </span>
         </DropdownToggle>
-        <UncontrolledTooltip
-          placement="listofnotification"
-          target="listofnotification"
-        >
+        <UncontrolledTooltip placement="bottom" target="listofnotification">
           Notifications
         </UncontrolledTooltip>
         <DropdownMenu className="dropdown-menu-lg dropdown-menu-end p-0">
@@ -483,7 +480,7 @@ const NotificationDropdown = () => {
           </TabContent>
         </DropdownMenu>
       </Dropdown>
-    </React.Fragment>
+    </Fragment>
   );
 };
 

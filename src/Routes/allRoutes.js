@@ -7,6 +7,7 @@ import PacketBroker from "../pages/Routing/PacketProker";
 import Interface from "../pages/Routing/Interface";
 import User from "../pages/User";
 import XConnect from "../pages/Layer/XConnect";
+import Home from "../pages/Home";
 
 //AuthenticationInner pages
 import BasicSignIn from "../pages/AuthenticationInner/Login/BasicSignIn";
@@ -47,8 +48,8 @@ import UserProfile from "../pages/Authentication/user-profile";
 import TopologyLogs from "../pages/DashboardTopology/TopologyLogs";
 
 const authProtectedRoutes = [
-  { path: "/dashboard", component: <DashboardTopology /> },
-  { path: "/index", component: <DashboardTopology /> },
+  { path: "/dashboard", component: <Home /> },
+  { path: "/index", component: <Home /> },
   { path: "/inventory", component: <Invenory /> },
   { path: "/routing/packetproker", component: <PacketBroker /> },
   { path: "/routing/interface", component: <Interface /> },

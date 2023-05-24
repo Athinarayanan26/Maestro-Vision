@@ -53,7 +53,6 @@ const Sidebar = ({ layoutType }) => {
               <img src={logoDark} alt="" height="60" />
             </span>
           </Link>
-
           <Link to="/" className="logo logo-light">
             <span className="logo-sm">
               <img src={logoSm} alt="" height="22" />
