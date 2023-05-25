@@ -62,7 +62,7 @@ public class DeviceServiceImpl implements DeviceService {
         List<String> existingDeviceIps = StreamSupport.stream(existingDevices.spliterator(), false).collect(Collectors.toList()).stream().map(DevicesEntity::getDeviceId).collect(Collectors.toList());
         Map<String, DevicesEntity> existingDeviceMap = StreamSupport.stream(existingDevices.spliterator(), false).collect(Collectors.toList()).stream().collect(Collectors.toMap(DevicesEntity::getDeviceId, Function.identity()));
         List<DevicesEntity> newDevices = new ArrayList<>();
-       // Map<String, String> osVersionsMap = getOSVersions(inputDeviceIps);
+        // Map<String, String> osVersionsMap = getOSVersions(inputDeviceIps);
         Map<String, DevicePingStatusDTO> getPingStatusMap = getPingStatus(inputDeviceIps);
         inputDeviceIps.forEach(inputDeviceIp -> {
             DevicesEntity device = new DevicesEntity();
@@ -79,7 +79,7 @@ public class DeviceServiceImpl implements DeviceService {
                 device.setInterfaceResult(existDevice.getInterfaceResult());
                 device.setSystemInfo(existDevice.getSystemInfo());
                 device.setStatus(getPingStatusMap.get(device.getDeviceId()).getStatus());
-                device.setPingTime(getPingStatusMap.get(device.getDeviceId()).getTimeout());
+                device.setPingTime(getPingStatusMap.get(device.getDeviceId()).getPingDelay());
                 newDevices.add(device);
             } else if (isValidOS(device.getOsVersion())) {
                 newDevices.add(device);
@@ -137,10 +137,11 @@ public class DeviceServiceImpl implements DeviceService {
     public ResponseEntity<List<DeviceListResponseDTO>> fetchDevices() {
         List<DeviceListResponseDTO> deviceListResponseDTOList = new ArrayList<>();
         Iterable<DevicesEntity> devicesEntityIterable = deviceRepository.findAll();
-        devicesEntityIterable.forEach(devicesEntity ->{
-        if(!devicesEntity.getStatus().equals("Not Reachable")){
-            deviceListResponseDTOList.add(new DeviceListResponseDTO(devicesEntity));
-        }});
+        devicesEntityIterable.forEach(devicesEntity -> {
+            if (!devicesEntity.getStatus().equals("Not Reachable")) {
+                deviceListResponseDTOList.add(new DeviceListResponseDTO(devicesEntity));
+            }
+        });
         return ResponseEntity.ok(deviceListResponseDTOList);
     }
 
@@ -165,7 +166,7 @@ public class DeviceServiceImpl implements DeviceService {
 
         if (devicesEntityOptional.isPresent()) {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
-            if(!devicesEntity.getStatus().equals("Not Reachable")) {
+            if (!devicesEntity.getStatus().equals("Not Reachable")) {
                 deviceInterfaceResponseDTOList = (List<DeviceInterfaceResponseDTO>) devicesEntity.getInterfaces();
                 interfacePIUResponseDTO.setInterfaceList(deviceInterfaceResponseDTOList);
                 interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
@@ -328,7 +329,7 @@ public class DeviceServiceImpl implements DeviceService {
         if (deviceIfRequestDTO.getAdminStatus() != null) {
             configRequest += "<admin-status>" + (deviceIfRequestDTO.getAdminStatus() ? "up" : "down") + "</admin-status>\n </config>";
         }
-          networkInterfaceRequest += "<network-interface>\n <name>0</name>\n <config>\n <name>0</name>\n ";
+        networkInterfaceRequest += "<network-interface>\n <name>0</name>\n <config>\n <name>0</name>\n ";
 //        if (!deviceIfRequestDTO.getBerPeriod().isBlank()) {
 //            networkInterfaceRequest += "<ber-period>" + deviceIfRequestDTO.getBerPeriod() + "</ber-period>\n";
 //        }

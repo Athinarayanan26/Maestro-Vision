@@ -78,6 +78,7 @@ public class CommonUtils {
         }
         return results;
     }
+
     public static Map<String, DevicePingStatusDTO> getPingStatus(List<String> addresses) throws IOException {
         List<CompletableFuture<Map<String, DevicePingStatusDTO>>> futures = new ArrayList<>();
         addresses.forEach(address -> futures.add(CompletableFuture.supplyAsync(() -> {
@@ -104,17 +105,16 @@ public class CommonUtils {
         return results;
     }
 
-    public static DevicePingStatusDTO getIpPing(String address) throws IOException{
+    public static DevicePingStatusDTO getIpPing(String address) throws IOException {
         InetAddress inetAddress = InetAddress.getByName(address);
         long BeforeTime = System.currentTimeMillis();
-        Boolean innet=inetAddress.isReachable(5000);
+        Boolean innet = inetAddress.isReachable(5000);
         long AfterTime = System.currentTimeMillis();
         Long TimeDifference = AfterTime - BeforeTime;
-        System.out.println(TimeDifference);
-        String value= innet ? "Host is reachable" : "Not Reachable";
-        DevicePingStatusDTO networkLatencyDTO= new DevicePingStatusDTO();
+        String value = innet ? "Reachable" : "Not Reachable";
+        DevicePingStatusDTO networkLatencyDTO = new DevicePingStatusDTO();
         networkLatencyDTO.setStatus(value);
-        networkLatencyDTO.setTimeout(String.valueOf(TimeDifference));
+        networkLatencyDTO.setPingDelay(String.valueOf(TimeDifference));
         return networkLatencyDTO;
     }
 

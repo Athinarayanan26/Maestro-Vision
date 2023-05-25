@@ -7,5 +7,5 @@ public class DevicePingStatusDTO {
 
     private String status;
 
-    private String timeout;
+    private String pingDelay;
 }
