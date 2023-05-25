@@ -37,9 +37,12 @@ import newtworkTap from "../../../assets/images/nw-taps.png";
 import Transpond from "../../../assets/images/transpondor.png";
 
 import { SpaceBar } from "@mui/icons-material";
+import { useParams } from 'react-router-dom';
 const Interface = (props) => {
   document.title = "PALC | Interface";
   const dispatch = useDispatch();
+const deviceIpAddress = useParams().id;
+const deviceVersion = useParams().osVersion;
 
   //redux data
   const interfaceDataSet = useSelector(
@@ -69,6 +72,11 @@ const Interface = (props) => {
   };
 
   useEffect(() => {
+    console.log(deviceIpAddress);
+    dispatch(getInterfaceData(deviceIpAddress));
+  }, [deviceIpAddress]);
+
+  useEffect(() => {
     setInterfaceData(interfaceDataSet?.interfaceList);
     setPiuInterfaceData(interfaceDataSet?.piuList);
   }, [interfaceDataSet]);
@@ -93,7 +101,7 @@ const Interface = (props) => {
     <React.Fragment>
       <ToastContainer />
       <div className="page-content">
-        {showDeviceSelection ? (
+        {/* {showDeviceSelection ? (
           <Container fluid>
             <Row>
               <Col className="col-xxl-12 order-xxl-0 order-first">
@@ -110,9 +118,9 @@ const Interface = (props) => {
           </Container>
         ) : (
           ""
-        )}
+        )} */}
 
-        {!showDeviceSelection ? (
+        {/* {!showDeviceSelection ? ( */}
           <>
             <Row className="mb-3 pb-1">
               <Col xs={12}>
@@ -236,12 +244,12 @@ const Interface = (props) => {
               </Button>
             </div> */}
           </>
-        ) : (
+        {/* ) : (
           ""
-        )}
-        {interfaceDataSet?.interfaceList?.length > 0 && !showDeviceSelection ? (
+        )} */}
+        {/* {interfaceDataSet?.interfaceList?.length > 0 && !showDeviceSelection ? ( */}
           <>
-            {deviceInfo.osVersion === "goldstone" && (
+            {deviceVersion === "goldstone" && (
               <>
                 {piuInterfaceData?.length !== 0 && (
                   <div className="mb-5">
@@ -269,7 +277,7 @@ const Interface = (props) => {
                         // }}
                         onClick={() => {
                           setGoldstoneModalProps(piu);
-                          setModalProps({ section: deviceInfo.osVersion });
+                          setModalProps({ section: deviceVersion });
                           setDeviceID(
                             interfaceDataSet.interfaceList[0].deviceId
                           );
@@ -305,7 +313,7 @@ const Interface = (props) => {
                         })
                       );
                       setGoldstoneModalProps(interfaces);
-                      setModalProps({ section: deviceInfo.osVersion });
+                      setModalProps({ section: deviceVersion });
                       setShowModal(true);
                     }}
                   >
@@ -331,7 +339,7 @@ const Interface = (props) => {
                     </div>
                     <div className="d-flex flex-column align-items-center flex-wrap">
                       <CgArrowLongRightL />
-                      {deviceInfo.osVersion === "sonic"
+                      {deviceVersion === "sonic"
                         ? interfaces.port_speed.split("_")[1]
                         : interfaces.port_speed}
                     </div>
@@ -349,9 +357,9 @@ const Interface = (props) => {
               // configuringRule={configuringRule}
             />
           </>
-        ) : (
+        {/* ) : (
           ""
-        )}
+        )} */}
       </div>
     </React.Fragment>
   );

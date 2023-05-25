@@ -35,7 +35,7 @@ import ReactFlow, {
   PanOnScrollMode,
 } from "reactflow";
 
-import { Row, Button } from "react-bootstrap";
+import { Row, Button, Col } from "react-bootstrap";
 import { Modals } from "../PacketProker/Modal";
 import RightContext from "../PacketProker/RightContext";
 import PortGroup from "../PacketProker/PortGroup";
@@ -49,6 +49,8 @@ import Devices from "../../DeviceList/Devices";
 import { getInterfaceData } from "../../../store/Interfaces/action";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { useParams } from 'react-router-dom';
+import notfound from "../../../assets/images/modals/notfound.PNG";
 
 const initialNodes = [
   {
@@ -135,6 +137,7 @@ InterfaceJson["openconfig-interfaces:interfaces"].interface.map(
 );
 
 const DeviceManagentSetupFlow = (props) => {
+const deviceIpAddress = useParams().id;
   const connectingNodeId = useRef(null);
   const connectedNodeId = useRef(null);
   const selectingEdgeId = useRef(null);
@@ -1133,12 +1136,12 @@ const DeviceManagentSetupFlow = (props) => {
     //console.log(e);
     newFilterNode.position.x = e.screenX - 250;
     newFilterNode.position.y = e.screenY - 250;
-    newFilterNode.data.deviceId = deviceInfo.deviceId;
-    // newFilterNode.data.mapId = deviceInfo.deviceId
+    newFilterNode.data.deviceId = deviceIpAddress;
+    // newFilterNode.data.mapId = deviceIpAddress
     setNodes((nds) => nds.concat(newFilterNode));
     const updatedNodes = [...nodes, newFilterNode];
     let formData = {
-      deviceId: deviceInfo.deviceId,
+      deviceId: deviceIpAddress,
       nodes: updatedNodes,
       links: edges,
     };
@@ -1154,8 +1157,9 @@ const DeviceManagentSetupFlow = (props) => {
     setNodes(initNodes);
     setShowDeviceSelection(false);
     setDeviceInfo(deviceInfo);
-    dispatch(getInterfacesData(deviceInfo.deviceId));
+    dispatch(getInterfacesData(deviceIpAddress));
   };
+
 
   const [nodes, setNodes, onNodesChange] = useNodesState();
   const [edges, setEdges, onEdgesChange] = useEdgesState();
@@ -1172,9 +1176,11 @@ const DeviceManagentSetupFlow = (props) => {
 
 
   useEffect(() => {
-    if (interfaceCoOrdinateDataSet.statusCode === 400) {
+    let key = "statusCode";
+    console.log(Object.prototype.hasOwnProperty.call(interfaceCoOrdinateDataSet, key) && interfaceCoOrdinateDataSet.statusCode === 400);
+    if (Object.prototype.hasOwnProperty.call(interfaceCoOrdinateDataSet, key) && interfaceCoOrdinateDataSet.statusCode === 400) {
       console.log("No Previous Data");
-      dispatch(getInterfaceData(deviceInfo.deviceId));
+      dispatch(getInterfaceData(deviceIpAddress));
     } else {
       setNodes([]);
       setEdges([]);
@@ -1191,6 +1197,12 @@ const DeviceManagentSetupFlow = (props) => {
     }
   }, [interfaceCoOrdinateDataSet]);
 
+
+  useEffect(() => {
+    console.log(deviceIpAddress);
+    dispatch(getInterfacesData(deviceIpAddress));
+  }, [deviceIpAddress]);
+
   useEffect(() => {
     postFn();
   }, [interfaceDataSet]);
@@ -1204,7 +1216,7 @@ const DeviceManagentSetupFlow = (props) => {
         label: interfaces.name,
         size: interfaces.port_speed,
         operationStatus: interfaces.operation_status,
-        deviceId: deviceInfo.deviceId,
+        deviceId: deviceIpAddress,
       };
       interfaces.selectable = true;
       const temp = initNodes;
@@ -1227,14 +1239,14 @@ const DeviceManagentSetupFlow = (props) => {
         paddingTop: "30px",
       }}
     >
-      <div className="d-flex flex-column">
+      {/* <div className="d-flex flex-column">
         <Devices
           showDeviceSelection={showDeviceSelection}
           filterDevice={filterDevice}
           setShowDeviceSelection={setShowDeviceSelection}
           chosenDeviceInfo={chosenDeviceInfo}
         />
-      </div>
+      </div> */}
       <RightContext
         context={context}
         setContext={setContext}
@@ -1253,7 +1265,7 @@ const DeviceManagentSetupFlow = (props) => {
         groupOperation={groupOperation}
         setgroupOperation={setgroupOperation}
       />
-      {Object.keys(deviceInfo)?.length > 0 && !showDeviceSelection ? (
+      {/* {Object.keys(deviceInfo)?.length > 0 && !showDeviceSelection ? ( */}
         <>
           <div className="d-flex justify-content-end">
             <Button
@@ -1312,12 +1324,49 @@ const DeviceManagentSetupFlow = (props) => {
               </ReactFlow>
             </ReactFlowProvider>
           ) : (
-            <p>False block</p>
+            <Row className="justify-content-center mt-2">
+                  <Col sm={4}>
+                    <div
+                      className="mt-2 p-4 text-center"
+                      style={{ background: "white" }}
+                    >
+                      <lord-icon
+                        src="https://cdn.lordicon.com/tqywkdcz.json"
+                        trigger="hover"
+                        style={{ width: "150px", height: "150px" }}
+                      ></lord-icon>
+                      <img
+                        src={notfound}
+                        width="140"
+                        alt="Mac"
+                        className="img-fluid"
+                      />
+                      <h4 className="mb-3 mt-4">
+                        No interface for {deviceIpAddress}
+                      </h4>
+                      <p className="text-muted fs-15 mb-4">
+                        Currently we do not have any interface for device IP{" "}
+                        {deviceIpAddress}
+                      </p>
+                      <div className="hstack gap-2 justify-content-center">
+                        <button
+                          className="btn btn-warning"
+                          onClick={() => {
+                            setShowDeviceSelection(true);
+                            setInitNodes([]);
+                          }}
+                        >
+                          Back to Devices
+                        </button>
+                      </div>
+                    </div>
+                  </Col>
+                </Row>
           )}
         </>
-      ) : (
+      {/* ) : (
         ""
-      )}
+      )} */}
       <Modals
         showModal={showModal}
         setShowModal={setShowModal}

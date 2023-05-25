@@ -32,6 +32,7 @@ import Flatpickr from "react-flatpickr";
 //redux
 import { useSelector, useDispatch } from "react-redux";
 
+import { useNavigate } from "react-router-dom";
 import {
   deleteDevicesData,
   getDevicesData,
@@ -42,6 +43,7 @@ const InventoryManagementList = (props) => {
   const [deviceList, setDeviceList] = useState([]);
   const [checkedDevices, setCheckedDevices] = useState([]);
   const dispatch = useDispatch();
+  const history = useNavigate();
 
   const tog_list = () => {
     setmodal_list(!modal_list);
@@ -504,6 +506,9 @@ const InventoryManagementList = (props) => {
                                   data-bs-toggle="modal"
                                   data-bs-target="#showModal"
                                   id="viewdeviceinfo343"
+                                  onClick={() => {
+                                    history(`/device/${item?.deviceId}/${item?.osVersion}`)
+                                  }}
                                 >
                                   Details
                                 </button>

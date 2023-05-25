@@ -75,6 +75,7 @@ import InterfaceJson from "../XConnect/interfaces.json";
 
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
+import { useParams } from 'react-router-dom';
 
 const nodeTypes = {
   customInterfaceNode: CustomInterfaceNode,
@@ -87,6 +88,7 @@ const getId = () => `f${id++}`;
 const getParentNodeId = () => `p${id++}`;
 
 const DeviceManagentSetupFlow = (props) => {
+const deviceIpAddress = useParams().id;
   const connectingNodeId = useRef(null);
   const connectedNodeId = useRef(null);
   const selectingEdgeId = useRef(null);
@@ -104,25 +106,25 @@ const DeviceManagentSetupFlow = (props) => {
   // console.log("mapDataList");
   // console.log(mapDataList);
 
-  useEffect(() => {
-    dispatch(getMapData());
-    // dispatch(setMapData(1005,{
-    //   // 'mapName': e.name,
-    //   // 'mapId': e.id,
-    //   from: "Ethernet67,Ethernet68",
-    //   to: "Ethernet70",
-    //   "push-vlan": "20",
-    //    }
-    //   )
-    // )
-    //console.log(dispatch(getMapData()));
-    //   console.log('testing...');
-    //   dispatch(getMapConfigData());
-    //   dispatch(setMapConfigData({
-    //     "deviceId": "172.1.26.127",
-    //     "mapData": "{\"172.1.26.127\":[{\"state\":\"sonic\"},{\"state\":\"sonic\"},{\"state\":\"sonic\"}]}"
-    // }));
-  }, [dispatch]);
+  // useEffect(() => {
+  //   dispatch(getMapData());
+  //   // dispatch(setMapData(1005,{
+  //   //   // 'mapName': e.name,
+  //   //   // 'mapId': e.id,
+  //   //   from: "Ethernet67,Ethernet68",
+  //   //   to: "Ethernet70",
+  //   //   "push-vlan": "20",
+  //   //    }
+  //   //   )
+  //   // )
+  //   //console.log(dispatch(getMapData()));
+  //   //   console.log('testing...');
+  //   //   dispatch(getMapConfigData());
+  //   //   dispatch(setMapConfigData({
+  //   //     "deviceId": "172.1.26.127",
+  //   //     "mapData": "{\"172.1.26.127\":[{\"state\":\"sonic\"},{\"state\":\"sonic\"},{\"state\":\"sonic\"}]}"
+  //   // }));
+  // }, [dispatch]);
 
   const onConnect = useCallback((params) => {
     if (params.source.startsWith("f") && params.target.startsWith("E")) {
@@ -801,7 +803,7 @@ const DeviceManagentSetupFlow = (props) => {
       );
     }
     let formData = {
-      deviceId: deviceInfo.deviceId,
+      deviceId: deviceIpAddress,
       nodes: nodes,
       links: edges,
     };
@@ -1139,13 +1141,15 @@ const DeviceManagentSetupFlow = (props) => {
   const [initEdges, setInitEdges] = useState([]);
   // const initEdges = [];
 
-  const chosenDeviceInfo = (event, deviceInfo) => {
-    setDeviceId(deviceInfo.deviceId);
+  const chosenDeviceInfo = (deviceInfo) => {
+    setDeviceId(deviceIpAddress);
     setNodes(initNodes);
     setShowDeviceSelection(false);
     setDeviceInfo(deviceInfo);
-    dispatch(getInterfaceConfigData(deviceInfo.deviceId));
+    dispatch(getInterfaceConfigData(deviceIpAddress));
   };
+
+
 
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
@@ -1155,21 +1159,20 @@ const DeviceManagentSetupFlow = (props) => {
     (state) => state.Interface_reducer.interfaceData
   );
 
-  const xConnectConfig = useSelector((state) =>
-    console.log(state.Interface_reducer)
-  );
-
-  console.log(xConnectConfig);
   console.log(interfaceDataSet);
 
   const interfaceCoOrdinateDataSet = useSelector(
     (state) => state.XConnect_Reducer.coOrdinateDataSet
   );
+  console.log("🚀 ~ file: XConnectSetup.js:1170 ~ DeviceManagentSetupFlow ~ interfaceCoOrdinateDataSet:", interfaceCoOrdinateDataSet, interfaceCoOrdinateDataSet.statusCode)
+
 
   useEffect(() => {
-    if (interfaceCoOrdinateDataSet.statusCode === 400) {
+    let key = "statusCode";
+    console.log(Object.prototype.hasOwnProperty.call(interfaceCoOrdinateDataSet, key) && interfaceCoOrdinateDataSet.statusCode === 400);
+    if (Object.prototype.hasOwnProperty.call(interfaceCoOrdinateDataSet, key) && interfaceCoOrdinateDataSet.statusCode === 400) {
       console.log("No Previous Data");
-      dispatch(getInterfaceData(deviceInfo.deviceId));
+      dispatch(getInterfaceData(deviceIpAddress));
     } else {
       setNodes([]);
       setEdges([]);
@@ -1179,6 +1182,11 @@ const DeviceManagentSetupFlow = (props) => {
       );
     }
   }, [interfaceCoOrdinateDataSet]);
+
+  useEffect(() => {
+    console.log(deviceIpAddress);
+    dispatch(getInterfaceConfigData(deviceIpAddress));
+  }, [deviceIpAddress]);
 
   useEffect(() => {
     postFn();
@@ -1194,7 +1202,7 @@ const DeviceManagentSetupFlow = (props) => {
           label: interfaces.name,
           size: interfaces.port_speed,
           operationStatus: interfaces.operation_status,
-          deviceId: deviceInfo.deviceId,
+          deviceId: deviceIpAddress,
         };
         interfaces.selectable = true;
         const temp = initNodes;
@@ -1217,7 +1225,7 @@ const DeviceManagentSetupFlow = (props) => {
     setNodes((nds) => [...nds, newFilterNode]);
     const updatedNodes = [...nodes, newFilterNode];
     let formData = {
-      deviceId: deviceInfo.deviceId,
+      deviceId: deviceIpAddress,
       nodes: updatedNodes,
       links: edges,
     };
@@ -1248,20 +1256,20 @@ const DeviceManagentSetupFlow = (props) => {
   }, []);
 
   const onPaneScroll = (event) => {
-    console.log(event);
+    // console.log(event);
   };
 
-  const [interfaceNodes, ups, downs] = [
-    nodes?.filter((node) => node?.id.startsWith("E")),
-    nodes?.filter((node) => node?.operation_status?.toLowerCase() == "up"),
-    nodes?.filter((node) => node?.operation_status?.toLowerCase() == "down"),
-  ];
-  console.log(
-    "🚀 ~ file: UserManagement.js:122 ~ UserManagement ~ ups, downs:",
-    interfaceNodes,
-    ups,
-    downs
-  );
+  // const [interfaceNodes, ups, downs] = [
+  //   nodes?.filter((node) => node?.id.startsWith("E")),
+  //   nodes?.filter((node) => node?.operation_status?.toLowerCase() == "up"),
+  //   nodes?.filter((node) => node?.operation_status?.toLowerCase() == "down"),
+  // ];
+  // console.log(
+  //   "🚀 ~ file: UserManagement.js:122 ~ UserManagement ~ ups, downs:",
+  //   interfaceNodes,
+  //   ups,
+  //   downs
+  // );
 
   return (
     <Fragment>
@@ -1275,14 +1283,14 @@ const DeviceManagentSetupFlow = (props) => {
       // }}
       >
         <div>
-          <div className="d-flex flex-column">
+          {/* <div className="d-flex flex-column">
             <Devices
               showDeviceSelection={showDeviceSelection}
               filterDevice={filterDevice}
               setShowDeviceSelection={setShowDeviceSelection}
               chosenDeviceInfo={chosenDeviceInfo}
             />
-          </div>
+          </div> */}
           <RightContext
             context={context}
             setContext={setContext}
@@ -1301,16 +1309,16 @@ const DeviceManagentSetupFlow = (props) => {
             groupOperation={groupOperation}
             setgroupOperation={setgroupOperation}
           />
-          {Object.keys(deviceInfo)?.length > 0 && !showDeviceSelection ? (
+          {/* {Object.keys(deviceInfo)?.length > 0 && !showDeviceSelection ? ( */}
             <>
               <Row className="mb-3 pb-1">
                 <Col xs={12}>
                   <div className="d-flex align-items-lg-center flex-lg-row flex-column">
                     <div className="flex-grow-1">
                       <h4 className="fs-18 mb-1">
-                        Total Devices ({interfaceNodes?.length}){" "}
+                        {/* Total Devices ({nodes?.filter(node => node.id.startsWith('E')).length}){" "} */}
                         <Badge color="success" id="reachabledevice">
-                          {ups?.length} <i className="ri-arrow-up-line"></i>
+                          {/* {ups?.length} <i className="ri-arrow-up-line"></i> */}
                         </Badge>
                         <UncontrolledTooltip
                           placement="bottom"
@@ -1320,7 +1328,7 @@ const DeviceManagentSetupFlow = (props) => {
                         </UncontrolledTooltip>
                         &nbsp;
                         <Badge color="danger" id="unreachabledevices">
-                          {downs?.length} <i className="ri-arrow-down-line"></i>
+                          {/* {downs?.length} <i className="ri-arrow-down-line"></i> */}
                         </Badge>
                         <UncontrolledTooltip
                           placement="bottom"
@@ -1430,7 +1438,6 @@ const DeviceManagentSetupFlow = (props) => {
                   <ReactFlowProvider>
                     <div style={{ width: "100%", height: "100%" }}>
                       <ReactFlow
-                        ref={instance}
                         nodes={nodes}
                         edges={edges}
                         onNodesChange={onNodesChange}
@@ -1499,11 +1506,11 @@ const DeviceManagentSetupFlow = (props) => {
                         className="img-fluid"
                       />
                       <h4 className="mb-3 mt-4">
-                        No interface for {deviceInfo?.deviceId}
+                        No interface for {deviceIpAddress}
                       </h4>
                       <p className="text-muted fs-15 mb-4">
                         Currently we do not have any interface for device IP{" "}
-                        {deviceInfo?.deviceId}
+                        {deviceIpAddress}
                       </p>
                       <div className="hstack gap-2 justify-content-center">
                         <button
@@ -1521,9 +1528,9 @@ const DeviceManagentSetupFlow = (props) => {
                 </Row>
               )}
             </>
-          ) : (
+          {/* ) : (
             ""
-          )}
+          )} */}
           <Modals
             showModal={showModal}
             setShowModal={setShowModal}

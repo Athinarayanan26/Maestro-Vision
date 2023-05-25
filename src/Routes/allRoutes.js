@@ -57,7 +57,7 @@ const authProtectedRoutes = [
   { path: "/user", component: <User /> },
   { path: "/layer/xconnect", component: <XConnect /> },
   { path: "/events", component: <TopologyLogs /> }, //DeviceManagement
-  { path: "/device/:id", component: <DeviceManagement /> },
+  { path: "/device/:id/:osVersion", component: <DeviceManagement /> },
 
   //User Profile
   { path: "/profile", component: <UserProfile /> },

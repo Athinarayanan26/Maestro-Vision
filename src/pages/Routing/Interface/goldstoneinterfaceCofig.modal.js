@@ -163,8 +163,7 @@ function GoldstoneinterfaceCofig(props) {
                         <Formik onSubmit={handleSubmit}>
                             {({ }) => (
                                 <Form>
-                                    {/* <label className="form-label fw-bold"><h4>Interface</h4></label> */}
-                                    {
+                                    <label className="form-label fw-bold badge fs-4 bg-info"><span>{props.goldstonemodalProps.name}</span></label>                                    {
                                         props?.goldstonemodalProps?.name.startsWith('piu')
                                             ?
                                             <>
@@ -595,7 +594,7 @@ function GoldstoneinterfaceCofig(props) {
                                             </>
                                             :
                                             <>
-                                                <label className="form-label fw-bold"><h4>Interface</h4></label>
+                                                <label className="form-label fw-bold badge fs-4 bg-info"><span>{props.goldstonemodalProps.name}</span></label>
                                                 <Row className="d-flex justify-content-between">
                                                     <Col>
                                                         <div className="mb-3">
