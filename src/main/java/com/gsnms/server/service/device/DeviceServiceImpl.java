@@ -10,7 +10,6 @@ import net.juniper.netconf.NetconfException;
 import net.juniper.netconf.XML;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.json.JSONTokener;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -63,7 +62,8 @@ public class DeviceServiceImpl implements DeviceService {
         List<String> existingDeviceIps = StreamSupport.stream(existingDevices.spliterator(), false).collect(Collectors.toList()).stream().map(DevicesEntity::getDeviceId).collect(Collectors.toList());
         Map<String, DevicesEntity> existingDeviceMap = StreamSupport.stream(existingDevices.spliterator(), false).collect(Collectors.toList()).stream().collect(Collectors.toMap(DevicesEntity::getDeviceId, Function.identity()));
         List<DevicesEntity> newDevices = new ArrayList<>();
-        Map<String, String> osVersionsMap = getOSVersions(inputDeviceIps);
+        // Map<String, String> osVersionsMap = getOSVersions(inputDeviceIps);
+        Map<String, DevicePingStatusDTO> getPingStatusMap = getPingStatus(inputDeviceIps);
         inputDeviceIps.forEach(inputDeviceIp -> {
             DevicesEntity device = new DevicesEntity();
             device.setDeviceId(inputDeviceIp);
@@ -78,7 +78,8 @@ public class DeviceServiceImpl implements DeviceService {
                 device.setLldp(existDevice.getLldp());
                 device.setInterfaceResult(existDevice.getInterfaceResult());
                 device.setSystemInfo(existDevice.getSystemInfo());
-                device.setStatus(osVersionsMap.get(device.getDeviceId()).equals("inActive") ? "Not Reachable" : "Reachable");
+                device.setStatus(getPingStatusMap.get(device.getDeviceId()).getStatus());
+                device.setPingTime(getPingStatusMap.get(device.getDeviceId()).getPingDelay());
                 newDevices.add(device);
             } else if (isValidOS(device.getOsVersion())) {
                 newDevices.add(device);
@@ -114,49 +115,13 @@ public class DeviceServiceImpl implements DeviceService {
             newDevices.forEach(device -> {
                 // Capturing alarms
                 commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_ALARM_DESC, AppUtils.DEVICE_ALARM_TYPE, device.getDeviceId(), device.getStatus(), device.getStatus().equalsIgnoreCase("Reachable") ? "200" : "400", device.getStatus());
-                if (device.getOsVersion().equalsIgnoreCase("goldstone")) {
-                    NetConfRequestDTO netConfRequestDTO = createNetconfRequest(device, createChasisHardwareRequest());
-                    String sysInfoStr = getConfiguration(netConfRequestDTO).toString();
-                    String sysInfoStr1 = "{\n" +
-                            "  \"rpc-reply\": {\n" +
-                            "{\n" +
-                            "  \"data\": {\n" +
-                            "    \"components\": {\n" +
-                            "      \"component\": {\n" +
-                            "        \"name\": \"SYS\",\n" +
-                            "        \"state\": {\n" +
-                            "          \"type\": \"SYS\",\n" +
-                            "          \"description\": \"System Information\"\n" +
-                            "        },\n" +
-                            "        \"sys\": {\n" +
-                            "          \"state\": {\n" +
-                            "            \"onie-info\": {\n" +
-                            "              \"product-name\": \"7716-24SC-O-AC-F\",\n" +
-                            "              \"part-number\": \"FP3ZZ7624004A\",\n" +
-                            "              \"serial-number\": \"771624SC2226044\",\n" +
-                            "              \"mac\": \"e0:01:a6:aa:c6:94\",\n" +
-                            "              \"manufacture-date\": \"07/28/2022 08:51:41\",\n" +
-                            "              \"label-revision\": \"R01D\",\n" +
-                            "              \"platform-name\": \"x86_64-accton_as7716_24xc-r0\",\n" +
-                            "              \"onie-version\": \"2020.11.00.06\",\n" +
-                            "              \"mac-range\": 131,\n" +
-                            "              \"manufacturer\": \"Accton\",\n" +
-                            "              \"country-code\": \"TW\",\n" +
-                            "              \"vendor\": \"Edgecore\",\n" +
-                            "              \"diag-version\": \"0.0.0.23\"\n" +
-                            "            }\n" +
-                            "          }\n" +
-                            "        }\n" +
-                            "      }\n" +
-                            "    }\n" +
-                            "  }\n" +
-                            "  }\n" +
-                            "  }\n" +
-                            "}";
-                    JSONObject sysInfoObj = org.json.XML.toJSONObject(sysInfoStr);
-                    JSONObject sysInfo = sysInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONObject("component").getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info");
-                    device.setSystemInfo(sysInfo.toMap());
-                }
+//                if (device.getOsVersion().equalsIgnoreCase("goldstone")) {
+//                    NetConfRequestDTO netConfRequestDTO = createNetconfRequest(device, createChasisHardwareRequest());
+//                    String sysInfoStr = getConfiguration(netConfRequestDTO).toString();
+//                    JSONObject sysInfoObj = org.json.XML.toJSONObject(sysInfoStr);
+//                    JSONObject sysInfo = sysInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONObject("component").getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info");
+//                    device.setSystemInfo(sysInfo.toMap());
+//                }
             });
             deviceRepository.saveAll(newDevices);
             return ResponseEntity.ok(new BaseResponseDTO("Given device is added successfully", 200));
@@ -164,18 +129,19 @@ public class DeviceServiceImpl implements DeviceService {
         return ResponseEntity.ok(new BaseResponseDTO("Given device is already exist!", 400));
     }
 
-    private String createChasisHardwareRequest() {
-        return "<rpc>\n  <get>\n   <filter type=\"subtree\">\n <components xmlns=\"http://goldstone.net/yang/platform\">\n <component>\n <name>SYS</name>\n </component>\n </components>\n </filter>\n  </get>\n </rpc>";
-    }
+//    private String createChasisHardwareRequest() {
+//        return "<rpc>\n  <get>\n   <filter type=\"subtree\">\n <components xmlns=\"http://goldstone.net/yang/platform\">\n <component>\n <name>SYS</name>\n </component>\n </components>\n </filter>\n  </get>\n </rpc>";
+//    }
 
     @Override
     public ResponseEntity<List<DeviceListResponseDTO>> fetchDevices() {
         List<DeviceListResponseDTO> deviceListResponseDTOList = new ArrayList<>();
         Iterable<DevicesEntity> devicesEntityIterable = deviceRepository.findAll();
-        devicesEntityIterable.forEach(devicesEntity ->{
-        if(!devicesEntity.getStatus().equals("Not Reachable")){
-            deviceListResponseDTOList.add(new DeviceListResponseDTO(devicesEntity));
-        }});
+        devicesEntityIterable.forEach(devicesEntity -> {
+            if (!devicesEntity.getStatus().equals("Not Reachable")) {
+                deviceListResponseDTOList.add(new DeviceListResponseDTO(devicesEntity));
+            }
+        });
         return ResponseEntity.ok(deviceListResponseDTOList);
     }
 
@@ -200,7 +166,7 @@ public class DeviceServiceImpl implements DeviceService {
 
         if (devicesEntityOptional.isPresent()) {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
-            if(!devicesEntity.getStatus().equals("Not Reachable")) {
+            if (!devicesEntity.getStatus().equals("Not Reachable")) {
                 deviceInterfaceResponseDTOList = (List<DeviceInterfaceResponseDTO>) devicesEntity.getInterfaces();
                 interfacePIUResponseDTO.setInterfaceList(deviceInterfaceResponseDTOList);
                 interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
@@ -363,7 +329,7 @@ public class DeviceServiceImpl implements DeviceService {
         if (deviceIfRequestDTO.getAdminStatus() != null) {
             configRequest += "<admin-status>" + (deviceIfRequestDTO.getAdminStatus() ? "up" : "down") + "</admin-status>\n </config>";
         }
-          networkInterfaceRequest += "<network-interface>\n <name>0</name>\n <config>\n <name>0</name>\n ";
+        networkInterfaceRequest += "<network-interface>\n <name>0</name>\n <config>\n <name>0</name>\n ";
 //        if (!deviceIfRequestDTO.getBerPeriod().isBlank()) {
 //            networkInterfaceRequest += "<ber-period>" + deviceIfRequestDTO.getBerPeriod() + "</ber-period>\n";
 //        }
@@ -431,6 +397,21 @@ public class DeviceServiceImpl implements DeviceService {
 
         alarmEntityList.forEach(alarmEntity -> alarmResponseDTOArrayList.add(new AlarmResponseDTO(alarmEntity)));
         return ResponseEntity.ok(alarmResponseDTOArrayList);
+    }
+
+    @Override
+    public ResponseEntity<DashboardResponseDTO> getDashboardInfo() {
+        List<DevicesEntity> devicesEntityList = (List<DevicesEntity>) deviceRepository.findAll();
+
+        List<DeviceListResponseDTO> deviceListResponseDTO = new ArrayList<>();
+        Integer reachableCount = 0, notReachableCount = 0;
+        for (int i = 0; i < devicesEntityList.size(); i++) {
+            Boolean reachable = devicesEntityList.get(i).getStatus().equalsIgnoreCase("Reachable");
+            reachableCount = reachableCount + (reachable ? 1 : 0);
+            notReachableCount = notReachableCount + (reachable ? 0 : 1);
+            deviceListResponseDTO.add(new DeviceListResponseDTO(devicesEntityList.get(i)));
+        }
+        return ResponseEntity.ok(new DashboardResponseDTO(devicesEntityList.size(), reachableCount, notReachableCount, deviceListResponseDTO));
     }
 
     private String createConnectRequestForOcnos(DeviceIfRequestDTO deviceIfRequestDTO) {

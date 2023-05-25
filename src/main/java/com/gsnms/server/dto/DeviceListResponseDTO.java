@@ -5,7 +5,12 @@ import com.gsnms.server.entity.DevicesEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.springframework.data.annotation.Id;
+
+import java.util.Arrays;
+import java.util.List;
 
 @Data
 @AllArgsConstructor
@@ -30,6 +35,8 @@ public class DeviceListResponseDTO {
 
     private Object systemInfo;
 
+    private String pingDelay;
+
     public DeviceListResponseDTO(DevicesEntity devicesEntity) {
         this.id = devicesEntity.getId();
         this.arangoId = devicesEntity.getArangoId();
@@ -38,6 +45,14 @@ public class DeviceListResponseDTO {
         this.osVersion = devicesEntity.getOsVersion();
         this.username = devicesEntity.getUsername();
         this.status = devicesEntity.getStatus();
-        this.systemInfo = devicesEntity.getSystemInfo();
+        this.pingDelay = devicesEntity.getPingTime();
+        JSONObject sysInfoObj = org.json.XML.toJSONObject(devicesEntity.getSystemInfo());
+        if (sysInfoObj.has("rpc-reply") && !sysInfoObj.has("error")) {
+            JSONArray sysInfoArray = sysInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
+            for (int i = 0; i < sysInfoArray.length(); i++) {
+                if (sysInfoArray.getJSONObject(i).getString("name").equalsIgnoreCase("SYS"))
+                    this.systemInfo = sysInfoArray.getJSONObject(i).getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info");
+            }
+        }
     }
 }

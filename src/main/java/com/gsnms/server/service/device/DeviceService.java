@@ -30,4 +30,6 @@ public interface DeviceService {
     ResponseEntity<Object> performNetconf(NetConfRequestDTO netConfRequestDTO);
 
     ResponseEntity<List<AlarmResponseDTO>> fetchAlarms();
+
+    ResponseEntity<DashboardResponseDTO> getDashboardInfo();
 }
