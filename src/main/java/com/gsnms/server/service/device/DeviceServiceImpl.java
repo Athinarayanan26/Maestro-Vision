@@ -62,7 +62,8 @@ public class DeviceServiceImpl implements DeviceService {
         List<String> existingDeviceIps = StreamSupport.stream(existingDevices.spliterator(), false).collect(Collectors.toList()).stream().map(DevicesEntity::getDeviceId).collect(Collectors.toList());
         Map<String, DevicesEntity> existingDeviceMap = StreamSupport.stream(existingDevices.spliterator(), false).collect(Collectors.toList()).stream().collect(Collectors.toMap(DevicesEntity::getDeviceId, Function.identity()));
         List<DevicesEntity> newDevices = new ArrayList<>();
-        Map<String, String> osVersionsMap = getOSVersions(inputDeviceIps);
+       // Map<String, String> osVersionsMap = getOSVersions(inputDeviceIps);
+        Map<String, DevicePingStatusDTO> getPingStatusMap = getPingStatus(inputDeviceIps);
         inputDeviceIps.forEach(inputDeviceIp -> {
             DevicesEntity device = new DevicesEntity();
             device.setDeviceId(inputDeviceIp);
@@ -77,7 +78,8 @@ public class DeviceServiceImpl implements DeviceService {
                 device.setLldp(existDevice.getLldp());
                 device.setInterfaceResult(existDevice.getInterfaceResult());
                 device.setSystemInfo(existDevice.getSystemInfo());
-                device.setStatus(osVersionsMap.get(device.getDeviceId()).equals("inActive") ? "Not Reachable" : "Reachable");
+                device.setStatus(getPingStatusMap.get(device.getDeviceId()).getStatus());
+                device.setPingTime(getPingStatusMap.get(device.getDeviceId()).getTimeout());
                 newDevices.add(device);
             } else if (isValidOS(device.getOsVersion())) {
                 newDevices.add(device);
