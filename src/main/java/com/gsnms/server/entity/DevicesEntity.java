@@ -41,5 +41,7 @@ public class DevicesEntity {
 
     private Boolean isPIU;
 
+    private String pingTime;
+
     private String systemInfo;
 }

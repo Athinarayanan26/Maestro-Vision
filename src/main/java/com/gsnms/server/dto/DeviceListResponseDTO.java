@@ -35,6 +35,8 @@ public class DeviceListResponseDTO {
 
     private Object systemInfo;
 
+    private String pingDelay;
+
     public DeviceListResponseDTO(DevicesEntity devicesEntity) {
         this.id = devicesEntity.getId();
         this.arangoId = devicesEntity.getArangoId();
@@ -43,6 +45,7 @@ public class DeviceListResponseDTO {
         this.osVersion = devicesEntity.getOsVersion();
         this.username = devicesEntity.getUsername();
         this.status = devicesEntity.getStatus();
+        this.pingDelay = devicesEntity.getPingTime();
         JSONObject sysInfoObj = org.json.XML.toJSONObject(devicesEntity.getSystemInfo());
         if (sysInfoObj.has("rpc-reply") && !sysInfoObj.has("error")) {
             JSONArray sysInfoArray = sysInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
