@@ -46,9 +46,14 @@ public class GoldstoneDeviceService {
         NetConfRequestDTO netConfInterfaceRequestDTO = createNetconfRequest(device, AppUtils.INTERFACE_GOLDSTONE_CMDTEXT);
         NetConfRequestDTO netConfLldpRequestDTO = createNetconfRequest(device, AppUtils.LLDP_GOLDSTONE_CMDTEXT);
         NetConfRequestDTO netConfPIURequestDTO = createNetconfRequest(device, AppUtils.PIU_CMDTEXT);
+        NetConfRequestDTO netconfProcessRequestDTO = createNetconfRequest(device, AppUtils.PROCESS_CMDTEXT);
+        NetConfRequestDTO netConfRequestDTO = createNetconfRequest(device, createChasisHardwareRequest());
+
         String interfaceStr = getConfiguration(netConfInterfaceRequestDTO).toString();
         String lldpStr = getConfiguration(netConfLldpRequestDTO).toString();
         String piuStr = getConfiguration(netConfPIURequestDTO).toString();
+        String processInfoStr = getConfiguration(netconfProcessRequestDTO).toString();
+        String sysInfoStr = getConfiguration(netConfRequestDTO).toString();
 
         JSONObject interfaceObj = org.json.XML.toJSONObject(interfaceStr);
         JSONObject lldpObj = org.json.XML.toJSONObject(lldpStr);
@@ -99,10 +104,8 @@ public class GoldstoneDeviceService {
                     interfaceObj1.getJSONObject("state").get("admin-status").toString(), device.getDeviceId()));
         }
 
-        NetConfRequestDTO netConfRequestDTO = createNetconfRequest(device, createChasisHardwareRequest());
-        String sysInfoStr = getConfiguration(netConfRequestDTO).toString();
+        device.setSystemProcessInfo(processInfoStr);
         device.setSystemInfo(sysInfoStr);
-
         device.setInterfaces(deviceInterfaceDTOList);
         device.setLldp(lldpArray.toList());
         device.setInterfaceResult(interfaceObj.toString());

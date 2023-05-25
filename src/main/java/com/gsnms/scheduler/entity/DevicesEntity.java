@@ -45,4 +45,6 @@ public class DevicesEntity {
 
     private String systemInfo;
 
+    private String systemProcessInfo;
+
 }
