@@ -7,6 +7,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.json.JSONObject;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Map;
 
 @Data
@@ -35,10 +37,12 @@ public class InterfaceResponseDTO {
     private String title;
 
     public InterfaceResponseDTO(InterfacesEntity interfaceNode, DevicesEntity devicesEntity) {
-        Map<String, String> systemInfoDTO;
         if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone")) {
-            systemInfoDTO = (Map<String, String>) devicesEntity.getSystemInfo();
-            this.title = "Device : " + interfaceNode.getIpAddress() + "\nOS : " + interfaceNode.getOsVersion() + "\nVendor: " + systemInfoDTO.get("vendor") + "\nMAC Address: " + systemInfoDTO.get("mac") + "\nModel: " + systemInfoDTO.get("platform-name");
+            List<JSONObject> systemInfoDTO = Arrays.asList(new JSONObject(devicesEntity.getSystemInfo()));
+            systemInfoDTO.forEach(system -> {
+                if (system.get("name").toString().equalsIgnoreCase("SYS"))
+                    this.title = "Device : " + interfaceNode.getIpAddress() + "\nOS : " + interfaceNode.getOsVersion() + "\nVendor: " + system.get("vendor") + "\nMAC Address: " + system.get("mac") + "\nModel: " + system.get("platform-name");
+            });
         } else {
             this.title = "Device : " + interfaceNode.getIpAddress() + "\nOS : " + interfaceNode.getOsVersion();
         }
