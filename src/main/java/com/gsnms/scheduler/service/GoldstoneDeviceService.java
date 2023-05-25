@@ -101,11 +101,11 @@ public class GoldstoneDeviceService {
 
         NetConfRequestDTO netConfRequestDTO = createNetconfRequest(device, createChasisHardwareRequest());
         String sysInfoStr = getConfiguration(netConfRequestDTO).toString();
-        JSONObject sysInfoObj = org.json.XML.toJSONObject(sysInfoStr);
-        if (sysInfoObj.getJSONObject("rpc-reply").getJSONObject("data").has("components")) {
-            JSONArray sysInfo = sysInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
-            device.setSystemInfo(sysInfo.toList());
-        }
+//        JSONObject sysInfoObj = org.json.XML.toJSONObject(sysInfoStr);
+        if (!sysInfoStr.contains("error"))
+//            JSONArray sysInfo = sysInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
+            device.setSystemInfo(sysInfoStr);
+//       }
 
         device.setInterfaces(deviceInterfaceDTOList);
         device.setLldp(lldpArray.toList());
