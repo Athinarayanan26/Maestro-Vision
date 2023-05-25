@@ -45,4 +45,6 @@ public class AppUtils {
     public static final String XCONNECT_DELETED_ALARM_TYPE = "XCONNECT_DELETED_SUCCESS";
 
     public static final String XCONNECT_DELETED_FAIL_ALARM_TYPE = "XCONNECT_DELETED_FAIL";
+
+    public static final String PROCESS_CMDTEXT = "<rpc>\n <get>\n <filter type=\"subtree\">\n <system xmlns=\"http://goldstone.net/yang/\">\n </system>\n </filter>\n </get>\n </rpc>";
 }

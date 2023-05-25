@@ -32,4 +32,6 @@ public interface DeviceService {
     ResponseEntity<List<AlarmResponseDTO>> fetchAlarms();
 
     ResponseEntity<DashboardResponseDTO> getDashboardInfo();
+
+    ResponseEntity<List<SystemProcessInfoResponseDTO>> getSystemProcessInfo(String deviceId);
 }

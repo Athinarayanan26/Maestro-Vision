@@ -46,6 +46,9 @@ public class DeviceServiceImpl implements DeviceService {
     @Autowired
     private AlarmRepository alarmRepository;
 
+    @Autowired
+    private DeviceProcessInfoRepository deviceProcessInfoRepository;
+
     private static final Logger LOGGER = LoggerFactory.getLogger(DeviceServiceImpl.class);
 
     public void syncDevices() throws IOException {
@@ -78,6 +81,7 @@ public class DeviceServiceImpl implements DeviceService {
                 device.setLldp(existDevice.getLldp());
                 device.setInterfaceResult(existDevice.getInterfaceResult());
                 device.setSystemInfo(existDevice.getSystemInfo());
+                device.setSoftwareVersion(existDevice.getSoftwareVersion());
                 device.setStatus(getPingStatusMap.get(device.getDeviceId()).getStatus());
                 device.setPingTime(getPingStatusMap.get(device.getDeviceId()).getPingDelay());
                 newDevices.add(device);
@@ -113,25 +117,22 @@ public class DeviceServiceImpl implements DeviceService {
             });
 
             newDevices.forEach(device -> {
+                NetConfRequestDTO netconfProcessRequestDTO = createNetconfRequest(device, AppUtils.PROCESS_CMDTEXT);
+                String processInfoStr = getConfiguration(netconfProcessRequestDTO).toString();
+
+                JSONObject processInfoObj = org.json.XML.toJSONObject(processInfoStr);
+
+                if (processInfoObj.has("rpc-reply")) {
+                    device.setSoftwareVersion(processInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("system").getJSONObject("state").get("software-version").toString());
+                }
                 // Capturing alarms
                 commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_ALARM_DESC, AppUtils.DEVICE_ALARM_TYPE, device.getDeviceId(), device.getStatus(), device.getStatus().equalsIgnoreCase("Reachable") ? "200" : "400", device.getStatus());
-//                if (device.getOsVersion().equalsIgnoreCase("goldstone")) {
-//                    NetConfRequestDTO netConfRequestDTO = createNetconfRequest(device, createChasisHardwareRequest());
-//                    String sysInfoStr = getConfiguration(netConfRequestDTO).toString();
-//                    JSONObject sysInfoObj = org.json.XML.toJSONObject(sysInfoStr);
-//                    JSONObject sysInfo = sysInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONObject("component").getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info");
-//                    device.setSystemInfo(sysInfo.toMap());
-//                }
             });
             deviceRepository.saveAll(newDevices);
             return ResponseEntity.ok(new BaseResponseDTO("Given device is added successfully", 200));
         }
         return ResponseEntity.ok(new BaseResponseDTO("Given device is already exist!", 400));
     }
-
-//    private String createChasisHardwareRequest() {
-//        return "<rpc>\n  <get>\n   <filter type=\"subtree\">\n <components xmlns=\"http://goldstone.net/yang/platform\">\n <component>\n <name>SYS</name>\n </component>\n </components>\n </filter>\n  </get>\n </rpc>";
-//    }
 
     @Override
     public ResponseEntity<List<DeviceListResponseDTO>> fetchDevices() {
@@ -412,6 +413,18 @@ public class DeviceServiceImpl implements DeviceService {
             deviceListResponseDTO.add(new DeviceListResponseDTO(devicesEntityList.get(i)));
         }
         return ResponseEntity.ok(new DashboardResponseDTO(devicesEntityList.size(), reachableCount, notReachableCount, deviceListResponseDTO));
+    }
+
+    @Override
+    public ResponseEntity<List<SystemProcessInfoResponseDTO>> getSystemProcessInfo(String deviceId) {
+        List<SystemProcessInfoResponseDTO> systemProcessInfoResponseDTOList = new ArrayList<>();
+
+        Iterable<DeviceProcessEntity> deviceProcessEntityIterable = deviceProcessInfoRepository.findByDeviceId(deviceId);
+
+        for (DeviceProcessEntity deviceProcessEntity : deviceProcessEntityIterable) {
+            systemProcessInfoResponseDTOList.add(new SystemProcessInfoResponseDTO(deviceProcessEntity));
+        }
+        return ResponseEntity.ok(systemProcessInfoResponseDTOList);
     }
 
     private String createConnectRequestForOcnos(DeviceIfRequestDTO deviceIfRequestDTO) {

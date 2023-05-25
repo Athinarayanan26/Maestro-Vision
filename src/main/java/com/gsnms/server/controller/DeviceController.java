@@ -78,4 +78,9 @@ public class DeviceController {
         return deviceService.getDashboardInfo();
     }
 
+    @PostMapping("/process/info")
+    public ResponseEntity<List<SystemProcessInfoResponseDTO>> getSystemProcessInfo(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return deviceService.getSystemProcessInfo(deviceIfRequestDTO.getDeviceId());
+    }
+
 }
