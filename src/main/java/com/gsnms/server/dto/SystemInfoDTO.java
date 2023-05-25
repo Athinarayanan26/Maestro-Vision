@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.json.JSONObject;
 
 @Data
 @AllArgsConstructor
@@ -42,4 +43,19 @@ public class SystemInfoDTO {
 
     @JsonProperty("label-revision")
     private String labelRevision;
+
+    public SystemInfoDTO(JSONObject jsonObject) {
+        this.manufactureDate = jsonObject.getString("manufacture-date");
+        this.countryCode = jsonObject.getString("country-code");
+        this.macRange = jsonObject.get("mac-range").toString();
+        this.serialNumber = jsonObject.getString("serial-number");
+        this.platformName = jsonObject.getString("platform-name");
+        this.mac = jsonObject.getString("mac");
+        this.diagVersion = jsonObject.getString("diag-version");
+        this.manufacturer = jsonObject.getString("manufacturer");
+        this.onieVersion = jsonObject.getString("onie-version");
+        this.vendor = jsonObject.getString("vendor");
+        this.productName = jsonObject.getString("product-name");
+        this.labelRevision = jsonObject.getString("label-revision");
+    }
 }

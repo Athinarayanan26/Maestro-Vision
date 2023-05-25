@@ -9,9 +9,6 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.data.annotation.Id;
 
-import java.util.Arrays;
-import java.util.List;
-
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -33,7 +30,7 @@ public class DeviceListResponseDTO {
 
     private String status;
 
-    private Object systemInfo;
+    private SystemInfoDTO systemInfo;
 
     private String pingDelay;
 
@@ -50,8 +47,10 @@ public class DeviceListResponseDTO {
         if (sysInfoObj.has("rpc-reply") && !sysInfoObj.has("error")) {
             JSONArray sysInfoArray = sysInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
             for (int i = 0; i < sysInfoArray.length(); i++) {
-                if (sysInfoArray.getJSONObject(i).getString("name").equalsIgnoreCase("SYS"))
-                    this.systemInfo = sysInfoArray.getJSONObject(i).getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info");
+                if (sysInfoArray.getJSONObject(i).getString("name").equalsIgnoreCase("SYS")) {
+                    System.out.println(sysInfoArray.getJSONObject(i));
+                    this.systemInfo = new SystemInfoDTO(sysInfoArray.getJSONObject(i).getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info"));
+                }
             }
         }
     }
