@@ -43,8 +43,8 @@ public class GoldstoneDeviceService {
 
     @Async
     public void updateGoldstoneDevice(DevicesEntity device) {
-        NetConfRequestDTO netConfInterfaceRequestDTO = createNetconfRequest(device, AppUtils.INTERFACE_CMDTEXT);
-        NetConfRequestDTO netConfLldpRequestDTO = createNetconfRequest(device, AppUtils.LLDP_CMDTEXT);
+        NetConfRequestDTO netConfInterfaceRequestDTO = createNetconfRequest(device, AppUtils.INTERFACE_GOLDSTONE_CMDTEXT);
+        NetConfRequestDTO netConfLldpRequestDTO = createNetconfRequest(device, AppUtils.LLDP_GOLDSTONE_CMDTEXT);
         NetConfRequestDTO netConfPIURequestDTO = createNetconfRequest(device, AppUtils.PIU_CMDTEXT);
         String interfaceStr = getConfiguration(netConfInterfaceRequestDTO).toString();
         String lldpStr = getConfiguration(netConfLldpRequestDTO).toString();
@@ -101,11 +101,7 @@ public class GoldstoneDeviceService {
 
         NetConfRequestDTO netConfRequestDTO = createNetconfRequest(device, createChasisHardwareRequest());
         String sysInfoStr = getConfiguration(netConfRequestDTO).toString();
-//        JSONObject sysInfoObj = org.json.XML.toJSONObject(sysInfoStr);
-        if (!sysInfoStr.contains("error"))
-//            JSONArray sysInfo = sysInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
-            device.setSystemInfo(sysInfoStr);
-//       }
+        device.setSystemInfo(sysInfoStr);
 
         device.setInterfaces(deviceInterfaceDTOList);
         device.setLldp(lldpArray.toList());
