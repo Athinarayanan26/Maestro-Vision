@@ -19,11 +19,20 @@ import DeviceOverview from "./DeviceOverview";
 import DeviceInterface from "./DeviceInterface";
 import DeviceXconnect from "./DeviceXconnect";
 import DevicePacketBroker from "./DevicePacketBroker";
+import XConnectSetup from "../Layer/XConnect/XConnectSetup";
+import PacketProkerSetup from "../Routing/PacketProker";
+import Interface from "../Routing/Interface";
+import { useParams } from "react-router-dom";
 
 const DeviceComponents = (props) => {
+  const deviceId = useParams().id;
   const [arrowNavTab, setarrowNavTab] = useState("1");
   const arrowNavToggle = (tab) => {
     if (arrowNavTab !== tab) {
+      console.log(
+        "🚀 ~ file: DeviceComponents.js:32 ~ arrowNavToggle ~ tab:",
+        tab
+      );
       setarrowNavTab(tab);
     }
   };
@@ -96,16 +105,27 @@ const DeviceComponents = (props) => {
 
                 <TabContent activeTab={arrowNavTab} className="text-muted">
                   <TabPane tabId="1" id="arrow-overview">
-                    <DeviceOverview />
+                    {arrowNavTab == 1 ? <DeviceOverview /> : ""}
                   </TabPane>
                   <TabPane tabId="2" id="arrow-profile">
-                    <DeviceInterface />
+                    {/* <DeviceInterface /> */}
+                    {arrowNavTab == 2 ? <Interface deviceId={deviceId} /> : ""}
                   </TabPane>
                   <TabPane tabId="3" id="arrow-contact">
-                    <DeviceXconnect />
+                    {/* <DeviceXconnect /> */}
+                    {arrowNavTab == 3 ? (
+                      <XConnectSetup deviceId={deviceId} />
+                    ) : (
+                      ""
+                    )}
                   </TabPane>
                   <TabPane tabId="4" id="arrow-contact">
-                    <DevicePacketBroker />
+                    {/* <DevicePacketBroker /> */}
+                    {arrowNavTab == 4 ? (
+                      <PacketProkerSetup deviceId={deviceId} />
+                    ) : (
+                      ""
+                    )}
                   </TabPane>
                 </TabContent>
               </CardBody>
