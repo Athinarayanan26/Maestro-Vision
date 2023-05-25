@@ -531,4 +531,15 @@ public class DeviceServiceImpl implements DeviceService {
                 .strictHostKeyChecking(false)
                 .build();
     }
+
+    @Override
+    public ResponseEntity<Object> getSystemInfo(String deviceId) {
+        DevicesEntity devicesEntity = deviceRepository.findByDeviceId(deviceId).get();
+        JSONArray componentArray = new JSONArray();
+
+        JSONObject systemInfoObj = org.json.XML.toJSONObject(devicesEntity.getSystemInfo());
+        if (systemInfoObj.has("rpc-reply"))
+            componentArray = systemInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
+        return ResponseEntity.ok(componentArray);
+    }
 }
