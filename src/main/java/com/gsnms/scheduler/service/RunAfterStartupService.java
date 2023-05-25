@@ -13,6 +13,10 @@ public class RunAfterStartupService {
 
     @EventListener(ApplicationReadyEvent.class)
     public void runAfterStartup() {
+
         jobScheduler.scheduleJob("*/10 * * * * *");
+
+        jobScheduler.scheduleJobForSystemProcessInfo("*/30 * * * * *");
     }
+
 }

@@ -1,9 +1,14 @@
 package com.gsnms.scheduler.service;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import com.gsnms.scheduler.dto.*;
+import com.gsnms.scheduler.entity.DeviceProcessEntity;
+import com.gsnms.scheduler.repository.DeviceProcessInfoRepository;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.slf4j.Logger;
@@ -12,9 +17,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-import com.gsnms.scheduler.dto.DeviceInterfaceDTO;
-import com.gsnms.scheduler.dto.NetConfRequestDTO;
-import com.gsnms.scheduler.dto.PIUResponseDTO;
 import com.gsnms.scheduler.entity.DevicesEntity;
 import com.gsnms.scheduler.entity.InterfaceEdgeEntity;
 import com.gsnms.scheduler.entity.InterfacesEntity;
@@ -39,6 +41,9 @@ public class GoldstoneDeviceService {
     @Autowired
     private InterfaceEdgeRepository interfaceEdgeRepository;
 
+    @Autowired
+    private DeviceProcessInfoRepository deviceProcessInfoRepository;
+
     private static final Logger LOGGER = LoggerFactory.getLogger(OcnosDeviceService.class);
 
     @Async
@@ -46,13 +51,11 @@ public class GoldstoneDeviceService {
         NetConfRequestDTO netConfInterfaceRequestDTO = createNetconfRequest(device, AppUtils.INTERFACE_GOLDSTONE_CMDTEXT);
         NetConfRequestDTO netConfLldpRequestDTO = createNetconfRequest(device, AppUtils.LLDP_GOLDSTONE_CMDTEXT);
         NetConfRequestDTO netConfPIURequestDTO = createNetconfRequest(device, AppUtils.PIU_CMDTEXT);
-        NetConfRequestDTO netconfProcessRequestDTO = createNetconfRequest(device, AppUtils.PROCESS_CMDTEXT);
-        NetConfRequestDTO netConfRequestDTO = createNetconfRequest(device, createChasisHardwareRequest());
+        NetConfRequestDTO netConfRequestDTO = createNetconfRequest(device, AppUtils.CHASIS_HARDWARE_CMDTEXT);
 
         String interfaceStr = getConfiguration(netConfInterfaceRequestDTO).toString();
         String lldpStr = getConfiguration(netConfLldpRequestDTO).toString();
         String piuStr = getConfiguration(netConfPIURequestDTO).toString();
-        String processInfoStr = getConfiguration(netconfProcessRequestDTO).toString();
         String sysInfoStr = getConfiguration(netConfRequestDTO).toString();
 
         JSONObject interfaceObj = org.json.XML.toJSONObject(interfaceStr);
@@ -104,7 +107,6 @@ public class GoldstoneDeviceService {
                     interfaceObj1.getJSONObject("state").get("admin-status").toString(), device.getDeviceId()));
         }
 
-        device.setSystemProcessInfo(processInfoStr);
         device.setSystemInfo(sysInfoStr);
         device.setInterfaces(deviceInterfaceDTOList);
         device.setLldp(lldpArray.toList());
@@ -115,10 +117,6 @@ public class GoldstoneDeviceService {
 
         //if (!lldpArray.isEmpty())
         updateInterfaces(lldpArray, device);
-    }
-
-    private String createChasisHardwareRequest() {
-        return "<rpc>\n  <get>\n   <filter type=\"subtree\">\n <components xmlns=\"http://goldstone.net/yang/platform\">\n <component>\n </component>\n </components>\n </filter>\n  </get>\n </rpc>";
     }
 
     private NetConfRequestDTO createNetconfRequest(DevicesEntity device, String cmdText) {
@@ -266,4 +264,29 @@ public class GoldstoneDeviceService {
         LOGGER.info("Interfaces saved!");
     }
 
+    @Async
+    public void updateGoldstoneDeviceSystemProcessInfo(DevicesEntity device) {
+        NetConfRequestDTO netconfProcessRequestDTO = createNetconfRequest(device, AppUtils.PROCESS_CMDTEXT);
+        String processInfoStr = getConfiguration(netconfProcessRequestDTO).toString();
+
+        JSONObject processInfoObj = org.json.XML.toJSONObject(processInfoStr);
+
+        if (processInfoObj.has("rpc-reply")) {
+            JSONObject memoryObj = processInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("system").getJSONObject("memory");
+            JSONObject cpuObj = processInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("system").getJSONObject("cpus");
+            double used = (100.0 - Float.valueOf(cpuObj.getJSONObject("state").get("idle").toString()));
+            MemoryResponseDTO memoryResponseDTO = new MemoryResponseDTO(memoryObj.getJSONObject("state").get("total").toString(), memoryObj.getJSONObject("state").get("used").toString());
+            CPUResponseDTO cpuResponseDTO = new CPUResponseDTO(cpuObj.getJSONObject("state").get("total").toString(), cpuObj.getJSONObject("state").get("idle").toString(), String.valueOf(used), cpuObj.getJSONObject("state").get("uptime").toString());
+
+            DeviceProcessEntity deviceProcessEntity = new DeviceProcessEntity();
+            Instant intant = Instant.now();
+            deviceProcessEntity.setDeviceId(device.getDeviceId());
+            deviceProcessEntity.setMemoryInfo(memoryResponseDTO);
+            deviceProcessEntity.setCpuInfo(cpuResponseDTO);
+            deviceProcessEntity.setTimestamp(intant);
+
+            deviceProcessInfoRepository.save(deviceProcessEntity);
+            deviceProcessInfoRepository.deleteByTimestampBefore(intant.minus(24, ChronoUnit.HOURS));
+        }
+    }
 }

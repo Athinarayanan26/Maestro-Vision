@@ -20,4 +20,6 @@ public class AppUtils {
 
     public static final String PROCESS_CMDTEXT = "<rpc>\n <get>\n <filter type=\"subtree\">\n <system xmlns=\"http://goldstone.net/yang/\">\n </system>\n </filter>\n </get>\n </rpc>";
 
+    public static final String CHASIS_HARDWARE_CMDTEXT = "<rpc>\n  <get>\n   <filter type=\"subtree\">\n <components xmlns=\"http://goldstone.net/yang/platform\">\n <component>\n </component>\n </components>\n </filter>\n  </get>\n </rpc>";
+
 }

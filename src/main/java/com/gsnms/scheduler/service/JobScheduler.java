@@ -46,5 +46,21 @@ public class JobScheduler {
         };
         taskScheduler.schedule(job, new CronTrigger(cronExpression));
     }
+
+    public void scheduleJobForSystemProcessInfo(String cronExpression) {
+        Runnable job = () -> {
+            Iterable<DevicesEntity> deviceList = deviceRepository.findAll();
+
+            if(((Collection<?>)deviceList).size() > 0) {
+                deviceList.forEach(device -> {
+                    if (device.getDeviceId() != null) {
+                        if (device.getOsVersion().equalsIgnoreCase("goldstone"))
+                            goldstoneDeviceService.updateGoldstoneDeviceSystemProcessInfo(device);
+                    }
+                });
+            }
+        };
+        taskScheduler.schedule(job, new CronTrigger(cronExpression));
+    }
 }
 
