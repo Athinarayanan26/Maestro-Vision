@@ -534,12 +534,30 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public ResponseEntity<Object> getSystemInfo(String deviceId) {
+        SystemInfoResponseDTO systemInfoResponseDTO = new SystemInfoResponseDTO();
         DevicesEntity devicesEntity = deviceRepository.findByDeviceId(deviceId).get();
         JSONArray componentArray = new JSONArray();
+        List<Object> thermalList = new ArrayList<>(), fanList = new ArrayList<>(), psuList = new ArrayList<>(), piuList = new ArrayList<>(), portList = new ArrayList<>();
+        Object sysInfo = new Object();
 
         JSONObject systemInfoObj = org.json.XML.toJSONObject(devicesEntity.getSystemInfo());
-        if (systemInfoObj.has("rpc-reply"))
+        if (systemInfoObj.has("rpc-reply")) {
             componentArray = systemInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
-        return ResponseEntity.ok(componentArray);
+            for (int i = 0; i < componentArray.length(); i++) {
+                if (componentArray.getJSONObject(i).getString("name").startsWith("THERMAL"))
+                    thermalList.add(componentArray.getJSONObject(i).toMap());
+                else if (componentArray.getJSONObject(i).getString("name").startsWith("FAN"))
+                    fanList.add(componentArray.getJSONObject(i).toMap());
+                else if (componentArray.getJSONObject(i).getString("name").startsWith("SYS"))
+                    sysInfo = componentArray.getJSONObject(i).toMap();
+                else if (componentArray.getJSONObject(i).getString("name").startsWith("PSU"))
+                    psuList.add(componentArray.getJSONObject(i).toMap());
+                else if (componentArray.getJSONObject(i).getString("name").startsWith("piu"))
+                    piuList.add(componentArray.getJSONObject(i).toMap());
+                else if (componentArray.getJSONObject(i).getString("name").startsWith("port"))
+                    portList.add(componentArray.getJSONObject(i).toMap());
+            }
+        }
+        return ResponseEntity.ok(new SystemInfoResponseDTO(thermalList, fanList, sysInfo, piuList, psuList, portList));
     }
 }
