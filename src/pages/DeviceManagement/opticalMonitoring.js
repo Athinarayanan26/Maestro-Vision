@@ -1,21 +1,16 @@
-/**
-@CreatedBy        : Vasanth V
-@CreatedTime      : May 26 2023
-@ModifiedBy       : Vasanth V
-@ModifiedTime     : May 26 2023
-@Description      : This file contain Optical Monitoring Contant 
-**/
+
 
 
 import { Card, CardBody, CardHeader, Col, Container, Row, Table } from "reactstrap";
 import { SplineAreaChart } from "../Charts/AreaCharts";
 import { BasicLineCharts } from "../Charts/LineCharts";
+import OpticalMonitoringPiu from "./opticalManagementPiu";
 
 
 
 function OpticalMonitoring() {
 
-    const memory_usage = [
+    const memoryusage = [
         {
             name: "Used",
             data: [30, 40, 30, 30, 40, 40, 40],
@@ -30,39 +25,31 @@ function OpticalMonitoring() {
         },
     ];
 
-    const thermal_usage = [
-        {
-            name: "Warning",
-            data: [45000, 45000, 45000, 45000, 45000, 45000, 45000],
-        },
-        {
-            name: "Error",
-            data: [55000, 55000, 55000, 55000, 55000, 55000, 55000],
-        },
-        {
-            name: "Shutdown",
-            data: [60000, 60000, 60000, 60000, 60000, 60000, 60000],
-        },
-        {
-            name: "Temperature",
-            data: [38000, 26500, 27500, 27000, 32500, 40000, 27500],
-        },
-    ];
+    // const thermal_usage = [
+    //     {
+    //         name: "Warning",
+    //         data: [45000, 45000, 45000, 45000, 45000, 45000, 45000],
+    //     },
+    //     {
+    //         name: "Error",
+    //         data: [55000, 55000, 55000, 55000, 55000, 55000, 55000],
+    //     },
+    //     {
+    //         name: "Shutdown",
+    //         data: [60000, 60000, 60000, 60000, 60000, 60000, 60000],
+    //     },
+    //     {
+    //         name: "Temperature",
+    //         data: [38000, 26500, 27500, 27000, 32500, 40000, 27500],
+    //     },
+    // ];
 
 
     return (
         <Container fluid>
             <Row className="Row-margin" >
-                <Col lg={12} >
-                    <Card>
-                        <CardHeader>
-                            <h4 className="card-title mb-0">PIU</h4>
-                        </CardHeader>
-                        <CardBody>
-                            
-                        </CardBody>
-                    </Card>
-                </Col>
+                <OpticalMonitoringPiu />
+
             </Row>
             <Row  >
                 <Col lg={6} >
@@ -72,10 +59,11 @@ function OpticalMonitoring() {
                         </CardHeader>
                         <CardBody>
                             <div>
-                                <BasicLineCharts
+
+                                {/* <BasicLineCharts
                                     data={thermal_usage}
-                                    dataColors='["--vz-primary","--vz-warning","--vz-danger","--vz-success"]'
-                                />
+                                    dataColors={["--vz-primary", "--vz-warning", "--vz-danger", "--vz-success"]}
+                                /> */}
                             </div>
                         </CardBody>
                     </Card>
@@ -88,7 +76,8 @@ function OpticalMonitoring() {
                         </CardHeader>
                         <CardBody>
                             <SplineAreaChart
-                                data={memory_usage}
+
+                                data={memoryusage}
                                 dataColors='["--vz-primary", "--vz-success"]'
                             />
                         </CardBody>
