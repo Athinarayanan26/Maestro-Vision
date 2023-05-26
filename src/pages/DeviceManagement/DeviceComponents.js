@@ -22,6 +22,7 @@ import DevicePacketBroker from "./DevicePacketBroker";
 import XConnectSetup from "../Layer/XConnect/XConnectSetup";
 import PacketProkerSetup from "../Routing/PacketProker";
 import Interface from "../Routing/Interface";
+import OpticalMonitoring from "./opticalMonitoring";
 import { useParams } from "react-router-dom";
 
 const DeviceComponents = (props) => {
@@ -72,7 +73,7 @@ const DeviceComponents = (props) => {
                         arrowNavToggle("2");
                       }}
                     >
-                      Interface
+                      Optical Monitor
                     </NavLink>
                   </NavItem>
                   <NavItem>
@@ -85,7 +86,7 @@ const DeviceComponents = (props) => {
                         arrowNavToggle("3");
                       }}
                     >
-                      XConnect
+                      Interface
                     </NavLink>
                   </NavItem>
                   <NavItem>
@@ -98,6 +99,19 @@ const DeviceComponents = (props) => {
                         arrowNavToggle("4");
                       }}
                     >
+                      XConnect
+                    </NavLink>
+                  </NavItem>
+                  <NavItem>
+                    <NavLink
+                      style={{ cursor: "pointer" }}
+                      className={classnames({
+                        active: arrowNavTab === "5",
+                      })}
+                      onClick={() => {
+                        arrowNavToggle("5");
+                      }}
+                    >
                       PacketBroker
                     </NavLink>
                   </NavItem>
@@ -107,21 +121,24 @@ const DeviceComponents = (props) => {
                   <TabPane tabId="1" id="arrow-overview">
                     {arrowNavTab == 1 ? <DeviceOverview /> : ""}
                   </TabPane>
-                  <TabPane tabId="2" id="arrow-profile">
-                    {/* <DeviceInterface /> */}
-                    {arrowNavTab == 2 ? <Interface deviceId={deviceId} /> : ""}
+                  <TabPane tabId="2" id="arrow-overview">
+                    {arrowNavTab == 2 ? <OpticalMonitoring /> : ""}
                   </TabPane>
-                  <TabPane tabId="3" id="arrow-contact">
+                  <TabPane tabId="3" id="arrow-profile">
+                    {/* <DeviceInterface /> */}
+                    {arrowNavTab == 3 ? <Interface deviceId={deviceId} /> : ""}
+                  </TabPane>
+                  <TabPane tabId="4" id="arrow-contact">
                     {/* <DeviceXconnect /> */}
-                    {arrowNavTab == 3 ? (
+                    {arrowNavTab == 4 ? (
                       <XConnectSetup deviceId={deviceId} />
                     ) : (
                       ""
                     )}
                   </TabPane>
-                  <TabPane tabId="4" id="arrow-contact">
+                  <TabPane tabId="5" id="arrow-contact">
                     {/* <DevicePacketBroker /> */}
-                    {arrowNavTab == 4 ? (
+                    {arrowNavTab == 5 ? (
                       <PacketProkerSetup deviceId={deviceId} />
                     ) : (
                       ""
