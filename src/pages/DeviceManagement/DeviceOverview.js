@@ -169,46 +169,31 @@ const DeviceOverview = (props) => {
 
   const psu_value = [
     {
-      psu: {
-        state: {
-          "output-voltage": 12062,
-          "output-current": 21250,
-          "output-power": 256000,
-          "input-voltage": 223000,
-          "input-current": 1187,
-          "psu-state": "PRESENT",
-          "input-power": 274000,
-          serial: "FSF050A01610GB",
-          model: "R1CA2122A",
-          status: "RUNNING",
-        },
-      },
       name: "PSU1",
-      state: {
-        description: "PSU-1",
-        type: "PSU",
-      },
+      "output-voltage": 12062,
+      "output-current": 21250,
+      "output-power": 256000,
+      "input-voltage": 223000,
+      "input-current": 1187,
+      "psu-state": "PRESENT",
+      "input-power": 274000,
+      serial: "FSF050A01610GB",
+      model: "R1CA2122A",
+      status: "RUNNING",
+      name: "PSU1",
     },
     {
-      psu: {
-        state: {
-          "output-voltage": 65535,
-          "output-current": 65535,
-          "output-power": 65535,
-          "input-voltage": 65535,
-          "input-current": 65535,
-          "psu-state": "PRESENT",
-          "input-power": 65535,
-          serial: "FSF050A01610GB",
-          model: "R1CA2122A",
-          status: "UNPLUGGED-OR-FAILED",
-        },
-      },
       name: "PSU2",
-      state: {
-        description: "PSU-2",
-        type: "PSU",
-      },
+      "output-voltage": 65535,
+      "output-current": 65535,
+      "output-power": 65535,
+      "input-voltage": 65535,
+      "input-current": 65535,
+      "psu-state": "PRESENT",
+      "input-power": 65535,
+      serial: "FSF050A01610GB",
+      model: "R1CA2122A",
+      status: "UNPLUGGED-OR-FAILED",
     },
   ];
 
@@ -282,6 +267,81 @@ const DeviceOverview = (props) => {
             </Card>
           </Col>
           <Col lg={6}>
+            <Card>
+              <CardHeader>
+                <h4 className="card-title mb-0">PSU Information</h4>
+              </CardHeader>
+              <CardBody>
+                <div className="table-responsive">
+                  <Table className="table-striped table-nowrap align-middle mb-0">
+                    <thead>
+                      <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col">Name</th>
+                        <th scope="col">Model</th>
+                        <th scope="col">Serial</th>
+                        <th scope="col">O/P Vol</th>
+                        <th scope="col">O/P Current</th>
+                        <th scope="col">O/P Power</th>
+                        <th scope="col">IN Vol</th>
+                        <th scope="col">IN Current</th>
+                        <th scope="col">PSU State</th>
+                        <th scope="col">IN Power</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td className="fw-medium">01</td>
+                        <td>Bobby Davis</td>
+                        <td>Nov 14, 2021</td>
+                        <td>$2,410</td>
+                        <td>Bobby Davis</td>
+                        <td>Nov 14, 2021</td>
+                        <td>$2,410</td>
+                        <td>Bobby Davis</td>
+                        <td>Nov 14, 2021</td>
+                        <td>$2,410</td>
+                        <td>
+                          <span className="badge bg-success">Confirmed</span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="fw-medium">02</td>
+                        <td>Bobby Davis</td>
+                        <td>Nov 14, 2021</td>
+                        <td>$2,410</td>
+                        <td>Bobby Davis</td>
+                        <td>Nov 14, 2021</td>
+                        <td>$2,410</td>
+                        <td>Bobby Davis</td>
+                        <td>Nov 14, 2021</td>
+                        <td>$2,410</td>
+                        <td>
+                          <span className="badge bg-warning">Waiting</span>
+                        </td>
+                      </tr>
+                      <tr>
+                        <td className="fw-medium">03</td>
+                        <td>Bobby Davis</td>
+                        <td>Nov 14, 2021</td>
+                        <td>$2,410</td>
+                        <td>Bobby Davis</td>
+                        <td>Nov 14, 2021</td>
+                        <td>$2,410</td>
+                        <td>Bobby Davis</td>
+                        <td>Nov 14, 2021</td>
+                        <td>$2,410</td>
+                        <td>
+                          <span className="badge bg-success">Confirmed</span>
+                        </td>
+                      </tr>
+                    </tbody>
+                  </Table>
+                </div>
+              </CardBody>
+            </Card>
+          </Col>
+          <Col lg={12}>
             <Card>
               <CardHeader>
                 <h4 className="card-title mb-0">Transceiver</h4>
@@ -602,55 +662,6 @@ const DeviceOverview = (props) => {
                           <span className="badge bg-success">UNPLUGGED</span>
                         </td>
                       </tr>
-                    </tbody>
-                  </Table>
-                </div>
-              </CardBody>
-            </Card>
-          </Col>
-          <Col lg={6}>
-            <Card>
-              <CardHeader>
-                <h4 className="card-title mb-0">PIU</h4>
-              </CardHeader>
-              <CardBody>
-                {Object.keys(piu_data).map((keys, index) => {
-                  <div>{keys}</div>;
-                })}
-                <div className="table-responsive">
-                  <Table className="table-striped table-nowrap align-middle mb-0">
-                    <thead>
-                      <tr>
-                        <th scope="col">ID</th>
-                        <th scope="col">Name</th>
-                        <th scope="col">Piutype</th>
-                        <th scope="col">CFP2 Presence</th>
-                        <th scope="col">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {piu_data != undefined ? (
-                        <>
-                          {Object.keys(piu_data).map((keys, index) => {
-                            <tr>
-                              <td>{keys}</td>
-                            </tr>;
-                            // <tr>
-                            //   <td className="fw-medium">{index}</td>
-                            //   <td>{piu_data["name"]}</td>
-                            //   <td>Nov 14, 2021</td>
-                            //   <td>$2,410</td>
-                            //   <td>
-                            //     <span className="badge bg-success">
-                            //       Confirmed
-                            //     </span>
-                            //   </td>
-                            // </tr>;
-                          })}
-                        </>
-                      ) : (
-                        <></>
-                      )}
                     </tbody>
                   </Table>
                 </div>
