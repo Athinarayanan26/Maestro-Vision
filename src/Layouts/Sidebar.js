@@ -71,15 +71,16 @@ const Sidebar = ({ layoutType }) => {
           </button>
         </div>
         {layoutType === "horizontal" ? (
-          <div id="scrollbar">
-            <Container fluid>
-              <div id="two-column-menu"></div>
-              <ul className="navbar-nav" id="navbar-nav">
-                <HorizontalLayout />
-              </ul>
-            </Container>
-          </div>
-        ) : layoutType === "twocolumn" ? (
+          <></>
+        ) : // <div id="scrollbar">
+        //   <Container fluid>
+        //     <div id="two-column-menu"></div>
+        //     <ul className="navbar-nav" id="navbar-nav">
+        //       <HorizontalLayout />
+        //     </ul>
+        //   </Container>
+        // </div>
+        layoutType === "twocolumn" ? (
           <React.Fragment>
             <TwoColumnLayout layoutType={layoutType} />
             <div className="sidebar-background"></div>
