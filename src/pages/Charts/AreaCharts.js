@@ -66,16 +66,12 @@ const BasicAreaCharts = ({ dataColors }) => {
   );
 };
 
-const SplineAreaChart = ({ dataColors }) => {
+const SplineAreaChart = ({ data, dataColors }) => {
   var areachartSplineColors = getChartColorsArray(dataColors);
   const series = [
     {
       name: "series1",
-      data: [31, 40, 28, 51, 42, 109, 100],
-    },
-    {
-      name: "series2",
-      data: [11, 32, 45, 32, 34, 52, 41],
+      data: [31, 40, 28, 51, 42, 68, 100],
     },
   ];
   var options = {
@@ -117,7 +113,7 @@ const SplineAreaChart = ({ dataColors }) => {
       <ReactApexChart
         dir="ltr"
         options={options}
-        series={series}
+        series={data}
         type="area"
         height="350"
         className="apex-charts"
