@@ -3,6 +3,8 @@ import { SplineAreaChart } from "../Charts/AreaCharts";
 import { BasicLineCharts } from "../Charts/LineCharts";
 import { LineColumnArea } from "../Charts/MixedCharts";
 import { MarketplaceChart } from "../Charts/MarketLineCharts";
+import CountUp from "react-countup";
+import { Link } from "react-router-dom";
 import {
   Button,
   Card,
@@ -15,200 +17,114 @@ import {
 } from "reactstrap";
 
 const DeviceOverview = (props) => {
-  // CPU Usage
-
-  const cpu_usage = [
+  const PSU_INFO = [
     {
-      name: "CPU Usange",
-      data: [40, 40, 45, 50, 50, 50, 60],
+      id: 1,
+      cardColor: "primary",
+      label: "PSU1",
+      badge: "ri-arrow-right-up-line",
+      badgeClass: "success",
+      status: "RUNNING",
+      color: "green",
+    },
+    {
+      id: 2,
+      cardColor: "secondary",
+      label: "PSU2",
+      badge: "ri-arrow-right-down-line",
+      badgeClass: "danger",
+      status: "UNPLUGGED-OR-FAILED",
+      color: "red",
     },
   ];
-
-  // Memory Usage
-
-  const memory_usage = [
+  const PIU_INFO = [
     {
-      name: "Used",
-      data: [30, 40, 30, 30, 40, 40, 40],
-    },
-    {
-      name: "Free",
-      data: [70, 60, 70, 70, 60, 60, 60],
-    },
-    {
-      name: "Total",
-      data: [100, 100, 100, 100, 100, 100, 100],
-    },
-  ];
-  // FAN Usage
-
-  const fan_usage = [
-    {
-      name: "PSU 1 - Fan 1",
-      data: [30, 40, 30, 30, 40, 40, 40],
-    },
-    {
-      name: "Chassis Fan - 1",
-      data: [24, 35, 28, 24, 34, 29, 28],
-    },
-    {
-      name: "Chassis Fan - 2",
-      data: [36, 32, 37, 39, 33, 32, 38],
-    },
-    {
-      name: "Chassis Fan - 3",
-      data: [40, 42, 45, 49, 47, 42, 49],
-    },
-    {
-      name: "Chassis Fan - 4",
-      data: [52, 54, 58, 57, 53, 57, 52],
-    },
-  ];
-
-  // PSU data
-
-  const piu_data = [
-    {
+      id: 1,
       name: "piu1",
       piutype: "UNKNOWN",
       cfp2presence: "UNPLUGGED",
       status: "UNPLUGGED",
+      color: "red",
+      badgeClass: "danger",
+      badge: "ri-arrow-right-down-line",
+      badgeClass: "danger",
     },
     {
+      id: 2,
       name: "piu2",
       piutype: "UNKNOWN",
       cfp2presence: "UNPLUGGED",
       status: "UNPLUGGED",
+      color: "red",
+      badgeClass: "danger",
+      badge: "ri-arrow-right-down-line",
+      badgeClass: "danger",
     },
     {
+      id: 3,
       name: "piu3",
       piutype: "DCO",
       cfp2presence: "PRESENT",
       status: "PRESENT",
+      color: "green",
+      badgeClass: "success",
+      badge: "ri-arrow-right-down-line",
+      badgeClass: "success",
     },
     {
+      id: 4,
       name: "piu4",
       piutype: "DCO",
       cfp2presence: "UNPLUGGED",
       status: "PRESENT",
+      color: "green",
+      badgeClass: "success",
+      badge: "ri-arrow-right-down-line",
+      badgeClass: "success",
     },
     {
+      id: 5,
       name: "piu5",
       piutype: "UNKNOWN",
       cfp2presence: "UNPLUGGED",
       status: "UNPLUGGED",
+      color: "red",
+      badgeClass: "danger",
+      badge: "ri-arrow-right-down-line",
+      badgeClass: "danger",
     },
     {
+      id: 6,
       name: "piu6",
       piutype: "UNKNOWN",
       cfp2presence: "UNPLUGGED",
       status: "UNPLUGGED",
+      color: "red",
+      badgeClass: "danger",
+      badge: "ri-arrow-right-down-line",
+      badgeClass: "danger",
     },
     {
+      id: 7,
       name: "piu7",
       piutype: "UNKNOWN",
       cfp2presence: "UNPLUGGED",
       status: "UNPLUGGED",
+      color: "red",
+      badgeClass: "danger",
+      badge: "ri-arrow-right-down-line",
+      badgeClass: "danger",
     },
     {
+      id: 8,
       name: "piu8",
       piutype: "UNKNOWN",
       cfp2presence: "UNPLUGGED",
       status: "UNPLUGGED",
-    },
-  ];
-
-  // Thermal Usage
-  const allMarketplaceData = [
-    {
-      name: "Artwork",
-      data: [10, 41, 35, 51, 49, 62, 69, 91, 148],
-    },
-    {
-      name: "Auction",
-      data: [40, 120, 83, 45, 31, 74, 35, 34, 78],
-    },
-    {
-      name: "Creators",
-      data: [95, 35, 20, 130, 64, 22, 43, 45, 31],
-    },
-  ];
-
-  const thermal_usage = [
-    {
-      name: "Warning",
-      data: [45000, 45000, 45000, 45000, 45000, 45000, 45000],
-    },
-    {
-      name: "Error",
-      data: [55000, 55000, 55000, 55000, 55000, 55000, 55000],
-    },
-    {
-      name: "Shutdown",
-      data: [60000, 60000, 60000, 60000, 60000, 60000, 60000],
-    },
-    {
-      name: "CPU Core",
-      data: [28000, 26500, 27500, 27000, 22500, 20000, 27500],
-    },
-    {
-      name: "Chassis Thermal Sensor 1",
-      data: [48000, 46500, 47500, 47000, 42500, 40000, 47500],
-    },
-    {
-      name: "Chassis Thermal Sensor 2",
-      data: [38000, 36500, 37500, 37000, 32500, 30000, 37500],
-    },
-    {
-      name: "Chassis Thermal Sensor 3",
-      data: [18000, 16500, 17500, 17000, 12500, 10000, 17500],
-    },
-  ];
-
-  // PSU
-
-  const psu_value = [
-    {
-      psu: {
-        state: {
-          "output-voltage": 12062,
-          "output-current": 21250,
-          "output-power": 256000,
-          "input-voltage": 223000,
-          "input-current": 1187,
-          "psu-state": "PRESENT",
-          "input-power": 274000,
-          serial: "FSF050A01610GB",
-          model: "R1CA2122A",
-          status: "RUNNING",
-        },
-      },
-      name: "PSU1",
-      state: {
-        description: "PSU-1",
-        type: "PSU",
-      },
-    },
-    {
-      psu: {
-        state: {
-          "output-voltage": 65535,
-          "output-current": 65535,
-          "output-power": 65535,
-          "input-voltage": 65535,
-          "input-current": 65535,
-          "psu-state": "PRESENT",
-          "input-power": 65535,
-          serial: "FSF050A01610GB",
-          model: "R1CA2122A",
-          status: "UNPLUGGED-OR-FAILED",
-        },
-      },
-      name: "PSU2",
-      state: {
-        description: "PSU-2",
-        type: "PSU",
-      },
+      color: "red",
+      badgeClass: "danger",
+      badge: "ri-arrow-right-down-line",
+      badgeClass: "danger",
     },
   ];
 
@@ -284,7 +200,7 @@ const DeviceOverview = (props) => {
           <Col lg={6}>
             <Card>
               <CardHeader>
-                <h4 className="card-title mb-0">Transceiver</h4>
+                <h4 className="card-title mb-0">Transceiver ( Total 12 )</h4>
               </CardHeader>
               <CardBody>
                 <div className="table-responsive">
@@ -293,20 +209,6 @@ const DeviceOverview = (props) => {
                       <tr>
                         <th scope="col">ID</th>
                         <th scope="col">name</th>
-                        <th scope="col">rx-power1</th>
-                        <th scope="col">tx-power4</th>
-                        <th scope="col">sff-module-type</th>
-                        <th scope="col">rx-power3</th>
-                        <th scope="col">form-factor</th>
-                        <th scope="col">rx-power2</th>
-                        <th scope="col">rx-power4</th>
-                        <th scope="col">tx-power2</th>
-                        <th scope="col">tx-power3</th>
-                        <th scope="col">tx-power1</th>
-                        <th scope="col">rx-los1</th>
-                        <th scope="col">rx-los2</th>
-                        <th scope="col">rx-los3</th>
-                        <th scope="col">rx-los4</th>
                         <th scope="col">serial</th>
                         <th scope="col">vendor</th>
                         <th scope="col">model</th>
@@ -317,20 +219,6 @@ const DeviceOverview = (props) => {
                       <tr>
                         <td className="fw-medium">1</td>
                         <td>port0</td>
-                        <td>-0.75</td>
-                        <td>0.0</td>
-                        <td>SFF_MODULE_TYPE_100G_AOC</td>
-                        <td>-1.02</td>
-                        <td>QSFP28</td>
-                        <td>-1.01</td>
-                        <td>-1.31</td>
-                        <td>0.0</td>
-                        <td>0.0</td>
-                        <td>0.0</td>
-                        <td>false</td>
-                        <td>false</td>
-                        <td>false</td>
-                        <td>false</td>
                         <td>J11820005026</td>
                         <td>Edgecore</td>
                         <td>ET7402-100AOC-3M</td>
@@ -341,20 +229,6 @@ const DeviceOverview = (props) => {
                       <tr>
                         <td className="fw-medium">2</td>
                         <td>port1</td>
-                        <td>1.46</td>
-                        <td>1.07</td>
-                        <td>SFF_MODULE_TYPE_100G_BASE_LR4</td>
-                        <td>1.99</td>
-                        <td>QSFP28</td>
-                        <td>0.78</td>
-                        <td>1.69</td>
-                        <td>1.93</td>
-                        <td>1.55</td>
-                        <td>2.28</td>
-                        <td>false</td>
-                        <td>false</td>
-                        <td>false</td>
-                        <td>false</td>
                         <td>U22AQ28</td>
                         <td>FINISAR CORP.</td>
                         <td>FTLC1154RDPL</td>
@@ -368,20 +242,6 @@ const DeviceOverview = (props) => {
                         <td> </td>
                         <td> </td>
                         <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
                         <td>
                           <span className="badge bg-success">UNPLUGGED</span>
                         </td>
@@ -389,20 +249,6 @@ const DeviceOverview = (props) => {
                       <tr>
                         <td className="fw-medium">4</td>
                         <td>port4</td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
                         <td> </td>
                         <td> </td>
                         <td> </td>
@@ -416,20 +262,6 @@ const DeviceOverview = (props) => {
                         <td> </td>
                         <td> </td>
                         <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
                         <td>
                           <span className="badge bg-success">UNPLUGGED</span>
                         </td>
@@ -437,20 +269,6 @@ const DeviceOverview = (props) => {
                       <tr>
                         <td className="fw-medium">6</td>
                         <td>port6</td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
                         <td> </td>
                         <td> </td>
                         <td> </td>
@@ -464,20 +282,6 @@ const DeviceOverview = (props) => {
                         <td> </td>
                         <td> </td>
                         <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
                         <td>
                           <span className="badge bg-success">UNPLUGGED</span>
                         </td>
@@ -485,20 +289,6 @@ const DeviceOverview = (props) => {
                       <tr>
                         <td className="fw-medium">8</td>
                         <td>port8</td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
                         <td> </td>
                         <td> </td>
                         <td> </td>
@@ -512,20 +302,6 @@ const DeviceOverview = (props) => {
                         <td> </td>
                         <td> </td>
                         <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
                         <td>
                           <span className="badge bg-success">UNPLUGGED</span>
                         </td>
@@ -533,20 +309,6 @@ const DeviceOverview = (props) => {
                       <tr>
                         <td className="fw-medium">10</td>
                         <td>port10</td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
                         <td> </td>
                         <td> </td>
                         <td> </td>
@@ -560,20 +322,6 @@ const DeviceOverview = (props) => {
                         <td> </td>
                         <td> </td>
                         <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
                         <td>
                           <span className="badge bg-success">UNPLUGGED</span>
                         </td>
@@ -584,20 +332,6 @@ const DeviceOverview = (props) => {
                         <td> </td>
                         <td> </td>
                         <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
                         <td>
                           <span className="badge bg-success">UNPLUGGED</span>
                         </td>
@@ -611,190 +345,93 @@ const DeviceOverview = (props) => {
           <Col lg={6}>
             <Card>
               <CardHeader>
-                <h4 className="card-title mb-0">PIU</h4>
+                <h4 className="card-title mb-0">PIU (Total 8)</h4>
               </CardHeader>
               <CardBody>
-                {Object.keys(piu_data).map((keys, index) => {
-                  <div>{keys}</div>;
-                })}
-                <div className="table-responsive">
-                  <Table className="table-striped table-nowrap align-middle mb-0">
-                    <thead>
-                      <tr>
-                        <th scope="col">ID</th>
-                        <th scope="col">Name</th>
-                        <th scope="col">Piutype</th>
-                        <th scope="col">CFP2 Presence</th>
-                        <th scope="col">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {piu_data != undefined ? (
-                        <>
-                          {Object.keys(piu_data).map((keys, index) => {
-                            <tr>
-                              <td>{keys}</td>
-                            </tr>;
-                            // <tr>
-                            //   <td className="fw-medium">{index}</td>
-                            //   <td>{piu_data["name"]}</td>
-                            //   <td>Nov 14, 2021</td>
-                            //   <td>$2,410</td>
-                            //   <td>
-                            //     <span className="badge bg-success">
-                            //       Confirmed
-                            //     </span>
-                            //   </td>
-                            // </tr>;
-                          })}
-                        </>
-                      ) : (
-                        <></>
-                      )}
-                    </tbody>
-                  </Table>
-                </div>
+                {PIU_INFO.map((item, key) => (
+                  <Col md={4} key={key} className="mr-1">
+                    <Card
+                      key={key}
+                      className="card-animate"
+                      style={{
+                        borderRadius: "5px",
+                        borderBottom: "3px solid " + item.color,
+                        width: "300px",
+                        height: "160px",
+                      }}
+                    >
+                      <CardBody>
+                        <div className="align-items-center">
+                          <div className="flex-grow-1 overflow-hidden">
+                            <h2 className="text-uppercase fw-medium text-muted text-truncate mb-0">
+                              {item.name}
+                            </h2>
+                          </div>
+                          <h5>piu-type : {item.piutype}</h5>
+                          <h5>cfp2-presence : {item.cfp2presence}</h5>
+                          <h5
+                            className={
+                              "fs-14 mb-0 mt-2 text-" + item.badgeClass
+                            }
+                          >
+                            {item.status}
+                          </h5>
+                        </div>
+                      </CardBody>
+                    </Card>
+                  </Col>
+                ))}
               </CardBody>
             </Card>
           </Col>
-        </Row>
-      </Container>
-      <Container fluid>
-        <Row>
-          <Col lg={12} className="align-self-end ">
-            <Card className="card-height-50 shadow-none border-0">
-              <CardHeader className="align-items-center d-flex">
-                <h4 className="card-title mb-0 flex-grow-1">&nbsp;</h4>
-                <div
-                  class="btn-group"
-                  role="group"
-                  aria-label="Basic radio toggle button group"
-                >
-                  <input
-                    type="radio"
-                    class="btn-check"
-                    name="btnradio"
-                    id="btnradio1"
-                    autocomplete="off"
-                    checked
-                  />
-                  <label class="btn btn-sm btn-outline-success" for="btnradio1">
-                    1Hr
-                  </label>
 
-                  <input
-                    type="radio"
-                    class="btn-check"
-                    name="btnradio"
-                    id="btnradio2"
-                    autocomplete="off"
-                  />
-                  <label class="btn btn-sm btn-outline-success" for="btnradio2">
-                    2Hr
-                  </label>
-
-                  <input
-                    type="radio"
-                    class="btn-check"
-                    name="btnradio"
-                    id="btnradio3"
-                    autocomplete="off"
-                  />
-                  <label class="btn btn-sm btn-outline-success" for="btnradio3">
-                    4Hr
-                  </label>
-
-                  <input
-                    type="radio"
-                    class="btn-check"
-                    name="btnradio"
-                    id="btnradio4"
-                    autocomplete="off"
-                  />
-                  <label class="btn btn-sm btn-outline-success" for="btnradio4">
-                    6Hr
-                  </label>
-
-                  <input
-                    type="radio"
-                    class="btn-check"
-                    name="btnradio"
-                    id="btnradio5"
-                    autocomplete="off"
-                  />
-                  <label class="btn btn-sm btn-outline-success" for="btnradio5">
-                    12Hr
-                  </label>
-
-                  <input
-                    type="radio"
-                    class="btn-check"
-                    name="btnradio"
-                    id="btnradio6"
-                    autocomplete="off"
-                  />
-                  <label class="btn btn-sm btn-outline-success" for="btnradio6">
-                    24Hr
-                  </label>
-                </div>
-              </CardHeader>
-            </Card>
-          </Col>
-          <Col lg={4}>
-            <Card>
-              <CardHeader>
-                <h4 className="card-title mb-0">CPU Usage</h4>
-              </CardHeader>
-              <CardBody>
-                <SplineAreaChart
-                  data={cpu_usage}
-                  dataColors='["--vz-primary", "--vz-success"]'
-                />
-              </CardBody>
-            </Card>
-          </Col>
-          <Col lg={4}>
-            <Card>
-              <CardHeader>
-                <h4 className="card-title mb-0">Memory Usage</h4>
-              </CardHeader>
-              <CardBody>
-                <SplineAreaChart
-                  data={memory_usage}
-                  dataColors='["--vz-primary", "--vz-success"]'
-                />
-              </CardBody>
-            </Card>
-          </Col>
-          <Col lg={4}>
-            <Card>
-              <CardHeader>
-                <h4 className="card-title mb-0">FAN Usage</h4>
-              </CardHeader>
-              <CardBody>
-                <SplineAreaChart
-                  data={fan_usage}
-                  dataColors='["--vz-primary", "--vz-success"]'
-                />
-              </CardBody>
-            </Card>
-          </Col>
           <Col lg={6}>
             <Card>
               <CardHeader>
-                <h4 className="card-title mb-0">Thermal</h4>
+                <h4 className="card-title mb-0">PSU (Total 2)</h4>
               </CardHeader>
-              <CardBody>
-                <div>
-                  {/* <SplineAreaChart
-                    data={thermal_usage}
-                    dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
-                  /> */}
-                  <MarketplaceChart
-                    data={allMarketplaceData}
-                    dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
-                  />
-                </div>
+              <CardBody
+                style={{
+                  display: "inline-flex",
+                }}
+              >
+                {PSU_INFO.map((item, key) => (
+                  <Col md={4} key={key} className="mr-1">
+                    <Card
+                      key={key}
+                      className="card-animate"
+                      style={{
+                        display: "inline-flex",
+                        borderRadius: "5px",
+                        borderBottom: "3px solid " + item.color,
+                      }}
+                    >
+                      <CardBody
+                        style={{
+                          display: "inline-flex",
+                        }}
+                      >
+                        <div
+                          className="align-items-center"
+                          style={{ width: "140px", height: "100px" }}
+                        >
+                          <div className="flex-grow-1 overflow-hidden">
+                            <h2 className="text-uppercase fw-medium text-muted text-truncate mb-0">
+                              {item.label}
+                            </h2>
+                          </div>
+                          <h5
+                            className={
+                              "fs-14 mb-0 mt-2 text-" + item.badgeClass
+                            }
+                          >
+                            {item.status}
+                          </h5>
+                        </div>
+                      </CardBody>
+                    </Card>
+                  </Col>
+                ))}
               </CardBody>
             </Card>
           </Col>

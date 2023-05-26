@@ -16,6 +16,7 @@ import { Link } from "react-router-dom";
 import classnames from "classnames";
 
 import DeviceOverview from "./DeviceOverview";
+import Peripherals from "./Peripherals";
 import DeviceInterface from "./DeviceInterface";
 import DeviceXconnect from "./DeviceXconnect";
 import DevicePacketBroker from "./DevicePacketBroker";
@@ -61,6 +62,20 @@ const DeviceComponents = (props) => {
                       }}
                     >
                       Overview
+                    </NavLink>
+                  </NavItem>
+
+                  <NavItem>
+                    <NavLink
+                      style={{ cursor: "pointer" }}
+                      className={classnames({
+                        active: arrowNavTab === "6",
+                      })}
+                      onClick={() => {
+                        arrowNavToggle("6");
+                      }}
+                    >
+                      Peripherals
                     </NavLink>
                   </NavItem>
                   <NavItem>
@@ -120,6 +135,9 @@ const DeviceComponents = (props) => {
                 <TabContent activeTab={arrowNavTab} className="text-muted">
                   <TabPane tabId="1" id="arrow-overview">
                     {arrowNavTab == 1 ? <DeviceOverview /> : ""}
+                  </TabPane>
+                  <TabPane tabId="6" id="arrow-overview">
+                    {arrowNavTab == 6 ? <Peripherals /> : ""}
                   </TabPane>
                   <TabPane tabId="2" id="arrow-overview">
                     {arrowNavTab == 2 ? <OpticalMonitoring /> : ""}

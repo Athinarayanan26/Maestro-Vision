@@ -141,20 +141,20 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
                         <a
                           class="nav-link menu-link"
                           data-bs-toggle="collapse"
-                          href="/user"
+                          href="/events"
                         >
-                          <i class="ri-account-circle-line"></i>
-                          <span data-key="t-apps">User</span>
+                          <i class="ri-calendar-event-fill"></i>
+                          <span data-key="t-apps">Events</span>
                         </a>
                       </li>
                       <li class="nav-item">
                         <a
                           class="nav-link menu-link"
                           data-bs-toggle="collapse"
-                          href="/events"
+                          href="/user"
                         >
-                          <i class="ri-calendar-event-fill"></i>
-                          <span data-key="t-apps">Events</span>
+                          <i class="ri-account-circle-line"></i>
+                          <span data-key="t-apps">Users</span>
                         </a>
                       </li>
                     </ul>
