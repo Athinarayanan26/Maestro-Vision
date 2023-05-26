@@ -268,19 +268,22 @@ public class GoldstoneDeviceService {
     public void updateGoldstoneDeviceSystemProcessInfo(DevicesEntity device) {
         NetConfRequestDTO netconfProcessRequestDTO = createNetconfRequest(device, AppUtils.PROCESS_CMDTEXT);
         NetConfRequestDTO netConfChasisRequestDTO = createNetconfRequest(device, AppUtils.CHASIS_HARDWARE_CMDTEXT);
+        NetConfRequestDTO netConfPIURequestDTO = createNetconfRequest(device, AppUtils.PIU_CMDTEXT);
 
         String processInfoStr = getConfiguration(netconfProcessRequestDTO).toString();
         String sysInfoStr = getConfiguration(netConfChasisRequestDTO).toString();
+        String piuStr = getConfiguration(netConfPIURequestDTO).toString();
 
         JSONObject processInfoObj = org.json.XML.toJSONObject(processInfoStr);
         JSONObject sysInfoObj = org.json.XML.toJSONObject(sysInfoStr);
+        JSONObject piuObj = org.json.XML.toJSONObject(piuStr);
 
-        if (processInfoObj.has("rpc-reply") || sysInfoObj.has("rpc-reply")) {
+        if (processInfoObj.has("rpc-reply") || sysInfoObj.has("rpc-reply") || piuObj.has("rpc-reply")) {
             List<Object> thermalList = new ArrayList<>(), fanList = new ArrayList<>();
-
             JSONObject memoryObj = processInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("system").getJSONObject("memory");
             JSONObject cpuObj = processInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("system").getJSONObject("cpus");
             JSONArray componentArray = sysInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
+            JSONObject networkIfObj = piuObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("modules").getJSONObject("module").getJSONObject("network-interface").getJSONObject("state");
             double used = (100.0 - Float.valueOf(cpuObj.getJSONObject("state").get("idle").toString()));
             MemoryResponseDTO memoryResponseDTO = new MemoryResponseDTO(memoryObj.getJSONObject("state").get("total").toString(), memoryObj.getJSONObject("state").get("used").toString());
             CPUResponseDTO cpuResponseDTO = new CPUResponseDTO(cpuObj.getJSONObject("state").get("total").toString(), cpuObj.getJSONObject("state").get("idle").toString(), String.valueOf(used), cpuObj.getJSONObject("state").get("uptime").toString());
@@ -299,6 +302,7 @@ public class GoldstoneDeviceService {
             deviceProcessEntity.setCpuInfo(cpuResponseDTO);
             deviceProcessEntity.setThermalSensorList(thermalList);
             deviceProcessEntity.setFanList(fanList);
+            deviceProcessEntity.setTransponder(new TransponderResponseDTO(networkIfObj));
             deviceProcessEntity.setTimestamp(instant);
 
             deviceProcessInfoRepository.save(deviceProcessEntity);
