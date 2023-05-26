@@ -4,6 +4,7 @@ import com.arangodb.springframework.annotation.ArangoId;
 import com.arangodb.springframework.annotation.Document;
 import com.gsnms.server.dto.CPUResponseDTO;
 import com.gsnms.server.dto.MemoryResponseDTO;
+import com.gsnms.server.dto.TransponderResponseDTO;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -28,6 +29,12 @@ public class DeviceProcessEntity {
     private MemoryResponseDTO memoryInfo;
 
     private CPUResponseDTO cpuInfo;
+
+    private Object thermalSensorList;
+
+    private Object fanList;
+
+    private TransponderResponseDTO transponder;
 
     private Instant timestamp;
 }

@@ -18,6 +18,12 @@ public class SystemProcessInfoResponseDTO {
 
     private CPUResponseDTO cpuInfo;
 
+    private Object thermalSensorList;
+
+    private Object fanList;
+
+    private TransponderResponseDTO transponder;
+
     private Instant timestamp;
 
     public SystemProcessInfoResponseDTO(DeviceProcessEntity deviceProcessEntity) {
@@ -25,5 +31,8 @@ public class SystemProcessInfoResponseDTO {
         this.memoryInfo = deviceProcessEntity.getMemoryInfo();
         this.cpuInfo = deviceProcessEntity.getCpuInfo();
         this.timestamp = deviceProcessEntity.getTimestamp();
+        this.thermalSensorList = deviceProcessEntity.getThermalSensorList();
+        this.fanList = deviceProcessEntity.getFanList();
+        this.transponder = deviceProcessEntity.getTransponder();
     }
 }
