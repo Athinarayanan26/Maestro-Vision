@@ -404,8 +404,6 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public ResponseEntity<DashboardResponseDTO> getDashboardInfo() {
         List<DeviceListResponseDTO> deviceListResponseDTO = new ArrayList<>();
-        MemoryResponseDTO memoryResponseDTO = new MemoryResponseDTO();
-        CPUResponseDTO cpuResponseDTO = new CPUResponseDTO();
         Integer reachableCount = 0, notReachableCount = 0;
         List<DevicesEntity> devicesEntityList = (List<DevicesEntity>) deviceRepository.findAll();
 
