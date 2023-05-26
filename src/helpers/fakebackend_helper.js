@@ -536,3 +536,6 @@ export const changePassword = (userdata) => api.put(url.CHANGE_PASSWORD, userdat
 
 // Alarms 
 export const getAlarmsData = () => api.get(url.GET_ALARMS_DATA);
+
+// Dashboard
+export const getDashboardData = () => api.get(url.GET_DASHBOARD_DATA);

@@ -24,3 +24,6 @@ export * from "./XConnect/action";
 
 //User Management
 export * from "./user/action";
+
+//Dashboard 
+export * from "./Dashboard/action"
