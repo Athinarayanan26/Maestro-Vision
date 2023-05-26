@@ -267,26 +267,42 @@ public class GoldstoneDeviceService {
     @Async
     public void updateGoldstoneDeviceSystemProcessInfo(DevicesEntity device) {
         NetConfRequestDTO netconfProcessRequestDTO = createNetconfRequest(device, AppUtils.PROCESS_CMDTEXT);
+        NetConfRequestDTO netConfChasisRequestDTO = createNetconfRequest(device, AppUtils.CHASIS_HARDWARE_CMDTEXT);
+
         String processInfoStr = getConfiguration(netconfProcessRequestDTO).toString();
+        String sysInfoStr = getConfiguration(netConfChasisRequestDTO).toString();
 
         JSONObject processInfoObj = org.json.XML.toJSONObject(processInfoStr);
+        JSONObject sysInfoObj = org.json.XML.toJSONObject(sysInfoStr);
 
-        if (processInfoObj.has("rpc-reply")) {
+        if (processInfoObj.has("rpc-reply") || sysInfoObj.has("rpc-reply")) {
+            List<Object> thermalList = new ArrayList<>(), fanList = new ArrayList<>();
+
             JSONObject memoryObj = processInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("system").getJSONObject("memory");
             JSONObject cpuObj = processInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("system").getJSONObject("cpus");
+            JSONArray componentArray = sysInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
             double used = (100.0 - Float.valueOf(cpuObj.getJSONObject("state").get("idle").toString()));
             MemoryResponseDTO memoryResponseDTO = new MemoryResponseDTO(memoryObj.getJSONObject("state").get("total").toString(), memoryObj.getJSONObject("state").get("used").toString());
             CPUResponseDTO cpuResponseDTO = new CPUResponseDTO(cpuObj.getJSONObject("state").get("total").toString(), cpuObj.getJSONObject("state").get("idle").toString(), String.valueOf(used), cpuObj.getJSONObject("state").get("uptime").toString());
 
+            for (int i = 0; i < componentArray.length(); i++) {
+                if (componentArray.getJSONObject(i).getString("name").startsWith("THERMAL"))
+                    thermalList.add(componentArray.getJSONObject(i).toMap());
+                else if (componentArray.getJSONObject(i).getString("name").startsWith("FAN"))
+                    fanList.add(componentArray.getJSONObject(i).toMap());
+            }
+
             DeviceProcessEntity deviceProcessEntity = new DeviceProcessEntity();
-            Instant intant = Instant.now();
+            Instant instant = Instant.now();
             deviceProcessEntity.setDeviceId(device.getDeviceId());
             deviceProcessEntity.setMemoryInfo(memoryResponseDTO);
             deviceProcessEntity.setCpuInfo(cpuResponseDTO);
-            deviceProcessEntity.setTimestamp(intant);
+            deviceProcessEntity.setThermalSensorList(thermalList);
+            deviceProcessEntity.setFanList(fanList);
+            deviceProcessEntity.setTimestamp(instant);
 
             deviceProcessInfoRepository.save(deviceProcessEntity);
-            deviceProcessInfoRepository.deleteByTimestampBefore(intant.minus(24, ChronoUnit.HOURS));
+            deviceProcessInfoRepository.deleteByTimestampBefore(instant.minus(24, ChronoUnit.HOURS));
         }
     }
 }
