@@ -18,4 +18,5 @@ public class DashboardResponseDTO {
     private Integer NotReachableCount = 0;
 
     private List<DeviceListResponseDTO> deviceListResponseDTO;
+
 }

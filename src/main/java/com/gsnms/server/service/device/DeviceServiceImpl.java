@@ -5,6 +5,7 @@ import com.gsnms.server.entity.*;
 import com.gsnms.server.repository.*;
 import com.gsnms.server.service.common.CommonService;
 import com.gsnms.server.utils.AppUtils;
+import jtransc.Mem;
 import net.juniper.netconf.Device;
 import net.juniper.netconf.NetconfException;
 import net.juniper.netconf.XML;
@@ -402,15 +403,21 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public ResponseEntity<DashboardResponseDTO> getDashboardInfo() {
+        List<DeviceListResponseDTO> deviceListResponseDTO = new ArrayList<>();
+        MemoryResponseDTO memoryResponseDTO = new MemoryResponseDTO();
+        CPUResponseDTO cpuResponseDTO = new CPUResponseDTO();
+        Integer reachableCount = 0, notReachableCount = 0;
         List<DevicesEntity> devicesEntityList = (List<DevicesEntity>) deviceRepository.findAll();
 
-        List<DeviceListResponseDTO> deviceListResponseDTO = new ArrayList<>();
-        Integer reachableCount = 0, notReachableCount = 0;
         for (int i = 0; i < devicesEntityList.size(); i++) {
             Boolean reachable = devicesEntityList.get(i).getStatus().equalsIgnoreCase("Reachable");
             reachableCount = reachableCount + (reachable ? 1 : 0);
             notReachableCount = notReachableCount + (reachable ? 0 : 1);
-            deviceListResponseDTO.add(new DeviceListResponseDTO(devicesEntityList.get(i)));
+            List<DeviceProcessEntity> deviceProcessEntityList = (List<DeviceProcessEntity>) deviceProcessInfoRepository.findByDeviceId(devicesEntityList.get(i).getDeviceId());
+            DeviceProcessEntity latestRecord = deviceProcessEntityList.stream()
+                    .max(Comparator.comparing(DeviceProcessEntity::getTimestamp))
+                    .orElse(null);
+            deviceListResponseDTO.add(new DeviceListResponseDTO(devicesEntityList.get(i), latestRecord.getMemoryInfo(), latestRecord.getCpuInfo()));
         }
         return ResponseEntity.ok(new DashboardResponseDTO(devicesEntityList.size(), reachableCount, notReachableCount, deviceListResponseDTO));
     }
