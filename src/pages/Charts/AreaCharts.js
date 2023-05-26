@@ -88,7 +88,7 @@ const SplineAreaChart = ({ data, dataColors }) => {
     stroke: {
       curve: "smooth",
     },
-    colors: areachartSplineColors,
+    //colors: areachartSplineColors,
     xaxis: {
       type: "datetime",
       categories: [

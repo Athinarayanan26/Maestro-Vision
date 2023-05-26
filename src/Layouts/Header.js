@@ -1,7 +1,13 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
-import { Dropdown, DropdownMenu, DropdownToggle, Form } from "reactstrap";
-
+import {
+  Dropdown,
+  DropdownMenu,
+  DropdownToggle,
+  Form,
+  Container,
+} from "reactstrap";
+import HorizontalLayout from "../Layouts/HorizontalLayout";
 //import images
 import logoSm from "../assets/images/logo-sm.png";
 import logoDark from "../assets/images/logo-dark.png";
@@ -82,7 +88,7 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
                     <img src={logoSm} alt="" height="22" />
                   </span>
                   <span className="logo-lg">
-                    <img src={logoDark} alt="" height="60" />
+                    <img src={logoDark} alt="" height="40" />
                   </span>
                 </Link>
 
@@ -91,23 +97,72 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
                     <img src={logoSm} alt="" height="22" />
                   </span>
                   <span className="logo-lg">
-                    <img src={logoLight} alt="" height="60" />
+                    <img src={logoLight} alt="" height="40" />
                   </span>
                 </Link>
               </div>
-              <button
-                onClick={toogleMenuBtn}
-                type="button"
-                className="btn btn-sm px-3 fs-16 header-item vertical-menu-btn topnav-hamburger"
-                id="topnav-hamburger-icon"
+
+              {/* Menu part */}
+              <div
+                class="app-menu navbar-menu"
+                style={{
+                  width: "auto !important",
+                  position: "relative !important",
+                }}
               >
-                <span className="hamburger-icon">
-                  <span></span>
-                  <span></span>
-                  <span></span>
-                </span>
-              </button>
-              <SearchOption />
+                <div id="scrollbar">
+                  <div class="container-fluid">
+                    <div id="two-column-menu"></div>
+                    <ul class="navbar-nav" id="navbar-nav">
+                      <li class="menu-title">
+                        <span data-key="t-menu">Menu</span>
+                      </li>
+                      <li class="nav-item">
+                        <a
+                          class="nav-link menu-link"
+                          data-bs-toggle="collapse"
+                          href="/dashboard"
+                        >
+                          <i class="ri-home-wifi-line"></i>
+                          <span data-key="t-apps">Dashboard</span>
+                        </a>
+                      </li>
+                      <li class="nav-item">
+                        <a
+                          class="nav-link menu-link"
+                          data-bs-toggle="collapse"
+                          href="/inventory"
+                        >
+                          <i class="ri-dashboard-2-line"></i>
+                          <span data-key="t-apps">Devices</span>
+                        </a>
+                      </li>
+                      <li class="nav-item">
+                        <a
+                          class="nav-link menu-link"
+                          data-bs-toggle="collapse"
+                          href="/user"
+                        >
+                          <i class="ri-account-circle-line"></i>
+                          <span data-key="t-apps">User</span>
+                        </a>
+                      </li>
+                      <li class="nav-item">
+                        <a
+                          class="nav-link menu-link"
+                          data-bs-toggle="collapse"
+                          href="/events"
+                        >
+                          <i class="ri-calendar-event-fill"></i>
+                          <span data-key="t-apps">Events</span>
+                        </a>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+
+              {/* <SearchOption /> */}
             </div>
 
             <div className="d-flex align-items-center">

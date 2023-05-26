@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-
+import { useNavigate, Link } from "react-router-dom";
+import logoSm from "../assets/images/logo-sm.png";
 const Navdata = () => {
   const history = useNavigate();
   //state data
@@ -80,33 +80,33 @@ const Navdata = () => {
         setIscurrentState("Inventory");
         updateIconSidebar(e);
       },
-      subItems: [
-        {
-          id: "inventorylist",
-          label: "Devices",
-          link: "/inventory",
-          parentId: "dashboard",
-        },
-        {
-          id: "xconnect",
-          label: "XConnect",
-          icon: "ri-links-line",
-          link: "/layer/xconnect",
-          parentId: "layer",
-        },
-        {
-          id: "packetproker",
-          label: "Packet broker",
-          link: "/routing/packetproker",
-          parentId: "routing",
-        },
-        {
-          id: "interface",
-          label: "Interface",
-          link: "/routing/interface",
-          parentId: "routing",
-        },
-      ],
+      // subItems: [
+      //   {
+      //     id: "inventorylist",
+      //     label: "Devices",
+      //     link: "/inventory",
+      //     parentId: "dashboard",
+      //   },
+      //   {
+      //     id: "xconnect",
+      //     label: "XConnect",
+      //     icon: "ri-links-line",
+      //     link: "/layer/xconnect",
+      //     parentId: "layer",
+      //   },
+      //   {
+      //     id: "packetproker",
+      //     label: "Packet broker",
+      //     link: "/routing/packetproker",
+      //     parentId: "routing",
+      //   },
+      //   {
+      //     id: "interface",
+      //     label: "Interface",
+      //     link: "/routing/interface",
+      //     parentId: "routing",
+      //   },
+      // ],
     },
     // {
     //   id: "layer",

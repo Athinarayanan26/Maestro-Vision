@@ -30,6 +30,16 @@ const BasicLineCharts = ({ data, dataColors }) => {
     dataLabels: {
       enabled: false,
     },
+    labels: [
+      "00:10",
+      "00:20",
+      "00:30",
+      "00:40",
+      "00:50",
+      "00:60",
+      "01:10",
+      "02:20",
+    ],
     stroke: {
       curve: "smooth",
     },
@@ -43,17 +53,7 @@ const BasicLineCharts = ({ data, dataColors }) => {
     },
 
     xaxis: {
-      categories: [
-        "Jan",
-        "Feb",
-        "Mar",
-        "Apr",
-        "May",
-        "Jun",
-        "Jul",
-        "Aug",
-        "Sep",
-      ],
+      type: "datetime",
     },
   };
   return (
