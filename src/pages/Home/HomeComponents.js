@@ -16,7 +16,7 @@ const HomeComponents = (props) => {
     dispatch(getDashboardData())
   }, [])
 
-  const dashboardData = useSelector((state) => console.log(state));
+  const dashboardData = useSelector((state) => state.Dashboard_reducer.dashboardData);
   console.log("🚀 ~ file: HomeComponents.js:20 ~ HomeComponents ~ dashboardData:", dashboardData)
 
   const toggleFullscreen = () => {
@@ -70,7 +70,7 @@ const HomeComponents = (props) => {
               <Card className="bg-info rounded-3">
                 <CardBody>
                   <div className="text-light fs-2 fw-bold gap-1 d-flex align-items-center">
-                    <span>30</span>
+                    <span>{dashboardData?.deviceCount}</span>
                     <i class="ri-device-line fs-3"></i>
                   </div>
                   <h4 className="card-title mb-0 text-light fs-4 gap-1">
@@ -122,7 +122,7 @@ const HomeComponents = (props) => {
                 </div>{" "}
               </CardHeader>
               <CardBody>
-                <SimplePie dataColors='["--vz-primary", "--vz-success"]' />
+                <SimplePie dataColors='["--vz-primary", "--vz-success"]' series={[dashboardData?.reachableCount, dashboardData?.notReachableCount]}/>
               </CardBody>
             </Card>
           </Col>
@@ -138,7 +138,24 @@ const HomeComponents = (props) => {
                 </div>{" "}
               </CardHeader>
               <CardBody>
-                <SimplePie dataColors='["--vz-primary", "--vz-success"]' />
+                <SimplePie dataColors='["--vz-primary", "--vz-success"]' series={[dashboardData?.reachableCount, dashboardData?.notReachableCount]}/>
+              </CardBody>
+            </Card>
+          </Col>
+
+          <Col lg={4}>
+            <Card className="border border-3 rounded-3">
+              <CardHeader>
+                <div className="d-flex justify-content-between">
+                  <span className="card-title mb-0">
+                  Transponder SNR(low to high){" "}
+                    <i class="ri-information-line"></i>
+                  </span>
+                  <i class="ri-fullscreen-fill fs-4"></i>
+                </div>{" "}
+              </CardHeader>
+              <CardBody>
+                <Basic dataColors='["--vz-primary", "--vz-success"]' />
               </CardBody>
             </Card>
           </Col>
@@ -154,7 +171,7 @@ const HomeComponents = (props) => {
                 </div>{" "}
               </CardHeader>
               <CardBody>
-                <SimplePie dataColors='["--vz-primary", "--vz-success"]' />
+                <SimplePie dataColors='["--vz-primary", "--vz-success"]' series={[dashboardData?.reachableCount, dashboardData?.notReachableCount]}/>
               </CardBody>
             </Card>
           </Col>
@@ -170,12 +187,12 @@ const HomeComponents = (props) => {
                 </div>{" "}
               </CardHeader>
               <CardBody>
-                <SimplePie dataColors='["--vz-primary", "--vz-success"]' />
+                <SimplePie dataColors='["--vz-primary", "--vz-success"]' series={[dashboardData?.reachableCount, dashboardData?.notReachableCount]}/>
               </CardBody>
             </Card>
           </Col>
 
-          <Col lg={8}>
+          <Col lg={4}>
             <Card className="border border-3 rounded-3">
               <CardHeader className="border-1 border-m3 rounded-3">
                 <div className="d-flex justify-content-between">

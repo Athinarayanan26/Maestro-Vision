@@ -9,9 +9,9 @@ import ReactApexChart from "react-apexcharts";
 
 import getChartColorsArray from "../../Components/Common/ChartsDynamicColor";
 
-const SimplePie = ({ dataColors }) => {
+const SimplePie = ({ dataColors, series }) => {
     var chartPieBasicColors = getChartColorsArray(dataColors);
-    const series = [44, 55]
+    // const series = [44, 55]
     var options = {
         chart: {
             height: 300,
@@ -26,7 +26,7 @@ const SimplePie = ({ dataColors }) => {
                 enabled: false,
             }
         },
-        colors: [ "#f48024",
+        colors: [ "#13d8aa",
         "#12d2e2"]
     };
     return (
