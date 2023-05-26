@@ -49,7 +49,7 @@ import Devices from "../../DeviceList/Devices";
 import { getInterfaceData } from "../../../store/Interfaces/action";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { useParams } from 'react-router-dom';
+import { useParams } from "react-router-dom";
 import notfound from "../../../assets/images/modals/notfound.PNG";
 
 const initialNodes = [
@@ -137,7 +137,7 @@ InterfaceJson["openconfig-interfaces:interfaces"].interface.map(
 );
 
 const DeviceManagentSetupFlow = (props) => {
-const deviceIpAddress = useParams().id;
+  const deviceIpAddress = useParams().id;
   const connectingNodeId = useRef(null);
   const connectedNodeId = useRef(null);
   const selectingEdgeId = useRef(null);
@@ -684,7 +684,7 @@ const deviceIpAddress = useParams().id;
         if (node.id === params.target) {
           sourceNode = node;
         }
-        console.log(sourceNode)
+        console.log(sourceNode);
         if (node.id === params.source) {
           node.data.mappedPorts.to.push(
             nodes.find((node) => node.id === params.target).data.label
@@ -919,12 +919,12 @@ const deviceIpAddress = useParams().id;
       zIndex: "none",
     };
     setNodes((nds) => [...nds, newParentNode]);
-    const memberPorts = num.map((element) => element.name).join(","); 
+    const memberPorts = num.map((element) => element.name).join(",");
     const formData = {
       admin_status: "up",
       member_ports: memberPorts,
     };
-    console.log(g)
+    console.log(g);
     //console.log(ports)
     //console.log(typeof (parseInt(newParentNode.id.split("p")[1])))
     //const portId = parseInt(newParentNode.id.split("p")[1]);
@@ -956,8 +956,7 @@ const deviceIpAddress = useParams().id;
     }
   };
 
-  const removeGroup = async (port,groupname) => {
-
+  const removeGroup = async (port, groupname) => {
     setNodes(
       (nds) => {
         return nds.filter((data) => data.id != connectedNodeId.current.id);
@@ -987,10 +986,10 @@ const deviceIpAddress = useParams().id;
       },
       [setNodes]
     );
-    console.log(groupname,port,"delete portchannel");
+    console.log(groupname, port, "delete portchannel");
     await dispatch(deletePortchannelAllMembersData(groupname));
-      dispatch(deletePortchannelData(groupname));
-    console.log("after delete")
+    dispatch(deletePortchannelData(groupname));
+    console.log("after delete");
     setPorts([]);
     setPortGroup(false);
   };
@@ -1062,15 +1061,14 @@ const deviceIpAddress = useParams().id;
     }
   };
 
-
   const configuringMap = (e) => {
     console.log(e);
     console.log(connectingNodeId.current);
     setNodes((nodes) => {
       nodes.map((node) => {
         if (node.id === connectingNodeId.current) {
-          console.log(e.id)
-          console.log(e.pushvlan)
+          console.log(e.id);
+          console.log(e.pushvlan);
           node.data.mapId = e.mapId;
           node.data.pushVlan = e.pushvlan;
           console.log(node);
@@ -1149,36 +1147,35 @@ const deviceIpAddress = useParams().id;
     dispatch(setInterfacesData(formData));
   };
 
-  const [initNodes, setInitNodes] = useState([]);
-  const initEdges = [];
-
   const chosenDeviceInfo = (event, deviceInfo) => {
-
     setNodes(initNodes);
     setShowDeviceSelection(false);
     setDeviceInfo(deviceInfo);
     dispatch(getInterfacesData(deviceIpAddress));
   };
 
-
   const [nodes, setNodes, onNodesChange] = useNodesState();
   const [edges, setEdges, onEdgesChange] = useEdgesState();
   const instance = useReactFlow();
-
-  const interfaceDataSet = useSelector(
-    (state) => state.Interface_reducer.interfaceData
-  );
-
 
   const interfaceCoOrdinateDataSet = useSelector(
     (state) => state.PacketProker_reducer.coOrdinateDataSet
   );
 
+  const interfaceDataSet = useSelector(
+    (state) => state.Interface_reducer.interfaceData
+  );
 
   useEffect(() => {
     let key = "statusCode";
-    console.log(Object.prototype.hasOwnProperty.call(interfaceCoOrdinateDataSet, key) && interfaceCoOrdinateDataSet.statusCode === 400);
-    if (Object.prototype.hasOwnProperty.call(interfaceCoOrdinateDataSet, key) && interfaceCoOrdinateDataSet.statusCode === 400) {
+    console.log(
+      Object.prototype.hasOwnProperty.call(interfaceCoOrdinateDataSet, key) &&
+        interfaceCoOrdinateDataSet.statusCode === 400
+    );
+    if (
+      Object.prototype.hasOwnProperty.call(interfaceCoOrdinateDataSet, key) &&
+      interfaceCoOrdinateDataSet.statusCode === 400
+    ) {
       console.log("No Previous Data");
       dispatch(getInterfaceData(deviceIpAddress));
     } else {
@@ -1197,7 +1194,6 @@ const deviceIpAddress = useParams().id;
     }
   }, [interfaceCoOrdinateDataSet]);
 
-
   useEffect(() => {
     console.log(deviceIpAddress);
     dispatch(getInterfacesData(deviceIpAddress));
@@ -1208,7 +1204,9 @@ const deviceIpAddress = useParams().id;
   }, [interfaceDataSet]);
 
   const postFn = () => {
+    console.log("Inside POST fn");
     (interfaceDataSet.interfaceList || []).map((interfaces, index) => {
+      console.log(interfaces);
       interfaces["id"] = `E${index}`;
       interfaces.type = "customInterfaceNode";
       interfaces.position = { x: 50, y: index * 100 + 75 };
@@ -1221,13 +1219,15 @@ const deviceIpAddress = useParams().id;
       interfaces.selectable = true;
       const temp = initNodes;
       temp.push(interfaces);
-      setInitNodes(temp);
+      setNodes(temp);
     });
   };
 
+  const [initNodes, setInitNodes] = useState([]);
+  const initEdges = [];
+
   // const [interfaceNodes, ups, downs] = [nodes?.filter(node => node?.id.startsWith('E')), nodes?.filter(node => node?.operation_status?.toLowerCase() == "up"), nodes?.filter(node => node?.operation_status?.toLowerCase() == "down")]
   // console.log("🚀 ~ file: UserManagement.js:122 ~ UserManagement ~ ups, downs:", interfaceNodes, ups, downs)
-
 
   return (
     <Row
@@ -1266,104 +1266,106 @@ const deviceIpAddress = useParams().id;
         setgroupOperation={setgroupOperation}
       />
       {/* {Object.keys(deviceInfo)?.length > 0 && !showDeviceSelection ? ( */}
-        <>
-          <div className="d-flex justify-content-end">
-            <Button
-              variant="primary"
-              size="sm"
-              onClick={() => {
-                setShowDeviceSelection(true);
-                setInitNodes([]);
-              }}
+      <>
+        {/* <div className="d-flex justify-content-end">
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => {
+              setShowDeviceSelection(true);
+              setInitNodes([]);
+            }}
+          >
+            Choose Device
+          </Button>
+        </div> */}
+        {/* <p>{initNodes.length > 0}</p> */}
+        {/* {nodes?.length} */}
+        {/* {initNodes?.length} */}
+        {nodes?.length > 0 ? (
+          <ReactFlowProvider style={{ padding: "10px" }}>
+            <ReactFlow
+              nodes={nodes}
+              edges={edges}
+              onNodesChange={onNodesChange}
+              onEdgesChange={onEdgesChange}
+              onConnect={onConnect}
+              onConnectStart={onConnectStart}
+              onConnectEnd={onConnectEnd}
+              onSelectionContextMenu={onSelectionContextMenu}
+              onNodeContextMenu={onNodeContextMenu}
+              onNodeClick={onNodeClick}
+              nodeTypes={nodeTypes}
+              zoomOnScroll={false}
+              onPaneClick={onPaneClick}
+              onEdgeContextMenu={onEdgeContextMenu}
+              onEdgeUpdate={onEdgeUpdate}
+              onNodeDragStart={onNodeDragStart}
+              onNodeDragStop={onNodeDragStop}
+              //onSelectionChange={onSelectionChange}
+              panOnScrollMode={PanOnScrollMode.Vertical}
             >
-              Choose Device
-            </Button>
-          </div>
-          {/* <p>{initNodes.length > 0}</p> */}
-          {nodes?.length > 0 ? (
-            <ReactFlowProvider style={{ padding: "20px" }}>
-              <ReactFlow
-                nodes={nodes}
-                edges={edges}
-                onNodesChange={onNodesChange}
-                onEdgesChange={onEdgesChange}
-                onConnect={onConnect}
-                onConnectStart={onConnectStart}
-                onConnectEnd={onConnectEnd}
-                onSelectionContextMenu={onSelectionContextMenu}
-                onNodeContextMenu={onNodeContextMenu}
-                onNodeClick={onNodeClick}
-                nodeTypes={nodeTypes}
-                zoomOnScroll={false}
-                onPaneClick={onPaneClick}
-                onEdgeContextMenu={onEdgeContextMenu}
-                onEdgeUpdate={onEdgeUpdate}
-                onNodeDragStart={onNodeDragStart}
-                onNodeDragStop={onNodeDragStop}
-                //onSelectionChange={onSelectionChange}
-                panOnScrollMode={PanOnScrollMode.Vertical}
+              <Background color="#00000" variant="dots" />
+              <Panel className="" position="top-left">
+                Network Ports
+              </Panel>
+              <Panel
+                position="top-center"
+                className="d-flex align-items-center"
               >
-                <Background color="#00000" variant="dots" />
-                <Panel className="" position="top-left">
-                  Network Ports
-                </Panel>
-                <Panel
-                  position="top-center"
-                  className="d-flex align-items-center"
+                Filters &nbsp;
+                <Button
+                  variant="success"
+                  size="sm"
+                  onClick={addDynamicFilterNode}
                 >
-                  Filters &nbsp;
-                  <Button
-                    variant="success"
-                    size="sm"
-                    onClick={addDynamicFilterNode}
+                  <i className="ri-add-line align-bottom me-1"></i> Add
+                </Button>
+              </Panel>
+              <Panel position="top-right">Tool Ports</Panel>
+            </ReactFlow>
+          </ReactFlowProvider>
+        ) : (
+          <Row className="justify-content-center mt-2">
+            <Col sm={4}>
+              <div
+                className="mt-2 p-4 text-center"
+                style={{ background: "white" }}
+              >
+                <lord-icon
+                  src="https://cdn.lordicon.com/tqywkdcz.json"
+                  trigger="hover"
+                  style={{ width: "150px", height: "150px" }}
+                ></lord-icon>
+                <img
+                  src={notfound}
+                  width="140"
+                  alt="Mac"
+                  className="img-fluid"
+                />
+                <h4 className="mb-3 mt-4">
+                  No interface for {deviceIpAddress}
+                </h4>
+                <p className="text-muted fs-15 mb-4">
+                  Currently we do not have any interface for device IP{" "}
+                  {deviceIpAddress}
+                </p>
+                <div className="hstack gap-2 justify-content-center">
+                  <button
+                    className="btn btn-warning"
+                    onClick={() => {
+                      setShowDeviceSelection(true);
+                      setInitNodes([]);
+                    }}
                   >
-                    <i className="ri-add-line align-bottom me-1"></i> Add
-                  </Button>
-                </Panel>
-                <Panel position="top-right">Tool Ports</Panel>
-              </ReactFlow>
-            </ReactFlowProvider>
-          ) : (
-            <Row className="justify-content-center mt-2">
-                  <Col sm={4}>
-                    <div
-                      className="mt-2 p-4 text-center"
-                      style={{ background: "white" }}
-                    >
-                      <lord-icon
-                        src="https://cdn.lordicon.com/tqywkdcz.json"
-                        trigger="hover"
-                        style={{ width: "150px", height: "150px" }}
-                      ></lord-icon>
-                      <img
-                        src={notfound}
-                        width="140"
-                        alt="Mac"
-                        className="img-fluid"
-                      />
-                      <h4 className="mb-3 mt-4">
-                        No interface for {deviceIpAddress}
-                      </h4>
-                      <p className="text-muted fs-15 mb-4">
-                        Currently we do not have any interface for device IP{" "}
-                        {deviceIpAddress}
-                      </p>
-                      <div className="hstack gap-2 justify-content-center">
-                        <button
-                          className="btn btn-warning"
-                          onClick={() => {
-                            setShowDeviceSelection(true);
-                            setInitNodes([]);
-                          }}
-                        >
-                          Back to Devices
-                        </button>
-                      </div>
-                    </div>
-                  </Col>
-                </Row>
-          )}
-        </>
+                    Back to Devices
+                  </button>
+                </div>
+              </div>
+            </Col>
+          </Row>
+        )}
+      </>
       {/* ) : (
         ""
       )} */}

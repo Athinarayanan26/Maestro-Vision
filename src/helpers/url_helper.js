@@ -297,3 +297,5 @@ export const CHANGE_PASSWORD = "/user";
 
 export const GET_ALARMS_DATA = `${ENVIRONMENT_URL}/device/alarms`;
 
+//Dashboard
+export const GET_DASHBOARD_DATA = `${ENVIRONMENT_URL}/device/dashboard`;

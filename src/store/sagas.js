@@ -30,6 +30,9 @@ import accountSaga from "./user/saga";
 //Topology logs
 import getAlarmSaga from "./TopologyLogs/saga"
 
+//Dashboard
+import getDashboardSaga from "./Dashboard/saga";
+
 
 export default function* rootSaga() {
   yield all([
@@ -47,6 +50,7 @@ export default function* rootSaga() {
     fork(getDevicesSaga),
     fork(getXConnectSaga),
     fork(accountSaga),
-    fork(getAlarmSaga)
+    fork(getAlarmSaga),
+    fork(getDashboardSaga)
   ]);
 }

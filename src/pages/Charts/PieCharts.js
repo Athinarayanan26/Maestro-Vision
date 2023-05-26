@@ -1,23 +1,23 @@
 import React from 'react';
 import ReactApexChart from "react-apexcharts";
 
-//Import images
-import smallImage1 from '../../../../assets/images/small/img-1.jpg';
-import smallImage2 from '../../../../assets/images/small/img-2.jpg';
-import smallImage3 from '../../../../assets/images/small/img-3.jpg';
-import smallImage4 from '../../../../assets/images/small/img-4.jpg';
+// //Import images
+// import smallImage1 from '../../../../assets/images/small/img-1.jpg';
+// import smallImage2 from '../../../../assets/images/small/img-2.jpg';
+// import smallImage3 from '../../../../assets/images/small/img-3.jpg';
+// import smallImage4 from '../../../../assets/images/small/img-4.jpg';
 
 import getChartColorsArray from "../../Components/Common/ChartsDynamicColor";
 
 const SimplePie = ({ dataColors }) => {
     var chartPieBasicColors = getChartColorsArray(dataColors);
-    const series = [44, 55, 13, 43, 22]
+    const series = [44, 55]
     var options = {
         chart: {
             height: 300,
             type: 'pie',
         },
-        labels: ['Team A', 'Team B', 'Team C', 'Team D', 'Team E'],
+        labels: ['Reachable', 'Not Reachable'],
         legend: {
             position: 'bottom'
         },
@@ -26,7 +26,8 @@ const SimplePie = ({ dataColors }) => {
                 enabled: false,
             }
         },
-        colors: chartPieBasicColors
+        colors: [ "#f48024",
+        "#12d2e2"]
     };
     return (
         <ReactApexChart dir="ltr"
@@ -34,7 +35,7 @@ const SimplePie = ({ dataColors }) => {
             series={series}
             options={options}
             type="pie"
-            height={267.7}
+            height={230}
         />
     )
 }
@@ -293,7 +294,7 @@ const ImagePieChart = ({ dataColors }) => {
             opacity: 0.85,
 
             image: {
-                src: [smallImage1, smallImage2, smallImage3, smallImage4],
+                src: [],
                 width: 25,
                 imagedHeight: 25
             },
