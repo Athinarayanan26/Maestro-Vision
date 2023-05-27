@@ -13,6 +13,7 @@ public class TransponderResponseDTO {
     private String currentPreFecBer;
 
     private String currentSnr;
+
     public TransponderResponseDTO(JSONObject networkIfObj) {
         this.currentPreFecBer = networkIfObj.getString("current-pre-fec-ber");
         this.currentSnr = networkIfObj.get("current-snr").toString();

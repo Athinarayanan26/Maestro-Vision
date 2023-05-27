@@ -12,6 +12,8 @@ import java.util.Map;
 @NoArgsConstructor
 public class DashboardUptimeDTO {
 
+    private Map<String, String> lessThanDay;
+
     private Map<String, String> days;
 
     private Map<String, String> weeks;
