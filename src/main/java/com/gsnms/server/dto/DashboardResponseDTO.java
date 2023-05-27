@@ -14,20 +14,22 @@ public class DashboardResponseDTO {
 
     private Integer deviceCount = 0;
 
+    private Integer transponderCount = 0;
+
     private DeviceStatusDTO deviceStatus;
 
-    private DeviceTransponderDTO transponderStatus;
+    private Map<Boolean, Long> transponderStatus;
 
-    private Map<String, Integer> osDistribution;
+    private Map<String, Long> osDistribution;
 
-    private Map<String, Integer> hardwareDistribution;
+    private Map<String, Long> hardwareDistribution;
 
-    private String pingTime;
+    private DashboardUptimeDTO uptime;
 
-    private Integer reachableCount = 0;
+    private Map<String, Double> cpuUtilization;
 
-    private Integer notReachableCount = 0;
+    private Map<String, Integer> memoryUtilization;
 
-    private List<DeviceListResponseDTO> deviceListResponseDTO;
+    private Map<String, Integer> pingDelay;
 
 }

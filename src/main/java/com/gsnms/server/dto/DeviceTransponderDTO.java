@@ -9,5 +9,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class DeviceTransponderDTO {
 
-    
+    private Integer activeCount;
+
+    private Integer inActiveCount;
+
 }
