@@ -22,6 +22,7 @@ import java.io.IOException;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 import static com.gsnms.server.utils.CommonUtils.*;
@@ -300,17 +301,17 @@ public class DeviceServiceImpl implements DeviceService {
             devicesEntity.setInterfaceResult(interfaceResult.toString());
             deviceRepository.save(devicesEntity);
         } else if (devicesEntity.getPiuResult() != null && !deviceIfRequestDTO.getIsInterface() && !response.contains("error") && osVersion.equalsIgnoreCase("goldstone")) {
-            JSONArray piuResult = new JSONArray(Arrays.asList(devicesEntity.getPiuResult()));
-            for (int i = 0; i < piuResult.getJSONArray(0).length(); i++) {
-                if (piuResult.getJSONArray(0).getJSONObject(i).get("name").equals(deviceIfRequestDTO.getName())) {
-                    piuResult.getJSONArray(0).getJSONObject(i).put("adminStatus", deviceIfRequestDTO.getAdminStatus());
-                    piuResult.getJSONArray(0).getJSONObject(i).put("modulationFormat", deviceIfRequestDTO.getModulationFormat());
-                    piuResult.getJSONArray(0).getJSONObject(i).put("txLaserFrequency", deviceIfRequestDTO.getTxLaserFrequency());
-                    piuResult.getJSONArray(0).getJSONObject(i).put("outputPower", deviceIfRequestDTO.getOutputPower());
+            List<PIUResponseDTO> piuResponseDTOList = devicesEntity.getPiuResult();
+            for (PIUResponseDTO piuResponseDTO : piuResponseDTOList) {
+                if (piuResponseDTO.getName().equals(deviceIfRequestDTO.getName())) {
+                    piuResponseDTO.setAdminStatus(deviceIfRequestDTO.getAdminStatus());
+                    piuResponseDTO.setModulationFormat(deviceIfRequestDTO.getModulationFormat());
+                    piuResponseDTO.setTxLaserFrequency(deviceIfRequestDTO.getTxLaserFrequency());
+                    piuResponseDTO.setOutputPower(deviceIfRequestDTO.getOutputPower());
                 }
-                devicesEntity.setPiuResult(piuResult.getJSONArray(0).toList());
-                deviceRepository.save(devicesEntity);
             }
+            devicesEntity.setPiuResult(piuResponseDTOList);
+            deviceRepository.save(devicesEntity);
         }
 
         Integer statusCode;
@@ -403,24 +404,96 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public ResponseEntity<DashboardResponseDTO> getDashboardInfo() {
-        List<DeviceListResponseDTO> deviceListResponseDTO = new ArrayList<>();
-        MemoryResponseDTO memoryResponseDTO = new MemoryResponseDTO();
-        CPUResponseDTO cpuResponseDTO = new CPUResponseDTO();
-        Integer reachableCount = 0, notReachableCount = 0;
-        List<DevicesEntity> devicesEntityList = (List<DevicesEntity>) deviceRepository.findAll();
+        List<DashboardChartResponseDTO> chartResponseDTOList = new ArrayList<>();
+        List<String> reachableDevices = new ArrayList<>(), notReachableDevices = new ArrayList<>(), hardwareDistributionList = new ArrayList<>();
+        Integer reachableCount = 0, notReachableCount = 0, transponderCount = 0;
+        List<PIUResponseDTO> piuResponseDTOList, piuList = new ArrayList<>();
+        Map<String, Double> cpuInfoMap = new HashMap<>();
+        Map<String, Integer> memoryInfoMap = new HashMap<>(), pingDelayMap = new HashMap<>();
+        Map<String, String> uptimeMap = new HashMap<>();
 
-        for (int i = 0; i < devicesEntityList.size(); i++) {
-            Boolean reachable = devicesEntityList.get(i).getStatus().equalsIgnoreCase("Reachable");
-            reachableCount = reachableCount + (reachable ? 1 : 0);
-            notReachableCount = notReachableCount + (reachable ? 0 : 1);
-            List<DeviceProcessEntity> deviceProcessEntityList = (List<DeviceProcessEntity>) deviceProcessInfoRepository.findByDeviceId(devicesEntityList.get(i).getDeviceId());
-            DeviceProcessEntity latestRecord = deviceProcessEntityList.stream()
+        List<DevicesEntity> devicesEntityList = (List<DevicesEntity>) deviceRepository.findAll();
+        Map<String, Long> osDistributionCount = devicesEntityList.stream()
+                .collect(Collectors.groupingBy(DevicesEntity::getOsVersion, Collectors.counting()));
+
+        for (DevicesEntity devicesEntity : devicesEntityList) {
+            Boolean reachable = devicesEntity.getStatus().equalsIgnoreCase("Reachable");
+            if (reachable) {
+                reachableCount++;
+                reachableDevices.add(devicesEntity.getDeviceId());
+            } else {
+                notReachableCount++;
+                notReachableDevices.add(devicesEntity.getDeviceId());
+            }
+            JSONObject sysInfoObj = org.json.XML.toJSONObject(devicesEntity.getSystemInfo());
+            if (sysInfoObj.has("rpc-reply") && !sysInfoObj.has("error")) {
+                JSONArray sysInfoArray = sysInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
+                for (int i = 0; i < sysInfoArray.length(); i++) {
+                    if (sysInfoArray.getJSONObject(i).getString("name").equalsIgnoreCase("SYS")) {
+                        hardwareDistributionList.add(sysInfoArray.getJSONObject(i).getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("vendor"));
+                    }
+                }
+            }
+
+            piuResponseDTOList = devicesEntity.getPiuResult();
+            transponderCount = transponderCount + piuResponseDTOList.size();
+            piuList.addAll(piuResponseDTOList);
+
+            List<DeviceProcessEntity> deviceProcessEntityList = (List<DeviceProcessEntity>) deviceProcessInfoRepository.findByDeviceId(devicesEntity.getDeviceId());
+            DeviceProcessEntity latestdeviceProcessRecord = deviceProcessEntityList.stream()
                     .max(Comparator.comparing(DeviceProcessEntity::getTimestamp))
                     .orElse(null);
-            deviceListResponseDTO.add(new DeviceListResponseDTO(devicesEntityList.get(i), latestRecord.getMemoryInfo(), latestRecord.getCpuInfo()));
+            cpuInfoMap.put(devicesEntity.getDeviceId(), latestdeviceProcessRecord.getCpuInfo().getUsed().isBlank() ? 0.0 : Double.valueOf(latestdeviceProcessRecord.getCpuInfo().getUsed()));
+            memoryInfoMap.put(devicesEntity.getDeviceId(), latestdeviceProcessRecord.getMemoryInfo().getUsed().isBlank() ? 0 : Integer.valueOf(latestdeviceProcessRecord.getMemoryInfo().getUsed()));
+            pingDelayMap.put(devicesEntity.getDeviceId(), devicesEntity.getPingTime().isBlank() ? 0 : Integer.valueOf(devicesEntity.getPingTime()));
+            uptimeMap.put(devicesEntity.getDeviceId(), latestdeviceProcessRecord.getCpuInfo().getUptime());
         }
-        return ResponseEntity.ok(new DashboardResponseDTO(devicesEntityList.size(), reachableCount, notReachableCount, deviceListResponseDTO));
+        DeviceStatusDTO deviceStatusDTO = new DeviceStatusDTO(reachableCount, notReachableCount, reachableDevices, notReachableDevices);
+        Map<String, Long> hardwareDistributionCount = hardwareDistributionList.stream()
+                .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
+        Map<Boolean, Long> transponderStatusCount = piuList.stream().collect(Collectors.groupingBy(PIUResponseDTO::getAdminStatus, Collectors.counting()));
+        cpuInfoMap = cpuInfoMap.entrySet().stream()
+                .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
+                .limit(5)
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue,
+                        (oldValue, newValue) -> oldValue, LinkedHashMap::new));
+        memoryInfoMap = sortMap(memoryInfoMap);
+        pingDelayMap = sortMap(pingDelayMap);
+
+        uptimeMap = uptimeMap.entrySet().stream()
+                .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
+                .limit(5)
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue,
+                        (oldValue, newValue) -> oldValue, LinkedHashMap::new));
+
+        return ResponseEntity.ok(new DashboardResponseDTO(devicesEntityList.size(), transponderCount, deviceStatusDTO, transponderStatusCount, osDistributionCount, hardwareDistributionCount, getUptimeInfo(uptimeMap), cpuInfoMap, memoryInfoMap, pingDelayMap));
     }
+
+    private DashboardUptimeDTO getUptimeInfo(Map<String, String> uptimeMap) {
+        Map<String, String> days = new HashMap<>(), weeks = new HashMap<>(), months = new HashMap<>();
+        for (var entry : uptimeMap.entrySet()) {
+            if (!entry.getValue().isBlank() && entry.getValue().contains(":")) {
+                Integer hours = Integer.valueOf(entry.getValue().split(":")[0]);
+                if (hours >= 730) {
+                    months.put(entry.getKey(), entry.getValue());
+                } else if (hours >= 168) {
+                    weeks.put(entry.getKey(), entry.getValue());
+                } else if (hours >= 24) {
+                    days.put(entry.getKey(), entry.getValue());
+                }
+            }
+        }
+        return new DashboardUptimeDTO(days, weeks, months);
+    }
+
+    private Map<String, Integer> sortMap(Map<String, Integer> unsortedMap) {
+        return unsortedMap.entrySet().stream()
+                .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
+                .limit(5)
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue,
+                        (oldValue, newValue) -> oldValue, LinkedHashMap::new));
+    }
+
 
     @Override
     public ResponseEntity<List<SystemProcessInfoResponseDTO>> getSystemProcessInfo(String deviceId) {
