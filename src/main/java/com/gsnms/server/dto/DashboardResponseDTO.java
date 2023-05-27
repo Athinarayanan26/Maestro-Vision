@@ -32,6 +32,6 @@ public class DashboardResponseDTO {
 
     private Map<String, Integer> pingDelay;
 
-    private Map<String, Double> transponderSnr;
+    private Map<String, TransponderResponseDTO> transponderSnr;
 
 }
