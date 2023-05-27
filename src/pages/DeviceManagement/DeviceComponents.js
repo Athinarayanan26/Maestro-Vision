@@ -43,6 +43,11 @@ const DeviceComponents = (props) => {
     <>
       <Container fluid>
         <Row>
+          <Card className="cardWithHoverEffect" style={{ borderRadius: "33px" }}>
+            <h2> <b>Device ID :</b>   {deviceId}</h2> <hr/>
+          </Card>
+        </Row>
+        <Row>
           <Col xxl={12}>
             {/* <h5 className="mb-3">Arrow Nav tabs</h5> */}
             <Card>

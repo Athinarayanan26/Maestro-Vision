@@ -21,7 +21,7 @@
 
 .hover-effect:hover {
   background-color: #eef0f2;
-  cursor: default; 
+  cursor: default;
 }
 .vendor-info {
   font-family: Arial, sans-serif;
@@ -65,8 +65,78 @@
   font-weight: bold;
 }
 
+.dropdown-select {
+  .Select-arrow-zone {
+    border-color: #aaa;
+  }
 
+  /* Styling the dropdown menu */
+  .Select-menu-outer {
+    background-color: #fff; /* Background color of the dropdown menu */
+    border: 1px solid #aaa; /* Border of the dropdown menu */
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); /* Box shadow of the dropdown menu */
+    margin-top: 2px; /* Adjust the margin as needed */
+  }
 
+  /* Styling the options in the dropdown menu */
+  .Select-option {
+    padding: 8px 12px; /* Adjust the padding as needed */
+    color: #333; /* Color of the option text */
+    cursor: pointer;
+  }
 
+  /* Styling the selected options */
+  .Select-value {
+    background-color: #133a5d; /* Background color of the selected option */
+    color: #007bff; /* Color of the selected option text */
+    padding: 4px 8px; /* Adjust the padding as needed */
+    border-radius: 4px; /* Border radius of the selected option */
+    margin-right: 4px; /* Adjust the margin as needed */
+  }
 
+  /* Styling the multi-value container */
+  .Select-multi-value-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+  }
 
+  /* Styling the remove icon for selected options */
+  .Select-value-icon {
+    cursor: pointer;
+    margin-left: 4px; /* Adjust the margin as needed */
+  }
+
+  /* Styling the input field */
+  .Select-input {
+    input {
+      outline: none; /* Remove the default input outline */
+    }
+  }
+}
+
+.rowWithColor {
+  background-color: rgb(157, 148, 148);
+}
+
+.cardWithHoverEffect {
+  position: relative;
+  overflow: hidden;
+  transition: background-color 2s ease;
+}
+
+.cardWithHoverEffect::before {
+  content: "";
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background-color: skyblue;
+  transform-origin: top left;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.cardWithHoverEffect:hover::before {
+  background-color: lightblue;
+}
