@@ -47,6 +47,7 @@ public class DeviceListResponseDTO {
         this.username = devicesEntity.getUsername();
         this.status = devicesEntity.getStatus();
         this.pingDelay = devicesEntity.getPingTime();
+        if (devicesEntity.getSystemInfo() != null) {
         JSONObject sysInfoObj = org.json.XML.toJSONObject(devicesEntity.getSystemInfo());
         if (sysInfoObj.has("rpc-reply") && !sysInfoObj.has("error")) {
             JSONArray sysInfoArray = sysInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
@@ -55,6 +56,7 @@ public class DeviceListResponseDTO {
                     this.systemInfo = new SystemInfoDTO(sysInfoArray.getJSONObject(i).getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info"));
                 }
             }
+        }
         }
     }
 
@@ -69,12 +71,14 @@ public class DeviceListResponseDTO {
         this.pingDelay = devicesEntity.getPingTime();
         this.memoryInfo = memoryInfo;
         this.cpuInfo = cpuInfo;
-        JSONObject sysInfoObj = org.json.XML.toJSONObject(devicesEntity.getSystemInfo());
-        if (sysInfoObj.has("rpc-reply") && !sysInfoObj.has("error")) {
-            JSONArray sysInfoArray = sysInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
-            for (int i = 0; i < sysInfoArray.length(); i++) {
-                if (sysInfoArray.getJSONObject(i).getString("name").equalsIgnoreCase("SYS")) {
-                    this.systemInfo = new SystemInfoDTO(sysInfoArray.getJSONObject(i).getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info"));
+        if (devicesEntity.getSystemInfo() != null) {
+            JSONObject sysInfoObj = org.json.XML.toJSONObject(devicesEntity.getSystemInfo());
+            if (sysInfoObj.has("rpc-reply") && !sysInfoObj.has("error")) {
+                JSONArray sysInfoArray = sysInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
+                for (int i = 0; i < sysInfoArray.length(); i++) {
+                    if (sysInfoArray.getJSONObject(i).getString("name").equalsIgnoreCase("SYS")) {
+                        this.systemInfo = new SystemInfoDTO(sysInfoArray.getJSONObject(i).getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info"));
+                    }
                 }
             }
         }

@@ -144,9 +144,9 @@ public class DeviceServiceImpl implements DeviceService {
         List<DeviceListResponseDTO> deviceListResponseDTOList = new ArrayList<>();
         Iterable<DevicesEntity> devicesEntityIterable = deviceRepository.findAll();
         devicesEntityIterable.forEach(devicesEntity -> {
-            if (!devicesEntity.getStatus().equals("Not Reachable")) {
+       //     if (!devicesEntity.getStatus().equals("Not Reachable")) {
                 deviceListResponseDTOList.add(new DeviceListResponseDTO(devicesEntity));
-            }
+       //     }
         });
         return ResponseEntity.ok(deviceListResponseDTOList);
     }
