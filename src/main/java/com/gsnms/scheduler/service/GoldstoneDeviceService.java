@@ -288,6 +288,20 @@ public class GoldstoneDeviceService {
             MemoryResponseDTO memoryResponseDTO = new MemoryResponseDTO(memoryObj.getJSONObject("state").get("total").toString(), memoryObj.getJSONObject("state").get("used").toString());
             CPUResponseDTO cpuResponseDTO = new CPUResponseDTO(cpuObj.getJSONObject("state").get("total").toString(), cpuObj.getJSONObject("state").get("idle").toString(), String.valueOf(used), cpuObj.getJSONObject("state").get("uptime").toString());
 
+            JSONArray modulesArray = new JSONArray();
+            List<TransponderResponseDTO> transponderResponseDTOList = new ArrayList<>();
+            Object modules = piuObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("modules").get("module");
+
+            if (modules instanceof JSONArray) {
+                modulesArray = (JSONArray) modules;
+            } else {
+                modulesArray.put(modules);
+            }
+
+            for (int i = 0; i < modulesArray.length(); i++) {
+                transponderResponseDTOList.add(new TransponderResponseDTO(modulesArray.getJSONObject(i).getString("name"), modulesArray.getJSONObject(i).getJSONObject("network-interface").getJSONObject("state")));
+            }
+
             for (int i = 0; i < componentArray.length(); i++) {
                 if (componentArray.getJSONObject(i).getString("name").startsWith("THERMAL"))
                     thermalList.add(componentArray.getJSONObject(i).toMap());
@@ -302,7 +316,7 @@ public class GoldstoneDeviceService {
             deviceProcessEntity.setCpuInfo(cpuResponseDTO);
             deviceProcessEntity.setThermalSensorList(thermalList);
             deviceProcessEntity.setFanList(fanList);
-            deviceProcessEntity.setTransponder(new TransponderResponseDTO(networkIfObj));
+            deviceProcessEntity.setTransponder(transponderResponseDTOList);
             deviceProcessEntity.setTimestamp(instant);
 
             deviceProcessInfoRepository.save(deviceProcessEntity);
