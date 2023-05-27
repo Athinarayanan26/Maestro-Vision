@@ -408,7 +408,7 @@ public class DeviceServiceImpl implements DeviceService {
         List<String> reachableDevices = new ArrayList<>(), notReachableDevices = new ArrayList<>(), hardwareDistributionList = new ArrayList<>();
         Integer reachableCount = 0, notReachableCount = 0, transponderCount = 0;
         List<PIUResponseDTO> piuResponseDTOList, piuList = new ArrayList<>();
-        Map<String, Double> cpuInfoMap = new HashMap<>();
+        Map<String, Double> cpuInfoMap = new HashMap<>(), transponderSnrMap = new HashMap<>();
         Map<String, Integer> memoryInfoMap = new HashMap<>(), pingDelayMap = new HashMap<>();
         Map<String, String> uptimeMap = new HashMap<>();
 
@@ -440,25 +440,27 @@ public class DeviceServiceImpl implements DeviceService {
             piuList.addAll(piuResponseDTOList);
 
             List<DeviceProcessEntity> deviceProcessEntityList = (List<DeviceProcessEntity>) deviceProcessInfoRepository.findByDeviceId(devicesEntity.getDeviceId());
-            DeviceProcessEntity latestdeviceProcessRecord = deviceProcessEntityList.stream()
+            DeviceProcessEntity latestDeviceProcessRecord = deviceProcessEntityList.stream()
                     .max(Comparator.comparing(DeviceProcessEntity::getTimestamp))
                     .orElse(null);
-            cpuInfoMap.put(devicesEntity.getDeviceId(), latestdeviceProcessRecord.getCpuInfo().getUsed().isBlank() ? 0.0 : Double.valueOf(latestdeviceProcessRecord.getCpuInfo().getUsed()));
-            memoryInfoMap.put(devicesEntity.getDeviceId(), latestdeviceProcessRecord.getMemoryInfo().getUsed().isBlank() ? 0 : Integer.valueOf(latestdeviceProcessRecord.getMemoryInfo().getUsed()));
+            cpuInfoMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getCpuInfo().getUsed().isBlank() ? 0.0 : Double.valueOf(latestDeviceProcessRecord.getCpuInfo().getUsed()));
+            memoryInfoMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getMemoryInfo().getUsed().isBlank() ? 0 : Integer.valueOf(latestDeviceProcessRecord.getMemoryInfo().getUsed()));
             pingDelayMap.put(devicesEntity.getDeviceId(), devicesEntity.getPingTime().isBlank() ? 0 : Integer.valueOf(devicesEntity.getPingTime()));
-            uptimeMap.put(devicesEntity.getDeviceId(), latestdeviceProcessRecord.getCpuInfo().getUptime());
+            uptimeMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getCpuInfo().getUptime());
+            transponderSnrMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getTransponder().getCurrentSnr().isBlank() ? 0.0 : Double.valueOf(latestDeviceProcessRecord.getTransponder().getCurrentSnr()));
         }
         DeviceStatusDTO deviceStatusDTO = new DeviceStatusDTO(reachableCount, notReachableCount, reachableDevices, notReachableDevices);
         Map<String, Long> hardwareDistributionCount = hardwareDistributionList.stream()
                 .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
         Map<Boolean, Long> transponderStatusCount = piuList.stream().collect(Collectors.groupingBy(PIUResponseDTO::getAdminStatus, Collectors.counting()));
-        cpuInfoMap = cpuInfoMap.entrySet().stream()
+        cpuInfoMap = sortMapDouble(cpuInfoMap);
+        memoryInfoMap = sortMap(memoryInfoMap);
+        pingDelayMap = sortMap(pingDelayMap);
+        transponderSnrMap = transponderSnrMap.entrySet().stream()
                 .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
                 .limit(5)
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue,
                         (oldValue, newValue) -> oldValue, LinkedHashMap::new));
-        memoryInfoMap = sortMap(memoryInfoMap);
-        pingDelayMap = sortMap(pingDelayMap);
 
         uptimeMap = uptimeMap.entrySet().stream()
                 .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
@@ -466,11 +468,19 @@ public class DeviceServiceImpl implements DeviceService {
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue,
                         (oldValue, newValue) -> oldValue, LinkedHashMap::new));
 
-        return ResponseEntity.ok(new DashboardResponseDTO(devicesEntityList.size(), transponderCount, deviceStatusDTO, transponderStatusCount, osDistributionCount, hardwareDistributionCount, getUptimeInfo(uptimeMap), cpuInfoMap, memoryInfoMap, pingDelayMap));
+        return ResponseEntity.ok(new DashboardResponseDTO(devicesEntityList.size(), transponderCount, deviceStatusDTO, transponderStatusCount, osDistributionCount, hardwareDistributionCount, getUptimeInfo(uptimeMap), cpuInfoMap, memoryInfoMap, pingDelayMap, transponderSnrMap));
+    }
+
+    private Map<String, Double> sortMapDouble(Map<String, Double> cpuInfoMap) {
+        return cpuInfoMap.entrySet().stream()
+                .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
+                .limit(5)
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue,
+                        (oldValue, newValue) -> oldValue, LinkedHashMap::new));
     }
 
     private DashboardUptimeDTO getUptimeInfo(Map<String, String> uptimeMap) {
-        Map<String, String> days = new HashMap<>(), weeks = new HashMap<>(), months = new HashMap<>();
+        Map<String, String> days = new HashMap<>(), weeks = new HashMap<>(), months = new HashMap<>(), lessThanDay = new HashMap<>();
         for (var entry : uptimeMap.entrySet()) {
             if (!entry.getValue().isBlank() && entry.getValue().contains(":")) {
                 Integer hours = Integer.valueOf(entry.getValue().split(":")[0]);
@@ -480,10 +490,12 @@ public class DeviceServiceImpl implements DeviceService {
                     weeks.put(entry.getKey(), entry.getValue());
                 } else if (hours >= 24) {
                     days.put(entry.getKey(), entry.getValue());
+                } else if (hours < 24) {
+                    lessThanDay.put(entry.getKey(), entry.getValue());
                 }
             }
         }
-        return new DashboardUptimeDTO(days, weeks, months);
+        return new DashboardUptimeDTO(lessThanDay, days, weeks, months);
     }
 
     private Map<String, Integer> sortMap(Map<String, Integer> unsortedMap) {
