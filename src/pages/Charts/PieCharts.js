@@ -9,15 +9,15 @@ import ReactApexChart from "react-apexcharts";
 
 import getChartColorsArray from "../../Components/Common/ChartsDynamicColor";
 
-const SimplePie = ({ dataColors, series }) => {
+const SimplePie = ({ dataColors, value, label }) => {
     var chartPieBasicColors = getChartColorsArray(dataColors);
-    // const series = [44, 55]
+    const series = value
     var options = {
         chart: {
             height: 300,
             type: 'pie',
         },
-        labels: ['Reachable', 'Not Reachable'],
+        labels: label,
         legend: {
             position: 'bottom'
         },

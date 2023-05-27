@@ -4,11 +4,11 @@ import ReactApexChart from "react-apexcharts";
 
 import getChartColorsArray from "../../Components/Common/ChartsDynamicColor";
 
-const Basic = ({ dataColors }) => {
+const Basic = ({ dataColors, value, label }) => {
   var BasicColors = getChartColorsArray(dataColors);
   const series = [
     {
-      data: [450, 430, 380, 220, 110],
+      data: value,
     },
   ];
 
@@ -32,7 +32,7 @@ const Basic = ({ dataColors }) => {
       borderColor: "#C23829",
     },
     xaxis: {
-      categories: ["Goldstone", "Ocnos", "Sonic"],
+      categories: label,
     },
   };
 
@@ -153,11 +153,11 @@ const CustomDataLabel = ({ dataColors }) => {
   );
 };
 
-const Stacked = ({ dataColors }) => {
+const Stacked = ({ dataColors, value, label }) => {
   var chartStackedBarColors = getChartColorsArray(dataColors);
   const series = [
     {
-      data: [450, 330, 180],
+      data: value,
     },
   ];
   var options = {
@@ -186,7 +186,7 @@ const Stacked = ({ dataColors }) => {
       },
     },
     xaxis: {
-      categories: [2008, 2009, 2010],
+      categories: label,
       labels: {
         formatter: function (val) {
           return val + "K";
