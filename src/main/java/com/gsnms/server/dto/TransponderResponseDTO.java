@@ -10,12 +10,9 @@ import org.json.JSONObject;
 @NoArgsConstructor
 public class TransponderResponseDTO {
 
+    private String piuName;
+
     private String currentPreFecBer;
 
     private String currentSnr;
-
-    public TransponderResponseDTO(JSONObject networkIfObj) {
-        this.currentPreFecBer = networkIfObj.getString("current-pre-fec-ber");
-        this.currentSnr = networkIfObj.get("current-snr").toString();
-    }
 }

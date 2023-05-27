@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 
 import java.time.Instant;
+import java.util.List;
 
 @Document(collection = "device_process_info")
 @Data
@@ -34,7 +35,7 @@ public class DeviceProcessEntity {
 
     private Object fanList;
 
-    private TransponderResponseDTO transponder;
+    private List<TransponderResponseDTO> transponder;
 
     private Instant timestamp;
 }

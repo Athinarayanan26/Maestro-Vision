@@ -407,7 +407,6 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public ResponseEntity<DashboardResponseDTO> getDashboardInfo() {
-        List<DashboardChartResponseDTO> chartResponseDTOList = new ArrayList<>();
         List<String> reachableDevices = new ArrayList<>(), notReachableDevices = new ArrayList<>(), hardwareDistributionList = new ArrayList<>();
         Integer reachableCount = 0, notReachableCount = 0, transponderCount = 0;
         List<PIUResponseDTO> piuResponseDTOList, piuList = new ArrayList<>();
@@ -442,15 +441,17 @@ public class DeviceServiceImpl implements DeviceService {
             transponderCount = transponderCount + piuResponseDTOList.size();
             piuList.addAll(piuResponseDTOList);
 
-            List<DeviceProcessEntity> deviceProcessEntityList = (List<DeviceProcessEntity>) deviceProcessInfoRepository.findByDeviceId(devicesEntity.getDeviceId());
-            DeviceProcessEntity latestDeviceProcessRecord = deviceProcessEntityList.stream()
+            Iterable<DeviceProcessEntity> deviceProcessEntityList = deviceProcessInfoRepository.findByDeviceId(devicesEntity.getDeviceId());
+            DeviceProcessEntity latestDeviceProcessRecord = ((Collection<DeviceProcessEntity>)deviceProcessEntityList).stream()
                     .max(Comparator.comparing(DeviceProcessEntity::getTimestamp))
                     .orElse(null);
             cpuInfoMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getCpuInfo().getUsed().isBlank() ? 0.0 : Double.valueOf(latestDeviceProcessRecord.getCpuInfo().getUsed()));
             memoryInfoMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getMemoryInfo().getUsed().isBlank() ? 0 : Integer.valueOf(latestDeviceProcessRecord.getMemoryInfo().getUsed()));
             pingDelayMap.put(devicesEntity.getDeviceId(), devicesEntity.getPingTime().isBlank() ? 0 : Integer.valueOf(devicesEntity.getPingTime()));
             uptimeMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getCpuInfo().getUptime());
-            transponderSnrMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getTransponder().getCurrentSnr().isBlank() ? 0.0 : Double.valueOf(latestDeviceProcessRecord.getTransponder().getCurrentSnr()));
+            for (TransponderResponseDTO transponderResponseDTO : latestDeviceProcessRecord.getTransponder()) {
+                transponderSnrMap.put(devicesEntity.getDeviceId(), transponderResponseDTO.getCurrentSnr().isBlank() ? 0.0 : Double.valueOf(transponderResponseDTO.getCurrentSnr()));
+            }
         }
         DeviceStatusDTO deviceStatusDTO = new DeviceStatusDTO(reachableCount, notReachableCount, reachableDevices, notReachableDevices);
         Map<String, Long> hardwareDistributionCount = hardwareDistributionList.stream()
@@ -513,12 +514,12 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public ResponseEntity<List<SystemProcessInfoResponseDTO>> getSystemProcessInfo(DeviceIfRequestDTO deviceIfRequestDTO) {
         List<SystemProcessInfoResponseDTO> systemProcessInfoResponseDTOList = new ArrayList<>();
-        List<DeviceProcessEntity> deviceProcessEntityIterable = new ArrayList<>();
+        Iterable<DeviceProcessEntity> deviceProcessEntityIterable;
         Instant instant = Instant.now();
         if (deviceIfRequestDTO.getFilterBy() != null) {
-            deviceProcessEntityIterable = (List<DeviceProcessEntity>) deviceProcessInfoRepository.findByDeviceIdAndTimestampBetween(deviceIfRequestDTO.getDeviceId(), instant, instant.minus(deviceIfRequestDTO.getFilterBy(), ChronoUnit.HOURS));
+            deviceProcessEntityIterable = deviceProcessInfoRepository.findByDeviceIdAndTimestampBetween(deviceIfRequestDTO.getDeviceId(), instant, instant.minus(deviceIfRequestDTO.getFilterBy(), ChronoUnit.HOURS));
         } else
-            deviceProcessEntityIterable = (List<DeviceProcessEntity>) deviceProcessInfoRepository.findByDeviceId(deviceIfRequestDTO.getDeviceId());
+            deviceProcessEntityIterable = deviceProcessInfoRepository.findByDeviceId(deviceIfRequestDTO.getDeviceId());
 
         for (DeviceProcessEntity deviceProcessEntity : deviceProcessEntityIterable) {
             systemProcessInfoResponseDTOList.add(new SystemProcessInfoResponseDTO(deviceProcessEntity));
@@ -633,7 +634,6 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public ResponseEntity<Object> getSystemInfo(String deviceId) {
-        SystemInfoResponseDTO systemInfoResponseDTO = new SystemInfoResponseDTO();
         DevicesEntity devicesEntity = deviceRepository.findByDeviceId(deviceId).get();
         JSONArray componentArray = new JSONArray();
         List<Object> thermalList = new ArrayList<>(), fanList = new ArrayList<>(), psuList = new ArrayList<>(), piuList = new ArrayList<>(), portList = new ArrayList<>();
@@ -658,5 +658,20 @@ public class DeviceServiceImpl implements DeviceService {
             }
         }
         return ResponseEntity.ok(new SystemInfoResponseDTO(thermalList, fanList, sysInfo, piuList, psuList, portList));
+    }
+
+    @Override
+    public ResponseEntity<OpticalMonitoringResponseDTO> getOpticalMonitoringInfo(DeviceIfRequestDTO deviceIfRequestDTO) {
+        DevicesEntity devicesEntity = deviceRepository.findByDeviceId(deviceIfRequestDTO.getDeviceId()).get();
+
+        List<PIUResponseDTO> piuResponseDTOList = devicesEntity.getPiuResult() != null ? devicesEntity.getPiuResult() : new ArrayList<>();
+        Iterable<DeviceProcessEntity> deviceProcessEntityList = deviceProcessInfoRepository.findByDeviceId(devicesEntity.getDeviceId());
+        DeviceProcessEntity latestDeviceProcessRecord = ((Collection<DeviceProcessEntity>)deviceProcessEntityList).stream()
+                .max(Comparator.comparing(DeviceProcessEntity::getTimestamp))
+                .orElse(null);
+
+        List<TransponderResponseDTO> transponderResponseDTOList = latestDeviceProcessRecord.getTransponder() != null ? latestDeviceProcessRecord.getTransponder() : new ArrayList<>();
+
+        return ResponseEntity.ok(new OpticalMonitoringResponseDTO(piuResponseDTOList, transponderResponseDTOList));
     }
 }

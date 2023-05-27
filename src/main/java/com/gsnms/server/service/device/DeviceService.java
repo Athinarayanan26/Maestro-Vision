@@ -36,4 +36,6 @@ public interface DeviceService {
     ResponseEntity<List<SystemProcessInfoResponseDTO>> getSystemProcessInfo(DeviceIfRequestDTO deviceId);
 
     ResponseEntity<Object> getSystemInfo(String deviceId);
+
+    ResponseEntity<OpticalMonitoringResponseDTO> getOpticalMonitoringInfo(DeviceIfRequestDTO deviceIfRequestDTO);
 }

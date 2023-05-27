@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.Instant;
+import java.util.List;
 
 @Data
 @AllArgsConstructor
@@ -22,7 +23,7 @@ public class SystemProcessInfoResponseDTO {
 
     private Object fanList;
 
-    private TransponderResponseDTO transponder;
+    //private List<TransponderResponseDTO> transponder;
 
     private Instant timestamp;
 
@@ -33,6 +34,6 @@ public class SystemProcessInfoResponseDTO {
         this.timestamp = deviceProcessEntity.getTimestamp();
         this.thermalSensorList = deviceProcessEntity.getThermalSensorList();
         this.fanList = deviceProcessEntity.getFanList();
-        this.transponder = deviceProcessEntity.getTransponder();
+       // this.transponder = deviceProcessEntity.getTransponder();
     }
 }
