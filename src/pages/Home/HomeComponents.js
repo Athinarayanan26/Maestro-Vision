@@ -170,7 +170,11 @@ const HomeComponents = (props) => {
                   </div>{" "}
                 </CardHeader>
                 <CardBody>
-                  <Basic dataColors='["--vz-primary", "--vz-success"]' />
+                  <Basic
+                    dataColors='["--vz-primary", "--vz-success"]'
+                    label={Object.keys(dashboardData?.transponderSnr)}
+                    value={Object.values(dashboardData?.transponderSnr)}
+                  />{" "}
                 </CardBody>
               </Card>
             </Col>
@@ -189,9 +193,6 @@ const HomeComponents = (props) => {
                 <CardBody>
                   <Basic
                     dataColors='["--vz-primary", "--vz-success"]'
-                    // plottingData={{
-                    //   deviceIds: dashboardData ? Object.keys(dashboardData?.cpuUtilization) : [], time: dashboardData ? Object.values(dashboardData?.cpuUtilization) : [],
-                    // }}
                     label={Object.keys(dashboardData?.cpuUtilization)}
                     value={Object.values(dashboardData?.cpuUtilization)}
                   />
@@ -215,9 +216,6 @@ const HomeComponents = (props) => {
                     dataColors='["--vz-primary", "--vz-success"]'
                     label={Object.keys(dashboardData?.memoryUtilization)}
                     value={Object.values(dashboardData?.memoryUtilization)}
-                    // plottingData={{
-                    //     deviceIds: dashboardData ? Object.keys(dashboardData?.memoryUtilization) : [], time: dashboardData ? Object.values(dashboardData?.memoryUtilization) : [],
-                    //   }}
                   />
                 </CardBody>
               </Card>
@@ -236,7 +234,7 @@ const HomeComponents = (props) => {
                 <CardBody className="bg-light rounded-3">
                   <Stacked
                     dataColors='["--vz-primary", "--vz-success"]'
-                    label={["< Day", "> Day", "> week", "> Month"]}
+                    label={["< Day", "> Days", "> weeks", "> Months"]}
                     value={[
                       Object.keys(dashboardData?.uptime?.days).length,
                       Object.keys(dashboardData?.uptime?.lessThanDay).length,
@@ -304,9 +302,6 @@ const HomeComponents = (props) => {
                     dataColors='["--vz-primary", "--vz-success"]'
                     label={Object.keys(dashboardData?.pingDelay)}
                     value={Object.values(dashboardData?.pingDelay)}
-                    // plottingData={{
-                    //     deviceIds: dashboardData ? Object.keys(dashboardData?.pingDelay) : [], time: dashboardData ? Object.values(dashboardData?.pingDelay) : [],
-                    //   }}
                   />
                 </CardBody>
               </Card>

@@ -5,6 +5,7 @@ import ReactApexChart from "react-apexcharts";
 import getChartColorsArray from "../../Components/Common/ChartsDynamicColor";
 
 const Basic = ({ dataColors, value, label }) => {
+  console.log(value, label);
   var BasicColors = getChartColorsArray(dataColors);
   const series = [
     {
@@ -189,7 +190,7 @@ const Stacked = ({ dataColors, value, label }) => {
       categories: label,
       labels: {
         formatter: function (val) {
-          return val + "K";
+          return val + "";
         },
       },
     },
@@ -201,7 +202,7 @@ const Stacked = ({ dataColors, value, label }) => {
     tooltip: {
       y: {
         formatter: function (val) {
-          return val + "K";
+          return val;
         },
       },
     },
