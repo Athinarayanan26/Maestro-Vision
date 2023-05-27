@@ -66,4 +66,6 @@ public class DeviceIfRequestDTO {
     private Boolean isInterface;
 
     private List<HostIfRequestDTO> hostIfRequestList;
+
+    private Integer filterBy;
 }

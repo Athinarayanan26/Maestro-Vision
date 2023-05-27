@@ -9,6 +9,7 @@ import jtransc.Mem;
 import net.juniper.netconf.Device;
 import net.juniper.netconf.NetconfException;
 import net.juniper.netconf.XML;
+import org.jetbrains.annotations.NotNull;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.slf4j.Logger;
@@ -19,6 +20,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -508,10 +511,14 @@ public class DeviceServiceImpl implements DeviceService {
 
 
     @Override
-    public ResponseEntity<List<SystemProcessInfoResponseDTO>> getSystemProcessInfo(String deviceId) {
+    public ResponseEntity<List<SystemProcessInfoResponseDTO>> getSystemProcessInfo(DeviceIfRequestDTO deviceIfRequestDTO) {
         List<SystemProcessInfoResponseDTO> systemProcessInfoResponseDTOList = new ArrayList<>();
-
-        Iterable<DeviceProcessEntity> deviceProcessEntityIterable = deviceProcessInfoRepository.findByDeviceId(deviceId);
+        List<DeviceProcessEntity> deviceProcessEntityIterable = new ArrayList<>();
+        Instant instant = Instant.now();
+        if (deviceIfRequestDTO.getFilterBy() != null) {
+            deviceProcessEntityIterable = (List<DeviceProcessEntity>) deviceProcessInfoRepository.findByDeviceIdAndTimestampBetween(deviceIfRequestDTO.getDeviceId(), instant, instant.minus(deviceIfRequestDTO.getFilterBy(), ChronoUnit.HOURS));
+        } else
+            deviceProcessEntityIterable = (List<DeviceProcessEntity>) deviceProcessInfoRepository.findByDeviceId(deviceIfRequestDTO.getDeviceId());
 
         for (DeviceProcessEntity deviceProcessEntity : deviceProcessEntityIterable) {
             systemProcessInfoResponseDTOList.add(new SystemProcessInfoResponseDTO(deviceProcessEntity));

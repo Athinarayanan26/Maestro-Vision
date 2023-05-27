@@ -80,7 +80,7 @@ public class DeviceController {
 
     @PostMapping("/process/info")
     public ResponseEntity<List<SystemProcessInfoResponseDTO>> getSystemProcessInfo(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return deviceService.getSystemProcessInfo(deviceIfRequestDTO.getDeviceId());
+        return deviceService.getSystemProcessInfo(deviceIfRequestDTO);
     }
 
     @PostMapping("/system/info")
