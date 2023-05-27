@@ -410,10 +410,9 @@ public class DeviceServiceImpl implements DeviceService {
         List<String> reachableDevices = new ArrayList<>(), notReachableDevices = new ArrayList<>(), hardwareDistributionList = new ArrayList<>();
         Integer reachableCount = 0, notReachableCount = 0, transponderCount = 0;
         List<PIUResponseDTO> piuResponseDTOList, piuList = new ArrayList<>();
-        Map<String, Double> cpuInfoMap = new HashMap<>();
+        Map<String, Double> cpuInfoMap = new HashMap<>(), transponderSnrMap = new HashMap<>();
         Map<String, Integer> memoryInfoMap = new HashMap<>(), pingDelayMap = new HashMap<>();
         Map<String, String> uptimeMap = new HashMap<>();
-        Map<String, TransponderResponseDTO> transponderSnrMap = new HashMap<>();
 
         List<DevicesEntity> devicesEntityList = (List<DevicesEntity>) deviceRepository.findAll();
         Map<String, Long> osDistributionCount = devicesEntityList.stream()
@@ -451,7 +450,7 @@ public class DeviceServiceImpl implements DeviceService {
             pingDelayMap.put(devicesEntity.getDeviceId(), devicesEntity.getPingTime().isBlank() ? 0 : Integer.valueOf(devicesEntity.getPingTime()));
             uptimeMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getCpuInfo().getUptime());
             for (TransponderResponseDTO transponderResponseDTO : latestDeviceProcessRecord.getTransponder()) {
-                transponderSnrMap.put(devicesEntity.getDeviceId(), transponderResponseDTO);
+                transponderSnrMap.put(devicesEntity.getDeviceId() + " / " + transponderResponseDTO.getPiuName(), transponderResponseDTO.getCurrentSnr().isBlank() ? 0.0 : Double.valueOf(transponderResponseDTO.getCurrentSnr()));
             }
         }
         DeviceStatusDTO deviceStatusDTO = new DeviceStatusDTO(reachableCount, notReachableCount, reachableDevices, notReachableDevices);
@@ -462,6 +461,7 @@ public class DeviceServiceImpl implements DeviceService {
         memoryInfoMap = sortMap(memoryInfoMap);
         pingDelayMap = sortMap(pingDelayMap);
         transponderSnrMap = transponderSnrMap.entrySet().stream()
+                .sorted(Map.Entry.comparingByValue())
                 .limit(5)
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue,
                         (oldValue, newValue) -> oldValue, LinkedHashMap::new));
