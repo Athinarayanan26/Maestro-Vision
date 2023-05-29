@@ -549,3 +549,6 @@ export const getAlarmsData = () => api.get(url.GET_ALARMS_DATA);
 
 // Dashboard
 export const getDashboardData = () => api.get(url.GET_DASHBOARD_DATA);
+
+//Optical Monitor
+export const getOpticalMonitorData = (deviceId) => api.create(url.GET_OPTICAL_MONITOR_DATA, { deviceId: deviceId })

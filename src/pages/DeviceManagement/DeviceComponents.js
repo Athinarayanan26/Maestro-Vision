@@ -12,7 +12,7 @@ import {
   TabPane,
   UncontrolledTooltip,
 } from "reactstrap";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import classnames from "classnames";
 
 import DeviceOverview from "./DeviceOverview";
@@ -28,6 +28,7 @@ import { useParams } from "react-router-dom";
 
 const DeviceComponents = (props) => {
   const deviceId = useParams().id;
+  const history = useNavigate();
   const [arrowNavTab, setarrowNavTab] = useState("1");
   const arrowNavToggle = (tab) => {
     if (arrowNavTab !== tab) {
@@ -39,20 +40,19 @@ const DeviceComponents = (props) => {
     }
   };
 
+
   return (
     <>
       <Container fluid>
         <Row>
-          <Card
-            className="cardWithHoverEffect"
-            style={{ borderRadius: "33px" }}
-          >
-            <h2>
-              {" "}
-              <b>Device ID :</b> {deviceId}
-            </h2>{" "}
-            <hr />
-          </Card>
+          <Col lg={3}>
+            <Col lg={8} className="fs-3 d-flex align-items-center gap-2"> 
+            
+              <span> <b>Device ID :</b>   {deviceId}</span>
+              <span className="text-primary" onClick={() => history("/inventory")}> <i class="ri-arrow-left-circle-line fs-1" ></i></span>
+            </Col>
+          </Col>
+          <hr />
         </Row>
         <Row>
           <Col xxl={12}>

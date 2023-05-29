@@ -32,6 +32,7 @@ import getAlarmSaga from "./TopologyLogs/saga"
 
 //Dashboard
 import getDashboardSaga from "./Dashboard/saga";
+import getOpticalMonitorData from "./OpticalManagement/saga";
 
 
 export default function* rootSaga() {
@@ -51,6 +52,7 @@ export default function* rootSaga() {
     fork(getXConnectSaga),
     fork(accountSaga),
     fork(getAlarmSaga),
-    fork(getDashboardSaga)
+    fork(getDashboardSaga),
+    fork(getOpticalMonitorData)
   ]);
 }

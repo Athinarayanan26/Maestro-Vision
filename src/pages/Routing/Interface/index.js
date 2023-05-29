@@ -39,6 +39,7 @@ import Transpond from "../../../assets/images/transpondor.png";
 import { SpaceBar } from "@mui/icons-material";
 import { useParams } from 'react-router-dom';
 const Interface = (props) => {
+
   document.title = "PALC | Interface";
   const dispatch = useDispatch();
 const deviceIpAddress = useParams().id;
@@ -55,8 +56,6 @@ const deviceVersion = useParams().osVersion;
   };
   const [goldstonemodalProps, setGoldstoneModalProps] = useState();
   const [modalProps, setModalProps] = useState({ section: "" });
-  const [filterDevice, setFilterDevice] = useState("none");
-  const [listViewShow, setListViewShow] = useState(true);
   const [interfaceData, setInterfaceData] = useState([]);
   const [piuInterfaceData, setPiuInterfaceData] = useState([]);
   const [rightColumn, setRightColumn] = useState(true);
@@ -72,7 +71,6 @@ const deviceVersion = useParams().osVersion;
   };
 
   useEffect(() => {
-    console.log(deviceIpAddress);
     dispatch(getInterfaceData(deviceIpAddress));
   }, [deviceIpAddress]);
 
@@ -90,12 +88,6 @@ const deviceVersion = useParams().osVersion;
       (interfaces) => interfaces.operation_status?.toLowerCase() === "down"
     ),
   ];
-  console.log(
-    "🚀 ~ file: UserManagement.js:122 ~ UserManagement ~ ups, downs:",
-    interfaceNodes,
-    ups,
-    downs
-  );
 
   return (
     <React.Fragment>
@@ -126,43 +118,6 @@ const deviceVersion = useParams().osVersion;
               <Col xs={12}>
                 <div className="d-flex align-items-lg-center flex-lg-row flex-column">
                   <div className="flex-grow-1">
-                    <h4 className="fs-18 mb-1">
-                      Total Devices ({interfaceNodes}){" "}
-                      <Badge color="success" id="reachabledevice">
-                        {ups?.length} <i className="ri-arrow-up-line"></i>
-                      </Badge>
-                      <UncontrolledTooltip
-                        placement="bottom"
-                        target="reachabledevice"
-                      >
-                        Reachable Devices
-                      </UncontrolledTooltip>
-                      &nbsp;
-                      <Badge color="danger" id="unreachabledevices">
-                      {downs?.length} <i className="ri-arrow-down-line"></i>
-                      </Badge>
-                      <UncontrolledTooltip
-                        placement="bottom"
-                        target="unreachabledevices"
-                      >
-                        Unreachable Devices
-                      </UncontrolledTooltip>
-                      &nbsp;
-                      <i
-                        className="ri-arrow-left-circle-fill label-icon align-middle fs-24 me-1"
-                        id="gobacktodevices"
-                        onClick={() => {
-                          setShowDeviceSelection(true);
-                          setInterfaceData([]);
-                        }}
-                      ></i>
-                      <UncontrolledTooltip
-                        placement="bottom"
-                        target="gobacktodevices"
-                      >
-                        Go back to Devices
-                      </UncontrolledTooltip>
-                    </h4>
                     {/* <p className="text mb-0 fs-16">
                 18 <i className="ri-arrow-up-line fs-20 text-success"></i>, 7
                 <i className="ri-arrow-down-line fs-20 text-danger"></i>
@@ -213,7 +168,7 @@ const deviceVersion = useParams().osVersion;
                           <button
                             type="button"
                             className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
-                            onClick={props.rightClickBtn}
+                            onClick={(deviceInfo)=> dispatch(getInterfaceData(deviceInfo.deviceId))}
                             id="tooltipBottom"
                           >
                             <i className="ri-refresh-line"></i>

@@ -35,6 +35,8 @@ import TopologyLogsData from "./TopologyLogs/reducer"
 //Dashboard 
 import Dashboard_reducer from "./Dashboard/reducer";
 
+import OpticalMonitor_reducer from "./OpticalManagement/reducer";
+
 
 
 const rootReducer = combineReducers({
@@ -52,7 +54,8 @@ const rootReducer = combineReducers({
   XConnect_Reducer,
   Users,
   TopologyLogsData,
-  Dashboard_reducer
+  Dashboard_reducer,
+  OpticalMonitor_reducer
 });
 
 export default rootReducer;

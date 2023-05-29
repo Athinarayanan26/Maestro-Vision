@@ -140,3 +140,17 @@
 .cardWithHoverEffect:hover::before {
   background-color: lightblue;
 }
+
+.back-button {
+  display: inline-block;
+  padding: 10px 20px;
+  background-color: #555;
+  color: #fff;
+  text-decoration: none;
+  transition: background-color 0.3s ease;
+}
+
+.back-button:hover {
+  background-color: #ac0909;
+}
+
