@@ -75,7 +75,7 @@ import InterfaceJson from "../XConnect/interfaces.json";
 
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { useParams } from 'react-router-dom';
+import { useParams } from "react-router-dom";
 
 const nodeTypes = {
   customInterfaceNode: CustomInterfaceNode,
@@ -88,7 +88,7 @@ const getId = () => `f${id++}`;
 const getParentNodeId = () => `p${id++}`;
 
 const DeviceManagentSetupFlow = (props) => {
-const deviceIpAddress = useParams().id;
+  const deviceIpAddress = useParams().id;
   const connectingNodeId = useRef(null);
   const connectedNodeId = useRef(null);
   const selectingEdgeId = useRef(null);
@@ -739,8 +739,7 @@ const deviceIpAddress = useParams().id;
     setXyPosistion({ x: event.pageX, y: event.pageY });
     console.log(event, node);
     if (
-      Object.keys(node).length > 0 &&
-      node?.position?.x > 900 &&
+      node?.position?.x > 400 &&
       node?.position?.y === node?.position?.y
     ) {
       console.log("Entering");
@@ -749,34 +748,27 @@ const deviceIpAddress = useParams().id;
           return nds.map((data, index) => {
             if (
               data.id === draggedNodeId.current.id &&
-              draggedNodeId.current.position.x === 50
+              draggedNodeId.current.position.x === 80
             ) {
-              if (draggedNodeId.current.id.startsWith("p")) {
+              if (draggedNodeId.current.id.startsWith("E")) {
                 index = nds.findIndex((object) => {
                   return (
                     object.id ===
-                    draggedNodeId.current.data.childNodes[
-                      draggedNodeId.current.data.childNodes.length - 1
-                    ].id
+                    draggedNodeId.current.id
                   );
                 });
+                // console.log("🚀 ~ file: XConnectSetup.js:760 ~ indexVal=nds.findIndex ~ indexVal:", index, nodes.length)
               }
-              for (let i = index + 1; i < nds.length; i++) {
-                console.log(i, index);
-                console.log(nds[i], nds[index + 1]);
+              for (let i = index + 1; i < nodes?.length; i++) {
+                // console.log("🚀 ~ file: XConnectSetup.js:763 ~ returnnds.map ~ i:", i, nodes.length)
+                // console.log(nds[i], nds[index + 1]);
                 if (
-                  draggedNodeId.current.id.startsWith("p") &&
+                  draggedNodeId.current.id.startsWith("E") &&
                   nds[i].id != draggedNodeId.current.id &&
-                  nds[i].position.x === 50
+                  nds[i].position.x === 80
                 ) {
-                  nds[i].position.y =
-                    nds[i].position.y -
-                    draggedNodeId.current.data.childNodesId.length * 100;
-                } else if (
-                  nds[i].id != draggedNodeId.current.id &&
-                  nds[i].position.x === 50
-                ) {
-                  nds[i].position.y = nds[i].position.y - 100;
+                  console.log(nds[i].position.y, nds[i].position.y - 75);
+                  nds[i].position.y = nds[i].position.y - 75;
                 }
               }
             }
@@ -791,7 +783,7 @@ const deviceIpAddress = useParams().id;
           return nds.map((data, index) => {
             if (
               data.id === draggedNodeId.current.id &&
-              draggedNodeId.current.position.x === 50
+              draggedNodeId.current.position.x === 80
             ) {
               data.position = draggedNodeId.current.position;
             }
@@ -1149,8 +1141,6 @@ const deviceIpAddress = useParams().id;
     dispatch(getInterfaceConfigData(deviceIpAddress));
   };
 
-
-
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const instance = useReactFlow();
@@ -1164,13 +1154,22 @@ const deviceIpAddress = useParams().id;
   const interfaceCoOrdinateDataSet = useSelector(
     (state) => state.XConnect_Reducer.coOrdinateDataSet
   );
-  console.log("🚀 ~ file: XConnectSetup.js:1170 ~ DeviceManagentSetupFlow ~ interfaceCoOrdinateDataSet:", interfaceCoOrdinateDataSet, interfaceCoOrdinateDataSet.statusCode)
-
+  console.log(
+    "🚀 ~ file: XConnectSetup.js:1170 ~ DeviceManagentSetupFlow ~ interfaceCoOrdinateDataSet:",
+    interfaceCoOrdinateDataSet,
+    interfaceCoOrdinateDataSet.statusCode
+  );
 
   useEffect(() => {
     let key = "statusCode";
-    console.log(Object.prototype.hasOwnProperty.call(interfaceCoOrdinateDataSet, key) && interfaceCoOrdinateDataSet.statusCode === 400);
-    if (Object.prototype.hasOwnProperty.call(interfaceCoOrdinateDataSet, key) && interfaceCoOrdinateDataSet.statusCode === 400) {
+    console.log(
+      Object.prototype.hasOwnProperty.call(interfaceCoOrdinateDataSet, key) &&
+        interfaceCoOrdinateDataSet.statusCode === 400
+    );
+    if (
+      Object.prototype.hasOwnProperty.call(interfaceCoOrdinateDataSet, key) &&
+      interfaceCoOrdinateDataSet.statusCode === 400
+    ) {
       console.log("No Previous Data");
       dispatch(getInterfaceData(deviceIpAddress));
     } else {
@@ -1197,7 +1196,7 @@ const deviceIpAddress = useParams().id;
       (interfaceDataSet.interfaceList || []).map((interfaces, index) => {
         interfaces["id"] = `E${index}`;
         interfaces.type = "customInterfaceNode";
-        interfaces.position = { x: 50, y: index * 100 + 75 };
+        interfaces.position = { x: 80, y: index * 75 + 75 };
         interfaces.data = {
           label: interfaces.name,
           size: interfaces.port_speed,
@@ -1310,57 +1309,57 @@ const deviceIpAddress = useParams().id;
             setgroupOperation={setgroupOperation}
           />
           {/* {Object.keys(deviceInfo)?.length > 0 && !showDeviceSelection ? ( */}
-            <>
-              <Row className="mb-3 pb-1">
-                <Col xs={12}>
-                  <div className="d-flex align-items-lg-center flex-lg-row flex-column">
-                    <div className="flex-grow-1">
-                      <h4 className="fs-18 mb-1">
-                        {/* Total Devices ({nodes?.filter(node => node.id.startsWith('E')).length}){" "} */}
-                        <Badge color="success" id="reachabledevice">
-                          {/* {ups?.length} <i className="ri-arrow-up-line"></i> */}
-                        </Badge>
-                        <UncontrolledTooltip
-                          placement="bottom"
-                          target="reachabledevice"
-                        >
-                          Reachable Devices
-                        </UncontrolledTooltip>
-                        &nbsp;
-                        <Badge color="danger" id="unreachabledevices">
-                          {/* {downs?.length} <i className="ri-arrow-down-line"></i> */}
-                        </Badge>
-                        <UncontrolledTooltip
-                          placement="bottom"
-                          target="unreachabledevices"
-                        >
-                          Unreachable Devices
-                        </UncontrolledTooltip>
-                        &nbsp;
-                        <i
-                          className="ri-arrow-left-circle-fill label-icon align-middle fs-24 me-1"
-                          id="gobacktodevices"
-                          onClick={() => {
-                            setShowDeviceSelection(true);
-                            setInitNodes([]);
-                          }}
-                        ></i>
-                        <UncontrolledTooltip
-                          placement="bottom"
-                          target="gobacktodevices"
-                        >
-                          Go back to Devices
-                        </UncontrolledTooltip>
-                      </h4>
-                      {/* <p className="text mb-0 fs-16">
+          <>
+            <Row className="mb-3 pb-1">
+              <Col xs={12}>
+                <div className="d-flex align-items-lg-center flex-lg-row flex-column">
+                  <div className="flex-grow-1">
+                    <h4 className="fs-18 mb-1">
+                      {/* Total Devices ({nodes?.filter(node => node.id.startsWith('E')).length}){" "} */}
+                      <Badge color="success" id="reachabledevice">
+                        {/* {ups?.length} <i className="ri-arrow-up-line"></i> */}
+                      </Badge>
+                      <UncontrolledTooltip
+                        placement="bottom"
+                        target="reachabledevice"
+                      >
+                        Reachable Devices
+                      </UncontrolledTooltip>
+                      &nbsp;
+                      <Badge color="danger" id="unreachabledevices">
+                        {/* {downs?.length} <i className="ri-arrow-down-line"></i> */}
+                      </Badge>
+                      <UncontrolledTooltip
+                        placement="bottom"
+                        target="unreachabledevices"
+                      >
+                        Unreachable Devices
+                      </UncontrolledTooltip>
+                      &nbsp;
+                      <i
+                        className="ri-arrow-left-circle-fill label-icon align-middle fs-24 me-1"
+                        id="gobacktodevices"
+                        onClick={() => {
+                          setShowDeviceSelection(true);
+                          setInitNodes([]);
+                        }}
+                      ></i>
+                      <UncontrolledTooltip
+                        placement="bottom"
+                        target="gobacktodevices"
+                      >
+                        Go back to Devices
+                      </UncontrolledTooltip>
+                    </h4>
+                    {/* <p className="text mb-0 fs-16">
                 18 <i className="ri-arrow-up-line fs-20 text-success"></i>, 7
                 <i className="ri-arrow-down-line fs-20 text-danger"></i>
               </p> */}
-                    </div>
-                    <div className="mt-3 mt-lg-0">
-                      <form action="#">
-                        <Row className="g-3 mb-0 align-items-center">
-                          {/* <div className="col-sm-auto">
+                  </div>
+                  <div className="mt-3 mt-lg-0">
+                    <form action="#">
+                      <Row className="g-3 mb-0 align-items-center">
+                        {/* <div className="col-sm-auto">
                     <div className="input-group">
                       <Flatpickr
                         className="form-control border-0 dash-filter-picker shadow"
@@ -1375,8 +1374,8 @@ const deviceIpAddress = useParams().id;
                       </div>
                     </div>
                   </div> */}
-                          <div className="col-auto"></div>
-                          {/* <div className="col-auto">
+                        <div className="col-auto"></div>
+                        {/* <div className="col-auto">
                             <Col className="col-sm">
                               <div className="d-flex justify-content-sm-end">
                                 <div className="search-box ms-2">
@@ -1398,30 +1397,30 @@ const deviceIpAddress = useParams().id;
                               </UncontrolledTooltip>
                             </Col>
                           </div> */}
-                          <div className="col-auto">
-                            <button
-                              type="button"
-                              className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
-                              onClick={props.rightClickBtn}
-                              id="tooltipBottom"
-                            >
-                              <i className="ri-refresh-line"></i>
-                            </button>
-                            <UncontrolledTooltip
-                              placement="bottom"
-                              target="tooltipBottom"
-                            >
-                              Refresh
-                            </UncontrolledTooltip>
-                          </div>
-                        </Row>
-                      </form>
-                    </div>
+                        <div className="col-auto">
+                          <button
+                            type="button"
+                            className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
+                            onClick={props.rightClickBtn}
+                            id="tooltipBottom"
+                          >
+                            <i className="ri-refresh-line"></i>
+                          </button>
+                          <UncontrolledTooltip
+                            placement="bottom"
+                            target="tooltipBottom"
+                          >
+                            Refresh
+                          </UncontrolledTooltip>
+                        </div>
+                      </Row>
+                    </form>
                   </div>
-                </Col>
-              </Row>
-              <ToastContainer autoClose={false} />
-              {/* <div className="d-flex justify-content-end">
+                </div>
+              </Col>
+            </Row>
+            <ToastContainer autoClose={false} />
+            {/* <div className="d-flex justify-content-end">
                 <Button
                   variant="primary"
                   size="sm"
@@ -1433,101 +1432,108 @@ const deviceIpAddress = useParams().id;
                   Choose Device
                 </Button>
               </div> */}
-              {nodes?.length > 0 ? (
-                <div style={{ width: "100%", height: "80vh" }}>
-                  <ReactFlowProvider>
-                    <div style={{ width: "100%", height: "100%" }}>
-                      <ReactFlow
-                        nodes={nodes}
-                        edges={edges}
-                        onNodesChange={onNodesChange}
-                        onEdgesChange={onEdgesChange}
-                        onConnect={onConnect}
-                        onConnectStart={onConnectStart}
-                        onConnectEnd={onConnectEnd}
-                        onSelectionContextMenu={onSelectionContextMenu}
-                        onNodeContextMenu={onNodeContextMenu}
-                        onNodeClick={onNodeClick}
-                        nodeTypes={nodeTypes}
-                        zoomOnScroll={false}
-                        onPaneClick={onPaneClick}
-                        onEdgeContextMenu={onEdgeContextMenu}
-                        onEdgeUpdate={onEdgeUpdate}
-                        onNodeDragStart={onNodeDragStart}
-                        onNodeDragStop={onNodeDragStop}
-                        onSelectionChange={onSelectionChange}
-                        panOnScrollMode={PanOnScrollMode.Vertical}
-                        fitView={false}
-                        panOnScroll={true}
-                        onPaneScroll={onPaneScroll}
-                        selectionOnDrag={true}
-                        maxZoom={1}
-                        minZoom={1}
-                      >
-                        <Background color="#00000" variant="none" />
-                        <Panel className="" position="top-left">
-                          Endpoint 1
-                        </Panel>
-                        <Panel
-                          position="top-center"
-                          className="d-flex align-items-center"
-                        >
-                          X Connect &nbsp;
-                          <Button
-                            variant="success"
-                            size="sm"
-                            onClick={addDynamicFilterNode}
-                          >
-                            <i className="ri-add-line align-bottom me-1"></i>{" "}
-                            Add
-                          </Button>
-                        </Panel>
-                        <Panel position="top-right">Endpoint 2</Panel>
-                      </ReactFlow>
-                    </div>
-                  </ReactFlowProvider>
-                </div>
-              ) : (
-                <Row className="justify-content-center mt-2">
-                  <Col sm={4}>
-                    <div
-                      className="mt-2 p-4 text-center"
-                      style={{ background: "white" }}
+            {nodes?.length > 0 ? (
+              <div style={{ width: "100%", height: "80vh" }}>
+                <ReactFlowProvider>
+                  <div style={{ width: "100%", height: "100%" }}>
+                    <ReactFlow
+                      nodes={nodes}
+                      edges={edges}
+                      onNodesChange={onNodesChange}
+                      onEdgesChange={onEdgesChange}
+                      onConnect={onConnect}
+                      onConnectStart={onConnectStart}
+                      onConnectEnd={onConnectEnd}
+                      onSelectionContextMenu={onSelectionContextMenu}
+                      onNodeContextMenu={onNodeContextMenu}
+                      onNodeClick={onNodeClick}
+                      nodeTypes={nodeTypes}
+                      zoomOnScroll={false}
+                      onPaneClick={onPaneClick}
+                      onEdgeContextMenu={onEdgeContextMenu}
+                      onEdgeUpdate={onEdgeUpdate}
+                      onNodeDragStart={onNodeDragStart}
+                      onNodeDragStop={onNodeDragStop}
+                      onSelectionChange={onSelectionChange}
+                      panOnScrollMode={PanOnScrollMode.Vertical}
+                      fitView={false}
+                      panOnScroll={true}
+                      onPaneScroll={onPaneScroll}
+                      selectionOnDrag={true}
+                      maxZoom={1}
+                      minZoom={1}
                     >
-                      <lord-icon
-                        src="https://cdn.lordicon.com/tqywkdcz.json"
-                        trigger="hover"
-                        style={{ width: "150px", height: "150px" }}
-                      ></lord-icon>
-                      <img
-                        src={notfound}
-                        width="140"
-                        alt="Mac"
-                        className="img-fluid"
-                      />
-                      <h4 className="mb-3 mt-4">
-                        No interface for {deviceIpAddress}
-                      </h4>
-                      <p className="text-muted fs-15 mb-4">
-                        Currently we do not have any interface for device IP{" "}
-                        {deviceIpAddress}
-                      </p>
-                      <div className="hstack gap-2 justify-content-center">
-                        <button
-                          className="btn btn-warning"
-                          onClick={() => {
-                            setShowDeviceSelection(true);
-                            setInitNodes([]);
-                          }}
+                      <Background color="#00000" variant="none" />
+                      <Panel position="top-left" style={{ left: "-4vw" }}>
+                        Available Interfaces
+                      </Panel>
+                      <Panel
+                        className=""
+                        position="top-center"
+                        style={{ left: "25vw" }}
+                      >
+                        Endpoint 1
+                      </Panel>
+                      <Panel
+                        position="top-center"
+                        className="d-flex align-items-center"
+                        style={{ left: "50vw" }}
+                      >
+                        X Connect &nbsp;
+                        <Button
+                          variant="success"
+                          size="sm"
+                          onClick={addDynamicFilterNode}
                         >
-                          Back to Devices
-                        </button>
-                      </div>
+                          <i className="ri-add-line align-bottom me-1"></i> Add
+                        </Button>
+                      </Panel>
+                      <Panel position="top-right">Endpoint 2</Panel>
+                    </ReactFlow>
+                  </div>
+                </ReactFlowProvider>
+              </div>
+            ) : (
+              <Row className="justify-content-center mt-2">
+                <Col sm={4}>
+                  <div
+                    className="mt-2 p-4 text-center"
+                    style={{ background: "white" }}
+                  >
+                    <lord-icon
+                      src="https://cdn.lordicon.com/tqywkdcz.json"
+                      trigger="hover"
+                      style={{ width: "150px", height: "150px" }}
+                    ></lord-icon>
+                    <img
+                      src={notfound}
+                      width="140"
+                      alt="Mac"
+                      className="img-fluid"
+                    />
+                    <h4 className="mb-3 mt-4">
+                      No interface for {deviceIpAddress}
+                    </h4>
+                    <p className="text-muted fs-15 mb-4">
+                      Currently we do not have any interface for device IP{" "}
+                      {deviceIpAddress}
+                    </p>
+                    <div className="hstack gap-2 justify-content-center">
+                      <button
+                        className="btn btn-warning"
+                        onClick={() => {
+                          setShowDeviceSelection(true);
+                          setInitNodes([]);
+                        }}
+                      >
+                        Back to Devices
+                      </button>
                     </div>
-                  </Col>
-                </Row>
-              )}
-            </>
+                  </div>
+                </Col>
+              </Row>
+            )}
+          </>
           {/* ) : (
             ""
           )} */}
