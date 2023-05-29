@@ -515,6 +515,7 @@ public class DeviceServiceImpl implements DeviceService {
     public ResponseEntity<List<SystemProcessInfoResponseDTO>> getSystemProcessInfo(DeviceIfRequestDTO deviceIfRequestDTO) {
         List<SystemProcessInfoResponseDTO> systemProcessInfoResponseDTOList = new ArrayList<>();
         Iterable<DeviceProcessEntity> deviceProcessEntityIterable;
+        DevicesEntity devicesEntity = deviceRepository.findByDeviceId(deviceIfRequestDTO.getDeviceId()).get();
         Instant instant = Instant.now();
         if (deviceIfRequestDTO.getFilterBy() != null) {
             deviceProcessEntityIterable = deviceProcessInfoRepository.findByDeviceIdAndTimestampBetween(deviceIfRequestDTO.getDeviceId(), instant, instant.minus(deviceIfRequestDTO.getFilterBy(), ChronoUnit.HOURS));
@@ -522,7 +523,7 @@ public class DeviceServiceImpl implements DeviceService {
             deviceProcessEntityIterable = deviceProcessInfoRepository.findByDeviceId(deviceIfRequestDTO.getDeviceId());
 
         for (DeviceProcessEntity deviceProcessEntity : deviceProcessEntityIterable) {
-            systemProcessInfoResponseDTOList.add(new SystemProcessInfoResponseDTO(deviceProcessEntity));
+            systemProcessInfoResponseDTOList.add(new SystemProcessInfoResponseDTO(devicesEntity, deviceProcessEntity));
         }
         return ResponseEntity.ok(systemProcessInfoResponseDTOList);
     }
@@ -670,7 +671,8 @@ public class DeviceServiceImpl implements DeviceService {
                 .max(Comparator.comparing(DeviceProcessEntity::getTimestamp))
                 .orElse(null);
 
-        List<TransponderResponseDTO> transponderResponseDTOList = latestDeviceProcessRecord.getTransponder() != null ? latestDeviceProcessRecord.getTransponder() : new ArrayList<>();
+
+        List<TransponderResponseDTO> transponderResponseDTOList = latestDeviceProcessRecord != null ? latestDeviceProcessRecord.getTransponder() : new ArrayList<>();
 
         return ResponseEntity.ok(new OpticalMonitoringResponseDTO(piuResponseDTOList, transponderResponseDTOList));
     }
