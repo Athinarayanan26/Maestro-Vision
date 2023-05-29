@@ -206,7 +206,7 @@ const Interface = (props) => {
         <>
           {deviceVersion === "goldstone" && (
             <>
-              {piuInterfaceData?.length !== 0 && (
+              {piuInterfaceData && piuInterfaceData?.length !== 0 && (
                 <div className="mb-5">
                   <h1 style={{ paddingLeft: "15px" }}>
                     <b>Transponder</b>
