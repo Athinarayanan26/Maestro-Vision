@@ -67,7 +67,7 @@ public class DeviceController {
         return deviceService.fetchAlarms();
     }
 
-    @PostMapping("/refresh")
+    @GetMapping("/refresh")
     public ResponseEntity<Object> refreshDevice() throws IOException {
         deviceService.syncDevices();
         return ResponseEntity.ok("Refreshed Successfully");
@@ -91,6 +91,11 @@ public class DeviceController {
     @PostMapping("/optical-monitoring/info")
     public ResponseEntity<OpticalMonitoringResponseDTO> getOpticalMonitoringInfo(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return deviceService.getOpticalMonitoringInfo(deviceIfRequestDTO);
+    }
+
+    @PostMapping("/interface/statistics")
+    public ResponseEntity<Object> getInterfaceStatistics(@RequestBody DeviceInterfaceDTO deviceInterfaceDTO) {
+        return deviceService.getInterfaceStatistics(deviceInterfaceDTO);
     }
 
 }
