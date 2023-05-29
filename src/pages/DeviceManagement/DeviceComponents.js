@@ -43,8 +43,15 @@ const DeviceComponents = (props) => {
     <>
       <Container fluid>
         <Row>
-          <Card className="cardWithHoverEffect" style={{ borderRadius: "33px" }}>
-            <h2> <b>Device ID :</b>   {deviceId}</h2> <hr/>
+          <Card
+            className="cardWithHoverEffect"
+            style={{ borderRadius: "33px" }}
+          >
+            <h2>
+              {" "}
+              <b>Device ID :</b> {deviceId}
+            </h2>{" "}
+            <hr />
           </Card>
         </Row>
         <Row>
@@ -142,7 +149,11 @@ const DeviceComponents = (props) => {
                     {arrowNavTab == 1 ? <DeviceOverview /> : ""}
                   </TabPane>
                   <TabPane tabId="6" id="arrow-overview">
-                    {arrowNavTab == 6 ? <Peripherals /> : ""}
+                    {arrowNavTab == 6 ? (
+                      <Peripherals deviceId={deviceId} />
+                    ) : (
+                      ""
+                    )}
                   </TabPane>
                   <TabPane tabId="2" id="arrow-overview">
                     {arrowNavTab == 2 ? <OpticalMonitoring /> : ""}

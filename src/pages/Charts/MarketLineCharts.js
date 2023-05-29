@@ -27,11 +27,7 @@ const MarketplaceChart = ({ data, dataColors }) => {
       width: 3,
     },
     colors: MarketplaceChartColors,
-    xaxis: {
-      // title: {
-      //   text: "Time",
-      // },
-    },
+    xaxis: {},
     yaxis: {
       title: {
         text: "Thermal Temperature",

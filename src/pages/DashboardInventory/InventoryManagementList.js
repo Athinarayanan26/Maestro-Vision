@@ -140,8 +140,15 @@ const InventoryManagementList = (props) => {
     setDeviceList(filteredDevicesList);
   }, [filteredDevicesList]);
 
-  const [ups, downs] = [deviceList?.filter(device => device?.status == "Reachable"), deviceList?.filter(device => device?.status != "Reachable")]
-  console.log("🚀 ~ file: UserManagement.js:122 ~ UserManagement ~ ups, downs:", ups, downs)
+  const [ups, downs] = [
+    deviceList?.filter((device) => device?.status == "Reachable"),
+    deviceList?.filter((device) => device?.status != "Reachable"),
+  ];
+  console.log(
+    "🚀 ~ file: UserManagement.js:122 ~ UserManagement ~ ups, downs:",
+    ups,
+    downs
+  );
 
   return (
     <React.Fragment>
@@ -162,7 +169,7 @@ const InventoryManagementList = (props) => {
                 </UncontrolledTooltip>
                 &nbsp;
                 <Badge color="danger" id="unreachabledevices">
-                {downs?.length} <i className="ri-arrow-down-line"></i>
+                  {downs?.length} <i className="ri-arrow-down-line"></i>
                 </Badge>
                 <UncontrolledTooltip
                   placement="bottom"
@@ -507,10 +514,12 @@ const InventoryManagementList = (props) => {
                                   data-bs-target="#showModal"
                                   id="viewdeviceinfo343"
                                   onClick={() => {
-                                    history(`/device/${item?.deviceId}/${item?.osVersion}`)
+                                    history(
+                                      `/device/${item?.deviceId}/${item?.osVersion}`
+                                    );
                                   }}
                                 >
-                                  Details
+                                  Manage
                                 </button>
                                 <UncontrolledTooltip
                                   placement="bottom"

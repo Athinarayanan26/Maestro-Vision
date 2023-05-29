@@ -5,6 +5,7 @@ import { BasicLineCharts } from "../Charts/LineCharts";
 import { LineColumnArea } from "../Charts/MixedCharts";
 import { MarketplaceChart } from "../Charts/MarketLineCharts";
 import { getDeviceProcessInfoAction } from "../../store/DevicesList/action";
+import { useParams } from "react-router-dom";
 
 import {
   Button,
@@ -19,23 +20,45 @@ import {
 
 const Peripherals = (props) => {
   const dispatch = useDispatch();
-
+  const deviceIpAddress = useParams().id;
+  const [streamHour, setStreamHour] = useState("1");
   const deviceprocessdata = useSelector(
     (state) => state.DevicesListData.deviceprocessdata
   );
 
-  console.log(deviceprocessdata);
   const MINUTE_MS = 30000;
-  var count = 0;
   useEffect(() => {
+    getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour));
     setInterval(() => {
-      dispatch(getDeviceProcessInfoAction("10.101.102.222", 1));
+      dispatch(
+        getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour))
+      );
     }, MINUTE_MS);
   }, [dispatch]);
 
+  const filterJSONLivedata = (inputval) => {
+    var output = [];
+    if (inputval != undefined) {
+      inputval.forEach(function (item) {
+        var existing = output.filter(function (v, i) {
+          return v.name == item.name;
+        });
+        if (existing.length) {
+          var existingIndex = output.indexOf(existing[0]);
+          output[existingIndex].data = output[existingIndex].data.concat(
+            item.data
+          );
+        } else {
+          if (typeof item.data == "string") item.data = [item.data];
+          output.push(item);
+        }
+      });
+    }
+    return output;
+  };
+
   const thermalLivedata = [];
-  const thermalLivedesc = [];
-  var temarr = [];
+  const cpuLivedata = [];
   if (deviceprocessdata != undefined) {
     Object.values(deviceprocessdata).map((value, index) => {
       thermalLivedata.push({
@@ -63,35 +86,47 @@ const Peripherals = (props) => {
           data: values["thermal"]["state"]["temperature"].toString(),
         });
       });
-    });
-  }
-  // Thermal output
-  var output = [];
-  if (thermalLivedata != undefined) {
-    thermalLivedata.forEach(function (item) {
-      var existing = output.filter(function (v, i) {
-        return v.name == item.name;
+      // CPU Info
+      Object.keys(value["cpuInfo"]).map((cpuvalue, index) => {
+        //console.log(cpuvalue);
+        if (cpuvalue == "used") {
+          cpuLivedata.push({
+            name: cpuvalue,
+            data: value["cpuInfo"][cpuvalue],
+          });
+        }
       });
-      if (existing.length) {
-        var existingIndex = output.indexOf(existing[0]);
-        output[existingIndex].data = output[existingIndex].data.concat(
-          item.data
-        );
-      } else {
-        if (typeof item.data == "string") item.data = [item.data];
-        output.push(item);
-      }
     });
-    console.log(output);
   }
 
-  console.log(thermalLivedata);
+  const thermalLiveStream = filterJSONLivedata(thermalLivedata);
+  const cpuLiveStream = filterJSONLivedata(cpuLivedata);
 
-  // if (thermalLivedesc != undefined) {
-  //   Object.keys(thermalLivedesc).map((keys) => {
-  //     console.log(thermalLivedesc[keys]["name"]);
+  console.log(cpuLiveStream);
+
+  // Thermal output
+  // var output = [];
+  // if (thermalLivedata != undefined) {
+  //   thermalLivedata.forEach(function (item) {
+  //     var existing = output.filter(function (v, i) {
+  //       return v.name == item.name;
+  //     });
+  //     if (existing.length) {
+  //       var existingIndex = output.indexOf(existing[0]);
+  //       output[existingIndex].data = output[existingIndex].data.concat(
+  //         item.data
+  //       );
+  //     } else {
+  //       if (typeof item.data == "string") item.data = [item.data];
+  //       output.push(item);
+  //     }
   //   });
   // }
+
+  const selectStreamTime = (event) => {
+    setStreamHour(event.target.value);
+    console.log(event.target.value);
+  };
 
   // Thermal Usage
   const allMarketplaceData = [
@@ -750,84 +785,87 @@ const Peripherals = (props) => {
       </Container>
       <Container fluid>
         <Row>
-          <Col lg={12} className="align-self-end ">
-            <Card className="card-height-50 shadow-none border-0">
-              <CardHeader className="align-items-center d-flex">
-                <h4 className="card-title mb-0 flex-grow-1">&nbsp;</h4>
-                <div
-                  class="btn-group"
-                  role="group"
-                  aria-label="Basic radio toggle button group"
-                >
-                  <input
-                    type="radio"
-                    class="btn-check"
-                    name="btnradio"
-                    id="btnradio1"
-                    autocomplete="off"
-                    checked
-                  />
-                  <label class="btn btn-sm btn-outline-success" for="btnradio1">
-                    1Hr
-                  </label>
+          <Col lg={12} className="align-self-end  text-right">
+            <div
+              class="btn-group text-right float-right"
+              role="group"
+              aria-label="Basic radio toggle button group"
+              onChange={selectStreamTime}
+              style={{ textAlign: "right" }}
+            >
+              <input
+                type="radio"
+                class="btn-check"
+                name="streamHour"
+                id="btnradio_1"
+                value="1"
+                checked={streamHour === "1"}
+                defaultChecked
+              />
+              <label class="btn btn-sm btn-outline-success" for="btnradio_1">
+                1Hr
+              </label>
 
-                  <input
-                    type="radio"
-                    class="btn-check"
-                    name="btnradio"
-                    id="btnradio2"
-                    autocomplete="off"
-                  />
-                  <label class="btn btn-sm btn-outline-success" for="btnradio2">
-                    2Hr
-                  </label>
+              <input
+                type="radio"
+                class="btn-check"
+                name="streamHour"
+                id="btnradio_2"
+                value="2"
+                checked={streamHour === "2"}
+              />
+              <label class="btn btn-sm btn-outline-success" for="btnradio_2">
+                2Hr
+              </label>
 
-                  <input
-                    type="radio"
-                    class="btn-check"
-                    name="btnradio"
-                    id="btnradio3"
-                    autocomplete="off"
-                  />
-                  <label class="btn btn-sm btn-outline-success" for="btnradio3">
-                    4Hr
-                  </label>
+              <input
+                type="radio"
+                class="btn-check"
+                name="streamHour"
+                id="btnradio_3"
+                value="4"
+                checked={streamHour === "4"}
+              />
+              <label class="btn btn-sm btn-outline-success" for="btnradio_3">
+                4Hr
+              </label>
 
-                  <input
-                    type="radio"
-                    class="btn-check"
-                    name="btnradio"
-                    id="btnradio4"
-                    autocomplete="off"
-                  />
-                  <label class="btn btn-sm btn-outline-success" for="btnradio4">
-                    6Hr
-                  </label>
+              <input
+                type="radio"
+                class="btn-check"
+                name="streamHour"
+                id="btnradio_4"
+                value="6"
+                checked={streamHour === "6"}
+              />
+              <label class="btn btn-sm btn-outline-success" for="btnradio_4">
+                6Hr
+              </label>
 
-                  <input
-                    type="radio"
-                    class="btn-check"
-                    name="btnradio"
-                    id="btnradio5"
-                    autocomplete="off"
-                  />
-                  <label class="btn btn-sm btn-outline-success" for="btnradio5">
-                    12Hr
-                  </label>
+              <input
+                type="radio"
+                class="btn-check"
+                name="streamHour"
+                id="btnradio_5"
+                value="12"
+                checked={streamHour === "12"}
+              />
+              <label class="btn btn-sm btn-outline-success" for="btnradio_5">
+                12Hr
+              </label>
 
-                  <input
-                    type="radio"
-                    class="btn-check"
-                    name="btnradio"
-                    id="btnradio6"
-                    autocomplete="off"
-                  />
-                  <label class="btn btn-sm btn-outline-success" for="btnradio6">
-                    24Hr
-                  </label>
-                </div>
-              </CardHeader>
-            </Card>
+              <input
+                type="radio"
+                class="btn-check"
+                name="streamHour"
+                id="btnradio_6"
+                value="24"
+                checked={streamHour === "24"}
+              />
+              <label class="btn btn-sm btn-outline-success" for="btnradio_6">
+                24Hr
+              </label>
+            </div>
           </Col>
           <Col lg={4}>
             <Card>
@@ -836,7 +874,7 @@ const Peripherals = (props) => {
               </CardHeader>
               <CardBody>
                 <SplineAreaChart
-                  data={cpu_usage}
+                  data={cpuLiveStream}
                   dataColors='["--vz-primary", "--vz-success"]'
                 />
               </CardBody>
@@ -880,7 +918,7 @@ const Peripherals = (props) => {
                         dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
                       /> */}
                   <MarketplaceChart
-                    data={output}
+                    data={thermalLiveStream}
                     dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
                   />
                 </div>
