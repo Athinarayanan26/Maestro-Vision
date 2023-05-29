@@ -680,23 +680,23 @@ public class DeviceServiceImpl implements DeviceService {
         DevicesEntity devicesEntity = deviceRepository.findByDeviceId(deviceInterfaceDTO.getDeviceId()).get();
         Iterable<XConnectEntity> xConnectEntity = xconnectRepository.findByDeviceId(devicesEntity.getDeviceId());
         Set<String> interfaceName = new HashSet<>();
-        xConnectEntity.forEach(xConnectEntity1 -> {
-            interfaceName.add(xConnectEntity1.getBackup1());
-            interfaceName.add(xConnectEntity1.getBackup2());
-            interfaceName.add(xConnectEntity1.getPort1());
-            interfaceName.add(xConnectEntity1.getPort2());
+        xConnectEntity.forEach(xConnect -> {
+            interfaceName.add(xConnect.getBackup1());
+            interfaceName.add(xConnect.getBackup2());
+            interfaceName.add(xConnect.getPort1());
+            interfaceName.add(xConnect.getPort2());
         });
         JSONObject interfaceResultObj;
-        List<InterfaceStatisticsDTO> interfaceStatisticsDTOS = new ArrayList<>();
+        List<InterfaceStatisticsDTO> interfaceStatisticsDTOList = new ArrayList<>();
         if (devicesEntity.getInterfaceResult() != null) {
             interfaceResultObj = new JSONObject(devicesEntity.getInterfaceResult());
             JSONArray interfaceArray = interfaceResultObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").getJSONArray("interface");
             for (int i = 0; i < interfaceArray.length(); i++) {
                 String name = interfaceArray.getJSONObject(i).get("name").toString();
                 Boolean isXconnect = interfaceName.contains(name);
-                interfaceStatisticsDTOS.add(new InterfaceStatisticsDTO(name, new CounterDTO(interfaceArray.getJSONObject(i).getJSONObject("state").getJSONObject("counters")), isXconnect));
+                interfaceStatisticsDTOList.add(new InterfaceStatisticsDTO(name, new CounterDTO(interfaceArray.getJSONObject(i).getJSONObject("state").getJSONObject("counters")), isXconnect));
             }
         }
-        return ResponseEntity.ok(interfaceStatisticsDTOS);
+        return ResponseEntity.ok(interfaceStatisticsDTOList);
     }
 }
