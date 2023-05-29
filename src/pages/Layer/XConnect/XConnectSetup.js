@@ -752,7 +752,7 @@ const DeviceManagentSetupFlow = (props) => {
                   return object.id === draggedNodeId.current.id;
                 });
               }
-              for (let i = index + 1; i < nodes?.length; i++) {
+              for (let i = index + 1; i < [...new Set(nodes)]?.length; i++) {
                 if (
                   draggedNodeId.current.id.startsWith("E") &&
                   nds[i].id != draggedNodeId.current.id &&
@@ -1341,130 +1341,8 @@ const DeviceManagentSetupFlow = (props) => {
             groupOperation={groupOperation}
             setgroupOperation={setgroupOperation}
           />
-          {/* {Object.keys(deviceInfo)?.length > 0 && !showDeviceSelection ? ( */}
           <>
-            <Row className="mb-3 pb-1">
-              <Col xs={12}>
-                <div className="d-flex align-items-lg-center flex-lg-row flex-column">
-                  <div className="flex-grow-1">
-                    <h4 className="fs-18 mb-1">
-                      {/* Total Devices ({nodes?.filter(node => node.id.startsWith('E')).length}){" "} */}
-                      <Badge color="success" id="reachabledevice">
-                        {/* {ups?.length} <i className="ri-arrow-up-line"></i> */}
-                      </Badge>
-                      <UncontrolledTooltip
-                        placement="bottom"
-                        target="reachabledevice"
-                      >
-                        Reachable Devices
-                      </UncontrolledTooltip>
-                      &nbsp;
-                      <Badge color="danger" id="unreachabledevices">
-                        {/* {downs?.length} <i className="ri-arrow-down-line"></i> */}
-                      </Badge>
-                      <UncontrolledTooltip
-                        placement="bottom"
-                        target="unreachabledevices"
-                      >
-                        Unreachable Devices
-                      </UncontrolledTooltip>
-                      &nbsp;
-                      <i
-                        className="ri-arrow-left-circle-fill label-icon align-middle fs-24 me-1"
-                        id="gobacktodevices"
-                        onClick={() => {
-                          setShowDeviceSelection(true);
-                          setInitNodes([]);
-                        }}
-                      ></i>
-                      <UncontrolledTooltip
-                        placement="bottom"
-                        target="gobacktodevices"
-                      >
-                        Go back to Devices
-                      </UncontrolledTooltip>
-                    </h4>
-                    {/* <p className="text mb-0 fs-16">
-                18 <i className="ri-arrow-up-line fs-20 text-success"></i>, 7
-                <i className="ri-arrow-down-line fs-20 text-danger"></i>
-              </p> */}
-                  </div>
-                  <div className="mt-3 mt-lg-0">
-                    <form action="#">
-                      <Row className="g-3 mb-0 align-items-center">
-                        {/* <div className="col-sm-auto">
-                    <div className="input-group">
-                      <Flatpickr
-                        className="form-control border-0 dash-filter-picker shadow"
-                        options={{
-                          mode: "range",
-                          dateFormat: "d M, Y",
-                          defaultDate: ["01 Jan 2022", "31 Jan 2022"],
-                        }}
-                      />
-                      <div className="input-group-text bg-primary border-primary text-white">
-                        <i className="ri-calendar-2-line"></i>
-                      </div>
-                    </div>
-                  </div> */}
-                        <div className="col-auto"></div>
-                        {/* <div className="col-auto">
-                            <Col className="col-sm">
-                              <div className="d-flex justify-content-sm-end">
-                                <div className="search-box ms-2">
-                                  <input
-                                    type="text"
-                                    className="form-control search"
-                                    placeholder="Search Device id"
-                                    id="searchdevicelist"
-                                    onChange={() => {}}
-                                  />
-                                  <i className="ri-search-line search-icon"></i>
-                                </div>
-                              </div>
-                              <UncontrolledTooltip
-                                placement="bottom"
-                                target="searchdevicelist"
-                              >
-                                Give Device IP Address to search
-                              </UncontrolledTooltip>
-                            </Col>
-                          </div> */}
-                        <div className="col-auto">
-                          <button
-                            type="button"
-                            className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
-                            onClick={props.rightClickBtn}
-                            id="tooltipBottom"
-                          >
-                            <i className="ri-refresh-line"></i>
-                          </button>
-                          <UncontrolledTooltip
-                            placement="bottom"
-                            target="tooltipBottom"
-                          >
-                            Refresh
-                          </UncontrolledTooltip>
-                        </div>
-                      </Row>
-                    </form>
-                  </div>
-                </div>
-              </Col>
-            </Row>
             <ToastContainer autoClose={false} />
-            {/* <div className="d-flex justify-content-end">
-                <Button
-                  variant="primary"
-                  size="sm"
-                  onClick={() => {
-                    setShowDeviceSelection(true);
-                    setInitNodes([]);
-                  }}
-                >
-                  Choose Device
-                </Button>
-              </div> */}
             {nodes?.length > 0 ? (
               <div style={{ width: "100%", height: "80vh" }}>
                 <ReactFlowProvider>
@@ -1567,9 +1445,6 @@ const DeviceManagentSetupFlow = (props) => {
               </Row>
             )}
           </>
-          {/* ) : (
-            ""
-          )} */}
           <Modals
             showModal={showModal}
             setShowModal={setShowModal}
