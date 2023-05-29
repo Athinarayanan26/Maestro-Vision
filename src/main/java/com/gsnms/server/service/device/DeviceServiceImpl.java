@@ -438,8 +438,10 @@ public class DeviceServiceImpl implements DeviceService {
             }
 
             piuResponseDTOList = devicesEntity.getPiuResult();
-            transponderCount = transponderCount + piuResponseDTOList.size();
-            piuList.addAll(piuResponseDTOList);
+            if (piuResponseDTOList != null) {
+                transponderCount = transponderCount + piuResponseDTOList.size();
+                piuList.addAll(piuResponseDTOList);
+            }
 
             Iterable<DeviceProcessEntity> deviceProcessEntityList = deviceProcessInfoRepository.findByDeviceId(devicesEntity.getDeviceId());
             DeviceProcessEntity latestDeviceProcessRecord = ((Collection<DeviceProcessEntity>)deviceProcessEntityList).stream()
