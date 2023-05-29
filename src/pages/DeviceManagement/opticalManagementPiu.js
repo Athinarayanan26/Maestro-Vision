@@ -10,121 +10,50 @@ import { SplineAreaChart } from "../Charts/AreaCharts";
 import { BasicLineCharts } from "../Charts/LineCharts";
 import { CardHeader, Table } from "reactstrap";
 import Select from 'react-select';
+import { useParams } from "react-router-dom";
+import { getOpticalMonitorData } from "../../store/OpticalManagement/action";
 
 
 
 
 function OpticalMonitoringPiu() {
-    const PiuName = ["Piu 1", "Piu 2", "Piu 3", "Piu 4", "Piu 5", "Piu 6", "Piu 7", "Piu 8"]
 
-    const tableData = [{
-        'Name': 'piu 1',
-        'Vendor Name': 'LUMENTUM',
-        'Vendor Part Number': 'TRB200DAA-01',
-        'Vendor Serial Number': 'VCD20260054',
-        'Firmware Version': '1.7',
-        'Operational Status': 'Ready',
-        'Temperature': '34.945312',
-        'Power': '3.324',
-        'No of Host Interfaces': '2',
-        'No of Network Interfaces': '1',
-        'libtai-version': 'ec-lumentum-20230428.c2d6082'
-    },
-    {
-        'Name': 'piu 2',
-        'Vendor Name': 'LUMENTUM',
-        'Vendor Part Number': 'TRB200DAA-01',
-        'Vendor Serial Number': 'VCD20260054',
-        'Firmware Version': '1.7',
-        'Operational Status': 'Ready',
-        'Temperature': '34.945312',
-        'Power': '3.324',
-        'No of Host Interfaces': '2',
-        'No of Network Interfaces': '1',
-        'libtai-version': 'ec-lumentum-20230428.c2d6082'
-    },
-    {
-        'Name': 'piu 3',
-        'Vendor Name': 'LUMENTUM',
-        'Vendor Part Number': 'TRB200DAA-01',
-        'Vendor Serial Number': 'VCD20260054',
-        'Firmware Version': '1.7',
-        'Operational Status': 'Ready',
-        'Temperature': '34.945312',
-        'Power': '3.324',
-        'No of Host Interfaces': '2',
-        'No of Network Interfaces': '1',
-        'libtai-version': 'ec-lumentum-20230428.c2d6082'
-    },
-    {
-        'Name': 'piu 4',
-        'Vendor Name': 'LUMENTUM',
-        'Vendor Part Number': 'TRB200DAA-01',
-        'Vendor Serial Number': 'VCD20260054',
-        'Firmware Version': '1.7',
-        'Operational Status': 'Ready',
-        'Temperature': '34.945312',
-        'Power': '3.324',
-        'No of Host Interfaces': '2',
-        'No of Network Interfaces': '1',
-        'libtai-version': 'ec-lumentum-20230428.c2d6082'
-    },
-    {
-        'Name': 'piu 5',
-        'Vendor Name': 'LUMENTUM',
-        'Vendor Part Number': 'TRB200DAA-01',
-        'Vendor Serial Number': 'VCD20260054',
-        'Firmware Version': '1.7',
-        'Operational Status': 'Ready',
-        'Temperature': '34.945312',
-        'Power': '3.324',
-        'No of Host Interfaces': '2',
-        'No of Network Interfaces': '1',
-        'libtai-version': 'ec-lumentum-20230428.c2d6082'
-    },
-    {
-        'Name': 'piu 6',
-        'Vendor Name': 'LUMENTUM',
-        'Vendor Part Number': 'TRB200DAA-01',
-        'Vendor Serial Number': 'VCD20260054',
-        'Firmware Version': '1.7',
-        'Operational Status': 'Ready',
-        'Temperature': '34.945312',
-        'Power': '3.324',
-        'No of Host Interfaces': '2',
-        'No of Network Interfaces': '1',
-        'libtai-version': 'ec-lumentum-20230428.c2d6082'
-    },
-    {
-        'Name': 'piu 7',
-        'Vendor Name': 'LUMENTUM',
-        'Vendor Part Number': 'TRB200DAA-01',
-        'Vendor Serial Number': 'VCD20260054',
-        'Firmware Version': '1.7',
-        'Operational Status': 'Ready',
-        'Temperature': '34.945312',
-        'Power': '3.324',
-        'No of Host Interfaces': '2',
-        'No of Network Interfaces': '1',
-        'libtai-version': 'ec-lumentum-20230428.c2d6082'
-    },
-    {
-        'Name': 'piu 8',
-        'Vendor Name': 'LUMENTUM',
-        'Vendor Part Number': 'TRB200DAA-01',
-        'Vendor Serial Number': 'VCD20260054',
-        'Firmware Version': '1.7',
-        'Operational Status': 'Ready',
-        'Temperature': '34.945312',
-        'Power': '3.324',
-        'No of Host Interfaces': '2',
-        'No of Network Interfaces': '1',
-        'libtai-version': 'ec-lumentum-20230428.c2d6082'
-    }];
+    const [selectedHeaders, setSelectedHeaders] = useState(["Name", "Admin Status", "oper Status", "Hostif 1 signal-rate", "lib Tai-version", "Hostif 2 signal-rate", "TxLaser Frequency", "OutputPower", "modulationFormat"]);
+    const tableHeaders = [
+        "Name",
+        "Admin Status",
+        "Ber Period",
+        "ch1Frequency",
+        "Netify LoopbackType",
+        "Modulation Format",
+        "OutputPower",
+        "Prbs Type",
+        "Pulse Shaping",
+        "TxDisable",
+        "TxLaser Frequency",
+        "Hostif 1 loopback-type",
+        "Hostif 1 signal-rate",
+        "Hostif 1 Fec-type",
+        "Hostif 2 loopback-type",
+        "Hostif 2 signal-rate",
+        "Hostif 2 Fec-type",
+        "Location",
+        "Vendor Name",
+        "vendor Part #",
+        "Vendor Serial #",
+        "Filmware Version",
+        "oper Status",
+        "Temperature",
+        "Power",
+        "No of Host Interfaces",
+        "No of Network Interfaces",
+        "lib Tai-version",
+    ];
 
 
-    const [selectedHeaders, setSelectedHeaders] = useState(["Name", "Operational Status"]);
-    const tableHeaders = ["Name", "Vendor Name", "Vendor Part Number", "Vendor Serial Number", "Firmware Version", "Operational Status", "Temperature", "Power", "No of Host Interfaces", "No of Network Interfaces", "libtai-version"];
+
+
+
 
     const handleHeaderSelection = (selectedOptions) => {
         const selectedHeaderValues = selectedOptions.map(option => option.value);
@@ -135,6 +64,11 @@ function OpticalMonitoringPiu() {
         value: header,
         label: header
     }));
+
+    const OpticalMonitorData = useSelector(
+        (state) => state.OpticalMonitor_reducer.opticalMonitorData
+    );
+    console.log("OpticalMonitorData******************", OpticalMonitorData.piuList)
 
 
 
@@ -174,15 +108,43 @@ function OpticalMonitoringPiu() {
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    {tableData.map((rowData, rowIndex) => (
+                                    {OpticalMonitorData?.piuList?.map((rowData, rowIndex) => (
                                         <tr key={rowIndex}>
                                             {selectedHeaders.map((header, columnIndex) => (
-                                                <td key={columnIndex}>{rowData[header]}</td>
+                                                <td key={columnIndex} >
+                                                    {header === 'Name' ? rowData.name :
+                                                        header === 'Admin Status' ? (rowData.adminStatus ? 'True' : 'False') :
+                                                            header === 'Ber Period' ? rowData.berPeriod :
+                                                                header === 'ch1Frequency' ? rowData.ch1Frequency :
+                                                                    header === 'Netify LoopbackType' ? rowData.netifyLoopbackType :
+                                                                        header === 'Modulation Format' ? rowData.modulationFormat :
+                                                                            header === 'OutputPower' ? rowData.outputPower :
+                                                                                header === 'Prbs Type' ? rowData.prbsType :
+                                                                                    header === 'Pulse Shaping' ? (rowData.pulseShaping ? 'True' : 'False') :
+                                                                                        header === 'TxDisable' ? (rowData.txDisable ? 'True' : 'False') :
+                                                                                            header === 'TxLaser Frequency' ? rowData.txLaserFrequency :
+                                                                                                header === 'Hostif 1 loopback-type' ? rowData.hostIf[0]?.state['loopback-type'] :
+                                                                                                    header === 'Hostif 1 signal-rate' ? rowData.hostIf[0]?.state['signal-rate'] :
+                                                                                                        header === 'Hostif 1 Fec-type' ? rowData.hostIf[0]?.state['fec-type'] :
+                                                                                                            header === 'Hostif 2 loopback-type' ? rowData.hostIf[1]?.state['loopback-type'] :
+                                                                                                                header === 'Hostif 2 signal-rate' ? rowData.hostIf[1]?.state['signal-rate'] :
+                                                                                                                    header === 'Hostif 2 Fec-type' ? rowData.hostIf[1]?.state['fec-type'] :
+                                                                                                                        header === 'Location' ? rowData.location :
+                                                                                                                            header === 'Vendor Name' ? rowData.vendorName :
+                                                                                                                                header === 'Vendor Part #' ? rowData.vendorPartNumber :
+                                                                                                                                    header === 'Vendor Serial #' ? rowData.vendorSerialNumber :
+                                                                                                                                        header === 'Filmware Version' ? rowData.filmwareVersion :
+                                                                                                                                            header === 'oper Status' ? rowData.operStatus :
+                                                                                                                                                header === 'Temperature' ? rowData.temp :
+                                                                                                                                                    header === 'Power' ? rowData.power :
+                                                                                                                                                        header === 'No of Host Interfaces' ? rowData.numHostInterfaces :
+                                                                                                                                                            header === 'No of Network Interfaces' ? rowData.numNetworkInterfaces :
+                                                                                                                                                                rowData[header.toLowerCase()]}
+                                                </td>
                                             ))}
                                         </tr>
                                     ))}
                                 </tbody>
-
                             </Table>
 
                         </div>

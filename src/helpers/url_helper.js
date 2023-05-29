@@ -280,6 +280,8 @@ export const GET_INTERFACES_DATA = "http://localhost:8081/device/id";
 export const UPDATE_INTERFACES_DATA = `${ENVIRONMENT_URL}/device/interfaces/update`;
 export const GET_INTERFACE_DATA = `${ENVIRONMENT_URL}/device/interfaces`;
 
+
+
 // X-Connect Interfaces List
 export const GET_X_CONNECT_INTERFACES_DATA =
   "http://localhost:8081/operation/coordinates/deviceId";
@@ -306,3 +308,7 @@ export const GET_ALARMS_DATA = `${ENVIRONMENT_URL}/device/alarms`;
 
 //Dashboard
 export const GET_DASHBOARD_DATA = `${ENVIRONMENT_URL}/device/dashboard`;
+
+
+//Optical Monitor List
+export const GET_OPTICAL_MONITOR_DATA = `${ENVIRONMENT_URL}/device/optical-monitoring/info`;

@@ -172,8 +172,8 @@ const HomeComponents = (props) => {
                   <SimplePie
                     dataColors='["--vz-primary", "--vz-success"]'
                     value={[
-                      dashboardData?.transponderStatus?.true,
-                      dashboardData?.transponderStatus?.false,
+                      dashboardData?.transponderStatus?.true ? dashboardData?.transponderStatus?.true : 0,
+                      dashboardData?.transponderStatus?.false ? dashboardData?.transponderStatus?.false : 0,
                     ]}
                     label={["Ready", "Not Ready"]}
                   />
@@ -379,7 +379,7 @@ const HomeComponents = (props) => {
                     <i class="ri-fullscreen-fill fs-4"></i>
                   </div>
                 </CardHeader>
-                <CardBody>{/* <TopologyViewer /> */}</CardBody>
+                <CardBody><TopologyViewer /></CardBody>
                 <UncontrolledTooltip placement="bottom" target="topologyViewer">
                   Topology with device connection details{" "}
                 </UncontrolledTooltip>

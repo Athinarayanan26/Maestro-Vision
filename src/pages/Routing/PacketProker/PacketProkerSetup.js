@@ -49,7 +49,7 @@ import Devices from "../../DeviceList/Devices";
 import { getInterfaceData } from "../../../store/Interfaces/action";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import notfound from "../../../assets/images/modals/notfound.PNG";
 
 const initialNodes = [
@@ -138,12 +138,14 @@ InterfaceJson["openconfig-interfaces:interfaces"].interface.map(
 
 const DeviceManagentSetupFlow = (props) => {
   const deviceIpAddress = useParams().id;
+  const deviceName = useParams().osVersion;
   const connectingNodeId = useRef(null);
   const connectedNodeId = useRef(null);
   const selectingEdgeId = useRef(null);
   const draggedNodeId = useRef(null);
 
   const dispatch = useDispatch();
+  const history = useNavigate();
 
   const dbNodes = [
     {
@@ -1205,22 +1207,26 @@ const DeviceManagentSetupFlow = (props) => {
 
   const postFn = () => {
     console.log("Inside POST fn");
-    (interfaceDataSet.interfaceList || []).map((interfaces, index) => {
-      console.log(interfaces);
-      interfaces["id"] = `E${index}`;
-      interfaces.type = "customInterfaceNode";
-      interfaces.position = { x: 50, y: index * 100 + 75 };
-      interfaces.data = {
-        label: interfaces.name,
-        size: interfaces.port_speed,
-        operationStatus: interfaces.operation_status,
-        deviceId: deviceIpAddress,
-      };
-      interfaces.selectable = true;
-      const temp = initNodes;
-      temp.push(interfaces);
-      setNodes(temp);
-    });
+    if (deviceName == "sonic") {
+      (interfaceDataSet.interfaceList || []).map((interfaces, index) => {
+        console.log(interfaces);
+        interfaces["id"] = `E${index}`;
+        interfaces.type = "customInterfaceNode";
+        interfaces.position = { x: 50, y: index * 100 + 75 };
+        interfaces.data = {
+          label: interfaces.name,
+          size: interfaces.port_speed,
+          operationStatus: interfaces.operation_status,
+          deviceId: deviceIpAddress,
+        };
+        interfaces.selectable = true;
+        const temp = initNodes;
+        temp.push(interfaces);
+        setNodes(temp);
+      });
+    } else {
+      setNodes([]);
+    }
   };
 
   const [initNodes, setInitNodes] = useState([]);
@@ -1354,6 +1360,7 @@ const DeviceManagentSetupFlow = (props) => {
                   <button
                     className="btn btn-warning"
                     onClick={() => {
+                      history("/inventory");
                       setShowDeviceSelection(true);
                       setInitNodes([]);
                     }}
