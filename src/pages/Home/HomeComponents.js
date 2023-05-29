@@ -172,8 +172,8 @@ const HomeComponents = (props) => {
                   <SimplePie
                     dataColors='["--vz-primary", "--vz-success"]'
                     value={[
-                      dashboardData?.transponderStatus?.true,
-                      dashboardData?.transponderStatus?.false,
+                      dashboardData?.transponderStatus?.true ? dashboardData?.transponderStatus?.true : 0,
+                      dashboardData?.transponderStatus?.false ? dashboardData?.transponderStatus?.false : 0,
                     ]}
                     label={["Ready", "Not Ready"]}
                   />
