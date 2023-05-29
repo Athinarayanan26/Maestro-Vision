@@ -22,7 +22,7 @@ const Basic = ({ dataColors, value, label }) => {
     plotOptions: {
       bar: {
         distributed: true,
-        horizontal: !0,
+        // horizontal: !0,
       },
     },
     dataLabels: {
