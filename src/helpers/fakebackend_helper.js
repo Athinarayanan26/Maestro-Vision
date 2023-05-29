@@ -458,13 +458,17 @@ export const deleteRuleData = (mid, rid) =>
   api.delete(url.DELETE_RULE_DATA + "/" + mid + "/rules/" + rid);
 // Portchannel
 export const getPortchannelData = () => api.get(url.GET_PORTCHANNEL_DATA);
-export const setPortchannelData = (portid,portdata) => api.create(url.SET_PORTCHANNEL_DATA + "/" + portid, portdata);
-export const putPortchannelData = (portdata) => api.put(url.UPDATE_PORTCHANNEL_DATA, portdata);
-export const deletePortchannelData = (portid) => api.delete(url.DELETE_PORTCHANNEL + "/" + portid);
+export const setPortchannelData = (portid, portdata) =>
+  api.create(url.SET_PORTCHANNEL_DATA + "/" + portid, portdata);
+export const putPortchannelData = (portdata) =>
+  api.put(url.UPDATE_PORTCHANNEL_DATA, portdata);
+export const deletePortchannelData = (portid) =>
+  api.delete(url.DELETE_PORTCHANNEL + "/" + portid);
 
-
-export const deletePortchannelallmembers = (pid) => api.delete(url.DELETE_PORTCHANNEL_ALL_MEMBERS + "/" + pid +"/" + "all");
-export const deletePortchannelParticularMembersData = (pid, ports) => api.delete(url.DELETE_PORTCHANNEL_ALL_MEMBERS + "/" + pid + "/" + "ports");
+export const deletePortchannelallmembers = (pid) =>
+  api.delete(url.DELETE_PORTCHANNEL_ALL_MEMBERS + "/" + pid + "/" + "all");
+export const deletePortchannelParticularMembersData = (pid, ports) =>
+  api.delete(url.DELETE_PORTCHANNEL_ALL_MEMBERS + "/" + pid + "/" + "ports");
 
 // Interface counter
 // // Portchannel
@@ -496,6 +500,11 @@ export const deleteDevicesData = (deviceIds) => {
     },
   });
 };
+export const getDeviceProcessInfo = (deviceid, filterby) =>
+  api.create(url.GET_DEVICE_INFO_FILTER, {
+    deviceId: deviceid,
+    filterBy: filterby,
+  });
 
 // Interfaces List
 export const getInterfacesData = (deviceId) =>
@@ -532,9 +541,10 @@ export const putUserData = (userdata) => api.put(url.PUT_USER_DATA, userdata);
 export const deleteUserById = (userId) =>
   api.delete(url.GET_USER_DATA + "/" + userId);
 export const adduserData = (data) => api.create(url.SET_USER_DATA, data);
-export const changePassword = (userdata) => api.put(url.CHANGE_PASSWORD, userdata);
+export const changePassword = (userdata) =>
+  api.put(url.CHANGE_PASSWORD, userdata);
 
-// Alarms 
+// Alarms
 export const getAlarmsData = () => api.get(url.GET_ALARMS_DATA);
 
 // Dashboard

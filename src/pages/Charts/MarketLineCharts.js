@@ -7,7 +7,7 @@ const MarketplaceChart = ({ data, dataColors }) => {
 
   var options = {
     chart: {
-      height: 350,
+      height: 360,
       type: "line",
       zoom: {
         enabled: false,
@@ -28,7 +28,14 @@ const MarketplaceChart = ({ data, dataColors }) => {
     },
     colors: MarketplaceChartColors,
     xaxis: {
-      categories: ["1", "2", "3", "4", "5", "6", "7", "8", "9"],
+      // title: {
+      //   text: "Time",
+      // },
+    },
+    yaxis: {
+      title: {
+        text: "Thermal Temperature",
+      },
     },
   };
   return (

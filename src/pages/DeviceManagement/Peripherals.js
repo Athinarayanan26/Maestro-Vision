@@ -1,8 +1,11 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
+import { useSelector, useDispatch } from "react-redux";
 import { SplineAreaChart } from "../Charts/AreaCharts";
 import { BasicLineCharts } from "../Charts/LineCharts";
 import { LineColumnArea } from "../Charts/MixedCharts";
 import { MarketplaceChart } from "../Charts/MarketLineCharts";
+import { getDeviceProcessInfoAction } from "../../store/DevicesList/action";
+
 import {
   Button,
   Card,
@@ -13,7 +16,100 @@ import {
   Row,
   Table,
 } from "reactstrap";
+
 const Peripherals = (props) => {
+  const dispatch = useDispatch();
+
+  const deviceprocessdata = useSelector(
+    (state) => state.DevicesListData.deviceprocessdata
+  );
+
+  console.log(deviceprocessdata);
+  const MINUTE_MS = 30000;
+  var count = 0;
+  useEffect(() => {
+    setInterval(() => {
+      dispatch(getDeviceProcessInfoAction("10.101.102.222", 1));
+    }, MINUTE_MS);
+  }, [dispatch]);
+
+  const thermalLivedata = [];
+  const thermalLivedesc = [];
+  var temarr = [];
+  if (deviceprocessdata != undefined) {
+    Object.values(deviceprocessdata).map((value, index) => {
+      thermalLivedata.push({
+        name: "warning",
+        data: value["thermalSensorList"][0]["thermal"]["state"]["thresholds"][
+          "warning"
+        ].toString(),
+      });
+      thermalLivedata.push({
+        name: "error",
+        data: value["thermalSensorList"][0]["thermal"]["state"]["thresholds"][
+          "error"
+        ].toString(),
+      });
+      thermalLivedata.push({
+        name: "shutdown",
+        data: value["thermalSensorList"][0]["thermal"]["state"]["thresholds"][
+          "shutdown"
+        ].toString(),
+      });
+
+      Object.values(value["thermalSensorList"]).map((values, index) => {
+        thermalLivedata.push({
+          name: values["state"]["description"],
+          data: values["thermal"]["state"]["temperature"].toString(),
+        });
+      });
+    });
+  }
+  // Thermal output
+  var output = [];
+  if (thermalLivedata != undefined) {
+    thermalLivedata.forEach(function (item) {
+      var existing = output.filter(function (v, i) {
+        return v.name == item.name;
+      });
+      if (existing.length) {
+        var existingIndex = output.indexOf(existing[0]);
+        output[existingIndex].data = output[existingIndex].data.concat(
+          item.data
+        );
+      } else {
+        if (typeof item.data == "string") item.data = [item.data];
+        output.push(item);
+      }
+    });
+    console.log(output);
+  }
+
+  console.log(thermalLivedata);
+
+  // if (thermalLivedesc != undefined) {
+  //   Object.keys(thermalLivedesc).map((keys) => {
+  //     console.log(thermalLivedesc[keys]["name"]);
+  //   });
+  // }
+
+  // Thermal Usage
+  const allMarketplaceData = [
+    {
+      name: "Artwork",
+      data: [10, 41, 35, 51, 49, 62, 69, 91, 148],
+    },
+    {
+      name: "Auction",
+      data: [40, 120, 83, 45, 31, 74, 35, 34, 78],
+    },
+    {
+      name: "Creators",
+      data: [95, 35, 20, 130, 64, 22, 43, 45, 31],
+    },
+  ];
+
+  // CPU Usage
   const cpu_usage = [
     {
       name: "CPU Usange",
@@ -112,22 +208,6 @@ const Peripherals = (props) => {
       piutype: "UNKNOWN",
       cfp2presence: "UNPLUGGED",
       status: "UNPLUGGED",
-    },
-  ];
-
-  // Thermal Usage
-  const allMarketplaceData = [
-    {
-      name: "Artwork",
-      data: [10, 41, 35, 51, 49, 62, 69, 91, 148],
-    },
-    {
-      name: "Auction",
-      data: [40, 120, 83, 45, 31, 74, 35, 34, 78],
-    },
-    {
-      name: "Creators",
-      data: [95, 35, 20, 130, 64, 22, 43, 45, 31],
     },
   ];
 
@@ -344,6 +424,7 @@ const Peripherals = (props) => {
                 <h4 className="card-title mb-0">Transceiver</h4>
               </CardHeader>
               <CardBody>
+                testing
                 <div className="table-responsive">
                   <Table className="table-striped table-nowrap align-middle mb-0">
                     <thead>
@@ -799,7 +880,7 @@ const Peripherals = (props) => {
                         dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
                       /> */}
                   <MarketplaceChart
-                    data={allMarketplaceData}
+                    data={output}
                     dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
                   />
                 </div>

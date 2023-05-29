@@ -1,6 +1,5 @@
 const ENVIRONMENT_URL = "http://localhost:8081";
 
-
 //REGISTER
 export const POST_FAKE_REGISTER = "/api/auth/signup";
 
@@ -57,7 +56,7 @@ export const DELETE_CUSTOMER = "/apps/customer";
 export const GET_SELLERS = "/sellers";
 
 // Project list
-export const GET_PROJECT_LIST = "/project/list";   
+export const GET_PROJECT_LIST = "/project/list";
 
 // Task
 export const GET_TASK_LIST = "/apps/task";
@@ -113,7 +112,8 @@ export const GET_MONTHLY_DATA = "/monthly-data";
 // Audiences Metrics
 export const GET_ALLAUDIENCESMETRICS_DATA = "/allAudiencesMetrics-data";
 export const GET_MONTHLYAUDIENCESMETRICS_DATA = "/monthlyAudiencesMetrics-data";
-export const GET_HALFYEARLYAUDIENCESMETRICS_DATA = "/halfyearlyAudiencesMetrics-data";
+export const GET_HALFYEARLYAUDIENCESMETRICS_DATA =
+  "/halfyearlyAudiencesMetrics-data";
 export const GET_YEARLYAUDIENCESMETRICS_DATA = "/yearlyAudiencesMetrics-data";
 
 // Users by Device
@@ -236,8 +236,10 @@ export const GET_MAP_CONFIG_DATA = "http://127.0.0.1:8081/map";
 export const SET_MAP_CONFIG_DATA = "http://127.0.0.1:8081/map";
 
 // Packet Broker Interfaces List
-export const GET_PACKET_BROKER_INTERFACES_DATA = "http://localhost:8081/packet-broker/coordinates/deviceId"
-export const SET_PACKET_BROKER_INTERFACES_DATA = "http://localhost:8081/packet-broker/coordinates";
+export const GET_PACKET_BROKER_INTERFACES_DATA =
+  "http://localhost:8081/packet-broker/coordinates/deviceId";
+export const SET_PACKET_BROKER_INTERFACES_DATA =
+  "http://localhost:8081/packet-broker/coordinates";
 
 // Map
 export const GET_MAP_DATA = "http://172.26.1.227:8090/maps";
@@ -255,7 +257,8 @@ export const SET_PORTCHANNEL_DATA = "http://172.26.1.227:8090/channelgroup";
 export const UPDATE_PORTCHANNEL_DATA = "http://172.26.1.227:8090/channelgroup";
 export const DELETE_PORTCHANNEL = "http://172.26.1.227:8090/channelgroup";
 
-export const DELETE_PORTCHANNEL_ALL_MEMBERS =  "http://172.26.1.227:8090/channelgroup";
+export const DELETE_PORTCHANNEL_ALL_MEMBERS =
+  "http://172.26.1.227:8090/channelgroup";
 export const DELETE_PORTCHANNEL_PARTICULAR_MEMBERS = "http://172.26.1.227:8090";
 
 // Interface counter
@@ -268,28 +271,32 @@ export const GET_EDGES_DATA = "http://localhost:8081/device/links";
 //export const GET_DPBSTAT = "http://172.26.1.129:8090/dpbstat";
 
 // Devices List
-export const GET_DEVICES_DATA = "http://localhost:8081/device"
-export const DELETE_DEVICES_DATA = "http://localhost:8081/device"
+export const GET_DEVICES_DATA = "http://localhost:8081/device";
+export const DELETE_DEVICES_DATA = "http://localhost:8081/device";
+export const GET_DEVICE_INFO_FILTER =
+  "http://localhost:8081/device/process/info";
 // Interfaces List
-export const GET_INTERFACES_DATA = "http://localhost:8081/device/id"
+export const GET_INTERFACES_DATA = "http://localhost:8081/device/id";
 export const UPDATE_INTERFACES_DATA = `${ENVIRONMENT_URL}/device/interfaces/update`;
 export const GET_INTERFACE_DATA = `${ENVIRONMENT_URL}/device/interfaces`;
 
-
 // X-Connect Interfaces List
-export const GET_X_CONNECT_INTERFACES_DATA = "http://localhost:8081/operation/coordinates/deviceId"
-export const SET_X_CONNECT_INTERFACES_DATA = "http://localhost:8081/operation/coordinates";
+export const GET_X_CONNECT_INTERFACES_DATA =
+  "http://localhost:8081/operation/coordinates/deviceId";
+export const SET_X_CONNECT_INTERFACES_DATA =
+  "http://localhost:8081/operation/coordinates";
 // X-Connect X-Connect List
-export const GET_X_CONNECT_DATA = "http://localhost:8081/operation/xconnect/deviceId"
+export const GET_X_CONNECT_DATA =
+  "http://localhost:8081/operation/xconnect/deviceId";
 export const SET_X_CONNECT_DATA = "http://localhost:8081/operation/xconnect";
-export const DELETE_X_CONNECT_DATA = "http://localhost:8081/operation/xconnect"
+export const DELETE_X_CONNECT_DATA = "http://localhost:8081/operation/xconnect";
 
-// User 
+// User
 export const GET_USER_DATA = "/user";
 export const GET_USER_DATA_BY_ID = "/user";
 export const SET_USER_DATA = "/api/auth/signup"; // localhost:8081/api/auth/signup
 export const PUT_USER_DATA = "/user";
-export const DELETE_USER_DATA = "/user"
+export const DELETE_USER_DATA = "/user";
 export const ADD_USER_DATA = "/api/auth/signup";
 export const CHANGE_PASSWORD = "/user";
 

@@ -4,7 +4,10 @@ import {
   GET_DEVICES_DATA,
   DELETE_DEVICES_DATA_SUCCESS,
   DELETE_DEVICES_DATA_FAIL,
-  DELETE_DEVICES_DATA
+  DELETE_DEVICES_DATA,
+  GET_DEVICE_PROCESS_INFO_SUCCESS,
+  GET_DEVICE_PROCESS_INFO_FAIL,
+  GET_DEVICE_PROCESS_INFO,
 } from "./actionTypes";
 
 // GET
@@ -26,7 +29,6 @@ export const getDevicesData = () => {
   };
 };
 
-
 // DELETE
 
 // DEVICES LIST
@@ -43,6 +45,25 @@ export const deleteDevicesDataFail = (error) => ({
 export const deleteDevicesData = (deviceIds) => {
   return {
     type: DELETE_DEVICES_DATA,
-    payload: deviceIds
+    payload: deviceIds,
+  };
+};
+
+// Get Device Process Info
+
+export const getDeviceProcessInfoSuccess = (data) => ({
+  type: GET_DEVICE_PROCESS_INFO_SUCCESS,
+  payload: data,
+});
+
+export const getDeviceProcessInfoFail = (error) => ({
+  type: GET_DEVICE_PROCESS_INFO_FAIL,
+  payload: error,
+});
+
+export const getDeviceProcessInfoAction = (deviceid, filterby) => {
+  return {
+    type: GET_DEVICE_PROCESS_INFO,
+    payload: { deviceid, filterby },
   };
 };
