@@ -6,6 +6,7 @@ import { LineColumnArea } from "../Charts/MixedCharts";
 import { MarketplaceChart } from "../Charts/MarketLineCharts";
 import { getDeviceProcessInfoAction } from "../../store/DevicesList/action";
 import { useParams } from "react-router-dom";
+import FilterJSON from "../../common/FilterJSON";
 
 import {
   Button,
@@ -28,34 +29,12 @@ const Peripherals = (props) => {
 
   const MINUTE_MS = 30000;
   useEffect(() => {
-    getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour));
     setInterval(() => {
       dispatch(
         getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour))
       );
     }, MINUTE_MS);
   }, [dispatch]);
-
-  const filterJSONLivedata = (inputval) => {
-    var output = [];
-    if (inputval != undefined) {
-      inputval.forEach(function (item) {
-        var existing = output.filter(function (v, i) {
-          return v.name == item.name;
-        });
-        if (existing.length) {
-          var existingIndex = output.indexOf(existing[0]);
-          output[existingIndex].data = output[existingIndex].data.concat(
-            item.data
-          );
-        } else {
-          if (typeof item.data == "string") item.data = [item.data];
-          output.push(item);
-        }
-      });
-    }
-    return output;
-  };
 
   const thermalLivedata = [];
   const cpuLivedata = [];
@@ -99,8 +78,8 @@ const Peripherals = (props) => {
     });
   }
 
-  const thermalLiveStream = filterJSONLivedata(thermalLivedata);
-  const cpuLiveStream = filterJSONLivedata(cpuLivedata);
+  const thermalLiveStream = FilterJSON(thermalLivedata);
+  const cpuLiveStream = FilterJSON(cpuLivedata);
 
   console.log(cpuLiveStream);
 
