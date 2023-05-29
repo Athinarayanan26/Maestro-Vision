@@ -49,7 +49,10 @@ const DeviceComponents = (props) => {
             <Col lg={8} className="fs-3 d-flex align-items-center gap-2"> 
             
               <span> <b>Device ID :</b>   {deviceId}</span>
-              <span className="text-primary" onClick={() => history("/inventory")}> <i class="ri-arrow-left-circle-line fs-1" ></i></span>
+              <span className="text-primary" onClick={() => history("/inventory")} id="backButton"> <i class="ri-arrow-left-circle-line fs-1" ></i></span>
+              <UncontrolledTooltip placement="bottom" target="backButton">
+                  Back to Devices{" "}
+                </UncontrolledTooltip>
             </Col>
           </Col>
           <hr />
