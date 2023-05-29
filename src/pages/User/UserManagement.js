@@ -256,8 +256,8 @@ const UserManagement = (props) => {
             <div className="flex-grow-1">
               <h4 className="fs-18 mb-1">
                 Total Users ({usersDataList?.length}){" "}
-                <Badge color="success" id="reachabledevice">
-                  {admins?.length} <i class="ri-user-2-line"></i>
+                <Badge color="warning" id="reachabledevice">
+                <span>Admin</span> {" : "} {admins?.length} 
                 </Badge>
                 <UncontrolledTooltip
                   placement="bottom"
@@ -266,8 +266,8 @@ const UserManagement = (props) => {
                   Admin
                 </UncontrolledTooltip>
                 &nbsp;
-                <Badge color="danger" id="unreachabledevices">
-                {users?.length} <i class="ri-user-3-line"></i>
+                <Badge color="primary" id="unreachabledevices">
+                <span>User</span> {" : "} {users?.length}
                 </Badge>
                 <UncontrolledTooltip
                   placement="bottom"
