@@ -30,6 +30,7 @@ const Peripherals = (props) => {
   const MINUTE_MS = 30000;
   useEffect(() => {
     setInterval(() => {
+      console.log("connecting ...");
       dispatch(
         getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour))
       );
@@ -38,6 +39,8 @@ const Peripherals = (props) => {
 
   const thermalLivedata = [];
   const cpuLivedata = [];
+  const memoryLivedata = [];
+  const fanLivedata = [];
   if (deviceprocessdata != undefined) {
     Object.values(deviceprocessdata).map((value, index) => {
       thermalLivedata.push({
@@ -67,7 +70,6 @@ const Peripherals = (props) => {
       });
       // CPU Info
       Object.keys(value["cpuInfo"]).map((cpuvalue, index) => {
-        //console.log(cpuvalue);
         if (cpuvalue == "used") {
           cpuLivedata.push({
             name: cpuvalue,
@@ -75,11 +77,28 @@ const Peripherals = (props) => {
           });
         }
       });
+      // Memory Info
+      Object.keys(value["memoryInfo"]).map((memoryvalue, index) => {
+        memoryLivedata.push({
+          name: memoryvalue,
+          data: value["memoryInfo"][memoryvalue],
+        });
+      });
+      // FAN Info
+      Object.values(value["fanList"]).map((fanvalue, index) => {
+        console.log(fanvalue);
+        fanLivedata.push({
+          name: fanvalue["state"]["description"],
+          data: fanvalue["fan"]["state"]["percentage"].toString(),
+        });
+      });
     });
   }
 
   const thermalLiveStream = FilterJSON(thermalLivedata);
   const cpuLiveStream = FilterJSON(cpuLivedata);
+  const memoryLiveStream = FilterJSON(memoryLivedata);
+  const fanLiveStream = FilterJSON(fanLivedata);
 
   console.log(cpuLiveStream);
 
@@ -104,7 +123,8 @@ const Peripherals = (props) => {
 
   const selectStreamTime = (event) => {
     setStreamHour(event.target.value);
-    console.log(event.target.value);
+    console.log(streamHour);
+    dispatch(getDeviceProcessInfoAction(deviceIpAddress, streamHour));
   };
 
   // Thermal Usage
@@ -295,71 +315,6 @@ const Peripherals = (props) => {
           <Col lg={6}>
             <Card>
               <CardHeader>
-                <h4 className="card-title mb-0">System Information</h4>
-              </CardHeader>
-              <CardBody>
-                <Table className="align-middle table-nowrap mb-0">
-                  <tbody>
-                    <tr>
-                      <td>MAC</td>
-                      <td>e0:01:a6:aa:c6:94</td>
-                    </tr>
-                    <tr>
-                      <td>Mac Range</td>
-                      <td>131</td>
-                    </tr>
-                    <tr>
-                      <td>Manufacture Date</td>
-                      <td>07/28/2022 08:51:41</td>
-                    </tr>
-                    <tr>
-                      <td>Manufacturer</td>
-                      <td>Accton</td>
-                    </tr>
-                    <tr>
-                      <td>Onie Version</td>
-                      <td>2020.11.00.06</td>
-                    </tr>
-                    <tr>
-                      <td>Part Number</td>
-                      <td>FP3ZZ7624004A</td>
-                    </tr>
-                    <tr>
-                      <td>Platform Name</td>
-                      <td>x86_64-accton_as7716_24xc-r0</td>
-                    </tr>
-                    <tr>
-                      <td>Product Name</td>
-                      <td>7716-24SC-O-AC-F</td>
-                    </tr>
-                    <tr>
-                      <td>Serial Number</td>
-                      <td>771624SC2226044</td>
-                    </tr>
-                    <tr>
-                      <td>vendor</td>
-                      <td>Edgecore</td>
-                    </tr>
-                    <tr>
-                      <td>Country Code</td>
-                      <td>TW</td>
-                    </tr>
-                    <tr>
-                      <td>Diag Version</td>
-                      <td>0.0.0.23</td>
-                    </tr>
-                    <tr>
-                      <td>Label Revision</td>
-                      <td>R01D</td>
-                    </tr>
-                  </tbody>
-                </Table>
-              </CardBody>
-            </Card>
-          </Col>
-          <Col lg={6}>
-            <Card>
-              <CardHeader>
                 <h4 className="card-title mb-0">PSU Information</h4>
               </CardHeader>
               <CardBody>
@@ -432,7 +387,7 @@ const Peripherals = (props) => {
               </CardBody>
             </Card>
           </Col>
-          <Col lg={12}>
+          <Col lg={6}>
             <Card>
               <CardHeader>
                 <h4 className="card-title mb-0">Transceiver</h4>
@@ -764,13 +719,17 @@ const Peripherals = (props) => {
       </Container>
       <Container fluid>
         <Row>
-          <Col lg={12} className="align-self-end  text-right">
+          <Col
+            lg={12}
+            className="align-self-end  text-right"
+            style={{ textAlign: "right !important" }}
+          >
             <div
               class="btn-group text-right float-right"
               role="group"
               aria-label="Basic radio toggle button group"
               onChange={selectStreamTime}
-              style={{ textAlign: "right" }}
+              style={{ textAlign: "right !important" }}
             >
               <input
                 type="radio"
@@ -779,7 +738,6 @@ const Peripherals = (props) => {
                 id="btnradio_1"
                 value="1"
                 checked={streamHour === "1"}
-                defaultChecked
               />
               <label class="btn btn-sm btn-outline-success" for="btnradio_1">
                 1Hr
@@ -852,9 +810,9 @@ const Peripherals = (props) => {
                 <h4 className="card-title mb-0">CPU Usage</h4>
               </CardHeader>
               <CardBody>
-                <SplineAreaChart
+                <MarketplaceChart
                   data={cpuLiveStream}
-                  dataColors='["--vz-primary", "--vz-success"]'
+                  dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
                 />
               </CardBody>
             </Card>
@@ -865,9 +823,9 @@ const Peripherals = (props) => {
                 <h4 className="card-title mb-0">Memory Usage</h4>
               </CardHeader>
               <CardBody>
-                <SplineAreaChart
-                  data={memory_usage}
-                  dataColors='["--vz-primary", "--vz-success"]'
+                <MarketplaceChart
+                  data={memoryLiveStream}
+                  dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
                 />
               </CardBody>
             </Card>
@@ -878,9 +836,9 @@ const Peripherals = (props) => {
                 <h4 className="card-title mb-0">FAN Usage</h4>
               </CardHeader>
               <CardBody>
-                <SplineAreaChart
-                  data={fan_usage}
-                  dataColors='["--vz-primary", "--vz-success"]'
+                <MarketplaceChart
+                  data={fanLiveStream}
+                  dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
                 />
               </CardBody>
             </Card>

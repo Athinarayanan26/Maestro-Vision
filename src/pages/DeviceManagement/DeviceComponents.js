@@ -24,6 +24,7 @@ import XConnectSetup from "../Layer/XConnect/XConnectSetup";
 import PacketProkerSetup from "../Routing/PacketProker";
 import Interface from "../Routing/Interface";
 import OpticalMonitoring from "./opticalMonitoring";
+import TrafficStats from "./TrafficStats";
 import { useParams } from "react-router-dom";
 
 const DeviceComponents = (props) => {
@@ -133,6 +134,19 @@ const DeviceComponents = (props) => {
                     <NavLink
                       style={{ cursor: "pointer" }}
                       className={classnames({
+                        active: arrowNavTab === "7",
+                      })}
+                      onClick={() => {
+                        arrowNavToggle("7");
+                      }}
+                    >
+                      Traffic Stats
+                    </NavLink>
+                  </NavItem>
+                  <NavItem>
+                    <NavLink
+                      style={{ cursor: "pointer" }}
+                      className={classnames({
                         active: arrowNavTab === "5",
                       })}
                       onClick={() => {
@@ -174,6 +188,14 @@ const DeviceComponents = (props) => {
                     {/* <DevicePacketBroker /> */}
                     {arrowNavTab == 5 ? (
                       <PacketProkerSetup deviceId={deviceId} />
+                    ) : (
+                      ""
+                    )}
+                  </TabPane>
+                  <TabPane tabId="7" id="arrow-contact">
+                    {/* <DevicePacketBroker /> */}
+                    {arrowNavTab == 7 ? (
+                      <TrafficStats deviceId={deviceId} />
                     ) : (
                       ""
                     )}

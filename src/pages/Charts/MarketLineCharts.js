@@ -1,5 +1,6 @@
 import React from "react";
 import ReactApexChart from "react-apexcharts";
+import moment from "moment";
 
 import getChartColorsArray from "../../Components/Common/ChartsDynamicColor";
 const MarketplaceChart = ({ data, dataColors }) => {
@@ -27,11 +28,47 @@ const MarketplaceChart = ({ data, dataColors }) => {
       width: 3,
     },
     colors: MarketplaceChartColors,
-    xaxis: {},
+    xaxis: {
+      // categories: [],
+      // type: "datetime",
+      // //min: new Date("29 May 2023").getTime(),
+      // //max: new Date("29 May 2023").getTime(),
+      // tickAmount: 6,
+      // labels: {
+      //   format: "d.M",
+      //   datetimeFormatter: {
+      //     year: "yyyy",
+      //     month: "M 'yy",
+      //     day: "d.M",
+      //     hour: "HH:mm",
+      //   },
+      //   offsetY: -3,
+      //   //formatter: (value) => value.toUpperCase(),
+      //   style: {
+      //     fontSize: "10px",
+      //     colors: "#728D9B",
+      //   },
+      // },
+    },
+    // xaxis: {
+    //   type: "datetime",
+    //   tickAmount: 6,
+    //   min: new Date("29 May 2023").getTime(),
+    //   max: new Date("29 May 2023").getTime(),
+    //   labels: {
+    //     formatter: function (val) {
+    //       return moment(new Date(val)).format("DD MMM");
+    //     },
+    //   },
+    // },
+
     yaxis: {
       title: {
         text: "Thermal Temperature",
       },
+    },
+    noData: {
+      text: "Loading...",
     },
   };
   return (

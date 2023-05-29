@@ -68,16 +68,10 @@ const BasicAreaCharts = ({ dataColors }) => {
 
 const SplineAreaChart = ({ data, dataColors }) => {
   var areachartSplineColors = getChartColorsArray(dataColors);
-  const series = [
-    {
-      name: "series1",
-      data: [31, 40, 28, 51, 42, 68, 100],
-    },
-  ];
   var options = {
     chart: {
       height: 350,
-      type: "area",
+      type: "line",
       toolbar: {
         show: false,
       },
