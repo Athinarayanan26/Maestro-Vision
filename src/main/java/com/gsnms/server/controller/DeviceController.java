@@ -67,7 +67,7 @@ public class DeviceController {
         return deviceService.fetchAlarms();
     }
 
-    @PostMapping("/refresh")
+    @GetMapping("/refresh")
     public ResponseEntity<Object> refreshDevice() throws IOException {
         deviceService.syncDevices();
         return ResponseEntity.ok("Refreshed Successfully");
