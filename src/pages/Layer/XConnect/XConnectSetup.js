@@ -738,10 +738,7 @@ const DeviceManagentSetupFlow = (props) => {
   const onNodeDragStop = (event, node) => {
     setXyPosistion({ x: event.pageX, y: event.pageY });
     console.log(event, node);
-    if (
-      node?.position?.x > 400 &&
-      node?.position?.y === node?.position?.y
-    ) {
+    if (node?.position?.x > 400 && node?.position?.y === node?.position?.y) {
       console.log("Entering");
       setNodes(
         (nds) => {
@@ -752,16 +749,10 @@ const DeviceManagentSetupFlow = (props) => {
             ) {
               if (draggedNodeId.current.id.startsWith("E")) {
                 index = nds.findIndex((object) => {
-                  return (
-                    object.id ===
-                    draggedNodeId.current.id
-                  );
+                  return object.id === draggedNodeId.current.id;
                 });
-                // console.log("🚀 ~ file: XConnectSetup.js:760 ~ indexVal=nds.findIndex ~ indexVal:", index, nodes.length)
               }
               for (let i = index + 1; i < nodes?.length; i++) {
-                // console.log("🚀 ~ file: XConnectSetup.js:763 ~ returnnds.map ~ i:", i, nodes.length)
-                // console.log(nds[i], nds[index + 1]);
                 if (
                   draggedNodeId.current.id.startsWith("E") &&
                   nds[i].id != draggedNodeId.current.id &&
@@ -1159,6 +1150,48 @@ const DeviceManagentSetupFlow = (props) => {
     interfaceCoOrdinateDataSet,
     interfaceCoOrdinateDataSet.statusCode
   );
+
+  const xConnectConfigCreationStatus = useSelector(
+    (state) => state.XConnect_Reducer.addMapData
+  );
+  console.log("🚀 ~ file: XConnectSetup.js:1160 ~ DeviceManagentSetupFlow ~ xConnectConfigCreationStatus:", xConnectConfigCreationStatus)
+
+  useEffect(() => {
+    let key = "statusCode";
+    if (
+      Object.prototype.hasOwnProperty.call(xConnectConfigCreationStatus, key) &&
+      xConnectConfigCreationStatus.statusCode === 400
+    ) {
+      const sourceNode = nodes.find((node) => node.id == connectingNodeId.current)
+      if (
+        sourceNode?.id.startsWith("f") &&
+        sourceNode?.data?.mappedPorts?.from?.length > 0 &&
+        sourceNode?.data?.mappedPorts?.to?.length > 0
+      ) {
+        setEdges((edges) =>
+          edges.filter(
+            (edge) =>
+              edge.source != sourceNode?.id ||
+              edge.target != sourceNode?.id
+          )
+        );
+        const updatedEdges = edges.filter((edge) => {
+          return ![edge.source, edge.target].includes(
+            sourceNode?.id
+          );
+        });
+        let formData = {
+          deviceId: sourceNode?.data?.deviceId,
+          nodes: nodes,
+          links: updatedEdges,
+        };
+        dispatch(setInterfaceConfigData(formData));
+        setTimeout(() => {
+          dispatch(getInterfaceConfigData(sourceNode?.data?.deviceId));
+        }, 2000);
+      }
+    }
+  }, [xConnectConfigCreationStatus]);
 
   useEffect(() => {
     let key = "statusCode";

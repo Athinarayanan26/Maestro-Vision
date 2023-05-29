@@ -1,6 +1,6 @@
 import { takeEvery, put, call, all, fork } from "redux-saga/effects";
-import 'react-toastify/dist/ReactToastify.css';
-import { toast, ToastContainer } from 'react-toastify';
+import "react-toastify/dist/ReactToastify.css";
+import { toast, ToastContainer } from "react-toastify";
 
 // Login Redux States
 import {
@@ -28,7 +28,7 @@ import {
   setXConnectConfigFail,
   // X-Connect DELETE
   deleteXConnectConfigSuccess,
-  deleteXConnectConfigFail
+  deleteXConnectConfigFail,
 } from "./action";
 
 import {
@@ -36,7 +36,7 @@ import {
   setXConnectInterfaceData,
   getXConnectData,
   setXConnectData,
-  deleteXConnectData
+  deleteXConnectData,
 } from "../../helpers/fakebackend_helper";
 
 // Interface configuration
@@ -84,8 +84,10 @@ function* createXConnectData({ payload: data }) {
   console.log(data);
   try {
     const response = yield call(setXConnectData, data);
-    toast.success("Xconnect config update successfully");
     yield put(setXConnectConfigSuccess(response));
+    if (response.statusCode == 200)
+      toast.success("Xconnect config update successfully");
+    else toast.error("Xconnect config update failed");
   } catch (error) {
     yield put(setXConnectConfigFail(error));
     toast.error("Xconnect config update failed");
@@ -113,9 +115,7 @@ export function* watchDeleteXConnectData() {
   yield takeEvery(DELETE_X_CONNECT_CONFIG_DATA, removeXConnectData);
 }
 
-
 function* getXConnectSaga() {
-  
   // X-Connect Interfaces
   yield all([fork(watchSetInterfaceData)]);
   yield all([fork(watchFetchInterfaceData)]);
