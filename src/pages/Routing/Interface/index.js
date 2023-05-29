@@ -42,8 +42,8 @@ const Interface = (props) => {
 
   document.title = "PALC | Interface";
   const dispatch = useDispatch();
-const deviceIpAddress = useParams().id;
-const deviceVersion = useParams().osVersion;
+  const deviceIpAddress = useParams().id;
+  const deviceVersion = useParams().osVersion;
 
   //redux data
   const interfaceDataSet = useSelector(
@@ -92,7 +92,7 @@ const deviceVersion = useParams().osVersion;
   return (
     <React.Fragment>
       <ToastContainer />
-      <div className="page-content">
+      <div>
         {/* {showDeviceSelection ? (
           <Container fluid>
             <Row>
@@ -113,20 +113,20 @@ const deviceVersion = useParams().osVersion;
         )} */}
 
         {/* {!showDeviceSelection ? ( */}
-          <>
-            <Row className="mb-3 pb-1">
-              <Col xs={12}>
-                <div className="d-flex align-items-lg-center flex-lg-row flex-column">
-                  <div className="flex-grow-1">
-                    {/* <p className="text mb-0 fs-16">
+        <>
+          <Row className="mb-3 pb-1">
+            <Col xs={12}>
+              <div className="d-flex align-items-lg-center flex-lg-row flex-column">
+                <div className="flex-grow-1">
+                  {/* <p className="text mb-0 fs-16">
                 18 <i className="ri-arrow-up-line fs-20 text-success"></i>, 7
                 <i className="ri-arrow-down-line fs-20 text-danger"></i>
               </p> */}
-                  </div>
-                  <div className="mt-3 mt-lg-0">
-                    <form action="#">
-                      <Row className="g-3 mb-0 align-items-center">
-                        {/* <div className="col-sm-auto">
+                </div>
+                <div className="mt-3 mt-lg-0">
+                  <form action="#">
+                    <Row className="g-3 mb-0 align-items-center">
+                      {/* <div className="col-sm-auto">
                     <div className="input-group">
                       <Flatpickr
                         className="form-control border-0 dash-filter-picker shadow"
@@ -141,52 +141,52 @@ const deviceVersion = useParams().osVersion;
                       </div>
                     </div>
                   </div> */}
-                        <div className="col-auto"></div>
-                        <div className="col-auto">
-                          <Col className="col-sm">
-                            <div className="d-flex justify-content-sm-end">
-                              <div className="search-box ms-2">
-                                <input
-                                  type="text"
-                                  className="form-control search"
-                                  placeholder="Search Device id"
-                                  id="searchdevicelist"
-                                  onChange={() => {}}
-                                />
-                                <i className="ri-search-line search-icon"></i>
-                              </div>
+                      <div className="col-auto"></div>
+                      <div className="col-auto">
+                        <Col className="col-sm">
+                          <div className="d-flex justify-content-sm-end">
+                            <div className="search-box ms-2">
+                              <input
+                                type="text"
+                                className="form-control search"
+                                placeholder="Search Device id"
+                                id="searchdevicelist"
+                                onChange={() => { }}
+                              />
+                              <i className="ri-search-line search-icon"></i>
                             </div>
-                            <UncontrolledTooltip
-                              placement="bottom"
-                              target="searchdevicelist"
-                            >
-                              Give Device IP Address to search
-                            </UncontrolledTooltip>
-                          </Col>
-                        </div>
-                        <div className="col-auto">
-                          <button
-                            type="button"
-                            className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
-                            onClick={(deviceInfo)=> dispatch(getInterfaceData(deviceInfo.deviceId))}
-                            id="tooltipBottom"
-                          >
-                            <i className="ri-refresh-line"></i>
-                          </button>
+                          </div>
                           <UncontrolledTooltip
                             placement="bottom"
-                            target="tooltipBottom"
+                            target="searchdevicelist"
                           >
-                            Refresh
+                            Give Device IP Address to search
                           </UncontrolledTooltip>
-                        </div>
-                      </Row>
-                    </form>
-                  </div>
+                        </Col>
+                      </div>
+                      <div className="col-auto">
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
+                          onClick={(deviceInfo) => dispatch(getInterfaceData(deviceInfo.deviceId))}
+                          id="tooltipBottom"
+                        >
+                          <i className="ri-refresh-line"></i>
+                        </button>
+                        <UncontrolledTooltip
+                          placement="bottom"
+                          target="tooltipBottom"
+                        >
+                          Refresh
+                        </UncontrolledTooltip>
+                      </div>
+                    </Row>
+                  </form>
                 </div>
-              </Col>
-            </Row>
-            {/* <div className="d-flex justify-content-end px-5 ">
+              </div>
+            </Col>
+          </Row>
+          {/* <div className="d-flex justify-content-end px-5 ">
               <Button
                 variant="primary"
                 size="sm"
@@ -198,120 +198,127 @@ const deviceVersion = useParams().osVersion;
                 Choose Device
               </Button>
             </div> */}
-          </>
+        </>
         {/* ) : (
           ""
         )} */}
         {/* {interfaceDataSet?.interfaceList?.length > 0 && !showDeviceSelection ? ( */}
-          <>
-            {deviceVersion === "goldstone" && (
-              <>
-                {piuInterfaceData?.length !== 0 && (
-                  <div className="mb-5">
-                    <h1 style={{ paddingLeft: "15px" }}>
-                      <b>Transponder</b>
-                    </h1>
-                    {/* Other transponder content */}
-                  </div>
-                )}
-                <div
-                  className="d-flex flex-wrap gap-3 justify-content-around px-2"
-                  style={{ minWidth: "218px !important" }}
-                >
-                  {(piuInterfaceData || []).map((piu) => {
-                    return (
-                      <div
-                        key={piu?.name}
-                        className="border border-dark rounded-3 d-flex align-items-center p-2 interfaces-list"
-                        // style={{
-                        //   backgroundColor: '#ffffff',
-                        //   transition: 'background-color 0.3s ease',
-                        //   ':hover': {
-                        //     backgroundColor: 'red',
-                        //   }
-                        // }}
-                        onClick={() => {
-                          setGoldstoneModalProps(piu);
-                          setModalProps({ section: deviceVersion });
-                          setDeviceID(
-                            interfaceDataSet.interfaceList[0].deviceId
-                          );
-                          setShowModal(true);
-                        }}
-                      >
-                        <span className="ps-2">
-                          <b>
-                            <h5>{piu?.name}</h5>
-                          </b>
-                        </span>
-                        <div className="d-flex align-items-center flex-column justify-content-between">
-                          <img src={Transpond} width={90} height={50} />
-                        </div>
-                      </div>
-                    );
-                  })}
-                  <hr />
+        <>
+          {deviceVersion === "goldstone" && (
+            <>
+              {piuInterfaceData?.length !== 0 && (
+                <div className="mb-5">
+                  <h1 style={{ paddingLeft: "15px" }}>
+                    <b>Transponder</b>
+                  </h1>
+                  {/* Other transponder content */}
                 </div>
-              </>
-            )}
-            <div className="d-flex flex-wrap gap-3 justify-content-around px-2">
-              {(interfaceData || []).map((interfaces) => {
-                return (
-                  <div
-                    key={interfaces}
-                    className="border border-dark rounded-3 d-flex align-items-center p-2 interfaces-list"
-                    onClick={() => {
-                      dispatch(
-                        getInterfaceConfigDatas({
-                          deviceId: interfaces.deviceId,
-                          interfaceName: interfaces.name,
-                        })
-                      );
-                      setGoldstoneModalProps(interfaces);
-                      setModalProps({ section: deviceVersion });
-                      setShowModal(true);
-                    }}
-                  >
-                    <div>
-                      {interfaces?.operation_status?.toLowerCase() === "up" ? (
-                        <BsFillCaretUpSquareFill
-                          className="fs-2"
-                          style={{ color: "green" }}
-                        />
-                      ) : (
-                        <BsFillCaretUpSquareFill
-                          className="fs-2"
-                          style={{ color: "red" }}
-                        />
-                      )}
+              )}
+              <div
+                className="d-flex flex-wrap gap-3 justify-content-around px-2"
+                style={{ minWidth: "218px !important" }}
+              >
+                {(piuInterfaceData || []).map((piu) => {
+                  return (
+                    <div
+                      key={piu?.name}
+                      className="border border-dark rounded-3 d-flex align-items-center p-2 interfaces-list"
+                      // style={{
+                      //   backgroundColor: '#ffffff',
+                      //   transition: 'background-color 0.3s ease',
+                      //   ':hover': {
+                      //     backgroundColor: 'red',
+                      //   }
+                      // }}
+                      onClick={() => {
+                        setGoldstoneModalProps(piu);
+                        setModalProps({ section: deviceVersion });
+                        setDeviceID(
+                          interfaceDataSet.interfaceList[0].deviceId
+                        );
+                        setShowModal(true);
+                      }}
+                    >
+                      <span className="ps-2">
+                        <b>
+                          <h5>{piu?.name}</h5>
+                        </b>
+                      </span>
+                      <div className="d-flex align-items-center flex-column justify-content-between">
+                        <img src={Transpond} width={90} height={50} />
+                      </div>
                     </div>
-                    <span htmlFor="text" className="ps-2">
-                      {interfaces.name}
-                    </span>
-                    <div className="d-flex align-items-center flex-column justify-content-between">
-                      <BsCheckCircle />
-                      <img src={newtworkTap} width={90} height={50} />
-                    </div>
-                    <div className="d-flex flex-column align-items-center flex-wrap">
-                      <CgArrowLongRightL />
-                      {deviceVersion === "sonic"
-                        ? interfaces.port_speed.split("_")[1]
-                        : interfaces.port_speed}
-                    </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+                <hr />
+              </div>
+            </>
+          )}
+          {interfaceData && interfaceData.length !== 0 && (
+            <div className="mb-5">
+              <h1 style={{ paddingLeft: "15px" }}>
+                <b>Interface</b>
+              </h1>
             </div>
-            <Modals
-              showModal={showModal}
-              setShowModal={setShowModal}
-              modalProps={modalProps}
-              goldstonemodalProps={goldstonemodalProps}
-              deviceID={deviceID}
-              // configuringMap={configuringMap}
-              // configuringRule={configuringRule}
-            />
-          </>
+          )}
+          <div className="d-flex flex-wrap gap-3 justify-content-around px-2">
+            {(interfaceData || []).map((interfaces) => {
+              return (
+                <div
+                  key={interfaces}
+                  className="border border-dark rounded-3 d-flex align-items-center p-2 interfaces-list"
+                  onClick={() => {
+                    dispatch(
+                      getInterfaceConfigDatas({
+                        deviceId: interfaces.deviceId,
+                        interfaceName: interfaces.name,
+                      })
+                    );
+                    setGoldstoneModalProps(interfaces);
+                    setModalProps({ section: deviceVersion });
+                    setShowModal(true);
+                  }}
+                >
+                  <div>
+                    {interfaces?.operation_status?.toLowerCase() === "up" ? (
+                      <BsFillCaretUpSquareFill
+                        className="fs-2"
+                        style={{ color: "green" }}
+                      />
+                    ) : (
+                      <BsFillCaretUpSquareFill
+                        className="fs-2"
+                        style={{ color: "red" }}
+                      />
+                    )}
+                  </div>
+                  <span htmlFor="text" className="ps-2">
+                    {interfaces.name}
+                  </span>
+                  <div className="d-flex align-items-center flex-column justify-content-between">
+                    <BsCheckCircle />
+                    <img src={newtworkTap} width={90} height={50} />
+                  </div>
+                  <div className="d-flex flex-column align-items-center flex-wrap">
+                    <CgArrowLongRightL />
+                    {deviceVersion === "sonic"
+                      ? interfaces.port_speed.split("_")[1]
+                      : interfaces.port_speed}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <Modals
+            showModal={showModal}
+            setShowModal={setShowModal}
+            modalProps={modalProps}
+            goldstonemodalProps={goldstonemodalProps}
+            deviceID={deviceID}
+          // configuringMap={configuringMap}
+          // configuringRule={configuringRule}
+          />
+        </>
         {/* ) : (
           ""
         )} */}
