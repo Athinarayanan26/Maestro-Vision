@@ -93,4 +93,9 @@ public class DeviceController {
         return deviceService.getOpticalMonitoringInfo(deviceIfRequestDTO);
     }
 
+    @PostMapping("/interface/statistics")
+    public ResponseEntity<Object> getInterfaceStatistics(@RequestBody DeviceInterfaceDTO deviceInterfaceDTO) {
+        return deviceService.getInterfaceStatistics(deviceInterfaceDTO);
+    }
+
 }

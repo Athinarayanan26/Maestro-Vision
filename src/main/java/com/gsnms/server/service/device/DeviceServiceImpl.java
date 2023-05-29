@@ -5,11 +5,9 @@ import com.gsnms.server.entity.*;
 import com.gsnms.server.repository.*;
 import com.gsnms.server.service.common.CommonService;
 import com.gsnms.server.utils.AppUtils;
-import jtransc.Mem;
 import net.juniper.netconf.Device;
 import net.juniper.netconf.NetconfException;
 import net.juniper.netconf.XML;
-import org.jetbrains.annotations.NotNull;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.slf4j.Logger;
@@ -25,7 +23,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 import static com.gsnms.server.utils.CommonUtils.*;
@@ -53,6 +50,9 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Autowired
     private DeviceProcessInfoRepository deviceProcessInfoRepository;
+
+    @Autowired
+    private XconnectRepository xconnectRepository;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DeviceServiceImpl.class);
 
@@ -144,9 +144,9 @@ public class DeviceServiceImpl implements DeviceService {
         List<DeviceListResponseDTO> deviceListResponseDTOList = new ArrayList<>();
         Iterable<DevicesEntity> devicesEntityIterable = deviceRepository.findAll();
         devicesEntityIterable.forEach(devicesEntity -> {
-       //     if (!devicesEntity.getStatus().equals("Not Reachable")) {
-                deviceListResponseDTOList.add(new DeviceListResponseDTO(devicesEntity));
-       //     }
+            //     if (!devicesEntity.getStatus().equals("Not Reachable")) {
+            deviceListResponseDTOList.add(new DeviceListResponseDTO(devicesEntity));
+            //     }
         });
         return ResponseEntity.ok(deviceListResponseDTOList);
     }
@@ -442,7 +442,7 @@ public class DeviceServiceImpl implements DeviceService {
             piuList.addAll(piuResponseDTOList);
 
             Iterable<DeviceProcessEntity> deviceProcessEntityList = deviceProcessInfoRepository.findByDeviceId(devicesEntity.getDeviceId());
-            DeviceProcessEntity latestDeviceProcessRecord = ((Collection<DeviceProcessEntity>)deviceProcessEntityList).stream()
+            DeviceProcessEntity latestDeviceProcessRecord = ((Collection<DeviceProcessEntity>) deviceProcessEntityList).stream()
                     .max(Comparator.comparing(DeviceProcessEntity::getTimestamp))
                     .orElse(null);
             cpuInfoMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getCpuInfo().getUsed().isBlank() ? 0.0 : Double.valueOf(latestDeviceProcessRecord.getCpuInfo().getUsed()));
@@ -666,12 +666,37 @@ public class DeviceServiceImpl implements DeviceService {
 
         List<PIUResponseDTO> piuResponseDTOList = devicesEntity.getPiuResult() != null ? devicesEntity.getPiuResult() : new ArrayList<>();
         Iterable<DeviceProcessEntity> deviceProcessEntityList = deviceProcessInfoRepository.findByDeviceId(devicesEntity.getDeviceId());
-        DeviceProcessEntity latestDeviceProcessRecord = ((Collection<DeviceProcessEntity>)deviceProcessEntityList).stream()
+        DeviceProcessEntity latestDeviceProcessRecord = ((Collection<DeviceProcessEntity>) deviceProcessEntityList).stream()
                 .max(Comparator.comparing(DeviceProcessEntity::getTimestamp))
                 .orElse(null);
 
         List<TransponderResponseDTO> transponderResponseDTOList = latestDeviceProcessRecord.getTransponder() != null ? latestDeviceProcessRecord.getTransponder() : new ArrayList<>();
 
         return ResponseEntity.ok(new OpticalMonitoringResponseDTO(piuResponseDTOList, transponderResponseDTOList));
+    }
+
+    @Override
+    public ResponseEntity<Object> getInterfaceStatistics(DeviceInterfaceDTO deviceInterfaceDTO) {
+        DevicesEntity devicesEntity = deviceRepository.findByDeviceId(deviceInterfaceDTO.getDeviceId()).get();
+        Iterable<XConnectEntity> xConnectEntity = xconnectRepository.findByDeviceId(devicesEntity.getDeviceId());
+        Set<String> interfaceName = new HashSet<>();
+        xConnectEntity.forEach(xConnectEntity1 -> {
+            interfaceName.add(xConnectEntity1.getBackup1());
+            interfaceName.add(xConnectEntity1.getBackup2());
+            interfaceName.add(xConnectEntity1.getPort1());
+            interfaceName.add(xConnectEntity1.getPort2());
+        });
+        JSONObject interfaceResultObj;
+        List<InterfaceStatisticsDTO> interfaceStatisticsDTOS = new ArrayList<>();
+        if (devicesEntity.getInterfaceResult() != null) {
+            interfaceResultObj = new JSONObject(devicesEntity.getInterfaceResult());
+            JSONArray interfaceArray = interfaceResultObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").getJSONArray("interface");
+            for (int i = 0; i < interfaceArray.length(); i++) {
+                String name = interfaceArray.getJSONObject(i).get("name").toString();
+                Boolean isXconnect = interfaceName.contains(name);
+                interfaceStatisticsDTOS.add(new InterfaceStatisticsDTO(name, new CounterDTO(interfaceArray.getJSONObject(i).getJSONObject("state").getJSONObject("counters")), isXconnect));
+            }
+        }
+        return ResponseEntity.ok(interfaceStatisticsDTOS);
     }
 }
