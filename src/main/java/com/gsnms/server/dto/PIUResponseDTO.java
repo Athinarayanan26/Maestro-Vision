@@ -5,32 +5,72 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.json.JSONObject;
 
+import java.util.List;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 public class PIUResponseDTO {
-	
+
 	private String name;
 
 	private Boolean adminStatus;
 
-	private String berPeriod;
+	private String outputPower;
 
-	private String ch1Frequency;
+	private String txLaserFrequency;
 
-	private String netifyLoopbackType;
+	private String txFineTuneLaserFrequency;
+
+	private String lineRate;
 
 	private String modulationFormat;
 
-	private String outputPower;
+	private String differentialEncoding;
+
+	private String loopbackType;
 
 	private String prbsType;
+
+	private String ch1Frequency;
+
+	private String index;
+
+	private String txGridSpacing;
+
+	private String currentOutputPower;
+
+	private String currentPreFecBer;
+
+	private String netIfOperStatus;
+
+	private String operStatus;
+
+	private String minLaserFrequency;
+
+	private String maxLaserFrequency;
+
+	private List<String> laserGridSupport;
+
+	private String currentInputPower;
+
+	private String currentTxLaserFrequency;
+
+	private String currentChromaticDispersion;
+
+	private String currentDifferentialGroupDelay;
+
+	private String currentSnr;
+
+	private String rxLos;
+
+	private String unCorrectedBlockCount;
+
+	private String berPeriod;
 
 	private Boolean pulseShaping;
 
 	private Boolean txDisable;
-
-	private String txLaserFrequency;
 
 	private Object hostIf;
 
@@ -43,8 +83,6 @@ public class PIUResponseDTO {
 	private String vendorSerialNumber;
 
 	private String filmwareVersion;
-
-	private Boolean operStatus;
 
 	private String temp;
 
@@ -65,8 +103,7 @@ public class PIUResponseDTO {
 		this.vendorPartNumber = module.getJSONObject("state").getString("vendor-part-number");
 		this.vendorSerialNumber = module.getJSONObject("state").getString("vendor-serial-number");
 		this.filmwareVersion = module.getJSONObject("state").has("filmware-version") ? module.getJSONObject("state").get("filmware-version").toString() : null;
-		this.operStatus = module.getJSONObject("state").getString("oper-status").equalsIgnoreCase("ready") ? true
-				: false;
+		this.operStatus = module.getJSONObject("state").getString("oper-status");
 		this.temp = module.getJSONObject("state").get("temp").toString();
 		this.power = module.getJSONObject("state").get("power").toString();
 		this.numHostInterfaces = module.getJSONObject("state").get("num-host-interfaces").toString();
@@ -76,7 +113,7 @@ public class PIUResponseDTO {
 			JSONObject networkInterfaceStateObj = module.getJSONObject("network-interface").getJSONObject("state");
 			this.berPeriod = networkInterfaceStateObj.has("ber-period") ? networkInterfaceStateObj.get("ber-period").toString() : "";
 			this.ch1Frequency = networkInterfaceStateObj.has("ch1-freq") ? networkInterfaceStateObj.get("ch1-freq").toString() : "";
-			this.netifyLoopbackType = networkInterfaceStateObj.has("loopback-type") ?  networkInterfaceStateObj.get("loopback-type").toString() : "";
+			this.loopbackType = networkInterfaceStateObj.has("loopback-type") ?  networkInterfaceStateObj.get("loopback-type").toString() : "";
 			this.modulationFormat = networkInterfaceStateObj.has("modulation-format") ? networkInterfaceStateObj.get("modulation-format").toString() : "";
 			this.outputPower = networkInterfaceStateObj.has("output-power") ? networkInterfaceStateObj.get("output-power").toString() : "";
 			this.prbsType = networkInterfaceStateObj.has("prbs-type") ? networkInterfaceStateObj.get("prbs-type").toString() : "";
@@ -85,8 +122,25 @@ public class PIUResponseDTO {
 			this.txDisable = networkInterfaceStateObj.has("tx-dis") ? networkInterfaceStateObj.get("tx-dis").toString().equalsIgnoreCase("true") ? true
 					: false : false;
 			this.txLaserFrequency = networkInterfaceStateObj.has("tx-laser-freq") ? networkInterfaceStateObj.get("tx-laser-freq").toString() : "";
+			this.txFineTuneLaserFrequency = networkInterfaceStateObj.has("tx-fine-tune-laser-freq") ? networkInterfaceStateObj.get("tx-fine-tune-laser-freq").toString() : "";
+			this.lineRate = networkInterfaceStateObj.has("line-rate") ? networkInterfaceStateObj.get("line-rate").toString() : "";
+			this.differentialEncoding = networkInterfaceStateObj.has("differential-encoding") ? networkInterfaceStateObj.get("differential-encoding").toString() : "";
+			this.index = networkInterfaceStateObj.has("index") ? networkInterfaceStateObj.get("index").toString() : "";
+			this.txGridSpacing = networkInterfaceStateObj.has("tx-grid-spacing") ? networkInterfaceStateObj.get("tx-grid-spacing").toString() : "";
+			this.currentOutputPower = networkInterfaceStateObj.has("current-output-power") ? networkInterfaceStateObj.get("current-output-power").toString() : "";
+			this.currentPreFecBer = networkInterfaceStateObj.has("current-pre-fec-ber") ? networkInterfaceStateObj.get("current-pre-fec-ber").toString() : "";
+			this.netIfOperStatus = networkInterfaceStateObj.has("oper-status") ? networkInterfaceStateObj.get("oper-status").toString() : "";
+			this.minLaserFrequency = networkInterfaceStateObj.has("min-laser-freq") ? networkInterfaceStateObj.get("min-laser-freq").toString() : "";
+			this.maxLaserFrequency = networkInterfaceStateObj.has("max-laser-freq") ? networkInterfaceStateObj.get("max-laser-freq").toString() : "";
+			this.laserGridSupport = networkInterfaceStateObj.has("laser-grid-support") ? (List<String>) networkInterfaceStateObj.get("laser-grid-support") : null;
+			this.currentInputPower = networkInterfaceStateObj.has("current-input-power") ? networkInterfaceStateObj.get("current-input-power").toString() : "";
+			this.currentTxLaserFrequency = networkInterfaceStateObj.has("current-tx-laser-freq") ? networkInterfaceStateObj.get("current-tx-laser-freq").toString() : "";
+			this.currentChromaticDispersion = networkInterfaceStateObj.has("current-chromatic-dispersion") ? networkInterfaceStateObj.get("current-chromatic-dispersion").toString() : "";
+			this.currentDifferentialGroupDelay = networkInterfaceStateObj.has("current-differential-group-delay") ? networkInterfaceStateObj.get("current-differential-group-delay").toString() : "";
+			this.currentSnr = networkInterfaceStateObj.has("current-snr") ? networkInterfaceStateObj.get("current-snr").toString() : "";
+			this.rxLos = networkInterfaceStateObj.has("rx-los") ? networkInterfaceStateObj.get("rx-los").toString() : "";
+			this.unCorrectedBlockCount = networkInterfaceStateObj.has("uncorrected-block-count") ? networkInterfaceStateObj.get("uncorrected-block-count").toString() : "";
 		}
 		this.hostIf = module.getJSONArray("host-interface").toList();
 	}
-
 }
