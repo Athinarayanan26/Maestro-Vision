@@ -448,10 +448,12 @@ public class DeviceServiceImpl implements DeviceService {
             DeviceProcessEntity latestDeviceProcessRecord = ((Collection<DeviceProcessEntity>) deviceProcessEntityList).stream()
                     .max(Comparator.comparing(DeviceProcessEntity::getTimestamp))
                     .orElse(null);
-            cpuInfoMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getCpuInfo().getUsed().isBlank() ? 0.0 : Double.valueOf(latestDeviceProcessRecord.getCpuInfo().getUsed()));
-            memoryInfoMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getMemoryInfo().getUsed().isBlank() ? 0 : Integer.valueOf(latestDeviceProcessRecord.getMemoryInfo().getUsed()));
+            if (latestDeviceProcessRecord != null) {
+                cpuInfoMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getCpuInfo().getUsed().isBlank() ? 0.0 : Double.valueOf(latestDeviceProcessRecord.getCpuInfo().getUsed()));
+                uptimeMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getCpuInfo().getUptime());
+                memoryInfoMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getMemoryInfo().getUsed().isBlank() ? 0 : Integer.valueOf(latestDeviceProcessRecord.getMemoryInfo().getUsed()));
+            }
             pingDelayMap.put(devicesEntity.getDeviceId(), devicesEntity.getPingTime().isBlank() ? 0 : Integer.valueOf(devicesEntity.getPingTime()));
-            uptimeMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getCpuInfo().getUptime());
             for (TransponderResponseDTO transponderResponseDTO : latestDeviceProcessRecord.getTransponder()) {
                 transponderSnrMap.put(devicesEntity.getDeviceId() + " / " + transponderResponseDTO.getPiuName(), transponderResponseDTO.getCurrentSnr().isBlank() ? 0.0 : Double.valueOf(transponderResponseDTO.getCurrentSnr()));
             }
