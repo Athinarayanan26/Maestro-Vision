@@ -687,7 +687,7 @@ public class DeviceServiceImpl implements DeviceService {
             deviceProcessEntityIterable = (List<DeviceProcessEntity>) deviceProcessInfoRepository.findByDeviceId(deviceIfRequestDTO.getDeviceId());
 
         for (int i = 0; i < deviceProcessEntityIterable.size(); i++) {
-            for (int j =0; j < deviceProcessEntityIterable.get(i).getTransponder().size(); j++)
+            for (int j = 0; j < deviceProcessEntityIterable.get(i).getTransponder().size(); j++)
                 transponderResponseDTOList.add(new OpticalTransponderResDTO(deviceProcessEntityIterable.get(i), deviceProcessEntityIterable.get(i).getTransponder().get(j)));
         }
 
@@ -695,40 +695,36 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public ResponseEntity<Object> getInterfaceStatistics(DeviceInterfaceDTO deviceInterfaceDTO) {
+    public ResponseEntity<StatisticsDTO> getInterfaceStatistics(DeviceInterfaceDTO deviceInterfaceDTO) {
         DevicesEntity devicesEntity = deviceRepository.findByDeviceId(deviceInterfaceDTO.getDeviceId()).get();
         Iterable<XConnectEntity> xConnectEntity = xconnectRepository.findByDeviceId(devicesEntity.getDeviceId());
-        Set<String> interfaceName = new HashSet<>();
-        XconnectDTO xconnectDTO = new XconnectDTO();
-        xConnectEntity.forEach(xConnect -> {
-            interfaceName.add(xConnect.getBackup1());
-            interfaceName.add(xConnect.getBackup2());
-            interfaceName.add(xConnect.getPort1());
-            interfaceName.add(xConnect.getPort2());
-            xconnectDTO.setConnectionName(xConnect.getConnectionName());
-            xconnectDTO.setPort1(xConnect.getPort1());
-            xconnectDTO.setPort2(xConnect.getPort2());
-            xconnectDTO.setBackup1(xConnect.getBackup1());
-            xconnectDTO.setBackup2(xConnect.getBackup2());
-            xconnectDTO.setMode(false);
-        });
         JSONObject interfaceResultObj;
         List<InterfaceStatisticsDTO> interfaceStatisticsDTOList = new ArrayList<>();
+        Map<String, XConnectStatisticsDTO> xConnectStatisticsDTOMap = new HashMap<>();
         if (devicesEntity.getInterfaceResult() != null) {
             interfaceResultObj = new JSONObject(devicesEntity.getInterfaceResult());
             if (interfaceResultObj.has("rpc-reply")) {
                 JSONArray interfaceArray = interfaceResultObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").getJSONArray("interface");
-            for (int i = 0; i < interfaceArray.length(); i++) {
-                String name = interfaceArray.getJSONObject(i).get("name").toString();
-                //Boolean isXconnect = interfaceName.contains(name);
-                if (interfaceName.contains(name)) {
-                    interfaceStatisticsDTOList.add(new InterfaceStatisticsDTO(name, new CounterDTO(interfaceArray.getJSONObject(i).getJSONObject("state").getJSONObject("counters")), true, xconnectDTO));
-                } else {
-                    interfaceStatisticsDTOList.add(new InterfaceStatisticsDTO(name, new CounterDTO(interfaceArray.getJSONObject(i).getJSONObject("state").getJSONObject("counters")), false, null));
+                for (int i = 0; i < interfaceArray.length(); i++) {
+                    String name = interfaceArray.getJSONObject(i).get("name").toString();
+                    interfaceStatisticsDTOList.add(new InterfaceStatisticsDTO(name, new CounterDTO(interfaceArray.getJSONObject(i).getJSONObject("state").getJSONObject("counters"))));
                 }
+                xConnectEntity.forEach(xConnect -> {
+                    XConnectStatisticsDTO xConnectStatisticsDTO = new XConnectStatisticsDTO();
+                    interfaceStatisticsDTOList.forEach(interfaceStatisticsDTO -> {
+                        if (xConnect.getPort1() != null && xConnect.getPort1().equals(interfaceStatisticsDTO.getInterfaceName()))
+                            xConnectStatisticsDTO.setPort1(interfaceStatisticsDTO);
+                        else if (xConnect.getPort2() != null && xConnect.getPort2().equals(interfaceStatisticsDTO.getInterfaceName()))
+                            xConnectStatisticsDTO.setPort2(interfaceStatisticsDTO);
+                        else if (xConnect.getBackup1() != null && xConnect.getBackup1().equals(interfaceStatisticsDTO.getInterfaceName()))
+                            xConnectStatisticsDTO.setBackup1(interfaceStatisticsDTO);
+                        else if (xConnect.getBackup2() != null && xConnect.getBackup2().equals(interfaceStatisticsDTO.getInterfaceName()))
+                            xConnectStatisticsDTO.setBackup2(interfaceStatisticsDTO);
+                        xConnectStatisticsDTOMap.put(xConnect.getConnectionName(), xConnectStatisticsDTO);
+                    });
+                });
             }
         }
-        }
-        return ResponseEntity.ok(interfaceStatisticsDTOList);
+        return ResponseEntity.ok(new StatisticsDTO(interfaceStatisticsDTOList, xConnectStatisticsDTOMap));
     }
 }

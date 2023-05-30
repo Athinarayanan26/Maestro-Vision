@@ -94,7 +94,7 @@ public class DeviceController {
     }
 
     @PostMapping("/interface/statistics")
-    public ResponseEntity<Object> getInterfaceStatistics(@RequestBody DeviceInterfaceDTO deviceInterfaceDTO) {
+    public ResponseEntity<StatisticsDTO> getInterfaceStatistics(@RequestBody DeviceInterfaceDTO deviceInterfaceDTO) {
         return deviceService.getInterfaceStatistics(deviceInterfaceDTO);
     }
 

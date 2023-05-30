@@ -39,5 +39,5 @@ public interface DeviceService {
 
     ResponseEntity<OpticalMonitoringResponseDTO> getOpticalMonitoringInfo(DeviceIfRequestDTO deviceIfRequestDTO);
 
-    ResponseEntity<Object> getInterfaceStatistics(DeviceInterfaceDTO deviceInterfaceDTO);
+    ResponseEntity<StatisticsDTO> getInterfaceStatistics(DeviceInterfaceDTO deviceInterfaceDTO);
 }
