@@ -41,6 +41,7 @@ const InventoryManagementList = (props) => {
   const [modal_list, setmodal_list] = useState(false);
   const [deviceType, setDeviceType] = useState("S");
   const [deviceList, setDeviceList] = useState([]);
+  const [deviceListSearch, setDeviceListSearch] = useState([]);
   const [checkedDevices, setCheckedDevices] = useState([]);
   const dispatch = useDispatch();
   const history = useNavigate();
@@ -117,6 +118,7 @@ const InventoryManagementList = (props) => {
     const items = await response.json();
     console.log("items", items);
     setDeviceList(items);
+    setDeviceListSearch(items);
   };
 
   useEffect(() => {
@@ -144,11 +146,19 @@ const InventoryManagementList = (props) => {
     deviceList?.filter((device) => device?.status == "Reachable"),
     deviceList?.filter((device) => device?.status != "Reachable"),
   ];
-  console.log(
-    "🚀 ~ file: UserManagement.js:122 ~ UserManagement ~ ups, downs:",
-    ups,
-    downs
-  );
+
+  const searchByDeviceId = (val) => {
+    if (!val) {
+      console.log("EMPTY");
+      setDeviceList(deviceListSearch);
+    } else {
+      setDeviceList(
+        deviceListSearch?.filter((device) => 
+          device.deviceId.includes(val)
+        )
+      );
+    }
+  };
 
   return (
     <React.Fragment>
@@ -212,6 +222,7 @@ const InventoryManagementList = (props) => {
                             className="form-control search"
                             placeholder="Search..."
                             id="searchdevicelist"
+                            onChange={(e) => searchByDeviceId(e.target.value)}
                           />
                           <i className="ri-search-line search-icon"></i>
                         </div>
