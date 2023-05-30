@@ -1,0 +1,19 @@
+package com.gsnms.server.dto;
+
+import lombok.Data;
+
+@Data
+public class XconnectDTO {
+
+    private String connectionName;
+
+    private String port1;
+
+    private String port2;
+
+    private String backup1;
+
+    private String backup2;
+
+    private Boolean mode;
+}

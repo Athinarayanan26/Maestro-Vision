@@ -698,11 +698,18 @@ public class DeviceServiceImpl implements DeviceService {
         DevicesEntity devicesEntity = deviceRepository.findByDeviceId(deviceInterfaceDTO.getDeviceId()).get();
         Iterable<XConnectEntity> xConnectEntity = xconnectRepository.findByDeviceId(devicesEntity.getDeviceId());
         Set<String> interfaceName = new HashSet<>();
+        XconnectDTO xconnectDTO = new XconnectDTO();
         xConnectEntity.forEach(xConnect -> {
             interfaceName.add(xConnect.getBackup1());
             interfaceName.add(xConnect.getBackup2());
             interfaceName.add(xConnect.getPort1());
             interfaceName.add(xConnect.getPort2());
+            xconnectDTO.setConnectionName(xConnect.getConnectionName());
+            xconnectDTO.setPort1(xConnect.getPort1());
+            xconnectDTO.setPort2(xConnect.getPort2());
+            xconnectDTO.setBackup1(xConnect.getBackup1());
+            xconnectDTO.setBackup2(xConnect.getBackup2());
+            xconnectDTO.setMode(false);
         });
         JSONObject interfaceResultObj;
         List<InterfaceStatisticsDTO> interfaceStatisticsDTOList = new ArrayList<>();
@@ -712,8 +719,12 @@ public class DeviceServiceImpl implements DeviceService {
                 JSONArray interfaceArray = interfaceResultObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").getJSONArray("interface");
             for (int i = 0; i < interfaceArray.length(); i++) {
                 String name = interfaceArray.getJSONObject(i).get("name").toString();
-                Boolean isXconnect = interfaceName.contains(name);
-                interfaceStatisticsDTOList.add(new InterfaceStatisticsDTO(name, new CounterDTO(interfaceArray.getJSONObject(i).getJSONObject("state").getJSONObject("counters")), isXconnect));
+                //Boolean isXconnect = interfaceName.contains(name);
+                if (interfaceName.contains(name)) {
+                    interfaceStatisticsDTOList.add(new InterfaceStatisticsDTO(name, new CounterDTO(interfaceArray.getJSONObject(i).getJSONObject("state").getJSONObject("counters")), true, xconnectDTO));
+                } else {
+                    interfaceStatisticsDTOList.add(new InterfaceStatisticsDTO(name, new CounterDTO(interfaceArray.getJSONObject(i).getJSONObject("state").getJSONObject("counters")), false, null));
+                }
             }
         }
         }
