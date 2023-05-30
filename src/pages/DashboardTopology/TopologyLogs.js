@@ -11,6 +11,7 @@ const TopologyLogs = (props) => {
   const tableHeaders = ["Timestamp", "Device", "Event Type", "Description"];
 
   useEffect(() => {
+    dispatch(getAlarmsData());
     let interval = setInterval(() => {
       dispatch(getAlarmsData());
     }, 5000);
@@ -24,6 +25,7 @@ const TopologyLogs = (props) => {
   });
 
   useEffect(() => {
+    
     if (AlarmsLogData.length > 0) {
       setLoading(false);
     }

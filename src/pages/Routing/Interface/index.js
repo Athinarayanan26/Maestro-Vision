@@ -57,6 +57,7 @@ const Interface = (props) => {
   const [goldstonemodalProps, setGoldstoneModalProps] = useState();
   const [modalProps, setModalProps] = useState({ section: "" });
   const [interfaceData, setInterfaceData] = useState([]);
+  console.log("((((((((((((((((((((((((((((((((((((((", interfaceData)
   const [piuInterfaceData, setPiuInterfaceData] = useState([]);
   const [rightColumn, setRightColumn] = useState(true);
   const [showModal, setShowModal] = useState(false);

@@ -1,24 +1,32 @@
 
 
+import { React, useState } from "react";
 
-import moment from "moment";
-import { React, useEffect, useState } from "react";
+import { useSelector } from "react-redux";
+import { Row, Container, Col } from "react-bootstrap";
 import Loader from "../../Components/Common/Loader";
-import { useDispatch, useSelector } from "react-redux";
-import { Row, Container, Card, Col } from "react-bootstrap";
-import { SplineAreaChart } from "../Charts/AreaCharts";
-import { BasicLineCharts } from "../Charts/LineCharts";
-import { CardHeader, Table } from "reactstrap";
+
 import Select from 'react-select';
-import { useParams } from "react-router-dom";
-import { getOpticalMonitorData } from "../../store/OpticalManagement/action";
+import { Table } from "reactstrap";
 
 
 
 
-function OpticalMonitoringPiu() {
 
-    const [selectedHeaders, setSelectedHeaders] = useState(["Name", "Admin Status", "oper Status", "Hostif 1 signal-rate", "lib Tai-version", "Hostif 2 signal-rate", "TxLaser Frequency", "OutputPower", "modulationFormat"]);
+function OpticalMonitoringPiu(props) {
+    console.log(props.loading)
+
+    const [loading, setLoading] = useState(false);
+    const [selectedHeaders, setSelectedHeaders] = useState([
+        "Name",
+        "Admin Status",
+        "oper Status",
+        "Hostif 1 signal-rate",
+        "lib Tai-version",
+        "Hostif 2 signal-rate",
+        "TxLaser Frequency",
+        "OutputPower",
+        "modulationFormat"]);
     const tableHeaders = [
         "Name",
         "Admin Status",
@@ -68,8 +76,6 @@ function OpticalMonitoringPiu() {
     const OpticalMonitorData = useSelector(
         (state) => state.OpticalMonitor_reducer.opticalMonitorData
     );
-    console.log("OpticalMonitorData******************", OpticalMonitorData.piuList)
-
 
 
 
@@ -107,44 +113,50 @@ function OpticalMonitoringPiu() {
                                         ))}
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    {OpticalMonitorData?.piuList?.map((rowData, rowIndex) => (
-                                        <tr key={rowIndex}>
-                                            {selectedHeaders.map((header, columnIndex) => (
-                                                <td key={columnIndex} >
-                                                    {header === 'Name' ? rowData.name :
-                                                        header === 'Admin Status' ? (rowData.adminStatus ? 'True' : 'False') :
-                                                            header === 'Ber Period' ? rowData.berPeriod :
-                                                                header === 'ch1Frequency' ? rowData.ch1Frequency :
-                                                                    header === 'Netify LoopbackType' ? rowData.netifyLoopbackType :
-                                                                        header === 'Modulation Format' ? rowData.modulationFormat :
-                                                                            header === 'OutputPower' ? rowData.outputPower :
-                                                                                header === 'Prbs Type' ? rowData.prbsType :
-                                                                                    header === 'Pulse Shaping' ? (rowData.pulseShaping ? 'True' : 'False') :
-                                                                                        header === 'TxDisable' ? (rowData.txDisable ? 'True' : 'False') :
-                                                                                            header === 'TxLaser Frequency' ? rowData.txLaserFrequency :
-                                                                                                header === 'Hostif 1 loopback-type' ? rowData.hostIf[0]?.state['loopback-type'] :
-                                                                                                    header === 'Hostif 1 signal-rate' ? rowData.hostIf[0]?.state['signal-rate'] :
-                                                                                                        header === 'Hostif 1 Fec-type' ? rowData.hostIf[0]?.state['fec-type'] :
-                                                                                                            header === 'Hostif 2 loopback-type' ? rowData.hostIf[1]?.state['loopback-type'] :
-                                                                                                                header === 'Hostif 2 signal-rate' ? rowData.hostIf[1]?.state['signal-rate'] :
-                                                                                                                    header === 'Hostif 2 Fec-type' ? rowData.hostIf[1]?.state['fec-type'] :
-                                                                                                                        header === 'Location' ? rowData.location :
-                                                                                                                            header === 'Vendor Name' ? rowData.vendorName :
-                                                                                                                                header === 'Vendor Part #' ? rowData.vendorPartNumber :
-                                                                                                                                    header === 'Vendor Serial #' ? rowData.vendorSerialNumber :
-                                                                                                                                        header === 'Filmware Version' ? rowData.filmwareVersion :
-                                                                                                                                            header === 'oper Status' ? rowData.operStatus :
-                                                                                                                                                header === 'Temperature' ? rowData.temp :
-                                                                                                                                                    header === 'Power' ? rowData.power :
-                                                                                                                                                        header === 'No of Host Interfaces' ? rowData.numHostInterfaces :
-                                                                                                                                                            header === 'No of Network Interfaces' ? rowData.numNetworkInterfaces :
-                                                                                                                                                                rowData[header.toLowerCase()]}
-                                                </td>
-                                            ))}
-                                        </tr>
-                                    ))}
-                                </tbody>
+                                {loading ? (
+                                    <td colSpan={8}>
+                                        <Loader />
+                                    </td>
+                                ) : (
+                                    <tbody>
+                                        {OpticalMonitorData?.piuList?.map((rowData, rowIndex) => (
+                                            <tr key={rowIndex}>
+                                                {selectedHeaders.map((header, columnIndex) => (
+                                                    <td key={columnIndex} >
+                                                        {header === 'Name' ? rowData.name :
+                                                            header === 'Admin Status' ? (rowData.adminStatus ? 'True' : 'False') :
+                                                                header === 'Ber Period' ? rowData.berPeriod :
+                                                                    header === 'ch1Frequency' ? rowData.ch1Frequency :
+                                                                        header === 'Netify LoopbackType' ? rowData.netifyLoopbackType :
+                                                                            header === 'Modulation Format' ? rowData.modulationFormat :
+                                                                                header === 'OutputPower' ? rowData.outputPower :
+                                                                                    header === 'Prbs Type' ? rowData.prbsType :
+                                                                                        header === 'Pulse Shaping' ? (rowData.pulseShaping ? 'True' : 'False') :
+                                                                                            header === 'TxDisable' ? (rowData.txDisable ? 'True' : 'False') :
+                                                                                                header === 'TxLaser Frequency' ? rowData.txLaserFrequency :
+                                                                                                    header === 'Hostif 1 loopback-type' ? rowData.hostIf[0]?.state['loopback-type'] :
+                                                                                                        header === 'Hostif 1 signal-rate' ? rowData.hostIf[0]?.state['signal-rate'] :
+                                                                                                            header === 'Hostif 1 Fec-type' ? rowData.hostIf[0]?.state['fec-type'] :
+                                                                                                                header === 'Hostif 2 loopback-type' ? rowData.hostIf[1]?.state['loopback-type'] :
+                                                                                                                    header === 'Hostif 2 signal-rate' ? rowData.hostIf[1]?.state['signal-rate'] :
+                                                                                                                        header === 'Hostif 2 Fec-type' ? rowData.hostIf[1]?.state['fec-type'] :
+                                                                                                                            header === 'Location' ? rowData.location :
+                                                                                                                                header === 'Vendor Name' ? rowData.vendorName :
+                                                                                                                                    header === 'Vendor Part #' ? rowData.vendorPartNumber :
+                                                                                                                                        header === 'Vendor Serial #' ? rowData.vendorSerialNumber :
+                                                                                                                                            header === 'Filmware Version' ? rowData.filmwareVersion :
+                                                                                                                                                header === 'oper Status' ? rowData.operStatus :
+                                                                                                                                                    header === 'Temperature' ? rowData.temp :
+                                                                                                                                                        header === 'Power' ? rowData.power :
+                                                                                                                                                            header === 'No of Host Interfaces' ? rowData.numHostInterfaces :
+                                                                                                                                                                header === 'No of Network Interfaces' ? rowData.numNetworkInterfaces :
+                                                                                                                                                                    rowData[header.toLowerCase()]}
+                                                    </td>
+                                                ))}
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                )}
                             </Table>
 
                         </div>

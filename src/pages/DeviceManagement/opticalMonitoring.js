@@ -9,6 +9,9 @@ import { useDispatch, useSelector } from "react-redux";
 import { useEffect, useState } from "react";
 import { getOpticalMonitorData } from "../../store/OpticalManagement/action";
 import { useParams } from 'react-router-dom';
+import { getDashboardData } from "../../store/actions";
+import { Basic } from "../Charts/BarCharts";
+import Loader from "../../Components/Common/Loader";
 
 
 
@@ -17,16 +20,33 @@ function OpticalMonitoring() {
 
     const dispatch = useDispatch();
     const deviceIpAddress = useParams().id;
+    const [loading, setLoading] = useState(false);
 
     useEffect(() => {
         let interval = setInterval(() => {
             dispatch(getOpticalMonitorData(
                 deviceIpAddress))
+            dispatch(getDashboardData());
         }, 5000);
         return () => {
             clearInterval(interval);
         };
+
     }, []);
+
+    useEffect(() => {
+        setLoading(true)
+        dispatch(getOpticalMonitorData(deviceIpAddress))
+        setLoading(false)
+        dispatch(getDashboardData());
+    }, []);
+
+
+    const dashboardData = useSelector(
+        (state) => state?.Dashboard_reducer?.dashboardData?.transponderSnr
+    );
+
+    console.log('%c⧭', 'color: #ff0000', dashboardData);
 
 
 
@@ -71,10 +91,30 @@ function OpticalMonitoring() {
     return (
         <Container fluid>
             <Row className="Row-margin">
-                <OpticalMonitoringPiu />
+                <OpticalMonitoringPiu  loading={loading}/>
             </Row>
 
             <Row className="mt-4"> {/* Add mt-4 class for top margin */}
+                <Col lg={6}>
+                    <Card>
+                        <CardHeader>
+                            <div className="d-flex justify-content-between">
+                                <span className="card-title mb-0 ">
+                                    <strong>
+                                        Transponder SNR{" "}
+                                    </strong>
+
+                                    <i class="ri-information-line"></i>
+                                </span>
+                            </div>{" "}
+                        </CardHeader>
+                        <CardBody>
+
+
+                        </CardBody>
+                    </Card>
+
+                </Col>
                 <Col lg={6}>
                     <Card>
                         <CardHeader>
@@ -89,19 +129,7 @@ function OpticalMonitoring() {
                             </div>
                         </CardBody>
                     </Card>
-                </Col>
-                <Col lg={6}>
-                    <Card>
-                        <CardHeader>
-                            <h4 className="card-title mb-1">Memory Usage</h4>
-                        </CardHeader>
-                        <CardBody>
-                            <SplineAreaChart
-                                data={memoryusage}
-                                dataColors='["--vz-primary", "--vz-success"]'
-                            />
-                        </CardBody>
-                    </Card>
+
                 </Col>
             </Row>
 
