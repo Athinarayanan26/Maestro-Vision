@@ -50,4 +50,10 @@ public class DevicesEntity {
 
     private String softwareVersion;
 
+    private Object psuList;
+
+    private Object piuList;
+
+    private Object transceiverList;
+
 }

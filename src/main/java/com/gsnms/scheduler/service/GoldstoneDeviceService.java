@@ -321,9 +321,6 @@ public class GoldstoneDeviceService {
             deviceProcessEntity.setCpuInfo(cpuResponseDTO);
             deviceProcessEntity.setThermalSensorList(thermalList);
             deviceProcessEntity.setFanList(fanList);
-            deviceProcessEntity.setPsuList(psuList);
-            deviceProcessEntity.setPiuList(piuList);
-            deviceProcessEntity.setTransceiverList(transceiverList);
             deviceProcessEntity.setTransponder(transponderResponseDTOList);
             deviceProcessEntity.setTimestamp(instant);
 
