@@ -491,8 +491,12 @@ public class DeviceServiceImpl implements DeviceService {
     private DashboardUptimeDTO getUptimeInfo(Map<String, String> uptimeMap) {
         Map<String, String> days = new HashMap<>(), weeks = new HashMap<>(), months = new HashMap<>(), lessThanDay = new HashMap<>();
         for (var entry : uptimeMap.entrySet()) {
-            if (!entry.getValue().isBlank() && entry.getValue().contains(":")) {
-                Integer hours = Integer.valueOf(entry.getValue().split(":")[0]);
+            if (!entry.getValue().isBlank()) {
+                Integer hours = 0;
+                if (entry.getValue().contains(":"))
+                    hours = Integer.valueOf(entry.getValue().split(":")[0]);
+                else if (!entry.getValue().contains(":") && !entry.getValue().contains("."))
+                    hours = Integer.valueOf(entry.getValue());
                 if (hours >= 730) {
                     months.put(entry.getKey(), entry.getValue());
                 } else if (hours >= 168) {
