@@ -704,12 +704,14 @@ public class DeviceServiceImpl implements DeviceService {
         List<InterfaceStatisticsDTO> interfaceStatisticsDTOList = new ArrayList<>();
         if (devicesEntity.getInterfaceResult() != null) {
             interfaceResultObj = new JSONObject(devicesEntity.getInterfaceResult());
-            JSONArray interfaceArray = interfaceResultObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").getJSONArray("interface");
+            if (interfaceResultObj.has("rpc-reply")) {
+                JSONArray interfaceArray = interfaceResultObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").getJSONArray("interface");
             for (int i = 0; i < interfaceArray.length(); i++) {
                 String name = interfaceArray.getJSONObject(i).get("name").toString();
                 Boolean isXconnect = interfaceName.contains(name);
                 interfaceStatisticsDTOList.add(new InterfaceStatisticsDTO(name, new CounterDTO(interfaceArray.getJSONObject(i).getJSONObject("state").getJSONObject("counters")), isXconnect));
             }
+        }
         }
         return ResponseEntity.ok(interfaceStatisticsDTOList);
     }
