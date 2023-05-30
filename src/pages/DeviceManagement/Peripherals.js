@@ -7,6 +7,7 @@ import { MarketplaceChart } from "../Charts/MarketLineCharts";
 import { getDeviceProcessInfoAction } from "../../store/DevicesList/action";
 import { useParams } from "react-router-dom";
 import FilterJSON from "../../common/FilterJSON";
+import moment from "moment";
 
 import {
   Button,
@@ -29,8 +30,8 @@ const Peripherals = (props) => {
 
   const MINUTE_MS = 30000;
   useEffect(() => {
+    dispatch(getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour)));
     setInterval(() => {
-      console.log("connecting ...");
       dispatch(
         getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour))
       );
@@ -41,8 +42,15 @@ const Peripherals = (props) => {
   const cpuLivedata = [];
   const memoryLivedata = [];
   const fanLivedata = [];
+
+  const infoLiveLabels = [];
+
   if (deviceprocessdata != undefined) {
     Object.values(deviceprocessdata).map((value, index) => {
+      console.log(value["timestamp"]);
+      console.log(moment(value["timestamp"]).hours());
+      console.log(moment(value["timestamp"]).format("HH:MM"));
+      infoLiveLabels.push(moment(value["timestamp"]).format("HH:MM"));
       thermalLivedata.push({
         name: "warning",
         data: value["thermalSensorList"][0]["thermal"]["state"]["thresholds"][
@@ -812,6 +820,8 @@ const Peripherals = (props) => {
               <CardBody>
                 <MarketplaceChart
                   data={cpuLiveStream}
+                  label={infoLiveLabels}
+                  title="CPU Used (%)"
                   dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
                 />
               </CardBody>
@@ -825,6 +835,8 @@ const Peripherals = (props) => {
               <CardBody>
                 <MarketplaceChart
                   data={memoryLiveStream}
+                  label={infoLiveLabels}
+                  title="Memory Used (%)"
                   dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
                 />
               </CardBody>
@@ -838,6 +850,8 @@ const Peripherals = (props) => {
               <CardBody>
                 <MarketplaceChart
                   data={fanLiveStream}
+                  label={infoLiveLabels}
+                  title="FAN Usage (%)"
                   dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
                 />
               </CardBody>
@@ -856,6 +870,8 @@ const Peripherals = (props) => {
                       /> */}
                   <MarketplaceChart
                     data={thermalLiveStream}
+                    label={infoLiveLabels}
+                    title="Temperature"
                     dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
                   />
                 </div>
