@@ -31,7 +31,7 @@ function OpticalMonitoring() {
     const [streamHour, setStreamHour] = useState("1");
     //  const [transponderList, setTransponderList] = useState();
 
-    console.log(streamHour);
+    console.log("streamHour", streamHour);
 
 
     useEffect(() => {
@@ -51,161 +51,163 @@ function OpticalMonitoring() {
         setStreamHour(event.target.value);
     };
 
-    const OpticalMonitorData = useSelector(
-        (state) => state
+
+
+
+
+    // const transponderList = [
+    //     {
+    //         "piuName": "piu3",
+    //         "currentPreFecBer": "Oi7xnA==",
+    //         "currentSnr": "17.200001",
+    //         "timestamp": "2023-05-30T03:53:05.402058100Z"
+    //     },
+    //     {
+    //         "piuName": "piu3",
+    //         "currentPreFecBer": "OjAu0A==",
+    //         "currentSnr": "17.0",
+    //         "timestamp": "2023-05-30T03:53:35.353373400Z"
+    //     },
+    //     {
+    //         "piuName": "piu3",
+    //         "currentPreFecBer": "Oi5r+g==",
+    //         "currentSnr": "17.4",
+    //         "timestamp": "2023-05-30T03:54:05.578796200Z"
+    //     },
+    //     {
+    //         "piuName": "piu3",
+    //         "currentPreFecBer": "OimR+Q==",
+    //         "currentSnr": "16.9",
+    //         "timestamp": "2023-05-30T03:54:36.709814200Z"
+    //     },
+    //     {
+    //         "piuName": "piu3",
+    //         "currentPreFecBer": "Oi1UAQ==",
+    //         "currentSnr": "17.200001",
+    //         "timestamp": "2023-05-30T03:55:05.491651300Z"
+    //     },
+    //     {
+    //         "piuName": "piu3",
+    //         "currentPreFecBer": "Oi5hBg==",
+    //         "currentSnr": "17.200001",
+    //         "timestamp": "2023-05-30T03:56:05.718936900Z"
+    //     },
+    //     {
+    //         "piuName": "piu3",
+    //         "currentPreFecBer": "OisSgg==",
+    //         "currentSnr": "17.200001",
+    //         "timestamp": "2023-05-30T03:56:40.320658200Z"
+    //     },
+    //     {
+    //         "piuName": "piu3",
+    //         "currentPreFecBer": "Oi3NLA==",
+    //         "currentSnr": "17.4",
+    //         "timestamp": "2023-05-30T03:57:05.210206500Z"
+    //     },
+    //     {
+    //         "piuName": "piu3",
+    //         "currentPreFecBer": "Oi4jqw==",
+    //         "currentSnr": "17.1",
+    //         "timestamp": "2023-05-30T03:57:35.655544300Z"
+    //     },
+    //     {
+    //         "piuName": "piu3",
+    //         "currentPreFecBer": "OjCzhA==",
+    //         "currentSnr": "17.299999",
+    //         "timestamp": "2023-05-30T03:58:11.850504600Z"
+    //     },
+    //     {
+    //         "piuName": "piu3",
+    //         "currentPreFecBer": "OinCSQ==",
+    //         "currentSnr": "17.0",
+    //         "timestamp": "2023-05-30T03:58:37.570453100Z"
+    //     },
+    //     {
+    //         "piuName": "piu3",
+    //         "currentPreFecBer": "Oi/RXA==",
+    //         "currentSnr": "17.0",
+    //         "timestamp": "2023-05-30T03:59:09.021799500Z"
+    //     },
+    //     {
+    //         "piuName": "piu3",
+    //         "currentPreFecBer": "OiR1Pg==",
+    //         "currentSnr": "17.0",
+    //         "timestamp": "2023-05-30T03:59:35.387503100Z"
+    //     },
+    //     {
+    //         "piuName": "piu3",
+    //         "currentPreFecBer": "OiWP/A==",
+    //         "currentSnr": "17.700001",
+    //         "timestamp": "2023-05-30T04:00:05.187743400Z"
+    //     },
+    //     {
+    //         "piuName": "piu3",
+    //         "currentPreFecBer": "OiqgDA==",
+    //         "currentSnr": "17.4",
+    //         "timestamp": "2023-05-30T04:00:38.089854500Z"
+    //     },
+    //     {
+    //         "piuName": "piu3",
+    //         "currentPreFecBer": "OiUq/Q==",
+    //         "currentSnr": "17.0",
+    //         "timestamp": "2023-05-30T04:01:05.479885400Z"
+    //     },
+    //     {
+    //         "piuName": "piu3",
+    //         "currentPreFecBer": "OiDoWQ==",
+    //         "currentSnr": "17.299999",
+    //         "timestamp": "2023-05-30T04:01:38.064080200Z"
+    //     },
+    //     {
+    //         "piuName": "piu3",
+    //         "currentPreFecBer": "OieAjw==",
+    //         "currentSnr": "17.200001",
+    //         "timestamp": "2023-05-30T04:02:05.340641200Z"
+    //     },
+    //     {
+    //         "piuName": "piu3",
+    //         "currentPreFecBer": "OilLFA==",
+    //         "currentSnr": "17.200001",
+    //         "timestamp": "2023-05-30T04:02:35.373985400Z"
+    //     },
+    //     {
+    //         "piuName": "piu3",
+    //         "currentPreFecBer": "OiRi0g==",
+    //         "currentSnr": "17.4",
+    //         "timestamp": "2023-05-30T04:03:05.442688300Z"
+    //     },
+    //     {
+    //         "piuName": "piu3",
+    //         "currentPreFecBer": "OjAS6w==",
+    //         "currentSnr": "17.5",
+    //         "timestamp": "2023-05-30T04:03:35.411281600Z"
+    //     },
+    //     {
+    //         "piuName": "piu3",
+    //         "currentPreFecBer": "Oi4q7g==",
+    //         "currentSnr": "17.299999",
+    //         "timestamp": "2023-05-30T04:04:05.453994600Z"
+    //     }
+    // ]
+
+    const transponderList = useSelector(
+        (state) => state?.OpticalMonitor_reducer?.opticalMonitorData?.transponderList
     );
-    console.log("OpticalMonitorData", OpticalMonitorData)
 
-
-
-
-    const transponderList = [
-        {
-            "piuName": "piu3",
-            "currentPreFecBer": "Oi7xnA==",
-            "currentSnr": "17.200001",
-            "timestamp": "2023-05-30T03:53:05.402058100Z"
-        },
-        {
-            "piuName": "piu3",
-            "currentPreFecBer": "OjAu0A==",
-            "currentSnr": "17.0",
-            "timestamp": "2023-05-30T03:53:35.353373400Z"
-        },
-        {
-            "piuName": "piu3",
-            "currentPreFecBer": "Oi5r+g==",
-            "currentSnr": "17.4",
-            "timestamp": "2023-05-30T03:54:05.578796200Z"
-        },
-        {
-            "piuName": "piu3",
-            "currentPreFecBer": "OimR+Q==",
-            "currentSnr": "16.9",
-            "timestamp": "2023-05-30T03:54:36.709814200Z"
-        },
-        {
-            "piuName": "piu3",
-            "currentPreFecBer": "Oi1UAQ==",
-            "currentSnr": "17.200001",
-            "timestamp": "2023-05-30T03:55:05.491651300Z"
-        },
-        {
-            "piuName": "piu3",
-            "currentPreFecBer": "Oi5hBg==",
-            "currentSnr": "17.200001",
-            "timestamp": "2023-05-30T03:56:05.718936900Z"
-        },
-        {
-            "piuName": "piu3",
-            "currentPreFecBer": "OisSgg==",
-            "currentSnr": "17.200001",
-            "timestamp": "2023-05-30T03:56:40.320658200Z"
-        },
-        {
-            "piuName": "piu3",
-            "currentPreFecBer": "Oi3NLA==",
-            "currentSnr": "17.4",
-            "timestamp": "2023-05-30T03:57:05.210206500Z"
-        },
-        {
-            "piuName": "piu3",
-            "currentPreFecBer": "Oi4jqw==",
-            "currentSnr": "17.1",
-            "timestamp": "2023-05-30T03:57:35.655544300Z"
-        },
-        {
-            "piuName": "piu3",
-            "currentPreFecBer": "OjCzhA==",
-            "currentSnr": "17.299999",
-            "timestamp": "2023-05-30T03:58:11.850504600Z"
-        },
-        {
-            "piuName": "piu3",
-            "currentPreFecBer": "OinCSQ==",
-            "currentSnr": "17.0",
-            "timestamp": "2023-05-30T03:58:37.570453100Z"
-        },
-        {
-            "piuName": "piu3",
-            "currentPreFecBer": "Oi/RXA==",
-            "currentSnr": "17.0",
-            "timestamp": "2023-05-30T03:59:09.021799500Z"
-        },
-        {
-            "piuName": "piu3",
-            "currentPreFecBer": "OiR1Pg==",
-            "currentSnr": "17.0",
-            "timestamp": "2023-05-30T03:59:35.387503100Z"
-        },
-        {
-            "piuName": "piu3",
-            "currentPreFecBer": "OiWP/A==",
-            "currentSnr": "17.700001",
-            "timestamp": "2023-05-30T04:00:05.187743400Z"
-        },
-        {
-            "piuName": "piu3",
-            "currentPreFecBer": "OiqgDA==",
-            "currentSnr": "17.4",
-            "timestamp": "2023-05-30T04:00:38.089854500Z"
-        },
-        {
-            "piuName": "piu3",
-            "currentPreFecBer": "OiUq/Q==",
-            "currentSnr": "17.0",
-            "timestamp": "2023-05-30T04:01:05.479885400Z"
-        },
-        {
-            "piuName": "piu3",
-            "currentPreFecBer": "OiDoWQ==",
-            "currentSnr": "17.299999",
-            "timestamp": "2023-05-30T04:01:38.064080200Z"
-        },
-        {
-            "piuName": "piu3",
-            "currentPreFecBer": "OieAjw==",
-            "currentSnr": "17.200001",
-            "timestamp": "2023-05-30T04:02:05.340641200Z"
-        },
-        {
-            "piuName": "piu3",
-            "currentPreFecBer": "OilLFA==",
-            "currentSnr": "17.200001",
-            "timestamp": "2023-05-30T04:02:35.373985400Z"
-        },
-        {
-            "piuName": "piu3",
-            "currentPreFecBer": "OiRi0g==",
-            "currentSnr": "17.4",
-            "timestamp": "2023-05-30T04:03:05.442688300Z"
-        },
-        {
-            "piuName": "piu3",
-            "currentPreFecBer": "OjAS6w==",
-            "currentSnr": "17.5",
-            "timestamp": "2023-05-30T04:03:35.411281600Z"
-        },
-        {
-            "piuName": "piu3",
-            "currentPreFecBer": "Oi4q7g==",
-            "currentSnr": "17.299999",
-            "timestamp": "2023-05-30T04:04:05.453994600Z"
-        }
-    ]
 
     const snrData = [];
     const timestampData = [];
     const preFecBerData = [];
 
-    for (const entry of transponderList) {
-        snrData.push(parseFloat(entry.currentSnr));
-        const timestamp = moment(entry.timestamp).format('HH:mm:ss');
-        timestampData.push(timestamp);  
-        
+    if (Array.isArray(transponderList)) {
+        for (const entry of transponderList) {
+            snrData.push(parseFloat(entry.currentSnr));
+            const timestamp = moment(entry.timestamp).format('HH:mm:ss');
+            timestampData.push(timestamp);
+        }
+    } else {
+        console.log('transponderList is not an array.');
     }
-
-
 
     const PreFecchartData = {
         labels: timestampData, // x-axis values
