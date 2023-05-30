@@ -679,8 +679,10 @@ public class DeviceServiceImpl implements DeviceService {
         } else
             deviceProcessEntityIterable = (List<DeviceProcessEntity>) deviceProcessInfoRepository.findByDeviceId(deviceIfRequestDTO.getDeviceId());
 
-        for (int i = 0; i < deviceProcessEntityIterable.size(); i++)
-            transponderResponseDTOList.add(new OpticalTransponderResDTO(deviceProcessEntityIterable.get(i), deviceProcessEntityIterable.get(i).getTransponder().get(i)));
+        for (int i = 0; i < deviceProcessEntityIterable.size(); i++) {
+            for (int j =0; j < deviceProcessEntityIterable.get(i).getTransponder().size(); j++)
+                transponderResponseDTOList.add(new OpticalTransponderResDTO(deviceProcessEntityIterable.get(i), deviceProcessEntityIterable.get(i).getTransponder().get(j)));
+        }
 
         return ResponseEntity.ok(new OpticalMonitoringResponseDTO(piuResponseDTOList, transponderResponseDTOList));
     }
