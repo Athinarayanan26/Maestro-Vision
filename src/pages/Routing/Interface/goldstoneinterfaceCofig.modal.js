@@ -82,7 +82,7 @@ function GoldstoneinterfaceCofig(props) {
         },
         ]
     });
-    
+
 
     useEffect(() => {
         if (interfaceConfigDataSet) {
@@ -138,8 +138,8 @@ function GoldstoneinterfaceCofig(props) {
             dispatch(updateInterfaceConfigData(interfacerequestBody));
         }
         setTimeout(() => {
-        dispatch(getInterfaceData(props?.deviceID));
-    }, 3000);
+            dispatch(getInterfaceData(props?.deviceID));
+        }, 3000);
         closeModal();
     };
 
@@ -594,7 +594,6 @@ function GoldstoneinterfaceCofig(props) {
                                             </>
                                             :
                                             <>
-                                                <label className="form-label fw-bold badge fs-4 bg-info"><span>{props.goldstonemodalProps.name}</span></label>
                                                 <Row className="d-flex justify-content-between">
                                                     <Col>
                                                         <div className="mb-3">
