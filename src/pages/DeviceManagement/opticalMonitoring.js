@@ -28,7 +28,7 @@ function OpticalMonitoring() {
 
     const dispatch = useDispatch();
     const deviceIpAddress = useParams().id;
-    const [streamHour, setStreamHour] = useState("1");
+    const [streamHour, setStreamHour] = useState("");
     //  const [transponderList, setTransponderList] = useState();
 
     console.log("streamHour", streamHour);
@@ -57,13 +57,13 @@ function OpticalMonitoring() {
 
     // const transponderList = [
     //     {
-    //         "piuName": "piu3",
+    //         "piuName": "piu1",
     //         "currentPreFecBer": "Oi7xnA==",
     //         "currentSnr": "17.200001",
     //         "timestamp": "2023-05-30T03:53:05.402058100Z"
     //     },
     //     {
-    //         "piuName": "piu3",
+    //         "piuName": "piu2",
     //         "currentPreFecBer": "OjAu0A==",
     //         "currentSnr": "17.0",
     //         "timestamp": "2023-05-30T03:53:35.353373400Z"
@@ -75,19 +75,19 @@ function OpticalMonitoring() {
     //         "timestamp": "2023-05-30T03:54:05.578796200Z"
     //     },
     //     {
-    //         "piuName": "piu3",
+    //         "piuName": "piu4",
     //         "currentPreFecBer": "OimR+Q==",
     //         "currentSnr": "16.9",
     //         "timestamp": "2023-05-30T03:54:36.709814200Z"
     //     },
     //     {
-    //         "piuName": "piu3",
+    //         "piuName": "piu1",
     //         "currentPreFecBer": "Oi1UAQ==",
     //         "currentSnr": "17.200001",
     //         "timestamp": "2023-05-30T03:55:05.491651300Z"
     //     },
     //     {
-    //         "piuName": "piu3",
+    //         "piuName": "piu2",
     //         "currentPreFecBer": "Oi5hBg==",
     //         "currentSnr": "17.200001",
     //         "timestamp": "2023-05-30T03:56:05.718936900Z"
@@ -99,19 +99,19 @@ function OpticalMonitoring() {
     //         "timestamp": "2023-05-30T03:56:40.320658200Z"
     //     },
     //     {
-    //         "piuName": "piu3",
+    //         "piuName": "piu4",
     //         "currentPreFecBer": "Oi3NLA==",
     //         "currentSnr": "17.4",
     //         "timestamp": "2023-05-30T03:57:05.210206500Z"
     //     },
     //     {
-    //         "piuName": "piu3",
+    //         "piuName": "piu1",
     //         "currentPreFecBer": "Oi4jqw==",
     //         "currentSnr": "17.1",
     //         "timestamp": "2023-05-30T03:57:35.655544300Z"
     //     },
     //     {
-    //         "piuName": "piu3",
+    //         "piuName": "piu2",
     //         "currentPreFecBer": "OjCzhA==",
     //         "currentSnr": "17.299999",
     //         "timestamp": "2023-05-30T03:58:11.850504600Z"
@@ -123,19 +123,19 @@ function OpticalMonitoring() {
     //         "timestamp": "2023-05-30T03:58:37.570453100Z"
     //     },
     //     {
-    //         "piuName": "piu3",
+    //         "piuName": "piu4",
     //         "currentPreFecBer": "Oi/RXA==",
     //         "currentSnr": "17.0",
     //         "timestamp": "2023-05-30T03:59:09.021799500Z"
     //     },
     //     {
-    //         "piuName": "piu3",
+    //         "piuName": "piu1",
     //         "currentPreFecBer": "OiR1Pg==",
     //         "currentSnr": "17.0",
     //         "timestamp": "2023-05-30T03:59:35.387503100Z"
     //     },
     //     {
-    //         "piuName": "piu3",
+    //         "piuName": "piu2",
     //         "currentPreFecBer": "OiWP/A==",
     //         "currentSnr": "17.700001",
     //         "timestamp": "2023-05-30T04:00:05.187743400Z"
@@ -147,19 +147,19 @@ function OpticalMonitoring() {
     //         "timestamp": "2023-05-30T04:00:38.089854500Z"
     //     },
     //     {
-    //         "piuName": "piu3",
+    //         "piuName": "piu4",
     //         "currentPreFecBer": "OiUq/Q==",
     //         "currentSnr": "17.0",
     //         "timestamp": "2023-05-30T04:01:05.479885400Z"
     //     },
     //     {
-    //         "piuName": "piu3",
+    //         "piuName": "piu1",
     //         "currentPreFecBer": "OiDoWQ==",
     //         "currentSnr": "17.299999",
     //         "timestamp": "2023-05-30T04:01:38.064080200Z"
     //     },
     //     {
-    //         "piuName": "piu3",
+    //         "piuName": "piu2",
     //         "currentPreFecBer": "OieAjw==",
     //         "currentSnr": "17.200001",
     //         "timestamp": "2023-05-30T04:02:05.340641200Z"
@@ -171,113 +171,78 @@ function OpticalMonitoring() {
     //         "timestamp": "2023-05-30T04:02:35.373985400Z"
     //     },
     //     {
-    //         "piuName": "piu3",
+    //         "piuName": "piu4",
     //         "currentPreFecBer": "OiRi0g==",
     //         "currentSnr": "17.4",
     //         "timestamp": "2023-05-30T04:03:05.442688300Z"
     //     },
     //     {
-    //         "piuName": "piu3",
+    //         "piuName": "piu1",
     //         "currentPreFecBer": "OjAS6w==",
     //         "currentSnr": "17.5",
     //         "timestamp": "2023-05-30T04:03:35.411281600Z"
     //     },
     //     {
-    //         "piuName": "piu3",
+    //         "piuName": "piu2",
     //         "currentPreFecBer": "Oi4q7g==",
     //         "currentSnr": "17.299999",
     //         "timestamp": "2023-05-30T04:04:05.453994600Z"
     //     }
     // ]
 
+
     const transponderList = useSelector(
         (state) => state?.OpticalMonitor_reducer?.opticalMonitorData?.transponderList
     );
+    const getRandomColor = (piuName) => {
+        const predefinedColors = {
+            piu1: '#FF0000', // Red
+            piu2: '#00FF00', // Green
+            piu3: '#0000FF', // Blue
+            piu4: '#FF00FF', // Magenta
+            piu5: '#FFFF00', // Yellow
+            piu6: '#00FFFF', // Cyan
+            piu7: '#FFA500', // Orange
+            piu8: '#800080', // Purple
+        };
 
-
-    const snrData = [];
-    const timestampData = [];
-    const preFecBerData = [];
-
-    if (Array.isArray(transponderList)) {
-        for (const entry of transponderList) {
-            snrData.push(parseFloat(entry.currentSnr));
-            const timestamp = moment(entry.timestamp).format('HH:mm:ss');
-            timestampData.push(timestamp);
+        if (Object.prototype.hasOwnProperty.call(predefinedColors, piuName)) {
+            return predefinedColors[piuName];
+        } else {
+            const letters = '0123456789ABCDEF';
+            let color = '#';
+            for (let i = 0; i < 6; i++) {
+                color += letters[Math.floor(Math.random() * 16)];
+            }
+            return color;
         }
-    } else {
-        console.log('transponderList is not an array.');
-    }
-
-    const PreFecchartData = {
-        labels: timestampData, // x-axis values
-        datasets: [
-            {
-                label: 'PreFecBer Data', // Label for the dataset
-                data: preFecBerData, // y-axis values
-                fill: true,
-                borderColor: 'green',
-                backgroundColor: 'rgba(0, 255, 0, 0.1)',
-            },
-        ],
     };
 
-    const PrefecchartOptions = {
-        responsive: true,
-        maintainAspectRatio: false,
-        scales: {
-            x: {
-                display: true,
-                title: {
-                    display: true,
-                    text: 'Timestamp',
-                },
-            },
-            y: {
-                display: true,
-                title: {
-                    display: true,
-                    text: 'pre Fec BerData',
-                },
-            },
-        },
-    };
+    const formattedLabels = transponderList.map(transponder =>
+        moment(transponder.timestamp).format('HH:mm:ss')
+    );
 
 
-    const chartData = {
-        labels: timestampData,
-        datasets: [
-            {
-                label: 'SNR Data',
-                data: snrData,
-                fill: true,
-                borderColor: 'blue',
-                backgroundColor: 'rgba(0, 0, 255, 0.1)',
-            },
-        ],
-    };
+    const groupedData = {};
+    transponderList.forEach(transponder => {
+        const { piuName, currentSnr } = transponder;
+        if (!groupedData[piuName]) {
+            groupedData[piuName] = {
+                label: piuName,
+                data: [],
+            };
+        }
+        groupedData[piuName].data.push(currentSnr);
+    });
 
-    // Configure chart options
-    const chartOptions = {
-        responsive: true,
-        maintainAspectRatio: false,
-        scales: {
-            x: {
-                display: true,
-                title: {
-                    display: true,
-                    text: 'Timestamp',
-                },
-            },
-            y: {
-                display: true,
-                title: {
-                    display: true,
-                    text: 'SNR Data',
-                },
-            },
-        },
-    };
+    // Create datasets for Chart.js
+    const datasets = Object.values(groupedData).map(data => ({
+        label: data.label,
+        data: data.data,
+        fill: false,
+        borderColor: getRandomColor(), 
+    }));
+
 
     return (
         <Container fluid>
@@ -385,27 +350,32 @@ function OpticalMonitoring() {
                             </div>{" "}
                         </CardHeader>
                         <CardBody>
-                            <Line data={chartData} options={chartOptions} onChange={selectStreamTime} />
+                            {/* <Line data={chartData} options={chartOptions} onChange={selectStreamTime} /> */}
+                            <Line
+                                data={{
+                                    labels: formattedLabels,
+                                    datasets: datasets,
+                                }}
+                            />
 
                         </CardBody>
                     </Card>
 
                 </Col>
                 <Col lg={6}>
-                    <Card>
+                    {/* <Card>
                         <CardHeader>
-                            <h4 className="card-title mb-1">Thermal</h4>
+                            <h4 className="card-title mb-1">PIU</h4>
                         </CardHeader>
                         <CardBody>
                             <div>
-                                {/* <BasicLineCharts
+                                <BasicLineCharts
             data={thermal_usage}
             dataColors={["--vz-primary", "--vz-warning", "--vz-danger", "--vz-success"]}
-          /> */}
+          />
                             </div>
-                            <Line data={PreFecchartData} options={PrefecchartOptions} onChange={selectStreamTime} />
                         </CardBody>
-                    </Card>
+                    </Card> */}
 
                 </Col>
             </Row>
