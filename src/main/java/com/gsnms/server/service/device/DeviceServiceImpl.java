@@ -452,11 +452,11 @@ public class DeviceServiceImpl implements DeviceService {
                 cpuInfoMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getCpuInfo().getUsed().isBlank() ? 0.0 : Double.valueOf(latestDeviceProcessRecord.getCpuInfo().getUsed()));
                 uptimeMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getCpuInfo().getUptime());
                 memoryInfoMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getMemoryInfo().getUsed().isBlank() ? 0 : Integer.valueOf(latestDeviceProcessRecord.getMemoryInfo().getUsed()));
+                for (TransponderResponseDTO transponderResponseDTO : latestDeviceProcessRecord.getTransponder()) {
+                    transponderSnrMap.put(devicesEntity.getDeviceId() + " / " + transponderResponseDTO.getPiuName(), transponderResponseDTO.getCurrentSnr().isBlank() ? 0.0 : Double.valueOf(transponderResponseDTO.getCurrentSnr()));
+                }
             }
             pingDelayMap.put(devicesEntity.getDeviceId(), devicesEntity.getPingTime().isBlank() ? 0 : Integer.valueOf(devicesEntity.getPingTime()));
-            for (TransponderResponseDTO transponderResponseDTO : latestDeviceProcessRecord.getTransponder()) {
-                transponderSnrMap.put(devicesEntity.getDeviceId() + " / " + transponderResponseDTO.getPiuName(), transponderResponseDTO.getCurrentSnr().isBlank() ? 0.0 : Double.valueOf(transponderResponseDTO.getCurrentSnr()));
-            }
         }
         DeviceStatusDTO deviceStatusDTO = new DeviceStatusDTO(reachableCount, notReachableCount, reachableDevices, notReachableDevices);
         Map<String, Long> hardwareDistributionCount = hardwareDistributionList.stream()
