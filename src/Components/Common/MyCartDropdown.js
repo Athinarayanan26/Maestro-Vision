@@ -8,16 +8,27 @@ import {
   UncontrolledTooltip,
 } from "reactstrap";
 import { Link } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import moment from 'moment';
 //SimpleBar
 import SimpleBar from "simplebar-react";
+import { getAlarmsData } from "../../store/TopologyLogs/action";
 
 
 const MyCartDropdown = () => {
+  const dispatch = useDispatch();
   const cardItemTotal = useRef(null);
   const [firstTwoLetters, setFirstTwoLetters] = useState('');
   const [isCartDropdown, setIsCartDropdown] = useState(false);
+
+  useEffect(() => {
+    let interval = setInterval(() => {
+      dispatch(getAlarmsData());
+    }, 5000);
+    return () => {
+      clearInterval(interval);
+    };
+  }, []);
 
   const AlarmsLogData = useSelector((state) => {
     const alarmsData = state.TopologyLogsData.getAlarmsData;
