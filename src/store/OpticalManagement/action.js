@@ -12,8 +12,12 @@ export const getOpticalMonitorDataFail = error => ({
   type:GET_OPTICAL_MONITOR_DATA_FAIL,
   payload:error,
 })
-export const getOpticalMonitorData = (deviceId) =>({
+export const getOpticalMonitorData = (deviceId,filterBy) =>{
+  return {
   type: GET_OPTICAL_MONITOR_DATA,
-  payload: deviceId
-})
+  payload: {deviceId , filterBy}
+};
+};
+
+
 

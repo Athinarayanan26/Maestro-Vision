@@ -8,20 +8,22 @@ import {
 } from './actionTypes'
 
 import {
-     getOpticalMonitorDataFail, getOpticalMonitorDataSuccess
+    getOpticalMonitorDataFail, getOpticalMonitorDataSuccess
 } from "./action";
 import { getOpticalMonitorData } from "../../helpers/fakebackend_helper";
 
 
-function* fetchOpticalMonitorDataById(deviceId) {
+function* fetchOpticalMonitorDataById({ payload: { deviceId, filterBy } }) {
     try {
         console.log(deviceId);
-        const response = yield call(getOpticalMonitorData, deviceId.payload);
+        const response = yield call(getOpticalMonitorData, deviceId ,filterBy) ;
         yield put(getOpticalMonitorDataSuccess(response));
     } catch (error) {
         yield put(getOpticalMonitorDataFail(error));
     }
 }
+
+
 
 export function* watchOpticalMonitorData() {
     yield takeEvery(GET_OPTICAL_MONITOR_DATA, fetchOpticalMonitorDataById);

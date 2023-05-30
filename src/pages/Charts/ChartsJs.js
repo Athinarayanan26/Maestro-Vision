@@ -1,13 +1,13 @@
 import React from 'react';
-import { Line,Bar,Pie,Doughnut,PolarArea,Radar} from "react-chartjs-2";
+import { Line, Bar, Pie, Doughnut, PolarArea, Radar } from "react-chartjs-2";
 import { Chart, registerables } from 'chart.js';
 
 import getChartColorsArray from "../../Components/Common/ChartsDynamicColor";
 Chart.register(...registerables);
 
-const LineChart = ({dataColors}) => {   
-    var lineChartColor =  getChartColorsArray(dataColors);
-    const data= {
+const LineChart = ({ dataColors }) => {
+    var lineChartColor = getChartColorsArray(dataColors);
+    const data = {
         labels: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October"],
         datasets: [
             {
@@ -54,7 +54,7 @@ const LineChart = ({dataColors}) => {
             }
         ]
     }
-    const option= {
+    const option = {
         x: {
             ticks: {
                 font: {
@@ -80,16 +80,16 @@ const LineChart = ({dataColors}) => {
             },
         },
     }
-  return (
-    <React.Fragment>
-      <Line width={723} height={320} data={data} options={option} />
-    </React.Fragment>
-  )
+    return (
+        <React.Fragment>
+            <Line width={723} height={320} data={data} options={option} />
+        </React.Fragment>
+    )
 }
 
 //Bar Chart
-const BarChart = ({dataColors}) => {  
-    var barChartColor =  getChartColorsArray(dataColors);     
+const BarChart = ({ dataColors }) => {
+    var barChartColor = getChartColorsArray(dataColors);
     const data = {
         labels: ["January", "February", "March", "April", "May", "June", "July"],
         datasets: [
@@ -100,7 +100,7 @@ const BarChart = ({dataColors}) => {
                 borderWidth: 1,
                 hoverBackgroundColor: barChartColor[1],
                 hoverBorderColor: barChartColor[1],
-                data: [65, 59, 81, 45, 56, 80, 50,20]
+                data: [65, 59, 81, 45, 56, 80, 50, 20]
             }
         ]
     }
@@ -129,17 +129,17 @@ const BarChart = ({dataColors}) => {
             },
         }
     }
-  return (
-    <React.Fragment>
-      <Bar width={723} height={320} data={data} options={option} />
-    </React.Fragment>
-  )
+    return (
+        <React.Fragment>
+            <Bar width={723} height={320} data={data} options={option} />
+        </React.Fragment>
+    )
 }
 
 //Pie Chart
-const PieChart = ({dataColors}) => { 
-    var pieChartColors =  getChartColorsArray(dataColors);    
-    const data={
+const PieChart = ({ dataColors }) => {
+    var pieChartColors = getChartColorsArray(dataColors);
+    const data = {
         labels: [
             "Desktops",
             "Tablets"
@@ -152,27 +152,27 @@ const PieChart = ({dataColors}) => {
                 hoverBorderColor: "#fff"
             }]
     },
-    option= {
-        plugins: {
-            legend: {
-                labels: {
-                    font: {
-                        family: 'Poppins',
+        option = {
+            plugins: {
+                legend: {
+                    labels: {
+                        font: {
+                            family: 'Poppins',
+                        }
                     }
-                }
-            },
+                },
+            }
         }
-    }
-  return (
-    <React.Fragment>
-      <Pie data={data} options={option} className="chartjs-chart" />
-    </React.Fragment>
-  )
+    return (
+        <React.Fragment>
+            <Pie data={data} options={option} className="chartjs-chart" />
+        </React.Fragment>
+    )
 }
 
 //Donut Chart
-const DonutChart = ({dataColors}) => {  
-    var doughnutChartColors =  getChartColorsArray(dataColors);    
+const DonutChart = ({ dataColors }) => {
+    var doughnutChartColors = getChartColorsArray(dataColors);
     const data = {
         labels: [
             "Desktops",
@@ -186,27 +186,27 @@ const DonutChart = ({dataColors}) => {
                 hoverBorderColor: "#fff"
             }]
     },
-    option = {
-        plugins: {
-            legend: {
-                labels: {
-                    font: {
-                        family: 'Poppins',
+        option = {
+            plugins: {
+                legend: {
+                    labels: {
+                        font: {
+                            family: 'Poppins',
+                        }
                     }
-                }
-            },
+                },
+            }
         }
-    }
-  return (
-    <React.Fragment>
-      <Doughnut data={data} options={option} className="chartjs-chart" />
-    </React.Fragment>
-  )
+    return (
+        <React.Fragment>
+            <Doughnut data={data} options={option} className="chartjs-chart" />
+        </React.Fragment>
+    )
 }
 
 //Polar Chart
-const PolarChart = ({dataColors}) => {  
-    var polarAreaChartColors =  getChartColorsArray(dataColors);    
+const PolarChart = ({ dataColors }) => {
+    var polarAreaChartColors = getChartColorsArray(dataColors);
     const data = {
         labels: [
             "Series 1",
@@ -226,7 +226,7 @@ const PolarChart = ({dataColors}) => {
             hoverBorderColor: "#fff"
         }]
     }
-    const option= {
+    const option = {
         plugins: {
             legend: {
                 labels: {
@@ -237,17 +237,17 @@ const PolarChart = ({dataColors}) => {
             },
         }
     }
-  return (
-    <React.Fragment>
-      <PolarArea className="chartjs-chart" data={data} options={option} />
-    </React.Fragment>
-  )
+    return (
+        <React.Fragment>
+            <PolarArea className="chartjs-chart" data={data} options={option} />
+        </React.Fragment>
+    )
 }
 
 
 //Radar Chart
-const RadarChart = ({dataColors}) => {   
-    var radarChartColors =  getChartColorsArray(dataColors);  
+const RadarChart = ({ dataColors }) => {
+    var radarChartColors = getChartColorsArray(dataColors);
     const data = {
         labels: ["Eating", "Drinking", "Sleeping", "Designing", "Coding", "Cycling", "Running"],
         datasets: [
@@ -273,22 +273,22 @@ const RadarChart = ({dataColors}) => {
             }
         ]
     },
-    option = {
-        plugins: {
-            legend: {
-                labels: {
-                    font: {
-                        family: 'Poppins',
+        option = {
+            plugins: {
+                legend: {
+                    labels: {
+                        font: {
+                            family: 'Poppins',
+                        }
                     }
-                }
-            },
+                },
+            }
         }
-    }
-  return (
-    <React.Fragment>
-      <Radar className="chartjs-chart" data={data} options={option} />
-    </React.Fragment>
-  )
+    return (
+        <React.Fragment>
+            <Radar className="chartjs-chart" data={data} options={option} />
+        </React.Fragment>
+    )
 }
 
-export {LineChart,BarChart,PieChart,DonutChart,PolarChart,RadarChart}
+export { LineChart, BarChart, PieChart, DonutChart, PolarChart, RadarChart }
