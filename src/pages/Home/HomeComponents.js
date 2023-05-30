@@ -379,7 +379,7 @@ const HomeComponents = (props) => {
                     <i class="ri-fullscreen-fill fs-4"></i>
                   </div>
                 </CardHeader>
-                <CardBody>{/* <TopologyViewer /> */}</CardBody>
+                <CardBody><TopologyViewer /></CardBody>
                 <UncontrolledTooltip placement="bottom" target="topologyViewer">
                   Topology with device connection details{" "}
                 </UncontrolledTooltip>

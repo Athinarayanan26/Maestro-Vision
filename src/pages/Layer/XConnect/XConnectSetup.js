@@ -75,7 +75,7 @@ import InterfaceJson from "../XConnect/interfaces.json";
 
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 const nodeTypes = {
   customInterfaceNode: CustomInterfaceNode,
@@ -89,6 +89,7 @@ const getParentNodeId = () => `p${id++}`;
 
 const DeviceManagentSetupFlow = (props) => {
   const deviceIpAddress = useParams().id;
+  const deviceName = useParams().osVersion;
   const connectingNodeId = useRef(null);
   const connectedNodeId = useRef(null);
   const selectingEdgeId = useRef(null);
@@ -98,6 +99,7 @@ const DeviceManagentSetupFlow = (props) => {
   const reactFlowWrapper = useRef(null);
 
   const dispatch = useDispatch();
+  const history = useNavigate();
 
   const { mapDataList } = useSelector((state) => ({
     mapDataList: state.PacketProker_reducer.mapDataList,
@@ -1154,7 +1156,6 @@ const DeviceManagentSetupFlow = (props) => {
   const xConnectConfigCreationStatus = useSelector(
     (state) => state.XConnect_Reducer.addMapData
   );
-  console.log("🚀 ~ file: XConnectSetup.js:1160 ~ DeviceManagentSetupFlow ~ xConnectConfigCreationStatus:", xConnectConfigCreationStatus)
 
   useEffect(() => {
     let key = "statusCode";
@@ -1162,7 +1163,9 @@ const DeviceManagentSetupFlow = (props) => {
       Object.prototype.hasOwnProperty.call(xConnectConfigCreationStatus, key) &&
       xConnectConfigCreationStatus.statusCode === 400
     ) {
-      const sourceNode = nodes.find((node) => node.id == connectingNodeId.current)
+      const sourceNode = nodes.find(
+        (node) => node.id == connectingNodeId.current
+      );
       if (
         sourceNode?.id.startsWith("f") &&
         sourceNode?.data?.mappedPorts?.from?.length > 0 &&
@@ -1171,14 +1174,11 @@ const DeviceManagentSetupFlow = (props) => {
         setEdges((edges) =>
           edges.filter(
             (edge) =>
-              edge.source != sourceNode?.id ||
-              edge.target != sourceNode?.id
+              edge.source != sourceNode?.id || edge.target != sourceNode?.id
           )
         );
         const updatedEdges = edges.filter((edge) => {
-          return ![edge.source, edge.target].includes(
-            sourceNode?.id
-          );
+          return ![edge.source, edge.target].includes(sourceNode?.id);
         });
         let formData = {
           deviceId: sourceNode?.data?.deviceId,
@@ -1225,7 +1225,8 @@ const DeviceManagentSetupFlow = (props) => {
   }, [interfaceDataSet]);
 
   const postFn = () => {
-    if (interfaceCoOrdinateDataSet.message != "")
+    if (interfaceCoOrdinateDataSet.message != "") console.log(deviceName);
+    if (deviceName == "goldstone") {
       (interfaceDataSet.interfaceList || []).map((interfaces, index) => {
         interfaces["id"] = `E${index}`;
         interfaces.type = "customInterfaceNode";
@@ -1242,6 +1243,9 @@ const DeviceManagentSetupFlow = (props) => {
         // setInitNodes(temp);
         setNodes(temp);
       });
+    } else {
+      setNodes([]);
+    }
   };
 
   useEffect(() => {
@@ -1433,6 +1437,7 @@ const DeviceManagentSetupFlow = (props) => {
                       <button
                         className="btn btn-warning"
                         onClick={() => {
+                          history("/inventory");
                           setShowDeviceSelection(true);
                           setInitNodes([]);
                         }}
