@@ -5,6 +5,7 @@ import com.gsnms.server.entity.InterfacesEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.Arrays;
@@ -38,11 +39,14 @@ public class InterfaceResponseDTO {
 
     public InterfaceResponseDTO(InterfacesEntity interfaceNode, DevicesEntity devicesEntity) {
         if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone")) {
-            List<JSONObject> systemInfoDTO = Arrays.asList(new JSONObject(devicesEntity.getSystemInfo()));
-            systemInfoDTO.forEach(system -> {
-                if (system.get("name").toString().equalsIgnoreCase("SYS"))
-                    this.title = "Device : " + interfaceNode.getIpAddress() + "\nOS : " + interfaceNode.getOsVersion() + "\nVendor: " + system.get("vendor") + "\nMAC Address: " + system.get("mac") + "\nModel: " + system.get("platform-name");
-            });
+            JSONObject systemInfoObj = org.json.XML.toJSONObject(devicesEntity.getSystemInfo());
+            JSONArray systemInfoArray = systemInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
+            for (int i = 0; i < systemInfoArray.length(); i++) {
+                if (systemInfoArray.getJSONObject(i).get("name").toString().equalsIgnoreCase("SYS")) {
+                    JSONObject state = systemInfoArray.getJSONObject(i).getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info");
+                    this.title = "Device : " + interfaceNode.getIpAddress() + "\nOS : " + interfaceNode.getOsVersion() + "\nVendor: " + state.get("vendor") + "\nMAC Address: " + state.get("mac") + "\nModel: " + state.get("platform-name");
+                }
+            }
         } else {
             this.title = "Device : " + interfaceNode.getIpAddress() + "\nOS : " + interfaceNode.getOsVersion();
         }
