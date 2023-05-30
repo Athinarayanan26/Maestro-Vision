@@ -456,7 +456,8 @@ public class DeviceServiceImpl implements DeviceService {
                     transponderSnrMap.put(devicesEntity.getDeviceId() + " / " + transponderResponseDTO.getPiuName(), transponderResponseDTO.getCurrentSnr().isBlank() ? 0.0 : Double.valueOf(transponderResponseDTO.getCurrentSnr()));
                 }
             }
-            pingDelayMap.put(devicesEntity.getDeviceId(), devicesEntity.getPingTime().isBlank() ? 0 : Integer.valueOf(devicesEntity.getPingTime()));
+            if (devicesEntity.getPingTime() != null)
+                pingDelayMap.put(devicesEntity.getDeviceId(), devicesEntity.getPingTime().isBlank() ? 0 : Integer.valueOf(devicesEntity.getPingTime()));
         }
         DeviceStatusDTO deviceStatusDTO = new DeviceStatusDTO(reachableCount, notReachableCount, reachableDevices, notReachableDevices);
         Map<String, Long> hardwareDistributionCount = hardwareDistributionList.stream()
