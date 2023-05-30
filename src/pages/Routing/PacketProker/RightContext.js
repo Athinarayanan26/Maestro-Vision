@@ -30,8 +30,12 @@ function RightContext({
           }}
         >
           {contextMenuOption.map((opt) => (
-            <Dropdown.Item key={opt} onClick={(event) => handleClick(event)} className="fw-bold fs-6">
-              <GoChevronRight />
+            <Dropdown.Item
+              key={opt}
+              onClick={(event) => handleClick(event)}
+              className="fw-bold fs-6 d-flex align-items-center"
+            >
+              <GoChevronRight className="me-2" />
               {opt}
             </Dropdown.Item>
           ))}

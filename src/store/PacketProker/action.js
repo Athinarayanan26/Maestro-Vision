@@ -221,9 +221,9 @@ export const deleteMapFail = (error) => ({
   payload: error,
 });
 
-export const deleteMapData = (mid, rid) => ({
+export const deleteMapData = (mid) => ({
   type: DELETE_MAP_DATA,
-  payload: { mid, rid },
+  payload: mid,
 });
 
 // RULES

@@ -1,4 +1,4 @@
-import React, { useCallback, useState, useRef, useEffect } from "react";
+import React, { useCallback, useState, useRef, useEffect, Fragment, } from "react";
 
 //redux
 import { useSelector, useDispatch } from "react-redux";
@@ -14,6 +14,7 @@ import {
   setRuleData,
   getRuleData,
   deleteRuleData,
+  deleteMapData,
   setPortchannelData,
   putPortchannelData,
   deletePortchannelData,
@@ -34,8 +35,8 @@ import ReactFlow, {
   useOnSelectionChange,
   PanOnScrollMode,
 } from "reactflow";
-
-import { Row, Button, Col } from "react-bootstrap";
+import { Button, Badge, Col, Row, UncontrolledTooltip,} from "reactstrap"
+// import { Row, Button, Col } from "react-bootstrap";
 import { Modals } from "../PacketProker/Modal";
 import RightContext from "../PacketProker/RightContext";
 import PortGroup from "../PacketProker/PortGroup";
@@ -51,7 +52,9 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useNavigate, useParams } from "react-router-dom";
 import notfound from "../../../assets/images/modals/notfound.PNG";
-
+import { GoPlus } from "react-icons/go";
+import { GoArrowLeft } from "react-icons/go";
+import { GoGear } from "react-icons/go";
 const initialNodes = [
   {
     id: "Ethernet1",
@@ -689,9 +692,11 @@ const DeviceManagentSetupFlow = (props) => {
         console.log(sourceNode);
         if (node.id === params.source) {
           node.data.mappedPorts.to.push(
-            nodes.find((node) => node.id === params.target).data.label
+            nodes.find((node) => node.id === params.target)?.data.label
           );
-          node.data.deviceId = sourceNode.data.deviceId;
+          if (sourceNode && sourceNode.data) {
+            node.data.deviceId = sourceNode.data.deviceId;
+          }
           setPorts((current) => [...current, node]);
           console.log(node);
           const port1Id = `reactflow__edge-${params.source}-${params.target}`;
@@ -825,26 +830,26 @@ const DeviceManagentSetupFlow = (props) => {
   const handleClick = (n) => {
     switch (n.target.textContent) {
       case "Delete Map":
-        setContext(false);
-        setNodes((nds) =>
+      setContext(false);
+      setNodes((nds) =>
           nds.filter((e) => e.id !== connectedNodeId.current.id)
         );
-        break;
-
+      deleteMapDataByMapId(connectedNodeId.current);
+      break;
       case "group":
         setContext(false);
         setgroupOperation(n.target.textContent);
         setPortGroup(true);
-
+        break;
       case "ungroup":
         setContext(false);
         setgroupOperation(n.target.textContent);
         setPortGroup(true);
-
+        break;
       case "Delete":
         setContext(false);
         setEdges((eds) => eds.filter((e) => e.id !== selectingEdgeId.current));
-
+        break;
       default:
         break;
     }
@@ -873,23 +878,17 @@ const DeviceManagentSetupFlow = (props) => {
     }
   };
 
+
   const createGroup = (num, g) => {
     let i = 1;
+  
     num.map((element, i) => {
-      newParentNode.data.childNodes = [
-        ...newParentNode.data.childNodes,
-        element,
-      ];
-      newParentNode.data.childNodesId = [
-        ...newParentNode.data.childNodesId,
-        element.id,
-      ];
-      newParentNode.data.childNodesName = [
-        ...newParentNode.data.childNodesName,
-        element.name,
-      ];
+      newParentNode.data.childNodes = [...newParentNode.data.childNodes, element];
+      newParentNode.data.childNodesId = [...newParentNode.data.childNodesId, element.id];
+      newParentNode.data.childNodesName = [...newParentNode.data.childNodesName, element.name];
       newParentNode.data.deviceId = nodes[0].data.deviceId;
     });
+  
     setNodes((nds) => {
       return nds.map((n) => {
         if ([...new Set(newParentNode.data.childNodesId)].includes(n.id)) {
@@ -909,32 +908,44 @@ const DeviceManagentSetupFlow = (props) => {
         return n;
       });
     });
+  
     newParentNode.position = parentXYPosistion;
     // newParentNode.data.label = g.target.value;
     newParentNode.data.label = `PortChannel${g}`;
     let h = [...new Set(newParentNode.data.childNodesId)].length * 90 + 25;
     let w = 330;
     newParentNode.style = {
-      backgroundColor: "rgba(255, 0, 0, 0.2)",
+      backgroundColor: "#dfd6d6", // Light gray background color for white background
       width: `${w}px`,
       height: `${h}px`,
       zIndex: "none",
+      borderRadius: "12px",
+      border: "1px solid rgba(0, 0, 0, 0.86)",
+      padding: "10px",
+      boxShadow: "0 4px 8px rgba(14, 12, 12, 0.32)", // Darker box shadow
+      fontSize: "20px",
+      fontWeight: "bold",
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      justifyContent: "center",
+      textAlign: "center",
     };
+  
     setNodes((nds) => [...nds, newParentNode]);
+  
     const memberPorts = num.map((element) => element.name).join(",");
     const formData = {
       admin_status: "up",
       member_ports: memberPorts,
     };
+  
     console.log(g);
-    //console.log(ports)
-    //console.log(typeof (parseInt(newParentNode.id.split("p")[1])))
-    //const portId = parseInt(newParentNode.id.split("p")[1]);
-    //console.log(portId)
     dispatch(setPortchannelData(g, formData));
     setPortGroup(false);
   };
-
+  
+  
   const onNodeContextMenu = (event, node) => {
     //console.log(node);
     setPorts([]);
@@ -1063,6 +1074,7 @@ const DeviceManagentSetupFlow = (props) => {
     }
   };
 
+
   const configuringMap = (e) => {
     console.log(e);
     console.log(connectingNodeId.current);
@@ -1074,23 +1086,49 @@ const DeviceManagentSetupFlow = (props) => {
           node.data.mapId = e.mapId;
           node.data.pushVlan = e.pushvlan;
           console.log(node);
-          dispatch(
-            setMapData(e.mapId, {
-              from: node.data.mappedPorts.from[0],
-              to: node.data.mappedPorts.to[0],
-              "push-vlan": e.pushvlan,
-            })
-          );
-          let formData = {
-            deviceId: node.data.deviceId,
-            nodes: nodes,
-            links: edges,
-          };
-          console.log(formData);
-          dispatch(setInterfacesData(formData));
+  
+          // Wrap the dispatch call in a Promise
+          return new Promise((resolve) => {
+            dispatch(
+              setMapData(e.mapId, {
+                from: node.data.mappedPorts.from[0],
+                to: node.data.mappedPorts.to[0],
+                "push-vlan": e.pushvlan,
+              })
+            );
+            resolve(); // Resolve the Promise once the dispatch action is completed
+          }).then(() => {
+            let formData = {
+              deviceId: node.data.deviceId,
+              nodes: nodes,
+              links: edges,
+            };
+            console.log(formData);
+            dispatch(setInterfacesData(formData));
+            setTimeout(() => {
+              dispatch(getInterfacesData(node.data.deviceId));
+            }, 2000);
+          });
         }
       });
     });
+  };
+  
+  
+
+  const deleteMapDataByMapId = async (e) => {
+    console.table(e)
+    console.log(connectedNodeId.current); // Check the value of connectedNodeId.current
+    console.log(typeof connectedNodeId.current); // Check the type of connectedNodeId.current
+    
+    if (connectedNodeId.current) {
+      const nodeIdString = JSON.stringify(connectedNodeId.current);
+      console.log(nodeIdString);
+      console.log(typeof nodeIdString);
+      console.log(e);
+      console.log(window.document.title);
+      dispatch(deleteMapData(parseInt(nodeIdString.split("f")[1])));
+    }
   };
 
   const deleteRule = (delmapid, ruleid) => {
@@ -1119,11 +1157,13 @@ const DeviceManagentSetupFlow = (props) => {
       }
     });
     console.log(parseInt(mapId), ruleId, ruleObj);
-    // setRuleData(e.mapId, e.ruleId);
-    // dispatch(setRuleData(parseInt(mapId), ruleId, ruleObj));
-    // setTimeout(() => {
-    //   dispatch(getRuleData(mapId));
-    // }, 2000);
+    console.log(window.document.title);
+
+    setRuleData(e.mapId, e.ruleId);
+    dispatch(setRuleData(parseInt(mapId), ruleId, ruleObj));
+    setTimeout(() => {
+      dispatch(getRuleData(mapId));
+    }, 2000);
   };
 
   const onEdgeUpdate = useCallback(
@@ -1145,7 +1185,6 @@ const DeviceManagentSetupFlow = (props) => {
       nodes: updatedNodes,
       links: edges,
     };
-    console.log(formData);
     dispatch(setInterfacesData(formData));
   };
 
@@ -1207,52 +1246,43 @@ const DeviceManagentSetupFlow = (props) => {
 
   const postFn = () => {
     console.log("Inside POST fn");
-    if (deviceName == "sonic") {
-      (interfaceDataSet.interfaceList || []).map((interfaces, index) => {
-        console.log(interfaces);
-        interfaces["id"] = `E${index}`;
-        interfaces.type = "customInterfaceNode";
-        interfaces.position = { x: 50, y: index * 100 + 75 };
-        interfaces.data = {
-          label: interfaces.name,
-          size: interfaces.port_speed,
-          operationStatus: interfaces.operation_status,
-          deviceId: deviceIpAddress,
-        };
-        interfaces.selectable = true;
-        const temp = initNodes;
-        temp.push(interfaces);
-        setNodes(temp);
-      });
-    } else {
-      setNodes([]);
-    }
+    (interfaceDataSet.interfaceList || []).map((interfaces, index) => {
+      console.log(interfaces);
+      interfaces["id"] = `E${index}`;
+      interfaces.type = "customInterfaceNode";
+      interfaces.position = { x: 50, y: index * 100 + 75 };
+      interfaces.data = {
+        label: interfaces.name,
+        size: interfaces.port_speed,
+        operationStatus: interfaces.operation_status,
+        deviceId: deviceIpAddress,
+      };
+      interfaces.selectable = true;
+      const temp = initNodes;
+      temp.push(interfaces);
+      setNodes(temp);
+    });
   };
+  const onPaneScroll = (event) => {
+    // console.log(event);
+  };
+  const [interfaceNodes, ups, downs] = [nodes?.filter(node => node?.id.startsWith('E')), nodes?.filter(node => node?.operation_status?.toLowerCase() == "up"), nodes?.filter(node => node?.operation_status?.toLowerCase() == "down")]
+
 
   const [initNodes, setInitNodes] = useState([]);
-  const initEdges = [];
-
-  // const [interfaceNodes, ups, downs] = [nodes?.filter(node => node?.id.startsWith('E')), nodes?.filter(node => node?.operation_status?.toLowerCase() == "up"), nodes?.filter(node => node?.operation_status?.toLowerCase() == "down")]
-  // console.log("🚀 ~ file: UserManagement.js:122 ~ UserManagement ~ ups, downs:", interfaceNodes, ups, downs)
-
+  const [initEdges, setInitEdges] = useState([]);
+  // const initEdges = [];
   return (
     <Row
-      style={{
-        width: "85vw",
-        height: nodes?.length > 0 ? "100vh" : "",
-        paddingLeft: "50px",
-        paddingRight: "50px",
-        paddingTop: "30px",
-      }}
+      // style={{
+      //   width: "85vw",
+      //   height: nodes?.length > 0 ? "100vh" : "",
+      //   paddingLeft: "50px",
+      //   paddingRight: "50px",
+      //   paddingTop: "30px",
+      // }}
     >
-      {/* <div className="d-flex flex-column">
-        <Devices
-          showDeviceSelection={showDeviceSelection}
-          filterDevice={filterDevice}
-          setShowDeviceSelection={setShowDeviceSelection}
-          chosenDeviceInfo={chosenDeviceInfo}
-        />
-      </div> */}
+      <div>
       <RightContext
         context={context}
         setContext={setContext}
@@ -1271,25 +1301,79 @@ const DeviceManagentSetupFlow = (props) => {
         groupOperation={groupOperation}
         setgroupOperation={setgroupOperation}
       />
-      {/* {Object.keys(deviceInfo)?.length > 0 && !showDeviceSelection ? ( */}
       <>
-        {/* <div className="d-flex justify-content-end">
-          <Button
-            variant="primary"
-            size="sm"
-            onClick={() => {
-              setShowDeviceSelection(true);
-              setInitNodes([]);
-            }}
-          >
-            Choose Device
-          </Button>
-        </div> */}
-        {/* <p>{initNodes.length > 0}</p> */}
-        {/* {nodes?.length} */}
-        {/* {initNodes?.length} */}
+        <Row className="mb-3 pb-1">
+          <Col xs={12}>
+            <div className="d-flex align-items-lg-center flex-lg-row flex-column">
+              <div className="flex-grow-1">
+                <h4 className="fs-18 mb-1">
+                  {/* Total Devices ({nodes?.filter(node => node.id.startsWith('E')).length}){" "} */}
+                  <Badge color="success" id="reachabledevice">
+                    {/* {ups?.length} <i className="ri-arrow-up-line"></i> */}
+                  </Badge>
+                  <UncontrolledTooltip
+                    placement="bottom"
+                    target="reachabledevice"
+                  >
+                    Reachable Devices
+                  </UncontrolledTooltip>
+                  &nbsp;
+                  <Badge color="danger" id="unreachabledevices">
+                    {/* {downs?.length} <i className="ri-arrow-down-line"></i> */}
+                  </Badge>
+                  <UncontrolledTooltip
+                    placement="bottom"
+                    target="unreachabledevices"
+                  >
+                    Unreachable Devices
+                  </UncontrolledTooltip>
+                  &nbsp;
+                  <i
+                    className="ri-arrow-left-circle-fill label-icon align-middle fs-24 me-1"
+                    id="gobacktodevices"
+                    onClick={() => {
+                      setShowDeviceSelection(true);
+                      setInitNodes([]);
+                    }}
+                  ></i>
+                  <UncontrolledTooltip
+                    placement="bottom"
+                    target="gobacktodevices"
+                  >
+                    Go back to Devices
+                  </UncontrolledTooltip>
+                </h4>
+              </div>
+              <div className="mt-3 mt-lg-0">
+                <form action="#">
+                  <Row className="g-3 mb-0 align-items-center">
+                    <div className="col-auto"></div>
+                    <div className="col-auto">
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
+                        onClick={props.rightClickBtn}
+                        id="tooltipBottom"
+                      >
+                        <i className="ri-refresh-line"></i>
+                      </button>
+                      <UncontrolledTooltip
+                        placement="bottom"
+                        target="tooltipBottom"
+                      >
+                        Refresh
+                      </UncontrolledTooltip>
+                    </div>
+                  </Row>
+                </form>
+              </div>
+            </div>
+          </Col>
+        </Row>
         {nodes?.length > 0 ? (
-          <ReactFlowProvider style={{ padding: "10px" }}>
+          <div style={{ width: "100%", height: "80vh" }}>
+          <ReactFlowProvider>
+          <div style={{ width: "100%", height: "100%" }}>
             <ReactFlow
               nodes={nodes}
               edges={edges}
@@ -1310,8 +1394,14 @@ const DeviceManagentSetupFlow = (props) => {
               onNodeDragStop={onNodeDragStop}
               //onSelectionChange={onSelectionChange}
               panOnScrollMode={PanOnScrollMode.Vertical}
+              fitView={false}
+                        panOnScroll={true}
+                        onPaneScroll={onPaneScroll}
+                        selectionOnDrag={true}
+                        maxZoom={1}
+                        minZoom={1}
             >
-              <Background color="#00000" variant="dots" />
+              <Background color="#00000" variant="none" />
               <Panel className="" position="top-left">
                 Network Ports
               </Panel>
@@ -1325,12 +1415,15 @@ const DeviceManagentSetupFlow = (props) => {
                   size="sm"
                   onClick={addDynamicFilterNode}
                 >
-                  <i className="ri-add-line align-bottom me-1"></i> Add
+                  <i className="ri-add-line align-bottom me-1"></i>{" "} 
+                  Add
                 </Button>
               </Panel>
               <Panel position="top-right">Tool Ports</Panel>
             </ReactFlow>
+            </div>
           </ReactFlowProvider>
+          </div>
         ) : (
           <Row className="justify-content-center mt-2">
             <Col sm={4}>
@@ -1373,9 +1466,6 @@ const DeviceManagentSetupFlow = (props) => {
           </Row>
         )}
       </>
-      {/* ) : (
-        ""
-      )} */}
       <Modals
         showModal={showModal}
         setShowModal={setShowModal}
@@ -1386,10 +1476,12 @@ const DeviceManagentSetupFlow = (props) => {
         setMapRuleData={setMapRuleData}
         defaultMapId={currentMapId}
         configuringMap={configuringMap}
+        deleteMapDataByMapId={deleteMapDataByMapId}
         configuringRule={configuringRule}
         deleteRule={deleteRule}
         editRule={editRule}
       />
+      </div>
     </Row>
   );
 };

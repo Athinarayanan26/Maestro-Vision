@@ -246,7 +246,7 @@ const UserManagement = (props) => {
     { label: "Role", key: "roles" },
     { label: "Action", key: "action" },
   ];
-  document.title = "Palc | User Management";
+  document.title = "User Management";
 
   return (
     <React.Fragment>
@@ -476,21 +476,22 @@ const UserManagement = (props) => {
                                 {user.userId}
                               </Link>
                             </td>
-                            <td className="name" key={user}>
+                            <td className="name" key={user} style={{ fontSize: '15px' }}>
                               {user.username}
                             </td>
-                            <td className="email" key={user}>
+                            <td className="email" key={user} style={{ fontSize: '15px' }}>
                               {user.email}
                             </td>
-                            <td className="phone" key={user}>
+                            <td className="phone" key={user} style={{ fontSize: '15px' }}>
                               {user.phoneNumber}
                             </td>
                             <td className="role">
                               <span
-                                className="badge badge-soft-success text-uppercase"
+                                className={`badge ${user.roles === 'ROLE_USER' ? 'badge-soft-danger' : 'badge-soft-success'} text-uppercase`}
                                 key={user}
+                                style={{ fontSize: '12px' }}
                               >
-                                {user.roles}
+                                {user.roles.substring(5)}
                               </span>
                             </td>
                             <td>

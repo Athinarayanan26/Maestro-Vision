@@ -443,8 +443,8 @@ export const setMapData = (id, data) =>
   api.create(url.SET_MAP_DATA + "/" + id, data);
 export const putMapData = (mapdata) =>
   api.put(url.SET_MAP_CONFIG_DATA, mapdata);
-export const deleteMapData = (mapdata) =>
-  api.delete(url.SET_MAP_CONFIG_DATA, mapdata);
+  export const deleteMapData = (mapid) =>
+  api.delete(url.DELETE_MAP_DATA + "/" + mapid, mapid);
 // Rules
 export const getRuleData = (mid) =>
   api.get(url.GET_RULE_DATA + "/" + mid + "/rules");

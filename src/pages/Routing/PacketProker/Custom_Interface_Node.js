@@ -8,8 +8,8 @@ import { BsFillCaretUpSquareFill } from "react-icons/bs";
 import "../PacketProker/App.css";
 import newtworkTap from "../../../assets/images/nw-taps.png";
 
-const leftHandleStyle = { left: -5, top: 40, backgroundColor: "#b911e3" };
-const rightHandleStyle = { right: -5, top: 40, backgroundColor: "#b911e3" };
+const leftHandleStyle = { left: -5, top: 20, backgroundColor: "#b911e3" };
+const rightHandleStyle = { right: -5, top: 20, backgroundColor: "#b911e3" };
 
 function CustomInterfaceNode({ data, isConnectable }) {
   const onChange = useCallback((evt) => {
@@ -30,12 +30,9 @@ function CustomInterfaceNode({ data, isConnectable }) {
         style={rightHandleStyle}
         isConnectable={isConnectable}
       />
-      <div
-        className="container border border-dark rounded-3 custom-node-background d-flex align-items-center justify-content-between p-2"
-        style={{ minWidth: "12vw" }}
-      >
+      <div className="container border border-dark rounded-3 custom-node-background d-flex align-items-center justify-content-between p-2">
         <div>
-          {data.operationStatus.toLowerCase() === "up" ? (
+          {data.operationStatus.toString().toLowerCase() === "up" ? (
             <BsFillCaretUpSquareFill
               className="fs-2"
               style={{ color: "green" }}
@@ -50,14 +47,6 @@ function CustomInterfaceNode({ data, isConnectable }) {
         <span htmlFor="text" className="ps-2">
           {data.label}
         </span>
-        <div className="d-flex align-items-center flex-column justify-content-between">
-          <BsCheckCircle />
-          <img src={newtworkTap} width={90} height={50} />
-        </div>
-        <div className="d-flex flex-column align-items-center">
-          <CgArrowLongRightL />
-          {data.size.split("_")[1]}
-        </div>
       </div>
     </>
   );

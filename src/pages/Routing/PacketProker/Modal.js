@@ -18,6 +18,7 @@ export function Modals({
   mapGeneralData,
   setMapGeneralData,
   // defaultMapId,
+  deleteMapDataByMapId,
   configuringMap,
   configuringRule,
   deleteRule,
@@ -77,6 +78,7 @@ export function Modals({
                   mapGeneralData={mapGeneralData}
                   setMapGeneralData={setMapGeneralData}
                   configuringMap={(e) => configuringMap(e)}
+                  deleteMapDataByMapId={(e) => deleteMapDataByMapId(e)}
                   // currentmapid = {defaultMapId}
                 />
               </Tab>

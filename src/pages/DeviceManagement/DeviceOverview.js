@@ -1,10 +1,12 @@
-import React from "react";
+import React, { useState,useRef } from "react";
 import { SplineAreaChart } from "../Charts/AreaCharts";
 import { BasicLineCharts } from "../Charts/LineCharts";
 import { LineColumnArea } from "../Charts/MixedCharts";
 import { MarketplaceChart } from "../Charts/MarketLineCharts";
 import CountUp from "react-countup";
 import { Link } from "react-router-dom";
+import ReactApexChart from "react-apexcharts";
+
 import {
   Button,
   Card,
@@ -16,7 +18,178 @@ import {
   Table,
 } from "reactstrap";
 
-const DeviceOverview = (props) => {
+const SimplePie = ({ data, labels }) => {
+  const chartOptions = {
+    labels: labels.map((label, index) => `${label}: ${data[index]}`),
+    colors: ["#f46a6a", "#34c38f", "#f54040"],
+    legend: {
+      show: true,
+      position: "right",
+      fontSize: "14px",
+      fontFamily: "Arial, sans-serif",
+      fontWeight: 600,
+      formatter: function (seriesName, opts) {
+        const seriesIndex = opts.seriesIndex;
+        const totalCount = data.reduce((a, b) => a + b, 0);
+        const percentage = ((data[seriesIndex] / totalCount) * 100).toFixed(2);
+        return `<span style="color: ${opts.w.globals.colors[seriesIndex]}">${percentage}% (${data[seriesIndex]})</span>`;
+      },
+      itemMargin: {
+        vertical: 5,
+      },
+      markers: {
+        width: 10,
+        height: 10,
+        radius: 2,
+      },
+      onItemClick: {
+        toggleDataSeries: false,
+      },
+      title: {
+        text: "Legend Title",
+        style: {
+          fontSize: "16px",
+          fontFamily: "Arial, sans-serif",
+          fontWeight: 600,
+          color: "#333333",
+        },
+      },
+    },
+tooltip: {
+      enabled: true,
+      y: {
+        formatter: (value) => `${labels[value - 1]}`,
+        title: {
+          formatter: (seriesName) => seriesName,
+        },
+      },
+      style: {
+        fontSize: "14px",
+        fontFamily: "Arial, sans-serif",
+        fontWeight: 400,
+        background: "#ffffff",
+        padding: "8px",
+        boxShadow: "0 2px 4px rgba(0, 0, 0, 0.1)",
+      },
+    },
+    plotOptions: {
+      pie: {
+        donut: {
+          size: "70%",
+          labels: {
+            show: false,
+            name: {
+              fontSize: "14px",
+              fontFamily: "Arial, sans-serif",
+              fontWeight: 400,
+            },
+            value: {
+              show: false,
+            },
+            total: {
+              show: false,
+              label: "Total",
+              fontSize: "16px",
+              fontFamily: "Arial, sans-serif",
+              fontWeight: 600,
+              formatter: (w) => {
+                return `${w.globals.seriesTotals.reduce((a, b) => a + b, 0)}`;
+              },
+            },
+          },
+        },
+      },
+    },
+    chart: {
+      //background: "linear-gradient(135deg, #f46a6a, #34c38f, #f54040)",
+      foreColor: "#ffffff",
+      dropShadow: {
+        enabled: true,
+        blur: 5,
+        left: 2,
+        top: 2,
+        opacity: 0.5,
+      },
+    },
+    stroke: {
+      show: true,
+      width: 2,
+      colors: "transparent",
+    },
+    responsive: [
+      {
+        breakpoint: 480,
+        options: {
+          chart: {
+            width: "100%",
+          },
+          legend: {
+            show: false,
+          },
+        },
+      },
+    ],
+  };
+
+  return <ReactApexChart options={chartOptions} series={data} type="donut" height={300} />;
+};
+
+
+
+const RadialChart = ({ data, labels }) => {
+  const chartOptions = {
+    labels,
+    colors: ['#f46a6a', '#34c38f', '#f54040'],
+    // colors: ["#34c38f", "#f46a6a"],
+    legend: {
+      position: 'bottom',
+    },
+    tooltip: {
+      enabled: true,
+      y: {
+        formatter: (value) => labels[value - 1],
+      },
+    },
+  };
+
+  return <ReactApexChart options={chartOptions} series={data} type="radialBar" height={300} />;
+};
+
+
+const BarChart = ({ data, labels }) => {
+  const chartOptions = {
+    xaxis: {
+      categories: labels,
+      axisBorder: { show: true },
+      axisTicks: { show: true },
+    },
+    
+    plotOptions: {
+      bar: {
+        horizontal: false,
+      },
+    },
+    colors: ['#f46a6a', '#34c38f', '#f54040'],
+    // colors: ["#34c38f", "#f46a6a"],
+    legend: {
+      position: 'bottom',
+    },
+    tooltip: {
+      y: {
+        formatter: (value) => labels[value - 1],
+      },
+    },
+  };
+
+  const series = [
+    {
+      name: 'Data',
+      data: data,
+    },
+  ];
+
+  return <ReactApexChart options={chartOptions} series={series} type="bar" height={300} />;
+};
   const PSU_INFO = [
     {
       id: 1,
@@ -45,9 +218,6 @@ const DeviceOverview = (props) => {
       cfp2presence: "UNPLUGGED",
       status: "UNPLUGGED",
       color: "red",
-      badgeClass: "danger",
-      badge: "ri-arrow-right-down-line",
-      badgeClass: "danger",
     },
     {
       id: 2,
@@ -55,10 +225,6 @@ const DeviceOverview = (props) => {
       piutype: "UNKNOWN",
       cfp2presence: "UNPLUGGED",
       status: "UNPLUGGED",
-      color: "red",
-      badgeClass: "danger",
-      badge: "ri-arrow-right-down-line",
-      badgeClass: "danger",
     },
     {
       id: 3,
@@ -66,10 +232,7 @@ const DeviceOverview = (props) => {
       piutype: "DCO",
       cfp2presence: "PRESENT",
       status: "PRESENT",
-      color: "green",
-      badgeClass: "success",
-      badge: "ri-arrow-right-down-line",
-      badgeClass: "success",
+
     },
     {
       id: 4,
@@ -77,10 +240,7 @@ const DeviceOverview = (props) => {
       piutype: "DCO",
       cfp2presence: "UNPLUGGED",
       status: "PRESENT",
-      color: "green",
-      badgeClass: "success",
-      badge: "ri-arrow-right-down-line",
-      badgeClass: "success",
+
     },
     {
       id: 5,
@@ -88,10 +248,7 @@ const DeviceOverview = (props) => {
       piutype: "UNKNOWN",
       cfp2presence: "UNPLUGGED",
       status: "UNPLUGGED",
-      color: "red",
-      badgeClass: "danger",
-      badge: "ri-arrow-right-down-line",
-      badgeClass: "danger",
+
     },
     {
       id: 6,
@@ -99,10 +256,7 @@ const DeviceOverview = (props) => {
       piutype: "UNKNOWN",
       cfp2presence: "UNPLUGGED",
       status: "UNPLUGGED",
-      color: "red",
-      badgeClass: "danger",
-      badge: "ri-arrow-right-down-line",
-      badgeClass: "danger",
+
     },
     {
       id: 7,
@@ -110,10 +264,7 @@ const DeviceOverview = (props) => {
       piutype: "UNKNOWN",
       cfp2presence: "UNPLUGGED",
       status: "UNPLUGGED",
-      color: "red",
-      badgeClass: "danger",
-      badge: "ri-arrow-right-down-line",
-      badgeClass: "danger",
+
     },
     {
       id: 8,
@@ -121,323 +272,255 @@ const DeviceOverview = (props) => {
       piutype: "UNKNOWN",
       cfp2presence: "UNPLUGGED",
       status: "UNPLUGGED",
-      color: "red",
-      badgeClass: "danger",
-      badge: "ri-arrow-right-down-line",
-      badgeClass: "danger",
     },
   ];
+  const PSU_INFORMATION = [
+    {
+      id: 1,
+      name: "port0",
+      vendor: "Edgecore",
+      presence: "PRESENT",
+    },
+    {
+      id: 2,
+      name: "port1",
+      vendor: "FINISAR CORP.",
+      presence: "PRESENT",
+    },
+    {
+      id: 3,
+      name: "port3",
+      vendor: "",
+      presence: "UNPLUGGED",
+    },
+    {
+      id: 4,
+      name: "port4",
+      vendor: "",
+      presence: "UNPLUGGED",
+    },
+    {
+      id: 5,
+      name: "port5",
+      vendor: "",
+      presence: "UNPLUGGED",
+    },
+    {
+      id: 6,
+      name: "port6",
+      vendor: "",
+      presence: "UNPLUGGED",
+    },
+    {
+      id: 7,
+      name: "port7",
+      vendor: "",
+      presence: "UNPLUGGED",
+    },
+    {
+      id: 8,
+      name: "port8",
+      vendor: "",
+      presence: "UNPLUGGED",
+    },
+    {
+      id: 9,
+      name: "port9",
+      vendor: "",
+      presence: "UNPLUGGED",
+    },
+    {
+      id: 10,
+      name: "port10",
+      vendor: "",
+      presence: "UNPLUGGED",
+    },
+    {
+      id: 11,
+      name: "port11",
+      vendor: "",
+      presence: "UNPLUGGED",
+    },
+    {
+      id: 12,
+      name: "port12",
+      vendor: "",
+      presence: "UNPLUGGED",
+    },
+  ];
+  const SYSTEM_INFORMATION = {
+    mac: "e0:01:a6:aa:c1:f0",
+    manufacturer: "Accton",
+    vendor: "Edgecore",
+    manufacture_date: "07/28/2022 08:37:13",
+    country_code: "TW",
+    mac_range: "131",
+    serial_number: "771624SC2226035",
+    platform_name: "x86_64-accton_as7716_24xc-r0",
+    diag_version: "0.0.0.23",
+    onie_version: "2020.11.00.06",
+    product_name: "7716-24SC-O-AC-F",
+    label_revision: "R01D",
+  };
+  
+const DeviceOverview = (props) => {
+
+//piu pie chart
+  const piuStatusLabels = {};
+  PIU_INFO.forEach((piu) => {
+    if (!piuStatusLabels[piu.status]) {
+      piuStatusLabels[piu.status] = [];
+    }
+    piuStatusLabels[piu.status].push(piu.name);
+  });
+  const piuData = Object.values(piuStatusLabels).map((names) => names.length);
+  const piuLabels = Object.keys(piuStatusLabels).map(
+    (status) => `${piuStatusLabels[status].join(", ")}`
+  );
+//psu pie chart
+  const psuStatusLabels = {};
+  PSU_INFO.forEach((psu) => {
+    if (!psuStatusLabels[psu.status]) {
+      psuStatusLabels[psu.status] = [];
+  }
+  psuStatusLabels[psu.status].push(psu.label);
+});
+const psuData = Object.values(psuStatusLabels).map((label) => label.length);
+  const psuLabels = Object.keys(psuStatusLabels).map(
+    (status) => `${psuStatusLabels[status].join(", ")}`
+  );
+//psu information pie chart
+  const psuInfoStatusLabels = {};
+  PSU_INFORMATION.forEach((psu_info) => {
+    if (!psuInfoStatusLabels[psu_info.presence]) {
+      psuInfoStatusLabels[psu_info.presence] = [];
+  }
+  psuInfoStatusLabels[psu_info.presence].push(psu_info.name);
+});
+const psuInfoData = Object.values(psuInfoStatusLabels).map((name) => name.length);
+  const psuinfoLabels = Object.keys(psuInfoStatusLabels).map(
+    (presence) => `${psuInfoStatusLabels[presence].join(", ")}`
+  );
+//console logs
+  console.log("PSU INFORMATION",psuinfoLabels);
+  console.log("PSU Labels:", psuLabels);
+  console.log("PIU Labels:", piuLabels);
 
   return (
-    <>
-      <Container fluid>
-        <Row>
-          <Col lg={6}>
-            <Card>
-              <CardHeader>
-                <h4 className="card-title mb-0">System Information</h4>
-              </CardHeader>
-              <CardBody>
-                <Table className="align-middle table-nowrap mb-0">
-                  <tbody>
-                    <tr>
-                      <td>MAC</td>
-                      <td>e0:01:a6:aa:c6:94</td>
-                    </tr>
-                    <tr>
-                      <td>Mac Range</td>
-                      <td>131</td>
-                    </tr>
-                    <tr>
-                      <td>Manufacture Date</td>
-                      <td>07/28/2022 08:51:41</td>
-                    </tr>
-                    <tr>
-                      <td>Manufacturer</td>
-                      <td>Accton</td>
-                    </tr>
-                    <tr>
-                      <td>Onie Version</td>
-                      <td>2020.11.00.06</td>
-                    </tr>
-                    <tr>
-                      <td>Part Number</td>
-                      <td>FP3ZZ7624004A</td>
-                    </tr>
-                    <tr>
-                      <td>Platform Name</td>
-                      <td>x86_64-accton_as7716_24xc-r0</td>
-                    </tr>
-                    <tr>
-                      <td>Product Name</td>
-                      <td>7716-24SC-O-AC-F</td>
-                    </tr>
-                    <tr>
-                      <td>Serial Number</td>
-                      <td>771624SC2226044</td>
-                    </tr>
-                    <tr>
-                      <td>vendor</td>
-                      <td>Edgecore</td>
-                    </tr>
-                    <tr>
-                      <td>Country Code</td>
-                      <td>TW</td>
-                    </tr>
-                    <tr>
-                      <td>Diag Version</td>
-                      <td>0.0.0.23</td>
-                    </tr>
-                    <tr>
-                      <td>Label Revision</td>
-                      <td>R01D</td>
-                    </tr>
-                  </tbody>
-                </Table>
-              </CardBody>
-            </Card>
-          </Col>
-          <Col lg={6}>
-            <Card>
-              <CardHeader>
-                <h4 className="card-title mb-0">Transceiver ( Total 12 )</h4>
-              </CardHeader>
-              <CardBody>
-                <div className="table-responsive">
-                  <Table className="table-striped table-nowrap align-middle mb-0">
-                    <thead>
-                      <tr>
-                        <th scope="col">ID</th>
-                        <th scope="col">name</th>
-                        <th scope="col">serial</th>
-                        <th scope="col">vendor</th>
-                        <th scope="col">model</th>
-                        <th scope="col">presence</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <tr>
-                        <td className="fw-medium">1</td>
-                        <td>port0</td>
-                        <td>J11820005026</td>
-                        <td>Edgecore</td>
-                        <td>ET7402-100AOC-3M</td>
-                        <td>
-                          <span className="badge bg-success">PRESENT</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="fw-medium">2</td>
-                        <td>port1</td>
-                        <td>U22AQ28</td>
-                        <td>FINISAR CORP.</td>
-                        <td>FTLC1154RDPL</td>
-                        <td>
-                          <span className="badge bg-success">PRESENT</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="fw-medium">3</td>
-                        <td>port3</td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td>
-                          <span className="badge bg-success">UNPLUGGED</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="fw-medium">4</td>
-                        <td>port4</td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td>
-                          <span className="badge bg-success">UNPLUGGED</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="fw-medium">5</td>
-                        <td>port5</td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td>
-                          <span className="badge bg-success">UNPLUGGED</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="fw-medium">6</td>
-                        <td>port6</td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td>
-                          <span className="badge bg-success">UNPLUGGED</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="fw-medium">7</td>
-                        <td>port7</td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td>
-                          <span className="badge bg-success">UNPLUGGED</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="fw-medium">8</td>
-                        <td>port8</td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td>
-                          <span className="badge bg-success">UNPLUGGED</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="fw-medium">9</td>
-                        <td>port9</td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td>
-                          <span className="badge bg-success">UNPLUGGED</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="fw-medium">10</td>
-                        <td>port10</td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td>
-                          <span className="badge bg-success">UNPLUGGED</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="fw-medium">11</td>
-                        <td>port11</td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td>
-                          <span className="badge bg-success">UNPLUGGED</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="fw-medium">12</td>
-                        <td>port12</td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td>
-                          <span className="badge bg-success">UNPLUGGED</span>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </Table>
-                </div>
-              </CardBody>
-            </Card>
-          </Col>
-          <Col lg={6}>
-            <Card>
-              <CardHeader>
-                <h4 className="card-title mb-0">PIU (Total 8)</h4>
-              </CardHeader>
-              <CardBody>
-                {PIU_INFO.map((item, key) => (
-                  <Col md={4} key={key} className="mr-1">
-                    <Card
-                      key={key}
-                      className="card-animate"
-                      style={{
-                        borderRadius: "5px",
-                        borderBottom: "3px solid " + item.color,
-                        width: "300px",
-                        height: "160px",
-                      }}
-                    >
-                      <CardBody>
-                        <div className="align-items-center">
-                          <div className="flex-grow-1 overflow-hidden">
-                            <h2 className="text-uppercase fw-medium text-muted text-truncate mb-0">
-                              {item.name}
-                            </h2>
-                          </div>
-                          <h5>piu-type : {item.piutype}</h5>
-                          <h5>cfp2-presence : {item.cfp2presence}</h5>
-                          <h5
-                            className={
-                              "fs-14 mb-0 mt-2 text-" + item.badgeClass
-                            }
-                          >
-                            {item.status}
-                          </h5>
-                        </div>
-                      </CardBody>
-                    </Card>
-                  </Col>
-                ))}
-              </CardBody>
-            </Card>
-          </Col>
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        height: "100vh",
+      }}
+    >
+      <Card className="border border-3 rounded-3">
+        <CardHeader>
+          <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <span className="card-title mb-0">
+              System Information{" "}
+              <i className="ri-information-line"></i>
+            </span>
+            <i className="ri-fullscreen-fill fs-4"></i>
+          </div>
+        </CardHeader>
+        <CardBody>
+          <Table className="align-middle table-nowrap mb-0">
+                <tbody>
+                  <tr>
+                    <td>MAC</td>
+                    <td>{SYSTEM_INFORMATION.mac}</td>
+                    <td>Manufacture Date</td>
+                    <td>{SYSTEM_INFORMATION.manufacture_date}</td>
+                    <td>Mac Range</td>
+                    <td>{SYSTEM_INFORMATION.mac_range}</td>
+                    <td>Port Number</td>
+                    <td>{/* Add your own value */}</td>
+                  </tr>
+                  <tr>
+                    <td>Manufacturer</td>
+                    <td>{SYSTEM_INFORMATION.manufacturer}</td>
+                    <td>Onie Version</td>
+                    <td>{SYSTEM_INFORMATION.onie_version}</td>
+                    <td>Product Name</td>
+                    <td>{SYSTEM_INFORMATION.product_name}</td>
+                    <td>Serial Number</td>
+                    <td>{SYSTEM_INFORMATION.serial_number}</td>
+                  </tr>
+                  <tr>
+                    <td>Platform Name</td>
+                    <td>{SYSTEM_INFORMATION.platform_name}</td>
+                    <td>Country Code</td>
+                    <td>{SYSTEM_INFORMATION.country_code}</td>
+                    <td>Diag Version</td>
+                    <td>{SYSTEM_INFORMATION.diag_version}</td>
+                    <td></td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td>Vendor</td>
+                    <td>{SYSTEM_INFORMATION.vendor}</td>
+                    <td>Label Revision</td>
+                    <td>{SYSTEM_INFORMATION.label_revision}</td>
+                  </tr>
+                </tbody>
+              </Table>
+        </CardBody>
+      </Card>
 
-          <Col lg={6}>
-            <Card>
-              <CardHeader>
-                <h4 className="card-title mb-0">PSU (Total 2)</h4>
-              </CardHeader>
-              <CardBody
-                style={{
-                  display: "inline-flex",
-                }}
-              >
-                {PSU_INFO.map((item, key) => (
-                  <Col md={4} key={key} className="mr-1">
-                    <Card
-                      key={key}
-                      className="card-animate"
-                      style={{
-                        display: "inline-flex",
-                        borderRadius: "5px",
-                        borderBottom: "3px solid " + item.color,
-                      }}
-                    >
-                      <CardBody
-                        style={{
-                          display: "inline-flex",
-                        }}
-                      >
-                        <div
-                          className="align-items-center"
-                          style={{ width: "140px", height: "100px" }}
-                        >
-                          <div className="flex-grow-1 overflow-hidden">
-                            <h2 className="text-uppercase fw-medium text-muted text-truncate mb-0">
-                              {item.label}
-                            </h2>
-                          </div>
-                          <h5
-                            className={
-                              "fs-14 mb-0 mt-2 text-" + item.badgeClass
-                            }
-                          >
-                            {item.status}
-                          </h5>
-                        </div>
-                      </CardBody>
-                    </Card>
-                  </Col>
-                ))}
-              </CardBody>
-            </Card>
-          </Col>
-        </Row>
-      </Container>
-    </>
+      <div
+        style={{
+          display: "flex",
+          flexGrow: 1,
+          gap: "10px",
+        }}
+      >
+        <Card className="border border-3 rounded-3" style={{ width: "40%" }}>
+          <CardHeader>
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <span className="card-title mb-0">
+                Transceiver (QSFP){" "}
+                <i className="ri-information-line"></i>
+              </span>
+              <i className="ri-fullscreen-fill fs-4"></i>
+            </div>
+          </CardHeader>
+          <CardBody>
+            <SimplePie data={psuInfoData} labels={psuinfoLabels} />
+          </CardBody>
+        </Card>
+
+        <Card className="border border-3 rounded-3" style={{ width: "30%" }}>
+          <CardHeader>
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <span className="card-title mb-0">
+                PIU Information{" "}
+                <i className="ri-information-line"></i>
+              </span>
+              <i className="ri-fullscreen-fill fs-4"></i>
+            </div>
+          </CardHeader>
+          <CardBody>
+            <SimplePie data={piuData} labels={piuLabels} />
+          </CardBody>
+        </Card>
+
+        <Card className="border border-3 rounded-3" style={{ width: "30%" }}>
+          <CardHeader>
+            <div style={{ display: "flex", justifyContent: "space-between" }}>
+              <span className="card-title mb-0">
+                PSU Information{" "}
+                <i className="ri-information-line"></i>
+              </span>
+              <i className="ri-fullscreen-fill fs-4"></i>
+            </div>
+          </CardHeader>
+          <CardBody>
+            <SimplePie data={psuData} labels={psuLabels} />
+          </CardBody>
+        </Card>
+      </div>
+    </div>
   );
 };
 
