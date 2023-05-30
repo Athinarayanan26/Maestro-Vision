@@ -15,4 +15,6 @@ public class InterfaceStatisticsDTO {
 
     private Boolean isXconnect = false;
 
+    private XconnectDTO xconnectDTO;
+
 }
