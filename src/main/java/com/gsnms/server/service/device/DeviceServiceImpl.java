@@ -720,6 +720,7 @@ public class DeviceServiceImpl implements DeviceService {
                             xConnectStatisticsDTO.setBackup1(interfaceStatisticsDTO);
                         else if (xConnect.getBackup2() != null && xConnect.getBackup2().equals(interfaceStatisticsDTO.getInterfaceName()))
                             xConnectStatisticsDTO.setBackup2(interfaceStatisticsDTO);
+                        xConnectStatisticsDTO.setMode(xConnect.getMode());
                         xConnectStatisticsDTOMap.put(xConnect.getConnectionName(), xConnectStatisticsDTO);
                     });
                 });
