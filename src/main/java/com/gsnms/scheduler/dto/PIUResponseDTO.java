@@ -1,5 +1,6 @@
 package com.gsnms.scheduler.dto;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import lombok.AllArgsConstructor;
@@ -51,7 +52,7 @@ public class PIUResponseDTO {
 
 	private String maxLaserFrequency;
 
-	private List<String> laserGridSupport;
+	private Object laserGridSupport;
 
 	private String currentInputPower;
 
@@ -133,7 +134,7 @@ public class PIUResponseDTO {
 			this.netIfOperStatus = networkInterfaceStateObj.has("oper-status") ? networkInterfaceStateObj.get("oper-status").toString() : "";
 			this.minLaserFrequency = networkInterfaceStateObj.has("min-laser-freq") ? networkInterfaceStateObj.get("min-laser-freq").toString() : "";
 			this.maxLaserFrequency = networkInterfaceStateObj.has("max-laser-freq") ? networkInterfaceStateObj.get("max-laser-freq").toString() : "";
-			this.laserGridSupport = networkInterfaceStateObj.has("laser-grid-support") ? (List<String>) networkInterfaceStateObj.get("laser-grid-support") : null;
+			this.laserGridSupport = networkInterfaceStateObj.has("laser-grid-support") ? networkInterfaceStateObj.getJSONArray("laser-grid-support").toList() : null;
 			this.currentInputPower = networkInterfaceStateObj.has("current-input-power") ? networkInterfaceStateObj.get("current-input-power").toString() : "";
 			this.currentTxLaserFrequency = networkInterfaceStateObj.has("current-tx-laser-freq") ? networkInterfaceStateObj.get("current-tx-laser-freq").toString() : "";
 			this.currentChromaticDispersion = networkInterfaceStateObj.has("current-chromatic-dispersion") ? networkInterfaceStateObj.get("current-chromatic-dispersion").toString() : "";

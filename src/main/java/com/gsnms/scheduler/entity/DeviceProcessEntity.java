@@ -35,6 +35,12 @@ public class DeviceProcessEntity {
 
     private Object fanList;
 
+    private Object psuList;
+
+    private Object piuList;
+
+    private Object transceiverList;
+
     private List<TransponderResponseDTO> transponder;
 
     private Instant timestamp;
