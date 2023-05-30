@@ -141,7 +141,7 @@ const Topologydata = ({ globalState }) => {
       hover: true,
       tooltipDelay: 300,
       hoverConnectedEdges: true,
-      navigationButtons: true,
+      navigationButtons: false,
       keyboard: true,
     },
     height: "650",
