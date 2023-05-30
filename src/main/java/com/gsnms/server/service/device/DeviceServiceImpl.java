@@ -668,13 +668,18 @@ public class DeviceServiceImpl implements DeviceService {
         DevicesEntity devicesEntity = deviceRepository.findByDeviceId(deviceIfRequestDTO.getDeviceId()).get();
 
         List<PIUResponseDTO> piuResponseDTOList = devicesEntity.getPiuResult() != null ? devicesEntity.getPiuResult() : new ArrayList<>();
-        Iterable<DeviceProcessEntity> deviceProcessEntityList = deviceProcessInfoRepository.findByDeviceId(devicesEntity.getDeviceId());
-        DeviceProcessEntity latestDeviceProcessRecord = ((Collection<DeviceProcessEntity>) deviceProcessEntityList).stream()
-                .max(Comparator.comparing(DeviceProcessEntity::getTimestamp))
-                .orElse(null);
+        List<DeviceProcessEntity> deviceProcessEntityIterable;
+        List<OpticalTransponderResDTO> transponderResponseDTOList = new ArrayList<>();
 
 
-        List<TransponderResponseDTO> transponderResponseDTOList = latestDeviceProcessRecord != null ? latestDeviceProcessRecord.getTransponder() : new ArrayList<>();
+        Instant instant = Instant.now();
+        if (deviceIfRequestDTO.getFilterBy() != null) {
+            deviceProcessEntityIterable = (List<DeviceProcessEntity>) deviceProcessInfoRepository.findByDeviceIdAndTimestampBetween(deviceIfRequestDTO.getDeviceId(), instant, instant.minus(deviceIfRequestDTO.getFilterBy(), ChronoUnit.HOURS));
+        } else
+            deviceProcessEntityIterable = (List<DeviceProcessEntity>) deviceProcessInfoRepository.findByDeviceId(deviceIfRequestDTO.getDeviceId());
+
+        for (int i = 0; i < deviceProcessEntityIterable.size(); i++)
+            transponderResponseDTOList.add(new OpticalTransponderResDTO(deviceProcessEntityIterable.get(i), deviceProcessEntityIterable.get(i).getTransponder().get(i)));
 
         return ResponseEntity.ok(new OpticalMonitoringResponseDTO(piuResponseDTOList, transponderResponseDTOList));
     }

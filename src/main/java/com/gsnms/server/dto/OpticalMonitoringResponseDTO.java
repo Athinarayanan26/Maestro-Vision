@@ -14,5 +14,5 @@ public class OpticalMonitoringResponseDTO {
 
     private List<PIUResponseDTO> piuList;
 
-    private List<TransponderResponseDTO> transponderList;
+    private List<OpticalTransponderResDTO> transponderList;
 }
