@@ -25,12 +25,6 @@ public class SystemProcessInfoResponseDTO {
 
     private Object fanList;
 
-    private Object psuList;
-
-    private Object piuList;
-
-    private Object transceiverList;
-
     //private List<TransponderResponseDTO> transponder;
 
     private Instant timestamp;
@@ -43,9 +37,6 @@ public class SystemProcessInfoResponseDTO {
         this.thermalSensorList = deviceProcessEntity.getThermalSensorList();
         this.fanList = deviceProcessEntity.getFanList();
         this.softwareVersion = devicesEntity.getSoftwareVersion();
-        this.piuList = deviceProcessEntity.getPiuList();
-        this.psuList = deviceProcessEntity.getPsuList();
-        this.transceiverList = deviceProcessEntity.getTransceiverList();
        // this.transponder = deviceProcessEntity.getTransponder();
     }
 }
