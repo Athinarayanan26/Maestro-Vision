@@ -92,7 +92,7 @@ function OpticalMonitoringPiu(props) {
     }));
 
     const OpticalMonitorData = useSelector(
-        (state) => state.OpticalMonitor_reducer.opticalMonitorData
+        (state) => state?.OpticalMonitor_reducer?.opticalMonitorData
     );
 
 
@@ -121,8 +121,6 @@ function OpticalMonitoringPiu(props) {
                 <Col lg={12}>
                     <div className="table-responsive">
                         <div>
-
-
                             <Table className="table-striped table-nowrap align-middle mb-0">
                                 <thead>
                                     <tr>
@@ -132,69 +130,64 @@ function OpticalMonitoringPiu(props) {
                                         ))}
                                     </tr>
                                 </thead>
-                                {loading ? (
-                                    <td colSpan={8}>
-                                        <Loader />
-                                    </td>
-                                ) : (
+                               
                                     <tbody>
                                         {OpticalMonitorData?.piuList?.map((rowData, rowIndex) => (
                                             <tr key={rowIndex}>
                                                 {selectedHeaders.map((header, columnIndex) => (
                                                     <td key={columnIndex} >
-                                                        {header === 'Name' ? rowData.name :
-                                                            header === 'Admin Status' ? (rowData.adminStatus ? 'True' : 'False') :
-                                                                header === 'Ber Period' ? rowData.berPeriod :
-                                                                    header === 'ch1Frequency' ? rowData.ch1Frequency :
-                                                                        header === 'Netify LoopbackType' ? rowData.loopbackType :
-                                                                            header === 'Modulation Format' ? rowData.modulationFormat :
-                                                                                header === 'OutputPower' ? rowData.outputPower :
-                                                                                    header === 'Prbs Type' ? rowData.prbsType :
-                                                                                        header === 'Pulse Shaping' ? (rowData.pulseShaping ? 'True' : 'False') :
-                                                                                            header === 'TxDisable' ? (rowData.txDisable ? 'True' : 'False') :
-                                                                                                header === 'TxLaser Frequency' ? rowData.txLaserFrequency :
-                                                                                                    header === 'Hostif 1 loopback-type' ? rowData.hostIf[0]?.state['loopback-type'] :
-                                                                                                        header === 'Hostif 1 signal-rate' ? rowData.hostIf[0]?.state['signal-rate'] :
-                                                                                                            header === 'Hostif 1 Fec-type' ? rowData.hostIf[0]?.state['fec-type'] :
-                                                                                                                header === 'Hostif 2 loopback-type' ? rowData.hostIf[1]?.state['loopback-type'] :
-                                                                                                                    header === 'Hostif 2 signal-rate' ? rowData.hostIf[1]?.state['signal-rate'] :
-                                                                                                                        header === 'Hostif 2 Fec-type' ? rowData.hostIf[1]?.state['fec-type'] :
-                                                                                                                            header === 'Location' ? rowData.location :
-                                                                                                                                header === 'Vendor Name' ? rowData.vendorName :
-                                                                                                                                    header === 'VendorPart#' ? rowData.vendorPartNumber :
-                                                                                                                                        header === 'Vendor Serial #' ? rowData.vendorSerialNumber :
-                                                                                                                                            header === 'Filmware Version' ? rowData.filmwareVersion :
-                                                                                                                                                header === 'oper Status' ? rowData.operStatus :
-                                                                                                                                                    header === 'Temperature' ? rowData.temp :
-                                                                                                                                                        header === 'Power' ? rowData.power :
-                                                                                                                                                            header === 'No of Host Interfaces' ? rowData.numHostInterfaces :
-                                                                                                                                                                header === 'No of Network Interfaces' ? rowData.numNetworkInterfaces :
-                                                                                                                                                                    header === 'lib Tai-version' ? rowData.libTaiVersion :
-                                                                                                                                                                        header === 'Tx Fine Tune Laser Frequency' ? rowData.txFineTuneLaserFrequency :
-                                                                                                                                                                            header === 'Line Rate' ? rowData.lineRate :
-                                                                                                                                                                                header === 'Differential Encoding' ? rowData.differentialEncoding :
-                                                                                                                                                                                    header === 'Tx Grid Spacing' ? rowData.txGridSpacing :
-                                                                                                                                                                                        header === 'Current OutputPower' ? rowData.currentOutputPower :
-                                                                                                                                                                                            header === 'Current PreFecBer' ? rowData.currentPreFecBer :
-                                                                                                                                                                                                header === 'NetIf Oper Status' ? rowData.netIfOperStatus :
-                                                                                                                                                                                                    header === 'NetIf Oper Status' ? rowData.netIfOperStatus :
-                                                                                                                                                                                                        header === 'min Laser Frequency' ? rowData.minLaserFrequency :
-                                                                                                                                                                                                            header === 'Max Laser Frequency' ? rowData.maxLaserFrequency :
-                                                                                                                                                                                                                header === 'Laser Grid Support' ? rowData.laserGridSupport :
-                                                                                                                                                                                                                    header === 'Current TxLaser Frequency' ? rowData.currentTxLaserFrequency :
-                                                                                                                                                                                                                        header === 'Current InputPower' ? rowData.currentInputPower :
-                                                                                                                                                                                                                            header === 'Current Chromatic Dispersion' ? rowData.currentChromaticDispersion :
-                                                                                                                                                                                                                                header === 'Current Differential GroupDelay' ? rowData.currentDifferentialGroupDelay :
-                                                                                                                                                                                                                                    header === 'Current Snr' ? rowData.currentSnr :
-                                                                                                                                                                                                                                        header === 'RxLos' ? rowData.rxLos :
-                                                                                                                                                                                                                                            header === 'UnCorrected BlockCount' ? rowData.unCorrectedBlockCount :
+                                                        {header === 'Name' ? rowData?.name :
+                                                            header === 'Admin Status' ? (rowData?.adminStatus ? 'True' : 'False') :
+                                                                header === 'Ber Period' ? rowData?.berPeriod :
+                                                                    header === 'ch1Frequency' ? rowData?.ch1Frequency :
+                                                                        header === 'Netify LoopbackType' ? rowData?.loopbackType :
+                                                                            header === 'Modulation Format' ? rowData?.modulationFormat :
+                                                                                header === 'OutputPower' ? rowData?.outputPower :
+                                                                                    header === 'Prbs Type' ? rowData?.prbsType :
+                                                                                        header === 'Pulse Shaping' ? (rowData?.pulseShaping ? 'True' : 'False') :
+                                                                                            header === 'TxDisable' ? (rowData?.txDisable ? 'True' : 'False') :
+                                                                                                header === 'TxLaser Frequency' ? rowData?.txLaserFrequency :
+                                                                                                    header === 'Hostif 1 loopback-type' ? rowData?.hostIf[0]?.state['loopback-type'] :
+                                                                                                        header === 'Hostif 1 signal-rate' ? rowData?.hostIf[0]?.state['signal-rate'] :
+                                                                                                            header === 'Hostif 1 Fec-type' ? rowData?.hostIf[0]?.state['fec-type'] :
+                                                                                                                header === 'Hostif 2 loopback-type' ? rowData?.hostIf[1]?.state['loopback-type'] :
+                                                                                                                    header === 'Hostif 2 signal-rate' ? rowData?.hostIf[1]?.state['signal-rate'] :
+                                                                                                                        header === 'Hostif 2 Fec-type' ? rowData?.hostIf[1]?.state['fec-type'] :
+                                                                                                                            header === 'Location' ? rowData?.location :
+                                                                                                                                header === 'Vendor Name' ? rowData?.vendorName :
+                                                                                                                                    header === 'VendorPart#' ? rowData?.vendorPartNumber :
+                                                                                                                                        header === 'Vendor Serial #' ? rowData?.vendorSerialNumber :
+                                                                                                                                            header === 'Filmware Version' ? rowData?.filmwareVersion :
+                                                                                                                                                header === 'oper Status' ? rowData?.operStatus :
+                                                                                                                                                    header === 'Temperature' ? rowData?.temp :
+                                                                                                                                                        header === 'Power' ? rowData?.power :
+                                                                                                                                                            header === 'No of Host Interfaces' ? rowData?.numHostInterfaces :
+                                                                                                                                                                header === 'No of Network Interfaces' ? rowData?.numNetworkInterfaces :
+                                                                                                                                                                    header === 'lib Tai-version' ? rowData?.libTaiVersion :
+                                                                                                                                                                        header === 'Tx Fine Tune Laser Frequency' ? rowData?.txFineTuneLaserFrequency :
+                                                                                                                                                                            header === 'Line Rate' ? rowData?.lineRate :
+                                                                                                                                                                                header === 'Differential Encoding' ? rowData?.differentialEncoding :
+                                                                                                                                                                                    header === 'Tx Grid Spacing' ? rowData?.txGridSpacing :
+                                                                                                                                                                                        header === 'Current OutputPower' ? rowData?.currentOutputPower :
+                                                                                                                                                                                            header === 'Current PreFecBer' ? rowData?.currentPreFecBer :
+                                                                                                                                                                                                header === 'NetIf Oper Status' ? rowData?.netIfOperStatus :
+                                                                                                                                                                                                    header === 'NetIf Oper Status' ? rowData?.netIfOperStatus :
+                                                                                                                                                                                                        header === 'min Laser Frequency' ? rowData?.minLaserFrequency :
+                                                                                                                                                                                                            header === 'Max Laser Frequency' ? rowData?.maxLaserFrequency :
+                                                                                                                                                                                                                header === 'Laser Grid Support' ? rowData?.laserGridSupport :
+                                                                                                                                                                                                                    header === 'Current TxLaser Frequency' ? rowData?.currentTxLaserFrequency :
+                                                                                                                                                                                                                        header === 'Current InputPower' ? rowData?.currentInputPower :
+                                                                                                                                                                                                                            header === 'Current Chromatic Dispersion' ? rowData?.currentChromaticDispersion :
+                                                                                                                                                                                                                                header === 'Current Differential GroupDelay' ? rowData?.currentDifferentialGroupDelay :
+                                                                                                                                                                                                                                    header === 'Current Snr' ? rowData?.currentSnr :
+                                                                                                                                                                                                                                        header === 'RxLos' ? rowData?.rxLos :
+                                                                                                                                                                                                                                            header === 'UnCorrected BlockCount' ? rowData?.unCorrectedBlockCount :
                                                                                                                                                                                                                                                 rowData[header.toLowerCase()]}
                                                     </td>
                                                 ))}
                                             </tr>
                                         ))}
                                     </tbody>
-                                )}
                             </Table>
 
                         </div>

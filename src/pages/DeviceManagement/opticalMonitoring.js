@@ -29,7 +29,6 @@ function OpticalMonitoring() {
     const dispatch = useDispatch();
     const deviceIpAddress = useParams().id;
     const [streamHour, setStreamHour] = useState("");
-    //  const [transponderList, setTransponderList] = useState();
 
     console.log("streamHour", streamHour);
 
@@ -218,13 +217,13 @@ function OpticalMonitoring() {
         }
     };
 
-    const formattedLabels = transponderList.map(transponder =>
+    const formattedLabels = transponderList?.map(transponder =>
         moment(transponder.timestamp).format('HH:mm:ss')
     );
 
 
     const groupedData = {};
-    transponderList.forEach(transponder => {
+    transponderList?.forEach(transponder => {
         const { piuName, currentSnr } = transponder;
         if (!groupedData[piuName]) {
             groupedData[piuName] = {
@@ -236,11 +235,11 @@ function OpticalMonitoring() {
     });
 
     // Create datasets for Chart.js
-    const datasets = Object.values(groupedData).map(data => ({
+    const datasets = Object.values(groupedData)?.map(data => ({
         label: data.label,
         data: data.data,
         fill: false,
-        borderColor: getRandomColor(), 
+        borderColor: getRandomColor(),
     }));
 
 
@@ -350,13 +349,14 @@ function OpticalMonitoring() {
                             </div>{" "}
                         </CardHeader>
                         <CardBody>
-                            {/* <Line data={chartData} options={chartOptions} onChange={selectStreamTime} /> */}
+
                             <Line
                                 data={{
                                     labels: formattedLabels,
                                     datasets: datasets,
                                 }}
                             />
+
 
                         </CardBody>
                     </Card>
