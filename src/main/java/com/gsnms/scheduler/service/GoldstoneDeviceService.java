@@ -102,9 +102,9 @@ public class GoldstoneDeviceService {
         for (int i = 0; i < interfaceList.length(); i++) {
             JSONObject interfaceObj1 = interfaceList.getJSONObject(i);
             deviceInterfaceDTOList.add(new DeviceInterfaceDTO(interfaceObj1.get("name").toString(),
-                    interfaceObj1.getJSONObject("ethernet").getJSONObject("state").get("speed").toString(),
-                    interfaceObj1.getJSONObject("state").get("oper-status").toString(),
-                    interfaceObj1.getJSONObject("state").get("admin-status").toString(), device.getDeviceId()));
+                    interfaceObj1.has("ethernet") ? interfaceObj1.getJSONObject("ethernet").getJSONObject("state").get("speed").toString() : null,
+                    interfaceObj1.has("state") ? interfaceObj1.getJSONObject("state").get("oper-status").toString() : null,
+                    interfaceObj1.has("state") ? interfaceObj1.getJSONObject("state").get("admin-status").toString() : null, device.getDeviceId()));
         }
 
         device.setSystemInfo(sysInfoStr);
