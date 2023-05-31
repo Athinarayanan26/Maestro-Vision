@@ -39,6 +39,7 @@ import {
 } from "../../store/DevicesList/action";
 const InventoryManagementList = (props) => {
   const [modal_list, setmodal_list] = useState(false);
+  const [showBtn, setShowBtn] = useState(true);
   const [deviceType, setDeviceType] = useState("S");
   const [deviceList, setDeviceList] = useState([]);
   const [deviceListSearch, setDeviceListSearch] = useState([]);
@@ -84,6 +85,7 @@ const InventoryManagementList = (props) => {
     : null;
 
   const handleSubmit = (event) => {
+    setShowBtn(false);
     event.preventDefault();
     let formData;
     if (event.target.elements["device-type-field"].value === "S") {
@@ -239,7 +241,9 @@ const InventoryManagementList = (props) => {
                     <button
                       type="button"
                       className="btn btn-success"
-                      onClick={() => tog_list()}
+                      onClick={() => {
+                        setShowBtn(true)
+                        tog_list()}}
                       id="addnewdevices"
                     >
                       <i className="ri-add-circle-line align-middle me-1"></i>{" "}
@@ -716,7 +720,7 @@ const InventoryManagementList = (props) => {
               >
                 Close
               </button>
-              <button type="submit" className="btn btn-success" id="add-btn">
+              <button type="submit" disabled={!showBtn} className="btn btn-success" id="add-btn">
                 Add Devices
               </button>
               {/* <button type="button" className="btn btn-success" id="edit-btn">Update</button> */}

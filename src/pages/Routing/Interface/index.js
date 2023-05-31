@@ -57,6 +57,7 @@ const Interface = (props) => {
   const [goldstonemodalProps, setGoldstoneModalProps] = useState();
   const [modalProps, setModalProps] = useState({ section: "" });
   const [interfaceData, setInterfaceData] = useState([]);
+  const [interfaceDataSearch, setInterfaceDataSearch] = useState([]);
   console.log("((((((((((((((((((((((((((((((((((((((", interfaceData)
   const [piuInterfaceData, setPiuInterfaceData] = useState([]);
   const [rightColumn, setRightColumn] = useState(true);
@@ -77,6 +78,7 @@ const Interface = (props) => {
 
   useEffect(() => {
     setInterfaceData(interfaceDataSet?.interfaceList);
+    setInterfaceDataSearch(interfaceDataSet?.interfaceList);
     setPiuInterfaceData(interfaceDataSet?.piuList);
   }, [interfaceDataSet]);
 
@@ -89,6 +91,19 @@ const Interface = (props) => {
       (interfaces) => interfaces.operation_status?.toLowerCase() === "down"
     ),
   ];
+
+  const searchByDeviceId = (val) => {
+    if (!val) {
+      console.log("EMPTY");
+      setInterfaceData(interfaceDataSearch);
+    } else {
+      setInterfaceData(
+        interfaceDataSearch?.filter((device) => 
+          device.name.includes(val)
+        )
+      );
+    }
+  };
 
   return (
     <React.Fragment>
@@ -152,7 +167,7 @@ const Interface = (props) => {
                                 className="form-control search"
                                 placeholder="Search Device id"
                                 id="searchdevicelist"
-                                onChange={() => { }}
+                                onChange={(e) => searchByDeviceId(e.target.value)}
                               />
                               <i className="ri-search-line search-icon"></i>
                             </div>
