@@ -443,7 +443,7 @@ export const setMapData = (id, data) =>
   api.create(url.SET_MAP_DATA + "/" + id, data);
 export const putMapData = (mapdata) =>
   api.put(url.SET_MAP_CONFIG_DATA, mapdata);
-  export const deleteMapData = (mapid) =>
+export const deleteMapData = (mapid) =>
   api.delete(url.DELETE_MAP_DATA + "/" + mapid, mapid);
 // Rules
 export const getRuleData = (mid) =>
@@ -505,6 +505,14 @@ export const getDeviceProcessInfo = (deviceid, filterby) =>
     deviceId: deviceid,
     filterBy: filterby,
   });
+  export const getDeviceSystemInfo = (deviceid) =>
+    api.create(url.GET_SYSTEM_INFO_FILTER, {
+      deviceId: deviceid,
+    });
+    export const getDeviceStatsInfo = (deviceid) =>
+      api.create(url.GET_STATS_INFO_FILTER, {
+        deviceId: deviceid,
+      });
 
 // Interfaces List
 export const getInterfacesData = (deviceId) =>
@@ -551,4 +559,5 @@ export const getAlarmsData = () => api.get(url.GET_ALARMS_DATA);
 export const getDashboardData = () => api.get(url.GET_DASHBOARD_DATA);
 
 //Optical Monitor
-export const getOpticalMonitorData = (deviceId) => api.create(url.GET_OPTICAL_MONITOR_DATA, { deviceId: deviceId })
+export const getOpticalMonitorData = (deviceId) =>
+  api.create(url.GET_OPTICAL_MONITOR_DATA, { deviceId: deviceId });

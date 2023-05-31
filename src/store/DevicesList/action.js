@@ -8,6 +8,12 @@ import {
   GET_DEVICE_PROCESS_INFO_SUCCESS,
   GET_DEVICE_PROCESS_INFO_FAIL,
   GET_DEVICE_PROCESS_INFO,
+  GET_DEVICE_SYSTEM_INFO_SUCCESS,
+  GET_DEVICE_SYSTEM_INFO_FAIL,
+  GET_DEVICE_SYSTEM_INFO,
+  GET_DEVICE_STATS_INFO_SUCCESS,
+  GET_DEVICE_STATS_INFO_FAIL,
+  GET_DEVICE_STATS_INFO,
 } from "./actionTypes";
 
 // GET
@@ -65,5 +71,43 @@ export const getDeviceProcessInfoAction = (deviceid, filterby) => {
   return {
     type: GET_DEVICE_PROCESS_INFO,
     payload: { deviceid, filterby },
+  };
+};
+
+// Get Device System Info
+
+export const getDeviceSystemInfoSuccess = (data) => ({
+  type: GET_DEVICE_SYSTEM_INFO_SUCCESS,
+  payload: data,
+});
+
+export const getDeviceSystemInfoFail = (error) => ({
+  type: GET_DEVICE_SYSTEM_INFO_FAIL,
+  payload: error,
+});
+
+export const getDeviceSystemInfoAction = (deviceid) => {
+  return {
+    type: GET_DEVICE_SYSTEM_INFO,
+    payload: deviceid,
+  };
+};
+
+// Get Device Stats Info
+
+export const getDeviceStatsInfoSuccess = (data) => ({
+  type: GET_DEVICE_STATS_INFO_SUCCESS,
+  payload: data,
+});
+
+export const getDeviceStatsInfoFail = (error) => ({
+  type: GET_DEVICE_STATS_INFO_FAIL,
+  payload: error,
+});
+
+export const getDeviceStatsInfoAction = (deviceid) => {
+  return {
+    type: GET_DEVICE_STATS_INFO,
+    payload: deviceid,
   };
 };

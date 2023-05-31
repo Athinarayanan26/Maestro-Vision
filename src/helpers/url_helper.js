@@ -257,7 +257,8 @@ export const GET_PORTCHANNEL_DATA = "http://172.26.1.221:8090/channelgroup";
 export const SET_PORTCHANNEL_DATA = "http://172.26.1.221:8090/channelgroup";
 export const UPDATE_PORTCHANNEL_DATA = "http://172.26.1.221:8090/channelgroup";
 export const DELETE_PORTCHANNEL = "http://172.26.1.221:8090/channelgroup";
-export const DELETE_PORTCHANNEL_ALL_MEMBERS =  "http://172.26.1.221:8090/channelgroup";
+export const DELETE_PORTCHANNEL_ALL_MEMBERS =
+  "http://172.26.1.221:8090/channelgroup";
 export const DELETE_PORTCHANNEL_PARTICULAR_MEMBERS = "http://172.26.1.221:8090";
 
 // Interface counter
@@ -274,12 +275,14 @@ export const GET_DEVICES_DATA = "http://localhost:8081/device";
 export const DELETE_DEVICES_DATA = "http://localhost:8081/device";
 export const GET_DEVICE_INFO_FILTER =
   "http://localhost:8081/device/process/info";
+  export const GET_SYSTEM_INFO_FILTER =
+    "http://localhost:8081/device/system/info";
+    export const GET_STATS_INFO_FILTER =
+      "http://localhost:8081/device/interface/statistics";
 // Interfaces List
 export const GET_INTERFACES_DATA = "http://localhost:8081/device/id";
 export const UPDATE_INTERFACES_DATA = `${ENVIRONMENT_URL}/device/interfaces/update`;
 export const GET_INTERFACE_DATA = `${ENVIRONMENT_URL}/device/interfaces`;
-
-
 
 // X-Connect Interfaces List
 export const GET_X_CONNECT_INTERFACES_DATA =
@@ -307,7 +310,6 @@ export const GET_ALARMS_DATA = `${ENVIRONMENT_URL}/device/alarms`;
 
 //Dashboard
 export const GET_DASHBOARD_DATA = `${ENVIRONMENT_URL}/device/dashboard`;
-
 
 //Optical Monitor List
 export const GET_OPTICAL_MONITOR_DATA = `${ENVIRONMENT_URL}/device/optical-monitoring/info`;

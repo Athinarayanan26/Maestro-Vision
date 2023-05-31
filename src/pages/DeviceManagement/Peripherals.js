@@ -4,10 +4,14 @@ import { SplineAreaChart } from "../Charts/AreaCharts";
 import { BasicLineCharts } from "../Charts/LineCharts";
 import { LineColumnArea } from "../Charts/MixedCharts";
 import { MarketplaceChart } from "../Charts/MarketLineCharts";
-import { getDeviceProcessInfoAction } from "../../store/DevicesList/action";
+import {
+  getDeviceProcessInfoAction,
+  getDeviceSystemInfoAction,
+} from "../../store/DevicesList/action";
 import { useParams } from "react-router-dom";
 import FilterJSON from "../../common/FilterJSON";
 import moment from "moment";
+import { SearchTable } from "../Table/GridTablesData";
 
 import {
   Button,
@@ -27,14 +31,16 @@ const Peripherals = (props) => {
   const deviceprocessdata = useSelector(
     (state) => state.DevicesListData.deviceprocessdata
   );
-
+  const devicesystemdata = useSelector(
+    (state) => state.DevicesListData.devicesystemdata
+  );
+  console.log(deviceprocessdata);
   const MINUTE_MS = 30000;
   useEffect(() => {
-    dispatch(getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour)));
+    dispatch(getDeviceSystemInfoAction(deviceIpAddress));
+    dispatch(getDeviceProcessInfoAction(deviceIpAddress, 24));
     setInterval(() => {
-      dispatch(
-        getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour))
-      );
+      dispatch(getDeviceProcessInfoAction(deviceIpAddress, 24));
     }, MINUTE_MS);
   }, [dispatch]);
 
@@ -42,14 +48,32 @@ const Peripherals = (props) => {
   const cpuLivedata = [];
   const memoryLivedata = [];
   const fanLivedata = [];
+  const transceiverLivedata = [];
+
+  const PSULivedata = [];
 
   const infoLiveLabels = [];
 
+  console.log(devicesystemdata)
+
+Object.values(devicesystemdata).map((value,index)=>{
+  console.log(value)
+})
+
+
+
+
+
+
+
+
+
+
+
+
   if (deviceprocessdata != undefined) {
+    const totaldevicecount = deviceprocessdata.length;
     Object.values(deviceprocessdata).map((value, index) => {
-      console.log(value["timestamp"]);
-      console.log(moment(value["timestamp"]).hours());
-      console.log(moment(value["timestamp"]).format("HH:MM"));
       infoLiveLabels.push(moment(value["timestamp"]).format("HH:MM"));
       thermalLivedata.push({
         name: "warning",
@@ -100,15 +124,86 @@ const Peripherals = (props) => {
           data: fanvalue["fan"]["state"]["percentage"].toString(),
         });
       });
+      // PSU info
+      if (totaldevicecount == index + 1) {
+        Object.values(value["psuList"]).map((psuvalue, index) => {
+          PSULivedata.push({
+            name: psuvalue["state"]["description"],
+            model: psuvalue["psu"]["state"]["model"],
+            serial: psuvalue["psu"]["state"]["serial"],
+            inputpower: psuvalue["psu"]["state"]["input-power"],
+            psustate: psuvalue["psu"]["state"]["psu-state"],
+            inputcurrent: psuvalue["psu"]["state"]["input-current"],
+            inputvoltage: psuvalue["psu"]["state"]["input-voltage"],
+            outputpower: psuvalue["psu"]["state"]["output-power"],
+            outputcurrent: psuvalue["psu"]["state"]["output-current"],
+            outputvoltage: psuvalue["psu"]["state"]["output-voltage"],
+          });
+        });
+      }
+
+      //Transceiver transceiverList
+
+      if (totaldevicecount == index + 1) {
+        Object.values(value["transceiverList"]).map((trensvalue, index) => {
+          console.log(trensvalue["name"]);
+          console.log(trensvalue["transceiver"]["state"]["rx-power1"]);
+          transceiverLivedata.push({
+            id: index,
+            name: trensvalue["name"],
+            rxpower1: trensvalue["transceiver"]["state"]["rx-power1"],
+            power4: trensvalue["transceiver"]["state"]["tx-power4"],
+            module: trensvalue["transceiver"]["state"]["sff-module-type"],
+            power3: trensvalue["transceiver"]["state"]["rx-power3"],
+            factor: trensvalue["transceiver"]["state"]["form-factor"],
+            power2: trensvalue["transceiver"]["state"]["rx-power2"],
+            power4: trensvalue["transceiver"]["state"]["rx-power4"],
+            power2: trensvalue["transceiver"]["state"]["tx-power2"],
+            power3: trensvalue["transceiver"]["state"]["tx-power3"],
+            power1: trensvalue["transceiver"]["state"]["tx-power1"],
+            los1: trensvalue["transceiver"]["state"]["rx-los1"],
+            los2: trensvalue["transceiver"]["state"]["rx-los2"],
+            los3: trensvalue["transceiver"]["state"]["rx-los3"],
+            los4: trensvalue["transceiver"]["state"]["rx-los4"],
+            serial: trensvalue["transceiver"]["state"]["serial"],
+            vendor: trensvalue["transceiver"]["state"]["vendor"],
+            model: trensvalue["transceiver"]["state"]["model"],
+            presence: trensvalue["transceiver"]["state"]["presence"],
+          });
+        });
+      }
     });
   }
+  console.log(PSULivedata);
+  // const transceiverlabel = [
+  //   "ID",
+  //   "Name",
+  //   "rx-power1",
+  //   "tx-power4",
+  //   "sff-module-type",
+  //   "rx-power3",
+  //   "form-factor",
+  //   "rx-power2",
+  //   "rx-power4",
+  //   "tx-power2",
+  //   "tx-power3",
+  //   "tx-power1",
+  //   "rx-los1",
+  //   "rx-los2",
+  //   "rx-los3",
+  //   "rx-los4",
+  //   "serial",
+  //   "vendor",
+  //   "model",
+  //   "presence",
+  // ];
 
   const thermalLiveStream = FilterJSON(thermalLivedata);
   const cpuLiveStream = FilterJSON(cpuLivedata);
   const memoryLiveStream = FilterJSON(memoryLivedata);
   const fanLiveStream = FilterJSON(fanLivedata);
 
-  console.log(cpuLiveStream);
+  console.log(transceiverLivedata);
 
   // Thermal output
   // var output = [];
@@ -316,6 +411,17 @@ const Peripherals = (props) => {
     },
   ];
 
+  const animals = [
+    {
+      type: "cat",
+      age: 3,
+    },
+    {
+      type: "dog",
+      age: 2,
+    },
+  ];
+
   return (
     <>
       <Container fluid>
@@ -334,61 +440,56 @@ const Peripherals = (props) => {
                         <th scope="col">Name</th>
                         <th scope="col">Model</th>
                         <th scope="col">Serial</th>
+                        <th scope="col">IN Power</th>
+                        <th scope="col">IN Current</th>
+                        <th scope="col">IN Vol</th>
                         <th scope="col">O/P Vol</th>
                         <th scope="col">O/P Current</th>
                         <th scope="col">O/P Power</th>
-                        <th scope="col">IN Vol</th>
-                        <th scope="col">IN Current</th>
                         <th scope="col">PSU State</th>
-                        <th scope="col">IN Power</th>
                       </tr>
                     </thead>
                     <tbody>
-                      <tr>
-                        <td className="fw-medium">01</td>
-                        <td>Bobby Davis</td>
-                        <td>Nov 14, 2021</td>
-                        <td>$2,410</td>
-                        <td>Bobby Davis</td>
-                        <td>Nov 14, 2021</td>
-                        <td>$2,410</td>
-                        <td>Bobby Davis</td>
-                        <td>Nov 14, 2021</td>
-                        <td>$2,410</td>
-                        <td>
-                          <span className="badge bg-success">Confirmed</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="fw-medium">02</td>
-                        <td>Bobby Davis</td>
-                        <td>Nov 14, 2021</td>
-                        <td>$2,410</td>
-                        <td>Bobby Davis</td>
-                        <td>Nov 14, 2021</td>
-                        <td>$2,410</td>
-                        <td>Bobby Davis</td>
-                        <td>Nov 14, 2021</td>
-                        <td>$2,410</td>
-                        <td>
-                          <span className="badge bg-warning">Waiting</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="fw-medium">03</td>
-                        <td>Bobby Davis</td>
-                        <td>Nov 14, 2021</td>
-                        <td>$2,410</td>
-                        <td>Bobby Davis</td>
-                        <td>Nov 14, 2021</td>
-                        <td>$2,410</td>
-                        <td>Bobby Davis</td>
-                        <td>Nov 14, 2021</td>
-                        <td>$2,410</td>
-                        <td>
-                          <span className="badge bg-success">Confirmed</span>
-                        </td>
-                      </tr>
+                      <>
+                        {PSULivedata.map((item, index) => (
+                          <tr key={index}>
+                            <td>{index}</td>
+                            <td>{item.name}</td>
+                            <td>{item.model}</td>
+                            <td>{item.serial}</td>
+                            <td>{item.inputpower}</td>
+                            <td>{item.inputcurrent}</td>
+                            <td>{item.inputvoltage}</td>
+                            <td>{item.outputpower}</td>
+                            <td>{item.outputcurrent}</td>
+                            <td>{item.outputvoltage}</td>
+                            <td>
+                              <span className="badge bg-success">
+                                {item.psustate}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </>
+                      {/*   {PSULivedata.map((item, index) => {
+                        <tr key={index}>
+                          <td className="fw-medium">index:</td>
+                          <td>{PSULivedata[keys]}</td>
+                               <td>{PSULivedata[keys]["model"]}</td>
+                              <td>{PSULivedata[keys]["serial"]}</td>
+                              <td>{PSULivedata[keys]["outputvoltage"]}</td>
+                              <td>{PSULivedata[keys]["outputcurrent"]}</td>
+                              <td>{PSULivedata[keys]["outputpower"]}</td>
+                              <td>{PSULivedata[keys]["inputvoltage"]}</td>
+                              <td>{PSULivedata[keys]["inputcurrent"]}</td>
+                              <td>{PSULivedata[keys]["inputpower"]}</td>
+                              <td>
+                                <span className="badge bg-success">
+                                  {PSULivedata[keys]["psustate"]}
+                                </span>
+                              </td>
+                        </tr>;
+                      })} */}
                     </tbody>
                   </Table>
                 </div>
@@ -401,7 +502,6 @@ const Peripherals = (props) => {
                 <h4 className="card-title mb-0">Transceiver</h4>
               </CardHeader>
               <CardBody>
-                testing
                 <div className="table-responsive">
                   <Table className="table-striped table-nowrap align-middle mb-0">
                     <thead>
@@ -429,294 +529,29 @@ const Peripherals = (props) => {
                       </tr>
                     </thead>
                     <tbody>
-                      <tr>
-                        <td className="fw-medium">1</td>
-                        <td>port0</td>
-                        <td>-0.75</td>
-                        <td>0.0</td>
-                        <td>SFF_MODULE_TYPE_100G_AOC</td>
-                        <td>-1.02</td>
-                        <td>QSFP28</td>
-                        <td>-1.01</td>
-                        <td>-1.31</td>
-                        <td>0.0</td>
-                        <td>0.0</td>
-                        <td>0.0</td>
-                        <td>false</td>
-                        <td>false</td>
-                        <td>false</td>
-                        <td>false</td>
-                        <td>J11820005026</td>
-                        <td>Edgecore</td>
-                        <td>ET7402-100AOC-3M</td>
-                        <td>
-                          <span className="badge bg-success">PRESENT</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="fw-medium">2</td>
-                        <td>port1</td>
-                        <td>1.46</td>
-                        <td>1.07</td>
-                        <td>SFF_MODULE_TYPE_100G_BASE_LR4</td>
-                        <td>1.99</td>
-                        <td>QSFP28</td>
-                        <td>0.78</td>
-                        <td>1.69</td>
-                        <td>1.93</td>
-                        <td>1.55</td>
-                        <td>2.28</td>
-                        <td>false</td>
-                        <td>false</td>
-                        <td>false</td>
-                        <td>false</td>
-                        <td>U22AQ28</td>
-                        <td>FINISAR CORP.</td>
-                        <td>FTLC1154RDPL</td>
-                        <td>
-                          <span className="badge bg-success">PRESENT</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="fw-medium">3</td>
-                        <td>port3</td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td>
-                          <span className="badge bg-success">UNPLUGGED</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="fw-medium">4</td>
-                        <td>port4</td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td>
-                          <span className="badge bg-success">UNPLUGGED</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="fw-medium">5</td>
-                        <td>port5</td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td>
-                          <span className="badge bg-success">UNPLUGGED</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="fw-medium">6</td>
-                        <td>port6</td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td>
-                          <span className="badge bg-success">UNPLUGGED</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="fw-medium">7</td>
-                        <td>port7</td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td>
-                          <span className="badge bg-success">UNPLUGGED</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="fw-medium">8</td>
-                        <td>port8</td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td>
-                          <span className="badge bg-success">UNPLUGGED</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="fw-medium">9</td>
-                        <td>port9</td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td>
-                          <span className="badge bg-success">UNPLUGGED</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="fw-medium">10</td>
-                        <td>port10</td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td>
-                          <span className="badge bg-success">UNPLUGGED</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="fw-medium">11</td>
-                        <td>port11</td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td>
-                          <span className="badge bg-success">UNPLUGGED</span>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td className="fw-medium">12</td>
-                        <td>port12</td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td> </td>
-                        <td>
-                          <span className="badge bg-success">UNPLUGGED</span>
-                        </td>
-                      </tr>
+                      <>
+                        {transceiverLivedata.map((item, index) => (
+                          <tr key={index}>
+                            <td>{item.id}</td>
+                            <td>{item.name}</td>
+                            <td>{item.rxpower1 ? item.rxpower1 : ""}</td>
+                            <td>{item.power4 ? item.power4 : ""}</td>
+                            <td>{item.module ? item.module : ""}</td>
+                            <td>{item.power3 ? item.power3 : ""}</td>
+                            <td>{item.factor ? item.factor : ""}</td>
+                            <td>{item.power2 ? item.power2 : ""}</td>
+                            <td>{item.power1 ? item.power1 : ""}</td>
+                            <td>{item.los1 ? item.los1 : ""}</td>
+                            <td>{item.los2 ? item.los2 : ""}</td>
+                            <td>{item.los3 ? item.los3 : ""}</td>
+                            <td>{item.los4 ? item.los4 : ""}</td>
+                            <td>{item.serial ? item.serial : ""}</td>
+                            <td>{item.vendor ? item.vendor : ""}</td>
+                            <td>{item.model ? item.model : ""}</td>
+                            <td>{item.presence ? item.presence : ""}</td>
+                          </tr>
+                        ))}
+                      </>
                     </tbody>
                   </Table>
                 </div>
@@ -836,7 +671,7 @@ const Peripherals = (props) => {
                 <MarketplaceChart
                   data={memoryLiveStream}
                   label={infoLiveLabels}
-                  title="Memory Used (%)"
+                  title="Memory Used (GB)"
                   dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
                 />
               </CardBody>
