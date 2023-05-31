@@ -145,6 +145,8 @@ const Topologydata = ({ globalState }) => {
       keyboard: true,
     },
     height: "650",
+    minZoomLevel: 0,
+    maxZoomLevel: 0,
   };
   var selectedNode = {};
   const event = {

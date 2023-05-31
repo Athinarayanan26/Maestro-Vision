@@ -24,6 +24,12 @@ const HomeComponents = (props) => {
     dispatch(getDashboardData());
   }, []);
 
+  useEffect(() => {
+    setInterval(() => {
+      dispatch(getDashboardData());
+    }, 5000);
+  }, []);
+
   const dashboardData = useSelector(
     (state) => state?.Dashboard_reducer?.dashboardData
   );
@@ -80,7 +86,7 @@ const HomeComponents = (props) => {
                   <CardBody>
                     <div className="text-light fs-2 fw-bold gap-1 d-flex align-items-center">
                       <span>{dashboardData?.deviceCount}</span>
-                      <i class="ri-device-line fs-3"></i> 
+                      <i class="ri-device-line fs-3"></i>
                     </div>
                     <h4 className="card-title mb-0 text-light fs-4 gap-1">
                       Devices <i class="ri-information-fill fs-5"></i>
@@ -116,11 +122,12 @@ const HomeComponents = (props) => {
             </Col>
 
             <Col lg={4}>
-              <Card className="border border-3 rounded-3" id="deviceStatus">
+              <Card className="border border-3 rounded-3">
                 <CardHeader className="border-1 border-m3 rounded-3">
                   <div className="d-flex justify-content-between">
                     <span className="card-title mb-0">
-                      Device Status <i class="ri-information-line"></i>
+                      Device Status{" "}
+                      <i class="ri-information-line" id="deviceStatus"></i>
                     </span>
                     {/* <button
                       onClick={toggleFullscreen}
@@ -149,9 +156,9 @@ const HomeComponents = (props) => {
                     label={["Reachable", "Not Reachable"]}
                   />
                 </CardBody>
-                {/* <UncontrolledTooltip placement="bottom" target="deviceStatus">
+                <UncontrolledTooltip placement="bottom" target="deviceStatus">
                   Device rechability status
-                </UncontrolledTooltip> */}
+                </UncontrolledTooltip>
               </Card>
             </Col>
 
@@ -280,8 +287,8 @@ const HomeComponents = (props) => {
                     dataColors='["--vz-primary", "--vz-success"]'
                     label={["< Day", "> Days", "> weeks", "> Months"]}
                     value={[
-                      Object.keys(dashboardData?.uptime?.days).length,
                       Object.keys(dashboardData?.uptime?.lessThanDay).length,
+                      Object.keys(dashboardData?.uptime?.days).length,
                       Object.keys(dashboardData?.uptime?.months).length,
                       Object.keys(dashboardData?.uptime?.weeks).length,
                     ]}
@@ -379,7 +386,9 @@ const HomeComponents = (props) => {
                     {/* <i class="ri-fullscreen-fill fs-4"></i> */}
                   </div>
                 </CardHeader>
-                <CardBody><TopologyViewer /></CardBody>
+                <CardBody>
+                  <TopologyViewer />
+                </CardBody>
                 {/* <UncontrolledTooltip target="topologyViewer">
                   Topology with device connection details{" "}
                 </UncontrolledTooltip> */}
