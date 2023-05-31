@@ -39,12 +39,6 @@ public class OperationServiceImpl implements OperationService {
 
     @Override
     public ResponseEntity<BaseResponseDTO> setConnection(OperationRequestDTO operationRequestDTO) {
-        if (operationRequestDTO.getIsDeleted() != null && operationRequestDTO.getIsDeleted()) {
-            // create Xconnect data
-            createXconnectData(operationRequestDTO);
-            return ResponseEntity.ok(new BaseResponseDTO("xconnect record successfully", 200));
-        }
-
         DevicesEntity devicesEntity = deviceRepository.findByDeviceId(operationRequestDTO.getDeviceId()).get();
         devicesEntity.setDeviceId(devicesEntity.getDeviceId());
         devicesEntity.setUsername(devicesEntity.getUsername());
@@ -60,6 +54,10 @@ public class OperationServiceImpl implements OperationService {
             commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.XCONNECT_CONFIG_FAIL_DESC, AppUtils.XCONNECT_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId() + " " + operationRequestDTO.getConnectionName(), response, "400");
             statusCode = 400;
         } else {
+            if (operationRequestDTO.getIsDeleted() != null && !operationRequestDTO.getIsDeleted()) {
+                // create Xconnect data
+                createXconnectData(operationRequestDTO);
+            }
             commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.XCONNECT_CONFIG_DESC, AppUtils.XCONNECT_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId(), response + " " + operationRequestDTO.getConnectionName(), "200");
             statusCode = 200;
         }
