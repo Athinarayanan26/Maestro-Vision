@@ -243,6 +243,9 @@ const Peripherals = (props) => {
                         <th scope="col">ID</th>
                         <th scope="col">name</th>
                         <th scope="col">presence</th>
+                        <th scope="col">serial</th>
+                        <th scope="col">vendor</th>
+                        <th scope="col">model</th>
                         <th scope="col">rx-power1</th>
                         <th scope="col">tx-power4</th>
                         <th scope="col">sff-module-type</th>
@@ -257,9 +260,6 @@ const Peripherals = (props) => {
                         <th scope="col">rx-los2</th>
                         <th scope="col">rx-los3</th>
                         <th scope="col">rx-los4</th>
-                        <th scope="col">serial</th>
-                        <th scope="col">vendor</th>
-                        <th scope="col">model</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -268,7 +268,14 @@ const Peripherals = (props) => {
                           <tr key={index}>
                             <td>{item.id}</td>
                             <td>{item.name}</td>
-                            <td>{item.presence}</td>
+                            <td>
+                              <span className="badge bg-success">
+                                {item.presence}
+                              </span>
+                            </td>
+                            <td>{item.serial}</td>
+                            <td>{item.vendor}</td>
+                            <td>{item.model}</td>
                             <td>{item.rxpower1}</td>
                             <td>{item.power4}</td>
                             <td>{item.module}</td>
@@ -283,9 +290,6 @@ const Peripherals = (props) => {
                             <td>{item.los2}</td>
                             <td>{item.los3}</td>
                             <td>{item.los4}</td>
-                            <td>{item.serial}</td>
-                            <td>{item.vendor}</td>
-                            <td>{item.model}</td>
                           </tr>
                         ))}
                       </>
