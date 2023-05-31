@@ -428,20 +428,24 @@ public class DeviceServiceImpl implements DeviceService {
                 notReachableCount++;
                 notReachableDevices.add(devicesEntity.getDeviceId());
             }
-            JSONObject sysInfoObj = org.json.XML.toJSONObject(devicesEntity.getSystemInfo());
-            if (sysInfoObj.has("rpc-reply") && !sysInfoObj.has("error")) {
-                JSONArray sysInfoArray = sysInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
-                for (int i = 0; i < sysInfoArray.length(); i++) {
-                    if (sysInfoArray.getJSONObject(i).getString("name").equalsIgnoreCase("SYS")) {
-                        hardwareDistributionList.add(sysInfoArray.getJSONObject(i).getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("vendor"));
+            if (devicesEntity.getSystemInfo() != null) {
+
+                JSONObject sysInfoObj = org.json.XML.toJSONObject(devicesEntity.getSystemInfo());
+                if (sysInfoObj.has("rpc-reply") && !sysInfoObj.has("error")) {
+                    JSONArray sysInfoArray = sysInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
+                    for (int i = 0; i < sysInfoArray.length(); i++) {
+                        if (sysInfoArray.getJSONObject(i).getString("name").equalsIgnoreCase("SYS")) {
+                            hardwareDistributionList.add(sysInfoArray.getJSONObject(i).getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("vendor"));
+                        }
                     }
                 }
             }
-
-            piuResponseDTOList = devicesEntity.getPiuResult();
-            if (piuResponseDTOList != null) {
-                transponderCount = transponderCount + piuResponseDTOList.size();
-                piuList.addAll(piuResponseDTOList);
+            if (devicesEntity.getPiuResult() != null) {
+                piuResponseDTOList = devicesEntity.getPiuResult();
+                if (piuResponseDTOList != null) {
+                    transponderCount = transponderCount + piuResponseDTOList.size();
+                    piuList.addAll(piuResponseDTOList);
+                }
             }
 
             Iterable<DeviceProcessEntity> deviceProcessEntityList = deviceProcessInfoRepository.findByDeviceId(devicesEntity.getDeviceId());
@@ -496,7 +500,7 @@ public class DeviceServiceImpl implements DeviceService {
                 Integer hours = 0;
                 if (entry.getValue().contains(":"))
                     hours = Integer.valueOf(entry.getValue().split(":")[0]);
-                else if (!entry.getValue().contains(":") && !entry.getValue().contains("."))
+                else if (!entry.getValue().contains(":") && !entry.getValue().contains(".") && !entry.getValue().contains("-"))
                     hours = Integer.valueOf(entry.getValue());
                 if (hours >= 730) {
                     months.put(entry.getKey(), entry.getValue());

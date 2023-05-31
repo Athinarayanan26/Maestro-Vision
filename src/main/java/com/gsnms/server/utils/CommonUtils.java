@@ -114,7 +114,7 @@ public class CommonUtils {
         String value = innet ? "Reachable" : "Not Reachable";
         DevicePingStatusDTO networkLatencyDTO = new DevicePingStatusDTO();
         networkLatencyDTO.setStatus(value);
-        networkLatencyDTO.setPingDelay(String.valueOf(TimeDifference));
+        networkLatencyDTO.setPingDelay(innet ? String.valueOf(TimeDifference) : null);
         return networkLatencyDTO;
     }
 
