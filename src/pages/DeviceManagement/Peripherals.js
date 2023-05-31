@@ -107,7 +107,8 @@ const Peripherals = (props) => {
   if (deviceprocessdata != undefined) {
     const totaldevicecount = deviceprocessdata.length;
     Object.values(deviceprocessdata).map((value, index) => {
-      infoLiveLabels.push(moment(value["timestamp"]).format("MM:SS"));
+      //push(moment(transponder.timestamp).format("HH:mm:ss"))
+      infoLiveLabels.push(moment(value["timestamp"]).format("HH:mm:ss"));
       console.log(infoLiveLabels);
       console.log(value["timestamp"]);
       thermalLivedata.push({
