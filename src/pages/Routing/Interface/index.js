@@ -162,7 +162,7 @@ const Interface = (props) => {
                               <input
                                 type="text"
                                 className="form-control search"
-                                placeholder="Search Device id"
+                                placeholder="Search Interface Name"
                                 id="searchdevicelist"
                                 onChange={(e) =>
                                   searchByDeviceId(e.target.value)

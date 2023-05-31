@@ -45,56 +45,34 @@ const TrafficStats = (props) => {
         Object.keys(devicestatsdata[keys]).map((key) => {
           Object.keys(devicestatsdata[keys][key]).map((key2, index) => {
             if (key2 != "mode") {
-              xconnectStatisticsInfo.push({
-                xconnect: key,
-                ports: key2,
-                interfaceName:
-                  devicestatsdata[keys][key][key2]["interfaceName"] != null
-                    ? devicestatsdata[keys][key][key2]["interfaceName"]
-                    : "",
-                packetIn:
-                  devicestatsdata[keys][key][key2]["counter"]["packetIn"] !=
-                  null
-                    ? devicestatsdata[keys][key][key2]["counter"]["packetIn"]
-                    : "",
-                packetInError:
-                  devicestatsdata[keys][key][key2]["counter"][
-                    "packetInError"
-                  ] != null
-                    ? devicestatsdata[keys][key][key2]["counter"][
-                        "packetInError"
-                      ]
-                    : "",
-                packetInError:
-                  devicestatsdata[keys][key][key2]["counter"][
-                    "packetInDiscard"
-                  ] != null
-                    ? devicestatsdata[keys][key][key2]["counter"][
-                        "packetInDiscard"
-                      ]
-                    : "",
-                packetOut:
-                  devicestatsdata[keys][key][key2]["counter"]["packetOut"] !=
-                  null
-                    ? devicestatsdata[keys][key][key2]["counter"]["packetOut"]
-                    : "",
-                packetOutError:
-                  devicestatsdata[keys][key][key2]["counter"][
-                    "packetOutError"
-                  ] != null
-                    ? devicestatsdata[keys][key][key2]["counter"][
-                        "packetOutError"
-                      ]
-                    : "",
-                packetOutDiscard:
-                  devicestatsdata[keys][key][key2]["counter"][
-                    "packetOutDiscard"
-                  ] != null
-                    ? devicestatsdata[keys][key][key2]["counter"][
-                        "packetOutDiscard"
-                      ]
-                    : "",
-              });
+              if (devicestatsdata[keys][key][key2] != null) {
+                xconnectStatisticsInfo.push({
+                  xconnect: key,
+                  ports: key2,
+                  interfaceName:
+                    devicestatsdata[keys][key][key2]["interfaceName"],
+                  packetIn:
+                    devicestatsdata[keys][key][key2]["counter"]["packetIn"],
+                  packetInError:
+                    devicestatsdata[keys][key][key2]["counter"][
+                      "packetInError"
+                    ],
+                  packetInError:
+                    devicestatsdata[keys][key][key2]["counter"][
+                      "packetInDiscard"
+                    ],
+                  packetOut:
+                    devicestatsdata[keys][key][key2]["counter"]["packetOut"],
+                  packetOutError:
+                    devicestatsdata[keys][key][key2]["counter"][
+                      "packetOutError"
+                    ],
+                  packetOutDiscard:
+                    devicestatsdata[keys][key][key2]["counter"][
+                      "packetOutDiscard"
+                    ],
+                });
+              }
             }
           });
         });
