@@ -272,7 +272,8 @@ const InventoryManagementList = (props) => {
                       Delete Devices
                     </UncontrolledTooltip>
                   </div>
-                  <div className="col-auto">
+                  {/* Hidden for demo purpose only */}
+                  {/* <div className="col-auto">
                     <button
                       type="button"
                       className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
@@ -287,7 +288,7 @@ const InventoryManagementList = (props) => {
                     >
                       Refresh
                     </UncontrolledTooltip>
-                  </div>
+                  </div> */} 
                 </Row>
               </form>
             </div>
