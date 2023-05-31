@@ -22,6 +22,7 @@ import {
   Container,
   Row,
   Table,
+  UncontrolledTooltip,
 } from "reactstrap";
 
 const Peripherals = (props) => {
@@ -232,7 +233,7 @@ const Peripherals = (props) => {
           <Col lg={12}>
             <Card>
               <CardHeader>
-                <h4 className="card-title mb-0">Transceiver</h4>
+                <h4 className="card-title mb-0">Transceiver Information</h4>
               </CardHeader>
               <CardBody>
                 <div className="table-responsive">
@@ -386,7 +387,12 @@ const Peripherals = (props) => {
           <Col lg={4}>
             <Card>
               <CardHeader>
-                <h4 className="card-title mb-0">CPU Usage</h4>
+                <h4 className="card-title mb-0">
+                  CPU Usage <i class="ri-information-line" id="cpuUsage23"></i>
+                  <UncontrolledTooltip placement="bottom" target="cpuUsage23">
+                    CPU Usage Information
+                  </UncontrolledTooltip>
+                </h4>
               </CardHeader>
               <CardBody>
                 <MarketplaceChart
@@ -401,7 +407,16 @@ const Peripherals = (props) => {
           <Col lg={4}>
             <Card>
               <CardHeader>
-                <h4 className="card-title mb-0">Memory Usage</h4>
+                <h4 className="card-title mb-0">
+                  Memory Usage{" "}
+                  <i class="ri-information-line" id="memoryUsage23"></i>
+                  <UncontrolledTooltip
+                    placement="bottom"
+                    target="memoryUsage23"
+                  >
+                    Memory Usage Information
+                  </UncontrolledTooltip>
+                </h4>
               </CardHeader>
               <CardBody>
                 <MarketplaceChart
@@ -416,7 +431,12 @@ const Peripherals = (props) => {
           <Col lg={4}>
             <Card>
               <CardHeader>
-                <h4 className="card-title mb-0">FAN Usage</h4>
+                <h4 className="card-title mb-0">
+                  FAN Usage <i class="ri-information-line" id="fanUsage23"></i>
+                  <UncontrolledTooltip placement="bottom" target="fanUsage23">
+                    FAN Usage information
+                  </UncontrolledTooltip>
+                </h4>
               </CardHeader>
               <CardBody>
                 <MarketplaceChart
@@ -431,7 +451,16 @@ const Peripherals = (props) => {
           <Col lg={6}>
             <Card>
               <CardHeader>
-                <h4 className="card-title mb-0">Thermal</h4>
+                <h4 className="card-title mb-0">
+                  Thermal{" "}
+                  <i class="ri-information-line" id="thermalUsage23"></i>
+                  <UncontrolledTooltip
+                    placement="bottom"
+                    target="thermalUsage23"
+                  >
+                    Thermal information
+                  </UncontrolledTooltip>
+                </h4>
               </CardHeader>
               <CardBody>
                 <div>

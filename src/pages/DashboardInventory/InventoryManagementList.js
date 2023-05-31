@@ -155,9 +155,7 @@ const InventoryManagementList = (props) => {
       setDeviceList(deviceListSearch);
     } else {
       setDeviceList(
-        deviceListSearch?.filter((device) => 
-          device.deviceId.includes(val)
-        )
+        deviceListSearch?.filter((device) => device.deviceId.includes(val))
       );
     }
   };
@@ -242,8 +240,9 @@ const InventoryManagementList = (props) => {
                       type="button"
                       className="btn btn-success"
                       onClick={() => {
-                        setShowBtn(true)
-                        tog_list()}}
+                        setShowBtn(true);
+                        tog_list();
+                      }}
                       id="addnewdevices"
                     >
                       <i className="ri-add-circle-line align-middle me-1"></i>{" "}
@@ -288,7 +287,7 @@ const InventoryManagementList = (props) => {
                     >
                       Refresh
                     </UncontrolledTooltip>
-                  </div> */} 
+                  </div> */}
                 </Row>
               </form>
             </div>
@@ -541,7 +540,7 @@ const InventoryManagementList = (props) => {
                                   placement="bottom"
                                   target="viewdeviceinfo343"
                                 >
-                                  View Device Information
+                                  Manage Device Information
                                 </UncontrolledTooltip>
                               </div>
                               <div className="remove">
@@ -721,7 +720,12 @@ const InventoryManagementList = (props) => {
               >
                 Close
               </button>
-              <button type="submit" disabled={!showBtn} className="btn btn-success" id="add-btn">
+              <button
+                type="submit"
+                disabled={!showBtn}
+                className="btn btn-success"
+                id="add-btn"
+              >
                 Add Devices
               </button>
               {/* <button type="button" className="btn btn-success" id="edit-btn">Update</button> */}
