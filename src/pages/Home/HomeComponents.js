@@ -149,7 +149,7 @@ const HomeComponents = (props) => {
                 </CardHeader>
                 <CardBody>
                   <SimplePie
-                    dataColors='["--vz-primary", "--vz-success"]'
+                    dataColors='[ "--vz-success","--vz-primary"]'
                     value={[
                       dashboardData?.deviceStatus?.reachableCount,
                       dashboardData?.deviceStatus?.notReachableCount,
@@ -179,8 +179,12 @@ const HomeComponents = (props) => {
                   <SimplePie
                     dataColors='["--vz-primary", "--vz-success"]'
                     value={[
-                      dashboardData?.transponderStatus?.true ? dashboardData?.transponderStatus?.true : 0,
-                      dashboardData?.transponderStatus?.false ? dashboardData?.transponderStatus?.false : 0,
+                      dashboardData?.transponderStatus?.true
+                        ? dashboardData?.transponderStatus?.true
+                        : 0,
+                      dashboardData?.transponderStatus?.false
+                        ? dashboardData?.transponderStatus?.false
+                        : 0,
                     ]}
                     label={["Ready", "Not Ready"]}
                   />
@@ -313,7 +317,7 @@ const HomeComponents = (props) => {
                 </CardHeader>
                 <CardBody>
                   <SimplePie
-                    dataColors='["--vz-primary", "--vz-success"]'
+                    dataColors='["--vz-danger", "--vz-dark"]'
                     label={Object.keys(dashboardData?.osDistribution)}
                     value={Object.values(dashboardData?.osDistribution)}
                   />
@@ -338,7 +342,7 @@ const HomeComponents = (props) => {
                 </CardHeader>
                 <CardBody>
                   <SimplePie
-                    dataColors='["--vz-primary", "--vz-success"]'
+                    dataColors='["--vz-dark", "--vz-success"]'
                     label={Object.keys(dashboardData?.hardwareDistribution)}
                     value={Object.values(dashboardData?.hardwareDistribution)}
                   />
