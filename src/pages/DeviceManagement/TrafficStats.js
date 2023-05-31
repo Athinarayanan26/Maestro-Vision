@@ -44,19 +44,57 @@ const TrafficStats = (props) => {
         //xconnectStatisticsInfo.push(devicestatsdata[keys]);
         Object.keys(devicestatsdata[keys]).map((key) => {
           Object.keys(devicestatsdata[keys][key]).map((key2, index) => {
-            
             if (key2 != "mode") {
               xconnectStatisticsInfo.push({
-                xconnect:key,
-                ports:key2,
-                interfaceName:devicestatsdata[keys][key][key2]["interfaceName"],
-                packetIn:devicestatsdata[keys][key][key2]["counter"]["packetIn"],
-                packetInError:devicestatsdata[keys][key][key2]["counter"]["packetInError"],
-                packetInError:devicestatsdata[keys][key][key2]["counter"]["packetInDiscard"],
-                packetOut:devicestatsdata[keys][key][key2]["counter"]["packetOut"],
-                packetOutError:devicestatsdata[keys][key][key2]["counter"]["packetOutError"],
-                packetOutDiscard:devicestatsdata[keys][key][key2]["counter"]["packetOutDiscard"],
-              })
+                xconnect: key,
+                ports: key2,
+                interfaceName:
+                  devicestatsdata[keys][key][key2]["interfaceName"] != null
+                    ? devicestatsdata[keys][key][key2]["interfaceName"]
+                    : "",
+                packetIn:
+                  devicestatsdata[keys][key][key2]["counter"]["packetIn"] !=
+                  null
+                    ? devicestatsdata[keys][key][key2]["counter"]["packetIn"]
+                    : "",
+                packetInError:
+                  devicestatsdata[keys][key][key2]["counter"][
+                    "packetInError"
+                  ] != null
+                    ? devicestatsdata[keys][key][key2]["counter"][
+                        "packetInError"
+                      ]
+                    : "",
+                packetInError:
+                  devicestatsdata[keys][key][key2]["counter"][
+                    "packetInDiscard"
+                  ] != null
+                    ? devicestatsdata[keys][key][key2]["counter"][
+                        "packetInDiscard"
+                      ]
+                    : "",
+                packetOut:
+                  devicestatsdata[keys][key][key2]["counter"]["packetOut"] !=
+                  null
+                    ? devicestatsdata[keys][key][key2]["counter"]["packetOut"]
+                    : "",
+                packetOutError:
+                  devicestatsdata[keys][key][key2]["counter"][
+                    "packetOutError"
+                  ] != null
+                    ? devicestatsdata[keys][key][key2]["counter"][
+                        "packetOutError"
+                      ]
+                    : "",
+                packetOutDiscard:
+                  devicestatsdata[keys][key][key2]["counter"][
+                    "packetOutDiscard"
+                  ] != null
+                    ? devicestatsdata[keys][key][key2]["counter"][
+                        "packetOutDiscard"
+                      ]
+                    : "",
+              });
             }
           });
         });
@@ -68,7 +106,9 @@ const TrafficStats = (props) => {
     <>
       {" "}
       <Container fluid>
-        <Row>          <Col lg={12}>
+        <Row>
+          {" "}
+          <Col lg={12}>
             <Card>
               <CardHeader>
                 <h4 className="card-title mb-0">XConnect Stats</h4>
@@ -83,10 +123,10 @@ const TrafficStats = (props) => {
                         <th scope="col">Ports</th>
                         <th scope="col">Interface Name</th>
                         <th scope="col">Packet In</th>
-                        <th scope="col">Packet In Error</th>
                         <th scope="col">Packet Out</th>
+                        <th scope="col">Packet In Error</th>
                         <th scope="col">Packet Out Error</th>
-                        <th scope="col">Packet Out Discard</th> 
+                        <th scope="col">Packet Out Discard</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -98,13 +138,13 @@ const TrafficStats = (props) => {
                             <td>{item.ports}</td>
                             <td>{item.interfaceName}</td>
                             <td>{item.packetIn}</td>
-                            <td>{item.packetInError}</td>
                             <td>{item.packetOut}</td>
+                            <td>{item.packetInError}</td>
                             <td>{item.packetOutError}</td>
                             <td>{item.packetOutDiscard}</td>
                           </tr>
                         ))}
-                      </>                   
+                      </>
                     </tbody>
                   </Table>
                 </div>
@@ -156,7 +196,6 @@ const TrafficStats = (props) => {
               </CardBody>
             </Card>
           </Col>
-
         </Row>
       </Container>
     </>
