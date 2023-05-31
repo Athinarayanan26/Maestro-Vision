@@ -15,6 +15,16 @@ import Loader from "../../Components/Common/Loader";
 import { LineChart } from "../Charts/ChartsJs";
 import moment from "moment";
 import { Line } from 'react-chartjs-2';
+import { fromByteArray } from 'base64-js';
+import { MarketplaceChart } from "../Charts/MarketLineCharts";
+import FilterJSON from "../../common/FilterJSON";
+
+
+
+
+
+
+
 
 function OpticalMonitoring() {
 
@@ -40,6 +50,8 @@ function OpticalMonitoring() {
 
     const selectStreamTime = (event) => {
         setStreamHour(event.target.value);
+        dispatch(getOpticalMonitorData(
+            deviceIpAddress, event.target.value))
     };
 
 
@@ -214,27 +226,26 @@ function OpticalMonitoring() {
     );
 
 
-    const groupedData = {};
+    const groupedData = [];
+   
     transponderList?.forEach(transponder => {
-        const { piuName, currentSnr } = transponder;
-        if (!groupedData[piuName]) {
-            groupedData[piuName] = {
-                label: piuName,
-                data: [],
-            };
-        }
-        groupedData[piuName].data.push(currentSnr);
+       groupedData.push({
+            name: transponder.piuName,
+            data: transponder.currentSnr,
+          });
     });
 
-    // Create datasets for Chart.js
+        // Create datasets for Chart.js
     const datasets = Object.values(groupedData)?.map(data => ({
         label: data.label,
         data: data.data,
         fill: false,
         borderColor: getRandomColor(),
     }));
+    console.log("🚀 ~ file: opticalMonitoring.js:249 ~ datasets ~ datasets:", datasets)
+    
 
-
+    const transponderSnrLiveStream = FilterJSON(groupedData);
     return (
         <Container fluid>
             <Row className="Row-margin">
@@ -342,12 +353,19 @@ function OpticalMonitoring() {
                         </CardHeader>
                         <CardBody>
 
-                            <Line
+                        <MarketplaceChart
+                  data={transponderSnrLiveStream}
+                  label={formattedLabels}
+                  title="FAN Usage (%)"
+                  dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
+                />
+
+                            {/* <Line
                                 data={{
                                     labels: formattedLabels,
                                     datasets: datasets,
                                 }}
-                            />
+                            /> */}
 
 
                         </CardBody>
