@@ -18,10 +18,12 @@ import {
 const TrafficStats = (props) => {
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
-
+  const MINUTE_MS = 15000;
   useEffect(() => {
     dispatch(getDeviceStatsInfoAction(deviceIpAddress));
-    console.log("here");
+    setInterval(() => {
+      dispatch(dispatch(getDeviceStatsInfoAction(deviceIpAddress)));
+    }, MINUTE_MS);
   }, [dispatch]);
 
   const devicestatsdata = useSelector(
@@ -57,7 +59,7 @@ const TrafficStats = (props) => {
                     devicestatsdata[keys][key][key2]["counter"][
                       "packetInError"
                     ],
-                  packetInError:
+                  packetInDiscard:
                     devicestatsdata[keys][key][key2]["counter"][
                       "packetInDiscard"
                     ],
@@ -104,6 +106,7 @@ const TrafficStats = (props) => {
                         <th scope="col">Packet Out</th>
                         <th scope="col">Packet In Error</th>
                         <th scope="col">Packet Out Error</th>
+                        <th scope="col">Packet In Discard</th>
                         <th scope="col">Packet Out Discard</th>
                       </tr>
                     </thead>
@@ -119,6 +122,7 @@ const TrafficStats = (props) => {
                             <td>{item.packetOut}</td>
                             <td>{item.packetInError}</td>
                             <td>{item.packetOutError}</td>
+                            <td>{item.packetInDiscard}</td>
                             <td>{item.packetOutDiscard}</td>
                           </tr>
                         ))}
