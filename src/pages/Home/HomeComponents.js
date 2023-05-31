@@ -316,7 +316,7 @@ const HomeComponents = (props) => {
                 </CardHeader>
                 <CardBody>
                   <SimplePie
-                    dataColors='["--vz-primary", "--vz-success"]'
+                    dataColors='["--vz-danger", "--vz-dark"]'
                     label={Object.keys(dashboardData?.osDistribution)}
                     value={Object.values(dashboardData?.osDistribution)}
                   />
@@ -342,7 +342,7 @@ const HomeComponents = (props) => {
                 </CardHeader>
                 <CardBody>
                   <SimplePie
-                    dataColors='["--vz-primary", "--vz-success"]'
+                    dataColors='["--vz-dark", "--vz-success"]'
                     label={Object.keys(dashboardData?.hardwareDistribution)}
                     value={Object.values(dashboardData?.hardwareDistribution)}
                   />
