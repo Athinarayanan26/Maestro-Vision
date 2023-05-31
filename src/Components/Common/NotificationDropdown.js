@@ -116,8 +116,8 @@ const NotificationDropdown = () => {
           </div>
 
           <TabContent activeTab={activeTab}>
-            <TabPane tabId="1" className="py-2 ps-2">
-              <SimpleBar style={{ maxHeight: "300px" }} className="pe-2">
+            <TabPane tabId="1" className="p-4">
+              {/* <SimpleBar style={{ maxHeight: "300px" }} className="pe-2">
                 <div className="text-reset notification-item d-block dropdown-item position-relative">
                   <div className="d-flex">
                     <div className="avatar-xs me-3">
@@ -286,11 +286,11 @@ const NotificationDropdown = () => {
                     <i className="ri-arrow-right-line align-middle"></i>
                   </button>
                 </div>
-              </SimpleBar>
+              </SimpleBar> */}
             </TabPane>
 
-            <TabPane tabId="2" className="py-2 ps-2">
-              <SimpleBar style={{ maxHeight: "300px" }} className="pe-2">
+            <TabPane tabId="2" className="p-4">
+              {/* <SimpleBar style={{ maxHeight: "300px" }} className="pe-2">
                 <div className="text-reset notification-item d-block dropdown-item">
                   <div className="d-flex">
                     <img
@@ -465,17 +465,17 @@ const NotificationDropdown = () => {
                     <i className="ri-arrow-right-line align-middle"></i>
                   </button>
                 </div>
-              </SimpleBar>
+              </SimpleBar> */}
             </TabPane>
             <TabPane tabId="3" className="p-4">
-              <div className="w-25 w-sm-50 pt-3 mx-auto">
+              {/* <div className="w-25 w-sm-50 pt-3 mx-auto">
                 <img src={bell} className="img-fluid" alt="user-pic" />
               </div>
               <div className="text-center pb-5 mt-2">
                 <h6 className="fs-18 fw-semibold lh-base">
                   Hey! You have no any notifications{" "}
                 </h6>
-              </div>
+              </div> */}
             </TabPane>
           </TabContent>
         </DropdownMenu>

@@ -39,8 +39,10 @@ import {
 } from "../../store/DevicesList/action";
 const InventoryManagementList = (props) => {
   const [modal_list, setmodal_list] = useState(false);
+  const [showBtn, setShowBtn] = useState(true);
   const [deviceType, setDeviceType] = useState("S");
   const [deviceList, setDeviceList] = useState([]);
+  const [deviceListSearch, setDeviceListSearch] = useState([]);
   const [checkedDevices, setCheckedDevices] = useState([]);
   const dispatch = useDispatch();
   const history = useNavigate();
@@ -83,6 +85,7 @@ const InventoryManagementList = (props) => {
     : null;
 
   const handleSubmit = (event) => {
+    setShowBtn(false);
     event.preventDefault();
     let formData;
     if (event.target.elements["device-type-field"].value === "S") {
@@ -117,6 +120,7 @@ const InventoryManagementList = (props) => {
     const items = await response.json();
     console.log("items", items);
     setDeviceList(items);
+    setDeviceListSearch(items);
   };
 
   useEffect(() => {
@@ -144,11 +148,19 @@ const InventoryManagementList = (props) => {
     deviceList?.filter((device) => device?.status == "Reachable"),
     deviceList?.filter((device) => device?.status != "Reachable"),
   ];
-  console.log(
-    "🚀 ~ file: UserManagement.js:122 ~ UserManagement ~ ups, downs:",
-    ups,
-    downs
-  );
+
+  const searchByDeviceId = (val) => {
+    if (!val) {
+      console.log("EMPTY");
+      setDeviceList(deviceListSearch);
+    } else {
+      setDeviceList(
+        deviceListSearch?.filter((device) => 
+          device.deviceId.includes(val)
+        )
+      );
+    }
+  };
 
   return (
     <React.Fragment>
@@ -212,6 +224,7 @@ const InventoryManagementList = (props) => {
                             className="form-control search"
                             placeholder="Search..."
                             id="searchdevicelist"
+                            onChange={(e) => searchByDeviceId(e.target.value)}
                           />
                           <i className="ri-search-line search-icon"></i>
                         </div>
@@ -228,7 +241,9 @@ const InventoryManagementList = (props) => {
                     <button
                       type="button"
                       className="btn btn-success"
-                      onClick={() => tog_list()}
+                      onClick={() => {
+                        setShowBtn(true)
+                        tog_list()}}
                       id="addnewdevices"
                     >
                       <i className="ri-add-circle-line align-middle me-1"></i>{" "}
@@ -257,7 +272,8 @@ const InventoryManagementList = (props) => {
                       Delete Devices
                     </UncontrolledTooltip>
                   </div>
-                  <div className="col-auto">
+                  {/* Hidden for demo purpose only */}
+                  {/* <div className="col-auto">
                     <button
                       type="button"
                       className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
@@ -272,7 +288,7 @@ const InventoryManagementList = (props) => {
                     >
                       Refresh
                     </UncontrolledTooltip>
-                  </div>
+                  </div> */} 
                 </Row>
               </form>
             </div>
@@ -705,7 +721,7 @@ const InventoryManagementList = (props) => {
               >
                 Close
               </button>
-              <button type="submit" className="btn btn-success" id="add-btn">
+              <button type="submit" disabled={!showBtn} className="btn btn-success" id="add-btn">
                 Add Devices
               </button>
               {/* <button type="button" className="btn btn-success" id="edit-btn">Update</button> */}

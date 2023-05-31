@@ -26,7 +26,7 @@ const TopologyLogs = (props) => {
 
   useEffect(() => {
     
-    if (AlarmsLogData.length > 0) {
+    if (AlarmsLogData?.length > 0) {
       setLoading(false);
     }
   }, [AlarmsLogData]);
@@ -55,19 +55,19 @@ const TopologyLogs = (props) => {
                     </td>
                   ) : (
                     <tbody className="list form-check-all">
-                      {AlarmsLogData.map((log, index) => (
+                      {AlarmsLogData?.map((log, index) => (
                         <tr key={index} className="hover-effect">
                           <td align="center">
-                            {moment(log.createdDate).format(
+                            {moment(log?.createdDate).format(
                               "MMM DD, YYYY @ hh:mm:ss A"
                             )}
                           </td>
-                          <td align="center">{log.deviceId || "-"}</td>
-                          <td align="center"> {log.alarmType}</td>
+                          <td align="center">{log?.deviceId || "-"}</td>
+                          <td align="center"> {log?.alarmType}</td>
                           <td align="center">
-                            {log.description === " null"
+                            {log?.description === " null"
                               ? "-"
-                              : log.description}
+                              : log?.description}
                           </td>
                         </tr>
                       ))}

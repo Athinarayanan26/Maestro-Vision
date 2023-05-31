@@ -5,8 +5,8 @@ import {
 
 const INIT_STATE = {
     opticalMonitorData: []
-
 };
+
 
 const OpticalMonitor_reducer = (state = INIT_STATE, action) => {
     switch (action.type) {

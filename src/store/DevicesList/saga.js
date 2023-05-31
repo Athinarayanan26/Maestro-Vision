@@ -34,7 +34,7 @@ import {
 
 function* fetchDevicesData() {
   try {
-    const response = yield call(getDeviceProcessInfo);
+    const response = yield call(getDevicesData);
     yield put(getDevicesDataSuccess(response));
   } catch (error) {
     yield put(getDevicesDataFail(error));

@@ -155,6 +155,12 @@ const DeviceManagentSetupFlow = (props) => {
                       width: "45",
                       color: "blue",
                     },
+                    markerStart: {
+                      type: "arrow",
+                      height: "70",
+                      width: "45",
+                      color: "blue",
+                    },
                   },
                   eds
                 )
@@ -167,6 +173,12 @@ const DeviceManagentSetupFlow = (props) => {
                   target: params.target,
                   targetHandle: params.targetHandle,
                   markerEnd: {
+                    type: "arrow",
+                    height: "70",
+                    width: "45",
+                    color: "blue",
+                  },
+                  markerStart: {
                     type: "arrow",
                     height: "70",
                     width: "45",
@@ -246,6 +258,12 @@ const DeviceManagentSetupFlow = (props) => {
                       width: "45",
                       color: "blue",
                     },
+                    markerStart: {
+                      type: "arrow",
+                      height: "70",
+                      width: "45",
+                      color: "blue",
+                    },
                   },
                   eds
                 )
@@ -258,6 +276,12 @@ const DeviceManagentSetupFlow = (props) => {
                   target: params.target,
                   targetHandle: params.targetHandle,
                   markerEnd: {
+                    type: "arrow",
+                    height: "70",
+                    width: "45",
+                    color: "blue",
+                  },
+                  markerStart: {
                     type: "arrow",
                     height: "70",
                     width: "45",
@@ -395,30 +419,13 @@ const DeviceManagentSetupFlow = (props) => {
     }
   });
   const onEdgeContextMenu = useCallback((event, edge) => {
-    console.log(
-      "🚀 ~ file: XConnectSetup.js:248 ~ onEdgeContextMenu ~ event:",
-      event
-    );
-    console.log(
-      "🚀 ~ file: XConnectSetup.js:248 ~ onEdgeContextMenu ~ edge:",
-      edge
-    );
     selectingEdgeId.current = edge.id;
-    console.log(
-      "🚀 ~ file: XConnectSetup.js:249 ~ onEdgeContextMenu ~ selectingEdgeId.current:",
-      selectingEdgeId.current
-    );
     deletingEdgeId.current = edge;
-    console.log(
-      "🚀 ~ file: XConnectSetup.js:250 ~ onEdgeContextMenu ~ deletingEdgeId.current:",
-      deletingEdgeId.current
-    );
-    console.log(edge, event);
     event.preventDefault();
     setContext(false);
     const positionChange = {
-      x: event.pageX,
-      y: event.pageY,
+      x: event.clientX + 130,
+      y: event.clientY - 130,
     };
     setXyPosistion(positionChange);
     setContextMenuOption(["Delete"]);
@@ -687,8 +694,8 @@ const DeviceManagentSetupFlow = (props) => {
       event.preventDefault();
       setContext(false);
       const positionChange = {
-        x: event.pageX,
-        y: event.pageY,
+        x: event.clientX + 130,
+        y: event.clientY - 130,
       };
       setXyPosistion(positionChange);
       setContextMenuOption(["Delete"]);
@@ -739,9 +746,11 @@ const DeviceManagentSetupFlow = (props) => {
 
   const onNodeDragStop = (event, node) => {
     setXyPosistion({ x: event.pageX, y: event.pageY });
-    console.log(event, node);
-    if (node?.position?.x > 400 && node?.position?.y === node?.position?.y) {
-      console.log("Entering");
+    if (
+      Object.keys(node).length > 0 &&
+      node?.position?.x > 400 &&
+      node?.position?.y === node?.position?.y
+    ) {
       setNodes(
         (nds) => {
           return nds.map((data, index) => {
@@ -749,18 +758,35 @@ const DeviceManagentSetupFlow = (props) => {
               data.id === draggedNodeId.current.id &&
               draggedNodeId.current.position.x === 80
             ) {
-              if (draggedNodeId.current.id.startsWith("E")) {
+              if (draggedNodeId.current.id.startsWith("p")) {
                 index = nds.findIndex((object) => {
-                  return object.id === draggedNodeId.current.id;
+                  return (
+                    object.id ===
+                    draggedNodeId.current.data.childNodes[
+                      draggedNodeId.current.data.childNodes.length - 1
+                    ].id
+                  );
                 });
               }
-              for (let i = index + 1; i < [...new Set(nodes)]?.length; i++) {
+              for (
+                let i = index + 1;
+                i <
+                [...new Map(nodes.map((item) => [item["id"], item])).values()]
+                  ?.length;
+                i++
+              ) {
                 if (
-                  draggedNodeId.current.id.startsWith("E") &&
+                  draggedNodeId.current.id.startsWith("p") &&
                   nds[i].id != draggedNodeId.current.id &&
                   nds[i].position.x === 80
                 ) {
-                  console.log(nds[i].position.y, nds[i].position.y - 75);
+                  nds[i].position.y =
+                    nds[i].position.y -
+                    draggedNodeId.current.data.childNodesId.length * 100;
+                } else if (
+                  nds[i].id != draggedNodeId.current.id &&
+                  nds[i].position.x === 80
+                ) {
                   nds[i].position.y = nds[i].position.y - 75;
                 }
               }
@@ -935,6 +961,12 @@ const DeviceManagentSetupFlow = (props) => {
                         width: "45",
                         color: "blue",
                       },
+                      markerStart: {
+                        type: "arrow",
+                        height: "70",
+                        width: "45",
+                        color: "blue",
+                      },
                       id: port1Id,
                     };
                   } else {
@@ -970,6 +1002,12 @@ const DeviceManagentSetupFlow = (props) => {
                     return {
                       ...newConnection,
                       markerEnd: {
+                        type: "arrow",
+                        height: "70",
+                        width: "45",
+                        color: "blue",
+                      },
+                      markerStart: {
                         type: "arrow",
                         height: "70",
                         width: "45",
@@ -1056,6 +1094,12 @@ const DeviceManagentSetupFlow = (props) => {
                         width: "45",
                         color: "blue",
                       },
+                      markerStart: {
+                        type: "arrow",
+                        height: "70",
+                        width: "45",
+                        color: "blue",
+                      },
                       id: port2Id,
                     };
                   } else {
@@ -1091,6 +1135,12 @@ const DeviceManagentSetupFlow = (props) => {
                     return {
                       ...newConnection,
                       markerEnd: {
+                        type: "arrow",
+                        height: "70",
+                        width: "45",
+                        color: "blue",
+                      },
+                      markerStart: {
                         type: "arrow",
                         height: "70",
                         width: "45",

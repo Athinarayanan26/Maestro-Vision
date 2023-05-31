@@ -12,6 +12,7 @@
     "apexcharts": "^3.40.0",
     "axios": "^0.26.0",
     "bootstrap": "^5.2.3",
+    "chart.js": "^4.3.0",
     "feather-icons-react": "^0.6.2",
     "firebase": "^9.17.1",
     "formik": "^2.2.9",
@@ -25,6 +26,7 @@
     "react": "^18.2.0",
     "react-apexcharts": "^1.4.0",
     "react-bootstrap": "^2.7.2",
+    "react-chartjs-2": "^5.2.0",
     "react-countup": "^6.4.1",
     "react-csv": "^2.2.2",
     "react-dom": "^18.2.0",
@@ -127,6 +129,5 @@
   },
   "devDependencies": {
     "babel-plugin-prismjs": "^2.1.0"
-  },
-  "proxy": "http://172.26.1.129:8090"
+  }
 }
