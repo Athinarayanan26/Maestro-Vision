@@ -814,8 +814,8 @@ const DeviceManagentSetupFlow = (props) => {
     event.preventDefault();
     setContext(false);
     const positionChange = {
-      x: event.pageX,
-      y: event.pageY,
+      x: event.clientX + 130,
+      y: event.clientY - 200,
     };
     setXyPosistion(positionChange);
     setContextMenuOption(["Delete"]);
@@ -954,8 +954,13 @@ const DeviceManagentSetupFlow = (props) => {
     });
     connectedNodeId.current = node;
     //console.log(event, node);
-    setXyPosistion({ x: event.pageX, y: event.pageY });
+    
     event.preventDefault();
+    const positionChange = {
+      x: event.clientX + 130,
+      y: event.clientY - 200,
+    };
+    setXyPosistion(positionChange);
     if (node.id.startsWith("p")) {
       setContextMenuOption(["ungroup"]);
       setContext(true);

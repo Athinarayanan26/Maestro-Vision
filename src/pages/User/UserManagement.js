@@ -46,16 +46,18 @@ import {
 const UserManagement = (props) => {
   const dispatch = useDispatch();
 
+  const [usersDataListSearch, setUsersDataListSearch] = useState([]);
+  const [userDataList, setUserDataList] = useState([]);
   const [modal_list, setmodal_list] = useState(false);
   const tog_list = () => {
     setmodal_list(!modal_list);
   };
   const [modal_edit, setmodal_edit] = useState(false);
   const tog_edit = () => {
-    editUserData.userId = ""
-    editUserData.userName = ""
-    editUserData.email = ""
-    editUserData.phoneNumber = ""
+    editUserData.userId = "";
+    editUserData.userName = "";
+    editUserData.email = "";
+    editUserData.phoneNumber = "";
     setmodal_edit(!modal_edit);
   };
   const [modal_delete, setmodal_delete] = useState(false);
@@ -66,7 +68,7 @@ const UserManagement = (props) => {
   const tog_update = () => {
     setmodal_update(!modal_update);
   };
-  useEffect(() => { }, [dispatch]);
+  useEffect(() => {}, [dispatch]);
 
   const userEdit = async (userId) => {
     await dispatch(getUserDataById(parseInt(userId)));
@@ -77,10 +79,10 @@ const UserManagement = (props) => {
   const deleteUser = async (userId) => {
     console.log(usersDataList);
     await dispatch(deleteUserData(parseInt(userId)));
+    dispatch(getUserData());
+    setTimeout(() => {
       dispatch(getUserData());
-      setTimeout(() => {
-        dispatch(getUserData());
-      }, 3000);
+    }, 3000);
   };
   const userAddData = useFormik({
     // enableReinitialize : use this flag when initial values needs to be changed
@@ -115,8 +117,20 @@ const UserManagement = (props) => {
     updateUserDataList: state.Users.updateUserDataList,
   }));
 
-  const [admins, users] = [usersDataList?.filter(user => user.roles === 'ROLE_ADMIN'), usersDataList?.filter(user => user.roles === 'ROLE_USER')]
-  console.log("🚀 ~ file: UserManagement.js:122 ~ UserManagement ~ admins, users:", admins, users)
+  useEffect(() => {
+    setUsersDataListSearch(usersDataList);
+    setUserDataList(usersDataList);
+  }, [usersDataList]);
+
+  const [admins, users] = [
+    usersDataList?.filter((user) => user.roles === "ROLE_ADMIN"),
+    usersDataList?.filter((user) => user.roles === "ROLE_USER"),
+  ];
+  console.log(
+    "🚀 ~ file: UserManagement.js:122 ~ UserManagement ~ admins, users:",
+    admins,
+    users
+  );
 
   const userUpdateData = useFormik({
     enableReinitialize: true,
@@ -131,7 +145,7 @@ const UserManagement = (props) => {
     onSubmit: async (values) => {
       console.log(values);
       setmodal_edit(!modal_edit);
-  
+
       const editedFields = Object.keys(values).filter(
         (key) => values[key] !== editUserData[key]
       );
@@ -139,20 +153,18 @@ const UserManagement = (props) => {
         (obj, key) => ({ ...obj, [key]: values[key] }),
         {}
       );
-  
+
       if (values.newPassword !== "") {
         editedValues.newPassword = values.newPassword;
       }
-  
+
       editedValues.userId = values.userId;
-  
+
       await dispatch(updateUserDataById(editedValues));
       dispatch(getUserData());
     },
   });
-  
-  
-  
+
   const reloadData = () => {
     dispatch(getUserData());
   };
@@ -248,16 +260,29 @@ const UserManagement = (props) => {
   ];
   document.title = "User Management";
 
+  const handleRefresh = () => {
+    dispatch(getUserData());
+  };
+
+  const searchByUsername = (val) => {
+    console.log(val);
+    if (!val) {
+     setUserDataList(usersDataList);
+    } else {
+      setUserDataList(usersDataListSearch?.filter((user) => user.username.includes(val)));
+    }
+  };
+
   return (
     <React.Fragment>
-       <Row className="mb-3 pb-1">
+      <Row className="mb-3 pb-1">
         <Col xs={12}>
           <div className="d-flex align-items-lg-center flex-lg-row flex-column">
             <div className="flex-grow-1">
               <h4 className="fs-18 mb-1">
                 Total Users ({usersDataList?.length}){" "}
                 <Badge color="warning" id="reachabledevice">
-                <span>Admin</span> {" : "} {admins?.length} 
+                  <span>Admin</span> {" : "} {admins?.length}
                 </Badge>
                 <UncontrolledTooltip
                   placement="bottom"
@@ -267,7 +292,7 @@ const UserManagement = (props) => {
                 </UncontrolledTooltip>
                 &nbsp;
                 <Badge color="primary" id="unreachabledevices">
-                <span>User</span> {" : "} {users?.length}
+                  <span>User</span> {" : "} {users?.length}
                 </Badge>
                 <UncontrolledTooltip
                   placement="bottom"
@@ -310,6 +335,7 @@ const UserManagement = (props) => {
                             className="form-control search"
                             placeholder="Search..."
                             id="searchdevicelist"
+                            onChange={(e) => searchByUsername(e.target.value)}
                           />
                           <i className="ri-search-line search-icon"></i>
                         </div>
@@ -329,8 +355,7 @@ const UserManagement = (props) => {
                       onClick={() => tog_list()}
                       id="addnewdevices"
                     >
-                      <i class="ri-user-add-fill"></i>{" "}
-                      Add
+                      <i class="ri-user-add-fill"></i> Add
                     </button>
                     <UncontrolledTooltip
                       placement="bottom"
@@ -359,7 +384,7 @@ const UserManagement = (props) => {
                     <button
                       type="button"
                       className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
-                      onClick={props.rightClickBtn}
+                      onClick={handleRefresh}
                       id="tooltipBottom"
                     >
                       <i className="ri-refresh-line"></i>
@@ -454,7 +479,7 @@ const UserManagement = (props) => {
                       </tr>
                     </thead>
                     <tbody className="list form-check-all">
-                      {(usersDataList || []).map((user) => {
+                      {(userDataList || []).map((user) => {
                         return (
                           <tr key={user}>
                             <th scope="row" key={user}>
@@ -476,20 +501,36 @@ const UserManagement = (props) => {
                                 {user.userId}
                               </Link>
                             </td>
-                            <td className="name" key={user} style={{ fontSize: '15px' }}>
+                            <td
+                              className="name"
+                              key={user}
+                              style={{ fontSize: "15px" }}
+                            >
                               {user.username}
                             </td>
-                            <td className="email" key={user} style={{ fontSize: '15px' }}>
+                            <td
+                              className="email"
+                              key={user}
+                              style={{ fontSize: "15px" }}
+                            >
                               {user.email}
                             </td>
-                            <td className="phone" key={user} style={{ fontSize: '15px' }}>
+                            <td
+                              className="phone"
+                              key={user}
+                              style={{ fontSize: "15px" }}
+                            >
                               {user.phoneNumber}
                             </td>
                             <td className="role">
                               <span
-                                className={`badge ${user.roles === 'ROLE_USER' ? 'badge-soft-danger' : 'badge-soft-success'} text-uppercase`}
+                                className={`badge ${
+                                  user.roles === "ROLE_USER"
+                                    ? "badge-soft-danger"
+                                    : "badge-soft-success"
+                                } text-uppercase`}
                                 key={user}
-                                style={{ fontSize: '12px' }}
+                                style={{ fontSize: "12px" }}
                               >
                                 {user.roles.substring(5)}
                               </span>
@@ -702,8 +743,7 @@ const UserManagement = (props) => {
         centered
       >
         <ModalHeader className="bg-light p-3" toggle={tog_edit}>
-          Edit User  <br /> Username:{" "}
-          {editUserData.username}
+          Edit User <br /> Username: {editUserData.username}
         </ModalHeader>
         <form
           className="tablelist-form"
