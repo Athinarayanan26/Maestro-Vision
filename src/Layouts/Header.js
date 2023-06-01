@@ -118,44 +118,28 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
                         <span data-key="t-menu">Menu</span>
                       </li>
                       <li class="nav-item">
-                        <a
-                          class="nav-link menu-link"
-                          data-bs-toggle="collapse"
-                          href="/dashboard"
-                        >
-                          <i class="ri-home-wifi-line"></i>
+                        <Link class="nav-link menu-link" to="/dashboard">
+                          <i class="ri-calendar-event-fill"></i>
                           <span data-key="t-apps">Dashboard</span>
-                        </a>
+                        </Link>
                       </li>
                       <li class="nav-item">
-                        <a
-                          class="nav-link menu-link"
-                          data-bs-toggle="collapse"
-                          href="/inventory"
-                        >
-                          <i class="ri-dashboard-2-line"></i>
+                        <Link class="nav-link menu-link" to="/inventory">
+                          <i class="ri-calendar-event-fill"></i>
                           <span data-key="t-apps">Devices</span>
-                        </a>
+                        </Link>
                       </li>
                       <li class="nav-item">
-                        <a
-                          class="nav-link menu-link"
-                          data-bs-toggle="collapse"
-                          href="/events"
-                        >
+                        <Link class="nav-link menu-link" to="/events">
                           <i class="ri-calendar-event-fill"></i>
                           <span data-key="t-apps">Events</span>
-                        </a>
+                        </Link>
                       </li>
                       <li class="nav-item">
-                        <a
-                          class="nav-link menu-link"
-                          data-bs-toggle="collapse"
-                          href="/user"
-                        >
+                        <Link class="nav-link menu-link" to="/user">
                           <i class="ri-account-circle-line"></i>
                           <span data-key="t-apps">Users</span>
-                        </a>
+                        </Link>
                       </li>
                     </ul>
                   </div>

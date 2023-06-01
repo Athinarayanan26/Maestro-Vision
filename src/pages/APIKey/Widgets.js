@@ -1,7 +1,7 @@
 import React from "react";
 import { Card, CardBody, Col, Progress } from "reactstrap";
 import FeatherIcon from "feather-icons-react";
-import CountUp from "react-countup";
+// import CountUp from "react-countup";
 
 const Widgets = () => {
   return (
@@ -45,7 +45,7 @@ const Widgets = () => {
                   Successful conversions
                 </p>
                 <h1 className="mt-4 ff-secondary fw-bold">
-                  <CountUp start={0} end={50} duration={3} />
+                  {/* <CountUp start={0} end={50} duration={3} /> */}
                 </h1>
                 <p className="mb-0 text-muted">
                   <span className="badge bg-light text-success mb-0">
@@ -77,7 +77,7 @@ const Widgets = () => {
                   Failed conversions
                 </p>
                 <h1 className="mt-4 ff-secondary fw-bold">
-                  <CountUp start={0} end={8} duration={3} />
+                  {/* <CountUp start={0} end={8} duration={3} /> */}
                 </h1>
                 <p className="mb-0 text-muted">
                   <span className="badge bg-light text-danger mb-0">
