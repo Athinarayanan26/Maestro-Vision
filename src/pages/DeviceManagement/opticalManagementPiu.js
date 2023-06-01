@@ -25,7 +25,7 @@ function OpticalMonitoringPiu(props) {
         "Hostif 2 signal-rate",
         "TxLaser Frequency",
         "OutputPower",
-        "modulationFormat"]);
+        "Modulation Format"]);
     const tableHeaders = [
         "Name",
         "Admin Status",
