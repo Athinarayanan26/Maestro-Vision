@@ -20,7 +20,6 @@ import Loader from "../../Components/Common/Loader";
 import { LineChart } from "../Charts/ChartsJs";
 import moment from "moment";
 import { Line } from "react-chartjs-2";
-// import { fromByteArray } from "base64-js";
 import { MarketplaceChart } from "../Charts/MarketLineCharts";
 import FilterJSON from "../../common/FilterJSON";
 

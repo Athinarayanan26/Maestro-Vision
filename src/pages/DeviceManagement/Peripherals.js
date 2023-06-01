@@ -22,6 +22,7 @@ import {
   Container,
   Row,
   Table,
+  UncontrolledTooltip,
 } from "reactstrap";
 
 const Peripherals = (props) => {
@@ -58,48 +59,52 @@ const Peripherals = (props) => {
 
   console.log(devicesystemdata);
   if (devicesystemdata != undefined) {
-    Object.values(devicesystemdata["psuList"]).map((psuvalue, index) => {
-      console.log(psuvalue);
-      PSULivedata.push({
-        name: psuvalue["state"]["description"],
-        model: psuvalue["psu"]["state"]["model"],
-        serial: psuvalue["psu"]["state"]["serial"],
-        inputpower: psuvalue["psu"]["state"]["input-power"],
-        psustate: psuvalue["psu"]["state"]["psu-state"],
-        inputcurrent: psuvalue["psu"]["state"]["input-current"],
-        inputvoltage: psuvalue["psu"]["state"]["input-voltage"],
-        outputpower: psuvalue["psu"]["state"]["output-power"],
-        outputcurrent: psuvalue["psu"]["state"]["output-current"],
-        outputvoltage: psuvalue["psu"]["state"]["output-voltage"],
-      });
-    });
-
-    Object.values(devicesystemdata["transceiverList"]).map(
-      (trensvalue, index) => {
-        transceiverLivedata.push({
-          id: index,
-          name: trensvalue["name"],
-          rxpower1: trensvalue["transceiver"]["state"]["rx-power1"],
-          power4: trensvalue["transceiver"]["state"]["tx-power4"],
-          module: trensvalue["transceiver"]["state"]["sff-module-type"],
-          power3: trensvalue["transceiver"]["state"]["rx-power3"],
-          factor: trensvalue["transceiver"]["state"]["form-factor"],
-          power2: trensvalue["transceiver"]["state"]["rx-power2"],
-          power4: trensvalue["transceiver"]["state"]["rx-power4"],
-          power2: trensvalue["transceiver"]["state"]["tx-power2"],
-          power3: trensvalue["transceiver"]["state"]["tx-power3"],
-          power1: trensvalue["transceiver"]["state"]["tx-power1"],
-          los1: trensvalue["transceiver"]["state"]["rx-los1"],
-          los2: trensvalue["transceiver"]["state"]["rx-los2"],
-          los3: trensvalue["transceiver"]["state"]["rx-los3"],
-          los4: trensvalue["transceiver"]["state"]["rx-los4"],
-          serial: trensvalue["transceiver"]["state"]["serial"],
-          vendor: trensvalue["transceiver"]["state"]["vendor"],
-          model: trensvalue["transceiver"]["state"]["model"],
-          presence: trensvalue["transceiver"]["state"]["presence"],
+    if (devicesystemdata["psuList"] != undefined) {
+      Object.values(devicesystemdata["psuList"]).map((psuvalue, index) => {
+        console.log(psuvalue);
+        PSULivedata.push({
+          name: psuvalue["state"]["description"],
+          model: psuvalue["psu"]["state"]["model"],
+          serial: psuvalue["psu"]["state"]["serial"],
+          inputpower: psuvalue["psu"]["state"]["input-power"],
+          psustate: psuvalue["psu"]["state"]["psu-state"],
+          inputcurrent: psuvalue["psu"]["state"]["input-current"],
+          inputvoltage: psuvalue["psu"]["state"]["input-voltage"],
+          outputpower: psuvalue["psu"]["state"]["output-power"],
+          outputcurrent: psuvalue["psu"]["state"]["output-current"],
+          outputvoltage: psuvalue["psu"]["state"]["output-voltage"],
         });
-      }
-    );
+      });
+    }
+
+    if (devicesystemdata["transceiverList"] != undefined) {
+      Object.values(devicesystemdata["transceiverList"]).map(
+        (trensvalue, index) => {
+          transceiverLivedata.push({
+            id: index,
+            name: trensvalue["name"],
+            rxpower1: trensvalue["transceiver"]["state"]["rx-power1"],
+            power4: trensvalue["transceiver"]["state"]["tx-power4"],
+            module: trensvalue["transceiver"]["state"]["sff-module-type"],
+            power3: trensvalue["transceiver"]["state"]["rx-power3"],
+            factor: trensvalue["transceiver"]["state"]["form-factor"],
+            power2: trensvalue["transceiver"]["state"]["rx-power2"],
+            power4: trensvalue["transceiver"]["state"]["rx-power4"],
+            power2: trensvalue["transceiver"]["state"]["tx-power2"],
+            power3: trensvalue["transceiver"]["state"]["tx-power3"],
+            power1: trensvalue["transceiver"]["state"]["tx-power1"],
+            los1: trensvalue["transceiver"]["state"]["rx-los1"],
+            los2: trensvalue["transceiver"]["state"]["rx-los2"],
+            los3: trensvalue["transceiver"]["state"]["rx-los3"],
+            los4: trensvalue["transceiver"]["state"]["rx-los4"],
+            serial: trensvalue["transceiver"]["state"]["serial"],
+            vendor: trensvalue["transceiver"]["state"]["vendor"],
+            model: trensvalue["transceiver"]["state"]["model"],
+            presence: trensvalue["transceiver"]["state"]["presence"],
+          });
+        }
+      );
+    }
   }
 
   console.log(transceiverLivedata);
@@ -232,7 +237,7 @@ const Peripherals = (props) => {
           <Col lg={12}>
             <Card>
               <CardHeader>
-                <h4 className="card-title mb-0">Transceiver</h4>
+                <h4 className="card-title mb-0">Transceiver Information</h4>
               </CardHeader>
               <CardBody>
                 <div className="table-responsive">
@@ -242,6 +247,9 @@ const Peripherals = (props) => {
                         <th scope="col">ID</th>
                         <th scope="col">name</th>
                         <th scope="col">presence</th>
+                        <th scope="col">serial</th>
+                        <th scope="col">vendor</th>
+                        <th scope="col">model</th>
                         <th scope="col">rx-power1</th>
                         <th scope="col">tx-power4</th>
                         <th scope="col">sff-module-type</th>
@@ -256,9 +264,6 @@ const Peripherals = (props) => {
                         <th scope="col">rx-los2</th>
                         <th scope="col">rx-los3</th>
                         <th scope="col">rx-los4</th>
-                        <th scope="col">serial</th>
-                        <th scope="col">vendor</th>
-                        <th scope="col">model</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -267,7 +272,14 @@ const Peripherals = (props) => {
                           <tr key={index}>
                             <td>{item.id}</td>
                             <td>{item.name}</td>
-                            <td>{item.presence}</td>
+                            <td>
+                              <span className="badge bg-success">
+                                {item.presence}
+                              </span>
+                            </td>
+                            <td>{item.serial}</td>
+                            <td>{item.vendor}</td>
+                            <td>{item.model}</td>
                             <td>{item.rxpower1}</td>
                             <td>{item.power4}</td>
                             <td>{item.module}</td>
@@ -282,9 +294,6 @@ const Peripherals = (props) => {
                             <td>{item.los2}</td>
                             <td>{item.los3}</td>
                             <td>{item.los4}</td>
-                            <td>{item.serial}</td>
-                            <td>{item.vendor}</td>
-                            <td>{item.model}</td>
                           </tr>
                         ))}
                       </>
@@ -386,7 +395,12 @@ const Peripherals = (props) => {
           <Col lg={4}>
             <Card>
               <CardHeader>
-                <h4 className="card-title mb-0">CPU Usage</h4>
+                <h4 className="card-title mb-0">
+                  CPU Usage <i class="ri-information-line" id="cpuUsage23"></i>
+                  <UncontrolledTooltip placement="bottom" target="cpuUsage23">
+                    CPU Usage Information
+                  </UncontrolledTooltip>
+                </h4>
               </CardHeader>
               <CardBody>
                 <MarketplaceChart
@@ -401,7 +415,16 @@ const Peripherals = (props) => {
           <Col lg={4}>
             <Card>
               <CardHeader>
-                <h4 className="card-title mb-0">Memory Usage</h4>
+                <h4 className="card-title mb-0">
+                  Memory Usage{" "}
+                  <i class="ri-information-line" id="memoryUsage23"></i>
+                  <UncontrolledTooltip
+                    placement="bottom"
+                    target="memoryUsage23"
+                  >
+                    Memory Usage Information
+                  </UncontrolledTooltip>
+                </h4>
               </CardHeader>
               <CardBody>
                 <MarketplaceChart
@@ -416,7 +439,12 @@ const Peripherals = (props) => {
           <Col lg={4}>
             <Card>
               <CardHeader>
-                <h4 className="card-title mb-0">FAN Usage</h4>
+                <h4 className="card-title mb-0">
+                  FAN Usage <i class="ri-information-line" id="fanUsage23"></i>
+                  <UncontrolledTooltip placement="bottom" target="fanUsage23">
+                    FAN Usage information
+                  </UncontrolledTooltip>
+                </h4>
               </CardHeader>
               <CardBody>
                 <MarketplaceChart
@@ -431,7 +459,16 @@ const Peripherals = (props) => {
           <Col lg={6}>
             <Card>
               <CardHeader>
-                <h4 className="card-title mb-0">Thermal</h4>
+                <h4 className="card-title mb-0">
+                  Thermal{" "}
+                  <i class="ri-information-line" id="thermalUsage23"></i>
+                  <UncontrolledTooltip
+                    placement="bottom"
+                    target="thermalUsage23"
+                  >
+                    Thermal information
+                  </UncontrolledTooltip>
+                </h4>
               </CardHeader>
               <CardBody>
                 <div>

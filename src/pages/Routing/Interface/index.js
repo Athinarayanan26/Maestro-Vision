@@ -37,9 +37,8 @@ import newtworkTap from "../../../assets/images/nw-taps.png";
 import Transpond from "../../../assets/images/transpondor.png";
 
 import { SpaceBar } from "@mui/icons-material";
-import { useParams } from 'react-router-dom';
+import { useParams } from "react-router-dom";
 const Interface = (props) => {
-
   document.title = "PALC | Interface";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
@@ -58,7 +57,7 @@ const Interface = (props) => {
   const [modalProps, setModalProps] = useState({ section: "" });
   const [interfaceData, setInterfaceData] = useState([]);
   const [interfaceDataSearch, setInterfaceDataSearch] = useState([]);
-  console.log("((((((((((((((((((((((((((((((((((((((", interfaceData)
+  console.log("((((((((((((((((((((((((((((((((((((((", interfaceData);
   const [piuInterfaceData, setPiuInterfaceData] = useState([]);
   const [rightColumn, setRightColumn] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -98,9 +97,7 @@ const Interface = (props) => {
       setInterfaceData(interfaceDataSearch);
     } else {
       setInterfaceData(
-        interfaceDataSearch?.filter((device) => 
-          device.name.includes(val)
-        )
+        interfaceDataSearch?.filter((device) => device.name.includes(val))
       );
     }
   };
@@ -165,9 +162,11 @@ const Interface = (props) => {
                               <input
                                 type="text"
                                 className="form-control search"
-                                placeholder="Search Device id"
+                                placeholder="Search Interface Name"
                                 id="searchdevicelist"
-                                onChange={(e) => searchByDeviceId(e.target.value)}
+                                onChange={(e) =>
+                                  searchByDeviceId(e.target.value)
+                                }
                               />
                               <i className="ri-search-line search-icon"></i>
                             </div>
@@ -176,7 +175,7 @@ const Interface = (props) => {
                             placement="bottom"
                             target="searchdevicelist"
                           >
-                            Give Device IP Address to search
+                            Give Interface Name to search
                           </UncontrolledTooltip>
                         </Col>
                       </div>
@@ -184,7 +183,9 @@ const Interface = (props) => {
                         <button
                           type="button"
                           className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
-                          onClick={(deviceInfo) => dispatch(getInterfaceData(deviceInfo.deviceId))}
+                          onClick={(deviceInfo) =>
+                            dispatch(getInterfaceData(deviceInfo.deviceId))
+                          }
                           id="tooltipBottom"
                         >
                           <i className="ri-refresh-line"></i>
@@ -249,9 +250,7 @@ const Interface = (props) => {
                       onClick={() => {
                         setGoldstoneModalProps(piu);
                         setModalProps({ section: deviceVersion });
-                        setDeviceID(
-                          interfaceDataSet.interfaceList[0].deviceId
-                        );
+                        setDeviceID(interfaceDataSet.interfaceList[0].deviceId);
                         setShowModal(true);
                       }}
                     >
@@ -331,8 +330,8 @@ const Interface = (props) => {
             modalProps={modalProps}
             goldstonemodalProps={goldstonemodalProps}
             deviceID={deviceID}
-          // configuringMap={configuringMap}
-          // configuringRule={configuringRule}
+            // configuringMap={configuringMap}
+            // configuringRule={configuringRule}
           />
         </>
         {/* ) : (

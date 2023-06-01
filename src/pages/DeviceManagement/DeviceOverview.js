@@ -13,6 +13,7 @@ import {
   Container,
   Row,
   Table,
+  UncontrolledTooltip,
 } from "reactstrap";
 
 const DeviceOverview = (props) => {
@@ -220,11 +221,17 @@ const DeviceOverview = (props) => {
           <Col lg={4}>
             <Card>
               <CardHeader>
-                <h4 className="card-title mb-0">Transceiver (QSFP)</h4>
+                <h4 className="card-title mb-0">
+                  Transceiver (QSFP)
+                  <i class="ri-information-line" id="tranceivee43"></i>
+                  <UncontrolledTooltip placement="bottom" target="tranceivee43">
+                    Transceiver (QSFP) Information
+                  </UncontrolledTooltip>
+                </h4>
               </CardHeader>
               <CardBody>
                 <SimplePie
-                   dataColors='["--vz-secondary","--vz-success"]'
+                  dataColors='["--vz-secondary","--vz-success"]'
                   value={[
                     transeiverInfo[0]["PRESENT"].length,
                     transeiverInfo[0]["UNPLUGGED"].length,
@@ -245,7 +252,13 @@ const DeviceOverview = (props) => {
           <Col lg={4}>
             <Card>
               <CardHeader>
-                <h4 className="card-title mb-0">PIU Status</h4>
+                <h4 className="card-title mb-0">
+                  PIU Status{" "}
+                  <i class="ri-information-line" id="piustatus43"></i>
+                  <UncontrolledTooltip placement="bottom" target="piustatus43">
+                    PIU Status Information
+                  </UncontrolledTooltip>
+                </h4>
               </CardHeader>
               <CardBody>
                 <SimplePie
@@ -266,7 +279,13 @@ const DeviceOverview = (props) => {
           <Col lg={4}>
             <Card>
               <CardHeader>
-                <h4 className="card-title mb-0">PSU Status</h4>
+                <h4 className="card-title mb-0">
+                  PSU Status
+                  <i class="ri-information-line" id="psustatus43"></i>
+                  <UncontrolledTooltip placement="bottom" target="psustatus43">
+                    PSU Status Information
+                  </UncontrolledTooltip>
+                </h4>
               </CardHeader>
               <CardBody>
                 <SimplePie
