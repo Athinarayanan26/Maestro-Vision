@@ -24,10 +24,6 @@ import { Link } from "react-router-dom";
 import * as Yup from "yup";
 import { useFormik } from "formik";
 
-//Social Media Imports
-import { GoogleLogin } from "react-google-login";
-// import TwitterLogin from "react-twitter-auth"
-import FacebookLogin from "react-facebook-login/dist/facebook-login-render-props";
 // actions
 import {
   loginUser,
@@ -100,19 +96,6 @@ const Login = (props) => {
       };
       dispatch(socialLogin(postData, props.router.navigate, type));
     }
-  };
-
-  //handleGoogleLoginResponse
-  const googleResponse = (response) => {
-    signIn(response, "google");
-  };
-
-  //handleTwitterLoginResponse
-  // const twitterResponse = e => {}
-
-  //handleFacebookLoginResponse
-  const facebookResponse = (response) => {
-    signIn(response, "facebook");
   };
 
   useEffect(() => {

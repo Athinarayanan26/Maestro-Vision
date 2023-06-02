@@ -267,9 +267,11 @@ const UserManagement = (props) => {
   const searchByUsername = (val) => {
     console.log(val);
     if (!val) {
-     setUserDataList(usersDataList);
+      setUserDataList(usersDataList);
     } else {
-      setUserDataList(usersDataListSearch?.filter((user) => user.username.includes(val)));
+      setUserDataList(
+        usersDataListSearch?.filter((user) => user.username.includes(val))
+      );
     }
   };
 
@@ -564,34 +566,8 @@ const UserManagement = (props) => {
                       })}
                     </tbody>
                   </table>
-                  <div className="noresult" style={{ display: "none" }}>
-                    <div className="text-center">
-                      <lord-icon
-                        src="https://cdn.lordicon.com/msoeawqm.json"
-                        trigger="loop"
-                        colors="primary:#121331,secondary:#08a88a"
-                        style={{ width: "75px", height: "75px" }}
-                      ></lord-icon>
-                      <h5 className="mt-2">Sorry! No Result Found</h5>
-                      <p className="text-muted mb-0">
-                        We've searched more than 150+ Orders We did not find any
-                        orders for you search.
-                      </p>
-                    </div>
-                  </div>
+                  <div className="noresult" style={{ display: "none" }}></div>
                 </div>
-
-                {/* <div className="d-flex justify-content-end">
-                  <div className="pagination-wrap hstack gap-2">
-                    <Link className="page-item pagination-prev disabled" to="#">
-                      Previous
-                    </Link>
-                    <ul className="pagination listjs-pagination mb-0"></ul>
-                    <Link className="page-item pagination-next" to="#">
-                      Next
-                    </Link>
-                  </div>
-                </div> */}
               </div>
             </CardBody>
           </Card>

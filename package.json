@@ -1,5 +1,5 @@
 {
-  "name": "velzon-react",
+  "name": "React",
   "version": "2.4.0",
   "private": true,
   "dependencies": {
@@ -13,6 +13,7 @@
     "axios": "^0.26.0",
     "bootstrap": "5.2.3",
     "chart.js": "^4.3.0",
+    "depcheck": "^1.4.3",
     "feather-icons-react": "^0.6.2",
     "firebase": "^9.17.1",
     "formik": "^2.2.9",
@@ -31,13 +32,10 @@
     "react-countup": "^6.4.1",
     "react-csv": "^2.2.2",
     "react-dom": "^18.2.0",
-    "react-facebook-login": "^4.1.1",
     "react-flatpickr": "^3.10.13",
-    "react-google-login": "^5.2.2",
     "react-graph-vis": "^1.0.7",
     "react-i18next": "^12.2.0",
     "react-icons": "^4.8.0",
-    "react-network-topology": "^0.0.5",
     "react-popper": "^2.3.0",
     "react-redux": "^8.0.5",
     "react-responsive-carousel": "^3.2.23",
