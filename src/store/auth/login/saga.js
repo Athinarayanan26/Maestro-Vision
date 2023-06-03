@@ -5,41 +5,25 @@ import { LOGIN_USER, LOGOUT_USER, SOCIAL_LOGIN } from "./actionTypes";
 import { apiError, loginSuccess, logoutUserSuccess } from "./actions";
 
 //Include Both Helper File with needed methods
-import { getFirebaseBackend } from "../../../helpers/firebase_helper";
 import {
   postFakeLogin,
   postJwtLogin,
   postSocialLogin,
 } from "../../../helpers/fakebackend_helper";
 
-const fireBaseBackend = getFirebaseBackend();
-
 function* loginUser({ payload: { user, history } }) {
   try {
-    if (process.env.REACT_APP_DEFAULTAUTH === "firebase") {
-      console.log("** Flag 2")
-      const response = yield call(
-        fireBaseBackend.loginUser,
-        user.email,
-        user.password
-      );
-      if (response) {
-        yield put(loginSuccess(response));
-        history('/dashboard');
-      } else {
-        yield put(apiError(response));
-      }
-    } else if (process.env.REACT_APP_DEFAULTAUTH === "jwt") {
-      console.log(user)
+    if (process.env.REACT_APP_DEFAULTAUTH === "jwt") {
+      console.log(user);
       const response = yield call(postJwtLogin, {
         username: user.email,
         password: user.password,
       });
-      console.log(response)
+      console.log(response);
       sessionStorage.setItem("authUser", JSON.stringify(response));
       if (response) {
         yield put(loginSuccess(response));
-        history('/dashboard');
+        history("/dashboard");
       } else {
         yield put(apiError(response));
       }
@@ -50,7 +34,7 @@ function* loginUser({ payload: { user, history } }) {
       });
       if (response.status === "success") {
         yield put(loginSuccess(response));
-        history('/dashboard');
+        history("/dashboard");
         sessionStorage.setItem("authUser", JSON.stringify(response));
       } else {
         yield put(apiError(response));
@@ -64,10 +48,7 @@ function* loginUser({ payload: { user, history } }) {
 function* logoutUser() {
   try {
     sessionStorage.removeItem("authUser");
-    if (process.env.REACT_APP_DEFAULTAUTH === "firebase") {
-      const response = yield call(fireBaseBackend.logout);
-      yield put(logoutUserSuccess(LOGOUT_USER, response));
-    } else {
+    if (process.env.REACT_APP_DEFAULTAUTH != "firebase") {
       yield put(logoutUserSuccess(LOGOUT_USER, true));
     }
   } catch (error) {
@@ -75,31 +56,8 @@ function* logoutUser() {
   }
 }
 
-function* socialLogin({ payload: { data, history, type } }) {
-  try {
-    if (process.env.REACT_APP_DEFAULTAUTH === "firebase") {
-      const fireBaseBackend = getFirebaseBackend();
-      const response = yield call(
-        fireBaseBackend.socialLoginUser,
-        data,
-        type,
-      );
-      sessionStorage.setItem("authUser", JSON.stringify(response));
-      yield put(loginSuccess(response));
-    } else {
-      const response = yield call(postSocialLogin, data);
-      sessionStorage.setItem("authUser", JSON.stringify(response));
-      yield put(loginSuccess(response));
-    }
-    history('/dashboard');
-  } catch (error) {
-    yield put(apiError(error));
-  }
-}
-
 function* authSaga() {
   yield takeEvery(LOGIN_USER, loginUser);
-  yield takeLatest(SOCIAL_LOGIN, socialLogin);
   yield takeEvery(LOGOUT_USER, logoutUser);
 }
 
