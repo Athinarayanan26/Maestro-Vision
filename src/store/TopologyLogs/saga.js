@@ -2,15 +2,10 @@ import { takeEvery, put, call, all, fork } from "redux-saga/effects";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
-import {
-  GET_ALARMS_DATA,
-} from "./actionTypes";
-import {
-  getAlarmsDataSuccess,
-  getAlarmsDataFail,
-} from "./action";
+import { GET_ALARMS_DATA } from "./actionTypes";
+import { getAlarmsDataSuccess, getAlarmsDataFail } from "./action";
 
-import { getAlarmsData} from "../../helpers/fakebackend_helper";
+import { getAlarmsData } from "../../helpers/backend_helper";
 
 // TOPOLOGY LOGS CONFIGURATION
 
@@ -22,7 +17,6 @@ function* fetchAlarmsData() {
     yield put(getAlarmsDataFail(error));
   }
 }
-
 
 export function* watchAlarmsData() {
   yield takeEvery(GET_ALARMS_DATA, fetchAlarmsData);

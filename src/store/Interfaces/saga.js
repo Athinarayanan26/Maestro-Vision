@@ -1,18 +1,26 @@
 import { takeEvery, put, call, all, fork } from "redux-saga/effects";
-import 'react-toastify/dist/ReactToastify.css';
-import { toast, ToastContainer } from 'react-toastify';
+import "react-toastify/dist/ReactToastify.css";
+import { toast, ToastContainer } from "react-toastify";
 
 import {
   GET_INTERFACE_DATA,
   UPDATE_INTERFACE_CONFIG_DATA,
-  GET_INTERFACE_CONFIG_DATA
+  GET_INTERFACE_CONFIG_DATA,
 } from "./actionTypes";
 import {
-  getInterfaceDataSuccess, getInterfaceDataFail, updateInterfaceConfigDataSuccess, updateInterfaceConfigDataFail, getInterfaceConfigDataFail, getInterfaceConfigDataSuccess
+  getInterfaceDataSuccess,
+  getInterfaceDataFail,
+  updateInterfaceConfigDataSuccess,
+  updateInterfaceConfigDataFail,
+  getInterfaceConfigDataFail,
+  getInterfaceConfigDataSuccess,
 } from "./action";
 
-
-import { getInterfacesData, updateInteterfacesData, getInterfaceConfigData } from "../../helpers/fakebackend_helper";
+import {
+  getInterfacesData,
+  updateInteterfacesData,
+  getInterfaceConfigData,
+} from "../../helpers/backend_helper";
 
 // INTERFACES LIST
 
@@ -33,19 +41,21 @@ export function* watchInterfaceData() {
 function* updateInterfaceConfigData(interfaceConfigData) {
   try {
     console.log("UPDATEINTERFACEDATA", interfaceConfigData);
-    const response = yield call(updateInteterfacesData, interfaceConfigData.payload);
+    const response = yield call(
+      updateInteterfacesData,
+      interfaceConfigData.payload
+    );
     yield put(updateInterfaceConfigDataSuccess(response));
     if (response.statusCode == 200)
       toast.success("Successfully applied interface configuration");
     else
-      toast.error('Failed to update interface config data', {
-        position: toast.POSITION.TOP_RIGHT
+      toast.error("Failed to update interface config data", {
+        position: toast.POSITION.TOP_RIGHT,
       });
-
   } catch (error) {
     yield put(updateInterfaceConfigDataFail(error));
-    toast.error('Failed to update interface config data', {
-      position: toast.POSITION.TOP_RIGHT
+    toast.error("Failed to update interface config data", {
+      position: toast.POSITION.TOP_RIGHT,
     });
   }
 }
@@ -57,13 +67,15 @@ export function* watchInterfaceConfigData() {
 function* getInterfaceConfigDatum(interfaceConfigData) {
   try {
     console.log("GETINTERFACECONFIGDATA", interfaceConfigData);
-    const response = yield call(getInterfaceConfigData, interfaceConfigData.payload);
+    const response = yield call(
+      getInterfaceConfigData,
+      interfaceConfigData.payload
+    );
     yield put(getInterfaceConfigDataSuccess(response));
   } catch (error) {
     yield put(getInterfaceConfigDataFail(error));
   }
 }
-
 
 export function* watchGetInterfaceConfigData() {
   yield takeEvery(GET_INTERFACE_CONFIG_DATA, getInterfaceConfigDatum);

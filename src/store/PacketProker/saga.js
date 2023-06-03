@@ -1,6 +1,6 @@
 import { takeEvery, put, call, all, fork } from "redux-saga/effects";
-import 'react-toastify/dist/ReactToastify.css';
-import { toast, ToastContainer } from 'react-toastify';
+import "react-toastify/dist/ReactToastify.css";
+import { toast, ToastContainer } from "react-toastify";
 
 // Login Redux States
 import {
@@ -23,7 +23,7 @@ import {
   DELETE_PORTCHANNEL_PARTICULAR_MEMBERS,
   GET_INTERFACE_COUNT,
   GET_DPBSTAT,
-   // Packet Broker Interfaces
+  // Packet Broker Interfaces
 
   // GET
   GET_PACKET_BROKER_INTERFACES_DATA,
@@ -112,7 +112,7 @@ import {
   deletePortchannelParticularMembersData,
   getInterfacecountData,
   getDPBSTATData,
-} from "../../helpers/fakebackend_helper";
+} from "../../helpers/backend_helper";
 
 // Map configuration
 
@@ -141,12 +141,14 @@ export function* watchSetMapConfigData() {
   yield takeEvery(SET_MAP_CONFIG_DATA, onSetMapConfigData);
 }
 
-
 // Interface configuration
 
 function* fetchPacketBrokerInterfaceData(deviceId) {
   try {
-    const response = yield call(getPacketBrokerInterfacesData, deviceId.payload);
+    const response = yield call(
+      getPacketBrokerInterfacesData,
+      deviceId.payload
+    );
     yield put(getInterfacesDataSuccess(response));
   } catch (error) {
     yield put(getInterfacesDataFail(error));
@@ -162,10 +164,16 @@ function* createPacketBrokerInterfaceData({ payload: data }) {
   }
 }
 export function* watchFetchPacketBrokerInterfaceData() {
-  yield takeEvery(GET_PACKET_BROKER_INTERFACES_DATA, fetchPacketBrokerInterfaceData);
+  yield takeEvery(
+    GET_PACKET_BROKER_INTERFACES_DATA,
+    fetchPacketBrokerInterfaceData
+  );
 }
 export function* watchSetPacketBrokerInterfaceData() {
-  yield takeEvery(SET_PACKET_BROKER_INTERFACES_DATA, createPacketBrokerInterfaceData);
+  yield takeEvery(
+    SET_PACKET_BROKER_INTERFACES_DATA,
+    createPacketBrokerInterfaceData
+  );
 }
 
 // Map
@@ -293,9 +301,9 @@ function* onGetPortChannel() {
     yield put(getPortchannelFail(error));
   }
 }
-function* onSetPortChannel({ payload: {portid,portdata} }) {
+function* onSetPortChannel({ payload: { portid, portdata } }) {
   try {
-    const response = yield call(setPortchannelData, portid,portdata);
+    const response = yield call(setPortchannelData, portid, portdata);
     yield put(setPortchannelSuccess(response));
     toast.success("Portchannel created Successfully", { autoClose: 3000 });
   } catch (error) {
@@ -327,15 +335,23 @@ function* onDeleteAllPortChannelMembers({ payload: portid }) {
   try {
     const response = yield call(deletePortchannelallmembers, portid);
     yield put(deletePortchannelAllMembersSuccess(response));
-    toast.success("All PortChannel Members Have Been Removed Successful", { autoClose: 3000 });
+    toast.success("All PortChannel Members Have Been Removed Successful", {
+      autoClose: 3000,
+    });
   } catch (error) {
     yield put(deletePortchannelAllMembersFail(error));
-    toast.error("Removing All PortChannel Members Have Been Failed", { autoClose: 3000 });
+    toast.error("Removing All PortChannel Members Have Been Failed", {
+      autoClose: 3000,
+    });
   }
 }
 function* onDeleteParticularPortChannelMembers({ payload: { portid, ports } }) {
   try {
-    const response = yield call(deletePortchannelParticularMembersData,portid,ports);
+    const response = yield call(
+      deletePortchannelParticularMembersData,
+      portid,
+      ports
+    );
     yield put(deletePortchannelParticularMembersSuccess(response));
     toast.success("Removing ", { autoClose: 3000 });
   } catch (error) {
@@ -356,10 +372,16 @@ export function* watchonDeletePortChannel() {
   yield takeEvery(DELETE_PORTCHANNEL, onDeletePortChannel);
 }
 export function* watchonDeleteAllPortchannelMembers() {
-  yield takeEvery(DELETE_PORTCHANNEL_ALL_MEMBERS, onDeleteAllPortChannelMembers);
+  yield takeEvery(
+    DELETE_PORTCHANNEL_ALL_MEMBERS,
+    onDeleteAllPortChannelMembers
+  );
 }
 export function* watchonDeleteParticularPortchannelMembers() {
-  yield takeEvery(DELETE_PORTCHANNEL_PARTICULAR_MEMBERS, onDeleteParticularPortChannelMembers);
+  yield takeEvery(
+    DELETE_PORTCHANNEL_PARTICULAR_MEMBERS,
+    onDeleteParticularPortChannelMembers
+  );
 }
 // Interface counters
 function* onGetInterfaceCounter() {
@@ -392,8 +414,8 @@ function* getMapSaga() {
   yield all([fork(watchFetchMapData)]);
   yield all([fork(watchSetMapConfigData)]);
   // Interfaces
-  yield all([fork(watchFetchPacketBrokerInterfaceData)])
-  yield all([fork(watchSetPacketBrokerInterfaceData)])
+  yield all([fork(watchFetchPacketBrokerInterfaceData)]);
+  yield all([fork(watchSetPacketBrokerInterfaceData)]);
   // Map
   yield all([fork(watchonGetMap)]);
   yield all([fork(watchonSetMap)]);

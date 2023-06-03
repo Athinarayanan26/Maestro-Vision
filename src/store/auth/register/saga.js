@@ -9,7 +9,7 @@ import { registerUserSuccessful, registerUserFailed } from "./actions";
 import {
   postFakeRegister,
   postJwtRegister,
-} from "../../../helpers/fakebackend_helper";
+} from "../../../helpers/backend_helper";
 
 // initialize relavant method of both Auth
 

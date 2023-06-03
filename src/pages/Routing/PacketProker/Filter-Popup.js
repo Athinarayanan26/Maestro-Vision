@@ -376,7 +376,7 @@ export default function FilterPopup({
                             // defaultValue={currentmapid != "" ? currentmapid : null}
                             value={mapRuleData?.mapId}
                             name="mapid"
-                            placeholder="name@example.com"
+                            placeholder="name"
                             size="sm"
                           />
                         </FloatingLabel>
@@ -399,7 +399,7 @@ export default function FilterPopup({
                               onInput(event.target.value, "ruleId");
                             }}
                             name="ruleId"
-                            placeholder="name@example.com"
+                            placeholder="name"
                             size="sm"
                           />
                         </FloatingLabel>
@@ -789,7 +789,7 @@ export default function FilterPopup({
                                 name="rule_id"
                                 readOnly
                                 Value={brokerRequestBody?.rule_id}
-                                placeholder="name@example.com"
+                                placeholder="name"
                                 size="sm"
                               />
                             </FloatingLabel>

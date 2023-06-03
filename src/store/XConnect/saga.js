@@ -37,7 +37,7 @@ import {
   getXConnectData,
   setXConnectData,
   deleteXConnectData,
-} from "../../helpers/fakebackend_helper";
+} from "../../helpers/backend_helper";
 
 // Interface configuration
 

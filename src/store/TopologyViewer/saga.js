@@ -2,10 +2,7 @@ import { takeEvery, put, call, all, fork } from "redux-saga/effects";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
-import {
-  GET_NODES_DATA,
-  GET_EDGES_DATA,
-} from "./actionTypes";
+import { GET_NODES_DATA, GET_EDGES_DATA } from "./actionTypes";
 import {
   getNodesDataSuccess,
   getNodesDataFail,
@@ -13,7 +10,7 @@ import {
   getEdgesDataFail,
 } from "./action";
 
-import { getNodesData, getEdgesData } from "../../helpers/fakebackend_helper";
+import { getNodesData, getEdgesData } from "../../helpers/backend_helper";
 
 // TOPOLOGY VIEWER CONFIGURATION
 

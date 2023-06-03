@@ -5,7 +5,7 @@ import { toast, ToastContainer } from "react-toastify";
 import { GET_DASHBOARD_DATA } from "./actionTypes";
 import { getDashboardDataSuccess, getDashboardDataFail } from "./action";
 
-import { getDashboardData } from "../../helpers/fakebackend_helper";
+import { getDashboardData } from "../../helpers/backend_helper";
 
 // INTERFACES LIST
 

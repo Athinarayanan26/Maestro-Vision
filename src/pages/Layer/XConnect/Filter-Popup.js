@@ -253,7 +253,7 @@ export default function FilterPopup({
                           onInput(event.target.value, "ruleId")
                         }
                         name="ruleId"
-                        placeholder="name@example.com"
+                        placeholder="name"
                         size="sm"
                       />
                     </FloatingLabel>
@@ -629,7 +629,7 @@ export default function FilterPopup({
                   }
                   value={mapData.name}
                   name="name"
-                  placeholder="name@example.com"
+                  placeholder="name"
                   size="sm"
                 />
               </FloatingLabel>

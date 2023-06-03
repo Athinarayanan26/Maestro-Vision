@@ -14,15 +14,13 @@ export default function PortGroup({
   portchannelData,
 }) {
   const [groupName, setGroupName] = React.useState("");
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   const handleClose = (e) => {
     setPortGroup(false);
   };
   {
-    
-
-const setGroupNaming = e => setGroupName(e.target.value);
+    const setGroupNaming = (e) => setGroupName(e.target.value);
 
     return (
       <>
@@ -42,7 +40,7 @@ const setGroupNaming = e => setGroupName(e.target.value);
                   >
                     <Form.Control
                       type="text"
-                      placeholder="name@example.com"
+                      placeholder="name"
                       value={groupName}
                       onChange={setGroupNaming}
                       min={1}
@@ -65,7 +63,7 @@ const setGroupNaming = e => setGroupName(e.target.value);
               <Button
                 hidden={groupOperation === "group"}
                 variant="secondary"
-                onClick={() => removeGroup(ports,groupName)}
+                onClick={() => removeGroup(ports, groupName)}
               >
                 Remove Port Channels
               </Button>

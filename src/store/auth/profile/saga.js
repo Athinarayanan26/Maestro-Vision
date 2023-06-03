@@ -7,12 +7,9 @@ import { profileSuccess, profileError } from "./actions";
 import {
   postFakeProfile,
   postJwtProfile,
-} from "../../../helpers/fakebackend_helper";
-
-
+} from "../../../helpers/backend_helper";
 
 function* editProfile({ payload: { user } }) {
-
   try {
     if (process.env.REACT_APP_DEFAULTAUTH === "jwt") {
       const response = yield call(postJwtProfile, "/post-jwt-profile", {
