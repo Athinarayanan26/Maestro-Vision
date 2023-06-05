@@ -4,7 +4,7 @@ import PacketProkerSetup from "../PacketProker/PacketProkerSetup";
 import BreadCrumb from "../../../Components/Common/BreadCrumb";
 
 const PacketBroker = (props) => {
-  document.title = "PALC | Topology Viewer";
+  document.title = "Topology Viewer";
 
   const [rightColumn, setRightColumn] = useState(true);
   const toggleRightColumn = () => {

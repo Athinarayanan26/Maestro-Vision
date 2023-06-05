@@ -20,6 +20,8 @@ import {
   UncontrolledTooltip,
 } from "reactstrap";
 import { AiTwotoneStar } from "react-icons/ai";
+import { VscDebugConsole } from "react-icons/vsc"
+import { RiDeleteBin5Fill } from "react-icons/ri"
 import * as Yup from "yup";
 import { useFormik } from "formik";
 
@@ -478,8 +480,8 @@ const InventoryManagementList = (props) => {
                                     );
                                     return dvs.includes(event.target.value)
                                       ? dvs.filter((device) => {
-                                          return device !== event.target.value;
-                                        })
+                                        return device !== event.target.value;
+                                      })
                                       : [...checkedDevices, event.target.value];
                                   });
                                   deleteDevicesById();
@@ -543,6 +545,16 @@ const InventoryManagementList = (props) => {
                                   Manage Device Information
                                 </UncontrolledTooltip>
                               </div>
+                              <div className="console">
+                                <button
+                                  className="btn btn-sm btn-danger open-item-btn"
+                                >
+                                  <VscDebugConsole
+                                    style={{ color: "white", width: 20, height: 20 }}
+                                  />
+
+                                </button>
+                              </div>
                               <div className="remove">
                                 <button
                                   className="btn btn-sm btn-danger remove-item-btn"
@@ -550,7 +562,8 @@ const InventoryManagementList = (props) => {
                                   data-bs-target="#deleteRecordModal"
                                   onClick={() => deleteDevices(item.deviceId)}
                                 >
-                                  <i className="ri-delete-bin-line"></i>
+                                  <RiDeleteBin5Fill style={{ color: "white", width: 20, height: 20 }} />
+                                  {/* <i className="ri-delete-bin-line" style={{ color: "white", width: 20, height: 20 }} ></i> */}
                                 </button>
                               </div>
                             </div>
@@ -613,11 +626,11 @@ const InventoryManagementList = (props) => {
         <form
           className="tablelist-form"
           onSubmit={(event) => handleSubmit(event)}
-          // onSubmit={(e) => {
-          //   e.preventDefault()
-          //   deviceManagementForm.handleSubmit()
-          // return false;
-          // }}
+        // onSubmit={(e) => {
+        //   e.preventDefault()
+        //   deviceManagementForm.handleSubmit()
+        // return false;
+        // }}
         >
           <ModalBody>
             <div className="mb-3">
