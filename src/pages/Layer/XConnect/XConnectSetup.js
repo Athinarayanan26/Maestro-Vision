@@ -122,12 +122,17 @@ const DeviceManagentSetupFlow = (props) => {
     );
 
     event.preventDefault();
-    const type = event.dataTransfer.getData("application/reactflow");
+    const type = JSON.parse(event.dataTransfer.getData("application/reactflow"));
     console.log(
       "🚀 ~ file: XConnectSetup.js:124 ~ onDrop ~ type:",
-      JSON.parse(type)
+      type
     );
-    setNodes((nds) => nds.concat(JSON.parse(type)));
+    type.position = {
+      x: event.pageX,
+      y: event.pageY,
+    };
+    console.log(type);
+    setNodes((nds) => nds.concat(type));
 
     console.log(reactFlowInstance);
     if (reactFlowInstance) {
