@@ -1298,64 +1298,14 @@ const DeviceManagentSetupFlow = (props) => {
     dispatch(setInterfaceConfigData(formData));
   };
 
-  // useEffect(() => {
-  //   const reactFlowInstance = reactFlowWrapper?.current?.getInstance();
-  //   console.log(reactFlowInstance);
-
-  //   if (reactFlowInstance) {
-  //     // Access the zoomIn, zoomOut, and fitView functions from the reactFlowInstance
-  //     const { zoomIn, zoomOut, fitView } = reactFlowInstance;
-
-  //     // Call the fitView function to adjust the initial view
-  //     fitView();
-
-  //     // Retrieve the default zoom level
-  //     const defaultZoom = reactFlowInstance.transform;
-  //     console.log("Default Zoom Level:", defaultZoom);
-
-  //     // You can also call zoomIn or zoomOut to adjust the zoom level programmatically
-  //     // Example:
-  //     // zoomIn();
-  //     // zoomOut();
-  //   }
-  // }, []);
-
   const onPaneScroll = (event) => {
     // console.log(event);
   };
 
-  // const [interfaceNodes, ups, downs] = [
-  //   nodes?.filter((node) => node?.id.startsWith("E")),
-  //   nodes?.filter((node) => node?.operation_status?.toLowerCase() == "up"),
-  //   nodes?.filter((node) => node?.operation_status?.toLowerCase() == "down"),
-  // ];
-  // console.log(
-  //   "🚀 ~ file: UserManagement.js:122 ~ UserManagement ~ ups, downs:",
-  //   interfaceNodes,
-  //   ups,
-  //   downs
-  // );
-
   return (
     <Fragment>
-      <Row
-      // style={{
-      //   width: "85vw",
-      //   height: nodes?.length > 0 ? "100vh" : "",
-      //   paddingLeft: "50px",
-      //   paddingRight: "50px",
-      //   paddingTop: "30px",
-      // }}
-      >
+      <Row>
         <div>
-          {/* <div className="d-flex flex-column">
-            <Devices
-              showDeviceSelection={showDeviceSelection}
-              filterDevice={filterDevice}
-              setShowDeviceSelection={setShowDeviceSelection}
-              chosenDeviceInfo={chosenDeviceInfo}
-            />
-          </div> */}
           <RightContext
             context={context}
             setContext={setContext}
@@ -1412,20 +1362,15 @@ const DeviceManagentSetupFlow = (props) => {
                       minZoom={1}
                     >
                       <Background color="#00000" variant="none" />
-                      <Panel position="top-left" style={{ left: "-4vw" }}>
-                        Available Interfaces
-                      </Panel>
                       <Panel
                         className=""
-                        position="top-center"
-                        style={{ left: "25vw" }}
+                        position="top-left"
                       >
                         Endpoint 1
                       </Panel>
                       <Panel
                         position="top-center"
                         className="d-flex align-items-center"
-                        style={{ left: "50vw" }}
                       >
                         X Connect &nbsp;
                         <Button
