@@ -672,7 +672,12 @@ public class DeviceServiceImpl implements DeviceService {
                     portList.add(componentArray.getJSONObject(i).toMap());
             }
         }
-        return ResponseEntity.ok(new SystemInfoResponseDTO(thermalList, fanList, sysInfo, piuList, psuList, portList));
+
+        Iterable<DeviceProcessEntity> deviceProcessEntityList = deviceProcessInfoRepository.findByDeviceId(devicesEntity.getDeviceId());
+        DeviceProcessEntity latestDeviceProcessRecord = ((Collection<DeviceProcessEntity>) deviceProcessEntityList).stream()
+                .max(Comparator.comparing(DeviceProcessEntity::getTimestamp))
+                .orElse(new DeviceProcessEntity());
+        return ResponseEntity.ok(new SystemInfoResponseDTO(devicesEntity.getSoftwareVersion(), latestDeviceProcessRecord.getCpuInfo().getUptime(), thermalList, fanList, sysInfo, piuList, psuList, portList));
     }
 
     @Override

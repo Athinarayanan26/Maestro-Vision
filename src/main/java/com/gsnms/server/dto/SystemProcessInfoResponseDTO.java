@@ -15,8 +15,6 @@ public class SystemProcessInfoResponseDTO {
 
     private String deviceId;
 
-    private String softwareVersion;
-
     private MemoryResponseDTO memoryInfo;
 
     private CPUResponseDTO cpuInfo;
@@ -36,7 +34,6 @@ public class SystemProcessInfoResponseDTO {
         this.timestamp = deviceProcessEntity.getTimestamp();
         this.thermalSensorList = deviceProcessEntity.getThermalSensorList();
         this.fanList = deviceProcessEntity.getFanList();
-        this.softwareVersion = devicesEntity.getSoftwareVersion();
        // this.transponder = deviceProcessEntity.getTransponder();
     }
 }
