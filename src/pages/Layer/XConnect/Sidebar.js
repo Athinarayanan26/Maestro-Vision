@@ -8,6 +8,7 @@ import { BsFillCaretUpSquareFill } from "react-icons/bs";
 import { useNavigate, useParams } from "react-router-dom";
 
 const onDragStart = (event, nodeType) => {
+  nodeType.draggable = false;
   event.dataTransfer.setData("application/reactflow", JSON.stringify(nodeType));
   event.dataTransfer.effectAllowed = "move";
 };
@@ -43,6 +44,7 @@ const Sidebar = () => {
           deviceId: deviceIpAddress,
         };
         interfaces.selectable = true;
+        interfaces.draggable = true;
         // const temp = initNodes;
         // temp.push(interfaces);
         // // setInitNodes(temp);
@@ -62,8 +64,8 @@ const Sidebar = () => {
         <div
           className="react-flow__node-input"
           key={node}
-          onDragStart={(event) => onDragStart(event, node)} 
-          draggable
+          onDragStart={(event) => onDragStart(event, node)}
+          draggable={node.draggable}
         >
           {node?.operationStatus?.toString().toLowerCase() === "up" ? (
             <BsFillCaretUpSquareFill
