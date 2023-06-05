@@ -417,6 +417,7 @@ const DeviceManagentSetupFlow = (props) => {
   const [showDeviceSelection, setShowDeviceSelection] = useState(true);
   const [filterDevice, setFilterDevice] = useState("goldstone");
   const [deviceInfo, setDeviceInfo] = useState({});
+  const [removingNode, setRemovingNode] = useState({});
   const [deviceId, setDeviceId] = useState("");
 
   const onNodeClick = useCallback((event, node) => {
@@ -467,7 +468,11 @@ const DeviceManagentSetupFlow = (props) => {
   const handleClick = (n) => {
     console.log(n.target.textContent);
     if (n.target.textContent === "Remove") {
+      setNodes(nodes => nodes.filter(node => node.id != deletingMapNodeId.current.id))
+      setRemovingNode(deletingMapNodeId.current)
+      console.log(removingNode, deletingMapNodeId.current);
       console.log("Attempt to removing interface node from rfp");
+      setContext(false)
     } else {
       console.log("deletingEdgeId.current", deletingEdgeId.current);
       let deleteMapFormData = {
@@ -1345,7 +1350,7 @@ const DeviceManagentSetupFlow = (props) => {
             {/* {nodes?.length > 0 ? ( */}
             <div className={styles.dndflow}>
               <ReactFlowProvider>
-                <Sidebar />
+                <Sidebar removingNode={removingNode}/>
                 <div className={styles.wrapper}>
                   <ReactFlow
                     nodes={nodes}
