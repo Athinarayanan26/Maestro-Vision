@@ -1,13 +1,10 @@
 package com.gsnms.scheduler.dto;
 
-import org.json.JSONArray;
 import org.json.JSONObject;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-
-import java.util.List;
 
 @Data
 @AllArgsConstructor
@@ -98,8 +95,7 @@ public class PIUResponseDTO {
 
 	public PIUResponseDTO(JSONObject module) {
 		this.name = module.getString("name");
-		this.adminStatus = module.getJSONObject("state").getString("admin-status").equalsIgnoreCase("up") ? true
-				: false;
+		this.adminStatus = module.getJSONObject("state").getString("admin-status").equalsIgnoreCase("up");
 		this.location = module.getJSONObject("state").getString("location");
 		this.vendorName = module.getJSONObject("state").getString("vendor-name");
 		this.vendorPartNumber = module.getJSONObject("state").getString("vendor-part-number");
@@ -119,10 +115,9 @@ public class PIUResponseDTO {
 			this.modulationFormat = networkInterfaceStateObj.has("modulation-format") ? networkInterfaceStateObj.get("modulation-format").toString() : "";
 			this.outputPower = networkInterfaceStateObj.has("output-power") ? networkInterfaceStateObj.get("output-power").toString() : "";
 			this.prbsType = networkInterfaceStateObj.has("prbs-type") ? networkInterfaceStateObj.get("prbs-type").toString() : "";
-			this.pulseShaping = networkInterfaceStateObj.has("pulse-shaping-tx") ? networkInterfaceStateObj.get("pulse-shaping-tx").toString()
-					.equalsIgnoreCase("true") ? true : false : false;
-			this.txDisable = networkInterfaceStateObj.has("tx-dis") ? networkInterfaceStateObj.get("tx-dis").toString().equalsIgnoreCase("true") ? true
-					: false : false;
+			this.pulseShaping = networkInterfaceStateObj.has("pulse-shaping-tx") && (networkInterfaceStateObj.get("pulse-shaping-tx").toString()
+					.equalsIgnoreCase("true"));
+			this.txDisable = networkInterfaceStateObj.has("tx-dis") && (networkInterfaceStateObj.get("tx-dis").toString().equalsIgnoreCase("true"));
 			this.txLaserFrequency = networkInterfaceStateObj.has("tx-laser-freq") ? networkInterfaceStateObj.get("tx-laser-freq").toString() : "";
 			this.txFineTuneLaserFrequency = networkInterfaceStateObj.has("tx-fine-tune-laser-freq") ? networkInterfaceStateObj.get("tx-fine-tune-laser-freq").toString() : "";
 			this.lineRate = networkInterfaceStateObj.has("line-rate") ? networkInterfaceStateObj.get("line-rate").toString() : "";
