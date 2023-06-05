@@ -61,9 +61,9 @@ import ReactFlow, {
   PanOnScrollMode,
 } from "reactflow";
 
-import Sidebar from './Sidebar';
+import Sidebar from "./Sidebar";
 
-import styles from './dnd.module.css';
+import styles from "./dnd.module.css";
 // import { Button, Row } from "react-bootstrap";
 import { Modals } from "../XConnect/Modal";
 import RightContext from "../XConnect/RightContext";
@@ -114,11 +114,27 @@ const DeviceManagentSetupFlow = (props) => {
     event.dataTransfer.dropEffect = "move";
   }, []);
 
-  const onDrop = (event) => {
-    event.preventDefault();
+  const onDrop = (event, node) => {
+    console.log(
+      "🚀 ~ file: XConnectSetup.js:113 ~ onDragOver ~ node:",
+      node,
+      event
+    );
 
+    event.preventDefault();
+    const type = event.dataTransfer.getData("application/reactflow");
+    console.log(
+      "🚀 ~ file: XConnectSetup.js:124 ~ onDrop ~ type:",
+      JSON.parse(type)
+    );
+    setNodes((nds) => nds.concat(JSON.parse(type)));
+
+    console.log(reactFlowInstance);
     if (reactFlowInstance) {
-      const type = event.dataTransfer.getData('application/reactflow');
+      const type = event.dataTransfer.getData("application/reactflow");
+      console.log("🚀 ~ file: XConnectSetup.js:124 ~ onDrop ~ type:", type);
+
+      // console.log("🚀 ~ file: XConnectSetup.js:124 ~ onDrop ~ node:", node)
       const position = reactFlowInstance.project({
         x: event.clientX,
         y: event.clientY - 40,
@@ -133,29 +149,6 @@ const DeviceManagentSetupFlow = (props) => {
       setNodes((nds) => nds.concat(newNode));
     }
   };
-
-  // console.log("mapDataList");
-  // console.log(mapDataList);
-
-  // useEffect(() => {
-  //   dispatch(getMapData());
-  //   // dispatch(setMapData(1005,{
-  //   //   // 'mapName': e.name,
-  //   //   // 'mapId': e.id,
-  //   //   from: "Ethernet67,Ethernet68",
-  //   //   to: "Ethernet70",
-  //   //   "push-vlan": "20",
-  //   //    }
-  //   //   )
-  //   // )
-  //   //console.log(dispatch(getMapData()));
-  //   //   console.log('testing...');
-  //   //   dispatch(getMapConfigData());
-  //   //   dispatch(setMapConfigData({
-  //   //     "deviceId": "172.1.26.127",
-  //   //     "mapData": "{\"172.1.26.127\":[{\"state\":\"sonic\"},{\"state\":\"sonic\"},{\"state\":\"sonic\"}]}"
-  //   // }));
-  // }, [dispatch]);
 
   const onConnect = useCallback((params) => {
     if (params.source.startsWith("f") && params.target.startsWith("E")) {
@@ -1166,11 +1159,11 @@ const DeviceManagentSetupFlow = (props) => {
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const instance = useReactFlow();
 
-  const interfaceDataSet = useSelector(
-    (state) => state.Interface_reducer.interfaceData
-  );
+  // const interfaceDataSet = useSelector(
+  //   (state) => state.Interface_reducer.interfaceData
+  // );
 
-  console.log(interfaceDataSet);
+  // console.log(interfaceDataSet);
 
   const interfaceCoOrdinateDataSet = useSelector(
     (state) => state.XConnect_Reducer.coOrdinateDataSet
@@ -1231,8 +1224,10 @@ const DeviceManagentSetupFlow = (props) => {
       Object.prototype.hasOwnProperty.call(interfaceCoOrdinateDataSet, key) &&
       interfaceCoOrdinateDataSet.statusCode === 400
     ) {
-      console.log("No Previous Data");
-      dispatch(getInterfaceData(deviceIpAddress));
+      // console.log("No Previous Data");
+      // dispatch(getInterfaceData(deviceIpAddress));
+      setNodes([]);
+      setEdges([]);
     } else {
       setNodes([]);
       setEdges([]);
@@ -1248,33 +1243,33 @@ const DeviceManagentSetupFlow = (props) => {
     dispatch(getInterfaceConfigData(deviceIpAddress));
   }, [deviceIpAddress]);
 
-  useEffect(() => {
-    postFn();
-  }, [interfaceDataSet]);
+  // useEffect(() => {
+  //   postFn();
+  // }, [interfaceDataSet]);
 
-  const postFn = () => {
-    if (interfaceCoOrdinateDataSet.message != "") console.log(deviceName);
-    if (deviceName == "goldstone") {
-      (interfaceDataSet.interfaceList || []).map((interfaces, index) => {
-        interfaces["id"] = `E${index}`;
-        interfaces.type = "customInterfaceNode";
-        interfaces.position = { x: 80, y: index * 75 + 75 };
-        interfaces.data = {
-          label: interfaces.name,
-          size: interfaces.port_speed,
-          operationStatus: interfaces.operation_status,
-          deviceId: deviceIpAddress,
-        };
-        interfaces.selectable = true;
-        const temp = initNodes;
-        temp.push(interfaces);
-        // setInitNodes(temp);
-        setNodes(temp);
-      });
-    } else {
-      setNodes([]);
-    }
-  };
+  // const postFn = () => {
+  //   if (interfaceCoOrdinateDataSet.message != "") console.log(deviceName);
+  //   if (deviceName == "goldstone") {
+  //     (interfaceDataSet.interfaceList || []).map((interfaces, index) => {
+  //       interfaces["id"] = `E${index}`;
+  //       interfaces.type = "customInterfaceNode";
+  //       interfaces.position = { x: 80, y: index * 75 + 75 };
+  //       interfaces.data = {
+  //         label: interfaces.name,
+  //         size: interfaces.port_speed,
+  //         operationStatus: interfaces.operation_status,
+  //         deviceId: deviceIpAddress,
+  //       };
+  //       interfaces.selectable = true;
+  //       const temp = initNodes;
+  //       temp.push(interfaces);
+  //       // setInitNodes(temp);
+  //       setNodes(temp);
+  //     });
+  //   } else {
+  //     setNodes([]);
+  //   }
+  // };
 
   useEffect(() => {
     console.log(nodes, edges);
@@ -1326,67 +1321,64 @@ const DeviceManagentSetupFlow = (props) => {
           />
           <>
             <ToastContainer autoClose={false} />
-            {nodes?.length > 0 ? (
-              <div className={styles.dndflow}>
-                <ReactFlowProvider>
+            {/* {nodes?.length > 0 ? ( */}
+            <div className={styles.dndflow}>
+              <ReactFlowProvider>
                 <Sidebar />
-                  <div className={styles.wrapper}>
-                    <ReactFlow
-                      nodes={nodes}
-                      edges={edges}
-                      onNodesChange={onNodesChange}
-                      onEdgesChange={onEdgesChange}
-                      onConnect={onConnect}
-                      onConnectStart={onConnectStart}
-                      onConnectEnd={onConnectEnd}
-                      onSelectionContextMenu={onSelectionContextMenu}
-                      onNodeContextMenu={onNodeContextMenu}
-                      onNodeClick={onNodeClick}
-                      nodeTypes={nodeTypes}
-                      zoomOnScroll={false}
-                      onPaneClick={onPaneClick}
-                      onEdgeContextMenu={onEdgeContextMenu}
-                      onPaneContextMenu={addDynamicFilterNode}
-                      onEdgeUpdate={onEdgeUpdate}
-                      onNodeDragStart={onNodeDragStart}
-                      onNodeDragStop={onNodeDragStop}
-                      onSelectionChange={onSelectionChange}
-                      panOnScrollMode={PanOnScrollMode.Vertical}
-                      onDrop={onDrop}
-                      onDragOver={onDragOver}
-                      fitView={false}
-                      panOnScroll={true}
-                      onPaneScroll={onPaneScroll}
-                      selectionOnDrag={true}
-                      maxZoom={1}
-                      minZoom={1}
+                <div className={styles.wrapper}>
+                  <ReactFlow
+                    nodes={nodes}
+                    edges={edges}
+                    onNodesChange={onNodesChange}
+                    onEdgesChange={onEdgesChange}
+                    onConnect={onConnect}
+                    onConnectStart={onConnectStart}
+                    onConnectEnd={onConnectEnd}
+                    onSelectionContextMenu={onSelectionContextMenu}
+                    onNodeContextMenu={onNodeContextMenu}
+                    onNodeClick={onNodeClick}
+                    nodeTypes={nodeTypes}
+                    zoomOnScroll={false}
+                    onPaneClick={onPaneClick}
+                    onEdgeContextMenu={onEdgeContextMenu}
+                    onPaneContextMenu={addDynamicFilterNode}
+                    onEdgeUpdate={onEdgeUpdate}
+                    onNodeDragStart={onNodeDragStart}
+                    onNodeDragStop={onNodeDragStop}
+                    onSelectionChange={onSelectionChange}
+                    panOnScrollMode={PanOnScrollMode.Vertical}
+                    onDrop={onDrop}
+                    onDragOver={onDragOver}
+                    fitView={false}
+                    panOnScroll={true}
+                    onPaneScroll={onPaneScroll}
+                    selectionOnDrag={true}
+                    maxZoom={1}
+                    minZoom={1}
+                  >
+                    <Background color="#00000" variant="none" />
+                    <Panel className="" position="top-left">
+                      Endpoint 1
+                    </Panel>
+                    <Panel
+                      position="top-center"
+                      className="d-flex align-items-center"
                     >
-                      <Background color="#00000" variant="none" />
-                      <Panel
-                        className=""
-                        position="top-left"
+                      X Connect &nbsp;
+                      <Button
+                        variant="success"
+                        size="sm"
+                        onClick={addDynamicFilterNode}
                       >
-                        Endpoint 1
-                      </Panel>
-                      <Panel
-                        position="top-center"
-                        className="d-flex align-items-center"
-                      >
-                        X Connect &nbsp;
-                        <Button
-                          variant="success"
-                          size="sm"
-                          onClick={addDynamicFilterNode}
-                        >
-                          <i className="ri-add-line align-bottom me-1"></i> Add
-                        </Button>
-                      </Panel>
-                      <Panel position="top-right">Endpoint 2</Panel>
-                    </ReactFlow>
-                  </div>
-                </ReactFlowProvider>
-              </div>
-            ) : (
+                        <i className="ri-add-line align-bottom me-1"></i> Add
+                      </Button>
+                    </Panel>
+                    <Panel position="top-right">Endpoint 2</Panel>
+                  </ReactFlow>
+                </div>
+              </ReactFlowProvider>
+            </div>
+            {/* ) : (
               <Row className="justify-content-center mt-2">
                 <Col sm={4}>
                   <div
@@ -1426,7 +1418,7 @@ const DeviceManagentSetupFlow = (props) => {
                   </div>
                 </Col>
               </Row>
-            )}
+            )} */}
           </>
           <Modals
             showModal={showModal}
