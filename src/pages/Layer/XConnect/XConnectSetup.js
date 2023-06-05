@@ -61,6 +61,9 @@ import ReactFlow, {
   PanOnScrollMode,
 } from "reactflow";
 
+import Sidebar from './Sidebar';
+
+import styles from './dnd.module.css';
 // import { Button, Row } from "react-bootstrap";
 import { Modals } from "../XConnect/Modal";
 import RightContext from "../XConnect/RightContext";
@@ -97,6 +100,7 @@ const DeviceManagentSetupFlow = (props) => {
   const deletingEdgeId = useRef(null);
   const deletingMapNodeId = useRef(null);
   const reactFlowWrapper = useRef(null);
+  const [reactFlowInstance, setReactFlowInstance] = useState(null);
 
   const dispatch = useDispatch();
   const history = useNavigate();
@@ -104,6 +108,31 @@ const DeviceManagentSetupFlow = (props) => {
   const { mapDataList } = useSelector((state) => ({
     mapDataList: state.PacketProker_reducer.mapDataList,
   }));
+
+  const onDragOver = useCallback((event) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+  }, []);
+
+  const onDrop = (event) => {
+    event.preventDefault();
+
+    if (reactFlowInstance) {
+      const type = event.dataTransfer.getData('application/reactflow');
+      const position = reactFlowInstance.project({
+        x: event.clientX,
+        y: event.clientY - 40,
+      });
+      const newNode = {
+        id: getId(),
+        type,
+        position,
+        data: { label: `${type} node` },
+      };
+
+      setNodes((nds) => nds.concat(newNode));
+    }
+  };
 
   // console.log("mapDataList");
   // console.log(mapDataList);
@@ -745,74 +774,23 @@ const DeviceManagentSetupFlow = (props) => {
   };
 
   const onNodeDragStop = (event, node) => {
-    setXyPosistion({ x: event.pageX, y: event.pageY });
-    if (
-      Object.keys(node).length > 0 &&
-      node?.position?.x > 400 &&
-      node?.position?.y === node?.position?.y
-    ) {
-      setNodes(
-        (nds) => {
-          return nds.map((data, index) => {
-            if (
-              data.id === draggedNodeId.current.id &&
-              draggedNodeId.current.position.x === 80
-            ) {
-              if (draggedNodeId.current.id.startsWith("p")) {
-                index = nds.findIndex((object) => {
-                  return (
-                    object.id ===
-                    draggedNodeId.current.data.childNodes[
-                      draggedNodeId.current.data.childNodes.length - 1
-                    ].id
-                  );
-                });
-              }
-              for (
-                let i = index + 1;
-                i <
-                [...new Map(nodes.map((item) => [item["id"], item])).values()]
-                  ?.length;
-                i++
-              ) {
-                if (
-                  draggedNodeId.current.id.startsWith("p") &&
-                  nds[i].id != draggedNodeId.current.id &&
-                  nds[i].position.x === 80
-                ) {
-                  nds[i].position.y =
-                    nds[i].position.y -
-                    draggedNodeId.current.data.childNodesId.length * 100;
-                } else if (
-                  nds[i].id != draggedNodeId.current.id &&
-                  nds[i].position.x === 80
-                ) {
-                  nds[i].position.y = nds[i].position.y - 75;
-                }
-              }
-            }
-            return data;
-          });
-        },
-        [setNodes]
-      );
-    } else {
-      setNodes(
-        (nds) => {
-          return nds.map((data, index) => {
-            if (
-              data.id === draggedNodeId.current.id &&
-              draggedNodeId.current.position.x === 80
-            ) {
-              data.position = draggedNodeId.current.position;
-            }
-            return data;
-          });
-        },
+    // Finding the index of dragged node
 
-        [setNodes]
-      );
+    let indexVal = nodes.findIndex((nodes) => nodes.id === node.id);
+
+    // checking the dragged node is based on interface type and its position equals 80
+
+    if (node.id.startsWith("E") && draggedNodeId.current.position.x === 80) {
+      for (
+        let i = indexVal + 1;
+        i <
+        [...new Map(nodes.map((item) => [item["id"], item])).values()]?.length;
+        i++
+      ) {
+        nodes[i].position.y = nodes[i].position.y - 75;
+      }
     }
+
     let formData = {
       deviceId: deviceIpAddress,
       nodes: nodes,
@@ -1306,6 +1284,7 @@ const DeviceManagentSetupFlow = (props) => {
     onPaneClick(e);
     console.log(e);
     console.log(instance);
+    e.preventDefault();
     newFilterNode.position.x = e.screenX - 250;
     newFilterNode.position.y = e.screenY - 250;
     setNodes((nds) => [...nds, newFilterNode]);
@@ -1319,27 +1298,27 @@ const DeviceManagentSetupFlow = (props) => {
     dispatch(setInterfaceConfigData(formData));
   };
 
-  useEffect(() => {
-    const reactFlowInstance = reactFlowWrapper?.current?.getInstance();
-    console.log(reactFlowInstance);
+  // useEffect(() => {
+  //   const reactFlowInstance = reactFlowWrapper?.current?.getInstance();
+  //   console.log(reactFlowInstance);
 
-    if (reactFlowInstance) {
-      // Access the zoomIn, zoomOut, and fitView functions from the reactFlowInstance
-      const { zoomIn, zoomOut, fitView } = reactFlowInstance;
+  //   if (reactFlowInstance) {
+  //     // Access the zoomIn, zoomOut, and fitView functions from the reactFlowInstance
+  //     const { zoomIn, zoomOut, fitView } = reactFlowInstance;
 
-      // Call the fitView function to adjust the initial view
-      fitView();
+  //     // Call the fitView function to adjust the initial view
+  //     fitView();
 
-      // Retrieve the default zoom level
-      const defaultZoom = reactFlowInstance.transform;
-      console.log("Default Zoom Level:", defaultZoom);
+  //     // Retrieve the default zoom level
+  //     const defaultZoom = reactFlowInstance.transform;
+  //     console.log("Default Zoom Level:", defaultZoom);
 
-      // You can also call zoomIn or zoomOut to adjust the zoom level programmatically
-      // Example:
-      // zoomIn();
-      // zoomOut();
-    }
-  }, []);
+  //     // You can also call zoomIn or zoomOut to adjust the zoom level programmatically
+  //     // Example:
+  //     // zoomIn();
+  //     // zoomOut();
+  //   }
+  // }, []);
 
   const onPaneScroll = (event) => {
     // console.log(event);
@@ -1398,9 +1377,10 @@ const DeviceManagentSetupFlow = (props) => {
           <>
             <ToastContainer autoClose={false} />
             {nodes?.length > 0 ? (
-              <div style={{ width: "100%", height: "80vh" }}>
+              <div className={styles.dndflow}>
                 <ReactFlowProvider>
-                  <div style={{ width: "100%", height: "100%" }}>
+                <Sidebar />
+                  <div className={styles.wrapper}>
                     <ReactFlow
                       nodes={nodes}
                       edges={edges}
@@ -1416,11 +1396,14 @@ const DeviceManagentSetupFlow = (props) => {
                       zoomOnScroll={false}
                       onPaneClick={onPaneClick}
                       onEdgeContextMenu={onEdgeContextMenu}
+                      onPaneContextMenu={addDynamicFilterNode}
                       onEdgeUpdate={onEdgeUpdate}
                       onNodeDragStart={onNodeDragStart}
                       onNodeDragStop={onNodeDragStop}
                       onSelectionChange={onSelectionChange}
                       panOnScrollMode={PanOnScrollMode.Vertical}
+                      onDrop={onDrop}
+                      onDragOver={onDragOver}
                       fitView={false}
                       panOnScroll={true}
                       onPaneScroll={onPaneScroll}
