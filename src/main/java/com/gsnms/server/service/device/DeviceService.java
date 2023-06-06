@@ -40,4 +40,6 @@ public interface DeviceService {
     ResponseEntity<OpticalMonitoringResponseDTO> getOpticalMonitoringInfo(DeviceIfRequestDTO deviceIfRequestDTO);
 
     ResponseEntity<StatisticsDTO> getInterfaceStatistics(DeviceInterfaceDTO deviceInterfaceDTO);
+
+    ResponseEntity<BaseResponseDTO> updateDevice(DeviceDTO deviceDTO);
 }
