@@ -22,6 +22,11 @@ public class DeviceController {
         return deviceService.saveDevices(deviceDTO);
     }
 
+    @PutMapping
+    public ResponseEntity<BaseResponseDTO> updateDevice(@RequestBody DeviceDTO deviceDTO) {
+        return deviceService.updateDevice(deviceDTO);
+    }
+
     @GetMapping
     public ResponseEntity<List<DeviceListResponseDTO>> listDevices() {
         return deviceService.fetchDevices();

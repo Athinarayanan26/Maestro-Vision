@@ -737,4 +737,17 @@ public class DeviceServiceImpl implements DeviceService {
         }
         return ResponseEntity.ok(new StatisticsDTO(interfaceStatisticsDTOList, xConnectStatisticsDTOMap));
     }
+
+    @Override
+    public ResponseEntity<BaseResponseDTO> updateDevice(DeviceDTO deviceDTO) {
+        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceDTO.getId());
+        if (devicesEntityOptional.isPresent()) {
+            DevicesEntity devicesEntity = devicesEntityOptional.get();
+            devicesEntity.setUsername(deviceDTO.getUsername());
+            devicesEntity.setPassword(deviceDTO.getPassword());
+            deviceRepository.save(devicesEntity);
+            return ResponseEntity.ok(new BaseResponseDTO("Given device is updated successfully", 200));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+    }
 }
