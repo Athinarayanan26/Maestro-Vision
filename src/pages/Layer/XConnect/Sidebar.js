@@ -40,15 +40,19 @@ const Sidebar = (props) => {
     if (props.plottingNode && props.plottingNode.length > 0) {
       console.log("PLOTTED NODES");
       let plottingNodeId = [];
+      let fn = [];
       props.plottingNode.map((node) => plottingNodeId.push(node.id));
       console.log(plottingNodeId);
-      setInterfacesList((interfaceList) => {
-        interfaceList?.filter((element) => {
-          element.id.includes(!plottingNodeId);
-        });
-        console.log(interfaceList);
-        return interfaceList; // Return the current interfaceList without any changes
-      });
+      fn = interfaceList.filter((word) => !plottingNodeId.includes(word.id));
+      console.log("🚀 ~ file: Sidebar.js:47 ~ useEffect ~ fn:", fn);
+      setInterfacesList(fn);
+      // setInterfacesList((interfaceList) => {
+      //   interfaceList?.filter((element) => {
+      //     element.id.includes(!plottingNodeId);
+      //   });
+      //   console.log(interfaceList);
+      //   return interfaceList; // Return the current interfaceList without any changes
+      // });
     } else {
       console.log("UN-PLOTTED NODES");
       postFn();
