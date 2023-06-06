@@ -7,12 +7,6 @@ import { BsFillCaretUpSquareFill } from "react-icons/bs";
 
 import { useNavigate, useParams } from "react-router-dom";
 
-const onDragStart = (event, nodeType) => {
-  console.log(nodeType);
-  nodeType.draggable = false;
-  event.dataTransfer.setData("application/reactflow", JSON.stringify(nodeType));
-  event.dataTransfer.effectAllowed = "move";
-};
 
 const Sidebar = (props) => {
   console.log(props);
@@ -31,6 +25,13 @@ const Sidebar = (props) => {
   const interfaceDataSet = useSelector(
     (state) => state.Interface_reducer.interfaceData
   );
+  
+  const onDragStart = (event, nodeType) => {
+    console.log(nodeType);
+    nodeType.draggable = true;
+    event.dataTransfer.setData("application/reactflow", JSON.stringify(nodeType));
+    event.dataTransfer.effectAllowed = "move";
+  };
 
   useEffect(() => {
     postFn();
@@ -50,36 +51,30 @@ const Sidebar = (props) => {
           deviceId: deviceIpAddress,
         };
         interfaces.selectable = true;
-        interfaces.draggable = true;
+        interfaces.draggable = false;
         // setInterfacesList((c) => c.concat(interfaces));
         // const temp = initNodes;
         // temp.push(interfaces);
         // // setInitNodes(temp);
         // setNodes(temp);
       });
-      setInterfacesList(interfaceDataSet);
+      setInterfacesList(interfaceDataSet.interfaceList);
     } else {
       // setNodes([]);
     }
   };
 
   useEffect(() => {
-    console.log(Object.is(props.removingNode, null));
-  
-   
-  
     if (!Object.is(props.removingNode, null)) {
-
-     
-      // setInterfacesList(interfaceList)
       setInterfacesList((interfaceList) => {
-        interfaceList.interfaceList?.forEach((element, index) => {
+        interfaceList?.filter((element, index) => {
+          console.log(element.id, props.removingNode.id, element.id === props?.removingNode?.id);
           if(element.id === props?.removingNode?.id) {
-            element[index] = props?.removingNode
+            console.log(element);
+            element.draggable = false
           }
       });        
       console.log(interfaceList);
-        console.log(interfaceList.interfaceList?.find(interfac => interfac?.id === props?.removingNode?.id));
         return interfaceList; // Return the current interfaceList without any changes
       });
     }
@@ -87,26 +82,26 @@ const Sidebar = (props) => {
 
   return (
     <aside className={styles.aside}>
-      <div className={styles.description}>
+      {/* <div className={styles.description}>
         You can drag these nodes to the pane on the left.
-      </div>
-      {interfaceList?.interfaceList?.length > 0 &&
-        interfaceList?.interfaceList?.map((node) => (
+      </div> */}
+      {interfaceList?.length > 0 &&
+        interfaceList?.map((node) => (
           <div
             className="react-flow__node-input"
             key={node.id}
-            style={{borderColor: node?.draggable ? 'black' : 'red'}}
+            
             onDragStart={(event) => onDragStart(event, node)}
-            draggable={node.draggable}
+            draggable hidden={node.draggable}
           >
             {node.operationStatus?.toString().toLowerCase() === "up" ? (
               <BsFillCaretUpSquareFill
-                className="fs-2"
+                className="fs-5"
                 style={{ color: "green" }}
               />
             ) : (
               <BsFillCaretUpSquareFill
-                className="fs-2"
+                className="fs-5"
                 style={{ color: "red" }}
               />
             )}{" "}
