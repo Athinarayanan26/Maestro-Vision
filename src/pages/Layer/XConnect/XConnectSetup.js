@@ -115,17 +115,10 @@ const DeviceManagentSetupFlow = (props) => {
   }, []);
 
   const onDrop = (event, node) => {
-    console.log(
-      "🚀 ~ file: XConnectSetup.js:113 ~ onDragOver ~ node:",
-      node,
-      event
-    );
-
     event.preventDefault();
     const type = JSON.parse(
       event.dataTransfer.getData("application/reactflow")
     );
-    console.log("🚀 ~ file: XConnectSetup.js:124 ~ onDrop ~ type:", type);
     const containerRect = event.currentTarget.getBoundingClientRect();
     const offsetX = event.clientX - containerRect.left;
     const offsetY = event.clientY - containerRect.top;
@@ -133,26 +126,37 @@ const DeviceManagentSetupFlow = (props) => {
     type.draggable = true;
     console.log(type);
     setNodes((nds) => nds.concat(type));
+    const updatedNodes = [...nodes, type];
+    let formData = {
+      deviceId: deviceIpAddress,
+      nodes: updatedNodes,
+      links: edges,
+    };
+    console.log(formData);
+    dispatch(setInterfaceConfigData(formData));
+    // if (reactFlowInstance) {
+    //   const type = event.dataTransfer.getData("application/reactflow");
+    //   const position = reactFlowInstance.project({
+    //     x: event.clientX,
+    //     y: event.clientY - 40,
+    //   });
+    //   const newNode = {
+    //     id: getId(),
+    //     type,
+    //     position,
+    //     data: { label: `${type} node` },
+    //   };
 
-    console.log(reactFlowInstance);
-    if (reactFlowInstance) {
-      const type = event.dataTransfer.getData("application/reactflow");
-      console.log("🚀 ~ file: XConnectSetup.js:124 ~ onDrop ~ type:", type);
-
-      // console.log("🚀 ~ file: XConnectSetup.js:124 ~ onDrop ~ node:", node)
-      const position = reactFlowInstance.project({
-        x: event.clientX,
-        y: event.clientY - 40,
-      });
-      const newNode = {
-        id: getId(),
-        type,
-        position,
-        data: { label: `${type} node` },
-      };
-
-      setNodes((nds) => nds.concat(newNode));
-    }
+    //   setNodes((nds) => nds.concat(newNode));
+    //   const updatedNodes = [...nodes, newNode];
+    //   let formData = {
+    //     deviceId: deviceIpAddress,
+    //     nodes: updatedNodes,
+    //     links: edges,
+    //   };
+    //   console.log(formData);
+    //   dispatch(setInterfaceConfigData(formData));
+    // }
   };
 
   const onConnect = useCallback((params) => {
@@ -418,6 +422,7 @@ const DeviceManagentSetupFlow = (props) => {
   const [filterDevice, setFilterDevice] = useState("goldstone");
   const [deviceInfo, setDeviceInfo] = useState({});
   const [removingNode, setRemovingNode] = useState({});
+  const [plottingNode, setPlottingNode] = useState([]);
   const [deviceId, setDeviceId] = useState("");
 
   const onNodeClick = useCallback((event, node) => {
@@ -468,11 +473,23 @@ const DeviceManagentSetupFlow = (props) => {
   const handleClick = (n) => {
     console.log(n.target.textContent);
     if (n.target.textContent === "Remove") {
-      setNodes(nodes => nodes.filter(node => node.id != deletingMapNodeId.current.id))
-      setRemovingNode(deletingMapNodeId.current)
-      console.log(removingNode, deletingMapNodeId.current);
-      console.log("Attempt to removing interface node from rfp");
-      setContext(false)
+      setRemovingNode(deletingMapNodeId.current);
+      setPlottingNode((nodes) =>
+        nodes.filter((node) => node.id != deletingMapNodeId.current.id)
+      );
+      setNodes((nodes) =>
+        nodes.filter((node) => node.id != deletingMapNodeId.current.id)
+      );
+      const updatedNodes = nodes.filter(
+        (node) => node.id != deletingMapNodeId.current.id
+      );
+      let formData1 = {
+        deviceId: deviceIpAddress,
+        nodes: updatedNodes,
+        links: edges,
+      };
+      dispatch(setInterfaceConfigData(formData1));
+      setContext(false);
     } else {
       console.log("deletingEdgeId.current", deletingEdgeId.current);
       let deleteMapFormData = {
@@ -544,7 +561,7 @@ const DeviceManagentSetupFlow = (props) => {
                   links: updatedEdges,
                 };
                 dispatch(setInterfaceConfigData(formData1));
-                setInterval(() => {
+                setTimeout(() => {
                   dispatch(getInterfaceConfigData(node.data.deviceId));
                 }, 3000);
               }
@@ -610,7 +627,7 @@ const DeviceManagentSetupFlow = (props) => {
                   links: updatedEdges,
                 };
                 dispatch(setInterfaceConfigData(formData1));
-                setInterval(() => {
+                setTimeout(() => {
                   dispatch(getInterfaceConfigData(node.data.deviceId));
                 }, 3000);
               }
@@ -647,7 +664,7 @@ const DeviceManagentSetupFlow = (props) => {
           links: updatedEdges,
         };
         dispatch(setInterfaceConfigData(formData1));
-        setInterval(() => {
+        setTimeout(() => {
           dispatch(
             getInterfaceConfigData(deletingMapNodeId.current.data.deviceId)
           );
@@ -1257,6 +1274,7 @@ const DeviceManagentSetupFlow = (props) => {
     } else {
       setNodes([]);
       setEdges([]);
+      setPlottingNode(interfaceCoOrdinateDataSet.nodes);
       setNodes(interfaceCoOrdinateDataSet.nodes);
       setEdges(
         interfaceCoOrdinateDataSet.links ? interfaceCoOrdinateDataSet.links : []
@@ -1350,7 +1368,10 @@ const DeviceManagentSetupFlow = (props) => {
             {/* {nodes?.length > 0 ? ( */}
             <div className={styles.dndflow}>
               <ReactFlowProvider>
-                <Sidebar removingNode={removingNode}/>
+                <Sidebar
+                  removingNode={removingNode}
+                  plottingNode={plottingNode}
+                />
                 <div className={styles.wrapper}>
                   <ReactFlow
                     nodes={nodes}

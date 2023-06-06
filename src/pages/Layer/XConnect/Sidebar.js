@@ -7,7 +7,6 @@ import { BsFillCaretUpSquareFill } from "react-icons/bs";
 
 import { useNavigate, useParams } from "react-router-dom";
 
-
 const Sidebar = (props) => {
   console.log(props);
   const deviceIpAddress = useParams().id;
@@ -25,17 +24,36 @@ const Sidebar = (props) => {
   const interfaceDataSet = useSelector(
     (state) => state.Interface_reducer.interfaceData
   );
-  
+
   const onDragStart = (event, nodeType) => {
     console.log(nodeType);
     nodeType.draggable = true;
-    event.dataTransfer.setData("application/reactflow", JSON.stringify(nodeType));
+    event.dataTransfer.setData(
+      "application/reactflow",
+      JSON.stringify(nodeType)
+    );
     event.dataTransfer.effectAllowed = "move";
   };
 
   useEffect(() => {
-    postFn();
-  }, [interfaceDataSet]);
+    console.log(interfaceDataSet, props.plottingNode);
+    if (props.plottingNode && props.plottingNode.length > 0) {
+      console.log("PLOTTED NODES");
+      let plottingNodeId = [];
+      props.plottingNode.map((node) => plottingNodeId.push(node.id));
+      console.log(plottingNodeId);
+      setInterfacesList((interfaceList) => {
+        interfaceList?.filter((element) => {
+          element.id.includes(!plottingNodeId);
+        });
+        console.log(interfaceList);
+        return interfaceList; // Return the current interfaceList without any changes
+      });
+    } else {
+      console.log("UN-PLOTTED NODES");
+      postFn();
+    }
+  }, [interfaceDataSet, props.plottingNode]);
 
   const postFn = () => {
     // if (interfaceCoOrdinateDataSet.message != "") console.log(deviceName);
@@ -52,11 +70,6 @@ const Sidebar = (props) => {
         };
         interfaces.selectable = true;
         interfaces.draggable = false;
-        // setInterfacesList((c) => c.concat(interfaces));
-        // const temp = initNodes;
-        // temp.push(interfaces);
-        // // setInitNodes(temp);
-        // setNodes(temp);
       });
       setInterfacesList(interfaceDataSet.interfaceList);
     } else {
@@ -65,16 +78,20 @@ const Sidebar = (props) => {
   };
 
   useEffect(() => {
-    if (!Object.is(props.removingNode, null)) {
+    if (Object.keys(props.removingNode).length > 0) {
       setInterfacesList((interfaceList) => {
         interfaceList?.filter((element, index) => {
-          console.log(element.id, props.removingNode.id, element.id === props?.removingNode?.id);
-          if(element.id === props?.removingNode?.id) {
+          console.log(
+            element.id,
+            props.removingNode.id,
+            element.id === props?.removingNode?.id
+          );
+          if (element.id === props?.removingNode?.id) {
             console.log(element);
-            element.draggable = false
+            element.draggable = false;
           }
-      });        
-      console.log(interfaceList);
+        });
+        console.log(interfaceList);
         return interfaceList; // Return the current interfaceList without any changes
       });
     }
@@ -90,9 +107,9 @@ const Sidebar = (props) => {
           <div
             className="react-flow__node-input"
             key={node.id}
-            
             onDragStart={(event) => onDragStart(event, node)}
-            draggable hidden={node.draggable}
+            draggable
+            hidden={node.draggable}
           >
             {node.operationStatus?.toString().toLowerCase() === "up" ? (
               <BsFillCaretUpSquareFill
