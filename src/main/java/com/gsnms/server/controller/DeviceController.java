@@ -103,4 +103,9 @@ public class DeviceController {
         return deviceService.getInterfaceStatistics(deviceInterfaceDTO);
     }
 
+    @PostMapping("/custom/graph")
+    public ResponseEntity<BaseResponseDTO> updateCustomGraphList(@RequestBody DeviceInterfaceDTO deviceInterfaceDTO) {
+        return deviceService.updateCustomGraphList(deviceInterfaceDTO);
+    }
+
 }

@@ -750,4 +750,20 @@ public class DeviceServiceImpl implements DeviceService {
         }
         return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
     }
+
+    @Override
+    public ResponseEntity<BaseResponseDTO> updateCustomGraphList(DeviceInterfaceDTO deviceInterfaceDTO) {
+        if (deviceInterfaceDTO.getCustomGraphList().isEmpty())
+            return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given customs fields is empty", 400));
+        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceInterfaceDTO.getDeviceId());
+        if (devicesEntityOptional.isPresent()) {
+            DevicesEntity devicesEntity = devicesEntityOptional.get();
+            Set<String> customGraphList = devicesEntity.getCustomGraphFieldList() != null ? devicesEntity.getCustomGraphFieldList() : new HashSet<>();
+            customGraphList.addAll(deviceInterfaceDTO.getCustomGraphList());
+            devicesEntity.setCustomGraphFieldList(customGraphList);
+            deviceRepository.save(devicesEntity);
+            return ResponseEntity.ok(new BaseResponseDTO("Given custom graph is updated successfully", 200));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given custom graph fields is empty", 400));
+    }
 }

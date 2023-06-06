@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 
 import java.util.List;
+import java.util.Set;
 
 @Document(collection = "devices")
 @Data
@@ -49,4 +50,7 @@ public class DevicesEntity {
     private String systemInfo;
 
     private String softwareVersion;
+
+    private Set<String> customGraphFieldList;
+
 }

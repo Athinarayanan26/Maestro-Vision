@@ -42,4 +42,6 @@ public interface DeviceService {
     ResponseEntity<StatisticsDTO> getInterfaceStatistics(DeviceInterfaceDTO deviceInterfaceDTO);
 
     ResponseEntity<BaseResponseDTO> updateDevice(DeviceDTO deviceDTO);
+
+    ResponseEntity<BaseResponseDTO> updateCustomGraphList(DeviceInterfaceDTO deviceInterfaceDTO);
 }
