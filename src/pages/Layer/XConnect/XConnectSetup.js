@@ -135,117 +135,109 @@ const DeviceManagentSetupFlow = (props) => {
     dispatch(setInterfaceConfigData(formData));
   };
 
-  const onConnect = useCallback((params) => {
+  const onConnect = async (params) => {
     if (params.source.startsWith("f") && params.target.startsWith("E")) {
-      let sourceNode = nodes.find(node => node.id === params.target);
-      setNodes(
-        (nds) => {
-          console.log("🚀 ~ file: XConnectSetup.js:167 ~ onConnect ~ nds:", nds)
-          return nds.map((node) => {
-            // if (node.id === params.target) {
-            //   sourceNode = node;
-            // }
-            if (node.id === params.source) {
-              if (params.sourceHandle === "b") {
-                node.data.mappedPorts.to = sourceNode?.name;
-              } else {
-                node.data.mappedPorts.backup2 = sourceNode?.name;
-              }
-              node.data.deviceId = sourceNode?.data.deviceId;
-              const port2Id = `reactflow__edge-${params.source}${params.sourceHandle}-${params.target}`;
-              setEdges((eds) =>
-                addEdge(
-                  {
-                    ...params,
-                    markerEnd: {
-                      type: "arrow",
-                      height: "70",
-                      width: "45",
-                      color: "blue",
-                    },
-                    markerStart: {
-                      type: "arrow",
-                      height: "70",
-                      width: "45",
-                      color: "blue",
-                    },
-                  },
-                  eds
-                )
-              );
-              const updatedEdges = [
-                ...edges,
-                {
-                  source: params.source,
-                  sourceHandle: params.sourceHandle,
-                  target: params.target,
-                  targetHandle: params.targetHandle,
-                  markerEnd: {
-                    type: "arrow",
-                    height: "70",
-                    width: "45",
-                    color: "blue",
-                  },
-                  markerStart: {
-                    type: "arrow",
-                    height: "70",
-                    width: "45",
-                    color: "blue",
-                  },
-                  id: port2Id,
+      // Finding the Target Node to access it's name
+      let sourceNode = await nodes.find((node) => node.id === params.target);
+
+      // Finding the Source Node to set properties
+      nodes.map((node) => {
+        if (node.id === params.source) {
+          if (params.sourceHandle === "b") {
+            node.data.mappedPorts.to = sourceNode?.name;
+          } else {
+            node.data.mappedPorts.backup2 = sourceNode?.name;
+          }
+          node.data.deviceId = sourceNode?.data.deviceId;
+          const port2Id = `reactflow__edge-${params.source}${params.sourceHandle}-${params.target}`;
+          setEdges((eds) =>
+            addEdge(
+              {
+                ...params,
+                markerEnd: {
+                  type: "arrow",
+                  height: "70",
+                  width: "45",
+                  color: "blue",
                 },
-              ];
-              let formData = {
-                deviceId: deviceIpAddress,
-                nodes: nodes,
-                links: updatedEdges,
-              };
-              dispatch(setInterfaceConfigData(formData));
-              if (node.data.mapName.length > 0) {
-                let formData = {
-                  deviceId: node.data.deviceId,
-                  connectionName: node.data.mapName,
-                  port1: node.data.mappedPorts.from,
-                  port2: node.data.mappedPorts.to,
-                  backup1: node.data?.mappedPorts?.backup1,
-                  backup2: node.data?.mappedPorts?.backup2,
-                  mode: node.data.mapRevertion,
-                  isDeleted: false,
-                };
-                if (
-                  formData.deviceId.length > 0 &&
-                  formData.connectionName.length > 0 &&
-                  formData.port1.length > 0 &&
-                  formData.port2.length > 0
-                ) {
-                  dispatch(setXConnectConfigData(formData));
-                }
-              }
-              setPorts((current) => [...current, node]);
-              if (
-                node?.data?.mappedPorts?.from?.length > 0 &&
-                node?.data?.mappedPorts?.to?.length > 0 &&
-                node?.data?.mapName?.length == 0
-              ) {
-                connectingNodeId.current = params.source;
-                setMapData({ name: "", revertion: "true" });
-                setModalProps({ section: "xConnect" });
-                setShowModal(true);
-              }
+                markerStart: {
+                  type: "arrow",
+                  height: "70",
+                  width: "45",
+                  color: "blue",
+                },
+              },
+              eds
+            )
+          );
+          const updatedEdges = [
+            ...edges,
+            {
+              source: params.source,
+              sourceHandle: params.sourceHandle,
+              target: params.target,
+              targetHandle: params.targetHandle,
+              markerEnd: {
+                type: "arrow",
+                height: "70",
+                width: "45",
+                color: "blue",
+              },
+              markerStart: {
+                type: "arrow",
+                height: "70",
+                width: "45",
+                color: "blue",
+              },
+              id: port2Id,
+            },
+          ];
+          let formData = {
+            deviceId: deviceIpAddress,
+            nodes: nodes,
+            links: updatedEdges,
+          };
+          dispatch(setInterfaceConfigData(formData));
+          if (node.data.mapName.length > 0) {
+            let formData = {
+              deviceId: node.data.deviceId,
+              connectionName: node.data.mapName,
+              port1: node.data.mappedPorts.from,
+              port2: node.data.mappedPorts.to,
+              backup1: node.data?.mappedPorts?.backup1,
+              backup2: node.data?.mappedPorts?.backup2,
+              mode: node.data.mapRevertion,
+              isDeleted: false,
+            };
+            if (
+              formData.deviceId.length > 0 &&
+              formData.connectionName.length > 0 &&
+              formData.port1.length > 0 &&
+              formData.port2.length > 0
+            ) {
+              dispatch(setXConnectConfigData(formData));
             }
-            return node;
-          });
-        },
-        [setNodes]
-      );
+          }
+          setPorts((current) => [...current, node]);
+          if (
+            node?.data?.mappedPorts?.from?.length > 0 &&
+            node?.data?.mappedPorts?.to?.length > 0 &&
+            node?.data?.mapName?.length == 0
+          ) {
+            connectingNodeId.current = params.source;
+            setMapData({ name: "", revertion: "true" });
+            setModalProps({ section: "xConnect" });
+            setShowModal(true);
+          }
+        }
+        return node;
+      });
     } else {
-      let sourceNode = nodes?.find(node => node.id === params.source);
-      setNodes(
-        (nds) => {
-          return nds.map((node) => {
-            // if (node.id === params.source) {
-            //   sourceNode = node;
-            // }
+      // Finding the Target Node to access it's name
+      let sourceNode = await nodes.find((node) => node.id === params.source);
+      
+      // Finding the Source Node to set properties
+          nodes.map((node) => {
             if (node.id === params.target) {
               if (params.targetHandle === "b") {
                 node.data.mappedPorts.from = sourceNode.name;
@@ -336,11 +328,8 @@ const DeviceManagentSetupFlow = (props) => {
             }
             return node;
           });
-        },
-        [setNodes]
-      );
-    }
-  });
+        }
+  };
 
   const id = getId();
   const newFilterNode = {
@@ -472,11 +461,11 @@ const DeviceManagentSetupFlow = (props) => {
                   node.data?.mappedPorts?.to?.length > 0 &&
                   (node.data?.mapName?.length > 0 || !node.data?.isDeleted)
                 ) {
-                  deleteMapFormData.deviceId = node.data.deviceId;
+                  deleteMapFormData.deviceId = deviceIpAddress;
                   deleteMapFormData.connectionName = node.data.mapName;
                   dispatch(deleteXConnectConfigData(deleteMapFormData));
                   let formData = {
-                    deviceId: node.data.deviceId,
+                    deviceId: deviceIpAddress,
                     connectionName: node.data.mapName,
                     port1: node.data?.mappedPorts?.from,
                     port2: node.data?.mappedPorts?.to,
@@ -620,9 +609,7 @@ const DeviceManagentSetupFlow = (props) => {
         };
         dispatch(setInterfaceConfigData(formData1));
         setTimeout(() => {
-          dispatch(
-            getInterfaceConfigData(deviceIpAddress)
-          );
+          dispatch(getInterfaceConfigData(deviceIpAddress));
         }, 3000);
         setContext(false);
       }
@@ -1212,8 +1199,7 @@ const DeviceManagentSetupFlow = (props) => {
     dispatch(setInterfaceConfigData(formData));
   };
 
-  const onPaneScroll = (event) => {
-  };
+  const onPaneScroll = (event) => {};
 
   const applyNodeChanges = (changes, nodes) => console.log(changes, nodes);
   return (
@@ -1241,7 +1227,9 @@ const DeviceManagentSetupFlow = (props) => {
           <>
             <ToastContainer autoClose={false} />
             {/* {nodes?.length > 0 ? ( */}
-            <span className="fs-4 text-center text-primary bg-light">Available Interfaces</span>
+            <span className="fs-4 text-center text-primary bg-light">
+              Available Interfaces
+            </span>
             <div className={styles.dndflow}>
               <ReactFlowProvider>
                 <Sidebar
