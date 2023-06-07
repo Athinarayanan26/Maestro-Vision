@@ -59,11 +59,7 @@ public class OcnosDeviceService {
 
 			for (int i = 0; i < interfaceList.length(); i++) {
 				JSONObject interfaceObj1 = interfaceList.getJSONObject(i);
-				deviceInterfaceDTOList.add(new DeviceInterfaceDTO(interfaceObj1.get("name").toString(),
-						interfaceObj1.getJSONObject("ethernet").getJSONObject("extended-ethernet")
-								.getJSONObject("state").get("default-speed").toString(),
-						interfaceObj1.getJSONObject("state").get("oper-status").toString(),
-						interfaceObj1.getJSONObject("state").get("admin-status").toString(), device.getDeviceId()));
+				deviceInterfaceDTOList.add(new DeviceInterfaceDTO(interfaceObj1,device));
 			}
 			
 		//	if (!device.getInterfaces().equals(deviceInterfaceDTOList) || !device.getLldp().equals(lldpList.toList())) {

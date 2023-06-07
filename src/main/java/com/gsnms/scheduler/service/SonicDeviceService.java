@@ -42,17 +42,16 @@ public class SonicDeviceService {
         try {
 
             String interfaceStr = restTemplate.getForObject("https://" + device.getDeviceId() + "/restconf/data/openconfig-interfaces:interfaces",
-            		String.class);
-            
+                    String.class);
+
             JSONObject interfaceObj = new JSONObject(interfaceStr);
             JSONArray interfaceList = interfaceObj.getJSONObject("openconfig-interfaces:interfaces").getJSONArray("interface");
             List<DeviceInterfaceDTO> deviceInterfaceDTOList = new ArrayList<>();
-            
+
             for (int i = 0; i < interfaceList.length(); i++) {
-            	JSONObject interfaceObj1 = interfaceList.getJSONObject(i);
-            	if (interfaceObj1.has("openconfig-if-ethernet:ethernet")) 
-            		deviceInterfaceDTOList.add(new DeviceInterfaceDTO(interfaceObj1.get("name").toString(), interfaceObj1.getJSONObject("openconfig-if-ethernet:ethernet").getJSONObject("config").get("port-speed").toString(), interfaceObj1.getJSONObject("state").get("oper-status").toString(),
-                            interfaceObj1.getJSONObject("state").get("admin-status").toString(), device.getDeviceId()));
+                JSONObject interfaceObj1 = interfaceList.getJSONObject(i);
+                if (interfaceObj1.has("openconfig-if-ethernet:ethernet"))
+                    deviceInterfaceDTOList.add(new DeviceInterfaceDTO(interfaceObj1, device.getDeviceId()));
             }
             String lldpStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/lldp",
                     String.class);
@@ -62,15 +61,15 @@ public class SonicDeviceService {
 //            JSONArray lldpList = jsonObject.getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
 
 //           if (device != null && !device.getInterfaces().equals(lldpList) || !lldpList.similar(device.getLldp())) {
-                device.setInterfaces(deviceInterfaceDTOList);
-                device.setLldp(lldpList);
-                device.setInterfaceResult(interfaceObj.toString());
-                deviceRepository.save(device);
-                LOGGER.info("Updated device: " + device.getDeviceId());
+            device.setInterfaces(deviceInterfaceDTOList);
+            device.setLldp(lldpList);
+            device.setInterfaceResult(interfaceObj.toString());
+            deviceRepository.save(device);
+            LOGGER.info("Updated device: " + device.getDeviceId());
 
-               updateInterfaces(lldpList, device);
+            updateInterfaces(lldpList, device);
 
-         //   }
+            //   }
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
@@ -137,7 +136,7 @@ public class SonicDeviceService {
             }
         }
         if (!existingInterfaces.isEmpty() && !interfacesList.isEmpty()) {
-         //   Set<Interfaces> interfacesSet = new HashSet<>(interfacesList);
+            //   Set<Interfaces> interfacesSet = new HashSet<>(interfacesList);
             existingInterfaces.removeAll(interfacesList);
             if (existingInterfaces.size() > 0) {
                 existingInterfaces.forEach(existingInterface -> {
