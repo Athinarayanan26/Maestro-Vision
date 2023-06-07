@@ -59,6 +59,7 @@ import ReactFlow, {
   Position,
   useOnSelectionChange,
   PanOnScrollMode,
+  applyNodeChanges,
 } from "reactflow";
 
 import Sidebar from "./Sidebar";
@@ -136,14 +137,14 @@ const DeviceManagentSetupFlow = (props) => {
 
   const onConnect = useCallback((params) => {
     if (params.source.startsWith("f") && params.target.startsWith("E")) {
-      let sourceNode;
+      let sourceNode = nodes.find(node => node.id === params.target);
       setNodes(
         (nds) => {
           console.log("🚀 ~ file: XConnectSetup.js:167 ~ onConnect ~ nds:", nds)
           return nds.map((node) => {
-            if (node.id === params.target) {
-              sourceNode = node;
-            }
+            // if (node.id === params.target) {
+            //   sourceNode = node;
+            // }
             if (node.id === params.source) {
               if (params.sourceHandle === "b") {
                 node.data.mappedPorts.to = sourceNode?.name;
@@ -195,7 +196,7 @@ const DeviceManagentSetupFlow = (props) => {
                 },
               ];
               let formData = {
-                deviceId: sourceNode?.data?.deviceId,
+                deviceId: deviceIpAddress,
                 nodes: nodes,
                 links: updatedEdges,
               };
@@ -222,9 +223,9 @@ const DeviceManagentSetupFlow = (props) => {
               }
               setPorts((current) => [...current, node]);
               if (
-                node.data.mappedPorts.from.length > 0 &&
-                node.data.mappedPorts.to.length > 0 &&
-                node.data.mapName.length == 0
+                node?.data?.mappedPorts?.from?.length > 0 &&
+                node?.data?.mappedPorts?.to?.length > 0 &&
+                node?.data?.mapName?.length == 0
               ) {
                 connectingNodeId.current = params.source;
                 setMapData({ name: "", revertion: "true" });
@@ -238,13 +239,13 @@ const DeviceManagentSetupFlow = (props) => {
         [setNodes]
       );
     } else {
-      let sourceNode;
+      let sourceNode = nodes?.find(node => node.id === params.source);
       setNodes(
         (nds) => {
           return nds.map((node) => {
-            if (node.id === params.source) {
-              sourceNode = node;
-            }
+            // if (node.id === params.source) {
+            //   sourceNode = node;
+            // }
             if (node.id === params.target) {
               if (params.targetHandle === "b") {
                 node.data.mappedPorts.from = sourceNode.name;
@@ -296,7 +297,7 @@ const DeviceManagentSetupFlow = (props) => {
                 },
               ];
               let formData = {
-                deviceId: sourceNode.data.deviceId,
+                deviceId: deviceIpAddress,
                 nodes: nodes,
                 links: updatedEdges,
               };
@@ -323,9 +324,9 @@ const DeviceManagentSetupFlow = (props) => {
               }
               setPorts((current) => [...current, node]);
               if (
-                node.data.mappedPorts.from.length > 0 &&
-                node.data.mappedPorts.to.length > 0 &&
-                node.data.mapName.length == 0
+                node?.data?.mappedPorts?.from?.length > 0 &&
+                node?.data?.mappedPorts?.to?.length > 0 &&
+                node?.data?.mapName?.length == 0
               ) {
                 connectingNodeId.current = params.target;
                 setMapData({ name: "", revertion: "true" });
@@ -512,20 +513,20 @@ const DeviceManagentSetupFlow = (props) => {
                   (eds) => eds.id != deletingEdgeId.current.id
                 );
                 let formData1 = {
-                  deviceId: node.data.deviceId,
+                  deviceId: deviceIpAddress,
                   nodes: nodes,
                   links: updatedEdges,
                 };
                 dispatch(setInterfaceConfigData(formData1));
                 setTimeout(() => {
-                  dispatch(getInterfaceConfigData(node.data.deviceId));
+                  dispatch(getInterfaceConfigData(deviceIpAddress));
                 }, 3000);
               }
             });
           });
         } else {
           setNodes((nds) => {
-            return nds.find((node) => {
+            return nds?.find((node) => {
               if (node.id === deletingEdgeId.current.source) {
                 deletingEdgeId.current.sourceHandle === "b"
                   ? (node.data.mappedPorts.to = "")
@@ -576,13 +577,13 @@ const DeviceManagentSetupFlow = (props) => {
                   (eds) => eds.id != deletingEdgeId.current.id
                 );
                 let formData1 = {
-                  deviceId: node.data.deviceId,
+                  deviceId: deviceIpAddress,
                   nodes: nodes,
                   links: updatedEdges,
                 };
                 dispatch(setInterfaceConfigData(formData1));
                 setTimeout(() => {
-                  dispatch(getInterfaceConfigData(node.data.deviceId));
+                  dispatch(getInterfaceConfigData(deviceIpAddress));
                 }, 3000);
               }
             });
@@ -613,14 +614,14 @@ const DeviceManagentSetupFlow = (props) => {
           deletingMapNodeId.current.data.mapName;
         dispatch(deleteXConnectConfigData(deleteMapFormData));
         let formData1 = {
-          deviceId: deletingMapNodeId.current.data.deviceId,
+          deviceId: deviceIpAddress,
           nodes: updatedNodes,
           links: updatedEdges,
         };
         dispatch(setInterfaceConfigData(formData1));
         setTimeout(() => {
           dispatch(
-            getInterfaceConfigData(deletingMapNodeId.current.data.deviceId)
+            getInterfaceConfigData(deviceIpAddress)
           );
         }, 3000);
         setContext(false);
@@ -808,7 +809,7 @@ const DeviceManagentSetupFlow = (props) => {
           dispatch(setXConnectConfigData(formData));
           node.data.isDeleted = false;
           let formData1 = {
-            deviceId: node.data.deviceId,
+            deviceId: deviceIpAddress,
             nodes: nodes,
             links: edges,
           };
@@ -925,13 +926,13 @@ const DeviceManagentSetupFlow = (props) => {
                   }
                 });
                 let formData = {
-                  deviceId: n.data.deviceId,
+                  deviceId: deviceIpAddress,
                   nodes: nodes,
                   links: updatedEdges,
                 };
                 dispatch(setInterfaceConfigData(formData));
                 setTimeout(() => {
-                  dispatch(getInterfaceConfigData(n.data.deviceId));
+                  dispatch(getInterfaceConfigData(deviceIpAddress));
                 }, 2000);
               } else if (
                 n.data.mapName.length > 0 &&
@@ -969,13 +970,13 @@ const DeviceManagentSetupFlow = (props) => {
                   }
                 });
                 let formData = {
-                  deviceId: n.data.deviceId,
+                  deviceId: deviceIpAddress,
                   nodes: nodes,
                   links: updatedEdges,
                 };
                 dispatch(setInterfaceConfigData(formData));
                 setTimeout(() => {
-                  dispatch(getInterfaceConfigData(n.data.deviceId));
+                  dispatch(getInterfaceConfigData(deviceIpAddress));
                 }, 2000);
               }
             }
@@ -1053,13 +1054,13 @@ const DeviceManagentSetupFlow = (props) => {
                   }
                 });
                 let formData = {
-                  deviceId: n.data.deviceId,
+                  deviceId: deviceIpAddress,
                   nodes: nodes,
                   links: updatedEdges,
                 };
                 dispatch(setInterfaceConfigData(formData));
                 setTimeout(() => {
-                  dispatch(getInterfaceConfigData(n.data.deviceId));
+                  dispatch(getInterfaceConfigData(deviceIpAddress));
                 }, 2000);
               } else if (
                 n.data.mapName.length > 0 &&
@@ -1098,13 +1099,13 @@ const DeviceManagentSetupFlow = (props) => {
                   }
                 });
                 let formData = {
-                  deviceId: n.data.deviceId,
+                  deviceId: deviceIpAddress,
                   nodes: nodes,
                   links: updatedEdges,
                 };
                 dispatch(setInterfaceConfigData(formData));
                 setTimeout(() => {
-                  dispatch(getInterfaceConfigData(n.data.deviceId));
+                  dispatch(getInterfaceConfigData(deviceIpAddress));
                 }, 2000);
               }
             }
@@ -1118,15 +1119,6 @@ const DeviceManagentSetupFlow = (props) => {
 
   const [initNodes, setInitNodes] = useState([]);
   const [initEdges, setInitEdges] = useState([]);
-  // const initEdges = [];
-
-  const chosenDeviceInfo = (deviceInfo) => {
-    setDeviceId(deviceIpAddress);
-    setNodes(initNodes);
-    setShowDeviceSelection(false);
-    setDeviceInfo(deviceInfo);
-    dispatch(getInterfaceConfigData(deviceIpAddress));
-  };
 
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
@@ -1164,13 +1156,13 @@ const DeviceManagentSetupFlow = (props) => {
           return ![edge.source, edge.target].includes(sourceNode?.id);
         });
         let formData = {
-          deviceId: sourceNode?.data?.deviceId,
+          deviceId: deviceIpAddress,
           nodes: nodes,
           links: updatedEdges,
         };
         dispatch(setInterfaceConfigData(formData));
         setTimeout(() => {
-          dispatch(getInterfaceConfigData(sourceNode?.data?.deviceId));
+          dispatch(getInterfaceConfigData(deviceIpAddress));
         }, 2000);
       }
     }
@@ -1182,7 +1174,6 @@ const DeviceManagentSetupFlow = (props) => {
       Object.prototype.hasOwnProperty.call(interfaceCoOrdinateDataSet, key) &&
       interfaceCoOrdinateDataSet.statusCode === 400
     ) {
-      // dispatch(getInterfaceData(deviceIpAddress));
       setNodes([]);
       setEdges([]);
     } else {
@@ -1224,6 +1215,7 @@ const DeviceManagentSetupFlow = (props) => {
   const onPaneScroll = (event) => {
   };
 
+  const applyNodeChanges = (changes, nodes) => console.log(changes, nodes);
   return (
     <Fragment>
       <Row>
