@@ -688,7 +688,6 @@ public class DeviceServiceImpl implements DeviceService {
         List<DeviceProcessEntity> deviceProcessEntityIterable;
         List<OpticalTransponderResDTO> transponderResponseDTOList = new ArrayList<>();
 
-
         Instant instant = Instant.now();
         if (deviceIfRequestDTO.getFilterBy() != null) {
             deviceProcessEntityIterable = (List<DeviceProcessEntity>) deviceProcessInfoRepository.findByDeviceIdAndTimestampBetween(deviceIfRequestDTO.getDeviceId(), instant, instant.minus(deviceIfRequestDTO.getFilterBy(), ChronoUnit.HOURS));
