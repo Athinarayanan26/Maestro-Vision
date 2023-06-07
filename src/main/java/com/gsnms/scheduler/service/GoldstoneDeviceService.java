@@ -283,7 +283,7 @@ public class GoldstoneDeviceService {
             JSONObject memoryObj = processInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("system").getJSONObject("memory");
             JSONObject cpuObj = processInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("system").getJSONObject("cpus");
             JSONArray componentArray = sysInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
-            double used = (100.0 - Float.valueOf(cpuObj.getJSONObject("state").get("idle").toString()));
+            double used = (100.0 - Float.parseFloat(cpuObj.getJSONObject("state").get("idle").toString()));
             MemoryResponseDTO memoryResponseDTO = new MemoryResponseDTO(memoryObj.getJSONObject("state").get("total").toString(), memoryObj.getJSONObject("state").get("used").toString());
             CPUResponseDTO cpuResponseDTO = new CPUResponseDTO(cpuObj.getJSONObject("state").get("total").toString(), cpuObj.getJSONObject("state").get("idle").toString(), String.valueOf(used), cpuObj.getJSONObject("state").get("uptime").toString());
 
