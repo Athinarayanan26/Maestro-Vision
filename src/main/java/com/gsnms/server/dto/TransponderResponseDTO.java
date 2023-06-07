@@ -14,4 +14,10 @@ public class TransponderResponseDTO {
     private String currentPreFecBer;
 
     private String currentSnr;
+
+    private String outputPower;
+
+    private String temp;
+
+    private String power;
 }
