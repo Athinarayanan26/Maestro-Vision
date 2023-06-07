@@ -1,0 +1,2050 @@
+swagger: '2.0'
+info:
+  description: Spring Boot Blog REST API Documentation
+  version: '1'
+  title: Spring Boot Blog REST APIs
+  termsOfService: Terms of service
+  license:
+    name: License of API
+host: localhost:8081
+basePath: /
+tags:
+  - name: auth-controller
+    description: Auth Controller
+  - name: basic-error-controller
+    description: Basic Error Controller
+  - name: device-controller
+    description: Device Controller
+  - name: map-controller
+    description: Map Controller
+  - name: packet-broker-controller
+    description: Packet Broker Controller
+  - name: user-controller
+    description: User Controller
+  - name: x-connect-controller
+    description: X Connect Controller
+paths:
+  /api/auth/refreshtoken:
+    post:
+      tags:
+        - auth-controller
+      summary: refreshtoken
+      operationId: refreshtokenUsingPOST
+      consumes:
+        - application/json
+      produces:
+        - '*/*'
+      parameters:
+        - in: body
+          name: request
+          description: request
+          required: true
+          schema:
+            $ref: '#/definitions/TokenRefreshRequest'
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: object
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+  /api/auth/signin:
+    post:
+      tags:
+        - auth-controller
+      summary: authenticateUser
+      operationId: authenticateUserUsingPOST
+      consumes:
+        - application/json
+      produces:
+        - '*/*'
+      parameters:
+        - in: body
+          name: loginRequest
+          description: loginRequest
+          required: true
+          schema:
+            $ref: '#/definitions/LoginRequest'
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: object
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+  /api/auth/signout:
+    post:
+      tags:
+        - auth-controller
+      summary: logoutUser
+      operationId: logoutUserUsingPOST
+      consumes:
+        - application/json
+      produces:
+        - '*/*'
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: object
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+  /api/auth/signup:
+    post:
+      tags:
+        - auth-controller
+      summary: registerUser
+      operationId: registerUserUsingPOST
+      consumes:
+        - application/json
+      produces:
+        - '*/*'
+      parameters:
+        - in: body
+          name: signUpRequest
+          description: signUpRequest
+          required: true
+          schema:
+            $ref: '#/definitions/SignupRequest'
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: object
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+  /device:
+    get:
+      tags:
+        - device-controller
+      summary: listDevices
+      operationId: listDevicesUsingGET
+      produces:
+        - '*/*'
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: array
+            items:
+              $ref: '#/definitions/DeviceListResponseDTO'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+    post:
+      tags:
+        - device-controller
+      summary: addDevices
+      operationId: addDevicesUsingPOST
+      consumes:
+        - application/json
+      produces:
+        - '*/*'
+      parameters:
+        - in: body
+          name: deviceDTO
+          description: deviceDTO
+          required: true
+          schema:
+            $ref: '#/definitions/DeviceDTO'
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/BaseResponseDTO'
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+    put:
+      tags:
+        - device-controller
+      summary: updateDevice
+      operationId: updateDeviceUsingPUT
+      consumes:
+        - application/json
+      produces:
+        - '*/*'
+      parameters:
+        - in: body
+          name: deviceDTO
+          description: deviceDTO
+          required: true
+          schema:
+            $ref: '#/definitions/DeviceDTO'
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/BaseResponseDTO'
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+    delete:
+      tags:
+        - device-controller
+      summary: deleteDeviceByDeviceId
+      operationId: deleteDeviceByDeviceIdUsingDELETE
+      produces:
+        - '*/*'
+      parameters:
+        - in: body
+          name: deviceListRequestDTO
+          description: deviceListRequestDTO
+          required: true
+          schema:
+            $ref: '#/definitions/DeviceListRequestDTO'
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/BaseResponseDTO'
+        '204':
+          description: No Content
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+      
+        
+            
+  /device/alarms:
+    get:
+      tags:
+        - device-controller
+      summary: getAlarms
+      operationId: getAlarmsUsingGET
+      produces:
+        - '*/*'
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: array
+            items:
+              $ref: '#/definitions/AlarmResponseDTO'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+  /device/custom/graph:
+    post:
+      tags:
+        - device-controller
+      summary: updateCustomGraphList
+      operationId: updateCustomGraphListUsingPOST
+      consumes:
+        - application/json
+      produces:
+        - '*/*'
+      parameters:
+        - in: body
+          name: deviceInterfaceDTO
+          description: deviceInterfaceDTO
+          required: true
+          schema:
+            $ref: '#/definitions/DeviceInterfaceDTO'
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/BaseResponseDTO'
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+  /device/custom/graph/list:
+    post:
+      tags:
+        - device-controller
+      summary: getCustomGraphList
+      operationId: getCustomGraphListUsingPOST
+      consumes:
+        - application/json
+      produces:
+        - '*/*'
+      parameters:
+        - in: body
+          name: deviceInterfaceDTO
+          description: deviceInterfaceDTO
+          required: true
+          schema:
+            $ref: '#/definitions/DeviceInterfaceDTO'
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: object
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+  /device/dashboard:
+    get:
+      tags:
+        - device-controller
+      summary: getDashboardInfo
+      operationId: getDashboardInfoUsingGET
+      produces:
+        - '*/*'
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/DashboardResponseDTO'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+  /device/id:
+    post:
+      tags:
+        - device-controller
+      summary: getInterfacesByDeviceId
+      operationId: getInterfacesByDeviceIdUsingPOST
+      consumes:
+        - application/json
+      produces:
+        - '*/*'
+      parameters:
+        - in: body
+          name: interfaceListRequestDTO
+          description: interfaceListRequestDTO
+          required: true
+          schema:
+            $ref: '#/definitions/InterfaceListRequestDTO'
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: object
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+  /device/interface/statistics:
+    post:
+      tags:
+        - device-controller
+      summary: getInterfaceStatistics
+      operationId: getInterfaceStatisticsUsingPOST
+      consumes:
+        - application/json
+      produces:
+        - '*/*'
+      parameters:
+        - in: body
+          name: deviceInterfaceDTO
+          description: deviceInterfaceDTO
+          required: true
+          schema:
+            $ref: '#/definitions/DeviceInterfaceDTO'
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/StatisticsDTO'
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+  /device/interfaces:
+    post:
+      tags:
+        - device-controller
+      summary: getInterfaceByDeviceId
+      operationId: getInterfaceByDeviceIdUsingPOST
+      consumes:
+        - application/json
+      produces:
+        - '*/*'
+      parameters:
+        - in: body
+          name: interfaceListRequestDTO
+          description: interfaceListRequestDTO
+          required: true
+          schema:
+            $ref: '#/definitions/InterfaceListRequestDTO'
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: object
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+  /device/interfaces/update:
+    post:
+      tags:
+        - device-controller
+      summary: setInterfaceByDevice
+      operationId: setInterfaceByDeviceUsingPOST
+      consumes:
+        - application/json
+      produces:
+        - '*/*'
+      parameters:
+        - in: body
+          name: deviceIfRequestDTO
+          description: deviceIfRequestDTO
+          required: true
+          schema:
+            $ref: '#/definitions/DeviceIfRequestDTO'
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: object
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+  /device/links:
+    get:
+      tags:
+        - device-controller
+      summary: getInterfaceEdges
+      operationId: getInterfaceEdgesUsingGET
+      produces:
+        - '*/*'
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: array
+            items:
+              $ref: '#/definitions/InterfaceEdgesResponseDTO'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+  /device/netconf:
+    post:
+      tags:
+        - device-controller
+      summary: performNetconf
+      operationId: performNetconfUsingPOST
+      consumes:
+        - application/json
+      produces:
+        - '*/*'
+      parameters:
+        - in: body
+          name: netConfRequestDTO
+          description: netConfRequestDTO
+          required: true
+          schema:
+            $ref: '#/definitions/NetConfRequestDTO'
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: object
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+  /device/nodes:
+    get:
+      tags:
+        - device-controller
+      summary: getInterfaces
+      operationId: getInterfacesUsingGET
+      produces:
+        - '*/*'
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: array
+            items:
+              $ref: '#/definitions/InterfaceResponseDTO'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+  /device/optical-monitoring/info:
+    post:
+      tags:
+        - device-controller
+      summary: getOpticalMonitoringInfo
+      operationId: getOpticalMonitoringInfoUsingPOST
+      consumes:
+        - application/json
+      produces:
+        - '*/*'
+      parameters:
+        - in: body
+          name: deviceIfRequestDTO
+          description: deviceIfRequestDTO
+          required: true
+          schema:
+            $ref: '#/definitions/DeviceIfRequestDTO'
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/OpticalMonitoringResponseDTO'
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+  /device/process/info:
+    post:
+      tags:
+        - device-controller
+      summary: getSystemProcessInfo
+      operationId: getSystemProcessInfoUsingPOST
+      consumes:
+        - application/json
+      produces:
+        - '*/*'
+      parameters:
+        - in: body
+          name: deviceIfRequestDTO
+          description: deviceIfRequestDTO
+          required: true
+          schema:
+            $ref: '#/definitions/DeviceIfRequestDTO'
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: array
+            items:
+              $ref: '#/definitions/SystemProcessInfoResponseDTO'
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+  /device/refresh:
+    get:
+      tags:
+        - device-controller
+      summary: refreshDevice
+      operationId: refreshDeviceUsingGET
+      produces:
+        - '*/*'
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: object
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+  /device/system/info:
+    post:
+      tags:
+        - device-controller
+      summary: getSystemInfo
+      operationId: getSystemInfoUsingPOST
+      consumes:
+        - application/json
+      produces:
+        - '*/*'
+      parameters:
+        - in: body
+          name: deviceIfRequestDTO
+          description: deviceIfRequestDTO
+          required: true
+          schema:
+            $ref: '#/definitions/DeviceIfRequestDTO'
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: object
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+  /error:
+    get:
+      tags:
+        - basic-error-controller
+      summary: errorHtml
+      operationId: errorHtmlUsingGET
+      produces:
+        - text/html
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/ModelAndView'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+    head:
+      tags:
+        - basic-error-controller
+      summary: errorHtml
+      operationId: errorHtmlUsingHEAD
+      consumes:
+        - application/json
+      produces:
+        - text/html
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/ModelAndView'
+        '204':
+          description: No Content
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+      
+        
+            
+    post:
+      tags:
+        - basic-error-controller
+      summary: errorHtml
+      operationId: errorHtmlUsingPOST
+      consumes:
+        - application/json
+      produces:
+        - text/html
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/ModelAndView'
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+    put:
+      tags:
+        - basic-error-controller
+      summary: errorHtml
+      operationId: errorHtmlUsingPUT
+      consumes:
+        - application/json
+      produces:
+        - text/html
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/ModelAndView'
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+    delete:
+      tags:
+        - basic-error-controller
+      summary: errorHtml
+      operationId: errorHtmlUsingDELETE
+      produces:
+        - text/html
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/ModelAndView'
+        '204':
+          description: No Content
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+      
+        
+            
+    options:
+      tags:
+        - basic-error-controller
+      summary: errorHtml
+      operationId: errorHtmlUsingOPTIONS
+      consumes:
+        - application/json
+      produces:
+        - text/html
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/ModelAndView'
+        '204':
+          description: No Content
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+      
+        
+            
+    patch:
+      tags:
+        - basic-error-controller
+      summary: errorHtml
+      operationId: errorHtmlUsingPATCH
+      consumes:
+        - application/json
+      produces:
+        - text/html
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/ModelAndView'
+        '204':
+          description: No Content
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+      
+        
+            
+  /map:
+    get:
+      tags:
+        - map-controller
+      summary: getMapData
+      operationId: getMapDataUsingGET
+      produces:
+        - '*/*'
+      responses:
+        '200':
+          description: OK
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+    post:
+      tags:
+        - map-controller
+      summary: saveMapData
+      operationId: saveMapDataUsingPOST
+      consumes:
+        - application/json
+      produces:
+        - '*/*'
+      parameters:
+        - in: body
+          name: requestDTO
+          description: requestDTO
+          required: true
+          schema:
+            $ref: '#/definitions/MapRequestDTO'
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: string
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+  /operation/coordinates:
+    post:
+      tags:
+        - x-connect-controller
+      summary: setCoordinates
+      operationId: setCoordinatesUsingPOST_1
+      consumes:
+        - application/json
+      produces:
+        - '*/*'
+      parameters:
+        - in: body
+          name: operationRequestDTO
+          description: operationRequestDTO
+          required: true
+          schema:
+            $ref: '#/definitions/OperationRequestDTO'
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/BaseResponseDTO'
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+  /operation/coordinates/deviceId:
+    post:
+      tags:
+        - x-connect-controller
+      summary: getCoordinates
+      operationId: getCoordinatesUsingPOST_1
+      consumes:
+        - application/json
+      produces:
+        - '*/*'
+      parameters:
+        - in: body
+          name: operationRequestDTO
+          description: operationRequestDTO
+          required: true
+          schema:
+            $ref: '#/definitions/OperationRequestDTO'
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: object
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+  /operation/xconnect:
+    post:
+      tags:
+        - x-connect-controller
+      summary: setConnection
+      operationId: setConnectionUsingPOST
+      consumes:
+        - application/json
+      produces:
+        - '*/*'
+      parameters:
+        - in: body
+          name: operationRequestDTO
+          description: operationRequestDTO
+          required: true
+          schema:
+            $ref: '#/definitions/OperationRequestDTO'
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/BaseResponseDTO'
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+    delete:
+      tags:
+        - x-connect-controller
+      summary: deleteConnection
+      operationId: deleteConnectionUsingDELETE
+      produces:
+        - '*/*'
+      parameters:
+        - in: body
+          name: operationRequestDTO
+          description: operationRequestDTO
+          required: true
+          schema:
+            $ref: '#/definitions/OperationRequestDTO'
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/BaseResponseDTO'
+        '204':
+          description: No Content
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+      
+        
+            
+  /operation/xconnect/deviceId:
+    post:
+      tags:
+        - x-connect-controller
+      summary: getConnection
+      operationId: getConnectionUsingPOST
+      consumes:
+        - application/json
+      produces:
+        - '*/*'
+      parameters:
+        - in: body
+          name: operationRequestDTO
+          description: operationRequestDTO
+          required: true
+          schema:
+            $ref: '#/definitions/OperationRequestDTO'
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: array
+            items:
+              $ref: '#/definitions/XconnectResponseDTO'
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+  /packet-broker/coordinates:
+    post:
+      tags:
+        - packet-broker-controller
+      summary: setCoordinates
+      operationId: setCoordinatesUsingPOST
+      consumes:
+        - application/json
+      produces:
+        - '*/*'
+      parameters:
+        - in: body
+          name: operationRequestDTO
+          description: operationRequestDTO
+          required: true
+          schema:
+            $ref: '#/definitions/OperationRequestDTO'
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/BaseResponseDTO'
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+  /packet-broker/coordinates/deviceId:
+    post:
+      tags:
+        - packet-broker-controller
+      summary: getCoordinates
+      operationId: getCoordinatesUsingPOST
+      consumes:
+        - application/json
+      produces:
+        - '*/*'
+      parameters:
+        - in: body
+          name: operationRequestDTO
+          description: operationRequestDTO
+          required: true
+          schema:
+            $ref: '#/definitions/OperationRequestDTO'
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: object
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+  /user:
+    get:
+      tags:
+        - user-controller
+      summary: getUsers
+      operationId: getUsersUsingGET
+      produces:
+        - '*/*'
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: array
+            items:
+              $ref: '#/definitions/UserResponseDTO'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+    put:
+      tags:
+        - user-controller
+      summary: updateUser
+      operationId: updateUserUsingPUT
+      consumes:
+        - application/json
+      produces:
+        - '*/*'
+      parameters:
+        - in: body
+          name: userRequestDTO
+          description: userRequestDTO
+          required: true
+          schema:
+            $ref: '#/definitions/UserRequestDTO'
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: object
+        '201':
+          description: Created
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+  /user/{userId}:
+    get:
+      tags:
+        - user-controller
+      summary: getUserById
+      operationId: getUserByIdUsingGET
+      produces:
+        - '*/*'
+      parameters:
+        - name: userId
+          in: path
+          description: userId
+          required: true
+          type: string
+      responses:
+        '200':
+          description: OK
+          schema:
+            type: object
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      
+        
+            
+    delete:
+      tags:
+        - user-controller
+      summary: deleteUserById
+      operationId: deleteUserByIdUsingDELETE
+      produces:
+        - '*/*'
+      parameters:
+        - name: userId
+          in: path
+          description: userId
+          required: true
+          type: string
+      responses:
+        '200':
+          description: OK
+          schema:
+            $ref: '#/definitions/BaseResponseDTO'
+        '204':
+          description: No Content
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+      
+        
+            
+securityDefinitions:
+  JWT:
+    type: apiKey
+    name: Authorization
+    in: header
+definitions:
+  AlarmResponseDTO:
+    type: object
+    properties:
+      alarmType:
+        type: string
+      createdDate:
+        type: string
+        format: date-time
+      description:
+        type: string
+      deviceId:
+        type: string
+    title: AlarmResponseDTO
+  BaseResponseDTO:
+    type: object
+    properties:
+      message:
+        type: string
+      statusCode:
+        type: integer
+        format: int32
+    title: BaseResponseDTO
+  CPUResponseDTO:
+    type: object
+    properties:
+      idle:
+        type: string
+      total:
+        type: string
+      uptime:
+        type: string
+      used:
+        type: string
+    title: CPUResponseDTO
+  CounterDTO:
+    type: object
+    properties:
+      packetIn:
+        type: integer
+        format: int64
+      packetInDiscard:
+        type: integer
+        format: int64
+      packetInError:
+        type: integer
+        format: int64
+      packetOut:
+        type: integer
+        format: int64
+      packetOutDiscard:
+        type: integer
+        format: int64
+      packetOutError:
+        type: integer
+        format: int64
+    title: CounterDTO
+  DashboardResponseDTO:
+    type: object
+    properties:
+      cpuUtilization:
+        type: object
+        additionalProperties:
+          type: number
+          format: double
+      deviceCount:
+        type: integer
+        format: int32
+      deviceStatus:
+        $ref: '#/definitions/DeviceStatusDTO'
+      hardwareDistribution:
+        type: object
+        additionalProperties:
+          type: integer
+          format: int64
+      memoryUtilization:
+        type: object
+        additionalProperties:
+          type: integer
+          format: int32
+      osDistribution:
+        type: object
+        additionalProperties:
+          type: integer
+          format: int64
+      pingDelay:
+        type: object
+        additionalProperties:
+          type: integer
+          format: int32
+      transponderCount:
+        type: integer
+        format: int32
+      transponderSnr:
+        type: object
+        additionalProperties:
+          type: number
+          format: double
+      transponderStatus:
+        type: object
+        additionalProperties:
+          type: integer
+          format: int64
+      uptime:
+        $ref: '#/definitions/DashboardUptimeDTO'
+    title: DashboardResponseDTO
+  DashboardUptimeDTO:
+    type: object
+    properties:
+      days:
+        type: object
+        additionalProperties:
+          type: string
+      lessThanDay:
+        type: object
+        additionalProperties:
+          type: string
+      months:
+        type: object
+        additionalProperties:
+          type: string
+      weeks:
+        type: object
+        additionalProperties:
+          type: string
+    title: DashboardUptimeDTO
+  DeviceDTO:
+    type: object
+    properties:
+      endIp:
+        type: string
+      id:
+        type: string
+      ipAddress:
+        type: string
+      password:
+        type: string
+      startIp:
+        type: string
+      username:
+        type: string
+    title: DeviceDTO
+  DeviceIfRequestDTO:
+    type: object
+    properties:
+      adminStatus:
+        type: boolean
+      alias:
+        type: string
+      autoNegotiate:
+        type: boolean
+      berPeriod:
+        type: string
+      ch1Frequency:
+        type: string
+      description:
+        type: string
+      deviceId:
+        type: string
+      fec:
+        type: string
+      fecType:
+        type: string
+      filterBy:
+        type: integer
+        format: int32
+      hostIfRequestList:
+        type: array
+        items:
+          $ref: '#/definitions/HostIfRequestDTO'
+      interfaceType:
+        type: string
+      ipv4Address:
+        type: array
+        items:
+          type: string
+      ipv6Address:
+        type: array
+        items:
+          type: string
+      isInterface:
+        type: boolean
+      isPIU:
+        type: boolean
+      loopback:
+        type: string
+      modulationFormat:
+        type: string
+      mtu:
+        type: string
+      name:
+        type: string
+      netifyLoopbackType:
+        type: string
+      osVersion:
+        type: string
+      outputPower:
+        type: string
+      prbsType:
+        type: string
+      pulseShaping:
+        type: boolean
+      signalRate:
+        type: string
+      speed:
+        type: string
+      txDisable:
+        type: boolean
+      txLaserFrequency:
+        type: string
+    title: DeviceIfRequestDTO
+  DeviceInterfaceDTO:
+    type: object
+    properties:
+      customGraphList:
+        type: array
+        uniqueItems: true
+        items:
+          type: string
+      deviceId:
+        type: string
+    title: DeviceInterfaceDTO
+  DeviceListRequestDTO:
+    type: object
+    properties:
+      deviceId:
+        type: array
+        items:
+          type: string
+    title: DeviceListRequestDTO
+  DeviceListResponseDTO:
+    type: object
+    properties:
+      arangoId:
+        type: string
+      cpuInfo:
+        $ref: '#/definitions/CPUResponseDTO'
+      deviceId:
+        type: string
+      id:
+        type: string
+      memoryInfo:
+        $ref: '#/definitions/MemoryResponseDTO'
+      osVersion:
+        type: string
+      pingDelay:
+        type: string
+      previousOsVersion:
+        type: string
+      status:
+        type: string
+      systemInfo:
+        $ref: '#/definitions/SystemInfoDTO'
+      username:
+        type: string
+    title: DeviceListResponseDTO
+  DeviceStatusDTO:
+    type: object
+    properties:
+      notReachableCount:
+        type: integer
+        format: int32
+      notReachableDevices:
+        type: array
+        items:
+          type: string
+      reachableCount:
+        type: integer
+        format: int32
+      reachableDevices:
+        type: array
+        items:
+          type: string
+    title: DeviceStatusDTO
+  HostIfRequestDTO:
+    type: object
+    properties:
+      fecType:
+        type: string
+      loopbackType:
+        type: string
+      signalRate:
+        type: string
+    title: HostIfRequestDTO
+  InterfaceEdgesResponseDTO:
+    type: object
+    properties:
+      _from:
+        type: string
+      _to:
+        type: string
+      arrows:
+        type: string
+      from:
+        type: string
+      fromLinkName:
+        type: string
+      id:
+        type: string
+      smooth:
+        $ref: '#/definitions/SmoothDTO'
+      title:
+        type: string
+      to:
+        type: string
+      toLinkName:
+        type: string
+    title: InterfaceEdgesResponseDTO
+  InterfaceListRequestDTO:
+    type: object
+    properties:
+      deviceId:
+        type: string
+      interfaceName:
+        type: string
+    title: InterfaceListRequestDTO
+  InterfaceResponseDTO:
+    type: object
+    properties:
+      _id:
+        type: string
+      _key:
+        type: string
+      id:
+        type: string
+      image:
+        type: string
+      imagePadding:
+        type: string
+      label:
+        type: string
+      shape:
+        type: string
+      size:
+        type: integer
+        format: int32
+      title:
+        type: string
+      vendorName:
+        type: string
+    title: InterfaceResponseDTO
+  InterfaceStatisticsDTO:
+    type: object
+    properties:
+      counter:
+        $ref: '#/definitions/CounterDTO'
+      interfaceName:
+        type: string
+    title: InterfaceStatisticsDTO
+  Iterable«MapEntity»:
+    type: object
+    title: Iterable«MapEntity»
+  LoginRequest:
+    type: object
+    properties:
+      password:
+        type: string
+      username:
+        type: string
+    title: LoginRequest
+  MapEntity:
+    type: object
+    properties:
+      arangoId:
+        type: string
+      deviceId:
+        type: string
+      id:
+        type: string
+      mapData:
+        type: object
+    title: MapEntity
+  MapRequestDTO:
+    type: object
+    properties:
+      deviceId:
+        type: string
+      mapData:
+        type: string
+    title: MapRequestDTO
+  MemoryResponseDTO:
+    type: object
+    properties:
+      total:
+        type: string
+      used:
+        type: string
+    title: MemoryResponseDTO
+  ModelAndView:
+    type: object
+    properties:
+      empty:
+        type: boolean
+      model:
+        type: object
+      modelMap:
+        type: object
+        additionalProperties:
+          type: object
+      reference:
+        type: boolean
+      status:
+        type: string
+        enum:
+          - ACCEPTED
+          - ALREADY_REPORTED
+          - BAD_GATEWAY
+          - BAD_REQUEST
+          - BANDWIDTH_LIMIT_EXCEEDED
+          - CHECKPOINT
+          - CONFLICT
+          - CONTINUE
+          - CREATED
+          - DESTINATION_LOCKED
+          - EXPECTATION_FAILED
+          - FAILED_DEPENDENCY
+          - FORBIDDEN
+          - FOUND
+          - GATEWAY_TIMEOUT
+          - GONE
+          - HTTP_VERSION_NOT_SUPPORTED
+          - IM_USED
+          - INSUFFICIENT_SPACE_ON_RESOURCE
+          - INSUFFICIENT_STORAGE
+          - INTERNAL_SERVER_ERROR
+          - I_AM_A_TEAPOT
+          - LENGTH_REQUIRED
+          - LOCKED
+          - LOOP_DETECTED
+          - METHOD_FAILURE
+          - METHOD_NOT_ALLOWED
+          - MOVED_PERMANENTLY
+          - MOVED_TEMPORARILY
+          - MULTIPLE_CHOICES
+          - MULTI_STATUS
+          - NETWORK_AUTHENTICATION_REQUIRED
+          - NON_AUTHORITATIVE_INFORMATION
+          - NOT_ACCEPTABLE
+          - NOT_EXTENDED
+          - NOT_FOUND
+          - NOT_IMPLEMENTED
+          - NOT_MODIFIED
+          - NO_CONTENT
+          - OK
+          - PARTIAL_CONTENT
+          - PAYLOAD_TOO_LARGE
+          - PAYMENT_REQUIRED
+          - PERMANENT_REDIRECT
+          - PRECONDITION_FAILED
+          - PRECONDITION_REQUIRED
+          - PROCESSING
+          - PROXY_AUTHENTICATION_REQUIRED
+          - REQUESTED_RANGE_NOT_SATISFIABLE
+          - REQUEST_ENTITY_TOO_LARGE
+          - REQUEST_HEADER_FIELDS_TOO_LARGE
+          - REQUEST_TIMEOUT
+          - REQUEST_URI_TOO_LONG
+          - RESET_CONTENT
+          - SEE_OTHER
+          - SERVICE_UNAVAILABLE
+          - SWITCHING_PROTOCOLS
+          - TEMPORARY_REDIRECT
+          - TOO_EARLY
+          - TOO_MANY_REQUESTS
+          - UNAUTHORIZED
+          - UNAVAILABLE_FOR_LEGAL_REASONS
+          - UNPROCESSABLE_ENTITY
+          - UNSUPPORTED_MEDIA_TYPE
+          - UPGRADE_REQUIRED
+          - URI_TOO_LONG
+          - USE_PROXY
+          - VARIANT_ALSO_NEGOTIATES
+      view:
+        $ref: '#/definitions/View'
+      viewName:
+        type: string
+    title: ModelAndView
+  NetConfRequestDTO:
+    type: object
+    properties:
+      command:
+        type: string
+      commandText:
+        type: string
+      host:
+        type: string
+      password:
+        type: string
+      user:
+        type: string
+    title: NetConfRequestDTO
+  OperationRequestDTO:
+    type: object
+    properties:
+      backup1:
+        type: string
+      backup2:
+        type: string
+      connectionName:
+        type: string
+      deviceId:
+        type: string
+      isDeleted:
+        type: boolean
+      links:
+        type: object
+      mode:
+        type: boolean
+      nodes:
+        type: object
+      port1:
+        type: string
+      port2:
+        type: string
+    title: OperationRequestDTO
+  OpticalMonitoringResponseDTO:
+    type: object
+    properties:
+      piuList:
+        type: array
+        items:
+          $ref: '#/definitions/PIUResponseDTO'
+      transponderList:
+        type: array
+        items:
+          $ref: '#/definitions/OpticalTransponderResDTO'
+    title: OpticalMonitoringResponseDTO
+  OpticalTransponderResDTO:
+    type: object
+    properties:
+      currentPreFecBer:
+        type: string
+      currentSnr:
+        type: string
+      piuName:
+        type: string
+      timestamp:
+        type: string
+        format: date-time
+    title: OpticalTransponderResDTO
+  PIUResponseDTO:
+    type: object
+    properties:
+      adminStatus:
+        type: boolean
+      berPeriod:
+        type: string
+      ch1Frequency:
+        type: string
+      currentChromaticDispersion:
+        type: string
+      currentDifferentialGroupDelay:
+        type: string
+      currentInputPower:
+        type: string
+      currentOutputPower:
+        type: string
+      currentPreFecBer:
+        type: string
+      currentSnr:
+        type: string
+      currentTxLaserFrequency:
+        type: string
+      differentialEncoding:
+        type: string
+      filmwareVersion:
+        type: string
+      hostIf:
+        type: object
+      index:
+        type: string
+      laserGridSupport:
+        type: array
+        items:
+          type: string
+      libTaiVersion:
+        type: string
+      lineRate:
+        type: string
+      location:
+        type: string
+      loopbackType:
+        type: string
+      maxLaserFrequency:
+        type: string
+      minLaserFrequency:
+        type: string
+      modulationFormat:
+        type: string
+      name:
+        type: string
+      netIfOperStatus:
+        type: string
+      numHostInterfaces:
+        type: string
+      numNetworkInterfaces:
+        type: string
+      operStatus:
+        type: string
+      outputPower:
+        type: string
+      power:
+        type: string
+      prbsType:
+        type: string
+      pulseShaping:
+        type: boolean
+      rxLos:
+        type: string
+      temp:
+        type: string
+      txDisable:
+        type: boolean
+      txFineTuneLaserFrequency:
+        type: string
+      txGridSpacing:
+        type: string
+      txLaserFrequency:
+        type: string
+      unCorrectedBlockCount:
+        type: string
+      vendorName:
+        type: string
+      vendorPartNumber:
+        type: string
+      vendorSerialNumber:
+        type: string
+    title: PIUResponseDTO
+  SignupRequest:
+    type: object
+    properties:
+      email:
+        type: string
+      password:
+        type: string
+      phoneNumber:
+        type: string
+      role:
+        type: array
+        uniqueItems: true
+        items:
+          type: string
+      username:
+        type: string
+    title: SignupRequest
+  SmoothDTO:
+    type: object
+    properties:
+      enabled:
+        type: boolean
+      roundness:
+        type: string
+      type:
+        type: string
+    title: SmoothDTO
+  StatisticsDTO:
+    type: object
+    properties:
+      interfaceStatistics:
+        type: array
+        items:
+          $ref: '#/definitions/InterfaceStatisticsDTO'
+      xconnectStatistics:
+        type: object
+        additionalProperties:
+          $ref: '#/definitions/XConnectStatisticsDTO'
+    title: StatisticsDTO
+  SystemInfoDTO:
+    type: object
+    properties:
+      country-code:
+        type: string
+      diag-version:
+        type: string
+      label-revision:
+        type: string
+      mac:
+        type: string
+      mac-range:
+        type: string
+      manufacture-date:
+        type: string
+      manufacturer:
+        type: string
+      onie-version:
+        type: string
+      platform-name:
+        type: string
+      product-name:
+        type: string
+      serial-number:
+        type: string
+      vendor:
+        type: string
+    title: SystemInfoDTO
+  SystemProcessInfoResponseDTO:
+    type: object
+    properties:
+      cpuInfo:
+        $ref: '#/definitions/CPUResponseDTO'
+      deviceId:
+        type: string
+      fanList:
+        type: object
+      memoryInfo:
+        $ref: '#/definitions/MemoryResponseDTO'
+      thermalSensorList:
+        type: object
+      timestamp:
+        type: string
+        format: date-time
+    title: SystemProcessInfoResponseDTO
+  TokenRefreshRequest:
+    type: object
+    properties:
+      refreshToken:
+        type: string
+    title: TokenRefreshRequest
+  UserRequestDTO:
+    type: object
+    properties:
+      currentPassword:
+        type: string
+      email:
+        type: string
+      newPassword:
+        type: string
+      phoneNumber:
+        type: string
+      role:
+        type: string
+      userId:
+        type: string
+    title: UserRequestDTO
+  UserResponseDTO:
+    type: object
+    properties:
+      createdDate:
+        type: string
+        format: date-time
+      email:
+        type: string
+      phoneNumber:
+        type: string
+      roles:
+        type: string
+      userId:
+        type: string
+      username:
+        type: string
+    title: UserResponseDTO
+  View:
+    type: object
+    properties:
+      contentType:
+        type: string
+    title: View
+  XConnectStatisticsDTO:
+    type: object
+    properties:
+      backup1:
+        type: object
+      backup2:
+        type: object
+      mode:
+        type: boolean
+      port1:
+        type: object
+      port2:
+        type: object
+    title: XConnectStatisticsDTO
+  XconnectResponseDTO:
+    type: object
+    properties:
+      backup1:
+        type: string
+      backup2:
+        type: string
+      connectionName:
+        type: string
+      deviceId:
+        type: string
+      mode:
+        type: boolean
+      port1:
+        type: string
+      port2:
+        type: string
+    title: XconnectResponseDTO
