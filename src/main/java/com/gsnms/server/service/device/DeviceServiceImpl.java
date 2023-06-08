@@ -687,7 +687,7 @@ public class DeviceServiceImpl implements DeviceService {
         List<PIUResponseDTO> piuResponseDTOList = devicesEntity.getPiuResult() != null ? devicesEntity.getPiuResult() : new ArrayList<>();
         List<DeviceProcessEntity> deviceProcessEntityIterable;
         List<OpticalTransponderResDTO> transponderResponseDTOList = new ArrayList<>();
-        List<CustomOidResponseDTO> customOidFieldList = new HashSet<>();
+        List<CustomOidResponseDTO> customOidFieldList = new ArrayList<>();
 
         Instant instant = Instant.now();
         if (deviceIfRequestDTO.getFilterBy() != null) {

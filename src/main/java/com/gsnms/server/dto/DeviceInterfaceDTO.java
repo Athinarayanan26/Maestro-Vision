@@ -2,6 +2,7 @@ package com.gsnms.server.dto;
 
 import lombok.Data;
 
+import java.util.List;
 import java.util.Set;
 
 @Data
@@ -13,5 +14,5 @@ public class DeviceInterfaceDTO {
 
     private Set<String> deletedFieldList;
 
-    private Set<CustomOidResponseDTO> customOidList;
+    private List<CustomOidResponseDTO> customOidList;
 }
