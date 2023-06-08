@@ -12,12 +12,6 @@ const TopologyLogs = (props) => {
 
   useEffect(() => {
     dispatch(getAlarmsData());
-    let interval = setInterval(() => {
-      dispatch(getAlarmsData());
-    }, 5000);
-    return () => {
-      clearInterval(interval);
-    };
   }, []);
 
   const AlarmsLogData = useSelector((state) => {

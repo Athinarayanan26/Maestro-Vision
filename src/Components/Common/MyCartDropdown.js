@@ -22,12 +22,10 @@ const MyCartDropdown = () => {
   const [isCartDropdown, setIsCartDropdown] = useState(false);
 
   useEffect(() => {
-    let interval = setInterval(() => {
-      dispatch(getAlarmsData());
-    }, 5000);
-    return () => {
-      clearInterval(interval);
-    };
+
+    dispatch(getAlarmsData());
+
+
   }, []);
 
   const AlarmsLogData = useSelector((state) => {
