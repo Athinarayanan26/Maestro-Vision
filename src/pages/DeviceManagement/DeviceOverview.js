@@ -164,7 +164,7 @@ const DeviceOverview = (props) => {
                         <td>{sysInfo.countrycode}</td>
                         <td>Diag Version</td>
                         <td>{sysInfo.diagversion}</td>
-                        <td></td>
+                        <td>Software Version</td>
                         <td></td>
                       </tr>
                       <tr>
@@ -172,6 +172,8 @@ const DeviceOverview = (props) => {
                         <td>{sysInfo.vendor}</td>
                         <td>Label Revision</td>
                         <td>{sysInfo.labelrevision}</td>
+                        <td>Up Time</td>
+                        <td></td>
                       </tr>
                     </tbody>
                     ;
@@ -238,11 +240,11 @@ const DeviceOverview = (props) => {
                   ]}
                   label={[
                     "PRESENT (" +
-                      transeiverInfo[0]["PRESENT"].length +
-                      " Ports)",
+                    transeiverInfo[0]["PRESENT"].length +
+                    " Ports)",
                     "UNPLUGGED (" +
-                      transeiverInfo[0]["UNPLUGGED"].length +
-                      " Ports)",
+                    transeiverInfo[0]["UNPLUGGED"].length +
+                    " Ports)",
                   ]}
                   title="PRESENT vs UNPLUGGED"
                 />
