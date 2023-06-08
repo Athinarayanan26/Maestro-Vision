@@ -30,7 +30,7 @@ import Flatpickr from "react-flatpickr";
 
 //redux
 import { useSelector, useDispatch } from "react-redux";
-
+import { isEmpty } from "lodash";
 // Formik validation
 import * as Yup from "yup";
 import { useFormik } from "formik";
@@ -45,7 +45,33 @@ import {
 
 const UserManagement = (props) => {
   const dispatch = useDispatch();
+  const [userId, setUserId] = useState("");
+  const [userName, setUserName] = useState("");
+  const [role, setRole] = useState("");
 
+  const { user, success, error } = useSelector(state => ({
+    user: state.Profile.user,
+    success: state.Profile.success,
+    error: state.Profile.error
+  }));
+
+  useEffect(() => {
+    if (sessionStorage.getItem("authUser")) {
+      const obj = JSON.parse(sessionStorage.getItem("authUser"));
+
+      if (!isEmpty(user)) {
+        obj.data.username = user.username;
+        sessionStorage.removeItem("authUser");
+        sessionStorage.setItem("authUser", JSON.stringify(obj));
+      }
+      setUserId(obj.id);
+      setUserName(obj.username);
+      setRole(obj.roles);
+
+    }
+  }, [user]);
+  const isAdmin = role.includes("ROLE_ADMIN");
+  console.log(role)
   const [usersDataListSearch, setUsersDataListSearch] = useState([]);
   const [userDataList, setUserDataList] = useState([]);
   const [modal_list, setmodal_list] = useState(false);
@@ -68,7 +94,7 @@ const UserManagement = (props) => {
   const tog_update = () => {
     setmodal_update(!modal_update);
   };
-  useEffect(() => {}, [dispatch]);
+  useEffect(() => { }, [dispatch]);
 
   const userEdit = async (userId) => {
     await dispatch(getUserDataById(parseInt(userId)));
@@ -182,7 +208,6 @@ const UserManagement = (props) => {
       phoneNumber: "",
     },
     onSubmit: (values) => {
-      console.log(values);
       setmodal_update(!modal_update);
       dispatch(getUserDataById(values));
     },
@@ -197,12 +222,10 @@ const UserManagement = (props) => {
     phoneNumber: editUserData !== undefined ? editUserData.phoneNumber : "",
   });
 
-  //console.log(editUserData)
   useEffect(() => {
     dispatch(updateUserDataById());
   }, [dispatch]);
 
-  //console.log(usersDataList)
   useEffect(() => {
     dispatch(getUserData());
   }, [dispatch]);
@@ -303,29 +326,11 @@ const UserManagement = (props) => {
                   User
                 </UncontrolledTooltip>
               </h4>
-              {/* <p className="text mb-0 fs-16">
-                18 <i className="ri-arrow-up-line fs-20 text-success"></i>, 7
-                <i className="ri-arrow-down-line fs-20 text-danger"></i>
-              </p> */}
+
             </div>
             <div className="mt-3 mt-lg-0">
               <form action="#">
                 <Row className="g-3 mb-0 align-items-center">
-                  {/* <div className="col-sm-auto">
-                    <div className="input-group">
-                      <Flatpickr
-                        className="form-control border-0 dash-filter-picker shadow"
-                        options={{
-                          mode: "range",
-                          dateFormat: "d M, Y",
-                          defaultDate: ["01 Jan 2022", "31 Jan 2022"],
-                        }}
-                      />
-                      <div className="input-group-text bg-primary border-primary text-white">
-                        <i className="ri-calendar-2-line"></i>
-                      </div>
-                    </div>
-                  </div> */}
                   <div className="col-auto"></div>
 
                   <div className="col-auto">
@@ -350,22 +355,23 @@ const UserManagement = (props) => {
                       </UncontrolledTooltip>
                     </Col>
                   </div>
-                  <div className="col-auto">
-                    <button
-                      type="button"
-                      className="btn btn-success d-flex align-items-center gap-1"
-                      onClick={() => tog_list()}
-                      id="addnewdevices"
-                    >
-                      <i class="ri-user-add-fill"></i> Add
-                    </button>
-                    <UncontrolledTooltip
-                      placement="bottom"
-                      target="addnewdevices"
-                    >
-                      Add New User
-                    </UncontrolledTooltip>
-                  </div>
+                  {isAdmin && (
+                    <div className="col-auto">
+
+                      <button
+                        type="button"
+                        className="btn btn-success d-flex align-items-center gap-1"
+                        onClick={() => tog_list()}
+                        id="addnewdevices"
+                      >
+                        <i class="ri-user-add-fill"></i> Add
+                      </button>
+
+                      <UncontrolledTooltip placement="bottom" target="addnewdevices">
+                        Add New User
+                      </UncontrolledTooltip>
+                    </div>
+                  )}
                   <div className="col-auto">
                     <button
                       type="button"
@@ -407,50 +413,9 @@ const UserManagement = (props) => {
       <Row>
         <Col lg={12}>
           <Card>
-            {/* <CardHeader>
-              <h4 className="card-title mb-0">User Management</h4>
-            </CardHeader> */}
-
             <CardBody>
               <div id="customerList">
                 <Row className="g-4 mb-3">
-                  {/* <Col className="col-sm-auto">
-                    <div>
-                      <Button
-                        color="success"
-                        className="add-btn me-1"
-                        onClick={() => tog_list()}
-                        id="create-btn"
-                      >
-                        <i className="ri-add-line align-bottom me-1"></i> Add
-                      </Button>
-                      <Button
-                        className="btn btn-soft-danger"
-                        // onClick="deleteMultiple()"
-                      >
-                        <i className="ri-delete-bin-2-line"></i>
-                      </Button>
-                      <Button
-                        color="success"
-                        className="add-btn me-1"
-                        onClick={() => reloadData()}
-                      >
-                        <i class="ri-refresh-line"></i>
-                      </Button>
-                    </div>
-                  </Col> */}
-                  {/* <Col className="col-sm">
-                    <div className="d-flex justify-content-sm-end">
-                      <div className="search-box ms-2">
-                        <input
-                          type="text"
-                          className="form-control search"
-                          placeholder="Search..."
-                        />
-                        <i className="ri-search-line search-icon"></i>
-                      </div>
-                    </div>
-                  </Col> */}
                 </Row>
                 <div className="table-responsive table-card mt-3 mb-1">
                   <table
@@ -526,11 +491,10 @@ const UserManagement = (props) => {
                             </td>
                             <td className="role">
                               <span
-                                className={`badge ${
-                                  user.roles === "ROLE_USER"
-                                    ? "badge-soft-danger"
-                                    : "badge-soft-success"
-                                } text-uppercase`}
+                                className={`badge ${user.roles === "ROLE_USER"
+                                  ? "badge-soft-danger"
+                                  : "badge-soft-success"
+                                  } text-uppercase`}
                                 key={user}
                                 style={{ fontSize: "12px" }}
                               >
@@ -539,26 +503,30 @@ const UserManagement = (props) => {
                             </td>
                             <td>
                               <div className="d-flex gap-2">
-                                <div className="edit">
-                                  <button
-                                    onClick={() => userEdit(user.userId)}
-                                    className="btn btn-sm btn-success edit-item-btn"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#showModal"
-                                  >
-                                    Edit
-                                  </button>
-                                </div>
-                                <div className="remove">
-                                  <button
-                                    onClick={() => deleteUser(user.userId)}
-                                    className="btn btn-sm btn-danger remove-item-btn"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#deleteRecordModal"
-                                  >
-                                    Remove
-                                  </button>
-                                </div>
+                                {isAdmin && (
+                                  <div className="edit">
+                                    <button
+                                      onClick={() => userEdit(user.userId)}
+                                      className="btn btn-sm btn-success edit-item-btn"
+                                      data-bs-toggle="modal"
+                                      data-bs-target="#showModal"
+                                    >
+                                      Edit
+                                    </button>
+                                  </div>
+                                )}
+                                {isAdmin && (
+                                  <div className="remove">
+                                    <button
+                                      onClick={() => deleteUser(user.userId)}
+                                      className="btn btn-sm btn-danger remove-item-btn"
+                                      data-bs-toggle="modal"
+                                      data-bs-target="#deleteRecordModal"
+                                    >
+                                      Remove
+                                    </button>
+                                  </div>
+                                )}
                               </div>
                             </td>
                           </tr>
@@ -804,13 +772,11 @@ const UserManagement = (props) => {
               <button type="submit" className="btn btn-success" id="add-btn">
                 Update
               </button>
-              {/*<button type="button" className="btn btn-success" id="edit-btn">Update</button>*/}
             </div>
           </ModalFooter>
         </form>
       </Modal>
 
-      {/* Remove Modal */}
       <Modal
         isOpen={modal_delete}
         toggle={() => {
