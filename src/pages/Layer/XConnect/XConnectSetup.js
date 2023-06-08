@@ -616,26 +616,6 @@ const DeviceManagentSetupFlow = (props) => {
     }
   };
 
-  const onSelectionContextMenu = (event, nodes) => {
-    setPorts([]);
-    setParentXYPosistion({
-      x: nodes[0].position.x,
-      y: nodes[0].position.y,
-    });
-    setXyPosistion({
-      x: event.pageX,
-      y: event.pageY,
-    });
-    event.preventDefault();
-    nodes.map((node) => {
-      setPorts((current) => [...current, node]);
-    });
-    if (nodes.length > 0) {
-      setContextMenuOption(["group"]);
-      setContext(true);
-    }
-  };
-
   const createGroup = (num, g) => {
     let i = 1;
     num.map((element, i) => {
@@ -1125,33 +1105,38 @@ const DeviceManagentSetupFlow = (props) => {
       Object.prototype.hasOwnProperty.call(xConnectConfigCreationStatus, key) &&
       xConnectConfigCreationStatus.statusCode === 400
     ) {
-      const sourceNode = nodes.find(
-        (node) => node.id == connectingNodeId.current
+      setNodes((nodes) =>
+        nodes.filter((node) => {
+          if (node.id == connectingNodeId.current) {
+            let sourceNode = node;
+            if (
+              sourceNode?.id.startsWith("f") &&
+              sourceNode?.data?.mappedPorts?.from?.length > 0 &&
+              sourceNode?.data?.mappedPorts?.to?.length > 0
+            ) {
+              setEdges((edges) =>
+                edges.filter(
+                  (edge) =>
+                    edge.source != sourceNode?.id ||
+                    edge.target != sourceNode?.id
+                )
+              );
+              const updatedEdges = edges.filter((edge) => {
+                return ![edge.source, edge.target].includes(sourceNode?.id);
+              });
+              let formData = {
+                deviceId: deviceIpAddress,
+                nodes: nodes,
+                links: updatedEdges,
+              };
+              dispatch(setInterfaceConfigData(formData));
+              setTimeout(() => {
+                dispatch(getInterfaceConfigData(deviceIpAddress));
+              }, 2000);
+            }
+          }
+        })
       );
-      if (
-        sourceNode?.id.startsWith("f") &&
-        sourceNode?.data?.mappedPorts?.from?.length > 0 &&
-        sourceNode?.data?.mappedPorts?.to?.length > 0
-      ) {
-        setEdges((edges) =>
-          edges.filter(
-            (edge) =>
-              edge.source != sourceNode?.id || edge.target != sourceNode?.id
-          )
-        );
-        const updatedEdges = edges.filter((edge) => {
-          return ![edge.source, edge.target].includes(sourceNode?.id);
-        });
-        let formData = {
-          deviceId: deviceIpAddress,
-          nodes: nodes,
-          links: updatedEdges,
-        };
-        dispatch(setInterfaceConfigData(formData));
-        setTimeout(() => {
-          dispatch(getInterfaceConfigData(deviceIpAddress));
-        }, 2000);
-      }
     }
   }, [xConnectConfigCreationStatus]);
 
@@ -1227,7 +1212,7 @@ const DeviceManagentSetupFlow = (props) => {
           <>
             <ToastContainer autoClose={false} />
             {/* {nodes?.length > 0 ? ( */}
-            <div style={{marginBottom:'-40px'}}>
+            <div style={{ marginBottom: "-40px" }}>
               <span className={styles["available-interfaces"]}>
                 Available Interfaces
               </span>
@@ -1247,7 +1232,6 @@ const DeviceManagentSetupFlow = (props) => {
                     onConnect={onConnect}
                     onConnectStart={onConnectStart}
                     onConnectEnd={onConnectEnd}
-                    onSelectionContextMenu={onSelectionContextMenu}
                     onNodeContextMenu={onNodeContextMenu}
                     onNodeClick={onNodeClick}
                     nodeTypes={nodeTypes}
