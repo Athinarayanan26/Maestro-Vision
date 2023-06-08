@@ -1,0 +1,110 @@
+import { DragEvent, useEffect, useState } from "react";
+
+import styles from "./dnd.module.css";
+import { getInterfaceData } from "../../../store/Interfaces/action";
+import { useSelector, useDispatch } from "react-redux";
+import { BsFillCaretUpSquareFill } from "react-icons/bs";
+
+import { useNavigate, useParams } from "react-router-dom";
+
+const Sidebar = (props) => {
+  const deviceIpAddress = useParams().id;
+  const deviceName = useParams().osVersion;
+  const [interfaceList, setInterfacesList] = useState([]);
+  const dispatch = useDispatch();
+  useEffect(() => {
+    dispatch(getInterfaceData(deviceIpAddress));
+  }, []);
+
+  const interfaceDataSet = useSelector(
+    (state) => state.Interface_reducer.interfaceData
+  );
+
+  const onDragStart = (event, nodeType) => {
+    nodeType.draggable = true;
+    event.dataTransfer.setData(
+      "application/reactflow",
+      JSON.stringify(nodeType)
+    );
+    event.dataTransfer.effectAllowed = "move";
+  };
+
+  useEffect(() => {
+    if (props.plottingNode && props.plottingNode.length > 0) {
+      let plottingNodeId = [];
+      let fn = [];
+      props.plottingNode.map((node) => plottingNodeId.push(node.id));
+      fn = interfaceList.filter((word) => !plottingNodeId.includes(word.id));
+      setInterfacesList(fn);
+    } else {
+      postFn();
+    }
+  }, [interfaceDataSet, props.plottingNode]);
+
+  const postFn = () => {
+    // if (interfaceCoOrdinateDataSet.message != "") console.log(deviceName);
+    if (deviceName == "goldstone") {
+      (interfaceDataSet.interfaceList || []).map((interfaces, index) => {
+        interfaces["id"] = `E${index}`;
+        interfaces.type = "customInterfaceNode";
+        interfaces.position = { x: 80, y: index * 75 + 75 };
+        interfaces.data = {
+          label: interfaces.name,
+          size: interfaces.port_speed,
+          operationStatus: interfaces.operation_status,
+          deviceId: deviceIpAddress,
+        };
+        interfaces.selectable = true;
+        interfaces.draggable = false;
+      });
+      setInterfacesList(interfaceDataSet.interfaceList);
+    } else {
+      // setNodes([]);
+    }
+  };
+
+  useEffect(() => {
+    if (Object.keys(props.removingNode).length > 0) {
+      setInterfacesList((interfaceList) => {
+        interfaceList?.filter((element, index) => {
+          if (element.id === props?.removingNode?.id) {
+            element.draggable = false;
+          }
+        });
+        return interfaceList; // Return the current interfaceList without any changes
+      });
+    }
+  }, [props.removingNode]);
+
+  return (
+    <>
+    <aside className={styles.aside}>
+      {interfaceList?.length > 0 &&
+        interfaceList?.map((node) => (
+          <div
+            className="react-flow__node-input"
+            key={node.id}
+            onDragStart={(event) => onDragStart(event, node)}
+            draggable
+            hidden={node.draggable}
+          >
+            {node.operationStatus?.toString().toLowerCase() === "up" ? (
+              <BsFillCaretUpSquareFill
+                className="fs-5"
+                style={{ color: "green" }}
+              />
+            ) : (
+              <BsFillCaretUpSquareFill
+                className="fs-5"
+                style={{ color: "red" }}
+              />
+            )}{" "}
+            {node.name}
+          </div>
+        ))}
+    </aside>
+    </>
+  );
+};
+
+export default Sidebar;
