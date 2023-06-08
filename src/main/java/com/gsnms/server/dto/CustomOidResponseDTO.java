@@ -1,8 +1,11 @@
 package com.gsnms.server.dto;
 
+import com.gsnms.server.entity.DeviceProcessEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+import java.time.Instant;
 
 @Data
 @AllArgsConstructor
@@ -15,4 +18,11 @@ public class CustomOidResponseDTO {
 
     private String value;
 
+    private Instant timestamp;
+
+    public CustomOidResponseDTO(DeviceProcessEntity deviceProcessEntity, CustomOidResponseDTO customOidResponseDTO) {
+        this.name = customOidResponseDTO.getName();
+        this.value = customOidResponseDTO.getValue();
+        this.timestamp = deviceProcessEntity.getTimestamp();
+    }
 }

@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.List;
+import java.util.Set;
 
 @Data
 @AllArgsConstructor
@@ -15,4 +16,6 @@ public class OpticalMonitoringResponseDTO {
     private List<PIUResponseDTO> piuList;
 
     private List<OpticalTransponderResDTO> transponderList;
+
+    private List<CustomOidResponseDTO> customOidFieldList;
 }

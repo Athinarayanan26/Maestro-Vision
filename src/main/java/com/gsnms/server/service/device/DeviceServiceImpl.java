@@ -687,6 +687,7 @@ public class DeviceServiceImpl implements DeviceService {
         List<PIUResponseDTO> piuResponseDTOList = devicesEntity.getPiuResult() != null ? devicesEntity.getPiuResult() : new ArrayList<>();
         List<DeviceProcessEntity> deviceProcessEntityIterable;
         List<OpticalTransponderResDTO> transponderResponseDTOList = new ArrayList<>();
+        List<CustomOidResponseDTO> customOidFieldList = new HashSet<>();
 
         Instant instant = Instant.now();
         if (deviceIfRequestDTO.getFilterBy() != null) {
@@ -697,9 +698,11 @@ public class DeviceServiceImpl implements DeviceService {
         for (int i = 0; i < deviceProcessEntityIterable.size(); i++) {
             for (int j = 0; j < deviceProcessEntityIterable.get(i).getTransponder().size(); j++)
                 transponderResponseDTOList.add(new OpticalTransponderResDTO(deviceProcessEntityIterable.get(i), deviceProcessEntityIterable.get(i).getTransponder().get(j)));
+            for (int j = 0; j < deviceProcessEntityIterable.get(i).getCustomOidFieldList().size(); j++)
+                customOidFieldList.add(new CustomOidResponseDTO(deviceProcessEntityIterable.get(i), deviceProcessEntityIterable.get(i).getCustomOidFieldList().get(j)));
         }
 
-        return ResponseEntity.ok(new OpticalMonitoringResponseDTO(piuResponseDTOList, transponderResponseDTOList));
+        return ResponseEntity.ok(new OpticalMonitoringResponseDTO(piuResponseDTOList, transponderResponseDTOList, customOidFieldList));
     }
 
     @Override

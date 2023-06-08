@@ -3,6 +3,7 @@ package com.gsnms.server.entity;
 import com.arangodb.springframework.annotation.ArangoId;
 import com.arangodb.springframework.annotation.Document;
 import com.gsnms.server.dto.CPUResponseDTO;
+import com.gsnms.server.dto.CustomOidResponseDTO;
 import com.gsnms.server.dto.MemoryResponseDTO;
 import com.gsnms.server.dto.TransponderResponseDTO;
 import lombok.AllArgsConstructor;
@@ -12,6 +13,7 @@ import org.springframework.data.annotation.Id;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 
 @Document(collection = "device_process_info")
 @Data
@@ -36,6 +38,8 @@ public class DeviceProcessEntity {
     private Object fanList;
 
     private List<TransponderResponseDTO> transponder;
+
+    private List<CustomOidResponseDTO> customOidFieldList;
 
     private Instant timestamp;
 }

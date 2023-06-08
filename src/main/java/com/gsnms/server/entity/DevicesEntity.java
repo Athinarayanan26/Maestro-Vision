@@ -54,6 +54,6 @@ public class DevicesEntity {
 
     private Set<String> customGraphFieldList;
 
-    private Set<CustomOidResponseDTO> customOidFieldList;
+    private List<CustomOidResponseDTO> customOidFieldList;
 
 }
