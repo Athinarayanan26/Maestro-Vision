@@ -13,7 +13,7 @@ public class SchedulerServiceImpl implements SchedulerService {
     @Autowired
     private DeviceService deviceService;
 
-    @Scheduled(cron = "0 */2 * ? * *")
+    @Scheduled(cron = "0 */5 * ? * *")
     public void updateDeviceOSVersions() throws IOException {
         deviceService.syncDevices();
     }

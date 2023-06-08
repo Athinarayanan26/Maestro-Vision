@@ -780,4 +780,16 @@ public class DeviceServiceImpl implements DeviceService {
         }
         return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
     }
+
+    @Override
+    public ResponseEntity<BaseResponseDTO> updateCustomOidList(DeviceInterfaceDTO deviceInterfaceDTO) {
+        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceInterfaceDTO.getDeviceId());
+        if (devicesEntityOptional.isPresent()) {
+            DevicesEntity devicesEntity = devicesEntityOptional.get();
+            devicesEntity.setCustomOidFieldList(deviceInterfaceDTO.getCustomOidList());
+            deviceRepository.save(devicesEntity);
+            return ResponseEntity.ok(new BaseResponseDTO("Given custom OID's is updated successfully", 200));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+    }
 }

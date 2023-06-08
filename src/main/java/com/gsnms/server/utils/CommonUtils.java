@@ -1,7 +1,6 @@
 package com.gsnms.server.utils;
 
 import com.gsnms.server.dto.DevicePingStatusDTO;
-import com.gsnms.server.dto.MIBResponseDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.snmp4j.CommunityTarget;
@@ -119,7 +118,6 @@ public class CommonUtils {
     }
 
     private static String getOSVersion(String address) throws IOException {
-        MIBResponseDTO mibResponseDTO = new MIBResponseDTO();
         TransportMapping transport = new DefaultUdpTransportMapping();
         transport.listen();
         CommunityTarget comTarget = getCommunityTarget(address);
@@ -135,14 +133,13 @@ public class CommonUtils {
                 int errorIndex = responsePDU.getErrorIndex();
                 String errorStatusText = responsePDU.getErrorStatusText();
                 if (errorStatus == PDU.noError) {
-                    mibResponseDTO.setOid(responsePDU.getVariableBindings().get(0).getOid().toString());
-                    mibResponseDTO.setValue(responsePDU.getVariableBindings().get(0).getVariable().toString());
-                    mibResponseDTO.setType(responsePDU.getVariableBindings().get(0).getVariable().getSyntaxString());
-                    if (mibResponseDTO.getValue().contains("SONiC"))
-                        return "sonic";
-                    else if (mibResponseDTO.getValue().contains("OcNOS"))
-                        return "ocnos";
-                    else if (mibResponseDTO.getValue().contains("Goldstone") || mibResponseDTO.getValue().contains("OpenNetworkLinux"))
+                    String value = responsePDU.getVariableBindings().get(0).getVariable().toString();
+//                    if (value.contains("SONiC"))
+//                        return "sonic";
+//                    else if (value.contains("OcNOS"))
+//                        return "ocnos";
+//                    else
+                       if (value.contains("Goldstone") || value.contains("OpenNetworkLinux") || value.contains("casini"))
                         return "goldstone";
                 } else {
                     LOGGER.error("Error: Request Failed");

@@ -113,4 +113,9 @@ public class DeviceController {
         return deviceService.getCustomGraphList(deviceInterfaceDTO);
     }
 
+    @PostMapping("/custom/oid")
+    public ResponseEntity<BaseResponseDTO> updateOidList(@RequestBody DeviceInterfaceDTO deviceInterfaceDTO) {
+        return deviceService.updateCustomOidList(deviceInterfaceDTO);
+    }
+
 }

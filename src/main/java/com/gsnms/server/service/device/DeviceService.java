@@ -46,4 +46,6 @@ public interface DeviceService {
     ResponseEntity<BaseResponseDTO> updateCustomGraphList(DeviceInterfaceDTO deviceInterfaceDTO);
 
     ResponseEntity<Object> getCustomGraphList(DeviceInterfaceDTO deviceInterfaceDTO);
+
+    ResponseEntity<BaseResponseDTO> updateCustomOidList(DeviceInterfaceDTO deviceInterfaceDTO);
 }

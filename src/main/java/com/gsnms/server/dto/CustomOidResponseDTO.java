@@ -7,12 +7,12 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class MIBResponseDTO {
+public class CustomOidResponseDTO {
+
+    private String name;
 
     private String oid;
 
     private String value;
-
-    private String type;
 
 }

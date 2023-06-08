@@ -12,4 +12,6 @@ public class DeviceInterfaceDTO {
     private Set<String> customGraphList;
 
     private Set<String> deletedFieldList;
+
+    private Set<CustomOidResponseDTO> customOidList;
 }
