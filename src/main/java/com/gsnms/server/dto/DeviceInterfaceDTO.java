@@ -10,4 +10,6 @@ public class DeviceInterfaceDTO {
     private String deviceId;
 
     private Set<String> customGraphList;
+
+    private Set<String> deletedFieldList;
 }
