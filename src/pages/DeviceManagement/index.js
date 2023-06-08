@@ -9,7 +9,7 @@ import {
 } from "react-router-dom";
 
 const DeviceManagement = () => {
-  document.title = "PALC | Device Management";
+  document.title = "Device Management";
 
   const [rightColumn, setRightColumn] = useState(true);
   const toggleRightColumn = () => {

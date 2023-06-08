@@ -29,13 +29,16 @@ import {
 import { BsCheckCircle } from "react-icons/bs";
 import { CgArrowLongRightL } from "react-icons/cg";
 import { BsFillCaretUpSquareFill } from "react-icons/bs";
+import { BsEthernet } from "react-icons/bs";
+import { BsCheckCircleFill } from "react-icons/bs";
+import { BsFillXCircleFill } from "react-icons/bs";
 import { Modals } from "../../Layer/XConnect/Modal";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 // import "../XConnect/App.css";
 import newtworkTap from "../../../assets/images/nw-taps.png";
 import Transpond from "../../../assets/images/transpondor.png";
-
+import { Tooltip } from "react-bootstrap";
 import { SpaceBar } from "@mui/icons-material";
 import { useParams } from "react-router-dom";
 const Interface = (props) => {
@@ -57,7 +60,6 @@ const Interface = (props) => {
   const [modalProps, setModalProps] = useState({ section: "" });
   const [interfaceData, setInterfaceData] = useState([]);
   const [interfaceDataSearch, setInterfaceDataSearch] = useState([]);
-  console.log("((((((((((((((((((((((((((((((((((((((", interfaceData);
   const [piuInterfaceData, setPiuInterfaceData] = useState([]);
   const [rightColumn, setRightColumn] = useState(true);
   const [showModal, setShowModal] = useState(false);
@@ -294,32 +296,19 @@ const Interface = (props) => {
                     setShowModal(true);
                   }}
                 >
-                  <div>
-                    {interfaces?.operation_status?.toLowerCase() === "up" ? (
-                      <BsFillCaretUpSquareFill
-                        className="fs-2"
-                        style={{ color: "green" }}
-                      />
-                    ) : (
-                      <BsFillCaretUpSquareFill
-                        className="fs-2"
-                        style={{ color: "red" }}
-                      />
-                    )}
-                  </div>
-                  <span htmlFor="text" className="ps-2">
-                    {interfaces.name}
-                  </span>
+
                   <div className="d-flex align-items-center flex-column justify-content-between">
-                    <BsCheckCircle />
-                    <img src={newtworkTap} width={90} height={50} />
+                    {interfaces?.operation_status?.toLowerCase() === "up" ? (
+                      <BsEthernet style={{ width: 90, height: 50, color: "green" }} />
+                    ) : (
+                      <BsEthernet style={{ width: 90, height: 50, color: "red" }} />
+                    )}
+                    <div className="text-center">
+                      <p className="mb-0">{interfaces.name}</p>
+                      <p className="mb-0">{interfaces.port_speed}</p>
+                    </div>
                   </div>
-                  <div className="d-flex flex-column align-items-center flex-wrap">
-                    <CgArrowLongRightL />
-                    {deviceVersion === "sonic"
-                      ? interfaces.port_speed.split("_")[1]
-                      : interfaces.port_speed}
-                  </div>
+
                 </div>
               );
             })}
@@ -330,8 +319,8 @@ const Interface = (props) => {
             modalProps={modalProps}
             goldstonemodalProps={goldstonemodalProps}
             deviceID={deviceID}
-            // configuringMap={configuringMap}
-            // configuringRule={configuringRule}
+          // configuringMap={configuringMap}
+          // configuringRule={configuringRule}
           />
         </>
         {/* ) : (
