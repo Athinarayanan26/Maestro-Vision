@@ -8,8 +8,6 @@ module.exports = {
     APP_ID: "",
   },
   api: {
-    API_URL: "http://localhost:8081",
-  }
+    API_URL: "http://server:8081",
+  },
 };
-
-//API_URL: "https://api-node.themesbrand.website",

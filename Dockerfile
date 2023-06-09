@@ -3,6 +3,14 @@ WORKDIR /app
 ENV PATH /app/node_modules/.bin:$PATH
 COPY package.json yarn.lock ./
 RUN yarn install
+RUN yarn add bootstrap@5.2.3
 COPY . ./
+
+COPY ./env.sh .
+COPY .env .
+# Make our shell script executable
+RUN chmod +x env.sh
+
 EXPOSE 3000:3000
-ENTRYPOINT ["yarn","start"]
+ENTRYPOINT ["yarn","start","/app/env.sh"]
+
