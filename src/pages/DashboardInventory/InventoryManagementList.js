@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   Button,
   Badge,
@@ -24,11 +24,13 @@ import { VscDebugConsole } from "react-icons/vsc"
 import { RiDeleteBin5Fill } from "react-icons/ri"
 import * as Yup from "yup";
 import { useFormik } from "formik";
-
 import BreadCrumb from "../../Components/Common/BreadCrumb";
 import SimpleBar from "simplebar-react";
 import { Link } from "react-router-dom";
 import List from "list.js";
+import { Terminal } from "xterm";
+//import "../xterm/css/xterm.css";
+import "xterm/css/xterm.css"
 //Import Flatepicker
 import Flatpickr from "react-flatpickr";
 //redux
@@ -39,6 +41,7 @@ import {
   deleteDevicesData,
   getDevicesData,
 } from "../../store/DevicesList/action";
+
 const InventoryManagementList = (props) => {
   const [modal_list, setmodal_list] = useState(false);
   const [showBtn, setShowBtn] = useState(true);
@@ -162,6 +165,295 @@ const InventoryManagementList = (props) => {
     }
   };
 
+  const openConsoleTab = () => {
+    const newTab = window.open("", "_blank");
+    newTab.document.write(`
+    <html>
+      <head>
+      <style>
+      body {
+        margin: 0;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        background-color: white;
+      }
+      .terminal-container {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        height: 100vh;
+        background-color: white;
+      }
+      .terminal-banner {
+        color: black;
+        font-weight: bold;
+        text-align: center;
+        background-color: white;
+        padding: 10px;
+      }
+      #terminal {
+        width: 80vw;
+        height: 60vh;
+        background-color: white;
+        border: 1px solid black;
+        color: black;
+      }
+      .xterm {
+        cursor: text;
+        position: relative;
+        user-select: none;
+        -ms-user-select: none;
+        -webkit-user-select: none;
+      }
+        
+        .xterm.focus,
+        .xterm:focus {
+            outline: none;
+        }
+        
+        .xterm .xterm-helpers {
+            position: absolute;
+            top: 0;
+            z-index: 5;
+        }
+        
+        .xterm .xterm-helper-textarea {
+            padding: 0;
+            border: 0;
+            margin: 0;
+            position: absolute;
+            opacity: 0;
+            left: -9999em;
+            top: 0;
+            width: 0;
+            height: 0;
+            z-index: -5;
+            white-space: nowrap;
+            overflow: hidden;
+            resize: none;
+        }
+        
+        .xterm .composition-view {
+            background: #000;
+            color: #FFF;
+            display: none;
+            position: absolute;
+            white-space: nowrap;
+            z-index: 1;
+        }
+        
+        .xterm .composition-view.active {
+            display: block;
+        }
+        
+        .xterm .xterm-viewport {
+            background-color: #000;
+            overflow-y: scroll;
+            cursor: default;
+            position: absolute;
+            right: 0;
+            left: 0;
+            top: 0;
+            bottom: 0;
+        }
+        
+        .xterm .xterm-screen {
+            position: relative;
+        }
+        
+        .xterm .xterm-screen canvas {
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+        
+        .xterm .xterm-scroll-area {
+            visibility: hidden;
+        }
+        
+        .xterm-char-measure-element {
+            display: inline-block;
+            visibility: hidden;
+            position: absolute;
+            top: 0;
+            left: -9999em;
+            line-height: normal;
+        }
+        
+        .xterm.enable-mouse-events {
+            /* When mouse events are enabled (eg. tmux), revert to the standard pointer cursor */
+            cursor: default;
+        }
+        
+        .xterm.xterm-cursor-pointer,
+        .xterm .xterm-cursor-pointer {
+            cursor: pointer;
+        }
+        
+        .xterm.column-select.focus {
+            /* Column selection mode */
+            cursor: crosshair;
+        }
+        
+        .xterm .xterm-accessibility,
+        .xterm .xterm-message {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            z-index: 10;
+            color: transparent;
+        }
+        
+        .xterm .live-region {
+            position: absolute;
+            left: -9999px;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+        }
+        
+        .xterm-dim {
+            opacity: 0.5;
+        }
+        
+        .xterm-underline-1 { text-decoration: underline; }
+        .xterm-underline-2 { text-decoration: double underline; }
+        .xterm-underline-3 { text-decoration: wavy underline; }
+        .xterm-underline-4 { text-decoration: dotted underline; }
+        .xterm-underline-5 { text-decoration: dashed underline; }
+        
+        .xterm-strikethrough {
+            text-decoration: line-through;
+        }
+        
+        .xterm-screen .xterm-decoration-container .xterm-decoration {
+          z-index: 6;
+          position: absolute;
+        }
+        
+        .xterm-decoration-overview-ruler {
+            z-index: 7;
+            position: absolute;
+            top: 0;
+            right: 0;
+            pointer-events: none;
+        }
+        
+        .xterm-decoration-top {
+            z-index: 2;
+            position: relative;
+        }
+        .xterm .xterm-viewport::-webkit-scrollbar {
+          width: 6px;
+        }
+        
+        .xterm .xterm-viewport::-webkit-scrollbar-thumb {
+          background-color: #888;
+        }
+        
+        .xterm .xterm-viewport::-webkit-scrollbar-thumb:hover {
+          background-color: #555;
+        }
+        </style>
+        </head>
+        <body>
+        <div class="terminal-container">
+          <div class="terminal-banner">
+            <pre>
+██████╗ ███████╗███╗   ██╗███╗   ███╗███████╗
+██╔════╝ ██╔════╝████╗  ██║████╗ ████║██╔════╝
+██║  ███╗███████╗██╔██╗ ██║██╔████╔██║███████╗
+██║   ██║╚════██║██║╚██╗██║██║╚██╔╝██║╚════██║
+╚██████╔╝███████║██║ ╚████║██║ ╚═╝ ██║███████║
+╚═════╝ ╚══════╝╚═╝  ╚═══╝╚═╝     ╚═╝╚══════╝
+            </pre>
+          </div>
+          <div id="terminal"></div>
+        </div>
+        <script src="https://unpkg.com/xterm/lib/xterm.js"></script>
+        <script>
+          document.addEventListener('DOMContentLoaded', function() {
+            const term = new Terminal();
+            term.open(document.getElementById("terminal"));
+
+            let commandHistory = [];
+            let historyIndex = 0;
+
+            const handleKey = (event) => {
+              if (event.domEvent.key === "Enter") {
+                term.write('\\r\\n');
+            
+                const command = term._core.buffer.lines.get(term._core.buffer.ybase + term._core.buffer.y - 1).translateToString().trim();
+            
+                commandHistory.push(command);
+                historyIndex = commandHistory.length;
+            
+                if (command === "clear") {
+                  term.clear();
+                  term.prompt();
+                } else if (command === "pwd") {
+                  term.write('$ pwd\\r\\n');
+                  term.write(window.location.pathname + '\\r\\n');
+                  term.prompt();
+                } else if (command.startsWith("cd ")) {
+                  const directory = command.substring(3).trim();
+                  // Change the directory
+                  // ...
+                  term.prompt();
+                } else {
+                  // Execute the command
+                  window.opener.postMessage(command, '*');
+                  term.prompt();
+                }
+              } else if (event.domEvent.key === 'ArrowUp') {
+                if (historyIndex > 0) {
+                  historyIndex--;
+                  term.write('\x1b[G$ ' + commandHistory[historyIndex]);
+                }
+              } else if (event.domEvent.key === 'ArrowDown') {
+                if (historyIndex < commandHistory.length - 1) {
+                  historyIndex++;
+                  term.write('\x1b[G$ ' + commandHistory[historyIndex]);
+                } else if (historyIndex === commandHistory.length - 1) {
+                  historyIndex++;
+                  term.write('\x1b[G$ ');
+                }
+              } else {
+                term.write(event.key);
+              }
+            };
+            
+
+            term.prompt = () => {
+              term.write('\\r\\n$ ');
+
+              term.onKey(handleKey);
+            };
+
+            term.prompt();
+            term.focus();
+
+            window.addEventListener('message', (event) => {
+              const { data } = event;
+              term.write(data);
+            });
+          });
+
+          function sendCommand(command) {
+            window.opener.postMessage(command, '*');
+          }
+        </script>
+      </body>
+    </html>
+  `);
+
+    newTab.document.close();
+  };
   return (
     <React.Fragment>
       <Row className="mb-3 pb-1">
@@ -545,16 +837,21 @@ const InventoryManagementList = (props) => {
                                   Manage Device Information
                                 </UncontrolledTooltip>
                               </div>
-                              <div className="console">
+                              {/* <div className="console" id="console897">
                                 <button
-                                  className="btn btn-sm btn-danger open-item-btn"
+                                  className="btn btn-sm btn-warning open-item-btn"
+                                  onClick={openConsoleTab}
                                 >
                                   <VscDebugConsole
                                     style={{ color: "white", width: 20, height: 20 }}
                                   />
-
                                 </button>
-                              </div>
+                                <UncontrolledTooltip
+                                  placement="bottom"
+                                  target="console897">
+                                  Open console
+                                </UncontrolledTooltip>
+                              </div> */}
                               <div className="remove">
                                 <button
                                   className="btn btn-sm btn-danger remove-item-btn"
@@ -563,7 +860,7 @@ const InventoryManagementList = (props) => {
                                   onClick={() => deleteDevices(item.deviceId)}
                                 >
                                   <RiDeleteBin5Fill style={{ color: "white", width: 20, height: 20 }} />
-                                  {/* <i className="ri-delete-bin-line" style={{ color: "white", width: 20, height: 20 }} ></i> */}
+
                                 </button>
                               </div>
                             </div>
