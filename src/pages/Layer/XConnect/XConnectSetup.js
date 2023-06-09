@@ -60,6 +60,7 @@ import ReactFlow, {
   useOnSelectionChange,
   PanOnScrollMode,
   applyNodeChanges,
+  MarkerType
 } from "reactflow";
 
 import Sidebar from "./Sidebar";
@@ -155,16 +156,24 @@ const DeviceManagentSetupFlow = (props) => {
               {
                 ...params,
                 markerEnd: {
-                  type: "arrow",
-                  height: "50",
-                  width: "25",
-                  color: "black",
+                  type: MarkerType.ArrowClosed,
+                  width: 20,
+                  height: 20,
+                  color: "#808080"
+                },
+                style: {
+                  strokeWidth: 1,
+                  stroke: "#808080"
                 },
                 markerStart: {
-                  type: "arrow",
-                  height: "50",
-                  width: "25",
-                  color: "black",
+                  type: MarkerType.ArrowClosed,
+                  width: 20,
+                  height: 20,
+                  color: "#808080"
+                },
+                style: {
+                  strokeWidth: 1,
+                  stroke: "#808080"
                 },
               },
               eds
@@ -178,16 +187,24 @@ const DeviceManagentSetupFlow = (props) => {
               target: params.target,
               targetHandle: params.targetHandle,
               markerEnd: {
-                type: "arrow",
-                height: "50",
-                width: "25",
-                color: "black",
+                type: MarkerType.ArrowClosed,
+                width: 20,
+                height: 20,
+                color: "#808080"
+              },
+              style: {
+                strokeWidth: 1,
+                stroke: "#808080"
               },
               markerStart: {
-                type: "arrow",
-                height: "50",
-                width: "25",
-                color: "black",
+                type: MarkerType.ArrowClosed,
+                width: 20,
+                height: 20,
+                color: "#808080"
+              },
+              style: {
+                strokeWidth: 1,
+                stroke: "#808080"
               },
               id: port2Id,
             },
@@ -251,16 +268,24 @@ const DeviceManagentSetupFlow = (props) => {
               {
                 ...params,
                 markerEnd: {
-                  type: "arrow",
-                  height: "50",
-                  width: "25",
-                  color: "black",
+                  type: MarkerType.ArrowClosed,
+                  width: 20,
+                  height: 20,
+                  color: "#808080"
+                },
+                style: {
+                  strokeWidth: 1,
+                  stroke: "#808080"
                 },
                 markerStart: {
-                  type: "arrow",
-                  height: "50",
-                  width: "25",
-                  color: "black",
+                  type: MarkerType.ArrowClosed,
+                  width: 20,
+                  height: 20,
+                  color: "#808080"
+                },
+                style: {
+                  strokeWidth: 1,
+                  stroke: "#808080"
                 },
               },
               eds
@@ -274,16 +299,24 @@ const DeviceManagentSetupFlow = (props) => {
               target: params.target,
               targetHandle: params.targetHandle,
               markerEnd: {
-                type: "arrow",
-                height: "50",
-                width: "25",
-                color: "black",
+                type: MarkerType.ArrowClosed,
+                width: 20,
+                height: 20,
+                color: "#808080"
+              },
+              style: {
+                strokeWidth: 1,
+                stroke: "#808080"
               },
               markerStart: {
-                type: "arrow",
-                height: "50",
-                width: "25",
-                color: "black",
+                type: MarkerType.ArrowClosed,
+                width: 20,
+                height: 20,
+                color: "#808080"
+              },
+              style: {
+                strokeWidth: 1,
+                stroke: "#808080"
               },
               id: port1Id,
             },
@@ -881,16 +914,24 @@ const DeviceManagentSetupFlow = (props) => {
                     return {
                       ...newConnection,
                       markerEnd: {
-                        type: "arrow",
-                        height: "50",
-                        width: "25",
-                        color: "black",
+                        type: MarkerType.ArrowClosed,
+                        width: 20,
+                        height: 20,
+                        color: "#808080"
+                      },
+                      style: {
+                        strokeWidth: 1,
+                        stroke: "#808080"
                       },
                       markerStart: {
-                        type: "arrow",
-                        height: "50",
-                        width: "25",
-                        color: "black",
+                        type: MarkerType.ArrowClosed,
+                        width: 20,
+                        height: 20,
+                        color: "#808080"
+                      },
+                      style: {
+                        strokeWidth: 1,
+                        stroke: "#808080"
                       },
                       id: port1Id,
                     };
@@ -925,16 +966,24 @@ const DeviceManagentSetupFlow = (props) => {
                     return {
                       ...newConnection,
                       markerEnd: {
-                        type: "arrow",
-                        height: "50",
-                        width: "25",
-                        color: "black",
+                        type: MarkerType.ArrowClosed,
+                        width: 20,
+                        height: 20,
+                        color: "#808080"
+                      },
+                      style: {
+                        strokeWidth: 1,
+                        stroke: "#808080"
                       },
                       markerStart: {
-                        type: "arrow",
-                        height: "50",
-                        width: "25",
-                        color: "black",
+                        type: MarkerType.ArrowClosed,
+                        width: 20,
+                        height: 20,
+                        color: "#808080"
+                      },
+                      style: {
+                        strokeWidth: 1,
+                        stroke: "#808080"
                       },
                       id: port1Id,
                     };
@@ -1009,16 +1058,24 @@ const DeviceManagentSetupFlow = (props) => {
                     return {
                       ...newConnection,
                       markerEnd: {
-                        type: "arrow",
-                        height: "50",
-                        width: "25",
-                        color: "black",
+                        type: MarkerType.ArrowClosed,
+                        width: 20,
+                        height: 20,
+                        color: "#808080"
+                      },
+                      style: {
+                        strokeWidth: 1,
+                        stroke: "#808080"
                       },
                       markerStart: {
-                        type: "arrow",
-                        height: "50",
-                        width: "25",
-                        color: "black",
+                        type: MarkerType.ArrowClosed,
+                        width: 20,
+                        height: 20,
+                        color: "#808080"
+                      },
+                      style: {
+                        strokeWidth: 1,
+                        stroke: "#808080"
                       },
                       id: port2Id,
                     };
@@ -1054,16 +1111,24 @@ const DeviceManagentSetupFlow = (props) => {
                     return {
                       ...newConnection,
                       markerEnd: {
-                        type: "arrow",
-                        height: "50",
-                        width: "25",
-                        color: "black",
+                        type: MarkerType.ArrowClosed,
+                        width: 20,
+                        height: 20,
+                        color: "#808080"
+                      },
+                      style: {
+                        strokeWidth: 1,
+                        stroke: "#808080"
                       },
                       markerStart: {
-                        type: "arrow",
-                        height: "50",
-                        width: "25",
-                        color: "black",
+                        type: MarkerType.ArrowClosed,
+                        width: 20,
+                        height: 20,
+                        color: "#808080"
+                      },
+                      style: {
+                        strokeWidth: 1,
+                        stroke: "#808080"
                       },
                       id: port2Id,
                     };
