@@ -14,6 +14,12 @@ import {
   GET_DEVICE_STATS_INFO_SUCCESS,
   GET_DEVICE_STATS_INFO_FAIL,
   GET_DEVICE_STATS_INFO,
+  SET_DEVICE_HISTORICAL_INFO_SUCCESS,
+  SET_DEVICE_HISTORICAL_INFO_FAIL,
+  SET_DEVICE_HISTORICAL_INFO,
+  GET_DEVICE_CUSTUM_GRAPH_LIST,
+  GET_DEVICE_CUSTUM_GRAPH_LIST_FAIL,
+  GET_DEVICE_CUSTUM_GRAPH_LIST_SUCCESS
 } from "./actionTypes";
 
 // GET
@@ -109,5 +115,42 @@ export const getDeviceStatsInfoAction = (deviceid) => {
   return {
     type: GET_DEVICE_STATS_INFO,
     payload: deviceid,
+  };
+};
+
+// Set Device Historical Info
+
+export const setDeviceHistoricalInfoSuccess = (data) => ({
+  type: SET_DEVICE_HISTORICAL_INFO_SUCCESS,
+  payload: data,
+});
+
+export const setDeviceHistoricalInfoFail = (error) => ({
+  type: SET_DEVICE_HISTORICAL_INFO_FAIL,
+  payload: error,
+});
+
+export const setDeviceHistoricalInfo = (data) => {
+  return {
+    type: SET_DEVICE_HISTORICAL_INFO,
+    payload: data,
+  };
+};
+
+// DEVICE Custum Graph List
+export const getDeviceCustumGraphListSuccess = (data) => ({
+  type: GET_DEVICE_CUSTUM_GRAPH_LIST_SUCCESS,
+  payload: data,
+});
+
+export const getDeviceCustumGraphListFail = (error) => ({
+  type: GET_DEVICE_CUSTUM_GRAPH_LIST_FAIL,
+  payload: error,
+});
+
+export const getDeviceCustumGraphList = (deviceId) => {
+  return {
+    type: GET_DEVICE_CUSTUM_GRAPH_LIST,
+    payload:deviceId
   };
 };

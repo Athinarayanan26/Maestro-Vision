@@ -6,17 +6,18 @@ import {
   Container,
   Row
 } from "reactstrap";
-import OpticalMonitoringPiu from "./opticalManagementPiu";
-import { useDispatch, useSelector } from "react-redux";
-import { useEffect, useState } from "react";
-import { getOpticalMonitorData } from "../../store/OpticalManagement/action";
-import { useParams } from "react-router-dom";
-import { getDashboardData } from "../../store/actions";
 import moment from "moment";
-import { MarketplaceChart } from "../Charts/MarketLineCharts";
-import FilterJSON from "../../common/FilterJSON";
-import DynamicGraph from "./dynamicgraph";
 import Select from 'react-select';
+import DynamicGraph from "./dynamicgraph";
+import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import FilterJSON from "../../common/FilterJSON";
+import { useDispatch, useSelector } from "react-redux";
+import { getDashboardData } from "../../store/actions";
+import OpticalMonitoringPiu from "./opticalManagementPiu";
+import { MarketplaceChart } from "../Charts/MarketLineCharts";
+import { getOpticalMonitorData } from "../../store/OpticalManagement/action";
+import { setDeviceHistoricalInfo, getDeviceCustumGraphList } from "../../store/DevicesList/action";
 
 
 function OpticalMonitoring() {
@@ -24,9 +25,14 @@ function OpticalMonitoring() {
   const deviceIpAddress = useParams().id;
   const [streamHour, setStreamHour] = useState("");
   const [selectedFields, setSelectedFields] = useState([]); // Selected fields
+  console.log("selectedFields", selectedFields)
+  const [custum, setCustum] = useState([]);
+  console.log("RUIRUIRUIRUIRUIRUURIURIURIURIU", custum);
   const transponderList = useSelector((state) => state?.OpticalMonitor_reducer?.opticalMonitorData?.transponderList);
 
+
   useEffect(() => {
+    dispatch(getDeviceCustumGraphList(deviceIpAddress));
     dispatch(getOpticalMonitorData(deviceIpAddress, parseInt(streamHour)));
     let interval = setInterval(() => {
       dispatch(getOpticalMonitorData(deviceIpAddress, parseInt(streamHour)));
@@ -35,6 +41,8 @@ function OpticalMonitoring() {
     return () => {
       clearInterval(interval);
     };
+
+
   }, [deviceIpAddress]);
 
 
@@ -75,19 +83,55 @@ function OpticalMonitoring() {
   const transponderOutputPowerLiveStream = FilterJSON(OutputPower);
 
   const data = {
-    power: transponderPowerLiveStream,
-    Temperature: transponderTemperatureLiveStream,
-    OutputPower: transponderOutputPowerLiveStream
+    power: {
+      label: "Power",
+      data: transponderPowerLiveStream,
+    },
+    temp: {
+      label: "Temperature",
+      data: transponderTemperatureLiveStream,
+    },
+    'output-power': {
+      label: "Output Power",
+      data: transponderOutputPowerLiveStream,
+    },
   };
 
   const handleFieldChange = (selectedOptions) => {
     const selectedValues = selectedOptions.map((option) => option.value);
     setSelectedFields(selectedValues);
+
+    
+
+    const deletedFields = selectedFields.filter(
+      (field) => !selectedValues.includes(field)
+    );
+
+    if (selectedOptions.length > 0) {
+      const addPayload = {
+        customGraphList: selectedValues,
+        deviceId: deviceIpAddress,
+      };
+      dispatch(setDeviceHistoricalInfo(addPayload));
+    }
+
+    if (deletedFields.length > 0) {
+      const removePayload = {
+        deletedFieldList: deletedFields,
+        deviceId: deviceIpAddress,
+      };
+      dispatch(setDeviceHistoricalInfo(removePayload));
+
+    }
+    dispatch(getDeviceCustumGraphList(deviceIpAddress));
+
   };
+
+
 
   const fieldOptions = Object.keys(data).map((field) => ({
     value: field,
-    label: field,
+    label: data[field].label,
   }));
 
   return (
@@ -98,10 +142,6 @@ function OpticalMonitoring() {
       <label className="mt-2" style={{ fontSize: "20px" }}>Historical monitoring</label>
       <Row className="mt-1">
         {" "}
-        {/* Add mt-4 class for top margin */}
-
-
-
         <Col lg={8} >
           <div className="container" >
             <Select
@@ -199,6 +239,9 @@ function OpticalMonitoring() {
             </label>
           </div>
         </Col>
+        <Col lg={2}>
+          <DynamicGraph />
+        </Col>
       </Row>
       <div>
 
@@ -206,11 +249,11 @@ function OpticalMonitoring() {
           {selectedFields.map((field, index) => (
             <div className='col-4' key={index}>
               <Card className="mt-4">
-                <CardHeader style={{ color: "#0ab39c" }}>{field}</CardHeader>
+                <CardHeader style={{ color: "#0ab39c" }}>{data[field].label}</CardHeader>
                 <CardBody>
                   <MarketplaceChart
 
-                    data={data[field]}
+                    data={data[field].data}
                     label={formattedLabels}
                     title={field}
                     dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
@@ -244,7 +287,9 @@ function OpticalMonitoring() {
             </CardBody>
           </Card>
         </Col>
+
       </Row>
+
     </Container>
   );
 }
