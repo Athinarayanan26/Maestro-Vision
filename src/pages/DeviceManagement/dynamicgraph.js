@@ -1,88 +1,119 @@
 import React, { useState } from 'react';
-import Select from 'react-select';
-import { useSelector } from 'react-redux';
-import moment from 'moment';
-import FilterJSON from '../../common/FilterJSON';
-import { MarketplaceChart } from '../Charts/MarketLineCharts';
-import { Card } from 'react-bootstrap';
-import { CardBody, CardHeader } from 'reactstrap';
+import Modal from 'react-bootstrap/Modal';
+import Button from 'react-bootstrap/Button';
+import { useParams } from "react-router-dom";
+
+
+
 
 
 const DynamicGraph = () => {
-    const [selectedFields, setSelectedFields] = useState([]); // Selected fields
-    const transponderList = useSelector((state) => state?.OpticalMonitor_reducer?.opticalMonitorData?.transponderList);
-    let formattedLabels = transponderList?.map((transponder) => moment(transponder.timestamp).format("HH:mm:ss"));
-    let power = [];
-    let Temperature = [];
-    let OutputPower = [];
+    const deviceIdforform = useParams().id;
+    const [modalIsOpen, setModalIsOpen] = useState(false);
+    const [deviceId, setDeviceId] = useState('');
+    const [customGraphList, setCustomGraphList] = useState([]);
+    const [deletedFieldList, setDeletedFieldList] = useState([]);
 
-    transponderList?.forEach((transponder) => {
-        power.push({ name: transponder.piuName, data: transponder.power });
-        Temperature.push({ name: transponder.piuName, data: transponder.temp });
-        OutputPower.push({ name: transponder.piuName, data: transponder.outputPower });
-    });
+    const handleSubmit = (e) => {
+        e.preventDefault();
 
-    const transponderPowerLiveStream = FilterJSON(power);
-    const transponderTemperatureLiveStream = FilterJSON(Temperature);
-    const transponderOutputPowerLiveStream = FilterJSON(OutputPower);
+        const payload = {
+            deviceId,
+            customGraphList,
+            deletedFieldList,
+        };
 
-    const data = {
-        power: transponderPowerLiveStream,
-        Temperature: transponderTemperatureLiveStream,
-        OutputPower: transponderOutputPowerLiveStream
+        fetch('http://localhost:8081/device/custom/graph', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(payload),
+        })
+            .then((response) => response.json())
+            .then((data) => {
+                // Handle the API response data
+                console.log(data);
+            })
+            .catch((error) => {
+                // Handle any errors
+                console.error(error);
+            });
     };
-
-    const handleFieldChange = (selectedOptions) => {
-        const selectedValues = selectedOptions.map((option) => option.value);
-        setSelectedFields(selectedValues);
-    };
-
-
-
-    const fieldOptions = Object.keys(data).map((field) => ({
-        value: field,
-        label: field,
-    }));
 
     return (
         <div>
-            <div className="container">
-                <Select
-                    className="select-container"
-                    options={fieldOptions}
-                    value={fieldOptions.filter((option) =>
-                        selectedFields.includes(option.value)
-                    )}
-                    isMulti
-                    closeMenuOnSelect={false}
-                    onChange={handleFieldChange}
-                    placeholder="Select PIU Parameter for graph"
+            <Button variant="primary" onClick={() => setModalIsOpen(true)}>
+                Configure field
+            </Button>
 
-                />
-            </div>
-            <div className="row">
-                {selectedFields.map((field, index) => (
-                    <div className='col-4' key={index}>
-                        <Card className="mt-4">
-                            <CardHeader style={{ color: "#0ab39c" }}>{field}</CardHeader>
-                            <CardBody>
-                                <MarketplaceChart
+            <Modal show={modalIsOpen} onHide={() => setModalIsOpen(false)}>
+                <Modal.Header closeButton>
+                    <Modal.Title>Configure field:</Modal.Title>
+                </Modal.Header>
 
-                                    data={data[field]}
-                                    label={formattedLabels}
-                                    title={field}
-                                    dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
-                                />
-                            </CardBody>
+                <Modal.Body>
+                    <form onSubmit={handleSubmit}>
+                        <div className='row'>
+                            <div className='col-5'>
+                                <div className='row'>
+                                    <div className='col-12 mt-3'>
+                                        <label className='form-label fw-bold'>
+                                            Device ID:
+                                        </label>
+                                    </div>
+                                    <div className='col-12 mt-3'>
+                                        <label className='form-label fw-bold'>
+                                            Name:
+                                        </label>
+                                    </div>
+                                    <div className='col-12 mt-3'>
+                                        <label className='form-label fw-bold'>
+                                            OID:
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div className='col-7'>
+                                <div className='row'>
+                                    <div className='col-12 '>
+                                        <input
+                                            className="form-control"
+                                            readOnly
+                                            type="text"
+                                            value={deviceIdforform}
+                                            onChange={(e) => setDeviceId(e.target.value)}
+                                        />
+                                    </div>
+                                    <div className='col-12 mt-3 '>
+                                        <input
+                                            className="form-control"
+                                            type="text"
+                                            value={customGraphList}
+                                            onChange={(e) => setCustomGraphList(e.target.value.split(','))}
+                                        />
+                                    </div>
+                                    <div className='col-12 mt-3'>
 
-                        </Card>
-                    </div>
-                ))}
-            </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className='row mt-3'>
+                            <Button variant="primary" type="submit">
+                                Submit
+                            </Button>
+                        </div>
+
+                    </form>
+                </Modal.Body>
+            </Modal>
         </div>
-
     );
 };
+
 
 
 export default DynamicGraph;

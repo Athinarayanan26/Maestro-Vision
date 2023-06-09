@@ -275,10 +275,10 @@ export const GET_DEVICES_DATA = "http://localhost:8081/device";
 export const DELETE_DEVICES_DATA = "http://localhost:8081/device";
 export const GET_DEVICE_INFO_FILTER =
   "http://localhost:8081/device/process/info";
-  export const GET_SYSTEM_INFO_FILTER =
-    "http://localhost:8081/device/system/info";
-    export const GET_STATS_INFO_FILTER =
-      "http://localhost:8081/device/interface/statistics";
+export const GET_SYSTEM_INFO_FILTER =
+  "http://localhost:8081/device/system/info";
+export const GET_STATS_INFO_FILTER =
+  "http://localhost:8081/device/interface/statistics";
 // Interfaces List
 export const GET_INTERFACES_DATA = "http://localhost:8081/device/id";
 export const UPDATE_INTERFACES_DATA = `${ENVIRONMENT_URL}/device/interfaces/update`;
@@ -313,3 +313,9 @@ export const GET_DASHBOARD_DATA = `${ENVIRONMENT_URL}/device/dashboard`;
 
 //Optical Monitor List
 export const GET_OPTICAL_MONITOR_DATA = `${ENVIRONMENT_URL}/device/optical-monitoring/info`;
+
+//Device  Historical Info
+export const SET_DEVICE_HISTORICAL_INFO = `${ENVIRONMENT_URL}/device/custom/graph`;
+
+//Get Custum Graph List
+export const GET_DEVICE_CUSTOM_GRAPH_LIST = `${ENVIRONMENT_URL}/device/custom/graph/list`;
