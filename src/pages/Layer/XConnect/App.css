@@ -124,7 +124,7 @@
   cursor:crosshair;
   z-index: 1;
   right: -5px;
-  top: 60px;
+  top: 80px;
 }
 
 .react-flow .react-flow__handle-left {
@@ -136,7 +136,7 @@
   cursor:crosshair;
   z-index: 1;
   left: -5px;
-  top: 60px;
+  top: 80px;
 }
 
 .modal-content {
@@ -151,4 +151,19 @@
   border: var(--vz-modal-border-width) solid var(--vz-modal-border-color);
   border-radius: var(--vz-modal-border-radius);
   outline: 0;
+}
+
+/* Container holding the image and the text */
+.container {
+  position: relative;
+  text-align: center;
+  color: white;
+}
+
+/* Centered text */
+.centered {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
 }

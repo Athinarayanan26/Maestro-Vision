@@ -38,6 +38,9 @@ import "react-toastify/dist/ReactToastify.css";
 // import "../XConnect/App.css";
 import newtworkTap from "../../../assets/images/nw-taps.png";
 import Transpond from "../../../assets/images/transpondor.png";
+import PortUP from "../../../assets/images/device/port-green.png";
+import PortDOWN from "../../../assets/images/device/port-red.png";
+import QSPF from "../../../assets/images/device/qspf.png";
 import { Tooltip } from "react-bootstrap";
 import { SpaceBar } from "@mui/icons-material";
 import { useParams } from "react-router-dom";
@@ -241,7 +244,7 @@ const Interface = (props) => {
                   return (
                     <div
                       key={piu?.name}
-                      className="border border-dark rounded-3 d-flex align-items-center p-2 interfaces-list"
+                      //className="border border-dark rounded-3 d-flex align-items-center p-2 interfaces-list"
                       // style={{
                       //   backgroundColor: '#ffffff',
                       //   transition: 'background-color 0.3s ease',
@@ -262,7 +265,7 @@ const Interface = (props) => {
                         </b>
                       </span>
                       <div className="d-flex align-items-center flex-column justify-content-between">
-                        <img src={Transpond} width={90} height={50} />
+                        <img src={QSPF} width={160} height={110} />
                       </div>
                     </div>
                   );
@@ -283,7 +286,7 @@ const Interface = (props) => {
               return (
                 <div
                   key={interfaces}
-                  className="border border-dark rounded-3 d-flex align-items-center p-2 interfaces-list"
+                  // className=" interfaces-list"
                   onClick={() => {
                     dispatch(
                       getInterfaceConfigDatas({
@@ -299,13 +302,16 @@ const Interface = (props) => {
 
                   <div className="d-flex align-items-center flex-column justify-content-between">
                     {interfaces?.operation_status?.toLowerCase() === "up" ? (
-                      <BsEthernet style={{ width: 90, height: 50, color: "green" }} />
+
+                      <img src={PortUP} width={70} height={70} />
                     ) : (
-                      <BsEthernet style={{ width: 90, height: 50, color: "red" }} />
+                      <img src={PortDOWN} width={70} height={70} />
+
                     )}
                     <div className="text-center">
-                      <p className="mb-0">{interfaces.name}</p>
-                      <p className="mb-0">{interfaces.port_speed}</p>
+                      <p className="mb-0"><strong>{interfaces.name}</strong></p>
+                      <p className="mb-0">{interfaces.port_speed.replace("SPEED_", "")}</p>
+                      <p className="mb-0">&nbsp;</p>
                     </div>
                   </div>
 

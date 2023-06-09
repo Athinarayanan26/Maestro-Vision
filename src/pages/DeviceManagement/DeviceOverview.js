@@ -138,34 +138,37 @@ const DeviceOverview = (props) => {
                   <>
                     <tbody>
                       <tr>
+                        <td>Software Version</td>
+                        <td>{devicesystemdata?.softwareVersion}</td>
                         <td>MAC</td>
                         <td>{sysInfo.mac}</td>
                         <td>Manufacture Date</td>
                         <td>{sysInfo.manufacturedate}</td>
                         <td>Mac Range</td>
                         <td>{sysInfo.macrange}</td>
-                        <td>Part Number</td>
-                        <td>{sysInfo.partnumber}</td>
+
                       </tr>
                       <tr>
+                        <td>Part Number</td>
+                        <td>{sysInfo.partnumber}</td>
                         <td>Manufacturer</td>
                         <td>{sysInfo.manufacturer}</td>
                         <td>Onie Version</td>
                         <td>{sysInfo.onieversion}</td>
                         <td>Product Name</td>
                         <td>{sysInfo.productname}</td>
-                        <td>Serial Number</td>
-                        <td>{sysInfo.serialnumber}</td>
+
                       </tr>
                       <tr>
+                        <td>Serial Number</td>
+                        <td>{sysInfo.serialnumber}</td>
                         <td>Platform Name</td>
                         <td>{sysInfo.partnumber}</td>
                         <td>Country Code</td>
                         <td>{sysInfo.countrycode}</td>
                         <td>Diag Version</td>
                         <td>{sysInfo.diagversion}</td>
-                        <td>Software Version</td>
-                        <td></td>
+
                       </tr>
                       <tr>
                         <td>Vendor</td>
@@ -173,7 +176,7 @@ const DeviceOverview = (props) => {
                         <td>Label Revision</td>
                         <td>{sysInfo.labelrevision}</td>
                         <td>Up Time</td>
-                        <td></td>
+                        <td>{devicesystemdata?.upTime}</td>
                       </tr>
                     </tbody>
                     ;
