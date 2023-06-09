@@ -60,7 +60,8 @@ import ReactFlow, {
   useOnSelectionChange,
   PanOnScrollMode,
   applyNodeChanges,
-  MarkerType
+  MarkerType,
+  onPaneContextMenu,
 } from "reactflow";
 
 import Sidebar from "./Sidebar";
@@ -121,19 +122,23 @@ const DeviceManagentSetupFlow = (props) => {
     const type = JSON.parse(
       event.dataTransfer.getData("application/reactflow")
     );
-    const containerRect = event.currentTarget.getBoundingClientRect();
-    const offsetX = event.clientX - containerRect.left;
-    const offsetY = event.clientY - containerRect.top;
-    type.position = { x: offsetX, y: offsetY };
-    type.draggable = true;
-    setNodes((nds) => nds.concat(type));
-    const updatedNodes = [...nodes, type];
-    let formData = {
-      deviceId: deviceIpAddress,
-      nodes: updatedNodes,
-      links: edges,
-    };
-    dispatch(setInterfaceConfigData(formData));
+    const targetIsPane = event.target.classList.contains("react-flow__pane");
+    if (targetIsPane) {
+      const { top, left } = reactFlowWrapper.current.getBoundingClientRect();
+      type.position = project({
+        x: event.clientX - left - 75,
+        y: event.clientY - top,
+      });
+      type.draggable = true;
+      setNodes((nds) => nds.concat(type));
+      const updatedNodes = [...nodes, type];
+      let formData = {
+        deviceId: deviceIpAddress,
+        nodes: updatedNodes,
+        links: edges,
+      };
+      dispatch(setInterfaceConfigData(formData));
+    }
   };
 
   const onConnect = async (params) => {
@@ -159,21 +164,21 @@ const DeviceManagentSetupFlow = (props) => {
                   type: MarkerType.ArrowClosed,
                   width: 20,
                   height: 20,
-                  color: "#808080"
+                  color: "#808080",
                 },
                 style: {
                   strokeWidth: 1,
-                  stroke: "#808080"
+                  stroke: "#808080",
                 },
                 markerStart: {
                   type: MarkerType.ArrowClosed,
                   width: 20,
                   height: 20,
-                  color: "#808080"
+                  color: "#808080",
                 },
                 style: {
                   strokeWidth: 1,
-                  stroke: "#808080"
+                  stroke: "#808080",
                 },
               },
               eds
@@ -190,21 +195,21 @@ const DeviceManagentSetupFlow = (props) => {
                 type: MarkerType.ArrowClosed,
                 width: 20,
                 height: 20,
-                color: "#808080"
+                color: "#808080",
               },
               style: {
                 strokeWidth: 1,
-                stroke: "#808080"
+                stroke: "#808080",
               },
               markerStart: {
                 type: MarkerType.ArrowClosed,
                 width: 20,
                 height: 20,
-                color: "#808080"
+                color: "#808080",
               },
               style: {
                 strokeWidth: 1,
-                stroke: "#808080"
+                stroke: "#808080",
               },
               id: port2Id,
             },
@@ -271,21 +276,21 @@ const DeviceManagentSetupFlow = (props) => {
                   type: MarkerType.ArrowClosed,
                   width: 20,
                   height: 20,
-                  color: "#808080"
+                  color: "#808080",
                 },
                 style: {
                   strokeWidth: 1,
-                  stroke: "#808080"
+                  stroke: "#808080",
                 },
                 markerStart: {
                   type: MarkerType.ArrowClosed,
                   width: 20,
                   height: 20,
-                  color: "#808080"
+                  color: "#808080",
                 },
                 style: {
                   strokeWidth: 1,
-                  stroke: "#808080"
+                  stroke: "#808080",
                 },
               },
               eds
@@ -302,21 +307,21 @@ const DeviceManagentSetupFlow = (props) => {
                 type: MarkerType.ArrowClosed,
                 width: 20,
                 height: 20,
-                color: "#808080"
+                color: "#808080",
               },
               style: {
                 strokeWidth: 1,
-                stroke: "#808080"
+                stroke: "#808080",
               },
               markerStart: {
                 type: MarkerType.ArrowClosed,
                 width: 20,
                 height: 20,
-                color: "#808080"
+                color: "#808080",
               },
               style: {
                 strokeWidth: 1,
-                stroke: "#808080"
+                stroke: "#808080",
               },
               id: port1Id,
             },
@@ -917,21 +922,21 @@ const DeviceManagentSetupFlow = (props) => {
                         type: MarkerType.ArrowClosed,
                         width: 20,
                         height: 20,
-                        color: "#808080"
+                        color: "#808080",
                       },
                       style: {
                         strokeWidth: 1,
-                        stroke: "#808080"
+                        stroke: "#808080",
                       },
                       markerStart: {
                         type: MarkerType.ArrowClosed,
                         width: 20,
                         height: 20,
-                        color: "#808080"
+                        color: "#808080",
                       },
                       style: {
                         strokeWidth: 1,
-                        stroke: "#808080"
+                        stroke: "#808080",
                       },
                       id: port1Id,
                     };
@@ -969,21 +974,21 @@ const DeviceManagentSetupFlow = (props) => {
                         type: MarkerType.ArrowClosed,
                         width: 20,
                         height: 20,
-                        color: "#808080"
+                        color: "#808080",
                       },
                       style: {
                         strokeWidth: 1,
-                        stroke: "#808080"
+                        stroke: "#808080",
                       },
                       markerStart: {
                         type: MarkerType.ArrowClosed,
                         width: 20,
                         height: 20,
-                        color: "#808080"
+                        color: "#808080",
                       },
                       style: {
                         strokeWidth: 1,
-                        stroke: "#808080"
+                        stroke: "#808080",
                       },
                       id: port1Id,
                     };
@@ -1061,21 +1066,21 @@ const DeviceManagentSetupFlow = (props) => {
                         type: MarkerType.ArrowClosed,
                         width: 20,
                         height: 20,
-                        color: "#808080"
+                        color: "#808080",
                       },
                       style: {
                         strokeWidth: 1,
-                        stroke: "#808080"
+                        stroke: "#808080",
                       },
                       markerStart: {
                         type: MarkerType.ArrowClosed,
                         width: 20,
                         height: 20,
-                        color: "#808080"
+                        color: "#808080",
                       },
                       style: {
                         strokeWidth: 1,
-                        stroke: "#808080"
+                        stroke: "#808080",
                       },
                       id: port2Id,
                     };
@@ -1114,21 +1119,21 @@ const DeviceManagentSetupFlow = (props) => {
                         type: MarkerType.ArrowClosed,
                         width: 20,
                         height: 20,
-                        color: "#808080"
+                        color: "#808080",
                       },
                       style: {
                         strokeWidth: 1,
-                        stroke: "#808080"
+                        stroke: "#808080",
                       },
                       markerStart: {
                         type: MarkerType.ArrowClosed,
                         width: 20,
                         height: 20,
-                        color: "#808080"
+                        color: "#808080",
                       },
                       style: {
                         strokeWidth: 1,
-                        stroke: "#808080"
+                        stroke: "#808080",
                       },
                       id: port2Id,
                     };
@@ -1257,6 +1262,31 @@ const DeviceManagentSetupFlow = (props) => {
 
   const onPaneScroll = (event) => {};
 
+  const { project } = useReactFlow();
+
+  const onPaneContextMenu = 
+    (event) => {
+      onPaneClick(event);
+      event.preventDefault();
+      const targetIsPane = event.target.classList.contains("react-flow__pane");
+      if (targetIsPane) {
+        // we need to remove the wrapper bounds, in order to get the correct position
+        const { top, left } = reactFlowWrapper.current.getBoundingClientRect();
+        newFilterNode.position = project({
+          x: event.clientX - left - 75,
+          y: event.clientY - top,
+        });
+        setNodes((nds) => [...nds, newFilterNode]);
+        const updatedNodes = [...nodes, newFilterNode];
+        let formData = {
+          deviceId: deviceIpAddress,
+          nodes: updatedNodes,
+          links: edges,
+        };
+        dispatch(setInterfaceConfigData(formData));
+      }
+    }
+
   const applyNodeChanges = (changes, nodes) => console.log(changes, nodes);
   return (
     <Fragment>
@@ -1289,62 +1319,60 @@ const DeviceManagentSetupFlow = (props) => {
               </span>
             </div>
             <div className={styles.dndflow}>
-              <ReactFlowProvider>
-                <Sidebar
-                  removingNode={removingNode}
-                  plottingNode={plottingNode}
-                />
-                <div className={styles.wrapper}>
-                  <ReactFlow
-                    nodes={nodes}
-                    edges={edges}
-                    onNodesChange={onNodesChange}
-                    onEdgesChange={onEdgesChange}
-                    onConnect={onConnect}
-                    onConnectStart={onConnectStart}
-                    onConnectEnd={onConnectEnd}
-                    onNodeContextMenu={onNodeContextMenu}
-                    onNodeClick={onNodeClick}
-                    nodeTypes={nodeTypes}
-                    zoomOnScroll={false}
-                    onPaneClick={onPaneClick}
-                    onEdgeContextMenu={onEdgeContextMenu}
-                    onPaneContextMenu={addDynamicFilterNode}
-                    onEdgeUpdate={onEdgeUpdate}
-                    onNodeDragStart={onNodeDragStart}
-                    onNodeDragStop={onNodeDragStop}
-                    onSelectionChange={onSelectionChange}
-                    panOnScrollMode={PanOnScrollMode.Vertical}
-                    onDrop={onDrop}
-                    onDragOver={onDragOver}
-                    fitView={false}
-                    panOnScroll={true}
-                    onPaneScroll={onPaneScroll}
-                    selectionOnDrag={true}
-                    maxZoom={1}
-                    minZoom={1}
+              <Sidebar
+                removingNode={removingNode}
+                plottingNode={plottingNode}
+              />
+              <div className={styles.wrapper} ref={reactFlowWrapper}>
+                <ReactFlow
+                  nodes={nodes}
+                  edges={edges}
+                  onNodesChange={onNodesChange}
+                  onEdgesChange={onEdgesChange}
+                  onConnect={onConnect}
+                  onConnectStart={onConnectStart}
+                  onConnectEnd={onConnectEnd}
+                  onNodeContextMenu={onNodeContextMenu}
+                  onNodeClick={onNodeClick}
+                  nodeTypes={nodeTypes}
+                  zoomOnScroll={false}
+                  onPaneClick={onPaneClick}
+                  onEdgeContextMenu={onEdgeContextMenu}
+                  onPaneContextMenu={onPaneContextMenu}
+                  onEdgeUpdate={onEdgeUpdate}
+                  onNodeDragStart={onNodeDragStart}
+                  onNodeDragStop={onNodeDragStop}
+                  onSelectionChange={onSelectionChange}
+                  panOnScrollMode={PanOnScrollMode.Vertical}
+                  onDrop={onDrop}
+                  onDragOver={onDragOver}
+                  fitView={false}
+                  panOnScroll={true}
+                  onPaneScroll={onPaneScroll}
+                  selectionOnDrag={true}
+                  maxZoom={1}
+                  minZoom={1}
+                >
+                  <Background color="#00000" variant="none" />
+                  <Panel className="" position="top-left">
+                    Endpoint 1
+                  </Panel>
+                  <Panel
+                    position="top-center"
+                    className="d-flex align-items-center"
                   >
-                    <Background color="#00000" variant="none" />
-                    <Panel className="" position="top-left">
-                      Endpoint 1
-                    </Panel>
-                    <Panel
-                      position="top-center"
-                      className="d-flex align-items-center"
+                    X Connect &nbsp;
+                    <Button
+                      variant="success"
+                      size="sm"
+                      onClick={addDynamicFilterNode}
                     >
-                      X Connect &nbsp;
-                      <Button
-                        variant="success"
-                        size="sm"
-                        onClick={addDynamicFilterNode}
-                      >
-                        <i className="ri-add-line align-bottom me-1"></i> Add
-                      </Button>
-                    </Panel>
-                    <Panel position="top-right">Endpoint 2</Panel>
-                  </ReactFlow>
-                </div>
-              </ReactFlowProvider>
+                      <i className="ri-add-line align-bottom me-1"></i> Add
+                    </Button>
+                  </Panel>
+                  <Panel position="top-right">Endpoint 2</Panel>
+                </ReactFlow>
+              </div>
             </div>
             {/* ) : (
               <Row className="justify-content-center mt-2">
