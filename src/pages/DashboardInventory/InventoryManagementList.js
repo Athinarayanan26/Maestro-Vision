@@ -837,10 +837,10 @@ const InventoryManagementList = (props) => {
                                   Manage Device Information
                                 </UncontrolledTooltip>
                               </div>
-                              {/* <div className="console" id="console897">
+                              <div className="console" id="console897">
                                 <button
                                   className="btn btn-sm btn-warning open-item-btn"
-                                  onClick={openConsoleTab}
+                                // onClick={openConsoleTab}
                                 >
                                   <VscDebugConsole
                                     style={{ color: "white", width: 20, height: 20 }}
@@ -851,7 +851,7 @@ const InventoryManagementList = (props) => {
                                   target="console897">
                                   Open console
                                 </UncontrolledTooltip>
-                              </div> */}
+                              </div>
                               <div className="remove">
                                 <button
                                   className="btn btn-sm btn-danger remove-item-btn"
