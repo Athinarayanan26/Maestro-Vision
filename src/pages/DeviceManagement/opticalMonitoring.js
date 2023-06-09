@@ -240,7 +240,7 @@ function OpticalMonitoring() {
           </div>
         </Col>
         <Col lg={2}>
-          <DynamicGraph />
+          {/* <DynamicGraph /> */}
         </Col>
       </Row>
       <div>
