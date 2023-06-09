@@ -156,15 +156,15 @@ const DeviceManagentSetupFlow = (props) => {
                 ...params,
                 markerEnd: {
                   type: "arrow",
-                  height: "70",
-                  width: "45",
-                  color: "blue",
+                  height: "50",
+                  width: "25",
+                  color: "black",
                 },
                 markerStart: {
                   type: "arrow",
-                  height: "70",
-                  width: "45",
-                  color: "blue",
+                  height: "50",
+                  width: "25",
+                  color: "black",
                 },
               },
               eds
@@ -179,15 +179,15 @@ const DeviceManagentSetupFlow = (props) => {
               targetHandle: params.targetHandle,
               markerEnd: {
                 type: "arrow",
-                height: "70",
-                width: "45",
-                color: "blue",
+                height: "50",
+                width: "25",
+                color: "black",
               },
               markerStart: {
                 type: "arrow",
-                height: "70",
-                width: "45",
-                color: "blue",
+                height: "50",
+                width: "25",
+                color: "black",
               },
               id: port2Id,
             },
@@ -252,15 +252,15 @@ const DeviceManagentSetupFlow = (props) => {
                 ...params,
                 markerEnd: {
                   type: "arrow",
-                  height: "70",
-                  width: "45",
-                  color: "blue",
+                  height: "50",
+                  width: "25",
+                  color: "black",
                 },
                 markerStart: {
                   type: "arrow",
-                  height: "70",
-                  width: "45",
-                  color: "blue",
+                  height: "50",
+                  width: "25",
+                  color: "black",
                 },
               },
               eds
@@ -275,15 +275,15 @@ const DeviceManagentSetupFlow = (props) => {
               targetHandle: params.targetHandle,
               markerEnd: {
                 type: "arrow",
-                height: "70",
-                width: "45",
-                color: "blue",
+                height: "50",
+                width: "25",
+                color: "black",
               },
               markerStart: {
                 type: "arrow",
-                height: "70",
-                width: "45",
-                color: "blue",
+                height: "50",
+                width: "25",
+                color: "black",
               },
               id: port1Id,
             },
@@ -882,15 +882,15 @@ const DeviceManagentSetupFlow = (props) => {
                       ...newConnection,
                       markerEnd: {
                         type: "arrow",
-                        height: "70",
-                        width: "45",
-                        color: "blue",
+                        height: "50",
+                        width: "25",
+                        color: "black",
                       },
                       markerStart: {
                         type: "arrow",
-                        height: "70",
-                        width: "45",
-                        color: "blue",
+                        height: "50",
+                        width: "25",
+                        color: "black",
                       },
                       id: port1Id,
                     };
@@ -926,15 +926,15 @@ const DeviceManagentSetupFlow = (props) => {
                       ...newConnection,
                       markerEnd: {
                         type: "arrow",
-                        height: "70",
-                        width: "45",
-                        color: "blue",
+                        height: "50",
+                        width: "25",
+                        color: "black",
                       },
                       markerStart: {
                         type: "arrow",
-                        height: "70",
-                        width: "45",
-                        color: "blue",
+                        height: "50",
+                        width: "25",
+                        color: "black",
                       },
                       id: port1Id,
                     };
@@ -1010,15 +1010,15 @@ const DeviceManagentSetupFlow = (props) => {
                       ...newConnection,
                       markerEnd: {
                         type: "arrow",
-                        height: "70",
-                        width: "45",
-                        color: "blue",
+                        height: "50",
+                        width: "25",
+                        color: "black",
                       },
                       markerStart: {
                         type: "arrow",
-                        height: "70",
-                        width: "45",
-                        color: "blue",
+                        height: "50",
+                        width: "25",
+                        color: "black",
                       },
                       id: port2Id,
                     };
@@ -1055,15 +1055,15 @@ const DeviceManagentSetupFlow = (props) => {
                       ...newConnection,
                       markerEnd: {
                         type: "arrow",
-                        height: "70",
-                        width: "45",
-                        color: "blue",
+                        height: "50",
+                        width: "25",
+                        color: "black",
                       },
                       markerStart: {
                         type: "arrow",
-                        height: "70",
-                        width: "45",
-                        color: "blue",
+                        height: "50",
+                        width: "25",
+                        color: "black",
                       },
                       id: port2Id,
                     };
@@ -1226,7 +1226,6 @@ const DeviceManagentSetupFlow = (props) => {
             <div className={styles.dndflow}>
               <ReactFlowProvider>
                 <Sidebar
-                
                   removingNode={removingNode}
                   plottingNode={plottingNode}
                 />

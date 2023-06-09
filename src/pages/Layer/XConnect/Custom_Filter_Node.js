@@ -6,11 +6,15 @@ import { CgArrowLongRightL } from "react-icons/cg";
 import "../XConnect/App.css";
 import newtworkTap from "../../../assets/images/nw-taps.png";
 import crossConnect from "../../../assets/images/x-connect-wb.png";
+import cc from "../../../assets/images/cc.png";
+import cchq from "../../../assets/images/cc-hq.png";
+import ccorange from "../../../assets/images/cc-orange.png";
+import cccolor from "../../../assets/images/cccolor.png";
 import "react-tooltip/dist/react-tooltip.css";
 import { Tooltip } from "react-tooltip";
 
-const leftHandleStyle = { left: -5, top: 40, backgroundColor: "#b911e3" };
-const rightHandleStyle = { right: -5, top: 40, backgroundColor: "#b911e3" };
+const leftHandleStyle = { left: -5, top: 40, backgroundColor: "#0ab39c" };
+const rightHandleStyle = { right: -5, top: 40, backgroundColor: "#0ab39c" };
 
 function CustomFilterNode({ data, isConnectable }) {
   const onChange = useCallback((evt) => {
@@ -49,8 +53,8 @@ function CustomFilterNode({ data, isConnectable }) {
         position={Position.Right}
         isConnectable={isConnectable}
       />
-      <div className="border border-0 rounded-3 custom-node-background d-flex justify-content-between p-2">
-        <div className="row" style={{ width: "12vw" }}>
+      <div className="border border-1 rounded-3 custom-node-background d-flex justify-content-between p-2">
+        <div className="row" style={{ width: "10vw", height: "100px" }}>
           <div className="col d-flex align-items-center flex-column justify-content-between">
             {data?.mapName.length > 0 ? (
               <>
@@ -59,10 +63,13 @@ function CustomFilterNode({ data, isConnectable }) {
                     ? data?.mapName.slice(0, 15) + "..."
                     : data?.mapName}
                 </span>
-                <img src={crossConnect} style={{ width: "11vw" }} height={70} />
+                <img src={crossConnect} style={{ width: "5vw" }} height={70} />
               </>
             ) : (
-              <img src={crossConnect} style={{ width: "11vw" }} height={70} />
+              <>
+              <span className="pb-1 text-info">Cross Connect</span>
+              <img src={cchq} style={{ width: "5vw", marginTop:'-0.30rem' }} height={70} />
+              </>
             )}
           </div>
         </div>

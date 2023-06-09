@@ -3,7 +3,7 @@ import { DragEvent, useEffect, useState } from "react";
 import styles from "./dnd.module.css";
 import { getInterfaceData } from "../../../store/Interfaces/action";
 import { useSelector, useDispatch } from "react-redux";
-import { BsFillCaretUpSquareFill } from "react-icons/bs";
+import { AiFillCaretDown, AiFillCaretUp } from "react-icons/ai";
 
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -89,13 +89,13 @@ const Sidebar = (props) => {
             hidden={node.draggable}
           >
             {node.operationStatus?.toString().toLowerCase() === "up" ? (
-              <BsFillCaretUpSquareFill
-                className="fs-5"
+              <AiFillCaretUp
+                className="fs-2"
                 style={{ color: "green" }}
               />
             ) : (
-              <BsFillCaretUpSquareFill
-                className="fs-5"
+              <AiFillCaretDown
+                className="fs-2"
                 style={{ color: "red" }}
               />
             )}{" "}

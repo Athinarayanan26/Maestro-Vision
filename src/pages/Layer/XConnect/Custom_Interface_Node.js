@@ -3,13 +3,13 @@ import { Handle, Position, NodeToolbar } from "reactflow";
 import { FaFlag, FaServer } from "react-icons/fa";
 import { BsCheckCircle } from "react-icons/bs";
 import { CgArrowLongRightL } from "react-icons/cg";
-import { BsFillCaretUpSquareFill } from "react-icons/bs";
+import { AiFillCaretDown, AiFillCaretUp } from "react-icons/ai";
 
 import "../XConnect/App.css";
 import newtworkTap from "../../../assets/images/nw-taps.png";
 
-const leftHandleStyle = { left: -5, top: 20, backgroundColor: "#b911e3" };
-const rightHandleStyle = { right: -5, top: 20, backgroundColor: "#b911e3" };
+const leftHandleStyle = { left: -5, top: 20, backgroundColor: "#6c7473" };
+const rightHandleStyle = { right: -5, top: 20, backgroundColor: "#6c7473" };
 
 function CustomInterfaceNode({ data, isConnectable }) {
   const onChange = useCallback((evt) => {
@@ -33,18 +33,18 @@ function CustomInterfaceNode({ data, isConnectable }) {
       <div className="container border border-dark rounded-3 custom-node-background d-flex align-items-center justify-content-between p-2">
         <div>
           {data?.operationStatus?.toString().toLowerCase() === "up" ? (
-            <BsFillCaretUpSquareFill
+            <AiFillCaretUp
               className="fs-2"
               style={{ color: "green" }}
             />
           ) : (
-            <BsFillCaretUpSquareFill
+            <AiFillCaretDown
               className="fs-2"
               style={{ color: "red" }}
             />
           )}
         </div>
-        <span htmlFor="text" className="ps-2">
+        <span htmlFor="text" className="ps-2 text-dark">
           {data.label}
         </span>
       </div>
