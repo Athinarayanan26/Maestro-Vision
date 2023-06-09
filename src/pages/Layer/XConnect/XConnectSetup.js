@@ -1226,6 +1226,7 @@ const DeviceManagentSetupFlow = (props) => {
             <div className={styles.dndflow}>
               <ReactFlowProvider>
                 <Sidebar
+                
                   removingNode={removingNode}
                   plottingNode={plottingNode}
                 />
