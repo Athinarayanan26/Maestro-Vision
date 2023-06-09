@@ -29,7 +29,7 @@
   width: 80px;
 
   display: flex;
-  justify-content: space-evenly;
+  /* justify-content: space-evenly; */
   flex-wrap: wrap;
   margin-top: 3rem;
 

@@ -8,6 +8,8 @@ import {
   GET_DEVICE_PROCESS_INFO,
   GET_DEVICE_SYSTEM_INFO,
   GET_DEVICE_STATS_INFO,
+  SET_DEVICE_HISTORICAL_INFO,
+  GET_DEVICE_CUSTUM_GRAPH_LIST
 } from "./actionTypes";
 import {
   getDevicesDataSuccess,
@@ -20,6 +22,11 @@ import {
   getDeviceSystemInfoFail,
   getDeviceStatsInfoSuccess,
   getDeviceStatsInfoFail,
+  setDeviceHistoricalInfoSuccess,
+  setDeviceHistoricalInfoFail,
+  getDeviceCustumGraphListSuccess,
+  getDeviceCustumGraphListFail
+
 } from "./action";
 
 import {
@@ -28,6 +35,9 @@ import {
   getDeviceProcessInfo,
   getDeviceSystemInfo,
   getDeviceStatsInfo,
+  setDeviceHistoricalInfo,
+  getDeviceCustumGraphList
+
 } from "../../helpers/backend_helper";
 
 // TOPOLOGY VIEWER CONFIGURATION
@@ -98,12 +108,43 @@ export function* watchgetDeviceStats() {
   yield takeEvery(GET_DEVICE_STATS_INFO, getDeviceStats);
 }
 
+
+function* setDeviceHistorical({ payload: data }) {
+  console.log(data);
+  try {
+    const response = yield call(setDeviceHistoricalInfo, data);
+    yield put(setDeviceHistoricalInfoSuccess(response));
+  } catch (error) {
+    yield put(setDeviceHistoricalInfoFail(error));
+  }
+}
+
+export function* watchsetDeviceHistoricalInfo() {
+  yield takeEvery(SET_DEVICE_HISTORICAL_INFO, setDeviceHistorical);
+}
+
+
+function* getDeviceCustumGraphData({ payload: deviceid }) {
+  try {
+    const response = yield call(getDeviceCustumGraphList, deviceid);
+    yield put(getDeviceCustumGraphListSuccess(response));
+  } catch (error) {
+    yield put(getDeviceCustumGraphListFail(error));
+  }
+}
+
+export function* watchgetDeviceCustumGraphList() {
+  yield takeEvery(GET_DEVICE_CUSTUM_GRAPH_LIST, getDeviceCustumGraphData);
+}
+
 function* getDevicesSaga() {
   yield all([fork(watchDevicesData)]);
   yield all([fork(watchDeleteDevicesData)]);
   yield all([fork(watchgetDeviceProcess)]);
   yield all([fork(watchgetDeviceSystem)]);
   yield all([fork(watchgetDeviceStats)]);
+  yield all([fork(watchsetDeviceHistoricalInfo)]);
+  yield all([fork(watchgetDeviceCustumGraphList)]);
 }
 
 export default getDevicesSaga;

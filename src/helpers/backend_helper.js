@@ -560,3 +560,10 @@ export const getDashboardData = () => api.get(url.GET_DASHBOARD_DATA);
 
 //Optical Monitor
 export const getOpticalMonitorData = (deviceId ,filterBy) => api.create(url.GET_OPTICAL_MONITOR_DATA, { deviceId: deviceId ,filterBy: filterBy})
+
+
+//Device  Historical Info
+export const setDeviceHistoricalInfo = (data) => {return api.create(url.SET_DEVICE_HISTORICAL_INFO,data)}
+
+//Device Custom Graph List
+export const getDeviceCustumGraphList = (deviceId) => api.create(url.GET_DEVICE_CUSTOM_GRAPH_LIST, {deviceId: deviceId});

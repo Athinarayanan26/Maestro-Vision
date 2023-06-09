@@ -244,7 +244,7 @@ const Interface = (props) => {
                   return (
                     <div
                       key={piu?.name}
-                      //className="border border-dark rounded-3 d-flex align-items-center p-2 interfaces-list"
+                      className="border border-dark rounded-3 d-flex align-items-center p-2 interfaces-list"
                       // style={{
                       //   backgroundColor: '#ffffff',
                       //   transition: 'background-color 0.3s ease',
@@ -261,11 +261,15 @@ const Interface = (props) => {
                     >
                       <span className="ps-2">
                         <b>
-                          <h5>{piu?.name}</h5>
+                          {/* <h5>{piu?.name}</h5> */}
                         </b>
                       </span>
                       <div className="d-flex align-items-center flex-column justify-content-between">
-                        <img src={QSPF} width={160} height={110} />
+                        <img src={QSPF} width={110} height={70} />
+                        <div className="text-center">
+                          <h5>{piu?.name}</h5>
+                          {/* <p className="mb-0">&nbsp;</p> */}
+                        </div>
                       </div>
                     </div>
                   );

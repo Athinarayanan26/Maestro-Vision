@@ -12,6 +12,12 @@ import {
   GET_DEVICE_STATS_INFO_SUCCESS,
   GET_DEVICE_STATS_INFO_FAIL,
   GET_DEVICE_STATS_INFO,
+  SET_DEVICE_HISTORICAL_INFO_SUCCESS,
+  SET_DEVICE_HISTORICAL_INFO_FAIL,
+  SET_DEVICE_HISTORICAL_INFO, 
+  GET_DEVICE_CUSTUM_GRAPH_LIST_SUCCESS,
+  GET_DEVICE_CUSTUM_GRAPH_LIST_FAIL,
+  GET_DEVICE_CUSTUM_GRAPH_LIST
 } from "./actionTypes";
 
 const INIT_STATE = {
@@ -20,6 +26,8 @@ const INIT_STATE = {
   deviceprocessdata: [],
   devicesystemdata: [],
   devicestatsdata: [],
+  setDeviceHistoricalInfo: [],
+  DeviceCustumList:[]
 };
 
 const DevicesListData = (state = INIT_STATE, action) => {
@@ -89,6 +97,34 @@ const DevicesListData = (state = INIT_STATE, action) => {
         ...state,
         devicestatsdata: action.payload,
       };
+
+    // Set device Historical Info 
+    case SET_DEVICE_HISTORICAL_INFO_SUCCESS:
+      return {
+        ...state,
+        setDeviceHistoricalInfo: action.payload,
+      };
+
+    case SET_DEVICE_HISTORICAL_INFO_FAIL:
+      return {
+        ...state,
+        setDeviceHistoricalInfo: action.payload,
+      };
+
+       // get device stats data
+    case GET_DEVICE_CUSTUM_GRAPH_LIST_SUCCESS:
+      return {
+        ...state,
+        DeviceCustumList: action.payload,
+      };
+
+    case GET_DEVICE_CUSTUM_GRAPH_LIST_FAIL:
+      return {
+        ...state,
+        DeviceCustumList: action.payload,
+      };
+
+
 
     default:
       return state;
