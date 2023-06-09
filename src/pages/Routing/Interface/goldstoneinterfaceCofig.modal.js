@@ -1,8 +1,4 @@
 /**
-@CreatedBy        : Vasanth V
-@CreatedTime      : May 8 2023
-@ModifiedBy       : Vasanth V
-@ModifiedTime     : May 18 2023
 @Description      : This file contain Goldstone config form 
 **/
 
