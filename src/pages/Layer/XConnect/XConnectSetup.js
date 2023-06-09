@@ -598,10 +598,16 @@ const DeviceManagentSetupFlow = (props) => {
             deletingMapNodeId.current.id
           );
         });
-        deleteMapFormData.deviceId = deletingMapNodeId.current.data.deviceId;
-        deleteMapFormData.connectionName =
-          deletingMapNodeId.current.data.mapName;
-        dispatch(deleteXConnectConfigData(deleteMapFormData));
+        if (
+          deletingMapNodeId.current.data.mapName.length > 0 &&
+          deletingMapNodeId.current.data.mappedPorts.from.length > 0 &&
+          deletingMapNodeId.current.data.mappedPorts.to.length > 0
+        ) {
+          deleteMapFormData.deviceId = deletingMapNodeId.current.data.deviceId;
+          deleteMapFormData.connectionName =
+            deletingMapNodeId.current.data.mapName;
+          dispatch(deleteXConnectConfigData(deleteMapFormData));
+        }
         let formData1 = {
           deviceId: deviceIpAddress,
           nodes: updatedNodes,
