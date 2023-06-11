@@ -61,6 +61,7 @@ public class GoldstoneDeviceService {
         JSONObject interfaceObj = org.json.XML.toJSONObject(interfaceStr);
         JSONObject lldpObj = org.json.XML.toJSONObject(lldpStr);
         JSONObject piuObj = org.json.XML.toJSONObject(piuStr);
+        JSONObject systemInfo = org.json.XML.toJSONObject(sysInfoStr);
         List<PIUResponseDTO> piuResponseDTOList = new ArrayList<>();
 
         if (piuObj.has("rpc-reply") && piuObj.getJSONObject("rpc-reply").has("data") && piuObj.getJSONObject("rpc-reply").getJSONObject("data").has("modules")) {
@@ -79,7 +80,7 @@ public class GoldstoneDeviceService {
             }
         }
 
-        JSONArray interfaceList = new JSONArray(), lldpArray = new JSONArray();
+        JSONArray interfaceList = new JSONArray(), lldpArray = new JSONArray(), systemInfoArray = new JSONArray();
         if (interfaceObj.has("rpc-reply") && interfaceObj.getJSONObject("rpc-reply").has("data"))
             interfaceList = interfaceObj.getJSONObject("rpc-reply").getJSONObject("data")
                     .getJSONObject("interfaces").getJSONArray("interface");
@@ -97,6 +98,25 @@ public class GoldstoneDeviceService {
 
             }
         }
+        if (systemInfo.has("rpc-reply") && systemInfo.getJSONObject("rpc-reply").has("data"))
+            systemInfoArray=systemInfo.getJSONObject("rpc-reply").getJSONObject("data")
+                    .getJSONObject("components").getJSONArray("component");
+        List<SystemInfoDTO> thermalList = new ArrayList<>() ,fanList = new ArrayList<>(),psuList = new ArrayList<>(),piuList  = new ArrayList<>(), transceiverList = new ArrayList<>();
+
+        for(int i=0;i<systemInfoArray.length();i++){
+            JSONObject systemInfos = systemInfoArray.getJSONObject(i);
+            if (systemInfos.getString("name").startsWith("THERMAL"))
+                thermalList.add(new SystemInfoDTO(systemInfos,"THERMAL"));
+            else if (systemInfos.getString("name").startsWith("FAN"))
+                fanList.add(new SystemInfoDTO(systemInfos,"FAN"));
+            else if (systemInfos.getString("name").startsWith("PSU"))
+                psuList.add(new SystemInfoDTO(systemInfos,"PSU"));
+            else if (systemInfos.getString("name").startsWith("piu"))
+                piuList.add(new SystemInfoDTO(systemInfos,"piu"));
+            else if (systemInfos.getString("name").startsWith("port"))
+                transceiverList.add(new SystemInfoDTO(systemInfos,"port"));
+        }
+
         List<DeviceInterfaceDTO> deviceInterfaceDTOList = new ArrayList<>();
 
         for (int i = 0; i < interfaceList.length(); i++) {
@@ -104,7 +124,11 @@ public class GoldstoneDeviceService {
             deviceInterfaceDTOList.add(new DeviceInterfaceDTO(interfaceObj1));
         }
 
-        device.setSystemInfo(sysInfoStr);
+        device.setSystemInfo(thermalList);
+        device.setFanList(fanList);
+        device.setPsuList(psuList);
+        device.setPiuList(piuList);
+        device.setTransceiverList(transceiverList);
         device.setInterfaces(deviceInterfaceDTOList);
         device.setLldp(lldpArray.toList());
         device.setInterfaceResult(interfaceObj.toString());

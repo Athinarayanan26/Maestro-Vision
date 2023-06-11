@@ -46,7 +46,9 @@ public class DevicesEntity {
 
     private String pingTime;
 
-    private String systemInfo;
+    private Object systemInfo;
+
+    private Object fanList;
 
     private String softwareVersion;
 
