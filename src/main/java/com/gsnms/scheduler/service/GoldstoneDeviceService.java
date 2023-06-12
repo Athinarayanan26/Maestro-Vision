@@ -99,22 +99,22 @@ public class GoldstoneDeviceService {
             }
         }
         if (systemInfo.has("rpc-reply") && systemInfo.getJSONObject("rpc-reply").has("data"))
-            systemInfoArray=systemInfo.getJSONObject("rpc-reply").getJSONObject("data")
+            systemInfoArray = systemInfo.getJSONObject("rpc-reply").getJSONObject("data")
                     .getJSONObject("components").getJSONArray("component");
-        List<SystemInfoDTO> thermalList = new ArrayList<>() ,fanList = new ArrayList<>(),psuList = new ArrayList<>(),piuList  = new ArrayList<>(), transceiverList = new ArrayList<>();
+        List<SystemInfoDTO> thermalList = new ArrayList<>(), fanList = new ArrayList<>(), psuList = new ArrayList<>(), piuList = new ArrayList<>(), transceiverList = new ArrayList<>();
 
-        for(int i=0;i<systemInfoArray.length();i++){
+        for (int i = 0; i < systemInfoArray.length(); i++) {
             JSONObject systemInfos = systemInfoArray.getJSONObject(i);
             if (systemInfos.getString("name").startsWith("THERMAL"))
-                thermalList.add(new SystemInfoDTO(systemInfos,"THERMAL"));
+                thermalList.add(new SystemInfoDTO(systemInfos, "THERMAL"));
             else if (systemInfos.getString("name").startsWith("FAN"))
-                fanList.add(new SystemInfoDTO(systemInfos,"FAN"));
+                fanList.add(new SystemInfoDTO(systemInfos, "FAN"));
             else if (systemInfos.getString("name").startsWith("PSU"))
-                psuList.add(new SystemInfoDTO(systemInfos,"PSU"));
+                psuList.add(new SystemInfoDTO(systemInfos, "PSU"));
             else if (systemInfos.getString("name").startsWith("piu"))
-                piuList.add(new SystemInfoDTO(systemInfos,"piu"));
+                piuList.add(new SystemInfoDTO(systemInfos, "piu"));
             else if (systemInfos.getString("name").startsWith("port"))
-                transceiverList.add(new SystemInfoDTO(systemInfos,"port"));
+                transceiverList.add(new SystemInfoDTO(systemInfos, "port"));
         }
 
         List<DeviceInterfaceDTO> deviceInterfaceDTOList = new ArrayList<>();
@@ -124,7 +124,7 @@ public class GoldstoneDeviceService {
             deviceInterfaceDTOList.add(new DeviceInterfaceDTO(interfaceObj1));
         }
 
-        device.setSystemInfo(thermalList);
+        device.setThermalList(thermalList);
         device.setFanList(fanList);
         device.setPsuList(psuList);
         device.setPiuList(piuList);
@@ -300,7 +300,7 @@ public class GoldstoneDeviceService {
         JSONObject piuObj = org.json.XML.toJSONObject(piuStr);
 
         if (processInfoObj.has("rpc-reply") || sysInfoObj.has("rpc-reply") || piuObj.has("rpc-reply")) {
-            List<Object> thermalList = new ArrayList<>(), fanList = new ArrayList<>(), psuList = new ArrayList<>(), piuList = new ArrayList<>(), transceiverList = new ArrayList<>();
+            // List<Object> thermalList = new ArrayList<>(), fanList = new ArrayList<>(), psuList = new ArrayList<>(), piuList = new ArrayList<>(), transceiverList = new ArrayList<>();
             JSONObject memoryObj = processInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("system").getJSONObject("memory");
             JSONObject cpuObj = processInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("system").getJSONObject("cpus");
             JSONArray componentArray = sysInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
@@ -322,17 +322,20 @@ public class GoldstoneDeviceService {
                 transponderResponseDTOList.add(new TransponderResponseDTO(modulesArray.getJSONObject(i).getString("name"), modulesArray.getJSONObject(i).getJSONObject("network-interface").getJSONObject("state")));
             }
 
+            List<SystemInfoDTO> thermalList = new ArrayList<>(), fanList = new ArrayList<>(), psuList = new ArrayList<>(), piuList = new ArrayList<>(), transceiverList = new ArrayList<>();
+
             for (int i = 0; i < componentArray.length(); i++) {
-                if (componentArray.getJSONObject(i).getString("name").startsWith("THERMAL"))
-                    thermalList.add(componentArray.getJSONObject(i).toMap());
-                else if (componentArray.getJSONObject(i).getString("name").startsWith("FAN"))
-                    fanList.add(componentArray.getJSONObject(i).toMap());
-                else if (componentArray.getJSONObject(i).getString("name").startsWith("PSU"))
-                    psuList.add(componentArray.getJSONObject(i).toMap());
-                else if (componentArray.getJSONObject(i).getString("name").startsWith("piu"))
-                    piuList.add(componentArray.getJSONObject(i).toMap());
-                else if (componentArray.getJSONObject(i).getString("name").startsWith("port"))
-                    transceiverList.add(componentArray.getJSONObject(i).toMap());
+                JSONObject deviceProcess = componentArray.getJSONObject(i);
+                if (deviceProcess.getString("name").startsWith("THERMAL"))
+                    thermalList.add(new SystemInfoDTO(deviceProcess, "THERMAL"));
+                else if (deviceProcess.getString("name").startsWith("FAN"))
+                    fanList.add(new SystemInfoDTO(deviceProcess, "FAN"));
+                else if (deviceProcess.getString("name").startsWith("PSU"))
+                    psuList.add(new SystemInfoDTO(deviceProcess, "PSU"));
+                else if (deviceProcess.getString("name").startsWith("piu"))
+                    piuList.add(new SystemInfoDTO(deviceProcess, "piu"));
+                else if (deviceProcess.getString("name").startsWith("port"))
+                    transceiverList.add(new SystemInfoDTO(deviceProcess, "port"));
             }
 
             DeviceProcessEntity deviceProcessEntity = new DeviceProcessEntity();
@@ -342,6 +345,9 @@ public class GoldstoneDeviceService {
             deviceProcessEntity.setCpuInfo(cpuResponseDTO);
             deviceProcessEntity.setThermalSensorList(thermalList);
             deviceProcessEntity.setFanList(fanList);
+            deviceProcessEntity.setPsuList(psuList);
+            deviceProcessEntity.setPiuList(piuList);
+            deviceProcessEntity.setTransceiverList(transceiverList);
             deviceProcessEntity.setTransponder(transponderResponseDTOList);
             deviceProcessEntity.setTimestamp(instant);
 

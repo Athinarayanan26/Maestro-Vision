@@ -37,16 +37,16 @@ public class DevicesEntity {
     private Object interfaces;
 
     private Object lldp;
-    
+
     private String interfaceResult;
-    
+
     private List<PIUResponseDTO> piuResult;
-    
+
     private Boolean isPIU;
 
     private String pingTime;
 
-    private Object systemInfo;
+    private Object thermalList;
 
     private Object fanList;
 

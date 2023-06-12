@@ -38,4 +38,10 @@ public class DeviceProcessEntity {
     private List<TransponderResponseDTO> transponder;
 
     private Instant timestamp;
+
+    private Object psuList;
+
+    private Object piuList;
+
+    private Object transceiverList;
 }
