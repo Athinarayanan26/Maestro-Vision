@@ -63,7 +63,7 @@ public class SonicDeviceService {
 //           if (device != null && !device.getInterfaces().equals(lldpList) || !lldpList.similar(device.getLldp())) {
             device.setInterfaces(deviceInterfaceDTOList);
             device.setLldp(lldpList);
-            device.setInterfaceResult(interfaceObj.toString());
+         //   device.setInterfaceResult(interfaceObj.toString());
             deviceRepository.save(device);
             LOGGER.info("Updated device: " + device.getDeviceId());
 

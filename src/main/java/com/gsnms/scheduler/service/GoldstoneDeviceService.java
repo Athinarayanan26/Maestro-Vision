@@ -99,8 +99,7 @@ public class GoldstoneDeviceService {
             }
         }
         if (systemInfo.has("rpc-reply") && systemInfo.getJSONObject("rpc-reply").has("data"))
-            systemInfoArray = systemInfo.getJSONObject("rpc-reply").getJSONObject("data")
-                    .getJSONObject("components").getJSONArray("component");
+            systemInfoArray = systemInfo.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
         List<SystemInfoDTO> thermalList = new ArrayList<>(), fanList = new ArrayList<>(), psuList = new ArrayList<>(), piuList = new ArrayList<>(), transceiverList = new ArrayList<>();
 
         for (int i = 0; i < systemInfoArray.length(); i++) {
@@ -123,15 +122,17 @@ public class GoldstoneDeviceService {
             JSONObject interfaceObj1 = interfaceList.getJSONObject(i);
             deviceInterfaceDTOList.add(new DeviceInterfaceDTO(interfaceObj1));
         }
+        SystemProcessDTO deviceProcessDTO = new SystemProcessDTO();
+        deviceProcessDTO.setThermalList(thermalList);
+        deviceProcessDTO.setFanList(fanList);
+        deviceProcessDTO.setPsuList(psuList);
+        deviceProcessDTO.setPiuList(piuList);
+        deviceProcessDTO.setTransceiverList(transceiverList);
 
-        device.setThermalList(thermalList);
-        device.setFanList(fanList);
-        device.setPsuList(psuList);
-        device.setPiuList(piuList);
-        device.setTransceiverList(transceiverList);
+        device.setDeviceProcessDTOS(deviceProcessDTO);
         device.setInterfaces(deviceInterfaceDTOList);
         device.setLldp(lldpArray.toList());
-        device.setInterfaceResult(interfaceObj.toString());
+        //device.setInterfaceResult(interfaceObj.toString());
         device.setPiuResult(piuResponseDTOList);
         deviceRepository.save(device);
         LOGGER.info("Updated device: " + device.getDeviceId());
@@ -338,16 +339,19 @@ public class GoldstoneDeviceService {
                     transceiverList.add(new SystemInfoDTO(deviceProcess, "port"));
             }
 
+            SystemProcessDTO deviceProcessDTO = new SystemProcessDTO();
+            deviceProcessDTO.setThermalList(thermalList);
+            deviceProcessDTO.setFanList(fanList);
+            deviceProcessDTO.setPsuList(psuList);
+            deviceProcessDTO.setPiuList(piuList);
+            deviceProcessDTO.setTransceiverList(transceiverList);
+
             DeviceProcessEntity deviceProcessEntity = new DeviceProcessEntity();
             Instant instant = Instant.now();
             deviceProcessEntity.setDeviceId(device.getDeviceId());
+            deviceProcessEntity.setDeviceProcessDTOS(deviceProcessDTO);
             deviceProcessEntity.setMemoryInfo(memoryResponseDTO);
             deviceProcessEntity.setCpuInfo(cpuResponseDTO);
-            deviceProcessEntity.setThermalSensorList(thermalList);
-            deviceProcessEntity.setFanList(fanList);
-            deviceProcessEntity.setPsuList(psuList);
-            deviceProcessEntity.setPiuList(piuList);
-            deviceProcessEntity.setTransceiverList(transceiverList);
             deviceProcessEntity.setTransponder(transponderResponseDTOList);
             deviceProcessEntity.setTimestamp(instant);
 

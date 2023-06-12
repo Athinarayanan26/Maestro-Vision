@@ -2,9 +2,7 @@ package com.gsnms.scheduler.entity;
 
 import com.arangodb.springframework.annotation.ArangoId;
 import com.arangodb.springframework.annotation.Document;
-import com.gsnms.scheduler.dto.CPUResponseDTO;
-import com.gsnms.scheduler.dto.MemoryResponseDTO;
-import com.gsnms.scheduler.dto.TransponderResponseDTO;
+import com.gsnms.scheduler.dto.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -31,17 +29,10 @@ public class DeviceProcessEntity {
 
     private CPUResponseDTO cpuInfo;
 
-    private Object thermalSensorList;
-
-    private Object fanList;
+    private SystemProcessDTO deviceProcessDTOS;
 
     private List<TransponderResponseDTO> transponder;
 
     private Instant timestamp;
 
-    private Object psuList;
-
-    private Object piuList;
-
-    private Object transceiverList;
 }

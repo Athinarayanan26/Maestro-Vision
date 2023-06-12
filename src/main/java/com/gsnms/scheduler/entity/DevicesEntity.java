@@ -2,6 +2,8 @@ package com.gsnms.scheduler.entity;
 
 import com.arangodb.springframework.annotation.ArangoId;
 import com.arangodb.springframework.annotation.Document;
+import com.gsnms.scheduler.dto.DeviceInterfaceDTO;
+import com.gsnms.scheduler.dto.SystemProcessDTO;
 import com.gsnms.scheduler.dto.PIUResponseDTO;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -34,28 +36,21 @@ public class DevicesEntity {
 
     private String status;
 
-    private Object interfaces;
+    private List<DeviceInterfaceDTO> interfaces;
 
     private Object lldp;
 
-    private String interfaceResult;
+   // private String interfaceResult;
 
     private List<PIUResponseDTO> piuResult;
+
+    private SystemProcessDTO deviceProcessDTOS;
 
     private Boolean isPIU;
 
     private String pingTime;
 
-    private Object thermalList;
-
-    private Object fanList;
-
     private String softwareVersion;
 
-    private Object psuList;
-
-    private Object piuList;
-
-    private Object transceiverList;
 
 }
