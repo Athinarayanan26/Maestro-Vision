@@ -119,12 +119,21 @@ public class GoldstoneDeviceService {
         }
 
         List<DeviceInterfaceDTO> deviceInterfaceDTOList = new ArrayList<>();
+        List<InterfaceDTO> interfaces = new ArrayList<>();
+        List<StateDTO> state = new ArrayList<>();
+        List<CounterDTO> counters = new ArrayList<>();
+
+
         List<SystemProcessDTO> systemInfoDTOList = new ArrayList<>();
 
         for (int i = 0; i < interfaceList.length(); i++) {
-            JSONObject interfaceObj1 = interfaceList.getJSONObject(i);
-            deviceInterfaceDTOList.add(new DeviceInterfaceDTO(interfaceObj1));
+            JSONObject interfacesObject = interfaceList.getJSONObject(i);
+            counters.add(new CounterDTO(interfacesObject));
+            state.add(new StateDTO(interfacesObject,counters));
+            interfaces.add(new InterfaceDTO(interfacesObject,state));
         }
+        deviceInterfaceDTOList.add(new DeviceInterfaceDTO(interfaces));
+
         SystemProcessDTO deviceProcessDTO = new SystemProcessDTO();
         deviceProcessDTO.setThermalList(thermalList);
         deviceProcessDTO.setFanList(fanList);
