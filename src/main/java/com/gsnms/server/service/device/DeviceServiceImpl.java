@@ -88,6 +88,8 @@ public class DeviceServiceImpl implements DeviceService {
                 device.setSystemInfo(existDevice.getSystemInfo());
                 device.setPiuResult(existDevice.getPiuResult());
                 device.setSoftwareVersion(existDevice.getSoftwareVersion());
+                device.setCustomGraphFieldList(existDevice.getCustomGraphFieldList());
+                device.setCustomOidFieldList(existDevice.getCustomOidFieldList());
                 device.setStatus(getPingStatusMap.get(device.getDeviceId()).getStatus());
                 device.setPingTime(getPingStatusMap.get(device.getDeviceId()).getPingDelay());
                 newDevices.add(device);
