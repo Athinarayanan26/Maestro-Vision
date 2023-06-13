@@ -50,4 +50,6 @@ public interface DeviceService {
     ResponseEntity<BaseResponseDTO> updateCustomOidList(DeviceInterfaceDTO deviceInterfaceDTO);
 
     ResponseEntity<Object> getOidList(DeviceInterfaceDTO deviceInterfaceDTO);
+
+    ResponseEntity<Object> deleteOidList(DeviceInterfaceDTO deviceInterfaceDTO);
 }

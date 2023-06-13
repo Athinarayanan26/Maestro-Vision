@@ -123,4 +123,9 @@ public class DeviceController {
         return deviceService.getOidList(deviceInterfaceDTO);
     }
 
+    @DeleteMapping("/custom/oid")
+    public ResponseEntity<Object> deleteOidList(@RequestBody DeviceInterfaceDTO deviceInterfaceDTO) {
+        return deviceService.deleteOidList(deviceInterfaceDTO);
+    }
+
 }

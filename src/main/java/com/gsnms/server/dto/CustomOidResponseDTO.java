@@ -25,4 +25,9 @@ public class CustomOidResponseDTO {
         this.value = customOidResponseDTO.getValue();
         this.timestamp = deviceProcessEntity.getTimestamp();
     }
+
+    public CustomOidResponseDTO(String name, String oid) {
+        this.name = name;
+        this.oid = oid;
+    }
 }

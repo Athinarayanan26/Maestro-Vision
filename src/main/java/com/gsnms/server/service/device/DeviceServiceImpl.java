@@ -102,42 +102,45 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public ResponseEntity<BaseResponseDTO> saveDevices(DeviceDTO deviceDTO) throws IOException {
 //        ipDraftRepository.save(IpDraftEntity.mapFromDeviceDTO(deviceDTO));
-        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceDTO.getIpAddress());
-        if (devicesEntityOptional.isEmpty()) {
-            List<String> inputDeviceIps = getIpAddressList(deviceDTO.getIpAddress(), deviceDTO.getStartIp(), deviceDTO.getEndIp());
-            List<String> existingDeviceIps = deviceRepository.findByDeviceIdIn(inputDeviceIps).stream().map(DevicesEntity::getDeviceId).collect(Collectors.toList());
-            List<String> newDeviceIps = inputDeviceIps.stream().filter(ip -> !existingDeviceIps.contains(ip)).collect(Collectors.toList());
-            List<DevicesEntity> newDevices = new ArrayList<>();
-            Map<String, String> osVersionsMap = getOSVersions(newDeviceIps);
-            if (newDeviceIps.size() > 0) {
-                ipDraftRepository.save(IpDraftEntity.mapFromDeviceDTO(deviceDTO));
-            }
-            newDeviceIps.forEach(newDeviceIp -> {
-                DevicesEntity device = new DevicesEntity();
-                device.setDeviceId(newDeviceIp);
-                device.setUsername(deviceDTO.getUsername());
-                device.setPassword(deviceDTO.getPassword());
-                device.setOsVersion(osVersionsMap.get(device.getDeviceId()));
-                device.setStatus(osVersionsMap.get(device.getDeviceId()).equals("inActive") ? "Not Reachable" : "Reachable");
-                newDevices.add(device);
-            });
 
-            newDevices.forEach(device -> {
-                NetConfRequestDTO netconfProcessRequestDTO = createNetconfRequest(device, AppUtils.PROCESS_CMDTEXT);
-                String processInfoStr = getConfiguration(netconfProcessRequestDTO).toString();
-
-                JSONObject processInfoObj = org.json.XML.toJSONObject(processInfoStr);
-
-                if (processInfoObj.has("rpc-reply")) {
-                    device.setSoftwareVersion(processInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("system").getJSONObject("state").get("software-version").toString());
-                }
-                // Capturing alarms
-                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_ALARM_DESC, AppUtils.DEVICE_ALARM_TYPE, device.getDeviceId(), device.getStatus(), device.getStatus().equalsIgnoreCase("Reachable") ? "200" : "400", device.getStatus());
-            });
-            deviceRepository.saveAll(newDevices);
-            return ResponseEntity.ok(new BaseResponseDTO("Given device is added successfully", 200));
+        if (deviceDTO.getIpAddress() != null) {
+            Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceDTO.getIpAddress());
+            if (!devicesEntityOptional.isEmpty())
+                return ResponseEntity.ok(new BaseResponseDTO("Given device is already exist!", 400));
         }
-        return ResponseEntity.ok(new BaseResponseDTO("Given device is already exist!", 400));
+
+        List<String> inputDeviceIps = getIpAddressList(deviceDTO.getIpAddress(), deviceDTO.getStartIp(), deviceDTO.getEndIp());
+        List<String> existingDeviceIps = deviceRepository.findByDeviceIdIn(inputDeviceIps).stream().map(DevicesEntity::getDeviceId).collect(Collectors.toList());
+        List<String> newDeviceIps = inputDeviceIps.stream().filter(ip -> !existingDeviceIps.contains(ip)).collect(Collectors.toList());
+        List<DevicesEntity> newDevices = new ArrayList<>();
+        Map<String, String> osVersionsMap = getOSVersions(newDeviceIps);
+        if (newDeviceIps.size() > 0) {
+            ipDraftRepository.save(IpDraftEntity.mapFromDeviceDTO(deviceDTO));
+        }
+        newDeviceIps.forEach(newDeviceIp -> {
+            DevicesEntity device = new DevicesEntity();
+            device.setDeviceId(newDeviceIp);
+            device.setUsername(deviceDTO.getUsername());
+            device.setPassword(deviceDTO.getPassword());
+            device.setOsVersion(osVersionsMap.get(device.getDeviceId()));
+            device.setStatus(osVersionsMap.get(device.getDeviceId()).equals("inActive") ? "Not Reachable" : "Reachable");
+            newDevices.add(device);
+        });
+
+        newDevices.forEach(device -> {
+            NetConfRequestDTO netconfProcessRequestDTO = createNetconfRequest(device, AppUtils.PROCESS_CMDTEXT);
+            String processInfoStr = getConfiguration(netconfProcessRequestDTO).toString();
+
+            JSONObject processInfoObj = org.json.XML.toJSONObject(processInfoStr);
+
+            if (processInfoObj.has("rpc-reply")) {
+                device.setSoftwareVersion(processInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("system").getJSONObject("state").get("software-version").toString());
+            }
+            // Capturing alarms
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_ALARM_DESC, AppUtils.DEVICE_ALARM_TYPE, device.getDeviceId(), device.getStatus(), device.getStatus().equalsIgnoreCase("Reachable") ? "200" : "400", device.getStatus());
+        });
+        deviceRepository.saveAll(newDevices);
+        return ResponseEntity.ok(new BaseResponseDTO("Given device is added successfully", 200));
     }
 
     @Override
@@ -790,7 +793,10 @@ public class DeviceServiceImpl implements DeviceService {
         Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceInterfaceDTO.getDeviceId());
         if (devicesEntityOptional.isPresent()) {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
-            devicesEntity.setCustomOidFieldList(deviceInterfaceDTO.getCustomOidList());
+            List<CustomOidResponseDTO> customOidResponseDTOList = devicesEntity.getCustomOidFieldList() != null ? devicesEntity.getCustomOidFieldList() : new ArrayList<>();
+            CustomOidResponseDTO customOidResponseDTO = new CustomOidResponseDTO(deviceInterfaceDTO.getName(), deviceInterfaceDTO.getOid());
+            customOidResponseDTOList.add(customOidResponseDTO);
+            devicesEntity.setCustomOidFieldList(customOidResponseDTOList);
             deviceRepository.save(devicesEntity);
             return ResponseEntity.ok(new BaseResponseDTO("Given custom OID's is updated successfully", 200));
         }
@@ -804,6 +810,22 @@ public class DeviceServiceImpl implements DeviceService {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
             CustomGraphResDTO customGraphResDTO = new CustomGraphResDTO(devicesEntity.getDeviceId(), devicesEntity.getCustomOidFieldList());
             return ResponseEntity.ok(customGraphResDTO);
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+    }
+
+    @Override
+    public ResponseEntity<Object> deleteOidList(DeviceInterfaceDTO deviceInterfaceDTO) {
+        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceInterfaceDTO.getDeviceId());
+        if (devicesEntityOptional.isPresent()) {
+            DevicesEntity devicesEntity = devicesEntityOptional.get();
+            List<CustomOidResponseDTO> customOidResponseDTOList = devicesEntity.getCustomOidFieldList() != null ? devicesEntity.getCustomOidFieldList() : new ArrayList<>();
+            customOidResponseDTOList.forEach(customOidResponseDTO -> {
+                if (deviceInterfaceDTO.getOid().equals(customOidResponseDTO.getOid()))
+                    customOidResponseDTOList.remove(customOidResponseDTO);
+            });
+            deviceRepository.save(devicesEntity);
+            return ResponseEntity.ok(new BaseResponseDTO("Given custom OID's is updated successfully", 200));
         }
         return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
     }
