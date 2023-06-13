@@ -63,12 +63,20 @@ function CustomFilterNode({ data, isConnectable }) {
                     ? data?.mapName.slice(0, 15) + "..."
                     : data?.mapName}
                 </span>
-                <img src={crossConnect} style={{ width: "5vw" }} height={70} />
+                <img
+                  src={cchq}
+                  style={{ width: "5vw", marginTop: "-0.30rem" }}
+                  height={70}
+                />
               </>
             ) : (
               <>
-              <span className="pb-1 text-info">Cross Connect</span>
-              <img src={cchq} style={{ width: "5vw", marginTop:'-0.30rem' }} height={70} />
+                <span className="pb-1 text-info">Cross Connect</span>
+                <img
+                  src={cchq}
+                  style={{ width: "5vw", marginTop: "-0.30rem" }}
+                  height={70}
+                />
               </>
             )}
           </div>
