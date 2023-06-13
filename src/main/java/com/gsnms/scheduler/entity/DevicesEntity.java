@@ -3,6 +3,7 @@ package com.gsnms.scheduler.entity;
 import com.arangodb.springframework.annotation.ArangoId;
 import com.arangodb.springframework.annotation.Document;
 import com.gsnms.scheduler.dto.DeviceInterfaceDTO;
+import com.gsnms.scheduler.dto.LldpDTO;
 import com.gsnms.scheduler.dto.SystemProcessDTO;
 import com.gsnms.scheduler.dto.PIUResponseDTO;
 import lombok.AllArgsConstructor;
@@ -38,7 +39,7 @@ public class DevicesEntity {
 
     private List<DeviceInterfaceDTO> interfaces;
 
-    private Object lldp;
+    private List<LldpDTO> lldp;
 
    // private String interfaceResult;
 

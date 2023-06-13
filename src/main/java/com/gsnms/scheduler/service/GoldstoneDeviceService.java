@@ -160,15 +160,14 @@ public class GoldstoneDeviceService {
 
         List<DeviceInterfaceDTO> deviceInterfaceDTOList = new ArrayList<>();
         List<InterfaceDTO> interfaces = new ArrayList<>();
-        List<StateDTO> state = new ArrayList<>();
-        List<CounterDTO> counters = new ArrayList<>();
-        List<EthernetDTO> ethernet = new ArrayList<>();
-
 
         List<SystemProcessDTO> systemInfoDTOList = new ArrayList<>();
 
         for (int i = 0; i < interfaceList.length(); i++) {
             JSONObject interfacesObject = interfaceList.getJSONObject(i);
+            List<StateDTO> state = new ArrayList<>();
+            List<CounterDTO> counters = new ArrayList<>();
+            List<EthernetDTO> ethernet = new ArrayList<>();
             ethernet.add(new EthernetDTO(interfacesObject));
             counters.add(new CounterDTO(interfacesObject,ethernet));
             state.add(new StateDTO(interfacesObject,counters));
@@ -185,9 +184,17 @@ public class GoldstoneDeviceService {
         deviceProcessDTO.setSysList(sysList);
         systemInfoDTOList.add(deviceProcessDTO);
 
+        List<LldpDTO> lldpDTOList = new ArrayList<>();
+        for (int i = 0; i < lldpArray.length(); i++) {
+            JSONObject lldpObject = lldpArray.getJSONObject(i);
+            List<LldpStateDTO> state = new ArrayList<>();
+            state.add(new LldpStateDTO(lldpObject));
+            lldpDTOList.add(new LldpDTO(lldpObject,state));
+        }
+
         device.setSystemInfo(systemInfoDTOList);
         device.setInterfaces(deviceInterfaceDTOList);
-        device.setLldp(lldpArray.toList());
+        device.setLldp(lldpDTOList);
         //device.setInterfaceResult(interfaceObj.toString());
         device.setPiuResult(piuResponseDTOList);
         deviceRepository.save(device);

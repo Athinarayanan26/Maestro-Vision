@@ -65,7 +65,7 @@ public class OcnosDeviceService {
 		//	if (!device.getInterfaces().equals(deviceInterfaceDTOList) || !device.getLldp().equals(lldpList.toList())) {
 
 				device.setInterfaces(deviceInterfaceDTOList);
-				device.setLldp(lldpList.toList());
+			//	device.setLldp(lldpList.toList());
 	           // device.setInterfaceResult(interfaceObj.toString());
 				deviceRepository.save(device);
 				LOGGER.info("Updated device: " + device.getDeviceId());
