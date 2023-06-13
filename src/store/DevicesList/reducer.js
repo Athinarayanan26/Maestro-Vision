@@ -17,7 +17,11 @@ import {
   SET_DEVICE_HISTORICAL_INFO, 
   GET_DEVICE_CUSTUM_GRAPH_LIST_SUCCESS,
   GET_DEVICE_CUSTUM_GRAPH_LIST_FAIL,
-  GET_DEVICE_CUSTUM_GRAPH_LIST
+  GET_DEVICE_CUSTUM_GRAPH_LIST,
+  SET_DEVICE_POLLING_INTERVAL_FAIL,
+  SET_DEVICE_POLLING_INTERVAL_SUCCESS,
+  SET_DEVICE_PROCESS_INTERVAL_FAIL,
+  SET_DEVICE_PROCESS_INTERVAL_SUCCESS
 } from "./actionTypes";
 
 const INIT_STATE = {
@@ -27,7 +31,9 @@ const INIT_STATE = {
   devicesystemdata: [],
   devicestatsdata: [],
   setDeviceHistoricalInfo: [],
-  DeviceCustumList:[]
+  DeviceCustumList:[],
+  devicePollingInterval: 0,
+  deviceProcessInterval: 0
 };
 
 const DevicesListData = (state = INIT_STATE, action) => {
@@ -124,7 +130,32 @@ const DevicesListData = (state = INIT_STATE, action) => {
         DeviceCustumList: action.payload,
       };
 
+       // Set Device Polling Interval 
+    case SET_DEVICE_POLLING_INTERVAL_SUCCESS:
+      return {
+        ...state,
+        devicePollingInterval: action.payload,
+      };
 
+    case SET_DEVICE_POLLING_INTERVAL_FAIL:
+      return {
+        ...state,
+        devicePollingInterval: action.payload,
+      };
+
+
+       // Set Device Process Interval 
+    case SET_DEVICE_PROCESS_INTERVAL_SUCCESS:
+      return {
+        ...state,
+        deviceProcessInterval: action.payload,
+      };
+
+    case SET_DEVICE_PROCESS_INTERVAL_FAIL:
+      return {
+        ...state,
+        deviceProcessInterval: action.payload,
+      };
 
     default:
       return state;

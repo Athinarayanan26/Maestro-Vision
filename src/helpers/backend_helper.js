@@ -567,3 +567,9 @@ export const setDeviceHistoricalInfo = (data) => {return api.create(url.SET_DEVI
 
 //Device Custom Graph List
 export const getDeviceCustumGraphList = (deviceId) => api.create(url.GET_DEVICE_CUSTOM_GRAPH_LIST, {deviceId: deviceId});
+
+//Device  Polling Interval
+export const setDevicePollingInterval = (data) => {return api.create(url.SET_DEVICE_POLLING_INTERVAL + data)}
+
+//Device  Process Interval
+export const setDeviceProcessInterval = (data) => {return api.create(url.SET_DEVICE_PROCESS_INTERVAL + data)}

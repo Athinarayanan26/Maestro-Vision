@@ -1,0 +1,90 @@
+import React, { useEffect, useState } from "react";
+import { Form, Button } from "react-bootstrap";
+// Formik validation
+import * as Yup from "yup";
+import { useFormik } from "formik";
+import {
+  FormFeedback,
+} from "reactstrap";
+
+export default function DeviceSetting() {
+  const [deviceUserInfo, setDeviceUserInfo] = useState({});
+
+  const deviceSetting = useFormik({
+    // enableReinitialize : use this flag when initial values needs to be changed
+    enableReinitialize: true,
+
+    initialValues: {
+      username: deviceUserInfo.username || "" || "",
+      password: deviceUserInfo.password || "" || "",
+    },
+    validationSchema: Yup.object({
+      username: Yup.string().required("Please Enter Your Username"),
+      password: Yup.string().required("Please Enter Your Password"),
+    }),
+    onSubmit: (values) => {
+      console.log("** Flag 1");
+      console.log(values);
+      // dispatch(loginUser(values, props.router.navigate));
+    },
+  });
+
+  return (
+    <div className="d-flex justify-content-center">
+      <Form
+        onSubmit={(e) => {
+          e.preventDefault();
+          deviceSetting.handleSubmit();
+        }}
+      >
+        <Form.Group className="mb-3" controlId="exampleForm.ControlInput1">
+          <Form.Label>Username</Form.Label>
+          <Form.Control
+            type="text"
+            name="username"
+            placeholder="username"
+            onChange={deviceSetting.handleChange}
+            onBlur={deviceSetting.handleBlur}
+            value={deviceSetting.values.username || ""}
+            invalid={
+              deviceSetting.touched.username && deviceSetting.errors.username
+                ? true
+                : false
+            }
+          />
+          {deviceSetting.touched.username && deviceSetting.errors.username ? (
+            <FormFeedback type="invalid">
+              {deviceSetting.errors.username}
+            </FormFeedback>
+          ) : null}
+        </Form.Group>
+        <Form.Group className="mb-3" controlId="exampleForm.ControlInput1">
+          <Form.Label>Password</Form.Label>
+          <Form.Control
+            type="password"
+            name="password"
+            placeholder="password"
+            onChange={deviceSetting.handleChange}
+            onBlur={deviceSetting.handleBlur}
+            value={deviceSetting.values.password || ""}
+            invalid={
+              deviceSetting.touched.password && deviceSetting.errors.password
+                ? true
+                : false
+            }
+          />
+          {deviceSetting.touched.password && deviceSetting.errors.password ? (
+            <FormFeedback type="invalid">
+              {deviceSetting.errors.password}
+            </FormFeedback>
+          ) : null}
+        </Form.Group>
+        <div className="d-flex justify-content-center">
+          <Button variant="primary" size="sm" type="submit">
+            Update
+          </Button>
+        </div>
+      </Form>
+    </div>
+  );
+}

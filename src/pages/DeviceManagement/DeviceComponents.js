@@ -26,6 +26,7 @@ import Interface from "../Routing/Interface";
 import OpticalMonitoring from "./opticalMonitoring";
 import TrafficStats from "./TrafficStats";
 import { useParams } from "react-router-dom";
+import DeviceSetting from "./DeviceSetting";
 
 const DeviceComponents = (props) => {
   const deviceId = useParams().id;
@@ -159,6 +160,19 @@ const DeviceComponents = (props) => {
                       PacketBroker
                     </NavLink>
                   </NavItem>
+                  <NavItem>
+                    <NavLink
+                      style={{ cursor: "pointer" }}
+                      className={classnames({
+                        active: arrowNavTab === "8",
+                      })}
+                      onClick={() => {
+                        arrowNavToggle("8");
+                      }}
+                    >
+                      Settings
+                    </NavLink>
+                  </NavItem>
                 </Nav>
 
                 <TabContent activeTab={arrowNavTab} className="text-muted">
@@ -199,6 +213,13 @@ const DeviceComponents = (props) => {
                     {/* <DevicePacketBroker /> */}
                     {arrowNavTab == 7 ? (
                       <TrafficStats deviceId={deviceId} />
+                    ) : (
+                      ""
+                    )}
+                  </TabPane>
+                  <TabPane tabId="8" id="arrow-contact">
+                    {arrowNavTab == 8 ? (
+                      <DeviceSetting />
                     ) : (
                       ""
                     )}

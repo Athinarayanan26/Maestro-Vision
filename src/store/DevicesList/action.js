@@ -19,7 +19,13 @@ import {
   SET_DEVICE_HISTORICAL_INFO,
   GET_DEVICE_CUSTUM_GRAPH_LIST,
   GET_DEVICE_CUSTUM_GRAPH_LIST_FAIL,
-  GET_DEVICE_CUSTUM_GRAPH_LIST_SUCCESS
+  GET_DEVICE_CUSTUM_GRAPH_LIST_SUCCESS,
+  SET_DEVICE_POLLING_INTERVAL_SUCCESS,
+  SET_DEVICE_POLLING_INTERVAL_FAIL,
+  SET_DEVICE_POLLING_INTERVAL,
+  SET_DEVICE_PROCESS_INTERVAL_SUCCESS,
+  SET_DEVICE_PROCESS_INTERVAL_FAIL,
+  SET_DEVICE_PROCESS_INTERVAL
 } from "./actionTypes";
 
 // GET
@@ -151,6 +157,44 @@ export const getDeviceCustumGraphListFail = (error) => ({
 export const getDeviceCustumGraphList = (deviceId) => {
   return {
     type: GET_DEVICE_CUSTUM_GRAPH_LIST,
-    payload:deviceId
+    payload: deviceId,
+  };
+};
+
+// Set Device Polling Interval
+
+export const setDevicePollingIntervalSuccess = (data) => ({
+  type: SET_DEVICE_POLLING_INTERVAL_SUCCESS,
+  payload: data,
+});
+
+export const setDevicePollingIntervalFail = (error) => ({
+  type: SET_DEVICE_POLLING_INTERVAL_FAIL,
+  payload: error,
+});
+
+export const setDevicePollingInterval = (data) => {
+  return {
+    type: SET_DEVICE_POLLING_INTERVAL,
+    payload: data,
+  };
+};
+
+// Set Device Process Interval
+
+export const setDeviceProcessIntervalSuccess = (data) => ({
+  type: SET_DEVICE_PROCESS_INTERVAL_SUCCESS,
+  payload: data,
+});
+
+export const setDeviceProcessIntervalFail = (error) => ({
+  type: SET_DEVICE_PROCESS_INTERVAL_FAIL,
+  payload: error,
+});
+
+export const setDeviceProcessInterval = (data) => {
+  return {
+    type: SET_DEVICE_PROCESS_INTERVAL,
+    payload: data,
   };
 };

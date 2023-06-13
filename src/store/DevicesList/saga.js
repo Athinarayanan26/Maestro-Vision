@@ -9,7 +9,9 @@ import {
   GET_DEVICE_SYSTEM_INFO,
   GET_DEVICE_STATS_INFO,
   SET_DEVICE_HISTORICAL_INFO,
-  GET_DEVICE_CUSTUM_GRAPH_LIST
+  GET_DEVICE_CUSTUM_GRAPH_LIST,
+  SET_DEVICE_POLLING_INTERVAL,
+  SET_DEVICE_PROCESS_INTERVAL
 } from "./actionTypes";
 import {
   getDevicesDataSuccess,
@@ -25,7 +27,11 @@ import {
   setDeviceHistoricalInfoSuccess,
   setDeviceHistoricalInfoFail,
   getDeviceCustumGraphListSuccess,
-  getDeviceCustumGraphListFail
+  getDeviceCustumGraphListFail,
+  setDevicePollingIntervalSuccess,
+  setDevicePollingIntervalFail,
+  setDeviceProcessIntervalFail,
+  setDeviceProcessIntervalSuccess
 
 } from "./action";
 
@@ -36,7 +42,9 @@ import {
   getDeviceSystemInfo,
   getDeviceStatsInfo,
   setDeviceHistoricalInfo,
-  getDeviceCustumGraphList
+  getDeviceCustumGraphList,
+  setDevicePollingInterval,
+  setDeviceProcessInterval,
 
 } from "../../helpers/backend_helper";
 
@@ -137,6 +145,38 @@ export function* watchgetDeviceCustumGraphList() {
   yield takeEvery(GET_DEVICE_CUSTUM_GRAPH_LIST, getDeviceCustumGraphData);
 }
 
+// set polling interval 
+
+function* setDevicePollingIntervalData({ payload: data }) {
+  console.log(data);
+  try {
+    const response = yield call(setDevicePollingInterval, data);
+    yield put(setDevicePollingIntervalSuccess(response));
+  } catch (error) {
+    yield put(setDevicePollingIntervalFail(error));
+  }
+}
+
+export function* watchSetDevicePollingInterval() {
+  yield takeEvery(SET_DEVICE_POLLING_INTERVAL, setDevicePollingIntervalData);
+}
+
+// set process interval 
+
+function* setDeviceProcessIntervalData({ payload: data }) {
+  console.log(data);
+  try {
+    const response = yield call(setDeviceProcessInterval, data);
+    yield put(setDeviceProcessIntervalSuccess(response));
+  } catch (error) {
+    yield put(setDeviceProcessIntervalFail(error));
+  }
+}
+
+export function* watchSetDeviceProcessInterval() {
+  yield takeEvery(SET_DEVICE_PROCESS_INTERVAL, setDeviceProcessIntervalData);
+}
+
 function* getDevicesSaga() {
   yield all([fork(watchDevicesData)]);
   yield all([fork(watchDeleteDevicesData)]);
@@ -145,6 +185,8 @@ function* getDevicesSaga() {
   yield all([fork(watchgetDeviceStats)]);
   yield all([fork(watchsetDeviceHistoricalInfo)]);
   yield all([fork(watchgetDeviceCustumGraphList)]);
+  yield all([fork(watchSetDevicePollingInterval)]);
+  yield all([fork(watchSetDeviceProcessInterval)]);
 }
 
 export default getDevicesSaga;

@@ -319,3 +319,9 @@ export const SET_DEVICE_HISTORICAL_INFO = `${ENVIRONMENT_URL}/device/custom/grap
 
 //Get Custum Graph List
 export const GET_DEVICE_CUSTOM_GRAPH_LIST = `${ENVIRONMENT_URL}/device/custom/graph/list`;
+
+//Device  Polling Interval
+export const SET_DEVICE_POLLING_INTERVAL = `http://localhost:8082/scheduler/device/start?expression=`;
+
+//Device  Process Interval
+export const SET_DEVICE_PROCESS_INTERVAL = `http://localhost:8082/scheduler/process/start?expression=`;
