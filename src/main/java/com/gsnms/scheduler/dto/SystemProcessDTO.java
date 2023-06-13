@@ -12,17 +12,17 @@ import java.util.List;
 @NoArgsConstructor
 public class SystemProcessDTO {
 
-    List<SystemInfoDTO> thermalList;
+    List<ThermalListDTO> thermalList;
 
-    List<SystemInfoDTO> fanList;
+    List<FanListDTO> fanList;
 
-    List<SystemInfoDTO> psuList;
+    List<PsuListDTO> psuList;
 
-    List<SystemInfoDTO> piuList;
+    List<PiuListDTO> piuList;
 
-    List<SystemInfoDTO> transceiverList;
+    List<TransceiverListDTO> transceiverList;
 
-    List<SystemInfoDTO> sysList;
+    List<SystemListDTO> sysList;
 
 
 }

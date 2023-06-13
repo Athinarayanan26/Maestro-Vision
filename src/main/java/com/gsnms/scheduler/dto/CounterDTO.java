@@ -53,9 +53,9 @@ public class CounterDTO {
     @JsonProperty("out-errors")
     private Long outErrors;
 
-    List<EthernetDTO> ethernetD;
+    List<EthernetDTO> ethernet;
 
-    public CounterDTO(JSONObject interfaces) {
+    public CounterDTO(JSONObject interfaces, List<EthernetDTO> ethernet) {
         this.inOctets = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("in-octets").toString()) : null;
         this.inUnicastPkts = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("in-unicast-pkts").toString()) : null;
         this.inBroadcastPkts = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("in-broadcast-pkts").toString()) : null;
@@ -69,5 +69,6 @@ public class CounterDTO {
         this.outMulticastPkts = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("out-multicast-pkts").toString()) : null;
         this.outDiscards = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("out-discards").toString()) : null;
         this.outErrors = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("out-errors").toString()) : null;
+        this.ethernet = ethernet;
     }
 }

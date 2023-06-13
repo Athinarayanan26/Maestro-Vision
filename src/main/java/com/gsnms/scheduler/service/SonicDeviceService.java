@@ -50,8 +50,8 @@ public class SonicDeviceService {
 
             for (int i = 0; i < interfaceList.length(); i++) {
                 JSONObject interfaceObj1 = interfaceList.getJSONObject(i);
-                if (interfaceObj1.has("openconfig-if-ethernet:ethernet"))
-                    deviceInterfaceDTOList.add(new DeviceInterfaceDTO(interfaceObj1, device.getDeviceId()));
+                //if (interfaceObj1.has("openconfig-if-ethernet:ethernet"))
+                 //   deviceInterfaceDTOList.add(new DeviceInterfaceDTO(interfaceObj1, device.getDeviceId()));
             }
             String lldpStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/lldp",
                     String.class);

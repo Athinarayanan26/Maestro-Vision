@@ -100,35 +100,77 @@ public class GoldstoneDeviceService {
         }
         if (systemInfo.has("rpc-reply") && systemInfo.getJSONObject("rpc-reply").has("data"))
             systemInfoArray = systemInfo.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
-        List<SystemInfoDTO> thermalList = new ArrayList<>(), fanList = new ArrayList<>(), psuList = new ArrayList<>(), piuList = new ArrayList<>(), transceiverList = new ArrayList<>(), sysList = new ArrayList<>();
+         List<ThermalListDTO> thermalList = new ArrayList<>();
+        List<FanListDTO> fanList = new ArrayList<>();
+        List<PsuListDTO> psuList= new ArrayList<>();
+        List<PiuListDTO> piuList= new ArrayList<>();
+        List<TransceiverListDTO> transceiverList= new ArrayList<>();
+        List<SystemListDTO> sysList= new ArrayList<>();
+
 
         for (int i = 0; i < systemInfoArray.length(); i++) {
             JSONObject systemInfos = systemInfoArray.getJSONObject(i);
-            if (systemInfos.getString("name").startsWith("THERMAL"))
-                thermalList.add(new SystemInfoDTO(systemInfos, "THERMAL"));
-            else if (systemInfos.getString("name").startsWith("FAN"))
-                fanList.add(new SystemInfoDTO(systemInfos, "FAN"));
-            else if (systemInfos.getString("name").startsWith("PSU"))
-                psuList.add(new SystemInfoDTO(systemInfos, "PSU"));
-            else if (systemInfos.getString("name").startsWith("piu"))
-                piuList.add(new SystemInfoDTO(systemInfos, "piu"));
-            else if (systemInfos.getString("name").startsWith("port"))
-                transceiverList.add(new SystemInfoDTO(systemInfos, "port"));
-            else if(systemInfos.getString("name").startsWith("sys"))
-                sysList.add(new SystemInfoDTO(systemInfos,"sys"));
+            if (systemInfos.getString("name").startsWith("THERMAL")) {
+                List<ThresholdsDTO> thresholds = new ArrayList<>();
+                thresholds.add(new ThresholdsDTO(systemInfos));
+                List<ThermalStateDTO> state = new ArrayList<>();
+                state.add(new ThermalStateDTO(systemInfos,thresholds));
+                List<ThermalDTO> thermal = new ArrayList<>();
+                thermal.add(new ThermalDTO(state));
+                thermalList.add(new ThermalListDTO(systemInfos,thermal));
+            }
+
+            else if (systemInfos.getString("name").startsWith("FAN")) {
+                List<FanStateDTO> state = new ArrayList<>();
+                state.add(new FanStateDTO(systemInfos));
+                List<FanDTO> fan = new ArrayList<>();
+                fan.add(new FanDTO(state));
+                fanList.add(new FanListDTO(systemInfos,fan));
+            }
+
+            else if (systemInfos.getString("name").startsWith("PSU")) {
+                List<PsuStateDTO> state = new ArrayList<>();
+                state.add(new PsuStateDTO(systemInfos));
+                List<PsuDTO> psu = new ArrayList<>();
+                psu.add(new PsuDTO(state));
+                psuList.add(new PsuListDTO(systemInfos, psu));
+            }
+            else if (systemInfos.getString("name").startsWith("piu")){
+                List<PiuStateDTO> state = new ArrayList<>();
+                state.add(new PiuStateDTO(systemInfos));
+                List<PiuDTO> piu = new ArrayList<>();
+                piu.add(new PiuDTO(state));
+                piuList.add(new PiuListDTO(systemInfos,piu));
+            }
+            else if (systemInfos.getString("name").startsWith("port")) {
+                List<TransceiverStateDTO> state = new ArrayList<>();
+                state.add(new TransceiverStateDTO(systemInfos));
+                List<TransceiverDTO> transceiver = new ArrayList<>();
+                transceiver.add(new TransceiverDTO(state));
+                transceiverList.add(new TransceiverListDTO(systemInfos , transceiver));
+            }
+            else if(systemInfos.getString("name").startsWith("sys")){
+                List<OnieInfoDTO> onieInfo = new ArrayList<>();
+                onieInfo.add(new OnieInfoDTO(systemInfos));
+                List<SystemStateDTO> state = new ArrayList<>();
+                state.add(new SystemStateDTO(onieInfo));
+                sysList.add(new SystemListDTO(state));
+            }
         }
 
         List<DeviceInterfaceDTO> deviceInterfaceDTOList = new ArrayList<>();
         List<InterfaceDTO> interfaces = new ArrayList<>();
         List<StateDTO> state = new ArrayList<>();
         List<CounterDTO> counters = new ArrayList<>();
+        List<EthernetDTO> ethernet = new ArrayList<>();
 
 
         List<SystemProcessDTO> systemInfoDTOList = new ArrayList<>();
 
         for (int i = 0; i < interfaceList.length(); i++) {
             JSONObject interfacesObject = interfaceList.getJSONObject(i);
-            counters.add(new CounterDTO(interfacesObject));
+            ethernet.add(new EthernetDTO(interfacesObject));
+            counters.add(new CounterDTO(interfacesObject,ethernet));
             state.add(new StateDTO(interfacesObject,counters));
             interfaces.add(new InterfaceDTO(interfacesObject,state));
         }
@@ -143,7 +185,7 @@ public class GoldstoneDeviceService {
         deviceProcessDTO.setSysList(sysList);
         systemInfoDTOList.add(deviceProcessDTO);
 
-        device.setDeviceProcessDTOS(systemInfoDTOList);
+        device.setSystemInfo(systemInfoDTOList);
         device.setInterfaces(deviceInterfaceDTOList);
         device.setLldp(lldpArray.toList());
         //device.setInterfaceResult(interfaceObj.toString());
@@ -337,22 +379,63 @@ public class GoldstoneDeviceService {
                 transponderResponseDTOList.add(new TransponderResponseDTO(modulesArray.getJSONObject(i).getString("name"), modulesArray.getJSONObject(i).getJSONObject("network-interface").getJSONObject("state")));
             }
 
-            List<SystemInfoDTO> thermalList = new ArrayList<>(), fanList = new ArrayList<>(), psuList = new ArrayList<>(), piuList = new ArrayList<>(), transceiverList = new ArrayList<>(), sysList =  new ArrayList<>();
+
+            List<ThermalListDTO> thermalList = new ArrayList<>();
+            List<FanListDTO> fanList = new ArrayList<>();
+            List<PsuListDTO> psuList= new ArrayList<>();
+            List<PiuListDTO> piuList= new ArrayList<>();
+            List<TransceiverListDTO> transceiverList= new ArrayList<>();
+            List<SystemListDTO> sysList= new ArrayList<>();
+
 
             for (int i = 0; i < componentArray.length(); i++) {
-                JSONObject deviceProcess = componentArray.getJSONObject(i);
-                if (deviceProcess.getString("name").startsWith("THERMAL"))
-                    thermalList.add(new SystemInfoDTO(deviceProcess, "THERMAL"));
-                else if (deviceProcess.getString("name").startsWith("FAN"))
-                    fanList.add(new SystemInfoDTO(deviceProcess, "FAN"));
-                else if (deviceProcess.getString("name").startsWith("PSU"))
-                    psuList.add(new SystemInfoDTO(deviceProcess, "PSU"));
-                else if (deviceProcess.getString("name").startsWith("piu"))
-                    piuList.add(new SystemInfoDTO(deviceProcess, "piu"));
-                else if (deviceProcess.getString("name").startsWith("port"))
-                    transceiverList.add(new SystemInfoDTO(deviceProcess, "port"));
-                else if(deviceProcess.getString("name").startsWith("sys"))
-                    sysList.add(new SystemInfoDTO(deviceProcess,"sys"));
+                JSONObject systemInfos = componentArray.getJSONObject(i);
+                if (systemInfos.getString("name").startsWith("THERMAL")) {
+                    List<ThresholdsDTO> thresholds = new ArrayList<>();
+                    thresholds.add(new ThresholdsDTO(systemInfos));
+                    List<ThermalStateDTO> state = new ArrayList<>();
+                    state.add(new ThermalStateDTO(systemInfos,thresholds));
+                    List<ThermalDTO> thermal = new ArrayList<>();
+                    thermal.add(new ThermalDTO(state));
+                    thermalList.add(new ThermalListDTO(systemInfos,thermal));
+                }
+
+                else if (systemInfos.getString("name").startsWith("FAN")) {
+                    List<FanStateDTO> state = new ArrayList<>();
+                    state.add(new FanStateDTO(systemInfos));
+                    List<FanDTO> fan = new ArrayList<>();
+                    fan.add(new FanDTO(state));
+                    fanList.add(new FanListDTO(systemInfos,fan));
+                }
+
+                else if (systemInfos.getString("name").startsWith("PSU")) {
+                    List<PsuStateDTO> state = new ArrayList<>();
+                    state.add(new PsuStateDTO(systemInfos));
+                    List<PsuDTO> psu = new ArrayList<>();
+                    psu.add(new PsuDTO(state));
+                    psuList.add(new PsuListDTO(systemInfos, psu));
+                }
+                else if (systemInfos.getString("name").startsWith("piu")){
+                    List<PiuStateDTO> state = new ArrayList<>();
+                    state.add(new PiuStateDTO(systemInfos));
+                    List<PiuDTO> piu = new ArrayList<>();
+                    piu.add(new PiuDTO(state));
+                    piuList.add(new PiuListDTO(systemInfos,piu));
+                }
+                else if (systemInfos.getString("name").startsWith("port")) {
+                    List<TransceiverStateDTO> state = new ArrayList<>();
+                    state.add(new TransceiverStateDTO(systemInfos));
+                    List<TransceiverDTO> transceiver = new ArrayList<>();
+                    transceiver.add(new TransceiverDTO(state));
+                    transceiverList.add(new TransceiverListDTO(systemInfos , transceiver));
+                }
+                else if(systemInfos.getString("name").startsWith("sys")){
+                    List<OnieInfoDTO> onieInfo = new ArrayList<>();
+                    onieInfo.add(new OnieInfoDTO(systemInfos));
+                    List<SystemStateDTO> state = new ArrayList<>();
+                    state.add(new SystemStateDTO(onieInfo));
+                    sysList.add(new SystemListDTO(state));
+                }
             }
             List<SystemProcessDTO> systemInfoDTOList = new ArrayList<>();
 
