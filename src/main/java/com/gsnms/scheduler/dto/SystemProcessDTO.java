@@ -1,5 +1,6 @@
 package com.gsnms.scheduler.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -20,5 +21,8 @@ public class SystemProcessDTO {
     List<SystemInfoDTO> piuList;
 
     List<SystemInfoDTO> transceiverList;
+
+    List<SystemProcessDTO> sysList;
+
 
 }

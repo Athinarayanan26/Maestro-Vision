@@ -44,7 +44,7 @@ public class DevicesEntity {
 
     private List<PIUResponseDTO> piuResult;
 
-    private SystemProcessDTO deviceProcessDTOS;
+    private List<SystemProcessDTO> deviceProcessDTOS;
 
     private Boolean isPIU;
 

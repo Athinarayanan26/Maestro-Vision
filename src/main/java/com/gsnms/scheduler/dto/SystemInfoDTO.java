@@ -151,6 +151,46 @@ public class SystemInfoDTO {
     private String txPower4;
 
 
+
+    @JsonProperty("product-name")
+    private String productName;
+
+    @JsonProperty("part-number")
+    private String partNumber;
+
+    @JsonProperty("serial-number")
+    private String serialNumber;
+
+    @JsonProperty("mac")
+    private String mac;
+
+    @JsonProperty("manufacture-date")
+    private String manufactureDate;
+
+    @JsonProperty("label-revision")
+    private String labelRevision;
+
+    @JsonProperty("platform-name")
+    private String platformName;
+
+    @JsonProperty("onie-version")
+    private String onieVersion;
+
+    @JsonProperty("mac-range")
+    private String macRange;
+
+    @JsonProperty("manufacturer")
+    private String manufacturer;
+
+    @JsonProperty("country-code")
+    private String countryCode;
+
+    @JsonProperty("vendor")
+    private String sysVendor;
+
+    @JsonProperty("diag-version")
+    private String diagVersion;
+
     public SystemInfoDTO(JSONObject systemInfos, String value) {
         if (value.equals("THERMAL")) {
             this.name = systemInfos.get("name").toString();
@@ -215,7 +255,24 @@ public class SystemInfoDTO {
                 this.txPower2 = systemInfos.has("transceiver") ? systemInfos.getJSONObject("transceiver").getJSONObject("state").get("tx-power2").toString() : null;
                 this.txPower3 = systemInfos.has("transceiver") ? systemInfos.getJSONObject("transceiver").getJSONObject("state").get("tx-power3").toString() : null;
                 this.txPower4 = systemInfos.has("transceiver") ? systemInfos.getJSONObject("transceiver").getJSONObject("state").get("tx-power4").toString() : null;
-            }
+            }}
+            else if (value.equals("sys")) {
+            this.name = systemInfos.get("name").toString();
+            this.type = systemInfos.has("state") ? systemInfos.getJSONObject("state").get("type").toString() : null;
+            this.productName =  systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("product-name");
+            this.sysVendor= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("vendor");
+            this.partNumber= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("part-number");
+            this.serialNumber= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("serial-number");
+            this.mac= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("mac");
+            this.manufactureDate= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("manufacture-date");
+            this.labelRevision= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("label-revision");
+            this.platformName= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("platform-name");
+            this.onieVersion= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("onie-version");
+            this.macRange= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("mac-range");
+            this.manufacturer= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("manufacturer");
+            this.countryCode= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("country-code");
+            this.diagVersion= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("diag-version");
+
         }
     }
 }

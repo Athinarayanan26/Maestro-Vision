@@ -12,6 +12,8 @@ import org.json.JSONObject;
 @NoArgsConstructor
 public class DeviceInterfaceDTO {
 
+    private  String deviceId;
+
     @JsonProperty("name")
     private String name;
 
@@ -68,8 +70,51 @@ public class DeviceInterfaceDTO {
 
     @JsonProperty("out-errors")
     private Long outErrors;
+    
 
-    private String deviceId;
+    private String mtu;
+
+    private String interfaceType;
+
+    private Boolean autoNegotiate;
+
+    private String speed;
+
+    private String fec;
+
+    private Boolean isPIU;
+
+    private String osVersion;
+
+    private String description;
+
+    private String ipAddress;
+
+    private String ipv6Address;
+
+    private String berPeriod;
+
+    private String ch1Frequency;
+
+    private String netifyLoopbackType;
+
+    private String modulationFormat;
+
+    private String outputPower;
+
+    private String prbsType;
+
+    private String pulseShaping;
+
+    private Boolean txDisable;
+
+    private String txLaserFrequency;
+
+    private String signalRate;
+
+    private String loopback;
+
+    private String fecType;
 
     public DeviceInterfaceDTO(JSONObject interfaceObj) {
         this.name = interfaceObj.get("name").toString();
@@ -91,6 +136,34 @@ public class DeviceInterfaceDTO {
         this.outMulticastPkts = interfaceObj.has("state") ? Long.valueOf(interfaceObj.getJSONObject("state").getJSONObject("counters").get("out-multicast-pkts").toString()) : null;
         this.outDiscards = interfaceObj.has("state") ? Long.valueOf(interfaceObj.getJSONObject("state").getJSONObject("counters").get("out-discards").toString()) : null;
         this.outErrors = interfaceObj.has("state") ? Long.valueOf(interfaceObj.getJSONObject("state").getJSONObject("counters").get("out-errors").toString()) : null;
+        this.ipAddress =interfaceObj.has("ipv4") ? interfaceObj.getJSONObject("ipv4").getJSONObject("state").get("dhcp-ip-adddress").toString() : null;
+        this.ipv6Address = interfaceObj.getJSONObject("ethernet").has("addresses")  ? interfaceObj.getJSONObject("ethernet").getJSONObject("addresses").get("ipv6-address").toString() : null;
+
+        if (interfaceObj.has("ethernet")) {
+            this.mtu = interfaceObj.getJSONObject("ethernet").getJSONObject("state").get("mtu").toString();
+            this.interfaceType = interfaceObj.getJSONObject("ethernet").getJSONObject("state").has("interface-type") ? interfaceObj.getJSONObject("ethernet").getJSONObject("state").get("interface-type").toString() : null;
+            this.autoNegotiate = interfaceObj.getJSONObject("ethernet").getJSONObject("auto-negotiate").getJSONObject("state").get("enabled").toString().equalsIgnoreCase("false") ? false : true;
+            this.speed = interfaceObj.getJSONObject("ethernet").getJSONObject("state").get("speed").toString();
+            this.fec = interfaceObj.getJSONObject("ethernet").getJSONObject("state").has("fec")  ? interfaceObj.getJSONObject("ethernet").getJSONObject("state").get("fec").toString() : null;
+        }
+        this.alias = interfaceObj.getJSONObject("state").has("alias") ? interfaceObj.getJSONObject("state").get("alias").toString() : "";
+        this.isPIU = this.alias.toLowerCase().startsWith("piu") ? true : false;
+        if (interfaceObj.has("network-interface")) {
+            this.berPeriod = interfaceObj.getJSONObject("network-interface").get("ber-period").toString();
+            this.ch1Frequency = interfaceObj.getJSONObject("network-interface").get("ch1-freq").toString();
+            this.netifyLoopbackType = interfaceObj.getJSONObject("network-interface").get("loopback-type").toString();
+            this.modulationFormat = interfaceObj.getJSONObject("network-interface").get("modulation-format").toString();
+            this.outputPower = interfaceObj.getJSONObject("network-interface").get("output-power").toString();
+            this.prbsType = interfaceObj.getJSONObject("network-interface").get("prbs-type").toString();
+            this.pulseShaping = interfaceObj.getJSONObject("network-interface").get("pulse-shaping-tx").toString();
+            this.txDisable = interfaceObj.getJSONObject("network-interface").get("tx-dis").toString().equalsIgnoreCase("false") ? false : true;
+            this.txLaserFrequency = interfaceObj.getJSONObject("network-interface").get("tx-laser-freq").toString();
+        }
+        if (interfaceObj.has("host-interface")) {
+            this.signalRate = interfaceObj.getJSONObject("host-interface").getJSONObject("state").get("signal-rate").toString();
+            this.fecType = interfaceObj.getJSONObject("host-interface").getJSONObject("state").get("fec-type").toString();
+            this.loopback = interfaceObj.getJSONObject("host-interface").getJSONObject("state").get("loopback-type").toString();
+        }
     }
 
     public DeviceInterfaceDTO(JSONObject interfaceObj1, String deviceId) {

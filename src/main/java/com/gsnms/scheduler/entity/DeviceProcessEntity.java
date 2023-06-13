@@ -29,7 +29,7 @@ public class DeviceProcessEntity {
 
     private CPUResponseDTO cpuInfo;
 
-    private SystemProcessDTO deviceProcessDTOS;
+    private List<SystemProcessDTO> deviceProcessDTOS;
 
     private List<TransponderResponseDTO> transponder;
 

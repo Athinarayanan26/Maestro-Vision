@@ -117,6 +117,7 @@ public class GoldstoneDeviceService {
         }
 
         List<DeviceInterfaceDTO> deviceInterfaceDTOList = new ArrayList<>();
+        List<SystemProcessDTO> systemInfoDTOList = new ArrayList<>();
 
         for (int i = 0; i < interfaceList.length(); i++) {
             JSONObject interfaceObj1 = interfaceList.getJSONObject(i);
@@ -128,8 +129,9 @@ public class GoldstoneDeviceService {
         deviceProcessDTO.setPsuList(psuList);
         deviceProcessDTO.setPiuList(piuList);
         deviceProcessDTO.setTransceiverList(transceiverList);
+        systemInfoDTOList.add(deviceProcessDTO);
 
-        device.setDeviceProcessDTOS(deviceProcessDTO);
+        device.setDeviceProcessDTOS(systemInfoDTOList);
         device.setInterfaces(deviceInterfaceDTOList);
         device.setLldp(lldpArray.toList());
         //device.setInterfaceResult(interfaceObj.toString());
@@ -338,6 +340,7 @@ public class GoldstoneDeviceService {
                 else if (deviceProcess.getString("name").startsWith("port"))
                     transceiverList.add(new SystemInfoDTO(deviceProcess, "port"));
             }
+            List<SystemProcessDTO> systemInfoDTOList = new ArrayList<>();
 
             SystemProcessDTO deviceProcessDTO = new SystemProcessDTO();
             deviceProcessDTO.setThermalList(thermalList);
@@ -345,11 +348,12 @@ public class GoldstoneDeviceService {
             deviceProcessDTO.setPsuList(psuList);
             deviceProcessDTO.setPiuList(piuList);
             deviceProcessDTO.setTransceiverList(transceiverList);
+            systemInfoDTOList.add(deviceProcessDTO);
 
             DeviceProcessEntity deviceProcessEntity = new DeviceProcessEntity();
             Instant instant = Instant.now();
             deviceProcessEntity.setDeviceId(device.getDeviceId());
-            deviceProcessEntity.setDeviceProcessDTOS(deviceProcessDTO);
+            deviceProcessEntity.setDeviceProcessDTOS(systemInfoDTOList);
             deviceProcessEntity.setMemoryInfo(memoryResponseDTO);
             deviceProcessEntity.setCpuInfo(cpuResponseDTO);
             deviceProcessEntity.setTransponder(transponderResponseDTOList);
