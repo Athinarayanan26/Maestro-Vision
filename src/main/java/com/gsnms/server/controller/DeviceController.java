@@ -118,4 +118,9 @@ public class DeviceController {
         return deviceService.updateCustomOidList(deviceInterfaceDTO);
     }
 
+    @PostMapping("/custom/oid/list")
+    public ResponseEntity<Object> getOidList(@RequestBody DeviceInterfaceDTO deviceInterfaceDTO) {
+        return deviceService.getOidList(deviceInterfaceDTO);
+    }
+
 }
