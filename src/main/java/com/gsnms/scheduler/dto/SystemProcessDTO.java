@@ -22,7 +22,7 @@ public class SystemProcessDTO {
 
     List<SystemInfoDTO> transceiverList;
 
-    List<SystemProcessDTO> sysList;
+    List<SystemInfoDTO> sysList;
 
 
 }

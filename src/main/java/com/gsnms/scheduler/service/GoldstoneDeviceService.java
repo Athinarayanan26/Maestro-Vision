@@ -325,7 +325,7 @@ public class GoldstoneDeviceService {
                 transponderResponseDTOList.add(new TransponderResponseDTO(modulesArray.getJSONObject(i).getString("name"), modulesArray.getJSONObject(i).getJSONObject("network-interface").getJSONObject("state")));
             }
 
-            List<SystemInfoDTO> thermalList = new ArrayList<>(), fanList = new ArrayList<>(), psuList = new ArrayList<>(), piuList = new ArrayList<>(), transceiverList = new ArrayList<>();
+            List<SystemInfoDTO> thermalList = new ArrayList<>(), fanList = new ArrayList<>(), psuList = new ArrayList<>(), piuList = new ArrayList<>(), transceiverList = new ArrayList<>(), sysList =  new ArrayList<>();
 
             for (int i = 0; i < componentArray.length(); i++) {
                 JSONObject deviceProcess = componentArray.getJSONObject(i);
@@ -339,6 +339,8 @@ public class GoldstoneDeviceService {
                     piuList.add(new SystemInfoDTO(deviceProcess, "piu"));
                 else if (deviceProcess.getString("name").startsWith("port"))
                     transceiverList.add(new SystemInfoDTO(deviceProcess, "port"));
+                else if(deviceProcess.getString("name").startsWith("sys"))
+                    sysList.add(new SystemInfoDTO(deviceProcess,"sys"));
             }
             List<SystemProcessDTO> systemInfoDTOList = new ArrayList<>();
 
@@ -348,6 +350,7 @@ public class GoldstoneDeviceService {
             deviceProcessDTO.setPsuList(psuList);
             deviceProcessDTO.setPiuList(piuList);
             deviceProcessDTO.setTransceiverList(transceiverList);
+            deviceProcessDTO.setSysList(sysList);
             systemInfoDTOList.add(deviceProcessDTO);
 
             DeviceProcessEntity deviceProcessEntity = new DeviceProcessEntity();
