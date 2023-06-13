@@ -174,7 +174,8 @@ public class DeviceServiceImpl implements DeviceService {
         if (devicesEntityOptional.isPresent()) {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
             if (!devicesEntity.getStatus().equals("Not Reachable")) {
-                deviceInterfaceResponseDTOList = (List<DeviceInterfaceResponseDTO>) devicesEntity.getInterfaces();
+                deviceInterfaceResponseDTOList = devicesEntity.getInterfaces();
+                deviceInterfaceResponseDTOList.sort(Comparator.comparing(DeviceInterfaceResponseDTO::getName));
                 interfacePIUResponseDTO.setInterfaceList(deviceInterfaceResponseDTOList);
                 interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
             }
