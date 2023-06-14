@@ -18,7 +18,7 @@ public class OnieInfoDTO {
     private String partNumber;
 
     @JsonProperty("serial-number")
-    private Long serialNumber;
+    private String serialNumber;
 
     @JsonProperty("mac")
     private String mac;
@@ -36,7 +36,7 @@ public class OnieInfoDTO {
     private String onieVersion;
 
     @JsonProperty("mac-range")
-    private String macRange;
+    private Integer macRange;
 
     @JsonProperty("manufacturer")
     private String manufacturer;
@@ -54,13 +54,13 @@ public class OnieInfoDTO {
         this.productName =  systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("product-name");
         this.sysVendor= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("vendor");
         this.partNumber= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("part-number");
-        this.serialNumber= Long.valueOf(systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("serial-number"));
+        this.serialNumber= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("serial-number");
         this.mac= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("mac");
         this.manufactureDate= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("manufacture-date");
         this.labelRevision= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("label-revision");
         this.platformName= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("platform-name");
         this.onieVersion= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("onie-version");
-        this.macRange= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("mac-range");
+        this.macRange= Integer.valueOf(systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").get("mac-range").toString());
         this.manufacturer= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("manufacturer");
         this.countryCode= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("country-code");
         this.diagVersion= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("diag-version");
