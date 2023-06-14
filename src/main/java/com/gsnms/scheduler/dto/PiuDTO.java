@@ -11,5 +11,5 @@ import java.util.List;
 @NoArgsConstructor
 public class PiuDTO {
 
-    private List<PiuStateDTO> state;
+    private PiuStateDTO state;
 }

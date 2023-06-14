@@ -22,12 +22,12 @@ public class FanListDTO {
     @JsonProperty("description")
     private String description;
 
-    private List<FanDTO> fan;
+    private FanDTO fan;
 
     public FanListDTO(JSONObject systemInfos, List<FanDTO> fan) {
         this.name = systemInfos.get("name").toString();
         this.type = systemInfos.has("state") ? systemInfos.getJSONObject("state").get("type").toString() : null;
         this.description = systemInfos.has("state") ? systemInfos.getJSONObject("state").get("description").toString() : null;
-        this.fan = fan;
+        this.fan = fan.get(0);
     }
 }

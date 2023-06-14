@@ -8,7 +8,7 @@ import org.json.JSONObject;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class EthernetDTO {
+public class  EthernetDTO {
 
     private String mtu;
 

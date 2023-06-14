@@ -11,5 +11,5 @@ import java.util.List;
 @NoArgsConstructor
 public class SystemListDTO {
 
-    private List<SystemStateDTO> state;
+    private SystemStateDTO state;
 }

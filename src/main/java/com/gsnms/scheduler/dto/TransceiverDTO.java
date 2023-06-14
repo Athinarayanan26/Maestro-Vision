@@ -12,5 +12,5 @@ import java.util.List;
 @NoArgsConstructor
 public class TransceiverDTO {
 
-    private List<TransceiverStateDTO> state;
+    private TransceiverStateDTO state;
 }

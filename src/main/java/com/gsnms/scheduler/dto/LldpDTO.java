@@ -14,10 +14,10 @@ public class LldpDTO {
 
     private String name;
 
-    List<LldpStateDTO> state;
+    private LldpStateDTO state;
 
     public LldpDTO(JSONObject lldpObject, List<LldpStateDTO> state) {
         this.name = lldpObject.get("name").toString();
-        this.state = state;
+        this.state = state.get(0);
     }
 }

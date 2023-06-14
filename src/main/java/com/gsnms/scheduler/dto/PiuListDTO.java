@@ -19,11 +19,11 @@ public class PiuListDTO {
     @JsonProperty("type")
     private String type;
 
-    private List<PiuDTO> piu;
+    private PiuDTO piu;
 
     public PiuListDTO(JSONObject systemInfos, List<PiuDTO> piu) {
         this.name = systemInfos.get("name").toString();
         this.type = systemInfos.has("state") ? systemInfos.getJSONObject("state").get("type").toString() : null;
-        this.piu = piu;
+        this.piu = piu.get(0);
     }
 }

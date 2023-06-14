@@ -16,10 +16,10 @@ public class InterfaceDTO {
     @JsonProperty("name")
     private String name;
 
-    List<StateDTO> state;
+    private StateDTO state;
 
     public InterfaceDTO(JSONObject interfacesObject, List<StateDTO> state) {
         this.name = interfacesObject.get("name").toString();
-        this.state = state;
+        this.state = state.get(0);
     }
 }

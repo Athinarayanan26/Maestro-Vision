@@ -19,11 +19,11 @@ public class TransceiverListDTO {
     @JsonProperty("type")
     private String type;
 
-    private List<TransceiverDTO> transceiver;
+    private TransceiverDTO transceiver;
 
     public TransceiverListDTO(JSONObject systemInfos, List<TransceiverDTO> transceiver) {
         this.name = systemInfos.get("name").toString();
         this.type = systemInfos.has("state") ? systemInfos.getJSONObject("state").get("type").toString() : null;
-        this.transceiver = transceiver;
+        this.transceiver = transceiver.get(0);
     }
 }

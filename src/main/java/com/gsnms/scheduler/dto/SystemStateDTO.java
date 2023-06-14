@@ -11,5 +11,5 @@ import java.util.List;
 @NoArgsConstructor
 public class SystemStateDTO {
 
-    private List<OnieInfoDTO> onie_info;
+    private OnieInfoDTO onie_info;
 }

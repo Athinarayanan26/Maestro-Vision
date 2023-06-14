@@ -1,6 +1,6 @@
 package com.gsnms.scheduler.service;
 
-import com.gsnms.scheduler.dto.DeviceInterfaceDTO;
+import com.gsnms.scheduler.dto.InterfaceDTO;
 import com.gsnms.scheduler.entity.DevicesEntity;
 import com.gsnms.scheduler.entity.InterfaceEdgeEntity;
 import com.gsnms.scheduler.entity.InterfacesEntity;
@@ -46,7 +46,7 @@ public class SonicDeviceService {
 
             JSONObject interfaceObj = new JSONObject(interfaceStr);
             JSONArray interfaceList = interfaceObj.getJSONObject("openconfig-interfaces:interfaces").getJSONArray("interface");
-            List<DeviceInterfaceDTO> deviceInterfaceDTOList = new ArrayList<>();
+            List<InterfaceDTO> interfaceDTOList = new ArrayList<>();
 
             for (int i = 0; i < interfaceList.length(); i++) {
                 JSONObject interfaceObj1 = interfaceList.getJSONObject(i);
@@ -61,7 +61,7 @@ public class SonicDeviceService {
 //            JSONArray lldpList = jsonObject.getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
 
 //           if (device != null && !device.getInterfaces().equals(lldpList) || !lldpList.similar(device.getLldp())) {
-            device.setInterfaces(deviceInterfaceDTOList);
+            device.setInterfaces(interfaceDTOList);
           //  device.setLldp(lldpList);
          //   device.setInterfaceResult(interfaceObj.toString());
             deviceRepository.save(device);

@@ -19,11 +19,11 @@ public class ThermalStateDTO {
     @JsonProperty("temperature")
     private Long temperature;
 
-    List<ThresholdsDTO> thresholds;
+    ThresholdsDTO thresholds;
 
     public ThermalStateDTO(JSONObject systemInfos, List<ThresholdsDTO> thresholds) {
         this.status = systemInfos.has("thermal") ? systemInfos.getJSONObject("thermal").getJSONObject("state").get("status").toString() : null;
         this.temperature = systemInfos.has("thermal") ? Long.valueOf(systemInfos.getJSONObject("thermal").getJSONObject("state").get("temperature").toString()) : null;
-        this.thresholds = thresholds;
+        this.thresholds = thresholds.get(0);
     }
 }
