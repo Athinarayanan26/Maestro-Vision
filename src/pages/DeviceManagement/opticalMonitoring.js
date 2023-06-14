@@ -358,7 +358,6 @@ function OpticalMonitoring() {
                         ></i>
                       </div>
                       <hr style={{ color: "blue" }} />
-  // const OidDeletemessage = useSelector((state) => state?.DevicesListData?.deleteOidList.message);
                     </div>
                   ))}
                 </div>
