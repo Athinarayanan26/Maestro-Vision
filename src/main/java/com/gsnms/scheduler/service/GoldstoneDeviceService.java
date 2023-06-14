@@ -160,9 +160,7 @@ public class GoldstoneDeviceService {
             else if(systemInfos.getString("name").startsWith("SYS")){
                 List<OnieInfoDTO> onieInfo = new ArrayList<>();
                 onieInfo.add(new OnieInfoDTO(systemInfos));
-                List<SystemStateDTO> state = new ArrayList<>();
-                state.add(new SystemStateDTO(onieInfo.get(0)));
-                sysList.add(new SystemListDTO(state.get(0)));
+                sysList.add(new SystemListDTO(onieInfo.get(0)));
             }
         }
         List<InterfaceDTO> interfaces = new ArrayList<>();
@@ -443,9 +441,7 @@ public class GoldstoneDeviceService {
                 else if(systemInfos.getString("name").startsWith("sys")){
                     List<OnieInfoDTO> onieInfo = new ArrayList<>();
                     onieInfo.add(new OnieInfoDTO(systemInfos));
-                    List<SystemStateDTO> state = new ArrayList<>();
-                    state.add(new SystemStateDTO(onieInfo.get(0)));
-                    sysList.add(new SystemListDTO(state.get(0)));
+                    sysList.add(new SystemListDTO(onieInfo.get(0)));
                 }
             }
             List<SystemProcessDTO> systemInfoDTOList = new ArrayList<>();
