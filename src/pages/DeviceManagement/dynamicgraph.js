@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Modal from 'react-bootstrap/Modal';
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch } from "react-redux";
 import Button from 'react-bootstrap/Button';
 import { useParams } from "react-router-dom";
 import Tooltip from 'react-bootstrap/Tooltip';
@@ -35,22 +35,18 @@ const DynamicGraph = () => {
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (formValues.name.trim() !== '' && formValues.oid.trim() !== '') {
-            dispatch(createCustumField(Payload));
-            setModalIsOpen(false);
-            setFormValues({ name: '', oid: '' }); // Clear the formValues state
-        }
-
-        try {
-            await dispatch(getOidList(deviceIdforform));
-            dispatch(getOidList(deviceIdforform)); // Refresh the state by re-fetching the updated data
-        } catch (error) {
-            // Handle error if needed
+            try {
+                await dispatch(createCustumField(Payload));
+                setModalIsOpen(false);
+                await setFormValues({ name: '', oid: '' });
+                await setIsSubmitDisabled(true);
+                await dispatch(getOidList(deviceIdforform));
+                
+            } catch (error) {
+                // Handle error if needed
+            }
         }
     };
-
-
-
-
 
     return (
         <div>

@@ -29,11 +29,17 @@ function OpticalMonitoring() {
   const deviceIpAddress = useParams().id;
   const [streamHour, setStreamHour] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const List = useSelector((state) => state?.DevicesListData?.DeviceCustumList?.customGraphFieldList);
   const [selectedFields, setSelectedFields] = useState([]); // Selected fields
+  console.log("selectedFields",selectedFields)
+  const OidList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldList);
   const transponderList = useSelector((state) => state?.OpticalMonitor_reducer?.opticalMonitorData?.transponderList);
 
-
-
+  useEffect(() => {
+    if (List) {
+      setSelectedFields(List.map((item) => item));
+    }
+  }, [List]);
 
   useEffect(() => {
     dispatch(getOidList(deviceIpAddress));
@@ -46,14 +52,7 @@ function OpticalMonitoring() {
     return () => {
       clearInterval(interval);
     };
-
-
-
   }, [deviceIpAddress]);
-
-  const OidList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldList);
-
-
 
   const selectStreamTime = (event) => {
     setStreamHour(event.target.value);
@@ -147,7 +146,7 @@ function OpticalMonitoring() {
       oid: item.oid
     };
 
-    setIsLoading(true);
+
     try {
       await dispatch(deleteOidListData(DeletePayload));
       await dispatch(getOidList(deviceIpAddress));
@@ -157,13 +156,6 @@ function OpticalMonitoring() {
       setIsLoading(false);
     }
   };
-
-
-  const CustomlisttooltipText = "Custom Historical tracking using SNMP";
-
-  const CustomlistrenderTooltip = () => (
-    <Tooltip id="tooltip-icon" placement="top">{CustomlisttooltipText}</Tooltip>
-  );
 
   return (
     <Container fluid>
@@ -335,45 +327,33 @@ function OpticalMonitoring() {
                 </span>
               </div>
             </CardHeader>
-            <CardBody className="card-list" style={{ height: '250px', overflowY: 'scroll' }}>
-              {isLoading ? (
-                <Loader />
-              ) : (
-                <div className="col-12">
-                  {OidList && OidList?.map((item, index) => (
-                    <div key={index} className="row">
-                      <div className="col-8">
-                        <h3>{item.name}</h3>
-                        <p>OID: {item.oid}</p>
-                      </div>
-                      <div className="col-4">
-                        <i
-                          className="ri-delete-bin-line"
-                          style={{
-                            float: 'right',
-                            fontSize: '24px',
-                            color: 'red'
-                          }}
-                          onClick={() => handleRemoveOid(item)}
-                        ></i>
-                      </div>
-                      <hr style={{ color: "blue" }} />
+            <CardBody className="card-list" style={{ height: '250px', overflowY: 'scroll', msScrollbarHighlightColor: 'red' }}>
+              <div className="col-12">
+                {OidList && OidList?.map((item, index) => (
+                  <div key={index} className="row">
+                    <div className="col-8">
+                      <h3>{item.name}</h3>
+                      <p>OID: {item.oid}</p>
                     </div>
-                  ))}
-                </div>
-              )}
+                    <div className="col-4">
+                      <i
+                        className="ri-delete-back-2-line"
+                        style={{
+                          float: 'right',
+                          fontSize: '24px',
+                          color: 'red'
+                        }}
+                        onClick={() => handleRemoveOid(item)}
+                      ></i>
+                    </div>
+                    <hr style={{ color: "blue" }} />
+                  </div>
+                ))}
+              </div>
             </CardBody>
-
-
           </Card>
-
         </Col>
-
-
-
       </Row>
-
-
     </Container >
   );
 }
