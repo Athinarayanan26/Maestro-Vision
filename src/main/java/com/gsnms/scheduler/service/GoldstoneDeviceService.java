@@ -91,13 +91,17 @@ public class GoldstoneDeviceService {
                 Object lldpInterfaces = lldpObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("lldp")
                         .getJSONObject("interfaces").get("interface");
 
-//                if (lldpInterfaces instanceof JSONArray) {
-//                    lldpArray = (JSONArray) lldpInterfaces;
-//                } else {
-//                    lldpArray.put(lldpInterfaces);
+                if (lldpInterfaces instanceof JSONArray) {
+                    lldpArray = (JSONArray) lldpInterfaces;
+                } else {
+                    lldpArray.put(lldpInterfaces);
+                  }
+
+                for (int i = 0; i < lldpArray.length(); i++) {
                     List<LldpStateDTO> state = new ArrayList<>();
-                    state.add(new LldpStateDTO((JSONObject) lldpInterfaces));
-                    lldpDTOList.add(new LldpDTO((JSONObject) lldpInterfaces,state));
+                    state.add(new LldpStateDTO(lldpArray.getJSONObject(i)));
+                    lldpDTOList.add(new LldpDTO(lldpArray.getJSONObject(i),state));
+                }
 
 
             }
@@ -153,7 +157,7 @@ public class GoldstoneDeviceService {
                 transceiver.add(new TransceiverDTO(state.get(0)));
                 transceiverList.add(new TransceiverListDTO(systemInfos , transceiver));
             }
-            else if(systemInfos.getString("name").startsWith("sys")){
+            else if(systemInfos.getString("name").startsWith("SYS")){
                 List<OnieInfoDTO> onieInfo = new ArrayList<>();
                 onieInfo.add(new OnieInfoDTO(systemInfos));
                 List<SystemStateDTO> state = new ArrayList<>();
