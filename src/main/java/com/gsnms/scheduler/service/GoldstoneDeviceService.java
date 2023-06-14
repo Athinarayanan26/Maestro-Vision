@@ -79,6 +79,7 @@ public class GoldstoneDeviceService {
                 piuResponseDTOList.add(new PIUResponseDTO(modulesArray.getJSONObject(i)));
             }
         }
+        List<LldpDTO> lldpDTOList = new ArrayList<>();
 
         JSONArray interfaceList = new JSONArray(), lldpArray = new JSONArray(), systemInfoArray = new JSONArray();
         if (interfaceObj.has("rpc-reply") && interfaceObj.getJSONObject("rpc-reply").has("data"))
@@ -90,17 +91,20 @@ public class GoldstoneDeviceService {
                 Object lldpInterfaces = lldpObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("lldp")
                         .getJSONObject("interfaces").get("interface");
 
-                if (lldpInterfaces instanceof JSONArray) {
-                    lldpArray = (JSONArray) lldpInterfaces;
-                } else {
-                    lldpArray.put(lldpInterfaces);
-                }
+//                if (lldpInterfaces instanceof JSONArray) {
+//                    lldpArray = (JSONArray) lldpInterfaces;
+//                } else {
+//                    lldpArray.put(lldpInterfaces);
+                    List<LldpStateDTO> state = new ArrayList<>();
+                    state.add(new LldpStateDTO((JSONObject) lldpInterfaces));
+                    lldpDTOList.add(new LldpDTO((JSONObject) lldpInterfaces,state));
+
 
             }
         }
         if (systemInfo.has("rpc-reply") && systemInfo.getJSONObject("rpc-reply").has("data"))
             systemInfoArray = systemInfo.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
-         List<ThermalListDTO> thermalList = new ArrayList<>();
+        List<ThermalListDTO> thermalList = new ArrayList<>();
         List<FanListDTO> fanList = new ArrayList<>();
         List<PsuListDTO> psuList= new ArrayList<>();
         List<PiuListDTO> piuList= new ArrayList<>();
@@ -180,13 +184,13 @@ public class GoldstoneDeviceService {
         deviceProcessDTO.setSysList(sysList);
         systemInfoDTOList.add(deviceProcessDTO);
 
-        List<LldpDTO> lldpDTOList = new ArrayList<>();
-        for (int i = 0; i < lldpArray.length(); i++) {
-            JSONObject lldpObject = lldpArray.getJSONObject(i);
-            List<LldpStateDTO> state = new ArrayList<>();
-            state.add(new LldpStateDTO(lldpObject));
-            lldpDTOList.add(new LldpDTO(lldpObject,state));
-        }
+//        List<LldpDTO> lldpDTOList = new ArrayList<>();
+//        for (int i = 0; i < lldpArray.length(); i++) {
+//            JSONObject lldpObject = lldpArray.getJSONObject(i);
+//            List<LldpStateDTO> state = new ArrayList<>();
+//            state.add(new LldpStateDTO(lldpObject));
+//            lldpDTOList.add(new LldpDTO(lldpObject,state));
+//        }
 
         device.setSystemInfo(systemInfoDTOList);
         device.setInterfaces(interfaces);
