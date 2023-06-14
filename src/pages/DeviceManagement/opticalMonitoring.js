@@ -4,34 +4,39 @@ import {
   CardHeader,
   Col,
   Container,
-  Row
+  Row,
+  UncontrolledTooltip
 } from "reactstrap";
 import moment from "moment";
 import Select from 'react-select';
 import DynamicGraph from "./dynamicgraph";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import Tooltip from 'react-bootstrap/Tooltip';
 import FilterJSON from "../../common/FilterJSON";
 import { useDispatch, useSelector } from "react-redux";
 import { getDashboardData } from "../../store/actions";
 import OpticalMonitoringPiu from "./opticalManagementPiu";
+import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
+import Loader from "../../Components/Common/Loader";
 import { MarketplaceChart } from "../Charts/MarketLineCharts";
 import { getOpticalMonitorData } from "../../store/OpticalManagement/action";
-import { setDeviceHistoricalInfo, getDeviceCustumGraphList } from "../../store/DevicesList/action";
+import { setDeviceHistoricalInfo, getDeviceCustumGraphList, getOidList, deleteOidListData } from "../../store/DevicesList/action";
 
 
 function OpticalMonitoring() {
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const [streamHour, setStreamHour] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
   const [selectedFields, setSelectedFields] = useState([]); // Selected fields
-  console.log("selectedFields", selectedFields)
-  const [custum, setCustum] = useState([]);
-  console.log("RUIRUIRUIRUIRUIRUURIURIURIURIU", custum);
   const transponderList = useSelector((state) => state?.OpticalMonitor_reducer?.opticalMonitorData?.transponderList);
 
 
+
+
   useEffect(() => {
+    dispatch(getOidList(deviceIpAddress));
     dispatch(getDeviceCustumGraphList(deviceIpAddress));
     dispatch(getOpticalMonitorData(deviceIpAddress, parseInt(streamHour)));
     let interval = setInterval(() => {
@@ -43,7 +48,11 @@ function OpticalMonitoring() {
     };
 
 
+
   }, [deviceIpAddress]);
+
+  const OidList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldList);
+
 
 
   const selectStreamTime = (event) => {
@@ -101,7 +110,7 @@ function OpticalMonitoring() {
     const selectedValues = selectedOptions.map((option) => option.value);
     setSelectedFields(selectedValues);
 
-    
+
 
     const deletedFields = selectedFields.filter(
       (field) => !selectedValues.includes(field)
@@ -127,12 +136,34 @@ function OpticalMonitoring() {
 
   };
 
-
-
   const fieldOptions = Object.keys(data).map((field) => ({
     value: field,
     label: data[field].label,
   }));
+
+  const handleRemoveOid = async (item) => {
+    let DeletePayload = {
+      deviceId: deviceIpAddress,
+      oid: item.oid
+    };
+
+    setIsLoading(true);
+    try {
+      await dispatch(deleteOidListData(DeletePayload));
+      await dispatch(getOidList(deviceIpAddress));
+    } catch (error) {
+      // Handle error if needed
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+
+  const CustomlisttooltipText = "Custom Historical tracking using SNMP";
+
+  const CustomlistrenderTooltip = () => (
+    <Tooltip id="tooltip-icon" placement="top">{CustomlisttooltipText}</Tooltip>
+  );
 
   return (
     <Container fluid>
@@ -143,18 +174,17 @@ function OpticalMonitoring() {
       <Row className="mt-1">
         {" "}
         <Col lg={8} >
-          <div className="container" >
+          <div className="dropdown-container" >
             <Select
-              className="select-container"
+              className="dropdown-select"
               options={fieldOptions}
               value={fieldOptions.filter((option) =>
                 selectedFields.includes(option.value)
               )}
               isMulti
-              closeMenuOnSelect={false}
+              closeMenuOnSelect={true}
               onChange={handleFieldChange}
               placeholder="Select PIU Parameter for graph"
-
             />
           </div>
         </Col>
@@ -239,9 +269,6 @@ function OpticalMonitoring() {
             </label>
           </div>
         </Col>
-        <Col lg={2}>
-          {/* <DynamicGraph /> */}
-        </Col>
       </Row>
       <div>
 
@@ -252,10 +279,9 @@ function OpticalMonitoring() {
                 <CardHeader style={{ color: "#0ab39c" }}>{data[field].label}</CardHeader>
                 <CardBody>
                   <MarketplaceChart
-
                     data={data[field].data}
                     label={formattedLabels}
-                    title={field}
+                    title={data[field].label}
                     dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
                   />
                 </CardBody>
@@ -266,7 +292,7 @@ function OpticalMonitoring() {
         </div>
       </div>
       <Row>
-        <Col lg={12}>
+        <Col lg={6}>
           <Card>
             <CardHeader>
               <div className="d-flex justify-content-between">
@@ -288,9 +314,68 @@ function OpticalMonitoring() {
           </Card>
         </Col>
 
+        <Col lg={4}>
+
+        </Col>
+
+      </Row>
+      <Row>
+
+        <Col lg={6}>
+          <DynamicGraph style={{ float: 'right' }} />
+          <Card>
+            <CardHeader>
+              <div className="d-flex justify-content-between">
+                <span className="card-title mb-0">
+                  <strong>Custom Monitoring (using SNMP): </strong>
+                  <i className="ri-information-line" id="customTooltip"></i>
+                  <UncontrolledTooltip placement="right" target="customTooltip">
+                    Custom Historical tracking using SNMP
+                  </UncontrolledTooltip>
+                </span>
+              </div>
+            </CardHeader>
+            <CardBody className="card-list" style={{ height: '250px', overflowY: 'scroll' }}>
+              {isLoading ? (
+                <Loader />
+              ) : (
+                <div className="col-12">
+                  {OidList && OidList?.map((item, index) => (
+                    <div key={index} className="row">
+                      <div className="col-8">
+                        <h3>{item.name}</h3>
+                        <p>OID: {item.oid}</p>
+                      </div>
+                      <div className="col-4">
+                        <i
+                          className="ri-delete-bin-line"
+                          style={{
+                            float: 'right',
+                            fontSize: '24px',
+                            color: 'red'
+                          }}
+                          onClick={() => handleRemoveOid(item)}
+                        ></i>
+                      </div>
+                      <hr style={{ color: "blue" }} />
+  // const OidDeletemessage = useSelector((state) => state?.DevicesListData?.deleteOidList.message);
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardBody>
+
+
+          </Card>
+
+        </Col>
+
+
+
       </Row>
 
-    </Container>
+
+    </Container >
   );
 }
 

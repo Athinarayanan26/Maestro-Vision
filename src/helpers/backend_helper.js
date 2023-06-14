@@ -567,3 +567,14 @@ export const setDeviceHistoricalInfo = (data) => {return api.create(url.SET_DEVI
 
 //Device Custom Graph List
 export const getDeviceCustumGraphList = (deviceId) => api.create(url.GET_DEVICE_CUSTOM_GRAPH_LIST, {deviceId: deviceId});
+
+
+//Device Custom Field adding 
+export const CreateCustumField = (data) => api.create(url.CREAT_CUSTUM_OID_LIST, data);
+
+//Get OID List
+export const getOidList = (deviceId) => api.create(url.GET_OID_LIST, {deviceId: deviceId});
+
+//Delete OID
+
+export const deleteOidList = (data) => api.delete(url.DELETE_OID_LIST, {data}) ;

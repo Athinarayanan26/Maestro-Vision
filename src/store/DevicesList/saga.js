@@ -9,7 +9,10 @@ import {
   GET_DEVICE_SYSTEM_INFO,
   GET_DEVICE_STATS_INFO,
   SET_DEVICE_HISTORICAL_INFO,
-  GET_DEVICE_CUSTUM_GRAPH_LIST
+  GET_DEVICE_CUSTUM_GRAPH_LIST,
+  CREATE_CUSTUM_FIELD_BY_OID_INFO,
+  GET_OID_LIST,
+  DELETE_OID_LIST
 } from "./actionTypes";
 import {
   getDevicesDataSuccess,
@@ -25,7 +28,13 @@ import {
   setDeviceHistoricalInfoSuccess,
   setDeviceHistoricalInfoFail,
   getDeviceCustumGraphListSuccess,
-  getDeviceCustumGraphListFail
+  getDeviceCustumGraphListFail,
+  createCustumFieldSuccess,
+  createCustumFieldFail,
+  getOidListSuccess,
+  getOidListFail,
+  deleteOidListDataSuccess,
+  deleteOidListDataFail
 
 } from "./action";
 
@@ -36,7 +45,11 @@ import {
   getDeviceSystemInfo,
   getDeviceStatsInfo,
   setDeviceHistoricalInfo,
-  getDeviceCustumGraphList
+  getDeviceCustumGraphList,
+  CreateCustumField,
+  getOidList,
+  deleteOidList
+
 
 } from "../../helpers/backend_helper";
 
@@ -137,6 +150,50 @@ export function* watchgetDeviceCustumGraphList() {
   yield takeEvery(GET_DEVICE_CUSTUM_GRAPH_LIST, getDeviceCustumGraphData);
 }
 
+
+function* createCustumFieldByOID({ payload: data }) {
+  console.log(data);
+  try {
+    const response = yield call(CreateCustumField, data);
+    yield put(createCustumFieldSuccess(response));
+  } catch (error) {
+    yield put(createCustumFieldFail(error));
+  }
+}
+
+export function* watchcreateCustumFieldByOID() {
+  yield takeEvery(CREATE_CUSTUM_FIELD_BY_OID_INFO, createCustumFieldByOID);
+}
+
+function* getOidListData({ payload: deviceid }) {
+  try {
+    const response = yield call(getOidList, deviceid);
+    yield put(getOidListSuccess(response));
+  } catch (error) {
+    yield put(getOidListFail(error));
+  }
+}
+
+export function* watchgetOidList() {
+  yield takeEvery(GET_OID_LIST, getOidListData);
+}
+
+function* removeOidData(data) {
+  console.log(data);
+  try {
+    const response = yield call(deleteOidList(data.payload));
+    yield put(deleteOidListDataSuccess(response));
+  } catch (error) {
+    yield put(deleteOidListDataFail(error));
+  }
+}
+
+export function* watchDeleteOidData() {
+  yield takeEvery(DELETE_OID_LIST, removeOidData);
+}
+
+
+
 function* getDevicesSaga() {
   yield all([fork(watchDevicesData)]);
   yield all([fork(watchDeleteDevicesData)]);
@@ -145,6 +202,9 @@ function* getDevicesSaga() {
   yield all([fork(watchgetDeviceStats)]);
   yield all([fork(watchsetDeviceHistoricalInfo)]);
   yield all([fork(watchgetDeviceCustumGraphList)]);
+  yield all([fork(watchcreateCustumFieldByOID)]);
+  yield all([fork(watchgetOidList)]);
+  yield all([fork(watchDeleteOidData)]);
 }
 
 export default getDevicesSaga;

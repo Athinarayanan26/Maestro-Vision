@@ -1,55 +1,65 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Modal from 'react-bootstrap/Modal';
+import { useDispatch, useSelector } from "react-redux";
 import Button from 'react-bootstrap/Button';
 import { useParams } from "react-router-dom";
-
-
-
+import Tooltip from 'react-bootstrap/Tooltip';
+import { createCustumField, getOidList } from '../../store/actions';
+import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 
 
 const DynamicGraph = () => {
+    const dispatch = useDispatch();
     const deviceIdforform = useParams().id;
     const [modalIsOpen, setModalIsOpen] = useState(false);
-    const [deviceId, setDeviceId] = useState('');
-    const [customGraphList, setCustomGraphList] = useState([]);
-    const [deletedFieldList, setDeletedFieldList] = useState([]);
+    const [formValues, setFormValues] = useState({ name: '', oid: '' });
+    const [isSubmitDisabled, setIsSubmitDisabled] = useState(true);
 
-    const handleSubmit = (e) => {
-        e.preventDefault();
-
-        const payload = {
-            deviceId,
-            customGraphList,
-            deletedFieldList,
-        };
-
-        fetch('http://localhost:8081/device/custom/graph', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify(payload),
-        })
-            .then((response) => response.json())
-            .then((data) => {
-                // Handle the API response data
-                console.log(data);
-            })
-            .catch((error) => {
-                // Handle any errors
-                console.error(error);
-            });
+    const handleInputChange = (e) => {
+        const { name, value } = e.target;
+        setFormValues((prevValues) => ({ ...prevValues, [name]: value }));
+        setIsSubmitDisabled(!(value.trim() !== '' && formValues.oid.trim() !== ''));
     };
+
+    let Payload = {
+        deviceId: deviceIdforform,
+        name: formValues.name,
+        oid: formValues.oid
+    }
+
+    useEffect(() => {
+        dispatch(getOidList(deviceIdforform));
+    }, [dispatch]);
+
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        if (formValues.name.trim() !== '' && formValues.oid.trim() !== '') {
+            dispatch(createCustumField(Payload));
+            setModalIsOpen(false);
+            setFormValues({ name: '', oid: '' }); // Clear the formValues state
+        }
+
+        try {
+            await dispatch(getOidList(deviceIdforform));
+            dispatch(getOidList(deviceIdforform)); // Refresh the state by re-fetching the updated data
+        } catch (error) {
+            // Handle error if needed
+        }
+    };
+
+
+
+
 
     return (
         <div>
-            <Button variant="primary" onClick={() => setModalIsOpen(true)}>
-                Configure field
+            <Button variant="primary" style={{ width: '188px' }} onClick={() => setModalIsOpen(true)}>
+                Add OID
             </Button>
-
             <Modal show={modalIsOpen} onHide={() => setModalIsOpen(false)}>
                 <Modal.Header closeButton>
-                    <Modal.Title>Configure field:</Modal.Title>
+                    <Modal.Title> Create  Graph FieldList</Modal.Title>
                 </Modal.Header>
 
                 <Modal.Body>
@@ -58,55 +68,67 @@ const DynamicGraph = () => {
                             <div className='col-5'>
                                 <div className='row'>
                                     <div className='col-12 mt-3'>
-                                        <label className='form-label fw-bold'>
-                                            Device ID:
-                                        </label>
+                                        <label className='form-label fw-bold'><h4>Device ID:</h4></label>
+                                    </div>
+                                    <div className='col-12 mt-3'>
+                                        <label className='form-label fw-bold'> <h4>Name*:</h4></label>
                                     </div>
                                     <div className='col-12 mt-3'>
                                         <label className='form-label fw-bold'>
-                                            Name:
-                                        </label>
-                                    </div>
-                                    <div className='col-12 mt-3'>
-                                        <label className='form-label fw-bold'>
-                                            OID:
-                                        </label>
+                                            <h4>OID*:</h4></label>
                                     </div>
                                 </div>
                             </div>
                             <div className='col-7'>
                                 <div className='row'>
-                                    <div className='col-12 '>
+                                    <div className='col-12'>
                                         <input
                                             className="form-control"
                                             readOnly
                                             type="text"
                                             value={deviceIdforform}
-                                            onChange={(e) => setDeviceId(e.target.value)}
+
                                         />
                                     </div>
-                                    <div className='col-12 mt-3 '>
+                                    <div className='col-12 mt-2'>
                                         <input
                                             className="form-control"
                                             type="text"
-                                            value={customGraphList}
-                                            onChange={(e) => setCustomGraphList(e.target.value.split(','))}
+                                            name="name"
+                                            value={formValues.name}
+                                            onChange={handleInputChange}
                                         />
                                     </div>
-                                    <div className='col-12 mt-3'>
-
-
+                                    <div className='col-12 mt-2'>
+                                        <input
+                                            className="form-control"
+                                            type="text"
+                                            name="oid"
+                                            value={formValues.oid}
+                                            onChange={handleInputChange}
+                                        />
                                     </div>
                                 </div>
                             </div>
                         </div>
-
                         <div className='row mt-3'>
-                            <Button variant="primary" type="submit">
-                                Submit
-                            </Button>
+                            {isSubmitDisabled ? (
+                                <OverlayTrigger
+                                    placement='top'
+                                    overlay={<Tooltip id='tooltip'>Please fill in both fields.</Tooltip>}
+                                >
+                                    <span>
+                                        <Button variant="primary" type="submit" disabled={isSubmitDisabled}>
+                                            Submit
+                                        </Button>
+                                    </span>
+                                </OverlayTrigger>
+                            ) : (
+                                <Button variant="primary" type="submit" disabled={isSubmitDisabled} onClick={handleSubmit}>
+                                    Submit
+                                </Button>
+                            )}
                         </div>
-
                     </form>
                 </Modal.Body>
             </Modal>

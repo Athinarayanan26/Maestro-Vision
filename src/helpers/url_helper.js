@@ -319,3 +319,12 @@ export const SET_DEVICE_HISTORICAL_INFO = `${ENVIRONMENT_URL}/device/custom/grap
 
 //Get Custum Graph List
 export const GET_DEVICE_CUSTOM_GRAPH_LIST = `${ENVIRONMENT_URL}/device/custom/graph/list`;
+
+
+//Add OID for Graph
+export const CREAT_CUSTUM_OID_LIST = `${ENVIRONMENT_URL}/device/custom/oid`;
+
+//Get OID list 
+export const GET_OID_LIST = `${ENVIRONMENT_URL}/device/custom/oid/list`;
+
+export const DELETE_OID_LIST = `${ENVIRONMENT_URL}/device/custom/oid`;

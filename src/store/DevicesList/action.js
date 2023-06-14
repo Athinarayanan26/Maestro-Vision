@@ -19,7 +19,17 @@ import {
   SET_DEVICE_HISTORICAL_INFO,
   GET_DEVICE_CUSTUM_GRAPH_LIST,
   GET_DEVICE_CUSTUM_GRAPH_LIST_FAIL,
-  GET_DEVICE_CUSTUM_GRAPH_LIST_SUCCESS
+  GET_DEVICE_CUSTUM_GRAPH_LIST_SUCCESS,
+  CREATE_CUSTUM_FIELD_BY_OID_SUCCESS,
+  CREATE_CUSTUM_FIELD_BY_OID_FAIL,
+  CREATE_CUSTUM_FIELD_BY_OID_INFO,
+  GET_OID_LIST_SUCCESS,
+  GET_OID_LIST_FAIL,
+  GET_OID_LIST,
+  DELETE_OID_LIST_SUCCESS,
+  DELETE_OID_LIST_FAIL,
+  DELETE_OID_LIST
+
 } from "./actionTypes";
 
 // GET
@@ -151,6 +161,65 @@ export const getDeviceCustumGraphListFail = (error) => ({
 export const getDeviceCustumGraphList = (deviceId) => {
   return {
     type: GET_DEVICE_CUSTUM_GRAPH_LIST,
-    payload:deviceId
+    payload: deviceId
   };
 };
+
+// Set Device Custum  Name and OID
+
+export const createCustumFieldSuccess = (data) => ({
+  type: CREATE_CUSTUM_FIELD_BY_OID_SUCCESS,
+  payload: data,
+});
+
+export const createCustumFieldFail = (error) => ({
+  type: CREATE_CUSTUM_FIELD_BY_OID_FAIL,
+  payload: error,
+});
+
+export const createCustumField = (data) => {
+  return {
+    type: CREATE_CUSTUM_FIELD_BY_OID_INFO,
+    payload: data,
+  };
+};
+
+
+
+// Get OID list
+
+export const getOidListSuccess = (data) => ({
+  type: GET_OID_LIST_SUCCESS,
+  payload: data,
+});
+
+export const getOidListFail = (error) => ({
+  type: GET_OID_LIST_FAIL,
+  payload: error,
+});
+
+export const getOidList = (deviceid) => {
+  return {
+    type: GET_OID_LIST,
+    payload: deviceid,
+  };
+};
+
+// Delete Oid LIST
+export const deleteOidListDataSuccess = (data) => ({
+  type:DELETE_OID_LIST_SUCCESS ,
+  payload: data,
+});
+
+export const deleteOidListDataFail = (error) => ({
+  type: DELETE_OID_LIST_FAIL,
+  payload: error,
+});
+
+export const deleteOidListData = (data) => {
+  return {
+    type: DELETE_OID_LIST,
+    payload: data,
+  };
+};
+
