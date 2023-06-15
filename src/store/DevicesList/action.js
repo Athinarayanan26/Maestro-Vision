@@ -25,7 +25,16 @@ import {
   SET_DEVICE_POLLING_INTERVAL,
   SET_DEVICE_PROCESS_INTERVAL_SUCCESS,
   SET_DEVICE_PROCESS_INTERVAL_FAIL,
-  SET_DEVICE_PROCESS_INTERVAL
+  SET_DEVICE_PROCESS_INTERVAL,
+  UPDATE_DEVICE_SETTING,
+  UPDATE_DEVICE_SETTING_SUCCESS,
+  UPDATE_DEVICE_SETTING_FAIL,
+  SET_DEVICE_POLLING,
+  SET_DEVICE_POLLING_SUCCESS,
+  SET_DEVICE_POLLING_FAIL,
+  GET_DEVICE_POLLING,
+  GET_DEVICE_POLLING_SUCCESS,
+  GET_DEVICE_POLLING_FAIL
 } from "./actionTypes";
 
 // GET
@@ -64,6 +73,26 @@ export const deleteDevicesData = (deviceIds) => {
   return {
     type: DELETE_DEVICES_DATA,
     payload: deviceIds,
+  };
+};
+
+// UPDATE DEVICE SETTING
+// PUT
+export const updateDeviceSettingSuccess = (deviceSettingInfo) => ({
+  type: UPDATE_DEVICE_SETTING_SUCCESS,
+  payload: deviceSettingInfo,
+});
+
+export const updateDeviceSettingFail = (error) => ({
+  type: UPDATE_DEVICE_SETTING_FAIL,
+  payload: error,
+});
+
+export const updateDeviceSetting = (deviceSettingInfo) => {
+  console.log(deviceSettingInfo);
+  return {
+    type: UPDATE_DEVICE_SETTING,
+    payload: deviceSettingInfo,
   };
 };
 
@@ -195,6 +224,44 @@ export const setDeviceProcessIntervalFail = (error) => ({
 export const setDeviceProcessInterval = (data) => {
   return {
     type: SET_DEVICE_PROCESS_INTERVAL,
+    payload: data,
+  };
+};
+
+// Set Device Polling
+
+export const setDevicePollingSuccess = (data) => ({
+  type: SET_DEVICE_POLLING_SUCCESS,
+  payload: data,
+});
+
+export const setDevicePollingFail = (error) => ({
+  type: SET_DEVICE_POLLING_FAIL,
+  payload: error,
+});
+
+export const setDevicePolling = (data) => {
+  return {
+    type: SET_DEVICE_POLLING,
+    payload: data,
+  };
+};
+
+// Get Device Polling
+
+export const getDevicePollingSuccess = (data) => ({
+  type: GET_DEVICE_POLLING_SUCCESS,
+  payload: data,
+});
+
+export const getDevicePollingFail = (error) => ({
+  type: GET_DEVICE_POLLING_FAIL,
+  payload: error,
+});
+
+export const getDevicePolling = (data) => {
+  return {
+    type: GET_DEVICE_POLLING,
     payload: data,
   };
 };

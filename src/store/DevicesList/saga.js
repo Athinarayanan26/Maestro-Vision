@@ -11,7 +11,10 @@ import {
   SET_DEVICE_HISTORICAL_INFO,
   GET_DEVICE_CUSTUM_GRAPH_LIST,
   SET_DEVICE_POLLING_INTERVAL,
-  SET_DEVICE_PROCESS_INTERVAL
+  SET_DEVICE_PROCESS_INTERVAL,
+  UPDATE_DEVICE_SETTING,
+  SET_DEVICE_POLLING,
+  GET_DEVICE_POLLING
 } from "./actionTypes";
 import {
   getDevicesDataSuccess,
@@ -31,8 +34,13 @@ import {
   setDevicePollingIntervalSuccess,
   setDevicePollingIntervalFail,
   setDeviceProcessIntervalFail,
-  setDeviceProcessIntervalSuccess
-
+  setDeviceProcessIntervalSuccess,
+  updateDeviceSettingSuccess,
+  updateDeviceSettingFail,
+  setDevicePollingFail,
+  setDevicePollingSuccess,
+  getDevicePollingSuccess,
+  getDevicePollingFail
 } from "./action";
 
 import {
@@ -45,6 +53,9 @@ import {
   getDeviceCustumGraphList,
   setDevicePollingInterval,
   setDeviceProcessInterval,
+  updateDeviceSetting,
+  setDevicePolling,
+  getDevicePolling
 
 } from "../../helpers/backend_helper";
 
@@ -75,6 +86,20 @@ function* removeDevicesData(deviceIds) {
 
 export function* watchDeleteDevicesData() {
   yield takeEvery(DELETE_DEVICES_DATA, removeDevicesData);
+}
+
+function* updateDeviceSettingInfo(deviceInfo) {
+  console.log(deviceInfo);
+  try {
+    const response = yield call(updateDeviceSetting(deviceInfo.payload));
+    yield put(updateDeviceSettingSuccess(response));
+  } catch (error) {
+    yield put(updateDeviceSettingFail(error));
+  }
+}
+
+export function* watchDeviceSettingInfo() {
+  yield takeEvery(UPDATE_DEVICE_SETTING, updateDeviceSettingInfo);
 }
 
 function* getDeviceProcess({ payload: { deviceid, filterby } }) {
@@ -177,6 +202,38 @@ export function* watchSetDeviceProcessInterval() {
   yield takeEvery(SET_DEVICE_PROCESS_INTERVAL, setDeviceProcessIntervalData);
 }
 
+// SET Device Polling 
+
+function* setDevicePollingData({ payload: data }) {
+  console.log(data);
+  try {
+    const response = yield call(setDevicePolling, data);
+    yield put(setDevicePollingSuccess(response));
+  } catch (error) {
+    yield put(setDevicePollingFail(error));
+  }
+}
+
+export function* watchSetDevicePolling() {
+  yield takeEvery(SET_DEVICE_POLLING, setDevicePollingData);
+}
+
+// GET Device Polling 
+
+function* getDevicePollingData({ payload: data }) {
+  console.log(data);
+  try {
+    const response = yield call(getDevicePolling, data);
+    yield put(getDevicePollingSuccess(response));
+  } catch (error) {
+    yield put(getDevicePollingFail(error));
+  }
+}
+
+export function* watchGetDevicePolling() {
+  yield takeEvery(GET_DEVICE_POLLING, getDevicePollingData);
+}
+
 function* getDevicesSaga() {
   yield all([fork(watchDevicesData)]);
   yield all([fork(watchDeleteDevicesData)]);
@@ -187,6 +244,9 @@ function* getDevicesSaga() {
   yield all([fork(watchgetDeviceCustumGraphList)]);
   yield all([fork(watchSetDevicePollingInterval)]);
   yield all([fork(watchSetDeviceProcessInterval)]);
+  yield all([fork(watchDeviceSettingInfo)]);
+  yield all([fork(watchSetDevicePolling)]);
+  yield all([fork(watchGetDevicePolling)]);
 }
 
 export default getDevicesSaga;

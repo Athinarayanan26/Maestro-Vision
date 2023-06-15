@@ -14,14 +14,23 @@ import {
   GET_DEVICE_STATS_INFO,
   SET_DEVICE_HISTORICAL_INFO_SUCCESS,
   SET_DEVICE_HISTORICAL_INFO_FAIL,
-  SET_DEVICE_HISTORICAL_INFO, 
+  SET_DEVICE_HISTORICAL_INFO,
   GET_DEVICE_CUSTUM_GRAPH_LIST_SUCCESS,
   GET_DEVICE_CUSTUM_GRAPH_LIST_FAIL,
   GET_DEVICE_CUSTUM_GRAPH_LIST,
   SET_DEVICE_POLLING_INTERVAL_FAIL,
   SET_DEVICE_POLLING_INTERVAL_SUCCESS,
   SET_DEVICE_PROCESS_INTERVAL_FAIL,
-  SET_DEVICE_PROCESS_INTERVAL_SUCCESS
+  SET_DEVICE_PROCESS_INTERVAL_SUCCESS,
+  UPDATE_DEVICE_SETTING_SUCCESS,
+  UPDATE_DEVICE_SETTING_FAIL,
+  UPDATE_DEVICE_SETTING,
+  SET_DEVICE_POLLING,
+  SET_DEVICE_POLLING_FAIL,
+  SET_DEVICE_POLLING_SUCCESS,
+  GET_DEVICE_POLLING,
+  GET_DEVICE_POLLING_SUCCESS,
+  GET_DEVICE_POLLING_FAIL,
 } from "./actionTypes";
 
 const INIT_STATE = {
@@ -31,9 +40,11 @@ const INIT_STATE = {
   devicesystemdata: [],
   devicestatsdata: [],
   setDeviceHistoricalInfo: [],
-  DeviceCustumList:[],
+  DeviceCustumList: [],
   devicePollingInterval: 0,
-  deviceProcessInterval: 0
+  deviceProcessInterval: 0,
+  deviceSettingInfo: {},
+  devicePolling: {},
 };
 
 const DevicesListData = (state = INIT_STATE, action) => {
@@ -63,6 +74,25 @@ const DevicesListData = (state = INIT_STATE, action) => {
       return {
         ...state,
         deleteDevicesData: action.payload,
+      };
+
+    // DELETE devices data
+    case UPDATE_DEVICE_SETTING_SUCCESS:
+      return {
+        ...state,
+        deviceSettingInfo: action.payload,
+      };
+
+    case UPDATE_DEVICE_SETTING_FAIL:
+      return {
+        ...state,
+        deviceSettingInfo: action.payload,
+      };
+
+    case UPDATE_DEVICE_SETTING:
+      return {
+        ...state,
+        deviceSettingInfo: action.payload,
       };
 
     // get device process data
@@ -104,7 +134,7 @@ const DevicesListData = (state = INIT_STATE, action) => {
         devicestatsdata: action.payload,
       };
 
-    // Set device Historical Info 
+    // Set device Historical Info
     case SET_DEVICE_HISTORICAL_INFO_SUCCESS:
       return {
         ...state,
@@ -117,7 +147,7 @@ const DevicesListData = (state = INIT_STATE, action) => {
         setDeviceHistoricalInfo: action.payload,
       };
 
-       // get device stats data
+    // get device stats data
     case GET_DEVICE_CUSTUM_GRAPH_LIST_SUCCESS:
       return {
         ...state,
@@ -130,7 +160,7 @@ const DevicesListData = (state = INIT_STATE, action) => {
         DeviceCustumList: action.payload,
       };
 
-       // Set Device Polling Interval 
+    // Set Device Polling Interval
     case SET_DEVICE_POLLING_INTERVAL_SUCCESS:
       return {
         ...state,
@@ -143,8 +173,7 @@ const DevicesListData = (state = INIT_STATE, action) => {
         devicePollingInterval: action.payload,
       };
 
-
-       // Set Device Process Interval 
+    // Set Device Process Interval
     case SET_DEVICE_PROCESS_INTERVAL_SUCCESS:
       return {
         ...state,
@@ -155,6 +184,32 @@ const DevicesListData = (state = INIT_STATE, action) => {
       return {
         ...state,
         deviceProcessInterval: action.payload,
+      };
+
+    // Set Device Polling
+    case SET_DEVICE_POLLING_SUCCESS:
+      return {
+        ...state,
+        devicePolling: action.payload,
+      };
+
+    case SET_DEVICE_POLLING_FAIL:
+      return {
+        ...state,
+        devicePolling: action.payload,
+      };
+
+    // Get Device Polling
+    case GET_DEVICE_POLLING_SUCCESS:
+      return {
+        ...state,
+        devicePolling: action.payload,
+      };
+
+    case GET_DEVICE_POLLING_FAIL:
+      return {
+        ...state,
+        devicePolling: action.payload,
       };
 
     default:

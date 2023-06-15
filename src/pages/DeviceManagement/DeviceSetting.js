@@ -6,9 +6,16 @@ import { useFormik } from "formik";
 import {
   FormFeedback,
 } from "reactstrap";
+import { useDispatch } from "react-redux";
+import { updateDeviceSetting } from "../../store/actions";
+import { useParams } from "react-router-dom";
 
-export default function DeviceSetting() {
+export default function DeviceSetting(props) {
+  console.log(props);
   const [deviceUserInfo, setDeviceUserInfo] = useState({});
+  const dispatch = useDispatch();
+  const deviceId = useParams().id;
+  
 
   const deviceSetting = useFormik({
     // enableReinitialize : use this flag when initial values needs to be changed
@@ -24,8 +31,10 @@ export default function DeviceSetting() {
     }),
     onSubmit: (values) => {
       console.log("** Flag 1");
+      values.id = deviceId;
       console.log(values);
-      // dispatch(loginUser(values, props.router.navigate));
+      dispatch(updateDeviceSetting(values));
+      props.setDeviceSettingModal(!props.deviceSettingModal)
     },
   });
 
