@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class LldpStateDTO {
 
-    private String ystemDescription;
+    private String systemDescription;
 
     private String portIdType;
 

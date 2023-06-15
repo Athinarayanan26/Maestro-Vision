@@ -39,18 +39,18 @@ public class SystemInfoDTO {
 
     public SystemInfoDTO(List<SystemProcessDTO> systemInfo) {
         systemInfo.get(0).sysList.forEach(systemProcessDTO -> {
-            this.manufactureDate = systemProcessDTO.getOnieInfo().getManufactureDate();
-            this.countryCode = systemProcessDTO.getOnieInfo().getCountryCode();
-            this.macRange = String.valueOf(systemProcessDTO.getOnieInfo().getMacRange());
-            this.serialNumber =  systemProcessDTO.getOnieInfo().getSerialNumber();
-            this.platformName = systemProcessDTO.getOnieInfo().getPlatformName();
-            this.mac = systemProcessDTO.getOnieInfo().getMac();
-            this.diagVersion = systemProcessDTO.getOnieInfo().getDiagVersion();
-            this.manufacturer = systemProcessDTO.getOnieInfo().getManufacturer();
-            this.onieVersion = systemProcessDTO.getOnieInfo().getOnieVersion();
-            this.vendor = systemProcessDTO.getOnieInfo().getSysVendor();
-            this.productName = systemProcessDTO.getOnieInfo().getProductName();
-            this.labelRevision = systemProcessDTO.getOnieInfo().getLabelRevision();
+            this.manufactureDate = systemProcessDTO.getOnie_info().getManufactureDate();
+            this.countryCode = systemProcessDTO.getOnie_info().getCountryCode();
+            this.macRange = String.valueOf(systemProcessDTO.getOnie_info().getMacRange());
+            this.serialNumber =  systemProcessDTO.getOnie_info().getSerialNumber();
+            this.platformName = systemProcessDTO.getOnie_info().getPlatformName();
+            this.mac = systemProcessDTO.getOnie_info().getMac();
+            this.diagVersion = systemProcessDTO.getOnie_info().getDiagVersion();
+            this.manufacturer = systemProcessDTO.getOnie_info().getManufacturer();
+            this.onieVersion = systemProcessDTO.getOnie_info().getOnieVersion();
+            this.vendor = systemProcessDTO.getOnie_info().getSysVendor();
+            this.productName = systemProcessDTO.getOnie_info().getProductName();
+            this.labelRevision = systemProcessDTO.getOnie_info().getLabelRevision();
         });
 
     }

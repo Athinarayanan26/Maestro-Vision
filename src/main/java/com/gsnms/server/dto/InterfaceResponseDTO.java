@@ -51,7 +51,7 @@ public class InterfaceResponseDTO {
 //            }
             if(devicesEntity.getSystemInfo() != null) {
                 devicesEntity.getSystemInfo().get(0).sysList.forEach(systemListDTO -> {
-                    this.title = "Device : " + interfaceNode.getIpAddress() + "\nOS : " + interfaceNode.getOsVersion() + "\nVendor: " + systemListDTO.getOnieInfo().getSysVendor() + "\nMAC Address: " + systemListDTO.getOnieInfo().getMac() + "\nModel: " + systemListDTO.getOnieInfo().getPlatformName();
+                    this.title = "Device : " + interfaceNode.getIpAddress() + "\nOS : " + interfaceNode.getOsVersion() + "\nVendor: " + systemListDTO.getOnie_info().getSysVendor() + "\nMAC Address: " + systemListDTO.getOnie_info().getMac() + "\nModel: " + systemListDTO.getOnie_info().getPlatformName();
                 });
             }
         } else {

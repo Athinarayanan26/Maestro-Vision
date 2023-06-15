@@ -297,20 +297,6 @@ public class DeviceServiceImpl implements DeviceService {
         String response = getConfiguration(osVersion.equalsIgnoreCase("ocnos") ? netConfCommitRequest : netConfRequestDTO).toString();
 
         if (deviceIfRequestDTO.getIsInterface() && !response.contains("error") && osVersion.equalsIgnoreCase("goldstone")) {
-//            JSONObject interfaceResult = new JSONObject(devicesEntity.getInterfaceResult());
-//            JSONArray interfaceArray = interfaceResult.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").getJSONArray("interface");
-//            for (int i = 0; i < interfaceArray.length(); i++) {
-//                if (interfaceArray.getJSONObject(i).get("name").equals(deviceIfRequestDTO.getName())) {
-//                    interfaceArray.getJSONObject(i).getJSONObject("state").put("admin-status", deviceIfRequestDTO.getAdminStatus() ? "up" : "down");
-//                    interfaceArray.getJSONObject(i).getJSONObject("ethernet").getJSONObject("state").put("mtu", deviceIfRequestDTO.getMtu());
-//                    interfaceArray.getJSONObject(i).getJSONObject("ethernet").getJSONObject("state").put("interface-type", deviceIfRequestDTO.getInterfaceType());
-//                    interfaceArray.getJSONObject(i).getJSONObject("ethernet").getJSONObject("state").put("speed", deviceIfRequestDTO.getSpeed());
-//                    interfaceArray.getJSONObject(i).getJSONObject("ethernet").getJSONObject("state").put("fec", deviceIfRequestDTO.getFec());
-//                    interfaceArray.getJSONObject(i).getJSONObject("ethernet").getJSONObject("auto-negotiate").getJSONObject("state").put("enabled", deviceIfRequestDTO.getAutoNegotiate());
-//                }
-//            }
-//            interfaceResult.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").put("interface", interfaceArray);
-            //devicesEntity.setInterfaceResult(interfaceResult.toString());
             devicesEntity.getInterfaces().forEach(devicesInterface ->{
                 devicesInterface.setName(deviceIfRequestDTO.getName());
                 devicesInterface.getState().setAdminStatus(deviceIfRequestDTO.getAdminStatus() ? "up" : "down");
@@ -443,7 +429,7 @@ public class DeviceServiceImpl implements DeviceService {
             }
             if (devicesEntity.getSystemInfo() != null) {
                 devicesEntity.getSystemInfo().get(0).getSysList().forEach(systemListDTO -> {
-                    hardwareDistributionList.add(systemListDTO.getOnieInfo().getSysVendor());
+                    hardwareDistributionList.add(systemListDTO.getOnie_info().getSysVendor());
                 });
             }
             if (devicesEntity.getPiuResult() != null) {
@@ -716,14 +702,6 @@ public class DeviceServiceImpl implements DeviceService {
         JSONObject interfaceResultObj;
         List<InterfaceStatisticsDTO> interfaceStatisticsDTOList = new ArrayList<>();
         Map<String, XConnectStatisticsDTO> xConnectStatisticsDTOMap = new HashMap<>();
-//        if (devicesEntity.getInterfaceResult() != null) {
-//            interfaceResultObj = new JSONObject(devicesEntity.getInterfaceResult());
-//            if (interfaceResultObj.has("rpc-reply")) {
-//                JSONArray interfaceArray = interfaceResultObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").getJSONArray("interface");
-//                for (int i = 0; i < interfaceArray.length(); i++) {
-//                    String name = interfaceArray.getJSONObject(i).get("name").toString();
-//                    interfaceStatisticsDTOList.add(new InterfaceStatisticsDTO(name, new CountersDTO(interfaceArray.getJSONObject(i).getJSONObject("state").getJSONObject("counters"))));
-//                }
         devicesEntity.getInterfaces().forEach(deviceInterface ->{
             String name = deviceInterface.getName();
             interfaceStatisticsDTOList.add(new InterfaceStatisticsDTO(name,new CountersDTO(deviceInterface.getState().getCounters())));

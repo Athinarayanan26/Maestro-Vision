@@ -9,5 +9,5 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class SystemListDTO {
 
-    private OnieInfoDTO onieInfo;
+    private OnieInfoDTO onie_info;
 }
