@@ -505,14 +505,16 @@ export const getDeviceProcessInfo = (deviceid, filterby) =>
     deviceId: deviceid,
     filterBy: filterby,
   });
-  export const getDeviceSystemInfo = (deviceid) =>
-    api.create(url.GET_SYSTEM_INFO_FILTER, {
-      deviceId: deviceid,
-    });
-    export const getDeviceStatsInfo = (deviceid) =>
-      api.create(url.GET_STATS_INFO_FILTER, {
-        deviceId: deviceid,
-      });
+export const getDeviceSystemInfo = (deviceid) =>
+  api.create(url.GET_SYSTEM_INFO_FILTER, {
+    deviceId: deviceid,
+  });
+export const getDeviceStatsInfo = (deviceid) =>
+  api.create(url.GET_STATS_INFO_FILTER, {
+    deviceId: deviceid,
+  });
+
+export const updateDeviceSetting = (deviceInfo) => api.put(url.UPDATE_DEVICE_SETTING, deviceInfo);
 
 // Interfaces List
 export const getInterfacesData = (deviceId) =>
@@ -559,11 +561,42 @@ export const getAlarmsData = () => api.get(url.GET_ALARMS_DATA);
 export const getDashboardData = () => api.get(url.GET_DASHBOARD_DATA);
 
 //Optical Monitor
-export const getOpticalMonitorData = (deviceId ,filterBy) => api.create(url.GET_OPTICAL_MONITOR_DATA, { deviceId: deviceId ,filterBy: filterBy})
-
+export const getOpticalMonitorData = (deviceId, filterBy) =>
+  api.create(url.GET_OPTICAL_MONITOR_DATA, {
+    deviceId: deviceId,
+    filterBy: filterBy,
+  });
 
 //Device  Historical Info
-export const setDeviceHistoricalInfo = (data) => {return api.create(url.SET_DEVICE_HISTORICAL_INFO,data)}
+export const setDeviceHistoricalInfo = (data) => {
+  return api.create(url.SET_DEVICE_HISTORICAL_INFO, data);
+};
 
 //Device Custom Graph List
-export const getDeviceCustumGraphList = (deviceId) => api.create(url.GET_DEVICE_CUSTOM_GRAPH_LIST, {deviceId: deviceId});
+export const getDeviceCustumGraphList = (deviceId) =>
+  api.create(url.GET_DEVICE_CUSTOM_GRAPH_LIST, { deviceId: deviceId });
+
+//Device  Polling Interval
+export const setDevicePollingInterval = (data) => {
+  return api.create(url.SET_DEVICE_POLLING_INTERVAL + data);
+};
+
+//Device  Process Interval
+export const setDeviceProcessInterval = (data) => {
+  return api.create(url.SET_DEVICE_PROCESS_INTERVAL + data);
+};
+
+//Device Polling Set
+export const setDevicePolling = (data) => {
+  return api.create(url.SET_DEVICE_POLLING, data);
+};
+
+//Device Polling Get
+export const getDevicePolling = (data) => {
+  return api.create(url.GET_DEVICE_POLLING, data);
+};
+
+//Device Credentials Get
+export const getDeviceCredentials = (data) => {
+  return api.create(url.GET_DEVICE_CREDENTIALS, data);
+};
