@@ -51,19 +51,20 @@ public class OnieInfoDTO {
     private String diagVersion;
 
     public OnieInfoDTO(JSONObject systemInfos) {
-        this.productName =  systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("product-name");
-        this.sysVendor= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("vendor");
-        this.partNumber= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("part-number");
-        this.serialNumber= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("serial-number");
-        this.mac= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("mac");
-        this.manufactureDate= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("manufacture-date");
-        this.labelRevision= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("label-revision");
-        this.platformName= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("platform-name");
-        this.onieVersion= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("onie-version");
-        this.macRange= Integer.valueOf(systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").get("mac-range").toString());
-        this.manufacturer= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("manufacturer");
-        this.countryCode= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("country-code");
-        this.diagVersion= systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("diag-version");
+        JSONObject object = systemInfos.getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info");
+        this.productName =  object.getString("product-name");
+        this.sysVendor= object.getString("vendor");
+        this.partNumber= object.getString("part-number");
+        this.serialNumber= object.getString("serial-number");
+        this.mac= object.getString("mac");
+        this.manufactureDate= object.getString("manufacture-date");
+        this.labelRevision= object.getString("label-revision");
+        this.platformName= object.getString("platform-name");
+        this.onieVersion= object.getString("onie-version");
+        this.macRange= Integer.valueOf(object.get("mac-range").toString());
+        this.manufacturer= object.getString("manufacturer");
+        this.countryCode= object.getString("country-code");
+        this.diagVersion= object.getString("diag-version");
 
     }
 }

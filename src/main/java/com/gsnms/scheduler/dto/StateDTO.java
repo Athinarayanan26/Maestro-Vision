@@ -32,10 +32,12 @@ public class StateDTO {
     private CounterDTO counters;
 
     public StateDTO(JSONObject interfacesObject, List<CounterDTO> counters) {
-        this.operationStatus = interfacesObject.has("state") ? interfacesObject.getJSONObject("state").get("oper-status").toString() : null;
-        this.adminStatus = interfacesObject.has("state") ? interfacesObject.getJSONObject("state").get("admin-status").toString() : null;
-        this.lanes = interfacesObject.has("state") ? interfacesObject.getJSONObject("state").get("lanes").toString() : null;
-        this.alias = interfacesObject.has("state") ? interfacesObject.getJSONObject("state").get("alias").toString() : null;
+        if(interfacesObject.has("state")) {
+            this.operationStatus = interfacesObject.getJSONObject("state").get("oper-status").toString();
+            this.adminStatus = interfacesObject.getJSONObject("state").get("admin-status").toString();
+            this.lanes = interfacesObject.getJSONObject("state").get("lanes").toString();
+            this.alias = interfacesObject.getJSONObject("state").get("alias").toString();
+        }
         this.counters = counters.get(0);
     }
 }

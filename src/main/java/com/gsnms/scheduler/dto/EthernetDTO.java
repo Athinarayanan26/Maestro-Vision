@@ -21,10 +21,11 @@ public class  EthernetDTO {
     private String fec;
 
     public EthernetDTO(JSONObject interfacesObject) {
-        this.mtu = interfacesObject.getJSONObject("ethernet").getJSONObject("state").get("mtu").toString();
-        this.interfaceType = interfacesObject.getJSONObject("ethernet").getJSONObject("state").has("interface-type") ? interfacesObject.getJSONObject("ethernet").getJSONObject("state").get("interface-type").toString() : null;
+        JSONObject object = interfacesObject.getJSONObject("ethernet").getJSONObject("state");
+        this.mtu = object.get("mtu").toString();
+        this.interfaceType = object.has("interface-type") ? interfacesObject.getJSONObject("ethernet").getJSONObject("state").get("interface-type").toString() : null;
         this.autoNegotiate = interfacesObject.getJSONObject("ethernet").getJSONObject("auto-negotiate").getJSONObject("state").get("enabled").toString().equalsIgnoreCase("false") ? false : true;
-        this.speed = interfacesObject.getJSONObject("ethernet").getJSONObject("state").get("speed").toString();
-        this.fec = interfacesObject.getJSONObject("ethernet").getJSONObject("state").has("fec")  ? interfacesObject.getJSONObject("ethernet").getJSONObject("state").get("fec").toString() : null;
+        this.speed = object.get("speed").toString();
+        this.fec = object.has("fec")  ? interfacesObject.getJSONObject("ethernet").getJSONObject("state").get("fec").toString() : null;
     }
 }

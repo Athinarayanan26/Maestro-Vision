@@ -56,19 +56,22 @@ public class CounterDTO {
     private EthernetDTO ethernet;
 
     public CounterDTO(JSONObject interfaces, List<EthernetDTO> ethernet) {
-        this.inOctets = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("in-octets").toString()) : null;
-        this.inUnicastPkts = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("in-unicast-pkts").toString()) : null;
-        this.inBroadcastPkts = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("in-broadcast-pkts").toString()) : null;
-        this.inMulticastPkts = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("in-multicast-pkts").toString()) : null;
-        this.inDiscards = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("in-discards").toString()) : null;
-        this.inErrors = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("in-errors").toString()) : null;
-        this.inUnknownProtos = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("in-unknown-protos").toString()) : null;
-        this.outOctets = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("out-octets").toString()) : null;
-        this.outUnicastPkts = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("out-unicast-pkts").toString()) : null;
-        this.outBroadcastPkts = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("out-broadcast-pkts").toString()) : null;
-        this.outMulticastPkts = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("out-multicast-pkts").toString()) : null;
-        this.outDiscards = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("out-discards").toString()) : null;
-        this.outErrors = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("out-errors").toString()) : null;
-        this.ethernet = ethernet.get(0);
+        if (interfaces.has("state")) {
+            JSONObject object = interfaces.getJSONObject("state").getJSONObject("counters");
+            this.inOctets = Long.valueOf(object.get("in-octets").toString());
+            this.inUnicastPkts = Long.valueOf(object.get("in-unicast-pkts").toString());
+            this.inBroadcastPkts = Long.valueOf(object.get("in-broadcast-pkts").toString());
+            this.inMulticastPkts = Long.valueOf(object.get("in-multicast-pkts").toString());
+            this.inDiscards = Long.valueOf(object.get("in-discards").toString());
+            this.inErrors = Long.valueOf(object.get("in-errors").toString());
+            this.inUnknownProtos = Long.valueOf(object.get("in-unknown-protos").toString());
+            this.outOctets = Long.valueOf(object.get("out-octets").toString());
+            this.outUnicastPkts = Long.valueOf(object.get("out-unicast-pkts").toString());
+            this.outBroadcastPkts = Long.valueOf(object.get("out-broadcast-pkts").toString());
+            this.outMulticastPkts = Long.valueOf(object.get("out-multicast-pkts").toString());
+            this.outDiscards = Long.valueOf(object.get("out-discards").toString());
+            this.outErrors = Long.valueOf(object.get("out-errors").toString());
+            this.ethernet = ethernet.get(0);
+        }
     }
 }

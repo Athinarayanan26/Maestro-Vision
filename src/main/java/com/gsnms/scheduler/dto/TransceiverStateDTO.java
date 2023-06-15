@@ -66,28 +66,29 @@ public class TransceiverStateDTO {
     private String txPower4;
 
     public TransceiverStateDTO(JSONObject systemInfos) {
-        this.presence = systemInfos.has("transceiver") ? systemInfos.getJSONObject("transceiver").getJSONObject("state").get("presence").toString() : null;
+        this.presence = systemInfos.getJSONObject("transceiver").getJSONObject("state").get("presence").toString();
         assert this.presence != null;
         if (this.presence.equals("PRESENT")) {
-            this.portModel = systemInfos.has("transceiver") ? systemInfos.getJSONObject("transceiver").getJSONObject("state").get("model").toString() : null;
-            this.portSerial = systemInfos.has("transceiver") ? systemInfos.getJSONObject("transceiver").getJSONObject("state").get("serial").toString() : null;
-            this.vendor = systemInfos.has("transceiver") ? systemInfos.getJSONObject("transceiver").getJSONObject("state").get("vendor").toString() : null;
-            this.formFactor = systemInfos.has("transceiver") ? systemInfos.getJSONObject("transceiver").getJSONObject("state").get("form-factor").toString() : null;
-            this.sffModuleType = systemInfos.has("transceiver") ? systemInfos.getJSONObject("transceiver").getJSONObject("state").get("sff-module-type").toString() : null;
-            this.rxLos1 = systemInfos.has("transceiver") ? systemInfos.getJSONObject("transceiver").getJSONObject("state").get("rx-los1").toString() : null;
-            this.rxLos2 = systemInfos.has("transceiver") ? systemInfos.getJSONObject("transceiver").getJSONObject("state").get("rx-los2").toString() : null;
-
-            this.rxLos3 = systemInfos.has("transceiver") ? systemInfos.getJSONObject("transceiver").getJSONObject("state").get("rx-los3").toString() : null;
-            this.rxLos4 = systemInfos.has("transceiver") ? systemInfos.getJSONObject("transceiver").getJSONObject("state").get("rx-los4").toString() : null;
-            this.rxPower1 = systemInfos.has("transceiver") ? systemInfos.getJSONObject("transceiver").getJSONObject("state").get("rx-power1").toString() : null;
-            this.rxPower2 = systemInfos.has("transceiver") ? systemInfos.getJSONObject("transceiver").getJSONObject("state").get("rx-power2").toString() : null;
-            this.rxPower3 = systemInfos.has("transceiver") ? systemInfos.getJSONObject("transceiver").getJSONObject("state").get("rx-power3").toString() : null;
-
-            this.rxPower4 = systemInfos.has("transceiver") ? systemInfos.getJSONObject("transceiver").getJSONObject("state").get("rx-power4").toString() : null;
-            this.txPower1 = systemInfos.has("transceiver") ? systemInfos.getJSONObject("transceiver").getJSONObject("state").get("tx-power1").toString() : null;
-            this.txPower2 = systemInfos.has("transceiver") ? systemInfos.getJSONObject("transceiver").getJSONObject("state").get("tx-power2").toString() : null;
-            this.txPower3 = systemInfos.has("transceiver") ? systemInfos.getJSONObject("transceiver").getJSONObject("state").get("tx-power3").toString() : null;
-            this.txPower4 = systemInfos.has("transceiver") ? systemInfos.getJSONObject("transceiver").getJSONObject("state").get("tx-power4").toString() : null;
+            if(systemInfos.has("transceiver")) {
+                JSONObject object = systemInfos.getJSONObject("transceiver").getJSONObject("state");
+                this.portModel = object.get("model").toString();
+                this.portSerial = object.get("serial").toString();
+                this.vendor = object.get("vendor").toString();
+                this.formFactor = object.get("form-factor").toString();
+                this.sffModuleType = object.get("sff-module-type").toString();
+                this.rxLos1 = object.get("rx-los1").toString();
+                this.rxLos2 = object.get("rx-los2").toString();
+                this.rxLos3 = object.get("rx-los3").toString();
+                this.rxLos4 = object.get("rx-los4").toString();
+                this.rxPower1 = object.get("rx-power1").toString();
+                this.rxPower2 = object.get("rx-power2").toString();
+                this.rxPower3 = object.get("rx-power3").toString();
+                this.rxPower4 = object.get("rx-power4").toString();
+                this.txPower1 = object.get("tx-power1").toString();
+                this.txPower2 = object.get("tx-power2").toString();
+                this.txPower3 = object.get("tx-power3").toString();
+                this.txPower4 = object.get("tx-power4").toString();
+            }
         }
     }
 }

@@ -12,8 +12,8 @@ import org.json.JSONObject;
 public class LldpStateDTO {
 
 
-    @JsonProperty("ystem-description")
-    private String ystemDescription;
+    @JsonProperty("system-description")
+    private String systemDescription;
 
     @JsonProperty("port-id-type")
     private String portIdType;
@@ -44,7 +44,7 @@ public class LldpStateDTO {
 
 
     public LldpStateDTO(JSONObject lldpObject) {
-        this.ystemDescription = lldpObject.getJSONObject("state").getString("ystem-description");
+        this.systemDescription = lldpObject.getJSONObject("state").getString("system-description");
         this.portIdType = lldpObject.getJSONObject("state").getString("port-id-type");
         this.systemName = lldpObject.getJSONObject("state").getString("system-name");
         this.portDescription = lldpObject.getJSONObject("state").getString("port-description");

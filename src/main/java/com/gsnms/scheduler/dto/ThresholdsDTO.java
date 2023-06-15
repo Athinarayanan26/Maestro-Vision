@@ -21,8 +21,11 @@ public class ThresholdsDTO {
     private Long shutdown;
 
     public ThresholdsDTO(JSONObject systemInfos) {
-        this.warning = systemInfos.has("thermal") ? Long.valueOf(systemInfos.getJSONObject("thermal").getJSONObject("state").getJSONObject("thresholds").get("warning").toString()) : null;
-        this.error = systemInfos.has("thermal") ? Long.valueOf(systemInfos.getJSONObject("thermal").getJSONObject("state").getJSONObject("thresholds").get("error").toString()) : null;
-        this.shutdown = systemInfos.has("thermal") ? Long.valueOf(systemInfos.getJSONObject("thermal").getJSONObject("state").getJSONObject("thresholds").get("shutdown").toString()) : null;
+        if(systemInfos.has("thermal")) {
+            JSONObject object = systemInfos.getJSONObject("thermal").getJSONObject("state").getJSONObject("thresholds");
+            this.warning = Long.valueOf(object.get("warning").toString());
+            this.error = Long.valueOf(object.get("error").toString());
+            this.shutdown = Long.valueOf(object.get("shutdown").toString());
+        }
     }
 }

@@ -21,8 +21,10 @@ public class PiuStateDTO {
     private String cfp2Presence;
 
     public PiuStateDTO(JSONObject systemInfos) {
-        this.piuStatus = systemInfos.has("piu") ? systemInfos.getJSONObject("piu").getJSONObject("state").get("status").toString() : null;
-        this.piuType = systemInfos.has("piu") ? systemInfos.getJSONObject("piu").getJSONObject("state").get("piu-type").toString() : null;
-        this.cfp2Presence = systemInfos.has("piu") ? systemInfos.getJSONObject("piu").getJSONObject("state").get("cfp2-presence").toString() : null;
+        if(systemInfos.has("piu")) {
+            this.piuStatus = systemInfos.getJSONObject("piu").getJSONObject("state").get("status").toString();
+            this.piuType = systemInfos.getJSONObject("piu").getJSONObject("state").get("piu-type").toString();
+            this.cfp2Presence = systemInfos.getJSONObject("piu").getJSONObject("state").get("cfp2-presence").toString();
+        }
     }
 }

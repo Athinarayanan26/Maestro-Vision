@@ -42,15 +42,18 @@ public class PsuStateDTO {
     private Long outputPower;
 
     public PsuStateDTO(JSONObject systemInfos) {
-        this.psuState = systemInfos.has("psu") ? systemInfos.getJSONObject("psu").getJSONObject("state").get("psu-state").toString() : null;
-        this.psuStatus = systemInfos.has("psu") ? systemInfos.getJSONObject("psu").getJSONObject("state").get("status").toString() : null;
-        this.model = systemInfos.has("psu") ? systemInfos.getJSONObject("psu").getJSONObject("state").get("model").toString() : null;
-        this.serial = systemInfos.has("psu") ? systemInfos.getJSONObject("psu").getJSONObject("state").get("serial").toString() : null;
-        this.inputVoltage = systemInfos.has("psu") ? Long.valueOf(systemInfos.getJSONObject("psu").getJSONObject("state").get("input-voltage").toString()) : null;
-        this.outputVoltage = systemInfos.has("psu") ? Long.valueOf(systemInfos.getJSONObject("psu").getJSONObject("state").get("output-voltage").toString()) : null;
-        this.inputCurrent = systemInfos.has("psu") ? Long.valueOf(systemInfos.getJSONObject("psu").getJSONObject("state").get("input-current").toString()) : null;
-        this.outputCurrent = systemInfos.has("psu") ? Long.valueOf(systemInfos.getJSONObject("psu").getJSONObject("state").get("output-current").toString()) : null;
-        this.inputPower = systemInfos.has("psu") ? Long.valueOf(systemInfos.getJSONObject("psu").getJSONObject("state").get("input-power").toString()) : null;
-        this.outputPower = systemInfos.has("psu") ? Long.valueOf(systemInfos.getJSONObject("psu").getJSONObject("state").get("output-power").toString()) : null;
+        if(systemInfos.has("psu")) {
+            JSONObject object = systemInfos.getJSONObject("psu").getJSONObject("state");
+            this.psuState = object.get("psu-state").toString();
+            this.psuStatus = object.get("status").toString();
+            this.model = object.get("model").toString();
+            this.serial = object.get("serial").toString();
+            this.inputVoltage = Long.valueOf(object.get("input-voltage").toString());
+            this.outputVoltage = Long.valueOf(object.get("output-voltage").toString());
+            this.inputCurrent = Long.valueOf(object.get("input-current").toString());
+            this.outputCurrent = Long.valueOf(object.get("output-current").toString());
+            this.inputPower = Long.valueOf(object.get("input-power").toString());
+            this.outputPower = Long.valueOf(object.get("output-power").toString());
+        }
     }
 }

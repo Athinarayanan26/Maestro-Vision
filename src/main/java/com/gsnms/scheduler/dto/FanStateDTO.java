@@ -27,10 +27,13 @@ public class FanStateDTO {
     private String fanState;
 
     public FanStateDTO(JSONObject systemInfos) {
-        this.rpm = systemInfos.has("fan") ? Long.valueOf(systemInfos.getJSONObject("fan").getJSONObject("state").get("rpm").toString()) : null;
-        this.percentage = systemInfos.has("fan") ? Long.valueOf(systemInfos.getJSONObject("fan").getJSONObject("state").get("percentage").toString()) : null;
-        this.fanState = systemInfos.has("fan") ? systemInfos.getJSONObject("fan").getJSONObject("state").get("fan-state").toString() : null;
-        this.direction = systemInfos.has("fan") ? systemInfos.getJSONObject("fan").getJSONObject("state").get("direction").toString() : null;
-        this.fanStatus = systemInfos.has("fan") ? systemInfos.getJSONObject("fan").getJSONObject("state").get("status").toString() : null;
+        if(systemInfos.has("fan")) {
+            JSONObject object = systemInfos.getJSONObject("fan").getJSONObject("state");
+            this.rpm = Long.valueOf(object.get("rpm").toString());
+            this.percentage = Long.valueOf(object.get("percentage").toString());
+            this.fanState = object.get("fan-state").toString();
+            this.direction = object.get("direction").toString();
+            this.fanStatus = object.get("status").toString();
+        }
     }
 }
