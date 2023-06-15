@@ -18,7 +18,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { getDashboardData } from "../../store/actions";
 import OpticalMonitoringPiu from "./opticalManagementPiu";
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
-import Loader from "../../Components/Common/Loader";
 import { MarketplaceChart } from "../Charts/MarketLineCharts";
 import { getOpticalMonitorData } from "../../store/OpticalManagement/action";
 import { setDeviceHistoricalInfo, getDeviceCustumGraphList, getOidList, deleteOidListData } from "../../store/DevicesList/action";
@@ -31,13 +30,15 @@ function OpticalMonitoring() {
   const [isLoading, setIsLoading] = useState(false);
   const List = useSelector((state) => state?.DevicesListData?.DeviceCustumList?.customGraphFieldList);
   const [selectedFields, setSelectedFields] = useState([]); // Selected fields
-  console.log("selectedFields",selectedFields)
+  console.log("selectedFields", selectedFields)
   const OidList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldList);
   const transponderList = useSelector((state) => state?.OpticalMonitor_reducer?.opticalMonitorData?.transponderList);
+  const [chartDataValues, setChartDataValues] = useState([]);
+
 
   useEffect(() => {
     if (List) {
-      setSelectedFields(List.map((item) => item));
+      setSelectedFields(List?.map((item) => item));
     }
   }, [List]);
 
@@ -59,11 +60,14 @@ function OpticalMonitoring() {
     dispatch(getOpticalMonitorData(deviceIpAddress, event.target.value));
   };
 
+
   const formattedLabels = [];
 
   transponderList?.map((transponder) =>
+
     formattedLabels.push(moment(transponder.timestamp).format("HH:mm:ss"))
   );
+
 
   const groupedData = [];
 
@@ -89,6 +93,7 @@ function OpticalMonitoring() {
   const transponderPowerLiveStream = FilterJSON(power);
   const transponderTemperatureLiveStream = FilterJSON(Temperature);
   const transponderOutputPowerLiveStream = FilterJSON(OutputPower);
+  console.log("transponderOutputPowerLiveStreamtransponderOutputPowerLiveStream", transponderOutputPowerLiveStream)
 
   const data = {
     power: {
@@ -156,6 +161,136 @@ function OpticalMonitoring() {
       setIsLoading(false);
     }
   };
+
+  const customOidFieldList = [
+    {
+      "name": "rx-los",
+      "oid": ".1.3.6.1.4.65544.4.2.1.29",
+      "value": "0",
+      "timestamp": 1686757027.0694623
+    },
+    {
+      "name": "test",
+      "oid": ".1.2.3.4.5",
+      "value": "0",
+      "timestamp": 1686757027.0694623
+    },
+    {
+      "name": "rx-los",
+      "oid": ".1.3.6.1.4.65544.4.2.1.29",
+      "value": "0",
+      "timestamp": 1686757055.2873914
+    },
+    {
+      "name": "test",
+      "oid": ".1.2.3.4.5",
+      "value": "0",
+      "timestamp": 1686757055.2873914
+    },
+    {
+      "name": "rx-los",
+      "oid": ".1.3.6.1.4.65544.4.2.1.29",
+      "value": "0",
+      "timestamp": 1686757085.2522414
+    },
+    {
+      "name": "test",
+      "oid": ".1.2.3.4.5",
+      "value": "0",
+      "timestamp": 1686757085.2522414
+    },
+    {
+      "name": "rx-los",
+      "oid": ".1.3.6.1.4.65544.4.2.1.29",
+      "value": "0",
+      "timestamp": 1686757115.4302764
+    },
+    {
+      "name": "test",
+      "oid": ".1.2.3.4.5",
+      "value": "0.2",
+      "timestamp": 1686757115.4302764
+    },
+    {
+      "name": "real",
+      "oid": ".1.2.3.4.5",
+      "value": "0.2",
+      "timestamp": 1686757115.4302764
+    },
+    {
+      "name": "sk",
+      "oid": ".1.2.3.4.5",
+      "value": "0.10",
+      "timestamp": 1686757115.4302764
+    },
+    {
+      "name": "MUThu",
+      "oid": ".1.2.3.4.5",
+      "value": "0.10",
+      "timestamp": 1686757115.4302764
+    }
+
+  ];
+
+  function transformObject(customOidFieldList) {
+    const result = {};
+
+    customOidFieldList.forEach((obj) => {
+      const { name, oid, value, timestamp } = obj;
+
+      if (!result[name]) {
+        result[name] = [];
+      }
+
+      result[name].push({ oid, value, timestamp });
+    });
+
+    return result;
+  }
+
+
+  const transformedObject = transformObject(customOidFieldList);
+
+  const transponderCustomLiveStream = {};
+
+  Object.entries(transformedObject).forEach(([name, values]) => {
+    values.forEach((value, index) => {
+      if (!transponderCustomLiveStream[index]) {
+        transponderCustomLiveStream[index] = {};
+      }
+
+      transponderCustomLiveStream[index][name] = value;
+    });
+  });
+
+  console.log("ffffff", transponderCustomLiveStream);
+
+  let chartData = [];
+
+  customOidFieldList.forEach((obj) => {
+    const { name, value } = obj;
+
+    if (!chartData[name]) {
+      chartData[name] = [];
+    }
+
+    chartData[name].push(value);
+  });
+
+  // Output the separated chartData
+  console.log("console3282489832498249824", chartData);
+
+  const formattedChartData = Object.entries(chartData).map(([name, data]) => ({
+    name,
+    data
+  }));
+  console.log("formattedChartDataIIIIIII", formattedChartData)
+
+  const nestedChartData = formattedChartData.map((item) => ({
+    data: [item]
+  }));
+  console.log("formattedChartDat$$$$$$$$$$", nestedChartData)
+
 
   return (
     <Container fluid>
@@ -270,6 +405,7 @@ function OpticalMonitoring() {
               <Card className="mt-4">
                 <CardHeader style={{ color: "#0ab39c" }}>{data[field].label}</CardHeader>
                 <CardBody>
+                  {console.log("OidList", data[field].data)}
                   <MarketplaceChart
                     data={data[field].data}
                     label={formattedLabels}
@@ -302,19 +438,21 @@ function OpticalMonitoring() {
                 title="SNR Value"
                 dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
               />
+
+
             </CardBody>
           </Card>
         </Col>
-
         <Col lg={4}>
 
         </Col>
+
 
       </Row>
       <Row>
 
         <Col lg={6}>
-          <DynamicGraph style={{ float: 'right' }} />
+
           <Card>
             <CardHeader>
               <div className="d-flex justify-content-between">
@@ -325,10 +463,12 @@ function OpticalMonitoring() {
                     Custom Historical tracking using SNMP
                   </UncontrolledTooltip>
                 </span>
+                <DynamicGraph style={{ float: 'right' }} />
               </div>
             </CardHeader>
             <CardBody className="card-list" style={{ height: '250px', overflowY: 'scroll', msScrollbarHighlightColor: 'red' }}>
               <div className="col-12">
+
                 {OidList && OidList?.map((item, index) => (
                   <div key={index} className="row">
                     <div className="col-8">
@@ -353,6 +493,27 @@ function OpticalMonitoring() {
             </CardBody>
           </Card>
         </Col>
+
+        <div className="row">
+          {formattedChartData?.map((item, index) => (
+            <div className="col-4" key={index}>
+              <Card className="mt-4">
+                <CardHeader style={{ color: "#0ab39c" }}>{item?.name}</CardHeader>
+                <CardBody>
+                  {console.log("WWWWWWWWWWWWWWWWWW", item)}
+                  <MarketplaceChart
+                    data={[item]}
+                    label={formattedLabels}
+                    title={item?.name}
+                    dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
+                  />
+                </CardBody>
+              </Card>
+            </div>
+          ))}
+        </div>
+
+
       </Row>
     </Container >
   );
