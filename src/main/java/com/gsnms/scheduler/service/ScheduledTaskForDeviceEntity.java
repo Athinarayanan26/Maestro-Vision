@@ -1,0 +1,67 @@
+package com.gsnms.scheduler.service;
+
+import com.gsnms.scheduler.entity.DevicesEntity;
+import com.gsnms.scheduler.repository.DeviceRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.TaskScheduler;
+import org.springframework.scheduling.support.CronTrigger;
+import org.springframework.stereotype.Component;
+
+import java.time.Instant;
+import java.util.Collection;
+import java.util.concurrent.ScheduledFuture;
+
+@Component
+public class ScheduledTaskForDeviceEntity {
+
+    @Autowired
+    private CronConfig cronConfig;
+
+    @Autowired
+    private TaskScheduler taskScheduler;
+
+    private ScheduledFuture<?> scheduledFuture;
+
+    @Autowired
+    private DeviceRepository deviceRepository;
+
+    @Autowired
+    private SonicDeviceService deviceService;
+
+    @Autowired
+    private OcnosDeviceService ocnosDeviceService;
+
+    @Autowired
+    private GoldstoneDeviceService goldstoneDeviceService;
+
+    public void enableScheduling() {
+        String cronExpression = cronConfig.getCronExpression();
+        if (scheduledFuture != null) {
+            scheduledFuture.cancel(false);
+        }
+        scheduledFuture = taskScheduler.schedule(this::executeTask, new CronTrigger(cronExpression));
+    }
+
+    public void disableScheduling() {
+        if (scheduledFuture != null) {
+            scheduledFuture.cancel(false);
+        }
+    }
+
+    private void executeTask() {
+        Iterable<DevicesEntity> deviceList = deviceRepository.findAll();
+
+        if (((Collection<?>) deviceList).size() > 0) {
+            deviceList.forEach(device -> {
+                if (device.getDeviceId() != null) {
+                    if (device.getOsVersion().equalsIgnoreCase("sonic"))
+                        deviceService.updateSonicDevice(device);
+                    else if (device.getOsVersion().equalsIgnoreCase("ocnos"))
+                        ocnosDeviceService.updateOcnosDevice(device);
+                    else if (device.getOsVersion().equalsIgnoreCase("goldstone"))
+                        goldstoneDeviceService.updateGoldstoneDevice(device);
+                }
+            });
+        }
+    }
+}

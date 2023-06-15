@@ -11,12 +11,25 @@ public class RunAfterStartupService {
     @Autowired
     private JobScheduler jobScheduler;
 
+    @Autowired
+    private ScheduledTaskForDeviceEntity scheduledTaskForDeviceEntity;
+
+    @Autowired
+    private ScheduledTaskForDeviceProcessEntity scheduledTaskForDeviceProcessEntity;
+
+    @Autowired
+    private CronConfig cronConfigForDeviceEntity;
+
+
     @EventListener(ApplicationReadyEvent.class)
     public void runAfterStartup() {
 
-        jobScheduler.scheduleJob("*/10 * * * * *");
+        cronConfigForDeviceEntity.setCronExpression("*/10 * * * * *");
+        scheduledTaskForDeviceEntity.enableScheduling();
 
-        jobScheduler.scheduleJobForSystemProcessInfo("*/30 * * * * *");
+        cronConfigForDeviceEntity.setCronExpression("*/30 * * * * *");
+        scheduledTaskForDeviceProcessEntity.enableScheduling();
+
     }
 
 }

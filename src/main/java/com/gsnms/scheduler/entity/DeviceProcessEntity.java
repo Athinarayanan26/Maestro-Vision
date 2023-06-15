@@ -10,6 +10,7 @@ import org.springframework.data.annotation.Id;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 
 @Document(collection = "device_process_info")
 @Data
@@ -34,5 +35,7 @@ public class DeviceProcessEntity {
     private List<TransponderResponseDTO> transponder;
 
     private Instant timestamp;
+
+    private Set<CustomOidResponseDTO> customOidFieldList;
 
 }

@@ -1,10 +1,9 @@
 package com.gsnms.scheduler.service;
 
+import java.io.IOException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 import com.gsnms.scheduler.dto.*;
 import com.gsnms.scheduler.entity.DeviceProcessEntity;
@@ -13,6 +12,15 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.snmp4j.CommunityTarget;
+import org.snmp4j.PDU;
+import org.snmp4j.Snmp;
+import org.snmp4j.TransportMapping;
+import org.snmp4j.event.ResponseEvent;
+import org.snmp4j.mp.SnmpConstants;
+import org.snmp4j.smi.*;
+import org.snmp4j.transport.DefaultUdpTransportMapping;
+import org.snmp4j.mp.SnmpConstants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -43,6 +51,12 @@ public class GoldstoneDeviceService {
 
     @Autowired
     private DeviceProcessInfoRepository deviceProcessInfoRepository;
+
+    private static String port = "161";
+
+    private static int snmpVersion = SnmpConstants.version2c;
+
+    private static String community = "public";
 
     private static final Logger LOGGER = LoggerFactory.getLogger(OcnosDeviceService.class);
 
@@ -95,26 +109,24 @@ public class GoldstoneDeviceService {
                     lldpArray = (JSONArray) lldpInterfaces;
                 } else {
                     lldpArray.put(lldpInterfaces);
-                  }
+                }
 
                 for (int i = 0; i < lldpArray.length(); i++) {
                     List<LldpStateDTO> state = new ArrayList<>();
                     state.add(new LldpStateDTO(lldpArray.getJSONObject(i)));
-                    lldpDTOList.add(new LldpDTO(lldpArray.getJSONObject(i),state));
+                    lldpDTOList.add(new LldpDTO(lldpArray.getJSONObject(i), state));
                 }
-
-
             }
+
         }
         if (systemInfo.has("rpc-reply") && systemInfo.getJSONObject("rpc-reply").has("data"))
             systemInfoArray = systemInfo.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
         List<ThermalListDTO> thermalList = new ArrayList<>();
         List<FanListDTO> fanList = new ArrayList<>();
-        List<PsuListDTO> psuList= new ArrayList<>();
-        List<PiuListDTO> piuList= new ArrayList<>();
-        List<TransceiverListDTO> transceiverList= new ArrayList<>();
-        List<SystemListDTO> sysList= new ArrayList<>();
-
+        List<PsuListDTO> psuList = new ArrayList<>();
+        List<PiuListDTO> piuList = new ArrayList<>();
+        List<TransceiverListDTO> transceiverList = new ArrayList<>();
+        List<SystemListDTO> sysList = new ArrayList<>();
 
         for (int i = 0; i < systemInfoArray.length(); i++) {
             JSONObject systemInfos = systemInfoArray.getJSONObject(i);
@@ -122,42 +134,35 @@ public class GoldstoneDeviceService {
                 List<ThresholdsDTO> thresholds = new ArrayList<>();
                 thresholds.add(new ThresholdsDTO(systemInfos));
                 List<ThermalStateDTO> state = new ArrayList<>();
-                state.add(new ThermalStateDTO(systemInfos,thresholds));
+                state.add(new ThermalStateDTO(systemInfos, thresholds));
                 List<ThermalDTO> thermal = new ArrayList<>();
                 thermal.add(new ThermalDTO(state.get(0)));
-                thermalList.add(new ThermalListDTO(systemInfos,thermal));
-            }
-
-            else if (systemInfos.getString("name").startsWith("FAN")) {
+                thermalList.add(new ThermalListDTO(systemInfos, thermal));
+            } else if (systemInfos.getString("name").startsWith("FAN")) {
                 List<FanStateDTO> state = new ArrayList<>();
                 state.add(new FanStateDTO(systemInfos));
                 List<FanDTO> fan = new ArrayList<>();
                 fan.add(new FanDTO(state.get(0)));
-                fanList.add(new FanListDTO(systemInfos,fan));
-            }
-
-            else if (systemInfos.getString("name").startsWith("PSU")) {
+                fanList.add(new FanListDTO(systemInfos, fan));
+            } else if (systemInfos.getString("name").startsWith("PSU")) {
                 List<PsuStateDTO> state = new ArrayList<>();
                 state.add(new PsuStateDTO(systemInfos));
                 List<PsuDTO> psu = new ArrayList<>();
                 psu.add(new PsuDTO(state.get(0)));
                 psuList.add(new PsuListDTO(systemInfos, psu));
-            }
-            else if (systemInfos.getString("name").startsWith("piu")){
+            } else if (systemInfos.getString("name").startsWith("piu")) {
                 List<PiuStateDTO> state = new ArrayList<>();
                 state.add(new PiuStateDTO(systemInfos));
                 List<PiuDTO> piu = new ArrayList<>();
                 piu.add(new PiuDTO(state.get(0)));
-                piuList.add(new PiuListDTO(systemInfos,piu));
-            }
-            else if (systemInfos.getString("name").startsWith("port")) {
+                piuList.add(new PiuListDTO(systemInfos, piu));
+            } else if (systemInfos.getString("name").startsWith("port")) {
                 List<TransceiverStateDTO> state = new ArrayList<>();
                 state.add(new TransceiverStateDTO(systemInfos));
                 List<TransceiverDTO> transceiver = new ArrayList<>();
                 transceiver.add(new TransceiverDTO(state.get(0)));
-                transceiverList.add(new TransceiverListDTO(systemInfos , transceiver));
-            }
-            else if(systemInfos.getString("name").startsWith("SYS")){
+                transceiverList.add(new TransceiverListDTO(systemInfos, transceiver));
+            } else if (systemInfos.getString("name").startsWith("SYS")) {
                 List<OnieInfoDTO> onieInfo = new ArrayList<>();
                 onieInfo.add(new OnieInfoDTO(systemInfos));
                 sysList.add(new SystemListDTO(onieInfo.get(0)));
@@ -173,9 +178,9 @@ public class GoldstoneDeviceService {
             List<CounterDTO> counters = new ArrayList<>();
             List<EthernetDTO> ethernet = new ArrayList<>();
             ethernet.add(new EthernetDTO(interfacesObject));
-            counters.add(new CounterDTO(interfacesObject,ethernet));
-            state.add(new StateDTO(interfacesObject,counters));
-            interfaces.add(new InterfaceDTO(interfacesObject,state));
+            counters.add(new CounterDTO(interfacesObject, ethernet));
+            state.add(new StateDTO(interfacesObject, counters));
+            interfaces.add(new InterfaceDTO(interfacesObject, state));
         }
         SystemProcessDTO deviceProcessDTO = new SystemProcessDTO();
         deviceProcessDTO.setThermalList(thermalList);
@@ -186,13 +191,6 @@ public class GoldstoneDeviceService {
         deviceProcessDTO.setSysList(sysList);
         systemInfoDTOList.add(deviceProcessDTO);
 
-//        List<LldpDTO> lldpDTOList = new ArrayList<>();
-//        for (int i = 0; i < lldpArray.length(); i++) {
-//            JSONObject lldpObject = lldpArray.getJSONObject(i);
-//            List<LldpStateDTO> state = new ArrayList<>();
-//            state.add(new LldpStateDTO(lldpObject));
-//            lldpDTOList.add(new LldpDTO(lldpObject,state));
-//        }
 
         device.setSystemInfo(systemInfoDTOList);
         device.setInterfaces(interfaces);
@@ -353,6 +351,9 @@ public class GoldstoneDeviceService {
 
     @Async
     public void updateGoldstoneDeviceSystemProcessInfo(DevicesEntity device) {
+        MemoryResponseDTO memoryResponseDTO = new MemoryResponseDTO();
+        CPUResponseDTO cpuResponseDTO = new CPUResponseDTO();
+        Set<CustomOidResponseDTO> customOidResponseDTOList = new HashSet<>();
         NetConfRequestDTO netconfProcessRequestDTO = createNetconfRequest(device, AppUtils.PROCESS_CMDTEXT);
         NetConfRequestDTO netConfChasisRequestDTO = createNetconfRequest(device, AppUtils.CHASIS_HARDWARE_CMDTEXT);
         NetConfRequestDTO netConfPIURequestDTO = createNetconfRequest(device, AppUtils.PIU_CMDTEXT);
@@ -366,35 +367,53 @@ public class GoldstoneDeviceService {
         JSONObject piuObj = org.json.XML.toJSONObject(piuStr);
 
         if (processInfoObj.has("rpc-reply") || sysInfoObj.has("rpc-reply") || piuObj.has("rpc-reply")) {
-            // List<Object> thermalList = new ArrayList<>(), fanList = new ArrayList<>(), psuList = new ArrayList<>(), piuList = new ArrayList<>(), transceiverList = new ArrayList<>();
-            JSONObject memoryObj = processInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("system").getJSONObject("memory");
-            JSONObject cpuObj = processInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("system").getJSONObject("cpus");
-            JSONArray componentArray = sysInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
-            double used = (100.0 - Float.parseFloat(cpuObj.getJSONObject("state").get("idle").toString()));
-            MemoryResponseDTO memoryResponseDTO = new MemoryResponseDTO(memoryObj.getJSONObject("state").get("total").toString(), memoryObj.getJSONObject("state").get("used").toString());
-            CPUResponseDTO cpuResponseDTO = new CPUResponseDTO(cpuObj.getJSONObject("state").get("total").toString(), cpuObj.getJSONObject("state").get("idle").toString(), String.valueOf(used), cpuObj.getJSONObject("state").get("uptime").toString());
+            //   List<Object> thermalList = new ArrayList<>(), fanList = new ArrayList<>(), psuList = new ArrayList<>(), piuList = new ArrayList<>(), transceiverList = new ArrayList<>();
+            JSONObject memoryObj = processInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("system").has("memory") ? processInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("system").getJSONObject("memory") : null;
+            JSONObject cpuObj = processInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("system").has("cpus") ? processInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("system").getJSONObject("cpus") : null;
+            JSONArray componentArray = sysInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").has("component") ? sysInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component") : null;
+
+            if (memoryObj != null)
+                memoryResponseDTO = new MemoryResponseDTO(memoryObj.getJSONObject("state").get("total").toString(), memoryObj.getJSONObject("state").get("used").toString());
+            if (cpuObj != null) {
+                double used = (100.0 - Float.valueOf(cpuObj.getJSONObject("state").get("idle").toString()));
+                cpuResponseDTO = new CPUResponseDTO(cpuObj.getJSONObject("state").get("total").toString(), cpuObj.getJSONObject("state").get("idle").toString(), String.valueOf(used), cpuObj.getJSONObject("state").get("uptime").toString());
+            }
 
             JSONArray modulesArray = new JSONArray();
             List<TransponderResponseDTO> transponderResponseDTOList = new ArrayList<>();
-            Object modules = piuObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("modules").get("module");
+            Set<String> customGraphFieldList = device.getCustomGraphFieldList();
+            Object modules = piuObj.getJSONObject("rpc-reply").has("data") ? piuObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("modules").get("module") : null;
 
-            if (modules instanceof JSONArray) {
-                modulesArray = (JSONArray) modules;
-            } else {
-                modulesArray.put(modules);
+            if (modules != null) {
+                if (modules instanceof JSONArray) {
+                    modulesArray = (JSONArray) modules;
+                } else {
+                    modulesArray.put(modules);
+                }
+                transponderResponseDTOList.addAll(TransponderResponseDTO.getTransponderList(modulesArray, customGraphFieldList));
             }
-
             for (int i = 0; i < modulesArray.length(); i++) {
                 transponderResponseDTOList.add(new TransponderResponseDTO(modulesArray.getJSONObject(i).getString("name"), modulesArray.getJSONObject(i).getJSONObject("network-interface").getJSONObject("state")));
             }
 
+            if (device.getCustomOidFieldList() != null && !device.getCustomOidFieldList().isEmpty()) {
+                device.getCustomOidFieldList().forEach(customOidResponseDTO -> {
+                    String value = "";
+                    try {
+                        value = getOIDValue(device.getDeviceId(), customOidResponseDTO.getOid());
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                    }
+                    customOidResponseDTOList.add(new CustomOidResponseDTO(customOidResponseDTO.getName(), customOidResponseDTO.getOid(), value));
+                });
+            }
 
             List<ThermalListDTO> thermalList = new ArrayList<>();
             List<FanListDTO> fanList = new ArrayList<>();
-            List<PsuListDTO> psuList= new ArrayList<>();
-            List<PiuListDTO> piuList= new ArrayList<>();
-            List<TransceiverListDTO> transceiverList= new ArrayList<>();
-            List<SystemListDTO> sysList= new ArrayList<>();
+            List<PsuListDTO> psuList = new ArrayList<>();
+            List<PiuListDTO> piuList = new ArrayList<>();
+            List<TransceiverListDTO> transceiverList = new ArrayList<>();
+            List<SystemListDTO> sysList = new ArrayList<>();
 
 
             for (int i = 0; i < componentArray.length(); i++) {
@@ -403,42 +422,35 @@ public class GoldstoneDeviceService {
                     List<ThresholdsDTO> thresholds = new ArrayList<>();
                     thresholds.add(new ThresholdsDTO(systemInfos));
                     List<ThermalStateDTO> state = new ArrayList<>();
-                    state.add(new ThermalStateDTO(systemInfos,thresholds));
+                    state.add(new ThermalStateDTO(systemInfos, thresholds));
                     List<ThermalDTO> thermal = new ArrayList<>();
                     thermal.add(new ThermalDTO(state.get(0)));
-                    thermalList.add(new ThermalListDTO(systemInfos,thermal));
-                }
-
-                else if (systemInfos.getString("name").startsWith("FAN")) {
+                    thermalList.add(new ThermalListDTO(systemInfos, thermal));
+                } else if (systemInfos.getString("name").startsWith("FAN")) {
                     List<FanStateDTO> state = new ArrayList<>();
                     state.add(new FanStateDTO(systemInfos));
                     List<FanDTO> fan = new ArrayList<>();
                     fan.add(new FanDTO(state.get(0)));
-                    fanList.add(new FanListDTO(systemInfos,fan));
-                }
-
-                else if (systemInfos.getString("name").startsWith("PSU")) {
+                    fanList.add(new FanListDTO(systemInfos, fan));
+                } else if (systemInfos.getString("name").startsWith("PSU")) {
                     List<PsuStateDTO> state = new ArrayList<>();
                     state.add(new PsuStateDTO(systemInfos));
                     List<PsuDTO> psu = new ArrayList<>();
                     psu.add(new PsuDTO(state.get(0)));
                     psuList.add(new PsuListDTO(systemInfos, psu));
-                }
-                else if (systemInfos.getString("name").startsWith("piu")){
+                } else if (systemInfos.getString("name").startsWith("piu")) {
                     List<PiuStateDTO> state = new ArrayList<>();
                     state.add(new PiuStateDTO(systemInfos));
                     List<PiuDTO> piu = new ArrayList<>();
                     piu.add(new PiuDTO(state.get(0)));
-                    piuList.add(new PiuListDTO(systemInfos,piu));
-                }
-                else if (systemInfos.getString("name").startsWith("port")) {
+                    piuList.add(new PiuListDTO(systemInfos, piu));
+                } else if (systemInfos.getString("name").startsWith("port")) {
                     List<TransceiverStateDTO> state = new ArrayList<>();
                     state.add(new TransceiverStateDTO(systemInfos));
                     List<TransceiverDTO> transceiver = new ArrayList<>();
                     transceiver.add(new TransceiverDTO(state.get(0)));
-                    transceiverList.add(new TransceiverListDTO(systemInfos , transceiver));
-                }
-                else if(systemInfos.getString("name").startsWith("sys")){
+                    transceiverList.add(new TransceiverListDTO(systemInfos, transceiver));
+                } else if (systemInfos.getString("name").startsWith("sys")) {
                     List<OnieInfoDTO> onieInfo = new ArrayList<>();
                     onieInfo.add(new OnieInfoDTO(systemInfos));
                     sysList.add(new SystemListDTO(onieInfo.get(0)));
@@ -463,9 +475,66 @@ public class GoldstoneDeviceService {
             deviceProcessEntity.setCpuInfo(cpuResponseDTO);
             deviceProcessEntity.setTransponder(transponderResponseDTOList);
             deviceProcessEntity.setTimestamp(instant);
+            deviceProcessEntity.setCustomOidFieldList(customOidResponseDTOList);
 
             deviceProcessInfoRepository.save(deviceProcessEntity);
             deviceProcessInfoRepository.deleteByTimestampBefore(instant.minus(24, ChronoUnit.HOURS));
         }
+    }
+
+    private static String getOIDValue(String address, String oid) throws IOException {
+        TransportMapping transport = new DefaultUdpTransportMapping();
+        transport.listen();
+        CommunityTarget comTarget = getCommunityTarget(address);
+        PDU pdu = getPDU(oid);
+        Snmp snmp = new Snmp(transport);
+        ResponseEvent response = snmp.send(pdu, comTarget);
+        snmp.close();
+        transport.close();
+        if (response != null) {
+            PDU responsePDU = response.getResponse();
+            if (responsePDU != null) {
+                int errorStatus = responsePDU.getErrorStatus();
+                int errorIndex = responsePDU.getErrorIndex();
+                String errorStatusText = responsePDU.getErrorStatusText();
+                if (errorStatus == PDU.noError) {
+                    String value = responsePDU.getVariableBindings().get(0).getVariable().toString();
+                    if (value != null && !value.contains("noSuch") && !value.isBlank())
+                        return value;
+                    else
+                        return "0";
+                } else {
+                    LOGGER.error("Error: Request Failed");
+                    LOGGER.error("Error Status = " + errorStatus);
+                    LOGGER.error("Error Index = " + errorIndex);
+                    LOGGER.error("Error Status Text = " + errorStatusText);
+                    return "0";
+                }
+            } else {
+                LOGGER.error("Error: Response PDU is null");
+            }
+        } else {
+            LOGGER.error("Error: Agent Timeout... ");
+        }
+        return "0";
+    }
+
+    private static CommunityTarget getCommunityTarget(String address) {
+        CommunityTarget comTarget = new CommunityTarget();
+        comTarget.setCommunity(new OctetString(community));
+        comTarget.setVersion(snmpVersion);
+        comTarget.setAddress(new UdpAddress(address + "/" + port));
+        comTarget.setRetries(2);
+        comTarget.setTimeout(1000);
+        return comTarget;
+    }
+
+    private static PDU getPDU(String oid) {
+        PDU pdu = new PDU();
+        pdu.setType(PDU.GET);
+        pdu.setMaxRepetitions(10);
+        pdu.setRequestID(new Integer32(1));
+        pdu.add(new VariableBinding(new OID(oid)));
+        return pdu;
     }
 }
