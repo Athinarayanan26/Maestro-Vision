@@ -1,29 +1,66 @@
 package com.gsnms.server.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 import org.json.JSONObject;
 
+import java.util.List;
+
+
 @Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class CounterDTO {
 
-    private Long packetIn;
+    private Long inOctets;
 
-    private Long packetInError;
+    private Long inUnicastPkts;
 
-    private Long packetInDiscard;
+    private Long inBroadcastPkts;
 
-    private Long packetOut;
+    private Long inMulticastPkts;
 
-    private Long packetOutError;
+    private Long inDiscards;
 
-    private Long packetOutDiscard;
+    private Long inErrors;
 
-    public CounterDTO(JSONObject jsonObject) {
-        this.packetIn = Long.valueOf(jsonObject.get("in-unicast-pkts").toString()) + Long.valueOf(jsonObject.get("in-broadcast-pkts").toString()) + Long.valueOf(jsonObject.get("in-multicast-pkts").toString());
-        this.packetInError = Long.valueOf(jsonObject.get("in-errors").toString());
-        this.packetInDiscard = Long.valueOf(jsonObject.get("in-discards").toString());
-        this.packetOut = Long.valueOf(jsonObject.get("out-unicast-pkts").toString()) + Long.valueOf(jsonObject.get("out-broadcast-pkts").toString()) + Long.valueOf(jsonObject.get("out-multicast-pkts").toString());
-        this.packetOutError = Long.valueOf(jsonObject.get("out-errors").toString());
-        this.packetOutDiscard = Long.valueOf(jsonObject.get("out-discards").toString());
+    private Long inUnknownProtos;
+
+    private Long outOctets;
+
+    private Long outUnicastPkts;
+
+    private Long outBroadcastPkts;
+
+    private Long outMulticastPkts;
+
+    private Long outDiscards;
+
+    @JsonProperty("out-errors")
+    private Long outErrors;
+
+    private EthernetDTO ethernet;
+
+    public CounterDTO(JSONObject interfaces, List<EthernetDTO> ethernet) {
+        this.inOctets = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("in-octets").toString()) : null;
+        this.inUnicastPkts = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("in-unicast-pkts").toString()) : null;
+        this.inBroadcastPkts = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("in-broadcast-pkts").toString()) : null;
+        this.inMulticastPkts = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("in-multicast-pkts").toString()) : null;
+        this.inDiscards = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("in-discards").toString()) : null;
+        this.inErrors = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("in-errors").toString()) : null;
+        this.inUnknownProtos = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("in-unknown-protos").toString()) : null;
+        this.outOctets = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("out-octets").toString()) : null;
+        this.outUnicastPkts = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("out-unicast-pkts").toString()) : null;
+        this.outBroadcastPkts = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("out-broadcast-pkts").toString()) : null;
+        this.outMulticastPkts = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("out-multicast-pkts").toString()) : null;
+        this.outDiscards = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("out-discards").toString()) : null;
+        this.outErrors = interfaces.has("state") ? Long.valueOf(interfaces.getJSONObject("state").getJSONObject("counters").get("out-errors").toString()) : null;
+        this.ethernet = ethernet.get(0);
+    }
+
+    public CounterDTO(List<CounterDTO> counters) {
+
     }
 }

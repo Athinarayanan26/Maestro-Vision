@@ -2,10 +2,7 @@ package com.gsnms.server.entity;
 
 import com.arangodb.springframework.annotation.ArangoId;
 import com.arangodb.springframework.annotation.Document;
-import com.gsnms.server.dto.CPUResponseDTO;
-import com.gsnms.server.dto.CustomOidResponseDTO;
-import com.gsnms.server.dto.MemoryResponseDTO;
-import com.gsnms.server.dto.TransponderResponseDTO;
+import com.gsnms.server.dto.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -33,9 +30,7 @@ public class DeviceProcessEntity {
 
     private CPUResponseDTO cpuInfo;
 
-    private Object thermalSensorList;
-
-    private Object fanList;
+    private List<SystemProcessDTO> systemInfo;
 
     private List<TransponderResponseDTO> transponder;
 

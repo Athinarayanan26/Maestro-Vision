@@ -1,7 +1,6 @@
 package com.gsnms.server.service.device;
 
 import com.gsnms.server.dto.*;
-import com.gsnms.server.entity.DevicesEntity;
 import org.springframework.http.ResponseEntity;
 
 import java.io.IOException;
@@ -39,17 +38,17 @@ public interface DeviceService {
 
     ResponseEntity<OpticalMonitoringResponseDTO> getOpticalMonitoringInfo(DeviceIfRequestDTO deviceIfRequestDTO);
 
-    ResponseEntity<StatisticsDTO> getInterfaceStatistics(DeviceInterfaceDTO deviceInterfaceDTO);
+    ResponseEntity<StatisticsDTO> getInterfaceStatistics(DeviceInterfacesDTO deviceInterfaceDTO);
 
     ResponseEntity<BaseResponseDTO> updateDevice(DeviceDTO deviceDTO);
 
-    ResponseEntity<BaseResponseDTO> updateCustomGraphList(DeviceInterfaceDTO deviceInterfaceDTO);
+    ResponseEntity<BaseResponseDTO> updateCustomGraphList(DeviceInterfacesDTO deviceInterfaceDTO);
 
-    ResponseEntity<Object> getCustomGraphList(DeviceInterfaceDTO deviceInterfaceDTO);
+    ResponseEntity<Object> getCustomGraphList(DeviceInterfacesDTO deviceInterfaceDTO);
 
-    ResponseEntity<BaseResponseDTO> updateCustomOidList(DeviceInterfaceDTO deviceInterfaceDTO);
+    ResponseEntity<BaseResponseDTO> updateCustomOidList(DeviceInterfacesDTO deviceInterfaceDTO);
 
-    ResponseEntity<Object> getOidList(DeviceInterfaceDTO deviceInterfaceDTO);
+    ResponseEntity<Object> getOidList(DeviceInterfacesDTO deviceInterfaceDTO);
 
-    ResponseEntity<Object> deleteOidList(DeviceInterfaceDTO deviceInterfaceDTO);
+    ResponseEntity<Object> deleteOidList(DeviceInterfacesDTO deviceInterfaceDTO);
 }

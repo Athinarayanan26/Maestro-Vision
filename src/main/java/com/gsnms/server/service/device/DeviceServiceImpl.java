@@ -84,7 +84,7 @@ public class DeviceServiceImpl implements DeviceService {
                 device.setInterfaces(existDevice.getInterfaces());
                 device.setOsVersion(existDevice.getOsVersion());
                 device.setLldp(existDevice.getLldp());
-                device.setInterfaceResult(existDevice.getInterfaceResult());
+            //    device.setInterfaceResult(existDevice.getInterfaceResult());
                 device.setSystemInfo(existDevice.getSystemInfo());
                 device.setPiuResult(existDevice.getPiuResult());
                 device.setSoftwareVersion(existDevice.getSoftwareVersion());
@@ -179,7 +179,7 @@ public class DeviceServiceImpl implements DeviceService {
         if (devicesEntityOptional.isPresent()) {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
             if (!devicesEntity.getStatus().equals("Not Reachable")) {
-                deviceInterfaceResponseDTOList = devicesEntity.getInterfaces();
+                deviceInterfaceResponseDTOList.add(new DeviceInterfaceResponseDTO(devicesEntity.getInterfaces(), deviceId));
                 deviceInterfaceResponseDTOList.sort(Comparator.comparing(DeviceInterfaceResponseDTO::getName));
                 interfacePIUResponseDTO.setInterfaceList(deviceInterfaceResponseDTOList);
                 interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
@@ -254,17 +254,17 @@ public class DeviceServiceImpl implements DeviceService {
     public ResponseEntity<Object> getInterfaceByDeviceId(InterfaceListRequestDTO interfaceListRequestDTO) {
         DevicesEntity devicesEntity = deviceRepository.findByDeviceId(interfaceListRequestDTO.getDeviceId()).get();
         JSONObject interfaceResultObj;
-        if (devicesEntity.getInterfaceResult() != null) {
-            interfaceResultObj = new JSONObject(devicesEntity.getInterfaceResult());
-            JSONArray interfaceArray = interfaceResultObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").getJSONArray("interface");
-            for (int i = 0; i < interfaceArray.length(); i++) {
-                if (interfaceArray.getJSONObject(i).get("name").equals(interfaceListRequestDTO.getInterfaceName()))
-                    if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone"))
-                        return ResponseEntity.ok(new DeviceIfResponseDTO(interfaceArray.getJSONObject(i)));
-                    else if (devicesEntity.getOsVersion().equalsIgnoreCase("ocnos"))
-                        return ResponseEntity.ok(new DeviceIfResponseDTO(devicesEntity.getOsVersion(), interfaceArray.getJSONObject(i)));
-            }
-        }
+//        if (devicesEntity.getInterfaceResult() != null) {
+//            interfaceResultObj = new JSONObject(devicesEntity.getInterfaceResult());
+//            JSONArray interfaceArray = interfaceResultObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").getJSONArray("interface");
+//            for (int i = 0; i < interfaceArray.length(); i++) {
+//                if (interfaceArray.getJSONObject(i).get("name").equals(interfaceListRequestDTO.getInterfaceName()))
+//                    if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone"))
+//                        return ResponseEntity.ok(new DeviceIfResponseDTO(interfaceArray.getJSONObject(i)));
+//                    else if (devicesEntity.getOsVersion().equalsIgnoreCase("ocnos"))
+//                        return ResponseEntity.ok(new DeviceIfResponseDTO(devicesEntity.getOsVersion(), interfaceArray.getJSONObject(i)));
+//            }
+//        }
 
         return ResponseEntity.ok(new BaseResponseDTO("Interfaces for given device is not found", 400));
     }
@@ -295,20 +295,25 @@ public class DeviceServiceImpl implements DeviceService {
         String response = getConfiguration(osVersion.equalsIgnoreCase("ocnos") ? netConfCommitRequest : netConfRequestDTO).toString();
 
         if (deviceIfRequestDTO.getIsInterface() && !response.contains("error") && osVersion.equalsIgnoreCase("goldstone")) {
-            JSONObject interfaceResult = new JSONObject(devicesEntity.getInterfaceResult());
-            JSONArray interfaceArray = interfaceResult.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").getJSONArray("interface");
-            for (int i = 0; i < interfaceArray.length(); i++) {
-                if (interfaceArray.getJSONObject(i).get("name").equals(deviceIfRequestDTO.getName())) {
-                    interfaceArray.getJSONObject(i).getJSONObject("state").put("admin-status", deviceIfRequestDTO.getAdminStatus() ? "up" : "down");
-                    interfaceArray.getJSONObject(i).getJSONObject("ethernet").getJSONObject("state").put("mtu", deviceIfRequestDTO.getMtu());
-                    interfaceArray.getJSONObject(i).getJSONObject("ethernet").getJSONObject("state").put("interface-type", deviceIfRequestDTO.getInterfaceType());
-                    interfaceArray.getJSONObject(i).getJSONObject("ethernet").getJSONObject("state").put("speed", deviceIfRequestDTO.getSpeed());
-                    interfaceArray.getJSONObject(i).getJSONObject("ethernet").getJSONObject("state").put("fec", deviceIfRequestDTO.getFec());
-                    interfaceArray.getJSONObject(i).getJSONObject("ethernet").getJSONObject("auto-negotiate").getJSONObject("state").put("enabled", deviceIfRequestDTO.getAutoNegotiate());
-                }
-            }
-            interfaceResult.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").put("interface", interfaceArray);
-            devicesEntity.setInterfaceResult(interfaceResult.toString());
+//            JSONObject interfaceResult = new JSONObject(devicesEntity.getInterfaceResult());
+//            JSONArray interfaceArray = interfaceResult.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").getJSONArray("interface");
+//            for (int i = 0; i < interfaceArray.length(); i++) {
+//                if (interfaceArray.getJSONObject(i).get("name").equals(deviceIfRequestDTO.getName())) {
+//                    interfaceArray.getJSONObject(i).getJSONObject("state").put("admin-status", deviceIfRequestDTO.getAdminStatus() ? "up" : "down");
+//                    interfaceArray.getJSONObject(i).getJSONObject("ethernet").getJSONObject("state").put("mtu", deviceIfRequestDTO.getMtu());
+//                    interfaceArray.getJSONObject(i).getJSONObject("ethernet").getJSONObject("state").put("interface-type", deviceIfRequestDTO.getInterfaceType());
+//                    interfaceArray.getJSONObject(i).getJSONObject("ethernet").getJSONObject("state").put("speed", deviceIfRequestDTO.getSpeed());
+//                    interfaceArray.getJSONObject(i).getJSONObject("ethernet").getJSONObject("state").put("fec", deviceIfRequestDTO.getFec());
+//                    interfaceArray.getJSONObject(i).getJSONObject("ethernet").getJSONObject("auto-negotiate").getJSONObject("state").put("enabled", deviceIfRequestDTO.getAutoNegotiate());
+//                }
+//            }
+//            interfaceResult.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").put("interface", interfaceArray);
+            //devicesEntity.setInterfaceResult(interfaceResult.toString());
+            devicesEntity.getInterfaces().forEach(devicesInterface ->{
+                devicesInterface.setName(deviceIfRequestDTO.getName());
+                devicesInterface.getState().setAdminStatus(deviceIfRequestDTO.getAdminStatus() ? "up" : "down");
+                devicesInterface.getState().getCounters().setEthernet(new EthernetDTO(deviceIfRequestDTO));
+            });
             deviceRepository.save(devicesEntity);
         } else if (devicesEntity.getPiuResult() != null && !deviceIfRequestDTO.getIsInterface() && !response.contains("error") && osVersion.equalsIgnoreCase("goldstone")) {
             List<PIUResponseDTO> piuResponseDTOList = devicesEntity.getPiuResult();
@@ -435,16 +440,9 @@ public class DeviceServiceImpl implements DeviceService {
                 notReachableDevices.add(devicesEntity.getDeviceId());
             }
             if (devicesEntity.getSystemInfo() != null) {
-
-                JSONObject sysInfoObj = org.json.XML.toJSONObject(devicesEntity.getSystemInfo());
-                if (sysInfoObj.has("rpc-reply") && !sysInfoObj.has("error")) {
-                    JSONArray sysInfoArray = sysInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
-                    for (int i = 0; i < sysInfoArray.length(); i++) {
-                        if (sysInfoArray.getJSONObject(i).getString("name").equalsIgnoreCase("SYS")) {
-                            hardwareDistributionList.add(sysInfoArray.getJSONObject(i).getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info").getString("vendor"));
-                        }
-                    }
-                }
+                devicesEntity.getSystemInfo().get(0).getSysList().forEach(systemListDTO -> {
+                    hardwareDistributionList.add(systemListDTO.getOnieInfo().getSysVendor());
+                });
             }
             if (devicesEntity.getPiuResult() != null) {
                 piuResponseDTOList = devicesEntity.getPiuResult();
@@ -660,22 +658,15 @@ public class DeviceServiceImpl implements DeviceService {
         List<Object> thermalList = new ArrayList<>(), fanList = new ArrayList<>(), psuList = new ArrayList<>(), piuList = new ArrayList<>(), portList = new ArrayList<>();
         Object sysInfo = new Object();
 
-        JSONObject systemInfoObj = org.json.XML.toJSONObject(devicesEntity.getSystemInfo());
-        if (systemInfoObj.has("rpc-reply")) {
-            componentArray = systemInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
-            for (int i = 0; i < componentArray.length(); i++) {
-                if (componentArray.getJSONObject(i).getString("name").startsWith("THERMAL"))
-                    thermalList.add(componentArray.getJSONObject(i).toMap());
-                else if (componentArray.getJSONObject(i).getString("name").startsWith("FAN"))
-                    fanList.add(componentArray.getJSONObject(i).toMap());
-                else if (componentArray.getJSONObject(i).getString("name").startsWith("SYS"))
-                    sysInfo = componentArray.getJSONObject(i).toMap();
-                else if (componentArray.getJSONObject(i).getString("name").startsWith("PSU"))
-                    psuList.add(componentArray.getJSONObject(i).toMap());
-                else if (componentArray.getJSONObject(i).getString("name").startsWith("piu"))
-                    piuList.add(componentArray.getJSONObject(i).toMap());
-                else if (componentArray.getJSONObject(i).getString("name").startsWith("port"))
-                    portList.add(componentArray.getJSONObject(i).toMap());
+        if(devicesEntity.getSystemInfo() != null){
+            for (SystemProcessDTO systemProcessDTO : devicesEntity.getSystemInfo()) {
+                thermalList.add(systemProcessDTO.getThermalList());
+                fanList.add(systemProcessDTO.getFanList());
+                psuList.add(systemProcessDTO.getPsuList());
+                piuList.add(systemProcessDTO.getPiuList());
+                portList.add(systemProcessDTO.getTransceiverList());
+                sysInfo = systemProcessDTO.getSysList().get(0);
+
             }
         }
 
@@ -712,20 +703,24 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public ResponseEntity<StatisticsDTO> getInterfaceStatistics(DeviceInterfaceDTO deviceInterfaceDTO) {
+    public ResponseEntity<StatisticsDTO> getInterfaceStatistics(DeviceInterfacesDTO deviceInterfaceDTO) {
         DevicesEntity devicesEntity = deviceRepository.findByDeviceId(deviceInterfaceDTO.getDeviceId()).get();
         Iterable<XConnectEntity> xConnectEntity = xconnectRepository.findByDeviceId(devicesEntity.getDeviceId());
         JSONObject interfaceResultObj;
         List<InterfaceStatisticsDTO> interfaceStatisticsDTOList = new ArrayList<>();
         Map<String, XConnectStatisticsDTO> xConnectStatisticsDTOMap = new HashMap<>();
-        if (devicesEntity.getInterfaceResult() != null) {
-            interfaceResultObj = new JSONObject(devicesEntity.getInterfaceResult());
-            if (interfaceResultObj.has("rpc-reply")) {
-                JSONArray interfaceArray = interfaceResultObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").getJSONArray("interface");
-                for (int i = 0; i < interfaceArray.length(); i++) {
-                    String name = interfaceArray.getJSONObject(i).get("name").toString();
-                    interfaceStatisticsDTOList.add(new InterfaceStatisticsDTO(name, new CounterDTO(interfaceArray.getJSONObject(i).getJSONObject("state").getJSONObject("counters"))));
-                }
+//        if (devicesEntity.getInterfaceResult() != null) {
+//            interfaceResultObj = new JSONObject(devicesEntity.getInterfaceResult());
+//            if (interfaceResultObj.has("rpc-reply")) {
+//                JSONArray interfaceArray = interfaceResultObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("interfaces").getJSONArray("interface");
+//                for (int i = 0; i < interfaceArray.length(); i++) {
+//                    String name = interfaceArray.getJSONObject(i).get("name").toString();
+//                    interfaceStatisticsDTOList.add(new InterfaceStatisticsDTO(name, new CountersDTO(interfaceArray.getJSONObject(i).getJSONObject("state").getJSONObject("counters"))));
+//                }
+        devicesEntity.getInterfaces().forEach(deviceInterface ->{
+            String name = deviceInterface.getName();
+            interfaceStatisticsDTOList.add(new InterfaceStatisticsDTO(name,new CountersDTO(deviceInterface.getState().getCounters())));
+        });
                 xConnectEntity.forEach(xConnect -> {
                     XConnectStatisticsDTO xConnectStatisticsDTO = new XConnectStatisticsDTO();
                     interfaceStatisticsDTOList.forEach(interfaceStatisticsDTO -> {
@@ -741,8 +736,6 @@ public class DeviceServiceImpl implements DeviceService {
                         xConnectStatisticsDTOMap.put(xConnect.getConnectionName(), xConnectStatisticsDTO);
                     });
                 });
-            }
-        }
         return ResponseEntity.ok(new StatisticsDTO(interfaceStatisticsDTOList, xConnectStatisticsDTOMap));
     }
 
@@ -760,7 +753,7 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public ResponseEntity<BaseResponseDTO> updateCustomGraphList(DeviceInterfaceDTO deviceInterfaceDTO) {
+    public ResponseEntity<BaseResponseDTO> updateCustomGraphList(DeviceInterfacesDTO deviceInterfaceDTO) {
 //        if (deviceInterfaceDTO.getCustomGraphList().isEmpty())
 //            return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given customs fields is empty", 400));
         Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceInterfaceDTO.getDeviceId());
@@ -780,7 +773,7 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public ResponseEntity<Object> getCustomGraphList(DeviceInterfaceDTO deviceInterfaceDTO) {
+    public ResponseEntity<Object> getCustomGraphList(DeviceInterfacesDTO deviceInterfaceDTO) {
         Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceInterfaceDTO.getDeviceId());
         if (devicesEntityOptional.isPresent()) {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
@@ -791,7 +784,7 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public ResponseEntity<BaseResponseDTO> updateCustomOidList(DeviceInterfaceDTO deviceInterfaceDTO) {
+    public ResponseEntity<BaseResponseDTO> updateCustomOidList(DeviceInterfacesDTO deviceInterfaceDTO) {
         Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceInterfaceDTO.getDeviceId());
         if (devicesEntityOptional.isPresent()) {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
@@ -806,7 +799,7 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public ResponseEntity<Object> getOidList(DeviceInterfaceDTO deviceInterfaceDTO) {
+    public ResponseEntity<Object> getOidList(DeviceInterfacesDTO deviceInterfaceDTO) {
         Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceInterfaceDTO.getDeviceId());
         if (devicesEntityOptional.isPresent()) {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
@@ -817,7 +810,7 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public ResponseEntity<Object> deleteOidList(DeviceInterfaceDTO deviceInterfaceDTO) {
+    public ResponseEntity<Object> deleteOidList(DeviceInterfacesDTO deviceInterfaceDTO) {
         Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceInterfaceDTO.getDeviceId());
         if (devicesEntityOptional.isPresent()) {
             DevicesEntity devicesEntity = devicesEntityOptional.get();

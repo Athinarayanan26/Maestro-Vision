@@ -99,32 +99,32 @@ public class DeviceController {
     }
 
     @PostMapping("/interface/statistics")
-    public ResponseEntity<StatisticsDTO> getInterfaceStatistics(@RequestBody DeviceInterfaceDTO deviceInterfaceDTO) {
+    public ResponseEntity<StatisticsDTO> getInterfaceStatistics(@RequestBody DeviceInterfacesDTO deviceInterfaceDTO) {
         return deviceService.getInterfaceStatistics(deviceInterfaceDTO);
     }
 
     @PostMapping("/custom/graph")
-    public ResponseEntity<BaseResponseDTO> updateCustomGraphList(@RequestBody DeviceInterfaceDTO deviceInterfaceDTO) {
+    public ResponseEntity<BaseResponseDTO> updateCustomGraphList(@RequestBody DeviceInterfacesDTO deviceInterfaceDTO) {
         return deviceService.updateCustomGraphList(deviceInterfaceDTO);
     }
 
     @PostMapping("/custom/graph/list")
-    public ResponseEntity<Object> getCustomGraphList(@RequestBody DeviceInterfaceDTO deviceInterfaceDTO) {
+    public ResponseEntity<Object> getCustomGraphList(@RequestBody DeviceInterfacesDTO deviceInterfaceDTO) {
         return deviceService.getCustomGraphList(deviceInterfaceDTO);
     }
 
     @PostMapping("/custom/oid")
-    public ResponseEntity<BaseResponseDTO> updateOidList(@RequestBody DeviceInterfaceDTO deviceInterfaceDTO) {
+    public ResponseEntity<BaseResponseDTO> updateOidList(@RequestBody DeviceInterfacesDTO deviceInterfaceDTO) {
         return deviceService.updateCustomOidList(deviceInterfaceDTO);
     }
 
     @PostMapping("/custom/oid/list")
-    public ResponseEntity<Object> getOidList(@RequestBody DeviceInterfaceDTO deviceInterfaceDTO) {
+    public ResponseEntity<Object> getOidList(@RequestBody DeviceInterfacesDTO deviceInterfaceDTO) {
         return deviceService.getOidList(deviceInterfaceDTO);
     }
 
     @DeleteMapping("/custom/oid")
-    public ResponseEntity<Object> deleteOidList(@RequestBody DeviceInterfaceDTO deviceInterfaceDTO) {
+    public ResponseEntity<Object> deleteOidList(@RequestBody DeviceInterfacesDTO deviceInterfaceDTO) {
         return deviceService.deleteOidList(deviceInterfaceDTO);
     }
 

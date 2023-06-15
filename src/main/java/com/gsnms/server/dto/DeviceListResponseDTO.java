@@ -48,15 +48,7 @@ public class DeviceListResponseDTO {
         this.status = devicesEntity.getStatus();
         this.pingDelay = devicesEntity.getPingTime();
         if (devicesEntity.getSystemInfo() != null) {
-        JSONObject sysInfoObj = org.json.XML.toJSONObject(devicesEntity.getSystemInfo());
-        if (sysInfoObj.has("rpc-reply") && !sysInfoObj.has("error")) {
-            JSONArray sysInfoArray = sysInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
-            for (int i = 0; i < sysInfoArray.length(); i++) {
-                if (sysInfoArray.getJSONObject(i).getString("name").equalsIgnoreCase("SYS")) {
-                    this.systemInfo = new SystemInfoDTO(sysInfoArray.getJSONObject(i).getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info"));
-                }
-            }
-        }
+           this.systemInfo = new SystemInfoDTO(devicesEntity.getSystemInfo());
         }
     }
 
@@ -72,15 +64,7 @@ public class DeviceListResponseDTO {
         this.memoryInfo = memoryInfo;
         this.cpuInfo = cpuInfo;
         if (devicesEntity.getSystemInfo() != null) {
-            JSONObject sysInfoObj = org.json.XML.toJSONObject(devicesEntity.getSystemInfo());
-            if (sysInfoObj.has("rpc-reply") && !sysInfoObj.has("error")) {
-                JSONArray sysInfoArray = sysInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
-                for (int i = 0; i < sysInfoArray.length(); i++) {
-                    if (sysInfoArray.getJSONObject(i).getString("name").equalsIgnoreCase("SYS")) {
-                        this.systemInfo = new SystemInfoDTO(sysInfoArray.getJSONObject(i).getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info"));
-                    }
-                }
-            }
+            this.systemInfo = new SystemInfoDTO(devicesEntity.getSystemInfo());
         }
     }
 }

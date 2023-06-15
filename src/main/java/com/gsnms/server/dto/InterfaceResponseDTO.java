@@ -39,15 +39,20 @@ public class InterfaceResponseDTO {
 
     public InterfaceResponseDTO(InterfacesEntity interfaceNode, DevicesEntity devicesEntity) {
         if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone")) {
-            JSONObject systemInfoObj = org.json.XML.toJSONObject(devicesEntity.getSystemInfo());
-            if (systemInfoObj.has("rpc-reply")) {
-                JSONArray systemInfoArray = systemInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
-                for (int i = 0; i < systemInfoArray.length(); i++) {
-                    if (systemInfoArray.getJSONObject(i).get("name").toString().equalsIgnoreCase("SYS")) {
-                        JSONObject state = systemInfoArray.getJSONObject(i).getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info");
-                        this.title = "Device : " + interfaceNode.getIpAddress() + "\nOS : " + interfaceNode.getOsVersion() + "\nVendor: " + state.get("vendor") + "\nMAC Address: " + state.get("mac") + "\nModel: " + state.get("platform-name");
-                    }
-                }
+//            JSONObject systemInfoObj = org.json.XML.toJSONObject(devicesEntity.getSystemInfo());
+//            if (systemInfoObj.has("rpc-reply")) {
+//                JSONArray systemInfoArray = systemInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
+//                for (int i = 0; i < systemInfoArray.length(); i++) {
+//                    if (systemInfoArray.getJSONObject(i).get("name").toString().equalsIgnoreCase("SYS")) {
+//                        JSONObject state = systemInfoArray.getJSONObject(i).getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info");
+//                        this.title = "Device : " + interfaceNode.getIpAddress() + "\nOS : " + interfaceNode.getOsVersion() + "\nVendor: " + state.get("vendor") + "\nMAC Address: " + state.get("mac") + "\nModel: " + state.get("platform-name");
+//                    }
+//                }
+//            }
+            if(devicesEntity.getSystemInfo() != null) {
+                devicesEntity.getSystemInfo().get(0).sysList.forEach(systemListDTO -> {
+                    this.title = "Device : " + interfaceNode.getIpAddress() + "\nOS : " + interfaceNode.getOsVersion() + "\nVendor: " + systemListDTO.getOnieInfo().getSysVendor() + "\nMAC Address: " + systemListDTO.getOnieInfo().getMac() + "\nModel: " + systemListDTO.getOnieInfo().getPlatformName();
+                });
             }
         } else {
             this.title = "Device : " + interfaceNode.getIpAddress() + "\nOS : " + interfaceNode.getOsVersion();

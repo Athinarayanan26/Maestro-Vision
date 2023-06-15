@@ -11,6 +11,6 @@ public class InterfaceStatisticsDTO {
 
     private String interfaceName;
 
-    private CounterDTO counter;
+    private CountersDTO counter;
 
 }

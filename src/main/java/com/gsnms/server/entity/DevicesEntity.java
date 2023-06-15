@@ -2,9 +2,7 @@ package com.gsnms.server.entity;
 
 import com.arangodb.springframework.annotation.ArangoId;
 import com.arangodb.springframework.annotation.Document;
-import com.gsnms.server.dto.CustomOidResponseDTO;
-import com.gsnms.server.dto.DeviceInterfaceResponseDTO;
-import com.gsnms.server.dto.PIUResponseDTO;
+import com.gsnms.server.dto.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -37,11 +35,14 @@ public class DevicesEntity {
 
     private String status;
 
-    private List<DeviceInterfaceResponseDTO> interfaces;
+   // private List<DeviceInterfaceResponseDTO> interfaces;
 
-    private Object lldp;
+    private List<InterfaceDTO> interfaces;;
 
-    private String interfaceResult;
+
+    private List<LldpDTO> lldp;
+
+   // private String interfaceResult;
 
     private List<PIUResponseDTO> piuResult;
 
@@ -49,7 +50,7 @@ public class DevicesEntity {
 
     private String pingTime;
 
-    private String systemInfo;
+    private List<SystemProcessDTO> systemInfo;
 
     private String softwareVersion;
 
