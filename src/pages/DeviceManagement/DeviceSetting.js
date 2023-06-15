@@ -3,11 +3,9 @@ import { Form, Button } from "react-bootstrap";
 // Formik validation
 import * as Yup from "yup";
 import { useFormik } from "formik";
-import {
-  FormFeedback,
-} from "reactstrap";
-import { useDispatch } from "react-redux";
-import { updateDeviceSetting } from "../../store/actions";
+import { FormFeedback } from "reactstrap";
+import { useDispatch, useSelector } from "react-redux";
+import { updateDeviceSetting, getDeviceCredentials } from "../../store/actions";
 import { useParams } from "react-router-dom";
 
 export default function DeviceSetting(props) {
@@ -15,16 +13,32 @@ export default function DeviceSetting(props) {
   const [deviceUserInfo, setDeviceUserInfo] = useState({});
   const dispatch = useDispatch();
   const deviceId = useParams().id;
-  
+
+  useEffect(() => {
+    dispatch(getDeviceCredentials({ deviceId: deviceId }));
+  }, []);
+
+  const deviceUserDetails = useSelector(
+    (state) => state.DevicesListData.deviceCredentials
+  );
+
+  useEffect(() => {
+    let key = "statusCode";
+    if (
+      Object.prototype.hasOwnProperty.call(deviceUserDetails, key) &&
+      deviceUserDetails.statusCode === 200
+    ) {
+      return 
+    } else {
+      setDeviceUserInfo(deviceUserDetails);
+    }
+  }, [deviceUserDetails]);
 
   const deviceSetting = useFormik({
     // enableReinitialize : use this flag when initial values needs to be changed
     enableReinitialize: true,
 
-    initialValues: {
-      username: deviceUserInfo.username || "" || "",
-      password: deviceUserInfo.password || "" || "",
-    },
+    initialValues: deviceUserInfo,
     validationSchema: Yup.object({
       username: Yup.string().required("Please Enter Your Username"),
       password: Yup.string().required("Please Enter Your Password"),
@@ -34,17 +48,18 @@ export default function DeviceSetting(props) {
       values.id = deviceId;
       console.log(values);
       dispatch(updateDeviceSetting(values));
-      props.setDeviceSettingModal(!props.deviceSettingModal)
+      props.setDeviceSettingModal(!props.deviceSettingModal);
     },
   });
 
   return (
-    <div className="d-flex justify-content-center">
+    <div className="d-flex justify-content-start">
       <Form
         onSubmit={(e) => {
           e.preventDefault();
           deviceSetting.handleSubmit();
         }}
+        className="w-100"
       >
         <Form.Group className="mb-3" controlId="exampleForm.ControlInput1">
           <Form.Label>Username</Form.Label>

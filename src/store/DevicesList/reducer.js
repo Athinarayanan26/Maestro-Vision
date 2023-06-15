@@ -31,6 +31,9 @@ import {
   GET_DEVICE_POLLING,
   GET_DEVICE_POLLING_SUCCESS,
   GET_DEVICE_POLLING_FAIL,
+  GET_DEVICE_CREDENTIALS,
+  GET_DEVICE_CREDENTIALS_SUCCESS,
+  GET_DEVICE_CREDENTIALS_FAIL,
 } from "./actionTypes";
 
 const INIT_STATE = {
@@ -45,6 +48,7 @@ const INIT_STATE = {
   deviceProcessInterval: 0,
   deviceSettingInfo: {},
   devicePolling: {},
+  deviceCredentials: {},
 };
 
 const DevicesListData = (state = INIT_STATE, action) => {
@@ -210,6 +214,19 @@ const DevicesListData = (state = INIT_STATE, action) => {
       return {
         ...state,
         devicePolling: action.payload,
+      };
+
+    // Get Device Credentials
+    case GET_DEVICE_CREDENTIALS_SUCCESS:
+      return {
+        ...state,
+        deviceCredentials: action.payload,
+      };
+
+    case GET_DEVICE_CREDENTIALS_FAIL:
+      return {
+        ...state,
+        deviceCredentials: action.payload,
       };
 
     default:

@@ -34,7 +34,10 @@ import {
   SET_DEVICE_POLLING_FAIL,
   GET_DEVICE_POLLING,
   GET_DEVICE_POLLING_SUCCESS,
-  GET_DEVICE_POLLING_FAIL
+  GET_DEVICE_POLLING_FAIL,
+  GET_DEVICE_CREDENTIALS,
+  GET_DEVICE_CREDENTIALS_SUCCESS,
+  GET_DEVICE_CREDENTIALS_FAIL,
 } from "./actionTypes";
 
 // GET
@@ -262,6 +265,25 @@ export const getDevicePollingFail = (error) => ({
 export const getDevicePolling = (data) => {
   return {
     type: GET_DEVICE_POLLING,
+    payload: data,
+  };
+};
+
+// Get Device Credentials
+
+export const getDeviceCredentialsSuccess = (data) => ({
+  type: GET_DEVICE_CREDENTIALS_SUCCESS,
+  payload: data,
+});
+
+export const getDeviceCredentialsFail = (error) => ({
+  type: GET_DEVICE_CREDENTIALS_FAIL,
+  payload: error,
+});
+
+export const getDeviceCredentials = (data) => {
+  return {
+    type: GET_DEVICE_CREDENTIALS,
     payload: data,
   };
 };

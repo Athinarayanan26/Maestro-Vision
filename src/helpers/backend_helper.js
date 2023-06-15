@@ -595,3 +595,8 @@ export const setDevicePolling = (data) => {
 export const getDevicePolling = (data) => {
   return api.create(url.GET_DEVICE_POLLING, data);
 };
+
+//Device Credentials Get
+export const getDeviceCredentials = (data) => {
+  return api.create(url.GET_DEVICE_CREDENTIALS, data);
+};

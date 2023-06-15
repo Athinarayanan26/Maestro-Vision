@@ -14,7 +14,8 @@ import {
   SET_DEVICE_PROCESS_INTERVAL,
   UPDATE_DEVICE_SETTING,
   SET_DEVICE_POLLING,
-  GET_DEVICE_POLLING
+  GET_DEVICE_POLLING,
+  GET_DEVICE_CREDENTIALS
 } from "./actionTypes";
 import {
   getDevicesDataSuccess,
@@ -40,7 +41,9 @@ import {
   setDevicePollingFail,
   setDevicePollingSuccess,
   getDevicePollingSuccess,
-  getDevicePollingFail
+  getDevicePollingFail,
+  getDeviceCredentialsSuccess,
+  getDeviceCredentialsFail
 } from "./action";
 
 import {
@@ -55,7 +58,8 @@ import {
   setDeviceProcessInterval,
   updateDeviceSetting,
   setDevicePolling,
-  getDevicePolling
+  getDevicePolling,
+  getDeviceCredentials
 
 } from "../../helpers/backend_helper";
 
@@ -234,6 +238,22 @@ export function* watchGetDevicePolling() {
   yield takeEvery(GET_DEVICE_POLLING, getDevicePollingData);
 }
 
+// GET Device Credentials 
+
+function* getDeviceCredentialsData({ payload: data }) {
+  console.log(data);
+  try {
+    const response = yield call(getDeviceCredentials, data);
+    yield put(getDeviceCredentialsSuccess(response));
+  } catch (error) {
+    yield put(getDeviceCredentialsFail(error));
+  }
+}
+
+export function* watchGetDeviceCredentials() {
+  yield takeEvery(GET_DEVICE_CREDENTIALS, getDeviceCredentialsData);
+}
+
 function* getDevicesSaga() {
   yield all([fork(watchDevicesData)]);
   yield all([fork(watchDeleteDevicesData)]);
@@ -247,6 +267,7 @@ function* getDevicesSaga() {
   yield all([fork(watchDeviceSettingInfo)]);
   yield all([fork(watchSetDevicePolling)]);
   yield all([fork(watchGetDevicePolling)]);
+  yield all([fork(watchGetDeviceCredentials)]);
 }
 
 export default getDevicesSaga;

@@ -332,3 +332,6 @@ export const SET_DEVICE_POLLING = `http://localhost:8081/device/polling`;
 
 //Device Polling
 export const GET_DEVICE_POLLING = `http://localhost:8081/device/polling/list`;
+
+//Device Credentials
+export const GET_DEVICE_CREDENTIALS = `http://localhost:8081/device/info`;
