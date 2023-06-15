@@ -705,7 +705,7 @@ const DeviceManagentSetupFlow = (props) => {
     setPortGroup(false);
   };
 
-  const onNodeContextMenu = (event, node) => {
+  const onNodeContextMenu = async (event, node) => {
     deletingMapNodeId.current = node;
     if (node.id.startsWith("f")) {
       event.preventDefault();
@@ -718,15 +718,20 @@ const DeviceManagentSetupFlow = (props) => {
       setContextMenuOption(["Delete"]);
       setContext(true);
     } else {
-      event.preventDefault();
-      setContext(false);
-      const positionChange = {
-        x: event.clientX + 130,
-        y: event.clientY - 130,
-      };
-      setXyPosistion(positionChange);
-      setContextMenuOption(["Remove"]);
-      setContext(true);
+      const updatedEdges = await edges.filter((edge) => {
+        return [edge.source, edge.target].includes(node.id);
+      });
+      if ((updatedEdges || []).length == 0) {
+        event.preventDefault();
+        setContext(false);
+        const positionChange = {
+          x: event.clientX + 130,
+          y: event.clientY - 130,
+        };
+        setXyPosistion(positionChange);
+        setContextMenuOption(["Remove"]);
+        setContext(true);
+      }
     }
   };
 
@@ -1264,28 +1269,28 @@ const DeviceManagentSetupFlow = (props) => {
 
   const { project } = useReactFlow();
 
-  const onPaneContextMenu = 
-    (event) => {
-      onPaneClick(event);
-      event.preventDefault();
-      const targetIsPane = event.target.classList.contains("react-flow__pane");
-      if (targetIsPane) {
-        // we need to remove the wrapper bounds, in order to get the correct position
-        const { top, left } = reactFlowWrapper.current.getBoundingClientRect();
-        newFilterNode.position = project({
-          x: event.clientX - left - 75,
-          y: event.clientY - top,
-        });
-        setNodes((nds) => [...nds, newFilterNode]);
-        const updatedNodes = [...nodes, newFilterNode];
-        let formData = {
-          deviceId: deviceIpAddress,
-          nodes: updatedNodes,
-          links: edges,
-        };
-        dispatch(setInterfaceConfigData(formData));
-      }
+  const onPaneContextMenu = (event) => {
+    onPaneClick(event);
+    event.preventDefault();
+    const targetIsPane = event.target.classList.contains("react-flow__pane");
+    if (targetIsPane) {
+      // we need to remove the wrapper bounds, in order to get the correct position
+      const { top, left } = reactFlowWrapper.current.getBoundingClientRect();
+      newFilterNode.position = project({
+        x: event.clientX - left - 75,
+        y: event.clientY - top,
+      });
+      setNodes((nds) => [...nds, newFilterNode]);
+      const updatedNodes = [...nodes, newFilterNode];
+      let formData = {
+        deviceId: deviceIpAddress,
+        nodes: updatedNodes,
+        links: edges,
+      };
+      dispatch(setInterfaceConfigData(formData));
     }
+  };
+  
 
   const applyNodeChanges = (changes, nodes) => console.log(changes, nodes);
   return (
