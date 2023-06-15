@@ -54,6 +54,9 @@ public class DeviceServiceImpl implements DeviceService {
     @Autowired
     private XconnectRepository xconnectRepository;
 
+    @Autowired
+    private PollingIntervalRepository pollingIntervalRepository;
+
     private static final Logger LOGGER = LoggerFactory.getLogger(DeviceServiceImpl.class);
 
     public void syncDevices() throws IOException {
@@ -125,7 +128,7 @@ public class DeviceServiceImpl implements DeviceService {
             device.setUsername(deviceDTO.getUsername());
             device.setPassword(deviceDTO.getPassword());
             device.setOsVersion(osVersionsMap.get(device.getDeviceId()));
-            device.setStatus(osVersionsMap.get(device.getDeviceId()).equals("inActive") ? "Not Reachable" : "Reachable");
+            device.setStatus(osVersionsMap.get(device.getDeviceId()).equals("Unknown") ? "Not Reachable" : "Reachable");
             newDevices.add(device);
         });
 
@@ -178,10 +181,9 @@ public class DeviceServiceImpl implements DeviceService {
 
         if (devicesEntityOptional.isPresent()) {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
-            if (!devicesEntity.getStatus().equals("Not Reachable")) {
+            if (!devicesEntity.getStatus().equals("Not Reachable") && devicesEntity.getOsVersion().equalsIgnoreCase("goldstone")) {
                 deviceInterfaceResponseDTOList.add(new DeviceInterfaceResponseDTO(devicesEntity.getInterfaces(), deviceId));
-                deviceInterfaceResponseDTOList.sort(Comparator.comparing(DeviceInterfaceResponseDTO::getName));
-                interfacePIUResponseDTO.setInterfaceList(deviceInterfaceResponseDTOList);
+                deviceInterfaceResponseDTOList.sort(Comparator.comparing(DeviceInterfaceResponseDTO::extractNumericValue));                interfacePIUResponseDTO.setInterfaceList(deviceInterfaceResponseDTOList);
                 interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
             }
         }
@@ -457,9 +459,9 @@ public class DeviceServiceImpl implements DeviceService {
                     .max(Comparator.comparing(DeviceProcessEntity::getTimestamp))
                     .orElse(null);
             if (latestDeviceProcessRecord != null) {
-                cpuInfoMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getCpuInfo().getUsed().isBlank() ? 0.0 : Double.valueOf(latestDeviceProcessRecord.getCpuInfo().getUsed()));
-                uptimeMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getCpuInfo().getUptime());
-                memoryInfoMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getMemoryInfo().getUsed().isBlank() ? 0 : Integer.valueOf(latestDeviceProcessRecord.getMemoryInfo().getUsed()));
+                cpuInfoMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getCpuInfo().getUsed() == null ? 0.0 : Double.valueOf(latestDeviceProcessRecord.getCpuInfo().getUsed()));
+                uptimeMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getCpuInfo().getUptime() != null ? latestDeviceProcessRecord.getCpuInfo().getUptime() : "0");
+                memoryInfoMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getMemoryInfo().getUsed() == null ? 0 : Integer.valueOf(latestDeviceProcessRecord.getMemoryInfo().getUsed()));
                 for (TransponderResponseDTO transponderResponseDTO : latestDeviceProcessRecord.getTransponder()) {
                     transponderSnrMap.put(devicesEntity.getDeviceId() + " / " + transponderResponseDTO.getPiuName(), transponderResponseDTO.getCurrentSnr().isBlank() ? 0.0 : Double.valueOf(transponderResponseDTO.getCurrentSnr()));
                 }
@@ -693,10 +695,15 @@ public class DeviceServiceImpl implements DeviceService {
             deviceProcessEntityIterable = (List<DeviceProcessEntity>) deviceProcessInfoRepository.findByDeviceId(deviceIfRequestDTO.getDeviceId());
 
         for (int i = 0; i < deviceProcessEntityIterable.size(); i++) {
-            for (int j = 0; j < deviceProcessEntityIterable.get(i).getTransponder().size(); j++)
-                transponderResponseDTOList.add(new OpticalTransponderResDTO(deviceProcessEntityIterable.get(i), deviceProcessEntityIterable.get(i).getTransponder().get(j)));
-            for (int j = 0; j < deviceProcessEntityIterable.get(i).getCustomOidFieldList().size(); j++)
-                customOidFieldList.add(new CustomOidResponseDTO(deviceProcessEntityIterable.get(i), deviceProcessEntityIterable.get(i).getCustomOidFieldList().get(j)));
+            if (deviceProcessEntityIterable.get(i).getTransponder() != null) {
+                for (int j = 0; j < deviceProcessEntityIterable.get(i).getTransponder().size(); j++)
+                    transponderResponseDTOList.add(new OpticalTransponderResDTO(deviceProcessEntityIterable.get(i), deviceProcessEntityIterable.get(i).getTransponder().get(j)));
+            }
+
+            if (deviceProcessEntityIterable.get(i).getTransponder() != null) {
+                for (int j = 0; j < deviceProcessEntityIterable.get(i).getCustomOidFieldList().size(); j++)
+                    customOidFieldList.add(new CustomOidResponseDTO(deviceProcessEntityIterable.get(i), deviceProcessEntityIterable.get(i).getCustomOidFieldList().get(j)));
+            }
         }
 
         return ResponseEntity.ok(new OpticalMonitoringResponseDTO(piuResponseDTOList, transponderResponseDTOList, customOidFieldList));
@@ -815,12 +822,41 @@ public class DeviceServiceImpl implements DeviceService {
         if (devicesEntityOptional.isPresent()) {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
             List<CustomOidResponseDTO> customOidResponseDTOList = devicesEntity.getCustomOidFieldList() != null ? devicesEntity.getCustomOidFieldList() : new ArrayList<>();
-            customOidResponseDTOList.forEach(customOidResponseDTO -> {
-                if (deviceInterfaceDTO.getOid().equals(customOidResponseDTO.getOid()))
-                    customOidResponseDTOList.remove(customOidResponseDTO);
-            });
+            customOidResponseDTOList.removeIf(e -> deviceInterfaceDTO.getOid().equals(e.getOid()));
+            devicesEntity.setCustomOidFieldList(customOidResponseDTOList);
             deviceRepository.save(devicesEntity);
             return ResponseEntity.ok(new BaseResponseDTO("Given custom OID's is updated successfully", 200));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+    }
+
+
+    @Override
+    public ResponseEntity<Object> updateDevicePolling(DevicePollingRequestDTO devicePollingRequestDTO) {
+        PollingIntervalEntity pollingIntervalEntity = new PollingIntervalEntity();
+        Optional<PollingIntervalEntity> pollingIntervalEntityOpt = pollingIntervalRepository.findById(devicePollingRequestDTO.getDevicePollingId());
+        if (pollingIntervalEntityOpt.isPresent()) {
+            pollingIntervalEntity = pollingIntervalEntityOpt.get();
+        }
+        if (devicePollingRequestDTO.getDevicePollingInterval() != null)
+            pollingIntervalEntity.setDevicePollingInterval(devicePollingRequestDTO.getDevicePollingInterval());
+        if (devicePollingRequestDTO.getDevicePollingProcessInterval() != null)
+            pollingIntervalEntity.setDeviceProcessPollingInterval(devicePollingRequestDTO.getDevicePollingProcessInterval());
+        pollingIntervalRepository.save(pollingIntervalEntity);
+        return ResponseEntity.ok(new BaseResponseDTO("Given polling details is updated successfully", 200));
+    }
+
+    @Override
+    public ResponseEntity<Object> getDevicePolling() {
+        List<PollingIntervalEntity> pollingIntervalEntityList = (List<PollingIntervalEntity>) pollingIntervalRepository.findAll();
+        return ResponseEntity.ok(pollingIntervalEntityList);
+    }
+
+    @Override
+    public ResponseEntity<Object> getDeviceCredentials(InterfaceListRequestDTO requestDTO) {
+        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(requestDTO.getDeviceId());
+        if (devicesEntityOptional.isPresent()) {
+            return ResponseEntity.ok(new DeviceInfoResponseDTO(devicesEntityOptional.get()));
         }
         return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
     }

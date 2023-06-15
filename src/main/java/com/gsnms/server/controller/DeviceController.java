@@ -128,4 +128,19 @@ public class DeviceController {
         return deviceService.deleteOidList(deviceInterfaceDTO);
     }
 
+    @PostMapping("/polling")
+    public ResponseEntity<Object> updateDevicePolling(@RequestBody DevicePollingRequestDTO devicePollingRequestDTO) {
+        return deviceService.updateDevicePolling(devicePollingRequestDTO);
+    }
+
+    @PostMapping("/polling/list")
+    public ResponseEntity<Object> getDevicePolling() {
+        return deviceService.getDevicePolling();
+    }
+
+    @PostMapping("/info")
+    public ResponseEntity<Object> getDeviceCredentials(@RequestBody InterfaceListRequestDTO requestDTO) {
+        return deviceService.getDeviceCredentials(requestDTO);
+    }
+
 }

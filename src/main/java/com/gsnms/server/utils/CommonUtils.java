@@ -139,14 +139,14 @@ public class CommonUtils {
 //                    else if (value.contains("OcNOS"))
 //                        return "ocnos";
 //                    else
-                       if (value.contains("Goldstone") || value.contains("OpenNetworkLinux") || value.contains("casini"))
+                       if (value.contains("Goldstone") || value.contains("OpenNetworkLinux") || value.contains("cassini"))
                         return "goldstone";
                 } else {
                     LOGGER.error("Error: Request Failed");
                     LOGGER.error("Error Status = " + errorStatus);
                     LOGGER.error("Error Index = " + errorIndex);
                     LOGGER.error("Error Status Text = " + errorStatusText);
-                    return "inActive";
+                    return "Unknown";
                 }
             } else {
                 LOGGER.error("Error: Response PDU is null");
@@ -154,7 +154,7 @@ public class CommonUtils {
         } else {
             LOGGER.error("Error: Agent Timeout... ");
         }
-        return "inActive";
+        return "Unknown";
     }
 
     private static CommunityTarget getCommunityTarget(String address) {

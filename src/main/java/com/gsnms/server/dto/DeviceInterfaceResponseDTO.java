@@ -21,6 +21,11 @@ public class DeviceInterfaceResponseDTO {
 
     private String deviceId;
 
+    public static int extractNumericValue(DeviceInterfaceResponseDTO deviceInterfaceResponseDTO) {
+        String numericPart = deviceInterfaceResponseDTO.getName().replaceAll("_", "").replaceAll("[^0-9]", "");
+        return Integer.parseInt(numericPart);
+    }
+
     public DeviceInterfaceResponseDTO(List<InterfaceDTO> interfaces, String deviceId) {
         interfaces.forEach(interfaceDTO -> {
             this.name = interfaceDTO.getName();

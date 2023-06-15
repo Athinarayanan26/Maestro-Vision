@@ -21,6 +21,7 @@ public class CustomOidResponseDTO {
     private Instant timestamp;
 
     public CustomOidResponseDTO(DeviceProcessEntity deviceProcessEntity, CustomOidResponseDTO customOidResponseDTO) {
+        this.oid = customOidResponseDTO.getOid();
         this.name = customOidResponseDTO.getName();
         this.value = customOidResponseDTO.getValue();
         this.timestamp = deviceProcessEntity.getTimestamp();

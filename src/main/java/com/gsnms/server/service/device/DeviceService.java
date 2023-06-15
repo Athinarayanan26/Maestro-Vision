@@ -51,4 +51,11 @@ public interface DeviceService {
     ResponseEntity<Object> getOidList(DeviceInterfacesDTO deviceInterfaceDTO);
 
     ResponseEntity<Object> deleteOidList(DeviceInterfacesDTO deviceInterfaceDTO);
+
+
+    ResponseEntity<Object> updateDevicePolling(DevicePollingRequestDTO devicePollingRequestDTO);
+
+    ResponseEntity<Object> getDevicePolling();
+
+    ResponseEntity<Object> getDeviceCredentials(InterfaceListRequestDTO requestDTO);
 }
