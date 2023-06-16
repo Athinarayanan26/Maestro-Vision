@@ -273,6 +273,7 @@ export const GET_EDGES_DATA = "http://localhost:8081/device/links";
 // Devices List
 export const GET_DEVICES_DATA = "http://localhost:8081/device";
 export const DELETE_DEVICES_DATA = "http://localhost:8081/device";
+export const UPDATE_DEVICE_SETTING = "http://localhost:8081/device";
 export const GET_DEVICE_INFO_FILTER =
   "http://localhost:8081/device/process/info";
 export const GET_SYSTEM_INFO_FILTER =
@@ -319,3 +320,18 @@ export const SET_DEVICE_HISTORICAL_INFO = `${ENVIRONMENT_URL}/device/custom/grap
 
 //Get Custum Graph List
 export const GET_DEVICE_CUSTOM_GRAPH_LIST = `${ENVIRONMENT_URL}/device/custom/graph/list`;
+
+//Device Polling Interval
+export const SET_DEVICE_POLLING_INTERVAL = `http://localhost:8082/scheduler/device/start?expression=`;
+
+//Device Process Interval
+export const SET_DEVICE_PROCESS_INTERVAL = `http://localhost:8082/scheduler/process/start?expression=`;
+
+//Device Polling
+export const SET_DEVICE_POLLING = `http://localhost:8081/device/polling`;
+
+//Device Polling
+export const GET_DEVICE_POLLING = `http://localhost:8081/device/polling/list`;
+
+//Device Credentials
+export const GET_DEVICE_CREDENTIALS = `http://localhost:8081/device/info`;

@@ -19,7 +19,25 @@ import {
   SET_DEVICE_HISTORICAL_INFO,
   GET_DEVICE_CUSTUM_GRAPH_LIST,
   GET_DEVICE_CUSTUM_GRAPH_LIST_FAIL,
-  GET_DEVICE_CUSTUM_GRAPH_LIST_SUCCESS
+  GET_DEVICE_CUSTUM_GRAPH_LIST_SUCCESS,
+  SET_DEVICE_POLLING_INTERVAL_SUCCESS,
+  SET_DEVICE_POLLING_INTERVAL_FAIL,
+  SET_DEVICE_POLLING_INTERVAL,
+  SET_DEVICE_PROCESS_INTERVAL_SUCCESS,
+  SET_DEVICE_PROCESS_INTERVAL_FAIL,
+  SET_DEVICE_PROCESS_INTERVAL,
+  UPDATE_DEVICE_SETTING,
+  UPDATE_DEVICE_SETTING_SUCCESS,
+  UPDATE_DEVICE_SETTING_FAIL,
+  SET_DEVICE_POLLING,
+  SET_DEVICE_POLLING_SUCCESS,
+  SET_DEVICE_POLLING_FAIL,
+  GET_DEVICE_POLLING,
+  GET_DEVICE_POLLING_SUCCESS,
+  GET_DEVICE_POLLING_FAIL,
+  GET_DEVICE_CREDENTIALS,
+  GET_DEVICE_CREDENTIALS_SUCCESS,
+  GET_DEVICE_CREDENTIALS_FAIL,
 } from "./actionTypes";
 
 // GET
@@ -58,6 +76,26 @@ export const deleteDevicesData = (deviceIds) => {
   return {
     type: DELETE_DEVICES_DATA,
     payload: deviceIds,
+  };
+};
+
+// UPDATE DEVICE SETTING
+// PUT
+export const updateDeviceSettingSuccess = (deviceSettingInfo) => ({
+  type: UPDATE_DEVICE_SETTING_SUCCESS,
+  payload: deviceSettingInfo,
+});
+
+export const updateDeviceSettingFail = (error) => ({
+  type: UPDATE_DEVICE_SETTING_FAIL,
+  payload: error,
+});
+
+export const updateDeviceSetting = (deviceSettingInfo) => {
+  console.log(deviceSettingInfo);
+  return {
+    type: UPDATE_DEVICE_SETTING,
+    payload: deviceSettingInfo,
   };
 };
 
@@ -151,6 +189,101 @@ export const getDeviceCustumGraphListFail = (error) => ({
 export const getDeviceCustumGraphList = (deviceId) => {
   return {
     type: GET_DEVICE_CUSTUM_GRAPH_LIST,
-    payload:deviceId
+    payload: deviceId,
+  };
+};
+
+// Set Device Polling Interval
+
+export const setDevicePollingIntervalSuccess = (data) => ({
+  type: SET_DEVICE_POLLING_INTERVAL_SUCCESS,
+  payload: data,
+});
+
+export const setDevicePollingIntervalFail = (error) => ({
+  type: SET_DEVICE_POLLING_INTERVAL_FAIL,
+  payload: error,
+});
+
+export const setDevicePollingInterval = (data) => {
+  return {
+    type: SET_DEVICE_POLLING_INTERVAL,
+    payload: data,
+  };
+};
+
+// Set Device Process Interval
+
+export const setDeviceProcessIntervalSuccess = (data) => ({
+  type: SET_DEVICE_PROCESS_INTERVAL_SUCCESS,
+  payload: data,
+});
+
+export const setDeviceProcessIntervalFail = (error) => ({
+  type: SET_DEVICE_PROCESS_INTERVAL_FAIL,
+  payload: error,
+});
+
+export const setDeviceProcessInterval = (data) => {
+  return {
+    type: SET_DEVICE_PROCESS_INTERVAL,
+    payload: data,
+  };
+};
+
+// Set Device Polling
+
+export const setDevicePollingSuccess = (data) => ({
+  type: SET_DEVICE_POLLING_SUCCESS,
+  payload: data,
+});
+
+export const setDevicePollingFail = (error) => ({
+  type: SET_DEVICE_POLLING_FAIL,
+  payload: error,
+});
+
+export const setDevicePolling = (data) => {
+  return {
+    type: SET_DEVICE_POLLING,
+    payload: data,
+  };
+};
+
+// Get Device Polling
+
+export const getDevicePollingSuccess = (data) => ({
+  type: GET_DEVICE_POLLING_SUCCESS,
+  payload: data,
+});
+
+export const getDevicePollingFail = (error) => ({
+  type: GET_DEVICE_POLLING_FAIL,
+  payload: error,
+});
+
+export const getDevicePolling = (data) => {
+  return {
+    type: GET_DEVICE_POLLING,
+    payload: data,
+  };
+};
+
+// Get Device Credentials
+
+export const getDeviceCredentialsSuccess = (data) => ({
+  type: GET_DEVICE_CREDENTIALS_SUCCESS,
+  payload: data,
+});
+
+export const getDeviceCredentialsFail = (error) => ({
+  type: GET_DEVICE_CREDENTIALS_FAIL,
+  payload: error,
+});
+
+export const getDeviceCredentials = (data) => {
+  return {
+    type: GET_DEVICE_CREDENTIALS,
+    payload: data,
   };
 };

@@ -10,6 +10,10 @@ import {
   NavLink,
   TabContent,
   TabPane,
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
   UncontrolledTooltip,
 } from "reactstrap";
 import { Link, useNavigate } from "react-router-dom";
@@ -26,11 +30,13 @@ import Interface from "../Routing/Interface";
 import OpticalMonitoring from "./opticalMonitoring";
 import TrafficStats from "./TrafficStats";
 import { useParams } from "react-router-dom";
+import DeviceSetting from "./DeviceSetting";
 
 const DeviceComponents = (props) => {
   const deviceId = useParams().id;
   const history = useNavigate();
   const [arrowNavTab, setarrowNavTab] = useState("1");
+  const [deviceSettingModal, setDeviceSettingModal] = useState(false);
   const arrowNavToggle = (tab) => {
     if (arrowNavTab !== tab) {
       console.log(
@@ -41,20 +47,45 @@ const DeviceComponents = (props) => {
     }
   };
 
+  const handleDeviceSettingModal = () => {
+    console.log("Inside Device Setting Modal");
+    setDeviceSettingModal(true);
+  };
 
   return (
     <>
       <Container fluid>
-        <Row>
-          <Col lg={3}>
-            <Col lg={8} className="fs-3 d-flex align-items-center gap-2">
-
-              <span   > <b>Device ID :</b>   {deviceId}</span>
-              <span className="text-primary" onClick={() => history("/inventory")} id="backButton"> <i class="ri-arrow-left-circle-line fs-1" ></i></span>
-              <UncontrolledTooltip placement="bottom" target="backButton">
-                Back to Devices{" "}
+        <Row className="d-flex justify-content-between">
+          <Col className="fs-3 d-flex align-items-center gap-2">
+            <span>
+              {" "}
+              <b>Device ID :</b> {deviceId}
+            </span>
+            <span
+              className="text-primary"
+              onClick={() => history("/inventory")}
+              id="backButton"
+            >
+              {" "}
+              <i class="ri-arrow-left-circle-line fs-1"></i>
+            </span>
+            <UncontrolledTooltip placement="bottom" target="backButton">
+              Back to Devices{" "}
+            </UncontrolledTooltip>
+          </Col>
+          <Col className="d-flex justify-content-end">
+            <div
+              className="col-auto"
+              onClick={() => handleDeviceSettingModal()}
+            >
+              <i
+                class="ri-settings-3-line fs-3 bg-warning rounded p-2"
+                id="deviceSetting"
+              ></i>
+              <UncontrolledTooltip placement="bottom" target="deviceSetting">
+                Device Setting
               </UncontrolledTooltip>
-            </Col>
+            </div>
           </Col>
           <hr />
         </Row>
@@ -159,6 +190,19 @@ const DeviceComponents = (props) => {
                       PacketBroker
                     </NavLink>
                   </NavItem>
+                  {/* <NavItem>
+                    <NavLink
+                      style={{ cursor: "pointer" }}
+                      className={classnames({
+                        active: arrowNavTab === "8",
+                      })}
+                      onClick={() => {
+                        arrowNavToggle("8");
+                      }}
+                    >
+                      Settings
+                    </NavLink>
+                  </NavItem> */}
                 </Nav>
 
                 <TabContent activeTab={arrowNavTab} className="text-muted">
@@ -203,12 +247,27 @@ const DeviceComponents = (props) => {
                       ""
                     )}
                   </TabPane>
+                  {/* <TabPane tabId="8" id="arrow-contact">
+                    {arrowNavTab == 8 ? <DeviceSetting /> : ""}
+                  </TabPane> */}
                 </TabContent>
               </CardBody>
             </Card>
           </Col>
         </Row>
       </Container>
+      <Modal
+        isOpen={deviceSettingModal}
+        toggle={() => setDeviceSettingModal(!deviceSettingModal)}
+      >
+        <ModalHeader toggle={() => setDeviceSettingModal(!deviceSettingModal)}>
+          <label>Device Setting</label>
+        </ModalHeader>
+        <ModalBody>
+          <DeviceSetting deviceSettingModal={deviceSettingModal} setDeviceSettingModal={setDeviceSettingModal}/>
+        </ModalBody>
+        <ModalFooter></ModalFooter>
+      </Modal>
     </>
   );
 };
