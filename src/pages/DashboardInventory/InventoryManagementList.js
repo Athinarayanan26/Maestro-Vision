@@ -905,22 +905,27 @@ const InventoryManagementList = (props) => {
                                   placement="bottom"
                                   target="viewdeviceinfo343"
                                 >
-                                  Manage Device {item?.deviceId}
+                                  Manage Device
                                 </UncontrolledTooltip>
                               </div>
                               <div className="console" id="console897">
-                                <button
-                                  className="btn btn-sm btn-warning open-item-btn"
-                                  // onClick={openConsoleTab}
+                                <Link
+                                  to={consoleurl + item?.deviceId}
+                                  target="_blank"
                                 >
-                                  <VscDebugConsole
-                                    style={{
-                                      color: "white",
-                                      width: 20,
-                                      height: 20,
-                                    }}
-                                  />
-                                </button>
+                                  <button
+                                    className="btn btn-sm btn-warning open-item-btn"
+                                    // onClick={openConsoleTab}
+                                  >
+                                    <VscDebugConsole
+                                      style={{
+                                        color: "white",
+                                        width: 20,
+                                        height: 20,
+                                      }}
+                                    />
+                                  </button>
+                                </Link>
                                 <UncontrolledTooltip
                                   placement="bottom"
                                   target="console897"
