@@ -7,17 +7,17 @@ import {
   Row,
   UncontrolledTooltip
 } from "reactstrap";
-import moment from "moment";
+
+
+import moment from 'moment-timezone';
 import Select from 'react-select';
 import DynamicGraph from "./dynamicgraph";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import Tooltip from 'react-bootstrap/Tooltip';
 import FilterJSON from "../../common/FilterJSON";
 import { useDispatch, useSelector } from "react-redux";
 import { getDashboardData } from "../../store/actions";
 import OpticalMonitoringPiu from "./opticalManagementPiu";
-import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 import { MarketplaceChart } from "../Charts/MarketLineCharts";
 import { getOpticalMonitorData } from "../../store/OpticalManagement/action";
 import { setDeviceHistoricalInfo, getDeviceCustumGraphList, getOidList, deleteOidListData } from "../../store/DevicesList/action";
@@ -33,7 +33,7 @@ function OpticalMonitoring() {
   console.log("selectedFields", selectedFields)
   const OidList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldList);
   const transponderList = useSelector((state) => state?.OpticalMonitor_reducer?.opticalMonitorData?.transponderList);
-  const [chartDataValues, setChartDataValues] = useState([]);
+ 
 
 
   useEffect(() => {
@@ -63,10 +63,16 @@ function OpticalMonitoring() {
 
   const formattedLabels = [];
 
-  transponderList?.map((transponder) =>
+  transponderList?.map((transponder) => {
+    console.log("transponderTYTYT",transponder.timestamp)
+    const formattedTime = moment(transponder.timestamp *1000)
+      .tz('Asia/Kolkata') // Convert to IST timezone
+      .format('HH:mm:ss');
 
-    formattedLabels.push(moment(transponder.timestamp).format("HH:mm:ss"))
-  );
+    formattedLabels.push(formattedTime);
+  });
+  console.log("formattedLabelswewwwe",formattedLabels)
+  
 
 
   const groupedData = [];
@@ -93,7 +99,6 @@ function OpticalMonitoring() {
   const transponderPowerLiveStream = FilterJSON(power);
   const transponderTemperatureLiveStream = FilterJSON(Temperature);
   const transponderOutputPowerLiveStream = FilterJSON(OutputPower);
-  console.log("transponderOutputPowerLiveStreamtransponderOutputPowerLiveStream", transponderOutputPowerLiveStream)
 
   const data = {
     power: {
@@ -217,20 +222,19 @@ function OpticalMonitoring() {
       "value": "0.2",
       "timestamp": 1686757115.4302764
     },
-    {
-      "name": "sk",
-      "oid": ".1.2.3.4.5",
-      "value": "0.10",
-      "timestamp": 1686757115.4302764
-    },
-    {
-      "name": "MUThu",
-      "oid": ".1.2.3.4.5",
-      "value": "0.10",
-      "timestamp": 1686757115.4302764
-    }
-
+    
+ 
   ];
+
+  const CusomformattedLabels = [];
+
+  customOidFieldList?.map((transponder) => {
+    const formattedTime = moment(transponder.timestamp *1000)
+      .tz('Asia/Kolkata') // Convert to IST timezone
+      .format('HH:mm:ss');
+
+      CusomformattedLabels.push(formattedTime);
+  });
 
   function transformObject(customOidFieldList) {
     const result = {};
@@ -263,7 +267,6 @@ function OpticalMonitoring() {
     });
   });
 
-  console.log("ffffff", transponderCustomLiveStream);
 
   let chartData = [];
 
@@ -278,19 +281,11 @@ function OpticalMonitoring() {
   });
 
   // Output the separated chartData
-  console.log("console3282489832498249824", chartData);
 
   const formattedChartData = Object.entries(chartData).map(([name, data]) => ({
     name,
     data
   }));
-  console.log("formattedChartDataIIIIIII", formattedChartData)
-
-  const nestedChartData = formattedChartData.map((item) => ({
-    data: [item]
-  }));
-  console.log("formattedChartDat$$$$$$$$$$", nestedChartData)
-
 
   return (
     <Container fluid>
@@ -405,7 +400,6 @@ function OpticalMonitoring() {
               <Card className="mt-4">
                 <CardHeader style={{ color: "#0ab39c" }}>{data[field].label}</CardHeader>
                 <CardBody>
-                  {console.log("OidList", data[field].data)}
                   <MarketplaceChart
                     data={data[field].data}
                     label={formattedLabels}
@@ -413,7 +407,6 @@ function OpticalMonitoring() {
                     dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
                   />
                 </CardBody>
-
               </Card>
             </div>
           ))}
@@ -426,7 +419,6 @@ function OpticalMonitoring() {
               <div className="d-flex justify-content-between">
                 <span className="card-title mb-0 ">
                   <strong>Transponder SNR </strong>
-
                   <i class="ri-information-line"></i>
                 </span>
               </div>{" "}
@@ -438,21 +430,14 @@ function OpticalMonitoring() {
                 title="SNR Value"
                 dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
               />
-
-
             </CardBody>
           </Card>
         </Col>
         <Col lg={4}>
-
         </Col>
-
-
       </Row>
       <Row>
-
         <Col lg={6}>
-
           <Card>
             <CardHeader>
               <div className="d-flex justify-content-between">
@@ -468,7 +453,6 @@ function OpticalMonitoring() {
             </CardHeader>
             <CardBody className="card-list" style={{ height: '250px', overflowY: 'scroll', msScrollbarHighlightColor: 'red' }}>
               <div className="col-12">
-
                 {OidList && OidList?.map((item, index) => (
                   <div key={index} className="row">
                     <div className="col-8">
@@ -493,17 +477,15 @@ function OpticalMonitoring() {
             </CardBody>
           </Card>
         </Col>
-
         <div className="row">
           {formattedChartData?.map((item, index) => (
             <div className="col-4" key={index}>
               <Card className="mt-4">
                 <CardHeader style={{ color: "#0ab39c" }}>{item?.name}</CardHeader>
                 <CardBody>
-                  {console.log("WWWWWWWWWWWWWWWWWW", item)}
                   <MarketplaceChart
                     data={[item]}
-                    label={formattedLabels}
+                    label={CusomformattedLabels}
                     title={item?.name}
                     dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
                   />
@@ -512,8 +494,6 @@ function OpticalMonitoring() {
             </div>
           ))}
         </div>
-
-
       </Row>
     </Container >
   );
