@@ -22,6 +22,7 @@ import {
 import { AiTwotoneStar } from "react-icons/ai";
 import { VscDebugConsole } from "react-icons/vsc";
 import { RiDeleteBin5Fill } from "react-icons/ri";
+import { IoSave } from "react-icons/io";
 import * as Yup from "yup";
 import { useFormik } from "formik";
 import BreadCrumb from "../../Components/Common/BreadCrumb";
@@ -496,7 +497,9 @@ const InventoryManagementList = (props) => {
   };
 
   const updateProcessInterval = (e) => {
-    dispatch(setDeviceProcessInterval(pollingData?.deviceProcessPollingInterval));
+    dispatch(
+      setDeviceProcessInterval(pollingData?.deviceProcessPollingInterval)
+    );
     let procesResData = {
       devicePollingId: pollingData?.id,
       devicePollingInterval: pollingData?.devicePollingInterval,
@@ -1195,7 +1198,10 @@ const InventoryManagementList = (props) => {
               <Form.Label htmlFor="pollingInterval" className="fs-5 mb-1">
                 Fast Poll
               </Form.Label>
-              <InputGroup className="mb-1">
+              <Form.Text className="text-muted fs-6">
+                Traffic and topology information
+              </Form.Text>
+              <InputGroup className="mb-4">
                 <Form.Control
                   id="pollingInterval"
                   placeholder=""
@@ -1212,21 +1218,20 @@ const InventoryManagementList = (props) => {
                 <button
                   type="button"
                   id="updatePollingInterval"
-                  class="btn btn-secondary"
+                  class="btn btn-secondary bg-light"
                   onClick={() => updatePollingInterval()}
                 >
-                  <i class="ri-arrow-right-line"></i>
+                  <span>
+                    <i class="ri-save-2-line fs-4 text-dark"></i>
+                  </span>
                 </button>
                 <UncontrolledTooltip
-                  placement="right"
+                  placement="bottom"
                   target="updatePollingInterval"
                 >
-                  Traffic and topology information
+                  Save
                 </UncontrolledTooltip>
               </InputGroup>
-              <Form.Text className="text-muted mb-4 fs-6 mt-1">
-                Traffic and topology information
-              </Form.Text>
             </>
             {/* )}{" "} */}
             {/* {processInterval ? (
@@ -1246,6 +1251,9 @@ const InventoryManagementList = (props) => {
               <Form.Label htmlFor="processInterval" className="fs-5 mb-1">
                 System Poll Interval
               </Form.Label>
+              <Form.Text className="text-muted fs-6">
+                Polling Interval for CPU, Memory, Transponder Info
+              </Form.Text>
               <InputGroup className="mb-1">
                 <Form.Control
                   id="processInterval"
@@ -1262,15 +1270,21 @@ const InventoryManagementList = (props) => {
                 />
                 <Button
                   variant="outline-secondary"
-                  id="button-addon2"
+                  id="updateProcessInterval"
+                  className="bg-light"
                   onClick={() => updateProcessInterval()}
                 >
-                  <i class="ri-arrow-right-line"></i>
+                  <span>
+                    <i class="ri-save-2-line fs-4 text-dark"></i>
+                  </span>
                 </Button>
+                <UncontrolledTooltip
+                  placement="bottom"
+                  target="updateProcessInterval"
+                >
+                  Save
+                </UncontrolledTooltip>
               </InputGroup>
-              <Form.Text className="text-muted fs-6 mt-1">
-                Polling Interval for CPU, Memory, Transponder Info
-              </Form.Text>
             </>
             {/* )} */}
           </div>
