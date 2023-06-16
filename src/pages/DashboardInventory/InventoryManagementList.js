@@ -22,7 +22,6 @@ import {
 import { AiTwotoneStar } from "react-icons/ai";
 import { VscDebugConsole } from "react-icons/vsc";
 import { RiDeleteBin5Fill } from "react-icons/ri";
-import { RiDeleteBin5Fill } from "react-icons/ri";
 import { IoSave } from "react-icons/io";
 import * as Yup from "yup";
 import { useFormik } from "formik";
