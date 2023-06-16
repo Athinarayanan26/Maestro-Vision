@@ -6,8 +6,8 @@ import { CgArrowLongRightL } from "react-icons/cg";
 import "../PacketProker/App.css";
 import newtworkTap from "../../../assets/images/nw-taps.png";
 
-const leftHandleStyle = { left: -5, top: 40, backgroundColor: '#b911e3' };
-const rightHandleStyle = { right: -5, top: 40, backgroundColor: '#b911e3'  };
+const leftHandleStyle = { left: -5, top: 60, backgroundColor: "#0ab39c" };
+const rightHandleStyle = { right: -5, top: 60, backgroundColor: "#0ab39c" };
 
 function CustomFilterNode({ data, isConnectable }) {
   const onChange = useCallback((evt) => {
@@ -28,22 +28,29 @@ function CustomFilterNode({ data, isConnectable }) {
         style={rightHandleStyle}
         isConnectable={isConnectable}
       />
-      <div className="container border border-dark w-100 rounded-3 custom-node-background d-flex justify-content-between p-2">
-        <div className="row">
-          <div className="col d-flex flex-column justify-content-around">
-            <FaFlag />
-            <FaServer />
-          </div>
-          {/* <div className="col d-flex align-items-center">
-            <span htmlFor="text">{data.label}</span>
-          </div> */}
-          <div className="col d-flex align-items-center flex-column justify-content-between">
-            <BsCheckCircle />
-            <img src={newtworkTap} width={90} height={50} />
-          </div>
-          <div className="col d-flex flex-column align-items-center">
-            <CgArrowLongRightL />
-            {data.size}
+      <div className="border border-1 rounded-3 custom-node-background d-flex justify-content-between p-2">
+        <div className="row" style={{ width: "10vw", height: "100px" }}>
+          <div className="col d-flex flex-column justify-content-between align-items-center">
+            {data?.mapName?.length > 0 ? (
+              <>
+                <span className="text-dark">
+                  {data?.mapName.length > 15
+                    ? data?.mapName.slice(0, 15) + "..."
+                    : data?.mapName}
+                </span>
+                <img src={newtworkTap} style={{ width: "5vw", marginTop: "-0.30rem" }}
+                  height={70} />
+              </>
+            ) : (
+              <>
+                <span className="pb-1 text-info">Packet Broker</span>
+                <img
+                  src={newtworkTap}
+                  style={{ width: "5vw", marginTop: "-0.30rem" }}
+                  height={70}
+                />
+              </>
+            )}
           </div>
         </div>
       </div>

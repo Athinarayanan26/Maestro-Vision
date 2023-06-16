@@ -13,7 +13,6 @@ const PacketBroker = (props) => {
 
   return (
     <React.Fragment>
-      <div className="page-content">
         <Container fluid>
           <Row>
             <Col>
@@ -27,7 +26,6 @@ const PacketBroker = (props) => {
             </Col>
           </Row>
         </Container>
-      </div>
     </React.Fragment>
   );
 };
