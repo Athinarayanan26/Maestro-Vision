@@ -14,7 +14,7 @@ import {
   GET_DEVICE_STATS_INFO,
   SET_DEVICE_HISTORICAL_INFO_SUCCESS,
   SET_DEVICE_HISTORICAL_INFO_FAIL,
-  SET_DEVICE_HISTORICAL_INFO, 
+  SET_DEVICE_HISTORICAL_INFO,
   GET_DEVICE_CUSTUM_GRAPH_LIST_SUCCESS,
   GET_DEVICE_CUSTUM_GRAPH_LIST_FAIL,
   GET_DEVICE_CUSTUM_GRAPH_LIST,
@@ -26,8 +26,23 @@ import {
   GET_OID_LIST,
   DELETE_OID_LIST_SUCCESS,
   DELETE_OID_LIST_FAIL,
-  DELETE_OID_LIST
-
+  DELETE_OID_LIST,
+  SET_DEVICE_POLLING_INTERVAL_FAIL,
+  SET_DEVICE_POLLING_INTERVAL_SUCCESS,
+  SET_DEVICE_PROCESS_INTERVAL_FAIL,
+  SET_DEVICE_PROCESS_INTERVAL_SUCCESS,
+  UPDATE_DEVICE_SETTING_SUCCESS,
+  UPDATE_DEVICE_SETTING_FAIL,
+  UPDATE_DEVICE_SETTING,
+  SET_DEVICE_POLLING,
+  SET_DEVICE_POLLING_FAIL,
+  SET_DEVICE_POLLING_SUCCESS,
+  GET_DEVICE_POLLING,
+  GET_DEVICE_POLLING_SUCCESS,
+  GET_DEVICE_POLLING_FAIL,
+  GET_DEVICE_CREDENTIALS,
+  GET_DEVICE_CREDENTIALS_SUCCESS,
+  GET_DEVICE_CREDENTIALS_FAIL,
 } from "./actionTypes";
 
 const INIT_STATE = {
@@ -40,7 +55,13 @@ const INIT_STATE = {
   DeviceCustumList:[],
   createCustumField:[],
   OidList:[],
-  deleteOidList:[]
+  deleteOidList:[],
+  DeviceCustumList: [],
+  devicePollingInterval: 0,
+  deviceProcessInterval: 0,
+  deviceSettingInfo: {},
+  devicePolling: {},
+  deviceCredentials: {},
 };
 
 const DevicesListData = (state = INIT_STATE, action) => {
@@ -70,6 +91,25 @@ const DevicesListData = (state = INIT_STATE, action) => {
       return {
         ...state,
         deleteDevicesData: action.payload,
+      };
+
+    // DELETE devices data
+    case UPDATE_DEVICE_SETTING_SUCCESS:
+      return {
+        ...state,
+        deviceSettingInfo: action.payload,
+      };
+
+    case UPDATE_DEVICE_SETTING_FAIL:
+      return {
+        ...state,
+        deviceSettingInfo: action.payload,
+      };
+
+    case UPDATE_DEVICE_SETTING:
+      return {
+        ...state,
+        deviceSettingInfo: action.payload,
       };
 
     // get device process data
@@ -111,7 +151,7 @@ const DevicesListData = (state = INIT_STATE, action) => {
         devicestatsdata: action.payload,
       };
 
-    // Set device Historical Info 
+    // Set device Historical Info
     case SET_DEVICE_HISTORICAL_INFO_SUCCESS:
       return {
         ...state,
@@ -124,7 +164,7 @@ const DevicesListData = (state = INIT_STATE, action) => {
         setDeviceHistoricalInfo: action.payload,
       };
 
-       // get device stats data
+    // get device stats data
     case GET_DEVICE_CUSTUM_GRAPH_LIST_SUCCESS:
       return {
         ...state,
@@ -181,7 +221,70 @@ const DevicesListData = (state = INIT_STATE, action) => {
     
 
 
+    // Set Device Polling Interval
+    case SET_DEVICE_POLLING_INTERVAL_SUCCESS:
+      return {
+        ...state,
+        devicePollingInterval: action.payload,
+      };
 
+    case SET_DEVICE_POLLING_INTERVAL_FAIL:
+      return {
+        ...state,
+        devicePollingInterval: action.payload,
+      };
+
+    // Set Device Process Interval
+    case SET_DEVICE_PROCESS_INTERVAL_SUCCESS:
+      return {
+        ...state,
+        deviceProcessInterval: action.payload,
+      };
+
+    case SET_DEVICE_PROCESS_INTERVAL_FAIL:
+      return {
+        ...state,
+        deviceProcessInterval: action.payload,
+      };
+
+    // Set Device Polling
+    case SET_DEVICE_POLLING_SUCCESS:
+      return {
+        ...state,
+        devicePolling: action.payload,
+      };
+
+    case SET_DEVICE_POLLING_FAIL:
+      return {
+        ...state,
+        devicePolling: action.payload,
+      };
+
+    // Get Device Polling
+    case GET_DEVICE_POLLING_SUCCESS:
+      return {
+        ...state,
+        devicePolling: action.payload,
+      };
+
+    case GET_DEVICE_POLLING_FAIL:
+      return {
+        ...state,
+        devicePolling: action.payload,
+      };
+
+    // Get Device Credentials
+    case GET_DEVICE_CREDENTIALS_SUCCESS:
+      return {
+        ...state,
+        deviceCredentials: action.payload,
+      };
+
+    case GET_DEVICE_CREDENTIALS_FAIL:
+      return {
+        ...state,
+        deviceCredentials: action.payload,
+      };
 
     default:
       return state;

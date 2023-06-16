@@ -20,8 +20,9 @@ import {
   UncontrolledTooltip,
 } from "reactstrap";
 import { AiTwotoneStar } from "react-icons/ai";
-import { VscDebugConsole } from "react-icons/vsc"
-import { RiDeleteBin5Fill } from "react-icons/ri"
+import { VscDebugConsole } from "react-icons/vsc";
+import { RiDeleteBin5Fill } from "react-icons/ri";
+import { IoSave } from "react-icons/io";
 import * as Yup from "yup";
 import { useFormik } from "formik";
 import BreadCrumb from "../../Components/Common/BreadCrumb";
@@ -30,7 +31,7 @@ import { Link } from "react-router-dom";
 import List from "list.js";
 import { Terminal } from "xterm";
 //import "../xterm/css/xterm.css";
-import "xterm/css/xterm.css"
+import "xterm/css/xterm.css";
 //Import Flatepicker
 import Flatpickr from "react-flatpickr";
 //redux
@@ -40,15 +41,26 @@ import { useNavigate } from "react-router-dom";
 import {
   deleteDevicesData,
   getDevicesData,
+  setDevicePollingInterval,
+  setDeviceProcessInterval,
+  setDevicePolling,
+  getDevicePolling,
 } from "../../store/DevicesList/action";
+import { InputGroup, Form } from "react-bootstrap";
 
 const InventoryManagementList = (props) => {
   const [modal_list, setmodal_list] = useState(false);
+  const [pollingInterval, setPollingInterval] = useState(false);
+  const [pollingIntervalVal, setPollingIntervalVal] = useState(0);
+  const [processInterval, setProcessInterval] = useState(true);
+  const [processIntervalVal, setProcessIntervalVal] = useState(0);
   const [showBtn, setShowBtn] = useState(true);
   const [deviceType, setDeviceType] = useState("S");
   const [deviceList, setDeviceList] = useState([]);
   const [deviceListSearch, setDeviceListSearch] = useState([]);
   const [checkedDevices, setCheckedDevices] = useState([]);
+  const [deviceSettingModal, setDeviceSettingModal] = useState(false);
+  const [pollingData, setPollingData] = useState([]);
   const dispatch = useDispatch();
   const history = useNavigate();
 
@@ -130,6 +142,7 @@ const InventoryManagementList = (props) => {
 
   useEffect(() => {
     fetchDevices();
+    dispatch(getDevicePolling());
   }, []);
 
   const deleteDevicesById = () => {
@@ -144,6 +157,23 @@ const InventoryManagementList = (props) => {
   const filteredDevicesList = useSelector(
     (state) => state.DevicesListData.getDevicesData
   );
+
+  const pollingValue = useSelector(
+    (state) => state.DevicesListData.devicePolling
+  );
+
+  useEffect(() => {
+    let key = "statusCode";
+    if (
+      Object.prototype.hasOwnProperty.call(pollingValue, key) &&
+      pollingValue.statusCode === 200
+    ) {
+      dispatch(getDevicePolling());
+      setPollingData(pollingValue[0]);
+    } else {
+      setPollingData(pollingValue[0]);
+    }
+  }, [pollingValue]);
 
   useEffect(() => {
     setDeviceList(filteredDevicesList);
@@ -454,13 +484,42 @@ const InventoryManagementList = (props) => {
 
     newTab.document.close();
   };
+
+  const updatePollingInterval = (e) => {
+    dispatch(setDevicePollingInterval(pollingData?.devicePollingInterval));
+    let pollingResData = {
+      devicePollingId: pollingData?.id,
+      devicePollingInterval: pollingData?.devicePollingInterval,
+      devicePollingProcessInterval: pollingData?.deviceProcessPollingInterval,
+    };
+    dispatch(setDevicePolling(pollingResData));
+    setDeviceSettingModal(false);
+  };
+
+  const updateProcessInterval = (e) => {
+    dispatch(
+      setDeviceProcessInterval(pollingData?.deviceProcessPollingInterval)
+    );
+    let procesResData = {
+      devicePollingId: pollingData?.id,
+      devicePollingInterval: pollingData?.devicePollingInterval,
+      devicePollingProcessInterval: pollingData?.deviceProcessPollingInterval,
+    };
+    dispatch(setDevicePolling(procesResData));
+    setDeviceSettingModal(false);
+  };
+
+  const handleDeviceSettingModal = () => {
+    setDeviceSettingModal(true);
+  };
+
   return (
     <React.Fragment>
       <Row className="mb-3 pb-1">
         <Col xs={12}>
           <div className="d-flex align-items-lg-center flex-lg-row flex-column">
             <div className="flex-grow-1">
-              <h4 className="fs-18 mb-1">
+              <div className="fs-18 mb-1">
                 Total Devices ({deviceList?.length}){" "}
                 <Badge color="success" id="reachabledevice">
                   {ups?.length} <i className="ri-arrow-up-line"></i>
@@ -480,13 +539,10 @@ const InventoryManagementList = (props) => {
                   target="unreachabledevices"
                 >
                   Unreachable Devices
-                </UncontrolledTooltip>
-              </h4>
-              {/* <p className="text mb-0 fs-16">
-                18 <i className="ri-arrow-up-line fs-20 text-success"></i>, 7
-                <i className="ri-arrow-down-line fs-20 text-danger"></i>
-              </p> */}
+                </UncontrolledTooltip>{" "}
+              </div>
             </div>
+
             <div className="mt-3 mt-lg-0">
               <form action="#">
                 <Row className="g-3 mb-0 align-items-center">
@@ -505,8 +561,6 @@ const InventoryManagementList = (props) => {
                       </div>
                     </div>
                   </div> */}
-                  <div className="col-auto"></div>
-
                   <div className="col-auto">
                     <Col className="col-sm">
                       <div className="d-flex justify-content-sm-end">
@@ -547,6 +601,21 @@ const InventoryManagementList = (props) => {
                       target="addnewdevices"
                     >
                       Add New Devices
+                    </UncontrolledTooltip>
+                  </div>
+                  <div
+                    className="col-auto"
+                    onClick={() => handleDeviceSettingModal()}
+                  >
+                    <i
+                      class="ri-settings-3-line fs-3 bg-warning rounded p-2"
+                      id="deviceSetting"
+                    ></i>
+                    <UncontrolledTooltip
+                      placement="bottom"
+                      target="deviceSetting"
+                    >
+                      Device Setting
                     </UncontrolledTooltip>
                   </div>
                   <div className="col-auto">
@@ -772,8 +841,8 @@ const InventoryManagementList = (props) => {
                                     );
                                     return dvs.includes(event.target.value)
                                       ? dvs.filter((device) => {
-                                        return device !== event.target.value;
-                                      })
+                                          return device !== event.target.value;
+                                        })
                                       : [...checkedDevices, event.target.value];
                                   });
                                   deleteDevicesById();
@@ -840,15 +909,20 @@ const InventoryManagementList = (props) => {
                               <div className="console" id="console897">
                                 <button
                                   className="btn btn-sm btn-warning open-item-btn"
-                                // onClick={openConsoleTab}
+                                  // onClick={openConsoleTab}
                                 >
                                   <VscDebugConsole
-                                    style={{ color: "white", width: 20, height: 20 }}
+                                    style={{
+                                      color: "white",
+                                      width: 20,
+                                      height: 20,
+                                    }}
                                   />
                                 </button>
                                 <UncontrolledTooltip
                                   placement="bottom"
-                                  target="console897">
+                                  target="console897"
+                                >
                                   Open console
                                 </UncontrolledTooltip>
                               </div>
@@ -859,8 +933,13 @@ const InventoryManagementList = (props) => {
                                   data-bs-target="#deleteRecordModal"
                                   onClick={() => deleteDevices(item.deviceId)}
                                 >
-                                  <RiDeleteBin5Fill style={{ color: "white", width: 20, height: 20 }} />
-
+                                  <RiDeleteBin5Fill
+                                    style={{
+                                      color: "white",
+                                      width: 20,
+                                      height: 20,
+                                    }}
+                                  />
                                 </button>
                               </div>
                             </div>
@@ -923,11 +1002,11 @@ const InventoryManagementList = (props) => {
         <form
           className="tablelist-form"
           onSubmit={(event) => handleSubmit(event)}
-        // onSubmit={(e) => {
-        //   e.preventDefault()
-        //   deviceManagementForm.handleSubmit()
-        // return false;
-        // }}
+          // onSubmit={(e) => {
+          //   e.preventDefault()
+          //   deviceManagementForm.handleSubmit()
+          // return false;
+          // }}
         >
           <ModalBody>
             <div className="mb-3">
@@ -1091,6 +1170,126 @@ const InventoryManagementList = (props) => {
             </button>
           </div>
         </ModalBody>
+      </Modal>
+      {/* Device Setting Modal */}
+      <Modal
+        isOpen={deviceSettingModal}
+        toggle={() => setDeviceSettingModal(!deviceSettingModal)}
+      >
+        <ModalHeader toggle={() => setDeviceSettingModal(!deviceSettingModal)}>
+          <label>Device Setting</label>
+        </ModalHeader>
+        <ModalBody>
+          <div className="d-flex flex-column justify-content-around align-items-start mt-2">
+            {/* {pollingInterval ? (
+              <h4 className="fs-4 mb-3 text-dark">
+                Fast Poll: 0{" "}
+                <i
+                  class="ri-pencil-line bg-warning p-1 rounded"
+                  id="pollingInterval"
+                  onClick={() => setPollingInterval(false)}
+                ></i>
+                <UncontrolledTooltip placement="right" target="pollingInterval">
+                  Traffic and topology information
+                </UncontrolledTooltip>
+              </h4>
+            ) : ( */}
+            <>
+              <Form.Label htmlFor="pollingInterval" className="fs-5 mb-1">
+                Fast Poll
+              </Form.Label>
+              <Form.Text className="text-muted fs-6">
+                Traffic and topology information
+              </Form.Text>
+              <InputGroup className="mb-4">
+                <Form.Control
+                  id="pollingInterval"
+                  placeholder=""
+                  aria-label="Recipient's username"
+                  aria-describedby="basic-addon2"
+                  value={pollingData?.devicePollingInterval}
+                  onChange={(event) =>
+                    setPollingData({
+                      ...pollingData,
+                      devicePollingInterval: event.target.value,
+                    })
+                  }
+                />
+                <button
+                  type="button"
+                  id="updatePollingInterval"
+                  class="btn btn-secondary bg-light"
+                  onClick={() => updatePollingInterval()}
+                >
+                  <span>
+                    <i class="ri-save-2-line fs-4 text-dark"></i>
+                  </span>
+                </button>
+                <UncontrolledTooltip
+                  placement="bottom"
+                  target="updatePollingInterval"
+                >
+                  Save
+                </UncontrolledTooltip>
+              </InputGroup>
+            </>
+            {/* )}{" "} */}
+            {/* {processInterval ? (
+              <h4 className="fs-4 mb-3 text-dark">
+                System Poll interval: 0{" "}
+                <i
+                  class="ri-pencil-line bg-warning p-1 rounded"
+                  id="processInterval"
+                  onClick={() => setProcessInterval(false)}
+                ></i>
+                <UncontrolledTooltip placement="right" target="processInterval">
+                  Polling Interval for CPU, Memory, Transponder Info
+                </UncontrolledTooltip>
+              </h4>
+            ) : ( */}
+            <>
+              <Form.Label htmlFor="processInterval" className="fs-5 mb-1">
+                System Poll Interval
+              </Form.Label>
+              <Form.Text className="text-muted fs-6">
+                Polling Interval for CPU, Memory, Transponder Info
+              </Form.Text>
+              <InputGroup className="mb-1">
+                <Form.Control
+                  id="processInterval"
+                  placeholder=""
+                  aria-label="Recipient's username"
+                  aria-describedby="basic-addon2"
+                  value={pollingData?.deviceProcessPollingInterval}
+                  onChange={(event) =>
+                    setPollingData({
+                      ...pollingData,
+                      deviceProcessPollingInterval: event.target.value,
+                    })
+                  }
+                />
+                <Button
+                  variant="outline-secondary"
+                  id="updateProcessInterval"
+                  className="bg-light"
+                  onClick={() => updateProcessInterval()}
+                >
+                  <span>
+                    <i class="ri-save-2-line fs-4 text-dark"></i>
+                  </span>
+                </Button>
+                <UncontrolledTooltip
+                  placement="bottom"
+                  target="updateProcessInterval"
+                >
+                  Save
+                </UncontrolledTooltip>
+              </InputGroup>
+            </>
+            {/* )} */}
+          </div>
+        </ModalBody>
+        <ModalFooter></ModalFooter>
       </Modal>
     </React.Fragment>
   );
