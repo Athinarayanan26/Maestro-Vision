@@ -176,14 +176,16 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public ResponseEntity<Object> getInterfacesByDeviceId(String deviceId) {
         InterfacePIUResponseDTO interfacePIUResponseDTO = new InterfacePIUResponseDTO();
-        List<DeviceInterfaceResponseDTO> deviceInterfaceResponseDTOList = new ArrayList<>();
+        List<InterfaceDTO> deviceInterfaceResponseDTOList = new ArrayList<>();
         Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceId);
 
         if (devicesEntityOptional.isPresent()) {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
             if (!devicesEntity.getStatus().equals("Not Reachable") && devicesEntity.getOsVersion().equalsIgnoreCase("goldstone")) {
-                deviceInterfaceResponseDTOList.add(new DeviceInterfaceResponseDTO(devicesEntity.getInterfaces(), deviceId));
-                deviceInterfaceResponseDTOList.sort(Comparator.comparing(DeviceInterfaceResponseDTO::extractNumericValue));                interfacePIUResponseDTO.setInterfaceList(deviceInterfaceResponseDTOList);
+                for (int i = 0; i < devicesEntity.getInterfaces().size(); i++) {
+                    deviceInterfaceResponseDTOList = devicesEntity.getInterfaces();
+                }
+                interfacePIUResponseDTO.setInterfaceList(deviceInterfaceResponseDTOList);
                 interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
             }
         }
