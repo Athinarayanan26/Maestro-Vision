@@ -37,7 +37,7 @@ public class DevicesEntity {
 
     private Object interfaces;
 
-    private List<LldpDTO> lldp;
+    private Object lldp;
 
    // private String interfaceResult;
 

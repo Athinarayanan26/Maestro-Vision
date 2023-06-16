@@ -2,6 +2,7 @@ package com.gsnms.scheduler.service;
 
 import com.gsnms.scheduler.dto.InterfaceDTO;
 import com.gsnms.scheduler.dto.SonicInterfaceResponseDTO;
+import com.gsnms.scheduler.dto.SonicLLDPResponseDTO;
 import com.gsnms.scheduler.entity.DevicesEntity;
 import com.gsnms.scheduler.entity.InterfaceEdgeEntity;
 import com.gsnms.scheduler.entity.InterfacesEntity;
@@ -42,6 +43,8 @@ public class SonicDeviceService {
     public void updateSonicDevice(DevicesEntity device) {
         try {
             List<SonicInterfaceResponseDTO> sonicInterfaceDTOList = new ArrayList<>();
+            List<SonicLLDPResponseDTO> sonicLLDPResponseDTOList = new ArrayList<>();
+            JSONArray lldpList = new JSONArray();
 
             String interfaceStr = restTemplate.getForObject("https://" + device.getDeviceId() + ":8090/interfaces",
                     String.class);
@@ -57,20 +60,22 @@ public class SonicDeviceService {
             String lldpStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/lldp",
                     String.class);
 
-            JSONArray lldpList = new JSONObject(lldpStr).getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
+            if (interfaceStr != null && interfaceStr.isBlank()) {
+                lldpList = new JSONObject(lldpStr).getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
 
-//            JSONArray lldpList = jsonObject.getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
+                for (int i = 0; i < lldpList.length(); i++) {
+                    JSONObject lldpObj = lldpList.getJSONObject(i);
+                    sonicLLDPResponseDTOList.add(new SonicLLDPResponseDTO(lldpObj));
+                }
+            }
 
-//           if (device != null && !device.getInterfaces().equals(lldpList) || !lldpList.similar(device.getLldp())) {
             device.setInterfaces(sonicInterfaceDTOList);
-          //  device.setLldp(lldpList);
-         //   device.setInterfaceResult(interfaceObj.toString());
+            device.setLldp(sonicLLDPResponseDTOList);
             deviceRepository.save(device);
             LOGGER.info("Updated device: " + device.getDeviceId());
 
             updateInterfaces(lldpList, device);
 
-            //   }
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
