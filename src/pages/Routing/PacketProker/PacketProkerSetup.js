@@ -963,24 +963,24 @@ const DeviceManagentSetupFlow = (props) => {
     dispatch(getInterfacesData(deviceIpAddress));
   }, [deviceIpAddress]);
 
-  // useEffect(() => {
-  //   let key = "statusCode";
-  //   if (
-  //     Object.prototype.hasOwnProperty.call(interfaceCoOrdinateDataSet, key) &&
-  //     interfaceCoOrdinateDataSet.statusCode === 400
-  //   ) {
-  //     setNodes([]);
-  //     setEdges([]);
-  //   } else {
-  //     setNodes([]);
-  //     setEdges([]);
-  //     setPlottingNode(interfaceCoOrdinateDataSet.nodes);
-  //     setNodes(interfaceCoOrdinateDataSet.nodes);
-  //     setEdges(
-  //       interfaceCoOrdinateDataSet.links ? interfaceCoOrdinateDataSet.links : []
-  //     );
-  //   }
-  // }, [interfaceCoOrdinateDataSet]);
+  useEffect(() => {
+    let key = "statusCode";
+    if (
+      Object.prototype.hasOwnProperty.call(interfaceCoOrdinateDataSet, key) &&
+      interfaceCoOrdinateDataSet.statusCode === 400
+    ) {
+      setNodes([]);
+      setEdges([]);
+    } else {
+      setNodes([]);
+      setEdges([]);
+      setPlottingNode(interfaceCoOrdinateDataSet.nodes);
+      setNodes(interfaceCoOrdinateDataSet.nodes);
+      setEdges(
+        interfaceCoOrdinateDataSet.links ? interfaceCoOrdinateDataSet.links : []
+      );
+    }
+  }, [interfaceCoOrdinateDataSet]);
 
   const onPaneScroll = (event) => {
     // console.log(event);
