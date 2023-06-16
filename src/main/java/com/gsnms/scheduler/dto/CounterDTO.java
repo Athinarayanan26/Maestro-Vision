@@ -8,49 +8,35 @@ import org.json.JSONObject;
 
 import java.util.List;
 
-
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 public class CounterDTO {
 
-    @JsonProperty("in-octets")
     private Long inOctets;
 
-    @JsonProperty("in-unicast-pkts")
     private Long inUnicastPkts;
 
-    @JsonProperty("in-broadcast-pkts")
     private Long inBroadcastPkts;
 
-    @JsonProperty("in-multicast-pkts")
     private Long inMulticastPkts;
 
-    @JsonProperty("in-discards")
     private Long inDiscards;
 
-    @JsonProperty("in-errors")
     private Long inErrors;
 
-    @JsonProperty("in-unknown-protos")
     private Long inUnknownProtos;
 
-    @JsonProperty("out-octets")
     private Long outOctets;
 
-    @JsonProperty("out-unicast-pkts")
     private Long outUnicastPkts;
 
-    @JsonProperty("out-broadcast-pkts")
     private Long outBroadcastPkts;
 
-    @JsonProperty("out-multicast-pkts")
     private Long outMulticastPkts;
 
-    @JsonProperty("out-discards")
     private Long outDiscards;
 
-    @JsonProperty("out-errors")
     private Long outErrors;
 
     private EthernetDTO ethernet;
@@ -73,5 +59,20 @@ public class CounterDTO {
             this.outErrors = Long.valueOf(object.get("out-errors").toString());
             this.ethernet = ethernet.get(0);
         }
+    }
+
+    public CounterDTO(JSONObject counters) {
+        this.inUnknownProtos = counters.has("in-unknown-protos") ? Long.valueOf(counters.getString("in-unknown-protos")) : 0;
+        this.outBroadcastPkts = counters.has("out-broadcast-pkts") ? Long.valueOf(counters.getString("out-broadcast-pkts")) : 0;
+        this.outMulticastPkts = counters.has("out-multicast-pkts") ? Long.valueOf(counters.getString("out-multicast-pkts")) : 0;
+        this.outDiscards = counters.has("out-discards") ? Long.valueOf(counters.getString("out-discards")) : 0;
+        this.inBroadcastPkts = counters.has("in-broadcast-pkts") ? Long.valueOf(counters.getString("in-broadcast-pkts")) : 0;
+        this.outUnicastPkts = counters.has("out-unicast-pkts") ? Long.valueOf(counters.getString("out-unicast-pkts")) : 0;
+        this.outOctets = counters.has("out-octets") ? Long.valueOf(counters.getString("out-octets")) : 0;
+        this.inOctets = counters.has("in-octets") ? Long.valueOf(counters.getString("in-octets")) : 0;
+        this.inMulticastPkts = counters.has("in-multicast-pkts") ? Long.valueOf(counters.getString("in-multicast-pkts")) : 0;
+        this.inErrors = counters.has("in-errors") ? Long.valueOf(counters.getString("in-errors")) : 0;
+        this.inUnicastPkts = counters.has("in-unicast-pkts") ? Long.valueOf(counters.getString("in-unicast-pkts")) : 0;
+        this.outErrors = counters.has("out-errors") ? Long.valueOf(counters.getString("out-errors")) : 0;
     }
 }

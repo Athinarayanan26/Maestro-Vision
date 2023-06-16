@@ -1,6 +1,7 @@
 package com.gsnms.scheduler.service;
 
 import com.gsnms.scheduler.dto.InterfaceDTO;
+import com.gsnms.scheduler.dto.SonicInterfaceResponseDTO;
 import com.gsnms.scheduler.entity.DevicesEntity;
 import com.gsnms.scheduler.entity.InterfaceEdgeEntity;
 import com.gsnms.scheduler.entity.InterfacesEntity;
@@ -40,18 +41,18 @@ public class SonicDeviceService {
     @Async
     public void updateSonicDevice(DevicesEntity device) {
         try {
+            List<SonicInterfaceResponseDTO> sonicInterfaceDTOList = new ArrayList<>();
 
-            String interfaceStr = restTemplate.getForObject("https://" + device.getDeviceId() + "/restconf/data/openconfig-interfaces:interfaces",
+            String interfaceStr = restTemplate.getForObject("https://" + device.getDeviceId() + ":8090/interfaces",
                     String.class);
 
-            JSONObject interfaceObj = new JSONObject(interfaceStr);
-            JSONArray interfaceList = interfaceObj.getJSONObject("openconfig-interfaces:interfaces").getJSONArray("interface");
-            List<InterfaceDTO> interfaceDTOList = new ArrayList<>();
+            if (interfaceStr != null && interfaceStr.isBlank()) {
+                JSONArray interfaceArray = new JSONArray(interfaceStr);
 
-            for (int i = 0; i < interfaceList.length(); i++) {
-                JSONObject interfaceObj1 = interfaceList.getJSONObject(i);
-                //if (interfaceObj1.has("openconfig-if-ethernet:ethernet"))
-                 //   deviceInterfaceDTOList.add(new DeviceInterfaceDTO(interfaceObj1, device.getDeviceId()));
+                for (int i = 0; i < interfaceArray.length(); i++) {
+                    JSONObject interfaceObj = interfaceArray.getJSONObject(i);
+                    sonicInterfaceDTOList.add(new SonicInterfaceResponseDTO(interfaceObj));
+                }
             }
             String lldpStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/lldp",
                     String.class);
@@ -61,7 +62,7 @@ public class SonicDeviceService {
 //            JSONArray lldpList = jsonObject.getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
 
 //           if (device != null && !device.getInterfaces().equals(lldpList) || !lldpList.similar(device.getLldp())) {
-            device.setInterfaces(interfaceDTOList);
+            device.setInterfaces(sonicInterfaceDTOList);
           //  device.setLldp(lldpList);
          //   device.setInterfaceResult(interfaceObj.toString());
             deviceRepository.save(device);
