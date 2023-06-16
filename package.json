@@ -53,8 +53,10 @@
     "sass-loader": "^13.2.2",
     "simplebar-react": "^3.2.1",
     "swiper": "^9.0.5",
+    "terminal-in-react": "^4.3.1",
     "tss-react": "^4.8.2",
     "web-vitals": "^3.1.1",
+    "wetty": "^2.6.0",
     "xterm": "^5.2.0",
     "yarn": "^1.22.19",
     "yup": "^1.1.1"

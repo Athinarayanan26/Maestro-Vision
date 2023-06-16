@@ -20,17 +20,17 @@ import {
   UncontrolledTooltip,
 } from "reactstrap";
 import { AiTwotoneStar } from "react-icons/ai";
-import { VscDebugConsole } from "react-icons/vsc"
-import { RiDeleteBin5Fill } from "react-icons/ri"
+import { VscDebugConsole } from "react-icons/vsc";
+import { RiDeleteBin5Fill } from "react-icons/ri";
 import * as Yup from "yup";
 import { useFormik } from "formik";
 import BreadCrumb from "../../Components/Common/BreadCrumb";
 import SimpleBar from "simplebar-react";
 import { Link } from "react-router-dom";
 import List from "list.js";
-import { Terminal } from "xterm";
+//import { Terminal } from "xterm";
 //import "../xterm/css/xterm.css";
-import "xterm/css/xterm.css"
+import "xterm/css/xterm.css";
 //Import Flatepicker
 import Flatpickr from "react-flatpickr";
 //redux
@@ -164,6 +164,8 @@ const InventoryManagementList = (props) => {
       );
     }
   };
+
+  var consoleurl = "http://localhost:2222/ssh/host/";
 
   const openConsoleTab = () => {
     const newTab = window.open("", "_blank");
@@ -772,8 +774,8 @@ const InventoryManagementList = (props) => {
                                     );
                                     return dvs.includes(event.target.value)
                                       ? dvs.filter((device) => {
-                                        return device !== event.target.value;
-                                      })
+                                          return device !== event.target.value;
+                                        })
                                       : [...checkedDevices, event.target.value];
                                   });
                                   deleteDevicesById();
@@ -834,21 +836,28 @@ const InventoryManagementList = (props) => {
                                   placement="bottom"
                                   target="viewdeviceinfo343"
                                 >
-                                  Manage Device Information
+                                  Manage Device {item?.deviceId}
                                 </UncontrolledTooltip>
                               </div>
                               <div className="console" id="console897">
-                                <button
-                                  className="btn btn-sm btn-warning open-item-btn"
-                                // onClick={openConsoleTab}
+                                <Link
+                                  to={consoleurl + item?.deviceId}
+                                  target="_blank"
                                 >
-                                  <VscDebugConsole
-                                    style={{ color: "white", width: 20, height: 20 }}
-                                  />
-                                </button>
+                                  <button className="btn btn-sm btn-warning open-item-btn">
+                                    <VscDebugConsole
+                                      style={{
+                                        color: "white",
+                                        width: 20,
+                                        height: 20,
+                                      }}
+                                    />
+                                  </button>
+                                </Link>
                                 <UncontrolledTooltip
                                   placement="bottom"
-                                  target="console897">
+                                  target="console897"
+                                >
                                   Open console
                                 </UncontrolledTooltip>
                               </div>
@@ -859,8 +868,13 @@ const InventoryManagementList = (props) => {
                                   data-bs-target="#deleteRecordModal"
                                   onClick={() => deleteDevices(item.deviceId)}
                                 >
-                                  <RiDeleteBin5Fill style={{ color: "white", width: 20, height: 20 }} />
-
+                                  <RiDeleteBin5Fill
+                                    style={{
+                                      color: "white",
+                                      width: 20,
+                                      height: 20,
+                                    }}
+                                  />
                                 </button>
                               </div>
                             </div>
@@ -923,11 +937,11 @@ const InventoryManagementList = (props) => {
         <form
           className="tablelist-form"
           onSubmit={(event) => handleSubmit(event)}
-        // onSubmit={(e) => {
-        //   e.preventDefault()
-        //   deviceManagementForm.handleSubmit()
-        // return false;
-        // }}
+          // onSubmit={(e) => {
+          //   e.preventDefault()
+          //   deviceManagementForm.handleSubmit()
+          // return false;
+          // }}
         >
           <ModalBody>
             <div className="mb-3">
