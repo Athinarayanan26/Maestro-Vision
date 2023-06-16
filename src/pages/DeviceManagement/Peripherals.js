@@ -30,10 +30,10 @@ const Peripherals = (props) => {
   const deviceIpAddress = useParams().id;
   const [streamHour, setStreamHour] = useState("1");
   const deviceprocessdata = useSelector(
-    (state) => state.DevicesListData.deviceprocessdata
+    (state) => state?.DevicesListData?.deviceprocessdata
   );
   const devicesystemdata = useSelector(
-    (state) => state.DevicesListData.devicesystemdata
+    (state) => state?.DevicesListData?.devicesystemdata
   );
   console.log(deviceprocessdata);
   const MINUTE_MS = 30000;
@@ -60,9 +60,9 @@ const Peripherals = (props) => {
   console.log(devicesystemdata);
   if (devicesystemdata != undefined) {
     if (devicesystemdata["psuList"] != undefined) {
-      Object.values(devicesystemdata["psuList"]).map((psuvalue, index) => {
+      Object.values(devicesystemdata["psuList"])?.map((psuvalue, index) => {
         console.log(psuvalue);
-        PSULivedata.push({
+        PSULivedata?.push({
           name: psuvalue["state"]["description"],
           model: psuvalue["psu"]["state"]["model"],
           serial: psuvalue["psu"]["state"]["serial"],
@@ -78,9 +78,9 @@ const Peripherals = (props) => {
     }
 
     if (devicesystemdata["transceiverList"] != undefined) {
-      Object.values(devicesystemdata["transceiverList"]).map(
+      Object.values(devicesystemdata["transceiverList"])?.map(
         (trensvalue, index) => {
-          transceiverLivedata.push({
+          transceiverLivedata?.push({
             id: index,
             name: trensvalue["name"],
             rxpower1: trensvalue["transceiver"]["state"]["rx-power1"],
@@ -110,57 +110,57 @@ const Peripherals = (props) => {
   console.log(transceiverLivedata);
 
   if (deviceprocessdata != undefined) {
-    const totaldevicecount = deviceprocessdata.length;
-    Object.values(deviceprocessdata).map((value, index) => {
+    const totaldevicecount = deviceprocessdata?.length;
+    Object.values(deviceprocessdata)?.map((value, index) => {
       //push(moment(transponder.timestamp).format("HH:mm:ss"))
-      infoLiveLabels.push(moment(value["timestamp"]).format("HH:mm:ss"));
+      infoLiveLabels?.push(moment(value["timestamp"]).format("HH:mm:ss"));
       console.log(infoLiveLabels);
       console.log(value["timestamp"]);
-      thermalLivedata.push({
+      thermalLivedata?.push({
         name: "warning",
         data: value["thermalSensorList"][0]["thermal"]["state"]["thresholds"][
           "warning"
         ].toString(),
       });
-      thermalLivedata.push({
+      thermalLivedata?.push({
         name: "error",
         data: value["thermalSensorList"][0]["thermal"]["state"]["thresholds"][
           "error"
         ].toString(),
       });
-      thermalLivedata.push({
+      thermalLivedata?.push({
         name: "shutdown",
         data: value["thermalSensorList"][0]["thermal"]["state"]["thresholds"][
           "shutdown"
         ].toString(),
       });
 
-      Object.values(value["thermalSensorList"]).map((values, index) => {
-        thermalLivedata.push({
+      Object.values(value["thermalSensorList"])?.map((values, index) => {
+        thermalLivedata?.push({
           name: values["state"]["description"],
           data: values["thermal"]["state"]["temperature"].toString(),
         });
       });
       // CPU Info
-      Object.keys(value["cpuInfo"]).map((cpuvalue, index) => {
+      Object.keys(value["cpuInfo"])?.map((cpuvalue, index) => {
         if (cpuvalue == "used") {
-          cpuLivedata.push({
+          cpuLivedata?.push({
             name: cpuvalue,
             data: value["cpuInfo"][cpuvalue],
           });
         }
       });
       // Memory Info
-      Object.keys(value["memoryInfo"]).map((memoryvalue, index) => {
-        memoryLivedata.push({
+      Object.keys(value["memoryInfo"])?.map((memoryvalue, index) => {
+        memoryLivedata?.push({
           name: memoryvalue,
           data: value["memoryInfo"][memoryvalue],
         });
       });
       // FAN Info
-      Object.values(value["fanList"]).map((fanvalue, index) => {
-        console.log(fanvalue);
-        fanLivedata.push({
+      Object.values(value["fanList"])?.map((fanvalue, index) => {
+        // console.log(fanvalue);
+        fanLivedata?.push({
           name: fanvalue["state"]["description"],
           data: fanvalue["fan"]["state"]["percentage"].toString(),
         });
@@ -168,10 +168,13 @@ const Peripherals = (props) => {
     });
   }
 
+
   const thermalLiveStream = FilterJSON(thermalLivedata);
   const cpuLiveStream = FilterJSON(cpuLivedata);
   const memoryLiveStream = FilterJSON(memoryLivedata);
   const fanLiveStream = FilterJSON(fanLivedata);
+
+  console.log("CPU live data", cpuLiveStream);
 
   const selectStreamTime = (event) => {
     setStreamHour(event.target.value);
@@ -208,21 +211,21 @@ const Peripherals = (props) => {
                     </thead>
                     <tbody>
                       <>
-                        {PSULivedata.map((item, index) => (
+                        {PSULivedata?.map((item, index) => (
                           <tr key={index}>
                             <td>{index}</td>
-                            <td>{item.name}</td>
-                            <td>{item.model}</td>
-                            <td>{item.serial}</td>
-                            <td>{item.inputpower}</td>
-                            <td>{item.inputcurrent}</td>
-                            <td>{item.inputvoltage}</td>
-                            <td>{item.outputpower}</td>
-                            <td>{item.outputcurrent}</td>
-                            <td>{item.outputvoltage}</td>
+                            <td>{item?.name}</td>
+                            <td>{item?.model}</td>
+                            <td>{item?.serial}</td>
+                            <td>{item?.inputpower}</td>
+                            <td>{item?.inputcurrent}</td>
+                            <td>{item?.inputvoltage}</td>
+                            <td>{item?.outputpower}</td>
+                            <td>{item?.outputcurrent}</td>
+                            <td>{item?.outputvoltage}</td>
                             <td>
                               <span className="badge bg-success">
-                                {item.psustate}
+                                {item?.psustate}
                               </span>
                             </td>
                           </tr>
@@ -268,32 +271,32 @@ const Peripherals = (props) => {
                     </thead>
                     <tbody>
                       <>
-                        {transceiverLivedata.map((item, index) => (
+                        {transceiverLivedata?.map((item, index) => (
                           <tr key={index}>
-                            <td>{item.id}</td>
-                            <td>{item.name}</td>
+                            <td>{item?.id}</td>
+                            <td>{item?.name}</td>
                             <td>
                               <span className="badge bg-success">
-                                {item.presence}
+                                {item?.presence}
                               </span>
                             </td>
-                            <td>{item.serial}</td>
-                            <td>{item.vendor}</td>
-                            <td>{item.model}</td>
-                            <td>{item.rxpower1}</td>
-                            <td>{item.power4}</td>
-                            <td>{item.module}</td>
-                            <td>{item.power3}</td>
-                            <td>{item.factor}</td>
-                            <td>{item.power2}</td>
-                            <td>{item.power4}</td>
-                            <td>{item.power2}</td>
-                            <td>{item.power3}</td>
-                            <td>{item.power1}</td>
-                            <td>{item.los1}</td>
-                            <td>{item.los2}</td>
-                            <td>{item.los3}</td>
-                            <td>{item.los4}</td>
+                            <td>{item?.serial}</td>
+                            <td>{item?.vendor}</td>
+                            <td>{item?.model}</td>
+                            <td>{item?.rxpower1}</td>
+                            <td>{item?.power4}</td>
+                            <td>{item?.module}</td>
+                            <td>{item?.power3}</td>
+                            <td>{item?.factor}</td>
+                            <td>{item?.power2}</td>
+                            <td>{item?.power4}</td>
+                            <td>{item?.power2}</td>
+                            <td>{item?.power3}</td>
+                            <td>{item?.power1}</td>
+                            <td>{item?.los1}</td>
+                            <td>{item?.los2}</td>
+                            <td>{item?.los3}</td>
+                            <td>{item?.los4}</td>
                           </tr>
                         ))}
                       </>
