@@ -43,7 +43,7 @@ public class DevicesEntity {
 
     private List<PIUResponseDTO> piuResult;
 
-    private List<SystemProcessDTO> systemInfo;
+    private Object systemInfo;
 
     private Boolean isPIU;
 
