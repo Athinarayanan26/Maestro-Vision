@@ -9,9 +9,6 @@ import org.springframework.stereotype.Component;
 public class RunAfterStartupService {
 
     @Autowired
-    private JobScheduler jobScheduler;
-
-    @Autowired
     private ScheduledTaskForDeviceEntity scheduledTaskForDeviceEntity;
 
     @Autowired
