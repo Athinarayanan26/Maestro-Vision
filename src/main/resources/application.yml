@@ -3,7 +3,7 @@ arangodb:
     data:
       database: restconf-db
       hosts: 127.0.0.1:8529
-      password: 'Jenolin@28'
+      password: ''
       user: root
 gsnms:
   app:

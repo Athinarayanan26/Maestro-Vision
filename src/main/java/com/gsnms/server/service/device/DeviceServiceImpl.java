@@ -176,25 +176,27 @@ public class DeviceServiceImpl implements DeviceService {
         List<InterfaceDTO> deviceInterfaceResponseDTOList = new ArrayList<>();
         List<SonicInterfaceResponseDTO> sonicInterfaceResponseDTOList = new ArrayList<>();
         Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceId);
-        DevicesEntity devicesEntity = devicesEntityOptional.get();
-        if (!devicesEntity.getStatus().equals("Not Reachable")) {
-            if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone")) {
-                for (int i = 0; i < devicesEntity.getInterfaces().toString().length(); i++) {
-                    deviceInterfaceResponseDTOList = (List<InterfaceDTO>) devicesEntity.getInterfaces();
+        if(devicesEntityOptional.isPresent()) {
+            DevicesEntity devicesEntity = devicesEntityOptional.get();
+            if (!devicesEntity.getStatus().equals("Not Reachable")) {
+                if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone")) {
+                    for (int i = 0; i < devicesEntity.getInterfaces().toString().length(); i++) {
+                        deviceInterfaceResponseDTOList = (List<InterfaceDTO>) devicesEntity.getInterfaces();
+                    }
+                    interfacePIUResponseDTO.setInterfaceList(deviceInterfaceResponseDTOList);
+                    interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
+                    return ResponseEntity.ok(interfacePIUResponseDTO);
+                } else if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
+                    for (int i = 0; i < devicesEntity.getInterfaces().toString().length(); i++) {
+                        sonicInterfaceResponseDTOList = (List<SonicInterfaceResponseDTO>) devicesEntity.getInterfaces();
+                    }
+                    interfacePIUResponseDTO.setInterfaceList(sonicInterfaceResponseDTOList);
+                    interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
+                    return ResponseEntity.ok(interfacePIUResponseDTO);
                 }
-                interfacePIUResponseDTO.setInterfaceList(deviceInterfaceResponseDTOList);
-                interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
-                return ResponseEntity.ok(interfacePIUResponseDTO);
-            } else if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
-                for (int i = 0; i < devicesEntity.getInterfaces().toString().length(); i++) {
-                    sonicInterfaceResponseDTOList = (List<SonicInterfaceResponseDTO>) devicesEntity.getInterfaces();
-                }
-                interfacePIUResponseDTO.setInterfaceList(sonicInterfaceResponseDTOList);
-                interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
-                return ResponseEntity.ok(interfacePIUResponseDTO);
             }
         }
-        return ResponseEntity.ok(new BaseResponseDTO("Device List", 200));
+        return ResponseEntity.ok(new BaseResponseDTO("Given Device Not Found", 400));
     }
 
     @Override
