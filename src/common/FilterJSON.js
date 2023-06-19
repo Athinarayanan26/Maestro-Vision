@@ -9,7 +9,7 @@ const FilterJSON = (inputval) => {
       });
       if (existing.length) {
         var existingIndex = output.indexOf(existing[0]);
-        output[existingIndex].data = output[existingIndex].data.concat(
+        output[existingIndex].data = output[existingIndex]?.data?.concat(
           item.data
         );
       } else {

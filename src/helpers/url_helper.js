@@ -242,27 +242,27 @@ export const SET_PACKET_BROKER_INTERFACES_DATA =
   "http://localhost:8081/packet-broker/coordinates";
 
 // Map
-export const GET_MAP_DATA = "http://172.26.1.221:8090/maps";
-export const SET_MAP_DATA = "http://172.26.1.221:8090/maps";
-export const UPDATE_MAP_DATA = "http://172.26.1.221:8090/maps/<map-id>";
-export const DELETE_MAP_DATA = "http://172.26.1.221:8090/maps";
+export const GET_MAP_DATA = "http://172.26.1.135:8096/maps";
+export const SET_MAP_DATA = "http://172.26.1.135:8096/maps";
+export const UPDATE_MAP_DATA = "http://172.26.1.135:8096/maps/<map-id>";
+export const DELETE_MAP_DATA = "http://172.26.1.135:8096/maps";
 // Rules
-export const GET_RULE_DATA = "http://172.26.1.221:8090/maps";
-export const SET_RULE_DATA = "http://172.26.1.221:8090/rules";
+export const GET_RULE_DATA = "http://172.26.1.135:8096/maps";
+export const SET_RULE_DATA = "http://172.26.1.135:8096/rules";
 export const UPDATE_RULE_DATA = "";
-export const DELETE_RULE_DATA = "http://172.26.1.221:8090/maps";
+export const DELETE_RULE_DATA = "http://172.26.1.135:8096/maps";
 // Port Channel
 
-export const GET_PORTCHANNEL_DATA = "http://172.26.1.221:8090/channelgroup";
-export const SET_PORTCHANNEL_DATA = "http://172.26.1.221:8090/channelgroup";
-export const UPDATE_PORTCHANNEL_DATA = "http://172.26.1.221:8090/channelgroup";
-export const DELETE_PORTCHANNEL = "http://172.26.1.221:8090/channelgroup";
+export const GET_PORTCHANNEL_DATA = "http://172.26.1.135:8096/channelgroup";
+export const SET_PORTCHANNEL_DATA = "http://172.26.1.135:8096/channelgroup";
+export const UPDATE_PORTCHANNEL_DATA = "http://172.26.1.135:8096/channelgroup";
+export const DELETE_PORTCHANNEL = "http://172.26.1.135:8096/channelgroup";
 export const DELETE_PORTCHANNEL_ALL_MEMBERS =
-  "http://172.26.1.221:8090/channelgroup";
-export const DELETE_PORTCHANNEL_PARTICULAR_MEMBERS = "http://172.26.1.221:8090";
+  "http://172.26.1.135:8096/channelgroup";
+export const DELETE_PORTCHANNEL_PARTICULAR_MEMBERS = "http://172.26.1.135:8096";
 
 // Interface counter
-export const GET_INTERFACE_COUNT = "http://172.26.1.129:8090/intfcounter";
+export const GET_INTERFACE_COUNT = "http://172.26.1.135:8096/intfcounter";
 // DPBSTAT
 export const GET_DPBSTAT = "http://localhost:8081/dpbstat";
 // TOPOLOGY VIEWER
@@ -321,6 +321,14 @@ export const SET_DEVICE_HISTORICAL_INFO = `${ENVIRONMENT_URL}/device/custom/grap
 //Get Custum Graph List
 export const GET_DEVICE_CUSTOM_GRAPH_LIST = `${ENVIRONMENT_URL}/device/custom/graph/list`;
 
+
+//Add OID for Graph
+export const CREAT_CUSTUM_OID_LIST = `${ENVIRONMENT_URL}/device/custom/oid`;
+
+//Get OID list 
+export const GET_OID_LIST = `${ENVIRONMENT_URL}/device/custom/oid/list`;
+
+export const DELETE_OID_LIST = `${ENVIRONMENT_URL}/device/custom/oid`;
 //Device Polling Interval
 export const SET_DEVICE_POLLING_INTERVAL = `http://localhost:8082/scheduler/device/start?expression=`;
 

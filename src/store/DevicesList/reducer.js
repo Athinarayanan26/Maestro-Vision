@@ -18,6 +18,15 @@ import {
   GET_DEVICE_CUSTUM_GRAPH_LIST_SUCCESS,
   GET_DEVICE_CUSTUM_GRAPH_LIST_FAIL,
   GET_DEVICE_CUSTUM_GRAPH_LIST,
+  CREATE_CUSTUM_FIELD_BY_OID_FAIL,
+  CREATE_CUSTUM_FIELD_BY_OID_SUCCESS,
+  CREATE_CUSTUM_FIELD_BY_OID_INFO,
+  GET_OID_LIST_SUCCESS,
+  GET_OID_LIST_FAIL,
+  GET_OID_LIST,
+  DELETE_OID_LIST_SUCCESS,
+  DELETE_OID_LIST_FAIL,
+  DELETE_OID_LIST,
   SET_DEVICE_POLLING_INTERVAL_FAIL,
   SET_DEVICE_POLLING_INTERVAL_SUCCESS,
   SET_DEVICE_PROCESS_INTERVAL_FAIL,
@@ -43,6 +52,10 @@ const INIT_STATE = {
   devicesystemdata: [],
   devicestatsdata: [],
   setDeviceHistoricalInfo: [],
+  DeviceCustumList:[],
+  createCustumField:[],
+  OidList:[],
+  deleteOidList:[],
   DeviceCustumList: [],
   devicePollingInterval: 0,
   deviceProcessInterval: 0,
@@ -163,6 +176,50 @@ const DevicesListData = (state = INIT_STATE, action) => {
         ...state,
         DeviceCustumList: action.payload,
       };
+      
+      // Create Custum Field by OID   
+  case CREATE_CUSTUM_FIELD_BY_OID_SUCCESS:
+    return {
+      ...state,
+      createCustumField: action.payload,
+    };
+
+  case CREATE_CUSTUM_FIELD_BY_OID_FAIL:
+    return {
+      ...state,
+      createCustumField: action.payload,
+    };
+
+        // get Oid List
+        case GET_OID_LIST_SUCCESS:
+          return {
+            ...state,
+            OidList: action.payload,
+          };
+    
+        case GET_OID_LIST_FAIL:
+          return {
+            ...state,
+            OidList: action.payload,
+          };
+
+
+    // DELETE Oid data
+    case DELETE_OID_LIST_SUCCESS:
+      return {
+        ...state,
+        deleteOidList: action.payload,
+      };
+
+    case DELETE_OID_LIST_FAIL:
+      return {
+        ...state,
+        deleteOidList: action.payload,
+      };
+
+
+    
+
 
     // Set Device Polling Interval
     case SET_DEVICE_POLLING_INTERVAL_SUCCESS:

@@ -4,65 +4,81 @@ import {
   CardHeader,
   Col,
   Container,
-  Row
+  Row,
+  UncontrolledTooltip
 } from "reactstrap";
 import moment from "moment";
 import Select from 'react-select';
 import DynamicGraph from "./dynamicgraph";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import Tooltip from 'react-bootstrap/Tooltip';
 import FilterJSON from "../../common/FilterJSON";
 import { useDispatch, useSelector } from "react-redux";
 import { getDashboardData } from "../../store/actions";
 import OpticalMonitoringPiu from "./opticalManagementPiu";
+import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 import { MarketplaceChart } from "../Charts/MarketLineCharts";
 import { getOpticalMonitorData } from "../../store/OpticalManagement/action";
-import { setDeviceHistoricalInfo, getDeviceCustumGraphList } from "../../store/DevicesList/action";
+import { setDeviceHistoricalInfo, getDeviceCustumGraphList, getOidList, deleteOidListData } from "../../store/DevicesList/action";
 
 
 function OpticalMonitoring() {
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const [streamHour, setStreamHour] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const List = useSelector((state) => state?.DevicesListData?.DeviceCustumList?.customGraphFieldList);
   const [selectedFields, setSelectedFields] = useState([]); // Selected fields
   console.log("selectedFields", selectedFields)
-  const [custum, setCustum] = useState([]);
-  console.log("RUIRUIRUIRUIRUIRUURIURIURIURIU", custum);
+  const OidList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldList);
   const transponderList = useSelector((state) => state?.OpticalMonitor_reducer?.opticalMonitorData?.transponderList);
+console.log(typeof transponderList,"!IU!!!!!!!!!!!!!!!!!!!!!!!!!!!",transponderList)
+  const [chartDataValues, setChartDataValues] = useState([]);
+  const customOidFieldList = useSelector((state) => state?.OpticalMonitor_reducer?.opticalMonitorData?.customOidFieldList);
+  console.log("Listyyuyuihuhuuiyyuyuiy",customOidFieldList)
+
+
 
 
   useEffect(() => {
+    if (List) {
+      setSelectedFields(List?.map((item) => item));
+    }
+  }, [List]);
+
+  useEffect(() => {
+    dispatch(getOidList(deviceIpAddress));
     dispatch(getDeviceCustumGraphList(deviceIpAddress));
     dispatch(getOpticalMonitorData(deviceIpAddress, parseInt(streamHour)));
     let interval = setInterval(() => {
-      dispatch(getOpticalMonitorData(deviceIpAddress, parseInt(streamHour)));
       dispatch(getDashboardData());
     }, 5000);
     return () => {
       clearInterval(interval);
     };
-
-
   }, [deviceIpAddress]);
-
 
   const selectStreamTime = (event) => {
     setStreamHour(event.target.value);
     dispatch(getOpticalMonitorData(deviceIpAddress, event.target.value));
   };
 
+
   const formattedLabels = [];
 
   transponderList?.map((transponder) =>
-    formattedLabels.push(moment(transponder.timestamp).format("HH:mm:ss"))
+
+    formattedLabels.push(moment(transponder?.timestamp).format("HH:mm:ss"))
   );
+
 
   const groupedData = [];
 
   transponderList?.forEach((transponder) => {
     groupedData.push({
-      name: transponder.piuName,
-      data: transponder.currentSnr,
+      name: transponder.piuName || "",
+      data: transponder.currentSnr || "",
     });
   });
 
@@ -73,14 +89,15 @@ function OpticalMonitoring() {
   let OutputPower = [];
 
   transponderList?.forEach((transponder) => {
-    power.push({ name: transponder.piuName, data: transponder.power });
-    Temperature.push({ name: transponder.piuName, data: transponder.temp });
-    OutputPower.push({ name: transponder.piuName, data: transponder.outputPower });
+    power.push({ name: transponder?.piuName || "", data: transponder?.power || "" });
+    Temperature.push({ name: transponder?.piuName || "", data: transponder?.temp || "" });
+    OutputPower.push({ name: transponder?.piuName || "", data: transponder?.outputPower || "" });
   });
 
   const transponderPowerLiveStream = FilterJSON(power);
   const transponderTemperatureLiveStream = FilterJSON(Temperature);
   const transponderOutputPowerLiveStream = FilterJSON(OutputPower);
+  console.log("transponderOutputPowerLiveStreamtransponderOutputPowerLiveStream", transponderOutputPowerLiveStream)
 
   const data = {
     power: {
@@ -98,16 +115,16 @@ function OpticalMonitoring() {
   };
 
   const handleFieldChange = (selectedOptions) => {
-    const selectedValues = selectedOptions.map((option) => option.value);
+    const selectedValues = selectedOptions?.map((option) => option.value);
     setSelectedFields(selectedValues);
 
-    
 
-    const deletedFields = selectedFields.filter(
+
+    const deletedFields = selectedFields?.filter(
       (field) => !selectedValues.includes(field)
     );
 
-    if (selectedOptions.length > 0) {
+    if (selectedOptions?.length > 0) {
       const addPayload = {
         customGraphList: selectedValues,
         deviceId: deviceIpAddress,
@@ -127,12 +144,157 @@ function OpticalMonitoring() {
 
   };
 
-
-
   const fieldOptions = Object.keys(data).map((field) => ({
     value: field,
     label: data[field].label,
   }));
+
+  const handleRemoveOid = async (item) => {
+    let DeletePayload = {
+      deviceId: deviceIpAddress,
+      oid: item.oid
+    };
+
+
+    try {
+      await dispatch(deleteOidListData(DeletePayload));
+      await dispatch(getOidList(deviceIpAddress));
+    } catch (error) {
+      // Handle error if needed
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // const customOidFieldList = [
+  //   {
+  //     "name": "rx-los",
+  //     "oid": ".1.3.6.1.4.65544.4.2.1.29",
+  //     "value": "0",
+  //     "timestamp": 1686757027.0694623
+  //   },
+  //   {
+  //     "name": "test",
+  //     "oid": ".1.2.3.4.5",
+  //     "value": "0",
+  //     "timestamp": 1686757027.0694623
+  //   },
+  //   {
+  //     "name": "rx-los",
+  //     "oid": ".1.3.6.1.4.65544.4.2.1.29",
+  //     "value": "0",
+  //     "timestamp": 1686757055.2873914
+  //   },
+  //   {
+  //     "name": "test",
+  //     "oid": ".1.2.3.4.5",
+  //     "value": "0",
+  //     "timestamp": 1686757055.2873914
+  //   },
+  //   {
+  //     "name": "rx-los",
+  //     "oid": ".1.3.6.1.4.65544.4.2.1.29",
+  //     "value": "0",
+  //     "timestamp": 1686757085.2522414
+  //   },
+  //   {
+  //     "name": "test",
+  //     "oid": ".1.2.3.4.5",
+  //     "value": "0",
+  //     "timestamp": 1686757085.2522414
+  //   },
+  //   {
+  //     "name": "rx-los",
+  //     "oid": ".1.3.6.1.4.65544.4.2.1.29",
+  //     "value": "0",
+  //     "timestamp": 1686757115.4302764
+  //   },
+  //   {
+  //     "name": "test",
+  //     "oid": ".1.2.3.4.5",
+  //     "value": "0.2",
+  //     "timestamp": 1686757115.4302764
+  //   },
+  //   {
+  //     "name": "real",
+  //     "oid": ".1.2.3.4.5",
+  //     "value": "0.2",
+  //     "timestamp": 1686757115.4302764
+  //   },
+  //   {
+  //     "name": "sk",
+  //     "oid": ".1.2.3.4.5",
+  //     "value": "0.10",
+  //     "timestamp": 1686757115.4302764
+  //   },
+  //   {
+  //     "name": "MUThu",
+  //     "oid": ".1.2.3.4.5",
+  //     "value": "0.10",
+  //     "timestamp": 1686757115.4302764
+  //   }
+
+  // ];
+
+  function transformObject(customOidFieldList) {
+    const result = {};
+
+    customOidFieldList?.forEach((obj) => {
+      const { name, oid, value, timestamp } = obj;
+
+      if (!result[name]) {
+        result[name] = [];
+      }
+
+      result[name]?.push({ oid, value, timestamp });
+    });
+
+    return result;
+  }
+
+
+  const transformedObject = transformObject(customOidFieldList);
+
+  const transponderCustomLiveStream = {};
+
+  Object.entries(transformedObject)?.forEach(([name, values]) => {
+    values?.forEach((value, index) => {
+      if (!transponderCustomLiveStream[index]) {
+        transponderCustomLiveStream[index] = {};
+      }
+
+      transponderCustomLiveStream[index][name] = value;
+    });
+  });
+
+  console.log("ffffff", transponderCustomLiveStream);
+
+  let chartData = [];
+
+  customOidFieldList?.forEach((obj) => {
+    const { name, value } = obj;
+
+    if (!chartData[name]) {
+      chartData[name] = [];
+    }
+
+    chartData[name].push(value);
+  });
+
+  // Output the separated chartData
+  console.log("console3282489832498249824", chartData);
+
+  const formattedChartData = Object.entries(chartData)?.map(([name, data]) => ({
+    name,
+    data
+  }));
+  console.log("formattedChartDataIIIIIII", formattedChartData)
+
+  const nestedChartData = formattedChartData?.map((item) => ({
+    data: [item]
+  }));
+  console.log("formattedChartDat$$$$$$$$$$", nestedChartData)
+
 
   return (
     <Container fluid>
@@ -143,18 +305,17 @@ function OpticalMonitoring() {
       <Row className="mt-1">
         {" "}
         <Col lg={8} >
-          <div className="container" >
+          <div className="dropdown-container" >
             <Select
-              className="select-container"
+              className="dropdown-select"
               options={fieldOptions}
               value={fieldOptions.filter((option) =>
                 selectedFields.includes(option.value)
               )}
               isMulti
-              closeMenuOnSelect={false}
+              closeMenuOnSelect={true}
               onChange={handleFieldChange}
               placeholder="Select PIU Parameter for graph"
-
             />
           </div>
         </Col>
@@ -239,9 +400,6 @@ function OpticalMonitoring() {
             </label>
           </div>
         </Col>
-        <Col lg={2}>
-          {/* <DynamicGraph /> */}
-        </Col>
       </Row>
       <div>
 
@@ -251,11 +409,11 @@ function OpticalMonitoring() {
               <Card className="mt-4">
                 <CardHeader style={{ color: "#0ab39c" }}>{data[field].label}</CardHeader>
                 <CardBody>
+                  {console.log("OidList", data[field].data)}
                   <MarketplaceChart
-
                     data={data[field].data}
                     label={formattedLabels}
-                    title={field}
+                    title={data[field].label}
                     dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
                   />
                 </CardBody>
@@ -266,7 +424,7 @@ function OpticalMonitoring() {
         </div>
       </div>
       <Row>
-        <Col lg={12}>
+        <Col lg={6}>
           <Card>
             <CardHeader>
               <div className="d-flex justify-content-between">
@@ -284,13 +442,84 @@ function OpticalMonitoring() {
                 title="SNR Value"
                 dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
               />
+
+
+            </CardBody>
+          </Card>
+        </Col>
+        <Col lg={4}>
+
+        </Col>
+
+
+      </Row>
+      <Row>
+
+        <Col lg={6}>
+
+          <Card>
+            <CardHeader>
+              <div className="d-flex justify-content-between">
+                <span className="card-title mb-0">
+                  <strong>Custom Monitoring (using SNMP): </strong>
+                  <i className="ri-information-line" id="customTooltip"></i>
+                  <UncontrolledTooltip placement="right" target="customTooltip">
+                    Custom Historical tracking using SNMP
+                  </UncontrolledTooltip>
+                </span>
+                <DynamicGraph style={{ float: 'right' }} />
+              </div>
+            </CardHeader>
+            <CardBody className="card-list" style={{ height: '250px', overflowY: 'scroll', msScrollbarHighlightColor: 'red' }}>
+              <div className="col-12">
+
+                {OidList && OidList?.map((item, index) => (
+                  <div key={index} className="row">
+                    <div className="col-8">
+                      <h3>{item.name}</h3>
+                      <p>OID: {item.oid}</p>
+                    </div>
+                    <div className="col-4">
+                      <i
+                        className="ri-delete-back-2-line"
+                        style={{
+                          float: 'right',
+                          fontSize: '24px',
+                          color: 'red'
+                        }}
+                        onClick={() => handleRemoveOid(item)}
+                      ></i>
+                    </div>
+                    <hr style={{ color: "blue" }} />
+                  </div>
+                ))}
+              </div>
             </CardBody>
           </Card>
         </Col>
 
-      </Row>
+        <div className="row">
+          {formattedChartData?.map((item, index) => (
+            <div className="col-4" key={index}>
+              <Card className="mt-4">
+                <CardHeader style={{ color: "#0ab39c" }}>{item?.name}</CardHeader>
+                <CardBody>
+                  {console.log("WWWWWWWWWWWWWWWWWW", item)}
+                  <MarketplaceChart
+                    data={[item]}
+                    label={formattedLabels}
+                    title={item?.name}
+                    dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
+                  />
+                </CardBody>
+              </Card>
+            </div>
+          ))}
+        </div>
 
-    </Container>
+
+      </Row>
+    </Container >
   );
 }
 

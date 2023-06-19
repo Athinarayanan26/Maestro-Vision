@@ -29,7 +29,7 @@ import BreadCrumb from "../../Components/Common/BreadCrumb";
 import SimpleBar from "simplebar-react";
 import { Link } from "react-router-dom";
 import List from "list.js";
-import { Terminal } from "xterm";
+//import { Terminal } from "xterm";
 //import "../xterm/css/xterm.css";
 import "xterm/css/xterm.css";
 //Import Flatepicker
@@ -194,6 +194,8 @@ const InventoryManagementList = (props) => {
       );
     }
   };
+
+  var consoleurl = "http://localhost:2222/ssh/host/";
 
   const openConsoleTab = () => {
     const newTab = window.open("", "_blank");
@@ -903,22 +905,27 @@ const InventoryManagementList = (props) => {
                                   placement="bottom"
                                   target="viewdeviceinfo343"
                                 >
-                                  Manage Device Information
+                                  Manage Device
                                 </UncontrolledTooltip>
                               </div>
                               <div className="console" id="console897">
-                                <button
-                                  className="btn btn-sm btn-warning open-item-btn"
-                                  // onClick={openConsoleTab}
+                                <Link
+                                  to={consoleurl + item?.deviceId}
+                                  target="_blank"
                                 >
-                                  <VscDebugConsole
-                                    style={{
-                                      color: "white",
-                                      width: 20,
-                                      height: 20,
-                                    }}
-                                  />
-                                </button>
+                                  <button
+                                    className="btn btn-sm btn-warning open-item-btn"
+                                    // onClick={openConsoleTab}
+                                  >
+                                    <VscDebugConsole
+                                      style={{
+                                        color: "white",
+                                        width: 20,
+                                        height: 20,
+                                      }}
+                                    />
+                                  </button>
+                                </Link>
                                 <UncontrolledTooltip
                                   placement="bottom"
                                   target="console897"
