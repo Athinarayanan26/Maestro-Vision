@@ -87,7 +87,6 @@ public class DeviceServiceImpl implements DeviceService {
                 device.setInterfaces(existDevice.getInterfaces());
                 device.setOsVersion(existDevice.getOsVersion());
                 device.setLldp(existDevice.getLldp());
-            //    device.setInterfaceResult(existDevice.getInterfaceResult());
                 device.setSystemInfo(existDevice.getSystemInfo());
                 device.setPiuResult(existDevice.getPiuResult());
                 device.setSoftwareVersion(existDevice.getSoftwareVersion());
@@ -106,8 +105,6 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public ResponseEntity<BaseResponseDTO> saveDevices(DeviceDTO deviceDTO) throws IOException {
-//        ipDraftRepository.save(IpDraftEntity.mapFromDeviceDTO(deviceDTO));
-
         if (deviceDTO.getIpAddress() != null) {
             Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceDTO.getIpAddress());
             if (!devicesEntityOptional.isEmpty())
@@ -177,19 +174,27 @@ public class DeviceServiceImpl implements DeviceService {
     public ResponseEntity<Object> getInterfacesByDeviceId(String deviceId) {
         InterfacePIUResponseDTO interfacePIUResponseDTO = new InterfacePIUResponseDTO();
         List<InterfaceDTO> deviceInterfaceResponseDTOList = new ArrayList<>();
+        List<SonicInterfaceResponseDTO> sonicInterfaceResponseDTOList = new ArrayList<>();
         Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceId);
-
-        if (devicesEntityOptional.isPresent()) {
-            DevicesEntity devicesEntity = devicesEntityOptional.get();
-            if (!devicesEntity.getStatus().equals("Not Reachable") && devicesEntity.getOsVersion().equalsIgnoreCase("goldstone")) {
-                for (int i = 0; i < devicesEntity.getInterfaces().size(); i++) {
-                    deviceInterfaceResponseDTOList = devicesEntity.getInterfaces();
+        DevicesEntity devicesEntity = devicesEntityOptional.get();
+        if (!devicesEntity.getStatus().equals("Not Reachable")) {
+            if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone")) {
+                for (int i = 0; i < devicesEntity.getInterfaces().toString().length(); i++) {
+                    deviceInterfaceResponseDTOList = (List<InterfaceDTO>) devicesEntity.getInterfaces();
                 }
                 interfacePIUResponseDTO.setInterfaceList(deviceInterfaceResponseDTOList);
                 interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
+                return ResponseEntity.ok(interfacePIUResponseDTO);
+            } else if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
+                for (int i = 0; i < devicesEntity.getInterfaces().toString().length(); i++) {
+                    sonicInterfaceResponseDTOList = (List<SonicInterfaceResponseDTO>) devicesEntity.getInterfaces();
+                }
+                interfacePIUResponseDTO.setInterfaceList(sonicInterfaceResponseDTOList);
+                interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
+                return ResponseEntity.ok(interfacePIUResponseDTO);
             }
         }
-        return ResponseEntity.ok(interfacePIUResponseDTO);
+        return ResponseEntity.ok(new BaseResponseDTO("Device List", 200));
     }
 
     @Override
@@ -299,7 +304,8 @@ public class DeviceServiceImpl implements DeviceService {
         String response = getConfiguration(osVersion.equalsIgnoreCase("ocnos") ? netConfCommitRequest : netConfRequestDTO).toString();
 
         if (deviceIfRequestDTO.getIsInterface() && !response.contains("error") && osVersion.equalsIgnoreCase("goldstone")) {
-            devicesEntity.getInterfaces().forEach(devicesInterface ->{
+            List<InterfaceDTO> interfaceDTOS = (List<InterfaceDTO>) devicesEntity.getInterfaces();
+            interfaceDTOS.forEach(devicesInterface -> {
                 devicesInterface.setName(deviceIfRequestDTO.getName());
                 devicesInterface.getState().setAdminStatus(deviceIfRequestDTO.getAdminStatus() ? "up" : "down");
                 devicesInterface.getState().getCounters().setEthernet(new EthernetDTO(deviceIfRequestDTO));
@@ -648,7 +654,7 @@ public class DeviceServiceImpl implements DeviceService {
         List<Object> thermalList = new ArrayList<>(), fanList = new ArrayList<>(), psuList = new ArrayList<>(), piuList = new ArrayList<>(), portList = new ArrayList<>();
         Object sysInfo = new Object();
 
-        if(devicesEntity.getSystemInfo() != null){
+        if (devicesEntity.getSystemInfo() != null) {
             for (SystemProcessDTO systemProcessDTO : devicesEntity.getSystemInfo()) {
                 thermalList.add(systemProcessDTO.getThermalList());
                 fanList.add(systemProcessDTO.getFanList());
@@ -701,28 +707,28 @@ public class DeviceServiceImpl implements DeviceService {
     public ResponseEntity<StatisticsDTO> getInterfaceStatistics(DeviceInterfacesDTO deviceInterfaceDTO) {
         DevicesEntity devicesEntity = deviceRepository.findByDeviceId(deviceInterfaceDTO.getDeviceId()).get();
         Iterable<XConnectEntity> xConnectEntity = xconnectRepository.findByDeviceId(devicesEntity.getDeviceId());
-        JSONObject interfaceResultObj;
         List<InterfaceStatisticsDTO> interfaceStatisticsDTOList = new ArrayList<>();
         Map<String, XConnectStatisticsDTO> xConnectStatisticsDTOMap = new HashMap<>();
-        devicesEntity.getInterfaces().forEach(deviceInterface ->{
+        List<InterfaceDTO> interfaceDTOS = (List<InterfaceDTO>) devicesEntity.getInterfaces();
+        interfaceDTOS.forEach(deviceInterface -> {
             String name = deviceInterface.getName();
-            interfaceStatisticsDTOList.add(new InterfaceStatisticsDTO(name,new CountersDTO(deviceInterface.getState().getCounters())));
+            interfaceStatisticsDTOList.add(new InterfaceStatisticsDTO(name, new CountersDTO(deviceInterface.getState().getCounters())));
         });
-                xConnectEntity.forEach(xConnect -> {
-                    XConnectStatisticsDTO xConnectStatisticsDTO = new XConnectStatisticsDTO();
-                    interfaceStatisticsDTOList.forEach(interfaceStatisticsDTO -> {
-                        if (xConnect.getPort1() != null && xConnect.getPort1().equals(interfaceStatisticsDTO.getInterfaceName()))
-                            xConnectStatisticsDTO.setPort1(interfaceStatisticsDTO);
-                        else if (xConnect.getPort2() != null && xConnect.getPort2().equals(interfaceStatisticsDTO.getInterfaceName()))
-                            xConnectStatisticsDTO.setPort2(interfaceStatisticsDTO);
-                        else if (xConnect.getBackup1() != null && xConnect.getBackup1().equals(interfaceStatisticsDTO.getInterfaceName()))
-                            xConnectStatisticsDTO.setBackup1(interfaceStatisticsDTO);
-                        else if (xConnect.getBackup2() != null && xConnect.getBackup2().equals(interfaceStatisticsDTO.getInterfaceName()))
-                            xConnectStatisticsDTO.setBackup2(interfaceStatisticsDTO);
-                        xConnectStatisticsDTO.setMode(xConnect.getMode());
-                        xConnectStatisticsDTOMap.put(xConnect.getConnectionName(), xConnectStatisticsDTO);
-                    });
-                });
+        xConnectEntity.forEach(xConnect -> {
+            XConnectStatisticsDTO xConnectStatisticsDTO = new XConnectStatisticsDTO();
+            interfaceStatisticsDTOList.forEach(interfaceStatisticsDTO -> {
+                if (xConnect.getPort1() != null && xConnect.getPort1().equals(interfaceStatisticsDTO.getInterfaceName()))
+                    xConnectStatisticsDTO.setPort1(interfaceStatisticsDTO);
+                else if (xConnect.getPort2() != null && xConnect.getPort2().equals(interfaceStatisticsDTO.getInterfaceName()))
+                    xConnectStatisticsDTO.setPort2(interfaceStatisticsDTO);
+                else if (xConnect.getBackup1() != null && xConnect.getBackup1().equals(interfaceStatisticsDTO.getInterfaceName()))
+                    xConnectStatisticsDTO.setBackup1(interfaceStatisticsDTO);
+                else if (xConnect.getBackup2() != null && xConnect.getBackup2().equals(interfaceStatisticsDTO.getInterfaceName()))
+                    xConnectStatisticsDTO.setBackup2(interfaceStatisticsDTO);
+                xConnectStatisticsDTO.setMode(xConnect.getMode());
+                xConnectStatisticsDTOMap.put(xConnect.getConnectionName(), xConnectStatisticsDTO);
+            });
+        });
         return ResponseEntity.ok(new StatisticsDTO(interfaceStatisticsDTOList, xConnectStatisticsDTOMap));
     }
 

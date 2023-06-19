@@ -1,0 +1,14 @@
+arangodb:
+  spring:
+    data:
+      database: restconf-db
+      hosts: 127.0.0.1:8529
+      password: 'Jenolin@28'
+      user: root
+gsnms:
+  app:
+    jwtExpirationMs: 86400000
+    jwtRefreshExpirationMs: 86400000
+    jwtSecret: gsnmsSecretKey
+server:
+  port: 8081

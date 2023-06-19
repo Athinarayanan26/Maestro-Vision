@@ -35,14 +35,9 @@ public class DevicesEntity {
 
     private String status;
 
-   // private List<DeviceInterfaceResponseDTO> interfaces;
-
-    private List<InterfaceDTO> interfaces;;
-
+    private Object interfaces;;
 
     private List<LldpDTO> lldp;
-
-   // private String interfaceResult;
 
     private List<PIUResponseDTO> piuResult;
 
