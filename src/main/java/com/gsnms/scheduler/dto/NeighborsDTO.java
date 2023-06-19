@@ -19,7 +19,7 @@ public class NeighborsDTO {
     private LldpStateDTO state;
 
     public NeighborsDTO(JSONObject neighborObj) {
-        this.id = neighborObj.has("id") ? neighborObj.getString("id") : "";
+        this.id = neighborObj.has("id") ? neighborObj.get("id").toString() : "";
         this.state = neighborObj.has("state") ? new LldpStateDTO(neighborObj.getJSONObject("state")) : null;
     }
 

@@ -25,21 +25,23 @@ public class SonicInterfaceResponseDTO {
 
     private String description;
 
+    @JsonProperty("oper_status")
     private String operationStatus;
 
+    @JsonProperty("admin_status")
     private String adminStatus;
 
-    private CounterDTO counters;
+    private SonicCounterDTO counters;
 
-    public SonicInterfaceResponseDTO(JSONObject interfaceObj) {
-        this.name = interfaceObj.getString("name");
-        this.alias = interfaceObj.has("alias") ? interfaceObj.getString("alias") : "";
-        this.index = interfaceObj.has("index") ? interfaceObj.getString("index") : "";
-        this.lanes = interfaceObj.has("lanes") ? interfaceObj.getString("lanes") : "";
-        this.mtu = interfaceObj.has("mtu") ? interfaceObj.getString("mtu") : "";
-        this.speed = interfaceObj.has("speed") ? interfaceObj.getString("speed") : "";
-        this.operationStatus = interfaceObj.has("oper_status") ? interfaceObj.getString("oper_status") : "";
-        this.adminStatus = interfaceObj.has("admin_status") ? interfaceObj.getString("admin_status") : "";
-        this.counters = interfaceObj.has("counters") ? new CounterDTO(interfaceObj.getJSONObject("counters")) : null;
-    }
+//    public SonicInterfaceResponseDTO(JSONObject interfaceObj) {
+//        this.name = interfaceObj.has("name") ? interfaceObj.getString("name") : "";
+//        this.alias = interfaceObj.has("alias") ? interfaceObj.getString("alias") : "";
+//        this.index = interfaceObj.has("index") ? interfaceObj.getString("index") : "";
+//        this.lanes = interfaceObj.has("lanes") ? interfaceObj.getString("lanes") : "";
+//        this.mtu = interfaceObj.has("mtu") ? interfaceObj.getString("mtu") : "";
+//        this.speed = interfaceObj.has("speed") ? interfaceObj.getString("speed") : "";
+//        this.operationStatus = interfaceObj.has("oper_status") ? interfaceObj.getString("oper_status") : "";
+//        this.adminStatus = interfaceObj.has("admin_status") ? interfaceObj.getString("admin_status") : "";
+//        this.counters = interfaceObj.has("counters") ? new SonicCounterDTO(interfaceObj.getJSONObject("counters")) : null;
+//    }
 }
