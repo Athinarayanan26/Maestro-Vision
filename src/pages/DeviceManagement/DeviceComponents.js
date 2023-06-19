@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Card,
   CardBody,
@@ -37,6 +37,11 @@ const DeviceComponents = (props) => {
   const history = useNavigate();
   const [arrowNavTab, setarrowNavTab] = useState("1");
   const [deviceSettingModal, setDeviceSettingModal] = useState(false);
+  const [deviceList, setDeviceList] = useState([]);
+  const [devices, setDevices] = useState([]);
+  useEffect(() => {
+    fetchDevices();
+  }, []);
   const arrowNavToggle = (tab) => {
     if (arrowNavTab !== tab) {
       console.log(
@@ -47,11 +52,24 @@ const DeviceComponents = (props) => {
     }
   };
 
-  const handleDeviceSettingModal = () => {
+  const handleDeviceSettingModal = (id) => {
     console.log("Inside Device Setting Modal");
     setDeviceSettingModal(true);
   };
 
+
+  const fetchDevices = async () => {
+    const response = await fetch("http://localhost:8081/device");
+    const items = await response.json();
+    console.log("items", items);
+    setDevices(items);
+  };
+
+  const currentDevice = devices.find((device) => device.deviceId === deviceId);
+  console.log(currentDevice)
+  const hidePacketBroker = currentDevice && currentDevice.osVersion === "goldstone";
+  const hideXConnect = currentDevice && currentDevice.osVersion === "sonic";
+  const hidePacketBrokerAndXConnect = currentDevice && currentDevice.osVersion === "ocnos";
   return (
     <>
       <Container fluid>
@@ -151,19 +169,23 @@ const DeviceComponents = (props) => {
                       Interface
                     </NavLink>
                   </NavItem>
-                  <NavItem>
-                    <NavLink
-                      style={{ cursor: "pointer" }}
-                      className={classnames({
-                        active: arrowNavTab === "4",
-                      })}
-                      onClick={() => {
-                        arrowNavToggle("4");
-                      }}
-                    >
-                      XConnect
-                    </NavLink>
-                  </NavItem>
+                  {!hidePacketBrokerAndXConnect && (
+          <>
+                  {!hideXConnect && (
+          <NavItem>
+            <NavLink
+              style={{ cursor: "pointer" }}
+              className={classnames({
+                active: arrowNavTab === "4",
+              })}
+              onClick={() => {
+                arrowNavToggle("4");
+              }}
+            >
+              XConnect
+            </NavLink>
+          </NavItem>
+        )}
                   <NavItem>
                     <NavLink
                       style={{ cursor: "pointer" }}
@@ -177,19 +199,25 @@ const DeviceComponents = (props) => {
                       Traffic Stats
                     </NavLink>
                   </NavItem>
-                  <NavItem>
-                    <NavLink
-                      style={{ cursor: "pointer" }}
-                      className={classnames({
-                        active: arrowNavTab === "5",
-                      })}
-                      onClick={() => {
-                        arrowNavToggle("5");
-                      }}
-                    >
-                      PacketBroker
-                    </NavLink>
-                  </NavItem>
+                  {!hidePacketBroker && (
+          <NavItem>
+            <NavLink
+              style={{ cursor: "pointer" }}
+              className={classnames({
+                active: arrowNavTab === "5",
+
+
+              })}
+              onClick={() => {
+                arrowNavToggle("5");
+              }}
+            >
+              PacketBroker
+            </NavLink>
+          </NavItem>
+        )}
+        </>
+                  )}
                   {/* <NavItem>
                     <NavLink
                       style={{ cursor: "pointer" }}
@@ -204,6 +232,7 @@ const DeviceComponents = (props) => {
                     </NavLink>
                   </NavItem> */}
                 </Nav>
+              
 
                 <TabContent activeTab={arrowNavTab} className="text-muted">
                   <TabPane tabId="1" id="arrow-overview">
@@ -225,19 +254,11 @@ const DeviceComponents = (props) => {
                   </TabPane>
                   <TabPane tabId="4" id="arrow-contact">
                     {/* <DeviceXconnect /> */}
-                    {arrowNavTab == 4 ? (
-                      <XConnectSetup deviceId={deviceId} />
-                    ) : (
-                      ""
-                    )}
+                    {hideXConnect ? null : arrowNavTab == 4 ? <XConnectSetup deviceId={deviceId} /> : ""}
                   </TabPane>
                   <TabPane tabId="5" id="arrow-contact">
                     {/* <DevicePacketBroker /> */}
-                    {arrowNavTab == 5 ? (
-                      <PacketProkerSetup deviceId={deviceId} />
-                    ) : (
-                      ""
-                    )}
+                    {hidePacketBroker ? null : arrowNavTab == 5 ? <PacketProkerSetup deviceId={deviceId} /> : ""}
                   </TabPane>
                   <TabPane tabId="7" id="arrow-contact">
                     {/* <DevicePacketBroker /> */}
