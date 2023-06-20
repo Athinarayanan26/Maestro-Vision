@@ -688,12 +688,17 @@ public class DeviceServiceImpl implements DeviceService {
 
         if (devicesEntity.getSystemInfo() != null) {
             SystemProcessDTO systemProcessDTO = (SystemProcessDTO) devicesEntity.getSystemInfo();
+            if (systemProcessDTO.getThermalList() != null)
             thermalList.add(systemProcessDTO.getThermalList());
-            fanList.add(systemProcessDTO.getFanList());
-            psuList.add(systemProcessDTO.getPsuList());
-            piuList.add(systemProcessDTO.getPiuList());
-            portList.add(systemProcessDTO.getTransceiverList());
-            sysInfo = systemProcessDTO.getSysList().get(0);
+            if (systemProcessDTO.getFanList() != null)
+                fanList.add(systemProcessDTO.getFanList());
+            if (systemProcessDTO.getPsuList() != null)
+                psuList.add(systemProcessDTO.getPsuList());
+            if (systemProcessDTO.getPiuList() != null)
+                piuList.add(systemProcessDTO.getPiuList());
+            if (systemProcessDTO.getTransceiverList() != null)
+                portList.add(systemProcessDTO.getTransceiverList());
+            sysInfo = systemProcessDTO.getSysList() != null ? systemProcessDTO.getSysList().get(0) : null;
         }
         Iterable<DeviceProcessEntity> deviceProcessEntityList = deviceProcessInfoRepository.findByDeviceId(devicesEntity.getDeviceId());
         DeviceProcessEntity latestDeviceProcessRecord = ((Collection<DeviceProcessEntity>) deviceProcessEntityList).stream()
@@ -701,9 +706,11 @@ public class DeviceServiceImpl implements DeviceService {
                 .orElse(new DeviceProcessEntity());
         if (devicesEntity.getSystemInfo() != null) {
             SystemProcessDTO systemProcessDTO = (SystemProcessDTO) devicesEntity.getSystemInfo();
-            systemProcessDTO.getSysList().get(0).getOnie_info().setUpTime(latestDeviceProcessRecord.getCpuInfo().getUptime());
-            systemProcessDTO.getSysList().get(0).getOnie_info().setSoftwareVersion(devicesEntity.getSoftwareVersion());
-        }
+            if (systemProcessDTO.getSysList() != null) {
+                systemProcessDTO.getSysList().get(0).getOnie_info().setUpTime(latestDeviceProcessRecord.getCpuInfo().getUptime());
+                systemProcessDTO.getSysList().get(0).getOnie_info().setSoftwareVersion(devicesEntity.getSoftwareVersion());
+            }
+            }
 
         return ResponseEntity.ok(new SystemInfoResponseDTO(thermalList, fanList, sysInfo, piuList, psuList, portList));
     }
