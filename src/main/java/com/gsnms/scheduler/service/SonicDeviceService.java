@@ -96,7 +96,8 @@ public class SonicDeviceService {
     public static List<SonicInterfaceResponseDTO> convertStringToDTOList(String jsonString) {
         ObjectMapper mapper = new ObjectMapper();
         try {
-            return mapper.readValue(jsonString, new TypeReference<List<SonicInterfaceResponseDTO>>() {});
+            return mapper.readValue(jsonString, new TypeReference<List<SonicInterfaceResponseDTO>>() {
+            });
         } catch (Exception e) {
             e.printStackTrace();
             return null;
@@ -198,12 +199,12 @@ public class SonicDeviceService {
             SystemProcessDTO systemProcessDTO = new SystemProcessDTO();
 
             String systemInfoStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/system",
-                String.class);
+                    String.class);
             String platformStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/platform",
                     String.class);
-        if (systemInfoStr != null && !systemInfoStr.isBlank()) {
-            sonicSystemInfoDTO = convertStringToSonicSystemInfoDTO(systemInfoStr);
-        }
+            if (systemInfoStr != null && !systemInfoStr.isBlank()) {
+                sonicSystemInfoDTO = convertStringToSonicSystemInfoDTO(systemInfoStr);
+            }
 
             if (platformStr != null && !platformStr.isBlank()) {
                 JSONObject platformObj = new JSONObject(platformStr);
@@ -212,16 +213,16 @@ public class SonicDeviceService {
             systemProcessDTO.setFanList(platformDTO.getFanInfo());
             systemProcessDTO.setPsuList(platformDTO.getPsuInfo());
 
-        DeviceProcessEntity deviceProcessEntity = new DeviceProcessEntity();
-        Instant instant = Instant.now();
-        deviceProcessEntity.setDeviceId(device.getDeviceId());
-        deviceProcessEntity.setMemoryInfo(sonicSystemInfoDTO.getMemory_info());
-        deviceProcessEntity.setCpuInfo(sonicSystemInfoDTO.getCpu_info());
-        deviceProcessEntity.setDeviceProcessInfo(systemProcessDTO);
-        deviceProcessEntity.setTimestamp(instant);
+            DeviceProcessEntity deviceProcessEntity = new DeviceProcessEntity();
+            Instant instant = Instant.now();
+            deviceProcessEntity.setDeviceId(device.getDeviceId());
+            deviceProcessEntity.setMemoryInfo(sonicSystemInfoDTO.getMemory_info());
+            deviceProcessEntity.setCpuInfo(sonicSystemInfoDTO.getCpu_info());
+            deviceProcessEntity.setDeviceProcessInfo(systemProcessDTO);
+            deviceProcessEntity.setTimestamp(instant);
 
-        deviceProcessInfoRepository.save(deviceProcessEntity);
-        deviceProcessInfoRepository.deleteByTimestampBefore(instant.minus(24, ChronoUnit.HOURS));
+            deviceProcessInfoRepository.save(deviceProcessEntity);
+            deviceProcessInfoRepository.deleteByTimestampBefore(instant.minus(24, ChronoUnit.HOURS));
         } catch (Exception e) {
             e.printStackTrace();
             LOGGER.error(e.getMessage());
@@ -231,7 +232,8 @@ public class SonicDeviceService {
     public static SonicSystemInfoDTO convertStringToSonicSystemInfoDTO(String jsonString) {
         ObjectMapper mapper = new ObjectMapper();
         try {
-            return mapper.readValue(jsonString, new TypeReference<SonicSystemInfoDTO>() {});
+            return mapper.readValue(jsonString, new TypeReference<SonicSystemInfoDTO>() {
+            });
         } catch (Exception e) {
             e.printStackTrace();
             return null;

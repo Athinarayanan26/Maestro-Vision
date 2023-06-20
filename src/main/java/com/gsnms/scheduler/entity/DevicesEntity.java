@@ -39,8 +39,6 @@ public class DevicesEntity {
 
     private Object lldp;
 
-   // private String interfaceResult;
-
     private List<PIUResponseDTO> piuResult;
 
     private Object systemInfo;
@@ -54,6 +52,5 @@ public class DevicesEntity {
     private Set<String> customGraphFieldList;
 
     private Set<CustomOidResponseDTO> customOidFieldList;
-
 
 }
