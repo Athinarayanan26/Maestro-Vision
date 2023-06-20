@@ -5,12 +5,6 @@ import com.gsnms.server.entity.InterfacesEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.json.JSONArray;
-import org.json.JSONObject;
-
-import java.util.Arrays;
-import java.util.List;
-import java.util.Map;
 
 @Data
 @AllArgsConstructor
@@ -39,7 +33,7 @@ public class InterfaceResponseDTO {
 
     public InterfaceResponseDTO(InterfacesEntity interfaceNode, DevicesEntity devicesEntity) {
         if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone")) {
-//            JSONObject systemInfoObj = org.json.XML.toJSONObject(devicesEntity.getSystemInfo());
+//            JSONObject systemInfoObj = org.json.XML.toJSONObject(devicesEntity.getDeviceProcessDTOS());
 //            if (systemInfoObj.has("rpc-reply")) {
 //                JSONArray systemInfoArray = systemInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
 //                for (int i = 0; i < systemInfoArray.length(); i++) {
