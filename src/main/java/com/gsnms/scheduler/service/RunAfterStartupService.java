@@ -26,7 +26,6 @@ public class RunAfterStartupService {
 
         cronConfigForDeviceEntity.setCronExpression("*/30 * * * * *");
         scheduledTaskForDeviceProcessEntity.enableScheduling();
-
     }
 
 }

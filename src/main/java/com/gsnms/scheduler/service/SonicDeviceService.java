@@ -2,12 +2,12 @@ package com.gsnms.scheduler.service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.gsnms.scheduler.dto.PlatformDTO;
-import com.gsnms.scheduler.dto.SonicInterfaceResponseDTO;
-import com.gsnms.scheduler.dto.SonicLLDPResponseDTO;
+import com.gsnms.scheduler.dto.*;
+import com.gsnms.scheduler.entity.DeviceProcessEntity;
 import com.gsnms.scheduler.entity.DevicesEntity;
 import com.gsnms.scheduler.entity.InterfaceEdgeEntity;
 import com.gsnms.scheduler.entity.InterfacesEntity;
+import com.gsnms.scheduler.repository.DeviceProcessInfoRepository;
 import com.gsnms.scheduler.repository.DeviceRepository;
 import com.gsnms.scheduler.repository.InterfaceEdgeRepository;
 import com.gsnms.scheduler.repository.InterfacesRepository;
@@ -20,6 +20,8 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -38,6 +40,9 @@ public class SonicDeviceService {
 
     @Autowired
     private RestTemplate restTemplate;
+
+    @Autowired
+    private DeviceProcessInfoRepository deviceProcessInfoRepository;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SonicDeviceService.class);
 
@@ -184,4 +189,39 @@ public class SonicDeviceService {
         LOGGER.info("Interfaces saved!");
     }
 
+    public void updateSonicDeviceSystemProcessInfo(DevicesEntity device) {
+        try {
+
+            SonicSystemInfoDTO sonicSystemInfoDTO = new SonicSystemInfoDTO();
+
+        String systemInfoStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/system",
+                String.class);
+        if (systemInfoStr != null && !systemInfoStr.isBlank()) {
+            sonicSystemInfoDTO = convertStringToSonicSystemInfoDTO(systemInfoStr);
+        }
+
+        DeviceProcessEntity deviceProcessEntity = new DeviceProcessEntity();
+        Instant instant = Instant.now();
+        deviceProcessEntity.setDeviceId(device.getDeviceId());
+        deviceProcessEntity.setMemoryInfo(sonicSystemInfoDTO.getMemory_info());
+        deviceProcessEntity.setCpuInfo(sonicSystemInfoDTO.getCpu_info());
+        deviceProcessEntity.setTimestamp(instant);
+
+        deviceProcessInfoRepository.save(deviceProcessEntity);
+        deviceProcessInfoRepository.deleteByTimestampBefore(instant.minus(24, ChronoUnit.HOURS));
+        } catch (Exception e) {
+            e.printStackTrace();
+            LOGGER.error(e.getMessage());
+        }
+    }
+
+    public static SonicSystemInfoDTO convertStringToSonicSystemInfoDTO(String jsonString) {
+        ObjectMapper mapper = new ObjectMapper();
+        try {
+            return mapper.readValue(jsonString, new TypeReference<SonicSystemInfoDTO>() {});
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
 }

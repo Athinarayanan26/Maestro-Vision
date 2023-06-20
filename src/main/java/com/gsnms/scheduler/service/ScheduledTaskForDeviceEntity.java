@@ -26,7 +26,7 @@ public class ScheduledTaskForDeviceEntity {
     private DeviceRepository deviceRepository;
 
     @Autowired
-    private SonicDeviceService deviceService;
+    private SonicDeviceService sonicDeviceService;
 
     @Autowired
     private OcnosDeviceService ocnosDeviceService;
@@ -55,7 +55,7 @@ public class ScheduledTaskForDeviceEntity {
             deviceList.forEach(device -> {
                 if (device.getDeviceId() != null) {
                     if (device.getOsVersion().equalsIgnoreCase("sonic"))
-                        deviceService.updateSonicDevice(device);
+                        sonicDeviceService.updateSonicDevice(device);
                     else if (device.getOsVersion().equalsIgnoreCase("ocnos"))
                         ocnosDeviceService.updateOcnosDevice(device);
                     else if (device.getOsVersion().equalsIgnoreCase("goldstone"))

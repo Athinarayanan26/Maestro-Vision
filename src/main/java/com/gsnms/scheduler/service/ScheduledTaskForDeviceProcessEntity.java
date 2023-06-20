@@ -27,6 +27,9 @@ public class ScheduledTaskForDeviceProcessEntity {
     @Autowired
     private GoldstoneDeviceService goldstoneDeviceService;
 
+    @Autowired
+    private SonicDeviceService sonicDeviceService;
+
     public void enableScheduling() {
         String cronExpression = cronConfig.getCronExpression();
         if (scheduledFuture != null) {
@@ -47,7 +50,9 @@ public class ScheduledTaskForDeviceProcessEntity {
         if(((Collection<?>)deviceList).size() > 0) {
             deviceList.forEach(device -> {
                 if (device.getDeviceId() != null) {
-                    if (device.getOsVersion().equalsIgnoreCase("goldstone"))
+                    if (device.getOsVersion().equalsIgnoreCase("sonic"))
+                        sonicDeviceService.updateSonicDeviceSystemProcessInfo(device);
+                    else if (device.getOsVersion().equalsIgnoreCase("goldstone"))
                         goldstoneDeviceService.updateGoldstoneDeviceSystemProcessInfo(device);
                 }
             });
