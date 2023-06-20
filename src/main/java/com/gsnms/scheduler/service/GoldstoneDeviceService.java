@@ -192,19 +192,53 @@ public class GoldstoneDeviceService {
                         .build()
         );
 
-        Boolean isTrue = false;
-        if (!device.getInterfaces().equals(interfaces) || !device.getSystemInfo().equals(systemInfoDTOList) || !device.getLldp().equals(lldpDTOList) || !device.getPiuResult().equals(piuResponseDTOList)) {
-            isTrue = true;
-            device.setSystemInfo(systemInfoDTOList);
+        Boolean isValueChanged = false;
+        if (device.getInterfaces() != null) {
+            if (!device.getInterfaces().equals(interfaces)) {
+                isValueChanged = true;
+                device.setInterfaces(interfaces);
+            }
+        } else if (!interfaces.isEmpty()) {
+            isValueChanged = true;
             device.setInterfaces(interfaces);
+        }
+
+        if (device.getLldp() != null) {
+            if (!device.getLldp().equals(lldpDTOList)) {
+                isValueChanged = true;
+                device.setLldp(lldpDTOList);
+            }
+        } else if (!lldpDTOList.isEmpty()) {
+            isValueChanged = true;
             device.setLldp(lldpDTOList);
+        }
+
+        if (device.getSystemInfo() != null) {
+            if (!device.getSystemInfo().equals(systemInfoDTOList)) {
+                isValueChanged = true;
+                device.setSystemInfo(systemInfoDTOList);
+            }
+        } else if (!systemInfoDTOList.isEmpty()) {
+            isValueChanged = true;
+            device.setSystemInfo(systemInfoDTOList);
+        }
+
+        if (device.getPiuResult() != null) {
+            if (!device.getPiuResult().equals(piuResponseDTOList)) {
+                isValueChanged = true;
+                device.setPiuResult(piuResponseDTOList);
+            }
+        } else if (!piuResponseDTOList.isEmpty()) {
+            isValueChanged = true;
             device.setPiuResult(piuResponseDTOList);
         }
-        Object obj = isTrue.equals(true) ? deviceRepository.save(device) : "Given Device are Same";
-        LOGGER.info("Updated device: " + device.getDeviceId());
 
-        //if (!lldpArray.isEmpty())
-        updateInterfaces(lldpArray, device);
+        if (isValueChanged)
+            deviceRepository.save(device);
+
+        if (!!device.getLldp().equals(lldpDTOList))
+            updateInterfaces(lldpArray, device);
+        LOGGER.info("Updated device: " + device.getDeviceId());
     }
 
     private NetConfRequestDTO createNetconfRequest(DevicesEntity device, String cmdText) {

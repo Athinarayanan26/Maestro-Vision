@@ -80,14 +80,43 @@ public class SonicDeviceService {
                 platformDTO = new PlatformDTO(platformObj);
             }
 
-            device.setInterfaces(sonicInterfaceDTOList);
-            device.setLldp(sonicLLDPResponseDTOList);
-            device.setSystemInfo(platformDTO);
-            deviceRepository.save(device);
+            Boolean isValueChanged = false;
+            if (device.getInterfaces() != null) {
+                if (!device.getInterfaces().equals(sonicInterfaceDTOList)) {
+                    isValueChanged = true;
+                    device.setInterfaces(sonicInterfaceDTOList);
+                }
+            } else if (!sonicInterfaceDTOList.isEmpty()) {
+                isValueChanged = true;
+                device.setInterfaces(sonicInterfaceDTOList);
+            }
+
+            if (device.getLldp() != null) {
+                if (!device.getLldp().equals(sonicLLDPResponseDTOList)) {
+                    isValueChanged = true;
+                    device.setLldp(sonicLLDPResponseDTOList);
+                }
+            } else if (!sonicLLDPResponseDTOList.isEmpty()) {
+                isValueChanged = true;
+                device.setLldp(sonicLLDPResponseDTOList);
+            }
+
+            if (device.getSystemInfo() != null) {
+                if (!device.getSystemInfo().equals(platformDTO)) {
+                    isValueChanged = true;
+                    device.setSystemInfo(platformDTO);
+                }
+            } else if (!sonicLLDPResponseDTOList.isEmpty()) {
+                isValueChanged = true;
+                device.setSystemInfo(platformDTO);
+            }
+
+            if (isValueChanged)
+                deviceRepository.save(device);
+
+            if (!!device.getLldp().equals(sonicLLDPResponseDTOList))
+                updateInterfaces(lldpList, device);
             LOGGER.info("Updated device: " + device.getDeviceId());
-
-            updateInterfaces(lldpList, device);
-
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
