@@ -169,8 +169,6 @@ public class GoldstoneDeviceService {
         }
         List<InterfaceDTO> interfaces = new ArrayList<>();
 
-        List<SystemProcessDTO> systemInfoDTOList = new ArrayList<>();
-
         for (int i = 0; i < interfaceList.length(); i++) {
             JSONObject interfacesObject = interfaceList.getJSONObject(i);
             List<StateDTO> state = new ArrayList<>();
@@ -181,16 +179,7 @@ public class GoldstoneDeviceService {
             state.add(new StateDTO(interfacesObject, counters));
             interfaces.add(new InterfaceDTO(interfacesObject, state));
         }
-        systemInfoDTOList.add(
-                SystemProcessDTO.builder()
-                        .thermalList(thermalList)
-                        .fanList(fanList)
-                        .psuList(psuList)
-                        .piuList(piuList)
-                        .transceiverList(transceiverList)
-                        .sysList(sysList)
-                        .build()
-        );
+        SystemProcessDTO systemInfoDTO = new SystemProcessDTO(thermalList, fanList, psuList, piuList, transceiverList, sysList);
 
         Boolean isValueChanged = false;
         if (device.getInterfaces() != null) {
@@ -214,13 +203,13 @@ public class GoldstoneDeviceService {
         }
 
         if (device.getSystemInfo() != null) {
-            if (!device.getSystemInfo().equals(systemInfoDTOList)) {
+            if (!device.getSystemInfo().equals(systemInfoDTO)) {
                 isValueChanged = true;
-                device.setSystemInfo(systemInfoDTOList);
+                device.setSystemInfo(systemInfoDTO);
             }
-        } else if (!systemInfoDTOList.isEmpty()) {
+        } else if (systemInfoDTO != null) {
             isValueChanged = true;
-            device.setSystemInfo(systemInfoDTOList);
+            device.setSystemInfo(systemInfoDTO);
         }
 
         if (device.getPiuResult() != null) {
