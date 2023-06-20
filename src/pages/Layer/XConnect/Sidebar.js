@@ -34,7 +34,7 @@ const Sidebar = (props) => {
       let plottingNodeId = [];
       let fn = [];
       props.plottingNode.map((node) => plottingNodeId.push(node.id));
-      fn = interfaceList.filter((word) => !plottingNodeId.includes(word.id));
+      fn = interfaceList?.filter((word) => !plottingNodeId.includes(word.id));
       setInterfacesList(fn);
     } else {
       postFn();

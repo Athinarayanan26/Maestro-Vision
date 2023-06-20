@@ -30,11 +30,8 @@ import {
 function GoldstoneinterfaceCofig(props) {
 
     const dispatch = useDispatch();
-    const interfaceConfigDataSet = useSelector((state) => state.Interface_reducer?.interfaceConfigData);
-
+    // const interfaceConfigDataSet = useSelector((state) => state.Interface_reducer?.interfaceConfigData);
     const interfaceUpdateError = useSelector((state) => state?.Interface_reducer?.error);
-
-
     const [interfacerequestBody, setInterfaceRequestBody] = useState({
         deviceId: '',
         name: ' ',
@@ -81,18 +78,18 @@ function GoldstoneinterfaceCofig(props) {
 
 
     useEffect(() => {
-        if (interfaceConfigDataSet) {
+        if (props?.goldstonemodalProps) {
             setInterfaceRequestBody(prevState => ({
                 ...prevState,
                 deviceId: props?.goldstonemodalProps?.deviceId || "",
                 name: props?.goldstonemodalProps?.name || "",
-                adminStatus: interfaceConfigDataSet?.adminStatus || false,
-                mtu: interfaceConfigDataSet?.mtu || "",
-                fec: interfaceConfigDataSet?.fec || "",
-                interfaceType: interfaceConfigDataSet?.interfaceType || "",
-                speed: interfaceConfigDataSet?.speed || "",
-                alias: interfaceConfigDataSet?.alias || "",
-                autoNegotiate: interfaceConfigDataSet?.autoNegotiate || false
+                adminStatus: props?.goldstonemodalProps?.state?.adminStatus === 'Up' ? true : false || false,
+                mtu: props?.goldstonemodalProps?.state?.counters?.ethernet?.mtu || "",
+                fec: props?.goldstonemodalProps?.state?.counters?.ethernet?.fec || "",
+                interfaceType: props?.goldstonemodalProps?.state?.counters?.ethernet?.interfaceType || "",
+                speed: props?.goldstonemodalProps?.state?.counters?.ethernet?.speed || "",
+                alias: props?.goldstonemodalProps?.state?.alias || "",
+                autoNegotiate: props?.goldstonemodalProps?.state?.counters?.ethernet?.autoNegotiate || false
 
             }));
 
@@ -124,7 +121,7 @@ function GoldstoneinterfaceCofig(props) {
             }));
         }
     }
-        , [interfaceConfigDataSet, props.goldstonemodalProps]);
+        , [props.goldstonemodalProps]);
 
     const handleSubmit = (event) => {
 

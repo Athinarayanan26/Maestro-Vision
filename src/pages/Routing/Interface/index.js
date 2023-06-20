@@ -292,12 +292,12 @@ const Interface = (props) => {
                   key={interfaces}
                   // className=" interfaces-list"
                   onClick={() => {
-                    dispatch(
-                      getInterfaceConfigDatas({
-                        deviceId: interfaces.deviceId,
-                        interfaceName: interfaces.name,
-                      })
-                    );
+                    // dispatch(
+                    //   getInterfaceConfigDatas({
+                    //     deviceId: interfaces.deviceId,
+                    //     interfaceName: interfaces.name,
+                    //   })
+                    // );
                     setGoldstoneModalProps(interfaces);
                     setModalProps({ section: deviceVersion });
                     setShowModal(true);
@@ -305,7 +305,7 @@ const Interface = (props) => {
                 >
 
                   <div className="d-flex align-items-center flex-column justify-content-between">
-                    {interfaces?.operation_status?.toLowerCase() === "up" ? (
+                    {interfaces?.state?.operationStatus?.toLowerCase() === "up" ? (
 
                       <img src={PortUP} width={70} height={70} />
                     ) : (
@@ -314,7 +314,7 @@ const Interface = (props) => {
                     )}
                     <div className="text-center">
                       <p className="mb-0"><strong>{interfaces.name}</strong></p>
-                      <p className="mb-0">{interfaces.port_speed.replace("SPEED_", "")}</p>
+                      <p className="mb-0">{interfaces?.state?.counters?.ethernet?.speed.replace("SPEED_", "")}</p> 
                       <p className="mb-0">&nbsp;</p>
                     </div>
                   </div>

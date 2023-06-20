@@ -856,7 +856,7 @@ const InventoryManagementList = (props) => {
                           <td>{item?.systemInfo?.vendor}</td>
                           <td>{item?.osVersion}</td>
                           <td>{item?.systemInfo?.mac}</td>
-                          <td>{item?.systemInfo?.["platform-name"]}</td>
+                          <td>{item?.systemInfo?.["platformName"]}</td>
                           <td>{item?.osVersion}</td>
                           <td>
                             {item?.status == "Reachable" ? (
@@ -1202,12 +1202,9 @@ const InventoryManagementList = (props) => {
               </h4>
             ) : ( */}
             <>
-              <Form.Label htmlFor="pollingInterval" className="fs-5 mb-1">
-                Fast Poll
+              <Form.Label htmlFor="pollingInterval" className="fs-5">
+                Fast Poll <p className="fs-6 mb-2 text-muted">Traffic and topology information</p>
               </Form.Label>
-              <Form.Text className="text-muted fs-6">
-                Traffic and topology information
-              </Form.Text>
               <InputGroup className="mb-4">
                 <Form.Control
                   id="pollingInterval"
@@ -1255,12 +1252,12 @@ const InventoryManagementList = (props) => {
               </h4>
             ) : ( */}
             <>
-              <Form.Label htmlFor="processInterval" className="fs-5 mb-1">
-                System Poll Interval
+              <Form.Label htmlFor="processInterval" className="fs-5">
+                System Poll Interval<p className="fs-6 mb-2 text-muted">Polling Interval for CPU, Memory, Transponder Info</p>
               </Form.Label>
-              <Form.Text className="text-muted fs-6">
+              {/* <Form.Text className="text-muted fs-6">
                 Polling Interval for CPU, Memory, Transponder Info
-              </Form.Text>
+              </Form.Text> */}
               <InputGroup className="mb-1">
                 <Form.Control
                   id="processInterval"

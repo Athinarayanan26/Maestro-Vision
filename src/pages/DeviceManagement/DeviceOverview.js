@@ -40,16 +40,16 @@ const DeviceOverview = (props) => {
       console.log(keys);
 
       if (keys === "sysInfo") {
-        Object.keys(devicesystemdata[keys]["sys"]["state"]["onie-info"]).map(
+        Object.keys(devicesystemdata["sysInfo"]["onie_info"]).map(
           (key, index) => {
             console.log(key);
             sysInfo[key.replace("-", "")] =
-              devicesystemdata[keys]["sys"]["state"]["onie-info"][key];
+              devicesystemdata["sysInfo"]["onie_info"][key];
           }
         );
       }
       if (keys === "transceiverList") {
-        Object.values(devicesystemdata[keys]).map((values, index) => {
+        Object.values(devicesystemdata[keys])[0].map((values, index) => {
           if (values["transceiver"]["state"]["presence"] == "PRESENT") {
             transeiverInfo[0]["PRESENT"].push(values["name"]);
           } else if (
@@ -60,17 +60,17 @@ const DeviceOverview = (props) => {
         });
       }
       if (keys === "piuList") {
-        Object.values(devicesystemdata[keys]).map((values, index) => {
-          if (values["piu"]["state"]["status"] == "PRESENT") {
+        Object.values(devicesystemdata[keys])[0].map((values, index) => {
+          if (values["piu"]["state"]["piuStatus"] == "PRESENT") {
             piuInfo[0]["PRESENT"].push(values["name"]);
-          } else if (values["piu"]["state"]["status"] == "UNPLUGGED") {
+          } else if (values["piu"]["state"]["piuStatus"] == "UNPLUGGED") {
             piuInfo[0]["UNPLUGGED"].push(values["name"]);
           }
         });
       }
       if (keys === "psuList") {
-        Object.values(devicesystemdata[keys]).map((values, index) => {
-          if (values["psu"]["state"]["status"] == "RUNNING") {
+        Object.values(devicesystemdata[keys])[0].map((values, index) => {
+          if (values["psu"]["state"]["psuStatus"] == "RUNNING") {
             psuInfo[0]["RUNNING"].push(values["name"]);
           } else if (
             values["psu"]["state"]["status"] == "UNPLUGGED-OR-FAILED"

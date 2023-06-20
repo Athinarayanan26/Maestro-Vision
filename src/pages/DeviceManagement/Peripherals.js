@@ -60,25 +60,25 @@ const Peripherals = (props) => {
   console.log(devicesystemdata);
   if (devicesystemdata != undefined) {
     if (devicesystemdata["psuList"] != undefined) {
-      Object.values(devicesystemdata["psuList"])?.map((psuvalue, index) => {
+      Object.values(devicesystemdata["psuList"])[0]?.map((psuvalue, index) => {
         console.log(psuvalue);
         PSULivedata?.push({
-          name: psuvalue["state"]["description"],
-          model: psuvalue["psu"]["state"]["model"],
-          serial: psuvalue["psu"]["state"]["serial"],
-          inputpower: psuvalue["psu"]["state"]["input-power"],
-          psustate: psuvalue["psu"]["state"]["psu-state"],
-          inputcurrent: psuvalue["psu"]["state"]["input-current"],
-          inputvoltage: psuvalue["psu"]["state"]["input-voltage"],
-          outputpower: psuvalue["psu"]["state"]["output-power"],
-          outputcurrent: psuvalue["psu"]["state"]["output-current"],
-          outputvoltage: psuvalue["psu"]["state"]["output-voltage"],
+          name: psuvalue['psu']["state"]["description"],
+          model: psuvalue['psu']["state"]["model"],
+          serial: psuvalue['psu']["state"]["serial"],
+          inputpower: psuvalue['psu']["state"]["inputPower"],
+          psustate: psuvalue['psu']["state"]["psuState"],
+          inputcurrent: psuvalue['psu']["state"]["inputCurrent"],
+          inputvoltage: psuvalue['psu']["state"]["inputVoltage"],
+          outputpower: psuvalue['psu']["state"]["outputPower"],
+          outputcurrent: psuvalue['psu']["state"]["outputCurrent"],
+          outputvoltage: psuvalue['psu']["state"]["outputVoltage"],
         });
       });
     }
 
     if (devicesystemdata["transceiverList"] != undefined) {
-      Object.values(devicesystemdata["transceiverList"])?.map(
+      Object.values(devicesystemdata["transceiverList"])[0]?.map(
         (trensvalue, index) => {
           transceiverLivedata?.push({
             id: index,
