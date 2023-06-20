@@ -671,8 +671,12 @@ public class DeviceServiceImpl implements DeviceService {
         DeviceProcessEntity latestDeviceProcessRecord = ((Collection<DeviceProcessEntity>) deviceProcessEntityList).stream()
                 .max(Comparator.comparing(DeviceProcessEntity::getTimestamp))
                 .orElse(new DeviceProcessEntity());
-        devicesEntity.getSystemInfo().get(0).getSysList().get(0).getOnie_info().setUpTime(latestDeviceProcessRecord.getCpuInfo().getUptime());
-        devicesEntity.getSystemInfo().get(0).getSysList().get(0).getOnie_info().setSoftwareVersion(devicesEntity.getSoftwareVersion());
+        if (devicesEntity.getSystemInfo() != null) {
+            List<SystemProcessDTO> systemProcessDTOList = (List<SystemProcessDTO>) devicesEntity.getSystemInfo();
+            systemProcessDTOList.get(0).getSysList().get(0).getOnie_info().setUpTime(latestDeviceProcessRecord.getCpuInfo().getUptime());
+            systemProcessDTOList.get(0).getSysList().get(0).getOnie_info().setSoftwareVersion(devicesEntity.getSoftwareVersion());
+        }
+
         return ResponseEntity.ok(new SystemInfoResponseDTO(thermalList, fanList, sysInfo, piuList, psuList, portList));
     }
 
