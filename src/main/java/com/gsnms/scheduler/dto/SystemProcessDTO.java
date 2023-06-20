@@ -15,9 +15,9 @@ public class SystemProcessDTO {
 
     List<ThermalListDTO> thermalList;
 
-    List<FanListDTO> fanList;
+    Object fanList;
 
-    List<PsuListDTO> psuList;
+    Object psuList;
 
     List<PiuListDTO> piuList;
 

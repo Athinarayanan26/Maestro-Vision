@@ -474,7 +474,7 @@ public class GoldstoneDeviceService {
             DeviceProcessEntity deviceProcessEntity = new DeviceProcessEntity();
             Instant instant = Instant.now();
             deviceProcessEntity.setDeviceId(device.getDeviceId());
-            deviceProcessEntity.setDeviceProcessDTOS(systemInfoDTOList);
+            deviceProcessEntity.setDeviceProcessInfo(systemInfoDTOList);
             deviceProcessEntity.setMemoryInfo(memoryResponseDTO);
             deviceProcessEntity.setCpuInfo(cpuResponseDTO);
             deviceProcessEntity.setTransponder(transponderResponseDTOList);

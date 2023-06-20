@@ -194,18 +194,30 @@ public class SonicDeviceService {
         try {
 
             SonicSystemInfoDTO sonicSystemInfoDTO = new SonicSystemInfoDTO();
+            PlatformDTO platformDTO = new PlatformDTO();
+            SystemProcessDTO systemProcessDTO = new SystemProcessDTO();
 
-        String systemInfoStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/system",
+            String systemInfoStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/system",
                 String.class);
+            String platformStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/platform",
+                    String.class);
         if (systemInfoStr != null && !systemInfoStr.isBlank()) {
             sonicSystemInfoDTO = convertStringToSonicSystemInfoDTO(systemInfoStr);
         }
+
+            if (platformStr != null && !platformStr.isBlank()) {
+                JSONObject platformObj = new JSONObject(platformStr);
+                platformDTO = new PlatformDTO(platformObj);
+            }
+            systemProcessDTO.setFanList(platformDTO.getFanInfo());
+            systemProcessDTO.setPsuList(platformDTO.getPsuInfo());
 
         DeviceProcessEntity deviceProcessEntity = new DeviceProcessEntity();
         Instant instant = Instant.now();
         deviceProcessEntity.setDeviceId(device.getDeviceId());
         deviceProcessEntity.setMemoryInfo(sonicSystemInfoDTO.getMemory_info());
         deviceProcessEntity.setCpuInfo(sonicSystemInfoDTO.getCpu_info());
+        deviceProcessEntity.setDeviceProcessInfo(systemProcessDTO);
         deviceProcessEntity.setTimestamp(instant);
 
         deviceProcessInfoRepository.save(deviceProcessEntity);
