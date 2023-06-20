@@ -16,4 +16,6 @@ public interface DeviceProcessInfoRepository extends ArangoRepository<DeviceProc
 
     @Query("FOR c IN device_process_info FILTER c.deviceId == @deviceId AND c.timestamp <= @instant AND  c.timestamp >= @instantBefore RETURN c")
     Iterable<DeviceProcessEntity> findByDeviceIdAndTimestampBetween(@Param("deviceId") String deviceId, @Param("instant") Instant instant, @Param("instantBefore") Instant instantBefore);
+
+    List<DeviceProcessEntity> findByDeviceIdIn(List<String> deviceId);
 }

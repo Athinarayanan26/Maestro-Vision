@@ -235,6 +235,7 @@ public class DeviceServiceImpl implements DeviceService {
         List<InterfaceEdgeEntity> interfaceEdgeEntityList = new ArrayList<>();
         List<DevicesEntity> devicesEntityList = deviceRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
         List<IpDraftEntity> ipDraftEntityList = ipDraftRepository.findByIpAddressIn(deviceListRequestDTO.getDeviceId());
+        List<DeviceProcessEntity> deviceProcessEntityList = deviceProcessInfoRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
 
         for (int i = 0; i < deviceListRequestDTO.getDeviceId().size(); i++) {
             interfacesEntityList = interfacesRepository.findByFromLinkNameOrToLinkName(deviceListRequestDTO.getDeviceId().get(i), deviceListRequestDTO.getDeviceId().get(i));
@@ -249,6 +250,7 @@ public class DeviceServiceImpl implements DeviceService {
         if (!devicesEntityList.isEmpty()) {
             deviceRepository.deleteAll(devicesEntityList);
             ipDraftRepository.deleteAll(ipDraftEntityList);
+            deviceProcessInfoRepository.deleteAll(deviceProcessEntityList);
         }
         return ResponseEntity.ok(new BaseResponseDTO("Given devices deleted successfully", 200));
     }
