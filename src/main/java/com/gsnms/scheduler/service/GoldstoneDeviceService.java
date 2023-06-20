@@ -222,12 +222,13 @@ public class GoldstoneDeviceService {
             device.setPiuResult(piuResponseDTOList);
         }
 
-        if (isValueChanged)
+        if (isValueChanged) {
             deviceRepository.save(device);
+            LOGGER.info("Updated device: " + device.getDeviceId());
+        }
 
         if (device.getLldp() != null && !device.getLldp().equals(lldpDTOList))
             updateInterfaces(lldpArray, device);
-        LOGGER.info("Updated device: " + device.getDeviceId());
     }
 
     private NetConfRequestDTO createNetconfRequest(DevicesEntity device, String cmdText) {

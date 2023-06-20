@@ -106,17 +106,18 @@ public class SonicDeviceService {
                     isValueChanged = true;
                     device.setSystemInfo(platformDTO);
                 }
-            } else if (!sonicLLDPResponseDTOList.isEmpty()) {
+            } else if (platformDTO != null) {
                 isValueChanged = true;
                 device.setSystemInfo(platformDTO);
             }
 
-            if (isValueChanged)
+            if (isValueChanged) {
                 deviceRepository.save(device);
+                LOGGER.info("Updated device: " + device.getDeviceId());
+            }
 
             if (!device.getLldp().equals(sonicLLDPResponseDTOList))
                 updateInterfaces(lldpList, device);
-            LOGGER.info("Updated device: " + device.getDeviceId());
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
