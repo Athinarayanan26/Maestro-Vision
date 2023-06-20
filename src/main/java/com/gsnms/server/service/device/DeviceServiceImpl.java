@@ -176,7 +176,7 @@ public class DeviceServiceImpl implements DeviceService {
         List<InterfaceDTO> deviceInterfaceResponseDTOList = new ArrayList<>();
         List<SonicInterfaceResponseDTO> sonicInterfaceResponseDTOList = new ArrayList<>();
         Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceId);
-        if(devicesEntityOptional.isPresent()) {
+        if (devicesEntityOptional.isPresent()) {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
             if (!devicesEntity.getStatus().equals("Not Reachable")) {
                 if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone")) {
@@ -536,6 +536,7 @@ public class DeviceServiceImpl implements DeviceService {
         if (deviceIfRequestDTO.getFilterBy() != null) {
             deviceProcessEntityIterable = deviceProcessInfoRepository.findByDeviceIdAndTimestampBetween(deviceIfRequestDTO.getDeviceId(), instant, instant.minus(deviceIfRequestDTO.getFilterBy(), ChronoUnit.HOURS));
         } else
+
             deviceProcessEntityIterable = deviceProcessInfoRepository.findByDeviceId(deviceIfRequestDTO.getDeviceId());
 
         for (DeviceProcessEntity deviceProcessEntity : deviceProcessEntityIterable) {
@@ -652,7 +653,6 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public ResponseEntity<Object> getSystemInfo(String deviceId) {
         DevicesEntity devicesEntity = deviceRepository.findByDeviceId(deviceId).get();
-        JSONArray componentArray = new JSONArray();
         List<Object> thermalList = new ArrayList<>(), fanList = new ArrayList<>(), psuList = new ArrayList<>(), piuList = new ArrayList<>(), portList = new ArrayList<>();
         Object sysInfo = new Object();
 
@@ -664,15 +664,15 @@ public class DeviceServiceImpl implements DeviceService {
                 piuList.add(systemProcessDTO.getPiuList());
                 portList.add(systemProcessDTO.getTransceiverList());
                 sysInfo = systemProcessDTO.getSysList().get(0);
-
             }
         }
-
         Iterable<DeviceProcessEntity> deviceProcessEntityList = deviceProcessInfoRepository.findByDeviceId(devicesEntity.getDeviceId());
         DeviceProcessEntity latestDeviceProcessRecord = ((Collection<DeviceProcessEntity>) deviceProcessEntityList).stream()
                 .max(Comparator.comparing(DeviceProcessEntity::getTimestamp))
                 .orElse(new DeviceProcessEntity());
-        return ResponseEntity.ok(new SystemInfoResponseDTO(devicesEntity.getSoftwareVersion(), latestDeviceProcessRecord.getCpuInfo().getUptime(), thermalList, fanList, sysInfo, piuList, psuList, portList));
+        devicesEntity.getSystemInfo().get(0).getSysList().get(0).getOnie_info().setUpTime(latestDeviceProcessRecord.getCpuInfo().getUptime());
+        devicesEntity.getSystemInfo().get(0).getSysList().get(0).getOnie_info().setSoftwareVersion(devicesEntity.getSoftwareVersion());
+        return ResponseEntity.ok(new SystemInfoResponseDTO(thermalList, fanList, sysInfo, piuList, psuList, portList));
     }
 
     @Override

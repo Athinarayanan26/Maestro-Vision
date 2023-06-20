@@ -11,10 +11,6 @@ import java.util.List;
 @NoArgsConstructor
 public class SystemInfoResponseDTO {
 
-    private String softwareVersion;
-
-    private String upTime;
-
     private List<Object> thermalSensorList;
 
     private List<Object> fanList;
