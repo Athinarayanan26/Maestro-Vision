@@ -34,4 +34,8 @@ public class OnieInfoDTO {
     private String sysVendor;
 
     private String diagVersion;
+
+    private String upTime;
+
+    private String softwareVersion;
 }
