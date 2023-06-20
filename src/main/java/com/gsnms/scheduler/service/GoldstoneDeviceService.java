@@ -225,7 +225,7 @@ public class GoldstoneDeviceService {
         if (isValueChanged)
             deviceRepository.save(device);
 
-        if (!device.getLldp().equals(lldpDTOList))
+        if (device.getLldp() != null && !device.getLldp().equals(lldpDTOList))
             updateInterfaces(lldpArray, device);
         LOGGER.info("Updated device: " + device.getDeviceId());
     }
