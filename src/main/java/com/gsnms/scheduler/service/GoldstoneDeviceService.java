@@ -482,22 +482,12 @@ public class GoldstoneDeviceService {
                     sysList.add(new SystemListDTO(onieInfo.get(0)));
                 }
             }
-            List<SystemProcessDTO> systemInfoDTOList = new ArrayList<>();
-            systemInfoDTOList.add(
-                    SystemProcessDTO.builder()
-                            .thermalList(thermalList)
-                            .fanList(fanList)
-                            .psuList(psuList)
-                            .piuList(piuList)
-                            .transceiverList(transceiverList)
-                            .sysList(sysList)
-                            .build()
-            );
+            SystemProcessDTO systemInfoDTO = new SystemProcessDTO(thermalList, fanList, psuList, piuList, transceiverList, sysList);
 
             DeviceProcessEntity deviceProcessEntity = new DeviceProcessEntity();
             Instant instant = Instant.now();
             deviceProcessEntity.setDeviceId(device.getDeviceId());
-            deviceProcessEntity.setDeviceProcessInfo(systemInfoDTOList);
+            deviceProcessEntity.setDeviceProcessInfo(systemInfoDTO);
             deviceProcessEntity.setMemoryInfo(memoryResponseDTO);
             deviceProcessEntity.setCpuInfo(cpuResponseDTO);
             deviceProcessEntity.setTransponder(transponderResponseDTOList);
