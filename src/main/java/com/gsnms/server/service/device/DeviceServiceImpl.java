@@ -1,5 +1,7 @@
 package com.gsnms.server.service.device;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.server.dto.*;
 import com.gsnms.server.entity.*;
 import com.gsnms.server.repository.*;
@@ -16,6 +18,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
 import java.io.IOException;
 import java.time.Instant;
@@ -58,6 +61,9 @@ public class DeviceServiceImpl implements DeviceService {
     private PollingIntervalRepository pollingIntervalRepository;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(DeviceServiceImpl.class);
+
+    @Autowired
+    private RestTemplate restTemplate;
 
     public void syncDevices() throws IOException {
         Iterable<IpDraftEntity> ipDrafts = ipDraftRepository.findAll();
@@ -131,16 +137,24 @@ public class DeviceServiceImpl implements DeviceService {
 
         newDevices.forEach(device -> {
             if (device.getOsVersion().equalsIgnoreCase("goldstone")) {
-            NetConfRequestDTO netconfProcessRequestDTO = createNetconfRequest(device, AppUtils.PROCESS_CMDTEXT);
-            String processInfoStr = getConfiguration(netconfProcessRequestDTO).toString();
+                NetConfRequestDTO netconfProcessRequestDTO = createNetconfRequest(device, AppUtils.PROCESS_CMDTEXT);
+                String processInfoStr = getConfiguration(netconfProcessRequestDTO).toString();
 
-            JSONObject processInfoObj = org.json.XML.toJSONObject(processInfoStr);
+                JSONObject processInfoObj = org.json.XML.toJSONObject(processInfoStr);
 
-            if (processInfoObj.has("rpc-reply")) {
-                device.setSoftwareVersion(processInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("system").getJSONObject("state").get("software-version").toString());
-            }
+                if (processInfoObj.has("rpc-reply")) {
+                    device.setSoftwareVersion(processInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("system").getJSONObject("state").get("software-version").toString());
+                }
             } else if (device.getOsVersion().equalsIgnoreCase("sonic")) {
+                SystemVersionDTO systemVersionDTO = new SystemVersionDTO();
+                String systemStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/system",
+                        String.class);
 
+                if (systemStr != null && !systemStr.isBlank()) {
+                    systemVersionDTO = convertStringToSystemVersionDTO(systemStr);
+                }
+                if (systemVersionDTO.getHardware_detail() != null)
+                    device.setSoftwareVersion(systemVersionDTO.getHardware_detail().getSonic_version());
             }
 
             // Capturing alarms
@@ -148,6 +162,17 @@ public class DeviceServiceImpl implements DeviceService {
         });
         deviceRepository.saveAll(newDevices);
         return ResponseEntity.ok(new BaseResponseDTO("Given device is added successfully", 200));
+    }
+
+    public static SystemVersionDTO convertStringToSystemVersionDTO(String jsonString) {
+        ObjectMapper mapper = new ObjectMapper();
+        try {
+            return mapper.readValue(jsonString, new TypeReference<SystemVersionDTO>() {
+            });
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
     }
 
     @Override
@@ -661,12 +686,12 @@ public class DeviceServiceImpl implements DeviceService {
 
         if (devicesEntity.getSystemInfo() != null) {
             SystemProcessDTO systemProcessDTO = (SystemProcessDTO) devicesEntity.getSystemInfo();
-                thermalList.add(systemProcessDTO.getThermalList());
-                fanList.add(systemProcessDTO.getFanList());
-                psuList.add(systemProcessDTO.getPsuList());
-                piuList.add(systemProcessDTO.getPiuList());
-                portList.add(systemProcessDTO.getTransceiverList());
-                sysInfo = systemProcessDTO.getSysList().get(0);
+            thermalList.add(systemProcessDTO.getThermalList());
+            fanList.add(systemProcessDTO.getFanList());
+            psuList.add(systemProcessDTO.getPsuList());
+            piuList.add(systemProcessDTO.getPiuList());
+            portList.add(systemProcessDTO.getTransceiverList());
+            sysInfo = systemProcessDTO.getSysList().get(0);
         }
         Iterable<DeviceProcessEntity> deviceProcessEntityList = deviceProcessInfoRepository.findByDeviceId(devicesEntity.getDeviceId());
         DeviceProcessEntity latestDeviceProcessRecord = ((Collection<DeviceProcessEntity>) deviceProcessEntityList).stream()
