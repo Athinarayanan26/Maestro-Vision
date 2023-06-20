@@ -32,11 +32,10 @@ public class SystemProcessInfoResponseDTO {
         this.memoryInfo = deviceProcessEntity.getMemoryInfo();
         this.cpuInfo = deviceProcessEntity.getCpuInfo();
         this.timestamp = deviceProcessEntity.getTimestamp();
-        if(deviceProcessEntity.getDeviceProcessDTOS() != null) {
-            deviceProcessEntity.getDeviceProcessDTOS().forEach(devicesProcess -> {
-                this.thermalSensorList = devicesProcess.getThermalList();
-                this.fanList = devicesProcess.getFanList();
-            });
+        if(deviceProcessEntity.getDeviceProcessInfo() != null) {
+            SystemProcessDTO systemProcessDTO = (SystemProcessDTO) deviceProcessEntity.getDeviceProcessInfo();
+                this.thermalSensorList = systemProcessDTO.getThermalList();
+                this.fanList = systemProcessDTO.getFanList();
         }
        // this.transponder = deviceProcessEntity.getTransponder();
     }

@@ -36,8 +36,8 @@ public class InterfaceResponseDTO {
     public InterfaceResponseDTO(InterfacesEntity interfaceNode, DevicesEntity devicesEntity) {
         if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone")) {
             if(devicesEntity.getSystemInfo() != null) {
-                List<SystemProcessDTO> systemProcessDTOList = (List<SystemProcessDTO>) devicesEntity.getSystemInfo();
-                systemProcessDTOList.get(0).sysList.forEach(systemListDTO -> {
+                SystemProcessDTO systemProcessDTO = (SystemProcessDTO) devicesEntity.getSystemInfo();
+                systemProcessDTO.sysList.forEach(systemListDTO -> {
                     this.title = "Device : " + interfaceNode.getIpAddress() + "\nOS : " + interfaceNode.getOsVersion() + "\nVendor: " + systemListDTO.getOnie_info().getSysVendor() + "\nMAC Address: " + systemListDTO.getOnie_info().getMac() + "\nModel: " + systemListDTO.getOnie_info().getPlatformName();
                 });
             }

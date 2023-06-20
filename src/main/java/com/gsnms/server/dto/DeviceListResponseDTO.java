@@ -50,7 +50,7 @@ public class DeviceListResponseDTO {
         this.status = devicesEntity.getStatus();
         this.pingDelay = devicesEntity.getPingTime();
         if (devicesEntity.getSystemInfo() != null) {
-           this.systemInfo = new SystemInfoDTO((List<SystemProcessDTO>) devicesEntity.getSystemInfo());
+           this.systemInfo = new SystemInfoDTO((SystemProcessDTO) devicesEntity.getSystemInfo());
         }
     }
 
@@ -66,7 +66,7 @@ public class DeviceListResponseDTO {
         this.memoryInfo = memoryInfo;
         this.cpuInfo = cpuInfo;
         if (devicesEntity.getSystemInfo() != null) {
-            this.systemInfo = new SystemInfoDTO((List<SystemProcessDTO>) devicesEntity.getSystemInfo());
+            this.systemInfo = new SystemInfoDTO((SystemProcessDTO) devicesEntity.getSystemInfo());
         }
     }
 }
