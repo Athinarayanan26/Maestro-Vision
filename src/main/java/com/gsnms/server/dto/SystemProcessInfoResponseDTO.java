@@ -2,6 +2,7 @@ package com.gsnms.server.dto;
 
 import com.gsnms.server.entity.DeviceProcessEntity;
 import com.gsnms.server.entity.DevicesEntity;
+import com.gsnms.server.utils.ObjectToDtoConverter;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -33,9 +34,10 @@ public class SystemProcessInfoResponseDTO {
         this.cpuInfo = deviceProcessEntity.getCpuInfo();
         this.timestamp = deviceProcessEntity.getTimestamp();
         if(deviceProcessEntity.getDeviceProcessInfo() != null) {
-            SystemProcessDTO systemProcessDTO = (SystemProcessDTO) deviceProcessEntity.getDeviceProcessInfo();
-                this.thermalSensorList = systemProcessDTO.getThermalList();
-                this.fanList = systemProcessDTO.getFanList();
+            ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
+            SystemProcessDTO systemProcessDTO = objectToDtoConverter.convertObjectToSystemProcessDTO(deviceProcessEntity.getDeviceProcessInfo());
+                this.thermalSensorList = systemProcessDTO.getThermalList() != null ? systemProcessDTO.getThermalList() : null;
+                this.fanList = systemProcessDTO.getFanList() != null ? systemProcessDTO.getFanList() : null;
         }
        // this.transponder = deviceProcessEntity.getTransponder();
     }
