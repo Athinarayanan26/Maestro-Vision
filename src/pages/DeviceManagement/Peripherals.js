@@ -63,7 +63,7 @@ const Peripherals = (props) => {
       Object.values(devicesystemdata["psuList"])[0]?.map((psuvalue, index) => {
         console.log(psuvalue);
         PSULivedata?.push({
-          name: psuvalue['psu']["state"]["description"],
+          name: psuvalue["name"],
           model: psuvalue['psu']["state"]["model"],
           serial: psuvalue['psu']["state"]["serial"],
           inputpower: psuvalue['psu']["state"]["inputPower"],
@@ -83,20 +83,20 @@ const Peripherals = (props) => {
           transceiverLivedata?.push({
             id: index,
             name: trensvalue["name"],
-            rxpower1: trensvalue["transceiver"]["state"]["rx-power1"],
-            power4: trensvalue["transceiver"]["state"]["tx-power4"],
-            module: trensvalue["transceiver"]["state"]["sff-module-type"],
-            power3: trensvalue["transceiver"]["state"]["rx-power3"],
-            factor: trensvalue["transceiver"]["state"]["form-factor"],
-            power2: trensvalue["transceiver"]["state"]["rx-power2"],
-            power4: trensvalue["transceiver"]["state"]["rx-power4"],
-            power2: trensvalue["transceiver"]["state"]["tx-power2"],
-            power3: trensvalue["transceiver"]["state"]["tx-power3"],
-            power1: trensvalue["transceiver"]["state"]["tx-power1"],
-            los1: trensvalue["transceiver"]["state"]["rx-los1"],
-            los2: trensvalue["transceiver"]["state"]["rx-los2"],
-            los3: trensvalue["transceiver"]["state"]["rx-los3"],
-            los4: trensvalue["transceiver"]["state"]["rx-los4"],
+            rxpower1: trensvalue["transceiver"]["state"]["rxPower1"],
+            power4: trensvalue["transceiver"]["state"]["txPower4"],
+            module: trensvalue["transceiver"]["state"]["sffModuleType"],
+            power3: trensvalue["transceiver"]["state"]["rxPower3"],
+            factor: trensvalue["transceiver"]["state"]["formFactor"],
+            power2: trensvalue["transceiver"]["state"]["rxPower2"],
+            power4: trensvalue["transceiver"]["state"]["rxPower4"],
+            power2: trensvalue["transceiver"]["state"]["txPower2"],
+            power3: trensvalue["transceiver"]["state"]["txPower3"],
+            power1: trensvalue["transceiver"]["state"]["txPower1"],
+            los1: trensvalue["transceiver"]["state"]["rxLos1"],
+            los2: trensvalue["transceiver"]["state"]["rxLos2"],
+            los3: trensvalue["transceiver"]["state"]["rxLos3"],
+            los4: trensvalue["transceiver"]["state"]["rxLos4"],
             serial: trensvalue["transceiver"]["state"]["serial"],
             vendor: trensvalue["transceiver"]["state"]["vendor"],
             model: trensvalue["transceiver"]["state"]["model"],
@@ -134,10 +134,9 @@ const Peripherals = (props) => {
           "shutdown"
         ].toString(),
       });
-
       Object.values(value["thermalSensorList"])?.map((values, index) => {
         thermalLivedata?.push({
-          name: values["state"]["description"],
+          name: values["description"],
           data: values["thermal"]["state"]["temperature"].toString(),
         });
       });
@@ -161,7 +160,7 @@ const Peripherals = (props) => {
       Object.values(value["fanList"])?.map((fanvalue, index) => {
         // console.log(fanvalue);
         fanLivedata?.push({
-          name: fanvalue["state"]["description"],
+          name: fanvalue["description"],
           data: fanvalue["fan"]["state"]["percentage"].toString(),
         });
       });
