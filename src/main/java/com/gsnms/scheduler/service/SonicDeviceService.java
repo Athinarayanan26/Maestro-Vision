@@ -114,7 +114,7 @@ public class SonicDeviceService {
             if (isValueChanged)
                 deviceRepository.save(device);
 
-            if (!!device.getLldp().equals(sonicLLDPResponseDTOList))
+            if (!device.getLldp().equals(sonicLLDPResponseDTOList))
                 updateInterfaces(lldpList, device);
             LOGGER.info("Updated device: " + device.getDeviceId());
         } catch (Exception e) {
