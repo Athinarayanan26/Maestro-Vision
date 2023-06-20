@@ -134,12 +134,11 @@ public class CommonUtils {
                 String errorStatusText = responsePDU.getErrorStatusText();
                 if (errorStatus == PDU.noError) {
                     String value = responsePDU.getVariableBindings().get(0).getVariable().toString();
-//                    if (value.contains("SONiC"))
-//                        return "sonic";
-//                    else if (value.contains("OcNOS"))
-//                        return "ocnos";
-//                    else
-                       if (value.contains("Goldstone") || value.contains("OpenNetworkLinux") || value.contains("cassini"))
+                    if (value.contains("SONiC"))
+                        return "sonic";
+                    else if (value.contains("OcNOS"))
+                        return "ocnos";
+                    else if (value.contains("Goldstone") || value.contains("OpenNetworkLinux") || value.contains("cassini"))
                         return "goldstone";
                 } else {
                     LOGGER.error("Error: Request Failed");
