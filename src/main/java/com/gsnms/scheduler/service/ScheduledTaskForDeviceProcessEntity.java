@@ -2,6 +2,7 @@ package com.gsnms.scheduler.service;
 
 import com.gsnms.scheduler.entity.DevicesEntity;
 import com.gsnms.scheduler.repository.DeviceRepository;
+import com.gsnms.scheduler.utils.Constants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.scheduling.support.CronTrigger;
@@ -50,9 +51,9 @@ public class ScheduledTaskForDeviceProcessEntity {
         if(((Collection<?>)deviceList).size() > 0) {
             deviceList.forEach(device -> {
                 if (device.getDeviceId() != null) {
-                    if (device.getOsVersion().equalsIgnoreCase("sonic"))
+                    if (device.getOsVersion().equalsIgnoreCase(Constants.SONIC))
                         sonicDeviceService.updateSonicDeviceSystemProcessInfo(device);
-                    else if (device.getOsVersion().equalsIgnoreCase("goldstone"))
+                    else if (device.getOsVersion().equalsIgnoreCase(Constants.GOLDSTONE))
                         goldstoneDeviceService.updateGoldstoneDeviceSystemProcessInfo(device);
                 }
             });

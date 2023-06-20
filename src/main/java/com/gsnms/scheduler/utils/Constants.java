@@ -1,0 +1,27 @@
+package com.gsnms.scheduler.utils;
+
+public class Constants {
+
+    public static final String SONIC = "sonic";
+
+    public static final String GOLDSTONE = "goldstone";
+
+    public static final String OCNOS = "ocnos";
+
+    public static final String SCHEDULER_STARTED = "Scheduler started with new cron expression";
+
+    public static final String SCHEDULER_STOPPED = "Scheduler stopped";
+
+    public static final String INTERFACE_SAVED = "Interfaces saved!";
+
+    public static final String INACTIVE = "InActive";
+
+    public static final String ACTIVE = "Active";
+
+    public static final String RPC_REPLY = "rpc-reply";
+
+
+
+
+
+}

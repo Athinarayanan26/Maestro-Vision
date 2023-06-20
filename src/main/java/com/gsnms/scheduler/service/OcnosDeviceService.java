@@ -9,6 +9,7 @@ import com.gsnms.scheduler.repository.DeviceRepository;
 import com.gsnms.scheduler.repository.InterfaceEdgeRepository;
 import com.gsnms.scheduler.repository.InterfacesRepository;
 import com.gsnms.scheduler.utils.AppUtils;
+import com.gsnms.scheduler.utils.Constants;
 import net.juniper.netconf.Device;
 import net.juniper.netconf.NetconfException;
 import org.json.JSONArray;
@@ -140,7 +141,7 @@ public class OcnosDeviceService {
 		interfaceFrom.setDeviceId(macAddress);
 		interfaceFrom.setDirection("from");
 		interfaceFrom.setHostname(macAddress);
-		interfaceFrom.setStatus("Active");
+		interfaceFrom.setStatus(Constants.ACTIVE);
 		interfaceFrom.setOsVersion(device.getOsVersion());
 		interfaceFrom.setIpAddress(deviceId);
 		interfaceFrom = interfacesRepository.save(interfaceFrom);
@@ -184,7 +185,7 @@ public class OcnosDeviceService {
 						interfaceEntity.setDeviceId(state.getJSONObject("management-list").get("address").toString());
 						interfaceEntity.setDirection("to");
 						interfaceEntity.setHostname(macAddress);
-						interfaceEntity.setStatus("Active");
+						interfaceEntity.setStatus(Constants.ACTIVE);
 						interfaceEntity.setOsVersion(device.getOsVersion());
 						interfaceEntity.setIpAddress(deviceId);
 						interfacesList.add(interfaceEntity);
@@ -197,7 +198,7 @@ public class OcnosDeviceService {
 
 						interfaceEdge.setFrom(interfaceFrom);
 						interfaceEdge.setTo(interfaceEntity);
-						interfaceEdge.setStatus("Active");
+						interfaceEdge.setStatus(Constants.ACTIVE);
 						interfaceEdgeList.add(interfaceEdge);
 					}
 				}
@@ -209,7 +210,7 @@ public class OcnosDeviceService {
 			if (existingInterfaces.size() > 0) {
 				existingInterfaces.forEach(existingInterface -> {
 					if (!existingInterface.getDirection().equalsIgnoreCase("from")) {
-						existingInterface.setStatus("InActive");
+						existingInterface.setStatus(Constants.INACTIVE);
 						interfacesList.add(existingInterface);
 					}
 				});
@@ -218,7 +219,7 @@ public class OcnosDeviceService {
 				existingInterfaces.forEach(existingInterface -> {
 					existingInterfaceEdges.forEach(existingInterfaceEdge -> {
 						if (existingInterface.getArangoId().equals(existingInterfaceEdge.getTo().getArangoId())) {
-							existingInterfaceEdge.setStatus("InActive");
+							existingInterfaceEdge.setStatus(Constants.INACTIVE);
 							interfaceEdgeList.add(existingInterfaceEdge);
 						}
 					});
@@ -227,7 +228,7 @@ public class OcnosDeviceService {
 		}
 		interfacesRepository.saveAll(interfacesList);
 		interfaceEdgeRepository.saveAll(interfaceEdgeList);
-		LOGGER.info("Interfaces saved!");
+		LOGGER.info(Constants.INTERFACE_SAVED);
 	}
 
 }

@@ -11,6 +11,7 @@ import com.gsnms.scheduler.repository.DeviceProcessInfoRepository;
 import com.gsnms.scheduler.repository.DeviceRepository;
 import com.gsnms.scheduler.repository.InterfaceEdgeRepository;
 import com.gsnms.scheduler.repository.InterfacesRepository;
+import com.gsnms.scheduler.utils.Constants;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.slf4j.Logger;
@@ -116,7 +117,7 @@ public class SonicDeviceService {
         interfaceFrom.setDeviceId(deviceId);
         interfaceFrom.setDirection("from");
         interfaceFrom.setHostname(deviceId);
-        interfaceFrom.setStatus("Active");
+        interfaceFrom.setStatus(Constants.ACTIVE);
         interfaceFrom.setIpAddress(deviceId);
         interfaceFrom = interfacesRepository.save(interfaceFrom);
 
@@ -145,7 +146,7 @@ public class SonicDeviceService {
                     interfaceEntity.setDeviceId(state.get("management-address").toString());
                     interfaceEntity.setDirection("to");
                     interfaceEntity.setHostname(deviceId);
-                    interfaceEntity.setStatus("Active");
+                    interfaceEntity.setStatus(Constants.ACTIVE);
                     interfaceEntity.setOsVersion(device.getOsVersion());
                     interfaceEntity.setIpAddress(deviceId);
                     interfacesList.add(interfaceEntity);
@@ -157,7 +158,7 @@ public class SonicDeviceService {
 
                     interfaceEdge.setFrom(interfaceFrom);
                     interfaceEdge.setTo(interfaceEntity);
-                    interfaceEdge.setStatus("Active");
+                    interfaceEdge.setStatus(Constants.ACTIVE);
                     interfaceEdgeList.add(interfaceEdge);
                 }
             }
@@ -168,7 +169,7 @@ public class SonicDeviceService {
             if (existingInterfaces.size() > 0) {
                 existingInterfaces.forEach(existingInterface -> {
                     if (!existingInterface.getDirection().equalsIgnoreCase("from")) {
-                        existingInterface.setStatus("InActive");
+                        existingInterface.setStatus(Constants.INACTIVE);
                         interfacesList.add(existingInterface);
                     }
                 });
@@ -177,7 +178,7 @@ public class SonicDeviceService {
                 existingInterfaces.forEach(existingInterface -> {
                     existingInterfaceEdges.forEach(existingInterfaceEdge -> {
                         if (existingInterface.getArangoId().equals(existingInterfaceEdge.getTo().getArangoId())) {
-                            existingInterfaceEdge.setStatus("InActive");
+                            existingInterfaceEdge.setStatus(Constants.INACTIVE);
                             interfaceEdgeList.add(existingInterfaceEdge);
                         }
                     });
@@ -186,7 +187,7 @@ public class SonicDeviceService {
         }
         interfacesRepository.saveAll(interfacesList);
         interfaceEdgeRepository.saveAll(interfaceEdgeList);
-        LOGGER.info("Interfaces saved!");
+        LOGGER.info(Constants.INTERFACE_SAVED);
     }
 
     public void updateSonicDeviceSystemProcessInfo(DevicesEntity device) {

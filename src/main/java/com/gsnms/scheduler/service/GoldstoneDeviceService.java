@@ -20,7 +20,6 @@ import org.snmp4j.event.ResponseEvent;
 import org.snmp4j.mp.SnmpConstants;
 import org.snmp4j.smi.*;
 import org.snmp4j.transport.DefaultUdpTransportMapping;
-import org.snmp4j.mp.SnmpConstants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
@@ -182,22 +181,26 @@ public class GoldstoneDeviceService {
             state.add(new StateDTO(interfacesObject, counters));
             interfaces.add(new InterfaceDTO(interfacesObject, state));
         }
-        SystemProcessDTO deviceProcessDTO = new SystemProcessDTO();
-        deviceProcessDTO.setThermalList(thermalList);
-        deviceProcessDTO.setFanList(fanList);
-        deviceProcessDTO.setPsuList(psuList);
-        deviceProcessDTO.setPiuList(piuList);
-        deviceProcessDTO.setTransceiverList(transceiverList);
-        deviceProcessDTO.setSysList(sysList);
-        systemInfoDTOList.add(deviceProcessDTO);
+        systemInfoDTOList.add(
+                SystemProcessDTO.builder()
+                        .thermalList(thermalList)
+                        .fanList(fanList)
+                        .psuList(psuList)
+                        .piuList(piuList)
+                        .transceiverList(transceiverList)
+                        .sysList(sysList)
+                        .build()
+        );
 
-
-        device.setSystemInfo(systemInfoDTOList);
-        device.setInterfaces(interfaces);
-        device.setLldp(lldpDTOList);
-        //device.setInterfaceResult(interfaceObj.toString());
-        device.setPiuResult(piuResponseDTOList);
-        deviceRepository.save(device);
+        Boolean isTrue = false;
+        if (!device.getInterfaces().equals(interfaces) || !device.getSystemInfo().equals(systemInfoDTOList) || !device.getLldp().equals(lldpDTOList) || !device.getPiuResult().equals(piuResponseDTOList)) {
+            isTrue = true;
+            device.setSystemInfo(systemInfoDTOList);
+            device.setInterfaces(interfaces);
+            device.setLldp(lldpDTOList);
+            device.setPiuResult(piuResponseDTOList);
+        }
+        Object obj = isTrue.equals(true) ? deviceRepository.save(device) : "Given Device are Same";
         LOGGER.info("Updated device: " + device.getDeviceId());
 
         //if (!lldpArray.isEmpty())
@@ -457,15 +460,16 @@ public class GoldstoneDeviceService {
                 }
             }
             List<SystemProcessDTO> systemInfoDTOList = new ArrayList<>();
-
-            SystemProcessDTO deviceProcessDTO = new SystemProcessDTO();
-            deviceProcessDTO.setThermalList(thermalList);
-            deviceProcessDTO.setFanList(fanList);
-            deviceProcessDTO.setPsuList(psuList);
-            deviceProcessDTO.setPiuList(piuList);
-            deviceProcessDTO.setTransceiverList(transceiverList);
-            deviceProcessDTO.setSysList(sysList);
-            systemInfoDTOList.add(deviceProcessDTO);
+            systemInfoDTOList.add(
+                    SystemProcessDTO.builder()
+                            .thermalList(thermalList)
+                            .fanList(fanList)
+                            .psuList(psuList)
+                            .piuList(piuList)
+                            .transceiverList(transceiverList)
+                            .sysList(sysList)
+                            .build()
+            );
 
             DeviceProcessEntity deviceProcessEntity = new DeviceProcessEntity();
             Instant instant = Instant.now();

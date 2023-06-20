@@ -3,6 +3,7 @@ package com.gsnms.scheduler.controller;
 import com.gsnms.scheduler.service.CronConfig;
 import com.gsnms.scheduler.service.ScheduledTaskForDeviceEntity;
 import com.gsnms.scheduler.service.ScheduledTaskForDeviceProcessEntity;
+import com.gsnms.scheduler.utils.Constants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -27,13 +28,13 @@ public class SchedulerController {
         scheduledTaskForDeviceEntity.disableScheduling();
         cronConfig.setCronExpression(expression);
         scheduledTaskForDeviceEntity.enableScheduling();
-        return ResponseEntity.ok("Scheduler started with new cron expression");
+        return ResponseEntity.ok(Constants.SCHEDULER_STARTED);
     }
 
     @PostMapping("/device/stop")
     public ResponseEntity<String> stopDeviceScheduler() {
         scheduledTaskForDeviceEntity.disableScheduling();
-        return ResponseEntity.ok("Scheduler stopped");
+        return ResponseEntity.ok(Constants.SCHEDULER_STOPPED);
     }
 
     @PostMapping("/process/start")
@@ -42,13 +43,13 @@ public class SchedulerController {
         scheduledTaskForDeviceProcessEntity.disableScheduling();
         cronConfig.setCronExpression(expression);
         scheduledTaskForDeviceProcessEntity.enableScheduling();
-        return ResponseEntity.ok("Scheduler started with new cron expression");
+        return ResponseEntity.ok(Constants.SCHEDULER_STARTED);
     }
 
     @PostMapping("/process/stop")
     public ResponseEntity<String> stopDeviceProcessScheduler() {
         scheduledTaskForDeviceProcessEntity.disableScheduling();
-        return ResponseEntity.ok("Scheduler stopped");
+        return ResponseEntity.ok(Constants.SCHEDULER_STOPPED);
     }
 }
 
