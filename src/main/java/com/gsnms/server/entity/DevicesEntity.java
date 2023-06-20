@@ -45,7 +45,7 @@ public class DevicesEntity {
 
     private String pingTime;
 
-    private List<SystemProcessDTO> systemInfo;
+    private Object systemInfo;
 
     private String softwareVersion;
 

@@ -6,6 +6,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -33,18 +35,9 @@ public class InterfaceResponseDTO {
 
     public InterfaceResponseDTO(InterfacesEntity interfaceNode, DevicesEntity devicesEntity) {
         if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone")) {
-//            JSONObject systemInfoObj = org.json.XML.toJSONObject(devicesEntity.getDeviceProcessDTOS());
-//            if (systemInfoObj.has("rpc-reply")) {
-//                JSONArray systemInfoArray = systemInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
-//                for (int i = 0; i < systemInfoArray.length(); i++) {
-//                    if (systemInfoArray.getJSONObject(i).get("name").toString().equalsIgnoreCase("SYS")) {
-//                        JSONObject state = systemInfoArray.getJSONObject(i).getJSONObject("sys").getJSONObject("state").getJSONObject("onie-info");
-//                        this.title = "Device : " + interfaceNode.getIpAddress() + "\nOS : " + interfaceNode.getOsVersion() + "\nVendor: " + state.get("vendor") + "\nMAC Address: " + state.get("mac") + "\nModel: " + state.get("platform-name");
-//                    }
-//                }
-//            }
             if(devicesEntity.getSystemInfo() != null) {
-                devicesEntity.getSystemInfo().get(0).sysList.forEach(systemListDTO -> {
+                List<SystemProcessDTO> systemProcessDTOList = (List<SystemProcessDTO>) devicesEntity.getSystemInfo();
+                systemProcessDTOList.get(0).sysList.forEach(systemListDTO -> {
                     this.title = "Device : " + interfaceNode.getIpAddress() + "\nOS : " + interfaceNode.getOsVersion() + "\nVendor: " + systemListDTO.getOnie_info().getSysVendor() + "\nMAC Address: " + systemListDTO.getOnie_info().getMac() + "\nModel: " + systemListDTO.getOnie_info().getPlatformName();
                 });
             }

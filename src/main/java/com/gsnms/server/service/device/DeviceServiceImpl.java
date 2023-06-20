@@ -438,7 +438,8 @@ public class DeviceServiceImpl implements DeviceService {
                 notReachableDevices.add(devicesEntity.getDeviceId());
             }
             if (devicesEntity.getSystemInfo() != null) {
-                devicesEntity.getSystemInfo().get(0).getSysList().forEach(systemListDTO -> {
+                List<SystemProcessDTO> systemProcessDTOList = (List<SystemProcessDTO>) devicesEntity.getSystemInfo();
+                systemProcessDTOList.get(0).getSysList().forEach(systemListDTO -> {
                     hardwareDistributionList.add(systemListDTO.getOnie_info().getSysVendor());
                 });
             }
@@ -652,12 +653,11 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public ResponseEntity<Object> getSystemInfo(String deviceId) {
         DevicesEntity devicesEntity = deviceRepository.findByDeviceId(deviceId).get();
-        JSONArray componentArray = new JSONArray();
         List<Object> thermalList = new ArrayList<>(), fanList = new ArrayList<>(), psuList = new ArrayList<>(), piuList = new ArrayList<>(), portList = new ArrayList<>();
         Object sysInfo = new Object();
 
         if (devicesEntity.getSystemInfo() != null) {
-            for (SystemProcessDTO systemProcessDTO : devicesEntity.getSystemInfo()) {
+            for (SystemProcessDTO systemProcessDTO : (List<SystemProcessDTO>) devicesEntity.getSystemInfo()) {
                 thermalList.add(systemProcessDTO.getThermalList());
                 fanList.add(systemProcessDTO.getFanList());
                 psuList.add(systemProcessDTO.getPsuList());

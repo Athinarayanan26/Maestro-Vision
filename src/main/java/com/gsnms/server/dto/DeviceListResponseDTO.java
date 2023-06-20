@@ -9,6 +9,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.data.annotation.Id;
 
+import java.util.List;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -48,7 +50,7 @@ public class DeviceListResponseDTO {
         this.status = devicesEntity.getStatus();
         this.pingDelay = devicesEntity.getPingTime();
         if (devicesEntity.getSystemInfo() != null) {
-           this.systemInfo = new SystemInfoDTO(devicesEntity.getSystemInfo());
+           this.systemInfo = new SystemInfoDTO((List<SystemProcessDTO>) devicesEntity.getSystemInfo());
         }
     }
 
@@ -64,7 +66,7 @@ public class DeviceListResponseDTO {
         this.memoryInfo = memoryInfo;
         this.cpuInfo = cpuInfo;
         if (devicesEntity.getSystemInfo() != null) {
-            this.systemInfo = new SystemInfoDTO(devicesEntity.getSystemInfo());
+            this.systemInfo = new SystemInfoDTO((List<SystemProcessDTO>) devicesEntity.getSystemInfo());
         }
     }
 }
