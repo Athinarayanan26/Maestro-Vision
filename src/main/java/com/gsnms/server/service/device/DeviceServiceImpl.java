@@ -5,6 +5,7 @@ import com.gsnms.server.entity.*;
 import com.gsnms.server.repository.*;
 import com.gsnms.server.service.common.CommonService;
 import com.gsnms.server.utils.AppUtils;
+import com.gsnms.server.utils.CommonUtils;
 import com.gsnms.server.utils.ObjectToDtoConverter;
 import net.juniper.netconf.Device;
 import net.juniper.netconf.NetconfException;
@@ -63,6 +64,9 @@ public class DeviceServiceImpl implements DeviceService {
     @Autowired
     private RestTemplate restTemplate;
 
+    @Autowired
+    private CommonUtils commonUtils;
+
     public void syncDevices() throws IOException {
         Iterable<IpDraftEntity> ipDrafts = ipDraftRepository.findAll();
         List<String> inputDeviceIps = new ArrayList<>();
@@ -116,12 +120,10 @@ public class DeviceServiceImpl implements DeviceService {
         }
 
         // Capturing device details
-        updateDeviceDetails(deviceDTO);
+        commonUtils.updateDeviceDetails(deviceDTO);
 
         return ResponseEntity.ok(new BaseResponseDTO("Given device is added successfully", 200));
     }
-
-
 
     @Override
     public ResponseEntity<List<DeviceListResponseDTO>> fetchDevices() {

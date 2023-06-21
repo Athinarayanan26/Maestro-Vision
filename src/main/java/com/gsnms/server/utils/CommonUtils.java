@@ -48,16 +48,16 @@ public class CommonUtils {
     private static String community = "public";
 
     @Autowired
-    private static DeviceRepository deviceRepository;
+    private DeviceRepository deviceRepository;
 
     @Autowired
-    private static CommonService commonService;
+    private CommonService commonService;
 
     @Autowired
-    private static IpDraftRepository ipDraftRepository;
+    private IpDraftRepository ipDraftRepository;
 
     @Autowired
-    private static RestTemplate restTemplate;
+    private RestTemplate restTemplate;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(CommonUtils.class);
 
@@ -241,7 +241,7 @@ public class CommonUtils {
     }
 
     @Async
-    public static void updateDeviceDetails(DeviceDTO deviceDTO) throws IOException {
+    public void updateDeviceDetails(DeviceDTO deviceDTO) throws IOException {
         List<String> inputDeviceIps = getIpAddressList(deviceDTO.getIpAddress(), deviceDTO.getStartIp(), deviceDTO.getEndIp());
         List<String> existingDeviceIps = deviceRepository.findByDeviceIdIn(inputDeviceIps).stream().map(DevicesEntity::getDeviceId).collect(Collectors.toList());
         List<String> newDeviceIps = inputDeviceIps.stream().filter(ip -> !existingDeviceIps.contains(ip)).collect(Collectors.toList());

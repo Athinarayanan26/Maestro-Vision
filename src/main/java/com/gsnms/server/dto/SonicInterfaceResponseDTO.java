@@ -22,6 +22,8 @@ public class SonicInterfaceResponseDTO {
 
     private String speed;
 
+    private String autoneg;
+
     private String description;
 
     private String operationStatus;
