@@ -43,7 +43,7 @@ const Sidebar = (props) => {
 
   const postFn = () => {
     // if (interfaceCoOrdinateDataSet.message != "") console.log(deviceName);
-    if (deviceName == "goldstone") {
+    if (deviceName == "goldstone" || deviceName == "sonic") {
       (interfaceDataSet.interfaceList || []).map((interfaces, index) => {
         interfaces["id"] = `E${index}`;
         interfaces.type = "customInterfaceNode";

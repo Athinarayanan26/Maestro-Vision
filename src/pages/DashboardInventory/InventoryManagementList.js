@@ -61,6 +61,7 @@ const InventoryManagementList = (props) => {
   const [checkedDevices, setCheckedDevices] = useState([]);
   const [deviceSettingModal, setDeviceSettingModal] = useState(false);
   const [pollingData, setPollingData] = useState([]);
+  const [upsDowns, setupsDowns] = useState([]);
   const dispatch = useDispatch();
   const history = useNavigate();
 
@@ -136,7 +137,13 @@ const InventoryManagementList = (props) => {
     const response = await fetch("http://localhost:8081/device");
     const items = await response.json();
     console.log("items", items);
-    setDeviceList(items);
+    let key = "status";
+    if (
+      Object.prototype.hasOwnProperty.call(items, key) &&
+      items.status === 200
+    ) {
+      setDeviceList(items);
+    }
     setDeviceListSearch(items);
   };
 
@@ -179,10 +186,20 @@ const InventoryManagementList = (props) => {
     setDeviceList(filteredDevicesList);
   }, [filteredDevicesList]);
 
-  const [ups, downs] = [
-    deviceList?.filter((device) => device?.status == "Reachable"),
-    deviceList?.filter((device) => device?.status != "Reachable"),
-  ];
+  useEffect(() => {
+    let key = "status";
+    if (
+      Object.prototype.hasOwnProperty.call(deviceList, key) &&
+      deviceList.status === 500
+    ) {
+      setupsDowns([[0], [0]]);
+    } else {
+      setupsDowns([
+        deviceList?.filter((device) => device?.status == "Reachable"),
+        deviceList?.filter((device) => device?.status != "Reachable"),
+      ]);
+    }
+  }, [deviceList]);
 
   const searchByDeviceId = (val) => {
     if (!val) {
@@ -524,7 +541,7 @@ const InventoryManagementList = (props) => {
               <div className="fs-18 mb-1">
                 Total Devices ({deviceList?.length}){" "}
                 <Badge color="success" id="reachabledevice">
-                  {ups?.length} <i className="ri-arrow-up-line"></i>
+                  {upsDowns[0]?.length} <i className="ri-arrow-up-line"></i>
                 </Badge>
                 <UncontrolledTooltip
                   placement="bottom"
@@ -534,7 +551,7 @@ const InventoryManagementList = (props) => {
                 </UncontrolledTooltip>
                 &nbsp;
                 <Badge color="danger" id="unreachabledevices">
-                  {downs?.length} <i className="ri-arrow-down-line"></i>
+                  {upsDowns[1]?.length} <i className="ri-arrow-down-line"></i>
                 </Badge>
                 <UncontrolledTooltip
                   placement="bottom"

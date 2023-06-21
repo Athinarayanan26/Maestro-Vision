@@ -5,6 +5,7 @@ import FilterPopup from "../XConnect/Filter-Popup";
 import { Tabs, Tab } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
 import "../XConnect/App.css";
+import SonicInterfaceConfig from "../../Routing/Interface/SonicInterfaceConfig";
 
 export function Modals({
   showModal,
@@ -15,11 +16,8 @@ export function Modals({
   configuringMap,
   configuringRule,
   goldstonemodalProps,
-  deviceID
-}) 
-
-{
-
+  deviceID,
+}) {
   const closeModal = (e) => {
     // if (modalRef.current === e.target) {
     setShowModal(false);
@@ -52,7 +50,7 @@ export function Modals({
                 showModal={showModal}
                 setShowModal={setShowModal}
                 goldstonemodalProps={goldstonemodalProps}
-                deviceID = {deviceID}
+                deviceID={deviceID}
               />
             );
           case "ocnos":
@@ -60,6 +58,15 @@ export function Modals({
               <Ocnosinterfaceconfig
                 showModal={showModal}
                 setShowModal={setShowModal}
+              />
+            );
+          case "sonic":
+            return (
+              <SonicInterfaceConfig
+                showModal={showModal}
+                setShowModal={setShowModal}
+                goldstonemodalProps={goldstonemodalProps}
+                deviceID={deviceID}
               />
             );
           case "dynamicFilter":
