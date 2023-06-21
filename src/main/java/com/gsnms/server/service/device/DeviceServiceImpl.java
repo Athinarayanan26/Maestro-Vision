@@ -7,6 +7,7 @@ import com.gsnms.server.entity.*;
 import com.gsnms.server.repository.*;
 import com.gsnms.server.service.common.CommonService;
 import com.gsnms.server.utils.AppUtils;
+import com.gsnms.server.utils.ObjectToDtoConverter;
 import net.juniper.netconf.Device;
 import net.juniper.netconf.NetconfException;
 import net.juniper.netconf.XML;
@@ -210,16 +211,12 @@ public class DeviceServiceImpl implements DeviceService {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
             if (!devicesEntity.getStatus().equals("Not Reachable")) {
                 if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone")) {
-                    for (int i = 0; i < devicesEntity.getInterfaces().toString().length(); i++) {
-                        deviceInterfaceResponseDTOList = (List<InterfaceDTO>) devicesEntity.getInterfaces();
-                    }
+                    deviceInterfaceResponseDTOList = (List<InterfaceDTO>) devicesEntity.getInterfaces();
                     interfacePIUResponseDTO.setInterfaceList(deviceInterfaceResponseDTOList);
                     interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
                     return ResponseEntity.ok(interfacePIUResponseDTO);
                 } else if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
-                    for (int i = 0; i < devicesEntity.getInterfaces().toString().length(); i++) {
-                        sonicInterfaceResponseDTOList = (List<SonicInterfaceResponseDTO>) devicesEntity.getInterfaces();
-                    }
+                    sonicInterfaceResponseDTOList = (List<SonicInterfaceResponseDTO>) devicesEntity.getInterfaces();
                     interfacePIUResponseDTO.setInterfaceList(sonicInterfaceResponseDTOList);
                     interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
                     return ResponseEntity.ok(interfacePIUResponseDTO);
@@ -336,8 +333,16 @@ public class DeviceServiceImpl implements DeviceService {
         String response = getConfiguration(osVersion.equalsIgnoreCase("ocnos") ? netConfCommitRequest : netConfRequestDTO).toString();
 
         if (deviceIfRequestDTO.getIsInterface() && !response.contains("error") && osVersion.equalsIgnoreCase("goldstone")) {
-            List<InterfaceDTO> interfaceDTOS = (List<InterfaceDTO>) devicesEntity.getInterfaces();
-            interfaceDTOS.forEach(devicesInterface -> {
+            List<HashMap> interfaceMapList = (List<HashMap>) devicesEntity.getInterfaces();
+            List<InterfaceDTO> interfaceDTOList = new ArrayList<>();
+            ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
+            for (HashMap interfaceNode : interfaceMapList) {
+                InterfaceDTO dto = new InterfaceDTO();
+                dto.setName(interfaceNode.get("name").toString());
+                dto.setState(objectToDtoConverter.convertObjectToStateDTO(interfaceNode.get("state")));
+                interfaceDTOList.add(dto);
+            }
+            interfaceDTOList.forEach(devicesInterface -> {
                 devicesInterface.setName(deviceIfRequestDTO.getName());
                 devicesInterface.getState().setAdminStatus(deviceIfRequestDTO.getAdminStatus() ? "up" : "down");
                 devicesInterface.getState().getCounters().setEthernet(new EthernetDTO(deviceIfRequestDTO));
@@ -752,10 +757,10 @@ public class DeviceServiceImpl implements DeviceService {
         List<InterfaceStatisticsDTO> interfaceStatisticsDTOList = new ArrayList<>();
         Map<String, XConnectStatisticsDTO> xConnectStatisticsDTOMap = new HashMap<>();
         List<InterfaceDTO> interfaceDTOS = (List<InterfaceDTO>) devicesEntity.getInterfaces();
-        interfaceDTOS.forEach(deviceInterface -> {
-            String name = deviceInterface.getName();
-            interfaceStatisticsDTOList.add(new InterfaceStatisticsDTO(name, new CountersDTO(deviceInterface.getState().getCounters())));
-        });
+//        interfaceDTOS.stream().forEach(deviceInterface -> {
+//            String name = deviceInterface.getName();
+//            interfaceStatisticsDTOList.add(new InterfaceStatisticsDTO(name, new CountersDTO(deviceInterface.getState().getCounters())));
+//        });
         xConnectEntity.forEach(xConnect -> {
             XConnectStatisticsDTO xConnectStatisticsDTO = new XConnectStatisticsDTO();
             interfaceStatisticsDTOList.forEach(interfaceStatisticsDTO -> {

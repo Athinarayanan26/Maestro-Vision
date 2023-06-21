@@ -1,5 +1,7 @@
 package com.gsnms.server.utils;
 
+import com.gsnms.server.dto.InterfaceDTO;
+import com.gsnms.server.dto.StateDTO;
 import com.gsnms.server.dto.SystemProcessDTO;
 import org.modelmapper.ModelMapper;
 
@@ -13,5 +15,9 @@ public class ObjectToDtoConverter {
 
     public SystemProcessDTO convertObjectToSystemProcessDTO(Object myObject) {
         return modelMapper.map(myObject, SystemProcessDTO.class);
+    }
+
+    public StateDTO convertObjectToStateDTO(Object myObject) {
+        return modelMapper.map(myObject, StateDTO.class);
     }
 }
