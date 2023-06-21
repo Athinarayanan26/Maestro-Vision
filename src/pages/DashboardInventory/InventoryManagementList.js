@@ -140,8 +140,10 @@ const InventoryManagementList = (props) => {
     let key = "status";
     if (
       Object.prototype.hasOwnProperty.call(items, key) &&
-      items.status === 200
+      items.status === 500
     ) {
+      setDeviceList([]);
+    } else {
       setDeviceList(items);
     }
     setDeviceListSearch(items);
@@ -1220,7 +1222,10 @@ const InventoryManagementList = (props) => {
             ) : ( */}
             <>
               <Form.Label htmlFor="pollingInterval" className="fs-5">
-                Fast Poll <p className="fs-6 mb-2 text-muted">Traffic and topology information</p>
+                Fast Poll{" "}
+                <p className="fs-6 mb-2 text-muted">
+                  Traffic and topology information
+                </p>
               </Form.Label>
               <InputGroup className="mb-4">
                 <Form.Control
@@ -1270,7 +1275,10 @@ const InventoryManagementList = (props) => {
             ) : ( */}
             <>
               <Form.Label htmlFor="processInterval" className="fs-5">
-                System Poll Interval<p className="fs-6 mb-2 text-muted">Polling Interval for CPU, Memory, Transponder Info</p>
+                System Poll Interval
+                <p className="fs-6 mb-2 text-muted">
+                  Polling Interval for CPU, Memory, Transponder Info
+                </p>
               </Form.Label>
               {/* <Form.Text className="text-muted fs-6">
                 Polling Interval for CPU, Memory, Transponder Info

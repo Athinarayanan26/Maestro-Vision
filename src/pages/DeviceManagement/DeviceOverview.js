@@ -49,7 +49,7 @@ const DeviceOverview = (props) => {
         );
       }
       if (keys === "transceiverList") {
-        Object.values(devicesystemdata[keys])[0].map((values, index) => {
+        Object.values(devicesystemdata[keys])[0]?.map((values, index) => {
           if (values["transceiver"]["state"]["presence"] == "PRESENT") {
             transeiverInfo[0]["PRESENT"].push(values["name"]);
           } else if (
@@ -60,7 +60,7 @@ const DeviceOverview = (props) => {
         });
       }
       if (keys === "piuList") {
-        Object.values(devicesystemdata[keys])[0].map((values, index) => {
+        Object.values(devicesystemdata[keys])[0]?.map((values, index) => {
           if (values["piu"]["state"]["piuStatus"] == "PRESENT") {
             piuInfo[0]["PRESENT"].push(values["name"]);
           } else if (values["piu"]["state"]["piuStatus"] == "UNPLUGGED") {
@@ -69,7 +69,7 @@ const DeviceOverview = (props) => {
         });
       }
       if (keys === "psuList") {
-        Object.values(devicesystemdata[keys])[0].map((values, index) => {
+        Object.values(devicesystemdata[keys])[0]?.map((values, index) => {
           if (values["psu"]["state"]["psuStatus"] == "RUNNING") {
             psuInfo[0]["RUNNING"].push(values["name"]);
           } else if (
@@ -124,8 +124,11 @@ const DeviceOverview = (props) => {
     const words = str.split(/(?=[A-Z])/);
     return words.map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
   };
-
-  const SystemInfoTableRow = Object.entries(devicesystemdata?.sysInfo?.onie_info).map(([key, value]) => ({ label: capitalizeAndSplit(key), value }));
+//   console.log(devicesystemdata);
+//   console.log(devicesystemdata?.sysInfo);
+//   console.log(devicesystemdata?.sysInfo?.onie_info);
+// console.log(Object.entries(devicesystemdata?.sysInfo?.onie_info));
+  const SystemInfoTableRow = devicesystemdata?.length > 0 ? Object.entries(devicesystemdata?.sysInfo?.onie_info) : [].map(([key, value]) => ({ label: capitalizeAndSplit(key), value }));
   console.log("SystemInfoTableRow", SystemInfoTableRow)
 
   const columnSize = 3;
