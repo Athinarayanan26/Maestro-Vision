@@ -211,7 +211,16 @@ public class DeviceServiceImpl implements DeviceService {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
             if (!devicesEntity.getStatus().equals("Not Reachable")) {
                 if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone")) {
-                    deviceInterfaceResponseDTOList = (List<InterfaceDTO>) devicesEntity.getInterfaces();
+                    List<HashMap> interfaceMapList = (List<HashMap>) devicesEntity.getInterfaces();
+                    List<InterfaceDTO> interfaceDTOList = new ArrayList<>();
+                    ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
+                    for (HashMap interfaceNode : interfaceMapList) {
+                        InterfaceDTO dto = new InterfaceDTO();
+                        dto.setName(interfaceNode.get("name").toString());
+                        dto.setState(objectToDtoConverter.convertObjectToStateDTO(interfaceNode.get("state")));
+                        interfaceDTOList.add(dto);
+                    }
+                    deviceInterfaceResponseDTOList = interfaceDTOList;
                     interfacePIUResponseDTO.setInterfaceList(deviceInterfaceResponseDTOList);
                     interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
                     return ResponseEntity.ok(interfacePIUResponseDTO);
@@ -694,7 +703,7 @@ public class DeviceServiceImpl implements DeviceService {
         if (devicesEntity.getSystemInfo() != null) {
             SystemProcessDTO systemProcessDTO = (SystemProcessDTO) devicesEntity.getSystemInfo();
             if (systemProcessDTO.getThermalList() != null)
-            thermalList.add(systemProcessDTO.getThermalList());
+                thermalList.add(systemProcessDTO.getThermalList());
             if (systemProcessDTO.getFanList() != null)
                 fanList.add(systemProcessDTO.getFanList());
             if (systemProcessDTO.getPsuList() != null)
@@ -756,11 +765,19 @@ public class DeviceServiceImpl implements DeviceService {
         Iterable<XConnectEntity> xConnectEntity = xconnectRepository.findByDeviceId(devicesEntity.getDeviceId());
         List<InterfaceStatisticsDTO> interfaceStatisticsDTOList = new ArrayList<>();
         Map<String, XConnectStatisticsDTO> xConnectStatisticsDTOMap = new HashMap<>();
-        List<InterfaceDTO> interfaceDTOS = (List<InterfaceDTO>) devicesEntity.getInterfaces();
-//        interfaceDTOS.stream().forEach(deviceInterface -> {
-//            String name = deviceInterface.getName();
-//            interfaceStatisticsDTOList.add(new InterfaceStatisticsDTO(name, new CountersDTO(deviceInterface.getState().getCounters())));
-//        });
+        List<HashMap> interfaceMapList = (List<HashMap>) devicesEntity.getInterfaces();
+        List<InterfaceDTO> interfaceDTOList = new ArrayList<>();
+        ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
+        for (HashMap interfaceNode : interfaceMapList) {
+            InterfaceDTO dto = new InterfaceDTO();
+            dto.setName(interfaceNode.get("name").toString());
+            dto.setState(objectToDtoConverter.convertObjectToStateDTO(interfaceNode.get("state")));
+            interfaceDTOList.add(dto);
+        }
+        interfaceDTOList.stream().forEach(deviceInterface -> {
+            String name = deviceInterface.getName();
+            interfaceStatisticsDTOList.add(new InterfaceStatisticsDTO(name, new CountersDTO(deviceInterface.getState().getCounters())));
+        });
         xConnectEntity.forEach(xConnect -> {
             XConnectStatisticsDTO xConnectStatisticsDTO = new XConnectStatisticsDTO();
             interfaceStatisticsDTOList.forEach(interfaceStatisticsDTO -> {
