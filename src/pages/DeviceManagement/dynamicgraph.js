@@ -16,10 +16,12 @@ const DynamicGraph = () => {
     const [isSubmitDisabled, setIsSubmitDisabled] = useState(true);
 
     const handleInputChange = (e) => {
-        const { name, value } = e.target;
-        setFormValues((prevValues) => ({ ...prevValues, [name]: value }));
-        setIsSubmitDisabled(!(value.trim() !== '' && formValues.oid.trim() !== ''));
+        setFormValues((prevValues) => ({ ...prevValues, [e.target.name]: e.target.value }));
     };
+
+    useEffect(() => {
+        setIsSubmitDisabled(!(formValues?.name !== '' && formValues?.oid !== ''));
+    }, [formValues]);
 
     let Payload = {
         deviceId: deviceIdforform,

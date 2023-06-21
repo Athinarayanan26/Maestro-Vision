@@ -301,7 +301,7 @@ const Interface = (props) => {
                     setGoldstoneModalProps(interfaces);
                     setModalProps({ section: deviceVersion });
                     setShowModal(true);
-                    setDeviceID(deviceIpAddress)
+                    setDeviceID(deviceIpAddress);
                   }}
                 >
 
