@@ -28,6 +28,8 @@ import {
 
 
 function GoldstoneinterfaceCofig(props) {
+    console.log("propqwqwqwwqqwqwqwqws",props)
+    
 
     const dispatch = useDispatch();
     // const interfaceConfigDataSet = useSelector((state) => state.Interface_reducer?.interfaceConfigData);
@@ -46,6 +48,7 @@ function GoldstoneinterfaceCofig(props) {
         autoNegotiate: false
     });
 
+    console.log("interfacerequestBody",interfacerequestBody)
     const [piurequestBody, setPiuRequestBody] = useState({
         deviceId: '',
         name: ' ',
@@ -81,7 +84,7 @@ function GoldstoneinterfaceCofig(props) {
         if (props?.goldstonemodalProps) {
             setInterfaceRequestBody(prevState => ({
                 ...prevState,
-                deviceId: props?.goldstonemodalProps?.deviceId || "",
+                deviceId: props?.deviceID|| "",
                 name: props?.goldstonemodalProps?.name || "",
                 adminStatus: props?.goldstonemodalProps?.state?.adminStatus === 'Up' ? true : false || false,
                 mtu: props?.goldstonemodalProps?.state?.counters?.ethernet?.mtu || "",
