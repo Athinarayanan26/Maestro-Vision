@@ -81,6 +81,7 @@ public class SonicDeviceService {
             }
 
             Boolean isValueChanged = false;
+            device = deviceRepository.findByDeviceId(device.getDeviceId()).get();
             if (device.getInterfaces() != null) {
                 if (!device.getInterfaces().equals(sonicInterfaceDTOList)) {
                     isValueChanged = true;

@@ -182,6 +182,7 @@ public class GoldstoneDeviceService {
         SystemProcessDTO systemInfoDTO = new SystemProcessDTO(thermalList, fanList, psuList, piuList, transceiverList, sysList);
 
         Boolean isValueChanged = false;
+        device = deviceRepository.findByDeviceId(device.getDeviceId()).get();
         if (device.getInterfaces() != null) {
             if (!device.getInterfaces().equals(interfaces)) {
                 isValueChanged = true;
