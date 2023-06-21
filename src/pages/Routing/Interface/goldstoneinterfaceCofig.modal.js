@@ -81,7 +81,7 @@ function GoldstoneinterfaceCofig(props) {
         if (props?.goldstonemodalProps) {
             setInterfaceRequestBody(prevState => ({
                 ...prevState,
-                deviceId: props?.goldstonemodalProps?.deviceId || "",
+                deviceId: props?.deviceID || "",
                 name: props?.goldstonemodalProps?.name || "",
                 adminStatus: props?.goldstonemodalProps?.state?.adminStatus === 'Up' ? true : false || false,
                 mtu: props?.goldstonemodalProps?.state?.counters?.ethernet?.mtu || "",

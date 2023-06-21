@@ -67,7 +67,7 @@ const Interface = (props) => {
   const [rightColumn, setRightColumn] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [deviceInfo, setDeviceInfo] = useState({});
-  const [deviceID, setDeviceID] = useState();
+  const [deviceID, setDeviceID] = useState(deviceIpAddress);
 
   const chosenDeviceInfo = (event, deviceInfo) => {
     setInterfaceData([]);
@@ -255,7 +255,7 @@ const Interface = (props) => {
                       onClick={() => {
                         setGoldstoneModalProps(piu);
                         setModalProps({ section: deviceVersion });
-                        setDeviceID(interfaceDataSet.interfaceList[0].deviceId);
+                        setDeviceID(deviceIpAddress);
                         setShowModal(true);
                       }}
                     >
@@ -301,6 +301,7 @@ const Interface = (props) => {
                     setGoldstoneModalProps(interfaces);
                     setModalProps({ section: deviceVersion });
                     setShowModal(true);
+                    setDeviceID(deviceIpAddress);
                   }}
                 >
 
