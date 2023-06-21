@@ -26,13 +26,13 @@ public class SystemProcessInfoResponseDTO {
 
     //private List<TransponderResponseDTO> transponder;
 
-    private Instant timestamp;
+    private String timestamp;
 
     public SystemProcessInfoResponseDTO(DevicesEntity devicesEntity, DeviceProcessEntity deviceProcessEntity) {
         this.deviceId = devicesEntity.getDeviceId();
         this.memoryInfo = deviceProcessEntity.getMemoryInfo();
         this.cpuInfo = deviceProcessEntity.getCpuInfo();
-        this.timestamp = deviceProcessEntity.getTimestamp();
+        this.timestamp = deviceProcessEntity.getTimestamp().toString();
         if(deviceProcessEntity.getDeviceProcessInfo() != null) {
             ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
             SystemProcessDTO systemProcessDTO = objectToDtoConverter.convertObjectToSystemProcessDTO(deviceProcessEntity.getDeviceProcessInfo());
