@@ -67,7 +67,7 @@ const Interface = (props) => {
   const [rightColumn, setRightColumn] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [deviceInfo, setDeviceInfo] = useState({});
-  const [deviceID, setDeviceID] = useState();
+  const [deviceID, setDeviceID] = useState(deviceIpAddress);
 
   const chosenDeviceInfo = (event, deviceInfo) => {
     setInterfaceData([]);
@@ -255,7 +255,7 @@ const Interface = (props) => {
                       onClick={() => {
                         setGoldstoneModalProps(piu);
                         setModalProps({ section: deviceVersion });
-                        setDeviceID(interfaceDataSet.interfaceList[0].deviceId);
+                        setDeviceID(deviceIpAddress);
                         setShowModal(true);
                       }}
                     >
@@ -302,11 +302,12 @@ const Interface = (props) => {
                     setModalProps({ section: deviceVersion });
                     setDeviceID(deviceIpAddress)
                     setShowModal(true);
+                    setDeviceID(deviceIpAddress);
                   }}
                 >
 
                   <div className="d-flex align-items-center flex-column justify-content-between">
-                    {interfaces?.operation_status?.toLowerCase() === "up" ? (
+                    {interfaces?.state?.operationStatus?.toLowerCase() === "up" ? (
 
                       <img src={PortUP} width={70} height={70} />
                     ) : (

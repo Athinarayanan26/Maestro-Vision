@@ -44,12 +44,12 @@ const DeviceOverview = (props) => {
           (key, index) => {
             console.log(key);
             sysInfo[key.replace("-", "")] =
-              devicesystemdata[keys]["sys"]["state"]["onie-info"][key];
+              devicesystemdata["sysInfo"]["onie_info"][key];
           }
         );
       }
       if (keys === "transceiverList") {
-        Object.values(devicesystemdata[keys]).map((values, index) => {
+        Object.values(devicesystemdata[keys])[0].map((values, index) => {
           if (values["transceiver"]["state"]["presence"] == "PRESENT") {
             transeiverInfo[0]["PRESENT"].push(values["name"]);
           } else if (
@@ -60,17 +60,17 @@ const DeviceOverview = (props) => {
         });
       }
       if (keys === "piuList") {
-        Object.values(devicesystemdata[keys]).map((values, index) => {
-          if (values["piu"]["state"]["status"] == "PRESENT") {
+        Object.values(devicesystemdata[keys])[0].map((values, index) => {
+          if (values["piu"]["state"]["piuStatus"] == "PRESENT") {
             piuInfo[0]["PRESENT"].push(values["name"]);
-          } else if (values["piu"]["state"]["status"] == "UNPLUGGED") {
+          } else if (values["piu"]["state"]["piuStatus"] == "UNPLUGGED") {
             piuInfo[0]["UNPLUGGED"].push(values["name"]);
           }
         });
       }
       if (keys === "psuList") {
-        Object.values(devicesystemdata[keys]).map((values, index) => {
-          if (values["psu"]["state"]["status"] == "RUNNING") {
+        Object.values(devicesystemdata[keys])[0].map((values, index) => {
+          if (values["psu"]["state"]["psuStatus"] == "RUNNING") {
             psuInfo[0]["RUNNING"].push(values["name"]);
           } else if (
             values["psu"]["state"]["status"] == "UNPLUGGED-OR-FAILED"
@@ -120,6 +120,20 @@ const DeviceOverview = (props) => {
 
   console.log(transeiverInfo, piuInfo, psuInfo);
 
+  const capitalizeAndSplit = (str) => {
+    const words = str.split(/(?=[A-Z])/);
+    return words.map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+  };
+
+  const SystemInfoTableRow = Object.entries(devicesystemdata?.sysInfo?.onie_info).map(([key, value]) => ({ label: capitalizeAndSplit(key), value }));
+  console.log("SystemInfoTableRow", SystemInfoTableRow)
+
+  const columnSize = 3;
+  const groupedRows = Array.from({ length: Math.ceil(SystemInfoTableRow.length / columnSize) }, (_, index) =>
+    SystemInfoTableRow.slice(index * columnSize, (index + 1) * columnSize)
+  );
+  console.log("groupedRows", groupedRows)
+
   return (
     <>
       <Container fluid>
@@ -135,90 +149,28 @@ const DeviceOverview = (props) => {
               </CardHeader>
               <CardBody>
                 <Table className="align-middle table-nowrap mb-0">
-                  <>
-                    <tbody>
-                      <tr>
-                        <td>Software Version</td>
-                        <td>{devicesystemdata?.softwareVersion}</td>
-                        <td>MAC</td>
-                        <td>{sysInfo.mac}</td>
-                        <td>Manufacture Date</td>
-                        <td>{sysInfo.manufacturedate}</td>
-                        <td>Mac Range</td>
-                        <td>{sysInfo.macrange}</td>
-
-                      </tr>
-                      <tr>
-                        <td>Part Number</td>
-                        <td>{sysInfo.partnumber}</td>
-                        <td>Manufacturer</td>
-                        <td>{sysInfo.manufacturer}</td>
-                        <td>Onie Version</td>
-                        <td>{sysInfo.onieversion}</td>
-                        <td>Product Name</td>
-                        <td>{sysInfo.productname}</td>
-
-                      </tr>
-                      <tr>
-                        <td>Serial Number</td>
-                        <td>{sysInfo.serialnumber}</td>
-                        <td>Platform Name</td>
-                        <td>{sysInfo.partnumber}</td>
-                        <td>Country Code</td>
-                        <td>{sysInfo.countrycode}</td>
-                        <td>Diag Version</td>
-                        <td>{sysInfo.diagversion}</td>
-
-                      </tr>
-                      <tr>
-                        <td>Vendor</td>
-                        <td>{sysInfo.vendor}</td>
-                        <td>Label Revision</td>
-                        <td>{sysInfo.labelrevision}</td>
-                        <td>Up Time</td>
-                        <td>{devicesystemdata?.upTime}</td>
-                      </tr>
-                    </tbody>
-                    ;
-                  </>
-                  {/* <tbody>
-                    <tr>
-                      <td>MAC</td>
-                      <td>111</td>
-                      <td>Manufacture Date</td>
-                      <td>11</td>
-                      <td>Mac Range</td>
-                      <td>11</td>
-                      <td>Port Number</td>
-                      <td>11</td>
-                    </tr>
-                    <tr>
-                      <td>Manufacturer</td>
-                      <td>11</td>
-                      <td>Onie Version</td>
-                      <td>11</td>
-                      <td>Product Name</td>
-                      <td>11</td>
-                      <td>Serial Number</td>
-                      <td>11</td>
-                    </tr>
-                    <tr>
-                      <td>Platform Name</td>
-                      <td>11</td>
-                      <td>Country Code</td>
-                      <td>11</td>
-                      <td>Diag Version</td>
-                      <td>11</td>
-                      <td></td>
-                      <td></td>
-                    </tr>
-                    <tr>
-                      <td>Vendor</td>
-                      <td>11</td>
-                      <td>Label Revision</td>
-                      <td>11</td>
-                    </tr>
-                  </tbody> */}
+                <>
+<tbody>
+                      {groupedRows.map((rowGroup, index) => (
+<tr key={index}>
+                          {rowGroup.map((row, rowIndex) => (
+<React.Fragment key={rowIndex}>
+<td><strong>{row.label}</strong></td>
+<td>{row.value}</td>
+</React.Fragment>
+                          ))}
+                          {rowGroup.length < columnSize && (
+                            Array.from({ length: columnSize - rowGroup.length }, (_, emptyIndex) => (
+<React.Fragment key={`empty-${emptyIndex}`}>
+<td></td>
+<td></td>
+</React.Fragment>
+                            ))
+                          )}
+</tr>
+                      ))}
+</tbody>
+</>
                 </Table>
               </CardBody>
             </Card>
