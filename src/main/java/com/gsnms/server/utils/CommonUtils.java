@@ -135,7 +135,7 @@ public class CommonUtils {
                 if (errorStatus == PDU.noError) {
                     String value = responsePDU.getVariableBindings().get(0).getVariable().toString();
                     if (value.contains("SONiC"))
-                        return "goldstone";
+                        return "sonic";
                     else if (value.contains("OcNOS"))
                         return "ocnos";
                     else if (value.contains("Goldstone") || value.contains("OpenNetworkLinux") || value.contains("cassini"))
