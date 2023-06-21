@@ -231,12 +231,19 @@ public class DeviceServiceImpl implements DeviceService {
                         interfaceDTOList.add(dto);
                     }
                     deviceInterfaceResponseDTOList = interfaceDTOList;
+                    interfaceDTOList.sort(Comparator.comparing(InterfaceDTO::extractNumericValue));
                     interfacePIUResponseDTO.setInterfaceList(deviceInterfaceResponseDTOList);
                     interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
                     return ResponseEntity.ok(interfacePIUResponseDTO);
                 } else if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
-                    sonicInterfaceResponseDTOList = (List<SonicInterfaceResponseDTO>) devicesEntity.getInterfaces();
-                    interfacePIUResponseDTO.setInterfaceList(sonicInterfaceResponseDTOList);
+                    List<HashMap> interfaceMapList = (List<HashMap>) devicesEntity.getInterfaces();
+                    List sonicInterfaceResponseDTO = new ArrayList<>();
+                    ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
+                    for (HashMap interfaceNode : interfaceMapList) {
+                        sonicInterfaceResponseDTO.add(objectToDtoConverter.convertObjectToSonicInterfaceResponseDTO(interfaceNode));
+                    }
+                    sonicInterfaceResponseDTO.sort(Comparator.comparing(SonicInterfaceResponseDTO::extractNumericValue));
+                    interfacePIUResponseDTO.setInterfaceList(sonicInterfaceResponseDTO);
                     interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
                     return ResponseEntity.ok(interfacePIUResponseDTO);
                 }
@@ -734,7 +741,7 @@ public class DeviceServiceImpl implements DeviceService {
                 systemProcessDTO.getSysList().get(0).getOnie_info().setUpTime(latestDeviceProcessRecord.getCpuInfo().getUptime());
                 systemProcessDTO.getSysList().get(0).getOnie_info().setSoftwareVersion(devicesEntity.getSoftwareVersion());
             }
-            }
+        }
 
         return ResponseEntity.ok(new SystemInfoResponseDTO(thermalList, fanList, sysInfo, piuList, psuList, portList));
     }
