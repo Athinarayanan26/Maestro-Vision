@@ -39,8 +39,8 @@ const DeviceOverview = (props) => {
     for (const keys in devicesystemdata) {
       console.log(keys);
 
-      if (keys === "sysInfo") {
-        Object.keys(devicesystemdata["sysInfo"]["onie_info"]).map(
+      if (keys === "sysInfo" && keys[sysInfo] != null) {
+        Object.keys(devicesystemdata[keys]["sys"]["state"]["onie-info"]).map(
           (key, index) => {
             console.log(key);
             sysInfo[key.replace("-", "")] =

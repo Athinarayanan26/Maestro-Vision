@@ -1,8 +1,4 @@
 /**
-@CreatedBy        : Vasanth V
-@CreatedTime      : May 11 2023
-@ModifiedBy       : Vasanth V
-@ModifiedTime     : May 18 2023
 @Description      : This file contain form Config Field Data 
 **/
 
@@ -25,6 +21,8 @@ export const speedOptions = [
     { value: "SPEED_100G", label: "100 Gbps" },
     { value: "SPEED_200G", label: "200 Gbps" },
     { value: "SPEED_400G", label: "400 Gbps" },
+    { value: "SPEED_1000G", label: "1000 Gbps" },
+    { value: "SPEED_10000G", label: "10000 Gbps" },
 ];
 
 export const interfaceTypeOptions = [

@@ -292,14 +292,15 @@ const Interface = (props) => {
                   key={interfaces}
                   // className=" interfaces-list"
                   onClick={() => {
-                    // dispatch(
-                    //   getInterfaceConfigDatas({
-                    //     deviceId: interfaces.deviceId,
-                    //     interfaceName: interfaces.name,
-                    //   })
-                    // );
+                    dispatch(
+                      getInterfaceConfigDatas({
+                        deviceId: deviceIpAddress,
+                        interfaceName: interfaces.name,
+                      })
+                    );
                     setGoldstoneModalProps(interfaces);
                     setModalProps({ section: deviceVersion });
+                    setDeviceID(deviceIpAddress)
                     setShowModal(true);
                     setDeviceID(deviceIpAddress);
                   }}
@@ -315,7 +316,7 @@ const Interface = (props) => {
                     )}
                     <div className="text-center">
                       <p className="mb-0"><strong>{interfaces.name}</strong></p>
-                      <p className="mb-0">{interfaces?.state?.counters?.ethernet?.speed.replace("SPEED_", "")}</p> 
+                      <p className="mb-0">{interfaces?.port_speed?.replace("SPEED_", "")}</p>
                       <p className="mb-0">&nbsp;</p>
                     </div>
                   </div>

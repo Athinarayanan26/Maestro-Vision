@@ -118,55 +118,73 @@ const Peripherals = (props) => {
       console.log(value["timestamp"]);
       thermalLivedata?.push({
         name: "warning",
-        data: value["thermalSensorList"][0]["thermal"]["state"]["thresholds"][
-          "warning"
-        ].toString(),
+        data:
+          value["thermalSensorList"] != null
+            ? value["thermalSensorList"][0]["thermal"]["state"]["thresholds"][
+                "warning"
+              ].toString()
+            : "",
       });
       thermalLivedata?.push({
         name: "error",
-        data: value["thermalSensorList"][0]["thermal"]["state"]["thresholds"][
-          "error"
-        ].toString(),
+        data:
+          value["thermalSensorList"] != null
+            ? value["thermalSensorList"][0]["thermal"]["state"]["thresholds"][
+                "error"
+              ].toString()
+            : "",
       });
       thermalLivedata?.push({
         name: "shutdown",
-        data: value["thermalSensorList"][0]["thermal"]["state"]["thresholds"][
-          "shutdown"
-        ].toString(),
+        data:
+          value["thermalSensorList"] != null
+            ? value["thermalSensorList"][0]["thermal"]["state"]["thresholds"][
+                "shutdown"
+              ].toString()
+            : "",
       });
-      Object.values(value["thermalSensorList"])?.map((values, index) => {
-        thermalLivedata?.push({
-          name: values["description"],
-          data: values["thermal"]["state"]["temperature"].toString(),
-        });
-      });
-      // CPU Info
-      Object.keys(value["cpuInfo"])?.map((cpuvalue, index) => {
-        if (cpuvalue == "used") {
-          cpuLivedata?.push({
-            name: cpuvalue,
-            data: value["cpuInfo"][cpuvalue],
+
+      if (value["thermalSensorList"] != null) {
+        Object.values(value["thermalSensorList"])?.map((values, index) => {
+          thermalLivedata?.push({
+            name: values["state"]["description"],
+            data: values["thermal"]["state"]["temperature"].toString(),
           });
-        }
-      });
+        });
+      }
+
+      // CPU Info
+      if (value["cpuInfo"] != null) {
+        Object.keys(value["cpuInfo"])?.map((cpuvalue, index) => {
+          if (cpuvalue == "used") {
+            cpuLivedata?.push({
+              name: cpuvalue,
+              data: value["cpuInfo"][cpuvalue],
+            });
+          }
+        });
+      }
       // Memory Info
-      Object.keys(value["memoryInfo"])?.map((memoryvalue, index) => {
-        memoryLivedata?.push({
-          name: memoryvalue,
-          data: value["memoryInfo"][memoryvalue],
+      if (value["memoryInfo"] != null) {
+        Object.keys(value["memoryInfo"])?.map((memoryvalue, index) => {
+          memoryLivedata?.push({
+            name: memoryvalue,
+            data: value["memoryInfo"][memoryvalue],
+          });
         });
-      });
+      }
       // FAN Info
-      Object.values(value["fanList"])?.map((fanvalue, index) => {
-        // console.log(fanvalue);
-        fanLivedata?.push({
-          name: fanvalue["description"],
-          data: fanvalue["fan"]["state"]["percentage"].toString(),
+      if (value["fanList"] != null) {
+        Object.values(value["fanList"])?.map((fanvalue, index) => {
+          // console.log(fanvalue);
+          fanLivedata?.push({
+            name: fanvalue["state"]["description"],
+            data: fanvalue["fan"]["state"]["percentage"].toString(),
+          });
         });
-      });
+      }
     });
   }
-
 
   const thermalLiveStream = FilterJSON(thermalLivedata);
   const cpuLiveStream = FilterJSON(cpuLivedata);

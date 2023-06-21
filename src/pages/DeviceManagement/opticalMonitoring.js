@@ -511,7 +511,7 @@ console.log(typeof transponderList,"!IU!!!!!!!!!!!!!!!!!!!!!!!!!!!",transponderL
           <CardBody>
             <MarketplaceChart
               data={[item]}
-              label={CusomformattedLabels}
+              label={formattedLabels}
               title={item?.name}
               dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
             />
