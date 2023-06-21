@@ -61,6 +61,8 @@ public class SonicDeviceService {
                     String.class);
             String platformStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/platform",
                     String.class);
+            String versionStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/version",
+                    String.class);
 
             if (interfaceStr != null && !interfaceStr.isBlank()) {
                 sonicInterfaceDTOList = convertStringToDTOList(interfaceStr);
@@ -78,6 +80,12 @@ public class SonicDeviceService {
             if (platformStr != null && !platformStr.isBlank()) {
                 JSONObject platformObj = new JSONObject(platformStr);
                 platformDTO = new PlatformDTO(platformObj);
+            }
+
+            if (versionStr != null && !versionStr.isBlank()) {
+                JSONObject versionObj = new JSONObject(versionStr);
+                if (versionObj.has("syseeprom"))
+                    platformDTO.setSysVersionInfo(new SonicSystemVersionDTO(versionObj.getJSONObject("syseeprom")));
             }
 
             Boolean isValueChanged = false;
