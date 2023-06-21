@@ -432,9 +432,12 @@ public class DeviceServiceImpl implements DeviceService {
             }
             if (devicesEntity.getSystemInfo() != null) {
                 SystemProcessDTO systemProcessDTO = (SystemProcessDTO) devicesEntity.getSystemInfo();
-                systemProcessDTO.getSysList().forEach(systemListDTO -> {
-                    hardwareDistributionList.add(systemListDTO.getOnie_info().getSysVendor());
-                });
+                if (systemProcessDTO.getSysList() != null) {
+                    systemProcessDTO.getSysList().forEach(systemListDTO -> {
+                        if (systemListDTO.getOnie_info() != null)
+                            hardwareDistributionList.add(systemListDTO.getOnie_info().getSysVendor());
+                    });
+                }
             }
             if (devicesEntity.getPiuResult() != null) {
                 piuResponseDTOList = devicesEntity.getPiuResult();
@@ -452,8 +455,10 @@ public class DeviceServiceImpl implements DeviceService {
                 cpuInfoMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getCpuInfo().getUsed() == null ? 0.0 : Double.valueOf(latestDeviceProcessRecord.getCpuInfo().getUsed()));
                 uptimeMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getCpuInfo().getUptime() != null ? latestDeviceProcessRecord.getCpuInfo().getUptime() : "0");
                 memoryInfoMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getMemoryInfo().getUsed() == null ? 0 : Integer.valueOf(latestDeviceProcessRecord.getMemoryInfo().getUsed()));
-                for (TransponderResponseDTO transponderResponseDTO : latestDeviceProcessRecord.getTransponder()) {
-                    transponderSnrMap.put(devicesEntity.getDeviceId() + " / " + transponderResponseDTO.getPiuName(), transponderResponseDTO.getCurrentSnr().isBlank() ? 0.0 : Double.valueOf(transponderResponseDTO.getCurrentSnr()));
+                if (latestDeviceProcessRecord.getTransponder() != null) {
+                    for (TransponderResponseDTO transponderResponseDTO : latestDeviceProcessRecord.getTransponder()) {
+                        transponderSnrMap.put(devicesEntity.getDeviceId() + " / " + transponderResponseDTO.getPiuName(), transponderResponseDTO.getCurrentSnr().isBlank() ? 0.0 : Double.valueOf(transponderResponseDTO.getCurrentSnr()));
+                    }
                 }
             }
             if (devicesEntity.getPingTime() != null)
