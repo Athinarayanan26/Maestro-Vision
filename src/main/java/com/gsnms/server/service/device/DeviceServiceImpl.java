@@ -533,7 +533,7 @@ public class DeviceServiceImpl implements DeviceService {
                 Integer hours = 0;
                 if (entry.getValue().contains(":"))
                     hours = Integer.valueOf(entry.getValue().split(":")[0]);
-                else if (!entry.getValue().contains(":") && !entry.getValue().contains(".") && !entry.getValue().contains("-"))
+                else if (!entry.getValue().contains(":") && !entry.getValue().contains(".") && !entry.getValue().contains("-") && !entry.getValue().contains("day"))
                     hours = Integer.valueOf(entry.getValue());
                 if (hours >= 730) {
                     months.put(entry.getKey(), entry.getValue());
