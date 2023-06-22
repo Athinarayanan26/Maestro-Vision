@@ -33,10 +33,10 @@ function OpticalMonitoring() {
   console.log("selectedFields", selectedFields)
   const OidList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldList);
   const transponderList = useSelector((state) => state?.OpticalMonitor_reducer?.opticalMonitorData?.transponderList);
-console.log(typeof transponderList,"!IU!!!!!!!!!!!!!!!!!!!!!!!!!!!",transponderList)
+  console.log(typeof transponderList, "!IU!!!!!!!!!!!!!!!!!!!!!!!!!!!", transponderList)
   const [chartDataValues, setChartDataValues] = useState([]);
   const customOidFieldList = useSelector((state) => state?.OpticalMonitor_reducer?.opticalMonitorData?.customOidFieldList);
-  console.log("Listyyuyuihuhuuiyyuyuiy",customOidFieldList)
+  console.log("Listyyuyuihuhuuiyyuyuiy", customOidFieldList)
   const CompareOidList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldList?.map((item) => item.name));
 
 
@@ -445,8 +445,6 @@ console.log(typeof transponderList,"!IU!!!!!!!!!!!!!!!!!!!!!!!!!!!",transponderL
                 title="SNR Value"
                 dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
               />
-
-
             </CardBody>
           </Card>
         </Col>
@@ -458,7 +456,7 @@ console.log(typeof transponderList,"!IU!!!!!!!!!!!!!!!!!!!!!!!!!!!",transponderL
       </Row>
       <Row>
 
-        <Col lg={6}>
+        {/* <Col lg={6}>
 
           <Card>
             <CardHeader>
@@ -499,39 +497,31 @@ console.log(typeof transponderList,"!IU!!!!!!!!!!!!!!!!!!!!!!!!!!!",transponderL
               </div>
             </CardBody>
           </Card>
-        </Col>
+        </Col> */}
 
-        <div className="row">
-{formattedChartData?.map((item, index) => {
-  if (filteredList.includes(item?.name)) {
-    return (
-      <div className="col-4" key={index}>
-        <Card className="mt-4">
-          <CardHeader style={{ color: "#0ab39c" }}>{item?.name}</CardHeader>
-          <CardBody>
-            <MarketplaceChart
-              data={[item]}
-              label={formattedLabels}
-              title={item?.name}
-              dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
-            />
-          </CardBody>
-        </Card>
-      </div>
-
-    );
-
-  } else {
-
-    return null; // Exclude the item from rendering
-
-  }
-
-})}
-
-</div>
-
-
+        {/* <div className="row">
+          {formattedChartData?.map((item, index) => {
+            if (filteredList.includes(item?.name)) {
+              return (
+                <div className="col-4" key={index}>
+                  <Card className="mt-4">
+                    <CardHeader style={{ color: "#0ab39c" }}>{item?.name}</CardHeader>
+                    <CardBody>
+                      <MarketplaceChart
+                        data={[item]}
+                        label={formattedLabels}
+                        title={item?.name}
+                        dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
+                      />
+                    </CardBody>
+                  </Card>
+                </div>
+              );
+            } else {
+              return null; // Exclude the item from rendering
+            }
+          })}
+        </div> */}
       </Row>
     </Container >
   );
