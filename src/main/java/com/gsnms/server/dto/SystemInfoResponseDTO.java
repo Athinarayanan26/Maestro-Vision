@@ -11,15 +11,15 @@ import java.util.List;
 @NoArgsConstructor
 public class SystemInfoResponseDTO {
 
-    private List<Object> thermalSensorList;
+    private Object thermalSensorList;
 
-    private List<Object> fanList;
+    private Object fanList;
 
     private Object sysInfo;
 
-    private List<Object> piuList;
+    private Object piuList;
 
-    private List<Object> psuList;
+    private Object psuList;
 
-    private List<Object> transceiverList;
+    private Object transceiverList;
 }

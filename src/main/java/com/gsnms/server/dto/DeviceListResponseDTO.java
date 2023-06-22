@@ -2,6 +2,7 @@ package com.gsnms.server.dto;
 
 import com.arangodb.springframework.annotation.ArangoId;
 import com.gsnms.server.entity.DevicesEntity;
+import com.gsnms.server.utils.ObjectToDtoConverter;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -50,7 +51,8 @@ public class DeviceListResponseDTO {
         this.status = devicesEntity.getStatus();
         this.pingDelay = devicesEntity.getPingTime();
         if (devicesEntity.getSystemInfo() != null) {
-           this.systemInfo = new SystemInfoDTO((SystemProcessDTO) devicesEntity.getSystemInfo());
+            ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
+           this.systemInfo = new SystemInfoDTO(objectToDtoConverter.convertObjectToSystemProcessDTO(devicesEntity.getSystemInfo()));
         }
     }
 

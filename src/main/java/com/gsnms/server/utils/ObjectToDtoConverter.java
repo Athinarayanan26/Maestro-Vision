@@ -1,9 +1,6 @@
 package com.gsnms.server.utils;
 
-import com.gsnms.server.dto.InterfaceDTO;
-import com.gsnms.server.dto.SonicInterfaceResponseDTO;
-import com.gsnms.server.dto.StateDTO;
-import com.gsnms.server.dto.SystemProcessDTO;
+import com.gsnms.server.dto.*;
 import org.modelmapper.ModelMapper;
 
 public class ObjectToDtoConverter {
@@ -24,5 +21,9 @@ public class ObjectToDtoConverter {
 
     public SonicInterfaceResponseDTO convertObjectToSonicInterfaceResponseDTO(Object myObject) {
         return modelMapper.map(myObject, SonicInterfaceResponseDTO.class);
+    }
+
+    public PlatformDTO convertObjectToPlatformDTODTO(Object myObject) {
+        return modelMapper.map(myObject, PlatformDTO.class);
     }
 }
