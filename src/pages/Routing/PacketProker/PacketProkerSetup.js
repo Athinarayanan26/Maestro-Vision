@@ -70,7 +70,6 @@ const nodeTypes = {
   customFilterNode: CustomFilterNode,
   parentChildGroupNode: ParentChildGroupNode,
 };
-
 let id = 1;
 const getId = () => `f${id++}`;
 
@@ -318,7 +317,7 @@ const DeviceManagentSetupFlow = (props) => {
   const [showModal, setShowModal] = useState(false);
   const [mapRuleData, setMapRuleData] = useState({});
   const [mapGeneralData, setMapGeneralData] = useState({});
-  const [portchannelData, setPortChannelData] = useState({});
+  const [portChannelData, setPortChannelData] = useState({});
   const [portGroup, setPortGroup] = useState(false);
   const [context, setContext] = useState(false);
   const [xYPosistion, setXyPosistion] = React.useState({ x: 0, y: 0 });
@@ -336,6 +335,7 @@ const DeviceManagentSetupFlow = (props) => {
 
   const [removingNode, setRemovingNode] = useState({});
   const [plottingNode, setPlottingNode] = useState([]);
+  const [eventInstance, setEventInstance] = useState({});
 
   const onNodeClick = useCallback((event, node) => {
     //console.log(event, node);
@@ -376,7 +376,33 @@ const DeviceManagentSetupFlow = (props) => {
   });
 
   const handleClick = (n) => {
+    console.log(n);
     switch (n.target.textContent) {
+      case "Create Map": {
+        eventInstance.preventDefault();
+        const targetIsPane =
+          eventInstance.target.classList.contains("react-flow__pane");
+        if (targetIsPane) {
+          // we need to remove the wrapper bounds, in order to get the correct position
+          const { top, left } =
+            reactFlowWrapper.current.getBoundingClientRect();
+          newFilterNode.position = project({
+            x: eventInstance.clientX - left - 75,
+            y: eventInstance.clientY - top,
+          });
+          setNodes((nds) => [...nds, newFilterNode]);
+          const updatedNodes = [...nodes, newFilterNode];
+          let formData = {
+            deviceId: deviceIpAddress,
+            nodes: updatedNodes,
+            links: edges,
+          };
+          dispatch(setInterfacesData(formData));
+        }
+        setContext(false);
+        break;
+      }
+
       case "Remove": {
         setRemovingNode(deletingMapNodeId.current);
         setPlottingNode((nodes) =>
@@ -392,6 +418,7 @@ const DeviceManagentSetupFlow = (props) => {
         setContext(false);
         break;
       }
+
       case "Delete Map": {
         setContext(false);
         setNodes((nds) =>
@@ -404,16 +431,21 @@ const DeviceManagentSetupFlow = (props) => {
         updateCoOrdinates(updatedNodes, nodes);
         break;
       }
+
       case "group":
         setContext(false);
         setgroupOperation(n.target.textContent);
+        setPortChannelData()
         setPortGroup(true);
         break;
+
       case "ungroup":
         setContext(false);
         setgroupOperation(n.target.textContent);
+        setPortChannelData(deletingMapNodeId.current)
         setPortGroup(true);
         break;
+
       case "Delete": {
         setContext(false);
         setEdges((eds) => eds.filter((e) => e.id !== selectingEdgeId.current));
@@ -423,6 +455,7 @@ const DeviceManagentSetupFlow = (props) => {
         updateCoOrdinates(nodes, updatedEdges);
         break;
       }
+
       default:
         break;
     }
@@ -479,7 +512,7 @@ const DeviceManagentSetupFlow = (props) => {
           };
           n.position = {
             x: 10,
-            y: i * 90 - 60,
+            y: i * 50 - 10,
           };
           n.parentNode = newParentNode.id;
           n.extent = "parent";
@@ -493,28 +526,20 @@ const DeviceManagentSetupFlow = (props) => {
     newParentNode.position = parentXYPosistion;
     // newParentNode.data.label = g.target.value;
     newParentNode.data.label = `PortChannel${g}`;
-    let h = [...new Set(newParentNode.data.childNodesId)].length * 90 + 25;
-    let w = 330;
+    let h = [...new Set(newParentNode.data.childNodesId)].length * 50 + 40;
+    let w = 143;
     newParentNode.style = {
-      backgroundColor: "#dfd6d6", // Light gray background color for white background
+      backgroundColor: "transparent", // Light gray background color for white background
       width: `${w}px`,
       height: `${h}px`,
-      zIndex: "none",
-      borderRadius: "12px",
-      border: "1px solid rgba(0, 0, 0, 0.86)",
-      padding: "10px",
-      boxShadow: "0 4px 8px rgba(14, 12, 12, 0.32)", // Darker box shadow
-      fontSize: "20px",
-      fontWeight: "bold",
-      display: "flex",
-      flexDirection: "column",
-      alignItems: "center",
-      justifyContent: "center",
-      textAlign: "center",
+      zIndex: 0,
+      color:'#17a2b8',
+      border: "1px solid grey",
     };
 
     setNodes((nds) => [...nds, newParentNode]);
-
+    const updatedNodes = [...nodes, newParentNode];
+    updateCoOrdinates(updatedNodes, edges);
     const memberPorts = num.map((element) => element.name).join(",");
     const formData = {
       admin_status: "up",
@@ -527,6 +552,7 @@ const DeviceManagentSetupFlow = (props) => {
   };
 
   const onNodeContextMenu = async (event, node) => {
+    console.log("🚀 ~ file: PacketProkerSetup.js:569 ~ onNodeContextMenu ~ node:", node)
     deletingMapNodeId.current = node;
     //console.log(node);
     setPorts([]);
@@ -895,24 +921,15 @@ const DeviceManagentSetupFlow = (props) => {
 
   const onPaneContextMenu = (event) => {
     onPaneClick(event);
+    setEventInstance(event);
     event.preventDefault();
-    const targetIsPane = event.target.classList.contains("react-flow__pane");
-    if (targetIsPane) {
-      // we need to remove the wrapper bounds, in order to get the correct position
-      const { top, left } = reactFlowWrapper.current.getBoundingClientRect();
-      newFilterNode.position = project({
-        x: event.clientX - left - 75,
-        y: event.clientY - top,
-      });
-      setNodes((nds) => [...nds, newFilterNode]);
-      const updatedNodes = [...nodes, newFilterNode];
-      let formData = {
-        deviceId: deviceIpAddress,
-        nodes: updatedNodes,
-        links: edges,
-      };
-      dispatch(setInterfacesData(formData));
-    }
+    const positionChange = {
+      x: event.clientX + 130,
+      y: event.clientY - 200,
+    };
+    setXyPosistion(positionChange);
+    setContextMenuOption(["Create Map"]);
+    setContext(true);
   };
 
   return (
@@ -935,6 +952,7 @@ const DeviceManagentSetupFlow = (props) => {
             createGroup={createGroup}
             removeGroup={removeGroup}
             groupOperation={groupOperation}
+            portChannelData={portChannelData}
             setgroupOperation={setgroupOperation}
           />
           <>
@@ -1047,7 +1065,7 @@ const DeviceManagentSetupFlow = (props) => {
             showModal={showModal}
             setShowModal={setShowModal}
             mapGeneralData={mapGeneralData}
-            portchannelData={portchannelData}
+            portChannelData={portChannelData}
             setMapGeneralData={setMapGeneralData}
             mapRuleData={mapRuleData}
             setMapRuleData={setMapRuleData}

@@ -1194,12 +1194,12 @@ export default function FilterPopup({
                         formatter: (cell) =>
                           _(<span className="fw-semibold">{cell}</span>),
                       },
-                      "Filters",
                       {
-                        name: "stats",
+                        name: "Stats",
                         width: "40px",
                         formatter: (cell) => _(<a href="/#"> {cell} </a>),
                       },
+                      "Filters",
                       {
                         name: "Actions",
                         width: "60px",
