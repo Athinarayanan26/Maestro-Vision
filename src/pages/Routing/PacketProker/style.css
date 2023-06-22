@@ -228,7 +228,7 @@
   .react-flow__node-input,
   .react-flow__node-output,
   .react-flow__node-group {
-    padding: 0.25rem;
+    /* padding: 0.25rem;
     border-radius: 3px;
     width: 7vw;
     font-size: 12px;
@@ -237,10 +237,20 @@
     border-width: 1px;
     border-style: solid;
     border-color: #1a192b;
+    background-color: white; */
+    /* display: flex;
+    justify-content: space-evenly; */
+    /* align-items: center; */
+    padding: 10px;
+    border-radius: 3px;
+    width: 150px;
+    font-size: 12px;
+    color: #222;
+    text-align: center;
+    border-width: 1px;
+    border-style: solid;
+    border-color: #1a192b;
     background-color: white;
-    display: flex;
-    justify-content: space-evenly;
-    align-items: center;
   }
   .react-flow__node-default.selectable:hover, .react-flow__node-input.selectable:hover, .react-flow__node-output.selectable:hover, .react-flow__node-group.selectable:hover {
         box-shadow: 0 1px 4px 1px rgba(0, 0, 0, 0.08);

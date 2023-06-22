@@ -67,7 +67,7 @@ const Interface = (props) => {
   const [rightColumn, setRightColumn] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [deviceInfo, setDeviceInfo] = useState({});
-  const [deviceID, setDeviceID] = useState();
+  const [deviceID, setDeviceID] = useState(deviceIpAddress);
 
   const chosenDeviceInfo = (event, deviceInfo) => {
     setInterfaceData([]);
@@ -255,7 +255,7 @@ const Interface = (props) => {
                       onClick={() => {
                         setGoldstoneModalProps(piu);
                         setModalProps({ section: deviceVersion });
-                        setDeviceID(interfaceDataSet.interfaceList[0].deviceId);
+                        setDeviceID(deviceIpAddress);
                         setShowModal(true);
                       }}
                     >
@@ -294,18 +294,20 @@ const Interface = (props) => {
                   onClick={() => {
                     dispatch(
                       getInterfaceConfigDatas({
-                        deviceId: interfaces.deviceId,
+                        deviceId: deviceIpAddress,
                         interfaceName: interfaces.name,
                       })
                     );
                     setGoldstoneModalProps(interfaces);
                     setModalProps({ section: deviceVersion });
+                    setDeviceID(deviceIpAddress)
                     setShowModal(true);
+                    setDeviceID(deviceIpAddress);
                   }}
                 >
 
                   <div className="d-flex align-items-center flex-column justify-content-between">
-                    {interfaces?.operation_status?.toLowerCase() === "up" ? (
+                    {interfaces?.state?.operationStatus?.toLowerCase() === "up" ? (
 
                       <img src={PortUP} width={70} height={70} />
                     ) : (
@@ -314,7 +316,7 @@ const Interface = (props) => {
                     )}
                     <div className="text-center">
                       <p className="mb-0"><strong>{interfaces.name}</strong></p>
-                      <p className="mb-0">{interfaces.port_speed.replace("SPEED_", "")}</p>
+                      <p className="mb-0">{interfaces?.port_speed?.replace("SPEED_", "")}</p>
                       <p className="mb-0">&nbsp;</p>
                     </div>
                   </div>

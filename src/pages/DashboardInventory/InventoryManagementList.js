@@ -61,6 +61,7 @@ const InventoryManagementList = (props) => {
   const [checkedDevices, setCheckedDevices] = useState([]);
   const [deviceSettingModal, setDeviceSettingModal] = useState(false);
   const [pollingData, setPollingData] = useState([]);
+  const [upsDowns, setupsDowns] = useState([]);
   const dispatch = useDispatch();
   const history = useNavigate();
 
@@ -136,7 +137,15 @@ const InventoryManagementList = (props) => {
     const response = await fetch("http://localhost:8081/device");
     const items = await response.json();
     console.log("items", items);
-    setDeviceList(items);
+    let key = "status";
+    if (
+      Object.prototype.hasOwnProperty.call(items, key) &&
+      items.status === 500
+    ) {
+      setDeviceList([]);
+    } else {
+      setDeviceList(items);
+    }
     setDeviceListSearch(items);
   };
 
@@ -179,10 +188,20 @@ const InventoryManagementList = (props) => {
     setDeviceList(filteredDevicesList);
   }, [filteredDevicesList]);
 
-  const [ups, downs] = [
-    deviceList?.filter((device) => device?.status == "Reachable"),
-    deviceList?.filter((device) => device?.status != "Reachable"),
-  ];
+  useEffect(() => {
+    let key = "status";
+    if (
+      Object.prototype.hasOwnProperty.call(deviceList, key) &&
+      deviceList.status === 500
+    ) {
+      setupsDowns([[0], [0]]);
+    } else {
+      setupsDowns([
+        deviceList?.filter((device) => device?.status == "Reachable"),
+        deviceList?.filter((device) => device?.status != "Reachable"),
+      ]);
+    }
+  }, [deviceList]);
 
   const searchByDeviceId = (val) => {
     if (!val) {
@@ -524,7 +543,7 @@ const InventoryManagementList = (props) => {
               <div className="fs-18 mb-1">
                 Total Devices ({deviceList?.length}){" "}
                 <Badge color="success" id="reachabledevice">
-                  {ups?.length} <i className="ri-arrow-up-line"></i>
+                  {upsDowns[0]?.length} <i className="ri-arrow-up-line"></i>
                 </Badge>
                 <UncontrolledTooltip
                   placement="bottom"
@@ -534,7 +553,7 @@ const InventoryManagementList = (props) => {
                 </UncontrolledTooltip>
                 &nbsp;
                 <Badge color="danger" id="unreachabledevices">
-                  {downs?.length} <i className="ri-arrow-down-line"></i>
+                  {upsDowns[1]?.length} <i className="ri-arrow-down-line"></i>
                 </Badge>
                 <UncontrolledTooltip
                   placement="bottom"
@@ -856,7 +875,7 @@ const InventoryManagementList = (props) => {
                           <td>{item?.systemInfo?.vendor}</td>
                           <td>{item?.osVersion}</td>
                           <td>{item?.systemInfo?.mac}</td>
-                          <td>{item?.systemInfo?.["platform-name"]}</td>
+                          <td>{item?.systemInfo?.["platformName"]}</td>
                           <td>{item?.osVersion}</td>
                           <td>
                             {item?.status == "Reachable" ? (
@@ -1202,12 +1221,12 @@ const InventoryManagementList = (props) => {
               </h4>
             ) : ( */}
             <>
-              <Form.Label htmlFor="pollingInterval" className="fs-5 mb-1">
-                Fast Poll
+              <Form.Label htmlFor="pollingInterval" className="fs-5">
+                Fast Poll{" "}
+                <p className="fs-6 mb-2 text-muted">
+                  Traffic and topology information
+                </p>
               </Form.Label>
-              <Form.Text className="text-muted fs-6">
-                Traffic and topology information
-              </Form.Text>
               <InputGroup className="mb-4">
                 <Form.Control
                   id="pollingInterval"
@@ -1255,12 +1274,15 @@ const InventoryManagementList = (props) => {
               </h4>
             ) : ( */}
             <>
-              <Form.Label htmlFor="processInterval" className="fs-5 mb-1">
+              <Form.Label htmlFor="processInterval" className="fs-5">
                 System Poll Interval
+                <p className="fs-6 mb-2 text-muted">
+                  Polling Interval for CPU, Memory, Transponder Info
+                </p>
               </Form.Label>
-              <Form.Text className="text-muted fs-6">
+              {/* <Form.Text className="text-muted fs-6">
                 Polling Interval for CPU, Memory, Transponder Info
-              </Form.Text>
+              </Form.Text> */}
               <InputGroup className="mb-1">
                 <Form.Control
                   id="processInterval"

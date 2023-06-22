@@ -17,6 +17,7 @@ import { MdModeEditOutline, MdDelete } from "react-icons/md";
 import {
   getRuleData,
   getOneRuleData,
+  setRuleData
 } from "../../../store/PacketProker/action";
 
 export default function FilterPopup({
@@ -143,7 +144,7 @@ export default function FilterPopup({
       setBrokerRequestBody((prevState) => ({
         ...prevState,
         counters: BrokerUpdateRuleDataSet?.rules[0]?.counters,
-        map_id: BrokerUpdateRuleDataSet?.rules[0]?.map_id,
+        map_id: BrokerUpdateRuleDataSet?.map_id,
         rule_id: BrokerUpdateRuleDataSet?.rules[0]?.rule_id,
         stats: BrokerUpdateRuleDataSet?.rules[0]?.stats,
         action: BrokerUpdateRuleDataSet?.rules[0]?.action,
@@ -286,6 +287,12 @@ export default function FilterPopup({
   //   //console.log(ruleForm);
   //   //dispatch(getRuleData(""))
   // }, [ruleForm]);
+
+  const updateRule = (ruleInfo) => {
+    dispatch(setRuleData(ruleInfo.map_id, ruleInfo.rule_id, ruleInfo));
+    setIsEdit(!isEdit);
+    editRule(ruleInfo);
+  };
 
   switch (key) {
     case "general":
@@ -1156,7 +1163,7 @@ export default function FilterPopup({
                               <div className="d-grid gap-2">
                                 <Button
                                   variant="primary"
-                                  onClick={() => editRule(editRuleForm)}
+                                  onClick={() => updateRule(brokerRequestBody)}
                                 >
                                   Update Rule
                                 </Button>
@@ -1187,12 +1194,12 @@ export default function FilterPopup({
                         formatter: (cell) =>
                           _(<span className="fw-semibold">{cell}</span>),
                       },
-                      "Filters",
                       {
-                        name: "stats",
+                        name: "Stats",
                         width: "40px",
                         formatter: (cell) => _(<a href="/#"> {cell} </a>),
                       },
+                      "Filters",
                       {
                         name: "Actions",
                         width: "60px",

@@ -32,7 +32,7 @@ function CustomInterfaceNode({ data, isConnectable }) {
       />
       <div className="container border border-dark rounded-3 custom-node-background d-flex align-items-center justify-content-between p-2">
         <div>
-          {data.operationStatus.toString().toLowerCase() === "up" ? (
+          {data?.operationStatus?.toString().toLowerCase() === "up" ? (
             <AiFillCaretUp
               className="fs-2"
               style={{ color: "green" }}

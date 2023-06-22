@@ -5,8 +5,10 @@ import { BasicLineCharts } from "../Charts/LineCharts";
 import { LineColumnArea } from "../Charts/MixedCharts";
 import { MarketplaceChart } from "../Charts/MarketLineCharts";
 import {
+  deleteOidListData,
   getDeviceProcessInfoAction,
   getDeviceSystemInfoAction,
+  getOidList,
 } from "../../store/DevicesList/action";
 import { useParams } from "react-router-dom";
 import FilterJSON from "../../common/FilterJSON";
@@ -24,6 +26,7 @@ import {
   Table,
   UncontrolledTooltip,
 } from "reactstrap";
+import DynamicGraph from "./dynamicgraph";
 
 const Peripherals = (props) => {
   const dispatch = useDispatch();
@@ -35,6 +38,9 @@ const Peripherals = (props) => {
   const devicesystemdata = useSelector(
     (state) => state?.DevicesListData?.devicesystemdata
   );
+  const OidList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldList);
+  const customOidFieldList = useSelector((state) => state?.OpticalMonitor_reducer?.opticalMonitorData?.customOidFieldList);
+  const CompareOidList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldList?.map((item) => item.name));
   console.log(deviceprocessdata);
   const MINUTE_MS = 30000;
   useEffect(() => {
@@ -60,43 +66,43 @@ const Peripherals = (props) => {
   console.log(devicesystemdata);
   if (devicesystemdata != undefined) {
     if (devicesystemdata["psuList"] != undefined) {
-      Object.values(devicesystemdata["psuList"])?.map((psuvalue, index) => {
+      Object.values(devicesystemdata["psuList"])[0]?.map((psuvalue, index) => {
         console.log(psuvalue);
         PSULivedata?.push({
-          name: psuvalue["state"]["description"],
-          model: psuvalue["psu"]["state"]["model"],
-          serial: psuvalue["psu"]["state"]["serial"],
-          inputpower: psuvalue["psu"]["state"]["input-power"],
-          psustate: psuvalue["psu"]["state"]["psu-state"],
-          inputcurrent: psuvalue["psu"]["state"]["input-current"],
-          inputvoltage: psuvalue["psu"]["state"]["input-voltage"],
-          outputpower: psuvalue["psu"]["state"]["output-power"],
-          outputcurrent: psuvalue["psu"]["state"]["output-current"],
-          outputvoltage: psuvalue["psu"]["state"]["output-voltage"],
+          name: psuvalue["name"],
+          model: psuvalue['psu']["state"]["model"],
+          serial: psuvalue['psu']["state"]["serial"],
+          inputpower: psuvalue['psu']["state"]["inputPower"],
+          psustate: psuvalue['psu']["state"]["psuState"],
+          inputcurrent: psuvalue['psu']["state"]["inputCurrent"],
+          inputvoltage: psuvalue['psu']["state"]["inputVoltage"],
+          outputpower: psuvalue['psu']["state"]["outputPower"],
+          outputcurrent: psuvalue['psu']["state"]["outputCurrent"],
+          outputvoltage: psuvalue['psu']["state"]["outputVoltage"],
         });
       });
     }
 
     if (devicesystemdata["transceiverList"] != undefined) {
-      Object.values(devicesystemdata["transceiverList"])?.map(
+      Object.values(devicesystemdata["transceiverList"])[0]?.map(
         (trensvalue, index) => {
           transceiverLivedata?.push({
             id: index,
             name: trensvalue["name"],
-            rxpower1: trensvalue["transceiver"]["state"]["rx-power1"],
-            power4: trensvalue["transceiver"]["state"]["tx-power4"],
-            module: trensvalue["transceiver"]["state"]["sff-module-type"],
-            power3: trensvalue["transceiver"]["state"]["rx-power3"],
-            factor: trensvalue["transceiver"]["state"]["form-factor"],
-            power2: trensvalue["transceiver"]["state"]["rx-power2"],
-            power4: trensvalue["transceiver"]["state"]["rx-power4"],
-            power2: trensvalue["transceiver"]["state"]["tx-power2"],
-            power3: trensvalue["transceiver"]["state"]["tx-power3"],
-            power1: trensvalue["transceiver"]["state"]["tx-power1"],
-            los1: trensvalue["transceiver"]["state"]["rx-los1"],
-            los2: trensvalue["transceiver"]["state"]["rx-los2"],
-            los3: trensvalue["transceiver"]["state"]["rx-los3"],
-            los4: trensvalue["transceiver"]["state"]["rx-los4"],
+            rxpower1: trensvalue["transceiver"]["state"]["rxPower1"],
+            power4: trensvalue["transceiver"]["state"]["txPower4"],
+            module: trensvalue["transceiver"]["state"]["sffModuleType"],
+            power3: trensvalue["transceiver"]["state"]["rxPower3"],
+            factor: trensvalue["transceiver"]["state"]["formFactor"],
+            power2: trensvalue["transceiver"]["state"]["rxPower2"],
+            power4: trensvalue["transceiver"]["state"]["rxPower4"],
+            power2: trensvalue["transceiver"]["state"]["txPower2"],
+            power3: trensvalue["transceiver"]["state"]["txPower3"],
+            power1: trensvalue["transceiver"]["state"]["txPower1"],
+            los1: trensvalue["transceiver"]["state"]["rxLos1"],
+            los2: trensvalue["transceiver"]["state"]["rxLos2"],
+            los3: trensvalue["transceiver"]["state"]["rxLos3"],
+            los4: trensvalue["transceiver"]["state"]["rxLos4"],
             serial: trensvalue["transceiver"]["state"]["serial"],
             vendor: trensvalue["transceiver"]["state"]["vendor"],
             model: trensvalue["transceiver"]["state"]["model"],
@@ -118,56 +124,73 @@ const Peripherals = (props) => {
       console.log(value["timestamp"]);
       thermalLivedata?.push({
         name: "warning",
-        data: value["thermalSensorList"][0]["thermal"]["state"]["thresholds"][
-          "warning"
-        ].toString(),
+        data:
+          value["thermalSensorList"] != null
+            ? value["thermalSensorList"][0]["thermal"]["state"]["thresholds"][
+              "warning"
+            ].toString()
+            : "",
       });
       thermalLivedata?.push({
         name: "error",
-        data: value["thermalSensorList"][0]["thermal"]["state"]["thresholds"][
-          "error"
-        ].toString(),
+        data:
+          value["thermalSensorList"] != null
+            ? value["thermalSensorList"][0]["thermal"]["state"]["thresholds"][
+              "error"
+            ].toString()
+            : "",
       });
       thermalLivedata?.push({
         name: "shutdown",
-        data: value["thermalSensorList"][0]["thermal"]["state"]["thresholds"][
-          "shutdown"
-        ].toString(),
+        data:
+          value["thermalSensorList"] != null
+            ? value["thermalSensorList"][0]["thermal"]["state"]["thresholds"][
+              "shutdown"
+            ].toString()
+            : "",
       });
 
-      Object.values(value["thermalSensorList"])?.map((values, index) => {
-        thermalLivedata?.push({
-          name: values["state"]["description"],
-          data: values["thermal"]["state"]["temperature"].toString(),
-        });
-      });
-      // CPU Info
-      Object.keys(value["cpuInfo"])?.map((cpuvalue, index) => {
-        if (cpuvalue == "used") {
-          cpuLivedata?.push({
-            name: cpuvalue,
-            data: value["cpuInfo"][cpuvalue],
+      if (value["thermalSensorList"] != null) {
+        Object.values(value["thermalSensorList"])?.map((values, index) => {
+          thermalLivedata?.push({
+            name: values["state"]["description"],
+            data: values["thermal"]["state"]["temperature"].toString(),
           });
-        }
-      });
+        });
+      }
+
+      // CPU Info
+      if (value["cpuInfo"] != null) {
+        Object.keys(value["cpuInfo"])?.map((cpuvalue, index) => {
+          if (cpuvalue == "used") {
+            cpuLivedata?.push({
+              name: cpuvalue,
+              data: value["cpuInfo"][cpuvalue],
+            });
+          }
+        });
+      }
       // Memory Info
-      Object.keys(value["memoryInfo"])?.map((memoryvalue, index) => {
-        memoryLivedata?.push({
-          name: memoryvalue,
-          data: value["memoryInfo"][memoryvalue],
+      if (value["memoryInfo"] != null) {
+        Object.keys(value["memoryInfo"])?.map((memoryvalue, index) => {
+          memoryLivedata?.push({
+            name: memoryvalue,
+            data: value["memoryInfo"][memoryvalue],
+          });
         });
-      });
+      }
       // FAN Info
-      Object.values(value["fanList"])?.map((fanvalue, index) => {
-        // console.log(fanvalue);
-        fanLivedata?.push({
-          name: fanvalue["state"]["description"],
-          data: fanvalue["fan"]["state"]["percentage"].toString(),
+      if (value["fanList"] != null) {
+        Object.values(value["fanList"])?.map((fanvalue, index) => {
+          // console.log(fanvalue);
+          fanLivedata?.push({
+            name: fanvalue["state"]["description"],
+            data: fanvalue["fan"]["state"]["percentage"].toString(),
+          });
         });
-      });
+      }
     });
   }
-
 
   const thermalLiveStream = FilterJSON(thermalLivedata);
   const cpuLiveStream = FilterJSON(cpuLivedata);
@@ -181,6 +204,94 @@ const Peripherals = (props) => {
     console.log(streamHour);
     dispatch(getDeviceProcessInfoAction(deviceIpAddress, streamHour));
   };
+
+
+  const handleRemoveOid = async (item) => {
+    let DeletePayload = {
+      deviceId: deviceIpAddress,
+      oid: item.oid
+    };
+
+
+    try {
+      await dispatch(deleteOidListData(DeletePayload));
+      await dispatch(getOidList(deviceIpAddress));
+    } catch (error) {
+      // Handle error if needed
+    } finally {
+      //  setIsLoading(false);
+    }
+  };
+
+
+  function transformObject(customOidFieldList) {
+    const result = {};
+
+    customOidFieldList?.forEach((obj) => {
+      const { name, oid, value, timestamp } = obj;
+
+      if (!result[name]) {
+        result[name] = [];
+      }
+
+      result[name]?.push({ oid, value, timestamp });
+    });
+
+    return result;
+  }
+
+
+  const transformedObject = transformObject(customOidFieldList);
+
+  const transponderCustomLiveStream = {};
+
+  Object.entries(transformedObject)?.forEach(([name, values]) => {
+    values?.forEach((value, index) => {
+      if (!transponderCustomLiveStream[index]) {
+        transponderCustomLiveStream[index] = {};
+      }
+
+      transponderCustomLiveStream[index][name] = value;
+    });
+  });
+
+  console.log("ffffff", transponderCustomLiveStream);
+
+  let chartData = [];
+
+  customOidFieldList?.forEach((obj) => {
+    const { name, value } = obj;
+
+    if (!chartData[name]) {
+      chartData[name] = [];
+    }
+
+    chartData[name].push(value);
+  });
+
+  // Output the separated chartData
+  console.log("console3282489832498249824", chartData);
+
+  const formattedChartData = Object.entries(chartData)?.map(([name, data]) => ({
+    name,
+    data
+  }));
+  console.log("formattedChartDataIIIIIII", formattedChartData)
+
+  const nestedChartData = formattedChartData?.map((item) => ({
+    data: [item]
+  }));
+  console.log("formattedChartDat$$$$$$$$$$", nestedChartData)
+
+  const ComparedData = formattedChartData?.map((item) => item.name)
+  const filteredList = CompareOidList?.filter(item => ComparedData?.includes(item));
+  console.log("filteredList", filteredList);
+
+  const formattedLabels = [];
+  chartData?.map((chartData) =>
+    formattedLabels.push(moment(chartData?.timestamp).format("HH:mm:ss"))
+  );
+
 
   return (
     <>
@@ -489,6 +600,78 @@ const Peripherals = (props) => {
               </CardBody>
             </Card>
           </Col>
+          <Col lg={6}>
+            <Card>
+              <CardHeader>
+                <div className="d-flex justify-content-between">
+                  <span className="card-title mb-0">
+                    <strong>Custom Monitoring (using SNMP): </strong>
+                    <i className="ri-information-line" id="customTooltip"></i>
+                    <UncontrolledTooltip placement="right" target="customTooltip">
+                      Custom Historical tracking using SNMP
+                    </UncontrolledTooltip>
+                  </span>
+                  <DynamicGraph style={{ float: 'right' }} />
+                </div>
+              </CardHeader>
+              <CardBody className="card-list" style={{ height: '368px', overflowY: 'scroll', msScrollbarHighlightColor: 'red' }}>
+                <div className="col-12">
+                  {OidList && OidList.length === 0 ? (
+                    <div className="empty-message-container" style={{ marginTop: "20%" }}>
+                      <p className="text-center">Custom Monitoring List is empty.</p>
+                    </div>
+                  ) : (
+                    OidList?.map((item, index) => (
+                      <div key={index} className="row">
+                        <div className="col-8">
+                          <h3>{item.name}</h3>
+                          <p>OID: {item.oid}</p>
+                        </div>
+                        <div className="col-4">
+                          <i
+                            className="ri-delete-back-2-line"
+                            style={{
+                              float: 'right',
+                              fontSize: '24px',
+                              color: 'red'
+                            }}
+                            onClick={() => handleRemoveOid(item)}
+                          ></i>
+                        </div>
+                        <hr style={{ color: "blue" }} />
+                      </div>
+                    ))
+                  )}
+                </div>
+
+              </CardBody>
+            </Card>
+          </Col>
+        </Row>
+        <Row>
+        <div className="row">
+          {formattedChartData?.map((item, index) => {
+            if (filteredList.includes(item?.name)) {
+              return (
+                <div className="col-4" key={index}>
+                  <Card className="mt-4">
+                    <CardHeader style={{ color: "#0ab39c" }}>{item?.name}</CardHeader>
+                    <CardBody>
+                      <MarketplaceChart
+                        data={[item]}
+                        label={formattedLabels}
+                        title={item?.name}
+                        dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
+                      />
+                    </CardBody>
+                  </Card>
+                </div>
+              );
+            } else {
+              return null; // Exclude the item from rendering
+            }
+          })}
+        </div>
         </Row>
       </Container>
     </>

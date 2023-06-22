@@ -1,0 +1,344 @@
+/**
+@Description      : This file contain Sonic config form 
+**/
+import { speedOptions, FecMode } from "./interfaceCommonConfigData";
+import React, { useState, useEffect } from "react";
+import { Form, Row, Col } from "react-bootstrap";
+import Modal from "react-bootstrap/Modal";
+import { Formik, Field } from "formik";
+import { useDispatch, useSelector } from "react-redux";
+import { updateInterfaceConfigData } from "../../../store/Interfaces/action";
+import {
+    getInterfaceData,
+    getInterfaceConfigDatas,
+} from "../../../store/Interfaces/action";
+function SonicInterfaceConfig(props) {
+  console.log(
+    "🚀 ~ file: SonicInterfaceConfig.js:12 ~ SonicInterfaceConfig ~ props:",
+    props
+  );
+  const dispatch = useDispatch();
+
+  const interfaceConfigDataSet = useSelector((state) => state.Interface_reducer?.interfaceConfigData);
+  const [interfaceRequestBody, setInterfaceRequestBody] = useState({
+    deviceId: "",
+    name: " ",
+    adminStatus: false,
+    mtu: "",
+    fec: "",
+    interfaceType: "",
+    speed: "",
+    description: "",
+    ipV6Adress: "",
+    ipAdress: "",
+  });
+  console.log("interfaceRequestBody",interfaceRequestBody)
+
+  const [piurequestBody, setPiuRequestBody] = useState({
+    deviceId: "",
+    name: " ",
+    adminStatus: false,
+    berPeriod: "",
+    ch1Frequency: "",
+    netifyLoopbackType: "",
+    modulationFormat: "",
+    outputPower: "",
+    prbsType: "",
+    pulseShaping: false,
+    txDisable: false,
+    txLaserFrequency: "",
+    isInterface: false,
+
+    hostIfRequestList: [
+      {
+        signalRate: "",
+        fecType: "",
+        loopBack: "",
+      },
+      {
+        signalRate: "",
+        fecType: "",
+        loopBack: "",
+      },
+    ],
+  });
+
+  useEffect(() => {
+    if (props) {
+      setInterfaceRequestBody((prevState) => ({ 
+        ...prevState,
+        deviceId: props?.deviceID || "",
+        name: props?.goldstonemodalProps?.name || "",
+        adminStatus: props?.goldstonemodalProps?.adminStatus || false,
+        mtu: props?.goldstonemodalProps?.mtu || "",
+        fec: props?.goldstonemodalProps?.fec || "",
+        interfaceType: props?.goldstonemodalProps?.interfaceType || "",
+        speed: props?.goldstonemodalProps?.speed || "",
+        alias: props?.goldstonemodalProps?.alias || "",
+        autoNegotiate: props?.goldstonemodalProps?.autoNegotiate || false,
+      }));
+      
+
+      setPiuRequestBody((prevState) => ({
+        ...prevState,
+        deviceId: props?.deviceID || "",
+        name: props?.goldstonemodalProps?.name || "",
+        adminStatus: props?.goldstonemodalProps?.adminStatus || false,
+        berPeriod: props?.goldstonemodalProps?.berPeriod || "",
+        ch1Frequency: props?.goldstonemodalProps?.ch1Frequency || "",
+        netifyLoopbackType:
+          props?.goldstonemodalProps?.netifyLoopbackType || "",
+        modulationFormat: props?.goldstonemodalProps?.modulationFormat || "",
+        outputPower: props?.goldstonemodalProps?.outputPower || "",
+        prbsType: props?.goldstonemodalProps?.prbsType || "",
+        txLaserFrequency: props?.goldstonemodalProps?.txLaserFrequency || "",
+        pulseShaping: props?.goldstonemodalProps?.pulseShaping || false,
+        txDisable: props?.goldstonemodalProps?.txDisable || false,
+        hostIfRequestList: [
+          {
+            signalRate:
+              props.goldstonemodalProps?.hostIf?.[0]?.state?.["signal-rate"] ||
+              "",
+            fecType:
+              props.goldstonemodalProps?.hostIf?.[0]?.state?.["fec-type"] || "",
+            loopBack:
+              props.goldstonemodalProps?.hostIf?.[0]?.state?.[
+                "loopback-type"
+              ] || "",
+          },
+          {
+            signalRate:
+              props.goldstonemodalProps?.hostIf?.[1]?.state?.["signal-rate"] ||
+              "",
+            fecType:
+              props.goldstonemodalProps?.hostIf?.[1]?.state?.["fec-type"] || "",
+            loopBack:
+              props.goldstonemodalProps?.hostIf?.[1]?.state?.[
+                "loopback-type"
+              ] || "",
+          },
+        ],
+      }));
+    }
+  }, [interfaceConfigDataSet, props.goldstonemodalProps]);
+
+  const handleSubmit = (event) => {
+    if (props?.goldstonemodalProps?.name.startsWith("piu")) {
+      dispatch(updateInterfaceConfigData(piurequestBody));
+    } else {
+      dispatch(updateInterfaceConfigData(interfaceRequestBody));
+    }
+    setTimeout(() => {
+      dispatch(getInterfaceData(props?.deviceID));
+    }, 3000);
+    closeModal();
+  };
+
+  const closeModal = () => props.setShowModal(false);
+
+  return (
+    <>
+      <Modal
+        show={props.showModal}
+        onHide={closeModal}
+        dialogClassName="modal-90w"
+        size="xl"
+        fullscreen="true"
+      >
+        <Modal.Header closeButton>
+          <Modal.Title>Sonic Device Configuration</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <Modal.Body>
+            <Formik
+              initialValues={interfaceRequestBody}
+              onSubmit={handleSubmit}
+            >
+              {({}) => (
+                <Form>
+                  <Row className="d-flex justify-content-between">
+                    <Col>
+                      <div className="mb-3">
+                        <label
+                          htmlFor="adminStatus"
+                          className="form-label fw-bold"
+                        >
+                          Admin Status:
+                        </label>
+                        <div className="form-check form-switch">
+                          <Field
+                            type="checkbox"
+                            className="form-check-input"
+                            id="adminStatus"
+                            name="adminStatus"      
+                            checked={interfaceRequestBody.adminStatus}
+                            onChange={(e) => {
+                              setInterfaceRequestBody({
+                                ...interfaceRequestBody,
+                                adminStatus: e.target.checked,
+                              });
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </Col>
+                    <Col>
+                      <div className="mb-3">
+                        <label htmlFor="mtu" className="form-label">
+                          MTU:
+                        </label>
+                        <Field
+                          type="text"
+                          className="form-control"
+                          id="mtu"
+                          name="mtu"
+                          placeholder="MTU"
+                          value={interfaceRequestBody.mtu}
+                          onChange={(e) => {
+                            setInterfaceRequestBody({
+                              ...interfaceRequestBody,
+                              mtu: e.target.value,
+                            });
+                          }}
+                        />
+                      </div>
+                    </Col>
+                    <Col>
+                      <div className="mb-3">
+                        <label htmlFor="speed" className="form-label">
+                          Speed:
+                        </label>
+                        <Field
+                          as="select"
+                          className="form-select"
+                          id="speed"
+                          name="speed"
+                          value={interfaceRequestBody.speed}
+                          onChange={(e) => {
+                            console.log(e.target.value);
+                            const selectedSpeed = e.target.value;
+                            setInterfaceRequestBody((prevState) => ({
+                              ...prevState,
+                              speed: selectedSpeed,
+                            }));
+                          }}
+                        >
+                          {speedOptions.map((option) => (
+                            <option key={option.value} value={option.value}>
+                              {option.label}
+                            </option>
+                          ))}
+                        </Field>
+                      </div>
+                    </Col>
+                  </Row>
+                  <Row>
+                    <Col>
+                      <div className="mb-3">
+                        <label htmlFor="fecMode" className="form-label">
+                          FEC:
+                        </label>
+                        <Field
+                          as="select"
+                          className="form-select"
+                          id="fec"
+                          name="fec"
+                          placeholder="FEC (in capital)"
+                          onChange={(e) => {
+                            setInterfaceRequestBody({
+                              ...interfaceRequestBody,
+                              fec: e.target.value,
+                            });
+                          }}
+                        >
+                          {FecMode.map((option) => (
+                            <option key={option.value} value={option.value}>
+                              {option.label}
+                            </option>
+                          ))}
+                        </Field>
+                      </div>
+                    </Col>
+                    <Col>
+                      <div className="">
+                        <label htmlFor="ipAdress" className="form-label">
+                          IP Address:
+                        </label>
+                        <Field
+                          type="text"
+                          className="form-control"
+                          id="ipAdress"
+                          name="ipAdress"
+                          placeholder="IP Adress"
+                          value={interfaceRequestBody.ipAdress}
+                          onChange={(e) => {
+                            setInterfaceRequestBody({
+                              ...interfaceRequestBody,
+                              ipAdress: e.target.value,
+                            });
+                          }}
+                        />
+                      </div>
+                    </Col>
+                    <Col>
+                      <div className="">
+                        <label htmlFor="ipV6Adress" className="form-label">
+                          IPV6 Address:
+                        </label>
+                        <Field
+                          type="text"
+                          className="form-control"
+                          id="ipV6Adress"
+                          name="ipV6Adress"
+                          placeholder="IPV6 Adress"
+                          value={interfaceRequestBody.ipV6Adress}
+                          onChange={(e) => {
+                            setInterfaceRequestBody({
+                              ...interfaceRequestBody,
+                              ipV6Adress: e.target.value,
+                            });
+                          }}
+                        />
+                      </div>
+                    </Col>
+                  </Row>
+                  <Row>
+                    <div className="">
+                      <label htmlFor="description" className="form-label">
+                        Description:
+                      </label>
+                      <Field
+                        as="textarea"
+                        className="form-control"
+                        id="description"
+                        name="description"
+                        placeholder="Description"
+                        value={interfaceRequestBody.description}
+                        onChange={(e) => {
+                          setInterfaceRequestBody({
+                            ...interfaceRequestBody,
+                            description: e.target.value,
+                          });
+                        }}
+                      />
+                    </div>
+                  </Row>
+                </Form>
+              )}
+            </Formik>
+          </Modal.Body>
+        </Modal.Body>
+        <Modal.Footer>
+          <button type="button" class="btn btn-light" onClick={closeModal}>
+            Cancel
+          </button>
+          <button type="button" class="btn btn-success" onClick={handleSubmit}>
+            Save
+          </button>
+        </Modal.Footer>
+      </Modal>
+    </>
+  );
+}
+
+export default SonicInterfaceConfig;
