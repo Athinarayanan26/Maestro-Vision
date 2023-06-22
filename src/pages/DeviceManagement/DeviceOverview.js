@@ -19,6 +19,9 @@ import {
 const DeviceOverview = (props) => {
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
+  const deviceosVersion = useParams().osVersion;
+
+
 
   useEffect(() => {
     dispatch(getDeviceSystemInfoAction(deviceIpAddress));
@@ -27,6 +30,7 @@ const DeviceOverview = (props) => {
   const devicesystemdata = useSelector(
     (state) => state.DevicesListData.devicesystemdata
   );
+  console.log("devicesystemdata", devicesystemdata)
 
   const sysInfo = {};
   const transeiverInfo = [{ PRESENT: [], UNPLUGGED: [] }];
@@ -95,13 +99,36 @@ const DeviceOverview = (props) => {
 
   console.log(transeiverInfo, piuInfo, psuInfo);
 
-  const capitalizeAndSplit = (str) => {
-    const words = str.split(/(?=[A-Z])/);
-    return words.map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
-  };
+    const capitalizeAndSplit = (str) => {
+      const words = str.split(/(?=[A-Z])/);
+      return words.map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+    };
 
-  const SystemInfoTableRow = devicesystemdata?.length > 0 ? Object.entries(devicesystemdata?.sysInfo?.onie_info) : [].map(([key, value]) => ({ label: capitalizeAndSplit(key), value }));
-  console.log("SystemInfoTableRow", SystemInfoTableRow)
+  let SystemInfoTableRow;
+
+  switch (deviceosVersion && deviceosVersion.toLowerCase()) {
+    case "sonic":
+      SystemInfoTableRow = devicesystemdata && devicesystemdata.sysInfo
+        ? Object.entries(devicesystemdata.sysInfo).map(([key, value]) => ({
+          label: capitalizeAndSplit(key),
+          value,
+        }))
+        : [];
+      break;
+    case "goldstone":
+      SystemInfoTableRow = devicesystemdata && devicesystemdata.sysInfo && devicesystemdata.sysInfo.onie_info
+        ? Object.entries(devicesystemdata.sysInfo.onie_info).map(([key, value]) => ({
+          label: capitalizeAndSplit(key),
+          value,
+        }))
+        : [];
+      break;
+    default:
+      SystemInfoTableRow = [];
+      break;
+  }
+
+  console.log("SystemInfoTableRow", SystemInfoTableRow);
 
   const columnSize = 3;
   const groupedRows = Array.from({ length: Math.ceil(SystemInfoTableRow.length / columnSize) }, (_, index) =>
