@@ -11,17 +11,21 @@ export default function PortGroup({
   createGroup,
   removeGroup,
   groupOperation,
-  portchannelData,
+  portChannelData,
 }) {
   const [groupName, setGroupName] = React.useState("");
   const [error, setError] = useState("");
-
+  console.log(portChannelData, typeof portChannelData);
   const handleClose = (e) => {
     setPortGroup(false);
   };
   {
     const setGroupNaming = (e) => setGroupName(e.target.value);
-
+    useEffect(() => {
+      if (portChannelData && Object.keys(portChannelData).length > 0) {
+        setGroupName(portChannelData.data.label.split("PortChannel")[1]);
+      }
+    }, [portChannelData]);
     return (
       <>
         {portGroup ? (
