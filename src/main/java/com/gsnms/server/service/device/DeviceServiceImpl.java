@@ -1,17 +1,15 @@
 package com.gsnms.server.service.device;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.server.dto.*;
 import com.gsnms.server.entity.*;
 import com.gsnms.server.repository.*;
 import com.gsnms.server.service.common.CommonService;
 import com.gsnms.server.utils.AppUtils;
+import com.gsnms.server.utils.CommonUtils;
 import com.gsnms.server.utils.ObjectToDtoConverter;
 import net.juniper.netconf.Device;
 import net.juniper.netconf.NetconfException;
 import net.juniper.netconf.XML;
-import org.json.JSONArray;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -66,6 +64,9 @@ public class DeviceServiceImpl implements DeviceService {
     @Autowired
     private RestTemplate restTemplate;
 
+    @Autowired
+    private CommonUtils commonUtils;
+
     public void syncDevices() throws IOException {
         Iterable<IpDraftEntity> ipDrafts = ipDraftRepository.findAll();
         List<String> inputDeviceIps = new ArrayList<>();
@@ -118,72 +119,10 @@ public class DeviceServiceImpl implements DeviceService {
                 return ResponseEntity.ok(new BaseResponseDTO("Given device is already exist!", 400));
         }
 
-        DevicesEntity devicesEntity = new DevicesEntity();
-        if (deviceDTO.getIpAddress() != null)
-            devicesEntity.setDeviceId(deviceDTO.getIpAddress());
-        if (deviceDTO.getUsername() != null)
-            devicesEntity.setUsername(deviceDTO.getUsername());
-        if (deviceDTO.getPassword() != null)
-            devicesEntity.setUsername(deviceDTO.getPassword());
+        // Capturing device details
+        commonUtils.updateDeviceDetails(deviceDTO);
 
-        if (devicesEntity != null) {
-            deviceRepository.save(devicesEntity);
-        }
-
-//        List<String> inputDeviceIps = getIpAddressList(deviceDTO.getIpAddress(), deviceDTO.getStartIp(), deviceDTO.getEndIp());
-//        List<String> existingDeviceIps = deviceRepository.findByDeviceIdIn(inputDeviceIps).stream().map(DevicesEntity::getDeviceId).collect(Collectors.toList());
-//        List<String> newDeviceIps = inputDeviceIps.stream().filter(ip -> !existingDeviceIps.contains(ip)).collect(Collectors.toList());
-//        List<DevicesEntity> newDevices = new ArrayList<>();
-//        Map<String, String> osVersionsMap = getOSVersions(newDeviceIps);
-//        if (newDeviceIps.size() > 0) {
-//            ipDraftRepository.save(IpDraftEntity.mapFromDeviceDTO(deviceDTO));
-//        }
-//        newDeviceIps.forEach(newDeviceIp -> {
-//            DevicesEntity device = new DevicesEntity();
-//            device.setDeviceId(newDeviceIp);
-//            device.setUsername(deviceDTO.getUsername());
-//            device.setPassword(deviceDTO.getPassword());
-//            device.setOsVersion(osVersionsMap.get(device.getDeviceId()));
-//            device.setStatus(osVersionsMap.get(device.getDeviceId()).equals("Unknown") ? "Not Reachable" : "Reachable");
-//            newDevices.add(device);
-//        });
-//
-//        newDevices.forEach(device -> {
-//            if (device.getOsVersion().equalsIgnoreCase("goldstone")) {
-//                NetConfRequestDTO netconfProcessRequestDTO = createNetconfRequest(device, AppUtils.PROCESS_CMDTEXT);
-//                String processInfoStr = getConfiguration(netconfProcessRequestDTO).toString();
-//
-//                JSONObject processInfoObj = org.json.XML.toJSONObject(processInfoStr);
-//
-//                if (processInfoObj.has("rpc-reply")) {
-//                    device.setSoftwareVersion(processInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("system").getJSONObject("state").get("software-version").toString());
-//                }
-//            } else if (device.getOsVersion().equalsIgnoreCase("sonic")) {
-//                String systemStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/version",
-//                        String.class);
-//                if (systemStr != null && !systemStr.isBlank()) {
-//                    JSONObject systemVersionObj = new JSONObject(systemStr);
-//                    String softwareVersion = systemVersionObj.has("hardware_detail") ? systemVersionObj.getJSONObject("hardware_detail").getString("sonic_version") : "";
-//                    device.setSoftwareVersion(softwareVersion);
-//                }
-//            }
-//
-//            // Capturing alarms
-//            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_ALARM_DESC, AppUtils.DEVICE_ALARM_TYPE, device.getDeviceId(), device.getStatus(), device.getStatus().equalsIgnoreCase("Reachable") ? "200" : "400", device.getStatus());
-//        });
-//        deviceRepository.saveAll(newDevices);
         return ResponseEntity.ok(new BaseResponseDTO("Given device is added successfully", 200));
-    }
-
-    public static SystemVersionDTO convertStringToSystemVersionDTO(String jsonString) {
-        ObjectMapper mapper = new ObjectMapper();
-        try {
-            return mapper.readValue(jsonString, new TypeReference<SystemVersionDTO>() {
-            });
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
-        }
     }
 
     @Override
@@ -500,9 +439,12 @@ public class DeviceServiceImpl implements DeviceService {
             }
             if (devicesEntity.getSystemInfo() != null) {
                 SystemProcessDTO systemProcessDTO = (SystemProcessDTO) devicesEntity.getSystemInfo();
-                systemProcessDTO.getSysList().forEach(systemListDTO -> {
-                    hardwareDistributionList.add(systemListDTO.getOnie_info().getSysVendor());
-                });
+                if (systemProcessDTO.getSysList() != null) {
+                    systemProcessDTO.getSysList().forEach(systemListDTO -> {
+                        if (systemListDTO.getOnie_info() != null)
+                            hardwareDistributionList.add(systemListDTO.getOnie_info().getSysVendor());
+                    });
+                }
             }
             if (devicesEntity.getPiuResult() != null) {
                 piuResponseDTOList = devicesEntity.getPiuResult();
@@ -520,8 +462,10 @@ public class DeviceServiceImpl implements DeviceService {
                 cpuInfoMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getCpuInfo().getUsed() == null ? 0.0 : Double.valueOf(latestDeviceProcessRecord.getCpuInfo().getUsed()));
                 uptimeMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getCpuInfo().getUptime() != null ? latestDeviceProcessRecord.getCpuInfo().getUptime() : "0");
                 memoryInfoMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getMemoryInfo().getUsed() == null ? 0 : Integer.valueOf(latestDeviceProcessRecord.getMemoryInfo().getUsed()));
-                for (TransponderResponseDTO transponderResponseDTO : latestDeviceProcessRecord.getTransponder()) {
-                    transponderSnrMap.put(devicesEntity.getDeviceId() + " / " + transponderResponseDTO.getPiuName(), transponderResponseDTO.getCurrentSnr().isBlank() ? 0.0 : Double.valueOf(transponderResponseDTO.getCurrentSnr()));
+                if (latestDeviceProcessRecord.getTransponder() != null) {
+                    for (TransponderResponseDTO transponderResponseDTO : latestDeviceProcessRecord.getTransponder()) {
+                        transponderSnrMap.put(devicesEntity.getDeviceId() + " / " + transponderResponseDTO.getPiuName(), transponderResponseDTO.getCurrentSnr().isBlank() ? 0.0 : Double.valueOf(transponderResponseDTO.getCurrentSnr()));
+                    }
                 }
             }
             if (devicesEntity.getPingTime() != null)
