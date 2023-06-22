@@ -293,6 +293,8 @@ public class DeviceServiceImpl implements DeviceService {
             netConfRequestDTO = createNetconfRequest(devicesEntity, createConnectRequestForOcnos(deviceIfRequestDTO));
             result = getConfiguration(netConfRequestDTO).toString();
             netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
+        } else if (osVersion.equalsIgnoreCase("sonic")) {
+            return sonicDevicePostForObject(devicesEntity, deviceIfRequestDTO);
         }
 
         String response = getConfiguration(osVersion.equalsIgnoreCase("ocnos") ? netConfCommitRequest : netConfRequestDTO).toString();
@@ -337,6 +339,28 @@ public class DeviceServiceImpl implements DeviceService {
             statusCode = 200;
         }
         return ResponseEntity.ok(new BaseResponseDTO(osVersion.equalsIgnoreCase("ocnos") ? result : response, statusCode));
+    }
+
+    private ResponseEntity<Object> sonicDevicePostForObject(DevicesEntity devicesEntity, DeviceIfRequestDTO deviceIfRequestDTO) {
+        ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
+        SonicInterfaceResponseDTO sonicInterfaceResponseDTO = objectToDtoConverter.convertObjectToSonicInterfaceResponseDTO(devicesEntity.getInterfaces());
+        Map<String, String> map = new HashMap<>();
+        map.put("admin_status", deviceIfRequestDTO.getAdminStatus() ? "up" : "down");
+        map.put("mtu", deviceIfRequestDTO.getMtu() != null ? deviceIfRequestDTO.getMtu() : null);
+        map.put("speed", deviceIfRequestDTO.getSpeed() != null ? deviceIfRequestDTO.getSpeed() : null);
+        map.put("autoneg", String.valueOf(deviceIfRequestDTO.getAutoNegotiate() != null ? deviceIfRequestDTO.getAutoNegotiate() : null));
+        String status = restTemplate.postForObject("http://172.26.1.59:8090/interfaces/" + deviceIfRequestDTO.getName(), map,
+                String.class);
+        if (!status.contains("errval")) {
+            sonicInterfaceResponseDTO.setAdminStatus(String.valueOf(deviceIfRequestDTO.getAdminStatus()));
+            sonicInterfaceResponseDTO.setMtu(deviceIfRequestDTO.getMtu());
+            sonicInterfaceResponseDTO.setSpeed(deviceIfRequestDTO.getSpeed());
+            sonicInterfaceResponseDTO.getCounters().getEthernet().setAutoNegotiate(deviceIfRequestDTO.getAutoNegotiate());
+            devicesEntity.setInterfaces(sonicInterfaceResponseDTO);
+            deviceRepository.save(devicesEntity);
+            return ResponseEntity.ok(new BaseResponseDTO("Device Updated Successfully", 200));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Bad Request", 400));
     }
 
     private String createConnectRequestForGoldStoneTransponder(DeviceIfRequestDTO deviceIfRequestDTO) {
