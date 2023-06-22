@@ -68,9 +68,12 @@ export function Modals({
                   case "filterCriteria":
                     setKey(k);
                     dispatch(getRuleData(mapRuleData.mapId));
+                    setInterval(() => {
+                      dispatch(getRuleData(mapRuleData.mapId));
+                    }, 30000);
                     break;
-                  
-                    case "general":
+
+                  case "general":
                     setKey(k);
                     break;
 
