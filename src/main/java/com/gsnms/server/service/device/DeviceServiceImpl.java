@@ -462,7 +462,8 @@ public class DeviceServiceImpl implements DeviceService {
                 notReachableDevices.add(devicesEntity.getDeviceId());
             }
             if (devicesEntity.getSystemInfo() != null) {
-                SystemProcessDTO systemProcessDTO = (SystemProcessDTO) devicesEntity.getSystemInfo();
+                ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
+                SystemProcessDTO systemProcessDTO = objectToDtoConverter.convertObjectToSystemProcessDTO(devicesEntity.getSystemInfo());
                 if (systemProcessDTO.getSysList() != null) {
                     systemProcessDTO.getSysList().forEach(systemListDTO -> {
                         if (systemListDTO.getOnie_info() != null)
@@ -682,7 +683,7 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public ResponseEntity<Object> getSystemInfo(String deviceId) {
         DevicesEntity devicesEntity = deviceRepository.findByDeviceId(deviceId).get();
-        List<Object> thermalList = new ArrayList<>(), fanList = new ArrayList<>(), psuList = new ArrayList<>(), piuList = new ArrayList<>(), portList = new ArrayList<>();
+        Object thermalList = new ArrayList<>(), fanList = new ArrayList<>(), psuList = new ArrayList<>(), piuList = new ArrayList<>(), portList = new ArrayList<>();
         Object sysInfo = new Object();
 
         SystemProcessDTO systemProcessDTO = new SystemProcessDTO();
@@ -695,24 +696,24 @@ public class DeviceServiceImpl implements DeviceService {
             if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone")) {
                 systemProcessDTO = objectToDtoConverter.convertObjectToSystemProcessDTO(devicesEntity.getSystemInfo());
                 if (systemProcessDTO.getThermalList() != null)
-                    thermalList.add(systemProcessDTO.getThermalList());
+                    thermalList = systemProcessDTO.getThermalList();
                 if (systemProcessDTO.getFanList() != null)
-                    fanList.add(systemProcessDTO.getFanList());
+                    fanList = systemProcessDTO.getFanList();
                 if (systemProcessDTO.getPsuList() != null)
-                    psuList.add(systemProcessDTO.getPsuList());
+                    psuList = systemProcessDTO.getPsuList();
                 if (systemProcessDTO.getPiuList() != null)
-                    piuList.add(systemProcessDTO.getPiuList());
+                    piuList = systemProcessDTO.getPiuList();
                 if (systemProcessDTO.getTransceiverList() != null)
-                    portList.add(systemProcessDTO.getTransceiverList());
+                    portList = systemProcessDTO.getTransceiverList();
                 sysInfo = systemProcessDTO.getSysList() != null ? systemProcessDTO.getSysList().get(0) : null;
                 systemProcessDTO.getSysList().get(0).getOnie_info().setUpTime(latestDeviceProcessRecord.getCpuInfo().getUptime());
                 systemProcessDTO.getSysList().get(0).getOnie_info().setSoftwareVersion(devicesEntity.getSoftwareVersion());
             } else if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
                 PlatformDTO platformDTO = objectToDtoConverter.convertObjectToPlatformDTODTO(devicesEntity.getSystemInfo());
                 if (platformDTO.getFanInfo() != null)
-                    fanList.add(platformDTO.getFanInfo());
+                    fanList = platformDTO.getFanInfo();
                 if (platformDTO.getPsuInfo() != null)
-                    psuList.add(platformDTO.getPsuInfo());
+                    psuList = platformDTO.getPsuInfo();
                 sysInfo = platformDTO.getSysVersionInfo() != null ? platformDTO.getSysVersionInfo() : null;
             }
         }
