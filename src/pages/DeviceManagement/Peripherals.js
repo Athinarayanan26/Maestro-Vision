@@ -5,8 +5,10 @@ import { BasicLineCharts } from "../Charts/LineCharts";
 import { LineColumnArea } from "../Charts/MixedCharts";
 import { MarketplaceChart } from "../Charts/MarketLineCharts";
 import {
+  deleteOidListData,
   getDeviceProcessInfoAction,
   getDeviceSystemInfoAction,
+  getOidList,
 } from "../../store/DevicesList/action";
 import { useParams } from "react-router-dom";
 import FilterJSON from "../../common/FilterJSON";
@@ -24,6 +26,7 @@ import {
   Table,
   UncontrolledTooltip,
 } from "reactstrap";
+import DynamicGraph from "./dynamicgraph";
 
 const Peripherals = (props) => {
   const dispatch = useDispatch();
@@ -35,6 +38,9 @@ const Peripherals = (props) => {
   const devicesystemdata = useSelector(
     (state) => state?.DevicesListData?.devicesystemdata
   );
+  const OidList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldList);
+  const customOidFieldList = useSelector((state) => state?.OpticalMonitor_reducer?.opticalMonitorData?.customOidFieldList);
+  const CompareOidList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldList?.map((item) => item.name));
   console.log(deviceprocessdata);
   const MINUTE_MS = 30000;
   useEffect(() => {
@@ -121,8 +127,8 @@ const Peripherals = (props) => {
         data:
           value["thermalSensorList"] != null
             ? value["thermalSensorList"][0]["thermal"]["state"]["thresholds"][
-                "warning"
-              ].toString()
+              "warning"
+            ].toString()
             : "",
       });
       thermalLivedata?.push({
@@ -130,8 +136,8 @@ const Peripherals = (props) => {
         data:
           value["thermalSensorList"] != null
             ? value["thermalSensorList"][0]["thermal"]["state"]["thresholds"][
-                "error"
-              ].toString()
+              "error"
+            ].toString()
             : "",
       });
       thermalLivedata?.push({
@@ -139,8 +145,8 @@ const Peripherals = (props) => {
         data:
           value["thermalSensorList"] != null
             ? value["thermalSensorList"][0]["thermal"]["state"]["thresholds"][
-                "shutdown"
-              ].toString()
+              "shutdown"
+            ].toString()
             : "",
       });
 
@@ -198,6 +204,94 @@ const Peripherals = (props) => {
     console.log(streamHour);
     dispatch(getDeviceProcessInfoAction(deviceIpAddress, streamHour));
   };
+
+
+  const handleRemoveOid = async (item) => {
+    let DeletePayload = {
+      deviceId: deviceIpAddress,
+      oid: item.oid
+    };
+
+
+    try {
+      await dispatch(deleteOidListData(DeletePayload));
+      await dispatch(getOidList(deviceIpAddress));
+    } catch (error) {
+      // Handle error if needed
+    } finally {
+      //  setIsLoading(false);
+    }
+  };
+
+
+  function transformObject(customOidFieldList) {
+    const result = {};
+
+    customOidFieldList?.forEach((obj) => {
+      const { name, oid, value, timestamp } = obj;
+
+      if (!result[name]) {
+        result[name] = [];
+      }
+
+      result[name]?.push({ oid, value, timestamp });
+    });
+
+    return result;
+  }
+
+
+  const transformedObject = transformObject(customOidFieldList);
+
+  const transponderCustomLiveStream = {};
+
+  Object.entries(transformedObject)?.forEach(([name, values]) => {
+    values?.forEach((value, index) => {
+      if (!transponderCustomLiveStream[index]) {
+        transponderCustomLiveStream[index] = {};
+      }
+
+      transponderCustomLiveStream[index][name] = value;
+    });
+  });
+
+  console.log("ffffff", transponderCustomLiveStream);
+
+  let chartData = [];
+
+  customOidFieldList?.forEach((obj) => {
+    const { name, value } = obj;
+
+    if (!chartData[name]) {
+      chartData[name] = [];
+    }
+
+    chartData[name].push(value);
+  });
+
+  // Output the separated chartData
+  console.log("console3282489832498249824", chartData);
+
+  const formattedChartData = Object.entries(chartData)?.map(([name, data]) => ({
+    name,
+    data
+  }));
+  console.log("formattedChartDataIIIIIII", formattedChartData)
+
+  const nestedChartData = formattedChartData?.map((item) => ({
+    data: [item]
+  }));
+  console.log("formattedChartDat$$$$$$$$$$", nestedChartData)
+
+  const ComparedData = formattedChartData?.map((item) => item.name)
+  const filteredList = CompareOidList?.filter(item => ComparedData?.includes(item));
+  console.log("filteredList", filteredList);
+
+  const formattedLabels = [];
+  chartData?.map((chartData) =>
+    formattedLabels.push(moment(chartData?.timestamp).format("HH:mm:ss"))
+  );
+
 
   return (
     <>
@@ -506,6 +600,78 @@ const Peripherals = (props) => {
               </CardBody>
             </Card>
           </Col>
+          <Col lg={6}>
+            <Card>
+              <CardHeader>
+                <div className="d-flex justify-content-between">
+                  <span className="card-title mb-0">
+                    <strong>Custom Monitoring (using SNMP): </strong>
+                    <i className="ri-information-line" id="customTooltip"></i>
+                    <UncontrolledTooltip placement="right" target="customTooltip">
+                      Custom Historical tracking using SNMP
+                    </UncontrolledTooltip>
+                  </span>
+                  <DynamicGraph style={{ float: 'right' }} />
+                </div>
+              </CardHeader>
+              <CardBody className="card-list" style={{ height: '368px', overflowY: 'scroll', msScrollbarHighlightColor: 'red' }}>
+                <div className="col-12">
+                  {OidList && OidList.length === 0 ? (
+                    <div className="empty-message-container" style={{ marginTop: "20%" }}>
+                      <p className="text-center">Custom Monitoring List is empty.</p>
+                    </div>
+                  ) : (
+                    OidList?.map((item, index) => (
+                      <div key={index} className="row">
+                        <div className="col-8">
+                          <h3>{item.name}</h3>
+                          <p>OID: {item.oid}</p>
+                        </div>
+                        <div className="col-4">
+                          <i
+                            className="ri-delete-back-2-line"
+                            style={{
+                              float: 'right',
+                              fontSize: '24px',
+                              color: 'red'
+                            }}
+                            onClick={() => handleRemoveOid(item)}
+                          ></i>
+                        </div>
+                        <hr style={{ color: "blue" }} />
+                      </div>
+                    ))
+                  )}
+                </div>
+
+              </CardBody>
+            </Card>
+          </Col>
+        </Row>
+        <Row>
+        <div className="row">
+          {formattedChartData?.map((item, index) => {
+            if (filteredList.includes(item?.name)) {
+              return (
+                <div className="col-4" key={index}>
+                  <Card className="mt-4">
+                    <CardHeader style={{ color: "#0ab39c" }}>{item?.name}</CardHeader>
+                    <CardBody>
+                      <MarketplaceChart
+                        data={[item]}
+                        label={formattedLabels}
+                        title={item?.name}
+                        dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
+                      />
+                    </CardBody>
+                  </Card>
+                </div>
+              );
+            } else {
+              return null; // Exclude the item from rendering
+            }
+          })}
+        </div>
         </Row>
       </Container>
     </>
