@@ -123,7 +123,6 @@ const DeviceOverview = (props) => {
   const groupedRows = Array.from({ length: Math.ceil(SystemInfoTableRow.length / columnSize) }, (_, index) =>
     SystemInfoTableRow.slice(index * columnSize, (index + 1) * columnSize)
   );
-  console.log("groupedRows", groupedRows)
 
   return (
     <>
@@ -145,7 +144,7 @@ const DeviceOverview = (props) => {
                       {groupedRows.length === 0 ? (
                         <tr>
                           <td colSpan={columnSize * 2} className="text-center">
-                            <span><h4>No device Info</h4></span>
+                            <span><h4>No device Information Found</h4></span>
                           </td>
                         </tr>
                       ) : (
