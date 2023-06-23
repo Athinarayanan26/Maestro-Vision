@@ -33,7 +33,7 @@ function CustomFilterNode({ data, isConnectable }) {
           <div className="col d-flex flex-column justify-content-between align-items-center">
             {data?.mapId?.length > 0 ? (
               <>
-                <span className="text-dark">
+                <span className="fw-bold text-info">
                   {data?.mapId}
                 </span>
                 <img src={newtworkTap} style={{ width: "5vw", marginTop: "-0.30rem" }}
