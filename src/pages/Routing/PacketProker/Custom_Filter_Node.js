@@ -31,12 +31,10 @@ function CustomFilterNode({ data, isConnectable }) {
       <div className="border border-1 rounded-3 custom-node-background d-flex justify-content-between p-2">
         <div className="row" style={{ width: "10vw", height: "100px" }}>
           <div className="col d-flex flex-column justify-content-between align-items-center">
-            {data?.mapName?.length > 0 ? (
+            {data?.mapId?.length > 0 ? (
               <>
                 <span className="text-dark">
-                  {data?.mapName.length > 15
-                    ? data?.mapName.slice(0, 15) + "..."
-                    : data?.mapName}
+                  {data?.mapId}
                 </span>
                 <img src={newtworkTap} style={{ width: "5vw", marginTop: "-0.30rem" }}
                   height={70} />
