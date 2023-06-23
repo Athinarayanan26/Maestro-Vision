@@ -17,11 +17,14 @@ public class PlatformDTO {
 
     private List<SonicPSUDTO> psuInfo;
 
+    private List<SonicThermalDTO> thermalInfo;
+
     private SonicSystemVersionDTO sysVersionInfo;
 
     public PlatformDTO(PlatformDTO platformDTO) {
         this.fanInfo = platformDTO.getFanInfo();
         this.psuInfo = platformDTO.getPsuInfo();
+        this.thermalInfo = platformDTO.getThermalInfo();
         this.sysVersionInfo = platformDTO.getSysVersionInfo();
     }
 }

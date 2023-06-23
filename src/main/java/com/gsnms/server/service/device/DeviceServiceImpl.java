@@ -713,6 +713,8 @@ public class DeviceServiceImpl implements DeviceService {
                     fanList = platformDTO.getFanInfo();
                 if (platformDTO.getPsuInfo() != null)
                     psuList = platformDTO.getPsuInfo();
+                if (platformDTO.getThermalInfo() != null)
+                    thermalList = platformDTO.getThermalInfo();
                 sysInfo = platformDTO.getSysVersionInfo() != null ? platformDTO.getSysVersionInfo() : null;
             }
         }
