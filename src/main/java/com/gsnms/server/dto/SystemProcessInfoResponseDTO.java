@@ -35,10 +35,16 @@ public class SystemProcessInfoResponseDTO {
         this.timestamp = deviceProcessEntity.getTimestamp().toString();
         if(deviceProcessEntity.getDeviceProcessInfo() != null) {
             ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
-            SystemProcessDTO systemProcessDTO = objectToDtoConverter.convertObjectToSystemProcessDTO(deviceProcessEntity.getDeviceProcessInfo());
+            if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone")) {
+                SystemProcessDTO systemProcessDTO = objectToDtoConverter.convertObjectToSystemProcessDTO(deviceProcessEntity.getDeviceProcessInfo());
                 this.thermalSensorList = systemProcessDTO.getThermalList() != null ? systemProcessDTO.getThermalList() : null;
                 this.fanList = systemProcessDTO.getFanList() != null ? systemProcessDTO.getFanList() : null;
-        }
+            } else if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
+                PlatformDTO platformDTO = objectToDtoConverter.convertObjectToPlatformDTODTO(deviceProcessEntity.getDeviceProcessInfo());
+                this.thermalSensorList = platformDTO.getThermalInfo() != null ? platformDTO.getThermalInfo() : null;
+                this.fanList = platformDTO.getFanInfo() != null ? platformDTO.getFanInfo() : null;
+            }
+           }
        // this.transponder = deviceProcessEntity.getTransponder();
     }
 }
