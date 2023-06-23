@@ -64,7 +64,7 @@ const InventoryManagementList = (props) => {
   const [upsDowns, setupsDowns] = useState([]);
   const dispatch = useDispatch();
   const history = useNavigate();
-
+  const [showUnknownTable, setShowUnknownTable] = useState(false);
   const tog_list = () => {
     setmodal_list(!modal_list);
   };
@@ -846,132 +846,137 @@ const InventoryManagementList = (props) => {
                       </tr>
                     </thead>
                     <tbody className="list form-check-all">
-                      {deviceList?.map((item, index) => (
-                        <tr key={index}>
-                          <th scope="row">
-                            <div className="form-check">
-                              <input
-                                className="form-check-input"
-                                type="checkbox"
-                                name="chk_child"
-                                value={item.deviceId}
-                                onChange={(event) => {
-                                  setCheckedDevices((dvs) => {
-                                    console.log(
-                                      dvs.includes(event.target.value)
-                                    );
-                                    return dvs.includes(event.target.value)
-                                      ? dvs.filter((device) => {
-                                          return device !== event.target.value;
-                                        })
-                                      : [...checkedDevices, event.target.value];
-                                  });
-                                  deleteDevicesById();
-                                }}
-                              />
-                            </div>
-                          </th>
-                          <td>{item?.deviceId}</td>
-                          <td>{item?.systemInfo?.vendor}</td>
-                          <td>{item?.osVersion}</td>
-                          <td>{item?.systemInfo?.mac}</td>
-                          <td>{item?.systemInfo?.["platformName"]}</td>
-                          <td>{item?.osVersion}</td>
-                          <td>
-                            {item?.status == "Reachable" ? (
-                              <>
-                                <Badge color="success" id="reachabledevice443">
-                                  <i className="ri-arrow-up-line"></i>
-                                </Badge>
-                                <UncontrolledTooltip
-                                  placement="bottom"
-                                  target="reachabledevice443"
-                                >
-                                  Device is reachable
-                                </UncontrolledTooltip>
-                              </>
-                            ) : (
-                              <>
-                                <Badge color="danger" id="unreachabledevice443">
-                                  <i className="ri-arrow-down-line"></i>
-                                </Badge>{" "}
-                                <UncontrolledTooltip
-                                  placement="bottom"
-                                  target="unreachabledevice443"
-                                >
-                                  Device is unreachable
-                                </UncontrolledTooltip>
-                              </>
-                            )}
-                          </td>
-                          <td>
-                            <div className="d-flex gap-2">
-                              <div className="edit">
-                                <button
-                                  className="btn btn-sm btn-success edit-item-btn"
-                                  data-bs-toggle="modal"
-                                  data-bs-target="#showModal"
-                                  id="viewdeviceinfo343"
-                                  onClick={() => {
-                                    history(
-                                      `/device/${item?.deviceId}/${item?.osVersion}`
-                                    );
-                                  }}
-                                >
-                                  Manage
-                                </button>
-                                <UncontrolledTooltip
-                                  placement="bottom"
-                                  target="viewdeviceinfo343"
-                                >
-                                  Manage Device
-                                </UncontrolledTooltip>
-                              </div>
-                              <div className="console" id="console897">
-                                <Link
-                                  to={consoleurl + item?.deviceId}
-                                  target="_blank"
-                                >
-                                  <button
-                                    className="btn btn-sm btn-warning open-item-btn"
-                                    // onClick={openConsoleTab}
-                                  >
-                                    <VscDebugConsole
-                                      style={{
-                                        color: "white",
-                                        width: 20,
-                                        height: 20,
-                                      }}
-                                    />
-                                  </button>
-                                </Link>
-                                <UncontrolledTooltip
-                                  placement="bottom"
-                                  target="console897"
-                                >
-                                  Open console
-                                </UncontrolledTooltip>
-                              </div>
-                              <div className="remove">
-                                <button
-                                  className="btn btn-sm btn-danger remove-item-btn"
-                                  data-bs-toggle="modal"
-                                  data-bs-target="#deleteRecordModal"
-                                  onClick={() => deleteDevices(item.deviceId)}
-                                >
-                                  <RiDeleteBin5Fill
-                                    style={{
-                                      color: "white",
-                                      width: 20,
-                                      height: 20,
+                      {deviceList?.map((item, index) => {
+                        if (item?.osVersion.toString().toLowerCase() !== "unknown") {
+                          return (
+                            <tr key={index}>
+                              <th scope="row">
+                                <div className="form-check">
+                                  <input
+                                    className="form-check-input"
+                                    type="checkbox"
+                                    name="chk_child"
+                                    value={item.deviceId}
+                                    onChange={(event) => {
+                                      setCheckedDevices((dvs) => {
+                                        console.log(
+                                          dvs.includes(event.target.value)
+                                        );
+                                        return dvs.includes(event.target.value)
+                                          ? dvs.filter((device) => {
+                                            return device !== event.target.value;
+                                          })
+                                          : [...checkedDevices, event.target.value];
+                                      });
+                                      deleteDevicesById();
                                     }}
                                   />
-                                </button>
-                              </div>
-                            </div>
-                          </td>
-                        </tr>
-                      ))}
+                                </div>
+                              </th>
+                              <td>{item?.deviceId}</td>
+                              <td>{item?.systemInfo?.vendor}</td>
+                              <td>{item?.osVersion}</td>
+                              <td>{item?.systemInfo?.mac}</td>
+                              <td>{item?.systemInfo?.["platformName"]}</td>
+                              <td>{item?.osVersion}</td>
+                              <td>
+                                {item?.status == "Reachable" ? (
+                                  <>
+                                    <Badge color="success" id="reachabledevice443">
+                                      <i className="ri-arrow-up-line"></i>
+                                    </Badge>
+                                    <UncontrolledTooltip
+                                      placement="bottom"
+                                      target="reachabledevice443"
+                                    >
+                                      Device is reachable
+                                    </UncontrolledTooltip>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Badge color="danger" id="unreachabledevice443">
+                                      <i className="ri-arrow-down-line"></i>
+                                    </Badge>{" "}
+                                    <UncontrolledTooltip
+                                      placement="bottom"
+                                      target="unreachabledevice443"
+                                    >
+                                      Device is unreachable
+                                    </UncontrolledTooltip>
+                                  </>
+                                )}
+                              </td>
+                              <td>
+                                <div className="d-flex gap-2">
+                                  <div className="edit">
+                                    <button
+                                      className="btn btn-sm btn-success edit-item-btn"
+                                      data-bs-toggle="modal"
+                                      data-bs-target="#showModal"
+                                      id="viewdeviceinfo343"
+                                      onClick={() => {
+                                        history(
+                                          `/device/${item?.deviceId}/${item?.osVersion}`
+                                        );
+                                      }}
+                                    >
+                                      Manage
+                                    </button>
+                                    <UncontrolledTooltip
+                                      placement="bottom"
+                                      target="viewdeviceinfo343"
+                                    >
+                                      Manage Device
+                                    </UncontrolledTooltip>
+                                  </div>
+                                  <div className="console" id="console897">
+                                    <Link
+                                      to={consoleurl + item?.deviceId}
+                                      target="_blank"
+                                    >
+                                      <button
+                                        className="btn btn-sm btn-warning open-item-btn"
+                                      // onClick={openConsoleTab}
+                                      >
+                                        <VscDebugConsole
+                                          style={{
+                                            color: "white",
+                                            width: 20,
+                                            height: 20,
+                                          }}
+                                        />
+                                      </button>
+                                    </Link>
+                                    <UncontrolledTooltip
+                                      placement="bottom"
+                                      target="console897"
+                                    >
+                                      Open console
+                                    </UncontrolledTooltip>
+                                  </div>
+                                  <div className="remove">
+                                    <button
+                                      className="btn btn-sm btn-danger remove-item-btn"
+                                      data-bs-toggle="modal"
+                                      data-bs-target="#deleteRecordModal"
+                                      onClick={() => deleteDevices(item.deviceId)}
+                                    >
+                                      <RiDeleteBin5Fill
+                                        style={{
+                                          color: "white",
+                                          width: 20,
+                                          height: 20,
+                                        }}
+                                      />
+                                    </button>
+                                  </div>
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        }
+                        return null;
+                      })}
                     </tbody>
                   </table>
                   <div className="noresult" style={{ display: "none" }}>
@@ -1007,7 +1012,233 @@ const InventoryManagementList = (props) => {
           </Card>
         </Col>
       </Row>
+      <div className="unknown">
+        <button
+          id="unknown123"
+          type="button"
+          className="btn btn-primary"
+          onClick={() => setShowUnknownTable(!showUnknownTable)}
+        >
+          {showUnknownTable ? "Hide Unknown Devices" : "Show Unknown Devices"}
+        </button>
+        <UncontrolledTooltip
+          placement="bottom"
+          target="unknown123"
+        >
+          List of Devices With Unknown OS
+        </UncontrolledTooltip>
+      </div>
+      {showUnknownTable && (
+        <Row>
+          <Col lg={12}>
+            <Card>
 
+
+              <CardBody>
+                <div id="deviceList">
+
+                  <div className="table-responsive table-card p-2 mb-1">
+                    <table
+                      className="table align-middle table-nowrap"
+                      id="unknownTable"
+                    >
+                      <thead className="table-light">
+                        <tr>
+                          <th scope="col" style={{ width: "50px" }}>
+                            <div className="form-check">
+                              <input
+                                className="form-check-input"
+                                type="checkbox"
+                                id="checkAll"
+                                value="option"
+                              />
+                            </div>
+                          </th>
+                          <th className="sort" data-sort="device_ip">
+                            Node Name
+                          </th>
+                          <th className="sort" data-sort="os_version">
+                            Vendor
+                          </th>
+                          <th className="sort" data-sort="os_version">
+                            OS
+                          </th>
+                          <th className="sort" data-sort="os_version">
+                            MAC Address
+                          </th>
+                          <th className="sort" data-sort="os_version">
+                            Model
+                          </th>
+                          <th className="sort" data-sort="action">
+                            System Info
+                          </th>
+                          <th className="sort" data-sort="os_version">
+                            State
+                          </th>
+                          <th className="sort" data-sort="action">
+                            Action
+                          </th>
+                        </tr>
+                      </thead>
+
+                      <tbody className="list form-check-all">
+                        {deviceList?.map((item, index) => {
+                          if (item.osVersion.toString().toLowerCase() === "unknown") {
+                            return (
+                              <tr key={index}>
+                                <th scope="row">
+                                  <div className="form-check">
+                                    <input
+                                      className="form-check-input"
+                                      type="checkbox"
+                                      name="chk_child"
+                                      value={item.deviceId}
+                                      onChange={(event) => {
+                                        setCheckedDevices((dvs) => {
+                                          console.log(dvs.includes(event.target.value));
+                                          return dvs.includes(event.target.value)
+                                            ? dvs.filter((device) => {
+                                              return device !== event.target.value;
+                                            })
+                                            : [...checkedDevices, event.target.value];
+                                        });
+                                        deleteDevicesById();
+                                      }}
+                                    />
+                                  </div>
+                                </th>
+                                <td>{item?.deviceId}</td>
+                                <td>{item?.systemInfo?.vendor}</td>
+                                <td>{item?.osVersion}</td>
+                                <td>{item?.systemInfo?.mac}</td>
+                                <td>{item?.systemInfo?.["platform-name"]}</td>
+                                <td>{item?.osVersion}</td>
+                                <td>
+                                  {item?.status === "Reachable" ? (
+                                    <>
+                                      <Badge color="success" id="reachabledevice443">
+                                        <i className="ri-arrow-up-line"></i>
+                                      </Badge>
+                                      <UncontrolledTooltip
+                                        placement="bottom"
+                                        target="reachabledevice443"
+                                      >
+                                        Device is reachable
+                                      </UncontrolledTooltip>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Badge color="danger" id="unreachabledevice443">
+                                        <i className="ri-arrow-down-line"></i>
+                                      </Badge>{" "}
+                                      <UncontrolledTooltip
+                                        placement="bottom"
+                                        target="unreachabledevice443"
+                                      >
+                                        Device is unreachable
+                                      </UncontrolledTooltip>
+                                    </>
+                                  )}
+                                </td>
+                                <td>
+                                  <div className="d-flex gap-2">
+                                    <div className="edit">
+                                      <button
+                                        className="btn btn-sm btn-success edit-item-btn"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#showModal"
+                                        id="viewdeviceinfo343"
+                                        onClick={() => {
+                                          history(
+                                            `/device/${item?.deviceId}/${item?.osVersion}`
+                                          );
+                                        }}
+                                      >
+                                        Manage
+                                      </button>
+                                      <UncontrolledTooltip
+                                        placement="bottom"
+                                        target="viewdeviceinfo343"
+                                      >
+                                        Manage Device
+                                      </UncontrolledTooltip>
+                                    </div>
+                                    <div className="console" id="console897">
+                                      <Link to={consoleurl + item?.deviceId} target="_blank">
+                                        <button className="btn btn-sm btn-warning open-item-btn">
+                                          <VscDebugConsole
+                                            style={{ color: "white", width: 20, height: 20 }}
+                                          />
+                                        </button>
+                                      </Link>
+                                      <UncontrolledTooltip
+                                        placement="bottom"
+                                        target="console897"
+                                      >
+                                        Open console
+                                      </UncontrolledTooltip>
+                                    </div>
+                                    <div className="remove">
+                                      <button
+                                        className="btn btn-sm btn-danger remove-item-btn"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteRecordModal"
+                                        onClick={() => deleteDevices(item.deviceId)}
+                                      >
+                                        <RiDeleteBin5Fill
+                                          style={{
+                                            color: "white",
+                                            width: 20,
+                                            height: 20,
+                                          }}
+                                        />
+                                      </button>
+                                    </div>
+                                  </div>
+                                </td>
+                              </tr>
+                            );
+                          } else {
+                            return null;
+                          }
+                        })}
+                      </tbody>
+                    </table>
+                    <div className="noresult" style={{ display: "none" }}>
+                      <div className="text-center">
+                        <lord-icon
+                          src="https://cdn.lordicon.com/msoeawqm.json"
+                          trigger="loop"
+                          colors="primary:#121331,secondary:#08a88a"
+                          style={{ width: "75px", height: "75px" }}
+                        ></lord-icon>
+                        <h5 className="mt-2">Sorry! No Result Found</h5>
+                        <p className="text-muted mb-0">
+                          We've searched more than 150+ Orders We did not find any
+                          orders for you search.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+
+                  <div className="d-flex justify-content-end">
+                    <div className="pagination-wrap hstack gap-2">
+                      <Link className="page-item pagination-prev disabled" to="#">
+                        Previous
+                      </Link>
+                      <ul className="pagination listjs-pagination mb-0"></ul>
+                      <Link className="page-item pagination-next" to="#">
+                        Next
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </CardBody>
+            </Card>
+          </Col>
+        </Row>
+      )}
       {/* Add Modal */}
       <Modal
         isOpen={modal_list}
@@ -1028,11 +1259,11 @@ const InventoryManagementList = (props) => {
         <form
           className="tablelist-form"
           onSubmit={(event) => handleSubmit(event)}
-          // onSubmit={(e) => {
-          //   e.preventDefault()
-          //   deviceManagementForm.handleSubmit()
-          // return false;
-          // }}
+        // onSubmit={(e) => {
+        //   e.preventDefault()
+        //   deviceManagementForm.handleSubmit()
+        // return false;
+        // }}
         >
           <ModalBody>
             <div className="mb-3">

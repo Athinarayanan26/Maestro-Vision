@@ -188,6 +188,9 @@ const UserManagement = (props) => {
 
       await dispatch(updateUserDataById(editedValues));
       dispatch(getUserData());
+      setTimeout(() => {
+        dispatch(getUserData());
+      }, 3000);
     },
   });
 
@@ -197,6 +200,9 @@ const UserManagement = (props) => {
   const userOnEdit = (userid) => {
     setmodal_update(!modal_update);
     dispatch(getUserDataById(userid));
+    setTimeout(() => {
+      dispatch(getUserData());
+    }, 3000);
   };
 
   const userEditData = useFormik({
@@ -372,22 +378,24 @@ const UserManagement = (props) => {
                       </UncontrolledTooltip>
                     </div>
                   )}
-                  <div className="col-auto">
-                    <button
-                      type="button"
-                      className="btn btn-danger btn-icon waves-effect waves-light layout-rightside-btn"
-                      onClick={props.rightClickBtn}
-                      id="deletedevices"
-                    >
-                      <i className="ri-delete-bin-line"></i>
-                    </button>
-                    <UncontrolledTooltip
-                      placement="bottom"
-                      target="deletedevices"
-                    >
-                      Delete All Users
-                    </UncontrolledTooltip>
-                  </div>
+                  {isAdmin && (
+                    <div className="col-auto">
+                      <button
+                        type="button"
+                        className="btn btn-danger btn-icon waves-effect waves-light layout-rightside-btn"
+                        onClick={props.rightClickBtn}
+                        id="deletedevices"
+                      >
+                        <i className="ri-delete-bin-line"></i>
+                      </button>
+                      <UncontrolledTooltip
+                        placement="bottom"
+                        target="deletedevices"
+                      >
+                        Delete All Users
+                      </UncontrolledTooltip>
+                    </div>
+                  )}
                   <div className="col-auto">
                     <button
                       type="button"
