@@ -30,7 +30,7 @@ const Sidebar = (props) => {
   };
 
   useEffect(() => {
-    if (props.plottingNode && props.plottingNode.length > 0) {
+    if (props.plottingNode != undefined && props.plottingNode.length > 0) {
       let plottingNodeId = [];
       let fn = [];
       props.plottingNode.map((node) => plottingNodeId.push(node.id));

@@ -81,6 +81,7 @@ import {
 const INIT_STATE = {
   mapDataList: [],
   addMapData: [],
+  mapCreationResponse: {},
   getRule_red: [],
   getOneRule_red: [],
   setRule_red: [],
@@ -113,7 +114,7 @@ const PacketProker_reducer = (state = INIT_STATE, action) => {
     case SET_MAP_DATA_SUCCESS:
       return {
         ...state,
-        addMapData: action.payload,
+        mapCreationResponse: action.payload,
       };
 
     case SET_MAP_DATA_FAIL:

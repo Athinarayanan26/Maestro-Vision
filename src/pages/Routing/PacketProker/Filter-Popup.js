@@ -1194,12 +1194,12 @@ export default function FilterPopup({
                         formatter: (cell) =>
                           _(<span className="fw-semibold">{cell}</span>),
                       },
+                      "Filters",
                       {
                         name: "Stats",
                         width: "40px",
                         formatter: (cell) => _(<a href="/#"> {cell} </a>),
                       },
-                      "Filters",
                       {
                         name: "Actions",
                         width: "60px",
@@ -1211,7 +1211,8 @@ export default function FilterPopup({
                                   <button
                                     className="btn btn-sm btn-success edit-item-btn"
                                     onClick={() =>
-                                      onEditRules(row._cells[0].data)
+                                      {console.log(row._cells[0].data)
+                                      onEditRules(row._cells[0].data)}
                                     }
                                     data-bs-toggle="modal"
                                     data-bs-target="#showModal"

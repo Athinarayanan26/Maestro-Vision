@@ -267,6 +267,15 @@ const DeviceManagentSetupFlow = (props) => {
           };
           console.log(formData);
           dispatch(setInterfacesData(formData));
+          if (
+            node.data.mappedPorts.from.length > 0 &&
+            node.data.mappedPorts.to.length > 0
+          ) {
+            console.log(node);
+            setMapGeneralData({ mapId: node.id.split("f")[1] });
+            setMapRuleData({ mapId: node.id.split("f")[1] });
+            setShowModal(true);
+          }
         }
       });
     }
@@ -435,14 +444,14 @@ const DeviceManagentSetupFlow = (props) => {
       case "group":
         setContext(false);
         setgroupOperation(n.target.textContent);
-        setPortChannelData()
+        setPortChannelData();
         setPortGroup(true);
         break;
 
       case "ungroup":
         setContext(false);
         setgroupOperation(n.target.textContent);
-        setPortChannelData(deletingMapNodeId.current)
+        setPortChannelData(deletingMapNodeId.current);
         setPortGroup(true);
         break;
 
@@ -533,7 +542,7 @@ const DeviceManagentSetupFlow = (props) => {
       width: `${w}px`,
       height: `${h}px`,
       zIndex: 0,
-      color:'#17a2b8',
+      color: "#17a2b8",
       border: "1px solid grey",
     };
 
@@ -552,7 +561,6 @@ const DeviceManagentSetupFlow = (props) => {
   };
 
   const onNodeContextMenu = async (event, node) => {
-    console.log("🚀 ~ file: PacketProkerSetup.js:569 ~ onNodeContextMenu ~ node:", node)
     deletingMapNodeId.current = node;
     //console.log(node);
     setPorts([]);
@@ -699,43 +707,61 @@ const DeviceManagentSetupFlow = (props) => {
     }
   };
 
-  const configuringMap = (e) => {
+  const configuringMap = async (e) => {
     console.log(e);
     console.log(connectingNodeId.current);
-    setNodes((nodes) => {
-      nodes.map((node) => {
-        if (node.id === connectingNodeId.current) {
-          console.log(e.id);
-          console.log(e.pushvlan);
-          node.data.mapId = e.mapId;
-          node.data.pushVlan = e.pushvlan;
-          console.log(node);
-
-          // Wrap the dispatch call in a Promise
-          return new Promise((resolve) => {
-            dispatch(
-              setMapData(e.mapId, {
-                from: node.data.mappedPorts.from[0],
-                to: node.data.mappedPorts.to[0],
-                "push-vlan": e.pushvlan,
-              })
-            );
-            resolve(); // Resolve the Promise once the dispatch action is completed
-          }).then(() => {
-            let formData = {
-              deviceId: deviceIpAddress,
-              nodes: nodes,
-              links: edges,
-            };
-            console.log(formData);
-            dispatch(setInterfacesData(formData));
-            setTimeout(() => {
-              dispatch(getInterfacesData(deviceIpAddress));
-            }, 2000);
-          });
-        }
-      });
+    let mappingNode = await nodes.find(
+      (node) => node.id === connectingNodeId.current
+    );
+    mappingNode.data.mapId = e.mapId;
+    mappingNode.data.pushVlan = e.pushvlan;
+    dispatch(
+      setMapData(e.mapId, {
+        from: mappingNode.data.mappedPorts.from[0],
+        to: mappingNode.data.mappedPorts.to[0],
+        "push-vlan": e.pushvlan,
+      })
+    );
+    const updatedNodes = await nodes.forEach((node) => {
+      if (node.id === mappingNode.id) {
+        return mappingNode;
+      }
     });
+    updateCoOrdinates(updatedNodes, edges);
+    // setNodes((nodes) => {
+    //   nodes.map((node) => {
+    //     if (node.id === connectingNodeId.current) {
+    //       console.log(e.id);
+    //       console.log(e.pushvlan);
+    //       node.data.mapId = e.mapId;
+    //       node.data.pushVlan = e.pushvlan;
+    //       console.log(node);
+
+    //       // Wrap the dispatch call in a Promise
+    //       return new Promise((resolve) => {
+    //         dispatch(
+    //           setMapData(e.mapId, {
+    //             from: node.data.mappedPorts.from[0],
+    //             to: node.data.mappedPorts.to[0],
+    //             "push-vlan": e.pushvlan,
+    //           })
+    //         );
+    //         resolve(); // Resolve the Promise once the dispatch action is completed
+    //       }).then(() => {
+    //         let formData = {
+    //           deviceId: deviceIpAddress,
+    //           nodes: nodes,
+    //           links: edges,
+    //         };
+    //         console.log(formData);
+    //         dispatch(setInterfacesData(formData));
+    //         // setTimeout(() => {
+    //         //   dispatch(getInterfacesData(deviceIpAddress));
+    //         // }, 2000);
+    //       });
+    //     }
+    //   });
+    // });
   };
 
   const deleteMapDataByMapId = async (e) => {
@@ -835,6 +861,10 @@ const DeviceManagentSetupFlow = (props) => {
     (state) => state.PacketProker_reducer.coOrdinateDataSet
   );
 
+  const coOrdinateDataSetRes = useSelector(
+    (state) => state.PacketProker_reducer.addMapData
+  );
+
   const addDynamicFilterNode = (e) => {
     //console.log(e);
     newFilterNode.position.x = e.screenX - 250;
@@ -931,6 +961,35 @@ const DeviceManagentSetupFlow = (props) => {
     setContextMenuOption(["Create Map"]);
     setContext(true);
   };
+
+  const mapCreationRes = useSelector(
+    (state) => state.PacketProker_reducer.mapCreationResponse
+  );
+
+  useEffect(() => {
+    let key = "errval";
+    const objArr = Object.keys(mapCreationRes);
+    if (key.includes(objArr)) {
+      const updatedNodes = (nodes || []).forEach((node) => {
+        if (node.id === connectingNodeId.current) {
+          node.data.mappedPorts.from = [];
+          node.data.mappedPorts.to = [];
+          node.data.pushVlan = "";
+          return node;
+        }
+      });
+      const updatedEdges = edges.filter((edge) => {
+        return ![edge.source, edge.target].includes(connectingNodeId.current);
+      });
+      console.log(updatedNodes, updatedEdges);
+      if (nodes.length > 0) {
+        updateCoOrdinates(updatedNodes, updatedEdges);
+        setTimeout(() => {
+          dispatch(getInterfacesData(deviceIpAddress));
+        }, 2000);
+      }
+    }
+  }, [mapCreationRes]);
 
   return (
     <Fragment>
