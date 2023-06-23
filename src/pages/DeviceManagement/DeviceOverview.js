@@ -27,27 +27,19 @@ const DeviceOverview = (props) => {
     dispatch(getDeviceSystemInfoAction(deviceIpAddress));
   }, [dispatch]);
 
-  const devicesystemdata = useSelector(
-    (state) => state.DevicesListData.devicesystemdata
-  );
-  console.log("devicesystemdata", devicesystemdata)
-
+  const devicesystemdata = useSelector((state) => state.DevicesListData.devicesystemdata);
   const sysInfo = {};
   const transeiverInfo = [{ PRESENT: [], UNPLUGGED: [] }];
   const piuInfo = [{ PRESENT: [], UNPLUGGED: [] }];
   const psuInfo = [{ RUNNING: [], UNPLUGGED: [] }];
 
   if (devicesystemdata != undefined) {
-    //console.log(devicesystemdata["transceiverList"]);
 
     for (const keys in devicesystemdata) {
-      console.log(keys);
-
       if (keys === "sysInfo") {
         const onieInfo = devicesystemdata[keys]?.sys?.state?.["onie-info"];
         if (onieInfo) {
           Object.keys(onieInfo).map((key, index) => {
-            console.log(key);
             sysInfo[key.replace("-", "")] = onieInfo[key];
           });
         }
@@ -93,16 +85,15 @@ const DeviceOverview = (props) => {
 
     }
 
-    console.log(sysInfo);
 
   }
 
   console.log(transeiverInfo, piuInfo, psuInfo);
 
-    const capitalizeAndSplit = (str) => {
-      const words = str.split(/(?=[A-Z])/);
-      return words.map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
-    };
+  const capitalizeAndSplit = (str) => {
+    const words = str.split(/(?=[A-Z])/);
+    return words.map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+  };
 
   let SystemInfoTableRow;
 
@@ -127,8 +118,6 @@ const DeviceOverview = (props) => {
       SystemInfoTableRow = [];
       break;
   }
-
-  console.log("SystemInfoTableRow", SystemInfoTableRow);
 
   const columnSize = 3;
   const groupedRows = Array.from({ length: Math.ceil(SystemInfoTableRow.length / columnSize) }, (_, index) =>
@@ -219,33 +208,35 @@ const DeviceOverview = (props) => {
               </CardBody>
             </Card>
           </Col>
-          <Col lg={4}>
-            <Card>
-              <CardHeader>
-                <h4 className="card-title mb-0">
-                  PIU Status{" "}
-                  <i class="ri-information-line" id="piustatus43"></i>
-                  <UncontrolledTooltip placement="bottom" target="piustatus43">
-                    PIU Status Information
-                  </UncontrolledTooltip>
-                </h4>
-              </CardHeader>
-              <CardBody>
-                <SimplePie
-                  dataColors='["--vz-success","--vz-danger"]'
-                  value={[
-                    piuInfo[0]["PRESENT"].length,
-                    piuInfo[0]["UNPLUGGED"].length,
-                  ]}
-                  label={[
-                    "PRESENT (" + piuInfo[0]["PRESENT"].length + " Ports)",
-                    "UNPLUGGED (" + piuInfo[0]["UNPLUGGED"].length + " Ports)",
-                  ]}
-                  title="PRESENT vs UNPLUGGED"
-                />
-              </CardBody>
-            </Card>
-          </Col>
+          {deviceosVersion !== "sonic" && (
+            <Col lg={4}>
+              <Card>
+                <CardHeader>
+                  <h4 className="card-title mb-0">
+                    PIU Status{" "}
+                    <i class="ri-information-line" id="piustatus43"></i>
+                    <UncontrolledTooltip placement="bottom" target="piustatus43">
+                      PIU Status Information
+                    </UncontrolledTooltip>
+                  </h4>
+                </CardHeader>
+                <CardBody>
+                  <SimplePie
+                    dataColors='["--vz-success","--vz-danger"]'
+                    value={[
+                      piuInfo[0]["PRESENT"].length,
+                      piuInfo[0]["UNPLUGGED"].length,
+                    ]}
+                    label={[
+                      "PRESENT (" + piuInfo[0]["PRESENT"].length + " Ports)",
+                      "UNPLUGGED (" + piuInfo[0]["UNPLUGGED"].length + " Ports)",
+                    ]}
+                    title="PRESENT vs UNPLUGGED"
+                  />
+                </CardBody>
+              </Card>
+            </Col>
+          )}
           <Col lg={4}>
             <Card>
               <CardHeader>
