@@ -17,6 +17,7 @@ import {
 
 const TrafficStats = (props) => {
   const dispatch = useDispatch();
+  const deviceName = useParams().osVersion;
   const deviceIpAddress = useParams().id;
   const MINUTE_MS = 15000;
   useEffect(() => {
@@ -88,51 +89,55 @@ const TrafficStats = (props) => {
       <Container fluid>
         <Row>
           {" "}
-          <Col lg={12}>
-            <Card>
-              <CardHeader>
-                <h4 className="card-title mb-0">XConnect Stats</h4>
-              </CardHeader>
-              <CardBody>
-                <div className="table-responsive">
-                  <Table className="table-striped table-nowrap align-middle mb-0">
-                    <thead>
-                      <tr>
-                        <th scope="col">ID</th>
-                        <th scope="col">XConnect</th>
-                        <th scope="col">Ports</th>
-                        <th scope="col">Interface Name</th>
-                        <th scope="col">Packet In</th>
-                        <th scope="col">Packet Out</th>
-                        <th scope="col">Packet In Error</th>
-                        <th scope="col">Packet Out Error</th>
-                        <th scope="col">Packet In Discard</th>
-                        <th scope="col">Packet Out Discard</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <>
-                        {xconnectStatisticsInfo.map((item, index) => (
-                          <tr key={index}>
-                            <td>{index}</td>
-                            <td>{item.xconnect}</td>
-                            <td>{item.ports}</td>
-                            <td>{item.interfaceName}</td>
-                            <td>{item.packetIn}</td>
-                            <td>{item.packetOut}</td>
-                            <td>{item.packetInError}</td>
-                            <td>{item.packetOutError}</td>
-                            <td>{item.packetInDiscard}</td>
-                            <td>{item.packetOutDiscard}</td>
-                          </tr>
-                        ))}
-                      </>
-                    </tbody>
-                  </Table>
-                </div>
-              </CardBody>
-            </Card>
-          </Col>
+          {deviceName.includes(["goldstone"]) ? (
+            <Col lg={12}>
+              <Card>
+                <CardHeader>
+                  <h4 className="card-title mb-0">XConnect Stats</h4>
+                </CardHeader>
+                <CardBody>
+                  <div className="table-responsive">
+                    <Table className="table-striped table-nowrap align-middle mb-0">
+                      <thead>
+                        <tr>
+                          <th scope="col">ID</th>
+                          <th scope="col">XConnect</th>
+                          <th scope="col">Ports</th>
+                          <th scope="col">Interface Name</th>
+                          <th scope="col">Packet In</th>
+                          <th scope="col">Packet Out</th>
+                          <th scope="col">Packet In Error</th>
+                          <th scope="col">Packet Out Error</th>
+                          <th scope="col">Packet In Discard</th>
+                          <th scope="col">Packet Out Discard</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <>
+                          {xconnectStatisticsInfo.map((item, index) => (
+                            <tr key={index}>
+                              <td>{index}</td>
+                              <td>{item.xconnect}</td>
+                              <td>{item.ports}</td>
+                              <td>{item.interfaceName}</td>
+                              <td>{item.packetIn}</td>
+                              <td>{item.packetOut}</td>
+                              <td>{item.packetInError}</td>
+                              <td>{item.packetOutError}</td>
+                              <td>{item.packetInDiscard}</td>
+                              <td>{item.packetOutDiscard}</td>
+                            </tr>
+                          ))}
+                        </>
+                      </tbody>
+                    </Table>
+                  </div>
+                </CardBody>
+              </Card>
+            </Col>
+          ) : (
+            ""
+          )}
           <Col lg={12}>
             <Card>
               <CardHeader>
