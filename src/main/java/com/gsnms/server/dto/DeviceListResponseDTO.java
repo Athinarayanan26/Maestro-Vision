@@ -6,11 +6,7 @@ import com.gsnms.server.utils.ObjectToDtoConverter;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.json.JSONArray;
-import org.json.JSONObject;
 import org.springframework.data.annotation.Id;
-
-import java.util.List;
 
 @Data
 @AllArgsConstructor
@@ -33,7 +29,7 @@ public class DeviceListResponseDTO {
 
     private String status;
 
-    private SystemInfoDTO systemInfo;
+    private Object systemInfo;
 
     private String pingDelay;
 
@@ -52,23 +48,10 @@ public class DeviceListResponseDTO {
         this.pingDelay = devicesEntity.getPingTime();
         if (devicesEntity.getSystemInfo() != null) {
             ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
-           this.systemInfo = new SystemInfoDTO(objectToDtoConverter.convertObjectToSystemProcessDTO(devicesEntity.getSystemInfo()));
-        }
-    }
-
-    public DeviceListResponseDTO(DevicesEntity devicesEntity, MemoryResponseDTO memoryInfo, CPUResponseDTO cpuInfo) {
-        this.id = devicesEntity.getId();
-        this.arangoId = devicesEntity.getArangoId();
-        this.deviceId = devicesEntity.getDeviceId();
-        this.previousOsVersion = devicesEntity.getPreviousOsVersion();
-        this.osVersion = devicesEntity.getOsVersion();
-        this.username = devicesEntity.getUsername();
-        this.status = devicesEntity.getStatus();
-        this.pingDelay = devicesEntity.getPingTime();
-        this.memoryInfo = memoryInfo;
-        this.cpuInfo = cpuInfo;
-        if (devicesEntity.getSystemInfo() != null) {
-            this.systemInfo = new SystemInfoDTO((SystemProcessDTO) devicesEntity.getSystemInfo());
+            if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone"))
+                this.systemInfo = new SystemInfoDTO(objectToDtoConverter.convertObjectToSystemProcessDTO(devicesEntity.getSystemInfo()));
+            else if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic"))
+                this.systemInfo = new PlatformDTO(objectToDtoConverter.convertObjectToPlatformDTODTO(devicesEntity.getSystemInfo())).getSysVersionInfo();
         }
     }
 }

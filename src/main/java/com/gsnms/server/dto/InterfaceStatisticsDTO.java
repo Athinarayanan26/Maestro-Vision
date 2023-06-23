@@ -13,4 +13,8 @@ public class InterfaceStatisticsDTO {
 
     private CountersDTO counter;
 
+    public static int extractNumericValue(InterfaceStatisticsDTO interfaceStatisticsDTO) {
+        String numericPart = interfaceStatisticsDTO.getInterfaceName().replaceAll("[^0-9]", "");
+        return Integer.parseInt(numericPart);
+    }
 }

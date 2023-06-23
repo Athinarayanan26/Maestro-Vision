@@ -19,4 +19,9 @@ public class PlatformDTO {
 
     private SonicSystemVersionDTO sysVersionInfo;
 
+    public PlatformDTO(PlatformDTO platformDTO) {
+        this.fanInfo = platformDTO.getFanInfo();
+        this.psuInfo = platformDTO.getPsuInfo();
+        this.sysVersionInfo = platformDTO.getSysVersionInfo();
+    }
 }

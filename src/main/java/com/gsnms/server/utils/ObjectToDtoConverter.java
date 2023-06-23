@@ -26,4 +26,8 @@ public class ObjectToDtoConverter {
     public PlatformDTO convertObjectToPlatformDTODTO(Object myObject) {
         return modelMapper.map(myObject, PlatformDTO.class);
     }
+
+    public CountersDTO convertObjectToCounterDTO(Object counters) {
+        return modelMapper.map(counters, CountersDTO.class);
+    }
 }
