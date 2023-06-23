@@ -20,6 +20,7 @@ import {
   UncontrolledTooltip,
   Accordion,
   AccordionItem,
+  Tooltip
 } from "reactstrap";
 import { AiTwotoneStar } from "react-icons/ai";
 import { VscDebugConsole } from "react-icons/vsc";
@@ -1252,20 +1253,28 @@ const InventoryManagementList = (props) => {
               <button
                 className="accordion-button"
                 type="button"
+
                 data-bs-toggle="collapse"
                 data-bs-target="#panelsStayOpen-collapseOne"
                 aria-expanded="true"
                 aria-controls="panelsStayOpen-collapseOne"
-                style={{ background: "#ffffff" }} // Change the background color here
+                style={{ background: "#ffffff" }}
+                id="unknowndevice123"
               >
                 Unknown Devices
               </button>
+              <UncontrolledTooltip
+                placement="bottom"
+                target="unknowndevice123"
+              >
+                List of Devices with Unknown OS
+              </UncontrolledTooltip>
             </h5>
           </div>
           {showUnknownTable && (
             <div className="accordion-panel">
               <Row>
-                <Col lg={12}>
+                <Col lg={6}>
                   <Card>
                     <CardBody>
                       <div id="deviceList">
@@ -1274,7 +1283,7 @@ const InventoryManagementList = (props) => {
 
                           <div className="table-responsive table-card p-2 mb-1">
                             <table
-                              className="table align-middle table-nowrap"
+                              className="table table-bordered"
                               id="unknownTable"
                             >
                               <thead className="table-light">
@@ -1290,7 +1299,7 @@ const InventoryManagementList = (props) => {
                                     </div>
                                   </th>
                                   <th className="sort" data-sort="device_ip">
-                                    Node Name
+                                    Node IP
                                   </th>
                                   {/*
                                   <th className="sort" data-sort="os_version">
@@ -1343,7 +1352,7 @@ const InventoryManagementList = (props) => {
                                             />
                                           </div>
                                         </th>
-                                        <td>{item?.deviceId}</td>
+                                        <td style={{ fontSize: "15px" }} >{item?.deviceId}</td>
                                         {/* <td>{item?.systemInfo?.vendor}</td>
                                         <td>{item?.osVersion}</td>
                                         <td>{item?.systemInfo?.mac}</td>
@@ -1352,8 +1361,8 @@ const InventoryManagementList = (props) => {
                                         <td>
                                           {item?.status === "Reachable" ? (
                                             <>
-                                              <Badge color="success" id="reachabledevice443">
-                                                <i className="ri-arrow-up-line"></i>
+                                              <Badge color="success" id="reachabledevice443" style={{ fontSize: "14px" }}>
+                                                Reachable <i className="ri-arrow-up-line"></i>
                                               </Badge>
                                               <UncontrolledTooltip
                                                 placement="bottom"
@@ -1364,8 +1373,8 @@ const InventoryManagementList = (props) => {
                                             </>
                                           ) : (
                                             <>
-                                              <Badge color="danger" id="unreachabledevice443">
-                                                <i className="ri-arrow-down-line"></i>
+                                              <Badge color="danger" id="unreachabledevice443" style={{ fontSize: "14px" }}>
+                                                Unreachable <i className="ri-arrow-down-line"></i>
                                               </Badge>{" "}
                                               <UncontrolledTooltip
                                                 placement="bottom"
@@ -1376,29 +1385,32 @@ const InventoryManagementList = (props) => {
                                             </>
                                           )}
                                         </td>
+
                                         <td>
                                           <div className="d-flex gap-2">
-                                            {/* <div className="edit">
+                                            <div className="edit">
                                               <button
                                                 className="btn btn-sm btn-success edit-item-btn"
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#showModal"
-                                                id="viewdeviceinfo343"
-                                                onClick={() => {
-                                                  history(
-                                                    `/device/${item?.deviceId}/${item?.osVersion}`
-                                                  );
-                                                }}
+                                                id="registerdeviceinfo343"
+                                                style={{ fontSize: "14px" }}
+                                              // onClick={() => {
+                                              //   history(
+                                              //     `/device/${item?.deviceId}/${item?.osVersion}`
+                                              //   );
+                                              // }}
                                               >
-                                                Manage
+                                                Register
                                               </button>
                                               <UncontrolledTooltip
                                                 placement="bottom"
-                                                target="viewdeviceinfo343"
+                                                target="registerdeviceinfo343"
                                               >
-                                                Manage Device
+                                                Register Device
                                               </UncontrolledTooltip>
                                             </div>
+                                            {/*
                                             <div className="console" id="console897">
                                               <Link to={consoleurl + item?.deviceId} target="_blank">
                                                 <button className="btn btn-sm btn-warning open-item-btn">
@@ -1432,6 +1444,7 @@ const InventoryManagementList = (props) => {
                                             </div>
                                           </div>
                                         </td>
+
                                       </tr>
                                     );
                                   } else {
