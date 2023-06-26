@@ -556,7 +556,6 @@ public class DeviceServiceImpl implements DeviceService {
                         (oldValue, newValue) -> oldValue, LinkedHashMap::new));
     }
 
-
     @Override
     public ResponseEntity<List<SystemProcessInfoResponseDTO>> getSystemProcessInfo(DeviceIfRequestDTO deviceIfRequestDTO) {
         List<SystemProcessInfoResponseDTO> systemProcessInfoResponseDTOList = new ArrayList<>();
@@ -699,11 +698,11 @@ public class DeviceServiceImpl implements DeviceService {
                 if (systemProcessDTO.getFanList() != null)
                     fanList = systemProcessDTO.getFanList();
                 if (systemProcessDTO.getPsuList() != null)
-                    psuList = systemProcessDTO.getPsuList();
+                    psuList = PSUResDTO.getPSUList(systemProcessDTO.getPsuList());
                 if (systemProcessDTO.getPiuList() != null)
-                    piuList = systemProcessDTO.getPiuList();
+                    piuList = PIUResDTO.getPiuList(systemProcessDTO.getPiuList());
                 if (systemProcessDTO.getTransceiverList() != null)
-                    portList = systemProcessDTO.getTransceiverList();
+                    portList = TransceiverResponseDTO.getTransceiverList(systemProcessDTO.getTransceiverList());
                 sysInfo = systemProcessDTO.getSysList() != null ? systemProcessDTO.getSysList().get(0) : null;
                 systemProcessDTO.getSysList().get(0).getOnie_info().setUpTime(latestDeviceProcessRecord.getCpuInfo().getUptime());
                 systemProcessDTO.getSysList().get(0).getOnie_info().setSoftwareVersion(devicesEntity.getSoftwareVersion());
