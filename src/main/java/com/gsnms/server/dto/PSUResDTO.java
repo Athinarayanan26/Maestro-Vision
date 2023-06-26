@@ -36,6 +36,25 @@ public class PSUResDTO {
 
     private Long outputPower;
 
+    private String presence;
+
+    private String capacity;
+
+    private String mfrId;
+
+    private String numFans;
+
+    private String isReplaceable;
+
+    private String temp;
+
+    private String tempThreshold;
+
+    private String outputVoltageMinThreshold;
+
+    private String outputVoltageMaxThreshold;
+
+
     public static Object getPSUList(List<PsuListDTO> psuList) {
         List<PSUResDTO> psuResDTOList = new ArrayList<>();
         psuList.forEach(psu -> {

@@ -699,11 +699,11 @@ public class DeviceServiceImpl implements DeviceService {
                 if (systemProcessDTO.getFanList() != null)
                     fanList = systemProcessDTO.getFanList();
                 if (systemProcessDTO.getPsuList() != null)
-                    psuList = systemProcessDTO.getPsuList();
+                    psuList = PSUResDTO.getPSUList(systemProcessDTO.getPsuList());
                 if (systemProcessDTO.getPiuList() != null)
-                    piuList = systemProcessDTO.getPiuList();
+                    piuList = PIUResDTO.getPiuList(systemProcessDTO.getPiuList());
                 if (systemProcessDTO.getTransceiverList() != null)
-                    portList = systemProcessDTO.getTransceiverList();
+                    portList = TransceiverResponseDTO.getTransceiverList(systemProcessDTO.getTransceiverList());
                 sysInfo = systemProcessDTO.getSysList() != null ? new SystemInformationDTO(systemProcessDTO.getSysList()) : null;
                 systemProcessDTO.getSysList().get(0).getOnie_info().setUpTime(latestDeviceProcessRecord.getCpuInfo().getUptime());
                 systemProcessDTO.getSysList().get(0).getOnie_info().setSoftwareVersion(devicesEntity.getSoftwareVersion());
@@ -712,7 +712,7 @@ public class DeviceServiceImpl implements DeviceService {
                 if (platformDTO.getFanInfo() != null)
                     fanList = platformDTO.getFanInfo();
                 if (platformDTO.getPsuInfo() != null)
-                    psuList = platformDTO.getPsuInfo();
+                    psuList = PSUResDTO.getPSUListForSonic(platformDTO.getPsuInfo());
                 if (platformDTO.getThermalInfo() != null)
                     thermalList = platformDTO.getThermalInfo();
                 sysInfo = platformDTO.getSysVersionInfo() != null ? platformDTO.getSysVersionInfo() : null;
