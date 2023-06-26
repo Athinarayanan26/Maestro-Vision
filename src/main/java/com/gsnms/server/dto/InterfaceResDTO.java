@@ -19,6 +19,8 @@ public class InterfaceResDTO {
 
     private String alias;
 
+    private String speed;
+
     private String inOctets;
 
     private String inUnicastPkts;
@@ -51,9 +53,9 @@ public class InterfaceResDTO {
 
     private Boolean autoNegotiate;
 
-    private String speed;
-
     private String fec;
+
+    private String description;
 
     public InterfaceResDTO(InterfaceDTO dto) {
         this.name = dto.getName();
@@ -82,6 +84,30 @@ public class InterfaceResDTO {
     }
 
     public InterfaceResDTO(SonicInterfaceResponseDTO sonicInterfaceResponseDTO) {
+        this.name = sonicInterfaceResponseDTO.getName();
+        this.operationStatus = sonicInterfaceResponseDTO.getOperationStatus();
+        this.adminStatus = sonicInterfaceResponseDTO.getAdminStatus();
+        this.lanes = sonicInterfaceResponseDTO.getLanes();
+        this.alias = sonicInterfaceResponseDTO.getAlias();
+        this.speed = sonicInterfaceResponseDTO.getSpeed();
+        this.description = sonicInterfaceResponseDTO.getDescription();
+        this.autoNegotiate = sonicInterfaceResponseDTO.getAutoneg() != null ? sonicInterfaceResponseDTO.getAutoneg().equalsIgnoreCase("up") ? true : false : false;
+        this.mtu = sonicInterfaceResponseDTO.getMtu();
+        if (sonicInterfaceResponseDTO.getCounters() != null) {
+            this.inOctets = sonicInterfaceResponseDTO.getCounters().getInOctets();
+            this.inUnicastPkts = sonicInterfaceResponseDTO.getCounters().getInUnicastPkts();
+            this.inBroadcastPkts = sonicInterfaceResponseDTO.getCounters().getInBroadcastPkts();
+            this.inMulticastPkts = sonicInterfaceResponseDTO.getCounters().getInMulticastPkts();
+            this.inDiscards = sonicInterfaceResponseDTO.getCounters().getInDiscards();
+            this.inErrors = sonicInterfaceResponseDTO.getCounters().getInErrors();
+            this.inUnknownProtos = sonicInterfaceResponseDTO.getCounters().getInUnknownProtos();
+            this.outOctets = sonicInterfaceResponseDTO.getCounters().getOutOctets();
+            this.outUnicastPkts = sonicInterfaceResponseDTO.getCounters().getOutUnicastPkts();
+            this.outBroadcastPkts = sonicInterfaceResponseDTO.getCounters().getOutBroadcastPkts();
+            this.outMulticastPkts = sonicInterfaceResponseDTO.getCounters().getOutMulticastPkts();
+            this.outDiscards = sonicInterfaceResponseDTO.getCounters().getOutDiscards();
+            this.outErrors = sonicInterfaceResponseDTO.getCounters().getOutErrors();
+        }
     }
 
     public static int extractNumericValue(InterfaceResDTO deviceInterfaceResponseDTO) {
