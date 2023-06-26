@@ -556,6 +556,7 @@ public class DeviceServiceImpl implements DeviceService {
                         (oldValue, newValue) -> oldValue, LinkedHashMap::new));
     }
 
+
     @Override
     public ResponseEntity<List<SystemProcessInfoResponseDTO>> getSystemProcessInfo(DeviceIfRequestDTO deviceIfRequestDTO) {
         List<SystemProcessInfoResponseDTO> systemProcessInfoResponseDTOList = new ArrayList<>();
@@ -698,12 +699,12 @@ public class DeviceServiceImpl implements DeviceService {
                 if (systemProcessDTO.getFanList() != null)
                     fanList = systemProcessDTO.getFanList();
                 if (systemProcessDTO.getPsuList() != null)
-                    psuList = PSUResDTO.getPSUList(systemProcessDTO.getPsuList());
+                    psuList = systemProcessDTO.getPsuList();
                 if (systemProcessDTO.getPiuList() != null)
-                    piuList = PIUResDTO.getPiuList(systemProcessDTO.getPiuList());
+                    piuList = systemProcessDTO.getPiuList();
                 if (systemProcessDTO.getTransceiverList() != null)
-                    portList = TransceiverResponseDTO.getTransceiverList(systemProcessDTO.getTransceiverList());
-                sysInfo = systemProcessDTO.getSysList() != null ? systemProcessDTO.getSysList().get(0) : null;
+                    portList = systemProcessDTO.getTransceiverList();
+                sysInfo = systemProcessDTO.getSysList() != null ? new SystemInformationDTO(systemProcessDTO.getSysList()) : null;
                 systemProcessDTO.getSysList().get(0).getOnie_info().setUpTime(latestDeviceProcessRecord.getCpuInfo().getUptime());
                 systemProcessDTO.getSysList().get(0).getOnie_info().setSoftwareVersion(devicesEntity.getSoftwareVersion());
             } else if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
@@ -711,7 +712,7 @@ public class DeviceServiceImpl implements DeviceService {
                 if (platformDTO.getFanInfo() != null)
                     fanList = platformDTO.getFanInfo();
                 if (platformDTO.getPsuInfo() != null)
-                    psuList = PSUResDTO.getPSUListForSonic(platformDTO.getPsuInfo());
+                    psuList = platformDTO.getPsuInfo();
                 if (platformDTO.getThermalInfo() != null)
                     thermalList = platformDTO.getThermalInfo();
                 sysInfo = platformDTO.getSysVersionInfo() != null ? platformDTO.getSysVersionInfo() : null;
