@@ -14,33 +14,33 @@ import java.util.List;
 @NoArgsConstructor
 public class SonicPSUDTO {
 
-        private String presence;
+    private String presence;
 
-        private String status;
+    private String status;
 
-        private String name;
+    private String name;
 
-        private String capacity;
+    private String capacity;
 
-        private String model;
+    private String model;
 
-        private String mfrId;
+    private String mfrId;
 
-        private String serial;
+    private String serial;
 
-        private String type;
+    private String type;
 
-        private String numFans;
+    private String numFans;
 
-        private String isReplaceable;
+    private String isReplaceable;
 
-        private String temp;
+    private String temp;
 
-        private String tempThreshold;
+    private String tempThreshold;
 
-        private String outputVoltage;
+    private String outputVoltage;
 
-        private String outputVoltageMinThreshold;
+    private String outputVoltageMinThreshold;
 
     private String outputVoltageMaxThreshold;
 
