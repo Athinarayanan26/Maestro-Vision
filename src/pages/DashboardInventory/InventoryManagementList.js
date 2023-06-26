@@ -67,9 +67,14 @@ const InventoryManagementList = (props) => {
   const [upsDowns, setupsDowns] = useState([]);
   const dispatch = useDispatch();
   const history = useNavigate();
-  const [showUnknownTable, setShowUnknownTable] = useState(false);
   const tog_list = () => {
     setmodal_list(!modal_list);
+  };
+
+  const [showUnknownTable, setShowUnknownTable] = useState(false);
+
+  const toggleAccordion = () => {
+    setShowUnknownTable(!showUnknownTable);
   };
 
   const [modal_delete, setmodal_delete] = useState(false);
@@ -1244,31 +1249,20 @@ const InventoryManagementList = (props) => {
       )} */}
       <div className="accordion">
         <div className="accordion-item">
-          <div
-            className="accordion-header"
-            onClick={() => setShowUnknownTable(!showUnknownTable)}
-          >
-            <h5 class="accordion-header" id="panelsStayOpen-headingOne">
-
+          <div className="accordion-header" onClick={toggleAccordion}>
+            <h5 className="accordion-header" id="panelsStayOpen-headingOne">
               <button
-                className="accordion-button"
+                className={`accordion-button ${showUnknownTable ? 'collapsed' : ''}`}
                 type="button"
-
                 data-bs-toggle="collapse"
                 data-bs-target="#panelsStayOpen-collapseOne"
-                aria-expanded="true"
+                aria-expanded={showUnknownTable ? 'true' : 'false'}
                 aria-controls="panelsStayOpen-collapseOne"
-                style={{ background: "#ffffff" }}
+                style={{ background: '#ffffff' }}
                 id="unknowndevice123"
               >
                 Unknown Devices
               </button>
-              <UncontrolledTooltip
-                placement="bottom"
-                target="unknowndevice123"
-              >
-                List of Devices with Unknown OS
-              </UncontrolledTooltip>
             </h5>
           </div>
           {showUnknownTable && (
