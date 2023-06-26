@@ -707,10 +707,10 @@ public class DeviceServiceImpl implements DeviceService {
                 systemProcessDTO.getSysList().get(0).getOnie_info().setSoftwareVersion(devicesEntity.getSoftwareVersion());
             } else if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
                 PlatformDTO platformDTO = objectToDtoConverter.convertObjectToPlatformDTODTO(devicesEntity.getSystemInfo());
-                if (platformDTO.getFanInfo() != null)
-                    fanList = platformDTO.getFanInfo();
-                if (platformDTO.getPsuInfo() != null)
-                    psuList = PSUResDTO.getPSUListForSonic(platformDTO.getPsuInfo());
+                if (platformDTO.getFanList() != null)
+                    fanList = platformDTO.getFanList();
+                if (platformDTO.getPsuList() != null)
+                    psuList = PSUResDTO.getPSUListForSonic(platformDTO.getPsuList());
                 if (platformDTO.getThermalInfo() != null)
                     thermalList = platformDTO.getThermalInfo();
                 sysInfo = platformDTO.getSysVersionInfo() != null ? platformDTO.getSysVersionInfo() : null;

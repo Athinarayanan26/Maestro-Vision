@@ -41,7 +41,7 @@ public class SystemProcessInfoResponseDTO {
             } else if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
                 PlatformDTO platformDTO = objectToDtoConverter.convertObjectToPlatformDTODTO(deviceProcessEntity.getDeviceProcessInfo());
                 this.thermalSensorList = platformDTO.getThermalInfo() != null ? platformDTO.getThermalInfo() : null;
-                this.fanList = platformDTO.getFanInfo() != null ? FanResDTO.getFanListForSonic(platformDTO.getFanInfo()) : null;
+                this.fanList = platformDTO.getFanList() != null ? FanResDTO.getFanListForSonic(platformDTO.getFanList()) : null;
             }
            }
        // this.transponder = deviceProcessEntity.getTransponder();
