@@ -56,7 +56,6 @@ public class PSUResDTO {
 
     private String ledStatus;
 
-
     public static Object getPSUList(List<PsuListDTO> psuList) {
         List<PSUResDTO> psuResDTOList = new ArrayList<>();
         psuList.forEach(psu -> {
@@ -90,7 +89,7 @@ public class PSUResDTO {
             psuResDTO.setMfrId(psu.getMfrId());
             psuResDTO.setSerial(psu.getSerial());
             psuResDTO.setType(psu.getType());
-            psuResDTO.setNumFans(psuResDTO.getNumFans());
+            psuResDTO.setNumFans(psu.getNumFans());
             psuResDTO.setIsReplaceable(psu.getIsReplaceable());
             psuResDTO.setTemp(psu.getTemp());
             psuResDTO.setTempThreshold(psu.getTempThreshold());

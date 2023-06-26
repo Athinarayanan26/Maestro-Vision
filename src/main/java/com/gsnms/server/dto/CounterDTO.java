@@ -12,33 +12,32 @@ import org.json.JSONObject;
 @NoArgsConstructor
 public class CounterDTO {
 
-    private Long inOctets;
+    private String inOctets;
 
-    private Long inUnicastPkts;
+    private String inUnicastPkts;
 
-    private Long inBroadcastPkts;
+    private String inBroadcastPkts;
 
-    private Long inMulticastPkts;
+    private String inMulticastPkts;
 
-    private Long inDiscards;
+    private String inDiscards;
 
-    private Long inErrors;
+    private String inErrors;
 
-    private Long inUnknownProtos;
+    private String inUnknownProtos;
 
-    private Long outOctets;
+    private String outOctets;
 
-    private Long outUnicastPkts;
+    private String outUnicastPkts;
 
-    private Long outBroadcastPkts;
+    private String outBroadcastPkts;
 
-    private Long outMulticastPkts;
+    private String outMulticastPkts;
 
-    private Long outDiscards;
+    private String outDiscards;
 
-    private Long outErrors;
+    private String outErrors;
 
     private EthernetDTO ethernet;
-
 
 }

@@ -27,7 +27,4 @@ public class StateDTO {
 
     private CounterDTO counters;
 
-    public StateDTO(Boolean adminStatus) {
-        this.adminStatus= adminStatus ? "up" : "down";
-    }
 }
