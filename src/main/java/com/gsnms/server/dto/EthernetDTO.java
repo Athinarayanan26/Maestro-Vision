@@ -3,7 +3,6 @@ package com.gsnms.server.dto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.json.JSONObject;
 
 @Data
 @NoArgsConstructor
@@ -19,7 +18,6 @@ public class EthernetDTO {
     private String speed;
 
     private String fec;
-
 
     public EthernetDTO(DeviceIfRequestDTO deviceIfRequestDTO) {
         this.mtu = deviceIfRequestDTO.getMtu();

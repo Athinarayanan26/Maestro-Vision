@@ -152,36 +152,34 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public ResponseEntity<Object> getInterfacesByDeviceId(String deviceId) {
-        InterfacePIUResponseDTO interfacePIUResponseDTO = new InterfacePIUResponseDTO();
-        List<InterfaceDTO> deviceInterfaceResponseDTOList = new ArrayList<>();
         Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceId);
         if (devicesEntityOptional.isPresent()) {
+            List<InterfaceResDTO> deviceInterfaceResponseDTOList = new ArrayList<>();
+            InterfacePIUResponseDTO interfacePIUResponseDTO = new InterfacePIUResponseDTO();
             DevicesEntity devicesEntity = devicesEntityOptional.get();
             if (!devicesEntity.getStatus().equals("Not Reachable")) {
                 if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone")) {
                     List<HashMap> interfaceMapList = (List<HashMap>) devicesEntity.getInterfaces();
-                    List<InterfaceDTO> interfaceDTOList = new ArrayList<>();
                     ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
                     for (HashMap interfaceNode : interfaceMapList) {
                         InterfaceDTO dto = new InterfaceDTO();
                         dto.setName(interfaceNode.get("name").toString());
                         dto.setState(objectToDtoConverter.convertObjectToStateDTO(interfaceNode.get("state")));
-                        interfaceDTOList.add(dto);
+                        deviceInterfaceResponseDTOList.add(new InterfaceResDTO(dto));
                     }
-                    deviceInterfaceResponseDTOList = interfaceDTOList;
-                    interfaceDTOList.sort(Comparator.comparing(InterfaceDTO::extractNumericValue));
+                    deviceInterfaceResponseDTOList.sort(Comparator.comparing(InterfaceResDTO::extractNumericValue));
                     interfacePIUResponseDTO.setInterfaceList(deviceInterfaceResponseDTOList);
                     interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
                     return ResponseEntity.ok(interfacePIUResponseDTO);
                 } else if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
                     List<HashMap> interfaceMapList = (List<HashMap>) devicesEntity.getInterfaces();
-                    List sonicInterfaceResponseDTO = new ArrayList<>();
                     ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
                     for (HashMap interfaceNode : interfaceMapList) {
-                        sonicInterfaceResponseDTO.add(objectToDtoConverter.convertObjectToSonicInterfaceResponseDTO(interfaceNode));
+                        SonicInterfaceResponseDTO sonicInterfaceResponseDTO = objectToDtoConverter.convertObjectToSonicInterfaceResponseDTO(interfaceNode);
+                        deviceInterfaceResponseDTOList.add(new InterfaceResDTO(sonicInterfaceResponseDTO));
                     }
-                    sonicInterfaceResponseDTO.sort(Comparator.comparing(SonicInterfaceResponseDTO::extractNumericValue));
-                    interfacePIUResponseDTO.setInterfaceList(sonicInterfaceResponseDTO);
+                    deviceInterfaceResponseDTOList.sort(Comparator.comparing(InterfaceResDTO::extractNumericValue));
+                    interfacePIUResponseDTO.setInterfaceList(deviceInterfaceResponseDTOList);
                     interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
                     return ResponseEntity.ok(interfacePIUResponseDTO);
                 }
