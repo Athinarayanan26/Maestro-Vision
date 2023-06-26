@@ -24,17 +24,17 @@ public class PSUResDTO {
 
     private String serial;
 
-    private Long inputVoltage;
+    private String inputVoltage;
 
-    private Long outputVoltage;
+    private String outputVoltage;
 
-    private Long inputCurrent;
+    private String inputCurrent;
 
-    private Long outputCurrent;
+    private String outputCurrent;
 
-    private Long inputPower;
+    private String inputPower;
 
-    private Long outputPower;
+    private String outputPower;
 
     private String presence;
 
@@ -53,6 +53,8 @@ public class PSUResDTO {
     private String outputVoltageMinThreshold;
 
     private String outputVoltageMaxThreshold;
+
+    private String ledStatus;
 
 
     public static Object getPSUList(List<PsuListDTO> psuList) {
@@ -82,6 +84,24 @@ public class PSUResDTO {
             PSUResDTO psuResDTO = new PSUResDTO();
             psuResDTO.setName(psu.getName());
             psuResDTO.setPsuStatus(psu.getStatus());
+            psuResDTO.setPresence(psu.getPresence());
+            psuResDTO.setCapacity(psu.getCapacity());
+            psuResDTO.setModel(psu.getModel());
+            psuResDTO.setMfrId(psu.getMfrId());
+            psuResDTO.setSerial(psu.getSerial());
+            psuResDTO.setType(psu.getType());
+            psuResDTO.setNumFans(psuResDTO.getNumFans());
+            psuResDTO.setIsReplaceable(psu.getIsReplaceable());
+            psuResDTO.setTemp(psu.getTemp());
+            psuResDTO.setTempThreshold(psu.getTempThreshold());
+            psuResDTO.setOutputCurrent(psu.getOutputCurrent());
+            psuResDTO.setOutputVoltage(psu.getOutputVoltage());
+            psuResDTO.setOutputVoltageMinThreshold(psu.getOutputVoltageMinThreshold());
+            psuResDTO.setOutputVoltageMaxThreshold(psu.getOutputVoltageMaxThreshold());
+            psuResDTO.setInputVoltage(psu.getInputVoltage());
+            psuResDTO.setInputCurrent(psu.getInputCurrent());
+            psuResDTO.setInputPower(psu.getInputPower());
+            psuResDTO.setLedStatus(psu.getLedStatus());
             psuResDTOList.add(psuResDTO);
         });
         return psuResDTOList;
