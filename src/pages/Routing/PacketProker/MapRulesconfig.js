@@ -1,11 +1,11 @@
-import React, {Fragment,useCallback, useState, useRef, useEffect, } from 'react';
+import React, { Fragment, useCallback, useState, useRef, useEffect, } from 'react';
 import { useForm, Form } from '../../Formfields/useForm'
 import Controls from '../../Formfields/Controls'
 import MaterialUI from '../../Formfields/MaterialUI'
-import {setMapData} from '../../../store/PacketProker/action'
+import { setMapData } from '../../../store/PacketProker/action'
 //redux
 import { useSelector, useDispatch } from "react-redux";
-import { getMapConfigData,setMapConfigData, getMapData, setRuleData } from "../../../store/PacketProker/action";
+import { getMapConfigData, setMapConfigData, getMapData, setRuleData } from "../../../store/PacketProker/action";
 
 
 const MapRulesconfig = (mappedData) => {
@@ -30,9 +30,9 @@ const MapRulesconfig = (mappedData) => {
         Quarters.push(i + "/" + (i + 1));
     }
     const initialFValues = {
-        map_name:'',
-        map_id:'',
-        map_push_vlan:''
+        map_name: '',
+        map_id: '',
+        map_push_vlan: ''
     }
 
     const { values, setValues, errors, setErrors, handleInputChange, resetForm } = useForm(initialFValues, true, validate);
@@ -42,27 +42,27 @@ const MapRulesconfig = (mappedData) => {
     };
 
     useEffect(() => {
-      }, [dispatch]);
+    }, [dispatch]);
 
     const manageFilters = () => {
         const data = {
-            "from":"Ethernet67,Ethernet68",
-            "to":"Ethernet70",
-            "push-vlan":"20"
-    }    
+            "from": "Ethernet67,Ethernet68",
+            "to": "Ethernet70",
+            "push-vlan": "20"
+        }
         dispatch(getMapData())
-        dispatch(setMapData(1012,data))
+        dispatch(setMapData(1012, data))
         console.log('successs')
     }
-  return (
-    <Fragment>
-        <Form >
-            <MaterialUI.Grid container>
-                <MaterialUI.Grid item xs={12} md={5}>
-                    <MaterialUI.FormControl component="fieldset">
-                        <MaterialUI.RadioGroup row aria-label="year" name="year1" defaultValue="top" value={value} onChange={changeRadio}>
-                           
-                            {/* <Controls.Input name="map_name"
+    return (
+        <Fragment>
+            <Form >
+                <MaterialUI.Grid container>
+                    <MaterialUI.Grid item xs={12} md={5}>
+                        <MaterialUI.FormControl component="fieldset">
+                            <MaterialUI.RadioGroup row aria-label="year" name="year1" defaultValue="top" value={value} onChange={changeRadio}>
+
+                                {/* <Controls.Input name="map_name"
                                             label="Map Name"
                                             value={values.paymentReason} onChange={handleInputChange}
                                             error={errors.paymentReason} />
@@ -70,22 +70,22 @@ const MapRulesconfig = (mappedData) => {
                                             label="ID"
                                             value={values.paymentReason} onChange={handleInputChange}
                                             error={errors.paymentReason} /> */}
-                            <Controls.Input name="map_push_vlan"
-                                            label="Push Vlan"
-                                            value={values.map_push_vlan} onChange={handleInputChange}
-                                            error={errors.map_push_vlan} />
-                        </MaterialUI.RadioGroup>
-                    </MaterialUI.FormControl>
+                                <Controls.Input name="map_push_vlan"
+                                    label="Push Vlan"
+                                    value={values.map_push_vlan} onChange={handleInputChange}
+                                    error={errors.map_push_vlan} />
+                            </MaterialUI.RadioGroup>
+                        </MaterialUI.FormControl>
+                    </MaterialUI.Grid>
+                    <MaterialUI.Grid item xs={12} md={12} style={{ textAlign: 'center' }}>
+                        <MaterialUI.Box mt={1}>
+                            <Controls.Button text="Add map" size="small" color="primary" onClick={manageFilters} />
+                        </MaterialUI.Box>
+                    </MaterialUI.Grid>
                 </MaterialUI.Grid>
-                <MaterialUI.Grid item xs={12} md={12} style={{ textAlign: 'center' }}>
-                    <MaterialUI.Box mt={1}>
-                        <Controls.Button text="Add map" size="small" color="primary" onClick={manageFilters} />
-                    </MaterialUI.Box>
-                </MaterialUI.Grid>
-            </MaterialUI.Grid>
-        </Form>
-    </Fragment>
-  )
+            </Form>
+        </Fragment>
+    )
 };
 
 export default MapRulesconfig;

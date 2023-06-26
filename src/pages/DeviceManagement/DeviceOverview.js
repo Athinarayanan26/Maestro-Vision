@@ -17,9 +17,18 @@ import {
 } from "reactstrap";
 
 const DeviceOverview = (props) => {
+  const sysInfo = {};
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const deviceosVersion = useParams().osVersion;
+  const piuInfo = [{ PRESENT: [], UNPLUGGED: [] }];
+  const psuInfo = [{ RUNNING: [], UNPLUGGED: [] }];
+
+
+  const transeiverInfo = [{ PRESENT: [], UNPLUGGED: [] }];
+  const devicesystemdata = useSelector((state) => state.DevicesListData.devicesystemdata);
+  console.log("devicesystemdata", devicesystemdata)
+
 
 
 
@@ -27,27 +36,16 @@ const DeviceOverview = (props) => {
     dispatch(getDeviceSystemInfoAction(deviceIpAddress));
   }, [dispatch]);
 
-  const devicesystemdata = useSelector((state) => state.DevicesListData.devicesystemdata);
-  const sysInfo = {};
-  const transeiverInfo = [{ PRESENT: [], UNPLUGGED: [] }];
-  const piuInfo = [{ PRESENT: [], UNPLUGGED: [] }];
-  const psuInfo = [{ RUNNING: [], UNPLUGGED: [] }];
 
   if (devicesystemdata != undefined) {
 
     for (const keys in devicesystemdata) {
-      if (keys === "sysInfo") {
-        const onieInfo = devicesystemdata[keys]?.sys?.state?.["onie-info"];
-        if (onieInfo) {
-          Object.keys(onieInfo).map((key, index) => {
-            sysInfo[key.replace("-", "")] = onieInfo[key];
-          });
-        }
-      }
+    
 
       if (keys === "transceiverList") {
         Object.values(devicesystemdata[keys]).map((values, index) => {
-          const presence = values?.transceiver?.state?.presence;
+          console.log("$$$$$$$$$$$$",values?.presence);
+          const presence = values?.presence;
           const name = values?.name;
 
           if (presence === "PRESENT") {
@@ -60,33 +58,33 @@ const DeviceOverview = (props) => {
 
       if (keys === "piuList") {
         Object.values(devicesystemdata[keys]).map((values, index) => {
-          const status = values?.piu?.state?.status;
+          const status = values?.piuStatus;
           const name = values?.name;
-
-          if (status === "PRESENT") {
+          if (status === true) {
             piuInfo[0]["PRESENT"].push(name);
-          } else if (status === "UNPLUGGED") {
+          } else if (status === false) {
             piuInfo[0]["UNPLUGGED"].push(name);
           }
         });
       }
       if (keys === "psuList") {
         Object.values(devicesystemdata[keys]).map((values, index) => {
-          const status = values?.psu?.state?.status;
+          const status = values?.psuStatus;
           const name = values?.name;
-
-          if (status === "RUNNING") {
+          if (status === true) {
             psuInfo[0]["RUNNING"].push(name);
-          } else if (status === "UNPLUGGED-OR-FAILED") {
+          } else if (status === false) {
             psuInfo[0]["UNPLUGGED"].push(name);
           }
         });
       }
-
     }
 
 
   }
+
+  console.log('%c⧭', 'color: #ffa640', psuInfo);
+
 
   console.log(transeiverInfo, piuInfo, psuInfo);
 
@@ -96,28 +94,12 @@ const DeviceOverview = (props) => {
   };
 
   let SystemInfoTableRow;
-
-  switch (deviceosVersion && deviceosVersion.toLowerCase()) {
-    case "sonic":
-      SystemInfoTableRow = devicesystemdata && devicesystemdata.sysInfo
-        ? Object.entries(devicesystemdata.sysInfo).map(([key, value]) => ({
-          label: capitalizeAndSplit(key),
-          value,
-        }))
-        : [];
-      break;
-    case "goldstone":
-      SystemInfoTableRow = devicesystemdata && devicesystemdata.sysInfo && devicesystemdata.sysInfo.onie_info
-        ? Object.entries(devicesystemdata.sysInfo.onie_info).map(([key, value]) => ({
-          label: capitalizeAndSplit(key),
-          value,
-        }))
-        : [];
-      break;
-    default:
-      SystemInfoTableRow = [];
-      break;
-  }
+  SystemInfoTableRow = devicesystemdata && devicesystemdata.sysInfo
+    ? Object.entries(devicesystemdata.sysInfo).map(([key, value]) => ({
+      label: capitalizeAndSplit(key),
+      value,
+    }))
+    : [];
 
   const columnSize = 3;
   const groupedRows = Array.from({ length: Math.ceil(SystemInfoTableRow.length / columnSize) }, (_, index) =>
