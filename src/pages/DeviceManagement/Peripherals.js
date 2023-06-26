@@ -70,135 +70,113 @@ const Peripherals = (props) => {
     return words.map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
   };
 
-  let transformedPIUArray = [];
-  let PsuSet = [];
+  //let transformedPIUArray = [];
+  let PsuSet = devicesystemdata["psuList"];
+  const transformedPIUArray = [];
 
-  switch (deviceosVersion && deviceosVersion.toLowerCase()) {
-    case "sonic":
-      PsuSet = devicesystemdata["psuList"];
+  PsuSet.forEach((obj) => {
+    console.log("obj", obj);
 
-      for (let i = 0; i < PsuSet.length; i++) {
-        const obj = PsuSet[i];
-        console.log("obj", obj);
+    const transformedObj = obj
+      ? Object.entries(obj).map(([key, value]) => ({
+        label: capitalizeAndSplit(key),
+        value,
+      }))
+      : [];
 
-        const transformedObj = obj && obj
-          ? Object.entries(obj).map(([key, value]) => ({
-            label: capitalizeAndSplit(key),
-            value,
-          }))
-          : [];
+    transformedPIUArray.push(transformedObj);
+  });
 
-        transformedPIUArray.push(transformedObj);
-      }
-      break;
-
-    case "goldstone":
-      PsuSet = devicesystemdata.psuList
-      PsuSet.forEach(psu => {
-        let psuObj = {
-          "name": "",
-          "inputCurrent": "",
-          "inputPower": "",
-          "inputVoltage": "",
-          "model": "",
-          "outputCurrent": "",
-          "outputPower": "",
-          "outputVoltage": "",
-          "psuState": "",
-          "psuStatus": "",
-          "serial": ""
-        };
-        psuObj.name = psu.name;
-        psuObj.inputCurrent = psu['psu']['state']['inputCurrent'];
-        psuObj.inputPower = psu['psu']['state']['inputPower'];
-        psuObj.inputVoltage = psu['psu']['state']['inputVoltage'];
-        psuObj.model = psu['psu']['state']['model'];
-        psuObj.outputCurrent = psu['psu']['state']['outputCurrent'];
-        psuObj.outputPower = psu['psu']['state']['outputPower'];
-        psuObj.outputVoltage = psu['psu']['state']['outputVoltage'];
-        psuObj.psuState = psu['psu']['state']['psuState'];
-        psuObj.psuStatus = psu['psu']['state']['psuStatus'];
-        psuObj.psuStatus = psu['psu']['state']['psuStatus'];
-        psuObj.serial = psu['psu']['state']['serial'];
-        psuList.push(psuObj);
-      })
-      for (let i = 0; i < psuList.length; i++) {
-        const obj = psuList[i];
-        console.log("obj", obj);
-
-        const transformedObj = obj && obj
-          ? Object.entries(obj).map(([key, value]) => ({
-            label: capitalizeAndSplit(key),
-            value,
-          }))
-          : [];
-
-        transformedPIUArray.push(transformedObj);
-      }
-      break;
-
-    default:
-      // Code for the default case
-      // ...
-      break;
-  }
 
   /********FAN GRAPH  *********/
+  
 
   let transformedFanArray = [];
   const percentageArray = [];
   let FanGraph = [];
-  switch (deviceosVersion && deviceosVersion.toLowerCase()) {
-    case "sonic":
-   
-      console.log("jkdfjdfjdjfkjdf",deviceprocessdata)
-      FanGraph = devicesystemdata["fanList"];
+  FanGraph = devicesystemdata["fanList"];
+  console.log("FanGraph", FanGraph);
 
-      for (let i = 0; i < FanGraph.length; i++) {
-        const obj = FanGraph[i];
-        const transformatFanObj = obj && obj;
-        transformedFanArray.push({
-          name: transformatFanObj?.name,
-          data: transformatFanObj?.speed
+  for (let i = 0; i < FanGraph.length; i++) {
+    const obj = FanGraph[i];
+    const transformatFanObj = obj && obj;
+    transformedFanArray.push({
+      name: transformatFanObj?.name,
+      data: transformatFanObj?.speed
 
-        });
-        const timestamps = deviceprocessdata.map((time) => time?.timestamp);
-        const convertedTimestamps = timestamps.map((timestamp) =>
-          moment(timestamp).format('HH:mm:ss')
-        );
-        infoLiveLabels.push(...convertedTimestamps);
-      }
-      break;
-
-    case "goldstone":
-      FanGraph = deviceprocessdata.map((data) => data.fanList[0]);
-      for (let i = 0; i < FanGraph.length; i++) {
-        const obj = FanGraph[i];
-        const transformatFanObj = obj && obj;
-        const percentage = transformatFanObj?.fan?.state?.percentage;
-        percentageArray.push(percentage !== undefined ? percentage.toString() : "");
-        transformedFanArray.push({
-          name: transformatFanObj?.description,
-          data: percentageArray,
-        });
-        const moment = require('moment');
-        const timestamps = deviceprocessdata.map((time) => time?.timestamp);
-        const convertedTimestamps = timestamps.map((timestamp) =>
-          moment(timestamp).format('HH:mm:ss')
-        );
-        infoLiveLabels.push(...convertedTimestamps);
-
-
-      }
-
-      break;
-
-    default:
-      // Code for the default case
-      // ...
-      break;
+    });
+    const timestamps = deviceprocessdata.map((time) => time?.timestamp);
+    const convertedTimestamps = timestamps.map((timestamp) =>
+      moment(timestamp).format('HH:mm:ss')
+    );
+    infoLiveLabels.push(...convertedTimestamps);
   }
+  // switch (deviceosVersion && deviceosVersion.toLowerCase()) {
+  //   case "sonic":
 
+  //     FanGraph = devicesystemdata["fanList"];
+
+  //     for (let i = 0; i < FanGraph.length; i++) {
+  //       const obj = FanGraph[i];
+  //       const transformatFanObj = obj && obj;
+  //       transformedFanArray.push({
+  //         name: transformatFanObj?.name,
+  //         data: transformatFanObj?.speed
+
+  //       });
+  //       const timestamps = deviceprocessdata.map((time) => time?.timestamp);
+  //       const convertedTimestamps = timestamps.map((timestamp) =>
+  //         moment(timestamp).format('HH:mm:ss')
+  //       );
+  //       infoLiveLabels.push(...convertedTimestamps);
+  //     }
+  //     break;
+
+  //   case "goldstone":
+  //     FanGraph = deviceprocessdata.map((data) => data.fanList[0]);
+  
+  //     for (let i = 0; i < FanGraph.length; i++) {
+  //       const obj = FanGraph[i];
+  //       const transformatFanObj = obj && obj;
+  //       const percentage = transformatFanObj?.fan?.state?.percentage;
+  //       percentageArray.push(percentage !== undefined ? percentage.toString() : "");
+  //       transformedFanArray.push({
+  //         name: transformatFanObj?.description,
+  //         data: percentageArray,
+  //       });
+  //       const moment = require('moment');
+  //       const timestamps = deviceprocessdata.map((time) => time?.timestamp);
+  //       const convertedTimestamps = timestamps.map((timestamp) =>
+  //         moment(timestamp).format('HH:mm:ss')
+  //       );
+  //       infoLiveLabels.push(...convertedTimestamps);
+
+
+  //     }
+
+  //     break;
+
+  //   default:
+  //     // Code for the default case
+  //     // ...
+  //     break;
+  // }
+  FanGraph = devicesystemdata["fanList"];
+
+  for (let i = 0; i < FanGraph.length; i++) {
+    const obj = FanGraph[i];
+    const transformatFanObj = obj && obj;
+    transformedFanArray.push({
+      name: transformatFanObj?.name,
+      data: transformatFanObj?.speed
+
+    });
+    const timestamps = deviceprocessdata.map((time) => time?.timestamp);
+    const convertedTimestamps = timestamps.map((timestamp) =>
+      moment(timestamp).format('HH:mm:ss')
+    );
+    infoLiveLabels.push(...convertedTimestamps);
+  }
 
   const fanLiveStream = FilterJSON(transformedFanArray);
 
@@ -614,12 +592,12 @@ const Peripherals = (props) => {
           <Col lg={4}>
             <Card>
               <CardHeader>
-                {/* <h4 className="card-title mb-0">
+                <h4 className="card-title mb-0">
                   CPU Usage <i class="ri-information-line" id="cpuUsage23"></i>
                   <UncontrolledTooltip placement="bottom" target="cpuUsage23">
                     CPU Usage Information
                   </UncontrolledTooltip>
-                </h4> */}
+                </h4>
               </CardHeader>
               <CardBody>
                 {/* <MarketplaceChart

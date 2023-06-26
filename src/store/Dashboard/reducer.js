@@ -8,7 +8,6 @@ const INIT_STATE = {
 };
 
 const Dashboard_reducer = (state = INIT_STATE, action) => {
-  console.log('inside');
   switch (action.type) {
     case GET_DASHBOARD_DATA_SUCCESS:
       return {
