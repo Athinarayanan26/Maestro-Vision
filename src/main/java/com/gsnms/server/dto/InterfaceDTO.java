@@ -13,10 +13,4 @@ public class InterfaceDTO {
 
     private StateDTO state;
 
-    public static int extractNumericValue(InterfaceDTO deviceInterfaceResponseDTO) {
-        String numericPart = deviceInterfaceResponseDTO.getName().replaceAll("_", "").replaceAll("[^0-9]", "");
-        return Integer.parseInt(numericPart);
-    }
-
-
 }
