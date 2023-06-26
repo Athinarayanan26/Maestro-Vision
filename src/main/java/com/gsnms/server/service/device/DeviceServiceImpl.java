@@ -704,7 +704,7 @@ public class DeviceServiceImpl implements DeviceService {
                     piuList = systemProcessDTO.getPiuList();
                 if (systemProcessDTO.getTransceiverList() != null)
                     portList = systemProcessDTO.getTransceiverList();
-                sysInfo = systemProcessDTO.getSysList() != null ? systemProcessDTO.getSysList().get(0) : null;
+                sysInfo = new SystemInformationDTO(systemProcessDTO.getSysList());
                 systemProcessDTO.getSysList().get(0).getOnie_info().setUpTime(latestDeviceProcessRecord.getCpuInfo().getUptime());
                 systemProcessDTO.getSysList().get(0).getOnie_info().setSoftwareVersion(devicesEntity.getSoftwareVersion());
             } else if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
