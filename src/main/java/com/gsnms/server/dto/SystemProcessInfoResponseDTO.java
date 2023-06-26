@@ -7,7 +7,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.Instant;
 
 @Data
 @AllArgsConstructor
@@ -38,13 +37,14 @@ public class SystemProcessInfoResponseDTO {
             if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone")) {
                 SystemProcessDTO systemProcessDTO = objectToDtoConverter.convertObjectToSystemProcessDTO(deviceProcessEntity.getDeviceProcessInfo());
                 this.thermalSensorList = systemProcessDTO.getThermalList() != null ? systemProcessDTO.getThermalList() : null;
-                this.fanList = systemProcessDTO.getFanList() != null ? systemProcessDTO.getFanList() : null;
+                this.fanList = systemProcessDTO.getFanList() != null ? FanResDTO.getFanList(systemProcessDTO.getFanList()) : null;
             } else if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
                 PlatformDTO platformDTO = objectToDtoConverter.convertObjectToPlatformDTODTO(deviceProcessEntity.getDeviceProcessInfo());
                 this.thermalSensorList = platformDTO.getThermalInfo() != null ? platformDTO.getThermalInfo() : null;
-                this.fanList = platformDTO.getFanInfo() != null ? platformDTO.getFanInfo() : null;
+                this.fanList = platformDTO.getFanInfo() != null ? FanResDTO.getFanListForSonic(platformDTO.getFanInfo()) : null;
             }
            }
        // this.transponder = deviceProcessEntity.getTransponder();
     }
+
 }

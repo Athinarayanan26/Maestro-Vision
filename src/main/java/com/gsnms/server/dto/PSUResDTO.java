@@ -18,7 +18,7 @@ public class PSUResDTO {
 
     private String psuState;
 
-    private String psuStatus;
+    private Boolean psuStatus;
 
     private String model;
 
@@ -64,7 +64,7 @@ public class PSUResDTO {
             psuResDTO.setName(psu.getName());
             psuResDTO.setType(psu.getType());
             psuResDTO.setPsuState(psu.getPsu().getState().getPsuState());
-            psuResDTO.setPsuStatus(psu.getPsu().getState().getPsuStatus().equalsIgnoreCase("RUNNING") ? "true" : "false");
+            psuResDTO.setPsuStatus(psu.getPsu().getState().getPsuStatus().equalsIgnoreCase("RUNNING") ? true : false);
             psuResDTO.setModel(psu.getPsu().getState().getModel());
             psuResDTO.setSerial(psu.getPsu().getState().getSerial());
             psuResDTO.setInputVoltage(psu.getPsu().getState().getInputVoltage());
@@ -83,7 +83,7 @@ public class PSUResDTO {
         psuInfo.forEach(psu -> {
             PSUResDTO psuResDTO = new PSUResDTO();
             psuResDTO.setName(psu.getName());
-            psuResDTO.setPsuStatus(psu.getStatus());
+            psuResDTO.setPsuStatus(psu.getStatus().equalsIgnoreCase("true") ? true : false);
             psuResDTO.setPresence(psu.getPresence());
             psuResDTO.setCapacity(psu.getCapacity());
             psuResDTO.setModel(psu.getModel());
