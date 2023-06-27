@@ -27,7 +27,6 @@ const DeviceOverview = (props) => {
 
   const transeiverInfo = [{ PRESENT: [], UNPLUGGED: [] }];
   const devicesystemdata = useSelector((state) => state.DevicesListData.devicesystemdata);
-  console.log("devicesystemdata", devicesystemdata)
 
 
 
@@ -40,14 +39,12 @@ const DeviceOverview = (props) => {
   if (devicesystemdata != undefined) {
 
     for (const keys in devicesystemdata) {
-    
+
 
       if (keys === "transceiverList") {
         Object.values(devicesystemdata[keys]).map((values, index) => {
-          console.log("$$$$$$$$$$$$",values?.presence);
           const presence = values?.presence;
           const name = values?.name;
-
           if (presence === "PRESENT") {
             transeiverInfo[0]["PRESENT"].push(name);
           } else if (presence === "UNPLUGGED") {
@@ -83,10 +80,6 @@ const DeviceOverview = (props) => {
 
   }
 
-  console.log('%c⧭', 'color: #ffa640', psuInfo);
-
-
-  console.log(transeiverInfo, piuInfo, psuInfo);
 
   const capitalizeAndSplit = (str) => {
     const words = str.split(/(?=[A-Z])/);

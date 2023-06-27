@@ -81,8 +81,12 @@ function OpticalMonitoring() {
       data: transponder.currentSnr || "",
     });
   });
+console.log("groupedData",groupedData)
+
+  
 
   const transponderSnrLiveStream = FilterJSON(groupedData);
+  console.log("transponderSnrLiveStream",transponderSnrLiveStream)
 
   let power = [];
   let Temperature = [];

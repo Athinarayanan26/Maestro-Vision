@@ -2,7 +2,7 @@ import React from "react";
 
 const FilterJSON = (inputval) => {
   var output = [];
-  if (inputval != undefined) {
+  if (inputval != undefined && Array.isArray(inputval)) {
     inputval.forEach(function (item) {
       var existing = output.filter(function (v, i) {
         return v.name == item.name;
