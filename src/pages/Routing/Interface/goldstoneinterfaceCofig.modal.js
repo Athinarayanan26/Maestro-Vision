@@ -25,11 +25,13 @@ import {
 } from "../../../store/Interfaces/action";
 
 function GoldstoneinterfaceCofig(props) {
+
     const dispatch = useDispatch();
     const interfaceConfigDataSet = useSelector(
-        (state) => state.Interface_reducer?.interfaceConfigData
+        (state) => state.Interface_reducer?.interfaceData
     );
 
+    console.log("interfaceConfigDataSet",interfaceConfigDataSet)
     const interfaceUpdateError = useSelector(
         (state) => state?.Interface_reducer?.error
     );
@@ -47,6 +49,7 @@ function GoldstoneinterfaceCofig(props) {
         isInterface: true,
         autoNegotiate: false,
     });
+
 
     const [piurequestBody, setPiuRequestBody] = useState({
         deviceId: "",
@@ -78,19 +81,20 @@ function GoldstoneinterfaceCofig(props) {
     });
 
     useEffect(() => {
-        if (interfaceConfigDataSet) {
+        if (props?.goldstonemodalProps) {
             setInterfaceRequestBody((prevState) => ({
                 ...prevState,
                 deviceId: props?.deviceID || "",
                 name: props?.goldstonemodalProps?.name || "",
-                adminStatus: interfaceConfigDataSet?.adminStatus || false,
-                mtu: interfaceConfigDataSet?.mtu || "",
-                fec: interfaceConfigDataSet?.fec || "",
-                interfaceType: interfaceConfigDataSet?.interfaceType || "",
-                speed: interfaceConfigDataSet?.speed || "",
-                alias: interfaceConfigDataSet?.alias || "",
-                autoNegotiate: interfaceConfigDataSet?.autoNegotiate || false,
+                adminStatus: props?.goldstonemodalProps?.adminStatus || false,
+                mtu: props?.goldstonemodalProps?.mtu || "",
+                fec: props?.goldstonemodalProps?.fec || "",
+                interfaceType: props?.goldstonemodalProps?.interfaceType || "",
+                speed: props?.goldstonemodalProps?.speed || "",
+                alias: props?.goldstonemodalProps?.alias || "",
+                autoNegotiate: props?.goldstonemodalProps?.autoNegotiate || false,
             }));
+
 
             setPiuRequestBody((prevState) => ({
                 ...prevState,
@@ -133,7 +137,7 @@ function GoldstoneinterfaceCofig(props) {
                 ],
             }));
         }
-    }, [interfaceConfigDataSet, props.goldstonemodalProps]);
+    }, [ props.goldstonemodalProps]);
 
     const handleSubmit = (event) => {
         if (props?.goldstonemodalProps?.name.startsWith("piu")) {
