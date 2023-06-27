@@ -42,6 +42,7 @@ export default function FilterPopup({
   const [mapGeneral, setMapGeneral] = useState({
     mapId: mapGeneralData?.mapId,
     pushvlan: "",
+    description: ""
   });
   const [isReadOnly, setIsReadOnly] = useState(false);
 
@@ -329,6 +330,7 @@ export default function FilterPopup({
                 <Form.Control
                   type="textarea"
                   placeholder="description"
+                  defaultValue={mapGeneralData?.description}
                   onChange={(event) =>
                     onMapGeneralInput(event.target.value, "description")
                   }
@@ -364,6 +366,7 @@ export default function FilterPopup({
                 <Form.Control
                   type="number"
                   placeholder="push-vlan"
+                  defaultValue={mapGeneralData?.pushVlan}
                   onChange={(event) =>
                     onMapGeneralInput(event.target.value, "pushvlan")
                   }
@@ -374,13 +377,25 @@ export default function FilterPopup({
           <Row>
             <Col>
               <div className="d-grid gap-2">
-                <Button
-                  variant="primary"
-                  type="submit"
-                  onClick={() => configuringMap(mapGeneral)}
-                >
-                  Create
-                </Button>
+                <p>{mapGeneralData?.isUpdate}</p>
+                {mapGeneralData?.description != "" ||
+                mapGeneralData?.pushVlan != "" ? (
+                  <Button
+                    variant="primary"
+                    type="submit"
+                    onClick={() => configuringMap(mapGeneral, "update")}
+                  >
+                    Update
+                  </Button>
+                ) : (
+                  <Button
+                    variant="primary"
+                    type="submit"
+                    onClick={() => configuringMap(mapGeneral, "create")}
+                  >
+                    Create
+                  </Button>
+                )}
               </div>
             </Col>
             {/* <Col>
