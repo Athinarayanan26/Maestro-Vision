@@ -54,7 +54,7 @@ export function Modals({
   return (
     <>
       {showModal ? (
-        <Modal fullscreen="true" size="xl" show={showModal} onHide={closeModal} className="pocketproker-modal">
+        <Modal fullscreen="true" size="xl" show={showModal} onHide={closeModal} className="packetproker-modal">
           <Modal.Header closeButton>
             <Modal.Title>Dynamic Filter</Modal.Title>
           </Modal.Header>

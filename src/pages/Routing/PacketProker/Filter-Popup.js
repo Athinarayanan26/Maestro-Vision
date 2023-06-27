@@ -34,6 +34,7 @@ export default function FilterPopup({
 }) {
   // const useEffect
   const dispatch = useDispatch();
+  const formRef = useRef(null);
 
   const [key, setKey] = useState(sectionName);
   const [isEdit, setIsEdit] = useState(false);
@@ -322,6 +323,41 @@ export default function FilterPopup({
             <Col md>
               <FloatingLabel
                 controlId="floatingInput"
+                label="Description"
+                className="mb-3"
+              >
+                <Form.Control
+                  type="textarea"
+                  placeholder="description"
+                  onChange={(event) =>
+                    onMapGeneralInput(event.target.value, "description")
+                  }
+                />
+              </FloatingLabel>
+            </Col>
+            <Col md>
+              <FloatingLabel label="Network Ports">
+                <Form.Control
+                  type="text"
+                  placeholder="mapid"
+                  value={mapGeneralData?.networkPorts}
+                  readOnly
+                />
+              </FloatingLabel>
+            </Col>
+            <Col md>
+              <FloatingLabel label="ToolPorts">
+                <Form.Control
+                  type="text"
+                  placeholder="mapid"
+                  value={mapGeneralData?.toolPorts}
+                  readOnly
+                />
+              </FloatingLabel>
+            </Col>
+            <Col md>
+              <FloatingLabel
+                controlId="floatingInput"
                 label="Push Vlan"
                 className="mb-3"
               >
@@ -379,7 +415,7 @@ export default function FilterPopup({
             {isEdit == false ? (
               <>
                 <Col lg="4">
-                  <Form name="ruleForm">
+                  <Form name="ruleForm" ref={formRef}>
                     <Form.Group>
                       <Col>
                         <FloatingLabel
@@ -775,7 +811,11 @@ export default function FilterPopup({
                           <div className="d-grid gap-2">
                             <Button
                               variant="primary"
-                              onClick={() => configuringRule(mapRuleData)}
+                              onClick={() => {
+                                configuringRule(mapRuleData);
+                                setMapRuleData({});
+                                formRef.current.reset();
+                              }}
                             >
                               Add Rule
                             </Button>
@@ -1193,33 +1233,33 @@ export default function FilterPopup({
               <br />
               {/* <GridTable mapid={mapidconfig} tabledata = {configFilter}/>  */}
               {/* {configFilter.length > 0 ? ( */}
-                <>
-                  <Grid
-                    data={configFilter}
-                    columns={[
-                      {
-                        name: "Rule Id",
-                        width: "10px",
-                        formatter: (cell) =>
-                          _(<span className="fw-semibold">{cell}</span>),
-                      },
-                      {
-                        name: "Stats",
-                        width: "10px",
-                        formatter: (cell) => _(<a href="/#"> {cell} </a>),
-                      },
-                      {
-                        name: "Filters",
-                        width: "120px",
-                        formatter: (cell) =>
-                          _(
-                            <>
-                              <div className="d-flex flex-row align-items-center justify-content-between overflow-auto">
-                                <div>
-                                  {Object.keys(JSON.parse(cell)).map(
-                                    (d, index) => (
-                                      <>
-                                        {/* {(index >= 4 || index >= 8 || index >= 12) ? (
+              <>
+                <Grid
+                  data={configFilter}
+                  columns={[
+                    {
+                      name: "Rule Id",
+                      width: "10px",
+                      formatter: (cell) =>
+                        _(<span className="fw-semibold">{cell}</span>),
+                    },
+                    {
+                      name: "Stats",
+                      width: "10px",
+                      formatter: (cell) => _(<a href="/#"> {cell} </a>),
+                    },
+                    {
+                      name: "Filters",
+                      width: "120px",
+                      formatter: (cell) =>
+                        _(
+                          <>
+                            <div className="d-flex flex-row align-items-center justify-content-between overflow-auto">
+                              <div>
+                                {Object.keys(JSON.parse(cell)).map(
+                                  (d, index) => (
+                                    <>
+                                      {/* {(index >= 4 || index >= 8 || index >= 12) ? (
                                           <>
                                             <span className="fw-bold" key={d}>
                                               {d.toUpperCase()}
@@ -1231,73 +1271,71 @@ export default function FilterPopup({
                                             {", "} <br />
                                           </>
                                         ) : ( */}
-                                          <>
-                                            <span className="fw-bold" key={d}>
-                                              {d.toUpperCase()}
-                                            </span>
-                                            {" : "}
-                                            <span>
-                                              {JSON.parse(cell)[d]}
-                                            </span>{" "}
-                                            {", "}
-                                          </>
-                                        {/* )} */}
+                                      <>
+                                        <span className="fw-bold" key={d}>
+                                          {d.toUpperCase()}
+                                        </span>
+                                        {" : "}
+                                        <span>{JSON.parse(cell)[d]}</span>{" "}
+                                        {", "}
                                       </>
-                                    )
-                                  )}
-                                </div>
-                                {/* <div>
+                                      {/* )} */}
+                                    </>
+                                  )
+                                )}
+                              </div>
+                              {/* <div>
                                   {Object.values(JSON.parse(cell)).map((d) => (
                                     <span key={d}>{d}</span>
                                   ))}
                                 </div> */}
-                              </div>
-                            </>
-                          ),
-                      },
-                      {
-                        name: "Actions",
-                        width: "30px",
-                        formatter: (cell, row) =>
-                          _(
-                            <td className="d-flex justify-content-around align-items-center">
-                                <div className="edit">
-                                  <button
-                                    className="btn btn-sm btn-success edit-item-btn"
-                                    onClick={() => {
-                                      console.log(row._cells[0].data);
-                                      onEditRules(row._cells[0].data);
-                                    }}
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#showModal"
-                                  >
-                                    Edit
-                                  </button>
-                                </div>
-                                <div className="remove">
-                                  <button
-                                    className="btn btn-sm btn-danger remove-item-btn"
-                                    onClick={() =>
-                                      deleteRule(
-                                        mapRuleData.mapId,
-                                        row._cells[0].data
-                                      )
-                                    }
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#deleteRecordModal"
-                                  >
-                                    Del
-                                  </button>
-                                </div>
-                            </td>
-                          ),
-                      },
-                    ]}
-                    search={true}
-                    sort={true}
-                    pagination={{ enabled: false, limit: 20 }}
-                  />
-                </>
+                            </div>
+                          </>
+                        ),
+                    },
+                    {
+                      name: "Actions",
+                      width: "30px",
+                      formatter: (cell, row) =>
+                        _(
+                          <td className="d-flex justify-content-around align-items-center">
+                            <div className="edit">
+                              <button
+                                className="btn btn-sm btn-success edit-item-btn"
+                                onClick={() => {
+                                  console.log(row._cells[0].data);
+                                  onEditRules(row._cells[0].data);
+                                }}
+                                data-bs-toggle="modal"
+                                data-bs-target="#showModal"
+                              >
+                                Edit
+                              </button>
+                            </div>
+                            <div className="remove">
+                              <button
+                                className="btn btn-sm btn-danger remove-item-btn"
+                                onClick={() =>
+                                  deleteRule(
+                                    mapRuleData.mapId,
+                                    row._cells[0].data
+                                  )
+                                }
+                                data-bs-toggle="modal"
+                                data-bs-target="#deleteRecordModal"
+                              >
+                                Del
+                              </button>
+                            </div>
+                          </td>
+                        ),
+                    },
+                  ]}
+                  search={true}
+                  sort={true}
+                  pagination={{ enabled: false, limit: 20 }}
+                />
+              </>
               {/* ) : (
                 <></>
               )} */}
