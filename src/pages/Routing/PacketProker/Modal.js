@@ -54,7 +54,7 @@ export function Modals({
   return (
     <>
       {showModal ? (
-        <Modal size="xl" show={showModal} onHide={closeModal}>
+        <Modal fullscreen="true" size="xl" show={showModal} onHide={closeModal}>
           <Modal.Header closeButton>
             <Modal.Title>Dynamic Filter</Modal.Title>
           </Modal.Header>
@@ -67,10 +67,10 @@ export function Modals({
                 switch (k) {
                   case "filterCriteria":
                     setKey(k);
-                    dispatch(getRuleData(mapRuleData.mapId));
-                    setInterval(() => {
-                      dispatch(getRuleData(mapRuleData.mapId));
-                    }, 30000);
+                    dispatch(getRuleData(mapGeneralData.mapId));
+                    // setInterval(() => {
+                    //   dispatch(getRuleData(mapRuleData.mapId));
+                    // }, 30000);
                     break;
 
                   case "general":

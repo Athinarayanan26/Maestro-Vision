@@ -341,6 +341,7 @@ const DeviceManagentSetupFlow = (props) => {
   const [showDeviceSelection, setShowDeviceSelection] = useState(true);
   const [filterDevice, setFilterDevice] = useState("sonic");
   const [deviceInfo, setDeviceInfo] = useState({});
+  const [mapId, setMapId] = useState(0);
 
   const [removingNode, setRemovingNode] = useState({});
   const [plottingNode, setPlottingNode] = useState([]);
@@ -361,6 +362,7 @@ const DeviceManagentSetupFlow = (props) => {
       console.log("push-vlan", node.data.pushVlan, node);
       setMapGeneralData({ mapId: node.id.split("f")[1] });
       setMapRuleData({ mapId: node.id.split("f")[1] });
+      setMapId(node.id.split("f")[1])
       setShowModal(true);
       dispatch(getMapData(node.id));
     }
@@ -802,7 +804,8 @@ const DeviceManagentSetupFlow = (props) => {
   const configuringRule = (e) => {
     const mapRuleVal = { ...e };
     const ruleObj = e;
-    const mapId = mapRuleVal.mapId;
+    // const mapId = mapId;
+    // const mapId = mapRuleVal.mapId;
     const ruleId = mapRuleVal.ruleId;
     Object.keys(ruleObj).forEach((key) => {
       if (
@@ -816,7 +819,7 @@ const DeviceManagentSetupFlow = (props) => {
     console.log(parseInt(mapId), ruleId, ruleObj);
     console.log(window.document.title);
 
-    setRuleData(e.mapId, e.ruleId);
+    setRuleData(mapId, e.ruleId);
     dispatch(setRuleData(parseInt(mapId), ruleId, ruleObj));
     setTimeout(() => {
       dispatch(getRuleData(mapId));

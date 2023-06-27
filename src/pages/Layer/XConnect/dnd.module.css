@@ -135,3 +135,44 @@
     margin-left: 10vw;
     text-align: center;
 }
+
+.scrollbar-css {
+  width: 5px;
+  overflow: scroll;
+
+}
+
+.scrollbar-css::-webkit-scrollbar {
+
+  width: 5px;
+
+}
+
+
+
+
+.scrollbar-css::-webkit-scrollbar-track {
+
+  background: #f1f1f1;
+
+}
+
+
+
+
+.scrollbar-css::-webkit-scrollbar-thumb {
+
+  background: #888;
+
+  border-radius: 4px;
+
+}
+
+
+
+
+.scrollbar-css::-webkit-scrollbar-thumb:hover {
+
+  background: #555;
+
+}

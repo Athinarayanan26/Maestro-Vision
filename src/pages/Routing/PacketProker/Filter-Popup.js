@@ -17,7 +17,7 @@ import { MdModeEditOutline, MdDelete } from "react-icons/md";
 import {
   getRuleData,
   getOneRuleData,
-  setRuleData
+  setRuleData,
 } from "../../../store/PacketProker/action";
 
 export default function FilterPopup({
@@ -64,22 +64,31 @@ export default function FilterPopup({
 
   if (rulesList != undefined) {
     Object.keys(rulesList).map((key) => {
-      console.log(rulesList[key]);
       mapidconfig = rulesList[key];
       var insertArr = [];
+      var insertArr1 = [];
       Object.keys(rulesList[key]).map((keys) => {
         if (keys == "rule_id") {
-          console.log(keys);
-          console.log(rulesList[keys]);
-          console.log(rulesList[key][keys]);
-          insertArr.push(rulesList[key][keys]);
-        } else if (keys == "action") {
           insertArr.push(rulesList[key][keys]);
         } else if (keys == "counters") {
           insertArr.push(rulesList[key][keys]);
+        } else if (
+          keys != "map_name" &&
+          keys != "rule_id" &&
+          keys != "stats" &&
+          keys != "counters"
+        ) {
+          let result1 = [];
+          result1 = [rulesList[key]].map(
+            ({ map_name, rule_id, stats, counters, ...rest }) => ({ ...rest })
+          );
+          insertArr1.push(JSON.stringify(result1));
         }
       });
-      configFilter.push(insertArr);
+      configFilter.push([
+        ...insertArr,
+        JSON.stringify(JSON.parse(insertArr1[0])[0]),
+      ]);
       insertArr = [];
     });
   }
@@ -115,7 +124,7 @@ export default function FilterPopup({
     (state) => state?.PacketProker_reducer?.getOneRule_red
   );
 
-  console.log("%c⧭", "color: #00e600", BrokerUpdateRuleDataSet);
+  // console.log("%c⧭", "color: #00e600", BrokerUpdateRuleDataSet);
 
   const [brokerRequestBody, setBrokerRequestBody] = useState({
     counters: "",
@@ -137,7 +146,7 @@ export default function FilterPopup({
     dst_l4port: "",
     protocol: "",
   });
-  console.log("brokerRequestBodyPPPPPPPPPP", brokerRequestBody);
+  // console.log("brokerRequestBodyPPPPPPPPPP", brokerRequestBody);
 
   useEffect(() => {
     if (BrokerUpdateRuleDataSet && BrokerUpdateRuleDataSet?.rules?.length > 0) {
@@ -243,7 +252,7 @@ export default function FilterPopup({
   };
 
   const onEditRules = (id, editid) => {
-    console.log("Edit", id, mapRuleData.mapId);
+    // console.log("Edit", id, mapRuleData.mapId);
     //console.log(editid);
     dispatch(getOneRuleData(mapRuleData.mapId, id));
 
@@ -369,7 +378,7 @@ export default function FilterPopup({
           <Row>
             {isEdit == false ? (
               <>
-                <Col>
+                <Col lg="4">
                   <Form name="ruleForm">
                     <Form.Group>
                       <Col>
@@ -384,7 +393,7 @@ export default function FilterPopup({
                             value={mapRuleData?.mapId}
                             name="mapid"
                             placeholder="name"
-                            size="sm"
+                            lg="sm"
                           />
                         </FloatingLabel>
                       </Col>
@@ -1180,40 +1189,85 @@ export default function FilterPopup({
               </>
             )}
 
-            <Col>
+            <Col size="8">
               <br />
               {/* <GridTable mapid={mapidconfig} tabledata = {configFilter}/>  */}
-              {configFilter.length > 0 ? (
+              {/* {configFilter.length > 0 ? ( */}
                 <>
                   <Grid
                     data={configFilter}
                     columns={[
                       {
                         name: "Rule Id",
-                        width: "40px",
+                        width: "10px",
                         formatter: (cell) =>
                           _(<span className="fw-semibold">{cell}</span>),
                       },
-                      "Filters",
                       {
                         name: "Stats",
-                        width: "40px",
+                        width: "10px",
                         formatter: (cell) => _(<a href="/#"> {cell} </a>),
                       },
                       {
+                        name: "Filters",
+                        width: "120px",
+                        formatter: (cell) =>
+                          _(
+                            <>
+                              <div className="d-flex flex-row align-items-center justify-content-between overflow-auto">
+                                <div>
+                                  {Object.keys(JSON.parse(cell)).map(
+                                    (d, index) => (
+                                      <>
+                                        {/* {(index >= 4 || index >= 8 || index >= 12) ? (
+                                          <>
+                                            <span className="fw-bold" key={d}>
+                                              {d.toUpperCase()}
+                                            </span>
+                                            {" : "}
+                                            <span>
+                                              {JSON.parse(cell)[d]}
+                                            </span>{" "}
+                                            {", "} <br />
+                                          </>
+                                        ) : ( */}
+                                          <>
+                                            <span className="fw-bold" key={d}>
+                                              {d.toUpperCase()}
+                                            </span>
+                                            {" : "}
+                                            <span>
+                                              {JSON.parse(cell)[d]}
+                                            </span>{" "}
+                                            {", "}
+                                          </>
+                                        {/* )} */}
+                                      </>
+                                    )
+                                  )}
+                                </div>
+                                {/* <div>
+                                  {Object.values(JSON.parse(cell)).map((d) => (
+                                    <span key={d}>{d}</span>
+                                  ))}
+                                </div> */}
+                              </div>
+                            </>
+                          ),
+                      },
+                      {
                         name: "Actions",
-                        width: "60px",
+                        width: "30px",
                         formatter: (cell, row) =>
                           _(
-                            <td>
-                              <div className="d-flex gap-2">
+                            <td className="d-flex justify-content-around align-items-center">
                                 <div className="edit">
                                   <button
                                     className="btn btn-sm btn-success edit-item-btn"
-                                    onClick={() =>
-                                      {console.log(row._cells[0].data)
-                                      onEditRules(row._cells[0].data)}
-                                    }
+                                    onClick={() => {
+                                      console.log(row._cells[0].data);
+                                      onEditRules(row._cells[0].data);
+                                    }}
                                     data-bs-toggle="modal"
                                     data-bs-target="#showModal"
                                   >
@@ -1235,7 +1289,6 @@ export default function FilterPopup({
                                     Del
                                   </button>
                                 </div>
-                              </div>
                             </td>
                           ),
                       },
@@ -1245,9 +1298,9 @@ export default function FilterPopup({
                     pagination={{ enabled: false, limit: 20 }}
                   />
                 </>
-              ) : (
+              {/* ) : (
                 <></>
-              )}
+              )} */}
 
               {/* <Table striped bordered hover>
                 <thead>
