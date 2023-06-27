@@ -1,6 +1,7 @@
 package com.gsnms.server.controller;
 
 import com.gsnms.server.dto.BaseResponseDTO;
+import com.gsnms.server.dto.ConfigureMapRequestDTO;
 import com.gsnms.server.dto.OperationRequestDTO;
 import com.gsnms.server.service.PacketBroker.PacketBrokerService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,5 +24,10 @@ public class PacketBrokerController {
     @PostMapping("/coordinates/deviceId")
     public ResponseEntity<Object> getCoordinates(@RequestBody OperationRequestDTO operationRequestDTO) {
         return packetBrokerService.getCoordinates(operationRequestDTO.getDeviceId());
+    }
+
+    @PostMapping("/map")
+    public ResponseEntity<BaseResponseDTO> configureMap(@RequestBody ConfigureMapRequestDTO configureMapRequestDTO) {
+        return packetBrokerService.configureMap(configureMapRequestDTO);
     }
 }

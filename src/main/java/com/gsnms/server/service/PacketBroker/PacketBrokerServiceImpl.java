@@ -1,15 +1,23 @@
 package com.gsnms.server.service.PacketBroker;
 
 import com.gsnms.server.dto.BaseResponseDTO;
+import com.gsnms.server.dto.ConfigureMapRequestDTO;
 import com.gsnms.server.dto.OperationRequestDTO;
 import com.gsnms.server.dto.XconnectCoordinatesResponseDTO;
 import com.gsnms.server.entity.PacketBrokerCoordinatesEntity;
+import com.gsnms.server.entity.PacketBrokerMapEntity;
 import com.gsnms.server.entity.XConnectCoordinatesEntity;
+import com.gsnms.server.repository.PacketBrokerMapEntityRepository;
 import com.gsnms.server.repository.PacketBrokerRepository;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -17,6 +25,12 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
 
     @Autowired
     private PacketBrokerRepository packetBrokerRepository;
+
+    @Autowired
+    private RestTemplate restTemplate;
+
+    @Autowired
+    private PacketBrokerMapEntityRepository packetBrokerMapEntityRepository;
 
     @Override
     public ResponseEntity<BaseResponseDTO> setCoordinates(OperationRequestDTO operationRequestDTO) {
@@ -31,7 +45,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
             return ResponseEntity.ok(new XconnectCoordinatesResponseDTO(packetBrokerCoordinatesEntityOptional.get()));
         }
         return ResponseEntity.ok(new BaseResponseDTO("Packet broker coordinates data is not found for given device", 400));
-   }
+    }
 
     private void createPacketBrokerCoordinates(OperationRequestDTO operationRequestDTO) {
         Optional<PacketBrokerCoordinatesEntity> packetBrokerCoordinatesEntityOptional = packetBrokerRepository.findByDeviceId(operationRequestDTO.getDeviceId());
@@ -43,5 +57,36 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         packetBrokerCoordinatesEntity.setNodes(operationRequestDTO.getNodes());
 
         packetBrokerRepository.save(packetBrokerCoordinatesEntity);
+    }
+
+    @Override
+    public ResponseEntity<BaseResponseDTO> configureMap(ConfigureMapRequestDTO configureMapRequestDTO) {
+        Map<String, String> mapRequest = new HashMap<>();
+        mapRequest.put("from", configureMapRequestDTO.getFrom());
+        mapRequest.put("to", configureMapRequestDTO.getTo());
+        mapRequest.put("push-vlan", configureMapRequestDTO.getPushVlan());
+
+        String status = "";
+
+        String url = "http://" + configureMapRequestDTO.getDeviceId() + ":8090/maps/" + configureMapRequestDTO.getMapId();
+        HttpEntity<String> entity = new HttpEntity<>(mapRequest.toString());
+        ResponseEntity<String> response;
+        if (configureMapRequestDTO.getIsUpdate())
+            response = restTemplate.exchange(url, HttpMethod.PUT, entity, String.class);
+        else
+            response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+
+        if (!status.contains("errval") && !status.contains("exists")) {
+            PacketBrokerMapEntity packetBrokerMapEntity = new PacketBrokerMapEntity();
+            packetBrokerMapEntity.setDeviceId(configureMapRequestDTO.getDeviceId());
+            packetBrokerMapEntity.setMapId(configureMapRequestDTO.getMapId());
+            packetBrokerMapEntity.setFrom(configureMapRequestDTO.getFrom());
+            packetBrokerMapEntity.setTo(configureMapRequestDTO.getTo());
+            packetBrokerMapEntity.setPushVlan(configureMapRequestDTO.getPushVlan());
+            packetBrokerMapEntity.setDescription(configureMapRequestDTO.getDescription());
+            packetBrokerMapEntityRepository.save(packetBrokerMapEntity);
+            return ResponseEntity.ok(new BaseResponseDTO("Map is configured successfully", 200));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Error occurred: Map is not configured", 400));
     }
 }
