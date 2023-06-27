@@ -155,8 +155,18 @@ const DeviceManagentSetupFlow = (props) => {
             node.data.mappedPorts.to.length > 0
           ) {
             console.log(node);
-            setMapGeneralData({ mapId: node.id.split("f")[1] });
+            // setMapGeneralData({ mapId: node.id.split("f")[1] });
+            setMapGeneralData({
+              mapId: node?.id?.split("f")[1],
+              networkPorts: node?.data?.mappedPorts?.from[0],
+              toolPorts: node?.data?.mappedPorts?.to[0],
+              pushVlan: node?.data?.pushVlan,
+              description: node?.data?.description
+                ? node?.data?.description
+                : "",
+            });
             setMapRuleData({ mapId: node.id.split("f")[1] });
+            setMapId(node.id.split("f")[1]);
             setShowModal(true);
           }
         }
@@ -208,8 +218,18 @@ const DeviceManagentSetupFlow = (props) => {
             node.data.mappedPorts.to.length > 0
           ) {
             console.log(node);
-            setMapGeneralData({ mapId: node.id.split("f")[1] });
+            // setMapGeneralData({ mapId: node.id.split("f")[1] });
+            setMapGeneralData({
+              mapId: node?.id?.split("f")[1],
+              networkPorts: node?.data?.mappedPorts?.from[0],
+              toolPorts: node?.data?.mappedPorts?.to[0],
+              pushVlan: node?.data?.pushVlan,
+              description: node?.data?.description
+                ? node?.data?.description
+                : "",
+            });
             setMapRuleData({ mapId: node.id.split("f")[1] });
+            setMapId(node.id.split("f")[1]);
             setShowModal(true);
           }
         }
@@ -272,8 +292,18 @@ const DeviceManagentSetupFlow = (props) => {
             node.data.mappedPorts.to.length > 0
           ) {
             console.log(node);
-            setMapGeneralData({ mapId: node.id.split("f")[1] });
+            // setMapGeneralData({ mapId: node.id.split("f")[1] });
+            setMapGeneralData({
+              mapId: node?.id?.split("f")[1],
+              networkPorts: node?.data?.mappedPorts?.from[0],
+              toolPorts: node?.data?.mappedPorts?.to[0],
+              pushVlan: node?.data?.pushVlan,
+              description: node?.data?.description
+                ? node?.data?.description
+                : "",
+            });
             setMapRuleData({ mapId: node.id.split("f")[1] });
+            setMapId(node.id.split("f")[1]);
             setShowModal(true);
           }
         }
@@ -292,6 +322,7 @@ const DeviceManagentSetupFlow = (props) => {
       mapId: "",
       deviceId: "",
       pushVlan: "",
+      description: "",
     },
     type: "customFilterNode",
     connectable: true,
@@ -360,9 +391,15 @@ const DeviceManagentSetupFlow = (props) => {
       node.data.mappedPorts.to.length > 0
     ) {
       console.log("push-vlan", node.data.pushVlan, node);
-      setMapGeneralData({ mapId: node.id.split("f")[1] });
+      setMapGeneralData({
+        mapId: node?.id?.split("f")[1],
+        networkPorts: node?.data?.mappedPorts?.from[0],
+        toolPorts: node?.data?.mappedPorts?.to[0],
+        pushVlan: node?.data?.pushVlan,
+        description: node?.data?.description ? node?.data?.description : "",
+      });
       setMapRuleData({ mapId: node.id.split("f")[1] });
-      setMapId(node.id.split("f")[1])
+      setMapId(node.id.split("f")[1]);
       setShowModal(true);
       dispatch(getMapData(node.id));
     }
@@ -722,6 +759,7 @@ const DeviceManagentSetupFlow = (props) => {
         from: mappingNode.data.mappedPorts.from[0],
         to: mappingNode.data.mappedPorts.to[0],
         "push-vlan": e.pushvlan,
+        // "description": e.
       })
     );
     const updatedNodes = await nodes.forEach((node) => {
