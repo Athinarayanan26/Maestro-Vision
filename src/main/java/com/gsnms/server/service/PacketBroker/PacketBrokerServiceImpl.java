@@ -10,9 +10,7 @@ import com.gsnms.server.entity.XConnectCoordinatesEntity;
 import com.gsnms.server.repository.PacketBrokerMapEntityRepository;
 import com.gsnms.server.repository.PacketBrokerRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
@@ -67,7 +65,9 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         mapRequest.put("push-vlan", configureMapRequestDTO.getPushVlan());
 
         String url = "http://" + configureMapRequestDTO.getDeviceId() + ":8090/maps/" + configureMapRequestDTO.getMapId();
-        HttpEntity<String> entity = new HttpEntity<>(mapRequest.toString());
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+        HttpEntity<String> entity = new HttpEntity<>(mapRequest.toString(), headers);
         ResponseEntity<String> response;
         if (configureMapRequestDTO.getIsUpdate())
             response = restTemplate.exchange(url, HttpMethod.PUT, entity, String.class);
