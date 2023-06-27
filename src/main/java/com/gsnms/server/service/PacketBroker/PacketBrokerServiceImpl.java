@@ -66,8 +66,6 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         mapRequest.put("to", configureMapRequestDTO.getTo());
         mapRequest.put("push-vlan", configureMapRequestDTO.getPushVlan());
 
-        String status = "";
-
         String url = "http://" + configureMapRequestDTO.getDeviceId() + ":8090/maps/" + configureMapRequestDTO.getMapId();
         HttpEntity<String> entity = new HttpEntity<>(mapRequest.toString());
         ResponseEntity<String> response;
@@ -75,6 +73,8 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
             response = restTemplate.exchange(url, HttpMethod.PUT, entity, String.class);
         else
             response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+
+        String status = response.getBody();
 
         if (!status.contains("errval") && !status.contains("exists")) {
             PacketBrokerMapEntity packetBrokerMapEntity = new PacketBrokerMapEntity();

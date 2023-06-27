@@ -18,7 +18,6 @@ public class ConfigureMapRequestDTO {
 
     private String to;
 
-    @JsonProperty("push-vlan")
     private String pushVlan;
 
     private String description;
