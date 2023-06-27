@@ -45,10 +45,6 @@ const DeviceComponents = (props) => {
   }, []);
   const arrowNavToggle = (tab) => {
     if (arrowNavTab !== tab) {
-      console.log(
-        "🚀 ~ file: DeviceComponents.js:32 ~ arrowNavToggle ~ tab:",
-        tab
-      );
       setarrowNavTab(tab);
     }
   };
@@ -66,7 +62,6 @@ const DeviceComponents = (props) => {
   };
 
   const currentDevice = devices.find((device) => device.deviceId === deviceId);
-  console.log(currentDevice);
   const hidePacketBroker =
     currentDevice && currentDevice.osVersion === "goldstone";
   const hideXConnect = currentDevice && currentDevice.osVersion === "sonic";

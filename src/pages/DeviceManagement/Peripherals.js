@@ -37,6 +37,9 @@ const Peripherals = (props) => {
   const customOidFieldList = useSelector((state) => state?.OpticalMonitor_reducer?.opticalMonitorData?.customOidFieldList);
   const OidList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldList);
   const deviceprocessdata = useSelector((state) => state?.DevicesListData?.deviceprocessdata);
+
+
+
   const devicesystemdata = useSelector((state) => state?.DevicesListData?.devicesystemdata);
   const MINUTE_MS = 30000;
   useEffect(() => {
@@ -52,16 +55,8 @@ const Peripherals = (props) => {
     );
 
   }, [dispatch]);
-  const thermalLivedata = [];
-  const cpuLivedata = [];
-  const memoryLivedata = [];
-  const fanLivedata = [];
-  const transceiverLivedata = [];
-  const PSULivedata = [];
-  const infoLiveLabels = [];
 
-  let PSULive = []
-  let psuList = [];
+  const infoLiveLabels = [];
 
   /*****  PSU LIST  *******/
 
@@ -75,8 +70,6 @@ const Peripherals = (props) => {
   const transformedPIUArray = [];
 
   PsuSet.forEach((obj) => {
-    console.log("obj", obj);
-
     const transformedObj = obj
       ? Object.entries(obj).map(([key, value]) => ({
         label: capitalizeAndSplit(key),
@@ -89,28 +82,159 @@ const Peripherals = (props) => {
 
 
   /********FAN GRAPH  *********/
-  
 
-  let transformedFanArray = [];
-  const percentageArray = [];
-  let FanGraph = [];
-  FanGraph = devicesystemdata["fanList"];
-  console.log("FanGraph", FanGraph);
-
-  for (let i = 0; i < FanGraph.length; i++) {
-    const obj = FanGraph[i];
-    const transformatFanObj = obj && obj;
-    transformedFanArray.push({
-      name: transformatFanObj?.name,
-      data: transformatFanObj?.speed
-
+  const fanRPMAndNameArray = deviceprocessdata.map((data) => {
+    return data.fanList.map((fan) => {
+      return {
+        name: fan?.name,
+        rpm: fan?.rpm.toString()
+      };
     });
-    const timestamps = deviceprocessdata.map((time) => time?.timestamp);
-    const convertedTimestamps = timestamps.map((timestamp) =>
-      moment(timestamp).format('HH:mm:ss')
-    );
-    infoLiveLabels.push(...convertedTimestamps);
+  });
+
+  const fanDataByFanName = fanRPMAndNameArray.reduce((result, fanList) => {
+    fanList.forEach((fan) => {
+      const { name, rpm } = fan;
+      if (result[name]) {
+        result[name].data.push(rpm);
+      } else {
+        result[name] = { name, data: [rpm] };
+      }
+    });
+    return result;
+  }, {});
+
+  const fanLiveStreams = Object.values(fanDataByFanName).map((fanData) => ({
+    name: fanData.name,
+    data: fanData.data.map(String),
+  }));
+
+  const filteredFanLiveStream = FilterJSON(fanLiveStreams);
+
+
+
+
+  const timestamps = deviceprocessdata.map((time) => time?.timestamp);
+  const convertedTimestamps = timestamps.map((timestamp) =>
+    moment(timestamp).format('HH:mm:ss')
+  );
+  infoLiveLabels.push(...convertedTimestamps);
+
+
+  /********Memory Graph  *********/
+
+  const mappedData = deviceprocessdata.map((item) => {
+    const { used, total } = item.memoryInfo || { used: null, total: null };
+    return {
+      used,
+      total
+    };
+  });
+
+  const dataForFilter = Object.entries(mappedData).map(([index, { used, total }]) => ({
+    name: "usage",
+    data: [used !== null ? used : ""]
+  }));
+
+  const memoryLiveStream = FilterJSON(dataForFilter);
+
+  /********CPU Graph  *********/
+  const cpuData = deviceprocessdata.map((item) => {
+    const { used, total } = item.cpuInfo;
+    return {
+      used,
+      total
+    };
+  });
+
+  const dataForCpuFilter = Object.entries(cpuData).map(([index, { used, total }]) => ({
+    name: "usage",
+    data: [used !== null ? used : ""]
+  }));
+
+  const cpuLiveStream = FilterJSON(dataForCpuFilter);
+
+
+  /********thermalSensorGraph *********/
+
+  const ThermalData = deviceprocessdata.map((data) => {
+    if (data.thermalSensorList === null) {
+      return []; // Return an empty array if thermalSensorList is null
+    }
+
+    return data.thermalSensorList.map((temp) => {
+      return {
+        name: temp?.name || "Unknown",
+        temperature: temp?.temperature?.toString() || "N/A",
+      };
+    });
+  });
+
+  const tempDataByThermalName = ThermalData.reduce((result, tempList) => {
+    tempList.forEach((temp) => {
+      const { name, temperature } = temp;
+      if (result[name]) {
+        result[name].data.push(temperature);
+      } else {
+        result[name] = { name, data: [temperature] };
+      }
+    });
+    return result;
+  }, {});
+
+  const thermalLive = Object.values(tempDataByThermalName).map((temp) => ({
+    name: temp.name,
+    data: temp.data.map(String),
+  }));
+
+  // Add null check for thermalLive
+  const thermalLiveStream = thermalLive ? FilterJSON(thermalLive) : [];
+
+
+  let transceiverList = devicesystemdata["transceiverList"];
+  const transformedTransArray = [];
+
+  if (transceiverList && Array.isArray(transceiverList)) {
+    transceiverList.forEach((obj) => {
+      if (obj) {
+        const transformedTransObj = Object.entries(obj).map(([key, value]) => ({
+          label: capitalizeAndSplit(key),
+          value,
+        }));
+        transformedTransArray.push(transformedTransObj);
+      }
+    });
   }
+
+  // Rest of your code...
+
+
+  console.log("transceiverList", transformedTransArray)
+
+
+
+
+
+
+
+  // let transformedFanArray = [];
+  // const percentageArray = [];
+  // let FanGraph = [];
+  //FanGraph = devicesystemdata["fanList"];
+  // for (let i = 0; i < FanGraph.length; i++) {
+  //   const obj = FanGraph[i];
+  //   const transformatFanObj = obj && obj;
+  //   transformedFanArray.push({
+  //     name: transformatFanObj?.name,
+  //     data: transformatFanObj?.speed
+
+  //   });
+  //   const timestamps = deviceprocessdata.map((time) => time?.timestamp);
+  //   const convertedTimestamps = timestamps.map((timestamp) =>
+  //     moment(timestamp).format('HH:mm:ss')
+  //   );
+  //   infoLiveLabels.push(...convertedTimestamps);
+  // }
   // switch (deviceosVersion && deviceosVersion.toLowerCase()) {
   //   case "sonic":
 
@@ -134,7 +258,7 @@ const Peripherals = (props) => {
 
   //   case "goldstone":
   //     FanGraph = deviceprocessdata.map((data) => data.fanList[0]);
-  
+
   //     for (let i = 0; i < FanGraph.length; i++) {
   //       const obj = FanGraph[i];
   //       const transformatFanObj = obj && obj;
@@ -161,24 +285,24 @@ const Peripherals = (props) => {
   //     // ...
   //     break;
   // }
-  FanGraph = devicesystemdata["fanList"];
+  // FanGraph = devicesystemdata["fanList"];
 
-  for (let i = 0; i < FanGraph.length; i++) {
-    const obj = FanGraph[i];
-    const transformatFanObj = obj && obj;
-    transformedFanArray.push({
-      name: transformatFanObj?.name,
-      data: transformatFanObj?.speed
+  // for (let i = 0; i < FanGraph.length; i++) {
+  //   const obj = FanGraph[i];
+  //   const transformatFanObj = obj && obj;
+  //   transformedFanArray.push({
+  //     name: transformatFanObj?.name,
+  //     data: transformatFanObj?.speed
 
-    });
-    const timestamps = deviceprocessdata.map((time) => time?.timestamp);
-    const convertedTimestamps = timestamps.map((timestamp) =>
-      moment(timestamp).format('HH:mm:ss')
-    );
-    infoLiveLabels.push(...convertedTimestamps);
-  }
+  //   });
+  //   const timestamps = deviceprocessdata.map((time) => time?.timestamp);
+  //   const convertedTimestamps = timestamps.map((timestamp) =>
+  //     moment(timestamp).format('HH:mm:ss')
+  //   );
+  //   infoLiveLabels.push(...convertedTimestamps);
+  // }
 
-  const fanLiveStream = FilterJSON(transformedFanArray);
+
 
 
 
@@ -425,13 +549,11 @@ const Peripherals = (props) => {
                       ))}
                     </tbody>
                   </Table>
-
-
                 </div>
               </CardBody>
             </Card>
           </Col>
-          {/* <Col lg={12}>
+          <Col lg={12}>
             <Card>
               <CardHeader>
                 <h4 className="card-title mb-0">Transceiver Information</h4>
@@ -439,67 +561,33 @@ const Peripherals = (props) => {
               <CardBody>
                 <div className="table-responsive">
                   <Table className="table-striped table-nowrap align-middle mb-0">
-                    <thead>
-                      <tr>
-                        <th scope="col">ID</th>
-                        <th scope="col">name</th>
-                        <th scope="col">presence</th>
-                        <th scope="col">serial</th>
-                        <th scope="col">vendor</th>
-                        <th scope="col">model</th>
-                        <th scope="col">rx-power1</th>
-                        <th scope="col">tx-power4</th>
-                        <th scope="col">sff-module-type</th>
-                        <th scope="col">rx-power3</th>
-                        <th scope="col">form-factor</th>
-                        <th scope="col">rx-power2</th>
-                        <th scope="col">rx-power4</th>
-                        <th scope="col">tx-power2</th>
-                        <th scope="col">tx-power3</th>
-                        <th scope="col">tx-power1</th>
-                        <th scope="col">rx-los1</th>
-                        <th scope="col">rx-los2</th>
-                        <th scope="col">rx-los3</th>
-                        <th scope="col">rx-los4</th>
-                      </tr>
-                    </thead>
-                    <tbody>
+                    {transformedTransArray.length > 0 ? (
                       <>
-                        {transceiverLivedata?.map((item, index) => (
-                          <tr key={index}>
-                            <td>{item?.id}</td>
-                            <td>{item?.name}</td>
-                            <td>
-                              <span className="badge bg-success">
-                                {item?.presence}
-                              </span>
-                            </td>
-                            <td>{item?.serial}</td>
-                            <td>{item?.vendor}</td>
-                            <td>{item?.model}</td>
-                            <td>{item?.rxpower1}</td>
-                            <td>{item?.power4}</td>
-                            <td>{item?.module}</td>
-                            <td>{item?.power3}</td>
-                            <td>{item?.factor}</td>
-                            <td>{item?.power2}</td>
-                            <td>{item?.power4}</td>
-                            <td>{item?.power2}</td>
-                            <td>{item?.power3}</td>
-                            <td>{item?.power1}</td>
-                            <td>{item?.los1}</td>
-                            <td>{item?.los2}</td>
-                            <td>{item?.los3}</td>
-                            <td>{item?.los4}</td>
+                        <thead>
+                          <tr>
+                            {transformedTransArray[0].map((obj, index) => (
+                              <th key={index}>{obj.label}</th>
+                            ))}
                           </tr>
-                        ))}
+                        </thead>
+                        <tbody>
+                          {transformedTransArray.map((innerArray, rowIndex) => (
+                            <tr key={rowIndex}>
+                              {innerArray.map((obj, index) => (
+                                <td key={index}>{obj.value}</td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
                       </>
-                    </tbody>
+                    ) : (
+                      <caption>No Transceiver Information found</caption>
+                    )}
                   </Table>
                 </div>
               </CardBody>
             </Card>
-          </Col> */}
+          </Col>
         </Row>
       </Container>
       <Container fluid>
@@ -600,19 +688,19 @@ const Peripherals = (props) => {
                 </h4>
               </CardHeader>
               <CardBody>
-                {/* <MarketplaceChart
+                <MarketplaceChart
                   data={cpuLiveStream}
                   label={infoLiveLabels}
                   title="CPU Used (%)"
                   dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
-                /> */}
+                />
               </CardBody>
             </Card>
           </Col>
           <Col lg={4}>
             <Card>
               <CardHeader>
-                {/* <h4 className="card-title mb-0">
+                <h4 className="card-title mb-0">
                   Memory Usage{" "}
                   <i class="ri-information-line" id="memoryUsage23"></i>
                   <UncontrolledTooltip
@@ -621,15 +709,15 @@ const Peripherals = (props) => {
                   >
                     Memory Usage Information
                   </UncontrolledTooltip>
-                </h4> */}
+                </h4>
               </CardHeader>
               <CardBody>
-                {/* <MarketplaceChart
+                <MarketplaceChart
                   data={memoryLiveStream}
                   label={infoLiveLabels}
                   title="Memory Used (GB)"
                   dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
-                /> */}
+                />
               </CardBody>
             </Card>
           </Col>
@@ -645,11 +733,13 @@ const Peripherals = (props) => {
               </CardHeader>
               <CardBody>
                 <MarketplaceChart
-                  data={fanLiveStream}
+                  data={filteredFanLiveStream}
                   label={infoLiveLabels}
-                  title="FAN Usage (%)"
-                  dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
+                  title="Speed(Rpm)"
+                  dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success","black"]'
                 />
+
+
               </CardBody>
             </Card>
           </Col>
@@ -668,14 +758,15 @@ const Peripherals = (props) => {
                 </h4>
               </CardHeader>
               <CardBody>
-                {/* <div>
+                <div>
                   <MarketplaceChart
                     data={thermalLiveStream}
                     label={infoLiveLabels}
                     title="Temperature"
-                    dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
+                    dataColors='["#FF0000", "#00FF00", "#0000FF", "#FFFF00", "#FF00FF", "#00FFFF", "#FFA500", "#800080"]'
                   />
-                </div> */}
+                </div>
+
               </CardBody>
             </Card>
           </Col>
