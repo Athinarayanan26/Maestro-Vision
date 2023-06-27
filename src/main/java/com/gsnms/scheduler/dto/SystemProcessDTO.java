@@ -13,7 +13,7 @@ import java.util.List;
 @Builder
 public class SystemProcessDTO {
 
-    List<ThermalListDTO> thermalList;
+    Object thermalList;
 
     Object fanList;
 

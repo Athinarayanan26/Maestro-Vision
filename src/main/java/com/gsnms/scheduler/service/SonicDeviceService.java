@@ -251,6 +251,7 @@ public class SonicDeviceService {
             }
             systemProcessDTO.setFanList(platformDTO.getFanInfo());
             systemProcessDTO.setPsuList(platformDTO.getPsuInfo());
+            systemProcessDTO.setThermalList(platformDTO.getThermalInfo());
 
             DeviceProcessEntity deviceProcessEntity = new DeviceProcessEntity();
             Instant instant = Instant.now();
