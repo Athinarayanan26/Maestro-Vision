@@ -185,9 +185,9 @@ function* onGetMap() {
     yield put(getMapFail(error));
   }
 }
-function* onSetMap({ payload: { id, data } }) {
+function* onSetMap({ payload: { data } }) {
   try {
-    const response = yield call(setMapData, id, data);
+    const response = yield call(setMapData, data);
     yield put(setMapSuccess(response));
     toast.success("Successful applied packet broker configuration");
   } catch (error) {

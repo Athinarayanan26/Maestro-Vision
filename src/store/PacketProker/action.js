@@ -191,9 +191,9 @@ export const setMapFail = (error) => ({
   payload: error,
 });
 
-export const setMapData = (id, data) => ({
+export const setMapData = (data) => ({
   type: SET_MAP_DATA,
-  payload: { id, data },
+  payload: { data },
 });
 //PUT
 export const putMapSuccess = (data) => ({

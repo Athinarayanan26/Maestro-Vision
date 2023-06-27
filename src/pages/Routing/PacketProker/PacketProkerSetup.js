@@ -323,6 +323,7 @@ const DeviceManagentSetupFlow = (props) => {
       deviceId: "",
       pushVlan: "",
       description: "",
+      isUpdate: false,
     },
     type: "customFilterNode",
     connectable: true,
@@ -754,54 +755,24 @@ const DeviceManagentSetupFlow = (props) => {
     );
     mappingNode.data.mapId = e.mapId;
     mappingNode.data.pushVlan = e.pushvlan;
-    dispatch(
-      setMapData(e.mapId, {
-        from: mappingNode.data.mappedPorts.from[0],
-        to: mappingNode.data.mappedPorts.to[0],
-        "push-vlan": e.pushvlan,
-        // "description": e.
-      })
-    );
+    mappingNode.data.description = e.description;
+    let mapData = {
+      description: e.description,
+      deviceId: deviceIpAddress,
+      from: mappingNode?.data?.mappedPorts?.from[0],
+      isUpdate: mappingNode?.data?.isUpdate,
+      mapId: e.mapId,
+      pushVlan: e.pushvlan,
+      to: mappingNode?.data?.mappedPorts?.to[0],
+    };
+    dispatch(setMapData(mapData));
     const updatedNodes = await nodes.forEach((node) => {
       if (node.id === mappingNode.id) {
         return mappingNode;
       }
     });
     updateCoOrdinates(updatedNodes, edges);
-    // setNodes((nodes) => {
-    //   nodes.map((node) => {
-    //     if (node.id === connectingNodeId.current) {
-    //       console.log(e.id);
-    //       console.log(e.pushvlan);
-    //       node.data.mapId = e.mapId;
-    //       node.data.pushVlan = e.pushvlan;
-    //       console.log(node);
-
-    //       // Wrap the dispatch call in a Promise
-    //       return new Promise((resolve) => {
-    //         dispatch(
-    //           setMapData(e.mapId, {
-    //             from: node.data.mappedPorts.from[0],
-    //             to: node.data.mappedPorts.to[0],
-    //             "push-vlan": e.pushvlan,
-    //           })
-    //         );
-    //         resolve(); // Resolve the Promise once the dispatch action is completed
-    //       }).then(() => {
-    //         let formData = {
-    //           deviceId: deviceIpAddress,
-    //           nodes: nodes,
-    //           links: edges,
-    //         };
-    //         console.log(formData);
-    //         dispatch(setInterfacesData(formData));
-    //         // setTimeout(() => {
-    //         //   dispatch(getInterfacesData(deviceIpAddress));
-    //         // }, 2000);
-    //       });
-    //     }
-    //   });
-    // });
+    setShowModal(!showModal)
   };
 
   const deleteMapDataByMapId = async (e) => {
@@ -1008,14 +979,17 @@ const DeviceManagentSetupFlow = (props) => {
   );
 
   useEffect(() => {
-    let key = "errval";
-    const objArr = Object.keys(mapCreationRes);
-    if (key.includes(objArr)) {
+    let key = "statusCode";
+    if (
+      Object.prototype.hasOwnProperty.call(mapCreationRes, key) &&
+      mapCreationRes.statusCode === 400
+    ) {
       const updatedNodes = (nodes || []).forEach((node) => {
         if (node.id === connectingNodeId.current) {
           node.data.mappedPorts.from = [];
           node.data.mappedPorts.to = [];
           node.data.pushVlan = "";
+          node.data.description = "";
           return node;
         }
       });

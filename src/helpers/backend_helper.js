@@ -439,8 +439,8 @@ export const setMapConfigData = (mapdata) =>
 
 // Maps  = (project) => api.get(url.GET_PROJECTS, project);
 export const getMapDataList = () => api.get(url.GET_MAP_DATA);
-export const setMapData = (id, data) =>
-  api.create(url.SET_MAP_DATA + "/" + id, data);
+export const setMapData = (data) =>
+  api.create(url.SET_MAP_DATA, data);
 export const putMapData = (mapdata) =>
   api.put(url.SET_MAP_CONFIG_DATA, mapdata);
 export const deleteMapData = (mapid) =>

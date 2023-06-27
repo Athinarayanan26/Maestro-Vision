@@ -243,7 +243,7 @@ export const SET_PACKET_BROKER_INTERFACES_DATA =
 
 // Map
 export const GET_MAP_DATA = "http://172.27.1.106:8090/maps";
-export const SET_MAP_DATA = "http://172.27.1.106:8090/maps";
+export const SET_MAP_DATA = "http://localhost:8081/packet-broker/map";
 export const UPDATE_MAP_DATA = "http://172.27.1.106:8090/maps/<map-id>";
 export const DELETE_MAP_DATA = "http://172.27.1.106:8090/maps";
 // Rules
