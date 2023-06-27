@@ -6,4 +6,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface PacketBrokerMapEntityRepository extends ArangoRepository<PacketBrokerMapEntity, String> {
+
+    PacketBrokerMapEntity findByDeviceIdAndMapId(String deviceId, String mapId);
 }

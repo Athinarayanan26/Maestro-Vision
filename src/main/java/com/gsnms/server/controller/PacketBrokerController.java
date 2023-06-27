@@ -30,4 +30,9 @@ public class PacketBrokerController {
     public ResponseEntity<BaseResponseDTO> configureMap(@RequestBody ConfigureMapRequestDTO configureMapRequestDTO) {
         return packetBrokerService.configureMap(configureMapRequestDTO);
     }
+
+    @DeleteMapping("/map")
+    public ResponseEntity<BaseResponseDTO> deleteMap(@RequestBody ConfigureMapRequestDTO configureMapRequestDTO) {
+        return packetBrokerService.deleteMap(configureMapRequestDTO);
+    }
 }

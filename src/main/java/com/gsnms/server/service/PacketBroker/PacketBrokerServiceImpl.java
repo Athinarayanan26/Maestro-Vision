@@ -79,7 +79,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         String status = response.getBody();
 
         if (!status.contains("errval") && !status.contains("exists")) {
-            PacketBrokerMapEntity packetBrokerMapEntity = new PacketBrokerMapEntity();
+            PacketBrokerMapEntity packetBrokerMapEntity = configureMapRequestDTO.getIsUpdate() ? packetBrokerMapEntityRepository.findByDeviceIdAndMapId(configureMapRequestDTO.getDeviceId(), configureMapRequestDTO.getMapId()) : new PacketBrokerMapEntity();
             packetBrokerMapEntity.setDeviceId(configureMapRequestDTO.getDeviceId());
             packetBrokerMapEntity.setMapId(configureMapRequestDTO.getMapId());
             packetBrokerMapEntity.setFrom(configureMapRequestDTO.getFrom());
@@ -90,6 +90,19 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
             return ResponseEntity.ok(new BaseResponseDTO("Map is configured successfully", 200));
         }
         return ResponseEntity.ok(new BaseResponseDTO("Error occurred: Map is not configured", 400));
+    }
+
+    @Override
+    public ResponseEntity<BaseResponseDTO> deleteMap(ConfigureMapRequestDTO configureMapRequestDTO) {
+        String url = "http://" + configureMapRequestDTO.getDeviceId() + ":8090/maps/" + configureMapRequestDTO.getMapId();
+        ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
+        String status = response.getBody();
+        if (!status.contains("errval")) {
+            PacketBrokerMapEntity packetBrokerMapEntity = packetBrokerMapEntityRepository.findByDeviceIdAndMapId(configureMapRequestDTO.getDeviceId(), configureMapRequestDTO.getMapId());
+            packetBrokerMapEntityRepository.delete(packetBrokerMapEntity);
+            return ResponseEntity.ok(new BaseResponseDTO("Map is deleted successfully", 200));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Error occurred: Map is not deleted", 400));
     }
 
     private static String toJsonString(Map<String, String> map) {
