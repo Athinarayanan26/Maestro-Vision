@@ -13,7 +13,7 @@ public class InterfaceResDTO {
 
     private String operationStatus;
 
-    private String adminStatus;
+    private Boolean adminStatus;
 
     private String lanes;
 
@@ -60,7 +60,7 @@ public class InterfaceResDTO {
     public InterfaceResDTO(InterfaceDTO dto) {
         this.name = dto.getName();
         this.operationStatus = dto.getState().getOperationStatus();
-        this.adminStatus = dto.getState().getAdminStatus();
+        this.adminStatus = dto.getState().getAdminStatus().equalsIgnoreCase("up") ? true : false;
         this.lanes = dto.getState().getLanes();
         this.alias = dto.getState().getAlias();
         this.inOctets = dto.getState().getCounters().getInOctets();
@@ -86,7 +86,7 @@ public class InterfaceResDTO {
     public InterfaceResDTO(SonicInterfaceResponseDTO sonicInterfaceResponseDTO) {
         this.name = sonicInterfaceResponseDTO.getName();
         this.operationStatus = sonicInterfaceResponseDTO.getOperationStatus();
-        this.adminStatus = sonicInterfaceResponseDTO.getAdminStatus();
+        this.adminStatus = sonicInterfaceResponseDTO.getAdminStatus().equalsIgnoreCase("up") ? true : false;
         this.lanes = sonicInterfaceResponseDTO.getLanes();
         this.alias = sonicInterfaceResponseDTO.getAlias();
         this.speed = sonicInterfaceResponseDTO.getSpeed();
