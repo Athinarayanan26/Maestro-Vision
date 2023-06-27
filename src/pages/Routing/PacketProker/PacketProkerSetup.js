@@ -874,8 +874,8 @@ const DeviceManagentSetupFlow = (props) => {
     newFilterNode.position.y = e.screenY - 250;
     newFilterNode.data.deviceId = deviceIpAddress;
     // newFilterNode.data.mapId = deviceIpAddress
-    setNodes((nds) => nds.concat(newFilterNode));
-    const updatedNodes = [...nodes, newFilterNode];
+    setNodes((nds) => (nds ? nds.concat(newFilterNode) : [newFilterNode])); 
+    const updatedNodes = Array.isArray(nodes) ? [...nodes, newFilterNode] : [newFilterNode];
     let formData = {
       deviceId: deviceIpAddress,
       nodes: updatedNodes,
