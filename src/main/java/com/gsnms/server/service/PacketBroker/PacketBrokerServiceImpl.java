@@ -1,5 +1,7 @@
 package com.gsnms.server.service.PacketBroker;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.server.dto.BaseResponseDTO;
 import com.gsnms.server.dto.ConfigureMapRequestDTO;
 import com.gsnms.server.dto.OperationRequestDTO;
@@ -66,8 +68,8 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
 
         String url = "http://" + configureMapRequestDTO.getDeviceId() + ":8090/maps/" + configureMapRequestDTO.getMapId();
         HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
-        HttpEntity<String> entity = new HttpEntity<>(mapRequest.toString(), headers);
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        HttpEntity<String> entity = new HttpEntity<>(toJsonString(mapRequest), headers);
         ResponseEntity<String> response;
         if (configureMapRequestDTO.getIsUpdate())
             response = restTemplate.exchange(url, HttpMethod.PUT, entity, String.class);
@@ -88,5 +90,15 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
             return ResponseEntity.ok(new BaseResponseDTO("Map is configured successfully", 200));
         }
         return ResponseEntity.ok(new BaseResponseDTO("Error occurred: Map is not configured", 400));
+    }
+
+    private static String toJsonString(Map<String, String> map) {
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            return objectMapper.writeValueAsString(map);
+        } catch (JsonProcessingException e) {
+            e.printStackTrace();
+            return null;
+        }
     }
 }
