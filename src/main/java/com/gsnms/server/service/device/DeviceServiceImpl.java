@@ -343,9 +343,11 @@ public class DeviceServiceImpl implements DeviceService {
         SonicInterfaceResponseDTO sonicInterfaceResponseDTO = objectToDtoConverter.convertObjectToSonicInterfaceResponseDTO(devicesEntity.getInterfaces());
         Map<String, String> map = new HashMap<>();
         map.put("admin_status", deviceIfRequestDTO.getAdminStatus() ? "up" : "down");
-        map.put("mtu", deviceIfRequestDTO.getMtu() != null ? deviceIfRequestDTO.getMtu() : null);
-        map.put("speed", deviceIfRequestDTO.getSpeed() != null ? deviceIfRequestDTO.getSpeed() : null);
-        map.put("autoneg", String.valueOf(deviceIfRequestDTO.getAutoNegotiate() != null ? deviceIfRequestDTO.getAutoNegotiate() : null));
+        if(deviceIfRequestDTO.getMtu() != null)
+            map.put("mtu", deviceIfRequestDTO.getMtu());
+        if(deviceIfRequestDTO.getSpeed() != null)
+            map.put("speed",  deviceIfRequestDTO.getSpeed());
+        map.put("autoneg", deviceIfRequestDTO.getAutoNegotiate() ? "on" : "off");
         String status = restTemplate.postForObject("http://172.26.1.59:8090/interfaces/" + deviceIfRequestDTO.getName(), map,
                 String.class);
         if (!status.contains("errval")) {
