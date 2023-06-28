@@ -33,15 +33,20 @@ function CustomFilterNode({ data, isConnectable }) {
           <div className="col d-flex flex-column justify-content-between align-items-center">
             {data?.mapId?.length > 0 ? (
               <>
-                <span className="fw-bold text-info">
-                  {data?.mapId}
+                <span className="text-info fw-bold">
+                  {data?.description.length > 15
+                    ? data?.description.slice(0, 15) + "..."
+                    : data?.description}
                 </span>
-                <img src={newtworkTap} style={{ width: "5vw", marginTop: "-0.30rem" }}
-                  height={70} />
+                <img
+                  src={newtworkTap}
+                  style={{ width: "5vw", marginTop: "-0.30rem" }}
+                  height={70}
+                />
               </>
             ) : (
               <>
-                <span className="pb-1 text-info">Packet Broker</span>
+                <span className="pb-1 text-info fw-bold">Packet Broker</span>
                 <img
                   src={newtworkTap}
                   style={{ width: "5vw", marginTop: "-0.30rem" }}

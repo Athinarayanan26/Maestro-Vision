@@ -88,7 +88,7 @@ const Sidebar = (props) => {
             draggable
             hidden={node.draggable}
           >
-            {node.operation_status?.toString().toLowerCase() === "up" ? (
+            {node.operationStatus?.toString().toLowerCase() === "up" ? (
               <AiFillCaretUp
                 className="fs-2"
                 style={{ color: "green" }}

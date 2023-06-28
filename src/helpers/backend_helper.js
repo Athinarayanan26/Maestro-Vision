@@ -449,8 +449,8 @@ export const getRuleData = (mid) =>
   api.get(url.GET_RULE_DATA + "/" + mid + "/rules");
 export const getOneRuleData = (mid, rid) =>
   api.get(url.GET_RULE_DATA + "/" + mid + "/rules/" + rid);
-export const setRuleData = (mid, rid, data) =>
-  api.create(url.SET_RULE_DATA + "/" + mid + "/" + rid, data);
+export const setRuleData = (data) =>
+  api.create(url.SET_RULE_DATA, data);
 export const putRuleData = (mapdata) =>
   api.put(url.SET_MAP_CONFIG_DATA, mapdata);
 export const deleteRuleData = (mid, rid) =>

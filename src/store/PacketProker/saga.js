@@ -246,9 +246,9 @@ function* onGetOneRule({ payload: { mid, rid } }) {
     yield put(getOneRuleFail(error));
   }
 }
-function* onSetRule({ payload: { mid, rid, data } }) {
+function* onSetRule({ payload: { data } }) {
   try {
-    const response = yield call(setRuleData, mid, rid, data);
+    const response = yield call(setRuleData, data);
     yield put(setRuleSuccess(response));
     toast.success("Successful applied packet broker configuration");
   } catch (error) {

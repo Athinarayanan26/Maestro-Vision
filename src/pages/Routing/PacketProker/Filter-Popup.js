@@ -19,6 +19,7 @@ import {
   getOneRuleData,
   setRuleData,
 } from "../../../store/PacketProker/action";
+import { useParams } from "react-router-dom";
 
 export default function FilterPopup({
   sectionName,
@@ -45,6 +46,8 @@ export default function FilterPopup({
     description: ""
   });
   const [isReadOnly, setIsReadOnly] = useState(false);
+  const currentMapId = mapRuleData?.mapId;
+  const deviceIpAddress = useParams().id
 
   useEffect(() => {}, [dispatch]);
 
@@ -78,6 +81,7 @@ export default function FilterPopup({
           keys != "map_name" &&
           keys != "rule_id" &&
           keys != "stats" &&
+          keys != "deviceId" &&
           keys != "counters"
         ) {
           let result1 = [];
@@ -256,8 +260,8 @@ export default function FilterPopup({
   const onEditRules = (id, editid) => {
     // console.log("Edit", id, mapRuleData.mapId);
     //console.log(editid);
-    dispatch(getOneRuleData(mapRuleData.mapId, id));
-
+    console.log(currentMapId);
+    dispatch(getOneRuleData(currentMapId, id));
     setIsEdit(true);
   };
 
@@ -300,7 +304,10 @@ export default function FilterPopup({
   // }, [ruleForm]);
 
   const updateRule = (ruleInfo) => {
-    dispatch(setRuleData(ruleInfo.map_id, ruleInfo.rule_id, ruleInfo));
+    console.log("🚀 ~ file: Filter-Popup.js:305 ~ updateRule ~ ruleInfo:", ruleInfo)
+    ruleInfo.isUpdate = true;
+    ruleInfo.deviceId = deviceIpAddress;
+    dispatch(setRuleData(ruleInfo));
     setIsEdit(!isEdit);
     editRule(ruleInfo);
   };
@@ -445,6 +452,7 @@ export default function FilterPopup({
                             name="mapid"
                             placeholder="name"
                             lg="sm"
+                            readonly
                           />
                         </FloatingLabel>
                       </Col>
@@ -461,6 +469,9 @@ export default function FilterPopup({
                               setMapRuleData((ruleData) => ({
                                 ...ruleData,
                                 ruleId: event.target.value,
+                                stats: 'enable',
+                                action: 'permit',
+                                mapId: currentMapId
                               }));
                               console.log("RULE_ID", mapRuleData);
                               onInput(event.target.value, "ruleId");
@@ -471,37 +482,6 @@ export default function FilterPopup({
                           />
                         </FloatingLabel>
                       </Col>
-                      {/* <Col md>
-                        <div key="inline-radio" className="mb-3">
-                          <span className="fw-bold">Match All : </span> &nbsp;
-                          <Form.Check
-                            inline
-                            label="Enable"
-                            type="radio"
-                            id="enable"
-                            name="enable"
-                            value="enable"
-                            onChange={(event) => {
-                              setIsReadOnly(true);
-                              onInput(event.target.value, "match_all");
-                            }}
-                          />
-                          <Form.Check
-                            inline
-                            label="Disable"
-                            type="radio"
-                            name="Disable"
-                            value="disable"
-                            id="disable"
-                            defaultChecked={selected}
-                            onChange={(event) => {
-                              setIsReadOnly(false);
-                              onInput(event.target.value, "match_all");
-                            }}
-                          />
-                        </div>
-                      </Col> */}
-
                       <Col>
                         <div key="inline-radio" className="mb-3">
                           <span className="fw-bold">Stats : </span> &nbsp;
@@ -511,7 +491,7 @@ export default function FilterPopup({
                             type="radio"
                             id="enable"
                             name="stats"
-                            value="enabled"
+                            value="enable"
                             onChange={(event) => {
                               setMapRuleData((ruleData) => ({
                                 ...ruleData,
@@ -525,7 +505,7 @@ export default function FilterPopup({
                             label="Disable"
                             type="radio"
                             name="stats"
-                            value="disabled"
+                            value="disable"
                             id="disable"
                             defaultChecked={statChecked}
                             onChange={(event) => {
@@ -827,6 +807,7 @@ export default function FilterPopup({
                             <Button
                               variant="primary"
                               onClick={() => {
+                                console.log(mapRuleData);
                                 configuringRule(mapRuleData);
                                 setMapRuleData({});
                                 formRef.current.reset();

@@ -270,9 +270,9 @@ export const setRuleFail = (error) => ({
   payload: error,
 });
 
-export const setRuleData = (mid, rid, data) => ({
+export const setRuleData = (data) => ({
   type: SET_RULE_DATA,
-  payload: { mid, rid, data },
+  payload: { data },
 });
 //PUT
 export const putRuleSuccess = (data) => ({
