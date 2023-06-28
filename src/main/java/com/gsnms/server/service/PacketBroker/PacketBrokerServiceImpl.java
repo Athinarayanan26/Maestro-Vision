@@ -123,9 +123,17 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         map.put("action", ruleRequestDTO.getAction());
         map.put("ipdst", ruleRequestDTO.getIpdst());
         map.put("ttl", ruleRequestDTO.getTtl());
-        map.put("protocol", ruleRequestDTO.getProtocol());
-        map.put("counters", ruleRequestDTO.getCounters());
-        map.put("priority", ruleRequestDTO.getPriority());
+        map.put("protocol", ruleRequestDTO.getStats());
+        map.put("counters", ruleRequestDTO.getSrcmac());
+        map.put("stats", ruleRequestDTO.getDestmac());
+        map.put("srcmac", ruleRequestDTO.getEthertype());
+        map.put("destmac", ruleRequestDTO.getIpsrc());
+        map.put("ethertype", ruleRequestDTO.getSrcipv6());
+        map.put("ipsrc", ruleRequestDTO.getSmask());
+        map.put("srcipv6", ruleRequestDTO.getDstipv6());
+        map.put("smask", ruleRequestDTO.getDmask());
+        map.put("dstipv6", ruleRequestDTO.getSrc_l4port());
+        map.put("dmask", ruleRequestDTO.getDst_l4port());
         String url = "http://" + ruleRequestDTO.getDeviceId() + ":8090/rules/" + ruleRequestDTO.getMapId() + "/" + ruleRequestDTO.getRuleId();
 
         HttpHeaders headers = new HttpHeaders();
