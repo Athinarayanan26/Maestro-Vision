@@ -92,7 +92,6 @@ export function* watchDevicesData() {
 }
 
 function* removeDevicesData(deviceIds) {
-  console.log(deviceIds);
   try {
     const response = yield call(deleteDevicesData(deviceIds));
     yield put(deleteDevicesDataSuccess(response));
@@ -106,7 +105,6 @@ export function* watchDeleteDevicesData() {
 }
 
 function* updateDeviceSettingInfo(deviceInfo) {
-  console.log(deviceInfo);
   try {
     const response = yield call(updateDeviceSetting(deviceInfo.payload));
     yield put(updateDeviceSettingSuccess(response));
@@ -160,7 +158,6 @@ export function* watchgetDeviceStats() {
 
 
 function* setDeviceHistorical({ payload: data }) {
-  console.log(data);
   try {
     const response = yield call(setDeviceHistoricalInfo, data);
     yield put(setDeviceHistoricalInfoSuccess(response));
@@ -189,7 +186,6 @@ export function* watchgetDeviceCustumGraphList() {
 
 
 function* createCustumFieldByOID({ payload: data }) {
-  console.log(data);
   try {
     const response = yield call(CreateCustumField, data);
     yield put(createCustumFieldSuccess(response));
@@ -216,7 +212,6 @@ export function* watchgetOidList() {
 }
 
 function* removeOidData(data) {
-  console.log(data);
   try {
     const response = yield call(deleteOidList(data.payload));
     yield put(deleteOidListDataSuccess(response));
@@ -233,7 +228,6 @@ export function* watchDeleteOidData() {
 // set polling interval 
 
 function* setDevicePollingIntervalData({ payload: data }) {
-  console.log(data);
   try {
     const response = yield call(setDevicePollingInterval, data);
     yield put(setDevicePollingIntervalSuccess(response));
@@ -249,7 +243,6 @@ export function* watchSetDevicePollingInterval() {
 // set process interval 
 
 function* setDeviceProcessIntervalData({ payload: data }) {
-  console.log(data);
   try {
     const response = yield call(setDeviceProcessInterval, data);
     yield put(setDeviceProcessIntervalSuccess(response));
@@ -265,7 +258,6 @@ export function* watchSetDeviceProcessInterval() {
 // SET Device Polling 
 
 function* setDevicePollingData({ payload: data }) {
-  console.log(data);
   try {
     const response = yield call(setDevicePolling, data);
     yield put(setDevicePollingSuccess(response));
@@ -281,7 +273,6 @@ export function* watchSetDevicePolling() {
 // GET Device Polling 
 
 function* getDevicePollingData({ payload: data }) {
-  console.log(data);
   try {
     const response = yield call(getDevicePolling, data);
     yield put(getDevicePollingSuccess(response));
@@ -297,7 +288,6 @@ export function* watchGetDevicePolling() {
 // GET Device Credentials 
 
 function* getDeviceCredentialsData({ payload: data }) {
-  console.log(data);
   try {
     const response = yield call(getDeviceCredentials, data);
     yield put(getDeviceCredentialsSuccess(response));

@@ -31,7 +31,7 @@ function GoldstoneinterfaceCofig(props) {
         (state) => state.Interface_reducer?.interfaceData
     );
 
-    console.log("interfaceConfigDataSet",interfaceConfigDataSet)
+    console.log("interfaceConfigDataSet", interfaceConfigDataSet)
     const interfaceUpdateError = useSelector(
         (state) => state?.Interface_reducer?.error
     );
@@ -137,7 +137,7 @@ function GoldstoneinterfaceCofig(props) {
                 ],
             }));
         }
-    }, [ props.goldstonemodalProps]);
+    }, [props.goldstonemodalProps]);
 
     const handleSubmit = (event) => {
         if (props?.goldstonemodalProps?.name.startsWith("piu")) {
@@ -878,24 +878,26 @@ function GoldstoneinterfaceCofig(props) {
                                                             className="form-select"
                                                             id="portSpeed"
                                                             name="portbreakout"
-                                                            value={`${interfacerequestBody.numchannel}X${interfacerequestBody.channelspeed}`}
+                                                            value={`${interfacerequestBody.numchannel}X${interfacerequestBody.channelspeed.replace("SPEED_", "")}`}
                                                             onChange={(e) => {
                                                                 const selectedValue = e.target.value;
-                                                                const [numChannels, channelspeed] =
-                                                                    selectedValue.split("X");
+                                                                const [numChannels, channelspeed] = selectedValue.split("X");
+                                                                const newChannelspeed = `SPEED_${channelspeed}`;
                                                                 setInterfaceRequestBody({
                                                                     ...interfacerequestBody,
                                                                     numchannel: numChannels,
-                                                                    channelspeed: channelspeed,
+                                                                    channelspeed: newChannelspeed,
                                                                 });
                                                             }}
                                                         >
                                                             {portSpeedOptions.map((option) => (
                                                                 <option key={option.value} value={option.value}>
-                                                                    {option.label}
+                                                                    {option.label.replace("SPEED_", "")}
                                                                 </option>
                                                             ))}
                                                         </Field>
+
+
                                                     </div>
                                                 </Col>
                                             </Row>

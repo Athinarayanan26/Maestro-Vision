@@ -66,7 +66,6 @@ export default function FilterPopup({
       // priority: Yup.string().required("Please Enter Your Priority")
     }),
     onSubmit: (values) => {
-      console.log(values);
       // if (isEdit) {
       //     const updateTickets = {
       //         _id: ticket ? ticket._id : 0,
@@ -107,7 +106,6 @@ export default function FilterPopup({
     getRule_red: state.PacketProker_reducer.getRule_red,
   }));
 
-  console.log(getRule_red);
   var rulesList;
   if (getRule_red != undefined) {
     rulesList = getRule_red.rules;
@@ -139,8 +137,7 @@ export default function FilterPopup({
   });
 
   const onFormSubmit = () => {
-    console.log(ruleForm);
-  };
+    };
 
   const onInput = (value, id) => {
     setRuleForm({
@@ -174,7 +171,6 @@ export default function FilterPopup({
   };
 
   useEffect(() => {
-    console.log(ruleForm);
     //dispatch(getRuleData("1001"))
   }, [ruleForm]);
 

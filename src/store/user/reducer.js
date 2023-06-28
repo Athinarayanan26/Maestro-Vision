@@ -29,7 +29,6 @@ const INIT_STATE = {
 };
 
 const Users = (state = INIT_STATE, action) => {
-  console.log(action);
   switch (action.type) {
     case GET_USER_DATA_SUCCESS:
       return {

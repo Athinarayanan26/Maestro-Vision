@@ -49,6 +49,14 @@ const Peripherals = () => {
 
   const infoLiveLabels = [];
 
+  // Time Stramp
+
+  const timestamps = deviceprocessdata.map((time) => time?.timestamp);
+  const convertedTimestamps = timestamps.map((timestamp) =>
+    moment(timestamp).format('HH:mm:ss')
+  );
+  infoLiveLabels.push(...convertedTimestamps);
+
   /*****  PSU LIST  *******/
 
   const capitalizeAndSplit = (str) => {
@@ -59,24 +67,25 @@ const Peripherals = () => {
   //let transformedPIUArray = [];
   let PsuSet = devicesystemdata["psuList"];
   const transformedPIUArray = [];
-
+  
   PsuSet.forEach((obj) => {
     const transformedObj = obj
       ? Object.entries(obj).map(([key, value]) => ({
-        label: capitalizeAndSplit(key),
-        value,
-      }))
+          label: capitalizeAndSplit(key),
+          value: value !== null ? String(value) : null,
+        }))
       : [];
-
+  
     transformedPIUArray.push(transformedObj);
   });
+  
 
 
   /********FAN GRAPH*********/
 
   const fanRPMAndNameArray = deviceprocessdata.map(({ fanList }) =>
-    fanList.map(({ name, rpm }) => ({
-      name: name || '',
+    fanList.map(({ description, rpm }) => ({
+      name: description || '',
       rpm: rpm?.toString() || ''
     }))
   );
@@ -126,25 +135,27 @@ const Peripherals = () => {
     if (!thermalSensorList) {
       return [];
     }
-    return thermalSensorList.map(({ name = 'Unknown', temperature = 'N/A' }) => ({
-      name,
+    return thermalSensorList.map(({ description = 'Unknown', temperature = 'N/A' }) => ({
+      description,
       temperature: temperature.toString()
     }));
   });
 
-  const tempDataByThermalName = ThermalData.reduce((result, { name, temperature }) => {
-    if (result[name]) {
-      result[name].data.push(temperature);
+  const tempDataByThermalDescription = ThermalData.reduce((result, { description, temperature }) => {
+    if (result[description]) {
+      result[description].data.push(temperature);
     } else {
-      result[name] = { name, data: [temperature] };
+      result[description] = { description, data: [temperature] };
     }
     return result;
   }, {});
 
-  const thermalLiveStream = FilterJSON(Object.values(tempDataByThermalName).map(({ name, data }) => ({
-    name,
+
+  const thermalLiveStream = Object.values(tempDataByThermalDescription).map(({ description, data }) => ({
+    name: description,
     data: data.map(String)
-  })));
+  }));
+
 
   /********Transceiver List********/
 
@@ -159,7 +170,6 @@ const Peripherals = () => {
 
   const selectStreamTime = (event) => {
     setStreamHour(event.target.value);
-    console.log(streamHour);
     dispatch(getDeviceProcessInfoAction(deviceIpAddress, streamHour));
   };
 
