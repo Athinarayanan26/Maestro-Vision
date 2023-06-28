@@ -4,8 +4,12 @@ import com.arangodb.springframework.repository.ArangoRepository;
 import com.gsnms.server.entity.RuleEntity;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+
 @Repository
 public interface RuleRepository extends ArangoRepository<RuleEntity, String> {
 
-    RuleEntity findByDeviceIdAndRuleId(String deviceId, String ruleId);
+    RuleEntity findByDeviceIdAndMapIdAndRuleId(String deviceId, String mapId, String ruleId);
+
+    List<RuleEntity> findByDeviceIdAndMapId(String deviceId, String mapId);
 }
