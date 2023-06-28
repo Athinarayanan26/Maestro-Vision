@@ -9,4 +9,6 @@ public class RulesReqDTO {
 
     private String mapId;
 
+    private String ruleId;
+
 }

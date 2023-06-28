@@ -21,5 +21,5 @@ public interface PacketBrokerService {
 
     ResponseEntity<List<RuleResponseDTO>> getRules(RulesReqDTO rulesReqDTO);
 
-    ResponseEntity<Object> getRulesbyId(String ruleId, RulesReqDTO rulesReqDTO);
+    ResponseEntity<Object> getRulesbyId(RulesReqDTO rulesReqDTO);
 }

@@ -46,14 +46,14 @@ public class PacketBrokerController {
         return packetBrokerService.deleteRule(ruleRequestDTO);
     }
 
-    @GetMapping("/rules")
+    @PostMapping("/rules")
     public ResponseEntity<List<RuleResponseDTO>> getRules(@RequestBody RulesReqDTO rulesReqDTO) {
         return packetBrokerService.getRules(rulesReqDTO);
     }
 
-    @GetMapping("/rule/{ruleId}")
-    public ResponseEntity<Object> getRules(@PathVariable String ruleId, @RequestBody RulesReqDTO rulesReqDTO) {
-        return packetBrokerService.getRulesbyId(ruleId, rulesReqDTO);
+    @PostMapping("/rule/{ruleId}")
+    public ResponseEntity<Object> getRules(@RequestBody RulesReqDTO rulesReqDTO) {
+        return packetBrokerService.getRulesbyId(rulesReqDTO);
     }
 
 }
