@@ -146,25 +146,26 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
 
         if (!status.contains("errval")) {
             RuleEntity ruleEntity = ruleRequestDTO.getIsUpdate() ? ruleRepository.findByDeviceIdAndRuleId(ruleRequestDTO.getDeviceId(), ruleRequestDTO.getRuleId()) : new RuleEntity();
-            Optional.ofNullable(ruleRequestDTO.getAction()).ifPresent(ruleEntity::setAction);
-            Optional.ofNullable(ruleRequestDTO.getTtl()).ifPresent(ruleEntity::setIpdst);
-            Optional.ofNullable(ruleRequestDTO.getProtocol()).ifPresent(ruleEntity::setTtl);
-            Optional.ofNullable(ruleRequestDTO.getCounters()).ifPresent(ruleEntity::setProtocol);
-            Optional.ofNullable(ruleRequestDTO.getPriority()).ifPresent(ruleEntity::setCounters);
-            Optional.ofNullable(ruleRequestDTO.getDeviceId()).ifPresent(ruleEntity::setPriority);
-            Optional.ofNullable(ruleRequestDTO.getMapId()).ifPresent(ruleEntity::setDeviceId);
-            Optional.ofNullable(ruleRequestDTO.getRuleId()).ifPresent(ruleEntity::setMapId);
-            Optional.ofNullable(ruleRequestDTO.getStats()).ifPresent(ruleEntity::setRuleId);
-            Optional.ofNullable(ruleRequestDTO.getSrcmac()).ifPresent(ruleEntity::setStats);
-            Optional.ofNullable(ruleRequestDTO.getDestmac()).ifPresent(ruleEntity::setSrcmac);
-            Optional.ofNullable(ruleRequestDTO.getEthertype()).ifPresent(ruleEntity::setDestmac);
-            Optional.ofNullable(ruleRequestDTO.getIpsrc()).ifPresent(ruleEntity::setEthertype);
-            Optional.ofNullable(ruleRequestDTO.getSrcipv6()).ifPresent(ruleEntity::setIpsrc);
-            Optional.ofNullable(ruleRequestDTO.getSmask()).ifPresent(ruleEntity::setSrcipv6);
-            Optional.ofNullable(ruleRequestDTO.getDstipv6()).ifPresent(ruleEntity::setSmask);
-            Optional.ofNullable(ruleRequestDTO.getDmask()).ifPresent(ruleEntity::setDstipv6);
-            Optional.ofNullable(ruleRequestDTO.getSrc_l4port()).ifPresent(ruleEntity::setDmask);
-            Optional.ofNullable(ruleRequestDTO.getDst_l4port()).ifPresent(ruleEntity::setSrc_l4port);
+            ruleEntity.setDeviceId(ruleRequestDTO.getDeviceId());
+            ruleEntity.setMapId(ruleRequestDTO.getMapId());
+            ruleEntity.setRuleId(ruleRequestDTO.getRuleId());
+            ruleEntity.setAction(ruleRequestDTO.getAction());
+            ruleEntity.setIpdst(ruleRequestDTO.getIpdst());
+            ruleEntity.setPriority(ruleRequestDTO.getPriority());
+            ruleEntity.setCounters(ruleRequestDTO.getCounters());
+            ruleEntity.setTtl(ruleRequestDTO.getTtl());
+            ruleEntity.setProtocol(ruleRequestDTO.getProtocol());
+            ruleEntity.setStats(ruleRequestDTO.getStats());
+            ruleEntity.setSrcmac(ruleRequestDTO.getSrcmac());
+            ruleEntity.setDestmac(ruleRequestDTO.getDestmac());
+            ruleEntity.setEthertype(ruleRequestDTO.getEthertype());
+            ruleEntity.setIpsrc(ruleRequestDTO.getIpsrc());
+            ruleEntity.setSrcipv6(ruleRequestDTO.getSrcipv6());
+            ruleEntity.setSmask(ruleRequestDTO.getSmask());
+            ruleEntity.setDstipv6(ruleRequestDTO.getDstipv6());
+            ruleEntity.setDmask(ruleRequestDTO.getDmask());
+            ruleEntity.setSrc_l4port(ruleRequestDTO.getSrc_l4port());
+            ruleEntity.setDst_l4port(ruleRequestDTO.getDst_l4port());
 
             ruleRepository.save(ruleEntity);
             return ResponseEntity.ok(new BaseResponseDTO("Rule is configured successfully", 200));
