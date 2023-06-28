@@ -75,7 +75,7 @@ const InventoryManagementList = (props) => {
   useEffect(() => {
     if (tableRef.current) {
       const options = {
-        valueNames: ['device_ip', 'vendor', 'os_version', 'mac_address', 'model', 'state', 'action'],
+        valueNames: ['device_ip', 'vendor', 'os_version', 'mac_address', 'model', 'state'],
         item: '<tr class="list-item"><td></td></tr>',
       };
 
@@ -856,7 +856,7 @@ const InventoryManagementList = (props) => {
                         <th className="sort" data-sort="state">
                           State
                         </th>
-                        <th className="sort" data-sort="action">
+                        <th className="action">
                           Action
                         </th>
                       </tr>
@@ -923,7 +923,7 @@ const InventoryManagementList = (props) => {
                                   </>
                                 )}
                               </td>
-                              <td className="action">
+                              <td >
                                 <div className="d-flex gap-2">
                                   <div className="edit">
                                     <button
@@ -1364,7 +1364,7 @@ const InventoryManagementList = (props) => {
                                           </>
                                         )}
                                       </td>
-                                      <td className="action">
+                                      <td>
                                         <div className="d-flex gap-2">
                                           <div className="edit">
                                             <button
