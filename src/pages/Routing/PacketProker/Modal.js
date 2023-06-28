@@ -88,7 +88,7 @@ export function Modals({
                   sectionName={"general"}
                   mapGeneralData={mapGeneralData}
                   setMapGeneralData={setMapGeneralData}
-                  configuringMap={(e) => configuringMap(e)}
+                  configuringMap={(e, operation) => configuringMap(e, operation)}
                   deleteMapDataByMapId={(e) => deleteMapDataByMapId(e)}
                   // currentmapid = {defaultMapId}
                 />

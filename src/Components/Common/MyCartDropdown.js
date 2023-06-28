@@ -102,14 +102,14 @@ const MyCartDropdown = () => {
               </Col>
               <div className="col-auto">
                 <span className="badge badge-soft-warning fs-13">
-                  <span className="cartitem-badge"> {AlarmsLogData.length} </span> LOGS
+                  <span className="cartitem-badge"> {AlarmsLogData?.length} </span> LOGS
                 </span>
               </div>
             </Row>
           </div>
           <SimpleBar style={{ maxHeight: "300px" }}>
             <div className="p-2">
-              {AlarmsLogData.map((item, intex) => (
+              {AlarmsLogData?.map((item, intex) => (
                 <div
                   className="d-block dropdown-item text-wrap dropdown-item-cart px-3 py-2"
                   key={intex}

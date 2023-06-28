@@ -439,12 +439,11 @@ export const setMapConfigData = (mapdata) =>
 
 // Maps  = (project) => api.get(url.GET_PROJECTS, project);
 export const getMapDataList = () => api.get(url.GET_MAP_DATA);
-export const setMapData = (id, data) =>
-  api.create(url.SET_MAP_DATA + "/" + id, data);
+export const setMapData = (data) => api.create(url.SET_MAP_DATA, data);
 export const putMapData = (mapdata) =>
   api.put(url.SET_MAP_CONFIG_DATA, mapdata);
 export const deleteMapData = (mapid) =>
-  api.delete(url.DELETE_MAP_DATA + "/" + mapid, mapid);
+  api.delete(url.DELETE_MAP_DATA, { data: mapid });
 // Rules
 export const getRuleData = (mid) =>
   api.get(url.GET_RULE_DATA + "/" + mid + "/rules");
@@ -514,7 +513,8 @@ export const getDeviceStatsInfo = (deviceid) =>
     deviceId: deviceid,
   });
 
-export const updateDeviceSetting = (deviceInfo) => api.put(url.UPDATE_DEVICE_SETTING, deviceInfo);
+export const updateDeviceSetting = (deviceInfo) =>
+  api.put(url.UPDATE_DEVICE_SETTING, deviceInfo);
 
 // Interfaces List
 export const getInterfacesData = (deviceId) =>
@@ -573,19 +573,21 @@ export const setDeviceHistoricalInfo = (data) => {
 };
 
 //Device Custom Graph List
-export const getDeviceCustumGraphList = (deviceId) => api.create(url.GET_DEVICE_CUSTOM_GRAPH_LIST, {deviceId: deviceId});
+export const getDeviceCustumGraphList = (deviceId) =>
+  api.create(url.GET_DEVICE_CUSTOM_GRAPH_LIST, { deviceId: deviceId });
 
-
-//Device Custom Field adding 
-export const CreateCustumField = (data) => api.create(url.CREAT_CUSTUM_OID_LIST, data);
+//Device Custom Field adding
+export const CreateCustumField = (data) =>
+  api.create(url.CREAT_CUSTUM_OID_LIST, data);
 
 //Get OID List
-export const getOidList = (deviceId) => api.create(url.GET_OID_LIST, {deviceId: deviceId});
+export const getOidList = (deviceId) =>
+  api.create(url.GET_OID_LIST, { deviceId: deviceId });
 
 //Delete OID
 
-export const deleteOidList = (data) => api.delete(url.DELETE_OID_LIST, {data}) ;
-
+export const deleteOidList = (data) =>
+  api.delete(url.DELETE_OID_LIST, { data });
 
 //Device  Polling Interval
 export const setDevicePollingInterval = (data) => {

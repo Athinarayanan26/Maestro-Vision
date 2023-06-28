@@ -828,7 +828,7 @@ const InventoryManagementList = (props) => {
                           </div>
                         </th>
                         <th className="sort" data-sort="device_ip">
-                          Node Name
+                          Node IP
                         </th>
                         <th className="sort" data-sort="os_version">
                           Vendor
