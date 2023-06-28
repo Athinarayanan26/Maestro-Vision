@@ -861,7 +861,7 @@ const DeviceManagentSetupFlow = (props) => {
     // dispatch(setRuleData(parseInt(mapId), ruleId, ruleObj));
     dispatch(setRuleData(ruleObj));
     setTimeout(() => {
-      dispatch(getRuleData(ruleObj?.mapId));
+      dispatch(getRuleData({mapId:ruleObj?.mapId, deviceId: deviceIpAddress}));
     }, 2000);
   };
 

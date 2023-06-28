@@ -445,10 +445,10 @@ export const putMapData = (mapdata) =>
 export const deleteMapData = (mapid) =>
   api.delete(url.DELETE_MAP_DATA, { data: mapid });
 // Rules
-export const getRuleData = (mid) =>
-  api.get(url.GET_RULE_DATA + "/" + mid + "/rules");
-export const getOneRuleData = (mid, rid) =>
-  api.get(url.GET_RULE_DATA + "/" + mid + "/rules/" + rid);
+export const getRuleData = (data) =>
+  api.create(url.GET_RULE_DATA, data);
+export const getOneRuleData = (data) =>
+  api.create(url.GET_RULE_DATA_BY_ID, data);
 export const setRuleData = (data) =>
   api.create(url.SET_RULE_DATA, data);
 export const putRuleData = (mapdata) =>

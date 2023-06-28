@@ -254,9 +254,9 @@ export const getOneRuleFail = (error) => ({
   payload: error,
 });
 
-export const getOneRuleData = (mid, rid) => ({
+export const getOneRuleData = (data) => ({
   type: GET_ONE_RULE_DATA,
-  payload: { mid, rid },
+  payload: { data },
 });
 
 //POST

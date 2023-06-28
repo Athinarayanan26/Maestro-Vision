@@ -9,6 +9,7 @@ import { getRuleData } from "../../../store/PacketProker/action";
 
 //redux
 import { useSelector, useDispatch } from "react-redux";
+import { useParams } from "react-router-dom";
 
 export function Modals({
   showModal,
@@ -25,6 +26,7 @@ export function Modals({
   editRule,
 }) {
   const dispatch = useDispatch();
+  const deviceIpAddress = useParams().id;
   //console.log(showModal);
   const modalRef = useRef();
 
@@ -67,7 +69,7 @@ export function Modals({
                 switch (k) {
                   case "filterCriteria":
                     setKey(k);
-                    dispatch(getRuleData(mapGeneralData.mapId));
+                    dispatch(getRuleData({mapId: mapGeneralData.mapId, deviceId: deviceIpAddress}));
                     // setInterval(() => {
                     //   dispatch(getRuleData(mapRuleData.mapId));
                     // }, 30000);

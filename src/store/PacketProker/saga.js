@@ -238,9 +238,9 @@ function* onGetRule({ payload: mid }) {
   }
 }
 
-function* onGetOneRule({ payload: { mid, rid } }) {
+function* onGetOneRule({ payload: { data } }) {
   try {
-    const response = yield call(getOneRuleData, mid, rid);
+    const response = yield call(getOneRuleData, data);
     yield put(getOneRuleSuccess(response));
   } catch (error) {
     yield put(getOneRuleFail(error));
