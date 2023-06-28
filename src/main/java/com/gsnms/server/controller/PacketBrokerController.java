@@ -3,6 +3,7 @@ package com.gsnms.server.controller;
 import com.gsnms.server.dto.BaseResponseDTO;
 import com.gsnms.server.dto.ConfigureMapRequestDTO;
 import com.gsnms.server.dto.OperationRequestDTO;
+import com.gsnms.server.dto.RuleRequestDTO;
 import com.gsnms.server.service.PacketBroker.PacketBrokerService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -34,5 +35,15 @@ public class PacketBrokerController {
     @DeleteMapping("/map")
     public ResponseEntity<BaseResponseDTO> deleteMap(@RequestBody ConfigureMapRequestDTO configureMapRequestDTO) {
         return packetBrokerService.deleteMap(configureMapRequestDTO);
+    }
+
+    @PostMapping("/rule}")
+    public ResponseEntity<BaseResponseDTO> configureRule(@RequestBody RuleRequestDTO ruleRequestDTO) {
+        return packetBrokerService.configureRule(ruleRequestDTO);
+    }
+
+    @DeleteMapping("/rule")
+    public ResponseEntity<BaseResponseDTO> deleteRule(@RequestBody RuleRequestDTO ruleRequestDTO) {
+        return packetBrokerService.deleteRule(ruleRequestDTO);
     }
 }

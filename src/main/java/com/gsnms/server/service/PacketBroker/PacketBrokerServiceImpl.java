@@ -2,15 +2,14 @@ package com.gsnms.server.service.PacketBroker;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.gsnms.server.dto.BaseResponseDTO;
-import com.gsnms.server.dto.ConfigureMapRequestDTO;
-import com.gsnms.server.dto.OperationRequestDTO;
-import com.gsnms.server.dto.XconnectCoordinatesResponseDTO;
+import com.gsnms.server.dto.*;
 import com.gsnms.server.entity.PacketBrokerCoordinatesEntity;
 import com.gsnms.server.entity.PacketBrokerMapEntity;
+import com.gsnms.server.entity.RuleEntity;
 import com.gsnms.server.entity.XConnectCoordinatesEntity;
 import com.gsnms.server.repository.PacketBrokerMapEntityRepository;
 import com.gsnms.server.repository.PacketBrokerRepository;
+import com.gsnms.server.repository.RuleRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
@@ -31,6 +30,9 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
 
     @Autowired
     private PacketBrokerMapEntityRepository packetBrokerMapEntityRepository;
+
+    @Autowired
+    private RuleRepository ruleRepository;
 
     @Override
     public ResponseEntity<BaseResponseDTO> setCoordinates(OperationRequestDTO operationRequestDTO) {
@@ -113,5 +115,45 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
             e.printStackTrace();
             return null;
         }
+    }
+
+    @Override
+    public ResponseEntity<BaseResponseDTO> configureRule(RuleRequestDTO ruleRequestDTO) {
+        Map<String, String> map = new HashMap<>();
+        map.put("action", ruleRequestDTO.getAction());
+        map.put("ipdst", ruleRequestDTO.getIpdst());
+        map.put("ttl", ruleRequestDTO.getTtl());
+        map.put("protocol", ruleRequestDTO.getProtocol());
+        map.put("counters", ruleRequestDTO.getCounters());
+        map.put("priority", ruleRequestDTO.getPriority());
+        String status = restTemplate.postForObject("http://" + ruleRequestDTO.getDeviceId() + ":8090/rules/" + ruleRequestDTO.getMapId() + "/" + ruleRequestDTO.getRuleId(), map, String.class);
+        if (!status.contains("errval")) {
+            RuleEntity ruleEntity = new RuleEntity();
+            ruleEntity.setDeviceId(ruleRequestDTO.getDeviceId());
+            ruleEntity.setMapId(ruleRequestDTO.getMapId());
+            ruleEntity.setRuleId(ruleRequestDTO.getRuleId());
+            ruleEntity.setAction(ruleRequestDTO.getAction());
+            ruleEntity.setIpdst(ruleRequestDTO.getIpdst());
+            ruleEntity.setTtl(ruleRequestDTO.getTtl());
+            ruleEntity.setProtocol(ruleRequestDTO.getProtocol());
+            ruleEntity.setCounters(ruleRequestDTO.getCounters());
+            ruleEntity.setPriority(ruleRequestDTO.getPriority());
+            ruleRepository.save(ruleEntity);
+            return ResponseEntity.ok(new BaseResponseDTO("Rule is configured successfully", 200));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Error occurred: Rule is not configured", 400));
+    }
+
+    @Override
+    public ResponseEntity<BaseResponseDTO> deleteRule(RuleRequestDTO ruleRequestDTO) {
+        String url = "http://" + ruleRequestDTO.getDeviceId() + ":8090/rules/" + ruleRequestDTO.getRuleId();
+        ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
+        String status = response.getBody();
+        if (!status.contains("errval")) {
+            RuleEntity ruleEntity = ruleRepository.findByDeviceIdAndRuleId(ruleRequestDTO.getDeviceId(), ruleRequestDTO.getRuleId());
+            ruleRepository.delete(ruleEntity);
+            return ResponseEntity.ok(new BaseResponseDTO("Rule is deleted successfully", 200));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Error occurred: Rule is not deleted", 400));
     }
 }
