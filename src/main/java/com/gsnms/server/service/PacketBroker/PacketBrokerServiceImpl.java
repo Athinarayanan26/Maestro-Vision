@@ -110,7 +110,8 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         Map<String, String> map = new HashMap<>();
 
         Optional.ofNullable(ruleRequestDTO.getAction()).ifPresent(action -> map.put("action", action));
-        Optional.ofNullable(ruleRequestDTO.getTtl()).ifPresent(ipdst -> map.put("ipdst", ipdst));
+        Optional.ofNullable(ruleRequestDTO.getTtl()).ifPresent(ttl -> map.put("ttl", ttl));
+        Optional.ofNullable(ruleRequestDTO.getIpdst()).ifPresent(ipdst -> map.put("ipdst", ipdst));
         Optional.ofNullable(ruleRequestDTO.getProtocol()).ifPresent(protocol -> map.put("protocol", protocol));
         Optional.ofNullable(ruleRequestDTO.getCounters()).ifPresent(counters -> map.put("counters", counters));
         Optional.ofNullable(ruleRequestDTO.getPriority()).ifPresent(priority -> map.put("priority", priority));
