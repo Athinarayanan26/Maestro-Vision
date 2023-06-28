@@ -123,12 +123,31 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         map.put("action", ruleRequestDTO.getAction());
         map.put("ipdst", ruleRequestDTO.getIpdst());
         map.put("ttl", ruleRequestDTO.getTtl());
-        map.put("protocol", ruleRequestDTO.getProtocol());
-        map.put("counters", ruleRequestDTO.getCounters());
-        map.put("priority", ruleRequestDTO.getPriority());
-        String status = restTemplate.postForObject("http://" + ruleRequestDTO.getDeviceId() + ":8090/rules/" + ruleRequestDTO.getMapId() + "/" + ruleRequestDTO.getRuleId(), map, String.class);
+        map.put("protocol", ruleRequestDTO.getStats());
+        map.put("counters", ruleRequestDTO.getSrcmac());
+        map.put("stats", ruleRequestDTO.getDestmac());
+        map.put("srcmac", ruleRequestDTO.getEthertype());
+        map.put("destmac", ruleRequestDTO.getIpsrc());
+        map.put("ethertype", ruleRequestDTO.getSrcipv6());
+        map.put("ipsrc", ruleRequestDTO.getSmask());
+        map.put("srcipv6", ruleRequestDTO.getDstipv6());
+        map.put("smask", ruleRequestDTO.getDmask());
+        map.put("dstipv6", ruleRequestDTO.getSrc_l4port());
+        map.put("dmask", ruleRequestDTO.getDst_l4port());
+        String url = "http://" + ruleRequestDTO.getDeviceId() + ":8090/rules/" + ruleRequestDTO.getMapId() + "/" + ruleRequestDTO.getRuleId();
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
+        ResponseEntity<String> response;
+        if (ruleRequestDTO.getIsUpdate())
+            response = restTemplate.exchange(url, HttpMethod.PUT, entity, String.class);
+        else
+            response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+        String status = response.getBody();
+
         if (!status.contains("errval")) {
-            RuleEntity ruleEntity = new RuleEntity();
+            RuleEntity ruleEntity = ruleRequestDTO.getIsUpdate() ? ruleRepository.findByDeviceIdAndRuleId(ruleRequestDTO.getDeviceId(), ruleRequestDTO.getRuleId()) : new RuleEntity();
             ruleEntity.setDeviceId(ruleRequestDTO.getDeviceId());
             ruleEntity.setMapId(ruleRequestDTO.getMapId());
             ruleEntity.setRuleId(ruleRequestDTO.getRuleId());
@@ -136,8 +155,17 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
             ruleEntity.setIpdst(ruleRequestDTO.getIpdst());
             ruleEntity.setTtl(ruleRequestDTO.getTtl());
             ruleEntity.setProtocol(ruleRequestDTO.getProtocol());
-            ruleEntity.setCounters(ruleRequestDTO.getCounters());
-            ruleEntity.setPriority(ruleRequestDTO.getPriority());
+            ruleEntity.setStats(ruleRequestDTO.getStats());
+            ruleEntity.setSrcmac(ruleRequestDTO.getSrcmac());
+            ruleEntity.setDestmac(ruleRequestDTO.getDestmac());
+            ruleEntity.setEthertype(ruleRequestDTO.getEthertype());
+            ruleEntity.setIpsrc(ruleRequestDTO.getIpsrc());
+            ruleEntity.setSrcipv6(ruleRequestDTO.getSrcipv6());
+            ruleEntity.setSmask(ruleRequestDTO.getSmask());
+            ruleEntity.setDstipv6(ruleRequestDTO.getDstipv6());
+            ruleEntity.setDmask(ruleRequestDTO.getDmask());
+            ruleEntity.setSrc_l4port(ruleRequestDTO.getSrc_l4port());
+            ruleEntity.setDst_l4port(ruleRequestDTO.getDst_l4port());
             ruleRepository.save(ruleEntity);
             return ResponseEntity.ok(new BaseResponseDTO("Rule is configured successfully", 200));
         }

@@ -37,7 +37,7 @@ public class PacketBrokerController {
         return packetBrokerService.deleteMap(configureMapRequestDTO);
     }
 
-    @PostMapping("/rule}")
+    @PostMapping("/rule")
     public ResponseEntity<BaseResponseDTO> configureRule(@RequestBody RuleRequestDTO ruleRequestDTO) {
         return packetBrokerService.configureRule(ruleRequestDTO);
     }
@@ -46,4 +46,10 @@ public class PacketBrokerController {
     public ResponseEntity<BaseResponseDTO> deleteRule(@RequestBody RuleRequestDTO ruleRequestDTO) {
         return packetBrokerService.deleteRule(ruleRequestDTO);
     }
+
+//    @PostMapping("/port-channel")
+//    public ResponseEntity<BaseResponseDTO> configurePortChannel(@RequestBody ) {
+//
+//    }
+
 }

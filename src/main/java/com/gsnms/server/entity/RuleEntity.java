@@ -37,4 +37,26 @@ public class RuleEntity {
 
     private String priority;
 
+    private String stats;
+
+    private String srcmac;
+
+    private String destmac;
+
+    private String ethertype;
+
+    private String ipsrc;
+
+    private String srcipv6;
+
+    private String smask;
+
+    private String dstipv6;
+
+    private String dmask;
+
+    private String src_l4port;
+
+    private String dst_l4port;
+
 }
