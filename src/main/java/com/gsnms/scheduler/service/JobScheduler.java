@@ -35,9 +35,10 @@ public class JobScheduler {
             if(((Collection<?>)deviceList).size() > 0) {
                 deviceList.forEach(device -> {
                     if (device.getDeviceId() != null) {
-                        if(device.getOsVersion().equalsIgnoreCase(Constants.SONIC))
+                        if(device.getOsVersion().equalsIgnoreCase(Constants.SONIC)) {
                             deviceService.updateSonicDevice(device);
-                        else if (device.getOsVersion().equalsIgnoreCase(Constants.OCNOS))
+                            deviceService.updateSonicDeviceRuleInfo(device.getDeviceId());
+                        } else if (device.getOsVersion().equalsIgnoreCase(Constants.OCNOS))
                             ocnosDeviceService.updateOcnosDevice(device);
                         else if (device.getOsVersion().equalsIgnoreCase(Constants.GOLDSTONE))
                         	goldstoneDeviceService.updateGoldstoneDevice(device);

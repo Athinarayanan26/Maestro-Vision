@@ -3,14 +3,8 @@ package com.gsnms.scheduler.service;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.scheduler.dto.*;
-import com.gsnms.scheduler.entity.DeviceProcessEntity;
-import com.gsnms.scheduler.entity.DevicesEntity;
-import com.gsnms.scheduler.entity.InterfaceEdgeEntity;
-import com.gsnms.scheduler.entity.InterfacesEntity;
-import com.gsnms.scheduler.repository.DeviceProcessInfoRepository;
-import com.gsnms.scheduler.repository.DeviceRepository;
-import com.gsnms.scheduler.repository.InterfaceEdgeRepository;
-import com.gsnms.scheduler.repository.InterfacesRepository;
+import com.gsnms.scheduler.entity.*;
+import com.gsnms.scheduler.repository.*;
 import com.gsnms.scheduler.utils.Constants;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -44,6 +38,9 @@ public class SonicDeviceService {
 
     @Autowired
     private DeviceProcessInfoRepository deviceProcessInfoRepository;
+
+    @Autowired
+    private RuleRepository ruleRepository;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SonicDeviceService.class);
 
@@ -251,6 +248,7 @@ public class SonicDeviceService {
             }
             systemProcessDTO.setFanList(platformDTO.getFanInfo());
             systemProcessDTO.setPsuList(platformDTO.getPsuInfo());
+            systemProcessDTO.setThermalList(platformDTO.getThermalInfo());
 
             DeviceProcessEntity deviceProcessEntity = new DeviceProcessEntity();
             Instant instant = Instant.now();
@@ -276,6 +274,30 @@ public class SonicDeviceService {
         } catch (Exception e) {
             e.printStackTrace();
             return null;
+        }
+    }
+
+    @Async
+    public void updateSonicDeviceRuleInfo(String deviceId) {
+        try {
+            List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceId(deviceId);
+            List<RuleEntity> ruleEntityUpdatedList = new ArrayList<>();
+            ruleEntityList.forEach(ruleEntity -> {
+                String ruleInfoStr = restTemplate.getForObject("http://" + deviceId + ":8090/maps/" + ruleEntity.getMapId() + "/rules" + ruleEntity.getRuleId(),
+                        String.class);
+                JSONObject ruleInfoObj = new JSONObject(ruleInfoStr);
+                if (ruleInfoObj != null && ruleInfoObj.has("rules")) {
+                    JSONObject ruleObj = ruleInfoObj.getJSONArray("rules").getJSONObject(0);
+                    RuleEntity existingRuleEntity = ruleRepository.findByDeviceIdAndRuleIdAndMapId(deviceId, ruleEntity.getRuleId(), ruleEntity.getMapId());
+                    existingRuleEntity.setCounters(ruleObj.has("counters") ? ruleObj.get("counters").toString() : "0");
+                    ruleEntityUpdatedList.add(existingRuleEntity);
+                }
+            });
+            ruleRepository.saveAll(ruleEntityUpdatedList);
+            LOGGER.info("Rule Info Saved for Device: " + deviceId);
+        } catch (Exception e) {
+            e.printStackTrace();
+            LOGGER.error(e.getMessage());
         }
     }
 }
