@@ -46,7 +46,7 @@ public class PacketBrokerController {
         return packetBrokerService.deleteRule(ruleRequestDTO);
     }
 
-    @PostMapping("/rules")
+    @PostMapping("/rule/list")
     public ResponseEntity<List<RuleResponseDTO>> getRules(@RequestBody RulesReqDTO rulesReqDTO) {
         return packetBrokerService.getRules(rulesReqDTO);
     }
