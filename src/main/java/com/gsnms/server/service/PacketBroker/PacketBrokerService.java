@@ -20,4 +20,6 @@ public interface PacketBrokerService {
     ResponseEntity<BaseResponseDTO> deleteRule(RuleRequestDTO ruleRequestDTO);
 
     ResponseEntity<List<RuleResponseDTO>> getRules(RulesReqDTO rulesReqDTO);
+
+    ResponseEntity<Object> getRulesbyId(String ruleId, RulesReqDTO rulesReqDTO);
 }

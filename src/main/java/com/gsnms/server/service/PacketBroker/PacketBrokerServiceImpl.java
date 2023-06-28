@@ -193,4 +193,14 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         });
         return ResponseEntity.ok(ruleResponseDTOList);
     }
+
+    @Override
+    public ResponseEntity<Object> getRulesbyId(String ruleId, RulesReqDTO rulesReqDTO) {
+        Optional<RuleEntity> ruleEntity = Optional.ofNullable(ruleRepository.findByDeviceIdAndMapIdAndRuleId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId(), ruleId));
+        if (ruleEntity.isPresent()) {
+            RuleEntity rule = ruleEntity.get();
+            return ResponseEntity.ok(new RuleResponseDTO(rule));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Given rule is not found", 400));
+    }
 }
