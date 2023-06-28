@@ -1,7 +1,9 @@
 package com.gsnms.server.controller;
 
 import com.gsnms.server.dto.BaseResponseDTO;
+import com.gsnms.server.dto.ConfigureMapRequestDTO;
 import com.gsnms.server.dto.OperationRequestDTO;
+import com.gsnms.server.dto.RuleRequestDTO;
 import com.gsnms.server.service.PacketBroker.PacketBrokerService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -24,4 +26,30 @@ public class PacketBrokerController {
     public ResponseEntity<Object> getCoordinates(@RequestBody OperationRequestDTO operationRequestDTO) {
         return packetBrokerService.getCoordinates(operationRequestDTO.getDeviceId());
     }
+
+    @PostMapping("/map")
+    public ResponseEntity<BaseResponseDTO> configureMap(@RequestBody ConfigureMapRequestDTO configureMapRequestDTO) {
+        return packetBrokerService.configureMap(configureMapRequestDTO);
+    }
+
+    @DeleteMapping("/map")
+    public ResponseEntity<BaseResponseDTO> deleteMap(@RequestBody ConfigureMapRequestDTO configureMapRequestDTO) {
+        return packetBrokerService.deleteMap(configureMapRequestDTO);
+    }
+
+    @PostMapping("/rule")
+    public ResponseEntity<BaseResponseDTO> configureRule(@RequestBody RuleRequestDTO ruleRequestDTO) {
+        return packetBrokerService.configureRule(ruleRequestDTO);
+    }
+
+    @DeleteMapping("/rule")
+    public ResponseEntity<BaseResponseDTO> deleteRule(@RequestBody RuleRequestDTO ruleRequestDTO) {
+        return packetBrokerService.deleteRule(ruleRequestDTO);
+    }
+
+//    @PostMapping("/port-channel")
+//    public ResponseEntity<BaseResponseDTO> configurePortChannel(@RequestBody ) {
+//
+//    }
+
 }

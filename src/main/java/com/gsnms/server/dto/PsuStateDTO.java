@@ -1,6 +1,5 @@
 package com.gsnms.server.dto;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -18,15 +17,15 @@ public class PsuStateDTO {
 
     private String serial;
 
-    private Long inputVoltage;
+    private String inputVoltage;
 
-    private Long outputVoltage;
+    private String outputVoltage;
 
-    private Long inputCurrent;
+    private String inputCurrent;
 
-    private Long outputCurrent;
+    private String outputCurrent;
 
-    private Long inputPower;
+    private String inputPower;
 
-    private Long outputPower;
+    private String outputPower;
 }

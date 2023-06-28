@@ -1,7 +1,5 @@
 package com.gsnms.server.dto;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.gsnms.server.dto.FanDTO;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

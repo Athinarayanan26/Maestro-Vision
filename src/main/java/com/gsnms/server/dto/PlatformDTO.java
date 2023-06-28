@@ -3,9 +3,7 @@ package com.gsnms.server.dto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.json.JSONObject;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Data
@@ -13,17 +11,17 @@ import java.util.List;
 @NoArgsConstructor
 public class PlatformDTO {
 
-    private List<SonicFanDTO> fanInfo;
+    private List<SonicFanDTO> fanList;
 
-    private List<SonicPSUDTO> psuInfo;
+    private List<SonicPSUDTO> psuList;
 
     private List<SonicThermalDTO> thermalInfo;
 
     private SonicSystemVersionDTO sysVersionInfo;
 
     public PlatformDTO(PlatformDTO platformDTO) {
-        this.fanInfo = platformDTO.getFanInfo();
-        this.psuInfo = platformDTO.getPsuInfo();
+        this.fanList = platformDTO.getFanList();
+        this.psuList = platformDTO.getPsuList();
         this.thermalInfo = platformDTO.getThermalInfo();
         this.sysVersionInfo = platformDTO.getSysVersionInfo();
     }

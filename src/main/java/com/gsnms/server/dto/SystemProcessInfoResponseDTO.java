@@ -7,7 +7,6 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.time.Instant;
 
 @Data
 @AllArgsConstructor
@@ -37,14 +36,15 @@ public class SystemProcessInfoResponseDTO {
             ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
             if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone")) {
                 SystemProcessDTO systemProcessDTO = objectToDtoConverter.convertObjectToSystemProcessDTO(deviceProcessEntity.getDeviceProcessInfo());
-                this.thermalSensorList = systemProcessDTO.getThermalList() != null ? systemProcessDTO.getThermalList() : null;
-                this.fanList = systemProcessDTO.getFanList() != null ? systemProcessDTO.getFanList() : null;
+                this.thermalSensorList = systemProcessDTO.getThermalList() != null ? ThermalResDTO.getThermalList(systemProcessDTO.getThermalList()) : null;
+                this.fanList = systemProcessDTO.getFanList() != null ? FanResDTO.getFanList(systemProcessDTO.getFanList()) : null;
             } else if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
                 PlatformDTO platformDTO = objectToDtoConverter.convertObjectToPlatformDTODTO(deviceProcessEntity.getDeviceProcessInfo());
-                this.thermalSensorList = platformDTO.getThermalInfo() != null ? platformDTO.getThermalInfo() : null;
-                this.fanList = platformDTO.getFanInfo() != null ? platformDTO.getFanInfo() : null;
+                this.thermalSensorList = platformDTO.getThermalInfo() != null ? ThermalResDTO.getThermalListForSonic(platformDTO.getThermalInfo()) : null;
+                this.fanList = platformDTO.getFanList() != null ? FanResDTO.getFanListForSonic(platformDTO.getFanList()) : null;
             }
            }
        // this.transponder = deviceProcessEntity.getTransponder();
     }
+
 }

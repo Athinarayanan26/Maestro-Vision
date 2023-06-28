@@ -152,36 +152,34 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public ResponseEntity<Object> getInterfacesByDeviceId(String deviceId) {
-        InterfacePIUResponseDTO interfacePIUResponseDTO = new InterfacePIUResponseDTO();
-        List<InterfaceDTO> deviceInterfaceResponseDTOList = new ArrayList<>();
         Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceId);
         if (devicesEntityOptional.isPresent()) {
+            List<InterfaceResDTO> deviceInterfaceResponseDTOList = new ArrayList<>();
+            InterfacePIUResponseDTO interfacePIUResponseDTO = new InterfacePIUResponseDTO();
             DevicesEntity devicesEntity = devicesEntityOptional.get();
             if (!devicesEntity.getStatus().equals("Not Reachable")) {
                 if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone")) {
                     List<HashMap> interfaceMapList = (List<HashMap>) devicesEntity.getInterfaces();
-                    List<InterfaceDTO> interfaceDTOList = new ArrayList<>();
                     ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
                     for (HashMap interfaceNode : interfaceMapList) {
                         InterfaceDTO dto = new InterfaceDTO();
                         dto.setName(interfaceNode.get("name").toString());
                         dto.setState(objectToDtoConverter.convertObjectToStateDTO(interfaceNode.get("state")));
-                        interfaceDTOList.add(dto);
+                        deviceInterfaceResponseDTOList.add(new InterfaceResDTO(dto));
                     }
-                    deviceInterfaceResponseDTOList = interfaceDTOList;
-                    interfaceDTOList.sort(Comparator.comparing(InterfaceDTO::extractNumericValue));
+                    deviceInterfaceResponseDTOList.sort(Comparator.comparing(InterfaceResDTO::extractNumericValue));
                     interfacePIUResponseDTO.setInterfaceList(deviceInterfaceResponseDTOList);
                     interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
                     return ResponseEntity.ok(interfacePIUResponseDTO);
                 } else if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
                     List<HashMap> interfaceMapList = (List<HashMap>) devicesEntity.getInterfaces();
-                    List sonicInterfaceResponseDTO = new ArrayList<>();
                     ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
                     for (HashMap interfaceNode : interfaceMapList) {
-                        sonicInterfaceResponseDTO.add(objectToDtoConverter.convertObjectToSonicInterfaceResponseDTO(interfaceNode));
+                        SonicInterfaceResponseDTO sonicInterfaceResponseDTO = objectToDtoConverter.convertObjectToSonicInterfaceResponseDTO(interfaceNode);
+                        deviceInterfaceResponseDTOList.add(new InterfaceResDTO(sonicInterfaceResponseDTO));
                     }
-                    sonicInterfaceResponseDTO.sort(Comparator.comparing(SonicInterfaceResponseDTO::extractNumericValue));
-                    interfacePIUResponseDTO.setInterfaceList(sonicInterfaceResponseDTO);
+                    deviceInterfaceResponseDTOList.sort(Comparator.comparing(InterfaceResDTO::extractNumericValue));
+                    interfacePIUResponseDTO.setInterfaceList(deviceInterfaceResponseDTOList);
                     interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
                     return ResponseEntity.ok(interfacePIUResponseDTO);
                 }
@@ -345,9 +343,11 @@ public class DeviceServiceImpl implements DeviceService {
         SonicInterfaceResponseDTO sonicInterfaceResponseDTO = objectToDtoConverter.convertObjectToSonicInterfaceResponseDTO(devicesEntity.getInterfaces());
         Map<String, String> map = new HashMap<>();
         map.put("admin_status", deviceIfRequestDTO.getAdminStatus() ? "up" : "down");
-        map.put("mtu", deviceIfRequestDTO.getMtu() != null ? deviceIfRequestDTO.getMtu() : null);
-        map.put("speed", deviceIfRequestDTO.getSpeed() != null ? deviceIfRequestDTO.getSpeed() : null);
-        map.put("autoneg", String.valueOf(deviceIfRequestDTO.getAutoNegotiate() != null ? deviceIfRequestDTO.getAutoNegotiate() : null));
+        if(deviceIfRequestDTO.getMtu() != null)
+            map.put("mtu", deviceIfRequestDTO.getMtu());
+        if(deviceIfRequestDTO.getSpeed() != null)
+            map.put("speed",  deviceIfRequestDTO.getSpeed());
+        map.put("autoneg", deviceIfRequestDTO.getAutoNegotiate() ? "on" : "off");
         String status = restTemplate.postForObject("http://172.26.1.59:8090/interfaces/" + deviceIfRequestDTO.getName(), map,
                 String.class);
         if (!status.contains("errval")) {
@@ -699,20 +699,20 @@ public class DeviceServiceImpl implements DeviceService {
                 if (systemProcessDTO.getFanList() != null)
                     fanList = systemProcessDTO.getFanList();
                 if (systemProcessDTO.getPsuList() != null)
-                    psuList = systemProcessDTO.getPsuList();
+                    psuList = PSUResDTO.getPSUList(systemProcessDTO.getPsuList());
                 if (systemProcessDTO.getPiuList() != null)
-                    piuList = systemProcessDTO.getPiuList();
+                    piuList = PIUResDTO.getPiuList(systemProcessDTO.getPiuList());
                 if (systemProcessDTO.getTransceiverList() != null)
-                    portList = systemProcessDTO.getTransceiverList();
-                sysInfo = systemProcessDTO.getSysList() != null ? systemProcessDTO.getSysList().get(0) : null;
+                    portList = TransceiverResponseDTO.getTransceiverList(systemProcessDTO.getTransceiverList());
+                sysInfo = systemProcessDTO.getSysList() != null ? new SystemInformationDTO(systemProcessDTO.getSysList()) : null;
                 systemProcessDTO.getSysList().get(0).getOnie_info().setUpTime(latestDeviceProcessRecord.getCpuInfo().getUptime());
                 systemProcessDTO.getSysList().get(0).getOnie_info().setSoftwareVersion(devicesEntity.getSoftwareVersion());
             } else if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
                 PlatformDTO platformDTO = objectToDtoConverter.convertObjectToPlatformDTODTO(devicesEntity.getSystemInfo());
-                if (platformDTO.getFanInfo() != null)
-                    fanList = platformDTO.getFanInfo();
-                if (platformDTO.getPsuInfo() != null)
-                    psuList = platformDTO.getPsuInfo();
+                if (platformDTO.getFanList() != null)
+                    fanList = platformDTO.getFanList();
+                if (platformDTO.getPsuList() != null)
+                    psuList = PSUResDTO.getPSUListForSonic(platformDTO.getPsuList());
                 if (platformDTO.getThermalInfo() != null)
                     thermalList = platformDTO.getThermalInfo();
                 sysInfo = platformDTO.getSysVersionInfo() != null ? platformDTO.getSysVersionInfo() : null;
