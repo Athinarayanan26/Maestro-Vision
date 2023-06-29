@@ -14,13 +14,21 @@ export default function PortGroup({
   portChannelData,
 }) {
   const [groupName, setGroupName] = React.useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(false);
   console.log(portChannelData, typeof portChannelData);
   const handleClose = (e) => {
     setPortGroup(false);
+    setGroupName("");
   };
   {
-    const setGroupNaming = (e) => setGroupName(e.target.value);
+    const setGroupNaming = (e) => {
+      setGroupName(e.target.value);
+      if (parseInt(e.target.value) > 16) {
+        setError(true);
+      } else {
+        setError(false);
+      }
+    };
     useEffect(() => {
       if (portChannelData && Object.keys(portChannelData).length > 0) {
         setGroupName(portChannelData.data.label.split("PortChannel")[1]);
@@ -43,14 +51,22 @@ export default function PortGroup({
                     variant="primary"
                   >
                     <Form.Control
-                      type="text"
+                      type="number"
                       placeholder="name"
                       value={groupName}
+                      className={error ? "is-invalid" : ""}
                       onChange={setGroupNaming}
                       min={1}
                       max={16}
                     />
                   </FloatingLabel>
+                  {error ? (
+                    <span className="bg-dark text-light p-1 fs-6 rounded-3">
+                      Numbers must range from 1 to 16
+                    </span>
+                  ) : (
+                    ""
+                  )}
                 </Col>
                 <Col md>
                   <FloatingLabel controlId="floatingPassword" label="Members">
@@ -74,6 +90,7 @@ export default function PortGroup({
               <Button
                 hidden={groupOperation === "ungroup"}
                 variant="primary"
+                disabled={error}
                 onClick={() => createGroup(ports, groupName)}
               >
                 Add Port Channels
