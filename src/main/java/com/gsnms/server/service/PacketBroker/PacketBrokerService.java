@@ -24,4 +24,6 @@ public interface PacketBrokerService {
     ResponseEntity<Object> getRulesbyId(RulesReqDTO rulesReqDTO);
 
     ResponseEntity<BaseResponseDTO> configurePortChannel(PortChannelDTO portChannelDTO);
+
+    ResponseEntity<BaseResponseDTO> deletePortChannel(PortChannelDTO portChannelDTO);
 }

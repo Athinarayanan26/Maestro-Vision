@@ -4,9 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.server.dto.*;
 import com.gsnms.server.entity.PacketBrokerCoordinatesEntity;
-import com.gsnms.server.entity.PacketBrokerMapEntity;
 import com.gsnms.server.entity.RuleEntity;
-import com.gsnms.server.entity.XConnectCoordinatesEntity;
 import com.gsnms.server.repository.PacketBrokerMapEntityRepository;
 import com.gsnms.server.repository.PacketBrokerRepository;
 import com.gsnms.server.repository.RuleRepository;
@@ -212,7 +210,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         Optional.ofNullable(portChannelDTO.getEthernet()).ifPresent(ethernet -> map.put("ethernet", ethernet.toString()));
         Optional.ofNullable(portChannelDTO.getAdmin_status()).ifPresent(admin_status -> map.put("admin_status", admin_status));
 
-        String url = "http://" + portChannelDTO.getDeviceId() + ":8090/channelgroup/" + portChannelDTO.getGroupId();
+        String url = "http://" + portChannelDTO.getDeviceId() + ":8090/channelgroup/" + portChannelDTO.getPortId();
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
@@ -225,8 +223,19 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         String status = response.getBody();
 
         if (!status.contains("errval") && !status.contains("exists")) {
-            return ResponseEntity.ok(new BaseResponseDTO("Port Channel is configured successfully", 200));
+            return ResponseEntity.ok(new BaseResponseDTO("PortChannel is configured successfully", 200));
         }
-        return ResponseEntity.ok(new BaseResponseDTO("Error occurred: Port Channel is not configured", 400));
+        return ResponseEntity.ok(new BaseResponseDTO("Error occurred: PortChannel is not configured", 400));
+    }
+
+    @Override
+    public ResponseEntity<BaseResponseDTO> deletePortChannel(PortChannelDTO portChannelDTO) {
+        String url = "http://" + portChannelDTO.getDeviceId() + ":8090/channelgroup/" + portChannelDTO.getPortId();
+        ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
+        String status = response.getBody();
+        if (!status.contains("errval")) {
+            return ResponseEntity.ok(new BaseResponseDTO("PortChannel is deleted successfully", 200));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Error occurred: PortChannel is not deleted", 400));
     }
 }

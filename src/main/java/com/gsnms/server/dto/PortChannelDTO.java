@@ -17,7 +17,7 @@ public class PortChannelDTO {
 
     private String deviceId;
 
-    private String groupId;
+    private String portId;
 
     private Boolean isUpdate;
 }

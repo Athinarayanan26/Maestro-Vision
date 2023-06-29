@@ -60,4 +60,9 @@ public class PacketBrokerController {
     public ResponseEntity<BaseResponseDTO> configurePortChannel(@RequestBody PortChannelDTO portChannelDTO) {
         return packetBrokerService.configurePortChannel(portChannelDTO);
     }
+
+    @DeleteMapping("/port-channel")
+    public ResponseEntity<BaseResponseDTO> deletePortChannel(@RequestBody PortChannelDTO portChannelDTO) {
+        return packetBrokerService.deletePortChannel(portChannelDTO);
+    }
 }
