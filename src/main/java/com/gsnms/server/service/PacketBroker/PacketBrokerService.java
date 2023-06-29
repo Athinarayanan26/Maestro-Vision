@@ -26,4 +26,6 @@ public interface PacketBrokerService {
     ResponseEntity<BaseResponseDTO> configurePortChannel(PortChannelDTO portChannelDTO);
 
     ResponseEntity<BaseResponseDTO> deletePortChannel(PortChannelDTO portChannelDTO);
+
+    ResponseEntity<BaseResponseDTO> deletePortChannelAll(PortChannelDTO portChannelDTO);
 }
