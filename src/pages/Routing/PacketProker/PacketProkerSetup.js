@@ -392,6 +392,7 @@ const DeviceManagentSetupFlow = (props) => {
       node.data.mappedPorts.to.length > 0
     ) {
       console.log("push-vlan", node.data.pushVlan, node);
+      localStorage.setItem("mapId", node?.id?.split("f")[1]);
       setMapGeneralData({
         mapId: node?.id?.split("f")[1],
         networkPorts: node?.data?.mappedPorts?.from?.toString(),
@@ -860,6 +861,7 @@ const DeviceManagentSetupFlow = (props) => {
     const mapRuleVal = { ...e };
     e.isUpdate = false;
     e.deviceId = deviceIpAddress;
+    e.mapId = localStorage.getItem("mapId");
     const ruleObj = e;
     // const mapId = mapId;
     // const mapId = mapRuleVal.mapId;
@@ -873,18 +875,33 @@ const DeviceManagentSetupFlow = (props) => {
     //     delete ruleObj[key];
     //   }
     // });
-    console.log(parseInt(mapId), ruleId, ruleObj);
-    console.log(window.document.title);
-
-    setRuleData(mapId, e.ruleId);
+    setRuleData(localStorage.getItem("mapId"), e.ruleId);
     // dispatch(setRuleData(parseInt(mapId), ruleId, ruleObj));
     dispatch(setRuleData(ruleObj));
     setTimeout(() => {
       dispatch(
-        getRuleData({ mapId: ruleObj?.mapId, deviceId: deviceIpAddress })
+        getRuleData({
+          mapId: localStorage.getItem("mapId"),
+          deviceId: deviceIpAddress,
+        })
       );
     }, 2000);
   };
+
+  const ruleRes = useSelector(
+    (state) => state.PacketProker_reducer.setRule_red
+  );
+
+  useEffect(() => {
+    if (ruleRes && ruleRes.statusCode === 200) {
+      dispatch(
+        getRuleData({
+          mapId: localStorage.getItem("mapId"),
+          deviceId: deviceIpAddress,
+        })
+      );
+    }
+  }, ruleRes);
 
   const onEdgeUpdate = useCallback(
     (oldEdge, newConnection) =>

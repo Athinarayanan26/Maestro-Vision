@@ -272,7 +272,7 @@ export default function FilterPopup({
     console.log(currentMapId);
     dispatch(
       getOneRuleData({
-        mapId: currentMapId,
+        mapId: localStorage.getItem("mapId"),
         ruleId: id.toString(),
         deviceId: deviceIpAddress,
       })
@@ -321,13 +321,34 @@ export default function FilterPopup({
   const updateRule = (ruleInfo) => {
     ruleInfo.isUpdate = true;
     ruleInfo.deviceId = deviceIpAddress;
+    ruleInfo.mapId = localStorage.getItem("mapId");
     dispatch(setRuleData(ruleInfo));
     setTimeout(() => {
-      dispatch(getRuleData({ mapId: currentMapId, deviceId: deviceIpAddress }));
+      dispatch(
+        getRuleData({
+          mapId: localStorage.getItem("mapId"),
+          deviceId: deviceIpAddress,
+        })
+      );
     }, 2000);
     setIsEdit(!isEdit);
     editRule(ruleInfo);
   };
+
+  const ruleRes = useSelector(
+    (state) => state.PacketProker_reducer.setRule_red
+  );
+
+  useEffect(() => {
+    if (ruleRes && ruleRes.statusCode === 200) {
+      dispatch(
+        getRuleData({
+          mapId: localStorage.getItem("mapId"),
+          deviceId: deviceIpAddress,
+        })
+      );
+    }
+  }, ruleRes);
 
   switch (key) {
     case "general":
@@ -465,7 +486,7 @@ export default function FilterPopup({
                           <Form.Control
                             type="number"
                             // defaultValue={currentmapid != "" ? currentmapid : null}
-                            value={mapRuleData?.mapId}
+                            value={localStorage.getItem("mapId")}
                             name="mapid"
                             placeholder="name"
                             lg="sm"
@@ -486,7 +507,7 @@ export default function FilterPopup({
                               setMapRuleData((ruleData) => ({
                                 ...ruleData,
                                 ruleId: event.target.value,
-                                stats: "enable",
+                                stats: "enabled",
                                 action: "permit",
                                 mapId: currentMapId,
                               }));
@@ -508,7 +529,7 @@ export default function FilterPopup({
                             type="radio"
                             id="enable"
                             name="stats"
-                            value="enable"
+                            value="enabled"
                             onChange={(event) => {
                               setMapRuleData((ruleData) => ({
                                 ...ruleData,
@@ -522,7 +543,7 @@ export default function FilterPopup({
                             label="Disable"
                             type="radio"
                             name="stats"
-                            value="disable"
+                            value="disabled"
                             id="disable"
                             defaultChecked={statChecked}
                             onChange={(event) => {
@@ -813,7 +834,10 @@ export default function FilterPopup({
                           <div className="d-grid gap-2">
                             <Button
                               variant="secondary"
-                              onClick={() => formRef.current.reset()}
+                              onClick={() => {
+                                setMapRuleData({});
+                                formRef.current.reset();
+                              }}
                             >
                               Reset
                             </Button>
@@ -1285,12 +1309,20 @@ export default function FilterPopup({
                                           </>
                                         ) : ( */}
                                       <>
-                                        <span className="fw-bold" key={d}>
-                                          {d.toUpperCase()}
-                                        </span>
-                                        {" : "}
-                                        <span>{JSON.parse(cell)[d]}</span>{" "}
-                                        {", "}
+                                        {JSON.parse(cell)[d] != null ? (
+                                          <>
+                                            <span className="fw-bold" key={d}>
+                                              {d.toUpperCase()}
+                                            </span>
+                                            {" : "}
+                                            <span>
+                                              {JSON.parse(cell)[d]}
+                                            </span>{" "}
+                                            {", "}
+                                          </>
+                                        ) : (
+                                          ""
+                                        )}
                                       </>
                                       {/* )} */}
                                     </>
