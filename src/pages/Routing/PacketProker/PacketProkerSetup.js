@@ -838,26 +838,30 @@ const DeviceManagentSetupFlow = (props) => {
 
   const configuringRule = (e) => {
     const mapRuleVal = { ...e };
+    e.isUpdate = false;
+    e.deviceId = deviceIpAddress;
     const ruleObj = e;
+    console.log("🚀 ~ file: PacketProkerSetup.js:842 ~ configuringRule ~ ruleObj:", ruleObj)
     // const mapId = mapId;
     // const mapId = mapRuleVal.mapId;
     const ruleId = mapRuleVal.ruleId;
-    Object.keys(ruleObj).forEach((key) => {
-      if (
-        ruleObj[key].trim().length === 0 ||
-        key === "mapId" ||
-        key === "ruleId"
-      ) {
-        delete ruleObj[key];
-      }
-    });
+    // Object.keys(ruleObj).forEach((key) => {
+    //   if (
+    //     ruleObj[key].trim().length === 0 ||
+    //     key === "mapId" ||
+    //     key === "ruleId"
+    //   ) {
+    //     delete ruleObj[key];
+    //   }
+    // });
     console.log(parseInt(mapId), ruleId, ruleObj);
     console.log(window.document.title);
 
     setRuleData(mapId, e.ruleId);
-    dispatch(setRuleData(parseInt(mapId), ruleId, ruleObj));
+    // dispatch(setRuleData(parseInt(mapId), ruleId, ruleObj));
+    dispatch(setRuleData(ruleObj));
     setTimeout(() => {
-      dispatch(getRuleData(mapId));
+      dispatch(getRuleData({mapId:ruleObj?.mapId, deviceId: deviceIpAddress}));
     }, 2000);
   };
 

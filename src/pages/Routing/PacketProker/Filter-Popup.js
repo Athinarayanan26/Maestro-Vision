@@ -19,6 +19,7 @@ import {
   getOneRuleData,
   setRuleData,
 } from "../../../store/PacketProker/action";
+import { useParams } from "react-router-dom";
 
 export default function FilterPopup({
   sectionName,
@@ -42,9 +43,11 @@ export default function FilterPopup({
   const [mapGeneral, setMapGeneral] = useState({
     mapId: mapGeneralData?.mapId,
     pushvlan: "",
-    description: ""
+    description: "",
   });
   const [isReadOnly, setIsReadOnly] = useState(false);
+  const currentMapId = mapRuleData?.mapId;
+  const deviceIpAddress = useParams().id;
 
   useEffect(() => {}, [dispatch]);
 
@@ -52,14 +55,20 @@ export default function FilterPopup({
     getRule_red: state.PacketProker_reducer.getRule_red,
     getOneRule_red: state.PacketProker_reducer.getOneRule_red,
   }));
+  console.log(
+    "🚀 ~ file: Filter-Popup.js:58 ~ const{getRule_red,getOneRule_red}=useSelector ~ getRule_red:",
+    getRule_red
+  );
   const { addMapData } = useSelector((state) => ({
     addMapData: state.PacketProker_reducer.addMapData,
   }));
 
   var rulesList;
-  if (getRule_red != undefined) {
-    rulesList = getRule_red.rules;
+  if (getRule_red != []) {
+    rulesList = getRule_red;
   }
+  console.log(getRule_red != []);
+  console.log("Rule List", rulesList);
 
   var configFilter = [];
   var mapidconfig;
@@ -68,28 +77,29 @@ export default function FilterPopup({
     Object.keys(rulesList).map((key) => {
       mapidconfig = rulesList[key];
       var insertArr = [];
-      var insertArr1 = [];
+      var filtersArr = [];
+      var ruleIdArr = [];
+      var statsArr = [];
       Object.keys(rulesList[key]).map((keys) => {
-        if (keys == "rule_id") {
-          insertArr.push(rulesList[key][keys]);
+        console.log(keys);
+        if (keys == "ruleId") {
+          ruleIdArr.push(rulesList[key][keys]);
         } else if (keys == "counters") {
-          insertArr.push(rulesList[key][keys]);
-        } else if (
-          keys != "map_name" &&
-          keys != "rule_id" &&
-          keys != "stats" &&
-          keys != "counters"
-        ) {
+          statsArr.push(rulesList[key][keys]);
+        } else if (keys != "stats" && keys != "counters") {
           let result1 = [];
           result1 = [rulesList[key]].map(
-            ({ map_name, rule_id, stats, counters, ...rest }) => ({ ...rest })
+            ({ ruleId, stats, counters, ...rest }) => ({ ...rest })
           );
-          insertArr1.push(JSON.stringify(result1));
+          // if(rulesList[key] != null)
+          filtersArr.push(JSON.stringify(result1));
         }
       });
       configFilter.push([
         ...insertArr,
-        JSON.stringify(JSON.parse(insertArr1[0])[0]),
+        ruleIdArr,
+        statsArr,
+        JSON.stringify(JSON.parse(filtersArr[0])[0]),
       ]);
       insertArr = [];
     });
@@ -151,27 +161,30 @@ export default function FilterPopup({
   // console.log("brokerRequestBodyPPPPPPPPPP", brokerRequestBody);
 
   useEffect(() => {
-    if (BrokerUpdateRuleDataSet && BrokerUpdateRuleDataSet?.rules?.length > 0) {
+    if (
+      BrokerUpdateRuleDataSet &&
+      Object.keys(BrokerUpdateRuleDataSet)?.length > 0
+    ) {
       setBrokerRequestBody((prevState) => ({
         ...prevState,
-        counters: BrokerUpdateRuleDataSet?.rules[0]?.counters,
+        counters: BrokerUpdateRuleDataSet?.counters,
         map_id: BrokerUpdateRuleDataSet?.map_id,
-        rule_id: BrokerUpdateRuleDataSet?.rules[0]?.rule_id,
-        stats: BrokerUpdateRuleDataSet?.rules[0]?.stats,
-        action: BrokerUpdateRuleDataSet?.rules[0]?.action,
-        srcmac: BrokerUpdateRuleDataSet?.rules[0]?.srcmac,
-        destmac: BrokerUpdateRuleDataSet?.rules[0]?.destmac,
-        ethertype: BrokerUpdateRuleDataSet?.rules[0]?.ethertype,
-        ipdst: BrokerUpdateRuleDataSet?.rules[0]?.ipdst,
-        ipsrc: BrokerUpdateRuleDataSet?.rules[0]?.ipsrc,
-        srcipv6: BrokerUpdateRuleDataSet?.rules[0]?.srcipv6,
-        smask: BrokerUpdateRuleDataSet?.rules[0]?.smask,
-        dstipv6: BrokerUpdateRuleDataSet?.rules[0]?.dstipv6,
-        dmask: BrokerUpdateRuleDataSet?.rules[0]?.dmask,
-        ttl: BrokerUpdateRuleDataSet?.rules[0]?.ttl,
-        src_l4port: BrokerUpdateRuleDataSet?.rules[0]?.src_l4port,
-        dst_l4port: BrokerUpdateRuleDataSet?.rules[0]?.dst_l4port,
-        protocol: BrokerUpdateRuleDataSet?.rules[0]?.protocol,
+        rule_id: BrokerUpdateRuleDataSet?.ruleId,
+        stats: BrokerUpdateRuleDataSet?.stats,
+        action: BrokerUpdateRuleDataSet?.action,
+        srcmac: BrokerUpdateRuleDataSet?.srcmac,
+        destmac: BrokerUpdateRuleDataSet?.destmac,
+        ethertype: BrokerUpdateRuleDataSet?.ethertype,
+        ipdst: BrokerUpdateRuleDataSet?.ipdst,
+        ipsrc: BrokerUpdateRuleDataSet?.ipsrc,
+        srcipv6: BrokerUpdateRuleDataSet?.srcipv6,
+        smask: BrokerUpdateRuleDataSet?.smask,
+        dstipv6: BrokerUpdateRuleDataSet?.dstipv6,
+        dmask: BrokerUpdateRuleDataSet?.dmask,
+        ttl: BrokerUpdateRuleDataSet?.ttl,
+        src_l4port: BrokerUpdateRuleDataSet?.src_l4port,
+        dst_l4port: BrokerUpdateRuleDataSet?.dst_l4port,
+        protocol: BrokerUpdateRuleDataSet?.protocol,
       }));
     }
   }, [BrokerUpdateRuleDataSet]);
@@ -256,8 +269,14 @@ export default function FilterPopup({
   const onEditRules = (id, editid) => {
     // console.log("Edit", id, mapRuleData.mapId);
     //console.log(editid);
-    dispatch(getOneRuleData(mapRuleData.mapId, id));
-
+    console.log(currentMapId);
+    dispatch(
+      getOneRuleData({
+        mapId: currentMapId,
+        ruleId: id.toString(),
+        deviceId: deviceIpAddress,
+      })
+    );
     setIsEdit(true);
   };
 
@@ -300,7 +319,12 @@ export default function FilterPopup({
   // }, [ruleForm]);
 
   const updateRule = (ruleInfo) => {
-    dispatch(setRuleData(ruleInfo.map_id, ruleInfo.rule_id, ruleInfo));
+    ruleInfo.isUpdate = true;
+    ruleInfo.deviceId = deviceIpAddress;
+    dispatch(setRuleData(ruleInfo));
+    setTimeout(() => {
+      dispatch(getRuleData({ mapId: currentMapId, deviceId: deviceIpAddress }));
+    }, 2000);
     setIsEdit(!isEdit);
     editRule(ruleInfo);
   };
@@ -445,6 +469,7 @@ export default function FilterPopup({
                             name="mapid"
                             placeholder="name"
                             lg="sm"
+                            readonly
                           />
                         </FloatingLabel>
                       </Col>
@@ -461,6 +486,9 @@ export default function FilterPopup({
                               setMapRuleData((ruleData) => ({
                                 ...ruleData,
                                 ruleId: event.target.value,
+                                stats: "enable",
+                                action: "permit",
+                                mapId: currentMapId,
                               }));
                               console.log("RULE_ID", mapRuleData);
                               onInput(event.target.value, "ruleId");
@@ -471,37 +499,6 @@ export default function FilterPopup({
                           />
                         </FloatingLabel>
                       </Col>
-                      {/* <Col md>
-                        <div key="inline-radio" className="mb-3">
-                          <span className="fw-bold">Match All : </span> &nbsp;
-                          <Form.Check
-                            inline
-                            label="Enable"
-                            type="radio"
-                            id="enable"
-                            name="enable"
-                            value="enable"
-                            onChange={(event) => {
-                              setIsReadOnly(true);
-                              onInput(event.target.value, "match_all");
-                            }}
-                          />
-                          <Form.Check
-                            inline
-                            label="Disable"
-                            type="radio"
-                            name="Disable"
-                            value="disable"
-                            id="disable"
-                            defaultChecked={selected}
-                            onChange={(event) => {
-                              setIsReadOnly(false);
-                              onInput(event.target.value, "match_all");
-                            }}
-                          />
-                        </div>
-                      </Col> */}
-
                       <Col>
                         <div key="inline-radio" className="mb-3">
                           <span className="fw-bold">Stats : </span> &nbsp;
@@ -511,7 +508,7 @@ export default function FilterPopup({
                             type="radio"
                             id="enable"
                             name="stats"
-                            value="enabled"
+                            value="enable"
                             onChange={(event) => {
                               setMapRuleData((ruleData) => ({
                                 ...ruleData,
@@ -525,7 +522,7 @@ export default function FilterPopup({
                             label="Disable"
                             type="radio"
                             name="stats"
-                            value="disabled"
+                            value="disable"
                             id="disable"
                             defaultChecked={statChecked}
                             onChange={(event) => {
@@ -816,7 +813,7 @@ export default function FilterPopup({
                           <div className="d-grid gap-2">
                             <Button
                               variant="secondary"
-                              onClick={() => this.target.reset()}
+                              onClick={() => formRef.current.reset()}
                             >
                               Reset
                             </Button>
@@ -827,6 +824,7 @@ export default function FilterPopup({
                             <Button
                               variant="primary"
                               onClick={() => {
+                                console.log(mapRuleData);
                                 configuringRule(mapRuleData);
                                 setMapRuleData({});
                                 formRef.current.reset();

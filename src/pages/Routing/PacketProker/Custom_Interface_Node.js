@@ -12,6 +12,7 @@ const leftHandleStyle = { left: -5, top: 20, backgroundColor: "#6c7473" };
 const rightHandleStyle = { right: -5, top: 20, backgroundColor: "#6c7473" };
 
 function CustomInterfaceNode({ data, isConnectable }) {
+  console.log("🚀 ~ file: Custom_Interface_Node.js:15 ~ CustomInterfaceNode ~ data:", data)
   const onChange = useCallback((evt) => {
     console.log(evt.target.value);
   }, []);
@@ -32,7 +33,7 @@ function CustomInterfaceNode({ data, isConnectable }) {
       />
       <div className="container border border-dark rounded-3 custom-node-background d-flex align-items-center justify-content-between p-2">
         <div>
-          {data?.operationStatus?.toString().toLowerCase() === "up" ? (
+          {data?.operationStatus?.toLowerCase() === "up" ? (
             <AiFillCaretUp
               className="fs-2"
               style={{ color: "green" }}

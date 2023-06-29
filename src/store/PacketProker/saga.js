@@ -190,6 +190,9 @@ function* onSetMap({ payload: { data } }) {
     const response = yield call(setMapData, data);
     yield put(setMapSuccess(response));
     toast.success("Successful applied packet broker configuration");
+    if (response.statusCode == 200)
+      toast.success("Successful applied packet broker configuration");
+    else toast.error("Failed to apply packet broker configuration");
   } catch (error) {
     yield put(setMapFail(error));
     toast.error("Failed to apply packet broker configuration");
@@ -238,22 +241,24 @@ function* onGetRule({ payload: mid }) {
   }
 }
 
-function* onGetOneRule({ payload: { mid, rid } }) {
+function* onGetOneRule({ payload: { data } }) {
   try {
-    const response = yield call(getOneRuleData, mid, rid);
+    const response = yield call(getOneRuleData, data);
     yield put(getOneRuleSuccess(response));
   } catch (error) {
     yield put(getOneRuleFail(error));
   }
 }
-function* onSetRule({ payload: { mid, rid, data } }) {
+function* onSetRule({ payload: { data } }) {
   try {
-    const response = yield call(setRuleData, mid, rid, data);
+    const response = yield call(setRuleData, data);
     yield put(setRuleSuccess(response));
-    toast.success("Successful applied packet broker configuration");
+    if (response.statusCode == 200)
+      toast.success("Rule Configuration successful");
+    else toast.error("Rule Configuration failed");
   } catch (error) {
     yield put(setRuleFail(error));
-    toast.error("Failed to apply packet broker configuration");
+    toast.error("Rule Configuration failed");
   }
 }
 function* onPutRule({ payload: data }) {

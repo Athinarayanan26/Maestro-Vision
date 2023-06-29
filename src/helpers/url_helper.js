@@ -247,10 +247,11 @@ export const SET_MAP_DATA = "http://localhost:8081/packet-broker/map";
 export const UPDATE_MAP_DATA = "http://172.27.1.106:8090/maps/<map-id>";
 export const DELETE_MAP_DATA = "http://localhost:8081/packet-broker/map";
 // Rules
-export const GET_RULE_DATA = "http://172.27.1.106:8090/maps";
-export const SET_RULE_DATA = "http://172.27.1.106:8090/rules";
+export const GET_RULE_DATA = "http://localhost:8081/packet-broker/rule/list";
+export const GET_RULE_DATA_BY_ID = "http://localhost:8081/packet-broker/rule/id";
+export const SET_RULE_DATA = "http://localhost:8081/packet-broker/rule";
 export const UPDATE_RULE_DATA = "";
-export const DELETE_RULE_DATA = "http://172.27.1.106:8090/maps";
+export const DELETE_RULE_DATA = "http://localhost:8081/packet-broker/rule";
 // Port Channel
 
 export const GET_PORTCHANNEL_DATA = "http://172.27.1.106:8090/channelgroup";
