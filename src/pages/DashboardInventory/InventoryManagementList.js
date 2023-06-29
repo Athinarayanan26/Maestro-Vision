@@ -153,20 +153,29 @@ const InventoryManagementList = (props) => {
   };
 
   const fetchDevices = async () => {
-    const response = await fetch("http://localhost:8081/device");
-    const items = await response.json();
-    console.log("items", items);
-    let key = "status";
-    if (
-      Object.prototype.hasOwnProperty.call(items, key) &&
-      items.status === 500
-    ) {
-      setDeviceList([]);
-    } else {
-      setDeviceList(items);
+    try {
+      const response = await fetch("http://localhost:8081/device");
+      if (!response.ok) {
+        throw new Error("Failed to fetch device data");
+      }
+      const items = await response.json();
+      console.log("items", items);
+      let key = "status";
+      if (
+        Object.prototype.hasOwnProperty.call(items, key) &&
+        items.status === 500
+      ) {
+        setDeviceList([]);
+      } else {
+        setDeviceList(items);
+      }
+      setDeviceListSearch(items);
+    } catch (error) {
+      console.error("Error fetching device data:", error);
+      // Handle the error state or display an error message to the user
     }
-    setDeviceListSearch(items);
   };
+  
 
   useEffect(() => {
     fetchDevices();

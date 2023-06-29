@@ -108,56 +108,57 @@ const MyCartDropdown = () => {
             </Row>
           </div>
           <SimpleBar style={{ maxHeight: "300px" }}>
-            <div className="p-2">
-              {AlarmsLogData?.map((item, intex) => (
-                <div
-                  className="d-block dropdown-item text-wrap dropdown-item-cart px-3 py-2"
-                  key={intex}
+          <div className="p-2">
+      {Array.isArray(AlarmsLogData) ? (
+        AlarmsLogData.map((item, index) => (
+          <div
+            className="d-block dropdown-item text-wrap dropdown-item-cart px-3 py-2"
+            key={index}
+          >
+            <div className="d-flex align-items-center">
+              <img
+                src={`data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><text x="50" y="50" font-size="80  " text-anchor="middle" alignment-baseline="middle">${firstTwoLetters}</text></svg>`}
+                className="me-3 rounded-circle avatar-sm p-2 bg-light"
+                alt="user-pic"
+              />
+              <div className="flex-1">
+                <h6 className="mt-0 mb-1 fs-12">
+                  <Link className="text-reset">
+                    {item.alarmType}
+                    {item.deviceId && <> / {item.deviceId}</>}
+                  </Link>
+                </h6>
+                {item.description !== " null" && (
+                  <p className="mb-0 fs-12 text-muted">
+                    <b>Desc:</b> <span>{item.description}</span>
+                  </p>
+                )}
+              </div>
+              <div className="px-2">
+                <h6 className="m-0 fw-normal fs-10">
+                  <span className="cart-item-price">
+                    <b>{moment(item.createdDate).format('hh:mm A')}</b>
+                  </span>
+                </h6>
+              </div>
+              <div className="ps-2">
+                <button
+                  type="button"
+                  className="btn btn-icon btn-sm btn-ghost-secondary remove-item-btn"
+                  onClick={(e) => {
+                    removeItem(e.target);
+                  }}
                 >
-                  <div className="d-flex align-items-center">
-                    <img
-                      src={`data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><text x="50" y="50" font-size="80  " text-anchor="middle" alignment-baseline="middle">${firstTwoLetters}</text></svg>`}
-                      className="me-3 rounded-circle avatar-sm p-2 bg-light"
-                      alt="user-pic"
-                    />
-                    <div className="flex-1">
-                      <h6 className="mt-0 mb-1 fs-12">
-                        <Link className="text-reset">
-                          {item.alarmType}
-                          {item.deviceId && <> / {item.deviceId}</>}
-                        </Link>
-                      </h6>
-                      {item.description !== " null" && (
-                        <p className="mb-0 fs-12 text-muted">
-                          <b>Desc:</b> <span>{item.description}</span>
-                        </p>
-                      )}
-
-
-
-                    </div>
-                    <div className="px-2">
-                      <h6 className="m-0 fw-normal fs-10">
-                        <span className="cart-item-price">
-                          <b> {moment(item.createdDate).format('hh:mm A')}</b>
-                        </span>
-                      </h6>
-                    </div>
-                    <div className="ps-2">
-                      <button
-                        type="button"
-                        className="btn btn-icon btn-sm btn-ghost-secondary remove-item-btn"
-                        onClick={(e) => {
-                          removeItem(e.target);
-                        }}
-                      >
-                        {/* <i className="ri-close-fill fs-16"></i> */}
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ))}
+                  {/* <i className="ri-close-fill fs-16"></i> */}
+                </button>
+              </div>
             </div>
+          </div>
+        ))
+      ) : (
+        <p>No alarm data available.</p>
+      )}
+    </div>
           </SimpleBar>
           <div
             className="p-3 border-bottom-0 border-start-0 border-end-0 border-dashed border"

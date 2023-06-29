@@ -15,7 +15,7 @@ const TopologyLogs = (props) => {
   }, []);
 
   const AlarmsLogData = useSelector((state) => {
-    return state.TopologyLogsData.getAlarmsData;
+    return state.TopologyLogsData?.getAlarmsData;
   });
 
   useEffect(() => {
@@ -49,23 +49,22 @@ const TopologyLogs = (props) => {
                     </td>
                   ) : (
                     <tbody className="list form-check-all">
-                      {AlarmsLogData?.map((log, index) => (
-                        <tr key={index} className="hover-effect">
-                          <td align="center">
-                            {moment(log?.createdDate).format(
-                              "MMM DD, YYYY @ hh:mm:ss A"
-                            )}
-                          </td>
-                          <td align="center">{log?.deviceId || "-"}</td>
-                          <td align="center"> {log?.alarmType}</td>
-                          <td align="center">
-                            {log?.description === " null"
-                              ? "-"
-                              : log?.description}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
+                    {Array.isArray(AlarmsLogData)
+                      ? AlarmsLogData.map((log, index) => (
+                          <tr key={index} className="hover-effect">
+                            <td align="center">
+                              {moment(log?.createdDate).format("MMM DD, YYYY @ hh:mm:ss A")}
+                            </td>
+                            <td align="center">{log?.deviceId || "-"}</td>
+                            <td align="center">{log?.alarmType}</td>
+                            <td align="center">
+                              {log?.description === " null" ? "-" : log?.description}
+                            </td>
+                          </tr>
+                        ))
+                      : null}
+                  </tbody>
+                  
                   )}
                 </table>
               </div>

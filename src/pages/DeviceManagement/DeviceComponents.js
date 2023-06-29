@@ -55,11 +55,20 @@ const DeviceComponents = (props) => {
   };
 
   const fetchDevices = async () => {
-    const response = await fetch("http://localhost:8081/device");
-    const items = await response.json();
-    console.log("items", items);
-    setDevices(items);
+    try {
+      const response = await fetch("http://localhost:8081/device");
+      if (!response.ok) {
+        throw new Error("Failed to fetch device data");
+      }
+      const items = await response.json();
+      console.log("items", items);
+      setDevices(items);
+    } catch (error) {
+      console.error("Error fetching device data:", error);
+      // Handle the error state or display an error message to the user
+    }
   };
+  
 
   const currentDevice = devices.find((device) => device.deviceId === deviceId);
   const hidePacketBroker =

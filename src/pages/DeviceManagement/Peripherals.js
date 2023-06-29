@@ -46,7 +46,10 @@ const Peripherals = () => {
 
   // Time Stramp
 
-  const timestamps = deviceprocessdata.map((time) => time?.timestamp);
+  const timestamps = Array.isArray(deviceprocessdata)
+  ? deviceprocessdata.map((time) => time?.timestamp)
+  : [];
+
 
   const convertedTimestamps = timestamps.map((timestamp) =>
     moment(timestamp).format('HH:mm:ss')
@@ -65,7 +68,7 @@ const Peripherals = () => {
   const transformedPIUArray = [];
 
   if (Array.isArray(PsuSet)) {
-    PsuSet.forEach((obj) => {
+    PsuSet.forEach((obj) => { 
       const transformedObj = obj
         ? Object.entries(obj).map(([key, value]) => ({
           label: capitalizeAndSplit(key),
@@ -77,19 +80,19 @@ const Peripherals = () => {
     });
   }
 
-  // Rest of your code
-
 
 
 
   /********FAN GRAPH*********/
 
-  const fanRPMAndNameArray = deviceprocessdata.map(({ fanList }) =>
-    fanList.map(({ description, rpm }) => ({
-      name: description || '',
-      rpm: rpm?.toString() || ''
-    }))
-  );
+  const fanRPMAndNameArray = Array.isArray(deviceprocessdata)
+  ? deviceprocessdata.map(({ fanList }) =>
+      fanList.map(({ description, rpm }) => ({
+        name: description || '',
+        rpm: rpm?.toString() || ''
+      }))
+    )
+  : [];
 
   const fanDataByFanName = fanRPMAndNameArray.flat().reduce((result, { name, rpm }) => {
     if (result[name]) {
@@ -109,20 +112,24 @@ const Peripherals = () => {
 
   /********Memory Graph*********/
 
-  const dataForFilter = deviceprocessdata.map(({ memoryInfo }) => ({
-    name: 'usage',
-    data: [memoryInfo?.used !== null ? memoryInfo.used : '']
-  }));
+  const dataForFilter = Array.isArray(deviceprocessdata)
+  ? deviceprocessdata.map(({ memoryInfo }) => ({
+      name: 'usage',
+      data: [memoryInfo?.used !== null ? memoryInfo.used : '']
+    }))
+  : [];
+
 
   const memoryLiveStream = FilterJSON(dataForFilter);
 
   /********CPU Graph*********/
 
-  const cpuData = deviceprocessdata.map(({ cpuInfo }) => ({
-    used: cpuInfo?.used || '',
-    total: cpuInfo?.total || ''
-  }));
-
+  const cpuData = Array.isArray(deviceprocessdata)
+  ? deviceprocessdata.map(({ cpuInfo }) => ({
+      used: cpuInfo?.used || '',
+      total: cpuInfo?.total || ''
+    }))
+  : [];
   const dataForCpuFilter = cpuData.map(({ used }) => ({
     name: 'usage',
     data: [used !== null ? used : '']
@@ -134,15 +141,18 @@ const Peripherals = () => {
 
 
 
-  const ThermalData = deviceprocessdata.flatMap(({ thermalSensorList }) => {
-    if (!thermalSensorList) {
-      return [];
-    }
-    return thermalSensorList.map(({ description = 'Unknown', temperature = 'N/A' }) => ({
-      description,
-      temperature: temperature.toString()
-    }));
-  });
+  const ThermalData = Array.isArray(deviceprocessdata)
+  ? deviceprocessdata.flatMap(({ thermalSensorList }) => {
+      if (!thermalSensorList) {
+        return [];
+      }
+      return thermalSensorList.map(({ description = 'Unknown', temperature = 'N/A' }) => ({
+        description,
+        temperature: temperature.toString()
+      }));
+    })
+  : [];
+
 
 
 
@@ -154,6 +164,7 @@ const Peripherals = () => {
     }
     return result;
   }, {});
+
   const dataLength = tempDataByThermalDescription?.["CPU Core"]?.data?.length || 0;
   const warningvalue = 45000;
   const errorValue = 55000;
@@ -178,9 +189,6 @@ const Peripherals = () => {
       tempDataByThermalDescription[key] = value;
     }
   });
-
-  console.log(tempDataByThermalDescription);
-
 
   const thermalLiveStream = Object.values(tempDataByThermalDescription).map(({ description, data }) => ({
     name: description,
@@ -249,7 +257,6 @@ const Peripherals = () => {
       if (!transponderCustomLiveStream[index]) {
         transponderCustomLiveStream[index] = {};
       }
-
       transponderCustomLiveStream[index][name] = value;
     });
   });
@@ -529,10 +536,6 @@ const Peripherals = () => {
                     dataColors='["#FF0000", "#00FF00", "#0000FF", "#FFFF00", "#FF00FF", "#00FFFF", "#FFA500", "#800080","#FF0000", "#00FF00", "#0000FF"]'
                   />
                 </div>
-
-
-
-
               </CardBody>
             </Card>
           </Col>
