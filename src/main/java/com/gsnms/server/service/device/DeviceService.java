@@ -57,4 +57,6 @@ public interface DeviceService {
     ResponseEntity<Object> getDevicePolling();
 
     ResponseEntity<Object> getDeviceCredentials(InterfaceListRequestDTO requestDTO);
+
+    ResponseEntity<Object> configureLicense(LicenseDTO licenseDTO);
 }

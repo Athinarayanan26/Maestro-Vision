@@ -143,4 +143,10 @@ public class DeviceController {
         return deviceService.getDeviceCredentials(requestDTO);
     }
 
+    @PostMapping("/license")
+    public ResponseEntity<Object> configureLicense(@RequestBody LicenseDTO licenseDTO) {
+        return deviceService.configureLicense(licenseDTO);
+    }
+
+
 }

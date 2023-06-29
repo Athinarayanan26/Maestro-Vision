@@ -93,7 +93,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         return ResponseEntity.ok(new BaseResponseDTO("Error occurred: Map is not deleted", 400));
     }
 
-    private static String toJsonString(Map<String, String> map) {
+    public static String toJsonString(Map<String, String> map) {
         try {
             ObjectMapper objectMapper = new ObjectMapper();
             return objectMapper.writeValueAsString(map);
