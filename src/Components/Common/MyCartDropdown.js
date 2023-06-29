@@ -30,12 +30,12 @@ const MyCartDropdown = () => {
 
   const AlarmsLogData = useSelector((state) => {
     const alarmsData = state.TopologyLogsData.getAlarmsData;
-    const firstFiveLogs = alarmsData.slice(0, 5);
+    const firstFiveLogs = alarmsData?.slice(0, 5);
     return firstFiveLogs;
   });
 
   useEffect(() => {
-    if (AlarmsLogData.length > 0) {
+    if (AlarmsLogData?.length > 0) {
       const lastLog = AlarmsLogData[AlarmsLogData.length - 1];
       const description = lastLog.description;
       if (description && description.length >= 2) {
