@@ -63,7 +63,7 @@ const Peripherals = () => {
   //let transformedPIUArray = [];
   let PsuSet = devicesystemdata["psuList"];
   const transformedPIUArray = [];
-  
+
   if (Array.isArray(PsuSet)) {
     PsuSet.forEach((obj) => {
       const transformedObj = obj
@@ -72,14 +72,14 @@ const Peripherals = () => {
           value: value !== null ? String(value) : null,
         }))
         : [];
-  
+
       transformedPIUArray.push(transformedObj);
     });
   }
-  
+
   // Rest of your code
-  
-  
+
+
 
 
   /********FAN GRAPH*********/
@@ -144,12 +144,8 @@ const Peripherals = () => {
     }));
   });
 
-  const tempDataByThermal = {
-    warning: { description: "warning", data: [45000, 45000, 45000] },
-    error: { description: "error", data: [55000, 55000, 55000] },
-    shutdown: { description: "warning", data: [60000, 60000, 60000] },
-  };
-  
+
+
   const tempDataByThermalDescription = ThermalData.reduce((result, { description, temperature }) => {
     if (result[description]) {
       result[description].data.push(temperature);
@@ -158,7 +154,22 @@ const Peripherals = () => {
     }
     return result;
   }, {});
-  
+  const dataLength = tempDataByThermalDescription?.["CPU Core"]?.data?.length || 0;
+  const warningvalue = 45000;
+  const errorValue = 55000;
+  const shutdownValue = 60000;
+
+  var warningarray = Array(dataLength).fill(warningvalue);
+  var errorarray = Array(dataLength).fill(errorValue);
+  var shutdownarray = Array(dataLength).fill(shutdownValue);
+
+  const tempDataByThermal = {
+    warning: { description: "warning", data: warningarray },
+    error: { description: "error", data: errorarray },
+    shutdown: { description: "shutdown", data: shutdownarray },
+  };
+
+
   // Merge tempDataByThermal into tempDataByThermalDescription
   Object.entries(tempDataByThermal).forEach(([key, value]) => {
     if (tempDataByThermalDescription[key]) {
@@ -167,9 +178,9 @@ const Peripherals = () => {
       tempDataByThermalDescription[key] = value;
     }
   });
-  
+
   console.log(tempDataByThermalDescription);
-  
+
 
   const thermalLiveStream = Object.values(tempDataByThermalDescription).map(({ description, data }) => ({
     name: description,
