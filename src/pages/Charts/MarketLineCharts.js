@@ -40,12 +40,13 @@ const MarketplaceChart = ({ data, label, title, dataColors }) => {
       },
       labels: {
         formatter: (value) => {
-          if (typeof value !== 'undefined') {
+          if (value !== null && typeof value !== 'undefined') {
             return value.toFixed(0);
           }
           return '';
         },
       },
+      
     },
     noData: {
       text: "Loading...",

@@ -29,8 +29,8 @@ const Peripherals = () => {
   const deviceIpAddress = useParams().id;
   const [streamHour, setStreamHour] = useState("");
   const CompareOidList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldList?.map((item) => item.name));
-  const customOidFieldList = useSelector((state) => state?.OpticalMonitor_reducer?.opticalMonitorData?.customOidFieldList);
-  console.log("customOidFieldList", customOidFieldList)
+  const customOidFieldList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldResponse);
+  console.log("customOidFieldList",customOidFieldList )
   const OidList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldList);
   const deviceprocessdata = useSelector((state) => state?.DevicesListData?.deviceprocessdata);
   const devicesystemdata = useSelector((state) => state?.DevicesListData?.devicesystemdata);
@@ -44,6 +44,75 @@ const Peripherals = () => {
 
   const infoLiveLabels = [];
 
+  //   const customOidFieldList = [
+  //   {
+  //     "name": "rx-los",
+  //     "oid": ".1.3.6.1.4.65544.4.2.1.29",
+  //     "value": "0",
+  //     "timestamp": 1686757027.0694623
+  //   },
+  //   {
+  //     "name": "temp",
+  //     "oid": ".1.2.3.4.5",
+  //     "value": "0",
+  //     "timestamp": 1686757027.0694623
+  //   },
+  //   {
+  //     "name": "rx-los",
+  //     "oid": ".1.3.6.1.4.65544.4.2.1.29",
+  //     "value": "0",
+  //     "timestamp": 1686757055.2873914
+  //   },
+  //   {
+  //     "name": "test",
+  //     "oid": ".1.2.3.4.5",
+  //     "value": "0",
+  //     "timestamp": 1686757055.2873914
+  //   },
+  //   {
+  //     "name": "rx-los",
+  //     "oid": ".1.3.6.1.4.65544.4.2.1.29",
+  //     "value": "10",
+  //     "timestamp": 1686757085.2522414
+  //   },
+  //   {
+  //     "name": "temp",
+  //     "oid": ".1.2.3.4.5",
+  //     "value": "1",
+  //     "timestamp": 1686757085.2522414
+  //   },
+  //   {
+  //     "name": "rx-los",
+  //     "oid": ".1.3.6.1.4.65544.4.2.1.29",
+  //     "value": "0",
+  //     "timestamp": 1686757115.4302764
+  //   },
+  //   {
+  //     "name": "temp",
+  //     "oid": ".1.2.3.4.5",
+  //     "value": "0.2",
+  //     "timestamp": 1686757115.4302764
+  //   },
+  //   {
+  //     "name": "temp",
+  //     "oid": ".1.2.3.4.5",
+  //     "value": "0.9",
+  //     "timestamp": 1686757115.4302764
+  //   },
+  //   {
+  //     "name": "temp",
+  //     "oid": ".1.2.3.4.5",
+  //     "value": "0.10",
+  //     "timestamp": 1686757115.4302764
+  //   },
+  //   {
+  //     "name": "MUThu",
+  //     "oid": ".1.2.3.4.5",
+  //     "value": "0.10",
+  //     "timestamp": 1686757115.4302764
+  //   }
+
+  // ];
   // Time Stramp
 
   const timestamps = Array.isArray(deviceprocessdata)
@@ -261,18 +330,29 @@ const Peripherals = () => {
     });
   });
 
-
   let chartData = [];
 
-  customOidFieldList?.forEach((obj) => {
+  customOidFieldList.forEach((obj) => {
     const { name, value } = obj;
-
+  
     if (!chartData[name]) {
       chartData[name] = [];
     }
-
+  
     chartData[name].push(value);
   });
+  
+  OidList.forEach((obj) => {
+    const { name, value } = obj;
+  
+    if (!chartData[name]) {
+      chartData[name] = [];
+      chartData[name].push(value);
+    }
+  });
+  
+  
+  console.log("chartData",chartData)
 
   // Output the separated chartData
 
