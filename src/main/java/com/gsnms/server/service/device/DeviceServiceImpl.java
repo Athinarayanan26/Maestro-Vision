@@ -343,10 +343,10 @@ public class DeviceServiceImpl implements DeviceService {
         SonicInterfaceResponseDTO sonicInterfaceResponseDTO = objectToDtoConverter.convertObjectToSonicInterfaceResponseDTO(devicesEntity.getInterfaces());
         Map<String, String> map = new HashMap<>();
         map.put("admin_status", deviceIfRequestDTO.getAdminStatus() ? "up" : "down");
-        if(deviceIfRequestDTO.getMtu() != null)
+        if (deviceIfRequestDTO.getMtu() != null)
             map.put("mtu", deviceIfRequestDTO.getMtu());
-        if(deviceIfRequestDTO.getSpeed() != null)
-            map.put("speed",  deviceIfRequestDTO.getSpeed());
+        if (deviceIfRequestDTO.getSpeed() != null)
+            map.put("speed", deviceIfRequestDTO.getSpeed());
         map.put("autoneg", deviceIfRequestDTO.getAutoNegotiate() ? "on" : "off");
         String status = restTemplate.postForObject("http://172.26.1.59:8090/interfaces/" + deviceIfRequestDTO.getName(), map,
                 String.class);
@@ -836,7 +836,7 @@ public class DeviceServiceImpl implements DeviceService {
         Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceInterfaceDTO.getDeviceId());
         if (devicesEntityOptional.isPresent()) {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
-            CustomGraphResDTO customGraphResDTO = new CustomGraphResDTO(devicesEntity.getDeviceId(), devicesEntity.getCustomGraphFieldList(), devicesEntity.getCustomOidFieldList());
+            CustomGraphResDTO customGraphResDTO = new CustomGraphResDTO(devicesEntity.getDeviceId(), devicesEntity.getCustomGraphFieldList());
             return ResponseEntity.ok(customGraphResDTO);
         }
         return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
@@ -860,9 +860,17 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public ResponseEntity<Object> getOidList(DeviceInterfacesDTO deviceInterfaceDTO) {
         Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceInterfaceDTO.getDeviceId());
+        List<CustomOidResponseDTO> customOidFieldList = new ArrayList<>();
         if (devicesEntityOptional.isPresent()) {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
-            CustomGraphResDTO customGraphResDTO = new CustomGraphResDTO(devicesEntity.getDeviceId(), devicesEntity.getCustomOidFieldList());
+            List<DeviceProcessEntity> deviceProcessEntityIterable = (List<DeviceProcessEntity>) deviceProcessInfoRepository.findByDeviceId(deviceInterfaceDTO.getDeviceId());
+            for (int i = 0; i < deviceProcessEntityIterable.size(); i++) {
+                if (deviceProcessEntityIterable.get(i).getTransponder() != null) {
+                    for (int j = 0; j < deviceProcessEntityIterable.get(i).getCustomOidFieldList().size(); j++)
+                        customOidFieldList.add(new CustomOidResponseDTO(deviceProcessEntityIterable.get(i), deviceProcessEntityIterable.get(i).getCustomOidFieldList().get(j)));
+                }
+            }
+            CustomGraphResDTO customGraphResDTO = new CustomGraphResDTO(devicesEntity.getDeviceId(), devicesEntity.getCustomOidFieldList(), customOidFieldList);
             return ResponseEntity.ok(customGraphResDTO);
         }
         return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
