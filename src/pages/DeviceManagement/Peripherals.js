@@ -47,7 +47,7 @@ const Peripherals = () => {
   // Time Stramp
 
   const timestamps = deviceprocessdata.map((time) => time?.timestamp);
-  
+
   const convertedTimestamps = timestamps.map((timestamp) =>
     moment(timestamp).format('HH:mm:ss')
   );
@@ -63,18 +63,18 @@ const Peripherals = () => {
   //let transformedPIUArray = [];
   let PsuSet = devicesystemdata["psuList"];
   const transformedPIUArray = [];
-
+  
   PsuSet.forEach((obj) => {
     const transformedObj = obj
       ? Object.entries(obj).map(([key, value]) => ({
         label: capitalizeAndSplit(key),
         value: value !== null ? String(value) : null,
       }))
-      : [];
-
+      : []; // Set transformedObj to an empty array if obj is null
+  
     transformedPIUArray.push(transformedObj);
   });
-
+  
 
 
   /********FAN GRAPH*********/
@@ -127,6 +127,8 @@ const Peripherals = () => {
 
   /********thermalSensorGraph*********/
 
+
+
   const ThermalData = deviceprocessdata.flatMap(({ thermalSensorList }) => {
     if (!thermalSensorList) {
       return [];
@@ -137,6 +139,12 @@ const Peripherals = () => {
     }));
   });
 
+  const tempDataByThermal = {
+    warning: { description: "warning", data: [45000, 45000, 45000] },
+    error: { description: "error", data: [55000, 55000, 55000] },
+    shutdown: { description: "warning", data: [60000, 60000, 60000] },
+  };
+  
   const tempDataByThermalDescription = ThermalData.reduce((result, { description, temperature }) => {
     if (result[description]) {
       result[description].data.push(temperature);
@@ -145,7 +153,18 @@ const Peripherals = () => {
     }
     return result;
   }, {});
-
+  
+  // Merge tempDataByThermal into tempDataByThermalDescription
+  Object.entries(tempDataByThermal).forEach(([key, value]) => {
+    if (tempDataByThermalDescription[key]) {
+      tempDataByThermalDescription[key].data.push(...value.data);
+    } else {
+      tempDataByThermalDescription[key] = value;
+    }
+  });
+  
+  console.log(tempDataByThermalDescription);
+  
 
   const thermalLiveStream = Object.values(tempDataByThermalDescription).map(({ description, data }) => ({
     name: description,
@@ -262,13 +281,13 @@ const Peripherals = () => {
                   <Table className="table-striped table-nowrap align-middle mb-0">
                     <thead>
                       <tr>
-                        {transformedPIUArray[0].map((obj, index) => (
-                          <th key={index}>{obj.label}</th>
+                        {transformedPIUArray[0]?.map((obj, index) => (
+                          <th key={index}>{obj?.label}</th>
                         ))}
                       </tr>
                     </thead>
                     <tbody>
-                      {transformedPIUArray.map((innerArray, rowIndex) => (
+                      {transformedPIUArray?.map((innerArray, rowIndex) => (
                         <tr key={rowIndex}>
                           {innerArray.map((obj, index) => (
                             <td key={index}>{obj.value}</td>
@@ -491,7 +510,7 @@ const Peripherals = () => {
                     data={thermalLiveStream}
                     label={infoLiveLabels}
                     title="Temperature"
-                    dataColors='["#FF0000", "#00FF00", "#0000FF", "#FFFF00", "#FF00FF", "#00FFFF", "#FFA500", "#800080"]'
+                    dataColors='["#FF0000", "#00FF00", "#0000FF", "#FFFF00", "#FF00FF", "#00FFFF", "#FFA500", "#800080","#FF0000", "#00FF00", "#0000FF"]'
                   />
                 </div>
 
