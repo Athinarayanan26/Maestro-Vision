@@ -588,8 +588,8 @@ const DeviceManagentSetupFlow = (props) => {
     };
 
     setNodes((nds) => [...nds, newParentNode]);
-    const updatedNodes = [...nodes, newParentNode];
-    updateCoOrdinates(updatedNodes, edges);
+    // const updatedNodes = [...nodes, newParentNode];
+    // updateCoOrdinates(updatedNodes, edges);
     const memberPorts = num.map((element) => element.name).join(",");
     const formData = {
       admin_status: "up",
@@ -597,13 +597,25 @@ const DeviceManagentSetupFlow = (props) => {
       ethernet: memberPorts,
       deviceId: deviceIpAddress,
       portId: g,
-      isUpdate: false
+      isUpdate: false,
     };
 
     console.log(g);
     dispatch(setPortchannelData(formData));
     setPortGroup(false);
   };
+
+  const portChannelRes = useSelector(
+    (state) => state.PacketProker_reducer.setPortChannel
+  );
+  useEffect(() => {
+    if (portChannelRes && portChannelRes.statusCode === 200) {
+      updateCoOrdinates(nodes, edges);
+    } else {
+      dispatch(getInterfacesData(deviceIpAddress));
+      return;
+    }
+  }, [portChannelRes]);
 
   const onNodeContextMenu = async (event, node) => {
     deletingMapNodeId.current = node;
@@ -680,8 +692,8 @@ const DeviceManagentSetupFlow = (props) => {
     console.log(groupname, port, "delete portchannel");
     let portData = {
       deviceId: deviceIpAddress,
-      portId: groupname
-    }
+      portId: groupname,
+    };
     await dispatch(deletePortchannelAllMembersData(portData));
     dispatch(deletePortchannelData(portData));
     console.log("after delete");
@@ -849,7 +861,6 @@ const DeviceManagentSetupFlow = (props) => {
     e.isUpdate = false;
     e.deviceId = deviceIpAddress;
     const ruleObj = e;
-    console.log("🚀 ~ file: PacketProkerSetup.js:842 ~ configuringRule ~ ruleObj:", ruleObj)
     // const mapId = mapId;
     // const mapId = mapRuleVal.mapId;
     const ruleId = mapRuleVal.ruleId;
@@ -869,7 +880,9 @@ const DeviceManagentSetupFlow = (props) => {
     // dispatch(setRuleData(parseInt(mapId), ruleId, ruleObj));
     dispatch(setRuleData(ruleObj));
     setTimeout(() => {
-      dispatch(getRuleData({mapId:ruleObj?.mapId, deviceId: deviceIpAddress}));
+      dispatch(
+        getRuleData({ mapId: ruleObj?.mapId, deviceId: deviceIpAddress })
+      );
     }, 2000);
   };
 
