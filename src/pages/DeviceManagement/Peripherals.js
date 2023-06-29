@@ -64,16 +64,21 @@ const Peripherals = () => {
   let PsuSet = devicesystemdata["psuList"];
   const transformedPIUArray = [];
   
-  PsuSet.forEach((obj) => {
-    const transformedObj = obj
-      ? Object.entries(obj).map(([key, value]) => ({
-        label: capitalizeAndSplit(key),
-        value: value !== null ? String(value) : null,
-      }))
-      : []; // Set transformedObj to an empty array if obj is null
+  if (Array.isArray(PsuSet)) {
+    PsuSet.forEach((obj) => {
+      const transformedObj = obj
+        ? Object.entries(obj).map(([key, value]) => ({
+          label: capitalizeAndSplit(key),
+          value: value !== null ? String(value) : null,
+        }))
+        : [];
   
-    transformedPIUArray.push(transformedObj);
-  });
+      transformedPIUArray.push(transformedObj);
+    });
+  }
+  
+  // Rest of your code
+  
   
 
 
