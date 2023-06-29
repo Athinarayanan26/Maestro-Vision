@@ -40,7 +40,10 @@ const MarketplaceChart = ({ data, label, title, dataColors }) => {
       },
       labels: {
         formatter: (value) => {
-          return value.toFixed(0);
+          if (typeof value !== 'undefined') {
+            return value.toFixed(0);
+          }
+          return '';
         },
       },
     },

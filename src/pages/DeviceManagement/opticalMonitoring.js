@@ -33,7 +33,6 @@ function OpticalMonitoring() {
   console.log("selectedFields", selectedFields)
   const OidList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldList);
   const transponderList = useSelector((state) => state?.OpticalMonitor_reducer?.opticalMonitorData?.transponderList);
-  console.log(typeof transponderList, "!IU!!!!!!!!!!!!!!!!!!!!!!!!!!!", transponderList)
   const [chartDataValues, setChartDataValues] = useState([]);
   const customOidFieldList = useSelector((state) => state?.OpticalMonitor_reducer?.opticalMonitorData?.customOidFieldList);
   console.log("Listyyuyuihuhuuiyyuyuiy", customOidFieldList)
@@ -81,12 +80,10 @@ function OpticalMonitoring() {
       data: transponder.currentSnr || "",
     });
   });
-console.log("groupedData",groupedData)
 
   
 
   const transponderSnrLiveStream = FilterJSON(groupedData);
-  console.log("transponderSnrLiveStream",transponderSnrLiveStream)
 
   let power = [];
   let Temperature = [];
@@ -101,7 +98,6 @@ console.log("groupedData",groupedData)
   const transponderPowerLiveStream = FilterJSON(power);
   const transponderTemperatureLiveStream = FilterJSON(Temperature);
   const transponderOutputPowerLiveStream = FilterJSON(OutputPower);
-  console.log("transponderOutputPowerLiveStreamtransponderOutputPowerLiveStream", transponderOutputPowerLiveStream)
 
   const data = {
     power: {
@@ -329,7 +325,7 @@ console.log("groupedData",groupedData)
         <Col lg={2}>
           <div
             class="btn-group text-right float-right"
-            role="group"
+            role="group"          
             aria-label="Basic radio toggle button group"
             onChange={selectStreamTime}
             style={{ textAlign: "right !important", height: "45px" }}

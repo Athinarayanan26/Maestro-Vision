@@ -22,13 +22,15 @@ import {
   UncontrolledTooltip,
 } from "reactstrap";
 import DynamicGraph from "./dynamicgraph";
+import { getOpticalMonitorData } from "../../store/OpticalManagement/action";
 
 const Peripherals = () => {
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
-  const [streamHour, setStreamHour] = useState("null");
+  const [streamHour, setStreamHour] = useState("");
   const CompareOidList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldList?.map((item) => item.name));
   const customOidFieldList = useSelector((state) => state?.OpticalMonitor_reducer?.opticalMonitorData?.customOidFieldList);
+  console.log("customOidFieldList", customOidFieldList)
   const OidList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldList);
   const deviceprocessdata = useSelector((state) => state?.DevicesListData?.deviceprocessdata);
   const devicesystemdata = useSelector((state) => state?.DevicesListData?.devicesystemdata);
@@ -36,15 +38,8 @@ const Peripherals = () => {
   useEffect(() => {
     dispatch(getDeviceSystemInfoAction(deviceIpAddress));
     // dispatch(getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour)));
-
-  }, [dispatch]);
-
-  useEffect(() => {
-
-    dispatch(
-      getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour))
-    );
-
+    dispatch(getOpticalMonitorData(deviceIpAddress, parseInt(streamHour)));
+    dispatch(getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour)));
   }, [dispatch]);
 
   const infoLiveLabels = [];
@@ -52,6 +47,7 @@ const Peripherals = () => {
   // Time Stramp
 
   const timestamps = deviceprocessdata.map((time) => time?.timestamp);
+  
   const convertedTimestamps = timestamps.map((timestamp) =>
     moment(timestamp).format('HH:mm:ss')
   );
@@ -67,18 +63,18 @@ const Peripherals = () => {
   //let transformedPIUArray = [];
   let PsuSet = devicesystemdata["psuList"];
   const transformedPIUArray = [];
-  
+
   PsuSet.forEach((obj) => {
     const transformedObj = obj
       ? Object.entries(obj).map(([key, value]) => ({
-          label: capitalizeAndSplit(key),
-          value: value !== null ? String(value) : null,
-        }))
+        label: capitalizeAndSplit(key),
+        value: value !== null ? String(value) : null,
+      }))
       : [];
-  
+
     transformedPIUArray.push(transformedObj);
   });
-  
+
 
 
   /********FAN GRAPH*********/
@@ -156,7 +152,6 @@ const Peripherals = () => {
     data: data.map(String)
   }));
 
-
   /********Transceiver List********/
 
   const transceiverList = devicesystemdata.transceiverList || [];
@@ -169,8 +164,10 @@ const Peripherals = () => {
   });
 
   const selectStreamTime = (event) => {
+    console.log("event.target.value", event.target.value)
     setStreamHour(event.target.value);
-    dispatch(getDeviceProcessInfoAction(deviceIpAddress, streamHour));
+    dispatch(getDeviceProcessInfoAction(deviceIpAddress, event.target.value));
+    dispatch(getOpticalMonitorData(deviceIpAddress, event.target.value));
   };
 
 
@@ -497,6 +494,9 @@ const Peripherals = () => {
                     dataColors='["#FF0000", "#00FF00", "#0000FF", "#FFFF00", "#FF00FF", "#00FFFF", "#FFA500", "#800080"]'
                   />
                 </div>
+
+
+
 
               </CardBody>
             </Card>
