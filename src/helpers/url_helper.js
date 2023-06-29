@@ -255,11 +255,11 @@ export const DELETE_RULE_DATA = "http://localhost:8081/packet-broker/rule";
 // Port Channel
 
 export const GET_PORTCHANNEL_DATA = "http://172.27.1.106:8090/channelgroup";
-export const SET_PORTCHANNEL_DATA = "http://172.27.1.106:8090/channelgroup";
+export const SET_PORTCHANNEL_DATA = "http://localhost:8081/packet-broker/port-channel";
 export const UPDATE_PORTCHANNEL_DATA = "http://172.27.1.106:8090/channelgroup";
-export const DELETE_PORTCHANNEL = "http://172.27.1.106:8090/channelgroup";
+export const DELETE_PORTCHANNEL = "http://localhost:8081/packet-broker/port-channel";
 export const DELETE_PORTCHANNEL_ALL_MEMBERS =
-  "http://172.27.1.106:8090/channelgroup";
+  "http://localhost:8081/packet-broker/port-channel";
 export const DELETE_PORTCHANNEL_PARTICULAR_MEMBERS = "http://172.27.1.106:8090";
 
 // Interface counter

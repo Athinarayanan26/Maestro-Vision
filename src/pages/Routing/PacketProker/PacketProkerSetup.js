@@ -593,11 +593,15 @@ const DeviceManagentSetupFlow = (props) => {
     const memberPorts = num.map((element) => element.name).join(",");
     const formData = {
       admin_status: "up",
-      member_ports: memberPorts,
+      // member_ports: memberPorts,
+      ethernet: memberPorts,
+      deviceId: deviceIpAddress,
+      portId: g,
+      isUpdate: false
     };
 
     console.log(g);
-    dispatch(setPortchannelData(g, formData));
+    dispatch(setPortchannelData(formData));
     setPortGroup(false);
   };
 
@@ -674,8 +678,12 @@ const DeviceManagentSetupFlow = (props) => {
       [setNodes]
     );
     console.log(groupname, port, "delete portchannel");
-    await dispatch(deletePortchannelAllMembersData(groupname));
-    dispatch(deletePortchannelData(groupname));
+    let portData = {
+      deviceId: deviceIpAddress,
+      portId: groupname
+    }
+    await dispatch(deletePortchannelAllMembersData(portData));
+    dispatch(deletePortchannelData(portData));
     console.log("after delete");
     setPorts([]);
     setPortGroup(false);
