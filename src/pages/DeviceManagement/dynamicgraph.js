@@ -6,6 +6,8 @@ import { useParams } from "react-router-dom";
 import Tooltip from 'react-bootstrap/Tooltip';
 import { createCustumField, getOidList } from '../../store/actions';
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
+import { getOpticalMonitorData } from "../../store/OpticalManagement/action";
+
 
 
 const DynamicGraph = () => {
@@ -31,6 +33,8 @@ const DynamicGraph = () => {
 
     useEffect(() => {
         dispatch(getOidList(deviceIdforform));
+        
+
     }, [dispatch]);
 
 
@@ -40,10 +44,11 @@ const DynamicGraph = () => {
             try {
                 await dispatch(createCustumField(Payload));
                 setModalIsOpen(false);
+                dispatch(getOpticalMonitorData(deviceIdforform, null));
+                await dispatch(getOidList(deviceIdforform));
                 await setFormValues({ name: '', oid: '' });
                 await setIsSubmitDisabled(true);
-                await dispatch(getOidList(deviceIdforform));
-                
+
             } catch (error) {
                 // Handle error if needed
             }
