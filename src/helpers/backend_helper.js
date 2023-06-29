@@ -457,15 +457,15 @@ export const deleteRuleData = (mid, rid) =>
   api.delete(url.DELETE_RULE_DATA + "/" + mid + "/rules/" + rid);
 // Portchannel
 export const getPortchannelData = () => api.get(url.GET_PORTCHANNEL_DATA);
-export const setPortchannelData = (portid, portdata) =>
-  api.create(url.SET_PORTCHANNEL_DATA + "/" + portid, portdata);
+export const setPortchannelData = (portdata) =>
+  api.create(url.SET_PORTCHANNEL_DATA, portdata);
 export const putPortchannelData = (portdata) =>
-  api.put(url.UPDATE_PORTCHANNEL_DATA, portdata);
+  api.put(url.UPDATE_PORTCHANNEL_DATA, {data: portdata});
 export const deletePortchannelData = (portid) =>
-  api.delete(url.DELETE_PORTCHANNEL + "/" + portid);
+  api.delete(url.DELETE_PORTCHANNEL, {data: portid});
 
 export const deletePortchannelallmembers = (pid) =>
-  api.delete(url.DELETE_PORTCHANNEL_ALL_MEMBERS + "/" + pid + "/" + "all");
+  api.delete(url.DELETE_PORTCHANNEL_ALL_MEMBERS, pid);
 export const deletePortchannelParticularMembersData = (pid, ports) =>
   api.delete(url.DELETE_PORTCHANNEL_ALL_MEMBERS + "/" + pid + "/" + "ports");
 

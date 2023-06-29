@@ -306,9 +306,9 @@ function* onGetPortChannel() {
     yield put(getPortchannelFail(error));
   }
 }
-function* onSetPortChannel({ payload: { portid, portdata } }) {
+function* onSetPortChannel({ payload: { portdata } }) {
   try {
-    const response = yield call(setPortchannelData, portid, portdata);
+    const response = yield call(setPortchannelData, portdata);
     yield put(setPortchannelSuccess(response));
     toast.success("Portchannel created Successfully", { autoClose: 3000 });
   } catch (error) {

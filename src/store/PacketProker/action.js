@@ -331,11 +331,11 @@ export const setPortchannelFail = (error) => ({
   payload: error,
 });
 
-export const setPortchannelData = (portid,portdata) => ({
+export const setPortchannelData = (portdata) => ({
   //console.log(portdata,portid);
  // return {
   type: SET_PORTCHANNEL_DATA,
-  payload: {portid,portdata}, 
+  payload: {portdata}, 
   //};
 });
 
