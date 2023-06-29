@@ -813,7 +813,7 @@ export default function FilterPopup({
                           <div className="d-grid gap-2">
                             <Button
                               variant="secondary"
-                              onClick={() => this.target.reset()}
+                              onClick={() => formRef.current.reset()}
                             >
                               Reset
                             </Button>
