@@ -18,10 +18,11 @@ public class CustomGraphResDTO {
 
     private List<CustomOidResponseDTO> customOidFieldList;
 
-    public CustomGraphResDTO(String deviceId, Set<String> customGraphFieldList) {
-        this.deviceId = deviceId;
-        this.customGraphFieldList = customGraphFieldList;
-    }
+//    public CustomGraphResDTO(String deviceId, Set<String> customGraphFieldList) {
+//        this.deviceId = deviceId;
+//        this.customGraphFieldList = customGraphFieldList;
+//        this.customOidFieldList =
+//    }
 
     public CustomGraphResDTO(String deviceId, List<CustomOidResponseDTO> customOidFieldList) {
         this.deviceId = deviceId;
