@@ -943,4 +943,18 @@ public class DeviceServiceImpl implements DeviceService {
         }
         return ResponseEntity.ok(new BaseResponseDTO("Error occurred: Licensed validation failed", 400));
     }
+
+    @Override
+    public ResponseEntity<Object> rebootDevice(RebootDTO rebootDTO) {
+        Map<String, String> map = new HashMap<>();
+        Optional.ofNullable(rebootDTO.getConfigsave()).ifPresent(configsave -> map.put("configsave", configsave));
+        String url = "http://" + rebootDTO.getDeviceId() + ":8090/reboot";
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
+        ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+        String status = response.getBody();
+        return ResponseEntity.ok(new BaseResponseDTO("Reboot Successful" + status, 200));
+
+    }
 }
