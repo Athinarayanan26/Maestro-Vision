@@ -204,4 +204,29 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         }
         return ResponseEntity.ok(new BaseResponseDTO("Given rule is not found", 400));
     }
+
+    @Override
+    public ResponseEntity<BaseResponseDTO> configurePortChannel(PortChannelDTO portChannelDTO) {
+        Map<String, String> map = new HashMap<>();
+
+        Optional.ofNullable(portChannelDTO.getEthernet()).ifPresent(ethernet -> map.put("ethernet", ethernet.toString()));
+        Optional.ofNullable(portChannelDTO.getAdmin_status()).ifPresent(admin_status -> map.put("admin_status", admin_status));
+
+        String url = "http://" + portChannelDTO.getDeviceId() + ":8090/channelgroup/" + portChannelDTO.getGroupId();
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
+        ResponseEntity<String> response;
+        if (portChannelDTO.getIsUpdate())
+            response = restTemplate.exchange(url, HttpMethod.PUT, entity, String.class);
+        else
+            response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+
+        String status = response.getBody();
+
+        if (!status.contains("errval") && !status.contains("exists")) {
+            return ResponseEntity.ok(new BaseResponseDTO("Port Channel is configured successfully", 200));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Error occurred: Port Channel is not configured", 400));
+    }
 }

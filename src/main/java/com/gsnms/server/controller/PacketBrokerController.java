@@ -56,4 +56,8 @@ public class PacketBrokerController {
         return packetBrokerService.getRulesbyId(rulesReqDTO);
     }
 
+    @PostMapping("/port-channel")
+    public ResponseEntity<BaseResponseDTO> configurePortChannel(@RequestBody PortChannelDTO portChannelDTO) {
+        return packetBrokerService.configurePortChannel(portChannelDTO);
+    }
 }
