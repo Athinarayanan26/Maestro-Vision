@@ -348,76 +348,80 @@ export default function FilterPopup({
         })
       );
     }
-  }, ruleRes);
+  }, [ruleRes]);
 
   switch (key) {
     case "general":
       return (
         <div>
-          <Row className="g-2">
-            <Col md>
-              <FloatingLabel label="ID">
-                <Form.Control
-                  type="text"
-                  placeholder="mapid"
-                  // defaultValue={currentmapid}
-                  value={mapGeneralData?.mapId}
-                  readOnly
-                />
-              </FloatingLabel>
-            </Col>
-            <Col md>
-              <FloatingLabel
-                controlId="floatingInput"
-                label="Description"
-                className="mb-3"
-              >
-                <Form.Control
-                  type="textarea"
-                  placeholder="description"
-                  defaultValue={mapGeneralData?.description}
-                  onChange={(event) =>
-                    onMapGeneralInput(event.target.value, "description")
-                  }
-                />
-              </FloatingLabel>
-            </Col>
-            <Col md>
-              <FloatingLabel label="Network Ports">
-                <Form.Control
-                  type="text"
-                  placeholder="mapid"
-                  value={mapGeneralData?.networkPorts}
-                  readOnly
-                />
-              </FloatingLabel>
-            </Col>
-            <Col md>
-              <FloatingLabel label="ToolPorts">
-                <Form.Control
-                  type="text"
-                  placeholder="mapid"
-                  value={mapGeneralData?.toolPorts}
-                  readOnly
-                />
-              </FloatingLabel>
-            </Col>
-            <Col md>
-              <FloatingLabel
-                controlId="floatingInput"
-                label="Push Vlan"
-                className="mb-3"
-              >
-                <Form.Control
-                  type="number"
-                  placeholder="push-vlan"
-                  defaultValue={mapGeneralData?.pushVlan}
-                  onChange={(event) =>
-                    onMapGeneralInput(event.target.value, "pushvlan")
-                  }
-                />
-              </FloatingLabel>
-            </Col>
+          <Row className="d-flex flex-column justify-content-between">
+            <Row>
+              <div className="col-2" >
+                <FloatingLabel label="ID">
+                  <Form.Control
+                    type="text"
+                    placeholder="mapid"
+                    // defaultValue={currentmapid}
+                    value={mapGeneralData?.mapId}
+                    readOnly
+                  />
+                </FloatingLabel>
+              </div>
+              <div className="col-5" >
+                <FloatingLabel label="Network Ports">
+                  <Form.Control
+                    type="text"
+                    placeholder="mapid"
+                    value={mapGeneralData?.networkPorts}
+                    readOnly
+                  />
+                </FloatingLabel>
+              </div>
+              <div className="col-5" >
+                <FloatingLabel label="ToolPorts">
+                  <Form.Control
+                    type="text"
+                    placeholder="mapid"
+                    value={mapGeneralData?.toolPorts}
+                    readOnly
+                  />
+                </FloatingLabel>
+              </div>
+              </Row>
+              <Row>
+              <div className="col-12 mt-2" >
+                <FloatingLabel
+                  controlId="floatingInput"
+                  label="Description"
+
+                >
+                  <Form.Control
+                    type="textarea"
+                    placeholder="description"
+                    defaultValue={mapGeneralData?.description}
+                    onChange={(event) =>
+                      onMapGeneralInput(event.target.value, "description")
+                    }
+                  />
+                </FloatingLabel>
+              </div>
+             
+              <div className="col-12 mt-2">
+                <FloatingLabel
+                  controlId="floatingInput"
+                  label="Push Vlan" 
+                >
+                  <Form.Control
+                    type="number"
+                    placeholder="push-vlan"
+                    defaultValue={mapGeneralData?.pushVlan}
+                    onChange={(event) =>
+                      onMapGeneralInput(event.target.value, "pushvlan")
+                    }
+                  />
+                </FloatingLabel>
+              </div>
+              </Row>
           </Row>
           <Row>
             <Col>
