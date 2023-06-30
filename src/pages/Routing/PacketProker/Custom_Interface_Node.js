@@ -12,7 +12,7 @@ const leftHandleStyle = { left: -5, top: 20, backgroundColor: "#6c7473" };
 const rightHandleStyle = { right: -5, top: 20, backgroundColor: "#6c7473" };
 
 function CustomInterfaceNode({ data, isConnectable }) {
-  console.log("🚀 ~ file: Custom_Interface_Node.js:15 ~ CustomInterfaceNode ~ data:", data)
+  // console.log("🚀 ~ file: Custom_Interface_Node.js:15 ~ CustomInterfaceNode ~ data:", data)
   const onChange = useCallback((evt) => {
     console.log(evt.target.value);
   }, []);
