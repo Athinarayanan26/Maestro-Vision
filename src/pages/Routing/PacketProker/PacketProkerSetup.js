@@ -154,6 +154,7 @@ const DeviceManagentSetupFlow = (props) => {
             node.data.mappedPorts.from.length > 0 &&
             node.data.mappedPorts.to.length > 0
           ) {
+            connectingNodeId.current = node?.id;
             console.log(node);
             setMapGeneralData({
               mapId: node?.id?.split("f")[1],
@@ -217,6 +218,7 @@ const DeviceManagentSetupFlow = (props) => {
             node.data.mappedPorts.from.length > 0 &&
             node.data.mappedPorts.to.length > 0
           ) {
+            connectingNodeId.current = node?.id;
             console.log(node);
             setMapGeneralData({
               mapId: node?.id?.split("f")[1],
@@ -291,6 +293,7 @@ const DeviceManagentSetupFlow = (props) => {
             node.data.mappedPorts.from.length > 0 &&
             node.data.mappedPorts.to.length > 0
           ) {
+            connectingNodeId.current = node?.id;
             console.log(node);
             setMapGeneralData({
               mapId: node?.id?.split("f")[1],
