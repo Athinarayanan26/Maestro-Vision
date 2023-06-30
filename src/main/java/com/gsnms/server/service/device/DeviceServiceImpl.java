@@ -946,15 +946,20 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public ResponseEntity<Object> rebootDevice(RebootDTO rebootDTO) {
-        Map<String, String> map = new HashMap<>();
-        Optional.ofNullable(rebootDTO.getConfigsave()).ifPresent(configsave -> map.put("configsave", configsave));
-        String url = "http://" + rebootDTO.getDeviceId() + ":8090/reboot";
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
-        ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
-        String status = response.getBody();
-        return ResponseEntity.ok(new BaseResponseDTO("Reboot Successful" + status, 200));
-
+        Optional<DevicesEntity> devicesEntity = deviceRepository.findByDeviceId(rebootDTO.getDeviceId());
+        if (devicesEntity.isPresent()) {
+            DevicesEntity devices = devicesEntity.get();
+            if (devices.getOsVersion().equals("sonic")) {
+                Map<String, String> map = new HashMap<>();
+                Optional.ofNullable(rebootDTO.getConfigsave()).ifPresent(configsave -> map.put("configsave", configsave));
+                String url = "http://" + rebootDTO.getDeviceId() + ":8090/reboot";
+                HttpHeaders headers = new HttpHeaders();
+                headers.setContentType(MediaType.APPLICATION_JSON);
+                HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
+                ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+                String status = response.getBody();
+            }
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Reboot Successful", 200));
     }
 }
