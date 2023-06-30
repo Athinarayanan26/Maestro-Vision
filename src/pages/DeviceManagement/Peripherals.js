@@ -44,7 +44,7 @@ const Peripherals = () => {
 
   const infoLiveLabels = [];
 
-  //   const customOidFieldList = [
+  // const customOidFieldList = [
   //   {
   //     "name": "rx-los",
   //     "oid": ".1.3.6.1.4.65544.4.2.1.29",
@@ -106,7 +106,7 @@ const Peripherals = () => {
   //     "timestamp": 1686757115.4302764
   //   },
   //   {
-  //     "name": "MUThu",
+  //     "name": "rx-los",
   //     "oid": ".1.2.3.4.5",
   //     "value": "0.10",
   //     "timestamp": 1686757115.4302764
@@ -116,8 +116,8 @@ const Peripherals = () => {
   // Time Stramp
 
   const timestamps = Array.isArray(deviceprocessdata)
-  ? deviceprocessdata.map((time) => time?.timestamp)
-  : [];
+    ? deviceprocessdata.map((time) => time?.timestamp)
+    : [];
 
 
   const convertedTimestamps = timestamps.map((timestamp) =>
@@ -137,7 +137,7 @@ const Peripherals = () => {
   const transformedPIUArray = [];
 
   if (Array.isArray(PsuSet)) {
-    PsuSet.forEach((obj) => { 
+    PsuSet.forEach((obj) => {
       const transformedObj = obj
         ? Object.entries(obj).map(([key, value]) => ({
           label: capitalizeAndSplit(key),
@@ -155,13 +155,13 @@ const Peripherals = () => {
   /********FAN GRAPH*********/
 
   const fanRPMAndNameArray = Array.isArray(deviceprocessdata)
-  ? deviceprocessdata.map(({ fanList }) =>
+    ? deviceprocessdata.map(({ fanList }) =>
       fanList.map(({ description, rpm }) => ({
         name: description || '',
         rpm: rpm?.toString() || ''
       }))
     )
-  : [];
+    : [];
 
   const fanDataByFanName = fanRPMAndNameArray.flat().reduce((result, { name, rpm }) => {
     if (result[name]) {
@@ -182,11 +182,11 @@ const Peripherals = () => {
   /********Memory Graph*********/
 
   const dataForFilter = Array.isArray(deviceprocessdata)
-  ? deviceprocessdata.map(({ memoryInfo }) => ({
+    ? deviceprocessdata.map(({ memoryInfo }) => ({
       name: 'usage',
       data: [memoryInfo?.used !== null ? memoryInfo.used : '']
     }))
-  : [];
+    : [];
 
 
   const memoryLiveStream = FilterJSON(dataForFilter);
@@ -194,11 +194,11 @@ const Peripherals = () => {
   /********CPU Graph*********/
 
   const cpuData = Array.isArray(deviceprocessdata)
-  ? deviceprocessdata.map(({ cpuInfo }) => ({
+    ? deviceprocessdata.map(({ cpuInfo }) => ({
       used: cpuInfo?.used || '',
       total: cpuInfo?.total || ''
     }))
-  : [];
+    : [];
   const dataForCpuFilter = cpuData.map(({ used }) => ({
     name: 'usage',
     data: [used !== null ? used : '']
@@ -211,7 +211,7 @@ const Peripherals = () => {
 
 
   const ThermalData = Array.isArray(deviceprocessdata)
-  ? deviceprocessdata.flatMap(({ thermalSensorList }) => {
+    ? deviceprocessdata.flatMap(({ thermalSensorList }) => {
       if (!thermalSensorList) {
         return [];
       }
@@ -220,7 +220,7 @@ const Peripherals = () => {
         temperature: temperature.toString()
       }));
     })
-  : [];
+    : [];
 
 
 
@@ -276,7 +276,6 @@ const Peripherals = () => {
   });
 
   const selectStreamTime = (event) => {
-    console.log("event.target.value", event.target.value)
     setStreamHour(event.target.value);
     dispatch(getDeviceProcessInfoAction(deviceIpAddress, event.target.value));
     dispatch(getOpticalMonitorData(deviceIpAddress, event.target.value));
@@ -330,29 +329,33 @@ const Peripherals = () => {
     });
   });
 
-  let chartData = [];
 
-  customOidFieldList.forEach((obj) => {
-    const { name, value } = obj;
-  
-    if (!chartData[name]) {
-      chartData[name] = [];
-    }
-  
-    chartData[name].push(value);
-  });
-  
-  OidList.forEach((obj) => {
-    const { name, value } = obj;
-  
-    if (!chartData[name]) {
-      chartData[name] = [];
+  let chartData = [];
+  if (Array.isArray(customOidFieldList)) {
+    customOidFieldList.forEach((obj) => {
+      const { name, value } = obj;
+      if (!chartData[name]) {
+        chartData[name] = [];
+      }
       chartData[name].push(value);
-    }
-  });
-  
-  
-  console.log("chartData",chartData)
+    });
+  } else {
+    console.error("customOidFieldList is not an array or is undefined.");
+  }
+
+  if (Array.isArray(OidList)) {
+    OidList.forEach((obj) => {
+      const { name, value } = obj;
+      if (!chartData[name]) {
+        chartData[name] = [];
+      }
+      chartData[name].push(value);
+    });
+  } else if (typeof OidList === 'undefined') {
+    console.error("OidList is undefined.");
+  } else {
+    console.error("OidList is not an array.");
+  }
 
   // Output the separated chartData
 
@@ -670,7 +673,7 @@ const Peripherals = () => {
         <Row>
           <div className="row">
             {formattedChartData?.map((item, index) => {
-              if (filteredList.includes(item?.name)) {
+              if (filteredList && Array.isArray(filteredList) && filteredList.includes(item?.name)) {
                 return (
                   <div className="col-4" key={index}>
                     <Card className="mt-4">

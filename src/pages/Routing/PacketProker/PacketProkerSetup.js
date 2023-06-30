@@ -177,7 +177,15 @@ const DeviceManagentSetupFlow = (props) => {
       )[0];
       nodes.map((node) => {
         if (node.id === params.target) {
-          node.data.mappedPorts.from.push(sourceNode.name);
+          if (node.data && node.data.mappedPorts) {
+            if (!node.data.mappedPorts.from) {
+              node.data.mappedPorts.from = []; // Initialize 'from' property if it doesn't exist
+            }
+            node.data.mappedPorts.from.push(sourceNode.name);
+          } else {
+            // Handle the case when 'node.data' or 'node.data.mappedPorts' is undefined
+            console.error("Invalid data or mappedPorts property.");
+          }
           node.data.deviceId = deviceIpAddress;
           setPorts((current) => [...current, node]);
           console.log(node);
@@ -927,8 +935,8 @@ const DeviceManagentSetupFlow = (props) => {
         y: event.clientY - top,
       });
       type.draggable = true;
-      setNodes((nds) => nds.concat(type));
-      const updatedNodes = [...nodes, type];
+      setNodes((nds) => (Array.isArray(nds) ? nds.concat(type) : [type]));
+      const updatedNodes = [...(nodes || []), type];
       updateCoOrdinates(updatedNodes, edges);
     }
   };
@@ -967,7 +975,7 @@ const DeviceManagentSetupFlow = (props) => {
     let key = "statusCode";
     console.log(
       Object.prototype.hasOwnProperty.call(interfaceCoOrdinateDataSet, key) &&
-        interfaceCoOrdinateDataSet.statusCode === 400
+      interfaceCoOrdinateDataSet.statusCode === 400
     );
     if (
       Object.prototype.hasOwnProperty.call(interfaceCoOrdinateDataSet, key) &&
