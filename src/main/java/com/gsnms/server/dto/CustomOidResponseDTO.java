@@ -18,13 +18,13 @@ public class CustomOidResponseDTO {
 
     private String value;
 
-    private Instant timestamp;
+    private String timestamp;
 
     public CustomOidResponseDTO(DeviceProcessEntity deviceProcessEntity, CustomOidResponseDTO customOidResponseDTO) {
         this.oid = customOidResponseDTO.getOid();
         this.name = customOidResponseDTO.getName();
         this.value = customOidResponseDTO.getValue();
-        this.timestamp = deviceProcessEntity.getTimestamp();
+        this.timestamp = deviceProcessEntity.getTimestamp().toString();
     }
 
     public CustomOidResponseDTO(String name, String oid) {
