@@ -16,8 +16,8 @@ public class LldpDTO {
 
     private LldpStateDTO state;
 
-    public LldpDTO(JSONObject lldpObject, List<LldpStateDTO> state) {
+    public LldpDTO(JSONObject lldpObject, LldpStateDTO state) {
         this.name = lldpObject.get("name").toString();
-        this.state = state.get(0);
+        this.state = state;
     }
 }

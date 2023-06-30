@@ -41,7 +41,7 @@ public class CounterDTO {
 
     private EthernetDTO ethernet;
 
-    public CounterDTO(JSONObject interfaces, List<EthernetDTO> ethernet) {
+    public CounterDTO(JSONObject interfaces, EthernetDTO ethernet) {
         if (interfaces.has("state")) {
             JSONObject object = interfaces.getJSONObject("state").getJSONObject("counters");
             this.inOctets = Long.valueOf(object.get("in-octets").toString());
@@ -57,7 +57,7 @@ public class CounterDTO {
             this.outMulticastPkts = Long.valueOf(object.get("out-multicast-pkts").toString());
             this.outDiscards = Long.valueOf(object.get("out-discards").toString());
             this.outErrors = Long.valueOf(object.get("out-errors").toString());
-            this.ethernet = ethernet.get(0);
+            this.ethernet = ethernet;
         }
     }
 

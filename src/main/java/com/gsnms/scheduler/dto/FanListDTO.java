@@ -24,12 +24,12 @@ public class FanListDTO {
 
     private FanDTO fan;
 
-    public FanListDTO(JSONObject systemInfos, List<FanDTO> fan) {
+    public FanListDTO(JSONObject systemInfos, FanDTO fan) {
         this.name = systemInfos.get("name").toString();
         if(systemInfos.has("state")) {
             this.type = systemInfos.getJSONObject("state").get("type").toString();
             this.description = systemInfos.getJSONObject("state").get("description").toString();
         }
-        this.fan = fan.get(0);
+        this.fan = fan;
     }
 }

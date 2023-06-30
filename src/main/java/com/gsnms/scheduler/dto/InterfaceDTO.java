@@ -18,8 +18,8 @@ public class InterfaceDTO {
 
     private StateDTO state;
 
-    public InterfaceDTO(JSONObject interfacesObject, List<StateDTO> state) {
+    public InterfaceDTO(JSONObject interfacesObject, StateDTO state) {
         this.name = interfacesObject.get("name").toString();
-        this.state = state.get(0);
+        this.state = state;
     }
 }

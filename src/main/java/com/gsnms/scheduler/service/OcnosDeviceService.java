@@ -1,7 +1,6 @@
 package com.gsnms.scheduler.service;
 
-import com.gsnms.scheduler.dto.InterfaceDTO;
-import com.gsnms.scheduler.dto.NetConfRequestDTO;
+import com.gsnms.scheduler.dto.*;
 import com.gsnms.scheduler.entity.DevicesEntity;
 import com.gsnms.scheduler.entity.InterfaceEdgeEntity;
 import com.gsnms.scheduler.entity.InterfacesEntity;
@@ -56,16 +55,17 @@ public class OcnosDeviceService {
 			JSONArray lldpList = lldpObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("lldp")
 					.getJSONObject("interfaces").getJSONArray("interface");
 
-			List<InterfaceDTO> interfaceDTOList = new ArrayList<>();
+			List<OcnosInterfaceResDTO> ocnosInterfaceResDTOList = new ArrayList<>();
 
 			for (int i = 0; i < interfaceList.length(); i++) {
-				JSONObject interfaceObj1 = interfaceList.getJSONObject(i);
-			//	deviceInterfaceDTOList.add(new DeviceInterfaceDTO(interfaceObj1,device));
+				JSONObject object = interfaceList.getJSONObject(i);
+				OcnosStateDTO stateDTO = new OcnosStateDTO(object,new OcnosCountersDTO(object));
+				ocnosInterfaceResDTOList.add( new OcnosInterfaceResDTO(object,stateDTO));
 			}
 			
 		//	if (!device.getInterfaces().equals(deviceInterfaceDTOList) || !device.getLldp().equals(lldpList.toList())) {
 
-				device.setInterfaces(interfaceDTOList);
+				device.setInterfaces(ocnosInterfaceResDTOList);
 			//	device.setLldp(lldpList.toList());
 	           // device.setInterfaceResult(interfaceObj.toString());
 				deviceRepository.save(device);
