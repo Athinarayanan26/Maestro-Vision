@@ -22,4 +22,6 @@ public class AppUtils {
 
     public static final String CHASIS_HARDWARE_CMDTEXT = "<rpc>\n  <get>\n   <filter type=\"subtree\">\n <components xmlns=\"http://goldstone.net/yang/platform\">\n <component>\n </component>\n </components>\n </filter>\n  </get>\n </rpc>";
 
+    public static final String OCNOS_PLATFORM_CMDTEXT = "<rpc>\n  <get>\n <filter type=\"subtree\">\n  <components xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-platform\">\n  </components>  </filter>\n  </get>\n</rpc>";
+
 }
