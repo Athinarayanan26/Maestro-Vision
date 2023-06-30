@@ -963,7 +963,7 @@ const DeviceManagentSetupFlow = (props) => {
         })
       );
     }
-  }, ruleRes);
+  }, [ruleRes]);
 
   const onEdgeUpdate = useCallback(
     (oldEdge, newConnection) =>
