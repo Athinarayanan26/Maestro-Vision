@@ -154,6 +154,7 @@ const DeviceManagentSetupFlow = (props) => {
             node.data.mappedPorts.from.length > 0 &&
             node.data.mappedPorts.to.length > 0
           ) {
+            connectingNodeId.current = node?.id;
             console.log(node);
             setMapGeneralData({
               mapId: node?.id?.split("f")[1],
@@ -225,6 +226,7 @@ const DeviceManagentSetupFlow = (props) => {
             node.data.mappedPorts.from.length > 0 &&
             node.data.mappedPorts.to.length > 0
           ) {
+            connectingNodeId.current = node?.id;
             console.log(node);
             setMapGeneralData({
               mapId: node?.id?.split("f")[1],
@@ -299,6 +301,7 @@ const DeviceManagentSetupFlow = (props) => {
             node.data.mappedPorts.from.length > 0 &&
             node.data.mappedPorts.to.length > 0
           ) {
+            connectingNodeId.current = node?.id;
             console.log(node);
             setMapGeneralData({
               mapId: node?.id?.split("f")[1],
@@ -783,6 +786,7 @@ const DeviceManagentSetupFlow = (props) => {
     let mappingNode = await nodes.find(
       (node) => node.id === connectingNodeId.current
     );
+    console.log("🚀 ~ file: PacketProkerSetup.js:778 ~ configuringMap ~ mappingNode:", mappingNode)
     if (operation != "" && operation === "create") {
       mappingNode.data.mapId = e.mapId;
       mappingNode.data.pushVlan = e.pushvlan;
@@ -801,7 +805,7 @@ const DeviceManagentSetupFlow = (props) => {
       console.log(e);
       mappingNode.data.mapId = e.mapId;
       mappingNode.data.pushVlan =
-        e.pushvlan != "" ? e.pushVlan : mappingNode.data.pushVlan;
+        e.pushvlan != "" ? e.pushvlan : mappingNode.data.pushVlan;
       mappingNode.data.description =
         e.description != "" ? e.description : mappingNode?.data?.description;
       let mapData = {
@@ -811,9 +815,10 @@ const DeviceManagentSetupFlow = (props) => {
         from: mappingNode?.data?.mappedPorts?.from?.toString(),
         isUpdate: !mappingNode?.data?.isUpdate,
         mapId: e.mapId,
-        pushVlan: e.pushvlan != "" ? e.pushVlan : mappingNode.data.pushVlan,
+        pushVlan: e.pushvlan != "" ? e.pushvlan : mappingNode.data.pushVlan,
         to: mappingNode?.data?.mappedPorts?.to?.toString(),
       };
+      console.log(mapData);
       dispatch(setMapData(mapData));
     }
 
