@@ -25,12 +25,6 @@ public class CustomGraphResDTO {
         this.customGraphFieldList = customGraphFieldList;
     }
 
-//    public CustomGraphResDTO(String deviceId, List<CustomOidResponseDTO> customOidFieldList) {
-//        this.deviceId = deviceId;
-//        this.customOidFieldList = customOidFieldList;
-//        this.customOidResponseDTOS = ;
-//
-//    }
 
     public CustomGraphResDTO(String deviceId, List<CustomOidResponseDTO> customOidFieldList, List<CustomOidResponseDTO> customOidFieldList1) {
         this.deviceId = deviceId;
