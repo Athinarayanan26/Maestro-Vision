@@ -1,13 +1,12 @@
 package com.gsnms.server.controller;
 
-import com.gsnms.server.dto.BaseResponseDTO;
-import com.gsnms.server.dto.ConfigureMapRequestDTO;
-import com.gsnms.server.dto.OperationRequestDTO;
-import com.gsnms.server.dto.RuleRequestDTO;
+import com.gsnms.server.dto.*;
 import com.gsnms.server.service.PacketBroker.PacketBrokerService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
@@ -47,9 +46,28 @@ public class PacketBrokerController {
         return packetBrokerService.deleteRule(ruleRequestDTO);
     }
 
-//    @PostMapping("/port-channel")
-//    public ResponseEntity<BaseResponseDTO> configurePortChannel(@RequestBody ) {
-//
-//    }
+    @PostMapping("/rule/list")
+    public ResponseEntity<List<RuleResponseDTO>> getRules(@RequestBody RulesReqDTO rulesReqDTO) {
+        return packetBrokerService.getRules(rulesReqDTO);
+    }
 
+    @PostMapping("/rule/id")
+    public ResponseEntity<Object> getRulesbyId(@RequestBody RulesReqDTO rulesReqDTO) {
+        return packetBrokerService.getRulesbyId(rulesReqDTO);
+    }
+
+    @PostMapping("/port-channel")
+    public ResponseEntity<BaseResponseDTO> configurePortChannel(@RequestBody PortChannelDTO portChannelDTO) {
+        return packetBrokerService.configurePortChannel(portChannelDTO);
+    }
+
+    @DeleteMapping("/port-channel")
+    public ResponseEntity<BaseResponseDTO> deletePortChannel(@RequestBody PortChannelDTO portChannelDTO) {
+        return packetBrokerService.deletePortChannel(portChannelDTO);
+    }
+
+    @DeleteMapping("/port-channel/all")
+    public ResponseEntity<BaseResponseDTO> deletePortChannelAll(@RequestBody PortChannelDTO portChannelDTO) {
+        return packetBrokerService.deletePortChannelAll(portChannelDTO);
+    }
 }

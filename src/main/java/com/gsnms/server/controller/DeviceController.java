@@ -143,4 +143,14 @@ public class DeviceController {
         return deviceService.getDeviceCredentials(requestDTO);
     }
 
+    @PostMapping("/license")
+    public ResponseEntity<Object> configureLicense(@RequestBody LicenseDTO licenseDTO) {
+        return deviceService.configureLicense(licenseDTO);
+    }
+
+    @PostMapping("/reboot")
+    public ResponseEntity<Object> rebootDevice(@RequestBody RebootDTO rebootDTO) {
+        return deviceService.rebootDevice(rebootDTO);
+    }
+
 }

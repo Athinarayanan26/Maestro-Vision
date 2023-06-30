@@ -14,7 +14,7 @@ import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
@@ -27,6 +27,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 
+import static com.gsnms.server.service.PacketBroker.PacketBrokerServiceImpl.toJsonString;
 import static com.gsnms.server.utils.CommonUtils.*;
 
 @Service
@@ -343,10 +344,10 @@ public class DeviceServiceImpl implements DeviceService {
         SonicInterfaceResponseDTO sonicInterfaceResponseDTO = objectToDtoConverter.convertObjectToSonicInterfaceResponseDTO(devicesEntity.getInterfaces());
         Map<String, String> map = new HashMap<>();
         map.put("admin_status", deviceIfRequestDTO.getAdminStatus() ? "up" : "down");
-        if(deviceIfRequestDTO.getMtu() != null)
+        if (deviceIfRequestDTO.getMtu() != null)
             map.put("mtu", deviceIfRequestDTO.getMtu());
-        if(deviceIfRequestDTO.getSpeed() != null)
-            map.put("speed",  deviceIfRequestDTO.getSpeed());
+        if (deviceIfRequestDTO.getSpeed() != null)
+            map.put("speed", deviceIfRequestDTO.getSpeed());
         map.put("autoneg", deviceIfRequestDTO.getAutoNegotiate() ? "on" : "off");
         String status = restTemplate.postForObject("http://172.26.1.59:8090/interfaces/" + deviceIfRequestDTO.getName(), map,
                 String.class);
@@ -860,9 +861,17 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public ResponseEntity<Object> getOidList(DeviceInterfacesDTO deviceInterfaceDTO) {
         Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceInterfaceDTO.getDeviceId());
+        List<CustomOidResponseDTO> customOidFieldList = new ArrayList<>();
         if (devicesEntityOptional.isPresent()) {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
-            CustomGraphResDTO customGraphResDTO = new CustomGraphResDTO(devicesEntity.getDeviceId(), devicesEntity.getCustomOidFieldList());
+            List<DeviceProcessEntity> deviceProcessEntityIterable = (List<DeviceProcessEntity>) deviceProcessInfoRepository.findByDeviceId(deviceInterfaceDTO.getDeviceId());
+            for (int i = 0; i < deviceProcessEntityIterable.size(); i++) {
+                if (deviceProcessEntityIterable.get(i).getTransponder() != null) {
+                    for (int j = 0; j < deviceProcessEntityIterable.get(i).getCustomOidFieldList().size(); j++)
+                        customOidFieldList.add(new CustomOidResponseDTO(deviceProcessEntityIterable.get(i), deviceProcessEntityIterable.get(i).getCustomOidFieldList().get(j)));
+                }
+            }
+            CustomGraphResDTO customGraphResDTO = new CustomGraphResDTO(devicesEntity.getDeviceId(), devicesEntity.getCustomOidFieldList(), customOidFieldList);
             return ResponseEntity.ok(customGraphResDTO);
         }
         return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
@@ -911,5 +920,46 @@ public class DeviceServiceImpl implements DeviceService {
             return ResponseEntity.ok(new DeviceInfoResponseDTO(devicesEntityOptional.get()));
         }
         return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+    }
+
+    @Override
+    public ResponseEntity<Object> configureLicense(LicenseDTO licenseDTO) {
+        Optional<DevicesEntity> devicesEntity = deviceRepository.findByDeviceId(licenseDTO.getDeviceId());
+        if (devicesEntity.isPresent()) {
+            DevicesEntity devices = devicesEntity.get();
+            if (devices.getOsVersion().equals("sonic")) {
+                Map<String, String> map = new HashMap<>();
+                Optional.ofNullable(licenseDTO.getLicense()).ifPresent(license -> map.put("license", license));
+                String url = "http://" + licenseDTO.getDeviceId() + ":8090/license";
+                HttpHeaders headers = new HttpHeaders();
+                headers.setContentType(MediaType.APPLICATION_JSON);
+                HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
+                ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+                String status = response.getBody();
+                if (!status.contains("errval")) {
+                    return ResponseEntity.ok(new BaseResponseDTO("Licensed validation Successful", 200));
+                }
+            }
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Error occurred: Licensed validation failed", 400));
+    }
+
+    @Override
+    public ResponseEntity<Object> rebootDevice(RebootDTO rebootDTO) {
+        Optional<DevicesEntity> devicesEntity = deviceRepository.findByDeviceId(rebootDTO.getDeviceId());
+        if (devicesEntity.isPresent()) {
+            DevicesEntity devices = devicesEntity.get();
+            if (devices.getOsVersion().equals("sonic")) {
+                Map<String, String> map = new HashMap<>();
+                Optional.ofNullable(rebootDTO.getConfigsave()).ifPresent(configsave -> map.put("configsave", configsave));
+                String url = "http://" + rebootDTO.getDeviceId() + ":8090/reboot";
+                HttpHeaders headers = new HttpHeaders();
+                headers.setContentType(MediaType.APPLICATION_JSON);
+                HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
+                ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+                String status = response.getBody();
+            }
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Reboot Successful", 200));
     }
 }
