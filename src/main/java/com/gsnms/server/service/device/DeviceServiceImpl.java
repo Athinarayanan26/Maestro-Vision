@@ -74,6 +74,9 @@ public class DeviceServiceImpl implements DeviceService {
     @Autowired
     private PacketBrokerRepository packetBrokerCoordinatesRepository;
 
+    @Autowired
+    private RuleRepository ruleRepository;
+
     public void syncDevices() throws IOException {
         Iterable<IpDraftEntity> ipDrafts = ipDraftRepository.findAll();
         List<String> inputDeviceIps = new ArrayList<>();
@@ -205,6 +208,7 @@ public class DeviceServiceImpl implements DeviceService {
         List<XConnectEntity> xConnectEntityList = xconnectRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
         List<XConnectCoordinatesEntity> xConnectCoordinatesEntityList = xConnectCoordinatesRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
         List<PacketBrokerCoordinatesEntity> packetBrokerCoordinatesEntityList = packetBrokerCoordinatesRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
+        List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
 
         for (int i = 0; i < deviceListRequestDTO.getDeviceId().size(); i++) {
             interfacesEntityList = interfacesRepository.findByFromLinkNameOrToLinkName(deviceListRequestDTO.getDeviceId().get(i), deviceListRequestDTO.getDeviceId().get(i));
@@ -223,6 +227,7 @@ public class DeviceServiceImpl implements DeviceService {
             xconnectRepository.deleteAll(xConnectEntityList);
             xConnectCoordinatesRepository.deleteAll(xConnectCoordinatesEntityList);
             packetBrokerCoordinatesRepository.deleteAll(packetBrokerCoordinatesEntityList);
+            ruleRepository.deleteAll(ruleEntityList);
         }
         return ResponseEntity.ok(new BaseResponseDTO("Given devices deleted successfully", 200));
     }
