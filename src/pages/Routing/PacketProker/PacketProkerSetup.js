@@ -510,11 +510,60 @@ const DeviceManagentSetupFlow = (props) => {
 
       case "Delete": {
         setContext(false);
+        console.log(selectingEdgeId.current);
+        const regex = /E\d+/;
+        const regex1 = /f\d+/;
+
+        // Extracting Filter Node Id
+        let filterNodeId = selectingEdgeId.current.match(regex1)[0];
+
+        // Finding Removed Ethernet Name by Extracted Filter Node Id
+        let ethernetName = nodes?.find(
+          (node) => node.id === selectingEdgeId.current.match(regex)[0]
+        ).name;
+
+        const updatedNodes = nodes?.forEach((node) => {
+          console.log(node.id === filterNodeId);
+          if (node.id === filterNodeId) {
+            console.log("Inside");
+            node.data.mappedPorts.from = node?.data?.mappedPorts?.from?.filter(
+              (str) => str !== ethernetName
+            );
+            node.data.mappedPorts.to = node?.data?.mappedPorts?.to?.filter(
+              (str) => str !== ethernetName
+            );
+            console.log(node);
+          }
+        });
+        console.log(
+          "🚀 ~ file: PacketProkerSetup.js:527 ~ updatedNodes ~ updatedNodes:",
+          updatedNodes
+        );
         setEdges((eds) => eds.filter((e) => e.id !== selectingEdgeId.current));
         const updatedEdges = edges.filter(
           (edge) => edge.id !== selectingEdgeId.current
         );
-        updateCoOrdinates(nodes, updatedEdges);
+        updateCoOrdinates(updatedNodes, updatedEdges);
+
+        // Updating Map
+
+        const impactingNode = nodes.find((node) => node.id === filterNodeId);
+        console.log(
+          "🚀 ~ file: PacketProkerSetup.js:543 ~ handleClick ~ impactingNode:",
+          impactingNode
+        );
+        let mapData = {
+          description: impactingNode?.data?.description,
+          deviceId: deviceIpAddress,
+          from: impactingNode?.data?.mappedPorts?.from?.toString(),
+          isUpdate: !impactingNode?.data?.isUpdate,
+          mapId: impactingNode?.data?.mapId,
+          pushVlan: impactingNode.data.pushVlan,
+          to: impactingNode?.data?.mappedPorts?.to?.toString(),
+        };
+        console.log(mapData);
+        dispatch(setMapData(mapData));
+        connectingNodeId.current = filterNodeId;
         break;
       }
 
@@ -786,7 +835,10 @@ const DeviceManagentSetupFlow = (props) => {
     let mappingNode = await nodes.find(
       (node) => node.id === connectingNodeId.current
     );
-    console.log("🚀 ~ file: PacketProkerSetup.js:778 ~ configuringMap ~ mappingNode:", mappingNode)
+    console.log(
+      "🚀 ~ file: PacketProkerSetup.js:778 ~ configuringMap ~ mappingNode:",
+      mappingNode
+    );
     if (operation != "" && operation === "create") {
       mappingNode.data.mapId = e.mapId;
       mappingNode.data.pushVlan = e.pushvlan;
@@ -852,9 +904,21 @@ const DeviceManagentSetupFlow = (props) => {
 
   const deleteRule = (delmapid, ruleid) => {
     console.log(id, ruleid);
+    let formData = {
+      mapId: localStorage.getItem("mapId"),
+      ruleId: ruleid.toString(),
+      deviceId: deviceIpAddress,
+    };
     console.log("deleting rule it ");
-    dispatch(deleteRuleData(delmapid, parseInt(ruleid)));
-    dispatch(getRuleData(delmapid));
+    dispatch(deleteRuleData(formData));
+    setTimeout(() => {
+      dispatch(
+        getRuleData({
+          mapId: localStorage.getItem("mapId"),
+          deviceId: deviceIpAddress,
+        })
+      );
+    }, 2000);
   };
 
   const editRule = (e) => {
@@ -914,7 +978,7 @@ const DeviceManagentSetupFlow = (props) => {
         })
       );
     }
-  }, ruleRes);
+  }, [ruleRes]);
 
   const onEdgeUpdate = useCallback(
     (oldEdge, newConnection) =>
@@ -980,7 +1044,7 @@ const DeviceManagentSetupFlow = (props) => {
     let key = "statusCode";
     console.log(
       Object.prototype.hasOwnProperty.call(interfaceCoOrdinateDataSet, key) &&
-      interfaceCoOrdinateDataSet.statusCode === 400
+        interfaceCoOrdinateDataSet.statusCode === 400
     );
     if (
       Object.prototype.hasOwnProperty.call(interfaceCoOrdinateDataSet, key) &&
@@ -1080,7 +1144,7 @@ const DeviceManagentSetupFlow = (props) => {
         return ![edge.source, edge.target].includes(connectingNodeId.current);
       });
       console.log(updatedNodes, updatedEdges);
-      if (nodes.length > 0) {
+      if (nodes && nodes?.length > 0) {
         updateCoOrdinates(updatedNodes, updatedEdges);
         setTimeout(() => {
           dispatch(getInterfacesData(deviceIpAddress));

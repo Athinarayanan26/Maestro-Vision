@@ -317,7 +317,7 @@ const HomeComponents = (props) => {
                 </CardHeader>
                 <CardBody>
                   <SimplePie
-                    dataColors='["--vz-danger", "--vz-dark"]'
+                    dataColors='["#47A992", "#213555", "#435B66", "#A76F6F", "#525FE1","#EAB2A0","#EAC7C7","#A0C3D2","#F7F5EB","#EAE0DA"]'
                     label={Object.keys(dashboardData?.osDistribution)}
                     value={Object.values(dashboardData?.osDistribution)}
                   />

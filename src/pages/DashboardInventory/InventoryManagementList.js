@@ -994,9 +994,9 @@ const InventoryManagementList = (props) => {
                                 </div>
                               </th>
                               <td className="device_ip" >{item?.deviceId}</td>
-                              <td className="vendor" >{item?.systemInfo?.vendor}</td>
+                              <td className="vendor" >{item?.systemInfo?.vendorName}</td>
                               <td className="os_version" >{item?.osVersion}</td>
-                              <td className="mac_address" >{item?.systemInfo?.mac}</td>
+                              <td className="mac_address" >{item?.systemInfo?.macAddresses}</td>
                               <td className="model" >{item?.systemInfo?.["platformName"]}</td>
                               <td className="sys_info" >{item?.osVersion}</td>
                               <td className="state" >

@@ -300,9 +300,9 @@ export const deleteRuleFail = (error) => ({
   payload: error,
 });
 
-export const deleteRuleData = (mid, rid) => ({
+export const deleteRuleData = (data) => ({
   type: DELETE_RULE_DATA,
-  payload: { mid, rid },
+  payload: { data },
 });
 
 // PORTCHANNEL

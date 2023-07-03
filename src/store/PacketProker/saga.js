@@ -271,9 +271,9 @@ function* onPutRule({ payload: data }) {
     toast.error("Failed to apply packet broker configuration");
   }
 }
-function* onDeleteRule({ payload: { mid, rid } }) {
+function* onDeleteRule({ payload: { data } }) {
   try {
-    const response = yield call(deleteRuleData, mid, rid);
+    const response = yield call(deleteRuleData, data);
     yield put(deleteRuleSuccess(response));
     toast.success("Successful applied packet broker configuration");
   } catch (error) {
