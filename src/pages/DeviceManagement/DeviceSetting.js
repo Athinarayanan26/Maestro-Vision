@@ -26,10 +26,10 @@ export default function DeviceSetting(props) {
     (state) => state.DevicesListData.deviceCredentials
   );
   const LicenseKeyStatus = useSelector(
-    (state) => state.DevicesListData?.LicenseKeyStatus
+    (state) => state.DevicesListData?.LicenseKeyStatus?.statusCode
   );
 
-  console.log('%c⧭', 'color: #1d3f73',);
+  console.log('%c⧭', 'color: #1d3f73',LicenseKeyStatus);
 
 
   const handleVerifyChange = (event) => {
@@ -142,15 +142,15 @@ export default function DeviceSetting(props) {
             placeholder="License Key"
             value={licenseKey}
             onChange={handleVerifyChange}
-            className={LicenseKeyStatus === "success" ? "success" : ""}
+            className={LicenseKeyStatus === 200 ? 200 : ""}
           />
-          {verificationStatus === "success" && (
+          {LicenseKeyStatus === 200 && (
             <div className="success-label" style={{ color: 'green !important' }}>
               <h5>✓ Verification successful</h5>
             </div>
           )}
 
-          {verificationStatus === "failed" && (
+          {LicenseKeyStatus === 400 && (
             <div className="error-label" style={{ color: 'red' }}>
               ✗ Verification failed
             </div>
