@@ -51,7 +51,7 @@ const Sidebar = (props) => {
         interfaces.data = {
           label: interfaces.name,
           size: interfaces.port_speed,
-          operationStatus: interfaces.operation_status,
+          operationStatus: interfaces.operationStatus,
           deviceId: deviceIpAddress,
         };
         interfaces.selectable = true;

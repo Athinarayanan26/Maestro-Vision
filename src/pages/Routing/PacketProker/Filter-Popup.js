@@ -86,10 +86,10 @@ export default function FilterPopup({
           ruleIdArr.push(rulesList[key][keys]);
         } else if (keys == "counters") {
           statsArr.push(rulesList[key][keys]);
-        } else if (keys != "stats" && keys != "counters") {
+        } else if (keys != "counters") {
           let result1 = [];
           result1 = [rulesList[key]].map(
-            ({ ruleId, stats, counters, ...rest }) => ({ ...rest })
+            ({ ruleId, counters, ...rest }) => ({ ...rest })
           );
           // if(rulesList[key] != null)
           filtersArr.push(JSON.stringify(result1));
@@ -511,7 +511,7 @@ export default function FilterPopup({
                               setMapRuleData((ruleData) => ({
                                 ...ruleData,
                                 ruleId: event.target.value,
-                                stats: "enabled",
+                                stats: "disabled",
                                 action: "permit",
                                 mapId: currentMapId,
                               }));
@@ -871,7 +871,7 @@ export default function FilterPopup({
               <>
                 {getOneRule_red != undefined ? (
                   <>
-                    <span>edit page</span>
+                    {/* <span>edit page</span> */}
                     <Col>
                       <Form name="ruleForm">
                         <Form.Group>
@@ -980,7 +980,7 @@ export default function FilterPopup({
                                 id="permit"
                                 name="action"
                                 value="permit"
-                                checked={brokerRequestBody?.stats === "permit"}
+                                checked={brokerRequestBody?.action === "permit"}
                                 onChange={(e) => {
                                   setBrokerRequestBody({
                                     ...brokerRequestBody,
@@ -995,7 +995,7 @@ export default function FilterPopup({
                                 name="action"
                                 value="deny"
                                 id="deny"
-                                checked={brokerRequestBody?.stats === "deny"}
+                                checked={brokerRequestBody?.action === "deny"}
                                 onChange={(e) => {
                                   setBrokerRequestBody({
                                     ...brokerRequestBody,
