@@ -24,18 +24,15 @@ const RebootModal = ({ rebootingDevice, onClose }) => {
                 <div className="modal-content">
                     <div className="modal-header">
                         <h5 className="modal-title">Reboot Device</h5>
-
-                        <span aria-hidden="true" style={{ fontSize: "25px" }} onClick={onClose}>&times;</span>
-
+                        <span aria-hidden="true" style={{ fontSize: "25px", cursor: "pointer" }} onClick={onClose}>&times;</span>
                     </div>
                     <div className="modal-body">
                         <div className="confirmation-content">
                             <h3 className="confirmation-question">Are you sure you want to reboot this Sonic device?</h3>
                             <p className="confirmation-note">
                                 <span className="warning-text">
-                                    <h6>Warning:</h6>
+                                    <h6 style={{ color: "red" }}><b>Warning: This action will restart the device</b></h6>
                                 </span>
-                                <h6>This action will restart the device</h6>
                             </p>
                         </div>
                     </div>
