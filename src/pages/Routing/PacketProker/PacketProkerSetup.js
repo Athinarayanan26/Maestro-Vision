@@ -835,7 +835,10 @@ const DeviceManagentSetupFlow = (props) => {
     let mappingNode = await nodes.find(
       (node) => node.id === connectingNodeId.current
     );
-    console.log("🚀 ~ file: PacketProkerSetup.js:778 ~ configuringMap ~ mappingNode:", mappingNode)
+    console.log(
+      "🚀 ~ file: PacketProkerSetup.js:778 ~ configuringMap ~ mappingNode:",
+      mappingNode
+    );
     if (operation != "" && operation === "create") {
       mappingNode.data.mapId = e.mapId;
       mappingNode.data.pushVlan = e.pushvlan;
@@ -901,9 +904,21 @@ const DeviceManagentSetupFlow = (props) => {
 
   const deleteRule = (delmapid, ruleid) => {
     console.log(id, ruleid);
+    let formData = {
+      mapId: localStorage.getItem("mapId"),
+      ruleId: ruleid.toString(),
+      deviceId: deviceIpAddress,
+    };
     console.log("deleting rule it ");
-    dispatch(deleteRuleData(delmapid, parseInt(ruleid)));
-    dispatch(getRuleData(delmapid));
+    dispatch(deleteRuleData(formData));
+    setTimeout(() => {
+      dispatch(
+        getRuleData({
+          mapId: localStorage.getItem("mapId"),
+          deviceId: deviceIpAddress,
+        })
+      );
+    }, 2000);
   };
 
   const editRule = (e) => {
@@ -1029,7 +1044,7 @@ const DeviceManagentSetupFlow = (props) => {
     let key = "statusCode";
     console.log(
       Object.prototype.hasOwnProperty.call(interfaceCoOrdinateDataSet, key) &&
-      interfaceCoOrdinateDataSet.statusCode === 400
+        interfaceCoOrdinateDataSet.statusCode === 400
     );
     if (
       Object.prototype.hasOwnProperty.call(interfaceCoOrdinateDataSet, key) &&

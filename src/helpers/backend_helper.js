@@ -453,8 +453,8 @@ export const setRuleData = (data) =>
   api.create(url.SET_RULE_DATA, data);
 export const putRuleData = (mapdata) =>
   api.put(url.SET_MAP_CONFIG_DATA, mapdata);
-export const deleteRuleData = (mid, rid) =>
-  api.delete(url.DELETE_RULE_DATA + "/" + mid + "/rules/" + rid);
+export const deleteRuleData = (delData) =>
+  api.delete(url.DELETE_RULE_DATA, {data : delData});
 // Portchannel
 export const getPortchannelData = () => api.get(url.GET_PORTCHANNEL_DATA);
 export const setPortchannelData = (portdata) =>
