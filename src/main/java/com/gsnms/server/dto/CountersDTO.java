@@ -4,6 +4,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.HashMap;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -28,6 +30,15 @@ public class CountersDTO {
         this.packetOut = Long.valueOf(counterDTO.getOutUnicastPkts()) + Long.valueOf(counterDTO.getOutBroadcastPkts()) + Long.valueOf(counterDTO.getOutMulticastPkts());
         this.packetOutError = Long.valueOf(counterDTO.getOutErrors());
         this.packetOutDiscard = Long.valueOf(counterDTO.getOutDiscards());
+    }
+
+    public CountersDTO(HashMap countersMap) {
+        this.packetIn = Long.valueOf(countersMap.get("inUnicastPkts").toString()) + Long.valueOf(countersMap.get("inBroadcastPkts").toString()) + Long.valueOf(countersMap.get("inMulticastPkts").toString());
+        this.packetInError = Long.valueOf(countersMap.get("inErrors").toString());
+        this.packetInDiscard = Long.valueOf(countersMap.get("inDiscards").toString());
+        this.packetOut = Long.valueOf(countersMap.get("outUnicastPkts").toString()) + Long.valueOf(countersMap.get("outBroadcastPkts").toString()) + Long.valueOf(countersMap.get("outMulticastPkts").toString());
+        this.packetOutError = Long.valueOf(countersMap.get("outErrors").toString());
+        this.packetOutDiscard = Long.valueOf(countersMap.get("outDiscards").toString());
     }
 }
 

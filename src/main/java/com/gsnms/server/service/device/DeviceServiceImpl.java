@@ -791,7 +791,7 @@ public class DeviceServiceImpl implements DeviceService {
             for (HashMap interfaceNode : interfaceMapList) {
                 String name = interfaceNode.get("name").toString();
                 HashMap countersMap = (HashMap) interfaceNode.get("counters");
-                CountersDTO countersDTO = countersMap.isEmpty() ? new CountersDTO() : objectToDtoConverter.convertObjectToCounterDTO(countersMap);
+                CountersDTO countersDTO = countersMap.isEmpty() ? new CountersDTO() : new CountersDTO(countersMap);
                 interfaceStatisticsDTOList.add(new InterfaceStatisticsDTO(name, countersDTO));
             }
         }
