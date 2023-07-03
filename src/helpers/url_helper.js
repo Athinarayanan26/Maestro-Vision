@@ -344,3 +344,11 @@ export const GET_DEVICE_POLLING = `http://localhost:8081/device/polling/list`;
 
 //Device Credentials
 export const GET_DEVICE_CREDENTIALS = `http://localhost:8081/device/info`;
+
+//Verify License key 
+
+export const VERIFY_LICENSE_KEY = `${ENVIRONMENT_URL}/device/license`;
+
+// Reboot Device 
+
+export const REBOOT_DEVICE = `${ENVIRONMENT_URL}/device/reboot`;

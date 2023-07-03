@@ -43,6 +43,12 @@ import {
   GET_DEVICE_CREDENTIALS,
   GET_DEVICE_CREDENTIALS_SUCCESS,
   GET_DEVICE_CREDENTIALS_FAIL,
+  VERIFY_LICENSE,
+  VERIFY_LICENSE_FAIL,
+  VERIFY_LICENSE_SUCCESS,
+  REBOOT_DEVICE,
+  REBOOT_DEVICE_FAIL,
+  REBOOT_DEVICE_SUCCESS
 } from "./actionTypes";
 
 const INIT_STATE = {
@@ -52,16 +58,18 @@ const INIT_STATE = {
   devicesystemdata: [],
   devicestatsdata: [],
   setDeviceHistoricalInfo: [],
-  DeviceCustumList:[],
-  createCustumField:[],
-  OidList:[],
-  deleteOidList:[],
+  DeviceCustumList: [],
+  createCustumField: [],
+  OidList: [],
+  deleteOidList: [],
   DeviceCustumList: [],
   devicePollingInterval: 0,
   deviceProcessInterval: 0,
   deviceSettingInfo: {},
   devicePolling: {},
   deviceCredentials: {},
+  LicenseKeyStatus: {},
+  rebootDevice: {},
 };
 
 const DevicesListData = (state = INIT_STATE, action) => {
@@ -176,32 +184,32 @@ const DevicesListData = (state = INIT_STATE, action) => {
         ...state,
         DeviceCustumList: action.payload,
       };
-      
-      // Create Custum Field by OID   
-  case CREATE_CUSTUM_FIELD_BY_OID_SUCCESS:
-    return {
-      ...state,
-      createCustumField: action.payload,
-    };
 
-  case CREATE_CUSTUM_FIELD_BY_OID_FAIL:
-    return {
-      ...state,
-      createCustumField: action.payload,
-    };
+    // Create Custum Field by OID   
+    case CREATE_CUSTUM_FIELD_BY_OID_SUCCESS:
+      return {
+        ...state,
+        createCustumField: action.payload,
+      };
 
-        // get Oid List
-        case GET_OID_LIST_SUCCESS:
-          return {
-            ...state,
-            OidList: action.payload,
-          };
-    
-        case GET_OID_LIST_FAIL:
-          return {
-            ...state,
-            OidList: action.payload,
-          };
+    case CREATE_CUSTUM_FIELD_BY_OID_FAIL:
+      return {
+        ...state,
+        createCustumField: action.payload,
+      };
+
+    // get Oid List
+    case GET_OID_LIST_SUCCESS:
+      return {
+        ...state,
+        OidList: action.payload,
+      };
+
+    case GET_OID_LIST_FAIL:
+      return {
+        ...state,
+        OidList: action.payload,
+      };
 
 
     // DELETE Oid data
@@ -218,7 +226,7 @@ const DevicesListData = (state = INIT_STATE, action) => {
       };
 
 
-    
+
 
 
     // Set Device Polling Interval
@@ -284,6 +292,33 @@ const DevicesListData = (state = INIT_STATE, action) => {
       return {
         ...state,
         deviceCredentials: action.payload,
+      };
+
+
+    // Verify device License key
+    case VERIFY_LICENSE_SUCCESS:
+      return {
+        ...state,
+        LicenseKeyStatus: action.payload,
+      };
+
+    case VERIFY_LICENSE_FAIL:
+      return {
+        ...state,
+        LicenseKeyStatus: action.payload,
+      };
+
+    // Reboot Device
+    case REBOOT_DEVICE_SUCCESS:
+      return {
+        ...state,
+        rebootDevice: action.payload,
+      };
+
+    case REBOOT_DEVICE_FAIL:
+      return {
+        ...state,
+        rebootDevice: action.payload,
       };
 
     default:

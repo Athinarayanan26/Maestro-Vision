@@ -24,19 +24,20 @@ import {
 } from "reactstrap";
 import { AiTwotoneStar } from "react-icons/ai";
 import { VscDebugConsole } from "react-icons/vsc";
-import { RiDeleteBin5Fill } from "react-icons/ri";
+import { RiDeleteBin5Fill, RiRestartFill } from "react-icons/ri";
 import { IoSave } from "react-icons/io";
 import * as Yup from "yup";
 import { useFormik } from "formik";
 import BreadCrumb from "../../Components/Common/BreadCrumb";
 import SimpleBar from "simplebar-react";
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import List from "list.js";
 //import { Terminal } from "xterm";
 //import "../xterm/css/xterm.css";
 import "xterm/css/xterm.css";
 //Import Flatepicker
 import Flatpickr from "react-flatpickr";
+import RebootModal from "./sonicRebootModal";
 //redux
 import { useSelector, useDispatch } from "react-redux";
 
@@ -67,6 +68,7 @@ const InventoryManagementList = (props) => {
   const [upsDowns, setupsDowns] = useState([]);
   const [knownupsDowns, setknownupsDowns] = useState([]);
   const [unknownupsDowns, setunknownupsDowns] = useState([]);
+
   const dispatch = useDispatch();
   const history = useNavigate();
   const tog_list = () => {
@@ -85,6 +87,24 @@ const InventoryManagementList = (props) => {
     }
   }, [deviceList]);
   const [showUnknownTable, setShowUnknownTable] = useState(false);
+  const [rebootModalOpen, setrebootModalOpen] = useState(false);
+
+  const handleRebootButton = (item) => {
+    // Access the item parameter here
+    console.log("wjiejiewjewoj", item);
+
+    console.log("Inside");
+    console.log("Inside");
+
+    // Set the reboot modal open state
+    setrebootModalOpen(true);
+  };
+
+  const handleRebootCloseModal = () => {
+    setrebootModalOpen(false);
+  };
+
+
 
   const toggleAccordion = () => {
     setShowUnknownTable(!showUnknownTable);
@@ -177,7 +197,7 @@ const InventoryManagementList = (props) => {
       // Handle the error state or display an error message to the user
     }
   };
-  
+
 
   useEffect(() => {
     fetchDevices();
@@ -633,6 +653,9 @@ const InventoryManagementList = (props) => {
   // console.log(upsDowns, "devices which are reachable and unreachable in known devices  ")
   console.log(knownupsDowns, "devices which are reachable and unreachable in known devices  ")
   console.log(unknownupsDowns, "devices which are reachable and unreachable in known devices  ")
+
+  const sonicReboot = knownOsDevices?.map((osVersion) => osVersion.osVersion === "sonic")
+  console.log("sonicReboot", sonicReboot)
   return (
     <React.Fragment>
       <Row className="mb-3 pb-1">
@@ -1051,6 +1074,33 @@ const InventoryManagementList = (props) => {
                                       Open console
                                     </UncontrolledTooltip>
                                   </div>
+                                  <div>
+                                    {item.osVersion === "sonic" && (
+                                      <div className="reboot" id="reboot-div">
+                                        <button
+                                          type="button"
+                                          className="btn btn-sm open-item-btn custom-btn-color"
+                                          onClick={() => {
+                                            console.log(item);
+                                            handleRebootButton (item.osVersion);
+                                          }}
+                                        >
+                                          <RiRestartFill
+                                            style={{
+                                              color: "black",
+                                              width: 20,
+                                              height: 20,
+                                            }}
+                                          />
+                                        </button>
+                                        <UncontrolledTooltip placement="bottom" target="reboot-div">
+                                          Reboot Device
+                                        </UncontrolledTooltip>
+                                      </div>
+                                    )}
+                                    {rebootModalOpen && <RebootModal onClose={handleRebootCloseModal} rebootingDevice = {item} />}
+                                  </div>
+
                                   <div className="remove">
                                     <button
                                       className="btn btn-sm btn-danger remove-item-btn"

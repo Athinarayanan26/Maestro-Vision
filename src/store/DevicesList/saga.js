@@ -18,7 +18,9 @@ import {
   UPDATE_DEVICE_SETTING,
   SET_DEVICE_POLLING,
   GET_DEVICE_POLLING,
-  GET_DEVICE_CREDENTIALS
+  GET_DEVICE_CREDENTIALS,
+  VERIFY_LICENSE,
+  REBOOT_DEVICE
 } from "./actionTypes";
 import {
   getDevicesDataSuccess,
@@ -53,7 +55,11 @@ import {
   getDevicePollingSuccess,
   getDevicePollingFail,
   getDeviceCredentialsSuccess,
-  getDeviceCredentialsFail
+  getDeviceCredentialsFail,
+  verifyLicenseKeySuccess,
+  verifyLicenseKeyFail,
+  rebootDeviceSuccess,
+  rebootDeviceFail
 } from "./action";
 
 import {
@@ -72,7 +78,10 @@ import {
   updateDeviceSetting,
   setDevicePolling,
   getDevicePolling,
-  getDeviceCredentials
+  getDeviceCredentials,
+  verifyLicenseKey,
+  rebootDevice
+
 
 } from "../../helpers/backend_helper";
 
@@ -300,6 +309,35 @@ export function* watchGetDeviceCredentials() {
   yield takeEvery(GET_DEVICE_CREDENTIALS, getDeviceCredentialsData);
 }
 
+
+function* verifyDeviceLicenseKey({ payload: data }) {
+  try {
+    const response = yield call(verifyLicenseKey, data);
+    yield put(verifyLicenseKeySuccess(response));
+  } catch (error) {
+    yield put(verifyLicenseKeyFail(error));
+  }
+}
+
+export function* watchverifyLicenseKey() {
+  yield takeEvery(VERIFY_LICENSE, verifyDeviceLicenseKey);
+}
+
+
+function* rebootDeviceData({ payload: data }) {
+  try {
+    const response = yield call(rebootDevice, data);
+    yield put(rebootDeviceSuccess(response));
+  } catch (error) {
+    yield put(rebootDeviceFail(error));
+  }
+}
+
+export function* watchDeviceReboot() {
+  yield takeEvery(REBOOT_DEVICE, rebootDeviceData);
+}
+
+
 function* getDevicesSaga() {
   yield all([fork(watchDevicesData)]);
   yield all([fork(watchDeleteDevicesData)]);
@@ -317,6 +355,8 @@ function* getDevicesSaga() {
   yield all([fork(watchSetDevicePolling)]);
   yield all([fork(watchGetDevicePolling)]);
   yield all([fork(watchGetDeviceCredentials)]);
+  yield all([fork(watchverifyLicenseKey)]);
+  yield all([fork(watchDeviceReboot)]);
 }
 
 export default getDevicesSaga;

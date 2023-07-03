@@ -47,6 +47,12 @@ import {
   GET_DEVICE_CREDENTIALS,
   GET_DEVICE_CREDENTIALS_SUCCESS,
   GET_DEVICE_CREDENTIALS_FAIL,
+  VERIFY_LICENSE,
+  VERIFY_LICENSE_SUCCESS,
+  VERIFY_LICENSE_FAIL,
+  REBOOT_DEVICE,
+  REBOOT_DEVICE_FAIL,
+  REBOOT_DEVICE_SUCCESS
 } from "./actionTypes";
 
 // GET
@@ -355,3 +361,40 @@ export const deleteOidListData = (data) => {
   };
 };
 
+// Verifyu Device License Key
+
+export const verifyLicenseKeySuccess = (data) => ({
+  type: VERIFY_LICENSE_SUCCESS,
+  payload: data,
+});
+
+export const verifyLicenseKeyFail = (error) => ({
+  type: VERIFY_LICENSE_FAIL,
+  payload: error,
+});
+
+export const verifyLicenseKeyAction = (data) => {
+  return {
+    type: VERIFY_LICENSE,
+    payload: data,
+  };
+};
+
+// Reboot Device
+
+export const rebootDeviceSuccess = (data) => ({
+  type: REBOOT_DEVICE_SUCCESS,
+  payload: data,
+});
+
+export const rebootDeviceFail = (error) => ({
+  type: REBOOT_DEVICE_FAIL,
+  payload: error,
+});
+
+export const rebootDevice = (data) => {
+  return {
+    type: REBOOT_DEVICE,
+    payload: data,
+  };
+};

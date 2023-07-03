@@ -5,14 +5,18 @@ import * as Yup from "yup";
 import { useFormik } from "formik";
 import { FormFeedback } from "reactstrap";
 import { useDispatch, useSelector } from "react-redux";
-import { updateDeviceSetting, getDeviceCredentials } from "../../store/actions";
+import { updateDeviceSetting, getDeviceCredentials, verifyLicenseKeyAction } from "../../store/actions";
 import { useParams } from "react-router-dom";
 
 export default function DeviceSetting(props) {
+
   console.log(props);
   const [deviceUserInfo, setDeviceUserInfo] = useState({});
+  const [licenseKey, setLicenseKey] = useState("");
+  const [isLicenseKeyChanged, setIsLicenseKeyChanged] = useState(false);
   const dispatch = useDispatch();
   const deviceId = useParams().id;
+  const [verificationStatus, setVerificationStatus] = useState("");
 
   useEffect(() => {
     dispatch(getDeviceCredentials({ deviceId: deviceId }));
@@ -21,6 +25,27 @@ export default function DeviceSetting(props) {
   const deviceUserDetails = useSelector(
     (state) => state.DevicesListData.deviceCredentials
   );
+  const LicenseKeyStatus = useSelector(
+    (state) => state.DevicesListData?.LicenseKeyStatus
+  );
+
+  console.log('%c⧭', 'color: #1d3f73',);
+
+
+  const handleVerifyChange = (event) => {
+    setLicenseKey(event.target.value);
+    setIsLicenseKeyChanged(true);
+  };
+
+  const handleVerify = () => {
+    // setTimeout(() => {
+    //   // Randomly set verification status as "success" or "failed"
+    //   const isSuccess = Math.random() < 0.5;
+    //   setVerificationStatus(isSuccess ? "success" : "failed");
+
+    // }, 2000);
+    dispatch(verifyLicenseKeyAction({ deviceId: deviceId, license: licenseKey }));
+  };
 
   useEffect(() => {
     let key = "statusCode";
@@ -28,7 +53,7 @@ export default function DeviceSetting(props) {
       Object.prototype.hasOwnProperty.call(deviceUserDetails, key) &&
       deviceUserDetails.statusCode === 200
     ) {
-      return 
+      return
     } else {
       setDeviceUserInfo(deviceUserDetails);
     }
@@ -103,8 +128,38 @@ export default function DeviceSetting(props) {
             </FormFeedback>
           ) : null}
         </Form.Group>
+        <Form.Group className="mb-3" controlId="exampleForm.ControlInput3">
+          <Form.Label style={{ display: 'flex', alignItems: 'center' }}>
+            License Key
+            {isLicenseKeyChanged && (
+              <button onClick={handleVerify} style={{ backgroundColor: 'Green', color: 'white', border: 'none', padding: '5px 10px', borderRadius: '5px', cursor: 'pointer', marginLeft: 'auto' }}>Verify</button>
+            )}
+          </Form.Label>
+
+          <Form.Control
+            type="text"
+            name="License Key"
+            placeholder="License Key"
+            value={licenseKey}
+            onChange={handleVerifyChange}
+            className={LicenseKeyStatus === "success" ? "success" : ""}
+          />
+          {verificationStatus === "success" && (
+            <div className="success-label" style={{ color: 'green !important' }}>
+              <h5>✓ Verification successful</h5>
+            </div>
+          )}
+
+          {verificationStatus === "failed" && (
+            <div className="error-label" style={{ color: 'red' }}>
+              ✗ Verification failed
+            </div>
+          )}
+        </Form.Group>
+
+
         <div className="d-flex justify-content-center">
-          <Button variant="primary" size="sm" type="submit">
+          <Button class="btn btn-success" type="submit">
             Update
           </Button>
         </div>

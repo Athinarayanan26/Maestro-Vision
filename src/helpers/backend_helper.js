@@ -613,3 +613,14 @@ export const getDevicePolling = (data) => {
 export const getDeviceCredentials = (data) => {
   return api.create(url.GET_DEVICE_CREDENTIALS, data);
 };
+
+
+//VERIFY_LICENSE_KEY 
+export const verifyLicenseKey = (data) => {
+  return api.create(url.VERIFY_LICENSE_KEY, data);
+};  
+
+//REBOOT_DEVICE 
+export const rebootDevice = (data) => {
+  return api.create(url.REBOOT_DEVICE, data);
+};  

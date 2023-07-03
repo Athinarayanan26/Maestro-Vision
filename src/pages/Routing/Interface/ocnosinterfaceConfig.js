@@ -1,8 +1,4 @@
 /**
-@CreatedBy        : Vasanth V
-@CreatedTime      : May 11 2023
-@ModifiedBy       : Vasanth V
-@ModifiedTime     : May 11 2023
 @Description      : This file contain Ocnos config form 
 **/
 import { speedOptions,FecMode } from "./interfaceCommonConfigData";
