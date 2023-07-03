@@ -172,7 +172,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
 
     @Override
     public ResponseEntity<BaseResponseDTO> deleteRule(RuleRequestDTO ruleRequestDTO) {
-        String url = "http://" + ruleRequestDTO.getDeviceId() + ":8090/rules/" + ruleRequestDTO.getRuleId();
+        String url = "http://" + ruleRequestDTO.getDeviceId() + ":8090/maps/" + ruleRequestDTO.getMapId() +"/rules/" + ruleRequestDTO.getRuleId();
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         String status = response.getBody();
         if (!status.contains("errval")) {

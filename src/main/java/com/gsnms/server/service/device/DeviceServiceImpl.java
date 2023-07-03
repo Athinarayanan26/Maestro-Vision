@@ -68,6 +68,15 @@ public class DeviceServiceImpl implements DeviceService {
     @Autowired
     private CommonUtils commonUtils;
 
+    @Autowired
+    private XConnectCoordinatesRepository xConnectCoordinatesRepository;
+
+    @Autowired
+    private PacketBrokerRepository packetBrokerCoordinatesRepository;
+
+    @Autowired
+    private RuleRepository ruleRepository;
+
     public void syncDevices() throws IOException {
         Iterable<IpDraftEntity> ipDrafts = ipDraftRepository.findAll();
         List<String> inputDeviceIps = new ArrayList<>();
@@ -196,6 +205,10 @@ public class DeviceServiceImpl implements DeviceService {
         List<DevicesEntity> devicesEntityList = deviceRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
         List<IpDraftEntity> ipDraftEntityList = ipDraftRepository.findByIpAddressIn(deviceListRequestDTO.getDeviceId());
         List<DeviceProcessEntity> deviceProcessEntityList = deviceProcessInfoRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
+        List<XConnectEntity> xConnectEntityList = xconnectRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
+        List<XConnectCoordinatesEntity> xConnectCoordinatesEntityList = xConnectCoordinatesRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
+        List<PacketBrokerCoordinatesEntity> packetBrokerCoordinatesEntityList = packetBrokerCoordinatesRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
+        List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
 
         for (int i = 0; i < deviceListRequestDTO.getDeviceId().size(); i++) {
             interfacesEntityList = interfacesRepository.findByFromLinkNameOrToLinkName(deviceListRequestDTO.getDeviceId().get(i), deviceListRequestDTO.getDeviceId().get(i));
@@ -211,6 +224,10 @@ public class DeviceServiceImpl implements DeviceService {
             deviceRepository.deleteAll(devicesEntityList);
             ipDraftRepository.deleteAll(ipDraftEntityList);
             deviceProcessInfoRepository.deleteAll(deviceProcessEntityList);
+            xconnectRepository.deleteAll(xConnectEntityList);
+            xConnectCoordinatesRepository.deleteAll(xConnectCoordinatesEntityList);
+            packetBrokerCoordinatesRepository.deleteAll(packetBrokerCoordinatesEntityList);
+            ruleRepository.deleteAll(ruleEntityList);
         }
         return ResponseEntity.ok(new BaseResponseDTO("Given devices deleted successfully", 200));
     }
