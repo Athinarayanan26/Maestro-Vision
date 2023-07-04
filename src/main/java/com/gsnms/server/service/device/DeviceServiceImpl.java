@@ -212,12 +212,10 @@ public class DeviceServiceImpl implements DeviceService {
 
         for (int i = 0; i < deviceListRequestDTO.getDeviceId().size(); i++) {
             interfacesEntityList = interfacesRepository.findByFromLinkNameOrToLinkName(deviceListRequestDTO.getDeviceId().get(i), deviceListRequestDTO.getDeviceId().get(i));
-            interfacesRepository.deleteAll(interfacesEntityList);
         }
 
         for (int i = 0; i < interfacesEntityList.size(); i++) {
             interfaceEdgeEntityList = interfaceEdgeRepository.findByFromOrTo(interfacesEntityList.get(i), interfacesEntityList.get(i));
-            interfaceEdgeRepository.deleteAll(interfaceEdgeEntityList);
         }
 
         if (!devicesEntityList.isEmpty()) {
@@ -228,6 +226,8 @@ public class DeviceServiceImpl implements DeviceService {
             xConnectCoordinatesRepository.deleteAll(xConnectCoordinatesEntityList);
             packetBrokerCoordinatesRepository.deleteAll(packetBrokerCoordinatesEntityList);
             ruleRepository.deleteAll(ruleEntityList);
+            interfacesRepository.deleteAll(interfacesEntityList);
+            interfaceEdgeRepository.deleteAll(interfaceEdgeEntityList);
         }
         return ResponseEntity.ok(new BaseResponseDTO("Given devices deleted successfully", 200));
     }
