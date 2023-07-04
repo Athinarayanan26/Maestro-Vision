@@ -13,6 +13,7 @@ const Sidebar = (props) => {
   const deviceName = useParams().osVersion;
   const [interfaceList, setInterfacesList] = useState([]);
   const [interfaceListSearch, setInterfacesListSearch] = useState([]);
+  const [searchList, setSearchList] = useState(false);
   const dispatch = useDispatch();
   useEffect(() => {
     dispatch(getInterfaceData(deviceIpAddress));
@@ -83,10 +84,12 @@ const Sidebar = (props) => {
     console.log(val, typeof val, !val);
     console.log(interfaceList);
     if (!val) {
+      setSearchList(false);
       setInterfacesList(interfaceList);
     } else {
-      setInterfacesList(
-        interfaceListSearch?.filter((ethernet) => ethernet.name.includes(val))
+      setSearchList(true);
+      setInterfacesListSearch(
+        interfaceList?.filter((ethernet) => ethernet.name.includes(val))
       );
     }
   };
@@ -109,23 +112,61 @@ const Sidebar = (props) => {
         <UncontrolledTooltip placement="bottom" target="searchdevicelist">
           Search Interfaces
         </UncontrolledTooltip>
-        {interfaceList?.length > 0 &&
-          interfaceList?.map((node) => (
-            <div
-              className="react-flow__node-input"
-              key={node.id}
-              onDragStart={(event) => onDragStart(event, node)}
-              draggable
-              hidden={node.draggable}
-            >
-              {node.operationStatus?.toString().toLowerCase() === "up" ? (
-                <AiFillCaretUp className="fs-2" style={{ color: "green" }} />
-              ) : (
-                <AiFillCaretDown className="fs-2" style={{ color: "red" }} />
-              )}{" "}
-              {node.name}
-            </div>
-          ))}
+        {!searchList ? (
+          <>
+            {" "}
+            {interfaceList?.length > 0 &&
+              interfaceList?.map((node) => (
+                <div
+                  className="react-flow__node-input"
+                  key={node.id}
+                  onDragStart={(event) => onDragStart(event, node)}
+                  draggable
+                  hidden={node.draggable}
+                >
+                  {node.operationStatus?.toString().toLowerCase() === "up" ? (
+                    <AiFillCaretUp
+                      className="fs-2"
+                      style={{ color: "green" }}
+                    />
+                  ) : (
+                    <AiFillCaretDown
+                      className="fs-2"
+                      style={{ color: "red" }}
+                    />
+                  )}{" "}
+                  {node.name}
+                </div>
+              ))}
+          </>
+        ) : (
+          <>
+            {" "}
+            {interfaceListSearch?.length > 0 &&
+              interfaceListSearch?.map((node) => (
+                <div
+                  className="react-flow__node-input"
+                  key={node.id}
+                  onDragStart={(event) => onDragStart(event, node)}
+                  draggable
+                  hidden={node.draggable}
+                >
+                  {node.operationStatus?.toString().toLowerCase() === "up" ? (
+                    <AiFillCaretUp
+                      className="fs-2"
+                      style={{ color: "green" }}
+                    />
+                  ) : (
+                    <AiFillCaretDown
+                      className="fs-2"
+                      style={{ color: "red" }}
+                    />
+                  )}{" "}
+                  {node.name}
+                </div>
+              ))}
+          </>
+        )}
       </aside>
     </>
   );
