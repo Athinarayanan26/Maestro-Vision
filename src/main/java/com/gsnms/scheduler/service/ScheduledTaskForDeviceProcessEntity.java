@@ -54,9 +54,10 @@ public class ScheduledTaskForDeviceProcessEntity {
         if(((Collection<?>)deviceList).size() > 0) {
             deviceList.forEach(device -> {
                 if (device.getDeviceId() != null) {
-                    if (device.getOsVersion().equalsIgnoreCase(Constants.SONIC))
+                    if (device.getOsVersion().equalsIgnoreCase(Constants.SONIC)) {
                         sonicDeviceService.updateSonicDeviceSystemProcessInfo(device);
-                    else if (device.getOsVersion().equalsIgnoreCase(Constants.GOLDSTONE))
+                        sonicDeviceService.updateSonicPacketBrokerInfo(device.getDeviceId());
+                    } else if (device.getOsVersion().equalsIgnoreCase(Constants.GOLDSTONE))
                         goldstoneDeviceService.updateGoldstoneDeviceSystemProcessInfo(device);
                     else if (device.getOsVersion().equalsIgnoreCase(Constants.OCNOS))
                         ocnosDeviceService.updateOcnosDeviceSystemProcessInfo(device);
