@@ -22,9 +22,12 @@ const TrafficStats = (props) => {
   const MINUTE_MS = 15000;
   useEffect(() => {
     dispatch(getDeviceStatsInfoAction(deviceIpAddress));
-    setInterval(() => {
+    let interval = setInterval(() => {
       dispatch(dispatch(getDeviceStatsInfoAction(deviceIpAddress)));
     }, MINUTE_MS);
+    return () => {
+      clearInterval(interval);
+    };
   }, [dispatch]);
 
   const devicestatsdata = useSelector(

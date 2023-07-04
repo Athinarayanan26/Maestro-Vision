@@ -15,7 +15,7 @@ import TopologyViewer from "../DashboardTopology/TopologyViwer";
 import { Basic, Stacked } from "../Charts/BarCharts";
 import { getDashboardData } from "../../store/actions";
 import { useDispatch, useSelector } from "react-redux";
-import '../Home/HomeStyle.css'
+import "../Home/HomeStyle.css";
 
 const HomeComponents = (props) => {
   const [isFullScreenMode, setIsFullScreenMode] = useState(true);
@@ -26,9 +26,12 @@ const HomeComponents = (props) => {
   }, []);
 
   useEffect(() => {
-    setInterval(() => {
+    let interval = setInterval(() => {
       dispatch(getDashboardData());
     }, 5000);
+    return () => {
+      clearInterval(interval);
+    };
   }, []);
 
   const dashboardData = useSelector(
@@ -90,10 +93,15 @@ const HomeComponents = (props) => {
                       <i class="ri-device-line fs-3"></i>
                     </div>
                     <h4 className="card-title mb-0 text-light fs-4 gap-1">
-                      Devices <i class="ri-information-fill fs-5" id="deviceCount"></i>
+                      Devices{" "}
+                      <i class="ri-information-fill fs-5" id="deviceCount"></i>
                     </h4>
                   </CardBody>
-                  <UncontrolledTooltip innerClassName="tooltip-style" placement="bottom" target="deviceCount">
+                  <UncontrolledTooltip
+                    innerClassName="tooltip-style"
+                    placement="bottom"
+                    target="deviceCount"
+                  >
                     No of devices registered
                   </UncontrolledTooltip>
                 </Card>
@@ -109,7 +117,11 @@ const HomeComponents = (props) => {
                       <i class="ri-device-line fs-3"></i>
                     </div>
                     <h4 className="card-title mb-0 text-light fs-4 gap-1">
-                      Transponders <i class="ri-information-fill fs-5" id="transponderCount"></i>
+                      Transponders{" "}
+                      <i
+                        class="ri-information-fill fs-5"
+                        id="transponderCount"
+                      ></i>
                     </h4>
                   </CardBody>
                   <UncontrolledTooltip
@@ -157,20 +169,23 @@ const HomeComponents = (props) => {
                     label={["Reachable", "Not Reachable"]}
                   />
                 </CardBody>
-                <UncontrolledTooltip innerClassName="tooltip-style" placement="bottom" target="deviceStatus">
+                <UncontrolledTooltip
+                  innerClassName="tooltip-style"
+                  placement="bottom"
+                  target="deviceStatus"
+                >
                   Device reachability status
                 </UncontrolledTooltip>
               </Card>
             </Col>
 
             <Col lg={4}>
-              <Card
-                className="border border-3 rounded-3"
-              >
+              <Card className="border border-3 rounded-3">
                 <CardHeader>
                   <div className="d-flex justify-content-between">
                     <span className="card-title mb-0">
-                      Transponder Status <i class="ri-information-line" id="transponderStatus"></i>
+                      Transponder Status{" "}
+                      <i class="ri-information-line" id="transponderStatus"></i>
                     </span>
                     {/* <i class="ri-fullscreen-fill fs-4"></i> */}
                   </div>{" "}
@@ -217,7 +232,11 @@ const HomeComponents = (props) => {
                     value={Object.values(dashboardData?.transponderSnr)}
                   />{" "}
                 </CardBody>
-                <UncontrolledTooltip innerClassName="tooltip-style" placement="bottom" target="transponderSnr">
+                <UncontrolledTooltip
+                  innerClassName="tooltip-style"
+                  placement="bottom"
+                  target="transponderSnr"
+                >
                   Trasnponder with low Signal to Noise ratio
                 </UncontrolledTooltip>
               </Card>
@@ -241,16 +260,18 @@ const HomeComponents = (props) => {
                     value={Object.values(dashboardData?.cpuUtilization)}
                   />
                 </CardBody>
-                <UncontrolledTooltip innerClassName="tooltip-style" placement="bottom" target="cpuUtilization">
+                <UncontrolledTooltip
+                  innerClassName="tooltip-style"
+                  placement="bottom"
+                  target="cpuUtilization"
+                >
                   Devices with high cpu usage(%Percentage)
                 </UncontrolledTooltip>
               </Card>
             </Col>
 
             <Col lg={4}>
-              <Card
-                className="border border-3 rounded-3"
-              >
+              <Card className="border border-3 rounded-3">
                 <CardHeader>
                   <div className="d-flex justify-content-between">
                     <span className="card-title mb-0">
@@ -299,7 +320,11 @@ const HomeComponents = (props) => {
                     ]}
                   />
                 </CardBody>
-                <UncontrolledTooltip innerClassName="tooltip-style" placement="bottom" target="uptime">
+                <UncontrolledTooltip
+                  innerClassName="tooltip-style"
+                  placement="bottom"
+                  target="uptime"
+                >
                   Device Uptime
                 </UncontrolledTooltip>
               </Card>
@@ -310,7 +335,8 @@ const HomeComponents = (props) => {
                 <CardHeader>
                   <div className="d-flex justify-content-between">
                     <span className="card-title mb-0">
-                      OS Distribution <i class="ri-information-line" id="osDistribution"></i>
+                      OS Distribution{" "}
+                      <i class="ri-information-line" id="osDistribution"></i>
                     </span>
                     {/* <i class="ri-fullscreen-fill fs-4"></i> */}
                   </div>{" "}
@@ -322,20 +348,26 @@ const HomeComponents = (props) => {
                     value={Object.values(dashboardData?.osDistribution)}
                   />
                 </CardBody>
-                <UncontrolledTooltip innerClassName="tooltip-style" placement="bottom" target="osDistribution">
+                <UncontrolledTooltip
+                  innerClassName="tooltip-style"
+                  placement="bottom"
+                  target="osDistribution"
+                >
                   Distribution of OS installed in the device
                 </UncontrolledTooltip>
               </Card>
             </Col>
 
             <Col lg={4}>
-              <Card
-                className="border border-3 rounded-3"
-              >
+              <Card className="border border-3 rounded-3">
                 <CardHeader>
                   <div className="d-flex justify-content-between">
                     <span className="card-title mb-0">
-                      Hardware Distribution <i class="ri-information-line" id="hardwareDistribution"></i>
+                      Hardware Distribution{" "}
+                      <i
+                        class="ri-information-line"
+                        id="hardwareDistribution"
+                      ></i>
                     </span>
                     {/* <i class="ri-fullscreen-fill fs-4"></i> */}
                   </div>{" "}
@@ -375,7 +407,11 @@ const HomeComponents = (props) => {
                     value={Object.values(dashboardData?.pingDelay)}
                   />
                 </CardBody>
-                <UncontrolledTooltip innerClassName="tooltip-style" placement="bottom" target="pingDelay">
+                <UncontrolledTooltip
+                  innerClassName="tooltip-style"
+                  placement="bottom"
+                  target="pingDelay"
+                >
                   Devices sorted based on ping response
                 </UncontrolledTooltip>
               </Card>
@@ -386,7 +422,8 @@ const HomeComponents = (props) => {
                 <CardHeader className="border-0 ">
                   <div className="d-flex justify-content-between">
                     <span className="card-title mb-0">
-                      Topology Viewer <i class="ri-information-line" id="topologyViewer"></i>
+                      Topology Viewer{" "}
+                      <i class="ri-information-line" id="topologyViewer"></i>
                     </span>
                     {/* <i class="ri-fullscreen-fill fs-4"></i> */}
                   </div>
@@ -394,7 +431,11 @@ const HomeComponents = (props) => {
                 <CardBody>
                   <TopologyViewer />
                 </CardBody>
-                <UncontrolledTooltip innerClassName="tooltip-style" placement="bottom" target="topologyViewer">
+                <UncontrolledTooltip
+                  innerClassName="tooltip-style"
+                  placement="bottom"
+                  target="topologyViewer"
+                >
                   Topology with device connection details{" "}
                 </UncontrolledTooltip>
               </Card>
