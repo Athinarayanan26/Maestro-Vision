@@ -491,6 +491,7 @@ const DeviceManagentSetupFlow = (props) => {
           (node) => node.id !== connectedNodeId.current.id
         );
         updateCoOrdinates(updatedNodes, nodes);
+        dispatch(getInterfacesData(deviceIpAddress));
         break;
       }
 
@@ -996,6 +997,7 @@ const DeviceManagentSetupFlow = (props) => {
     const type = JSON.parse(
       event.dataTransfer.getData("application/reactflow")
     );
+    console.log("🚀 ~ file: PacketProkerSetup.js:1000 ~ onDrop ~ type:", type)
     const targetIsPane = event.target.classList.contains("react-flow__pane");
     if (targetIsPane) {
       const { top, left } = reactFlowWrapper.current.getBoundingClientRect();

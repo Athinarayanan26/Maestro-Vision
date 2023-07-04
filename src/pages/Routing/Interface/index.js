@@ -307,7 +307,7 @@ const Interface = (props) => {
                 >
 
                   <div className="d-flex align-items-center flex-column justify-content-between">
-                    {interfaces?.state?.operationStatus?.toLowerCase() === "up" ? (
+                    {interfaces?.operationStatus?.toLowerCase() === "up" ? (
 
                       <img src={PortUP} width={70} height={70} />
                     ) : (
