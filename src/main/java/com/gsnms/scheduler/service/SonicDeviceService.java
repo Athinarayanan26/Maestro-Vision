@@ -310,17 +310,16 @@ public class SonicDeviceService {
     public void updateSonicPacketBrokerInfo(String deviceId) {
         try {
             String mapListStr = restTemplate.getForObject("http://" + deviceId + ":8090/maps", String.class);
-            JSONObject mapObj = new JSONObject(mapListStr);
-            if (mapObj != null) {
-                JSONArray jsonArray = mapObj.getJSONArray("maps");
+            JSONArray mapObj = new JSONArray(mapListStr);
+            if (mapObj != null && !mapObj.isEmpty()) {
                 List<MapResponseDTO> mapResponseDTOList = new ArrayList<>();
-                for (int i = 0; i < jsonArray.length(); i++) {
-                    mapResponseDTOList.add(convertObjectToMapResponseDTO(jsonArray.getJSONObject(i).toString()));
+                for (int i = 0; i < mapObj.length(); i++) {
+                    mapResponseDTOList.add(new MapResponseDTO(mapObj.getJSONObject(i)));
                 }
                 List<MapEntity> existingMapList = mapRepository.findByDeviceId(deviceId);
                 List<String> mapIdList = mapResponseDTOList.stream().map(MapResponseDTO::getMapId).collect(Collectors.toList());
                 List<String> existingMapIdList = existingMapList.stream().map(MapEntity::getMapId).collect(Collectors.toList());
-                List<String> deletedMapList = existingMapIdList.stream()
+                List<String> deletedMapIdList = existingMapIdList.stream()
                         .filter(mapId -> !mapIdList.contains(mapId))
                         .collect(Collectors.toList());
                 List<String> newMapIdList = mapIdList.stream()
@@ -329,7 +328,7 @@ public class SonicDeviceService {
                 if (!newMapIdList.isEmpty()) {
                     List<MapEntity> newMapList = new ArrayList<>();
                     mapResponseDTOList.forEach(mapResponseDTO -> {
-                        if (newMapList.contains(mapResponseDTO.getMapId())) {
+                        if (newMapIdList.contains(mapResponseDTO.getMapId())) {
                             MapEntity mapEntity = new MapEntity();
                             mapEntity.setDeviceId(deviceId);
                             mapEntity.setMapId(mapResponseDTO.getMapId());
@@ -341,8 +340,13 @@ public class SonicDeviceService {
                     });
                     mapRepository.saveAll(newMapList);
                 }
-                if (!deletedMapList.isEmpty()) {
-                    mapRepository.deleteAllById(deletedMapList);
+                if (!deletedMapIdList.isEmpty()) {
+                    List<MapEntity> deletedMapList = new ArrayList<>();
+                    existingMapList.forEach(mapEntity -> {
+                        if (deletedMapIdList.contains(mapEntity.getMapId()))
+                            deletedMapList.add(mapEntity);
+                    });
+                    mapRepository.deleteAll(deletedMapList);
                 }
             }
         } catch (Exception e) {
