@@ -2,9 +2,11 @@ package com.gsnms.scheduler.service;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.scheduler.dto.*;
+import com.gsnms.scheduler.entity.DeviceProcessEntity;
 import com.gsnms.scheduler.entity.DevicesEntity;
 import com.gsnms.scheduler.entity.InterfaceEdgeEntity;
 import com.gsnms.scheduler.entity.InterfacesEntity;
+import com.gsnms.scheduler.repository.DeviceProcessInfoRepository;
 import com.gsnms.scheduler.repository.DeviceRepository;
 import com.gsnms.scheduler.repository.InterfaceEdgeRepository;
 import com.gsnms.scheduler.repository.InterfacesRepository;
@@ -21,6 +23,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 @Service
@@ -35,6 +39,9 @@ public class OcnosDeviceService {
     @Autowired
     private InterfaceEdgeRepository interfaceEdgeRepository;
 
+    @Autowired
+    private DeviceProcessInfoRepository deviceProcessInfoRepository;
+
     private static final Logger LOGGER = LoggerFactory.getLogger(OcnosDeviceService.class);
 
     @Async
@@ -44,7 +51,7 @@ public class OcnosDeviceService {
         NetConfRequestDTO netConfPlatformRequestDTO = createNetconfRequest(device, AppUtils.OCNOS_PLATFORM_CMDTEXT);
         String interfaceStr = getConfiguration(netConfInterfaceRequestDTO).toString();
         String lldpStr = getConfiguration(netConfLldpRequestDTO).toString();
-      //  String platformStr = getConfiguration(netConfPlatformRequestDTO).toString();
+        //  String platformStr = getConfiguration(netConfPlatformRequestDTO).toString();
 
         String platformStr = "<rpc-reply xmlns=\"urn:ietf:params:xml:ns:netconf:base:1.0\" last-modified=\"2019-02-14T10:13:32Z\" message-id=\"2\">\n" +
                 "      \n" +
@@ -1035,7 +1042,7 @@ public class OcnosDeviceService {
 
         for (int i = 0; i < platformArray.length(); i++) {
             JSONObject platformNodeObj = platformArray.getJSONObject(i);
-            if (platformNodeObj.getString("name").contains("SFP")) {
+            if (platformNodeObj.getString("name").contains("SFP") || platformNodeObj.getString("name").contains("QSFP")) {
                 componentArray.put(platformNodeObj);
             }
         }
@@ -1048,7 +1055,7 @@ public class OcnosDeviceService {
         deviceRepository.save(device);
         LOGGER.info("Updated device: " + device.getDeviceId());
 
-      //  updateInterfaces(lldpList, device);
+        //  updateInterfaces(lldpList, device);
     }
 
     private NetConfRequestDTO createNetconfRequest(DevicesEntity device, String cmdText) {
@@ -1206,4 +1213,42 @@ public class OcnosDeviceService {
         LOGGER.info(Constants.INTERFACE_SAVED);
     }
 
+    @Async
+    public void updateOcnosDeviceSystemProcessInfo(DevicesEntity device) {
+        try {
+            NetConfRequestDTO netConfPlatformRequestDTO = createNetconfRequest(device, AppUtils.OCNOS_PLATFORM_CMDTEXT);
+            String platformStr = getConfiguration(netConfPlatformRequestDTO).toString();
+
+            JSONObject platformObj = org.json.XML.toJSONObject(platformStr);
+
+            JSONArray platformArray = new JSONArray(), transceiverList = new JSONArray();
+            if (platformObj.has("rpc-reply") && platformObj.getJSONObject("rpc-reply").has("data"))
+                platformArray = platformObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
+
+            for (int i = 0; i < platformArray.length(); i++) {
+                JSONObject platformNodeObj = platformArray.getJSONObject(i);
+                if (platformNodeObj.getString("name").contains("SFP") || platformNodeObj.getString("name").contains("QSFP")) {
+                    transceiverList.put(platformNodeObj);
+                }
+            }
+
+            SystemProcessDTO systemInfoDTO = new SystemProcessDTO(null, null, null, null, transceiverList, null);
+
+            DeviceProcessEntity deviceProcessEntity = new DeviceProcessEntity();
+            Instant instant = Instant.now();
+            deviceProcessEntity.setDeviceId(device.getDeviceId());
+            deviceProcessEntity.setDeviceProcessInfo(systemInfoDTO);
+            deviceProcessEntity.setTimestamp(instant);
+//            deviceProcessEntity.setMemoryInfo(memoryResponseDTO);
+//            deviceProcessEntity.setCpuInfo(cpuResponseDTO);
+//            deviceProcessEntity.setTransponder(transponderResponseDTOList);
+//            deviceProcessEntity.setCustomOidFieldList(customOidResponseDTOList);
+
+            deviceProcessInfoRepository.save(deviceProcessEntity);
+            deviceProcessInfoRepository.deleteByTimestampBefore(instant.minus(24, ChronoUnit.HOURS));
+        } catch (Exception e) {
+            e.printStackTrace();
+            LOGGER.error(e.getMessage());
+        }
+    }
 }

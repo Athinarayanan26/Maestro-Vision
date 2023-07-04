@@ -227,6 +227,7 @@ public class SonicDeviceService {
         LOGGER.info(Constants.INTERFACE_SAVED);
     }
 
+    @Async
     public void updateSonicDeviceSystemProcessInfo(DevicesEntity device) {
         try {
 

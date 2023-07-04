@@ -31,6 +31,9 @@ public class ScheduledTaskForDeviceProcessEntity {
     @Autowired
     private SonicDeviceService sonicDeviceService;
 
+    @Autowired
+    private OcnosDeviceService ocnosDeviceService;
+
     public void enableScheduling() {
         String cronExpression = cronConfig.getCronExpression();
         if (scheduledFuture != null) {
@@ -55,6 +58,8 @@ public class ScheduledTaskForDeviceProcessEntity {
                         sonicDeviceService.updateSonicDeviceSystemProcessInfo(device);
                     else if (device.getOsVersion().equalsIgnoreCase(Constants.GOLDSTONE))
                         goldstoneDeviceService.updateGoldstoneDeviceSystemProcessInfo(device);
+                    else if (device.getOsVersion().equalsIgnoreCase(Constants.OCNOS))
+                        ocnosDeviceService.updateOcnosDeviceSystemProcessInfo(device);
                 }
             });
         }

@@ -21,7 +21,7 @@ public class SystemProcessDTO {
 
     List<PiuListDTO> piuList;
 
-    List<TransceiverListDTO> transceiverList;
+    Object transceiverList;
 
     List<SystemListDTO> sysList;
 
