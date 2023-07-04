@@ -4,6 +4,7 @@ import styles from "./dnd.module.css";
 import { getInterfaceData } from "../../../store/Interfaces/action";
 import { useSelector, useDispatch } from "react-redux";
 import { AiFillCaretDown, AiFillCaretUp } from "react-icons/ai";
+import { UncontrolledTooltip } from "reactstrap";
 
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -11,6 +12,7 @@ const Sidebar = (props) => {
   const deviceIpAddress = useParams().id;
   const deviceName = useParams().osVersion;
   const [interfaceList, setInterfacesList] = useState([]);
+  const [interfaceListSearch, setInterfacesListSearch] = useState([]);
   const dispatch = useDispatch();
   useEffect(() => {
     dispatch(getInterfaceData(deviceIpAddress));
@@ -58,6 +60,7 @@ const Sidebar = (props) => {
         interfaces.draggable = false;
       });
       setInterfacesList(interfaceDataSet.interfaceList);
+      setInterfacesListSearch(interfaceDataSet.interfaceList);
     } else {
       // setNodes([]);
     }
@@ -76,33 +79,54 @@ const Sidebar = (props) => {
     }
   }, [props.removingNode]);
 
+  const searchByEthernetName = (val) => {
+    console.log(val, typeof val, !val);
+    console.log(interfaceList);
+    if (!val) {
+      setInterfacesList(interfaceList);
+    } else {
+      setInterfacesList(
+        interfaceListSearch?.filter((ethernet) => ethernet.name.includes(val))
+      );
+    }
+  };
+
   return (
     <>
-    <aside className={styles.aside}>
-      {interfaceList?.length > 0 &&
-        interfaceList?.map((node) => (
-          <div
-            className="react-flow__node-input"
-            key={node.id}
-            onDragStart={(event) => onDragStart(event, node)}
-            draggable
-            hidden={node.draggable}
-          >
-            {node.operationStatus?.toString().toLowerCase() === "up" ? (
-              <AiFillCaretUp
-                className="fs-2"
-                style={{ color: "green" }}
-              />
-            ) : (
-              <AiFillCaretDown
-                className="fs-2"
-                style={{ color: "red" }}
-              />
-            )}{" "}
-            {node.name}
+      <aside className={styles.aside}>
+        <div className="px-2" style={{ width: "24vw" }}>
+          <div className="search-box ms-2">
+            <input
+              type="text"
+              className="form-control search"
+              placeholder="Search..."
+              id="searchdevicelist"
+              onChange={(e) => searchByEthernetName(e.target.value)}
+            />
+            <i className="ri-search-line search-icon"></i>
           </div>
-        ))}
-    </aside>
+        </div>
+        <UncontrolledTooltip placement="bottom" target="searchdevicelist">
+          Search Interfaces
+        </UncontrolledTooltip>
+        {interfaceList?.length > 0 &&
+          interfaceList?.map((node) => (
+            <div
+              className="react-flow__node-input"
+              key={node.id}
+              onDragStart={(event) => onDragStart(event, node)}
+              draggable
+              hidden={node.draggable}
+            >
+              {node.operationStatus?.toString().toLowerCase() === "up" ? (
+                <AiFillCaretUp className="fs-2" style={{ color: "green" }} />
+              ) : (
+                <AiFillCaretDown className="fs-2" style={{ color: "red" }} />
+              )}{" "}
+              {node.name}
+            </div>
+          ))}
+      </aside>
     </>
   );
 };
