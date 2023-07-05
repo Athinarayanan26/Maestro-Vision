@@ -9,6 +9,7 @@ import com.gsnms.server.entity.RuleEntity;
 import com.gsnms.server.repository.MapRepository;
 import com.gsnms.server.repository.PacketBrokerRepository;
 import com.gsnms.server.repository.RuleRepository;
+import org.checkerframework.checker.units.qual.A;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
@@ -41,7 +42,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
     public ResponseEntity<Object> getCoordinates(String deviceId) {
         Optional<PacketBrokerCoordinatesEntity> packetBrokerCoordinatesEntityOptional = packetBrokerRepository.findByDeviceId(deviceId);
         List<MapEntity> mapEntityList = mapRepository.findByDeviceId(deviceId);
-        PacketBrokerCoordinatesEntity packetBrokerCoordinatesEntity = packetBrokerCoordinatesEntityOptional.isPresent() ? packetBrokerCoordinatesEntityOptional.get() : new PacketBrokerCoordinatesEntity();
+        PacketBrokerCoordinatesEntity packetBrokerCoordinatesEntity = packetBrokerCoordinatesEntityOptional.isPresent() ? packetBrokerCoordinatesEntityOptional.get() : new PacketBrokerCoordinatesEntity(deviceId);
         return ResponseEntity.ok(new PacketBrokerResponseDTO(new XconnectCoordinatesResponseDTO(packetBrokerCoordinatesEntity), mapEntityList));
     }
 
