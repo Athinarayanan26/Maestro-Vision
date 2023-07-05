@@ -31,7 +31,6 @@ function GoldstoneinterfaceCofig(props) {
         (state) => state.Interface_reducer?.interfaceData
     );
 
-    console.log("interfaceConfigDataSet", interfaceConfigDataSet)
     const interfaceUpdateError = useSelector(
         (state) => state?.Interface_reducer?.error
     );

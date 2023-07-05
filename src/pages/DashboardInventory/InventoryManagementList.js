@@ -90,13 +90,6 @@ const InventoryManagementList = (props) => {
   const [rebootModalOpen, setrebootModalOpen] = useState(false);
 
   const handleRebootButton = (item) => {
-    // Access the item parameter here
-    console.log("wjiejiewjewoj", item);
-
-    console.log("Inside");
-    console.log("Inside");
-
-    // Set the reboot modal open state
     setrebootModalOpen(true);
   };
 
@@ -131,7 +124,6 @@ const InventoryManagementList = (props) => {
       ipAddress: Yup.string().required("Please Enter IP Address"),
     }),
     onSubmit: (values) => {
-      console.log(values);
       // dispatch(userForgetPassword(values, props.history));
     },
   });
@@ -181,7 +173,6 @@ const InventoryManagementList = (props) => {
         throw new Error("Failed to fetch device data");
       }
       const items = await response.json();
-      console.log("items", items);
       let key = "status";
       if (
         Object.prototype.hasOwnProperty.call(items, key) &&
@@ -205,7 +196,6 @@ const InventoryManagementList = (props) => {
   }, []);
 
   const deleteDevicesById = () => {
-    console.log(checkedDevices);
   };
 
   const deleteDevices = async (deviceId) => {
@@ -313,7 +303,6 @@ const InventoryManagementList = (props) => {
 
   const searchByDeviceId = (val) => {
     if (!val) {
-      console.log("EMPTY");
       setDeviceList(deviceListSearch);
     } else {
       setDeviceList(
@@ -654,8 +643,7 @@ const InventoryManagementList = (props) => {
   console.log(knownupsDowns, "devices which are reachable and unreachable in known devices  ")
   console.log(unknownupsDowns, "devices which are reachable and unreachable in known devices  ")
 
-  const sonicReboot = knownOsDevices?.map((osVersion) => osVersion.osVersion === "sonic")
-  console.log("sonicReboot", sonicReboot)
+
   return (
     <React.Fragment>
       <Row className="mb-3 pb-1">
@@ -979,9 +967,6 @@ const InventoryManagementList = (props) => {
                                     value={item.deviceId}
                                     onChange={(event) => {
                                       setCheckedDevices((dvs) => {
-                                        console.log(
-                                          dvs.includes(event.target.value)
-                                        );
                                         return dvs.includes(event.target.value)
                                           ? dvs.filter((device) => {
                                             return device !== event.target.value;
@@ -1081,8 +1066,7 @@ const InventoryManagementList = (props) => {
                                           type="button"
                                           className="btn btn-sm open-item-btn custom-btn-color"
                                           onClick={() => {
-                                            console.log(item);
-                                            handleRebootButton (item.osVersion);
+                                            handleRebootButton(item.osVersion);
                                           }}
                                         >
                                           <RiRestartFill
@@ -1098,7 +1082,7 @@ const InventoryManagementList = (props) => {
                                         </UncontrolledTooltip>
                                       </div>
                                     )}
-                                    {rebootModalOpen && <RebootModal onClose={handleRebootCloseModal} rebootingDevice = {item} />}
+                                    {rebootModalOpen && <RebootModal onClose={handleRebootCloseModal} rebootingDevice={item} />}
                                   </div>
 
                                   <div className="remove">
@@ -1289,9 +1273,6 @@ const InventoryManagementList = (props) => {
                                             value={item.deviceId}
                                             onChange={(event) => {
                                               setCheckedDevices((dvs) => {
-                                                console.log(
-                                                  dvs.includes(event.target.value)
-                                                );
                                                 return dvs.includes(event.target.value)
                                                   ? dvs.filter((device) => {
                                                     return device !== event.target.value;

@@ -44,7 +44,6 @@ const APIKey = () => {
   const { APIKey } = useSelector((state) => ({
     APIKey: state.APIKey.apiKey,
   }));
-  // console.log("API KEY", APIKey);
 
   useEffect(() => {
     dispatch(getAPIKey());

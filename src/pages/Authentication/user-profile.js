@@ -74,7 +74,6 @@ const UserProfile = () => {
     },
     onSubmit: (values) => {
       dispatch(changePassword(values));
-      console.log(values)
     }
   });
 

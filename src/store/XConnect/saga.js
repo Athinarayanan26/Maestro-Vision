@@ -50,7 +50,6 @@ function* fetchInterfaceData(deviceId) {
   }
 }
 function* setInterfaceData({ payload: data }) {
-  console.log(data);
   try {
     const response = yield call(setXConnectInterfaceData, data);
     yield put(setInterfaceConfigSuccess(response));
@@ -81,7 +80,6 @@ function* fetchXConnectData(deviceId) {
 }
 
 function* createXConnectData({ payload: data }) {
-  console.log(data);
   try {
     const response = yield call(setXConnectData, data);
     yield put(setXConnectConfigSuccess(response));

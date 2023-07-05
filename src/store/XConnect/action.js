@@ -49,7 +49,6 @@ export const setInterfaceConfigFail = (error) => ({
 });
 
 export const setInterfaceConfigData = (interfaceData) => {
-  console.log(interfaceData);
   return {
     type: SET_INTERFACES_CONFIG_DATA,
     payload: interfaceData,
@@ -83,7 +82,6 @@ export const setXConnectConfigFail = (error) => ({
 });
 
 export const setXConnectConfigData = (xConnectData) => {
-  console.log(xConnectData);
   return {
     type: SET_X_CONNECT_CONFIG_DATA,
     payload: xConnectData,
@@ -102,7 +100,6 @@ export const deleteXConnectConfigFail = (error) => ({
 });
 
 export const deleteXConnectConfigData = (xConnectData) => {
-  console.log(xConnectData);
   return {
     type: DELETE_X_CONNECT_CONFIG_DATA,
     payload: xConnectData,

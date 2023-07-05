@@ -5,7 +5,6 @@ import ReactApexChart from "react-apexcharts";
 import getChartColorsArray from "../../Components/Common/ChartsDynamicColor";
 
 const Basic = ({ dataColors, value, label }) => {
-  console.log(value, label);
   var BasicColors = getChartColorsArray(dataColors);
   const series = [
     {

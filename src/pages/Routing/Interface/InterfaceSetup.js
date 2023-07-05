@@ -62,8 +62,7 @@ const InterfaceSetup = (props) => {
   const { demoData } = useSelector((state) => ({
     demoData: state.Demo.demoData,
   }));
-  console.log(interfaceData);
-  console.log(demoData);
+  
   useEffect(() => {
     dispatch(getInterfaceData());
     dispatch(getDemoData());

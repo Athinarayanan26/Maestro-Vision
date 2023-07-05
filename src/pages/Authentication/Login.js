@@ -72,8 +72,6 @@ const Login = (props) => {
       password: Yup.string().required("Please Enter Your Password"),
     }),
     onSubmit: (values) => {
-      console.log("** Flag 1");
-      console.log(values);
       dispatch(loginUser(values, props.router.navigate));
     },
   });

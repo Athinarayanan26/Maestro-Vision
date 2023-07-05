@@ -71,7 +71,6 @@ const UserManagement = (props) => {
     }
   }, [user]);
   const isAdmin = role.includes("ROLE_ADMIN");
-  console.log(role)
   const [usersDataListSearch, setUsersDataListSearch] = useState([]);
   const [userDataList, setUserDataList] = useState([]);
   const [modal_list, setmodal_list] = useState(false);
@@ -103,7 +102,6 @@ const UserManagement = (props) => {
   };
 
   const deleteUser = async (userId) => {
-    console.log(usersDataList);
     await dispatch(deleteUserData(parseInt(userId)));
     dispatch(getUserData());
     setTimeout(() => {
@@ -152,11 +150,7 @@ const UserManagement = (props) => {
     usersDataList?.filter((user) => user.roles === "ROLE_ADMIN"),
     usersDataList?.filter((user) => user.roles === "ROLE_USER"),
   ];
-  console.log(
-    "🚀 ~ file: UserManagement.js:122 ~ UserManagement ~ admins, users:",
-    admins,
-    users
-  );
+ 
 
   const userUpdateData = useFormik({
     enableReinitialize: true,
@@ -169,7 +163,6 @@ const UserManagement = (props) => {
       role: editUserData !== undefined ? editUserData.roles : "",
     },
     onSubmit: async (values) => {
-      console.log(values);
       setmodal_edit(!modal_edit);
 
       const editedFields = Object.keys(values).filter(
@@ -219,7 +212,6 @@ const UserManagement = (props) => {
     },
   });
 
-  console.log(editUserData);
 
   const [updateFields, setUpdateFields] = useState({
     userId: editUserData !== undefined ? editUserData.userId : null,
@@ -294,7 +286,6 @@ const UserManagement = (props) => {
   };
 
   const searchByUsername = (val) => {
-    console.log(val);
     if (!val) {
       setUserDataList(usersDataList);
     } else {

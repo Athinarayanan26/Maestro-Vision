@@ -51,7 +51,6 @@ const Register = () => {
             // })
         }),
         onSubmit: (values) => {
-            console.log(values)
             dispatch(registerUser(values));
         }
     });

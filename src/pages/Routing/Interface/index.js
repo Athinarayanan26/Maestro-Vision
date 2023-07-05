@@ -98,7 +98,6 @@ const Interface = (props) => {
 
   const searchByDeviceId = (val) => {
     if (!val) {
-      console.log("EMPTY");
       setInterfaceData(interfaceDataSearch);
     } else {
       setInterfaceData(

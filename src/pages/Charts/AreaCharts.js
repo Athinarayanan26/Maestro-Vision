@@ -946,7 +946,6 @@ const StackedAreaChart = ({ dataColors }) => {
       },
       events: {
         selection: function (chart, e) {
-          console.log(new Date(e.xaxis.min));
         },
       },
     },

@@ -92,7 +92,6 @@ export const updateUserFail = (error) => ({
     payload: error
 })
 export const updateUserDataById = (userdata) => {
-    console.log(userdata);
     return ({
         type: UPDATE_USER_DATA,
         payload: userdata

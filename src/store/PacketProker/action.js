@@ -156,7 +156,6 @@ export const setInterfacesDataFail = (error) => ({
 });
 
 export const setInterfacesData = (interfaceData) => {
-  console.log(interfaceData);
   return {
     type: SET_PACKET_BROKER_INTERFACES_DATA,
     payload: interfaceData,
@@ -332,7 +331,6 @@ export const setPortchannelFail = (error) => ({
 });
 
 export const setPortchannelData = (portdata) => ({
-  //console.log(portdata,portid);
  // return {
   type: SET_PORTCHANNEL_DATA,
   payload: {portdata}, 
@@ -366,7 +364,6 @@ export const deletePortchannelFail = (error) => ({
 });
 
 export const deletePortchannelData = (portid) => ({
-  // console.log(portid);
   // return{
   type: DELETE_PORTCHANNEL,
   payload: portid,
@@ -386,7 +383,6 @@ export const deletePortchannelAllMembersFail = (error) => ({
 });
 
 export const deletePortchannelAllMembersData = (portid) => ({
-  // console.log(portid);
   // return{
   type: DELETE_PORTCHANNEL_ALL_MEMBERS,
   payload: portid,
@@ -406,7 +402,6 @@ export const deletePortchannelParticularMembersFail = (error) => ({
 });
 
 export const deletePortchannelParticularMembersData = (portid,ports) => ({
-  // console.log(portid);
   // return{
   type: DELETE_PORTCHANNEL_PARTICULAR_MEMBERS,
   payload: portid,

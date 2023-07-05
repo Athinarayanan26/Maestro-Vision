@@ -36,7 +36,6 @@ const XConnect_Reducer = (state = INIT_STATE, action) => {
   switch (action.type) {
     // Get interface
     case GET_INTERFACES_CONFIG_DATA_SUCCESS:
-      console.log(action);
       return {
         ...state,
         coOrdinateDataSet: action.payload,

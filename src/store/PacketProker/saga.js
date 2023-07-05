@@ -155,7 +155,6 @@ function* fetchPacketBrokerInterfaceData(deviceId) {
   }
 }
 function* createPacketBrokerInterfaceData({ payload: data }) {
-  console.log(data);
   try {
     const response = yield call(setPacketBrokerInterfacesData, data);
     yield put(setInterfacesDataSuccess(response));

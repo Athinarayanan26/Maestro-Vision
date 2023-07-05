@@ -71,7 +71,6 @@ function* onGetUserById({ payload: userId }) {
 
 function* deleteUsersDataById({ payload: userId }) {
   try {
-    console.log(userId);
     const response = yield call(deleteUserById, userId);
     yield put(deleteUserSuccess(response));
     toast.success("Deleted Successfully", {
@@ -90,7 +89,6 @@ function* deleteUsersDataById({ payload: userId }) {
 }
 
 function* onUpdateUser({ payload: userdata }) {
-  console.log(userdata);
   try {
     console.log("saga file on update user func", userdata);
     const response = yield call(putUserData, userdata);

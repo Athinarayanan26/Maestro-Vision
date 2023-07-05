@@ -48,7 +48,6 @@ const Topologydata = ({ globalState }) => {
     edges: Object.keys(edgesData).length > 0 ? edgesData : [],
   };
 
-  console.log("GRAPH DATA", graph);
 
   const options = {
     layout: {
@@ -154,19 +153,16 @@ const Topologydata = ({ globalState }) => {
       if (!this.getNodeAt(event.pointer.DOM)) {
         setContext(false);
       }
-      console.log("Testing", event);
       // var { nodes, edges } = event;
 
       // const nodeid = nodes[0].split("/");
 
-      // //console.log(vertices_get_all_data[1])
 
       // Object.entries(nodesData).map((item) => {
       //   Object.values(item).map((values) => {
       //     if (values["id"] == nodes) {
       //       setNode({ values });
       //       setOpen(true);
-      //       console.log(node);
       //     }
       //   });
       // });
@@ -204,7 +200,6 @@ const Topologydata = ({ globalState }) => {
       console.log(item);
       result.push(Object.entries(node[item]));
       Object.entries(node[item]).map((key, value) => {
-        console.log(key[0], key[1]);
         vertices.push(key[0]);
         vervalue.push(key[1]);
       });

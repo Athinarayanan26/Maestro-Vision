@@ -173,7 +173,6 @@ const PacketProker_reducer = (state = INIT_STATE, action) => {
 
       // Get interface
     case GET_PACKET_BROKER_INTERFACES_DATA_SUCCESS:
-      console.log(action);
       return {
         ...state,
         coOrdinateDataSet: action.payload,
