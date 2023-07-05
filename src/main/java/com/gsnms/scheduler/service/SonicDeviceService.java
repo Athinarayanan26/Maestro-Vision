@@ -329,12 +329,15 @@ public class SonicDeviceService {
                     List<MapEntity> newMapList = new ArrayList<>();
                     mapResponseDTOList.forEach(mapResponseDTO -> {
                         if (newMapIdList.contains(mapResponseDTO.getMapId())) {
+                            String ruleListStr = restTemplate.getForObject("http://" + deviceId + ":8090/maps/" + mapResponseDTO.getMapId() + "/rules", String.class);
+                            JSONArray ruleArray = new JSONObject(ruleListStr).getJSONArray("rules");
                             MapEntity mapEntity = new MapEntity();
                             mapEntity.setDeviceId(deviceId);
                             mapEntity.setMapId(mapResponseDTO.getMapId());
                             mapEntity.setFrom(mapResponseDTO.getFrom());
                             mapEntity.setTo(mapResponseDTO.getTo());
                             mapEntity.setPushVlan(mapResponseDTO.getPushVlan());
+                            mapEntity.setRuleList(RuleResponseDTO.getListFromJSONArray(ruleArray));
                             newMapList.add(mapEntity);
                         }
                     });
