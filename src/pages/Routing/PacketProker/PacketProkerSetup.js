@@ -581,8 +581,8 @@ const DeviceManagentSetupFlow = (props) => {
       y: nodes[0].position.y,
     });
     setXyPosistion({
-      x: event.pageX,
-      y: event.pageY,
+      x: event.clientX + 130,
+      y: event.clientY - 200
     });
     //console.log(event, nodes);
     event.preventDefault();
@@ -710,11 +710,6 @@ const DeviceManagentSetupFlow = (props) => {
       if ((updatedEdges || []).length == 0) {
         event.preventDefault();
         setContext(false);
-        const positionChange = {
-          x: event.clientX + 130,
-          y: event.clientY - 130,
-        };
-        setXyPosistion(positionChange);
         setContextMenuOption(["Remove"]);
         setContext(true);
       }
@@ -831,14 +826,8 @@ const DeviceManagentSetupFlow = (props) => {
   };
 
   const configuringMap = async (e, operation) => {
-    console.log(e, operation);
-    console.log(connectingNodeId.current);
     let mappingNode = await nodes.find(
       (node) => node.id === connectingNodeId.current
-    );
-    console.log(
-      "🚀 ~ file: PacketProkerSetup.js:778 ~ configuringMap ~ mappingNode:",
-      mappingNode
     );
     if (operation != "" && operation === "create") {
       mappingNode.data.mapId = e.mapId;
@@ -997,7 +986,6 @@ const DeviceManagentSetupFlow = (props) => {
     const type = JSON.parse(
       event.dataTransfer.getData("application/reactflow")
     );
-    console.log("🚀 ~ file: PacketProkerSetup.js:1000 ~ onDrop ~ type:", type)
     const targetIsPane = event.target.classList.contains("react-flow__pane");
     if (targetIsPane) {
       const { top, left } = reactFlowWrapper.current.getBoundingClientRect();
