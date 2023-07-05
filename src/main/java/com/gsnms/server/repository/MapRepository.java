@@ -5,9 +5,12 @@ import com.gsnms.server.entity.MapEntity;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface MapRepository extends ArangoRepository<MapEntity, String> {
 
     List<MapEntity> findByDeviceId(String deviceId);
+
+    Optional<MapEntity> findByDeviceIdAndMapId(String deviceId, String mapId);
 }

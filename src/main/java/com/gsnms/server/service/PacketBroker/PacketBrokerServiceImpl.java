@@ -184,8 +184,12 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
     }
 
     @Override
-    public ResponseEntity<List<RuleResponseListDTO>> getRules(RulesReqDTO rulesReqDTO) {
+    public ResponseEntity<Object> getRules(RulesReqDTO rulesReqDTO) {
         List<RuleResponseListDTO> ruleResponseDTOList = new ArrayList<>();
+        Optional<MapEntity> mapEntityOptional = mapRepository.findByDeviceIdAndMapId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId());
+        if (mapEntityOptional.isPresent()) {
+            return ResponseEntity.ok(mapEntityOptional.get().getRuleList());
+        }
         List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceIdAndMapId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId());
         ruleEntityList.forEach(ruleEntity -> {
             ruleResponseDTOList.add(new RuleResponseListDTO(ruleEntity));
@@ -195,6 +199,11 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
 
     @Override
     public ResponseEntity<Object> getRulesbyId(RulesReqDTO rulesReqDTO) {
+        Optional<MapEntity> mapEntityOptional = mapRepository.findByDeviceIdAndMapId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId());
+        if (mapEntityOptional.isPresent()) {
+            return ResponseEntity.ok(mapEntityOptional.get().getRuleList().stream().filter(rule -> rule.getRuleId().equals(rulesReqDTO.getRuleId()))
+                            .findFirst().orElse(new RuleResponseDTO()));
+        }
         Optional<RuleEntity> ruleEntity = Optional.ofNullable(ruleRepository.findByDeviceIdAndMapIdAndRuleId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId(), rulesReqDTO.getRuleId()));
         if (ruleEntity.isPresent()) {
             RuleEntity rule = ruleEntity.get();

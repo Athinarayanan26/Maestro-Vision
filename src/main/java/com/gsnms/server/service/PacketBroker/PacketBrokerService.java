@@ -19,7 +19,7 @@ public interface PacketBrokerService {
 
     ResponseEntity<BaseResponseDTO> deleteRule(RuleRequestDTO ruleRequestDTO);
 
-    ResponseEntity<List<RuleResponseListDTO>> getRules(RulesReqDTO rulesReqDTO);
+    ResponseEntity<Object> getRules(RulesReqDTO rulesReqDTO);
 
     ResponseEntity<Object> getRulesbyId(RulesReqDTO rulesReqDTO);
 
