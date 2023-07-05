@@ -1,7 +1,7 @@
 /**
 @Description      : This file contain Ocnos config form 
 **/
-import { speedOptions,FecMode } from "./interfaceCommonConfigData";
+import { speedOptions, FecMode } from "./interfaceCommonConfigData";
 import React, { useState, useEffect } from "react";
 import { Form, Row, Col } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
@@ -87,11 +87,8 @@ function Ocnosinterfaceconfig(props) {
                                                             mtu: e.target.value
                                                         });
                                                     }}
-
-
                                                 />
                                             </div>
-
                                         </Col>
                                         <Col>
 
@@ -118,9 +115,7 @@ function Ocnosinterfaceconfig(props) {
 
 
                                                 </Field>
-
                                             </div>
-
                                         </Col>
                                     </Row>
                                     <Row>
@@ -190,11 +185,135 @@ function Ocnosinterfaceconfig(props) {
                                         </Col>
                                     </Row>
                                     <Row>
-                                        <div className="">
+                                        <Col>
+                                            <div className="mb-3 mt-1" >
+                                                <label htmlFor="ospf" className="form-label fw-bold">OSPF:</label>
+                                                <div className="form-check form-switch">
+                                                    <Field
+                                                        type="checkbox"
+                                                        className="form-check-input"
+                                                        id="ospf"
+                                                        name="ospf"
+                                                        checked={requestBody.ospf}
+                                                        onChange={(e) => {
+                                                            setRequestBody({
+                                                                ...requestBody,
+                                                                ospf: e.target.checked
+                                                            });
+                                                        }}
+
+                                                    />
+                                                </div>
+                                            </div>
+                                        </Col>
+                                        <Col>
+                                            <div className="mb-3 mt-1">
+                                                <label htmlFor="isis" className="form-label fw-bold">ISIS:</label>
+                                                <div className="form-check form-switch">
+                                                    <Field
+                                                        type="checkbox"
+                                                        className="form-check-input"
+                                                        id="isis"
+                                                        name="isis"
+                                                        checked={requestBody.isis}
+                                                        onChange={(e) => {
+                                                            setRequestBody({
+                                                                ...requestBody,
+                                                                isis: e.target.checked
+                                                            });
+                                                        }}
+
+                                                    />
+                                                </div>
+                                            </div>
+                                        </Col>
+                                        <Col>
+                                            <div className="mb-3 mt-1">
+                                                <label htmlFor="ldp" className="form-label fw-bold">LDP:</label>
+                                                <div className="form-check form-switch">
+                                                    <Field
+                                                        type="checkbox"
+                                                        className="form-check-input"
+                                                        id="ldp"
+                                                        name="ldp"
+                                                        checked={requestBody.ldp}
+                                                        onChange={(e) => {
+                                                            setRequestBody({
+                                                                ...requestBody,
+                                                                ldp: e.target.checked
+                                                            });
+                                                        }}
+
+                                                    />
+                                                </div>
+                                            </div>
+                                        </Col>
+                                        {/* <div className="col-6 mt-4">
+                                            <div className="form-check">
+                                                <input
+                                                    type="checkbox"
+                                                    className="form-check-input"
+                                                    id="ospf"
+                                                    name="ospf"
+                                                    checked={requestBody.ospf}
+                                                    onChange={(e) => {
+                                                        setRequestBody({
+                                                            ...requestBody,
+                                                            ospf: e.target.checked
+                                                        });
+                                                    }}
+                                                />
+                                                <label className="form-check-label fw-bold" htmlFor="OSPF">
+                                                    OSPF
+                                                </label>
+
+                                            </div>
+                                            <div >
+                                                <div className="form-check">
+                                                    <input
+                                                        type="checkbox"
+                                                        className="form-check-input"
+                                                        id="isis"
+                                                        name="isis"
+                                                        checked={requestBody.ospf}
+                                                        onChange={(e) => {
+                                                            setRequestBody({
+                                                                ...requestBody,
+                                                                isis: e.target.checked
+                                                            });
+                                                        }}
+                                                    />
+                                                    <label className="form-check-label fw-bold" htmlFor="ISIS">
+                                                        ISIS
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div >
+                                                <div className="form-check">
+                                                    <input
+                                                        type="checkbox"
+                                                        className="form-check-input"
+                                                        id="ldp"
+                                                        name="ldp"
+                                                        checked={requestBody.ospf}
+                                                        onChange={(e) => {
+                                                            setRequestBody({
+                                                                ...requestBody,
+                                                                ldp: e.target.checked
+                                                            });
+                                                        }}
+                                                    />
+                                                    <label className="form-check-label fw-bold" htmlFor="LDP">
+                                                        LDP
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div> */}
+                                        <div className="col-6" >
                                             <label htmlFor="description" className="form-label">Description:</label>
                                             <Field
                                                 as="textarea"
-                                                className="form-control"
+                                                className="form-control custom-textarea"
                                                 id="description"
                                                 name="description"
                                                 placeholder="Description"
@@ -206,12 +325,12 @@ function Ocnosinterfaceconfig(props) {
                                                     });
                                                 }}
                                             />
-                                        </div>
+
+                                        </div >
 
                                     </Row>
                                 </Form>
                             )}
-
                         </Formik>
 
 

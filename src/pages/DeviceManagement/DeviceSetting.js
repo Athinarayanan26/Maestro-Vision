@@ -10,13 +10,11 @@ import { useParams } from "react-router-dom";
 
 export default function DeviceSetting(props) {
 
-  console.log(props);
   const [deviceUserInfo, setDeviceUserInfo] = useState({});
   const [licenseKey, setLicenseKey] = useState("");
   const [isLicenseKeyChanged, setIsLicenseKeyChanged] = useState(false);
   const dispatch = useDispatch();
   const deviceId = useParams().id;
-  const [verificationStatus, setVerificationStatus] = useState("");
 
   useEffect(() => {
     dispatch(getDeviceCredentials({ deviceId: deviceId }));
@@ -29,21 +27,12 @@ export default function DeviceSetting(props) {
     (state) => state.DevicesListData?.LicenseKeyStatus?.statusCode
   );
 
-  console.log('%c⧭', 'color: #1d3f73',LicenseKeyStatus);
-
-
   const handleVerifyChange = (event) => {
     setLicenseKey(event.target.value);
     setIsLicenseKeyChanged(true);
   };
 
   const handleVerify = () => {
-    // setTimeout(() => {
-    //   // Randomly set verification status as "success" or "failed"
-    //   const isSuccess = Math.random() < 0.5;
-    //   setVerificationStatus(isSuccess ? "success" : "failed");
-
-    // }, 2000);
     dispatch(verifyLicenseKeyAction({ deviceId: deviceId, license: licenseKey }));
   };
 
@@ -69,7 +58,7 @@ export default function DeviceSetting(props) {
       password: Yup.string().required("Please Enter Your Password"),
     }),
     onSubmit: (values) => {
-      console.log("** Flag 1");
+
       values.id = deviceId;
       console.log(values);
       dispatch(updateDeviceSetting(values));
@@ -145,13 +134,13 @@ export default function DeviceSetting(props) {
             className={LicenseKeyStatus === 200 ? 200 : ""}
           />
           {LicenseKeyStatus === 200 && (
-            <div className="success-label" style={{ color: 'green !important' }}>
+            <div className="text-success" >
               <h5>✓ Verification successful</h5>
             </div>
           )}
 
           {LicenseKeyStatus === 400 && (
-            <div className="error-label" style={{ color: 'red' }}>
+            <div className="text-danger">
               ✗ Verification failed
             </div>
           )}

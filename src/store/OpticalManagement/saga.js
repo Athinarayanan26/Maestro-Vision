@@ -15,7 +15,6 @@ import { getOpticalMonitorData } from "../../helpers/backend_helper";
 
 function* fetchOpticalMonitorDataById({ payload: { deviceId, filterBy } }) {
   try {
-    console.log(deviceId);
     const response = yield call(getOpticalMonitorData, deviceId, filterBy);
     yield put(getOpticalMonitorDataSuccess(response));
   } catch (error) {

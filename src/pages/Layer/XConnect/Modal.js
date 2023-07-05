@@ -1,11 +1,12 @@
 import GoldstoneinterfaceCofig from "../../Routing/Interface/goldstoneinterfaceCofig.modal";
 import Ocnosinterfaceconfig from "../../Routing/Interface/ocnosinterfaceConfig";
+import SonicInterfaceConfig from "../../Routing/Interface/SonicInterfaceConfig";
 import React, { useEffect, useCallback, useState } from "react";
 import FilterPopup from "../XConnect/Filter-Popup";
 import { Tabs, Tab } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
 import "../XConnect/App.css";
-import SonicInterfaceConfig from "../../Routing/Interface/SonicInterfaceConfig";
+
 
 export function Modals({
   showModal,
@@ -53,14 +54,14 @@ export function Modals({
                 deviceID={deviceID}
               />
             );
-          case "ocnos":
+          case "sonic":
             return (
               <Ocnosinterfaceconfig
                 showModal={showModal}
                 setShowModal={setShowModal}
               />
             );
-          case "sonic":
+          case "ocnos":
             return (
               <SonicInterfaceConfig
                 showModal={showModal}

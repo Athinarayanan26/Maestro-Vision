@@ -26,7 +26,6 @@ import {
 
 function* fetchInterfaceDataById(deviceId) {
   try {
-    console.log(deviceId);
     const response = yield call(getInterfacesData, deviceId.payload);
     yield put(getInterfaceDataSuccess(response));
   } catch (error) {

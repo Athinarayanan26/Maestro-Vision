@@ -31,6 +31,7 @@ import OpticalMonitoring from "./opticalMonitoring";
 import TrafficStats from "./TrafficStats";
 import { useParams } from "react-router-dom";
 import DeviceSetting from "./DeviceSetting";
+import OcnosL2Vpn from "./OcnosL2Vpn";
 
 const DeviceComponents = (props) => {
   const deviceId = useParams().id;
@@ -40,10 +41,12 @@ const DeviceComponents = (props) => {
   const [deviceSettingModal, setDeviceSettingModal] = useState(false);
   const [deviceList, setDeviceList] = useState([]);
   const [devices, setDevices] = useState([]);
+
   useEffect(() => {
     fetchDevices();
   }, []);
   const arrowNavToggle = (tab) => {
+
     if (arrowNavTab !== tab) {
       setarrowNavTab(tab);
     }
@@ -61,14 +64,13 @@ const DeviceComponents = (props) => {
         throw new Error("Failed to fetch device data");
       }
       const items = await response.json();
-      console.log("items", items);
       setDevices(items);
     } catch (error) {
       console.error("Error fetching device data:", error);
       // Handle the error state or display an error message to the user
     }
   };
-  
+
 
   const currentDevice = devices.find((device) => device.deviceId === deviceId);
   const hidePacketBroker =
@@ -239,7 +241,73 @@ const DeviceComponents = (props) => {
                       Settings
                     </NavLink>
                   </NavItem> */}
+                  {deviceName === "ocnos" && (
+                  <>
+                  {/* <NavItem>
+                      <NavLink
+                        style={{ cursor: "pointer" }}
+                        className={classnames({
+                          active: arrowNavTab === "8",
+                        })}
+                        onClick={() => {
+                          arrowNavToggle("8");
+                        } }
+                      >
+                        IF
+                      </NavLink>
+                    </NavItem> */}
+                    <NavItem>
+                        <NavLink
+                          style={{ cursor: "pointer" }}
+                          className={classnames({
+                            active: arrowNavTab === "8",
+                          })}
+                          onClick={() => {
+                            arrowNavToggle("8");
+                          } }
+                        >
+                          OSPF
+                        </NavLink>
+                      </NavItem><NavItem>
+                        <NavLink
+                          style={{ cursor: "pointer" }}
+                          className={classnames({
+                            active: arrowNavTab === "9",
+                          })}
+                          onClick={() => {
+                            arrowNavToggle("9");
+                          } }
+                        >
+                          ISIS
+                        </NavLink>
+                      </NavItem><NavItem>
+                        <NavLink
+                          style={{ cursor: "pointer" }}
+                          className={classnames({
+                            active: arrowNavTab === "10",
+                          })}
+                          onClick={() => {
+                            arrowNavToggle("10");
+                          } }
+                        >
+                          LDF
+                        </NavLink>
+                      </NavItem><NavItem>
+                        <NavLink
+                          style={{ cursor: "pointer" }}
+                          className={classnames({
+                            active: arrowNavTab === "11",
+                          })}
+                          onClick={() => {
+                            arrowNavToggle("11");
+                          } }
+                        >
+                          L2VPN
+                        </NavLink>
+                      </NavItem></>
+                  )}
                 </Nav>
+
 
                 <TabContent activeTab={arrowNavTab} className="text-muted">
                   <TabPane tabId="1" id="arrow-overview">
@@ -279,6 +347,13 @@ const DeviceComponents = (props) => {
                     {/* <DevicePacketBroker /> */}
                     {arrowNavTab == 7 ? (
                       <TrafficStats deviceId={deviceId} />
+                    ) : (
+                      ""
+                    )}
+                  </TabPane>
+                  <TabPane tabId="11" id="arrow-contact">
+                    {arrowNavTab == 11 ? (
+                      <OcnosL2Vpn />
                     ) : (
                       ""
                     )}

@@ -30,7 +30,6 @@ const Peripherals = () => {
   const [streamHour, setStreamHour] = useState("");
   const CompareOidList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldList?.map((item) => item.name));
   const customOidFieldList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldResponse);
-  console.log("customOidFieldList",customOidFieldList )
   const OidList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldList);
   const deviceprocessdata = useSelector((state) => state?.DevicesListData?.deviceprocessdata);
   const devicesystemdata = useSelector((state) => state?.DevicesListData?.devicesystemdata);

@@ -31,7 +31,7 @@ const RebootModal = ({ rebootingDevice, onClose }) => {
                             <h3 className="confirmation-question">Are you sure you want to reboot this Sonic device?</h3>
                             <p className="confirmation-note">
                                 <span className="warning-text">
-                                    <h6 style={{ color: "red" }}><b>Warning: This action will restart the device</b></h6>
+                                    <h6 className='text-warning'><b>Warning: This action will restart the device</b></h6>
                                 </span>
                             </p>
                         </div>

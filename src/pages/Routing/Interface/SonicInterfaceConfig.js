@@ -9,16 +9,13 @@ import { Formik, Field } from "formik";
 import { useDispatch, useSelector } from "react-redux";
 import { updateInterfaceConfigData } from "../../../store/Interfaces/action";
 import {
-    getInterfaceData,
-    getInterfaceConfigDatas,
+  getInterfaceData,
+  getInterfaceConfigDatas,
 } from "../../../store/Interfaces/action";
-function SonicInterfaceConfig(props) {
-  console.log(
-    "🚀 ~ file: SonicInterfaceConfig.js:12 ~ SonicInterfaceConfig ~ props:",
-    props
-  );
-  const dispatch = useDispatch();
 
+function SonicInterfaceConfig(props) {
+
+  const dispatch = useDispatch();
   const interfaceConfigDataSet = useSelector((state) => state.Interface_reducer?.interfaceConfigData);
   const [interfaceRequestBody, setInterfaceRequestBody] = useState({
     deviceId: "",
@@ -32,7 +29,7 @@ function SonicInterfaceConfig(props) {
     ipV6Adress: "",
     ipAdress: "",
   });
-  console.log("interfaceRequestBody",interfaceRequestBody)
+  console.log("interfaceRequestBody", interfaceRequestBody)
 
   const [piurequestBody, setPiuRequestBody] = useState({
     deviceId: "",
@@ -65,7 +62,7 @@ function SonicInterfaceConfig(props) {
 
   useEffect(() => {
     if (props) {
-      setInterfaceRequestBody((prevState) => ({ 
+      setInterfaceRequestBody((prevState) => ({
         ...prevState,
         deviceId: props?.deviceID || "",
         name: props?.goldstonemodalProps?.name || "",
@@ -77,7 +74,7 @@ function SonicInterfaceConfig(props) {
         alias: props?.goldstonemodalProps?.alias || "",
         autoNegotiate: props?.goldstonemodalProps?.autoNegotiate || false,
       }));
-      
+
 
       setPiuRequestBody((prevState) => ({
         ...prevState,
@@ -103,7 +100,7 @@ function SonicInterfaceConfig(props) {
               props.goldstonemodalProps?.hostIf?.[0]?.state?.["fec-type"] || "",
             loopBack:
               props.goldstonemodalProps?.hostIf?.[0]?.state?.[
-                "loopback-type"
+              "loopback-type"
               ] || "",
           },
           {
@@ -114,7 +111,7 @@ function SonicInterfaceConfig(props) {
               props.goldstonemodalProps?.hostIf?.[1]?.state?.["fec-type"] || "",
             loopBack:
               props.goldstonemodalProps?.hostIf?.[1]?.state?.[
-                "loopback-type"
+              "loopback-type"
               ] || "",
           },
         ],
@@ -154,7 +151,7 @@ function SonicInterfaceConfig(props) {
               initialValues={interfaceRequestBody}
               onSubmit={handleSubmit}
             >
-              {({}) => (
+              {({ }) => (
                 <Form>
                   <Row className="d-flex justify-content-between">
                     <Col>
@@ -170,7 +167,7 @@ function SonicInterfaceConfig(props) {
                             type="checkbox"
                             className="form-check-input"
                             id="adminStatus"
-                            name="adminStatus"      
+                            name="adminStatus"
                             checked={interfaceRequestBody.adminStatus}
                             onChange={(e) => {
                               setInterfaceRequestBody({

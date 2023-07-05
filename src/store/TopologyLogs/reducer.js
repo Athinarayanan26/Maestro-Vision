@@ -12,7 +12,6 @@ const TopologyLogsData = (state = INIT_STATE, action) => {
   switch (action.type) {
     // GET alarms data
     case GET_ALARMS_DATA_SUCCESS:
-      console.log("success", action.payload)
       return {
         ...state,
         getAlarmsData: action.payload,
