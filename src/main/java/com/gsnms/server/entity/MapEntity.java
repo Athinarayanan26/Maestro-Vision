@@ -2,10 +2,13 @@ package com.gsnms.server.entity;
 
 import com.arangodb.springframework.annotation.ArangoId;
 import com.arangodb.springframework.annotation.Document;
+import com.gsnms.server.dto.RuleResponseDTO;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
+
+import java.util.List;
 
 @Document(collection = "map")
 @Data
@@ -30,4 +33,6 @@ public class MapEntity {
     private String pushVlan;
 
     private String description;
+
+    private List<RuleResponseDTO> ruleList;
 }

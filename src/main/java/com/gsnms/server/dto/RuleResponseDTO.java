@@ -1,14 +1,19 @@
 package com.gsnms.server.dto;
 
-import com.gsnms.server.entity.RuleEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.json.JSONArray;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 public class RuleResponseDTO {
+
+    private String ruleId;
 
     private String action;
 
@@ -21,8 +26,6 @@ public class RuleResponseDTO {
     private String counters;
 
     private String priority;
-
-    private String ruleId;
 
     private String stats;
 
@@ -45,25 +48,4 @@ public class RuleResponseDTO {
     private String src_l4port;
 
     private String dst_l4port;
-
-    public RuleResponseDTO(RuleEntity ruleEntity) {
-        this.action = ruleEntity.getAction();
-        this.ipdst = ruleEntity.getIpdst();
-        this.ttl = ruleEntity.getTtl();
-        this.protocol = ruleEntity.getProtocol();
-        this.counters = ruleEntity.getCounters();
-        this.priority = ruleEntity.getPriority();
-        this.ruleId = ruleEntity.getRuleId();
-        this.stats = ruleEntity.getStats();
-        this.srcmac = ruleEntity.getSrcmac();
-        this.destmac = ruleEntity.getDestmac();
-        this.ethertype = ruleEntity.getEthertype();
-        this.ipsrc = ruleEntity.getIpsrc();
-        this.srcipv6 = ruleEntity.getSrcipv6();
-        this.smask = ruleEntity.getSmask();
-        this.dstipv6 = ruleEntity.getDstipv6();
-        this.dmask = ruleEntity.getDmask();
-        this.src_l4port = ruleEntity.getSrc_l4port();
-        this.dst_l4port = ruleEntity.getDst_l4port();
-    }
 }
