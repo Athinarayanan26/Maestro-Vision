@@ -21,9 +21,9 @@ public class TransceiverListDTO {
 
     private TransceiverDTO transceiver;
 
-    public TransceiverListDTO(JSONObject systemInfos, List<TransceiverDTO> transceiver) {
+    public TransceiverListDTO(JSONObject systemInfos, TransceiverDTO transceiver) {
         this.name = systemInfos.get("name").toString();
         this.type = systemInfos.has("state") ? systemInfos.getJSONObject("state").get("type").toString() : null;
-        this.transceiver = transceiver.get(0);
+        this.transceiver = transceiver;
     }
 }

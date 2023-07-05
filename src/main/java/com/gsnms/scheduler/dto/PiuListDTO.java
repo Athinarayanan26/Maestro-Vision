@@ -21,9 +21,9 @@ public class PiuListDTO {
 
     private PiuDTO piu;
 
-    public PiuListDTO(JSONObject systemInfos, List<PiuDTO> piu) {
+    public PiuListDTO(JSONObject systemInfos, PiuDTO piu) {
         this.name = systemInfos.get("name").toString();
         this.type = systemInfos.has("state") ? systemInfos.getJSONObject("state").get("type").toString() : null;
-        this.piu = piu.get(0);
+        this.piu = piu;
     }
 }

@@ -31,13 +31,13 @@ public class StateDTO {
 
     private CounterDTO counters;
 
-    public StateDTO(JSONObject interfacesObject, List<CounterDTO> counters) {
+    public StateDTO(JSONObject interfacesObject, CounterDTO counters) {
         if(interfacesObject.has("state")) {
             this.operationStatus = interfacesObject.getJSONObject("state").get("oper-status").toString();
             this.adminStatus = interfacesObject.getJSONObject("state").get("admin-status").toString();
             this.lanes = interfacesObject.getJSONObject("state").get("lanes").toString();
             this.alias = interfacesObject.getJSONObject("state").get("alias").toString();
         }
-        this.counters = counters.get(0);
+        this.counters = counters;
     }
 }
