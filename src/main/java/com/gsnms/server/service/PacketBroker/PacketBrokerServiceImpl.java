@@ -3,9 +3,10 @@ package com.gsnms.server.service.PacketBroker;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.server.dto.*;
+import com.gsnms.server.entity.MapEntity;
 import com.gsnms.server.entity.PacketBrokerCoordinatesEntity;
 import com.gsnms.server.entity.RuleEntity;
-import com.gsnms.server.repository.PacketBrokerMapEntityRepository;
+import com.gsnms.server.repository.MapRepository;
 import com.gsnms.server.repository.PacketBrokerRepository;
 import com.gsnms.server.repository.RuleRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,7 +26,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
     private RestTemplate restTemplate;
 
     @Autowired
-    private PacketBrokerMapEntityRepository packetBrokerMapEntityRepository;
+    private MapRepository mapRepository;
 
     @Autowired
     private RuleRepository ruleRepository;
@@ -39,10 +40,9 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
     @Override
     public ResponseEntity<Object> getCoordinates(String deviceId) {
         Optional<PacketBrokerCoordinatesEntity> packetBrokerCoordinatesEntityOptional = packetBrokerRepository.findByDeviceId(deviceId);
-        if (packetBrokerCoordinatesEntityOptional.isPresent()) {
-            return ResponseEntity.ok(new XconnectCoordinatesResponseDTO(packetBrokerCoordinatesEntityOptional.get()));
-        }
-        return ResponseEntity.ok(new BaseResponseDTO("Packet broker coordinates data is not found for given device", 400));
+        List<MapEntity> mapEntityList = mapRepository.findByDeviceId(deviceId);
+        PacketBrokerCoordinatesEntity packetBrokerCoordinatesEntity = packetBrokerCoordinatesEntityOptional.isPresent() ? packetBrokerCoordinatesEntityOptional.get() : new PacketBrokerCoordinatesEntity();
+        return ResponseEntity.ok(new PacketBrokerResponseDTO(new XconnectCoordinatesResponseDTO(packetBrokerCoordinatesEntity), mapEntityList));
     }
 
     private void createPacketBrokerCoordinates(OperationRequestDTO operationRequestDTO) {
