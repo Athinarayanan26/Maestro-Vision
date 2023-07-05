@@ -48,7 +48,6 @@ const OcnosL2VpnForm = () => {
 
     const handleSubmit = (values, { setSubmitting }) => {
         // Handle form submission logic
-        console.log(values);
         setSubmitting(false);
     };
 

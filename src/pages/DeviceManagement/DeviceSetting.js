@@ -60,7 +60,6 @@ export default function DeviceSetting(props) {
     onSubmit: (values) => {
 
       values.id = deviceId;
-      console.log(values);
       dispatch(updateDeviceSetting(values));
       props.setDeviceSettingModal(!props.deviceSettingModal);
     },

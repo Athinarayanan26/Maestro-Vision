@@ -34,8 +34,6 @@ const TrafficStats = (props) => {
     (state) => state.DevicesListData.devicestatsdata
   );
 
-  console.log(devicestatsdata);
-
   const interfaceStatisticsInfo = [];
   const xconnectStatisticsInfo = [];
 

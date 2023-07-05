@@ -30,12 +30,10 @@ function OpticalMonitoring() {
   const [isLoading, setIsLoading] = useState(false);
   const List = useSelector((state) => state?.DevicesListData?.DeviceCustumList?.customGraphFieldList);
   const [selectedFields, setSelectedFields] = useState([]); // Selected fields
-  console.log("selectedFields", selectedFields)
   const OidList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldList);
   const transponderList = useSelector((state) => state?.OpticalMonitor_reducer?.opticalMonitorData?.transponderList);
   const [chartDataValues, setChartDataValues] = useState([]);
   const customOidFieldList = useSelector((state) => state?.OpticalMonitor_reducer?.opticalMonitorData?.customOidFieldList);
-  console.log("Listyyuyuihuhuuiyyuyuiy", customOidFieldList)
   const CompareOidList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldList?.map((item) => item.name));
 
 
@@ -267,7 +265,6 @@ function OpticalMonitoring() {
     });
   });
 
-  console.log("ffffff", transponderCustomLiveStream);
 
   let chartData = [];
 
@@ -282,22 +279,17 @@ function OpticalMonitoring() {
   });
 
   // Output the separated chartData
-  console.log("console3282489832498249824", chartData);
-
   const formattedChartData = Object.entries(chartData)?.map(([name, data]) => ({
     name,
     data
   }));
-  console.log("formattedChartDataIIIIIII", formattedChartData)
 
   const nestedChartData = formattedChartData?.map((item) => ({
     data: [item]
   }));
-  console.log("formattedChartDat$$$$$$$$$$", nestedChartData)
 
   const ComparedData = formattedChartData?.map((item) => item.name)
   const filteredList = CompareOidList?.filter(item => ComparedData?.includes(item));
-  console.log("filteredList", filteredList);
 
   return (
     <Container fluid>
@@ -412,7 +404,6 @@ function OpticalMonitoring() {
               <Card className="mt-4">
                 <CardHeader style={{ color: "#0ab39c" }}>{data[field].label}</CardHeader>
                 <CardBody>
-                  {console.log("OidList", data[field].data)}
                   <MarketplaceChart
                     data={data[field].data}
                     label={formattedLabels}

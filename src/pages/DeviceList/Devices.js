@@ -71,11 +71,7 @@ export default function Devices({
     filteredDeviceList?.filter((device) => device?.status == "Reachable"),
     filteredDeviceList?.filter((device) => device?.status != "Reachable"),
   ];
-  console.log(
-    "🚀 ~ file: UserManagement.js:122 ~ UserManagement ~ ups, downs:",
-    ups,
-    downs
-  );
+
 
   return (
     <>

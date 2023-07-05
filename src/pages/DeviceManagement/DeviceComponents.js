@@ -53,7 +53,6 @@ const DeviceComponents = (props) => {
   };
 
   const handleDeviceSettingModal = () => {
-    console.log("Inside Device Setting Modal");
     setDeviceSettingModal(true);
   };
 
