@@ -8,8 +8,6 @@ import java.util.List;
 
 public interface DeviceService {
 
-    void syncDevices() throws IOException;
-
     ResponseEntity<BaseResponseDTO> saveDevices(DeviceDTO deviceDTO) throws IOException;
 
     ResponseEntity<List<DeviceListResponseDTO>> fetchDevices();

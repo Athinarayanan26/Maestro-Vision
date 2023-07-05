@@ -25,10 +25,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.StreamSupport;
-
 import static com.gsnms.server.service.PacketBroker.PacketBrokerServiceImpl.toJsonString;
-import static com.gsnms.server.utils.CommonUtils.*;
 
 @Service
 public class DeviceServiceImpl implements DeviceService {
@@ -76,50 +73,6 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Autowired
     private RuleRepository ruleRepository;
-
-    public void syncDevices() throws IOException {
-        Iterable<IpDraftEntity> ipDrafts = ipDraftRepository.findAll();
-        List<String> inputDeviceIps = new ArrayList<>();
-        ipDrafts.forEach(ipDraft -> {
-            try {
-                inputDeviceIps.addAll(getIpAddressList(ipDraft.getIpAddress(), ipDraft.getStartIp(), ipDraft.getEndIp()));
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-        });
-        Iterable<DevicesEntity> existingDevices = deviceRepository.findAll();
-        List<String> existingDeviceIps = StreamSupport.stream(existingDevices.spliterator(), false).collect(Collectors.toList()).stream().map(DevicesEntity::getDeviceId).collect(Collectors.toList());
-        Map<String, DevicesEntity> existingDeviceMap = StreamSupport.stream(existingDevices.spliterator(), false).collect(Collectors.toList()).stream().collect(Collectors.toMap(DevicesEntity::getDeviceId, Function.identity()));
-        List<DevicesEntity> newDevices = new ArrayList<>();
-        // Map<String, String> osVersionsMap = getOSVersions(inputDeviceIps);
-        Map<String, DevicePingStatusDTO> getPingStatusMap = getPingStatus(inputDeviceIps);
-        inputDeviceIps.forEach(inputDeviceIp -> {
-            DevicesEntity device = new DevicesEntity();
-            device.setDeviceId(inputDeviceIp);
-            if (existingDeviceIps.contains(device.getDeviceId())) {
-                DevicesEntity existDevice = existingDeviceMap.get(device.getDeviceId());
-                device.setId(existDevice.getId());
-                device.setPreviousOsVersion(existDevice.getOsVersion());
-                device.setUsername(existDevice.getUsername());
-                device.setPassword(existDevice.getPassword());
-                device.setInterfaces(existDevice.getInterfaces());
-                device.setOsVersion(existDevice.getOsVersion());
-                device.setLldp(existDevice.getLldp());
-                device.setSystemInfo(existDevice.getSystemInfo());
-                device.setPiuResult(existDevice.getPiuResult());
-                device.setSoftwareVersion(existDevice.getSoftwareVersion());
-                device.setCustomGraphFieldList(existDevice.getCustomGraphFieldList());
-                device.setCustomOidFieldList(existDevice.getCustomOidFieldList());
-                device.setStatus(getPingStatusMap.get(device.getDeviceId()).getStatus());
-                device.setPingTime(getPingStatusMap.get(device.getDeviceId()).getPingDelay());
-                newDevices.add(device);
-            } else if (isValidOS(device.getOsVersion())) {
-                newDevices.add(device);
-            }
-        });
-        deviceRepository.saveAll(newDevices);
-        LOGGER.info("Devices updated!" + newDevices);
-    }
 
     @Override
     public ResponseEntity<BaseResponseDTO> saveDevices(DeviceDTO deviceDTO) throws IOException {
