@@ -20,6 +20,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class SonicDeviceService {
@@ -41,6 +42,9 @@ public class SonicDeviceService {
 
     @Autowired
     private RuleRepository ruleRepository;
+
+    @Autowired
+    private MapRepository mapRepository;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SonicDeviceService.class);
 
@@ -227,6 +231,7 @@ public class SonicDeviceService {
         LOGGER.info(Constants.INTERFACE_SAVED);
     }
 
+    @Async
     public void updateSonicDeviceSystemProcessInfo(DevicesEntity device) {
         try {
 
@@ -269,7 +274,7 @@ public class SonicDeviceService {
     public static SonicSystemInfoDTO convertStringToSonicSystemInfoDTO(String jsonString) {
         ObjectMapper mapper = new ObjectMapper();
         try {
-            return mapper.readValue(jsonString, new TypeReference<SonicSystemInfoDTO>() {
+            return mapper.readValue(jsonString, new TypeReference<>() {
             });
         } catch (Exception e) {
             e.printStackTrace();
@@ -298,6 +303,66 @@ public class SonicDeviceService {
         } catch (Exception e) {
             e.printStackTrace();
             LOGGER.error(e.getMessage());
+        }
+    }
+
+    @Async
+    public void updateSonicPacketBrokerInfo(String deviceId) {
+        try {
+            String mapListStr = restTemplate.getForObject("http://" + deviceId + ":8090/maps", String.class);
+            JSONArray mapObj = new JSONArray(mapListStr);
+            if (mapObj != null && !mapObj.isEmpty()) {
+                List<MapResponseDTO> mapResponseDTOList = new ArrayList<>();
+                for (int i = 0; i < mapObj.length(); i++) {
+                    mapResponseDTOList.add(new MapResponseDTO(mapObj.getJSONObject(i)));
+                }
+                List<MapEntity> existingMapList = mapRepository.findByDeviceId(deviceId);
+                List<String> mapIdList = mapResponseDTOList.stream().map(MapResponseDTO::getMapId).collect(Collectors.toList());
+                List<String> existingMapIdList = existingMapList.stream().map(MapEntity::getMapId).collect(Collectors.toList());
+                List<String> deletedMapIdList = existingMapIdList.stream()
+                        .filter(mapId -> !mapIdList.contains(mapId))
+                        .collect(Collectors.toList());
+                List<String> newMapIdList = mapIdList.stream()
+                        .filter(mapId -> !existingMapIdList.contains(mapId))
+                        .collect(Collectors.toList());
+                if (!newMapIdList.isEmpty()) {
+                    List<MapEntity> newMapList = new ArrayList<>();
+                    mapResponseDTOList.forEach(mapResponseDTO -> {
+                        if (newMapIdList.contains(mapResponseDTO.getMapId())) {
+                            MapEntity mapEntity = new MapEntity();
+                            mapEntity.setDeviceId(deviceId);
+                            mapEntity.setMapId(mapResponseDTO.getMapId());
+                            mapEntity.setFrom(mapResponseDTO.getFrom());
+                            mapEntity.setTo(mapResponseDTO.getTo());
+                            mapEntity.setPushVlan(mapResponseDTO.getPushVlan());
+                            newMapList.add(mapEntity);
+                        }
+                    });
+                    mapRepository.saveAll(newMapList);
+                }
+                if (!deletedMapIdList.isEmpty()) {
+                    List<MapEntity> deletedMapList = new ArrayList<>();
+                    existingMapList.forEach(mapEntity -> {
+                        if (deletedMapIdList.contains(mapEntity.getMapId()))
+                            deletedMapList.add(mapEntity);
+                    });
+                    mapRepository.deleteAll(deletedMapList);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            LOGGER.error(e.getMessage());
+        }
+    }
+
+    private MapResponseDTO convertObjectToMapResponseDTO(String jsonObject) {
+        ObjectMapper mapper = new ObjectMapper();
+        try {
+            return mapper.readValue(jsonObject, new TypeReference<>() {
+            });
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
         }
     }
 }
