@@ -1,6 +1,9 @@
 import React from "react";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import Select from "react-select";
+
+
+
 const OcnosL2VpnForm = () => {
     const initialValues = {
         VPNID: "",
@@ -62,7 +65,7 @@ const OcnosL2VpnForm = () => {
 
                             <div className="mb-3">
                                 <label htmlFor="VPNID" className="form-label fw-bold">
-                                    VPN ID:
+                                    VPN ID*:
                                 </label>
                                 <Field
                                     type="text"
@@ -90,7 +93,7 @@ const OcnosL2VpnForm = () => {
 
                             <div className="mb-3">
                                 <label htmlFor="Type" className="form-label fw-bold">
-                                    Type:
+                                    Type*:
                                 </label>
                                 <div className="form-check">
                                     <Field
@@ -121,7 +124,7 @@ const OcnosL2VpnForm = () => {
 
                             <div className="mb-3">
                                 <label htmlFor="ACInterface" className="form-label fw-bold">
-                                    AC Interface:
+                                    AC Interface*:
                                 </label>
                                 <Field
                                     name="ACInterface"
@@ -169,7 +172,7 @@ const OcnosL2VpnForm = () => {
 
                             <div className="mb-3">
                                 <label htmlFor="Neighbour" className="form-label fw-bold">
-                                    Neighbour:
+                                    Neighbour*:
                                 </label>
                                 <Field
                                     as="textarea"
@@ -183,7 +186,7 @@ const OcnosL2VpnForm = () => {
 
                             <div className="mb-3">
                                 <label htmlFor="SignallingProtocol" className="form-label fw-bold">
-                                    Signalling protocol:
+                                    Signalling protocol*:
                                 </label>
                                 <div className="form-check">
                                     <Field

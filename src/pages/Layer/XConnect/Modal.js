@@ -54,14 +54,14 @@ export function Modals({
                 deviceID={deviceID}
               />
             );
-          case "sonic":
+          case "ocnos":
             return (
               <Ocnosinterfaceconfig
                 showModal={showModal}
                 setShowModal={setShowModal}
               />
             );
-          case "ocnos":
+          case "sonic":
             return (
               <SonicInterfaceConfig
                 showModal={showModal}

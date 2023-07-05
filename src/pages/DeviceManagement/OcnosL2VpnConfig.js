@@ -1,9 +1,7 @@
 import React from "react";
-import { Col } from "reactstrap";
-import FilterPopup from "../Routing/PacketProker/Filter-Popup";
 import { Grid, _ } from "gridjs-react";
 const OcnosL2VpnConfig = () => {
- 
+
 
     const data = [
         ["VPN001", "VPN 1", "Sample VPN description", "L3 VPN", "AC1", "Interface1, Interface2", "Neighbour", "BGP"],
@@ -17,21 +15,21 @@ const OcnosL2VpnConfig = () => {
 
     return (
 
-<div style={{padding:"70px"}}>
-        <Grid 
-            data={data}
-            sort
-            columns={columns}
-            search={true}
-            pagination={{
-                enabled: true,
-                limit: 5,
-            }}
-            resizable={true}
-            
+        <div style={{ padding: "70px" }}>
+            <Grid
+                data={data}
+                sort
+                columns={columns}
+                search={true}
+                pagination={{
+                    enabled: true,
+                    limit: 5,
+                }}
+                resizable={true}
 
-        />
-</div>
+
+            />
+        </div>
 
     );
 };

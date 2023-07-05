@@ -29,7 +29,6 @@ function SonicInterfaceConfig(props) {
     ipV6Adress: "",
     ipAdress: "",
   });
-  console.log("interfaceRequestBody", interfaceRequestBody)
 
   const [piurequestBody, setPiuRequestBody] = useState({
     deviceId: "",
@@ -212,7 +211,6 @@ function SonicInterfaceConfig(props) {
                           name="speed"
                           value={interfaceRequestBody.speed}
                           onChange={(e) => {
-                            console.log(e.target.value);
                             const selectedSpeed = e.target.value;
                             setInterfaceRequestBody((prevState) => ({
                               ...prevState,
