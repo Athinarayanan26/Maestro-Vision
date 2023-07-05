@@ -24,10 +24,10 @@ public class ThermalListDTO {
 
     private ThermalDTO thermal;
 
-    public ThermalListDTO(JSONObject systemInfos, List<ThermalDTO> thermalDTOS) {
+    public ThermalListDTO(JSONObject systemInfos, ThermalDTO thermalDTOS) {
         this.name = systemInfos.get("name").toString();
         this.type = systemInfos.has("state") ? systemInfos.getJSONObject("state").get("type").toString() : null;
         this.description = systemInfos.has("state") ? systemInfos.getJSONObject("state").get("description").toString() : null;
-        this.thermal = thermalDTOS.get(0);
+        this.thermal = thermalDTOS;
     }
 }

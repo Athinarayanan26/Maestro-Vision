@@ -19,12 +19,12 @@ public class PsuListDTO {
     @JsonProperty("type")
     private String type;
 
-    PsuDTO psu;
+    private PsuDTO psu;
 
-    public PsuListDTO(JSONObject systemInfos, List<PsuDTO> psu) {
+    public PsuListDTO(JSONObject systemInfos, PsuDTO psu) {
         this.name = systemInfos.get("name").toString();
         this.type = systemInfos.has("state") ? systemInfos.getJSONObject("state").get("type").toString() : null;
-        this.psu = psu.get(0);
+        this.psu = psu;
 
     }
 }
