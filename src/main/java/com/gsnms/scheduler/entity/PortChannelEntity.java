@@ -28,6 +28,4 @@ public class PortChannelEntity {
     private String deviceId;
 
     private String portId;
-
-    private List<String> mapList;
 }
