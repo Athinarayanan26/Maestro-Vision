@@ -2,6 +2,7 @@ package com.gsnms.scheduler.entity;
 
 import com.arangodb.springframework.annotation.ArangoId;
 import com.arangodb.springframework.annotation.Document;
+import com.gsnms.scheduler.dto.PortChannelDTO;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -23,9 +24,9 @@ public class PortChannelEntity {
 
     private String ethernet;
 
-    private String admin_status;
-
     private String deviceId;
 
     private String portId;
+
+    private List<PortChannelDTO> portChannelDTOList;
 }
