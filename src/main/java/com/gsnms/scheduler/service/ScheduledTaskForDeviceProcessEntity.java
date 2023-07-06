@@ -51,12 +51,13 @@ public class ScheduledTaskForDeviceProcessEntity {
     private void executeTask() {
         Iterable<DevicesEntity> deviceList = deviceRepository.findAll();
 
-        if(((Collection<?>)deviceList).size() > 0) {
+        if (((Collection<?>) deviceList).size() > 0) {
             deviceList.forEach(device -> {
                 if (device.getDeviceId() != null) {
                     if (device.getOsVersion().equalsIgnoreCase(Constants.SONIC)) {
                         sonicDeviceService.updateSonicDeviceSystemProcessInfo(device);
                         sonicDeviceService.updateSonicPacketBrokerInfo(device.getDeviceId());
+                        sonicDeviceService.updateSonicPacketBrokerPortChannelInfo(device.getDeviceId());
                     } else if (device.getOsVersion().equalsIgnoreCase(Constants.GOLDSTONE))
                         goldstoneDeviceService.updateGoldstoneDeviceSystemProcessInfo(device);
                     else if (device.getOsVersion().equalsIgnoreCase(Constants.OCNOS))
