@@ -415,7 +415,7 @@ const DeviceManagentSetupFlow = (props) => {
       setMapRuleData({ mapId: node.id.split("f")[1] });
       setMapId(node.id.split("f")[1]);
       setShowModal(true);
-      dispatch(getMapData(node.id));
+      // dispatch(getMapData(node.id));
     }
   });
   const onEdgeContextMenu = useCallback((event, edge) => {
@@ -577,8 +577,8 @@ const DeviceManagentSetupFlow = (props) => {
     setPorts([]);
     //console.log(nodes[0].position);
     setParentXYPosistion({
-      x: nodes[0].position.x,
-      y: nodes[0].position.y,
+      x: nodes[0].position?.x,
+      y: nodes[0].position?.y,
     });
     setXyPosistion({
       x: event.clientX + 130,
@@ -1136,10 +1136,10 @@ const DeviceManagentSetupFlow = (props) => {
               );
           }
         );
-        console.log(
-          "🚀 ~ file: PacketProkerSetup.js:1166 ~ mappedNodes:",
-          mappedNodes
-        );
+        // console.log(
+        //   "🚀 ~ file: PacketProkerSetup.js:1166 ~ mappedNodes:",
+        //   mappedNodes
+        // );
         // interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes?.push(mappedNodes)
 
         if (interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes)
@@ -1198,16 +1198,6 @@ const DeviceManagentSetupFlow = (props) => {
   const onPaneScroll = (event) => {
     // console.log(event);
   };
-
-  // const [interfaceNodes, ups, downs] = [
-  //   nodes?.filter((node) => node?.id.startsWith("E")),
-  //   nodes?.filter((node) => node?.operation_status?.toLowerCase() == "up"),
-  //   nodes?.filter((node) => node?.operation_status?.toLowerCase() == "down"),
-  // ];
-
-  const [initNodes, setInitNodes] = useState([]);
-  const [initEdges, setInitEdges] = useState([]);
-  // const initEdges = [];
 
   // useEffect(() => {
   //   console.log(nodes, edges);

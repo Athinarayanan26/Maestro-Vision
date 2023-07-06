@@ -73,7 +73,7 @@ export default function FilterPopup({
   var configFilter = [];
   var mapidconfig;
 
-  if (rulesList != undefined) {
+  if (rulesList && rulesList != undefined) {
     Object.keys(rulesList).map((key) => {
       mapidconfig = rulesList[key];
       var insertArr = [];
@@ -95,7 +95,7 @@ export default function FilterPopup({
           filtersArr.push(JSON.stringify(result1));
         }
       });
-      configFilter.push([
+      configFilter?.push([
         ...insertArr,
         ruleIdArr,
         statsArr,
@@ -1382,7 +1382,7 @@ export default function FilterPopup({
                   ]}
                   search={true}
                   sort={true}
-                  pagination={{ enabled: false, limit: 20 }}
+                  pagination={{ enabled: false, limit: 10 }}
                 />
               </>
               {/* ) : (
