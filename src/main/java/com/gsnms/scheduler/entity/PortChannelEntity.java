@@ -7,6 +7,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 
+import java.util.List;
+
 @Document(collection = "port_channel")
 @Data
 @AllArgsConstructor
@@ -26,4 +28,6 @@ public class PortChannelEntity {
     private String deviceId;
 
     private String portId;
+
+    private List<String> mapList;
 }
