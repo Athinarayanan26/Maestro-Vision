@@ -50,6 +50,9 @@ public class SonicDeviceService {
     @Autowired
     private PortChannelRepository portChannelRepository;
 
+    @Autowired
+    private PacketBrokerRepository packetBrokerRepository;
+
     private static final Logger LOGGER = LoggerFactory.getLogger(SonicDeviceService.class);
 
     @Async
@@ -321,8 +324,16 @@ public class SonicDeviceService {
                     mapResponseDTOList.add(new MapResponseDTO(mapObj.getJSONObject(i)));
                 }
                 List<MapEntity> existingMapList = mapRepository.findByDeviceId(deviceId);
+                Optional<PacketBrokerCoordinatesEntity> packetBrokerCoordinatesEntityOptional = packetBrokerRepository.findByDeviceId(deviceId);
+
                 List<String> mapIdList = mapResponseDTOList.stream().map(MapResponseDTO::getMapId).collect(Collectors.toList());
                 List<String> existingMapIdList = existingMapList.stream().map(MapEntity::getMapId).collect(Collectors.toList());
+                if (packetBrokerCoordinatesEntityOptional.isPresent()) {
+                    PacketBrokerCoordinatesEntity packetBrokerCoordinatesEntity = packetBrokerCoordinatesEntityOptional.get();
+                    if (packetBrokerCoordinatesEntity.getMapList() != null && !packetBrokerCoordinatesEntity.getMapList().isEmpty()) {
+                        existingMapIdList.addAll(packetBrokerCoordinatesEntity.getMapList());
+                    }
+                }
                 List<String> deletedMapIdList = existingMapIdList.stream()
                         .filter(mapId -> !mapIdList.contains(mapId))
                         .collect(Collectors.toList());
