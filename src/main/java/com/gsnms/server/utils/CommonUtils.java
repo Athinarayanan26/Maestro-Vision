@@ -340,4 +340,15 @@ public class CommonUtils {
                 .build();
     }
 
+    public static String getStringFromNumericValue(String value) {
+        String result = "";
+        if (value != null && !value.isEmpty()) {
+            if (value.contains(".")) {
+                result = value.substring(0, value.indexOf("."));
+            } else {
+                result = value;
+            }
+        }
+        return result;
+    }
 }

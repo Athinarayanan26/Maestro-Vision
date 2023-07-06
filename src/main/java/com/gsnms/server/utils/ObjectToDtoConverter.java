@@ -1,6 +1,7 @@
 package com.gsnms.server.utils;
 
 import com.gsnms.server.dto.*;
+import org.json.JSONArray;
 import org.modelmapper.ModelMapper;
 
 public class ObjectToDtoConverter {
@@ -29,5 +30,9 @@ public class ObjectToDtoConverter {
 
     public CountersDTO convertObjectToCounterDTO(Object counters) {
         return modelMapper.map(counters, CountersDTO.class);
+    }
+
+    public JSONArray convertObjectToJSONArray(Object object) {
+        return modelMapper.map(object, JSONArray.class);
     }
 }

@@ -9,7 +9,11 @@ import com.gsnms.server.entity.RuleEntity;
 import com.gsnms.server.repository.MapRepository;
 import com.gsnms.server.repository.PacketBrokerRepository;
 import com.gsnms.server.repository.RuleRepository;
+import com.gsnms.server.utils.CommonUtils;
+import com.gsnms.server.utils.ObjectToDtoConverter;
 import org.checkerframework.checker.units.qual.A;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
@@ -42,8 +46,34 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
     public ResponseEntity<Object> getCoordinates(String deviceId) {
         Optional<PacketBrokerCoordinatesEntity> packetBrokerCoordinatesEntityOptional = packetBrokerRepository.findByDeviceId(deviceId);
         List<MapEntity> mapEntityList = mapRepository.findByDeviceId(deviceId);
-        PacketBrokerCoordinatesEntity packetBrokerCoordinatesEntity = packetBrokerCoordinatesEntityOptional.isPresent() ? packetBrokerCoordinatesEntityOptional.get() : new PacketBrokerCoordinatesEntity(deviceId);
-        return ResponseEntity.ok(new PacketBrokerResponseDTO(new XconnectCoordinatesResponseDTO(packetBrokerCoordinatesEntity), mapEntityList));
+        PacketBrokerCoordinatesEntity packetBrokerCoordinatesEntity = new PacketBrokerCoordinatesEntity();
+        Map<String, String> positionMap = new HashMap<>(), positionIMap = new HashMap<>(), positionJMap = new HashMap<>();
+        String x = "", y = "";
+        if (packetBrokerCoordinatesEntityOptional.isPresent()) {
+            packetBrokerCoordinatesEntity = packetBrokerCoordinatesEntityOptional.get();
+            List<Map> nodes = (List<Map>) packetBrokerCoordinatesEntity.getNodes();
+            for (int i = 0; i < nodes.size() - 1; i++) {
+                for (int j = i + 1; j < nodes.size(); j++) {
+                    positionIMap = (Map<String, String>) nodes.get(i).get("position");
+                    positionJMap = (Map<String, String>) nodes.get(j).get("position");
+
+                    String xIValue = CommonUtils.getStringFromNumericValue(String.valueOf(positionIMap.get("x")));
+                    String yIValue = CommonUtils.getStringFromNumericValue(String.valueOf(positionIMap.get("y")));
+                    String xJValue = CommonUtils.getStringFromNumericValue(String.valueOf(positionJMap.get("x")));
+                    String yJValue = CommonUtils.getStringFromNumericValue(String.valueOf(positionJMap.get("y")));
+                    if (Long.parseLong(xIValue) < Long.parseLong(xJValue)) {
+                        x = xJValue;
+                        y = yJValue;
+                    } else {
+                        x = xIValue;
+                        y = yIValue;
+                    }
+                }
+            }
+            positionMap.put("x", x);
+            positionMap.put("y", y);
+        }
+        return ResponseEntity.ok(new PacketBrokerResponseDTO(new XconnectCoordinatesResponseDTO(packetBrokerCoordinatesEntity), mapEntityList, positionMap));
     }
 
     private void createPacketBrokerCoordinates(OperationRequestDTO operationRequestDTO) {
@@ -173,7 +203,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
 
     @Override
     public ResponseEntity<BaseResponseDTO> deleteRule(RuleRequestDTO ruleRequestDTO) {
-        String url = "http://" + ruleRequestDTO.getDeviceId() + ":8090/maps/" + ruleRequestDTO.getMapId() +"/rules/" + ruleRequestDTO.getRuleId();
+        String url = "http://" + ruleRequestDTO.getDeviceId() + ":8090/maps/" + ruleRequestDTO.getMapId() + "/rules/" + ruleRequestDTO.getRuleId();
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         String status = response.getBody();
         if (!status.contains("errval")) {
@@ -203,7 +233,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         Optional<MapEntity> mapEntityOptional = mapRepository.findByDeviceIdAndMapId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId());
         if (mapEntityOptional.isPresent()) {
             return ResponseEntity.ok(mapEntityOptional.get().getRuleList().stream().filter(rule -> rule.getRuleId().equals(rulesReqDTO.getRuleId()))
-                            .findFirst().orElse(new RuleResponseDTO()));
+                    .findFirst().orElse(new RuleResponseDTO()));
         }
         Optional<RuleEntity> ruleEntity = Optional.ofNullable(ruleRepository.findByDeviceIdAndMapIdAndRuleId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId(), rulesReqDTO.getRuleId()));
         if (ruleEntity.isPresent()) {
@@ -250,7 +280,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
 
     @Override
     public ResponseEntity<BaseResponseDTO> deletePortChannelAll(PortChannelDTO portChannelDTO) {
-        String url = "http://" + portChannelDTO.getDeviceId() + ":8090/channelgroup/" + portChannelDTO.getPortId() +"/all";
+        String url = "http://" + portChannelDTO.getDeviceId() + ":8090/channelgroup/" + portChannelDTO.getPortId() + "/all";
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         String status = response.getBody();
         if (!status.contains("errval")) {

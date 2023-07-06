@@ -15,4 +15,6 @@ public class PacketBrokerResponseDTO {
     private XconnectCoordinatesResponseDTO packetBrokerCoordinates;
 
     private List<MapEntity> mapEntityList;
+
+    private Object position;
 }

@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 
 import java.util.ArrayList;
+import java.util.List;
 
 @Document(collection = "packet_broker_coordinates")
 @Data
@@ -27,9 +28,12 @@ public class PacketBrokerCoordinatesEntity {
 
     private Object links;
 
+    private List<String> mapList;
+
     public PacketBrokerCoordinatesEntity(String deviceId) {
         this.deviceId = deviceId;
         this.nodes = new ArrayList<>();
         this.links = new ArrayList<>();
+        this.mapList = new ArrayList<>();
     }
 }
