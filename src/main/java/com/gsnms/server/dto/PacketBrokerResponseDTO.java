@@ -16,5 +16,10 @@ public class PacketBrokerResponseDTO {
 
     private List<MapEntity> mapEntityList;
 
+<<<<<<< Updated upstream
     private Object position;
+=======
+    private List<PortChannelListDTO> portChannelList;
+
+>>>>>>> Stashed changes
 }
