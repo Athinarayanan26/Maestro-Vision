@@ -52,7 +52,10 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         Optional<PacketBrokerCoordinatesEntity> packetBrokerCoordinatesEntityOptional = packetBrokerRepository.findByDeviceId(deviceId);
         List<MapEntity> mapEntityList = mapRepository.findByDeviceId(deviceId);
         PacketBrokerCoordinatesEntity packetBrokerCoordinatesEntity = new PacketBrokerCoordinatesEntity();
-        Map<String, String> positionResultMap = new HashMap<>(), positionMap = new HashMap<>();
+        Map<String, String> positionResultMap = new HashMap<>() {{
+            put("x", "50");
+            put("y", "100");
+        }}, positionMap = new HashMap<>();
         PortChannelEntity portChannelEntityList = portChannelRepository.findByDeviceId(deviceId);
         if (packetBrokerCoordinatesEntityOptional.isPresent()) {
             packetBrokerCoordinatesEntity = packetBrokerCoordinatesEntityOptional.get();
