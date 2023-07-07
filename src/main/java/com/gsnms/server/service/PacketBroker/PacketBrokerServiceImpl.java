@@ -50,10 +50,10 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
     @Override
     public ResponseEntity<Object> getCoordinates(String deviceId) {
         Optional<PacketBrokerCoordinatesEntity> packetBrokerCoordinatesEntityOptional = packetBrokerRepository.findByDeviceId(deviceId);
-<<<<<<< Updated upstream
         List<MapEntity> mapEntityList = mapRepository.findByDeviceId(deviceId);
         PacketBrokerCoordinatesEntity packetBrokerCoordinatesEntity = new PacketBrokerCoordinatesEntity();
         Map<String, String> positionMap = new HashMap<>(), positionIMap = new HashMap<>(), positionJMap = new HashMap<>();
+        PortChannelEntity portChannelEntityList = portChannelRepository.findByDeviceId(deviceId);
         String x = "", y = "";
         if (packetBrokerCoordinatesEntityOptional.isPresent()) {
             packetBrokerCoordinatesEntity = packetBrokerCoordinatesEntityOptional.get();
@@ -79,14 +79,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
             positionMap.put("x", x);
             positionMap.put("y", y);
         }
-        return ResponseEntity.ok(new PacketBrokerResponseDTO(new XconnectCoordinatesResponseDTO(packetBrokerCoordinatesEntity), mapEntityList, positionMap));
-=======
-        List<MapEntity> mapEntityList = new ArrayList<>();
-                //mapRepository.findByDeviceId(deviceId);
-        PortChannelEntity portChannelEntityList = portChannelRepository.findByDeviceId(deviceId);
-        PacketBrokerCoordinatesEntity packetBrokerCoordinatesEntity = packetBrokerCoordinatesEntityOptional.isPresent() ? packetBrokerCoordinatesEntityOptional.get() : new PacketBrokerCoordinatesEntity(deviceId);
-        return ResponseEntity.ok(new PacketBrokerResponseDTO(new XconnectCoordinatesResponseDTO(packetBrokerCoordinatesEntity), mapEntityList,portChannelEntityList.getPortChannelDTOList()));
->>>>>>> Stashed changes
+        return ResponseEntity.ok(new PacketBrokerResponseDTO(new XconnectCoordinatesResponseDTO(packetBrokerCoordinatesEntity), mapEntityList, positionMap, portChannelEntityList.getPortChannelDTOList()));
     }
 
     private void createPacketBrokerCoordinates(OperationRequestDTO operationRequestDTO) {
