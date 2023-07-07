@@ -69,7 +69,7 @@ export function Modals({
                 switch (k) {
                   case "filterCriteria":
                     setKey(k);
-                    dispatch(getRuleData({mapId: mapGeneralData.mapId, deviceId: deviceIpAddress}));
+                    // dispatch(getRuleData({mapId: mapGeneralData.mapId, deviceId: deviceIpAddress}));
                     // setInterval(() => {
                     //   dispatch(getRuleData(mapRuleData.mapId));
                     // }, 30000);

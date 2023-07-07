@@ -415,9 +415,13 @@ const DeviceManagentSetupFlow = (props) => {
       setMapRuleData({ mapId: node.id.split("f")[1] });
       setMapId(node.id.split("f")[1]);
       setShowModal(true);
+      dispatch(
+        getRuleData({ mapId: localStorage.getItem('mapId'), deviceId: deviceIpAddress })
+      );
       // dispatch(getMapData(node.id));
     }
   });
+
   const onEdgeContextMenu = useCallback((event, edge) => {
     selectingEdgeId.current = edge.id;
     //console.log(selectingEdgeId.current);
@@ -1034,7 +1038,6 @@ const DeviceManagentSetupFlow = (props) => {
     dispatch(setInterfacesData(formData));
   };
 
-
   useEffect(() => {
     console.log(deviceIpAddress);
     dispatch(getInterfacesData(deviceIpAddress));
@@ -1077,7 +1080,9 @@ const DeviceManagentSetupFlow = (props) => {
             height: 20,
             color: "#808080",
           },
-          id: `reactflow__edge-${cliMaps?.from?.replace("thernet", "")}-f${cliMaps.mapId}`,
+          id: `reactflow__edge-${cliMaps?.from?.replace("thernet", "")}-f${
+            cliMaps.mapId
+          }`,
         };
         interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.links?.push(
           fromLink
@@ -1104,7 +1109,10 @@ const DeviceManagentSetupFlow = (props) => {
             height: 20,
             color: "#808080",
           },
-          id: `reactflow__edge-f${cliMaps.mapId}-${cliMaps?.to?.replace("thernet", "")}`,
+          id: `reactflow__edge-f${cliMaps.mapId}-${cliMaps?.to?.replace(
+            "thernet",
+            ""
+          )}`,
         };
 
         interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.links?.push(
@@ -1113,7 +1121,7 @@ const DeviceManagentSetupFlow = (props) => {
 
         let newFilterNode = {
           id: `f${cliMaps.mapId}`,
-          position: { x: 0, y: 0 }, //todo
+          position: { x: 0, y: interfaceCoOrdinateDataSet?.position?.y }, //todo
           data: {
             label: `Filter Map Id : ${cliMaps.mapId}`,
             mappedPorts: { from: [cliMaps.from], to: [cliMaps.to] },
@@ -1125,7 +1133,7 @@ const DeviceManagentSetupFlow = (props) => {
           },
           type: "customFilterNode",
           connectable: true,
-          width: 179
+          width: 179,
         };
 
         let mappedNodes = (interfaceDataSet?.interfaceList || []).filter(
@@ -1136,11 +1144,6 @@ const DeviceManagentSetupFlow = (props) => {
               );
           }
         );
-        // console.log(
-        //   "🚀 ~ file: PacketProkerSetup.js:1166 ~ mappedNodes:",
-        //   mappedNodes
-        // );
-        // interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes?.push(mappedNodes)
 
         if (interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes)
           interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes?.push(
