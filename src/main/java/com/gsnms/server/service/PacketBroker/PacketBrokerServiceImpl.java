@@ -61,7 +61,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
                     String yIValue = CommonUtils.getStringFromNumericValue(String.valueOf(positionIMap.get("y")));
                     String xJValue = CommonUtils.getStringFromNumericValue(String.valueOf(positionJMap.get("x")));
                     String yJValue = CommonUtils.getStringFromNumericValue(String.valueOf(positionJMap.get("y")));
-                    if (Long.parseLong(xIValue) < Long.parseLong(xJValue)) {
+                    if (Long.parseLong(yIValue) < Long.parseLong(yJValue)) {
                         x = xJValue;
                         y = yJValue;
                     } else {
