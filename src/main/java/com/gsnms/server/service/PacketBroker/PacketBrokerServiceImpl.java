@@ -5,9 +5,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.server.dto.*;
 import com.gsnms.server.entity.MapEntity;
 import com.gsnms.server.entity.PacketBrokerCoordinatesEntity;
+import com.gsnms.server.entity.PortChannelEntity;
 import com.gsnms.server.entity.RuleEntity;
 import com.gsnms.server.repository.MapRepository;
 import com.gsnms.server.repository.PacketBrokerRepository;
+import com.gsnms.server.repository.PortChannelRepository;
 import com.gsnms.server.repository.RuleRepository;
 import com.gsnms.server.utils.CommonUtils;
 import com.gsnms.server.utils.ObjectToDtoConverter;
@@ -36,6 +38,9 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
     @Autowired
     private RuleRepository ruleRepository;
 
+    @Autowired
+    private PortChannelRepository portChannelRepository;
+
     @Override
     public ResponseEntity<BaseResponseDTO> setCoordinates(OperationRequestDTO operationRequestDTO) {
         createPacketBrokerCoordinates(operationRequestDTO);
@@ -45,6 +50,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
     @Override
     public ResponseEntity<Object> getCoordinates(String deviceId) {
         Optional<PacketBrokerCoordinatesEntity> packetBrokerCoordinatesEntityOptional = packetBrokerRepository.findByDeviceId(deviceId);
+<<<<<<< Updated upstream
         List<MapEntity> mapEntityList = mapRepository.findByDeviceId(deviceId);
         PacketBrokerCoordinatesEntity packetBrokerCoordinatesEntity = new PacketBrokerCoordinatesEntity();
         Map<String, String> positionMap = new HashMap<>(), positionIMap = new HashMap<>(), positionJMap = new HashMap<>();
@@ -74,6 +80,13 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
             positionMap.put("y", y);
         }
         return ResponseEntity.ok(new PacketBrokerResponseDTO(new XconnectCoordinatesResponseDTO(packetBrokerCoordinatesEntity), mapEntityList, positionMap));
+=======
+        List<MapEntity> mapEntityList = new ArrayList<>();
+                //mapRepository.findByDeviceId(deviceId);
+        PortChannelEntity portChannelEntityList = portChannelRepository.findByDeviceId(deviceId);
+        PacketBrokerCoordinatesEntity packetBrokerCoordinatesEntity = packetBrokerCoordinatesEntityOptional.isPresent() ? packetBrokerCoordinatesEntityOptional.get() : new PacketBrokerCoordinatesEntity(deviceId);
+        return ResponseEntity.ok(new PacketBrokerResponseDTO(new XconnectCoordinatesResponseDTO(packetBrokerCoordinatesEntity), mapEntityList,portChannelEntityList.getPortChannelDTOList()));
+>>>>>>> Stashed changes
     }
 
     private void createPacketBrokerCoordinates(OperationRequestDTO operationRequestDTO) {
@@ -246,7 +259,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
     @Override
     public ResponseEntity<BaseResponseDTO> configurePortChannel(PortChannelDTO portChannelDTO) {
         Map<String, String> map = new HashMap<>();
-        Optional.ofNullable(portChannelDTO.getEthernet()).ifPresent(ethernetValue -> map.put("ethernet", ethernetValue));
+        Optional.ofNullable(portChannelDTO.getEthernet()).ifPresent(ethernetValue -> map.put("member_ports", ethernetValue));
         Optional.ofNullable(portChannelDTO.getAdmin_status()).ifPresent(admin_status -> map.put("admin_status", admin_status));
 
         String url = "http://" + portChannelDTO.getDeviceId() + ":8090/channelgroup/" + portChannelDTO.getPortId();
