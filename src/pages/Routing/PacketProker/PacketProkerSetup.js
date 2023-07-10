@@ -1127,8 +1127,7 @@ const DeviceManagentSetupFlow = (props) => {
             id: `f${cliMaps.mapId}`,
             position: {
               x: 500,
-              y:
-                parseInt(interfaceCoOrdinateDataSet?.position?.y) + index * 150,
+              y: index * 150,
             }, //todo
             data: {
               label: `Filter Map Id : ${cliMaps.mapId}`,
@@ -1143,43 +1142,11 @@ const DeviceManagentSetupFlow = (props) => {
             connectable: true,
             width: 179,
           };
-          console.log(
-            "🚀 ~ file: PacketProkerSetup.js:1138 ~ newFilterNode:",
-            newFilterNode,
-            index
-          );
-
-          //Map's from and to ports positioning flow
-          let fromPorts = cliMaps?.from?.split();
-          console.log(
-            "🚀 ~ file: PacketProkerSetup.js:1142 ~ fromPorts:",
-            fromPorts
-          );
-          let toPorts = cliMaps?.to?.split();
-          console.log(
-            "🚀 ~ file: PacketProkerSetup.js:1144 ~ toPorts:",
-            toPorts
-          );
-          console.log(
-            newFilterNode.position.y,
-            index,
-            typeof newFilterNode.position.y
-          );
-          let yPosition = newFilterNode?.position?.y;
-          interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes?.find(
-            (node) => {
-              if (fromPorts.includes(node.name)) {
-                console.log(node.name);
-                node.position.x = 300;
-                node.position.y = newFilterNode.position.y;
-              }
-              if (toPorts.includes(node.name)) {
-                console.log(node.name);
-                node.position.x = 800;
-                node.position.y = yPosition + 50;
-              }
-            }
-          );
+          // console.log(
+          //   "🚀 ~ file: PacketProkerSetup.js:1138 ~ newFilterNode:",
+          //   newFilterNode,
+          //   index
+          // );
 
           let mappedNodes = (interfaceDataSet?.interfaceList || []).filter(
             (node) => {
@@ -1191,6 +1158,49 @@ const DeviceManagentSetupFlow = (props) => {
               }
             }
           );
+
+          //Map's from and to ports positioning flow
+          let fromPorts = cliMaps?.from?.split();
+          // console.log(
+          //   "🚀 ~ file: PacketProkerSetup.js:1142 ~ fromPorts:",
+          //   fromPorts
+          // );
+          let toPorts = cliMaps?.to?.split();
+          // console.log(
+          //   "🚀 ~ file: PacketProkerSetup.js:1144 ~ toPorts:",
+          //   toPorts
+          // );
+          // console.log(
+          //   newFilterNode.position.y,
+          //   index,
+          //   typeof newFilterNode.position.y
+          // );
+          let yPosition = newFilterNode?.position?.y;
+          interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes?.find(
+            (node) => {
+              if (fromPorts.includes(node.name)) {
+                console.log(node.name);
+                if (node && Object.keys(node).length > 0 && node?.position) {
+                  console.log(node);
+                  node.position.x = 150;
+                  node.position.y = newFilterNode.position.y + 50;
+                } else {
+                  node.position = { x: 300, y: newFilterNode.position.y };
+                }
+              }
+              if (toPorts.includes(node.name)) {
+                console.log(node.name);
+                if (node && Object.keys(node).length > 0 && node?.position) {
+                  node.position.x = 880;
+                  node.position.y = newFilterNode.position.y + 50;
+                } else {
+                  node.position = { x: 800, y: yPosition + 50 };
+                }
+              }
+            }
+          );
+
+         
 
           if (interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes)
             interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes?.push(
@@ -1222,10 +1232,11 @@ const DeviceManagentSetupFlow = (props) => {
         interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes
       );
       setNodes(
-        interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes
+        interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes ||
+          interfaceCoOrdinateDataSet?.mapEntityList
           ? [
               ...new Map(
-                interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes.map(
+                interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes?.map(
                   (v) => [v.id, v]
                 )
               ).values(),
@@ -1250,9 +1261,9 @@ const DeviceManagentSetupFlow = (props) => {
     // console.log(event);
   };
 
-  // useEffect(() => {
-  //   console.log(nodes, edges);
-  // }, [nodes, edges]);
+  useEffect(() => {
+    console.log(nodes, edges);
+  }, [nodes, edges]);
 
   const { project } = useReactFlow();
 
@@ -1337,59 +1348,59 @@ const DeviceManagentSetupFlow = (props) => {
                 plottingNode={plottingNode}
               />
               <div className={styles.wrapper} ref={reactFlowWrapper}>
-                {nodes?.length > 0 ? (
-                  <ReactFlow
-                    nodes={nodes}
-                    edges={edges}
-                    onNodesChange={onNodesChange}
-                    onEdgesChange={onEdgesChange}
-                    onConnect={onConnect}
-                    onConnectStart={onConnectStart}
-                    onConnectEnd={onConnectEnd}
-                    onSelectionContextMenu={onSelectionContextMenu}
-                    onNodeContextMenu={onNodeContextMenu}
-                    onNodeClick={onNodeClick}
-                    nodeTypes={nodeTypes}
-                    zoomOnScroll={false}
-                    onPaneClick={onPaneClick}
-                    onEdgeContextMenu={onEdgeContextMenu}
-                    onPaneContextMenu={onPaneContextMenu}
-                    onEdgeUpdate={onEdgeUpdate}
-                    onNodeDragStart={onNodeDragStart}
-                    onNodeDragStop={onNodeDragStop}
-                    //onSelectionChange={onSelectionChange}
-                    panOnScrollMode={PanOnScrollMode.Vertical}
-                    fitView={false}
-                    panOnScroll={true}
-                    onPaneScroll={onPaneScroll}
-                    selectionOnDrag={true}
-                    maxZoom={1}
-                    minZoom={1}
-                    onDrop={onDrop}
-                    onDragOver={onDragOver}
+                {/* {nodes?.length > 0 ? ( */}
+                <ReactFlow
+                  nodes={nodes}
+                  edges={edges}
+                  onNodesChange={onNodesChange}
+                  onEdgesChange={onEdgesChange}
+                  onConnect={onConnect}
+                  onConnectStart={onConnectStart}
+                  onConnectEnd={onConnectEnd}
+                  onSelectionContextMenu={onSelectionContextMenu}
+                  onNodeContextMenu={onNodeContextMenu}
+                  onNodeClick={onNodeClick}
+                  nodeTypes={nodeTypes}
+                  zoomOnScroll={false}
+                  onPaneClick={onPaneClick}
+                  onEdgeContextMenu={onEdgeContextMenu}
+                  onPaneContextMenu={onPaneContextMenu}
+                  onEdgeUpdate={onEdgeUpdate}
+                  onNodeDragStart={onNodeDragStart}
+                  onNodeDragStop={onNodeDragStop}
+                  //onSelectionChange={onSelectionChange}
+                  panOnScrollMode={PanOnScrollMode.Vertical}
+                  fitView={false}
+                  panOnScroll={true}
+                  onPaneScroll={onPaneScroll}
+                  selectionOnDrag={true}
+                  maxZoom={1}
+                  minZoom={1}
+                  onDrop={onDrop}
+                  onDragOver={onDragOver}
+                >
+                  <Background color="#00000" variant="none" />
+                  <Panel className="" position="top-left">
+                    Network Ports
+                  </Panel>
+                  <Panel
+                    position="top-center"
+                    className="d-flex align-items-center"
                   >
-                    <Background color="#00000" variant="none" />
-                    <Panel className="" position="top-left">
-                      Network Ports
-                    </Panel>
-                    <Panel
-                      position="top-center"
-                      className="d-flex align-items-center"
+                    Filters &nbsp;
+                    <Button
+                      variant="success"
+                      size="sm"
+                      onClick={addDynamicFilterNode}
                     >
-                      Filters &nbsp;
-                      <Button
-                        variant="success"
-                        size="sm"
-                        onClick={addDynamicFilterNode}
-                      >
-                        <i className="ri-add-line align-bottom me-1"></i> Add
-                      </Button>
-                    </Panel>
-                    <Panel position="top-right">Tool Ports</Panel>
-                  </ReactFlow>
-                ) : (
+                      <i className="ri-add-line align-bottom me-1"></i> Add
+                    </Button>
+                  </Panel>
+                  <Panel position="top-right">Tool Ports</Panel>
+                </ReactFlow>
+                {/* ) : (
                   ""
-                )}
+                )} */}
               </div>
             </div>
             {/* ) : (
