@@ -1,10 +1,14 @@
-arangodb:
-  spring:
-    data:
+spring:
+  data:
+    arangodb:
       database: restconf-db
-      hosts: 127.0.0.1:8529
+      host: 127.0.0.1
+      port: 8529
       password: ''
       user: root
+    mongodb:
+      uri: mongodb://mongoadmin:bdung@172.27.1.118:27017/syslog?authSource=admin
+      database: syslog
 gsnms:
   app:
     jwtExpirationMs: 86400000
