@@ -454,15 +454,15 @@ export const setRuleData = (data) =>
 export const putRuleData = (mapdata) =>
   api.put(url.SET_MAP_CONFIG_DATA, mapdata);
 export const deleteRuleData = (delData) =>
-  api.delete(url.DELETE_RULE_DATA, {data : delData});
+  api.delete(url.DELETE_RULE_DATA, { data: delData });
 // Portchannel
 export const getPortchannelData = () => api.get(url.GET_PORTCHANNEL_DATA);
 export const setPortchannelData = (portdata) =>
   api.create(url.SET_PORTCHANNEL_DATA, portdata);
 export const putPortchannelData = (portdata) =>
-  api.put(url.UPDATE_PORTCHANNEL_DATA, {data: portdata});
+  api.put(url.UPDATE_PORTCHANNEL_DATA, { data: portdata });
 export const deletePortchannelData = (portid) =>
-  api.delete(url.DELETE_PORTCHANNEL, {data: portid});
+  api.delete(url.DELETE_PORTCHANNEL, { data: portid });
 
 export const deletePortchannelallmembers = (pid) =>
   api.delete(url.DELETE_PORTCHANNEL_ALL_MEMBERS, pid);
@@ -617,9 +617,14 @@ export const getDeviceCredentials = (data) => {
 //VERIFY_LICENSE_KEY 
 export const verifyLicenseKey = (data) => {
   return api.create(url.VERIFY_LICENSE_KEY, data);
-};  
+};
 
 //REBOOT_DEVICE 
 export const rebootDevice = (data) => {
   return api.create(url.REBOOT_DEVICE, data);
-};  
+};
+
+// SYSLOG Data
+export const getSysLogData = (data) => {
+  return api.get(url.GET_SYSLOG_DATA, data);
+};

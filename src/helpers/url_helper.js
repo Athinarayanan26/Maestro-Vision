@@ -310,6 +310,9 @@ export const CHANGE_PASSWORD = "/user";
 
 export const GET_ALARMS_DATA = `${ENVIRONMENT_URL}/device/alarms`;
 
+//Syslog Data
+export const GET_SYSLOG_DATA = `http://localhost:8080/alarms`;
+
 //Dashboard
 export const GET_DASHBOARD_DATA = `${ENVIRONMENT_URL}/device/dashboard`;
 
