@@ -6,7 +6,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.io.IOException;
 import java.util.List;
 
 @CrossOrigin(origins = "*")
@@ -72,11 +71,6 @@ public class DeviceController {
         return deviceService.fetchAlarms();
     }
 
-    @GetMapping("/refresh")
-    public ResponseEntity<Object> refreshDevice() throws IOException {
-        deviceService.syncDevices();
-        return ResponseEntity.ok("Refreshed Successfully");
-    }
 
     @GetMapping("/dashboard")
     public ResponseEntity<DashboardResponseDTO> getDashboardInfo() {
