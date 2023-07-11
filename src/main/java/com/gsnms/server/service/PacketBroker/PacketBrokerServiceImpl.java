@@ -85,6 +85,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         packetBrokerCoordinatesEntity.setDeviceId(operationRequestDTO.getDeviceId());
         packetBrokerCoordinatesEntity.setLinks(operationRequestDTO.getLinks());
         packetBrokerCoordinatesEntity.setNodes(operationRequestDTO.getNodes());
+        packetBrokerCoordinatesEntity.setMapList(operationRequestDTO.getMapList() != null ? operationRequestDTO.getMapList() : new ArrayList<>());
 
         packetBrokerRepository.save(packetBrokerCoordinatesEntity);
     }

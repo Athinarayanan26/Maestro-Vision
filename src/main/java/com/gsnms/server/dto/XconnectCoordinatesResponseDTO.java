@@ -6,6 +6,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -17,6 +19,8 @@ public class XconnectCoordinatesResponseDTO {
 
     private Object links;
 
+    private List<String> mapList;
+
     public XconnectCoordinatesResponseDTO(XConnectCoordinatesEntity xConnectCoordinatesEntity) {
         this.deviceId = xConnectCoordinatesEntity.getDeviceId();
         this.nodes = xConnectCoordinatesEntity.getNodes();
@@ -27,5 +31,6 @@ public class XconnectCoordinatesResponseDTO {
         this.deviceId = packetBrokerCoordinatesEntity.getDeviceId();
         this.nodes = packetBrokerCoordinatesEntity.getNodes();
         this.links = packetBrokerCoordinatesEntity.getLinks();
+        this.mapList = packetBrokerCoordinatesEntity.getMapList();
     }
 }

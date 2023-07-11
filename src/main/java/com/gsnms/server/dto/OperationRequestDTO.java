@@ -2,6 +2,8 @@ package com.gsnms.server.dto;
 
 import lombok.Data;
 
+import java.util.List;
+
 @Data
 public class OperationRequestDTO {
 
@@ -24,4 +26,6 @@ public class OperationRequestDTO {
     private Object nodes;
 
     private Boolean isDeleted;
+
+    private List<String> mapList;
 }
