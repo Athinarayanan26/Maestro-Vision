@@ -18,6 +18,7 @@ import org.springframework.web.client.RestTemplate;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -45,6 +46,12 @@ public class SonicDeviceService {
 
     @Autowired
     private MapRepository mapRepository;
+
+    @Autowired
+    private PortChannelRepository portChannelRepository;
+
+    @Autowired
+    private PacketBrokerRepository packetBrokerRepository;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SonicDeviceService.class);
 
@@ -317,8 +324,16 @@ public class SonicDeviceService {
                     mapResponseDTOList.add(new MapResponseDTO(mapObj.getJSONObject(i)));
                 }
                 List<MapEntity> existingMapList = mapRepository.findByDeviceId(deviceId);
+                Optional<PacketBrokerCoordinatesEntity> packetBrokerCoordinatesEntityOptional = packetBrokerRepository.findByDeviceId(deviceId);
+
                 List<String> mapIdList = mapResponseDTOList.stream().map(MapResponseDTO::getMapId).collect(Collectors.toList());
                 List<String> existingMapIdList = existingMapList.stream().map(MapEntity::getMapId).collect(Collectors.toList());
+                if (packetBrokerCoordinatesEntityOptional.isPresent()) {
+                    PacketBrokerCoordinatesEntity packetBrokerCoordinatesEntity = packetBrokerCoordinatesEntityOptional.get();
+                    if (packetBrokerCoordinatesEntity.getMapList() != null && !packetBrokerCoordinatesEntity.getMapList().isEmpty()) {
+                        existingMapIdList.addAll(packetBrokerCoordinatesEntity.getMapList());
+                    }
+                }
                 List<String> deletedMapIdList = existingMapIdList.stream()
                         .filter(mapId -> !mapIdList.contains(mapId))
                         .collect(Collectors.toList());
@@ -329,12 +344,15 @@ public class SonicDeviceService {
                     List<MapEntity> newMapList = new ArrayList<>();
                     mapResponseDTOList.forEach(mapResponseDTO -> {
                         if (newMapIdList.contains(mapResponseDTO.getMapId())) {
+                            String ruleListStr = restTemplate.getForObject("http://" + deviceId + ":8090/maps/" + mapResponseDTO.getMapId() + "/rules", String.class);
+                            JSONArray ruleArray = new JSONObject(ruleListStr).getJSONArray("rules");
                             MapEntity mapEntity = new MapEntity();
                             mapEntity.setDeviceId(deviceId);
                             mapEntity.setMapId(mapResponseDTO.getMapId());
                             mapEntity.setFrom(mapResponseDTO.getFrom());
                             mapEntity.setTo(mapResponseDTO.getTo());
                             mapEntity.setPushVlan(mapResponseDTO.getPushVlan());
+                            mapEntity.setRuleList(RuleResponseDTO.getListFromJSONArray(ruleArray));
                             newMapList.add(mapEntity);
                         }
                     });
@@ -363,6 +381,68 @@ public class SonicDeviceService {
         } catch (Exception e) {
             e.printStackTrace();
             return null;
+        }
+    }
+
+    public void updateSonicPacketBrokerPortChannelInfo(String deviceId) {
+        try {
+            String portChannelList = restTemplate.getForObject("http://" + deviceId + ":8090/channelgroup", String.class);
+            JSONArray portChannelObj = new JSONArray(portChannelList);
+            if (portChannelObj != null && !portChannelObj.isEmpty()) {
+                List<PortChannelDTO> portChannelDTOList = new ArrayList<>();
+                for (int i = 0; i < portChannelObj.length(); i++) {
+                    portChannelDTOList.add(new PortChannelDTO(portChannelObj.getJSONObject(i)));
+                }
+                Optional<PortChannelEntity> existingPortChannelOptional = portChannelRepository.findByDeviceId(deviceId);
+                Optional<PacketBrokerCoordinatesEntity> packetBrokerCoordinatesEntityOptional = packetBrokerRepository.findByDeviceId(deviceId);
+                List<String> portIdList = portChannelDTOList.stream().map(PortChannelDTO::getName).collect(Collectors.toList());
+                List<PortChannelEntity> portChannelEntityList = new ArrayList<>();
+                if (!existingPortChannelOptional.isEmpty()) {
+                    PortChannelEntity portChannel = existingPortChannelOptional.get();
+                    List<String> existingPortList = portChannel.getPortChannelDTOList().stream().map(PortChannelDTO::getName).collect(Collectors.toList());
+
+                    if (packetBrokerCoordinatesEntityOptional.isPresent()) {
+                        PacketBrokerCoordinatesEntity packetBrokerCoordinatesEntity = packetBrokerCoordinatesEntityOptional.get();
+                        if (packetBrokerCoordinatesEntity.getPortChannelList() != null && !packetBrokerCoordinatesEntity.getPortChannelList().isEmpty()) {
+                            existingPortList.addAll(packetBrokerCoordinatesEntity.getPortChannelList());
+                        }
+                    }
+
+                    List<String> deletePortChannel = existingPortList.stream()
+                            .filter(portName -> !portIdList.contains(portName))
+                            .collect(Collectors.toList());
+                    List<String> newPortChannelList = portIdList.stream()
+                            .filter(portName -> !existingPortList.contains(portName))
+                            .collect(Collectors.toList());
+                    for (PortChannelDTO portChannelDTO : portChannelDTOList) {
+                        if (newPortChannelList.contains(portChannelDTO.getName())) {
+                            PortChannelEntity portChannelEntity = new PortChannelEntity();
+                            portChannelEntity.setDeviceId(deviceId);
+                            portChannelEntity.setPortChannelDTOList(PortChannelDTO.getPortChannelList(portChannelObj));
+                            portChannelEntityList.add(portChannelEntity);
+                        }
+                    }
+                    List<PortChannelDTO> portChannelEntities = new ArrayList<>();
+                    if (!deletePortChannel.isEmpty()) {
+                        portChannel.getPortChannelDTOList().forEach(portChannelDTO -> {
+                            if (deletePortChannel.contains(portChannelDTO.getName())) {
+                                portChannelEntities.add(portChannelDTO);
+                            }
+                        });
+                        portChannel.getPortChannelDTOList().removeAll(portChannelEntities);
+                    }
+                    portChannelRepository.save(portChannel);
+                } else {
+                    PortChannelEntity portChannelEntity = new PortChannelEntity();
+                    portChannelEntity.setDeviceId(deviceId);
+                    portChannelEntity.setPortChannelDTOList(PortChannelDTO.getPortChannelList(portChannelObj));
+                    portChannelEntityList.add(portChannelEntity);
+                }
+                portChannelRepository.saveAll(portChannelEntityList);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            LOGGER.error(e.getMessage());
         }
     }
 }
