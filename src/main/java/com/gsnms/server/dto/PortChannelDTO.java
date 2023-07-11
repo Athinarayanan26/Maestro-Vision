@@ -10,9 +10,9 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class PortChannelDTO {
 
-    private String ethernet;
-
     private String admin_status;
+
+    private String member_ports;
 
     private String deviceId;
 
