@@ -19,7 +19,7 @@ public class UserEntity {
     @Id
     private String id;
 
-    @ArangoId // db document field: _id
+    @ArangoId
     private String arangoId;
 
     private String email;
