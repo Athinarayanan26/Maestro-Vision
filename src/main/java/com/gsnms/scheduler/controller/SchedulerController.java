@@ -3,10 +3,13 @@ package com.gsnms.scheduler.controller;
 import com.gsnms.scheduler.service.CronConfig;
 import com.gsnms.scheduler.service.ScheduledTaskForDeviceEntity;
 import com.gsnms.scheduler.service.ScheduledTaskForDeviceProcessEntity;
+import com.gsnms.scheduler.service.device.DeviceService;
 import com.gsnms.scheduler.utils.Constants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.io.IOException;
 
 @CrossOrigin(origins = "*")
 @RestController
@@ -21,6 +24,9 @@ public class SchedulerController {
 
     @Autowired
     private CronConfig cronConfig;
+
+    @Autowired
+    private DeviceService deviceService;
 
     @PostMapping("/device/start")
     public ResponseEntity<String> startDeviceScheduler(@RequestParam("expression") String expression) {
@@ -50,6 +56,12 @@ public class SchedulerController {
     public ResponseEntity<String> stopDeviceProcessScheduler() {
         scheduledTaskForDeviceProcessEntity.disableScheduling();
         return ResponseEntity.ok(Constants.SCHEDULER_STOPPED);
+    }
+
+    @GetMapping("/refresh")
+    public ResponseEntity<Object> refreshDevice() throws IOException {
+        deviceService.syncDevices();
+        return ResponseEntity.ok("Refreshed Successfully");
     }
 }
 
