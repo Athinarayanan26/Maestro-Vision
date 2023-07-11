@@ -52,34 +52,29 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         Optional<PacketBrokerCoordinatesEntity> packetBrokerCoordinatesEntityOptional = packetBrokerRepository.findByDeviceId(deviceId);
         List<MapEntity> mapEntityList = mapRepository.findByDeviceId(deviceId);
         PacketBrokerCoordinatesEntity packetBrokerCoordinatesEntity = new PacketBrokerCoordinatesEntity();
-        Map<String, String> positionMap = new HashMap<>(), positionIMap = new HashMap<>(), positionJMap = new HashMap<>();
+        Map<String, String> positionResultMap = new HashMap<>() {{
+            put("x", "50");
+            put("y", "100");
+        }}, positionMap = new HashMap<>();
         PortChannelEntity portChannelEntityList = portChannelRepository.findByDeviceId(deviceId);
-        String x = "", y = "";
         if (packetBrokerCoordinatesEntityOptional.isPresent()) {
             packetBrokerCoordinatesEntity = packetBrokerCoordinatesEntityOptional.get();
             List<Map> nodes = (List<Map>) packetBrokerCoordinatesEntity.getNodes();
-            for (int i = 0; i < nodes.size() - 1; i++) {
-                for (int j = i + 1; j < nodes.size(); j++) {
-                    positionIMap = (Map<String, String>) nodes.get(i).get("position");
-                    positionJMap = (Map<String, String>) nodes.get(j).get("position");
-
-                    String xIValue = CommonUtils.getStringFromNumericValue(String.valueOf(positionIMap.get("x")));
-                    String yIValue = CommonUtils.getStringFromNumericValue(String.valueOf(positionIMap.get("y")));
-                    String xJValue = CommonUtils.getStringFromNumericValue(String.valueOf(positionJMap.get("x")));
-                    String yJValue = CommonUtils.getStringFromNumericValue(String.valueOf(positionJMap.get("y")));
-                    if (Long.parseLong(yIValue) < Long.parseLong(yJValue)) {
-                        x = xJValue;
-                        y = yJValue;
-                    } else {
-                        x = xIValue;
-                        y = yIValue;
-                    }
+            Map<String, String> maxMap = null;
+            long maxValue = Long.MIN_VALUE;
+            for (Map map : nodes) {
+                positionMap = (Map<String, String>) map.get("position");
+                String value = CommonUtils.getStringFromNumericValue(String.valueOf(positionMap.get("y")));
+                if (Long.parseLong(value) > maxValue) {
+                    maxValue = Long.parseLong(value);
+                    maxMap = positionMap;
                 }
             }
-            positionMap.put("x", x);
-            positionMap.put("y", y);
+
+            positionResultMap.put("x", String.valueOf(maxMap.get("x")));
+            positionResultMap.put("y", String.valueOf(maxMap.get("y")));
         }
-        return ResponseEntity.ok(new PacketBrokerResponseDTO(new XconnectCoordinatesResponseDTO(packetBrokerCoordinatesEntity), mapEntityList, positionMap, portChannelEntityList.getPortChannelDTOList()));
+        return ResponseEntity.ok(new PacketBrokerResponseDTO(new XconnectCoordinatesResponseDTO(packetBrokerCoordinatesEntity), mapEntityList, positionResultMap, portChannelEntityList != null ? portChannelEntityList.getPortChannelDTOList() : null));
     }
 
     private void createPacketBrokerCoordinates(OperationRequestDTO operationRequestDTO) {
@@ -90,6 +85,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         packetBrokerCoordinatesEntity.setDeviceId(operationRequestDTO.getDeviceId());
         packetBrokerCoordinatesEntity.setLinks(operationRequestDTO.getLinks());
         packetBrokerCoordinatesEntity.setNodes(operationRequestDTO.getNodes());
+        packetBrokerCoordinatesEntity.setMapList(operationRequestDTO.getMapList() != null ? operationRequestDTO.getMapList() : new ArrayList<>());
 
         packetBrokerRepository.save(packetBrokerCoordinatesEntity);
     }
