@@ -415,9 +415,16 @@ const DeviceManagentSetupFlow = (props) => {
       setMapRuleData({ mapId: node.id.split("f")[1] });
       setMapId(node.id.split("f")[1]);
       setShowModal(true);
-      dispatch(getMapData(node.id));
+      dispatch(
+        getRuleData({
+          mapId: localStorage.getItem("mapId"),
+          deviceId: deviceIpAddress,
+        })
+      );
+      // dispatch(getMapData(node.id));
     }
   });
+
   const onEdgeContextMenu = useCallback((event, edge) => {
     selectingEdgeId.current = edge.id;
     //console.log(selectingEdgeId.current);
@@ -577,12 +584,12 @@ const DeviceManagentSetupFlow = (props) => {
     setPorts([]);
     //console.log(nodes[0].position);
     setParentXYPosistion({
-      x: nodes[0].position.x,
-      y: nodes[0].position.y,
+      x: nodes[0].position?.x,
+      y: nodes[0].position?.y,
     });
     setXyPosistion({
       x: event.clientX + 130,
-      y: event.clientY - 200
+      y: event.clientY - 200,
     });
     //console.log(event, nodes);
     event.preventDefault();
@@ -1008,6 +1015,10 @@ const DeviceManagentSetupFlow = (props) => {
     (state) => state.PacketProker_reducer.coOrdinateDataSet
   );
 
+  const interfaceDataSet = useSelector(
+    (state) => state.Interface_reducer.interfaceData
+  );
+
   const coOrdinateDataSetRes = useSelector(
     (state) => state.PacketProker_reducer.addMapData
   );
@@ -1031,34 +1042,6 @@ const DeviceManagentSetupFlow = (props) => {
   };
 
   useEffect(() => {
-    let key = "statusCode";
-    console.log(
-      Object.prototype.hasOwnProperty.call(interfaceCoOrdinateDataSet, key) &&
-        interfaceCoOrdinateDataSet.statusCode === 400
-    );
-    if (
-      Object.prototype.hasOwnProperty.call(interfaceCoOrdinateDataSet, key) &&
-      interfaceCoOrdinateDataSet.statusCode === 400
-    ) {
-      console.log("No Previous Data");
-      dispatch(getInterfaceData(deviceIpAddress));
-    } else {
-      setNodes([]);
-      setEdges([]);
-      setNodes(
-        interfaceCoOrdinateDataSet?.nodes
-          ? interfaceCoOrdinateDataSet.nodes
-          : []
-      );
-      setEdges(
-        interfaceCoOrdinateDataSet?.links
-          ? interfaceCoOrdinateDataSet.links
-          : []
-      );
-    }
-  }, [interfaceCoOrdinateDataSet]);
-
-  useEffect(() => {
     console.log(deviceIpAddress);
     dispatch(getInterfacesData(deviceIpAddress));
   }, [deviceIpAddress]);
@@ -1074,10 +1057,202 @@ const DeviceManagentSetupFlow = (props) => {
     } else {
       setNodes([]);
       setEdges([]);
-      setPlottingNode(interfaceCoOrdinateDataSet.nodes);
-      setNodes(interfaceCoOrdinateDataSet.nodes);
+      // printing cli maps values
+      console.log(interfaceCoOrdinateDataSet?.mapEntityList);
+      // simulating custom filter nodes and push into nodes array
+      (interfaceCoOrdinateDataSet?.mapEntityList || []).forEach(
+        (cliMaps, index) => {
+          console.log(cliMaps);
+          let fromLink = {
+            source: cliMaps?.from?.replace("thernet", ""),
+            sourceHandle: null,
+            target: `f${cliMaps.mapId}`,
+            targetHandle: null,
+            markerEnd: {
+              type: "arrowclosed",
+              width: 20,
+              height: 20,
+              color: "#808080",
+            },
+            style: {
+              strokeWidth: 1,
+              stroke: "#808080",
+            },
+            markerStart: {
+              type: "arrowclosed",
+              width: 20,
+              height: 20,
+              color: "#808080",
+            },
+            id: `reactflow__edge-${cliMaps?.from?.replace("thernet", "")}-f${
+              cliMaps.mapId
+            }`,
+          };
+          interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.links?.push(
+            fromLink
+          );
+
+          let toLink = {
+            source: `f${cliMaps.mapId}`,
+            sourceHandle: null,
+            target: cliMaps?.to?.replace("thernet", ""),
+            targetHandle: null,
+            markerEnd: {
+              type: "arrowclosed",
+              width: 20,
+              height: 20,
+              color: "#808080",
+            },
+            style: {
+              strokeWidth: 1,
+              stroke: "#808080",
+            },
+            markerStart: {
+              type: "arrowclosed",
+              width: 20,
+              height: 20,
+              color: "#808080",
+            },
+            id: `reactflow__edge-f${cliMaps.mapId}-${cliMaps?.to?.replace(
+              "thernet",
+              ""
+            )}`,
+          };
+
+          interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.links?.push(
+            toLink
+          );
+
+          let newFilterNode = {
+            id: `f${cliMaps.mapId}`,
+            position: {
+              x: 500,
+              y: index * 150,
+            }, //todo
+            data: {
+              label: `Filter Map Id : ${cliMaps.mapId}`,
+              mappedPorts: { from: [cliMaps.from], to: [cliMaps.to] },
+              mapId: cliMaps.mapId,
+              deviceId: deviceIpAddress,
+              pushVlan: cliMaps.pushVlan,
+              description: cliMaps.description,
+              isUpdate: false,
+            },
+            type: "customFilterNode",
+            connectable: true,
+            width: 179,
+          };
+          // console.log(
+          //   "🚀 ~ file: PacketProkerSetup.js:1138 ~ newFilterNode:",
+          //   newFilterNode,
+          //   index
+          // );
+
+          let mappedNodes = (interfaceDataSet?.interfaceList || []).filter(
+            (node) => {
+              if ([cliMaps?.from, cliMaps?.to].includes(node.name)) {
+                node.draggable = true;
+                interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes?.push(
+                  node
+                );
+              }
+            }
+          );
+
+          //Map's from and to ports positioning flow
+          let fromPorts = cliMaps?.from?.split();
+          // console.log(
+          //   "🚀 ~ file: PacketProkerSetup.js:1142 ~ fromPorts:",
+          //   fromPorts
+          // );
+          let toPorts = cliMaps?.to?.split();
+          // console.log(
+          //   "🚀 ~ file: PacketProkerSetup.js:1144 ~ toPorts:",
+          //   toPorts
+          // );
+          // console.log(
+          //   newFilterNode.position.y,
+          //   index,
+          //   typeof newFilterNode.position.y
+          // );
+          let yPosition = newFilterNode?.position?.y;
+          interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes?.find(
+            (node) => {
+              if (fromPorts.includes(node.name)) {
+                console.log(node.name);
+                if (node && Object.keys(node).length > 0 && node?.position) {
+                  console.log(node);
+                  node.position.x = 150;
+                  node.position.y = newFilterNode.position.y + 50;
+                } else {
+                  node.position = { x: 300, y: newFilterNode.position.y };
+                }
+              }
+              if (toPorts.includes(node.name)) {
+                console.log(node.name);
+                if (node && Object.keys(node).length > 0 && node?.position) {
+                  node.position.x = 880;
+                  node.position.y = newFilterNode.position.y + 50;
+                } else {
+                  node.position = { x: 800, y: yPosition + 50 };
+                }
+              }
+            }
+          );
+
+         
+
+          if (interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes)
+            interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes?.push(
+              newFilterNode
+            );
+          else
+            interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes?.push([
+              newFilterNode,
+            ]);
+        }
+      );
+      // console.log("NODES****************", [
+      //   ...new Map(
+      //     interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes.map(
+      //       (v) => [v.id, v]
+      //     )
+      //   ).values(),
+      // ]);
+      // console.log("EDGES****************", [
+      //   ...new Map(
+      //     interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.links.map(
+      //       (v) => [v.id, v]
+      //     )
+      //   ).values(),
+      // ]);
+      // simulating edges object and push into links array
+
+      setPlottingNode(
+        interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes
+      );
+      setNodes(
+        interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes ||
+          interfaceCoOrdinateDataSet?.mapEntityList
+          ? [
+              ...new Map(
+                interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes?.map(
+                  (v) => [v.id, v]
+                )
+              ).values(),
+            ]
+          : []
+      );
       setEdges(
-        interfaceCoOrdinateDataSet.links ? interfaceCoOrdinateDataSet.links : []
+        interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.links
+          ? [
+              ...new Map(
+                interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.links.map(
+                  (v) => [v.id, v]
+                )
+              ).values(),
+            ]
+          : []
       );
     }
   }, [interfaceCoOrdinateDataSet]);
@@ -1086,15 +1261,9 @@ const DeviceManagentSetupFlow = (props) => {
     // console.log(event);
   };
 
-  // const [interfaceNodes, ups, downs] = [
-  //   nodes?.filter((node) => node?.id.startsWith("E")),
-  //   nodes?.filter((node) => node?.operation_status?.toLowerCase() == "up"),
-  //   nodes?.filter((node) => node?.operation_status?.toLowerCase() == "down"),
-  // ];
-
-  const [initNodes, setInitNodes] = useState([]);
-  const [initEdges, setInitEdges] = useState([]);
-  // const initEdges = [];
+  useEffect(() => {
+    console.log(nodes, edges);
+  }, [nodes, edges]);
 
   const { project } = useReactFlow();
 
@@ -1179,6 +1348,7 @@ const DeviceManagentSetupFlow = (props) => {
                 plottingNode={plottingNode}
               />
               <div className={styles.wrapper} ref={reactFlowWrapper}>
+                {/* {nodes?.length > 0 ? ( */}
                 <ReactFlow
                   nodes={nodes}
                   edges={edges}
@@ -1228,6 +1398,9 @@ const DeviceManagentSetupFlow = (props) => {
                   </Panel>
                   <Panel position="top-right">Tool Ports</Panel>
                 </ReactFlow>
+                {/* ) : (
+                  ""
+                )} */}
               </div>
             </div>
             {/* ) : (

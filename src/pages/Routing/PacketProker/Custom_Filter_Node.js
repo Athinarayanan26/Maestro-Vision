@@ -34,9 +34,9 @@ function CustomFilterNode({ data, isConnectable }) {
             {data?.mapId?.length > 0 ? (
               <>
                 <span className="text-info fw-bold">
-                  {data?.description.length > 15
-                    ? data?.description.slice(0, 15) + "..."
-                    : data?.description}
+                  {data?.description?.length > 15
+                    ? data?.description?.slice(0, 15) + "..."
+                    : data?.mapId}
                 </span>
                 <img
                   src={newtworkTap}
