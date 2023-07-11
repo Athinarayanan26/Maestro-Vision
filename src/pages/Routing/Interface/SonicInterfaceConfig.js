@@ -8,26 +8,28 @@ import Modal from "react-bootstrap/Modal";
 import { Formik, Field } from "formik";
 import { useDispatch, useSelector } from "react-redux";
 import { updateInterfaceConfigData } from "../../../store/Interfaces/action";
-import {
-  getInterfaceData,
-  getInterfaceConfigDatas,
-} from "../../../store/Interfaces/action";
+import {getInterfaceData} from "../../../store/Interfaces/action";
+
 
 function SonicInterfaceConfig(props) {
 
   const dispatch = useDispatch();
+  
   const interfaceConfigDataSet = useSelector((state) => state.Interface_reducer?.interfaceConfigData);
+  const closeModal = () => props.setShowModal(false);
+
   const [interfaceRequestBody, setInterfaceRequestBody] = useState({
     deviceId: "",
-    name: " ",
+    name: "",
     adminStatus: false,
     mtu: "",
     fec: "",
     interfaceType: "",
     speed: "",
     description: "",
-    ipV6Adress: "",
-    ipAdress: "",
+    ipV6Address: "",
+    ipv4Address: "",
+    lagId: ""
   });
 
   const [piurequestBody, setPiuRequestBody] = useState({
@@ -58,6 +60,9 @@ function SonicInterfaceConfig(props) {
       },
     ],
   });
+
+
+
 
   useEffect(() => {
     if (props) {
@@ -130,7 +135,7 @@ function SonicInterfaceConfig(props) {
     closeModal();
   };
 
-  const closeModal = () => props.setShowModal(false);
+
 
   return (
     <>
@@ -256,20 +261,18 @@ function SonicInterfaceConfig(props) {
                     </Col>
                     <Col>
                       <div className="">
-                        <label htmlFor="ipAdress" className="form-label">
-                          IP Address:
-                        </label>
+                        <label htmlFor="ipAdress" className="form-label">IP V4Address:</label>
                         <Field
                           type="text"
                           className="form-control"
                           id="ipAdress"
-                          name="ipAdress"
-                          placeholder="IP Adress"
-                          value={interfaceRequestBody.ipAdress}
+                          name="ipAddress"
+                          placeholder="IP v4Address"
+                          value={interfaceRequestBody.ipv4Address}
                           onChange={(e) => {
                             setInterfaceRequestBody({
                               ...interfaceRequestBody,
-                              ipAdress: e.target.value,
+                              ipv4Address: e.target.value
                             });
                           }}
                         />
@@ -277,20 +280,18 @@ function SonicInterfaceConfig(props) {
                     </Col>
                     <Col>
                       <div className="">
-                        <label htmlFor="ipV6Adress" className="form-label">
-                          IPV6 Address:
-                        </label>
+                        <label htmlFor="ipV6Address" className="form-label">IPV6 Address:</label>
                         <Field
                           type="text"
                           className="form-control"
-                          id="ipV6Adress"
-                          name="ipV6Adress"
+                          id="ipV6Address"
+                          name="ipV6Address"
                           placeholder="IPV6 Adress"
-                          value={interfaceRequestBody.ipV6Adress}
+                          value={interfaceRequestBody.ipV6Address}
                           onChange={(e) => {
                             setInterfaceRequestBody({
                               ...interfaceRequestBody,
-                              ipV6Adress: e.target.value,
+                              ipV6Address: e.target.value
                             });
                           }}
                         />
@@ -298,7 +299,34 @@ function SonicInterfaceConfig(props) {
                     </Col>
                   </Row>
                   <Row>
-                    <div className="">
+
+                    <div className="col ">
+                      <label htmlFor="lagId" className="form-label">
+                        LAG ID
+                      </label>
+                      <Field
+                        as="input"
+                        type="number"
+                        className="form-control"
+                        id="lagId"
+                        name="lagId"
+                        placeholder="Lag ID"
+                        value={interfaceRequestBody.lagId}
+                        onChange={(e) => {
+                          const inputValue = parseInt(e.target.value);
+                          if (inputValue >= 1 && inputValue <= 16) {
+                            setInterfaceRequestBody({
+                              lagId: inputValue,
+                            });
+                          } else {
+                            setInterfaceRequestBody({});
+                            e.target.value = '';
+                          }
+                        }}
+                      />
+                      <p className="text-muted">Please enter a value between 1 and 16.</p>
+                    </div>
+                    <div className="col">
                       <label htmlFor="description" className="form-label">
                         Description:
                       </label>
@@ -309,6 +337,7 @@ function SonicInterfaceConfig(props) {
                         name="description"
                         placeholder="Description"
                         value={interfaceRequestBody.description}
+                        style={{ height: '40px' }} // Set the desired height here
                         onChange={(e) => {
                           setInterfaceRequestBody({
                             ...interfaceRequestBody,

@@ -2,7 +2,7 @@
 @Description      : This file contain Ocnos config form 
 **/
 import { speedOptions, FecMode } from "./interfaceCommonConfigData";
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { Form, Row, Col } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
 import { Formik, Field } from 'formik';
@@ -19,16 +19,133 @@ function Ocnosinterfaceconfig(props) {
         interfaceType: '',
         speed: '',
         description: '',
-        ipV6Adress: '',
-        ipAdress: ''
+        ipV6Address: {
+            primary: [''],
+            secondary: [''],
+        },
+        ipAddress: {
+            primary: [''],
+            secondary: ['']
+        },
     });
 
     const handleSubmit = (event) => {
-
         closeModal();
     };
 
     const closeModal = () => props.setShowModal(false);
+
+    const handlePrimaryIPV6Change = (event, index) => {
+        event.preventDefault();
+        const updatedPrimaryIPV6 = [...requestBody.ipV6Address.primary];
+        updatedPrimaryIPV6[index] = event.target.value;
+
+        setRequestBody(prevState => ({
+            ...prevState,
+            ipV6Address: {
+                ...prevState.ipV6Address,
+                primary: updatedPrimaryIPV6
+            }
+        }));
+    };
+
+    const handlePrimaryIPChange = (event, index) => {
+        event.preventDefault();
+        const updatedPrimaryIP = [...requestBody.ipAddress.primary];
+        updatedPrimaryIP[index] = event.target.value;
+
+        setRequestBody(prevState => ({
+            ...prevState,
+            ipAddress: {
+                ...prevState.ipAddress,
+                primary: updatedPrimaryIP
+            }
+        }));
+    };
+
+
+    const handleSecondaryIPV6Change = (event, index) => {
+        event.preventDefault();
+        const updatedSecondaryIPV6 = [...requestBody.ipV6Address.secondary];
+        updatedSecondaryIPV6[index] = event.target.value;
+
+        setRequestBody(prevState => ({
+            ...prevState,
+            ipV6Address: {
+                ...prevState.ipV6Address,
+                secondary: updatedSecondaryIPV6
+            }
+        }));
+    };
+
+    const handleSecondaryIPChange = (event, index) => {
+        event.preventDefault();
+        const updatedSecondaryIP = [...requestBody.ipAddress.secondary];
+        updatedSecondaryIP[index] = event.target.value;
+
+        setRequestBody(prevState => ({
+            ...prevState,
+            ipAddress: {
+                ...prevState.ipAddress,
+                secondary: updatedSecondaryIP
+            }
+        }));
+    };
+
+
+
+    const handleAddSecondaryIPV6 = (event) => {
+        event.preventDefault();
+        setRequestBody(prevState => ({
+            ...prevState,
+            ipV6Address: {
+                ...prevState.ipV6Address,
+                secondary: [...prevState.ipV6Address.secondary, ""]
+            }
+        }));
+    };
+
+    const handleAddSecondaryIP = (event) => {
+        event.preventDefault();
+        setRequestBody(prevState => ({
+            ...prevState,
+            ipAddress: {
+                ...prevState.ipAddress,
+                secondary: [...prevState.ipAddress.secondary, ""]
+            }
+        }));
+    };
+
+
+
+    const handleRemoveSecondaryIPV6 = (event, index) => {
+        event.preventDefault();
+        const updatedSecondaryIPV6 = [...requestBody.ipV6Address.secondary];
+        updatedSecondaryIPV6.splice(index, 1);
+
+        setRequestBody(prevState => ({
+            ...prevState,
+            ipV6Address: {
+                ...prevState.ipV6Address,
+                secondary: updatedSecondaryIPV6
+            }
+        }));
+    };
+
+    const handleRemoveSecondaryIP = (event, index) => {
+        event.preventDefault();
+        const updatedSecondaryIP = [...requestBody.ipAddress.secondary];
+        updatedSecondaryIP.splice(index, 1);
+
+        setRequestBody(prevState => ({
+            ...prevState,
+            ipAddress: {
+                ...prevState.ipAddress,
+                secondary: updatedSecondaryIP
+            }
+        }));
+    };
+
 
 
     return (
@@ -145,195 +262,180 @@ function Ocnosinterfaceconfig(props) {
 
                                         </Col>
                                         <Col>
-                                            <div className="">
-                                                <label htmlFor="ipAdress" className="form-label">IP Address:</label>
-                                                <Field
-                                                    type="text"
-                                                    className="form-control"
-                                                    id="ipAdress"
-                                                    name="ipAdress"
-                                                    placeholder="IP Adress"
-                                                    value={requestBody.ipAdress}
-                                                    onChange={(e) => {
-                                                        setRequestBody({
-                                                            ...requestBody,
-                                                            ipAdress: e.target.value
-                                                        });
-                                                    }}
-                                                />
-                                            </div>
 
+                                            <Row>
+                                                <Col>
+                                                    <div className="mb-3 mt-1" >
+                                                        <label htmlFor="ospf" className="form-label fw-bold">OSPF:</label>
+                                                        <div className="form-check form-switch">
+                                                            <Field
+                                                                type="checkbox"
+                                                                className="form-check-input"
+                                                                id="ospf"
+                                                                name="ospf"
+                                                                checked={requestBody.ospf}
+                                                                onChange={(e) => {
+                                                                    setRequestBody({
+                                                                        ...requestBody,
+                                                                        ospf: e.target.checked
+                                                                    });
+                                                                }}
+
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                </Col>
+                                                <Col>
+                                                    <div className="mb-3 mt-1">
+                                                        <label htmlFor="isis" className="form-label fw-bold">ISIS:</label>
+                                                        <div className="form-check form-switch">
+                                                            <Field
+                                                                type="checkbox"
+                                                                className="form-check-input"
+                                                                id="isis"
+                                                                name="isis"
+                                                                checked={requestBody.isis}
+                                                                onChange={(e) => {
+                                                                    setRequestBody({
+                                                                        ...requestBody,
+                                                                        isis: e.target.checked
+                                                                    });
+                                                                }}
+
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                </Col>
+                                                <Col>
+                                                    <div className="mb-3 mt-1">
+                                                        <label htmlFor="ldp" className="form-label fw-bold">LDP:</label>
+                                                        <div className="form-check form-switch">
+                                                            <Field
+                                                                type="checkbox"
+                                                                className="form-check-input"
+                                                                id="ldp"
+                                                                name="ldp"
+                                                                checked={requestBody.ldp}
+                                                                onChange={(e) => {
+                                                                    setRequestBody({
+                                                                        ...requestBody,
+                                                                        ldp: e.target.checked
+                                                                    });
+                                                                }}
+
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                </Col>
+                                            </Row>
                                         </Col>
                                         <Col>
-                                            <div className="">
-                                                <label htmlFor="ipV6Adress" className="form-label">IPV6 Address:</label>
+
+                                            <div className="" >
+                                                <label htmlFor="description" className="form-label">Description:</label>
                                                 <Field
-                                                    type="text"
-                                                    className="form-control"
-                                                    id="ipV6Adress"
-                                                    name="ipV6Adress"
-                                                    placeholder="IPV6 Adress"
-                                                    value={requestBody.ipV6Adress}
+                                                    as="textarea"
+                                                    className="form-control custom-textarea"
+                                                    id="description"
+                                                    name="description"
+                                                    placeholder="Description"
+                                                    value={requestBody.description}
                                                     onChange={(e) => {
                                                         setRequestBody({
                                                             ...requestBody,
-                                                            ipV6Adress: e.target.value
+                                                            description: e.target.value
                                                         });
                                                     }}
                                                 />
-                                            </div>
+
+                                            </div >
+
                                         </Col>
                                     </Row>
                                     <Row>
-                                        <Col>
-                                            <div className="mb-3 mt-1" >
-                                                <label htmlFor="ospf" className="form-label fw-bold">OSPF:</label>
-                                                <div className="form-check form-switch">
-                                                    <Field
-                                                        type="checkbox"
-                                                        className="form-check-input"
-                                                        id="ospf"
-                                                        name="ospf"
-                                                        checked={requestBody.ospf}
-                                                        onChange={(e) => {
-                                                            setRequestBody({
-                                                                ...requestBody,
-                                                                ospf: e.target.checked
-                                                            });
-                                                        }}
-
-                                                    />
-                                                </div>
+                                        <div className="row">
+                                            <div className="col-4">
+                                                <h6>Primary IP Addresses</h6>
+                                                {requestBody.ipAddress.primary.map((address, index) => (
+                                                    <div key={index} className="row">
+                                                        <div className="col-12">
+                                                            <input
+                                                                type="text"
+                                                                className="form-control flex-grow-1"
+                                                                placeholder="Enter IP Primary Address"
+                                                                value={address}
+                                                                onChange={(event) => handlePrimaryIPChange(event, index)}
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                ))}
                                             </div>
-                                        </Col>
-                                        <Col>
-                                            <div className="mb-3 mt-1">
-                                                <label htmlFor="isis" className="form-label fw-bold">ISIS:</label>
-                                                <div className="form-check form-switch">
-                                                    <Field
-                                                        type="checkbox"
-                                                        className="form-check-input"
-                                                        id="isis"
-                                                        name="isis"
-                                                        checked={requestBody.isis}
-                                                        onChange={(e) => {
-                                                            setRequestBody({
-                                                                ...requestBody,
-                                                                isis: e.target.checked
-                                                            });
-                                                        }}
-
-                                                    />
-                                                </div>
+                                            <div className="col-4">
+                                                <h6>Primary IPv6 Addresses</h6>
+                                                {requestBody.ipV6Address.primary.map((address, index) => (
+                                                    <div key={index} className="row">
+                                                        <div className="col-12">
+                                                            <input
+                                                                type="text"
+                                                                className="form-control flex-grow-1"
+                                                                placeholder="Enter IPv6 Primary Address"
+                                                                value={address}
+                                                                onChange={(event) => handlePrimaryIPV6Change(event, index)}
+                                                            />
+                                                        </div>
+                                                    </div>
+                                                ))}
                                             </div>
-                                        </Col>
-                                        <Col>
-                                            <div className="mb-3 mt-1">
-                                                <label htmlFor="ldp" className="form-label fw-bold">LDP:</label>
-                                                <div className="form-check form-switch">
-                                                    <Field
-                                                        type="checkbox"
-                                                        className="form-check-input"
-                                                        id="ldp"
-                                                        name="ldp"
-                                                        checked={requestBody.ldp}
-                                                        onChange={(e) => {
-                                                            setRequestBody({
-                                                                ...requestBody,
-                                                                ldp: e.target.checked
-                                                            });
-                                                        }}
-
-                                                    />
-                                                </div>
+                                        </div>
+                                        <div className="row">
+                                            <div className="col-4 mt-3">
+                                                <h6>Secondary IP Addresses <span style={{ marginLeft: "29%" }} className="btn btn-light btn-sm " onClick={(event) => handleAddSecondaryIP(event)}>
+                                                    <i className="ri-add-fill" style={{ fontSize: '24px' }}></i></span> </h6>
+                                                {requestBody.ipAddress.secondary.map((address, index) => (
+                                                    <div key={index} className="row">
+                                                        <div className="col-9 mt-2">
+                                                            <input
+                                                                type="text"
+                                                                className="form-control"
+                                                                placeholder="Enter IP Secondary Address"
+                                                                value={address}
+                                                                onChange={(event) => handleSecondaryIPChange(event, index)}
+                                                            />
+                                                        </div>
+                                                        <div className="col-3 mt-3">
+                                                            <button className="btn btn-danger btn-sm ml-2" onClick={(event) => handleRemoveSecondaryIP(event, index)}>
+                                                                <i className="ri-delete-bin-2-line" ></i>
+                                                            </button>
+                                                        </div>
+                                                    </div>
+                                                ))}
                                             </div>
-                                        </Col>
-                                        {/* <div className="col-6 mt-4">
-                                            <div className="form-check">
-                                                <input
-                                                    type="checkbox"
-                                                    className="form-check-input"
-                                                    id="ospf"
-                                                    name="ospf"
-                                                    checked={requestBody.ospf}
-                                                    onChange={(e) => {
-                                                        setRequestBody({
-                                                            ...requestBody,
-                                                            ospf: e.target.checked
-                                                        });
-                                                    }}
-                                                />
-                                                <label className="form-check-label fw-bold" htmlFor="OSPF">
-                                                    OSPF
-                                                </label>
-
+                                            <div className="col-4 mt-3">
+                                                <h6>Secondary IPv6 Addresses <button style={{ marginLeft: "24%" }} className="btn btn-light btn-sm ml-2" onClick={(event) => handleAddSecondaryIPV6(event)}>
+                                                    <i className="ri-add-fill" style={{ fontSize: '24px' }}></i></button> </h6>
+                                                {requestBody.ipV6Address.secondary.map((address, index) => (
+                                                    <div key={index} className="row">
+                                                        <div className="col-9 mt-2">
+                                                            <input
+                                                                type="text"
+                                                                className="form-control"
+                                                                placeholder="Enter IPv6 Secondary Address"
+                                                                value={address}
+                                                                onChange={(event) => handleSecondaryIPV6Change(event, index)}
+                                                            />
+                                                        </div>
+                                                        <div className="col-3 mt-2"><button className="btn btn-danger btn-sm ml-2" onClick={(event) => handleRemoveSecondaryIPV6(event, index)}>
+                                                            <i className="ri-delete-bin-2-line" ></i>
+                                                        </button></div>
+                                                    </div>
+                                                ))}
                                             </div>
-                                            <div >
-                                                <div className="form-check">
-                                                    <input
-                                                        type="checkbox"
-                                                        className="form-check-input"
-                                                        id="isis"
-                                                        name="isis"
-                                                        checked={requestBody.ospf}
-                                                        onChange={(e) => {
-                                                            setRequestBody({
-                                                                ...requestBody,
-                                                                isis: e.target.checked
-                                                            });
-                                                        }}
-                                                    />
-                                                    <label className="form-check-label fw-bold" htmlFor="ISIS">
-                                                        ISIS
-                                                    </label>
-                                                </div>
-                                            </div>
-                                            <div >
-                                                <div className="form-check">
-                                                    <input
-                                                        type="checkbox"
-                                                        className="form-check-input"
-                                                        id="ldp"
-                                                        name="ldp"
-                                                        checked={requestBody.ospf}
-                                                        onChange={(e) => {
-                                                            setRequestBody({
-                                                                ...requestBody,
-                                                                ldp: e.target.checked
-                                                            });
-                                                        }}
-                                                    />
-                                                    <label className="form-check-label fw-bold" htmlFor="LDP">
-                                                        LDP
-                                                    </label>
-                                                </div>
-                                            </div>
-                                        </div> */}
-                                        <div className="col-6" >
-                                            <label htmlFor="description" className="form-label">Description:</label>
-                                            <Field
-                                                as="textarea"
-                                                className="form-control custom-textarea"
-                                                id="description"
-                                                name="description"
-                                                placeholder="Description"
-                                                value={requestBody.description}
-                                                onChange={(e) => {
-                                                    setRequestBody({
-                                                        ...requestBody,
-                                                        description: e.target.value
-                                                    });
-                                                }}
-                                            />
-
-                                        </div >
+                                        </div>
 
                                     </Row>
                                 </Form>
                             )}
                         </Formik>
-
-
                     </Modal.Body>
                 </Modal.Body>
                 <Modal.Footer>
