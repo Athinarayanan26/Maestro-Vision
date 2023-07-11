@@ -252,8 +252,8 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
     @Override
     public ResponseEntity<BaseResponseDTO> configurePortChannel(PortChannelDTO portChannelDTO) {
         Map<String, String> map = new HashMap<>();
-        Optional.ofNullable(portChannelDTO.getEthernet()).ifPresent(ethernetValue -> map.put("member_ports", ethernetValue));
         Optional.ofNullable(portChannelDTO.getAdmin_status()).ifPresent(admin_status -> map.put("admin_status", admin_status));
+        Optional.ofNullable(portChannelDTO.getEthernet()).ifPresent(ethernetValue -> map.put("member_ports", ethernetValue));
 
         String url = "http://" + portChannelDTO.getDeviceId() + ":8090/channelgroup/" + portChannelDTO.getPortId();
         HttpHeaders headers = new HttpHeaders();
