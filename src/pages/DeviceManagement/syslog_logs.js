@@ -5,8 +5,8 @@ import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Row, Container, Card, Col } from "react-bootstrap";
 import { getAlarmsData, getsyslogData } from "../../store/TopologyLogs/action";
-import DatePicker from "react-datepicker";
-import "../../../node_modules/react-datepicker/dist/react-datepicker.css";
+// import DatePicker from "react-datepicker";
+// import "../../../node_modules/react-datepicker/dist/react-datepicker.css";
 //react-datepicker/dist/react-datepicker.css
 const SyslogyLogs_logs = (props) => {
     const dispatch = useDispatch();
@@ -88,7 +88,7 @@ const SyslogyLogs_logs = (props) => {
                                         <Col className="col-sm">
                                             <div className="d-flex justify-content-sm-end">
                                                 <div className="search-box ms-2">
-                                                    <DatePicker
+                                                    {/* <DatePicker
                                                         selected={startDate}
                                                         onChange={(date) => setStartDate(date)}
                                                         selectsStart
@@ -108,7 +108,7 @@ const SyslogyLogs_logs = (props) => {
                                                         placeholderText="End Date"
                                                         dateFormat="MMM d, yyyy"
                                                         className="form-control mt-2"
-                                                    />
+                                                    /> */}
                                                 </div>
                                             </div>
                                         </Col>
