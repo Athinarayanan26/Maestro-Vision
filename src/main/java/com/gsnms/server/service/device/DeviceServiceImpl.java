@@ -317,10 +317,13 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Async
     private void setPortChannelInfo(String ethernets, DeviceIfRequestDTO deviceIfRequestDTO) {
-        Map<String, String> map = new HashMap<>();
+        Map<String, String> map = new TreeMap<>();
         Optional.ofNullable(ethernets).ifPresent(ethernetValue -> map.put("member_ports", ethernets));
-        Optional.ofNullable(deviceIfRequestDTO.getAdmin_status()).ifPresent(admin_status -> map.put("admin_status", admin_status));
-
+        if (Optional.ofNullable(deviceIfRequestDTO.getAdminStatus()).isPresent()) {
+            map.put("admin_status", "down");
+        } else {
+            map.put("admin_status", "up");
+        }
        restTemplate.postForObject("http://" + deviceIfRequestDTO.getDeviceId() + ":8090/channelgroup/" + deviceIfRequestDTO.getLagValue(), map,
                 String.class);
     }
