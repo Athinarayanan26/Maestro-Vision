@@ -2,7 +2,7 @@ package com.gsnms.server.repository;
 
 import com.arangodb.springframework.repository.ArangoRepository;
 import com.gsnms.server.entity.RefreshTokenEntity;
-import com.gsnms.server.entity.UserEntity;
+import com.gsnms.server.entity.UsersEntity;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
@@ -12,5 +12,5 @@ public interface RefreshTokenRepository extends ArangoRepository<RefreshTokenEnt
 
     Optional<RefreshTokenEntity> findByToken(String token);
 
-    int deleteByUser(UserEntity user);
+    int deleteByUser(UsersEntity user);
 }

@@ -1,7 +1,7 @@
 package com.gsnms.server.dto;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.gsnms.server.entity.UserEntity;
+import com.gsnms.server.entity.UsersEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -26,7 +26,7 @@ public class UserResponseDTO {
 
     private String roles;
 
-    public UserResponseDTO(UserEntity userEntity) {
+    public UserResponseDTO(UsersEntity userEntity) {
         this.userId = userEntity.getId();
         this.email = userEntity.getEmail();
         this.username = userEntity.getUsername();
