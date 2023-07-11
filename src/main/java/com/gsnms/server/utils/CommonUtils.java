@@ -3,7 +3,6 @@ package com.gsnms.server.utils;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.server.dto.DeviceDTO;
-import com.gsnms.server.dto.DevicePingStatusDTO;
 import com.gsnms.server.dto.NetConfRequestDTO;
 import com.gsnms.server.dto.SystemVersionDTO;
 import com.gsnms.server.entity.DevicesEntity;
@@ -61,14 +60,6 @@ public class CommonUtils {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(CommonUtils.class);
 
-    public static Boolean isValidOS(String os) {
-        List<String> validOSVersions = new ArrayList<>();
-        validOSVersions.add("sonic");
-        validOSVersions.add("ocnos");
-        validOSVersions.add("goldstone");
-        return validOSVersions.contains(os);
-    }
-
     public static List<String> getIpAddressList(String singleIp, String startIp, String endIp) throws IOException {
         if (singleIp != null && !singleIp.equals("")) {
             return Collections.singletonList(singleIp);
@@ -109,45 +100,6 @@ public class CommonUtils {
             }
         }
         return results;
-    }
-
-    public static Map<String, DevicePingStatusDTO> getPingStatus(List<String> addresses) throws IOException {
-        List<CompletableFuture<Map<String, DevicePingStatusDTO>>> futures = new ArrayList<>();
-        addresses.forEach(address -> futures.add(CompletableFuture.supplyAsync(() -> {
-            try {
-                Map<String, DevicePingStatusDTO> ipAddressMap = new HashMap<String, DevicePingStatusDTO>();
-                ipAddressMap.put(address, getIpPing(address));
-                return ipAddressMap;
-            } catch (IOException e) {
-                return new HashMap<>();
-            }
-        })));
-
-        CompletableFuture<Void> allFutures = CompletableFuture.allOf(
-                futures.toArray(new CompletableFuture[0]));
-        allFutures.join();
-        Map<String, DevicePingStatusDTO> results = new HashMap<>();
-        for (CompletableFuture<Map<String, DevicePingStatusDTO>> future : futures) {
-            try {
-                results.putAll(future.get());
-            } catch (InterruptedException | ExecutionException e) {
-                e.printStackTrace();
-            }
-        }
-        return results;
-    }
-
-    public static DevicePingStatusDTO getIpPing(String address) throws IOException {
-        InetAddress inetAddress = InetAddress.getByName(address);
-        long BeforeTime = System.currentTimeMillis();
-        Boolean innet = inetAddress.isReachable(5000);
-        long AfterTime = System.currentTimeMillis();
-        Long TimeDifference = AfterTime - BeforeTime;
-        String value = innet ? "Reachable" : "Not Reachable";
-        DevicePingStatusDTO networkLatencyDTO = new DevicePingStatusDTO();
-        networkLatencyDTO.setStatus(value);
-        networkLatencyDTO.setPingDelay(innet ? String.valueOf(TimeDifference) : null);
-        return networkLatencyDTO;
     }
 
     private static String getOSVersion(String address) throws IOException {
@@ -247,7 +199,7 @@ public class CommonUtils {
         List<String> newDeviceIps = inputDeviceIps.stream().filter(ip -> !existingDeviceIps.contains(ip)).collect(Collectors.toList());
         List<DevicesEntity> newDevices = new ArrayList<>();
         Map<String, String> osVersionsMap = getOSVersions(newDeviceIps);
-        if (newDeviceIps.size() > 0) {
+        if (deviceDTO.getStartIp() != null) {
             ipDraftRepository.save(IpDraftEntity.mapFromDeviceDTO(deviceDTO));
         }
         newDeviceIps.forEach(newDeviceIp -> {
