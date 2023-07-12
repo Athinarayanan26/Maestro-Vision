@@ -10,4 +10,8 @@ public class RulesReqDTO {
     private String mapId;
 
     private String ruleId;
+
+    private Integer pageNo;
+
+    private Integer pageSize;
 }
