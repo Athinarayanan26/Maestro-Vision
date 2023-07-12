@@ -4,9 +4,9 @@ import com.gsnms.server.dto.BaseResponseDTO;
 import com.gsnms.server.dto.UserRequestDTO;
 import com.gsnms.server.dto.UserResponseDTO;
 import com.gsnms.server.entity.RoleEnum;
-import com.gsnms.server.entity.UserEntity;
+import com.gsnms.server.entity.UsersEntity;
 import com.gsnms.server.repository.RoleRepository;
-import com.gsnms.server.repository.UserRepository;
+import com.gsnms.server.repository.UsersRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,7 +20,7 @@ import java.util.*;
 public class UserServiceImpl implements UserService {
 
     @Autowired
-    private UserRepository userRepository;
+    private UsersRepository userRepository;
 
     @Autowired
     private RoleRepository roleRepository;
@@ -33,7 +33,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public ResponseEntity<List<UserResponseDTO>> getUsers() {
         List<UserResponseDTO> userResponseDTOList = new ArrayList<>();
-        Iterable<UserEntity> userEntityIterable = userRepository.findAll();
+        Iterable<UsersEntity> userEntityIterable = userRepository.findAll();
 
         if (((Collection<?>) userEntityIterable).size() > 0) {
             userEntityIterable.forEach(userEntity -> {
@@ -45,7 +45,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public ResponseEntity<Object> getUserById(String userId) {
-        Optional<UserEntity> userEntityOptional = findUserById(userId);
+        Optional<UsersEntity> userEntityOptional = findUserById(userId);
         if (userEntityOptional.isPresent()) {
             return ResponseEntity.ok(new UserResponseDTO(userEntityOptional.get()));
         }
@@ -54,8 +54,8 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public ResponseEntity<Object> updateUser(UserRequestDTO userRequestDTO) {
-        UserEntity userEntity;
-        Optional<UserEntity> userEntityOptional = findUserById(userRequestDTO.getUserId());
+        UsersEntity userEntity;
+        Optional<UsersEntity> userEntityOptional = findUserById(userRequestDTO.getUserId());
 
         if (userEntityOptional.isEmpty()) {
             return ResponseEntity.ok(new BaseResponseDTO("Given user is not found", 400));
@@ -93,7 +93,7 @@ public class UserServiceImpl implements UserService {
         return ResponseEntity.ok(new BaseResponseDTO("Given user is deleted", 200));
     }
 
-    public Optional<UserEntity> findUserById(String userId) {
+    public Optional<UsersEntity> findUserById(String userId) {
         return userRepository.findById(userId);
     }
 

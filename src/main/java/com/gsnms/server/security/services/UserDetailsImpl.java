@@ -1,7 +1,7 @@
 package com.gsnms.server.security.services;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.gsnms.server.entity.UserEntity;
+import com.gsnms.server.entity.UsersEntity;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -34,7 +34,7 @@ public class UserDetailsImpl implements UserDetails {
 		this.authorities = authorities;
 	}
 
-	public static UserDetailsImpl build(UserEntity user) {
+	public static UserDetailsImpl build(UsersEntity user) {
 		List<GrantedAuthority> authorities = user.getRoles().stream()
 				.map(role -> new SimpleGrantedAuthority(role.name()))
 				.collect(Collectors.toList());

@@ -14,12 +14,12 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class UserEntity {
+public class UsersEntity {
 
     @Id
     private String id;
 
-    @ArangoId // db document field: _id
+    @ArangoId
     private String arangoId;
 
     private String email;
@@ -36,7 +36,7 @@ public class UserEntity {
 
     private List<RoleEnum> roles;
 
-    public UserEntity(String username, String email, String password, String phoneNumber) {
+    public UsersEntity(String username, String email, String password, String phoneNumber) {
         this.username = username;
         this.email = email;
         this.password = password;

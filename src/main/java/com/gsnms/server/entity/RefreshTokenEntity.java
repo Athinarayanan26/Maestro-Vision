@@ -21,7 +21,7 @@ public class RefreshTokenEntity {
     @ArangoId // db document field: _id
     private String arangoId;
 
-    private UserEntity user;
+    private UsersEntity user;
 
     private String token;
 
