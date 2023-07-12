@@ -71,7 +71,6 @@ public class DeviceController {
         return deviceService.fetchAlarms();
     }
 
-
     @GetMapping("/dashboard")
     public ResponseEntity<DashboardResponseDTO> getDashboardInfo() {
         return deviceService.getDashboardInfo();
@@ -145,6 +144,16 @@ public class DeviceController {
     @PostMapping("/reboot")
     public ResponseEntity<Object> rebootDevice(@RequestBody RebootDTO rebootDTO) {
         return deviceService.rebootDevice(rebootDTO);
+    }
+
+    @PostMapping("/ocnos/ospf")
+    public ResponseEntity<Object> configureOspf(@RequestBody OspfRequestDTO ospfDTO) {
+        return deviceService.configureOspf(ospfDTO);
+    }
+
+    @PostMapping("/ocnos/isis-instance")
+    public ResponseEntity<Object> configureIsisInstance(@RequestBody OspfRequestDTO ospfDTO) {
+        return deviceService.configureIsisInstance(ospfDTO);
     }
 
 }
