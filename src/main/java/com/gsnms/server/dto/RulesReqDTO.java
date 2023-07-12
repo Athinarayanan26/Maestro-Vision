@@ -3,8 +3,7 @@ package com.gsnms.server.dto;
 import lombok.Data;
 
 @Data
-public class
-RulesReqDTO {
+public class RulesReqDTO {
 
     private String deviceId;
 
