@@ -11,17 +11,25 @@ import com.gsnms.server.repository.MapRepository;
 import com.gsnms.server.repository.PacketBrokerRepository;
 import com.gsnms.server.repository.PortChannelRepository;
 import com.gsnms.server.repository.RuleRepository;
+import com.gsnms.server.service.device.DeviceServiceImpl;
 import com.gsnms.server.utils.CommonUtils;
 import com.gsnms.server.utils.ObjectToDtoConverter;
 import org.checkerframework.checker.units.qual.A;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class PacketBrokerServiceImpl implements PacketBrokerService {
@@ -40,6 +48,9 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
 
     @Autowired
     private PortChannelRepository portChannelRepository;
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(PacketBrokerServiceImpl.class);
+
 
     @Override
     public ResponseEntity<BaseResponseDTO> setCoordinates(OperationRequestDTO operationRequestDTO) {
@@ -221,9 +232,12 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         List<RuleResponseListDTO> ruleResponseDTOList = new ArrayList<>();
         Optional<MapEntity> mapEntityOptional = mapRepository.findByDeviceIdAndMapId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId());
         if (mapEntityOptional.isPresent()) {
-            return ResponseEntity.ok(mapEntityOptional.get().getRuleList());
+            int startIndex = (rulesReqDTO.getPageNo() - 1) * rulesReqDTO.getPageSize();
+            int endIndex = Math.min(startIndex + rulesReqDTO.getPageSize(), mapEntityOptional.get().getRuleList().size());
+            return ResponseEntity.ok(mapEntityOptional.get().getRuleList().subList(startIndex, endIndex));
         }
-        List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceIdAndMapId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId());
+        Pageable paging = PageRequest.of(rulesReqDTO.getPageNo() - 1, rulesReqDTO.getPageSize());
+        Page<RuleEntity> ruleEntityList = ruleRepository.findByDeviceIdAndMapId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId(), paging);
         ruleEntityList.forEach(ruleEntity -> {
             ruleResponseDTOList.add(new RuleResponseListDTO(ruleEntity));
         });
