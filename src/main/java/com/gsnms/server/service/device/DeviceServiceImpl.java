@@ -87,6 +87,9 @@ public class DeviceServiceImpl implements DeviceService {
     @Autowired
     private OcnosLdpPeersRepository ocnosLdpPeersRepository;
 
+    @Autowired
+    private OcnosLdpInterfaceRepository ocnosLdpInterfaceRepository;
+
     @Override
     public ResponseEntity<BaseResponseDTO> saveDevices(DeviceDTO deviceDTO) throws IOException {
         if (deviceDTO.getIpAddress() != null) {
@@ -874,7 +877,6 @@ public class DeviceServiceImpl implements DeviceService {
         return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
     }
 
-
     @Override
     public ResponseEntity<Object> updateDevicePolling(DevicePollingRequestDTO devicePollingRequestDTO) {
         PollingIntervalEntity pollingIntervalEntity = new PollingIntervalEntity();
@@ -1379,7 +1381,6 @@ public class DeviceServiceImpl implements DeviceService {
             return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
         }
         return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
-
     }
 
     private void updateOcnosLdpPeersEntity(LdpPeersDTO ldpPeersDTO) {
@@ -1412,6 +1413,89 @@ public class DeviceServiceImpl implements DeviceService {
             peerRequest = "<peers xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n " + peerRequest + "</peers>\n";
         }
         return AppUtils.OCNOS_EDIT_RPC_PREFIX + "<ldp xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n" + peerRequest + "</ldp>" + AppUtils.EDIT_RPC_SUFFIX;
+    }
 
+    @Override
+    public ResponseEntity<Object> configureLdpInterface(LdpInterfaceDTO ldpInterfaceDTO) {
+        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(ldpInterfaceDTO.getDeviceId());
+        if (devicesEntityOptional.isPresent()) {
+            DevicesEntity devicesEntity = devicesEntityOptional.get();
+            NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosLdpInterfaceNetconfRequest(ldpInterfaceDTO));
+            String result = getConfiguration(netConfRequestDTO).toString();
+            int statusCode;
+            if (result.contains("error") || result.contains("Error")) {
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId(), result, "400");
+                statusCode = 400;
+            } else {
+                NetConfRequestDTO netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
+                getConfiguration(netConfCommitRequest);
+
+                // Update ocnos interface entity
+                updateOcnosLdpInterfaceEntity(ldpInterfaceDTO);
+
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_DESC, AppUtils.INTERFACE_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId(), result, "200");
+                statusCode = 200;
+            }
+            return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+    }
+
+    private void updateOcnosLdpInterfaceEntity(LdpInterfaceDTO ldpInterfaceDTO) {
+        Optional<OcnosLdpInterfaceEntity> ocnosLdpInterfaceEntityOptional = ocnosLdpInterfaceRepository.findByDeviceId(ldpInterfaceDTO.getDeviceId());
+        OcnosLdpInterfaceEntity ocnosLdpInterfaceEntity = OcnosLdpInterfaceEntity.getOcnosLdpInterfaceEntityObj(ocnosLdpInterfaceEntityOptional, ldpInterfaceDTO);
+        ocnosLdpInterfaceRepository.save(ocnosLdpInterfaceEntity);
+    }
+
+    private String createOcnosLdpInterfaceNetconfRequest(LdpInterfaceDTO ldpInterfaceDTO) {
+        String nameRequest = "<name>" + ldpInterfaceDTO.getName() + "</name>\n";
+        String configRequest = "<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n" + nameRequest, helloTimersRequest = "", sessionTimersRequest = "", labelManagementRequest = "";
+        if (ldpInterfaceDTO.getEnableLdpIpv4() != null) {
+            configRequest += "<enable-ldp-ipv4>" + ldpInterfaceDTO.getEnableLdpIpv4() + "</enable-ldp-ipv4>\n";
+        }
+        if (ldpInterfaceDTO.getEnableLdpIpv6() != null) {
+            configRequest += "<enable-ldp-ipv6>" + ldpInterfaceDTO.getEnableLdpIpv6() + "</enable-ldp-ipv6>\n";
+        }
+        if (ldpInterfaceDTO.getMulticastHelloDisable() != null) {
+            configRequest += "<multicast-hello-disable>" + ldpInterfaceDTO.getMulticastHelloDisable() + "</multicast-hello-disable>\n";
+        }
+        if (ldpInterfaceDTO.getMaximumPduLength() != null) {
+            configRequest += "<maximum-pdu-length>" + ldpInterfaceDTO.getMaximumPduLength() + "</maximum-pdu-length>\n";
+        }
+        if (ldpInterfaceDTO.getLdpIgpSyncDelayInterval() != null) {
+            configRequest += "<ldp-igp-sync-delay-interval>" + ldpInterfaceDTO.getLdpIgpSyncDelayInterval() + "</ldp-igp-sync-delay-interval>\n";
+        }
+        configRequest += "</config>\n";
+
+        if (ldpInterfaceDTO.getHelloInterval() != null) {
+            helloTimersRequest += "<hello-interval>" + ldpInterfaceDTO.getHelloInterval() + "</hello-interval>\n";
+        }
+        if (ldpInterfaceDTO.getHelloHoldtime() != null) {
+            helloTimersRequest += "<hello-holdtime>" + ldpInterfaceDTO.getHelloHoldtime() + "</hello-holdtime>\n";
+        }
+
+        if (!helloTimersRequest.isEmpty()) {
+            helloTimersRequest = "<hello-timers xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n" + helloTimersRequest + "</hello-timers>\n";
+        }
+        if (ldpInterfaceDTO.getKeepaliveTimeout() != null) {
+            sessionTimersRequest += "<keepalive-timeout>" + ldpInterfaceDTO.getKeepaliveTimeout() + "</keepalive-timeout>\n";
+        }
+        if (ldpInterfaceDTO.getKeepaliveInterval() != null) {
+            sessionTimersRequest += "<keepalive-interval>" + ldpInterfaceDTO.getKeepaliveInterval() + "</keepalive-interval>\n";
+        }
+
+        if (!sessionTimersRequest.isEmpty()) {
+            sessionTimersRequest = "<session-timers xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n" + sessionTimersRequest + "</session-timers>\n";
+        }
+        if (ldpInterfaceDTO.getInterfaceAdvertisementMode() != null) {
+            labelManagementRequest += "<interface-advertisement-mode>" + ldpInterfaceDTO.getInterfaceAdvertisementMode() + "</interface-advertisement-mode>\n";
+        }
+        if (ldpInterfaceDTO.getInterfaceRetentionMode() != null) {
+            labelManagementRequest += "<interface-retention-mode>" + ldpInterfaceDTO.getInterfaceRetentionMode() + "</interface-retention-mode>\n";
+        }
+        if (!labelManagementRequest.isEmpty()) {
+            labelManagementRequest = "<label-management xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ospf\">\n <config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ospf\">\n" + labelManagementRequest + "</config>\n </label-management>\n";
+        }
+        return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.LDP_INTERFACE_PROCESS_PREFIX + nameRequest + configRequest + helloTimersRequest + sessionTimersRequest + labelManagementRequest + AppUtils.OCNOS_LDP_INTERFACE_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
     }
 }

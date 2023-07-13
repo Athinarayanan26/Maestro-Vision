@@ -8,10 +8,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 
-import java.util.List;
 import java.util.Optional;
 
-@Document(collection = "ocnos_ldp_global")
+@Document(collection = "ocnos_ldp_instance")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

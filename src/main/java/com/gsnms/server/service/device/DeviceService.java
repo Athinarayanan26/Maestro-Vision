@@ -71,4 +71,6 @@ public interface DeviceService {
     ResponseEntity<Object> configureLdpInstance(LdpInstanceDTO ldpInstanceDTO);
 
     ResponseEntity<Object> configureLdpPeers(LdpPeersDTO ldpPeersDTO);
+
+    ResponseEntity<Object> configureLdpInterface(LdpInterfaceDTO ldpInterfaceDTO);
 }

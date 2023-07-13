@@ -176,4 +176,9 @@ public class DeviceController {
         return deviceService.configureLdpPeers(ldpPeersDTO);
     }
 
+    @PostMapping("/ocnos/ldp/interface")
+    public ResponseEntity<Object> configureLdpInterface(@RequestBody LdpInterfaceDTO ldpInterfaceDTO) {
+        return deviceService.configureLdpInterface(ldpInterfaceDTO);
+    }
+
 }
