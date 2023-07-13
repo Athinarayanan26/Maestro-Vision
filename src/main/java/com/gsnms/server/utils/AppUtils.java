@@ -60,4 +60,17 @@ public class AppUtils {
 
     public static final String OSPF_INSTANCE_CONFIG_FAIL_DESC = " ospf instance configuration failed.";
 
+    public static final String OSPF_INTERFACE_PROCESS_PREFIX = "<interfaces xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ospf\">\n" +
+            "\t\t\t<interface keys=\"name\">\n";
+
+    public static final String OSPF_INTERFACE_PROCESS_SUFFIX = "</interface>\n" +
+            "\t</interfaces>\n";
+
+    public static final String OSPF_INTERFACE_CONFIG_DESC = " ospf interface configured successfully.";
+
+    public static final String OSPF_INTERFACE_CONFIG_FAIL_DESC = " ospf interface configuration failed.";
+
+    public static final String ISIS_INSTANCE_CONFIG_FAIL_DESC = " ospf interface configuration failed.";
+
+    public static final String ISIS_INSTANCE_CONFIG_DESC = " isis instance configured successfully.";
 }

@@ -151,13 +151,23 @@ public class DeviceController {
         return deviceService.registerDevice(registerDeviceDTO);
     }
 
-    @PostMapping("/ocnos/ospf")
-    public ResponseEntity<Object> configureOspf(@RequestBody OspfRequestDTO ospfDTO) {
-        return deviceService.configureOspf(ospfDTO);
+    @PostMapping("/ocnos/ospf/instance")
+    public ResponseEntity<Object> configureOspfInstance(@RequestBody OspfInstanceRequestDTO ospfDTO) {
+        return deviceService.configureOspfInstance(ospfDTO);
+    }
+
+    @PostMapping("/ocnos/ospf/interface")
+    public ResponseEntity<Object> configureOspfInterface(@RequestBody OspfInterfaceRequestDTO ospfDTO) {
+        return deviceService.configureOspfInterface(ospfDTO);
+    }
+
+    @PostMapping("/ocnos/ospf/list")
+    public ResponseEntity<Object> getOSPFConfiguration(@RequestBody OspfInterfaceRequestDTO ospfDTO) {
+        return deviceService.getOSPFConfiguration(ospfDTO);
     }
 
     @PostMapping("/ocnos/isis-instance")
-    public ResponseEntity<Object> configureIsisInstance(@RequestBody OspfRequestDTO ospfDTO) {
+    public ResponseEntity<Object> configureIsisInstance(@RequestBody OspfInstanceRequestDTO ospfDTO) {
         return deviceService.configureIsisInstance(ospfDTO);
     }
 
