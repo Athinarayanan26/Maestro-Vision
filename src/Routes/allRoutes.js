@@ -25,6 +25,8 @@ import TopologyLogs from "../pages/DashboardTopology/TopologyLogs";
 import NotificationDropdown from "../pages/DeviceManagement/syslogs_alarms"
 import SyslogyLogs_alarms from "../pages/DeviceManagement/syslogs_alarms";
 import SyslogyLogs_logs from "../pages/DeviceManagement/syslog_logs";
+import SyslogyLogs_alarms_notification from "../pages/DeviceManagement/Syslog_alarms_notification"
+
 const authProtectedRoutes = [
   { path: "/dashboard", component: <Home /> },
   { path: "/index", component: <Home /> },
@@ -37,6 +39,7 @@ const authProtectedRoutes = [
   { path: "/device/:id/:osVersion", component: <DeviceManagement /> },
   { path: "/logs", component: <SyslogyLogs_logs /> },
   { path: "/alarms", component: <SyslogyLogs_alarms /> },
+  { path: "/alarm_notification", component: <SyslogyLogs_alarms_notification /> },
   { path: "/profile", component: <UserProfile /> },
 
   {

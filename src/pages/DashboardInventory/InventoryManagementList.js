@@ -49,6 +49,7 @@ import {
   setDeviceProcessInterval,
   setDevicePolling,
   getDevicePolling,
+  registerDeviceaction
 } from "../../store/DevicesList/action";
 import { InputGroup, Form } from "react-bootstrap";
 
@@ -200,6 +201,11 @@ const InventoryManagementList = (props) => {
 
   const deleteDevices = async (deviceId) => {
     await dispatch(deleteDevicesData(deviceId));
+    dispatch(getDevicesData());
+  };
+
+  const RegisterDevices = async (deviceId) => {
+    await dispatch(registerDeviceaction(deviceId));
     dispatch(getDevicesData());
   };
 
@@ -634,16 +640,6 @@ const InventoryManagementList = (props) => {
   const totalKnownOsDevices = knownOsDevices.length;
   const unknownOsDevices = deviceList.filter(device => device.osVersion === 'unknown' || device.osVersion === null || device.osVersion === '');
   const totalUnknownOsDevices = unknownOsDevices.length;
-  console.clear()
-  console.log(unknownOsDevices, " devices with unknown osversion")
-  console.log(totalUnknownOsDevices, "devices count with unknown os version")
-  console.log(knownOsDevices, "list of devices with known os version")
-  console.log(totalKnownOsDevices, "total of devices with known os version")
-  // console.log(upsDowns, "devices which are reachable and unreachable in known devices  ")
-  console.log(knownupsDowns, "devices which are reachable and unreachable in known devices  ")
-  console.log(unknownupsDowns, "devices which are reachable and unreachable in known devices  ")
-
-
   return (
     <React.Fragment>
       <Row className="mb-3 pb-1">
@@ -1306,7 +1302,7 @@ const InventoryManagementList = (props) => {
                                               data-bs-target="#showModal"
                                               id="registerdeviceinfo343"
                                               style={{ fontSize: "14px" }}
-
+                                              onClick={() => RegisterDevices(item.deviceId)}
                                             >
                                               Register
                                             </button>

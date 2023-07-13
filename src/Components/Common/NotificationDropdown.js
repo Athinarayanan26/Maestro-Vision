@@ -20,16 +20,13 @@ const NotificationDropdown = () => {
   const [isCartDropdown, setIsCartDropdown] = useState(false);
 
   useEffect(() => {
-    dispatch(getAlarmsData());
     dispatch(getsyslogData());
   }, []);
 
   const AlarmsLogData = useSelector((state) => {
     const alarmsData = state.TopologyLogsData.getSysLogData;
-    const firstFiveLogs = alarmsData?.slice(0, 5);
-    return firstFiveLogs;
+    return alarmsData;
   });
-
 
 
   const toggleCartDropdown = () => {
@@ -105,7 +102,7 @@ const NotificationDropdown = () => {
                       <div className="flex-1">
                         <h6 className="mt-0 mb-1 fs-12">
                           <Link className="text-reset">
-                            {item.alarmType}
+
                             {item.sourceip && <>  {item.sourceip}</>}
                           </Link>
                         </h6>
@@ -145,7 +142,7 @@ const NotificationDropdown = () => {
             id="checkout-elem"
           >
             <Link
-              to="/alarms"
+              to="/alarm_notification"
               className="btn btn-success text-center w-100"
             >
               View All Alarms

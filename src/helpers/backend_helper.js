@@ -628,3 +628,15 @@ export const rebootDevice = (data) => {
 export const getSysLogData = (data) => {
   return api.get(url.GET_SYSLOG_DATA, data);
 };
+
+// Register Device
+// export const RegisterDeviceHelper = (data) => api.put(url.REGISTER_DEVICE_URL, data);
+
+
+export const RegisterDeviceHelper = (deviceIds) => {
+  return api.put(url.REGISTER_DEVICE_URL, {
+    data: {
+      deviceId: [deviceIds.payload],
+    },
+  });
+};

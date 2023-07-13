@@ -20,7 +20,8 @@ import {
   GET_DEVICE_POLLING,
   GET_DEVICE_CREDENTIALS,
   VERIFY_LICENSE,
-  REBOOT_DEVICE
+  REBOOT_DEVICE,
+  REGISTER_DEVICE_ACTION_TYPE
 } from "./actionTypes";
 import {
   getDevicesDataSuccess,
@@ -59,7 +60,9 @@ import {
   verifyLicenseKeySuccess,
   verifyLicenseKeyFail,
   rebootDeviceSuccess,
-  rebootDeviceFail
+  rebootDeviceFail,
+  registerDeviceSuccessaction,
+  registerDeviceFailaction
 } from "./action";
 
 import {
@@ -80,9 +83,8 @@ import {
   getDevicePolling,
   getDeviceCredentials,
   verifyLicenseKey,
-  rebootDevice
-
-
+  rebootDevice,
+  RegisterDeviceHelper,
 } from "../../helpers/backend_helper";
 
 // TOPOLOGY VIEWER CONFIGURATION
@@ -337,6 +339,32 @@ export function* watchDeviceReboot() {
   yield takeEvery(REBOOT_DEVICE, rebootDeviceData);
 }
 
+// function* RegisterDeviceSaga({ payload: data }) {
+//   try {
+//     const response = yield call(RegisterDeviceHelper, data);
+//     yield put(registerDeviceSuccessaction(response));
+//   } catch (error) {
+//     yield put(registerDeviceFailaction(error));
+//   }
+// }
+
+// export function* watchDeviceRegisterDevice() {
+//   yield takeEvery(REGISTER_DEVICE_ACTION_TYPE, RegisterDeviceSaga);
+// }
+
+
+function* RegisterDeviceSaga(deviceIds) {
+  try {
+    const response = yield call(RegisterDeviceHelper(deviceIds));
+    yield put(registerDeviceSuccessaction(response));
+  } catch (error) {
+    yield put(registerDeviceFailaction(error));
+  }
+}
+
+export function* watchDeviceRegisterDevice() {
+  yield takeEvery(REGISTER_DEVICE_ACTION_TYPE, RegisterDeviceSaga);
+}
 
 function* getDevicesSaga() {
   yield all([fork(watchDevicesData)]);
@@ -357,6 +385,7 @@ function* getDevicesSaga() {
   yield all([fork(watchGetDeviceCredentials)]);
   yield all([fork(watchverifyLicenseKey)]);
   yield all([fork(watchDeviceReboot)]);
+  yield all([fork(watchDeviceRegisterDevice)]);
 }
 
 export default getDevicesSaga;

@@ -52,7 +52,10 @@ import {
   VERIFY_LICENSE_FAIL,
   REBOOT_DEVICE,
   REBOOT_DEVICE_FAIL,
-  REBOOT_DEVICE_SUCCESS
+  REBOOT_DEVICE_SUCCESS,
+  REGISTER_DEVICE_ACTION_TYPE,
+  REGISTER_DEVICE_FAIL_ACTION_TYPE,
+  REGISTER_DEVICE_SUCCESS_ACTION_TYPE
 } from "./actionTypes";
 
 // GET
@@ -345,7 +348,7 @@ export const getOidList = (deviceid) => {
 
 // Delete Oid LIST
 export const deleteOidListDataSuccess = (data) => ({
-  type:DELETE_OID_LIST_SUCCESS ,
+  type: DELETE_OID_LIST_SUCCESS,
   payload: data,
 });
 
@@ -398,3 +401,22 @@ export const rebootDevice = (data) => {
     payload: data,
   };
 };
+
+//Register Device
+export const registerDeviceSuccessaction = (osVersions) => ({
+  type: REGISTER_DEVICE_SUCCESS_ACTION_TYPE,
+  payload: osVersions,
+});
+
+export const registerDeviceFailaction = (error) => ({
+  type: REGISTER_DEVICE_FAIL_ACTION_TYPE,
+  payload: error,
+});
+
+export const registerDeviceaction = (osVersions) => {
+  return {
+    type: REGISTER_DEVICE_ACTION_TYPE,
+    payload: osVersions,
+  };
+};
+

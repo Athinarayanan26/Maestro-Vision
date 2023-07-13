@@ -48,7 +48,10 @@ import {
   VERIFY_LICENSE_SUCCESS,
   REBOOT_DEVICE,
   REBOOT_DEVICE_FAIL,
-  REBOOT_DEVICE_SUCCESS
+  REBOOT_DEVICE_SUCCESS,
+  REGISTER_DEVICE_ACTION_TYPE,
+  REGISTER_DEVICE_FAIL_ACTION_TYPE,
+  REGISTER_DEVICE_SUCCESS_ACTION_TYPE
 } from "./actionTypes";
 
 const INIT_STATE = {
@@ -70,6 +73,7 @@ const INIT_STATE = {
   deviceCredentials: {},
   LicenseKeyStatus: {},
   rebootDevice: {},
+  registerDevice: [],
 };
 
 const DevicesListData = (state = INIT_STATE, action) => {
@@ -319,6 +323,19 @@ const DevicesListData = (state = INIT_STATE, action) => {
       return {
         ...state,
         rebootDevice: action.payload,
+      };
+
+    // Register Device
+    case REGISTER_DEVICE_SUCCESS_ACTION_TYPE:
+      return {
+        ...state,
+        registerDevice: action.payload,
+      };
+
+    case REGISTER_DEVICE_FAIL_ACTION_TYPE:
+      return {
+        ...state,
+        registerDevice: action.payload,
       };
 
     default:

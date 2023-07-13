@@ -286,6 +286,8 @@ export const GET_INTERFACES_DATA = "http://localhost:8081/device/id";
 export const UPDATE_INTERFACES_DATA = `${ENVIRONMENT_URL}/device/interfaces/update`;
 export const GET_INTERFACE_DATA = `${ENVIRONMENT_URL}/device/interfaces`;
 
+//Register Device
+export const REGISTER_DEVICE_URL = "http://localhost:8081/device";
 // X-Connect Interfaces List
 export const GET_X_CONNECT_INTERFACES_DATA =
   "http://localhost:8081/operation/coordinates/deviceId";
@@ -311,7 +313,7 @@ export const CHANGE_PASSWORD = "/user";
 export const GET_ALARMS_DATA = `${ENVIRONMENT_URL}/device/alarms`;
 
 //Syslog Data
-export const GET_SYSLOG_DATA = `http://localhost:8080/alarms`;
+export const GET_SYSLOG_DATA = `http://localhost:8081/alarms`;
 
 //Dashboard
 export const GET_DASHBOARD_DATA = `${ENVIRONMENT_URL}/device/dashboard`;
