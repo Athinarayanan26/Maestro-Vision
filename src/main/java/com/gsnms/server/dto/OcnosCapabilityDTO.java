@@ -9,11 +9,26 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class OcnosCapabilityDTO {
 
-    private OcnosCapabilityConfigDTO config;
+    private String disableCspf;
 
-    public static OcnosCapabilityDTO getOcnosCapabilityDTO(OspfRequestDTO ospfDTO) {
-        OcnosCapabilityDTO ocnosCapabilityDTO = new OcnosCapabilityDTO();
-        ocnosCapabilityDTO.setConfig(OcnosCapabilityConfigDTO.getOcnosCapabilityConfigDTO(ospfDTO));
-        return ocnosCapabilityDTO;
+    private String enableVrfLite;
+
+    private String disableOpaqueLsa;
+
+    private String disableTrafficEngineering;
+
+    private String disableGracefulRestart;
+
+    private String linkLocalSignaling;
+
+    public static OcnosCapabilityDTO getOcnosCapabilityConfigDTO(OspfInstanceRequestDTO ospfDTO) {
+        OcnosCapabilityDTO ocnosCapabilityConfigDTO = new OcnosCapabilityDTO();
+        ocnosCapabilityConfigDTO.setDisableCspf(ospfDTO.getDisableCspf() != null ? ospfDTO.getDisableCspf() : null);
+        ocnosCapabilityConfigDTO.setEnableVrfLite(ospfDTO.getEnableVrfLite() != null ? ospfDTO.getEnableVrfLite() : null);
+        ocnosCapabilityConfigDTO.setDisableOpaqueLsa(ospfDTO.getDisableOpaqueLsa() != null ? ospfDTO.getDisableOpaqueLsa() : null);
+        ocnosCapabilityConfigDTO.setDisableTrafficEngineering(ospfDTO.getDisableTrafficEngineering() != null ? ospfDTO.getDisableTrafficEngineering() : null);
+        ocnosCapabilityConfigDTO.setDisableGracefulRestart(ospfDTO.getDisableGracefulRestart() != null ? ospfDTO.getDisableGracefulRestart() : null);
+        ocnosCapabilityConfigDTO.setLinkLocalSignaling(ospfDTO.getLinkLocalSignaling() != null ? ospfDTO.getLinkLocalSignaling() : null);
+        return ocnosCapabilityConfigDTO;
     }
 }

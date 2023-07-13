@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class OspfRequestDTO {
+public class OspfInstanceRequestDTO {
 
     private String deviceId;
 

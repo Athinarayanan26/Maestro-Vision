@@ -3,7 +3,7 @@ package com.gsnms.server.entity;
 import com.arangodb.springframework.annotation.ArangoId;
 import com.arangodb.springframework.annotation.Document;
 import com.gsnms.server.dto.OcnosCapabilityDTO;
-import com.gsnms.server.dto.OspfRequestDTO;
+import com.gsnms.server.dto.OspfInstanceRequestDTO;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -55,7 +55,7 @@ public class OcnosInstanceEntity {
 
     private OcnosCapabilityDTO capability;
 
-    public static OcnosInstanceEntity getOcnosInstanceEntityObj(Optional<OcnosInstanceEntity> ocnosInstanceEntityOptional, OspfRequestDTO ospfDTO) {
+    public static OcnosInstanceEntity getOcnosInstanceEntityObj(Optional<OcnosInstanceEntity> ocnosInstanceEntityOptional, OspfInstanceRequestDTO ospfDTO) {
         OcnosInstanceEntity ocnosInstanceEntity = new OcnosInstanceEntity();
         if (ocnosInstanceEntityOptional.isPresent()) {
             ocnosInstanceEntity = ocnosInstanceEntityOptional.get();
@@ -75,7 +75,7 @@ public class OcnosInstanceEntity {
         ocnosInstanceEntity.setMaxDatabaseDescriptors(ospfDTO.getMaxDatabaseDescriptors() != null ? ospfDTO.getMaxDatabaseDescriptors() : null);
         ocnosInstanceEntity.setP2pRfcIncompatible(ospfDTO.getP2pRfcIncompatible() != null ? ospfDTO.getP2pRfcIncompatible() : null);
         ocnosInstanceEntity.setContextName(ospfDTO.getContextName() != null ? ospfDTO.getContextName() : null);
-        ocnosInstanceEntity.setCapability(OcnosCapabilityDTO.getOcnosCapabilityDTO(ospfDTO));
+        ocnosInstanceEntity.setCapability(OcnosCapabilityDTO.getOcnosCapabilityConfigDTO(ospfDTO));
         return ocnosInstanceEntity;
     }
 }
