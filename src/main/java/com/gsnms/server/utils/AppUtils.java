@@ -47,4 +47,17 @@ public class AppUtils {
     public static final String XCONNECT_DELETED_FAIL_ALARM_TYPE = "XCONNECT_DELETED_FAIL";
 
     public static final String PROCESS_CMDTEXT = "<rpc>\n <get>\n <filter type=\"subtree\">\n <system xmlns=\"http://goldstone.net/yang/\">\n </system>\n </filter>\n </get>\n </rpc>";
+
+    public static final String OSPF_PROCESS_PREFIX = "<ospfv2 xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ospf\">\n" +
+            "\t<processes xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ospf\">\n" +
+            "\t\t<process keys=\"ospf-id\">\n";
+
+    public static final String OSPF_PROCESS_SUFFIX = "</process>\n" +
+            "\t</processes>\n" +
+            "</ospfv2>";
+
+    public static final String OSPF_INSTANCE_CONFIG_DESC = " ospf instance configured successfully.";
+
+    public static final String OSPF_INSTANCE_CONFIG_FAIL_DESC = " ospf instance configuration failed.";
+
 }

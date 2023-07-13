@@ -61,4 +61,9 @@ public interface DeviceService {
     ResponseEntity<Object> rebootDevice(RebootDTO rebootDTO);
 
     ResponseEntity<Object> registerDevice(RegisterDeviceDTO registerDeviceDTO);
+
+    ResponseEntity<Object> configureOspf(OspfRequestDTO ospfDTO);
+
+    ResponseEntity<Object> configureIsisInstance(OspfRequestDTO ospfDTO);
+
 }
