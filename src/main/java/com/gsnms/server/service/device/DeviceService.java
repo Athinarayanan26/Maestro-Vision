@@ -65,4 +65,6 @@ public interface DeviceService {
     ResponseEntity<Object> configureIsisInstance(OspfInstanceRequestDTO ospfDTO);
 
     ResponseEntity<Object> configureOspfInterface(OspfInterfaceRequestDTO ospfDTO);
+
+    ResponseEntity<Object> getOSPFConfiguration(OspfInterfaceRequestDTO ospfDTO);
 }

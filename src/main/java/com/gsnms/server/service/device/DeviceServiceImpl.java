@@ -1001,7 +1001,7 @@ public class DeviceServiceImpl implements DeviceService {
             String result = getConfiguration(netConfRequestDTO).toString();
             int statusCode;
             if (result.contains("error") || result.contains("Error")) {
-                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.OSPF_INTERFACE_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId() + " " + ospfDTO.getOspfId(), result, "400");
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.OSPF_INTERFACE_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId() + " " + ospfDTO.getName(), result, "400");
                 statusCode = 400;
             } else {
                 NetConfRequestDTO netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
@@ -1010,12 +1010,28 @@ public class DeviceServiceImpl implements DeviceService {
                 // Update ocnos interface entity
                 updateOcnosInterfaceEntity(ospfDTO);
 
-                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.OSPF_INTERFACE_CONFIG_DESC, AppUtils.INTERFACE_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId() + " " + ospfDTO.getOspfId(), result, "200");
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.OSPF_INTERFACE_CONFIG_DESC, AppUtils.INTERFACE_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId() + " " + ospfDTO.getName(), result, "200");
                 statusCode = 200;
             }
             return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
         }
         return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+    }
+
+    @Override
+    public ResponseEntity<Object> getOSPFConfiguration(OspfInterfaceRequestDTO ospfDTO) {
+        List<OspfInstanceRequestDTO> ospfInstanceRequestDTOList = new ArrayList<>();
+        List<OspfInterfaceRequestDTO> ospfInterfaceRequestDTOList = new ArrayList<>();
+        List<OcnosInstanceEntity> ocnosInstanceEntityList = ocnosInstanceRepository.findByDeviceId(ospfDTO.getDeviceId());
+        List<OcnosInterfaceEntity> ocnosInterfaceEntityList = ocnosInterfaceRepository.findByDeviceId(ospfDTO.getDeviceId())
+        ocnosInstanceEntityList.forEach(ocnosInstanceEntity -> {
+                ospfInstanceRequestDTOList.add(new OspfInstanceRequestDTO(ocnosInstanceEntity));
+        });
+
+        ocnosInterfaceEntityList.forEach(ocnosInterfaceEntity -> {
+            ospfInterfaceRequestDTOList.add(new OspfInterfaceRequestDTO(ocnosInterfaceEntity));
+        });
+        return ResponseEntity.ok(new OcnosOSPFResponseDTO(ospfInstanceRequestDTOList, ospfInterfaceRequestDTOList));
     }
 
     private void updateOcnosInterfaceEntity(OspfInterfaceRequestDTO ospfDTO) {

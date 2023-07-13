@@ -1,5 +1,6 @@
 package com.gsnms.server.dto;
 
+import com.gsnms.server.entity.OcnosInstanceEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -53,4 +54,27 @@ public class OspfInstanceRequestDTO {
 
     private String instance;
 
+    public OspfInstanceRequestDTO(OcnosInstanceEntity ocnosInstanceEntity) {
+        this.deviceId = ocnosInstanceEntity.getDeviceId();
+        this.ospfId = ocnosInstanceEntity.getOspfId();
+        this.vrfName = ocnosInstanceEntity.getVrfName();
+        this.routerId = ocnosInstanceEntity.getRouterId();
+        this.floodReduction = ocnosInstanceEntity.getFloodReduction();
+        this.rfc1583Compatibility = ocnosInstanceEntity.getRfc1583Compatibility();
+        this.databaseSummary = ocnosInstanceEntity.getDatabaseSummary();
+        this.bfdEnableAllInterfaces = ocnosInstanceEntity.getBfdEnableAllInterfaces();
+        this.logAdjacencyChanges = ocnosInstanceEntity.getLogAdjacencyChanges();
+        this.shutdown = ocnosInstanceEntity.getShutdown();
+        this.areaBorderType = ocnosInstanceEntity.getAreaBorderType();
+        this.referenceBandwidth = ocnosInstanceEntity.getReferenceBandwidth();
+        this.maxDatabaseDescriptors = ocnosInstanceEntity.getMaxDatabaseDescriptors();
+        this.p2pRfcIncompatible = ocnosInstanceEntity.getP2pRfcIncompatible();
+        this.contextName = ocnosInstanceEntity.getContextName();
+        this.disableCspf = ocnosInstanceEntity.getCapability().getDisableCspf();
+        this.enableVrfLite = ocnosInstanceEntity.getCapability().getEnableVrfLite();
+        this.disableOpaqueLsa = ocnosInstanceEntity.getCapability().getDisableOpaqueLsa();
+        this.disableTrafficEngineering = ocnosInstanceEntity.getCapability().getDisableTrafficEngineering();
+        this.disableGracefulRestart = ocnosInstanceEntity.getCapability().getDisableGracefulRestart();
+        this.linkLocalSignaling = ocnosInstanceEntity.getCapability().getLinkLocalSignaling();
+    }
 }

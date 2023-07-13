@@ -1,5 +1,6 @@
 package com.gsnms.server.dto;
 
+import com.gsnms.server.entity.OcnosInterfaceEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -59,4 +60,31 @@ public class OspfInterfaceRequestDTO {
 
     private String messageDigestKey;
 
+    public OspfInterfaceRequestDTO(OcnosInterfaceEntity ocnosInterfaceEntity) {
+        this.deviceId = ocnosInterfaceEntity.getDeviceId();
+        this.name = ocnosInterfaceEntity.getName();
+        this.cost = ocnosInterfaceEntity.getConfig().getCost();
+        this.priority = ocnosInterfaceEntity.getConfig().getPriority();
+        this.mtuIgnore = ocnosInterfaceEntity.getConfig().getMtuIgnore();
+        this.networkType = ocnosInterfaceEntity.getConfig().getNetworkType();
+        this.disableAllOspf = ocnosInterfaceEntity.getConfig().getDisableAllOspf();
+        this.trafficEngineeringMetric = ocnosInterfaceEntity.getConfig().getTrafficEngineeringMetric();
+        this.mtu = ocnosInterfaceEntity.getConfig().getMtu();
+        this.enableFloodReduction = ocnosInterfaceEntity.getConfig().getEnableFloodReduction();
+        this.enableDemandCircuit = ocnosInterfaceEntity.getConfig().getEnableDemandCircuit();
+        this.enableBfd = ocnosInterfaceEntity.getConfig().getEnableBfd();
+        this.disableFastReroute = ocnosInterfaceEntity.getConfig().getDisableFastReroute();
+        this.ldpIgpSyncEnable = ocnosInterfaceEntity.getTimersDTO().getLdpIgpSyncEnable();
+        this.holddownTimer = ocnosInterfaceEntity.getTimersDTO().getHolddownTimer();
+        this.deadInterval = ocnosInterfaceEntity.getTimersDTO().getDeadInterval();
+        this.helloInterval = ocnosInterfaceEntity.getTimersDTO().getHelloInterval();
+        this.transmitDelay = ocnosInterfaceEntity.getTimersDTO().getTransmitDelay();
+        this.retransmissionInterval = ocnosInterfaceEntity.getTimersDTO().getRetransmissionInterval();
+        this.resyncTimeout = ocnosInterfaceEntity.getTimersDTO().getResyncTimeout();
+        this.authenticationType = ocnosInterfaceEntity.getAuthentication().getAuthenticationType();
+        this.key = ocnosInterfaceEntity.getAuthentication().getKey();
+        this.messageDigestId = ocnosInterfaceEntity.getAuthentication().getMessageDigest().getMessageDigestId();
+        this.messageDigestEncryptionType = ocnosInterfaceEntity.getAuthentication().getMessageDigest().getMessageDigestEncryptionType();
+        this.messageDigestKey = ocnosInterfaceEntity.getAuthentication().getMessageDigest().getMessageDigestKey();
+    }
 }
