@@ -1023,7 +1023,7 @@ public class DeviceServiceImpl implements DeviceService {
         List<OspfInstanceRequestDTO> ospfInstanceRequestDTOList = new ArrayList<>();
         List<OspfInterfaceRequestDTO> ospfInterfaceRequestDTOList = new ArrayList<>();
         List<OcnosInstanceEntity> ocnosInstanceEntityList = ocnosInstanceRepository.findByDeviceId(ospfDTO.getDeviceId());
-        List<OcnosInterfaceEntity> ocnosInterfaceEntityList = ocnosInterfaceRepository.findByDeviceId(ospfDTO.getDeviceId())
+        List<OcnosInterfaceEntity> ocnosInterfaceEntityList = ocnosInterfaceRepository.findByDeviceId(ospfDTO.getDeviceId());
         ocnosInstanceEntityList.forEach(ocnosInstanceEntity -> {
                 ospfInstanceRequestDTOList.add(new OspfInstanceRequestDTO(ocnosInstanceEntity));
         });
