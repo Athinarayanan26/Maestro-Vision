@@ -154,9 +154,12 @@ const DeviceManagentSetupFlow = (props) => {
             node.data.mappedPorts.from.length > 0 &&
             node.data.mappedPorts.to.length > 0
           ) {
+            setShowFilterCriteria(node?.data?.isCreated);
             connectingNodeId.current = node?.id;
             console.log(node);
             localStorage.setItem("mapId", node?.id?.split("f")[1]);
+            localStorage.setItem("mapIsCreated", node?.data?.isCreated);
+
             setMapGeneralData({
               mapId: node?.id?.split("f")[1],
               networkPorts: node?.data?.mappedPorts?.from?.toString(),
@@ -166,6 +169,7 @@ const DeviceManagentSetupFlow = (props) => {
                 ? node?.data?.description
                 : "",
               isUpdate: node?.data?.isUpdate,
+              isCreated: node?.data?.isCreated,
             });
             setMapRuleData({ mapId: node.id.split("f")[1] });
             setMapId(node.id.split("f")[1]);
@@ -227,9 +231,12 @@ const DeviceManagentSetupFlow = (props) => {
             node.data.mappedPorts.from.length > 0 &&
             node.data.mappedPorts.to.length > 0
           ) {
+            setShowFilterCriteria(node?.data?.isCreated);
+
             connectingNodeId.current = node?.id;
             console.log(node);
             localStorage.setItem("mapId", node?.id?.split("f")[1]);
+            localStorage.setItem("mapIsCreated", node?.data?.isCreated);
             setMapGeneralData({
               mapId: node?.id?.split("f")[1],
               networkPorts: node?.data?.mappedPorts?.from?.toString(),
@@ -239,6 +246,7 @@ const DeviceManagentSetupFlow = (props) => {
                 ? node?.data?.description
                 : "",
               isUpdate: node?.data?.isUpdate,
+              isCreated: node?.data?.isCreated,
             });
             setMapRuleData({ mapId: node.id.split("f")[1] });
             setMapId(node.id.split("f")[1]);
@@ -303,9 +311,12 @@ const DeviceManagentSetupFlow = (props) => {
             node.data.mappedPorts.from.length > 0 &&
             node.data.mappedPorts.to.length > 0
           ) {
+            setShowFilterCriteria(node?.data?.isCreated);
+
             connectingNodeId.current = node?.id;
             console.log(node);
             localStorage.setItem("mapId", node?.id?.split("f")[1]);
+            localStorage.setItem("mapIsCreated", node?.data?.isCreated);
             setMapGeneralData({
               mapId: node?.id?.split("f")[1],
               networkPorts: node?.data?.mappedPorts?.from?.toString(),
@@ -315,6 +326,7 @@ const DeviceManagentSetupFlow = (props) => {
                 ? node?.data?.description
                 : "",
               isUpdate: node?.data?.isUpdate,
+              isCreated: node?.data?.isCreated,
             });
             setMapRuleData({ mapId: node.id.split("f")[1] });
             setMapId(node.id.split("f")[1]);
@@ -338,6 +350,7 @@ const DeviceManagentSetupFlow = (props) => {
       pushVlan: "",
       description: "",
       isUpdate: false,
+      isCreated: false,
     },
     type: "customFilterNode",
     connectable: true,
@@ -381,6 +394,7 @@ const DeviceManagentSetupFlow = (props) => {
     y: 0,
   });
   const [ports, setPorts] = useState([]);
+  const [loading, setLoading] = useState(false);
   const [groupOperation, setgroupOperation] = useState("");
   const [contextMenuOption, setContextMenuOption] = useState([]);
   const [mappedPorts, setMappedPorts] = useState({ from: [], to: [] });
@@ -388,6 +402,7 @@ const DeviceManagentSetupFlow = (props) => {
   const [filterDevice, setFilterDevice] = useState("sonic");
   const [deviceInfo, setDeviceInfo] = useState({});
   const [mapId, setMapId] = useState(0);
+  const [showFilterCriteria, setShowFilterCriteria] = useState(false);
 
   const [removingNode, setRemovingNode] = useState({});
   const [plottingNode, setPlottingNode] = useState([]);
@@ -405,8 +420,11 @@ const DeviceManagentSetupFlow = (props) => {
       node.data.mappedPorts.from.length > 0 &&
       node.data.mappedPorts.to.length > 0
     ) {
+      setShowFilterCriteria(node?.data?.isCreated);
+
       console.log("push-vlan", node.data.pushVlan, node);
       localStorage.setItem("mapId", node?.id?.split("f")[1]);
+      localStorage.setItem("mapIsCreated", node?.data?.isCreated);
       setMapGeneralData({
         mapId: node?.id?.split("f")[1],
         networkPorts: node?.data?.mappedPorts?.from?.toString(),
@@ -414,6 +432,7 @@ const DeviceManagentSetupFlow = (props) => {
         pushVlan: node?.data?.pushVlan,
         description: node?.data?.description ? node?.data?.description : "",
         isUpdate: node?.data?.isUpdate,
+        isCreated: node?.data?.isCreated,
       });
       setMapRuleData({ mapId: node.id.split("f")[1] });
       setMapId(node.id.split("f")[1]);
@@ -1058,6 +1077,7 @@ const DeviceManagentSetupFlow = (props) => {
       setNodes([]);
       setEdges([]);
     } else {
+      // return new Promise((resolve, reject) => {
       setNodes([]);
       setEdges([]);
       // printing cli maps values
@@ -1137,6 +1157,7 @@ const DeviceManagentSetupFlow = (props) => {
               pushVlan: cliMaps.pushVlan,
               description: cliMaps.description,
               isUpdate: false,
+              isCreated: true,
             },
             type: "customFilterNode",
             connectable: true,
@@ -1228,27 +1249,37 @@ const DeviceManagentSetupFlow = (props) => {
             ]);
         }
       );
-      console.log("NODES****************", [
-        ...new Map(
-          interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes.map(
-            (v) => [v.id, v]
-          )
-        ).values(),
-      ]);
-      console.log("EDGES****************", [
-        ...new Map(
-          interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.links.map(
-            (v) => [v.id, v]
-          )
-        ).values(),
-      ]);
+      // console.log("NODES****************", [
+      //   ...new Map(
+      //     interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes.map(
+      //       (v) => [v.id, v]
+      //     )
+      //   ).values(),
+      // ]);
+      // console.log("EDGES****************", [
+      //   ...new Map(
+      //     interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.links.map(
+      //       (v) => [v.id, v]
+      //     )
+      //   ).values(),
+      // ]);
       // simulating edges object and push into links array
 
       setPlottingNode(
         interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes
       );
+      console.log(interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes);
+      console.log(
+        interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes != null
+      );
+      console.log(
+        interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes != undefined
+      );
+      // console.log(interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes);
       setNodes(
-        interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes ||
+        (interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes &&
+          interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes?.length >
+            0) ||
           interfaceCoOrdinateDataSet?.mapEntityList
           ? [
               ...new Map(
@@ -1270,6 +1301,8 @@ const DeviceManagentSetupFlow = (props) => {
             ]
           : []
       );
+      // });
+      setLoading(!loading);
     }
   }, [interfaceCoOrdinateDataSet]);
 
@@ -1312,6 +1345,7 @@ const DeviceManagentSetupFlow = (props) => {
           node.data.mappedPorts.to = [];
           node.data.pushVlan = "";
           node.data.description = "";
+          node.data.isCreated = false;
           return node;
         }
       });
@@ -1326,7 +1360,32 @@ const DeviceManagentSetupFlow = (props) => {
         }, 2000);
       }
     }
+
+    if (
+      Object.prototype.hasOwnProperty.call(mapCreationRes, key) &&
+      mapCreationRes.statusCode === 200
+    ) {
+      const updatedNodes = (nodes || []).forEach((node) => {
+        if (node.id === connectingNodeId.current) {
+          node.data.isCreated = true;
+          return node;
+        }
+      });
+
+      if (nodes && nodes?.length > 0) {
+        updateCoOrdinates(updatedNodes, edges);
+        setTimeout(() => {
+          dispatch(getInterfacesData(deviceIpAddress));
+        }, 2000);
+      }
+    }
   }, [mapCreationRes]);
+
+  const isValidConnection = (connection) => {
+    return (
+      !connection.target.startsWith("E") || !connection.source.startsWith("E")
+    );
+  };
 
   return (
     <Fragment>
@@ -1364,7 +1423,7 @@ const DeviceManagentSetupFlow = (props) => {
                 plottingNode={plottingNode}
               />
               <div className={styles.wrapper} ref={reactFlowWrapper}>
-                {/* {nodes?.length > 0 ? ( */}
+                {/* {loading ? ( */}
                 <ReactFlow
                   nodes={nodes}
                   edges={edges}
@@ -1376,6 +1435,7 @@ const DeviceManagentSetupFlow = (props) => {
                   onSelectionContextMenu={onSelectionContextMenu}
                   onNodeContextMenu={onNodeContextMenu}
                   onNodeClick={onNodeClick}
+                  isValidConnection={isValidConnection}
                   nodeTypes={nodeTypes}
                   zoomOnScroll={false}
                   onPaneClick={onPaneClick}
@@ -1475,6 +1535,8 @@ const DeviceManagentSetupFlow = (props) => {
             configuringRule={configuringRule}
             deleteRule={deleteRule}
             editRule={editRule}
+            showFilterCriteria={showFilterCriteria}
+            setShowFilterCriteria={setShowFilterCriteria}
           />
         </div>
       </Row>
