@@ -10,11 +10,11 @@ import org.springframework.data.annotation.Id;
 
 import java.util.Optional;
 
-@Document(collection = "ocnos_interface")
+@Document(collection = "ocnos_ospf_interface")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class OcnosInterfaceEntity {
+public class OcnosOspfInterfaceEntity {
 
     @Id
     private String id;
@@ -32,8 +32,8 @@ public class OcnosInterfaceEntity {
 
     private OcnosInterfaceAuthenticationDTO authentication;
 
-    public static OcnosInterfaceEntity getOcnosInstanceEntityObj(Optional<OcnosInterfaceEntity> ocnosInterfaceEntityOptional, OspfInterfaceRequestDTO ospfDTO) {
-        OcnosInterfaceEntity ocnosInterfaceEntity = new OcnosInterfaceEntity();
+    public static OcnosOspfInterfaceEntity getOcnosInstanceEntityObj(Optional<OcnosOspfInterfaceEntity> ocnosInterfaceEntityOptional, OspfInterfaceRequestDTO ospfDTO) {
+        OcnosOspfInterfaceEntity ocnosInterfaceEntity = new OcnosOspfInterfaceEntity();
         if (ocnosInterfaceEntityOptional.isPresent()) {
             ocnosInterfaceEntity = ocnosInterfaceEntityOptional.get();
         }

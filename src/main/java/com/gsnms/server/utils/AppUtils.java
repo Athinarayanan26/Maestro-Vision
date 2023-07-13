@@ -73,4 +73,19 @@ public class AppUtils {
     public static final String ISIS_INSTANCE_CONFIG_FAIL_DESC = " ospf interface configuration failed.";
 
     public static final String ISIS_INSTANCE_CONFIG_DESC = " isis instance configured successfully.";
+
+    public static final String LDP_GLOBAL_PREFIX = "<ldp xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n" +
+            "\t<global xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n";
+
+    public static final String LDP_PROCESS_SUFFIX = "</global>\n" +
+            "</ldp>";
+
+    public static final String LDP_INSTANCE_CONFIG_FAIL_DESC = " ldp instance configuration failed.";
+
+    public static final String LDP_INSTANCE_CONFIG_DESC = " ldp instance configured successfully.";
+
+    public static final String LDP_PEER_CONFIG_FAIL_DESC = " ldp peer configuration failed.";
+
+    public static final String LDP_PEER_CONFIG_DESC = " ldp peer configured successfully.";
+
 }

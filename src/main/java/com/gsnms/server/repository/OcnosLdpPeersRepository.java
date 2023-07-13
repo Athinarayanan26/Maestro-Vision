@@ -1,0 +1,13 @@
+package com.gsnms.server.repository;
+
+import com.arangodb.springframework.repository.ArangoRepository;
+import com.gsnms.server.entity.OcnosLdpPeersEntity;
+import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
+
+@Repository
+public interface OcnosLdpPeersRepository extends ArangoRepository<OcnosLdpPeersEntity, String> {
+
+    Optional<OcnosLdpPeersEntity> findByDeviceId(String deviceId);
+}

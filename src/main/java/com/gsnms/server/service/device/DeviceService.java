@@ -67,4 +67,8 @@ public interface DeviceService {
     ResponseEntity<Object> configureOspfInterface(OspfInterfaceRequestDTO ospfDTO);
 
     ResponseEntity<Object> getOSPFConfiguration(OspfInterfaceRequestDTO ospfDTO);
+
+    ResponseEntity<Object> configureLdpInstance(LdpInstanceDTO ldpInstanceDTO);
+
+    ResponseEntity<Object> configureLdpPeers(LdpPeersDTO ldpPeersDTO);
 }

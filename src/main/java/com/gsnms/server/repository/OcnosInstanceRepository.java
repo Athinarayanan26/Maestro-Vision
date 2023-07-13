@@ -1,16 +1,16 @@
 package com.gsnms.server.repository;
 
 import com.arangodb.springframework.repository.ArangoRepository;
-import com.gsnms.server.entity.OcnosInstanceEntity;
+import com.gsnms.server.entity.OcnosOspfInstanceEntity;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface OcnosInstanceRepository extends ArangoRepository<OcnosInstanceEntity, String> {
+public interface OcnosInstanceRepository extends ArangoRepository<OcnosOspfInstanceEntity, String> {
 
-    Optional<OcnosInstanceEntity> findByDeviceIdAndOspfId(String deviceId, String ospfId);
+    Optional<OcnosOspfInstanceEntity> findByDeviceIdAndOspfId(String deviceId, String ospfId);
 
-    List<OcnosInstanceEntity> findByDeviceId(String deviceId);
+    List<OcnosOspfInstanceEntity> findByDeviceId(String deviceId);
 }

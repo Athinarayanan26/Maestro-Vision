@@ -166,4 +166,14 @@ public class DeviceController {
         return deviceService.configureIsisInstance(ospfDTO);
     }
 
+    @PostMapping("/ocnos/ldp/instance")
+    public ResponseEntity<Object> configureLdpInstance(@RequestBody LdpInstanceDTO ldpInstanceDTO) {
+        return deviceService.configureLdpInstance(ldpInstanceDTO);
+    }
+
+    @PostMapping("/ocnos/ldp/peers")
+    public ResponseEntity<Object> configureLdpPeers(@RequestBody LdpPeersDTO ldpPeersDTO) {
+        return deviceService.configureLdpPeers(ldpPeersDTO);
+    }
+
 }

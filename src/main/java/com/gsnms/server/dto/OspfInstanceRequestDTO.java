@@ -1,6 +1,6 @@
 package com.gsnms.server.dto;
 
-import com.gsnms.server.entity.OcnosInstanceEntity;
+import com.gsnms.server.entity.OcnosOspfInstanceEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -54,7 +54,7 @@ public class OspfInstanceRequestDTO {
 
     private String instance;
 
-    public OspfInstanceRequestDTO(OcnosInstanceEntity ocnosInstanceEntity) {
+    public OspfInstanceRequestDTO(OcnosOspfInstanceEntity ocnosInstanceEntity) {
         this.deviceId = ocnosInstanceEntity.getDeviceId();
         this.ospfId = ocnosInstanceEntity.getOspfId();
         this.vrfName = ocnosInstanceEntity.getVrfName();
