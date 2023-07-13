@@ -96,7 +96,7 @@ const DeviceComponents = (props) => {
             </span>
             <span
               className="text-primary"
-              onClick={() => history("/inventory")}
+              onClick={() => history("/devices")}
               id="backButton"
             >
               {" "}

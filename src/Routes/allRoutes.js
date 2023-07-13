@@ -30,7 +30,7 @@ import SyslogyLogs_alarms_notification from "../pages/DeviceManagement/Syslog_al
 const authProtectedRoutes = [
   { path: "/dashboard", component: <Home /> },
   { path: "/index", component: <Home /> },
-  { path: "/inventory", component: <Invenory /> },
+  { path: "/devices", component: <Invenory /> },
   { path: "/routing/packetproker", component: <PacketBroker /> },
   { path: "/routing/interface", component: <Interface /> },
   { path: "/user", component: <User /> },

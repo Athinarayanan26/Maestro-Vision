@@ -1408,7 +1408,7 @@ const DeviceManagentSetupFlow = (props) => {
                       <button
                         className="btn btn-warning"
                         onClick={() => {
-                          history("/inventory");
+                          history("/devices");
                           setShowDeviceSelection(true);
                           setInitNodes([]);
                         }}
