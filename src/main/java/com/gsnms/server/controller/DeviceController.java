@@ -147,4 +147,8 @@ public class DeviceController {
         return deviceService.rebootDevice(rebootDTO);
     }
 
+    @PostMapping("/register")
+    public ResponseEntity<Object> registerAPI(@RequestBody RegisterDeviceDTO registerDeviceDTO){
+        return deviceService.registerDevice(registerDeviceDTO);
+    }
 }

@@ -59,4 +59,6 @@ public interface DeviceService {
     ResponseEntity<Object> configureLicense(LicenseDTO licenseDTO);
 
     ResponseEntity<Object> rebootDevice(RebootDTO rebootDTO);
+
+    ResponseEntity<Object> registerDevice(RegisterDeviceDTO registerDeviceDTO);
 }

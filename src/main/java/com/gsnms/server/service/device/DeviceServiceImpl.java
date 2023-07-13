@@ -932,4 +932,15 @@ public class DeviceServiceImpl implements DeviceService {
         }
         return ResponseEntity.ok(new BaseResponseDTO("Reboot Successful", 200));
     }
+
+    @Override
+    public ResponseEntity<Object> registerDevice(RegisterDeviceDTO registerDeviceDTO) {
+        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(registerDeviceDTO.getDeviceId());
+        if(devicesEntityOptional.isPresent()){
+           DevicesEntity devicesEntity = devicesEntityOptional.get();
+           devicesEntity.setOsVersion("registered");
+           deviceRepository.save(devicesEntity);
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Registered Successfully",200));
+    }
 }
