@@ -8,14 +8,15 @@ import Modal from "react-bootstrap/Modal";
 import { Formik, Field } from "formik";
 import { useDispatch, useSelector } from "react-redux";
 import { updateInterfaceConfigData } from "../../../store/Interfaces/action";
-import {getInterfaceData} from "../../../store/Interfaces/action";
-
+import { getInterfaceData } from "../../../store/Interfaces/action";
 
 function SonicInterfaceConfig(props) {
 
   const dispatch = useDispatch();
-  
-  const interfaceConfigDataSet = useSelector((state) => state.Interface_reducer?.interfaceConfigData);
+
+  const interfaceConfigDataSet = useSelector(
+    (state) => state.Interface_reducer?.interfaceConfigData
+  );
   const closeModal = () => props.setShowModal(false);
 
   const [interfaceRequestBody, setInterfaceRequestBody] = useState({
@@ -29,7 +30,7 @@ function SonicInterfaceConfig(props) {
     description: "",
     ipV6Address: "",
     ipv4Address: "",
-    lagId: ""
+    lagId: "",
   });
 
   const [piurequestBody, setPiuRequestBody] = useState({
@@ -61,9 +62,6 @@ function SonicInterfaceConfig(props) {
     ],
   });
 
-
-
-
   useEffect(() => {
     if (props) {
       setInterfaceRequestBody((prevState) => ({
@@ -78,7 +76,6 @@ function SonicInterfaceConfig(props) {
         alias: props?.goldstonemodalProps?.alias || "",
         autoNegotiate: props?.goldstonemodalProps?.autoNegotiate || false,
       }));
-
 
       setPiuRequestBody((prevState) => ({
         ...prevState,
@@ -104,7 +101,7 @@ function SonicInterfaceConfig(props) {
               props.goldstonemodalProps?.hostIf?.[0]?.state?.["fec-type"] || "",
             loopBack:
               props.goldstonemodalProps?.hostIf?.[0]?.state?.[
-              "loopback-type"
+                "loopback-type"
               ] || "",
           },
           {
@@ -115,7 +112,7 @@ function SonicInterfaceConfig(props) {
               props.goldstonemodalProps?.hostIf?.[1]?.state?.["fec-type"] || "",
             loopBack:
               props.goldstonemodalProps?.hostIf?.[1]?.state?.[
-              "loopback-type"
+                "loopback-type"
               ] || "",
           },
         ],
@@ -135,8 +132,6 @@ function SonicInterfaceConfig(props) {
     closeModal();
   };
 
-
-
   return (
     <>
       <Modal
@@ -150,12 +145,15 @@ function SonicInterfaceConfig(props) {
           <Modal.Title>Sonic Device Configuration</Modal.Title>
         </Modal.Header>
         <Modal.Body>
+          <label className="form-label fw-bold badge fs-4 bg-info">
+            <span>{props.goldstonemodalProps.name}</span>
+          </label>{" "}
           <Modal.Body>
             <Formik
               initialValues={interfaceRequestBody}
               onSubmit={handleSubmit}
             >
-              {({ }) => (
+              {({}) => (
                 <Form>
                   <Row className="d-flex justify-content-between">
                     <Col>
@@ -261,7 +259,9 @@ function SonicInterfaceConfig(props) {
                     </Col>
                     <Col>
                       <div className="">
-                        <label htmlFor="ipAdress" className="form-label">IP V4Address:</label>
+                        <label htmlFor="ipAdress" className="form-label">
+                          IP V4Address:
+                        </label>
                         <Field
                           type="text"
                           className="form-control"
@@ -272,7 +272,7 @@ function SonicInterfaceConfig(props) {
                           onChange={(e) => {
                             setInterfaceRequestBody({
                               ...interfaceRequestBody,
-                              ipv4Address: e.target.value
+                              ipv4Address: e.target.value,
                             });
                           }}
                         />
@@ -280,7 +280,9 @@ function SonicInterfaceConfig(props) {
                     </Col>
                     <Col>
                       <div className="">
-                        <label htmlFor="ipV6Address" className="form-label">IPV6 Address:</label>
+                        <label htmlFor="ipV6Address" className="form-label">
+                          IPV6 Address:
+                        </label>
                         <Field
                           type="text"
                           className="form-control"
@@ -291,7 +293,7 @@ function SonicInterfaceConfig(props) {
                           onChange={(e) => {
                             setInterfaceRequestBody({
                               ...interfaceRequestBody,
-                              ipV6Address: e.target.value
+                              ipV6Address: e.target.value,
                             });
                           }}
                         />
@@ -299,7 +301,6 @@ function SonicInterfaceConfig(props) {
                     </Col>
                   </Row>
                   <Row>
-
                     <div className="col ">
                       <label htmlFor="lagId" className="form-label">
                         LAG ID
@@ -320,11 +321,13 @@ function SonicInterfaceConfig(props) {
                             });
                           } else {
                             setInterfaceRequestBody({});
-                            e.target.value = '';
+                            e.target.value = "";
                           }
                         }}
                       />
-                      <p className="text-muted">Please enter a value between 1 and 16.</p>
+                      <p className="text-muted">
+                        Please enter a value between 1 and 16.
+                      </p>
                     </div>
                     <div className="col">
                       <label htmlFor="description" className="form-label">
@@ -337,7 +340,7 @@ function SonicInterfaceConfig(props) {
                         name="description"
                         placeholder="Description"
                         value={interfaceRequestBody.description}
-                        style={{ height: '40px' }} // Set the desired height here
+                        style={{ height: "40px" }} // Set the desired height here
                         onChange={(e) => {
                           setInterfaceRequestBody({
                             ...interfaceRequestBody,

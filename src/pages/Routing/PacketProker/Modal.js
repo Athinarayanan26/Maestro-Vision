@@ -3,6 +3,7 @@ import "../PacketProker/App.css";
 import Button from "react-bootstrap/Button";
 import Modal from "react-bootstrap/Modal";
 import { Tabs, Tab } from "react-bootstrap";
+import { UncontrolledTooltip } from "reactstrap";
 import FilterPopup from "../PacketProker/Filter-Popup";
 import MapRulesconfig from "./MapRulesconfig";
 import { getRuleData } from "../../../store/PacketProker/action";
@@ -24,6 +25,7 @@ export function Modals({
   configuringRule,
   deleteRule,
   editRule,
+  showFilterCriteria,
 }) {
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
@@ -56,7 +58,13 @@ export function Modals({
   return (
     <>
       {showModal ? (
-        <Modal fullscreen="true" size="xl" show={showModal} onHide={closeModal} className="packetproker-modal">
+        <Modal
+          fullscreen="true"
+          size="xl"
+          show={showModal}
+          onHide={closeModal}
+          className="packetproker-modal"
+        >
           <Modal.Header closeButton>
             <Modal.Title>Dynamic Filter</Modal.Title>
           </Modal.Header>
@@ -90,12 +98,18 @@ export function Modals({
                   sectionName={"general"}
                   mapGeneralData={mapGeneralData}
                   setMapGeneralData={setMapGeneralData}
-                  configuringMap={(e, operation) => configuringMap(e, operation)}
+                  configuringMap={(e, operation) =>
+                    configuringMap(e, operation)
+                  }
                   deleteMapDataByMapId={(e) => deleteMapDataByMapId(e)}
                   // currentmapid = {defaultMapId}
                 />
               </Tab>
-              <Tab eventKey="filterCriteria" title="Filter Criteria">
+              <Tab
+                eventKey="filterCriteria"
+                title="Filter Criteria"
+                disabled={!showFilterCriteria}
+              >
                 <FilterPopup
                   sectionName={"filterCriteria"}
                   mapRuleData={mapRuleData}

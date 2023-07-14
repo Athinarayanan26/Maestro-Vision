@@ -15,10 +15,15 @@ import {
   ModalFooter,
   ModalHeader,
   UncontrolledTooltip,
+  Dropdown,
+  DropdownMenu,
+  DropdownItem,
+  DropdownToggle,
+  UncontrolledDropdown,
 } from "reactstrap";
 import { Link, useNavigate } from "react-router-dom";
 import classnames from "classnames";
-
+import { IoIosArrowDropdown } from "react-icons/io";
 import DeviceOverview from "./DeviceOverview";
 import Peripherals from "./Peripherals";
 import DeviceInterface from "./DeviceInterface";
@@ -36,6 +41,8 @@ import OcnosOspf from "../DeviceManagement/OcnosDevice/ospf";
 import OcnosIsis from "./OcnosDevice/isis";
 import OcnosLdf from "./OcnosDevice/OcnosLdf/ocnosLdf";
 
+import SyslogyLogs_logs from "./syslog_logs";
+import SyslogyLogs_alarms from "./syslogs_alarms";
 const DeviceComponents = (props) => {
   const deviceId = useParams().id;
   const deviceName = useParams().osVersion;
@@ -44,7 +51,7 @@ const DeviceComponents = (props) => {
   const [deviceSettingModal, setDeviceSettingModal] = useState(false);
   const [deviceList, setDeviceList] = useState([]);
   const [devices, setDevices] = useState([]);
-
+  const [dropdownOpen, setDropdownOpen] = useState(false);
   useEffect(() => {
     fetchDevices();
   }, []);
@@ -58,7 +65,9 @@ const DeviceComponents = (props) => {
   const handleDeviceSettingModal = () => {
     setDeviceSettingModal(true);
   };
-
+  const toggleDropdown = () => {
+    setDropdownOpen(!dropdownOpen);
+  };
   const fetchDevices = async () => {
     try {
       const response = await fetch("http://localhost:8081/device");
@@ -91,7 +100,7 @@ const DeviceComponents = (props) => {
             </span>
             <span
               className="text-primary"
-              onClick={() => history("/inventory")}
+              onClick={() => history("/devices")}
               id="backButton"
             >
               {" "}
@@ -244,8 +253,8 @@ const DeviceComponents = (props) => {
                     </NavLink>
                   </NavItem> */}
                   {deviceName === "ocnos" && (
-                  <>
-                  {/* <NavItem>
+                    <>
+                      {/* <NavItem>
                       <NavLink
                         style={{ cursor: "pointer" }}
                         className={classnames({
@@ -258,7 +267,7 @@ const DeviceComponents = (props) => {
                         IF
                       </NavLink>
                     </NavItem> */}
-                    <NavItem>
+                      <NavItem>
                         <NavLink
                           style={{ cursor: "pointer" }}
                           className={classnames({
@@ -266,7 +275,7 @@ const DeviceComponents = (props) => {
                           })}
                           onClick={() => {
                             arrowNavToggle("8");
-                          } }
+                          }}
                         >
                           OSPF
                         </NavLink>
@@ -278,7 +287,7 @@ const DeviceComponents = (props) => {
                           })}
                           onClick={() => {
                             arrowNavToggle("9");
-                          } }
+                          }}
                         >
                           ISIS
                         </NavLink>
@@ -290,7 +299,7 @@ const DeviceComponents = (props) => {
                           })}
                           onClick={() => {
                             arrowNavToggle("10");
-                          } }
+                          }}
                         >
                           LDF
                         </NavLink>
@@ -302,12 +311,92 @@ const DeviceComponents = (props) => {
                           })}
                           onClick={() => {
                             arrowNavToggle("11");
-                          } }
+                          }}
                         >
                           L2VPN
                         </NavLink>
-                      </NavItem></>
+                      </NavItem>
+
+                    </>
                   )}
+                  {/* <NavItem>
+                    <Dropdown isOpen={dropdownOpen} toggle={toggleDropdown}>
+                      <DropdownToggle >
+                        Troubleshoot <IoIosArrowDropdown />
+                      </DropdownToggle>
+                      <DropdownMenu>
+                        <DropdownItem>
+                          <NavLink
+                            style={{ cursor: "pointer" }}
+                            className={classnames({
+                              active: arrowNavTab === "12",
+                            })}
+                            onClick={() => {
+                              arrowNavToggle("12");
+                            }}
+                          >
+                            Logs
+                          </NavLink>
+                        </DropdownItem>
+                        <DropdownItem>
+                          <NavLink
+                            style={{ cursor: "pointer" }}
+                            className={classnames({
+                              active: arrowNavTab === "13",
+                            })}
+                            onClick={() => {
+                              arrowNavToggle("13");
+                            }}
+                          >
+                            Alarms
+                          </NavLink>
+                        </DropdownItem>
+                      </DropdownMenu>
+                    </Dropdown>
+                  </NavItem> */}
+                  <NavItem>
+                    <UncontrolledDropdown
+                      className="me-2"
+                      direction="down"
+                    >
+                      <DropdownToggle
+                        caret
+                        color="primary"
+                        outline
+                      >
+                        Troubleshoot
+                      </DropdownToggle>
+                      <DropdownMenu>
+                        <DropdownItem >
+                          <NavLink
+                            style={{ cursor: "pointer" }}
+                            className={classnames({
+                              active: arrowNavTab === "12",
+                            })}
+                            onClick={() => {
+                              arrowNavToggle("12");
+                            }}
+                          >
+                            Logs
+                          </NavLink>
+                        </DropdownItem>
+                        <DropdownItem divider />
+                        <DropdownItem>
+                          <NavLink
+                            style={{ cursor: "pointer" }}
+                            className={classnames({
+                              active: arrowNavTab === "13",
+                            })}
+                            onClick={() => {
+                              arrowNavToggle("13");
+                            }}
+                          >
+                            Alarms
+                          </NavLink>
+                        </DropdownItem>
+                      </DropdownMenu>
+                    </UncontrolledDropdown>
+                  </NavItem>
                 </Nav>
 
 
@@ -380,6 +469,12 @@ const DeviceComponents = (props) => {
                     ) : (
                       ""
                     )}
+                    </TabPane>
+                  <TabPane tabId="12" id="arrow-overview">
+                    {arrowNavTab == 12 ? <SyslogyLogs_logs /> : ""}
+                  </TabPane>
+                  <TabPane tabId="13" id="arrow-overview">
+                    {arrowNavTab == 13 ? <SyslogyLogs_alarms /> : ""}
                   </TabPane>
                   {/* <TabPane tabId="8" id="arrow-contact">
                     {arrowNavTab == 8 ? <DeviceSetting /> : ""}

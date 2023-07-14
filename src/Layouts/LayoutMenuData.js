@@ -72,7 +72,7 @@ const Navdata = () => {
       id: "inventory",
       label: "Devices",
       icon: "ri-device-line",
-      link: "/inventory",
+      link: "/devices",
       stateVariables: isInventory,
       click: function (e) {
         e.preventDefault();
@@ -84,7 +84,7 @@ const Navdata = () => {
       //   {
       //     id: "inventorylist",
       //     label: "Devices",
-      //     link: "/inventory",
+      //     link: "/devices",
       //     parentId: "dashboard",
       //   },
       //   {

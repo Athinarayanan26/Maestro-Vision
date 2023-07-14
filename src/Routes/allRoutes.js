@@ -22,18 +22,24 @@ import Register from "../pages/Authentication/Register";
 // User Profile
 import UserProfile from "../pages/Authentication/user-profile";
 import TopologyLogs from "../pages/DashboardTopology/TopologyLogs";
+import NotificationDropdown from "../pages/DeviceManagement/syslogs_alarms"
+import SyslogyLogs_alarms from "../pages/DeviceManagement/syslogs_alarms";
+import SyslogyLogs_logs from "../pages/DeviceManagement/syslog_logs";
+import SyslogyLogs_alarms_notification from "../pages/DeviceManagement/Syslog_alarms_notification"
 
 const authProtectedRoutes = [
   { path: "/dashboard", component: <Home /> },
   { path: "/index", component: <Home /> },
-  { path: "/inventory", component: <Invenory /> },
+  { path: "/devices", component: <Invenory /> },
   { path: "/routing/packetproker", component: <PacketBroker /> },
   { path: "/routing/interface", component: <Interface /> },
   { path: "/user", component: <User /> },
   { path: "/layer/xconnect", component: <XConnect /> },
   { path: "/events", component: <TopologyLogs /> },
   { path: "/device/:id/:osVersion", component: <DeviceManagement /> },
-
+  { path: "/logs", component: <SyslogyLogs_logs /> },
+  { path: "/alarms", component: <SyslogyLogs_alarms /> },
+  { path: "/alarm_notification", component: <SyslogyLogs_alarms_notification /> },
   { path: "/profile", component: <UserProfile /> },
 
   {

@@ -49,6 +49,7 @@ import {
   setDeviceProcessInterval,
   setDevicePolling,
   getDevicePolling,
+  registerDeviceaction
 } from "../../store/DevicesList/action";
 import { InputGroup, Form } from "react-bootstrap";
 
@@ -200,6 +201,11 @@ const InventoryManagementList = (props) => {
 
   const deleteDevices = async (deviceId) => {
     await dispatch(deleteDevicesData(deviceId));
+    dispatch(getDevicesData());
+  };
+
+  const RegisterDevices = async (deviceId) => {
+    await dispatch(registerDeviceaction(deviceId));
     dispatch(getDevicesData());
   };
 
@@ -634,16 +640,6 @@ const InventoryManagementList = (props) => {
   const totalKnownOsDevices = knownOsDevices.length;
   const unknownOsDevices = deviceList.filter(device => device.osVersion === 'unknown' || device.osVersion === null || device.osVersion === '');
   const totalUnknownOsDevices = unknownOsDevices.length;
-  console.clear()
-  console.log(unknownOsDevices, " devices with unknown osversion")
-  console.log(totalUnknownOsDevices, "devices count with unknown os version")
-  console.log(knownOsDevices, "list of devices with known os version")
-  console.log(totalKnownOsDevices, "total of devices with known os version")
-  // console.log(upsDowns, "devices which are reachable and unreachable in known devices  ")
-  console.log(knownupsDowns, "devices which are reachable and unreachable in known devices  ")
-  console.log(unknownupsDowns, "devices which are reachable and unreachable in known devices  ")
-
-
   return (
     <React.Fragment>
       <Row className="mb-3 pb-1">
@@ -677,21 +673,6 @@ const InventoryManagementList = (props) => {
             <div className="mt-3 mt-lg-0">
               <form action="#">
                 <Row className="g-3 mb-0 align-items-center">
-                  {/* <div className="col-sm-auto">
-                    <div className="input-group">
-                      <Flatpickr
-                        className="form-control border-0 dash-filter-picker shadow"
-                        options={{
-                          mode: "range",
-                          dateFormat: "d M, Y",
-                          defaultDate: ["01 Jan 2022", "31 Jan 2022"],
-                        }}
-                      />
-                      <div className="input-group-text bg-primary border-primary text-white">
-                        <i className="ri-calendar-2-line"></i>
-                      </div>
-                    </div>
-                  </div> */}
                   <div className="col-auto">
                     <Col className="col-sm">
                       <div className="d-flex justify-content-sm-end">
@@ -1321,7 +1302,7 @@ const InventoryManagementList = (props) => {
                                               data-bs-target="#showModal"
                                               id="registerdeviceinfo343"
                                               style={{ fontSize: "14px" }}
-
+                                              onClick={() => RegisterDevices(item.deviceId)}
                                             >
                                               Register
                                             </button>
