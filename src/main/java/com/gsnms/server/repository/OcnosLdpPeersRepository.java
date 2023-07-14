@@ -2,6 +2,7 @@ package com.gsnms.server.repository;
 
 import com.arangodb.springframework.repository.ArangoRepository;
 import com.gsnms.server.entity.OcnosLdpPeersEntity;
+import com.gsnms.server.entity.OcnosLdpTransportAddressEntity;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;

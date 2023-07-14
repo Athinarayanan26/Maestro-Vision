@@ -181,4 +181,8 @@ public class DeviceController {
         return deviceService.configureLdpInterface(ldpInterfaceDTO);
     }
 
+    @PostMapping("/ocnos/ldp/transport-address")
+    public ResponseEntity<Object> configureLdpTransportAddress(@RequestBody OcnosLdpTransportAddressDTO transportAddressDTO) {
+        return deviceService.configureLdpTransportAddress(transportAddressDTO);
+    }
 }

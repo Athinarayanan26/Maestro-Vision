@@ -90,6 +90,9 @@ public class DeviceServiceImpl implements DeviceService {
     @Autowired
     private OcnosLdpInterfaceRepository ocnosLdpInterfaceRepository;
 
+    @Autowired
+    private OcnosLdpTransportAddressRepository ocnosLdpTransportAddressRepository;
+
     @Override
     public ResponseEntity<BaseResponseDTO> saveDevices(DeviceDTO deviceDTO) throws IOException {
         if (deviceDTO.getIpAddress() != null) {
@@ -1439,6 +1442,68 @@ public class DeviceServiceImpl implements DeviceService {
             return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
         }
         return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+    }
+
+    @Override
+    public ResponseEntity<Object> configureLdpTransportAddress(OcnosLdpTransportAddressDTO transportAddressDTO) {
+        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(transportAddressDTO.getDeviceId());
+        if (devicesEntityOptional.isPresent()) {
+            DevicesEntity devicesEntity = devicesEntityOptional.get();
+            NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosLdpTransportAddressNetconfRequest(transportAddressDTO));
+            String result = getConfiguration(netConfRequestDTO).toString();
+            int statusCode;
+            if (result.contains("error") || result.contains("Error")) {
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId(), result, "400");
+                statusCode = 400;
+            } else {
+                NetConfRequestDTO netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
+                getConfiguration(netConfCommitRequest);
+
+                // Update ocnos interface entity
+                updateOcnosLdpTransportEntity(transportAddressDTO);
+
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_DESC, AppUtils.INTERFACE_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId(), result, "200");
+                statusCode = 200;
+            }
+            return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+    }
+
+    private void updateOcnosLdpTransportEntity(OcnosLdpTransportAddressDTO transportAddressDTO) {
+        List<OcnosLdpTransportAddressEntity> ocnosLdpTransportAddressEntityList = new ArrayList<>();
+        transportAddressDTO.getConfig().forEach(config -> {
+            Optional<OcnosLdpTransportAddressEntity> ocnosLdpTransportAddressEntityOptional = ocnosLdpTransportAddressRepository.findByDeviceIdAndLabelSpaceIdentifier(transportAddressDTO.getDeviceId(), config.getLabelSpaceIdentifier());
+            OcnosLdpTransportAddressEntity ocnosLdpTransportAddressEntity = OcnosLdpTransportAddressEntity.getOcnosLdpTransportEntityEntityObj(ocnosLdpTransportAddressEntityOptional, transportAddressDTO.getDeviceId(), config);
+            ocnosLdpTransportAddressEntityList.add(ocnosLdpTransportAddressEntity);
+        });
+        ocnosLdpTransportAddressRepository.saveAll(ocnosLdpTransportAddressEntityList);
+    }
+
+    private String createOcnosLdpTransportAddressNetconfRequest(OcnosLdpTransportAddressDTO transportAddressDTO) {
+        String transportAddressRequest = "", labelSpaceIdentifier = "", configRequest = "";
+        for (OcnosLdpTransportAddressConfigDTO config : transportAddressDTO.getConfig()) {
+            if (config.getLabelSpaceIdentifier() != null) {
+                labelSpaceIdentifier = "<label-space-identifier>" + config.getLabelSpaceIdentifier() + "</label-space-identifier>\n";
+            }
+            transportAddressRequest += "<transport-address>" + labelSpaceIdentifier;
+
+            if (config.getTransportAddressIpv4() != null || config.getTransportAddressIpv6() != null) {
+                configRequest = "<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n" + labelSpaceIdentifier;
+                if (config.getTransportAddressIpv4() != null) {
+                    configRequest += "<transport-address-ipv4>" + config.getTransportAddressIpv4() + "</transport-address-ipv4>\n";
+                }
+                if (config.getTransportAddressIpv6() != null) {
+                    configRequest += "<transport-address-ipv6>" + config.getTransportAddressIpv6() + "</transport-address-ipv6>\n";
+                }
+                configRequest += "</config>\n";
+            }
+        }
+
+        if (!transportAddressRequest.isEmpty()) {
+            transportAddressRequest = transportAddressRequest + configRequest + "</transport-address>\n";
+        }
+        return AppUtils.OCNOS_EDIT_RPC_PREFIX + "<ldp xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n" + transportAddressRequest + "</ldp>" + AppUtils.EDIT_RPC_SUFFIX;
     }
 
     private void updateOcnosLdpInterfaceEntity(LdpInterfaceDTO ldpInterfaceDTO) {

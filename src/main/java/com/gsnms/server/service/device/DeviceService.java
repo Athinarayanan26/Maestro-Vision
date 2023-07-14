@@ -73,4 +73,6 @@ public interface DeviceService {
     ResponseEntity<Object> configureLdpPeers(LdpPeersDTO ldpPeersDTO);
 
     ResponseEntity<Object> configureLdpInterface(LdpInterfaceDTO ldpInterfaceDTO);
+
+    ResponseEntity<Object> configureLdpTransportAddress(OcnosLdpTransportAddressDTO transportAddressDTO);
 }
