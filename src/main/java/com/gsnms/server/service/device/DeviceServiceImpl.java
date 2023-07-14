@@ -1529,7 +1529,7 @@ public class DeviceServiceImpl implements DeviceService {
 
     private String createOcnosLdpInterfaceNetconfRequest(LdpInterfaceDTO ldpInterfaceDTO) {
         String nameRequest = "<name>" + ldpInterfaceDTO.getName() + "</name>\n";
-        String configRequest = "<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n" + nameRequest, helloTimersRequest = "", sessionTimersRequest = "", labelManagementRequest = "";
+        String configRequest = "<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n", helloTimersRequest = "", sessionTimersRequest = "", labelManagementRequest = "";
         if (ldpInterfaceDTO.getEnableLdpIpv4() != null) {
             configRequest += "<enable-ldp-ipv4>" + ldpInterfaceDTO.getEnableLdpIpv4() + "</enable-ldp-ipv4>\n";
         }
@@ -1555,7 +1555,7 @@ public class DeviceServiceImpl implements DeviceService {
         }
 
         if (!helloTimersRequest.isEmpty()) {
-            helloTimersRequest = "<hello-timers xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n" + helloTimersRequest + "</hello-timers>\n";
+            helloTimersRequest = "<hello-timers xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n <config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n" + helloTimersRequest + "</config>\n </hello-timers>\n";
         }
         if (ldpInterfaceDTO.getKeepaliveTimeout() != null) {
             sessionTimersRequest += "<keepalive-timeout>" + ldpInterfaceDTO.getKeepaliveTimeout() + "</keepalive-timeout>\n";
@@ -1565,7 +1565,7 @@ public class DeviceServiceImpl implements DeviceService {
         }
 
         if (!sessionTimersRequest.isEmpty()) {
-            sessionTimersRequest = "<session-timers xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n" + sessionTimersRequest + "</session-timers>\n";
+            sessionTimersRequest = "<session-timers xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n <config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n" + sessionTimersRequest + "</config>\n </session-timers>\n";
         }
         if (ldpInterfaceDTO.getInterfaceAdvertisementMode() != null) {
             labelManagementRequest += "<interface-advertisement-mode>" + ldpInterfaceDTO.getInterfaceAdvertisementMode() + "</interface-advertisement-mode>\n";
@@ -1574,7 +1574,7 @@ public class DeviceServiceImpl implements DeviceService {
             labelManagementRequest += "<interface-retention-mode>" + ldpInterfaceDTO.getInterfaceRetentionMode() + "</interface-retention-mode>\n";
         }
         if (!labelManagementRequest.isEmpty()) {
-            labelManagementRequest = "<label-management xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ospf\">\n <config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ospf\">\n" + labelManagementRequest + "</config>\n </label-management>\n";
+            labelManagementRequest = "<label-management xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n <config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n" + labelManagementRequest + "</config>\n </label-management>\n";
         }
         return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.LDP_INTERFACE_PROCESS_PREFIX + nameRequest + configRequest + helloTimersRequest + sessionTimersRequest + labelManagementRequest + AppUtils.OCNOS_LDP_INTERFACE_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
     }
