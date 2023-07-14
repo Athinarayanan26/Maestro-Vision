@@ -1,5 +1,6 @@
 package com.gsnms.server.controller;
 
+import com.gsnms.server.dto.AlarmsResponseDTO;
 import com.gsnms.server.entity.AlarmsEntity;
 import com.gsnms.server.entity.EventsEntity;
 import com.gsnms.server.service.alarms.AlarmsService;
@@ -19,7 +20,7 @@ public class AlarmsController {
     private AlarmsService alarmsService;
 
     @GetMapping("/alarms")
-    public ResponseEntity<List<AlarmsEntity>> getAlarmsList() {
+    public ResponseEntity<AlarmsResponseDTO> getAlarmsList() {
         return alarmsService.getAlarmsList();
     }
 

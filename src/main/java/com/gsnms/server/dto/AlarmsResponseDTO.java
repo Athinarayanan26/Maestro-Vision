@@ -1,0 +1,19 @@
+package com.gsnms.server.dto;
+
+import com.gsnms.server.entity.AlarmsEntity;
+import com.gsnms.server.entity.EventsEntity;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class AlarmsResponseDTO {
+
+    private List<AlarmsEntity> alarmList;
+
+    private List<EventsEntity> eventList;
+}

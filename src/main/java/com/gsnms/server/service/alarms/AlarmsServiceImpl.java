@@ -1,5 +1,6 @@
 package com.gsnms.server.service.alarms;
 
+import com.gsnms.server.dto.AlarmsResponseDTO;
 import com.gsnms.server.entity.AlarmsEntity;
 import com.gsnms.server.entity.EventsEntity;
 import com.gsnms.server.repository.AlarmsRepository;
@@ -21,9 +22,10 @@ public class AlarmsServiceImpl implements AlarmsService {
     private EventsRepository eventsRepository;
 
     @Override
-    public ResponseEntity<List<AlarmsEntity>> getAlarmsList() {
+    public ResponseEntity<AlarmsResponseDTO> getAlarmsList() {
         List<AlarmsEntity> alarmsEntityList = alarmsRepository.findAll();
-        return new ResponseEntity<>(alarmsEntityList, HttpStatus.OK);
+        List<EventsEntity> eventsEntityList = eventsRepository.findAll();
+        return ResponseEntity.ok(new AlarmsResponseDTO(alarmsEntityList, eventsEntityList));
     }
 
     @Override
