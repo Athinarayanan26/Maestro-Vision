@@ -1,6 +1,6 @@
 package com.gsnms.server.dto;
 
-import com.gsnms.server.entity.OcnosInterfaceEntity;
+import com.gsnms.server.entity.OcnosOspfInterfaceEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -60,7 +60,7 @@ public class OspfInterfaceRequestDTO {
 
     private String messageDigestKey;
 
-    public OspfInterfaceRequestDTO(OcnosInterfaceEntity ocnosInterfaceEntity) {
+    public OspfInterfaceRequestDTO(OcnosOspfInterfaceEntity ocnosInterfaceEntity) {
         this.deviceId = ocnosInterfaceEntity.getDeviceId();
         this.name = ocnosInterfaceEntity.getName();
         this.cost = ocnosInterfaceEntity.getConfig().getCost();

@@ -1,7 +1,9 @@
 package com.gsnms.server.service.alarms;
 
 import com.gsnms.server.entity.AlarmsEntity;
+import com.gsnms.server.entity.EventsEntity;
 import com.gsnms.server.repository.AlarmsRepository;
+import com.gsnms.server.repository.EventsRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,9 +17,18 @@ public class AlarmsServiceImpl implements AlarmsService {
     @Autowired
     private AlarmsRepository alarmsRepository;
 
+    @Autowired
+    private EventsRepository eventsRepository;
+
     @Override
     public ResponseEntity<List<AlarmsEntity>> getAlarmsList() {
         List<AlarmsEntity> alarmsEntityList = alarmsRepository.findAll();
         return new ResponseEntity<>(alarmsEntityList, HttpStatus.OK);
+    }
+
+    @Override
+    public ResponseEntity<List<EventsEntity>> getEventsList() {
+        List<EventsEntity> eventsEntityList = eventsRepository.findAll();
+        return new ResponseEntity<>(eventsEntityList, HttpStatus.OK);
     }
 }
