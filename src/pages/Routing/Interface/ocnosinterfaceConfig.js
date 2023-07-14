@@ -20,7 +20,7 @@ function Ocnosinterfaceconfig(props) {
         speed: '',
         description: '',
         ipV6Address: {
-            primary: [''],
+            primary: [''], 
             secondary: [''],
         },
         ipAddress: {

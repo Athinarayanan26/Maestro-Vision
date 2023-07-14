@@ -32,6 +32,9 @@ import TrafficStats from "./TrafficStats";
 import { useParams } from "react-router-dom";
 import DeviceSetting from "./DeviceSetting";
 import OcnosL2Vpn from "./OcnosL2Vpn";
+import OcnosOspf from "../DeviceManagement/OcnosDevice/ospf";
+import OcnosIsis from "./OcnosDevice/isis";
+import OcnosLdf from "./OcnosDevice/OcnosLdf/ocnosLdf";
 
 const DeviceComponents = (props) => {
   const deviceId = useParams().id;
@@ -353,6 +356,27 @@ const DeviceComponents = (props) => {
                   <TabPane tabId="11" id="arrow-contact">
                     {arrowNavTab == 11 ? (
                       <OcnosL2Vpn />
+                    ) : (
+                      ""
+                    )}
+                  </TabPane>
+                  <TabPane tabId="8" id="arrow-contact">
+                    {arrowNavTab == 8 ? (
+                      <OcnosOspf />
+                    ) : (
+                      ""
+                    )}
+                  </TabPane>
+                  <TabPane tabId="9" id="arrow-contact">
+                    {arrowNavTab == 9 ? (
+                      <OcnosIsis />
+                    ) : (
+                      ""
+                    )}
+                  </TabPane>
+                  <TabPane tabId="10" id="arrow-contact">
+                    {arrowNavTab == 10 ? (
+                      <OcnosLdf />
                     ) : (
                       ""
                     )}
