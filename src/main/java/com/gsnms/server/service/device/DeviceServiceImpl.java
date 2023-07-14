@@ -952,6 +952,17 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
+    public ResponseEntity<Object> registerDevice(String deviceId) {
+        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceId);
+        if (devicesEntityOptional.isPresent()) {
+            DevicesEntity devicesEntity = devicesEntityOptional.get();
+            devicesEntity.setOsVersion("registered");
+            deviceRepository.save(devicesEntity);
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Registered Successfully", 200));
+    }
+
+
     public ResponseEntity<Object> configureOspfInstance(OspfInstanceRequestDTO ospfDTO) {
         Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(ospfDTO.getDeviceId());
         if (devicesEntityOptional.isPresent()) {

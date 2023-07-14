@@ -146,6 +146,11 @@ public class DeviceController {
         return deviceService.rebootDevice(rebootDTO);
     }
 
+    @PostMapping("/register")
+    public ResponseEntity<Object> registerAPI(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO){
+        return deviceService.registerDevice(deviceIfRequestDTO.getDeviceId());
+    }
+
     @PostMapping("/ocnos/ospf/instance")
     public ResponseEntity<Object> configureOspfInstance(@RequestBody OspfInstanceRequestDTO ospfDTO) {
         return deviceService.configureOspfInstance(ospfDTO);
