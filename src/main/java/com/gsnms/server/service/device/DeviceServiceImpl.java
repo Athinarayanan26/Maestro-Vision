@@ -952,8 +952,8 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public ResponseEntity<Object> registerDevice(RegisterDeviceDTO registerDeviceDTO) {
-        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(registerDeviceDTO.getDeviceId());
+    public ResponseEntity<Object> registerDevice(String deviceId) {
+        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceId);
         if (devicesEntityOptional.isPresent()) {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
             devicesEntity.setOsVersion("registered");

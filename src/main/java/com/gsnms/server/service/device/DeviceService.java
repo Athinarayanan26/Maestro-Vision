@@ -60,7 +60,7 @@ public interface DeviceService {
 
     ResponseEntity<Object> rebootDevice(RebootDTO rebootDTO);
 
-    ResponseEntity<Object> registerDevice(RegisterDeviceDTO registerDeviceDTO);
+    ResponseEntity<Object> registerDevice(String deviceId);
 
     ResponseEntity<Object> configureOspfInstance(OspfInstanceRequestDTO ospfDTO);
 

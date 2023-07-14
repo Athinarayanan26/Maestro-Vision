@@ -147,8 +147,8 @@ public class DeviceController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<Object> registerAPI(@RequestBody RegisterDeviceDTO registerDeviceDTO){
-        return deviceService.registerDevice(registerDeviceDTO);
+    public ResponseEntity<Object> registerAPI(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO){
+        return deviceService.registerDevice(deviceIfRequestDTO.getDeviceId());
     }
 
     @PostMapping("/ocnos/ospf/instance")
