@@ -11,4 +11,6 @@ import java.util.Optional;
 public interface OcnosLdpPeersRepository extends ArangoRepository<OcnosLdpPeersEntity, String> {
 
     Optional<OcnosLdpPeersEntity> findByDeviceId(String deviceId);
+
+    Optional<OcnosLdpPeersEntity> findByDeviceIdAndPeerAddress(String deviceId, String peerAddress);
 }

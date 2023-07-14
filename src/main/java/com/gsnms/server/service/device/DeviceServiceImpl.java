@@ -1387,9 +1387,13 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     private void updateOcnosLdpPeersEntity(LdpPeersDTO ldpPeersDTO) {
-        Optional<OcnosLdpPeersEntity> ocnosLdpPeersEntityOptional = ocnosLdpPeersRepository.findByDeviceId(ldpPeersDTO.getDeviceId());
-        OcnosLdpPeersEntity ocnosLdpPeersEntity = OcnosLdpPeersEntity.getOcnosLdpPeersEntityObj(ocnosLdpPeersEntityOptional, ldpPeersDTO);
-        ocnosLdpPeersRepository.save(ocnosLdpPeersEntity);
+        List<OcnosLdpPeersEntity> ocnosLdpPeersEntityList = new ArrayList<>();
+        ldpPeersDTO.getPeerList().forEach(peer -> {
+            Optional<OcnosLdpPeersEntity> ocnosLdpPeersEntityOptional = ocnosLdpPeersRepository.findByDeviceIdAndPeerAddress(ldpPeersDTO.getDeviceId(), peer.getPeerAddress());
+            OcnosLdpPeersEntity ocnosLdpPeersEntity = OcnosLdpPeersEntity.getOcnosLdpPeersEntityObj(ldpPeersDTO.getDeviceId(), ocnosLdpPeersEntityOptional, peer);
+            ocnosLdpPeersEntityList.add(ocnosLdpPeersEntity);
+        });
+        ocnosLdpPeersRepository.saveAll(ocnosLdpPeersEntityList);
     }
 
     private String createOcnosLdpPeersNetconfRequest(LdpPeersDTO ldpPeersDTO) {

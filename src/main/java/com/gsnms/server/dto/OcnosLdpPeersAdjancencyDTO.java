@@ -17,9 +17,9 @@ public class OcnosLdpPeersAdjancencyDTO {
 
     public static OcnosLdpPeersAdjancencyDTO getOcnosLdpPeersAdjancencyDTOObj(LdpPeerRequestDTO ldpPeerRequestDTO) {
         OcnosLdpPeersAdjancencyDTO ocnosLdpPeersAdjancencyDTO = new OcnosLdpPeersAdjancencyDTO();
-        ocnosLdpPeersAdjancencyDTO.setAdjacencyPrefix(ldpPeerRequestDTO.getAdjacencyPrefix());
-        ocnosLdpPeersAdjancencyDTO.setIsTargetedPeer(ldpPeerRequestDTO.getIsTargetedPeer());
-        ocnosLdpPeersAdjancencyDTO.setName(ldpPeerRequestDTO.getName());
+        ocnosLdpPeersAdjancencyDTO.setAdjacencyPrefix(ldpPeerRequestDTO.getAdjacencyPrefix() != null ? ldpPeerRequestDTO.getAdjacencyPrefix() : null);
+        ocnosLdpPeersAdjancencyDTO.setIsTargetedPeer(ldpPeerRequestDTO.getIsTargetedPeer() != null ? ldpPeerRequestDTO.getIsTargetedPeer() : null);
+        ocnosLdpPeersAdjancencyDTO.setName(ldpPeerRequestDTO.getName() != null ? ldpPeerRequestDTO.getName() : null);
         return ocnosLdpPeersAdjancencyDTO;
     }
 }

@@ -2,8 +2,10 @@ package com.gsnms.server.entity;
 
 import com.arangodb.springframework.annotation.ArangoId;
 import com.arangodb.springframework.annotation.Document;
+import com.gsnms.server.dto.LdpPeerRequestDTO;
 import com.gsnms.server.dto.LdpPeersDTO;
 import com.gsnms.server.dto.OcnosLdpPeerDTO;
+import com.gsnms.server.dto.OcnosLdpPeersAdjancencyDTO;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -26,15 +28,19 @@ public class OcnosLdpPeersEntity {
 
     private String deviceId;
 
-    private List<OcnosLdpPeerDTO> peer;
+    private String peerAddress;
 
-    public static OcnosLdpPeersEntity getOcnosLdpPeersEntityObj(Optional<OcnosLdpPeersEntity> ocnosLdpPeersEntityOptional, LdpPeersDTO ldpPeersDTO) {
+    private OcnosLdpPeersAdjancencyDTO adjacencyList;
+
+    public static OcnosLdpPeersEntity getOcnosLdpPeersEntityObj(String deviceId, Optional<OcnosLdpPeersEntity> ocnosLdpPeersEntityOptional, LdpPeerRequestDTO ldpPeersDTO) {
         OcnosLdpPeersEntity ocnosLdpPeersEntity = new OcnosLdpPeersEntity();
         if (ocnosLdpPeersEntityOptional.isPresent()) {
             ocnosLdpPeersEntity = ocnosLdpPeersEntityOptional.get();
         }
-        ocnosLdpPeersEntity.setDeviceId(ldpPeersDTO.getDeviceId());
-        ocnosLdpPeersEntity.setPeer(OcnosLdpPeerDTO.getldpPeersDTOList(ldpPeersDTO));
+        ocnosLdpPeersEntity.setDeviceId(deviceId);
+        ocnosLdpPeersEntity.setPeerAddress(ldpPeersDTO.getPeerAddress());
+        ocnosLdpPeersEntity.setAdjacencyList(OcnosLdpPeersAdjancencyDTO.getOcnosLdpPeersAdjancencyDTOObj(ldpPeersDTO));
+
         return ocnosLdpPeersEntity;
     }
 }
