@@ -497,12 +497,12 @@ const DeviceManagentSetupFlow = (props) => {
       case "Remove": {
         setRemovingNode(deletingMapNodeId.current);
         setPlottingNode((nodes) =>
-          nodes.filter((node) => node.id != deletingMapNodeId.current.id)
+          nodes?.filter((node) => node.id != deletingMapNodeId.current.id)
         );
         setNodes((nodes) =>
-          nodes.filter((node) => node.id != deletingMapNodeId.current.id)
+          nodes?.filter((node) => node.id != deletingMapNodeId.current.id)
         );
-        const updatedNodes = nodes.filter(
+        const updatedNodes = nodes?.filter(
           (node) => node.id != deletingMapNodeId.current.id
         );
         updateCoOrdinates(updatedNodes, edges);
@@ -792,6 +792,7 @@ const DeviceManagentSetupFlow = (props) => {
   };
 
   const onNodeDragStop = (event, node) => {
+    updateCoOrdinates(nodes, edges);
     setXyPosistion({ x: event.pageX, y: event.pageY });
     //console.log(event, node);
     if (node.position.x > 900) {
@@ -1080,152 +1081,190 @@ const DeviceManagentSetupFlow = (props) => {
     } else {
       setNodes([]);
       setEdges([]);
-      // parsingMapEntityList(interfaceCoOrdinateDataSet);
-      (interfaceCoOrdinateDataSet?.mapEntityList || []).forEach((cliMaps, index) => {
-        console.log(cliMaps);
-  
-        // Links Generation - From
-        cliMaps?.from.split(",").map((element) => {
-          interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.links?.push({
-            source: element.replace("thernet", ""),
-            sourceHandle: null,
-            target: `f${cliMaps.mapId}`,
-            targetHandle: null,
-            markerEnd: {
-              type: "arrowclosed",
-              width: 20,
-              height: 20,
-              color: "#808080",
-            },
-            style: {
-              strokeWidth: 1,
-              stroke: "#808080",
-            },
-            markerStart: {
-              type: "arrowclosed",
-              width: 20,
-              height: 20,
-              color: "#808080",
-            },
-            id: `reactflow__edge-${element?.replace("thernet", "")}-f${
-              cliMaps.mapId
-            }`,
-          });
-        });
-  
-        // Links Generation - To
-        cliMaps?.to.split(",").map((element) => {
-          interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.links?.push({
-            source: `f${cliMaps.mapId}`,
-            sourceHandle: null,
-            target: element.replace("thernet", ""),
-            targetHandle: null,
-            markerEnd: {
-              type: "arrowclosed",
-              width: 20,
-              height: 20,
-              color: "#808080",
-            },
-            style: {
-              strokeWidth: 1,
-              stroke: "#808080",
-            },
-            markerStart: {
-              type: "arrowclosed",
-              width: 20,
-              height: 20,
-              color: "#808080",
-            },
-            id: `reactflow__edge-f${cliMaps.mapId}-${element?.replace(
-              "thernet",
-              ""
-            )}`,
-          });
-        });
-  
-        // Nodes Generation
-        let newFilterNode = {
-          id: `f${cliMaps.mapId}`,
-          position: {
-            x: 500,
-            y: (index + 1) * 150,
-          },
-          data: {
-            label: `Filter Map Id : ${cliMaps.mapId}`,
-            mappedPorts: { from: [cliMaps.from], to: [cliMaps.to] },
-            mapId: cliMaps.mapId,
-            deviceId: deviceIpAddress,
-            pushVlan: cliMaps.pushVlan,
-            description: cliMaps.description,
-            isUpdate: false,
-            isCreated: true,
-          },
-          type: "customFilterNode",
-          connectable: true,
-          width: 179,
-        };
+      let cliMapsHighestPosition = { x: 500, y: 150 };
 
-        interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes?.push(newFilterNode)
-  
-        // Nodes Re-arranging between sidebar and panel
-  
-        let yPosition = newFilterNode?.position?.y;
-        let mappedNodesFrom = (interfaceDataSet?.interfaceList || []).forEach(
-          (node, index) => {
-            if (cliMaps?.from.split(",").includes(node.name)) {
-              console.log(node.name);
-              node.draggable = true;
-              if (node && Object.keys(node).length > 0 && node?.position) {
-                console.log(node);
-                node.position.x = 150;
-                node.position.y =
-                  index > 0
-                    ? newFilterNode.position.y + 50 + index * 25
-                    : newFilterNode.position.y + 50;
-              } else {
-                node.position = { x: 300, y: newFilterNode.position.y };
-              }
-              interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes?.push(
-                node
+      if (interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes === null) {
+        interfaceCoOrdinateDataSet.packetBrokerCoordinates.nodes = [];
+      }
+      if (interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.links === null) {
+        interfaceCoOrdinateDataSet.packetBrokerCoordinates.links = [];
+      }
+
+      interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes?.filter(
+        (obj) => !obj.cliBased
+      );
+
+      (interfaceCoOrdinateDataSet?.mapEntityList || []).forEach(
+        (cliMaps, index) => {
+          console.log(cliMaps);
+
+          // Links Generation - From
+          cliMaps?.from.split(",").map((element) => {
+            interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.links?.push({
+              source: element.replace("thernet", ""),
+              sourceHandle: null,
+              target: `f${cliMaps.mapId}`,
+              targetHandle: null,
+              markerEnd: {
+                type: "arrowclosed",
+                width: 20,
+                height: 20,
+                color: "#808080",
+              },
+              style: {
+                strokeWidth: 1,
+                stroke: "#808080",
+              },
+              markerStart: {
+                type: "arrowclosed",
+                width: 20,
+                height: 20,
+                color: "#808080",
+              },
+              id: `reactflow__edge-${element?.replace("thernet", "")}-f${
+                cliMaps.mapId
+              }`,
+            });
+          });
+
+          // Links Generation - To
+          cliMaps?.to.split(",").map((element) => {
+            interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.links?.push({
+              source: `f${cliMaps.mapId}`,
+              sourceHandle: null,
+              target: element.replace("thernet", ""),
+              targetHandle: null,
+              markerEnd: {
+                type: "arrowclosed",
+                width: 20,
+                height: 20,
+                color: "#808080",
+              },
+              style: {
+                strokeWidth: 1,
+                stroke: "#808080",
+              },
+              markerStart: {
+                type: "arrowclosed",
+                width: 20,
+                height: 20,
+                color: "#808080",
+              },
+              id: `reactflow__edge-f${cliMaps.mapId}-${element?.replace(
+                "thernet",
+                ""
+              )}`,
+            });
+          });
+
+          // Nodes Generation
+          let newFilterNode = {
+            id: `f${cliMaps.mapId}`,
+            cliBased: true,
+            position: {
+              x: 500,
+              y: (index + 1) * 150,
+            },
+            data: {
+              label: `Filter Map Id : ${cliMaps.mapId}`,
+              mappedPorts: { from: [cliMaps.from], to: [cliMaps.to] },
+              mapId: cliMaps.mapId,
+              deviceId: deviceIpAddress,
+              pushVlan: cliMaps.pushVlan,
+              description: cliMaps.description,
+              isUpdate: false,
+              isCreated: true,
+            },
+            type: "customFilterNode",
+            connectable: true,
+            width: 179,
+          };
+
+          cliMapsHighestPosition = newFilterNode?.position;
+
+          interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes?.push(
+            newFilterNode
+          );
+
+          // Nodes Re-arranging between sidebar and panel with from/to ports positioning
+
+          let yPosition = newFilterNode?.position?.y;
+          let i = 0;
+          let j = 0;
+          console.log(
+            "🚀 ~ file: PacketProkerSetup.js:1193 ~ useEffect ~ yPosition:",
+            yPosition
+          );
+          let mappedNodesFrom = (interfaceDataSet?.interfaceList || []).forEach(
+            (node, index) => {
+              console.log(
+                "🚀 ~ file: PacketProkerSetup.js:1196 ~ useEffect ~ index:",
+                index
               );
-              setPlottingNode(node);
-            }
-          }
-        );
-  
-        let mappedNodesTo = (interfaceDataSet?.interfaceList || []).forEach(
-          (node) => {
-            if (cliMaps?.to.split(",").includes(node.name)) {
-              node.draggable = true;
-              if (node && Object.keys(node).length > 0 && node?.position) {
-                node.position.x = 900;
-                node.position.y =
-                  index >= 0
-                    ? newFilterNode.position.y + 50 + index * 25
-                    : newFilterNode.position.y + 50;
-              } else {
-                node.position = { x: 800, y: yPosition + 50 };
+
+              if (cliMaps?.from.split(",").includes(node.name)) {
+                console.log(node.name);
+                node.draggable = true;
+                if (node && Object.keys(node).length > 0 && node?.position) {
+                  console.log(node);
+                  node.position.x = 150;
+                  node.position.y =
+                    i > 0
+                      ? newFilterNode.position.y + 50 + i * 60
+                      : newFilterNode.position.y + 50;
+                  i++;
+                } else {
+                  node.position = { x: 300, y: newFilterNode.position.y };
+                }
+                interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes?.push(
+                  node
+                );
+                // setPlottingNode(node);
               }
-              interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes?.push(
-                node
-              );
-              setPlottingNode(node);
+
+              if (cliMaps?.to.split(",").includes(node.name)) {
+                node.draggable = true;
+                if (node && Object.keys(node).length > 0 && node?.position) {
+                  console.log(node);
+                  node.position.x = 900;
+                  node.position.y =
+                    j > 0
+                      ? newFilterNode.position.y + 50 + j * 60
+                      : newFilterNode.position.y + 50;
+                  j++;
+                } else {
+                  node.position = { x: 800, y: yPosition + 50 };
+                }
+                interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes?.push(
+                  node
+                );
+                // setPlottingNode(node);
+              }
             }
-          }
-        );
-  
-        setPlottingNode(
-          interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes
-        );
-  
-        // Positioning of CLI based map nodes
-      });
+          );
+
+          setPlottingNode(
+            interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes
+          );
+        }
+      );
+
+      // Positioning of System based map nodes
+      // interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes?.forEach(
+      //   (node, index) => {
+      //     if (node?.id?.startsWith("f") && !node.cliBased) {
+      //       console.log(node);
+      //       node.position = {
+      //         x: 500,
+      //         y: cliMapsHighestPosition.y + index + 150,
+      //       };
+      //     }
+      //   }
+      // );
 
       setNodes(
-        (interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes &&
-          interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes?.length >
-            0) ||
-          interfaceCoOrdinateDataSet?.mapEntityList
+        interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes &&
+          interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes?.length > 0
           ? [
               ...new Map(
                 interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes?.map(
@@ -1249,146 +1288,6 @@ const DeviceManagentSetupFlow = (props) => {
       setLoading(!loading);
     }
   }, [interfaceCoOrdinateDataSet]);
-
-  const parsingMapEntityList = (coordinateDataset) => {
-    (coordinateDataset?.mapEntityList || []).forEach((cliMaps, index) => {
-      console.log(cliMaps);
-
-      // Links Generation - From
-      cliMaps?.from.split(",").map((element) => {
-        coordinateDataset?.packetBrokerCoordinates?.links?.push({
-          source: element.replace("thernet", ""),
-          sourceHandle: null,
-          target: `f${cliMaps.mapId}`,
-          targetHandle: null,
-          markerEnd: {
-            type: "arrowclosed",
-            width: 20,
-            height: 20,
-            color: "#808080",
-          },
-          style: {
-            strokeWidth: 1,
-            stroke: "#808080",
-          },
-          markerStart: {
-            type: "arrowclosed",
-            width: 20,
-            height: 20,
-            color: "#808080",
-          },
-          id: `reactflow__edge-${element?.replace("thernet", "")}-f${
-            cliMaps.mapId
-          }`,
-        });
-      });
-
-      // Links Generation - To
-      cliMaps?.to.split(",").map((element) => {
-        coordinateDataset?.packetBrokerCoordinates?.links?.push({
-          source: `f${cliMaps.mapId}`,
-          sourceHandle: null,
-          target: element.replace("thernet", ""),
-          targetHandle: null,
-          markerEnd: {
-            type: "arrowclosed",
-            width: 20,
-            height: 20,
-            color: "#808080",
-          },
-          style: {
-            strokeWidth: 1,
-            stroke: "#808080",
-          },
-          markerStart: {
-            type: "arrowclosed",
-            width: 20,
-            height: 20,
-            color: "#808080",
-          },
-          id: `reactflow__edge-f${cliMaps.mapId}-${element?.replace(
-            "thernet",
-            ""
-          )}`,
-        });
-      });
-
-      // Nodes Generation
-      let newFilterNode = {
-        id: `f${cliMaps.mapId}`,
-        position: {
-          x: 500,
-          y: (index + 1) * 150,
-        },
-        data: {
-          label: `Filter Map Id : ${cliMaps.mapId}`,
-          mappedPorts: { from: [cliMaps.from], to: [cliMaps.to] },
-          mapId: cliMaps.mapId,
-          deviceId: deviceIpAddress,
-          pushVlan: cliMaps.pushVlan,
-          description: cliMaps.description,
-          isUpdate: false,
-          isCreated: true,
-        },
-        type: "customFilterNode",
-        connectable: true,
-        width: 179,
-      };
-
-      // Nodes Re-arranging between sidebar and panel
-
-      let yPosition = newFilterNode?.position?.y;
-      let mappedNodesFrom = (interfaceDataSet?.interfaceList || []).forEach(
-        (node, index) => {
-          if (cliMaps?.from.split(",").includes(node.name)) {
-            console.log(node.name);
-            node.draggable = true;
-            if (node && Object.keys(node).length > 0 && node?.position) {
-              console.log(node);
-              node.position.x = 150;
-              node.position.y =
-                index > 0
-                  ? newFilterNode.position.y + 50 + index * 25
-                  : newFilterNode.position.y + 50;
-            } else {
-              node.position = { x: 300, y: newFilterNode.position.y };
-            }
-            interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes?.push(
-              node
-            );
-            setPlottingNode(node);
-          }
-        }
-      );
-
-      let mappedNodesTo = (interfaceDataSet?.interfaceList || []).forEach(
-        (node) => {
-          if (cliMaps?.to.split(",").includes(node.name)) {
-            node.draggable = true;
-            if (node && Object.keys(node).length > 0 && node?.position) {
-              node.position.x = 900;
-              node.position.y =
-                index >= 0
-                  ? newFilterNode.position.y + 50 + index * 25
-                  : newFilterNode.position.y + 50;
-            } else {
-              node.position = { x: 800, y: yPosition + 50 };
-            }
-            interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes?.push(
-              node
-            );
-            setPlottingNode(node);
-          }
-        }
-      );
-
-      setPlottingNode(
-        interfaceCoOrdinateDataSet?.packetBrokerCoordinates?.nodes
-      );
-
-      // Positioning of CLI based map nodes
-    });
-  };
 
   const onPaneScroll = (event) => {
     // console.log(event);
@@ -1467,7 +1366,20 @@ const DeviceManagentSetupFlow = (props) => {
 
   const isValidConnection = (connection) => {
     return (
-      !connection.target.startsWith("E") || !connection.source.startsWith("E")
+      (!connection.target.startsWith("E") ||
+        !connection.source.startsWith("E")) &&
+      !nodes
+        .find((node) => node.id === connection.source)
+        .data?.mappedPorts?.from?.includes(
+          connection.target.replace("E", "Ethernet")
+        ) &&
+      (!connection.target.startsWith("E") ||
+        !connection.source.startsWith("E")) &&
+      !nodes
+        .find((node) => node.id === connection.target)
+        .data?.mappedPorts?.to?.includes(
+          connection.source.replace("E", "Ethernet")
+        )
     );
   };
 
