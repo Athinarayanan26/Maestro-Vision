@@ -88,8 +88,49 @@ public class AppUtils {
 
     public static final String LDP_PEER_CONFIG_DESC = " ldp peer configured successfully.";
 
-    public static final String LDP_INTERFACE_PROCESS_PREFIX = "<interfaces xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n" +
-            "<interface>\n";
+    public static final String LDP_INTERFACE_PROCESS_PREFIX = "<ldp xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n <interfaces xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n" +
+            "<interface xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n";
+
     public static final String OCNOS_LDP_INTERFACE_SUFFIX = "</interface>\n" +
-            "</interfaces>";
+            "</interfaces>\n </ldp>";
+
+    public static final Object OCNOS_MPLS_PREFIX = "<mpls xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-mpls\">\n <interfaces xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-mpls\">\n <interface xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-mpls\">\n";
+
+    public static final Object OCNOS_MPLS_LABEL_SWITCHING_PREFIX ="<label-switching xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-mpls\">\n" +
+            " <config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-mpls\">\n";
+
+    public static final Object OCNOS_MPLS_SUFFIX = "</config>\n" +
+            " </label-switching>\n" +
+            " </interface>\n" +
+            " </interfaces>\n" +
+            " </mpls>";
+
+    public static final String LDP_L2VPN_PREFIX = "<ldp xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n" +
+            "<vpls-list>\n";
+
+    public static final String LDP_L2VPN_SUFFIX = "</vpls-list>\n" +
+            "</ldp>";
+
+    public static final String VPLS_PEERS_PREFIX = "<vpls-peers xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n";
+
+    public static final String VPLS_PEERS_SUFFIX = "</vpls-peers>\n";
+
+    public static final String PEER_TYPE_MANUAL = "<peer-type>manual</peer-type>\n";
+
+    public static final String PEER_TYPE_BGP = "<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n" +
+            " <signaling-protocol-bgp></signaling-protocol-bgp>\n</config>";
+
+    public static final String PEER_TYPE_LDP = "<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n" +
+            " <signaling-protocol-ldp></signaling-protocol-ldp>\n</config>";
+
+    public static final String VPLS_PREFIX = "<vpls xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n" +
+            " <attachment-circuit xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n";
+
+    public static final String VPLS_SUFFIX = "</attachment-circuit>\n" +
+            " </vpls>\n";
+
+    public static final String NETWORK_INSTANCES_PREFIX = "<network-instances xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-network-instance\">\n" +
+            " <network-instance xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-network-instance\">\n";
+
+    public static final String NETWORK_INSTANCES_SUFFIX = "</vpls-instance>\n</network-instance>\n";
 }

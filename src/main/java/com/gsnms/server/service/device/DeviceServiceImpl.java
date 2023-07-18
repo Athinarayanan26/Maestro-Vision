@@ -1047,7 +1047,7 @@ public class DeviceServiceImpl implements DeviceService {
         List<OcnosOspfInstanceEntity> ocnosInstanceEntityList = ocnosInstanceRepository.findByDeviceId(ospfDTO.getDeviceId());
         List<OcnosOspfInterfaceEntity> ocnosInterfaceEntityList = ocnosInterfaceRepository.findByDeviceId(ospfDTO.getDeviceId());
         ocnosInstanceEntityList.forEach(ocnosInstanceEntity -> {
-                ospfInstanceRequestDTOList.add(new OspfInstanceRequestDTO(ocnosInstanceEntity));
+            ospfInstanceRequestDTOList.add(new OspfInstanceRequestDTO(ocnosInstanceEntity));
         });
 
         ocnosInterfaceEntityList.forEach(ocnosInterfaceEntity -> {
@@ -1485,6 +1485,95 @@ public class DeviceServiceImpl implements DeviceService {
         return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
     }
 
+    @Override
+    public ResponseEntity<Object> configureLdpL2VPN(OcnosLdpL2VPNDTO ldpL2VPNDTO) {
+        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(ldpL2VPNDTO.getDeviceId());
+        if (devicesEntityOptional.isPresent()) {
+            DevicesEntity devicesEntity = devicesEntityOptional.get();
+            NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosLdpL2VPNNetconfRequest(ldpL2VPNDTO));
+            String result = getConfiguration(netConfRequestDTO).toString();
+            int statusCode;
+            if (result.contains("error") || result.contains("Error")) {
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId(), result, "400");
+                statusCode = 400;
+            } else {
+                NetConfRequestDTO netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
+                getConfiguration(netConfCommitRequest);
+
+                // Update ocnos interface entity
+                updateOcnosLdpL2VPNEntity(ldpL2VPNDTO);
+
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_DESC, AppUtils.INTERFACE_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId(), result, "200");
+                statusCode = 200;
+            }
+            return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+
+    }
+
+    private void updateOcnosLdpL2VPNEntity(OcnosLdpL2VPNDTO ldpL2VPNDTO) {
+    }
+
+    private String createOcnosLdpL2VPNNetconfRequest(OcnosLdpL2VPNDTO ldpL2VPNDTO) {
+        String instanceName = "<instance-name>" + ldpL2VPNDTO.getInstanceName() + "</instance-name>\n", vplsInstanceConfig = "", vplsPeersConfig = "", vplsInterfaceRequest = "", instanceType = "";
+        String configRequest = "<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-network-instance\">\n" + instanceName;
+        if (ldpL2VPNDTO.getInstanceType() != null) {
+            instanceType = "<instance-type>" + ldpL2VPNDTO.getInstanceType() + "</instance-type>\n";
+            configRequest += instanceType;
+        }
+        configRequest += "</config>\n";
+        if (ldpL2VPNDTO.getVplsDescription() != null || ldpL2VPNDTO.getVplsIdentifier() != null) {
+            vplsInstanceConfig = "<vpls-instance xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n <config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n";
+            if (ldpL2VPNDTO.getVplsDescription() != null) {
+                vplsInstanceConfig += "<vpls-description>" + ldpL2VPNDTO.getVplsDescription() + "</vpls-description>\n";
+            }
+            if (ldpL2VPNDTO.getVplsIdentifier() != null) {
+                vplsInstanceConfig += "<vpls-identifier>" + ldpL2VPNDTO.getVplsIdentifier() + "</vpls-identifier>\n";
+            }
+            vplsInstanceConfig += "</config>";
+        }
+        if (ldpL2VPNDTO.getPeerAddressList() != null && !ldpL2VPNDTO.getPeerAddressList().isEmpty()) {
+            vplsPeersConfig = getVplsPeersConfig(ldpL2VPNDTO.getPeerAddressList(), ldpL2VPNDTO.getPeerType());
+        }
+        if (ldpL2VPNDTO.getInterfaceList() != null && !ldpL2VPNDTO.getInterfaceList().isEmpty()) {
+            vplsInterfaceRequest = getVplsInterfaceConfig(ldpL2VPNDTO);
+        }
+        return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.NETWORK_INSTANCES_PREFIX + instanceName + instanceType + configRequest + vplsInstanceConfig + vplsPeersConfig + AppUtils.NETWORK_INSTANCES_SUFFIX + vplsInterfaceRequest + AppUtils.EDIT_RPC_SUFFIX;
+    }
+
+    private String getVplsInterfaceConfig(OcnosLdpL2VPNDTO ldpL2VPNDTO) {
+        String interfaceNode = "", vplsNameNode = "", serviceTemplateName = "", serviceTemplateRequest = "";
+        for (String interfaceStr : ldpL2VPNDTO.getInterfaceList()) {
+            interfaceNode = "<interface-name>" + interfaceStr + "</interface-name>\n";
+            vplsNameNode = "<vpls-name>" + ldpL2VPNDTO.getInstanceName() + "</vpls-name>\n";
+            if (ldpL2VPNDTO.getServiceTemplateName() != null) {
+                serviceTemplateName += "<service-template-name>" + ldpL2VPNDTO.getServiceTemplateName() + "</service-template-name>\n";
+            }
+            serviceTemplateRequest = "<service-template-mapping xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n" + interfaceNode + vplsNameNode + serviceTemplateName + "<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n" + interfaceNode + vplsNameNode + serviceTemplateName + "</config>\n </service-template-mapping>\n";
+        }
+        return AppUtils.VPLS_PREFIX + serviceTemplateRequest + AppUtils.VPLS_SUFFIX;
+    }
+
+    private String getVplsPeersConfig(List<String> peerAddressList, String peerType) {
+        String vplsPeersConfig = "", address = "";
+        for (String peerAddress : peerAddressList) {
+            address = "<peer-address>" + peerAddress + "</peer-address>\n";
+            vplsPeersConfig = "<vpls-peer xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n" + address;
+            vplsPeersConfig += "<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n" + address;
+            if (peerType.equalsIgnoreCase("manual")) {
+                vplsPeersConfig += AppUtils.PEER_TYPE_MANUAL;
+            }
+            vplsPeersConfig += "</config>\n </vpls-peer>\n";
+            if (peerType.equalsIgnoreCase("bgp")) {
+                vplsPeersConfig += AppUtils.PEER_TYPE_BGP;
+            } else if (peerType.equalsIgnoreCase("ldp")) {
+                vplsPeersConfig += AppUtils.PEER_TYPE_LDP;
+            }
+        }
+        return AppUtils.VPLS_PEERS_PREFIX + address + vplsPeersConfig + AppUtils.VPLS_PEERS_SUFFIX;
+    }
+
     private void updateOcnosLdpTransportEntity(OcnosLdpTransportAddressDTO transportAddressDTO) {
         List<OcnosLdpTransportAddressEntity> ocnosLdpTransportAddressEntityList = new ArrayList<>();
         transportAddressDTO.getConfig().forEach(config -> {
@@ -1529,12 +1618,15 @@ public class DeviceServiceImpl implements DeviceService {
 
     private String createOcnosLdpInterfaceNetconfRequest(LdpInterfaceDTO ldpInterfaceDTO) {
         String nameRequest = "<name>" + ldpInterfaceDTO.getName() + "</name>\n";
-        String configRequest = "<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n", helloTimersRequest = "", sessionTimersRequest = "", labelManagementRequest = "";
+        String configRequest = "<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n", helloTimersRequest = "", sessionTimersRequest = "", labelManagementRequest = "", mplsRequest = "";
+        Boolean isMplsNeeded = false;
         if (ldpInterfaceDTO.getEnableLdpIpv4() != null) {
             configRequest += "<enable-ldp-ipv4>" + ldpInterfaceDTO.getEnableLdpIpv4() + "</enable-ldp-ipv4>\n";
+            isMplsNeeded = true;
         }
         if (ldpInterfaceDTO.getEnableLdpIpv6() != null) {
             configRequest += "<enable-ldp-ipv6>" + ldpInterfaceDTO.getEnableLdpIpv6() + "</enable-ldp-ipv6>\n";
+            isMplsNeeded = true;
         }
         if (ldpInterfaceDTO.getMulticastHelloDisable() != null) {
             configRequest += "<multicast-hello-disable>" + ldpInterfaceDTO.getMulticastHelloDisable() + "</multicast-hello-disable>\n";
@@ -1576,6 +1668,9 @@ public class DeviceServiceImpl implements DeviceService {
         if (!labelManagementRequest.isEmpty()) {
             labelManagementRequest = "<label-management xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n <config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n" + labelManagementRequest + "</config>\n </label-management>\n";
         }
-        return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.LDP_INTERFACE_PROCESS_PREFIX + nameRequest + configRequest + helloTimersRequest + sessionTimersRequest + labelManagementRequest + AppUtils.OCNOS_LDP_INTERFACE_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
+        if (isMplsNeeded) {
+            mplsRequest = AppUtils.OCNOS_MPLS_PREFIX + "<name>" + ldpInterfaceDTO.getName() + "</name>" + AppUtils.OCNOS_MPLS_LABEL_SWITCHING_PREFIX + "<enable></enable>" + AppUtils.OCNOS_MPLS_SUFFIX;
+        }
+        return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.LDP_INTERFACE_PROCESS_PREFIX + nameRequest + configRequest + helloTimersRequest + sessionTimersRequest + labelManagementRequest + AppUtils.OCNOS_LDP_INTERFACE_SUFFIX + mplsRequest + AppUtils.EDIT_RPC_SUFFIX;
     }
 }

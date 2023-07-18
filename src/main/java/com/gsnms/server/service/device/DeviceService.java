@@ -77,4 +77,6 @@ public interface DeviceService {
     ResponseEntity<Object> configureLdpInterface(LdpInterfaceDTO ldpInterfaceDTO);
 
     ResponseEntity<Object> configureLdpTransportAddress(OcnosLdpTransportAddressDTO transportAddressDTO);
+
+    ResponseEntity<Object> configureLdpL2VPN(OcnosLdpL2VPNDTO transportAddressDTO);
 }

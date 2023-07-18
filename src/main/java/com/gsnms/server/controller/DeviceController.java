@@ -190,4 +190,9 @@ public class DeviceController {
     public ResponseEntity<Object> configureLdpTransportAddress(@RequestBody OcnosLdpTransportAddressDTO transportAddressDTO) {
         return deviceService.configureLdpTransportAddress(transportAddressDTO);
     }
+
+    @PostMapping("/ocnos/ldp/l2vpn")
+    public ResponseEntity<Object> configureLdpL2VPN(@RequestBody OcnosLdpL2VPNDTO ldpL2VPNDTO) {
+        return deviceService.configureLdpL2VPN(ldpL2VPNDTO);
+    }
 }
