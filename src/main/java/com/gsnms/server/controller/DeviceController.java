@@ -195,4 +195,9 @@ public class DeviceController {
     public ResponseEntity<Object> configureLdpL2VPN(@RequestBody OcnosLdpL2VPNDTO ldpL2VPNDTO) {
         return deviceService.configureLdpL2VPN(ldpL2VPNDTO);
     }
+
+    @PostMapping("/ocnos/ldp/l2vpn/list")
+    public ResponseEntity<Object> getLdpL2VPNList(@RequestBody OcnosLdpL2VPNDTO ldpL2VPNDTO) {
+        return deviceService.getLdpL2VPNList(ldpL2VPNDTO);
+    }
 }

@@ -93,6 +93,9 @@ public class DeviceServiceImpl implements DeviceService {
     @Autowired
     private OcnosLdpTransportAddressRepository ocnosLdpTransportAddressRepository;
 
+    @Autowired
+    private OcnosLdpL2VPNRepository ocnosLdpL2VPNRepository;
+
     @Override
     public ResponseEntity<BaseResponseDTO> saveDevices(DeviceDTO deviceDTO) throws IOException {
         if (deviceDTO.getIpAddress() != null) {
@@ -1512,10 +1515,16 @@ public class DeviceServiceImpl implements DeviceService {
 
     }
 
+    @Override
+    public ResponseEntity<Object> getLdpL2VPNList(OcnosLdpL2VPNDTO ldpL2VPNDTO) {
+        List<OcnosLdpL2VPNEntity> ocnosLdpL2VPNEntityList = ocnosLdpL2VPNRepository.findByDeviceId(ldpL2VPNDTO.getDeviceId());
+        return ResponseEntity.ok(ocnosLdpL2VPNEntityList);
+    }
+
     private void updateOcnosLdpL2VPNEntity(OcnosLdpL2VPNDTO ldpL2VPNDTO) {
-        Optional<OcnosLdpInstanceEntity> ocnosLdpInstanceEntityOptional = ocnosLdpInstanceRepository.findByDeviceId(ldpInstanceDTO.getDeviceId());
-        OcnosLdpInstanceEntity ocnosLdpInstanceEntity = OcnosLdpInstanceEntity.getOcnosLdpInstanceEntityObj(ocnosLdpInstanceEntityOptional, ldpInstanceDTO);
-        ocnosLdpInstanceRepository.save(ocnosLdpInstanceEntity);
+        Optional<OcnosLdpL2VPNEntity> ocnosLdpL2VPNEntityOptional = ocnosLdpL2VPNRepository.findByDeviceIdAndVpnId(ldpL2VPNDTO.getDeviceId(), ldpL2VPNDTO.getVplsIdentifier());
+        OcnosLdpL2VPNEntity ocnosLdpL2VPNEntity = OcnosLdpL2VPNEntity.getOcnosLdpL2VPNEntityObj(ocnosLdpL2VPNEntityOptional, ldpL2VPNDTO);
+        ocnosLdpL2VPNRepository.save(ocnosLdpL2VPNEntity);
     }
 
     private String createOcnosLdpL2VPNNetconfRequest(OcnosLdpL2VPNDTO ldpL2VPNDTO) {
