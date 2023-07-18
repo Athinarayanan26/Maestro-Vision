@@ -28,4 +28,8 @@ public class OcnosLdpL2VPNDTO {
     private String peerType; // ldp, bgp, static(manual)
 
     private String serviceTemplateName;
+
+    private String pseudowireName;
+
+    private String pseudowireLinkMode;
 }

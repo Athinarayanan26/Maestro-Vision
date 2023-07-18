@@ -133,4 +133,13 @@ public class AppUtils {
             " <network-instance xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-network-instance\">\n";
 
     public static final String NETWORK_INSTANCES_SUFFIX = "</vpls-instance>\n</network-instance>\n";
+
+    public static final String VPWS_PREFIX = "<vpws xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpws\">\n" +
+            " <interfaces xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpws\">\n";
+
+    public static final String VPWS_SUFFIX = "</interfaces>\n" +
+            " </vpws>\n";
+
+    public static final String NETWORK_VPWS_INSTANCES_SUFFIX = "</vpws-instance>\n</network-instance>\n";
+
 }

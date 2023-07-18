@@ -1513,33 +1513,74 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     private void updateOcnosLdpL2VPNEntity(OcnosLdpL2VPNDTO ldpL2VPNDTO) {
+        Optional<OcnosLdpInstanceEntity> ocnosLdpInstanceEntityOptional = ocnosLdpInstanceRepository.findByDeviceId(ldpInstanceDTO.getDeviceId());
+        OcnosLdpInstanceEntity ocnosLdpInstanceEntity = OcnosLdpInstanceEntity.getOcnosLdpInstanceEntityObj(ocnosLdpInstanceEntityOptional, ldpInstanceDTO);
+        ocnosLdpInstanceRepository.save(ocnosLdpInstanceEntity);
     }
 
     private String createOcnosLdpL2VPNNetconfRequest(OcnosLdpL2VPNDTO ldpL2VPNDTO) {
-        String instanceName = "<instance-name>" + ldpL2VPNDTO.getInstanceName() + "</instance-name>\n", vplsInstanceConfig = "", vplsPeersConfig = "", vplsInterfaceRequest = "", instanceType = "";
+        String instanceName = "<instance-name>" + ldpL2VPNDTO.getInstanceName() + "</instance-name>\n", instanceType = "";
         String configRequest = "<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-network-instance\">\n" + instanceName;
         if (ldpL2VPNDTO.getInstanceType() != null) {
             instanceType = "<instance-type>" + ldpL2VPNDTO.getInstanceType() + "</instance-type>\n";
             configRequest += instanceType;
         }
         configRequest += "</config>\n";
-        if (ldpL2VPNDTO.getVplsDescription() != null || ldpL2VPNDTO.getVplsIdentifier() != null) {
-            vplsInstanceConfig = "<vpls-instance xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n <config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n";
-            if (ldpL2VPNDTO.getVplsDescription() != null) {
-                vplsInstanceConfig += "<vpls-description>" + ldpL2VPNDTO.getVplsDescription() + "</vpls-description>\n";
+        if (ldpL2VPNDTO.getPeerType().equalsIgnoreCase("vpls")) {
+            String vplsInstanceConfig = "", vplsPeersConfig = "", vplsInterfaceRequest = "";
+            if (ldpL2VPNDTO.getVplsDescription() != null || ldpL2VPNDTO.getVplsIdentifier() != null) {
+                vplsInstanceConfig = "<vpls-instance xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n <config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n";
+                if (ldpL2VPNDTO.getVplsDescription() != null) {
+                    vplsInstanceConfig += "<vpls-description>" + ldpL2VPNDTO.getVplsDescription() + "</vpls-description>\n";
+                }
+                if (ldpL2VPNDTO.getVplsIdentifier() != null) {
+                    vplsInstanceConfig += "<vpls-identifier>" + ldpL2VPNDTO.getVplsIdentifier() + "</vpls-identifier>\n";
+                }
+                vplsInstanceConfig += "</config>";
             }
-            if (ldpL2VPNDTO.getVplsIdentifier() != null) {
-                vplsInstanceConfig += "<vpls-identifier>" + ldpL2VPNDTO.getVplsIdentifier() + "</vpls-identifier>\n";
+            if (ldpL2VPNDTO.getPeerAddressList() != null && !ldpL2VPNDTO.getPeerAddressList().isEmpty()) {
+                vplsPeersConfig = getVplsPeersConfig(ldpL2VPNDTO.getPeerAddressList(), ldpL2VPNDTO.getPeerType());
             }
-            vplsInstanceConfig += "</config>";
+            if (ldpL2VPNDTO.getInterfaceList() != null && !ldpL2VPNDTO.getInterfaceList().isEmpty()) {
+                vplsInterfaceRequest = getVplsInterfaceConfig(ldpL2VPNDTO);
+            }
+            return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.NETWORK_INSTANCES_PREFIX + instanceName + instanceType + configRequest + vplsInstanceConfig + vplsPeersConfig + AppUtils.NETWORK_INSTANCES_SUFFIX + vplsInterfaceRequest + AppUtils.EDIT_RPC_SUFFIX;
+        } else {
+            String vpwsInstanceConfig = "", pseudowireIdentifier = "", peerAddress = "", vpwsInterfaceRequest = "";
+            if (ldpL2VPNDTO.getPeerAddressList() != null || ldpL2VPNDTO.getVplsIdentifier() != null) {
+                vpwsInstanceConfig = "<vpws-instance xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpws\">\n" +
+                        " <pseudowire xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpws\">\n";
+                if (ldpL2VPNDTO.getVplsIdentifier() != null) {
+                    pseudowireIdentifier = "<pseudowire-identifier>" + ldpL2VPNDTO.getVplsIdentifier() + "</pseudowire-identifier>\n";
+                }
+                if (ldpL2VPNDTO.getPeerAddressList() != null && !ldpL2VPNDTO.getPeerAddressList().isEmpty()) {
+                    peerAddress += "<peer-address>" + ldpL2VPNDTO.getPeerAddressList().get(0) + "</peer-address>\n";
+                }
+                vpwsInstanceConfig = vpwsInstanceConfig + pseudowireIdentifier + peerAddress + "<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpws\">" + pseudowireIdentifier + peerAddress + "</config>";
+            }
+            if (ldpL2VPNDTO.getInterfaceList() != null && !ldpL2VPNDTO.getInterfaceList().isEmpty()) {
+                vpwsInterfaceRequest = getVpwsInterfaceConfig(ldpL2VPNDTO);
+            }
+            return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.NETWORK_INSTANCES_PREFIX + instanceName + instanceType + configRequest + vpwsInstanceConfig + vpwsInterfaceRequest + AppUtils.NETWORK_VPWS_INSTANCES_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
         }
-        if (ldpL2VPNDTO.getPeerAddressList() != null && !ldpL2VPNDTO.getPeerAddressList().isEmpty()) {
-            vplsPeersConfig = getVplsPeersConfig(ldpL2VPNDTO.getPeerAddressList(), ldpL2VPNDTO.getPeerType());
+    }
+
+    private String getVpwsInterfaceConfig(OcnosLdpL2VPNDTO ldpL2VPNDTO) {
+        String interfaceNode = "", interfaceName = "", instanceName = "", serviceTemplateName = "", serviceTemplateRequest = "";
+        for (String interfaceStr : ldpL2VPNDTO.getInterfaceList()) {
+            interfaceName = "<name>" + interfaceStr + "</name>\n";
+            interfaceNode = "<interface xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpws\">\n" + interfaceName + "<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpws\">\n" + interfaceName + "</config>\n";
+            instanceName = "<pseudowire-name>" + ldpL2VPNDTO.getInstanceName() + "</pseudowire-name>\n";
+            serviceTemplateRequest = "<service-template-mapping xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpws\">\n" + instanceName + "<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpws\">" + instanceName;
+            if (ldpL2VPNDTO.getPseudowireLinkMode() != null) {
+                serviceTemplateRequest += "<pseudowire-link-mode>" + ldpL2VPNDTO.getPseudowireLinkMode() + "</pseudowire-link-mode>\n";
+            }
+            if (ldpL2VPNDTO.getServiceTemplateName() != null) {
+                serviceTemplateRequest += "<service-template-name>" + ldpL2VPNDTO.getServiceTemplateName() + "</service-template-name>\n";
+            }
+            serviceTemplateRequest += "</config>\n </service-template-mapping>\n </interface>\n";
         }
-        if (ldpL2VPNDTO.getInterfaceList() != null && !ldpL2VPNDTO.getInterfaceList().isEmpty()) {
-            vplsInterfaceRequest = getVplsInterfaceConfig(ldpL2VPNDTO);
-        }
-        return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.NETWORK_INSTANCES_PREFIX + instanceName + instanceType + configRequest + vplsInstanceConfig + vplsPeersConfig + AppUtils.NETWORK_INSTANCES_SUFFIX + vplsInterfaceRequest + AppUtils.EDIT_RPC_SUFFIX;
+        return AppUtils.VPWS_PREFIX + interfaceNode + serviceTemplateRequest + AppUtils.VPWS_SUFFIX;
     }
 
     private String getVplsInterfaceConfig(OcnosLdpL2VPNDTO ldpL2VPNDTO) {
