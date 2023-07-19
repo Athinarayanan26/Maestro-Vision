@@ -131,6 +131,7 @@ export default function FilterPopup({
 
 
   const [createMapformData, setCreateMapFormData] = useState({
+    deviceId:deviceIpAddress,
     id: '',
     to: [],
     from: [],
@@ -460,7 +461,7 @@ export default function FilterPopup({
                   <Select
                     isMulti
                     placeholder="Select tool ports"
-                    value={createMapformData?.to?.map((name) => ({ value: name, label: name }))}
+                   // value={createMapformData?.to?.map((name) => ({ value: name, label: name }))}
                     options={networkPortsOptions}
                     onChange={handleToolPortsChange}
                   />
