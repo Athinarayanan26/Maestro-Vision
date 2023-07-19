@@ -134,7 +134,7 @@ const CardComponent = () => {
         <div className="">
             <div className="card-containers gap-2">
 
-                <button onClick={handleCreateMap} className='btn btn-success create-map-btn' style={{ position: "absolute", top: "62%", right: "3%" }}>
+                <button onClick={handleCreateMap} className='btn btn-success create-map-btn' style={{ position: "absolute", top: "21%", right: "3%" }}>
                     < i class="ri-pin-distance-fill" style={{ marginRight: '7px' }}></i>Create Map
                 </button>
 
