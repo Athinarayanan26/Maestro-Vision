@@ -257,11 +257,12 @@ const InventoryManagementList = (props) => {
       setknownupsDowns([[0], [0]]);
     } else {
       setknownupsDowns([
-        deviceList?.filter((device) => device?.status == "Reachable" && device?.osVersion !== "unknown" && device?.osVersion !== null && device?.osVersion !== ""),
-        deviceList?.filter((device) => device?.status != "Reachable" && device?.osVersion !== "unknown" && device?.osVersion !== null && device?.osVersion !== ""),
+        deviceList?.filter((device) => device?.status == "Reachable" && device?.osVersion.toLowerCase() !== "unknown" && device?.osVersion !== null && device?.osVersion !== ""),
+        deviceList?.filter((device) => device?.status != "Reachable" && device?.osVersion.toLowerCase() !== "unknown" && device?.osVersion !== null && device?.osVersion !== ""),
       ]);
     }
   }, [deviceList]);
+
   useEffect(() => {
     let key = "status";
     if (
@@ -271,11 +272,12 @@ const InventoryManagementList = (props) => {
       setunknownupsDowns([[0], [0]]);
     } else {
       setunknownupsDowns([
-        deviceList?.filter((device) => device?.status == "Reachable" && device?.osVersion == "unknown" || device?.osVersion == null || device?.osVersion == ""),
-        deviceList?.filter((device) => device?.status != "Reachable" && device?.osVersion == "unknown" || device?.osVersion == null || device?.osVersion == ""),
+        deviceList?.filter((device) => device?.status == "Reachable" && (device?.osVersion.toLowerCase() === "unknown" || device?.osVersion === null || device?.osVersion === "")),
+        deviceList?.filter((device) => device?.status != "Reachable" && (device?.osVersion.toLowerCase() === "unknown" || device?.osVersion === null || device?.osVersion === "")),
       ]);
     }
   }, [deviceList]);
+
   // useEffect(() => {
   //   let key = "status";
   //   if (
@@ -636,10 +638,11 @@ const InventoryManagementList = (props) => {
   const handleDeviceSettingModal = () => {
     setDeviceSettingModal(true);
   };
-  const knownOsDevices = deviceList.filter(device => device.osVersion !== 'unknown' && device.osVersion !== null && device.osVersion !== '');
+  const knownOsDevices = deviceList.filter(device => device.osVersion.toLowerCase() !== 'unknown' && device.osVersion !== null && device.osVersion !== '');
   const totalKnownOsDevices = knownOsDevices.length;
-  const unknownOsDevices = deviceList.filter(device => device.osVersion === 'unknown' || device.osVersion === null || device.osVersion === '');
+  const unknownOsDevices = deviceList.filter(device => device.osVersion === null || device.osVersion === '' || device.osVersion.toLowerCase() === 'unknown');
   const totalUnknownOsDevices = unknownOsDevices.length;
+
   return (
     <React.Fragment>
       <Row className="mb-3 pb-1">

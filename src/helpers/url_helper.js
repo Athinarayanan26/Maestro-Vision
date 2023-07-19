@@ -287,7 +287,7 @@ export const UPDATE_INTERFACES_DATA = `${ENVIRONMENT_URL}/device/interfaces/upda
 export const GET_INTERFACE_DATA = `${ENVIRONMENT_URL}/device/interfaces`;
 
 //Register Device
-export const REGISTER_DEVICE_URL = "http://localhost:8081/device";
+export const REGISTER_DEVICE_URL = "http://localhost:8081/device/register";
 // X-Connect Interfaces List
 export const GET_X_CONNECT_INTERFACES_DATA =
   "http://localhost:8081/operation/coordinates/deviceId";
