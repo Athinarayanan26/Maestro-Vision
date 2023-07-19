@@ -15,105 +15,105 @@ const CardComponent = () => {
 
     // Sample data with multiple objects
     const cardDataList = [
-        {
-            description: "Map successfully created",
-            deviceId: "172.26.1.59",
-            from: ["Ethernet4", "Ethernet5"], // Multiple values for 'From'
-            isUpdate: false,
-            mapId: "16",
-            pushVlan: "23",
-            to: ["Ethernet9", "Ethernet10"], // Multiple values for 'To'
-        },
-        // Add more data objects if you have multiple records
-        {
-            description: "Another Description",
-            deviceId: "172.26.1.60",
-            from: ["Ethernet1", "Ethernet2"],
-            isUpdate: true,
-            mapId: "17",
-            pushVlan: "34",
-            to: ["Ethernet7", "Ethernet8"],
-        },
-        {
-            description: "Another Description",
-            deviceId: "172.26.1.60",
-            from: ["Ethernet1", "Ethernet2"],
-            isUpdate: true,
-            mapId: "18",
-            pushVlan: "34",
-            to: ["Ethernet7", "Ethernet8"],
-        },
-        {
-            description: "Another Description",
-            deviceId: "172.26.1.60",
-            from: ["Ethernet1", "Ethernet2"],
-            isUpdate: true,
-            mapId: "19",
-            pushVlan: "34",
-            to: ["Ethernet7", "Ethernet8"],
-        },
-        {
-            description: "Another Description",
-            deviceId: "172.26.1.60",
-            from: ["Ethernet1", "Ethernet2"],
-            isUpdate: true,
-            mapId: "20",
-            pushVlan: "34",
-            to: ["Ethernet7", "Ethernet8"],
-        },
-        {
-            description: "Another Description",
-            deviceId: "172.26.1.60",
-            from: ["Ethernet1", "Ethernet2"],
-            isUpdate: true,
-            mapId: "21",
-            pushVlan: "34",
-            to: ["Ethernet7", "Ethernet8"],
-        },
-        {
-            description: "Another Description",
-            deviceId: "172.26.1.60",
-            from: ["Ethernet1", "Ethernet2"],
-            isUpdate: true,
-            mapId: "17",
-            pushVlan: "34",
-            to: ["Ethernet7", "Ethernet8"],
-        },
-        {
-            description: "Another Description",
-            deviceId: "172.26.1.60",
-            from: ["Ethernet1", "Ethernet2"],
-            isUpdate: true,
-            mapId: "17",
-            pushVlan: "34",
-            to: ["Ethernet7", "Ethernet8"],
-        },
-        {
-            description: "Another Description",
-            deviceId: "172.26.1.60",
-            from: ["Ethernet1", "Ethernet2"],
-            isUpdate: true,
-            mapId: "17",
-            pushVlan: "34",
-            to: ["Ethernet7", "Ethernet8"],
-        }, {
-            description: "Another Description",
-            deviceId: "172.26.1.60",
-            from: ["Ethernet1", "Ethernet2"],
-            isUpdate: true,
-            mapId: "17",
-            pushVlan: "34",
-            to: ["Ethernet7", "Ethernet8"],
-        },
-        {
-            description: "Another Description",
-            deviceId: "172.26.1.60",
-            from: ["Ethernet1", "Ethernet2"],
-            isUpdate: true,
-            mapId: "17",
-            pushVlan: "34",
-            to: ["Ethernet7", "Ethernet8"],
-        },
+        // {
+        //     description: "Map successfully created",
+        //     deviceId: "172.26.1.59",
+        //     from: ["Ethernet4", "Ethernet5"], // Multiple values for 'From'
+        //     isUpdate: false,
+        //     mapId: "16",
+        //     pushVlan: "23",
+        //     to: ["Ethernet9", "Ethernet10"], // Multiple values for 'To'
+        // },
+        // // Add more data objects if you have multiple records
+        // {
+        //     description: "Another Description",
+        //     deviceId: "172.26.1.60",
+        //     from: ["Ethernet1", "Ethernet2"],
+        //     isUpdate: true,
+        //     mapId: "17",
+        //     pushVlan: "34",
+        //     to: ["Ethernet7", "Ethernet8"],
+        // },
+        // {
+        //     description: "Another Description",
+        //     deviceId: "172.26.1.60",
+        //     from: ["Ethernet1", "Ethernet2"],
+        //     isUpdate: true,
+        //     mapId: "18",
+        //     pushVlan: "34",
+        //     to: ["Ethernet7", "Ethernet8"],
+        // },
+        // {
+        //     description: "Another Description",
+        //     deviceId: "172.26.1.60",
+        //     from: ["Ethernet1", "Ethernet2"],
+        //     isUpdate: true,
+        //     mapId: "19",
+        //     pushVlan: "34",
+        //     to: ["Ethernet7", "Ethernet8"],
+        // },
+        // {
+        //     description: "Another Description",
+        //     deviceId: "172.26.1.60",
+        //     from: ["Ethernet1", "Ethernet2"],
+        //     isUpdate: true,
+        //     mapId: "20",
+        //     pushVlan: "34",
+        //     to: ["Ethernet7", "Ethernet8"],
+        // },
+        // {
+        //     description: "Another Description",
+        //     deviceId: "172.26.1.60",
+        //     from: ["Ethernet1", "Ethernet2"],
+        //     isUpdate: true,
+        //     mapId: "21",
+        //     pushVlan: "34",
+        //     to: ["Ethernet7", "Ethernet8"],
+        // },
+        // {
+        //     description: "Another Description",
+        //     deviceId: "172.26.1.60",
+        //     from: ["Ethernet1", "Ethernet2"],
+        //     isUpdate: true,
+        //     mapId: "17",
+        //     pushVlan: "34",
+        //     to: ["Ethernet7", "Ethernet8"],
+        // },
+        // {
+        //     description: "Another Description",
+        //     deviceId: "172.26.1.60",
+        //     from: ["Ethernet1", "Ethernet2"],
+        //     isUpdate: true,
+        //     mapId: "17",
+        //     pushVlan: "34",
+        //     to: ["Ethernet7", "Ethernet8"],
+        // },
+        // {
+        //     description: "Another Description",
+        //     deviceId: "172.26.1.60",
+        //     from: ["Ethernet1", "Ethernet2"],
+        //     isUpdate: true,
+        //     mapId: "17",
+        //     pushVlan: "34",
+        //     to: ["Ethernet7", "Ethernet8"],
+        // }, {
+        //     description: "Another Description",
+        //     deviceId: "172.26.1.60",
+        //     from: ["Ethernet1", "Ethernet2"],
+        //     isUpdate: true,
+        //     mapId: "17",
+        //     pushVlan: "34",
+        //     to: ["Ethernet7", "Ethernet8"],
+        // },
+        // {
+        //     description: "Another Description",
+        //     deviceId: "172.26.1.60",
+        //     from: ["Ethernet1", "Ethernet2"],
+        //     isUpdate: true,
+        //     mapId: "17",
+        //     pushVlan: "34",
+        //     to: ["Ethernet7", "Ethernet8"],
+        // },
     ];
 
 
@@ -131,10 +131,10 @@ const CardComponent = () => {
 
     return (
 
-        <div>
+        <div className="">
             <div className="card-containers gap-2">
 
-                <button onClick={handleCreateMap} className='btn btn-success create-map-btn' style={{ position: "absolute", top: "7%", right: "3%" }}>
+                <button onClick={handleCreateMap} className='btn btn-success create-map-btn' style={{ position: "absolute", top: "62%", right: "3%" }}>
                     < i class="ri-pin-distance-fill" style={{ marginRight: '7px' }}></i>Create Map
                 </button>
 
