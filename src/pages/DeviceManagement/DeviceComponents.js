@@ -356,26 +356,19 @@ const DeviceComponents = (props) => {
                     </Dropdown>
                   </NavItem> */}
                   <NavItem>
-                    <UncontrolledDropdown
-                      className="me-2"
-                      direction="down"
-                    >
-                      <DropdownToggle
-                        caret
-                        color="primary"
-                        outline
-                      >
+                    <UncontrolledDropdown direction="down">
+                      <DropdownToggle caret className="btn  custom-toggle" style={{ backgroundColor: '#f5f5f5', color: '#333', outline: 'none' }}>
                         Troubleshoot
                       </DropdownToggle>
-                      <DropdownMenu>
+                      <DropdownMenu style={{ backgroundColor: '#ffffff', boxShadow: '0 2px 4px rgba(0, 0, 0, 0.15)', padding: '0px 0', width: '200px', }}>
                         <DropdownItem >
                           <NavLink
-                            style={{ cursor: "pointer" }}
+                            style={{ cursor: 'pointer', color: '#333', display: 'block' }}
                             className={classnames({
-                              active: arrowNavTab === "12",
+                              active: arrowNavTab === '12',
                             })}
                             onClick={() => {
-                              arrowNavToggle("12");
+                              arrowNavToggle('12');
                             }}
                           >
                             Logs
@@ -384,12 +377,12 @@ const DeviceComponents = (props) => {
                         <DropdownItem divider />
                         <DropdownItem>
                           <NavLink
-                            style={{ cursor: "pointer" }}
+                            style={{ cursor: 'pointer', color: '#333', padding: '8px 20px' }}
                             className={classnames({
-                              active: arrowNavTab === "13",
+                              active: arrowNavTab === '13',
                             })}
                             onClick={() => {
-                              arrowNavToggle("13");
+                              arrowNavToggle('13');
                             }}
                           >
                             Alarms
@@ -397,6 +390,7 @@ const DeviceComponents = (props) => {
                         </DropdownItem>
                       </DropdownMenu>
                     </UncontrolledDropdown>
+
                   </NavItem>
                 </Nav>
 
@@ -431,7 +425,7 @@ const DeviceComponents = (props) => {
                     {/* <DevicePacketBroker /> */}
                     {hidePacketBroker ? null : arrowNavTab == 5 ? (
                       // <PacketProkerSetup deviceId={deviceId} />
-                      <CardComp  />
+                      <CardComp />
                     ) : (
                       ""
                     )}
