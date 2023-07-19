@@ -708,6 +708,8 @@ public class DeviceServiceImpl implements DeviceService {
                     psuList = PSUResDTO.getPSUListForSonic(platformDTO.getPsuList());
                 if (platformDTO.getThermalList() != null)
                     thermalList = platformDTO.getThermalList();
+                if (platformDTO.getTransceiverInfo() != null)
+                    portList = platformDTO.getTransceiverInfo();
                 sysInfo = platformDTO.getSysVersionInfo() != null ? platformDTO.getSysVersionInfo() : null;
             }
         }

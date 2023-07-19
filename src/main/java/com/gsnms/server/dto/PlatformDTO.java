@@ -26,5 +26,6 @@ public class PlatformDTO {
         this.psuList = platformDTO.getPsuList();
         this.thermalList = platformDTO.getThermalList();
         this.sysVersionInfo = platformDTO.getSysVersionInfo();
+        this.transceiverInfo = platformDTO.getTransceiverInfo();
     }
 }
