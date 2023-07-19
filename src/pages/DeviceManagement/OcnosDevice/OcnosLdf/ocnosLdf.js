@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import OcnosLdfPeers from './ocnosLdfPeersTable';
 import GlobalSettings from './ocnosLdfGlobalTable';
+import OcnosLdfInterfaces from './ocnosLdfInterfacesTable';
 
 const OcnosLdf = () => {
     const [showComponents, setShowComponents] = useState(false);
@@ -40,6 +41,9 @@ const OcnosLdf = () => {
                     </div>
                     <div className='row'>
                         <OcnosLdfPeers />
+                    </div>
+                    <div className='row'>
+                        <OcnosLdfInterfaces />
                     </div>
                 </>
             )}

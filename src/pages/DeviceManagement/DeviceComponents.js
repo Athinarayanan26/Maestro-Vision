@@ -43,6 +43,7 @@ import OcnosLdf from "./OcnosDevice/OcnosLdf/ocnosLdf";
 
 import SyslogyLogs_logs from "./syslog_logs";
 import SyslogyLogs_alarms from "./syslogs_alarms";
+import CardComp from "../Routing/PacketProker/packetBrocker";
 const DeviceComponents = (props) => {
   const deviceId = useParams().id;
   const deviceName = useParams().osVersion;
@@ -301,7 +302,7 @@ const DeviceComponents = (props) => {
                             arrowNavToggle("10");
                           }}
                         >
-                          LDF
+                          LDP
                         </NavLink>
                       </NavItem><NavItem>
                         <NavLink
@@ -429,7 +430,8 @@ const DeviceComponents = (props) => {
                   <TabPane tabId="5" id="arrow-contact">
                     {/* <DevicePacketBroker /> */}
                     {hidePacketBroker ? null : arrowNavTab == 5 ? (
-                      <PacketProkerSetup deviceId={deviceId} />
+                      // <PacketProkerSetup deviceId={deviceId} />
+                      <CardComp  />
                     ) : (
                       ""
                     )}
@@ -469,7 +471,7 @@ const DeviceComponents = (props) => {
                     ) : (
                       ""
                     )}
-                    </TabPane>
+                  </TabPane>
                   <TabPane tabId="12" id="arrow-overview">
                     {arrowNavTab == 12 ? <SyslogyLogs_logs /> : ""}
                   </TabPane>

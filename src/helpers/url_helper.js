@@ -357,3 +357,12 @@ export const VERIFY_LICENSE_KEY = `${ENVIRONMENT_URL}/device/license`;
 // Reboot Device 
 
 export const REBOOT_DEVICE = `${ENVIRONMENT_URL}/device/reboot`;
+
+
+//Ocnos LDB Instance 
+
+export const OCNOS_LDP_INSTANCE = `${ENVIRONMENT_URL}/device/ocnos/ldp/instance`;
+
+//Ocnos LDB Interface
+
+export const OCNOS_LDP_INTERFACE = `${ENVIRONMENT_URL}/device/ocnos/ldp/interface`;

@@ -1,6 +1,8 @@
 import React, { useCallback, useState, useRef, useEffect } from "react";
 import GridTable from "./GritTable";
 import { Grid, _ } from "gridjs-react";
+import Select from 'react-select';
+
 //redux
 import { useSelector, useDispatch } from "react-redux";
 import {
@@ -20,7 +22,14 @@ import {
   setRuleData,
 } from "../../../store/PacketProker/action";
 import { useParams } from "react-router-dom";
+import {
+  getInterfaceData,
+  getInterfaceConfigDatas,
+} from "../../../store/Interfaces/action";
+import {
+  setMapData,
 
+} from "../../../store/PacketProker/action";
 export default function FilterPopup({
   sectionName,
   mapRuleData,
@@ -41,7 +50,7 @@ export default function FilterPopup({
   const [isEdit, setIsEdit] = useState(false);
   const [delruleconfig, setDelruleconfig] = useState({ id: null });
   const [mapGeneral, setMapGeneral] = useState({
-    mapId: mapGeneralData?.mapId,
+    mapId: "",
     pushvlan: "",
     description: "",
   });
@@ -49,7 +58,12 @@ export default function FilterPopup({
   const currentMapId = mapRuleData?.mapId;
   const deviceIpAddress = useParams().id;
 
-  useEffect(() => {}, [dispatch]);
+
+  useEffect(() => { dispatch(getInterfaceData(deviceIpAddress)); }, [dispatch]);
+
+
+
+
 
   const { getRule_red, getOneRule_red } = useSelector((state) => ({
     getRule_red: state.PacketProker_reducer.getRule_red,
@@ -110,6 +124,52 @@ export default function FilterPopup({
   const [selected, setSelected] = useState(true);
   const [statChecked, setStatChecked] = useState(true);
   const [actionChecked, setActionChecked] = useState(true);
+  const interfaceList = useSelector((state) => state.Interface_reducer?.interfaceData?.interfaceList);
+  const interfaceNamesArray = interfaceList ? interfaceList.map((interfaceItem) => interfaceItem.name) : [];
+  const [selectedNetworkPorts, setSelectedNetworkPorts] = useState([]);
+  const [selectedToolPorts, setSelectedToolPorts] = useState([]);
+
+
+  const [createMapformData, setCreateMapFormData] = useState({
+    id: '',
+    to: [],
+    from: [],
+    description: '',
+    pushVlan: '',
+    isUpdate: false,
+  });
+
+  const networkPortsOptions = interfaceNamesArray.filter((name) => !createMapformData?.from?.includes(name)).map((name) => ({ value: name, label: name }));
+  console.log("networkPortsOptions", networkPortsOptions)
+  const toolPortsOptions = interfaceNamesArray.filter((name) => !createMapformData?.to?.includes(name)).map((name) => ({ value: name, label: name }));
+
+  console.log("formData", createMapformData)
+
+  const handleFormInputChange = (event) => {
+    const { name, value } = event.target;
+    setCreateMapFormData((prevData) => ({
+      ...prevData,
+      [name]: value,
+    }));
+  };
+
+  const handleNetworkPortsChange = (selectedOptions) => {
+    const selectedValues = selectedOptions.map((option) => option.value).join(',');
+    setCreateMapFormData((prevData) => ({
+      ...prevData,
+      from: selectedValues,
+    }));
+  };
+
+
+  const handleToolPortsChange = (selectedOptions) => {
+    const selectedValues = selectedOptions.map((option) => option.value).join(',');
+    setCreateMapFormData((prevData) => ({
+      ...prevData,
+      to: selectedValues
+    }));
+  };
+
   //console.log(currentmapid != undefined ? currentmapid : null)
   const [ruleForm, setRuleForm] = useState({
     mapid: "",
@@ -158,6 +218,7 @@ export default function FilterPopup({
     dst_l4port: "",
     protocol: "",
   });
+
   // console.log("brokerRequestBodyPPPPPPPPPP", brokerRequestBody);
 
   useEffect(() => {
@@ -323,6 +384,7 @@ export default function FilterPopup({
     ruleInfo.deviceId = deviceIpAddress;
     ruleInfo.mapId = localStorage.getItem("mapId");
     dispatch(setRuleData(ruleInfo));
+    dispatch(setMapData(createMapformData));
     setTimeout(() => {
       dispatch(
         getRuleData({
@@ -333,6 +395,17 @@ export default function FilterPopup({
     }, 2000);
     setIsEdit(!isEdit);
     editRule(ruleInfo);
+  };
+
+  const handleCreateMap = () => {
+    dispatch(setMapData(createMapformData));
+    setCreateMapFormData({
+      id: '',
+      from: "",
+      to: "",
+      description: '',
+      pushVlan: '',
+    });
   };
 
   const ruleRes = useSelector(
@@ -350,101 +423,96 @@ export default function FilterPopup({
     }
   }, [ruleRes]);
 
+
   switch (key) {
     case "general":
       return (
         <div>
           <Row className="d-flex flex-column justify-content-between">
             <Row>
-              <div className="col-2" >
-                <FloatingLabel label="ID">
+              <div className="col-2">
+                <label> ID</label>
+                <FloatingLabel  >
                   <Form.Control
                     type="text"
                     placeholder="mapid"
-                    // defaultValue={currentmapid}
-                    value={mapGeneralData?.mapId}
-                    readOnly
+                    name="id"
+                    value={createMapformData.id}
+                    onChange={handleFormInputChange}
                   />
                 </FloatingLabel>
               </div>
-              <div className="col-5" >
-                <FloatingLabel label="Network Ports">
-                  <Form.Control
-                    type="text"
-                    placeholder="mapid"
-                    value={mapGeneralData?.networkPorts}
-                    readOnly
+              <div className="col-5">
+                <label>Network Port</label>
+                <FloatingLabel>
+                  <Select
+                    isMulti
+                    placeholder="Select network ports"
+                    // value={createMapformData?.from?.map((name) => ({ value: name, label: name }))}
+                    options={toolPortsOptions}
+                    onChange={handleNetworkPortsChange}
                   />
                 </FloatingLabel>
               </div>
-              <div className="col-5" >
-                <FloatingLabel label="ToolPorts">
-                  <Form.Control
-                    type="text"
-                    placeholder="mapid"
-                    value={mapGeneralData?.toolPorts}
-                    readOnly
+              <div className="col-5">
+                <label>Tool Port</label>
+                <FloatingLabel>
+                  <Select
+                    isMulti
+                    placeholder="Select tool ports"
+                    value={createMapformData?.to?.map((name) => ({ value: name, label: name }))}
+                    options={networkPortsOptions}
+                    onChange={handleToolPortsChange}
                   />
                 </FloatingLabel>
               </div>
-              </Row>
-              <Row>
-              <div className="col-12 mt-2" >
-                <FloatingLabel
-                  controlId="floatingInput"
-                  label="Description"
-
-                >
+            </Row>
+            <Row>
+              <div className="col-12 mt-2">
+                <FloatingLabel controlId="floatingInput" label="Description">
                   <Form.Control
                     type="textarea"
                     placeholder="description"
-                    defaultValue={mapGeneralData?.description}
-                    onChange={(event) =>
-                      onMapGeneralInput(event.target.value, "description")
-                    }
+                    name="description"
+                    value={createMapformData.description}
+                    onChange={handleFormInputChange}
                   />
                 </FloatingLabel>
               </div>
-             
               <div className="col-12 mt-2">
-                <FloatingLabel
-                  controlId="floatingInput"
-                  label="Push Vlan" 
-                >
+                <FloatingLabel controlId="floatingInput" label="Push Vlan">
                   <Form.Control
                     type="number"
                     placeholder="push-vlan"
-                    defaultValue={mapGeneralData?.pushVlan}
-                    onChange={(event) =>
-                      onMapGeneralInput(event.target.value, "pushvlan")
-                    }
+                    name="pushVlan"
+                    value={createMapformData.pushVlan}
+                    onChange={handleFormInputChange}
                   />
                 </FloatingLabel>
               </div>
-              </Row>
+            </Row>
           </Row>
           <Row>
             <Col>
-              <div className="d-grid gap-2">
-                <p>{mapGeneralData?.isUpdate}</p>
-                {mapGeneralData?.description != "" ||
-                mapGeneralData?.pushVlan != "" ? (
+              <div className="d-grid gap-2 mt-2">
+
+                {/*                
                   <Button
                     variant="primary"
                     type="submit"
                     onClick={() => configuringMap(mapGeneral, "update")}
                   >
                     Update
-                  </Button>
-                ) : (
-                  <Button
-                    variant="primary"
-                    type="submit"
-                    onClick={() => configuringMap(mapGeneral, "create")}
-                  >
-                    Create
-                  </Button>
-                )}
+                  </Button> */}
+
+                <Button
+                  variant="primary"
+                  type="submit"
+                  onClick={handleCreateMap}
+                >
+                  Create
+                </Button>
+
               </div>
             </Col>
             {/* <Col>
