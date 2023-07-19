@@ -60,7 +60,7 @@ public class SonicFanDTO {
             sonicFanDTO.setIsReplaceable(fanObj.has("is_replaceable") ? fanObj.getString("is_replaceable") : "");
             sonicFanDTO.setTimestamp(fanObj.has("timestamp") ? fanObj.getString("timestamp") : "");
             sonicFanDTO.setLedStatus(fanObj.has("led_status") ? fanObj.getString("led_status") : "");
-            sonicFanDTO.setFanName(fanObj.has("fan_name") ? fanObj.getString("fan_name") : "");
+            sonicFanDTO.setFanName(fanObj.has("name") ? fanObj.getString("name") : "");
             sonicFanDTOList.add(sonicFanDTO);
         }
         return sonicFanDTOList;
