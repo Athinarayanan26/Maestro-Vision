@@ -3,24 +3,35 @@ import { React, useEffect, useState } from "react";
 import Loader from "../../Components/Common/Loader";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { Row, Container, Card, Col } from "react-bootstrap";
+import { Row, Container, Card, Col, Pagination } from "react-bootstrap";
 import { getAlarmsData, getsyslogData } from "../../store/TopologyLogs/action";
-// import DatePicker from "react-datepicker";
-// import "../../../node_modules/react-datepicker/dist/react-datepicker.css";
 import syslogsampledata from "../DashboardTopology/sample-logs.json";
 import Flatpickr from "react-flatpickr";
+import { AiOutlineClear } from "react-icons/ai";
+
 const SyslogyLogs_alarms_notification = (props) => {
     const dispatch = useDispatch();
     const [loading, setLoading] = useState(true);
-    const tableHeaders = ["DATE", "SOURCEIP", "SOURCE", "PRIORITY", "PROGRAM", "HOST", "FACILITY", "MESSAGE"];
+    const tableHeaders = [
+        "DATE",
+        "SOURCEIP",
+        "SOURCE",
+        "PRIORITY",
+        "PROGRAM",
+        "HOST",
+        "FACILITY",
+        "MESSAGE",
+    ];
     const deviceId = useParams().id;
     const [devices, setDevices] = useState([]);
     const [searchQuery, setSearchQuery] = useState("");
     const [filteredLogs, setFilteredLogs] = useState([]);
-    const [searchByDate, setSearchByDate] = useState("");
+    const [searchByDate, setSearchByDate] = useState([]);
     const [selectedDate, setSelectedDate] = useState(null);
     const [startDate, setStartDate] = useState(null);
     const [endDate, setEndDate] = useState(null);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [logsPerPage, setLogsPerPage] = useState(50);
 
     const handleStartDateChange = (date) => {
         setStartDate(date);
@@ -32,137 +43,160 @@ const SyslogyLogs_alarms_notification = (props) => {
 
     const filterLogs = () => {
         if (!SysLogData || !Array.isArray(SysLogData)) {
-            setFilteredLogs([]); // Set filtered logs as an empty array
+            setFilteredLogs([]);
             return;
         } else {
             const filtered = SysLogData.filter((log) => {
                 const logString = `${log.date} ${log.sourceip} ${log.source} ${log.program} ${log.host} ${log.facility} ${log.message}`.toLowerCase();
                 const query = searchQuery.toLowerCase();
                 const logDate = moment(log.date, "MMM D HH:mm:ss");
-
-                // Check if log matches search query
                 const matchesQuery = logString.includes(query);
-
-                // Check if log matches deviceId for SOURCEIP
                 const matchesDeviceId = log.sourceip === deviceId;
 
-                // Customize the filtering logic based on your requirements
-                if (startDate === null || endDate === null) {
+                if (startDate === null && endDate === null) {
                     return (searchQuery === "" || matchesQuery);
+                } else if (startDate !== null && endDate !== null) {
+                    const isAfterStartDate = logDate.isSameOrAfter(startDate);
+                    const isBeforeEndDate = logDate.isSameOrBefore(endDate);
+                    return (searchQuery === "" || matchesQuery) && isAfterStartDate && isBeforeEndDate;
+                } else if (startDate !== null) {
+                    const isAfterStartDate = logDate.isSameOrAfter(startDate);
+                    return (searchQuery === "" || matchesQuery) && isAfterStartDate;
                 } else {
-                    // Check if log falls within the selected date range
-                    const isWithinRange = logDate.isBetween(startDate, endDate, null, "[]");
-                    return (searchQuery === "" || matchesQuery) && isWithinRange;
+                    const isBeforeEndDate = logDate.isSameOrBefore(endDate);
+                    return (searchQuery === "" || matchesQuery) && isBeforeEndDate;
                 }
             });
             setFilteredLogs(filtered);
         }
     };
-    console.log(deviceId);
+
     useEffect(() => {
         dispatch(getsyslogData());
     }, []);
 
-
     const SysLogData = useSelector((state) => {
-        console.log(state.TopologyLogsData?.getSysLogData)
-        return state.TopologyLogsData?.getSysLogData;
+        return state.TopologyLogsData.getSysLogData?.alarmList;
     });
 
     useEffect(() => {
         if (SysLogData?.length > 0) {
             setLoading(false);
-            filterLogs(); // Apply initial filtering
+            filterLogs();
         }
     }, [SysLogData, searchQuery, startDate, endDate]);
 
+    useEffect(() => {
+        setCurrentPage(1);
+    }, [searchQuery, startDate, endDate]);
+
+    const indexOfLastLog = currentPage * logsPerPage;
+    const indexOfFirstLog = indexOfLastLog - logsPerPage;
+    const currentLogs = filteredLogs.slice(indexOfFirstLog, indexOfLastLog);
+
+    const totalPages = Math.ceil(filteredLogs.length / logsPerPage);
+
+    const handleNextPage = () => {
+        if (currentPage < totalPages) {
+            setCurrentPage((prev) => prev + 1);
+        }
+    };
+
+    const handleLastPage = () => {
+        setCurrentPage(totalPages);
+    };
+
     return (
         <>
-            <Container fluid className="mt-4 ">
-                <Row className="mb-3 pb-1">
-                    <Col xs={12}>
+            <Container fluid className="mt-4">
+                <Row>
+                    <Col lg={12} className="mt-4">
                         <div className="d-flex align-items-lg-center flex-lg-row flex-column">
-                            <div className="mt-3 mt-lg-0">
-                                <form action="#">
-                                    <Row className="g-3 mb-0 align-items-center">
-                                        <div className="col-auto">
-                                            <Col className="col-sm">
-                                                <div className="d-flex justify-content-sm-end">
-                                                    <div className="search-box ms-2">
-                                                        <input
+                            <div className="d-flex justify-content-sm-end">
+                                <div className="search-box ms-2 me-2">
+                                    <Flatpickr
+                                        className="form-control"
+                                        placeholder="Start Date"
+                                        options={{
+                                            dateFormat: "M j H:i:S",
+                                            enableTime: true,
+                                            time_24hr: true,
+                                            onClose: () => {
+                                                document.activeElement.blur();
+                                            },
+                                        }}
+                                        value={startDate}
+                                        onChange={(date) => setStartDate(date[0])}
+                                    />
+                                    {startDate && (
+                                        <AiOutlineClear
+                                            style={{
+                                                cursor: "pointer",
+                                                position: "absolute",
+                                                top: "50%",
+                                                right: "10px",
+                                                transform: "translateY(-50%)",
+                                                color: "gray",
+                                            }}
+                                            onClick={() => setStartDate(null)}
+                                        />
+                                    )}
+                                </div>
 
-                                                            className="form-control search"
-                                                        />
-                                                        ;
-                                                    </div>
-                                                </div>
+                                <div className="search-box ms-2 me-2">
+                                    <Flatpickr
+                                        className="form-control"
+                                        placeholder="End Date"
+                                        options={{
+                                            dateFormat: "M j H:i:S",
+                                            enableTime: true,
+                                            time_24hr: true,
+                                        }}
+                                        value={endDate}
+                                        onChange={(date) => setEndDate(date[0])}
+                                    />
+                                    {endDate && (
+                                        <AiOutlineClear
+                                            style={{
+                                                cursor: "pointer",
+                                                position: "absolute",
+                                                top: "50%",
+                                                right: "10px",
+                                                transform: "translateY(-50%)",
+                                                color: "gray",
+                                            }}
+                                            onClick={() => setEndDate(null)}
+                                        />
+                                    )}
+                                </div>
 
-                                            </Col>
-                                        </div>
-                                    </Row>
-                                </form>
+                                <div className="search-box ms-2 me-2">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        placeholder="Search by Keyword"
+                                        value={searchQuery}
+                                        onChange={(e) => setSearchQuery(e.target.value)}
+                                    />
+                                    {searchQuery && (
+                                        <AiOutlineClear
+                                            style={{
+                                                cursor: "pointer",
+                                                position: "absolute",
+                                                top: "50%",
+                                                right: "10px",
+                                                transform: "translateY(-50%)",
+                                                color: "gray",
+                                            }}
+                                            onClick={() => setSearchQuery("")}
+                                        />
+                                    )}
+                                </div>
                             </div>
                         </div>
-                    </Col>
-                </Row>
-                <Row>
-                    <div className="d-flex align-items-lg-center flex-lg-row flex-column">
-                        <div className="mt-3 mt-lg-0">
-                            <form action="#">
-                                <Row className="g-3 mb-0 align-items-center">
-                                    <div className="col-auto">
-                                        <Col className="col-sm">
-                                            <div className="d-flex justify-content-sm-end">
-                                                <div className="search-box ms-2">
-                                                    <Flatpickr
-                                                        className="form-control"
-                                                        placeholder="Search by Date"
-                                                        options={{
-                                                            mode: 'range',
-                                                            dateFormat: 'M j H:i:S',
-                                                            enableTime: true,
-                                                            time_24hr: true,
-                                                        }}
-                                                        value={[startDate, endDate]}
-                                                        onChange={(date) => {
-                                                            if (date.length === 2) {
-                                                                setStartDate(date[0]);
-                                                                setEndDate(date[1]);
-                                                            } else if (date.length === 1 && startDate !== null) {
-                                                                // Preserve the start date if only the end date is cleared
-                                                                setEndDate(null);
-                                                            } else {
-                                                                // Clear both start and end dates
-                                                                setStartDate(null);
-                                                                setEndDate(null);
-                                                            }
-                                                        }}
-                                                    />
-                                                    <input
-                                                        type="text"
-                                                        className="form-control"
-                                                        placeholder="Search by Keyword"
-                                                        value={searchQuery}
-                                                        onChange={(e) => setSearchQuery(e.target.value)}
-                                                    />
-                                                </div>
-                                            </div>
-
-                                        </Col>
-                                    </div>
-                                </Row>
-                            </form>
-                        </div>
-                    </div>
-                    <Col lg={12} className="mt-4">
-
                         <Card>
-
                             <div className="table-responsive table-card mb-1 mt-4">
-                                <table
-                                    className="table table-bordered"
-                                    id="syslogtable"
-                                >
+                                <table className="table table-bordered" id="syslogtable">
                                     <thead align="center" className="table-light">
                                         <tr>
                                             {tableHeaders.map((header) => (
@@ -176,9 +210,8 @@ const SyslogyLogs_alarms_notification = (props) => {
                                         </td>
                                     ) : (
                                         <tbody className="list form-check-all">
-                                            {filteredLogs.map((log, index) => (
+                                            {currentLogs.map((log, index) => (
                                                 <tr key={index} className="hover-effect">
-
                                                     <td align="center">{log?.date}</td>
                                                     <td align="center">{log?.sourceip}</td>
                                                     <td align="center">{log?.source}</td>
@@ -188,12 +221,44 @@ const SyslogyLogs_alarms_notification = (props) => {
                                                     <td align="center">{log?.facility}</td>
                                                     <td align="center">{log?.message}</td>
                                                 </tr>
-                                            ))
-                                            }
+                                            ))}
                                         </tbody>
                                     )}
                                 </table>
                             </div>
+                            <Pagination className="mt-3">
+                                <Pagination.First
+                                    disabled={currentPage === 1}
+                                    onClick={() => setCurrentPage(1)}
+                                />
+                                <Pagination.Prev
+                                    disabled={currentPage === 1}
+                                    onClick={() => setCurrentPage((prev) => prev - 1)}
+                                />
+                                {Array.from({ length: totalPages > 10 ? 10 : totalPages }).map(
+                                    (_, index) => {
+                                        const pageNumber =
+                                            (currentPage - 5 > 0 ? currentPage - 5 : 1) + index;
+                                        return (
+                                            <Pagination.Item
+                                                key={pageNumber}
+                                                active={pageNumber === currentPage}
+                                                onClick={() => setCurrentPage(pageNumber)}
+                                            >
+                                                {pageNumber}
+                                            </Pagination.Item>
+                                        );
+                                    }
+                                )}
+                                <Pagination.Next
+                                    disabled={currentPage === totalPages}
+                                    onClick={handleNextPage}
+                                />
+                                <Pagination.Last
+                                    disabled={currentPage === totalPages}
+                                    onClick={handleLastPage}
+                                />
+                            </Pagination>
                         </Card>
                     </Col>
                 </Row>

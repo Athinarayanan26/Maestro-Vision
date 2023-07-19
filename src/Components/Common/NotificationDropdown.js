@@ -24,7 +24,7 @@ const NotificationDropdown = () => {
   }, []);
 
   const AlarmsLogData = useSelector((state) => {
-    const alarmsData = state.TopologyLogsData.getSysLogData;
+    const alarmsData = state.TopologyLogsData.getSysLogData?.alarmList;
     return alarmsData;
   });
 
@@ -67,7 +67,7 @@ const NotificationDropdown = () => {
         >
           <i className="bx bx-bell fs-22"></i>
           <span className="position-absolute cartitem-badge topbar-badge fs-10 translate-middle badge rounded-pill bg-info">
-            {AlarmsLogData.length}
+            {AlarmsLogData?.length}
             <span className="visually-hidden">unread Alarms</span>
           </span>
         </DropdownToggle>
@@ -142,7 +142,7 @@ const NotificationDropdown = () => {
             id="checkout-elem"
           >
             <Link
-              to="/alarm_notification"
+              to="/All_alarms"
               className="btn btn-success text-center w-100"
             >
               View All Alarms

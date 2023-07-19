@@ -631,12 +631,9 @@ export const getSysLogData = (data) => {
 
 // Register Device
 // export const RegisterDeviceHelper = (data) => api.put(url.REGISTER_DEVICE_URL, data);
-
+// export const putPortchannelData = (portdata) =>
+//   api.put(url.UPDATE_PORTCHANNEL_DATA, { data: portdata });
 
 export const RegisterDeviceHelper = (deviceIds) => {
-  return api.put(url.REGISTER_DEVICE_URL, {
-    data: {
-      deviceId: [deviceIds.payload],
-    },
-  });
+  return api.put(url.REGISTER_DEVICE_URL, { deviceId: deviceIds.payload });
 };
