@@ -962,7 +962,15 @@ const InventoryManagementList = (props) => {
                               <td className="device_ip" >{item?.deviceId}</td>
                               <td className="vendor" >{item?.systemInfo?.vendorName}</td>
                               <td className="os_version" >{item?.osVersion}</td>
-                              <td className="mac_address" >{item?.systemInfo?.baseMacAddress}</td>
+                              <td className="mac_address">
+                                {item.osVersion === 'sonic' ? (
+                                  <>
+                                    {item?.systemInfo?.baseMacAddress} {item?.macAddress}
+                                  </>
+                                ) : (
+                                  item?.systemInfo?.baseMacAddress
+                                )}
+                              </td>
                               <td className="model" >{item?.systemInfo?.["platformName"]}</td>
                               <td className="sys_info" >{item?.osVersion}</td>
                               <td className="state" >
