@@ -76,7 +76,7 @@ public class SonicDeviceService {
                 sonicInterfaceDTOList = convertStringToDTOList(interfaceStr);
             }
 
-            if (lldpStr != null && !lldpStr.isBlank()) {
+            if (lldpStr != null && !lldpStr.isBlank() && lldpStr.contains("lldp")) {
                 lldpList = new JSONObject(lldpStr).getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
 
                 for (int i = 0; i < lldpList.length(); i++) {
