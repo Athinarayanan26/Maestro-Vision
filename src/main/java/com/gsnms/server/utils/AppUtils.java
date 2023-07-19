@@ -132,7 +132,7 @@ public class AppUtils {
     public static final String NETWORK_INSTANCES_PREFIX = "<network-instances xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-network-instance\">\n" +
             " <network-instance xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-network-instance\">\n";
 
-    public static final String NETWORK_INSTANCES_SUFFIX = "</vpls-instance>\n</network-instance>\n";
+    public static final String NETWORK_INSTANCES_SUFFIX = "</vpls-instance>\n</network-instance>\n</network-instances>\n";
 
     public static final String VPWS_PREFIX = "<vpws xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpws\">\n" +
             " <interfaces xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpws\">\n";

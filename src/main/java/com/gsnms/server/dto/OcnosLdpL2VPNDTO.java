@@ -29,7 +29,5 @@ public class OcnosLdpL2VPNDTO {
 
     private String serviceTemplateName;
 
-    private String pseudowireName;
-
     private String pseudowireLinkMode;
 }

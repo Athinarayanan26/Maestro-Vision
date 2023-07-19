@@ -1443,6 +1443,7 @@ public class DeviceServiceImpl implements DeviceService {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
             NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosLdpInterfaceNetconfRequest(ldpInterfaceDTO));
             String result = getConfiguration(netConfRequestDTO).toString();
+            LOGGER.info(result);
             int statusCode;
             if (result.contains("error") || result.contains("Error")) {
                 commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId(), result, "400");
@@ -1501,7 +1502,7 @@ public class DeviceServiceImpl implements DeviceService {
                 statusCode = 400;
             } else {
                 NetConfRequestDTO netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
-                getConfiguration(netConfCommitRequest);
+                result = getConfiguration(netConfCommitRequest).toString();
 
                 // Update ocnos interface entity
                 updateOcnosLdpL2VPNEntity(ldpL2VPNDTO);
@@ -1535,7 +1536,7 @@ public class DeviceServiceImpl implements DeviceService {
             configRequest += instanceType;
         }
         configRequest += "</config>\n";
-        if (ldpL2VPNDTO.getPeerType().equalsIgnoreCase("vpls")) {
+        if (ldpL2VPNDTO.getInstanceType().equalsIgnoreCase("vpls")) {
             String vplsInstanceConfig = "", vplsPeersConfig = "", vplsInterfaceRequest = "";
             if (ldpL2VPNDTO.getVplsDescription() != null || ldpL2VPNDTO.getVplsIdentifier() != null) {
                 vplsInstanceConfig = "<vpls-instance xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n <config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n";
@@ -1598,9 +1599,9 @@ public class DeviceServiceImpl implements DeviceService {
             interfaceNode = "<interface-name>" + interfaceStr + "</interface-name>\n";
             vplsNameNode = "<vpls-name>" + ldpL2VPNDTO.getInstanceName() + "</vpls-name>\n";
             if (ldpL2VPNDTO.getServiceTemplateName() != null) {
-                serviceTemplateName += "<service-template-name>" + ldpL2VPNDTO.getServiceTemplateName() + "</service-template-name>\n";
+                serviceTemplateName = "<service-template-name>" + ldpL2VPNDTO.getServiceTemplateName() + "</service-template-name>\n";
             }
-            serviceTemplateRequest = "<service-template-mapping xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n" + interfaceNode + vplsNameNode + serviceTemplateName + "<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n" + interfaceNode + vplsNameNode + serviceTemplateName + "</config>\n </service-template-mapping>\n";
+            serviceTemplateRequest += "<service-template-mapping xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n" + interfaceNode + vplsNameNode + serviceTemplateName + "<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n" + interfaceNode + vplsNameNode + serviceTemplateName + "</config>\n </service-template-mapping>\n";
         }
         return AppUtils.VPLS_PREFIX + serviceTemplateRequest + AppUtils.VPLS_SUFFIX;
     }
@@ -1609,7 +1610,7 @@ public class DeviceServiceImpl implements DeviceService {
         String vplsPeersConfig = "", address = "";
         for (String peerAddress : peerAddressList) {
             address = "<peer-address>" + peerAddress + "</peer-address>\n";
-            vplsPeersConfig = "<vpls-peer xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n" + address;
+            vplsPeersConfig += "<vpls-peer xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n" + address;
             vplsPeersConfig += "<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n" + address;
             if (peerType.equalsIgnoreCase("manual")) {
                 vplsPeersConfig += AppUtils.PEER_TYPE_MANUAL;
@@ -1621,7 +1622,7 @@ public class DeviceServiceImpl implements DeviceService {
                 vplsPeersConfig += AppUtils.PEER_TYPE_LDP;
             }
         }
-        return AppUtils.VPLS_PEERS_PREFIX + address + vplsPeersConfig + AppUtils.VPLS_PEERS_SUFFIX;
+        return AppUtils.VPLS_PEERS_PREFIX + vplsPeersConfig + AppUtils.VPLS_PEERS_SUFFIX;
     }
 
     private void updateOcnosLdpTransportEntity(OcnosLdpTransportAddressDTO transportAddressDTO) {

@@ -43,8 +43,6 @@ public class OcnosLdpL2VPNEntity {
 
     private String serviceTemplateName;
 
-    private String pseudowireName;
-
     private String pseudowireLinkMode;
 
     public static OcnosLdpL2VPNEntity getOcnosLdpL2VPNEntityObj(Optional<OcnosLdpL2VPNEntity> ocnosLdpL2VPNEntityOptional, OcnosLdpL2VPNDTO ldpL2VPNDTO) {
@@ -60,7 +58,6 @@ public class OcnosLdpL2VPNEntity {
         ocnosLdpL2VPNEntity.setInterfaceList(ldpL2VPNDTO.getInterfaceList());
         ocnosLdpL2VPNEntity.setPeerType(ldpL2VPNDTO.getPeerType());
         ocnosLdpL2VPNEntity.setServiceTemplateName(ldpL2VPNDTO.getServiceTemplateName());
-        ocnosLdpL2VPNEntity.setPseudowireName(ldpL2VPNDTO.getPseudowireName());
         ocnosLdpL2VPNEntity.setPseudowireLinkMode(ldpL2VPNDTO.getPseudowireLinkMode());
         return ocnosLdpL2VPNEntity;
     }
