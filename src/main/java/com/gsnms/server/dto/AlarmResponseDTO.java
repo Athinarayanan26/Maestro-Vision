@@ -16,14 +16,14 @@ public class AlarmResponseDTO {
 
     private String alarmType;
 
-    private Instant createdDate;
+    private String createdDate;
 
     private String description;
 
     public AlarmResponseDTO(AlarmEntity alarmEntity) {
         this.deviceId = alarmEntity.getDeviceId();
         this.alarmType = alarmEntity.getAlarmType();
-        this.createdDate = alarmEntity.getCreatedDate();
+        this.createdDate = alarmEntity.getCreatedDate().toString();
         this.description = alarmEntity.getDescription();
     }
 }
