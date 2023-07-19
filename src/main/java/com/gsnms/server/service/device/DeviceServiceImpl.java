@@ -1537,7 +1537,7 @@ public class DeviceServiceImpl implements DeviceService {
         }
         configRequest += "</config>\n";
         if (ldpL2VPNDTO.getInstanceType().equalsIgnoreCase("vpls")) {
-            String vplsInstanceConfig = "", vplsPeersConfig = "", vplsInterfaceRequest = "";
+            String vplsInstanceConfig = "", vplsPeersConfig = "", vplsInterfaceRequest = "", interfaceSwitchportRequest = "";
             if (ldpL2VPNDTO.getVplsDescription() != null || ldpL2VPNDTO.getVplsIdentifier() != null) {
                 vplsInstanceConfig = "<vpls-instance xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n <config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n";
                 if (ldpL2VPNDTO.getVplsDescription() != null) {
@@ -1548,13 +1548,14 @@ public class DeviceServiceImpl implements DeviceService {
                 }
                 vplsInstanceConfig += "</config>";
             }
+            if (ldpL2VPNDTO.getInterfaceList() != null && !ldpL2VPNDTO.getInterfaceList().isEmpty()) {
+                vplsInterfaceRequest = getVplsInterfaceConfig(ldpL2VPNDTO);
+                interfaceSwitchportRequest = getInterfaceSwitchportRequest(ldpL2VPNDTO.getInterfaceList());
+            }
             if (ldpL2VPNDTO.getPeerAddressList() != null && !ldpL2VPNDTO.getPeerAddressList().isEmpty()) {
                 vplsPeersConfig = getVplsPeersConfig(ldpL2VPNDTO.getPeerAddressList(), ldpL2VPNDTO.getPeerType());
             }
-            if (ldpL2VPNDTO.getInterfaceList() != null && !ldpL2VPNDTO.getInterfaceList().isEmpty()) {
-                vplsInterfaceRequest = getVplsInterfaceConfig(ldpL2VPNDTO);
-            }
-            return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.NETWORK_INSTANCES_PREFIX + instanceName + instanceType + configRequest + vplsInstanceConfig + vplsPeersConfig + AppUtils.NETWORK_INSTANCES_SUFFIX + vplsInterfaceRequest + AppUtils.EDIT_RPC_SUFFIX;
+            return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.NETWORK_INSTANCES_PREFIX + instanceName + instanceType + configRequest + vplsInstanceConfig + vplsPeersConfig + AppUtils.NETWORK_INSTANCES_SUFFIX + interfaceSwitchportRequest + vplsInterfaceRequest + AppUtils.EDIT_RPC_SUFFIX;
         } else {
             String vpwsInstanceConfig = "", pseudowireIdentifier = "", peerAddress = "", vpwsInterfaceRequest = "";
             if (ldpL2VPNDTO.getPeerAddressList() != null || ldpL2VPNDTO.getVplsIdentifier() != null) {
@@ -1573,6 +1574,19 @@ public class DeviceServiceImpl implements DeviceService {
             }
             return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.NETWORK_INSTANCES_PREFIX + instanceName + instanceType + configRequest + vpwsInstanceConfig + vpwsInterfaceRequest + AppUtils.NETWORK_VPWS_INSTANCES_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
         }
+    }
+
+    private String getInterfaceSwitchportRequest(List<String> interfaceList) {
+        String interfaceSwitchportRequest = "", interfaceEndTag = "";
+        if (interfaceList.size() > 0) {
+            interfaceSwitchportRequest = "<interfaces xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-interface\">\n";
+            interfaceEndTag = "</interfaces>\n";
+        }
+        for (String interfaceName : interfaceList) {
+            String interfaceTag = "<name>" + interfaceName + "</name>\n";
+            interfaceSwitchportRequest += "<interface>\n" + interfaceTag + "<config>\n" + interfaceTag + "<switchport-status>true</switchport-status>\n</config>\n</interface>\n";
+        }
+        return interfaceSwitchportRequest + interfaceEndTag;
     }
 
     private String getVpwsInterfaceConfig(OcnosLdpL2VPNDTO ldpL2VPNDTO) {

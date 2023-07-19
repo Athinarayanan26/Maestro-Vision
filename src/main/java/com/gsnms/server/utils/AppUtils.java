@@ -142,4 +142,5 @@ public class AppUtils {
 
     public static final String NETWORK_VPWS_INSTANCES_SUFFIX = "</vpws-instance>\n</network-instance>\n";
 
+    public static final String INTERFACE_PREFIX = "";
 }
