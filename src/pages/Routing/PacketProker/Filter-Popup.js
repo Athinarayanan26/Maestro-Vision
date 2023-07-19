@@ -132,7 +132,7 @@ export default function FilterPopup({
 
   const [createMapformData, setCreateMapFormData] = useState({
     deviceId:deviceIpAddress,
-    id: '',
+    mapId: '',
     to: [],
     from: [],
     description: '',
@@ -401,7 +401,7 @@ export default function FilterPopup({
   const handleCreateMap = () => {
     dispatch(setMapData(createMapformData));
     setCreateMapFormData({
-      id: '',
+      mapid: '',
       from: "",
       to: "",
       description: '',
@@ -432,13 +432,13 @@ export default function FilterPopup({
           <Row className="d-flex flex-column justify-content-between">
             <Row>
               <div className="col-2">
-                <label> ID</label>
+                <label>Map ID</label>
                 <FloatingLabel  >
                   <Form.Control
                     type="text"
-                    placeholder="mapid"
-                    name="id"
-                    value={createMapformData.id}
+                    placeholder="mapId"
+                    name="mapId"
+                    value={createMapformData.mapID}
                     onChange={handleFormInputChange}
                   />
                 </FloatingLabel>
