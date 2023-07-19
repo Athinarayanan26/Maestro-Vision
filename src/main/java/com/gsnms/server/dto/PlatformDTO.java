@@ -17,6 +17,8 @@ public class PlatformDTO {
 
     private List<SonicThermalDTO> thermalList;
 
+    private List<SonicTransceiverDTO> transceiverInfo;
+
     private SonicSystemVersionDTO sysVersionInfo;
 
     public PlatformDTO(PlatformDTO platformDTO) {

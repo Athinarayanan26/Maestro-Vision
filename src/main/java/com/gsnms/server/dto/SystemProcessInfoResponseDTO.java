@@ -23,6 +23,8 @@ public class SystemProcessInfoResponseDTO {
 
     private Object fanList;
 
+    private Object transceiverList;
+
     //private List<TransponderResponseDTO> transponder;
 
     private String timestamp;
@@ -42,6 +44,7 @@ public class SystemProcessInfoResponseDTO {
                 PlatformDTO platformDTO = objectToDtoConverter.convertObjectToPlatformDTODTO(deviceProcessEntity.getDeviceProcessInfo());
                 this.thermalSensorList = platformDTO.getThermalList() != null ? ThermalResDTO.getThermalListForSonic(platformDTO.getThermalList()) : null;
                 this.fanList = platformDTO.getFanList() != null ? FanResDTO.getFanListForSonic(platformDTO.getFanList()) : null;
+                this.transceiverList = platformDTO.getTransceiverInfo() != null ? SonicTransceiverDTO.getTransceiverList(platformDTO.getTransceiverInfo()) : null;
             }
            }
        // this.transponder = deviceProcessEntity.getTransponder();
