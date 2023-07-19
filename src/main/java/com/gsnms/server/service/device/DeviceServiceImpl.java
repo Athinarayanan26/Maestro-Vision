@@ -525,7 +525,7 @@ public class DeviceServiceImpl implements DeviceService {
                 Integer hours = 0;
                 if (entry.getValue().contains(":"))
                     hours = Integer.valueOf(entry.getValue().split(":")[0]);
-                else if (!entry.getValue().contains(":") && !entry.getValue().contains(".") && !entry.getValue().contains("-") && !entry.getValue().contains("day"))
+                else if (!entry.getValue().contains(":") && !entry.getValue().contains(".") && !entry.getValue().contains("-") && !entry.getValue().contains("day") && !entry.getValue().contains("min"))
                     hours = Integer.valueOf(entry.getValue());
                 if (hours >= 730) {
                     months.put(entry.getKey(), entry.getValue());
@@ -706,8 +706,8 @@ public class DeviceServiceImpl implements DeviceService {
                     fanList = platformDTO.getFanList();
                 if (platformDTO.getPsuList() != null)
                     psuList = PSUResDTO.getPSUListForSonic(platformDTO.getPsuList());
-                if (platformDTO.getThermalInfo() != null)
-                    thermalList = platformDTO.getThermalInfo();
+                if (platformDTO.getThermalList() != null)
+                    thermalList = platformDTO.getThermalList();
                 sysInfo = platformDTO.getSysVersionInfo() != null ? platformDTO.getSysVersionInfo() : null;
             }
         }
