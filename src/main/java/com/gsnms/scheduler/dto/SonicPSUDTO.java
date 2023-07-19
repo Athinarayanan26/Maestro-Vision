@@ -20,39 +20,39 @@ public class SonicPSUDTO {
 
         private String name;
 
-        private String capacity;
-
         private String model;
-
-        private String mfrId;
 
         private String serial;
 
-        private String type;
-
-        private String numFans;
-
-        private String isReplaceable;
+        private String revision;
 
         private String temp;
 
         private String tempThreshold;
 
-        private String outputVoltage;
+        private String voltage;
 
-        private String outputVoltageMinThreshold;
+        private String voltageMinThreshold;
 
-    private String outputVoltageMaxThreshold;
+    private String voltageMaxThreshold;
 
-    private String outputCurrent;
+    private String current;
 
-    private String outputPower;
+    private String power;
 
-    private String inputVoltage;
+    private String powerWarningSuppressThreshold;
+
+    private String powerCriticalThreshold;
+
+    private String powerOverload;
+
+    private String isReplaceable;
 
     private String inputCurrent;
 
-    private String inputPower;
+    private String inputVoltage;
+
+    private String maxPower;
 
     private String ledStatus;
 
@@ -64,23 +64,24 @@ public class SonicPSUDTO {
             sonicPSUDTO.setPresence(psuObj.has("presence") ? psuObj.getString("presence") : "");
             sonicPSUDTO.setStatus(psuObj.has("status") ? psuObj.getString("status") : "");
             sonicPSUDTO.setName(psuObj.has("name") ? psuObj.getString("name") : "");
-            sonicPSUDTO.setCapacity(psuObj.has("capacity") ? psuObj.getString("capacity") : "");
             sonicPSUDTO.setModel(psuObj.has("model") ? psuObj.getString("model") : "");
-            sonicPSUDTO.setMfrId(psuObj.has("mfr_id") ? psuObj.getString("mfr_id") : "");
             sonicPSUDTO.setSerial(psuObj.has("serial") ? psuObj.getString("serial") : "");
-            sonicPSUDTO.setType(psuObj.has("type") ? psuObj.getString("type") : "");
-            sonicPSUDTO.setNumFans(psuObj.has("num_fans") ? psuObj.getString("num_fans") : "");
             sonicPSUDTO.setIsReplaceable(psuObj.has("is_replaceable") ? psuObj.getString("is_replaceable") : "");
             sonicPSUDTO.setTemp(psuObj.has("temp") ? psuObj.getString("temp") : "");
             sonicPSUDTO.setTempThreshold(psuObj.has("temp_threshold") ? psuObj.getString("temp_threshold") : "");
-            sonicPSUDTO.setOutputVoltage(psuObj.has("output_voltage") ? psuObj.getString("output_voltage") : "");
-            sonicPSUDTO.setOutputVoltageMinThreshold(psuObj.has("output_voltage_min_threshold") ? psuObj.getString("output_voltage_min_threshold") : "");
-            sonicPSUDTO.setOutputVoltageMaxThreshold(psuObj.has("output_voltage_max_threshold") ? psuObj.getString("output_voltage_max_threshold") : "");
-            sonicPSUDTO.setOutputCurrent(psuObj.has("output_current") ? psuObj.getString("output_current") : "");
             sonicPSUDTO.setInputVoltage(psuObj.has("input_voltage") ? psuObj.getString("input_voltage") : "");
             sonicPSUDTO.setInputCurrent(psuObj.has("input_current") ? psuObj.getString("input_current") : "");
-            sonicPSUDTO.setInputPower(psuObj.has("input_power") ? psuObj.getString("input_power") : "");
             sonicPSUDTO.setLedStatus(psuObj.has("led_status") ? psuObj.getString("led_status") : "");
+            sonicPSUDTO.setVoltage(psuObj.has("voltage") ? psuObj.getString("voltage") : "");
+            sonicPSUDTO.setRevision(psuObj.has("revision") ? psuObj.getString("revision") : "");
+            sonicPSUDTO.setVoltageMinThreshold(psuObj.has("voltage_min_threshold") ? psuObj.getString("voltage_min_threshold") : "");
+            sonicPSUDTO.setVoltageMaxThreshold(psuObj.has("voltage_max_threshold") ? psuObj.getString("voltage_max_threshold") : "");
+            sonicPSUDTO.setCurrent(psuObj.has("current") ? psuObj.getString("current") : "");
+            sonicPSUDTO.setPower(psuObj.has("power") ? psuObj.getString("power") : "");
+            sonicPSUDTO.setPowerWarningSuppressThreshold(psuObj.has("power_warning_suppress_threshold") ? psuObj.getString("power_warning_suppress_threshold") : "");
+            sonicPSUDTO.setPowerCriticalThreshold(psuObj.has("power_critical_threshold") ? psuObj.getString("power_critical_threshold") : "");
+            sonicPSUDTO.setPowerOverload(psuObj.has("power_overload") ? psuObj.getString("power_overload") : "");
+            sonicPSUDTO.setMaxPower(psuObj.has("max_power") ? psuObj.getString("max_power") : "");
             sonicPSUDTOList.add(sonicPSUDTO);
         }
         return sonicPSUDTOList;

@@ -27,6 +27,6 @@ public class PlatformDTO {
         this.fanInfo = platformObj.has("fan_info") ? SonicFanDTO.getFanList(platformObj.getJSONArray("fan_info")) : new ArrayList<>();
         this.psuInfo = platformObj.has("psu_info") ? SonicPSUDTO.getPSUList(platformObj.getJSONArray("psu_info")) : new ArrayList<>();
         this.thermalInfo = platformObj.has("thermal_info") ? SonicThermalDTO.getThermalList(platformObj.getJSONArray("thermal_info")) : new ArrayList<>();
-        this.transceiverInfo = platformObj.has("transceiver_info") ? SonicTransceiverDTO.getTransceiverList(platformObj.getJSONArray("transceiver-info")) : new ArrayList<>();
+        this.transceiverInfo = platformObj.has("transceiver_info") ? SonicTransceiverDTO.getTransceiverList(platformObj.getJSONArray("transceiver_info")) : new ArrayList<>();
     }
 }

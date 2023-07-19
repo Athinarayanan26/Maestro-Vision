@@ -261,6 +261,7 @@ public class SonicDeviceService {
             systemProcessDTO.setFanList(platformDTO.getFanInfo());
             systemProcessDTO.setPsuList(platformDTO.getPsuInfo());
             systemProcessDTO.setThermalList(platformDTO.getThermalInfo());
+            systemProcessDTO.setTransceiverList(platformDTO.getTransceiverInfo());
 
             DeviceProcessEntity deviceProcessEntity = new DeviceProcessEntity();
             Instant instant = Instant.now();
@@ -370,17 +371,6 @@ public class SonicDeviceService {
         } catch (Exception e) {
             e.printStackTrace();
             LOGGER.error(e.getMessage());
-        }
-    }
-
-    private MapResponseDTO convertObjectToMapResponseDTO(String jsonObject) {
-        ObjectMapper mapper = new ObjectMapper();
-        try {
-            return mapper.readValue(jsonObject, new TypeReference<>() {
-            });
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
         }
     }
 
