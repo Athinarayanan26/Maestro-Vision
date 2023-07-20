@@ -28,39 +28,44 @@ public class DeviceServiceImpl implements DeviceService{
     private static final Logger LOGGER = LoggerFactory.getLogger(DeviceServiceImpl.class);
 
     public void syncDevices() throws IOException {
-        List<String> inputDeviceIps = new ArrayList<>();
+        List<DevicesEntity> deviceList = new ArrayList<>();
         Iterable<DevicesEntity> existingDevices = deviceRepository.findAll();
         List<String> existingDeviceIps = StreamSupport.stream(existingDevices.spliterator(), false).collect(Collectors.toList()).stream().map(DevicesEntity::getDeviceId).collect(Collectors.toList());
-        Map<String, DevicesEntity> existingDeviceMap = StreamSupport.stream(existingDevices.spliterator(), false).collect(Collectors.toList()).stream().collect(Collectors.toMap(DevicesEntity::getDeviceId, Function.identity()));
-        List<DevicesEntity> newDevices = new ArrayList<>();
+        //Map<String, DevicesEntity> existingDeviceMap = StreamSupport.stream(existingDevices.spliterator(), false).collect(Collectors.toList()).stream().collect(Collectors.toMap(DevicesEntity::getDeviceId, Function.identity()));
+        //List<DevicesEntity> newDevices = new ArrayList<>();
         // Map<String, String> osVersionsMap = getOSVersions(inputDeviceIps);
-        Map<String, DevicePingStatusDTO> getPingStatusMap = getPingStatus(inputDeviceIps);
-        inputDeviceIps.forEach(inputDeviceIp -> {
-            DevicesEntity device = new DevicesEntity();
-            device.setDeviceId(inputDeviceIp);
-            if (existingDeviceIps.contains(device.getDeviceId())) {
-                DevicesEntity existDevice = existingDeviceMap.get(device.getDeviceId());
-                device.setId(existDevice.getId());
-                device.setPreviousOsVersion(existDevice.getOsVersion());
-                device.setUsername(existDevice.getUsername());
-                device.setPassword(existDevice.getPassword());
-                device.setInterfaces(existDevice.getInterfaces());
-                device.setOsVersion(existDevice.getOsVersion());
-                device.setLldp(existDevice.getLldp());
-                device.setSystemInfo(existDevice.getSystemInfo());
-                device.setPiuResult(existDevice.getPiuResult());
-                device.setSoftwareVersion(existDevice.getSoftwareVersion());
-                device.setCustomGraphFieldList(existDevice.getCustomGraphFieldList());
-                device.setCustomOidFieldList(existDevice.getCustomOidFieldList());
-                device.setStatus(getPingStatusMap.get(device.getDeviceId()).getStatus());
-                device.setPingTime(getPingStatusMap.get(device.getDeviceId()).getPingDelay());
-                newDevices.add(device);
-            } else if (isValidOS(device.getOsVersion())) {
-                newDevices.add(device);
-            }
-        });
-        deviceRepository.saveAll(newDevices);
-        LOGGER.info("Devices updated!" + newDevices);
+        Map<String, DevicePingStatusDTO> getPingStatusMap = getPingStatus(existingDeviceIps);
+        for (DevicesEntity device : existingDevices) {
+            device.setStatus(getPingStatusMap.get(device.getDeviceId()).getStatus());
+            device.setPingTime(getPingStatusMap.get(device.getDeviceId()).getPingDelay());
+            deviceList.add(device);
+        }
+//        existingDevices.forEach(inputDeviceIp -> {
+//            DevicesEntity device = new DevicesEntity();
+//            device.setDeviceId(inputDeviceIp);
+//            if (existingDeviceIps.contains(device.getDeviceId())) {
+//                DevicesEntity existDevice = existingDeviceMap.get(device.getDeviceId());
+//                device.setId(existDevice.getId());
+//                device.setPreviousOsVersion(existDevice.getOsVersion());
+//                device.setUsername(existDevice.getUsername());
+//                device.setPassword(existDevice.getPassword());
+//                device.setInterfaces(existDevice.getInterfaces());
+//                device.setOsVersion(existDevice.getOsVersion());
+//                device.setLldp(existDevice.getLldp());
+//                device.setSystemInfo(existDevice.getSystemInfo());
+//                device.setPiuResult(existDevice.getPiuResult());
+//                device.setSoftwareVersion(existDevice.getSoftwareVersion());
+//                device.setCustomGraphFieldList(existDevice.getCustomGraphFieldList());
+//                device.setCustomOidFieldList(existDevice.getCustomOidFieldList());
+//                device.setStatus(getPingStatusMap.get(device.getDeviceId()).getStatus());
+//                device.setPingTime(getPingStatusMap.get(device.getDeviceId()).getPingDelay());
+//                newDevices.add(device);
+//            } else if (isValidOS(device.getOsVersion())) {
+//                newDevices.add(device);
+//            }
+//        });
+        deviceRepository.saveAll(deviceList);
+        LOGGER.info("Devices updated!" + deviceList);
     }
 
 }
