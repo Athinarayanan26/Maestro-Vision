@@ -190,74 +190,72 @@ const SyslogyLogs_logs = (props) => {
                                 </div>
                             </div>
                         </div>
-                        <Card>
-                            <div className="table-responsive table-card mb-1 mt-4">
-                                <table className="table table-bordered" id="syslogtable">
-                                    <thead align="center" className="table-light">
-                                        <tr>
-                                            {tableHeaders.map((header) => (
-                                                <th key={header}>{header}</th>
-                                            ))}
-                                        </tr>
-                                    </thead>
-                                    {loading ? (
-                                        <td colSpan={8}>
-                                            <Loader />
-                                        </td>
-                                    ) : (
-                                        <tbody className="list form-check-all">
-                                            {currentLogs.map((log, index) => (
-                                                <tr key={index} className="hover-effect">
-                                                    <td align="center">{log?.date}</td>
-                                                    <td align="center">{log?.sourceip}</td>
-                                                    <td align="center">{log?.source}</td>
-                                                    <td align="center">{log?.priority}</td>
-                                                    <td align="center">{log?.program}</td>
-                                                    <td align="center">{log?.host}</td>
-                                                    <td align="center">{log?.facility}</td>
-                                                    <td align="center">{log?.message}</td>
-                                                </tr>
-                                            ))}
-                                        </tbody>
-                                    )}
-                                </table>
-                            </div>
-                            <Pagination className="mt-3">
-                                <Pagination.First
-                                    disabled={currentPage === 1}
-                                    onClick={() => setCurrentPage(1)}
-                                />
-                                <Pagination.Prev
-                                    disabled={currentPage === 1}
-                                    onClick={() => setCurrentPage((prev) => prev - 1)}
-                                />
-                                {Array.from({ length: totalPages > 10 ? 10 : totalPages }).map(
-                                    (_, index) => {
-                                        const pageNumber =
-                                            (currentPage - 5 > 0
-                                                ? currentPage - 5
-                                                : 1) + index;
-                                        return (
-                                            <Pagination.Item
-                                                key={pageNumber}
-                                                active={pageNumber === currentPage}
-                                                onClick={() => setCurrentPage(pageNumber)}
-                                            >
-                                                {pageNumber}
-                                            </Pagination.Item>
-                                        );
-                                    }
+                        <div className="table-responsive table-card mb-1 mt-4">
+                            <table className="table table-bordered" id="syslogtable">
+                                <thead align="center" className="table-light">
+                                    <tr>
+                                        {tableHeaders.map((header) => (
+                                            <th key={header}>{header}</th>
+                                        ))}
+                                    </tr>
+                                </thead>
+                                {loading ? (
+                                    <td colSpan={8}>
+                                        <Loader />
+                                    </td>
+                                ) : (
+                                    <tbody className="list form-check-all">
+                                        {currentLogs.map((log, index) => (
+                                            <tr key={index} className="hover-effect">
+                                                <td align="center">{log?.date}</td>
+                                                <td align="center">{log?.sourceip}</td>
+                                                <td align="center">{log?.source}</td>
+                                                <td align="center">{log?.priority}</td>
+                                                <td align="center">{log?.program}</td>
+                                                <td align="center">{log?.host}</td>
+                                                <td align="center">{log?.facility}</td>
+                                                <td align="center">{log?.message}</td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
                                 )}
-                                <Pagination.Next
-                                    disabled={currentPage === totalPages}
-                                    onClick={handleNextPage}
-                                />
-                                <Pagination.Last
-                                    disabled={currentPage === totalPages}
-                                    onClick={handleLastPage}
-                                />
-                            </Pagination>
-                        </Card>
+                            </table>
+                        </div>
+                        <Pagination className="mt-3">
+                            <Pagination.First
+                                disabled={currentPage === 1}
+                                onClick={() => setCurrentPage(1)}
+                            />
+                            <Pagination.Prev
+                                disabled={currentPage === 1}
+                                onClick={() => setCurrentPage((prev) => prev - 1)}
+                            />
+                            {Array.from({ length: totalPages > 10 ? 10 : totalPages }).map(
+                                (_, index) => {
+                                    const pageNumber =
+                                        (currentPage - 5 > 0
+                                            ? currentPage - 5
+                                            : 1) + index;
+                                    return (
+                                        <Pagination.Item
+                                            key={pageNumber}
+                                            active={pageNumber === currentPage}
+                                            onClick={() => setCurrentPage(pageNumber)}
+                                        >
+                                            {pageNumber}
+                                        </Pagination.Item>
+                                    );
+                                }
+                            )}
+                            <Pagination.Next
+                                disabled={currentPage === totalPages}
+                                onClick={handleNextPage}
+                            />
+                            <Pagination.Last
+                                disabled={currentPage === totalPages}
+                                onClick={handleLastPage}
+                            />
+                        </Pagination>
                     </Col>
                 </Row>
             </Container>
