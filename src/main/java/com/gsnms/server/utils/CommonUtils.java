@@ -224,9 +224,8 @@ public class CommonUtils {
                     device.setSoftwareVersion(processInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("system").getJSONObject("state").get("software-version").toString());
                 }
             } else if (device.getOsVersion().equalsIgnoreCase("sonic")) {
-        //        String systemStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/version",
-        //                String.class);
-                String systemStr = "";
+                String systemStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/version",
+                        String.class);
                 if (systemStr != null && !systemStr.isBlank()) {
                     JSONObject systemVersionObj = new JSONObject(systemStr);
                     String softwareVersion = systemVersionObj.has("hardware_detail") ? systemVersionObj.getJSONObject("hardware_detail").getString("sonic_version") : "";
