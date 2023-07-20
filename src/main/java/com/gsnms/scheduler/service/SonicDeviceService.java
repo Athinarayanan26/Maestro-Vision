@@ -133,7 +133,7 @@ public class SonicDeviceService {
                 LOGGER.info("Updated device: " + device.getDeviceId());
             }
 
-            if (!device.getLldp().equals(sonicLLDPResponseDTOList))
+//            if (!device.getLldp().equals(sonicLLDPResponseDTOList))
                 updateInterfaces(lldpList, device);
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);

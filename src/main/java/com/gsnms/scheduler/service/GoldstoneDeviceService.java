@@ -204,7 +204,7 @@ public class GoldstoneDeviceService {
             LOGGER.info("Updated device: " + device.getDeviceId());
         }
 
-        if (device.getLldp() != null && !device.getLldp().equals(lldpDTOList))
+//        if (device.getLldp() != null && !device.getLldp().equals(lldpDTOList))
             updateInterfaces(lldpArray, device);
     }
 
