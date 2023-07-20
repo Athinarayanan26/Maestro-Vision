@@ -2,6 +2,7 @@ package com.gsnms.server.dto;
 
 import com.gsnms.server.entity.DevicesEntity;
 import com.gsnms.server.entity.InterfacesEntity;
+import com.gsnms.server.utils.ObjectToDtoConverter;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -33,23 +34,27 @@ public class InterfaceResponseDTO {
 
     private String title;
 
-    public InterfaceResponseDTO(InterfacesEntity interfaceNode, DevicesEntity devicesEntity) {
+    public InterfaceResponseDTO(DevicesEntity devicesEntity) {
+        ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
         if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone")) {
             if(devicesEntity.getSystemInfo() != null) {
-                SystemProcessDTO systemProcessDTO = (SystemProcessDTO) devicesEntity.getSystemInfo();
-                systemProcessDTO.sysList.forEach(systemListDTO -> {
-                    this.title = "Device : " + interfaceNode.getIpAddress() + "\nOS : " + interfaceNode.getOsVersion() + "\nVendor: " + systemListDTO.getOnie_info().getSysVendor() + "\nMAC Address: " + systemListDTO.getOnie_info().getMac() + "\nModel: " + systemListDTO.getOnie_info().getPlatformName();
+                SystemProcessDTO systemProcessDTO = objectToDtoConverter.convertObjectToSystemProcessDTO(devicesEntity.getSystemInfo());
+                systemProcessDTO.getSysList().forEach(systemListDTO -> {
+                    this.title = "Device : " + devicesEntity.getDeviceId() + "\nOS : " + devicesEntity.getDeviceId() + "\nVendor: " + systemListDTO.getOnie_info().getSysVendor() + "\nMAC Address: " + systemListDTO.getOnie_info().getMac() + "\nModel: " + systemListDTO.getOnie_info().getPlatformName();
                 });
             }
-        } else {
-            this.title = "Device : " + interfaceNode.getIpAddress() + "\nOS : " + interfaceNode.getOsVersion();
+        } else if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
+            if(devicesEntity.getSystemInfo() != null) {
+                PlatformDTO platformDTO = objectToDtoConverter.convertObjectToPlatformDTODTO(devicesEntity.getSystemInfo());
+                    this.title = "Device : " + devicesEntity.getDeviceId() + "\nOS : " + devicesEntity.getDeviceId() + "\nVendor: " + platformDTO.getSysVersionInfo().getVendorName() + "\nMAC Address: " + platformDTO.getSysVersionInfo().getBaseMacAddress() + "\nModel: " + platformDTO.getSysVersionInfo().getPlatformName();
+            }
         }
-        this.id = "nodes/" + interfaceNode.getDeviceId();
-        this._key = interfaceNode.getDeviceId();
-        this._id = "nodes/" + interfaceNode.getDeviceId();
-        this.VendorName = interfaceNode.getOsVersion();
+        this.id = "nodes/" + devicesEntity.getDeviceId();
+        this._key = devicesEntity.getDeviceId();
+        this._id = "nodes/" + devicesEntity.getDeviceId();
+        this.VendorName = devicesEntity.getOsVersion();
         this.image = "https://cdn-icons-png.flaticon.com/512/2729/2729125.png";
-        this.label = interfaceNode.getIpAddress();
+        this.label = devicesEntity.getDeviceId();
         this.size = 30;
         this.shape = "image";
     }

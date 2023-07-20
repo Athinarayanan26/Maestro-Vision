@@ -124,13 +124,13 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public ResponseEntity<List<InterfaceResponseDTO>> getInterfaces() {
-        Iterable<InterfacesEntity> interfaceList = interfacesRepository.findByDirection("from");
+//        Iterable<InterfacesEntity> interfaceList = interfacesRepository.findByDirection("from");
         Set<InterfaceResponseDTO> interfaceResponseDTOList = new HashSet<>();
+        List<DevicesEntity> devicesEntityList = (List<DevicesEntity>) deviceRepository.findAll();
 
-        interfaceList.forEach(interfaceNode -> {
-            DevicesEntity devicesEntity = deviceRepository.findByDeviceId(interfaceNode.getDeviceId()).get();
-            if (devicesEntity.getStatus().equalsIgnoreCase("Reachable"))
-                interfaceResponseDTOList.add(new InterfaceResponseDTO(interfaceNode, devicesEntity));
+        devicesEntityList.forEach(devicesEntity -> {
+        //    if (devicesEntity.getStatus().equalsIgnoreCase("Reachable"))
+                interfaceResponseDTOList.add(new InterfaceResponseDTO(devicesEntity));
         });
         return ResponseEntity.ok(new ArrayList<>(interfaceResponseDTOList));
     }
@@ -455,12 +455,20 @@ public class DeviceServiceImpl implements DeviceService {
             }
             if (devicesEntity.getSystemInfo() != null) {
                 ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
-                SystemProcessDTO systemProcessDTO = objectToDtoConverter.convertObjectToSystemProcessDTO(devicesEntity.getSystemInfo());
-                if (systemProcessDTO.getSysList() != null) {
-                    systemProcessDTO.getSysList().forEach(systemListDTO -> {
-                        if (systemListDTO.getOnie_info() != null)
-                            hardwareDistributionList.add(systemListDTO.getOnie_info().getSysVendor());
-                    });
+                if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone")) {
+                    SystemProcessDTO systemProcessDTO = objectToDtoConverter.convertObjectToSystemProcessDTO(devicesEntity.getSystemInfo());
+                    if (systemProcessDTO.getSysList() != null) {
+                        systemProcessDTO.getSysList().forEach(systemListDTO -> {
+                            if (systemListDTO.getOnie_info() != null)
+                                hardwareDistributionList.add(systemListDTO.getOnie_info().getSysVendor());
+                        });
+                    }
+                } else if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
+                    PlatformDTO platformDTO = objectToDtoConverter.convertObjectToPlatformDTODTO(devicesEntity.getSystemInfo());
+                    if (platformDTO.getSysVersionInfo() != null) {
+                            if (platformDTO.getSysVersionInfo().getVendorName() != null)
+                                hardwareDistributionList.add(platformDTO.getSysVersionInfo().getVendorName());
+                    }
                 }
             }
             if (devicesEntity.getPiuResult() != null) {

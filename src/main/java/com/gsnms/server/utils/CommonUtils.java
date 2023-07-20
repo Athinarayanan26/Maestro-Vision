@@ -194,6 +194,7 @@ public class CommonUtils {
 
     @Async
     public void updateDeviceDetails(DeviceDTO deviceDTO) throws IOException {
+        try {
         List<String> inputDeviceIps = getIpAddressList(deviceDTO.getIpAddress(), deviceDTO.getStartIp(), deviceDTO.getEndIp());
         List<String> existingDeviceIps = deviceRepository.findByDeviceIdIn(inputDeviceIps).stream().map(DevicesEntity::getDeviceId).collect(Collectors.toList());
         List<String> newDeviceIps = inputDeviceIps.stream().filter(ip -> !existingDeviceIps.contains(ip)).collect(Collectors.toList());
@@ -223,8 +224,9 @@ public class CommonUtils {
                     device.setSoftwareVersion(processInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("system").getJSONObject("state").get("software-version").toString());
                 }
             } else if (device.getOsVersion().equalsIgnoreCase("sonic")) {
-                String systemStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/version",
-                        String.class);
+        //        String systemStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/version",
+        //                String.class);
+                String systemStr = "";
                 if (systemStr != null && !systemStr.isBlank()) {
                     JSONObject systemVersionObj = new JSONObject(systemStr);
                     String softwareVersion = systemVersionObj.has("hardware_detail") ? systemVersionObj.getJSONObject("hardware_detail").getString("sonic_version") : "";
@@ -236,6 +238,9 @@ public class CommonUtils {
             commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_ALARM_DESC, AppUtils.DEVICE_ALARM_TYPE, device.getDeviceId(), device.getStatus(), device.getStatus().equalsIgnoreCase("Reachable") ? "200" : "400", device.getStatus());
         });
         deviceRepository.saveAll(newDevices);
+        } catch (Exception ex) {
+            LOGGER.error(ex.getMessage());
+        }
     }
 
     public static StringBuilder getConfiguration(NetConfRequestDTO request) {
