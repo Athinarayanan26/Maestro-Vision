@@ -8,7 +8,7 @@ arangodb:
 spring:
   data:
     mongodb:
-      uri: mongodb://mongoadmin:bdung@172.27.1.118:27017/syslog?authSource=admin
+      uri: mongodb://mongoadmin:bdung@172.27.1.104:27017/syslog?authSource=admin
       database: syslog
 gsnms:
   app:
