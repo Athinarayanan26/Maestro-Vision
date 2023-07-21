@@ -81,4 +81,8 @@ public interface DeviceService {
     ResponseEntity<Object> configureLdpL2VPN(OcnosLdpL2VPNDTO transportAddressDTO);
 
     ResponseEntity<Object> getLdpL2VPNList(OcnosLdpL2VPNDTO ldpL2VPNDTO);
+
+    ResponseEntity<Object> configureL2vpnServiceTemplate(OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO);
+
+    ResponseEntity<Object> getL2vpnServiceTemplate(OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO);
 }

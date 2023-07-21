@@ -96,6 +96,9 @@ public class DeviceServiceImpl implements DeviceService {
     @Autowired
     private OcnosLdpL2VPNRepository ocnosLdpL2VPNRepository;
 
+    @Autowired
+    private ServiceTemplateRepository serviceTemplateRepository;
+
     @Override
     public ResponseEntity<BaseResponseDTO> saveDevices(DeviceDTO deviceDTO) throws IOException {
         if (deviceDTO.getIpAddress() != null) {
@@ -1530,7 +1533,6 @@ public class DeviceServiceImpl implements DeviceService {
             return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
         }
         return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
-
     }
 
     @Override
@@ -1754,5 +1756,68 @@ public class DeviceServiceImpl implements DeviceService {
             mplsRequest = AppUtils.OCNOS_MPLS_PREFIX + "<name>" + ldpInterfaceDTO.getName() + "</name>" + AppUtils.OCNOS_MPLS_LABEL_SWITCHING_PREFIX + "<enable></enable>" + AppUtils.OCNOS_MPLS_SUFFIX;
         }
         return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.LDP_INTERFACE_PROCESS_PREFIX + nameRequest + configRequest + helloTimersRequest + sessionTimersRequest + labelManagementRequest + AppUtils.OCNOS_LDP_INTERFACE_SUFFIX + mplsRequest + AppUtils.EDIT_RPC_SUFFIX;
+    }
+
+    @Override
+    public ResponseEntity<Object> configureL2vpnServiceTemplate(OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO) {
+        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(ocnosL2VPNServiceTemplateDTO.getDeviceId());
+        if (devicesEntityOptional.isPresent()) {
+            DevicesEntity devicesEntity = devicesEntityOptional.get();
+            NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosL2VPNServiceTemplateNetconfRequest(ocnosL2VPNServiceTemplateDTO));
+            String result = getConfiguration(netConfRequestDTO).toString();
+            int statusCode;
+            if (result.contains("error") || result.contains("Error")) {
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId(), result, "400");
+                statusCode = 400;
+            } else {
+                NetConfRequestDTO netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
+                result = getConfiguration(netConfCommitRequest).toString();
+
+                // Update ocnos interface entity
+                updateOcnosL2VPNServiceTemplateEntity(ocnosL2VPNServiceTemplateDTO);
+
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_DESC, AppUtils.INTERFACE_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId(), result, "200");
+                statusCode = 200;
+            }
+            return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+    }
+
+    private void updateOcnosL2VPNServiceTemplateEntity(OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO) {
+        Optional<ServiceTemplateEntity> serviceTemplateEntityOptional = serviceTemplateRepository.findByDeviceIdAndName(ocnosL2VPNServiceTemplateDTO.getDeviceId(), ocnosL2VPNServiceTemplateDTO.getName());
+        ServiceTemplateEntity serviceTemplateEntity = ServiceTemplateEntity.getOcnosL2VPNServiceTemplateObj(serviceTemplateEntityOptional, ocnosL2VPNServiceTemplateDTO);
+        serviceTemplateRepository.save(serviceTemplateEntity);
+    }
+
+    private String createOcnosL2VPNServiceTemplateNetconfRequest(OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO) {
+        String nameRequest = "<name>" + ocnosL2VPNServiceTemplateDTO.getName() + "</name>\n";
+        String configRequest = "<config>\n" + nameRequest;
+        if (ocnosL2VPNServiceTemplateDTO.getIsAll() != null && ocnosL2VPNServiceTemplateDTO.getIsAll()) {
+            configRequest += "<match-all></match-all>\n";
+        }
+        if (ocnosL2VPNServiceTemplateDTO.getIsUntagged() != null && ocnosL2VPNServiceTemplateDTO.getIsUntagged()) {
+            configRequest += "<match-untagged></match-untagged>\n";
+        }
+        if (ocnosL2VPNServiceTemplateDTO.getIsOuterVlan() != null && ocnosL2VPNServiceTemplateDTO.getIsOuterVlan()) {
+            configRequest += "<match-single-tag-outer-vlan-range>" + ocnosL2VPNServiceTemplateDTO.getOuterVlanRange() + "</match-single-tag-outer-vlan-range>\n";
+        }
+        if (ocnosL2VPNServiceTemplateDTO.getIsOuterVlan() != null && ocnosL2VPNServiceTemplateDTO.getIsOuterVlan()) {
+            configRequest += "<match-single-tag-outer-vlan-range>" + ocnosL2VPNServiceTemplateDTO.getOuterVlanRange() + "</match-single-tag-outer-vlan-range>\n";
+        }
+        configRequest += "</config>\n";
+        if (ocnosL2VPNServiceTemplateDTO.getIsOuterInnerVlan() != null && ocnosL2VPNServiceTemplateDTO.getIsOuterInnerVlan()) {
+            configRequest += "<double-tag>\n <match-outer-vlan-id>" + ocnosL2VPNServiceTemplateDTO.getOuterVlanId() + "</match-outer-vlan-id>\n";
+            configRequest += "<match-inner-vlan-id>" + ocnosL2VPNServiceTemplateDTO.getOuterVlanId() + "</match-inner-vlan-id>\n";
+            configRequest += "<config>\n <match-outer-vlan-id>" + ocnosL2VPNServiceTemplateDTO.getOuterVlanId() + "</match-outer-vlan-id>\n";
+            configRequest += "<match-inner-vlan-id>" + ocnosL2VPNServiceTemplateDTO.getOuterVlanId() + "</match-inner-vlan-id>\n </config>\n </double-tag>\n";
+        }
+        return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.L2VPN_SERVICE_TEMPLATE_PREFIX + nameRequest + configRequest + AppUtils.L2VPN_SERVICE_TEMPLATE_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
+    }
+
+    @Override
+    public ResponseEntity<Object> getL2vpnServiceTemplate(OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO) {
+        List<ServiceTemplateEntity> serviceTemplateEntityList = serviceTemplateRepository.findByDeviceId(ocnosL2VPNServiceTemplateDTO.getDeviceId());
+        return ResponseEntity.ok(serviceTemplateEntityList);
     }
 }
