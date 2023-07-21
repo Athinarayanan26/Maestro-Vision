@@ -34,4 +34,6 @@ public class DashboardResponseDTO {
 
     private Map<String, Double> transponderSnr;
 
+    private Integer transceiverCount = 0;
+
 }

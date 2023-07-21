@@ -434,7 +434,7 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public ResponseEntity<DashboardResponseDTO> getDashboardInfo() {
         List<String> reachableDevices = new ArrayList<>(), notReachableDevices = new ArrayList<>(), hardwareDistributionList = new ArrayList<>();
-        Integer reachableCount = 0, notReachableCount = 0, transponderCount = 0;
+        Integer reachableCount = 0, notReachableCount = 0, transponderCount = 0, transceiverCount = 0;
         List<PIUResponseDTO> piuResponseDTOList, piuList = new ArrayList<>();
         Map<String, Double> cpuInfoMap = new HashMap<>(), transponderSnrMap = new HashMap<>();
         Map<String, Integer> memoryInfoMap = new HashMap<>(), pingDelayMap = new HashMap<>();
@@ -457,6 +457,10 @@ public class DeviceServiceImpl implements DeviceService {
                 ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
                 if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone")) {
                     SystemProcessDTO systemProcessDTO = objectToDtoConverter.convertObjectToSystemProcessDTO(devicesEntity.getSystemInfo());
+                    if (systemProcessDTO.getTransceiverList() != null) {
+                        transceiverCount += systemProcessDTO.getTransceiverList().size();
+                    }
+
                     if (systemProcessDTO.getSysList() != null) {
                         systemProcessDTO.getSysList().forEach(systemListDTO -> {
                             if (systemListDTO.getOnie_info() != null)
@@ -468,6 +472,9 @@ public class DeviceServiceImpl implements DeviceService {
                     if (platformDTO.getSysVersionInfo() != null) {
                             if (platformDTO.getSysVersionInfo().getVendorName() != null)
                                 hardwareDistributionList.add(platformDTO.getSysVersionInfo().getVendorName());
+                    }
+                    if (platformDTO.getTransceiverInfo() != null) {
+                        transceiverCount += platformDTO.getTransceiverInfo().size();
                     }
                 }
             }
@@ -515,7 +522,7 @@ public class DeviceServiceImpl implements DeviceService {
                 .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue,
                         (oldValue, newValue) -> oldValue, LinkedHashMap::new));
 
-        return ResponseEntity.ok(new DashboardResponseDTO(devicesEntityList.size(), transponderCount, deviceStatusDTO, transponderStatusCount, osDistributionCount, hardwareDistributionCount, getUptimeInfo(uptimeMap), cpuInfoMap, memoryInfoMap, pingDelayMap, transponderSnrMap));
+        return ResponseEntity.ok(new DashboardResponseDTO(devicesEntityList.size(), transponderCount, deviceStatusDTO, transponderStatusCount, osDistributionCount, hardwareDistributionCount, getUptimeInfo(uptimeMap), cpuInfoMap, memoryInfoMap, pingDelayMap, transponderSnrMap, transceiverCount));
     }
 
     private Map<String, Double> sortMapDouble(Map<String, Double> cpuInfoMap) {
