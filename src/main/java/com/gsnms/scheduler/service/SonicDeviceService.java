@@ -325,16 +325,9 @@ public class SonicDeviceService {
                     mapResponseDTOList.add(new MapResponseDTO(mapObj.getJSONObject(i)));
                 }
                 List<MapEntity> existingMapList = mapRepository.findByDeviceId(deviceId);
-                Optional<PacketBrokerCoordinatesEntity> packetBrokerCoordinatesEntityOptional = packetBrokerRepository.findByDeviceId(deviceId);
-
                 List<String> mapIdList = mapResponseDTOList.stream().map(MapResponseDTO::getMapId).collect(Collectors.toList());
                 List<String> existingMapIdList = existingMapList.stream().map(MapEntity::getMapId).collect(Collectors.toList());
-                if (packetBrokerCoordinatesEntityOptional.isPresent()) {
-                    PacketBrokerCoordinatesEntity packetBrokerCoordinatesEntity = packetBrokerCoordinatesEntityOptional.get();
-                    if (packetBrokerCoordinatesEntity.getMapList() != null && !packetBrokerCoordinatesEntity.getMapList().isEmpty()) {
-                        existingMapIdList.addAll(packetBrokerCoordinatesEntity.getMapList());
-                    }
-                }
+
                 List<String> deletedMapIdList = existingMapIdList.stream()
                         .filter(mapId -> !mapIdList.contains(mapId))
                         .collect(Collectors.toList());
@@ -353,6 +346,7 @@ public class SonicDeviceService {
                             mapEntity.setFrom(mapResponseDTO.getFrom());
                             mapEntity.setTo(mapResponseDTO.getTo());
                             mapEntity.setPushVlan(mapResponseDTO.getPushVlan());
+                            mapEntity.setIsCLI(true);
                             mapEntity.setRuleList(RuleResponseDTO.getListFromJSONArray(ruleArray));
                             newMapList.add(mapEntity);
                         }
