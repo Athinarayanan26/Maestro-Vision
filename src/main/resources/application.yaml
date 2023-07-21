@@ -5,6 +5,11 @@ arangodb:
       hosts: 127.0.0.1:8529
       password: ''
       user: root
+spring:
+  data:
+    mongodb:
+      uri: mongodb://mongoadmin:bdung@172.27.1.118:27017/syslog?authSource=admin
+      database: syslog
 gsnms:
   app:
     jwtExpirationMs: 86400000

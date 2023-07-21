@@ -59,4 +59,26 @@ public interface DeviceService {
     ResponseEntity<Object> configureLicense(LicenseDTO licenseDTO);
 
     ResponseEntity<Object> rebootDevice(RebootDTO rebootDTO);
+
+    ResponseEntity<Object> registerDevice(String deviceId);
+
+    ResponseEntity<Object> configureOspfInstance(OspfInstanceRequestDTO ospfDTO);
+
+    ResponseEntity<Object> configureIsisInstance(OspfInstanceRequestDTO ospfDTO);
+
+    ResponseEntity<Object> configureOspfInterface(OspfInterfaceRequestDTO ospfDTO);
+
+    ResponseEntity<Object> getOSPFConfiguration(OspfInterfaceRequestDTO ospfDTO);
+
+    ResponseEntity<Object> configureLdpInstance(LdpInstanceDTO ldpInstanceDTO);
+
+    ResponseEntity<Object> configureLdpPeers(LdpPeersDTO ldpPeersDTO);
+
+    ResponseEntity<Object> configureLdpInterface(LdpInterfaceDTO ldpInterfaceDTO);
+
+    ResponseEntity<Object> configureLdpTransportAddress(OcnosLdpTransportAddressDTO transportAddressDTO);
+
+    ResponseEntity<Object> configureLdpL2VPN(OcnosLdpL2VPNDTO transportAddressDTO);
+
+    ResponseEntity<Object> getLdpL2VPNList(OcnosLdpL2VPNDTO ldpL2VPNDTO);
 }

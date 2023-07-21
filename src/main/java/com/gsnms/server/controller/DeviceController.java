@@ -71,7 +71,6 @@ public class DeviceController {
         return deviceService.fetchAlarms();
     }
 
-
     @GetMapping("/dashboard")
     public ResponseEntity<DashboardResponseDTO> getDashboardInfo() {
         return deviceService.getDashboardInfo();
@@ -147,4 +146,58 @@ public class DeviceController {
         return deviceService.rebootDevice(rebootDTO);
     }
 
+    @PostMapping("/register")
+    public ResponseEntity<Object> registerAPI(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO){
+        return deviceService.registerDevice(deviceIfRequestDTO.getDeviceId());
+    }
+
+    @PostMapping("/ocnos/ospf/instance")
+    public ResponseEntity<Object> configureOspfInstance(@RequestBody OspfInstanceRequestDTO ospfDTO) {
+        return deviceService.configureOspfInstance(ospfDTO);
+    }
+
+    @PostMapping("/ocnos/ospf/interface")
+    public ResponseEntity<Object> configureOspfInterface(@RequestBody OspfInterfaceRequestDTO ospfDTO) {
+        return deviceService.configureOspfInterface(ospfDTO);
+    }
+
+    @PostMapping("/ocnos/ospf/list")
+    public ResponseEntity<Object> getOSPFConfiguration(@RequestBody OspfInterfaceRequestDTO ospfDTO) {
+        return deviceService.getOSPFConfiguration(ospfDTO);
+    }
+
+    @PostMapping("/ocnos/isis-instance")
+    public ResponseEntity<Object> configureIsisInstance(@RequestBody OspfInstanceRequestDTO ospfDTO) {
+        return deviceService.configureIsisInstance(ospfDTO);
+    }
+
+    @PostMapping("/ocnos/ldp/instance")
+    public ResponseEntity<Object> configureLdpInstance(@RequestBody LdpInstanceDTO ldpInstanceDTO) {
+        return deviceService.configureLdpInstance(ldpInstanceDTO);
+    }
+
+    @PostMapping("/ocnos/ldp/peers")
+    public ResponseEntity<Object> configureLdpPeers(@RequestBody LdpPeersDTO ldpPeersDTO) {
+        return deviceService.configureLdpPeers(ldpPeersDTO);
+    }
+
+    @PostMapping("/ocnos/ldp/interface")
+    public ResponseEntity<Object> configureLdpInterface(@RequestBody LdpInterfaceDTO ldpInterfaceDTO) {
+        return deviceService.configureLdpInterface(ldpInterfaceDTO);
+    }
+
+    @PostMapping("/ocnos/ldp/transport-address")
+    public ResponseEntity<Object> configureLdpTransportAddress(@RequestBody OcnosLdpTransportAddressDTO transportAddressDTO) {
+        return deviceService.configureLdpTransportAddress(transportAddressDTO);
+    }
+
+    @PostMapping("/ocnos/ldp/l2vpn")
+    public ResponseEntity<Object> configureLdpL2VPN(@RequestBody OcnosLdpL2VPNDTO ldpL2VPNDTO) {
+        return deviceService.configureLdpL2VPN(ldpL2VPNDTO);
+    }
+
+    @PostMapping("/ocnos/ldp/l2vpn/list")
+    public ResponseEntity<Object> getLdpL2VPNList(@RequestBody OcnosLdpL2VPNDTO ldpL2VPNDTO) {
+        return deviceService.getLdpL2VPNList(ldpL2VPNDTO);
+    }
 }

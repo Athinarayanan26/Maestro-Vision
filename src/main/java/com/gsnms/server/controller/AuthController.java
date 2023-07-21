@@ -3,10 +3,10 @@ package com.gsnms.server.controller;
 import com.gsnms.server.dto.*;
 import com.gsnms.server.entity.RefreshTokenEntity;
 import com.gsnms.server.entity.RoleEnum;
-import com.gsnms.server.entity.UserEntity;
+import com.gsnms.server.entity.UsersEntity;
 import com.gsnms.server.exception.TokenRefreshException;
 import com.gsnms.server.repository.RoleRepository;
-import com.gsnms.server.repository.UserRepository;
+import com.gsnms.server.repository.UsersRepository;
 import com.gsnms.server.security.jwt.JwtUtils;
 import com.gsnms.server.security.services.RefreshTokenService;
 import com.gsnms.server.security.services.UserDetailsImpl;
@@ -35,7 +35,7 @@ public class AuthController {
     private AuthenticationManager authenticationManager;
 
     @Autowired
-    private UserRepository userRepository;
+    private UsersRepository userRepository;
 
     @Autowired
     private RoleRepository roleRepository;
@@ -87,7 +87,7 @@ public class AuthController {
         }
 
         // Create new user's account
-        UserEntity user = new UserEntity(signUpRequest.getUsername(), signUpRequest.getEmail(),
+        UsersEntity user = new UsersEntity(signUpRequest.getUsername(), signUpRequest.getEmail(),
                 encoder.encode(signUpRequest.getPassword()), signUpRequest.getPhoneNumber());
 
         Set<String> strRoles = signUpRequest.getRole();

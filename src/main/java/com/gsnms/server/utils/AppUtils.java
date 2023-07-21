@@ -47,4 +47,100 @@ public class AppUtils {
     public static final String XCONNECT_DELETED_FAIL_ALARM_TYPE = "XCONNECT_DELETED_FAIL";
 
     public static final String PROCESS_CMDTEXT = "<rpc>\n <get>\n <filter type=\"subtree\">\n <system xmlns=\"http://goldstone.net/yang/\">\n </system>\n </filter>\n </get>\n </rpc>";
+
+    public static final String OSPF_PROCESS_PREFIX = "<ospfv2 xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ospf\">\n" +
+            "\t<processes xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ospf\">\n" +
+            "\t\t<process keys=\"ospf-id\">\n";
+
+    public static final String OSPF_PROCESS_SUFFIX = "</process>\n" +
+            "\t</processes>\n" +
+            "</ospfv2>";
+
+    public static final String OSPF_INSTANCE_CONFIG_DESC = " ospf instance configured successfully.";
+
+    public static final String OSPF_INSTANCE_CONFIG_FAIL_DESC = " ospf instance configuration failed.";
+
+    public static final String OSPF_INTERFACE_PROCESS_PREFIX = "<interfaces xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ospf\">\n" +
+            "\t\t\t<interface keys=\"name\">\n";
+
+    public static final String OSPF_INTERFACE_PROCESS_SUFFIX = "</interface>\n" +
+            "\t</interfaces>\n";
+
+    public static final String OSPF_INTERFACE_CONFIG_DESC = " ospf interface configured successfully.";
+
+    public static final String OSPF_INTERFACE_CONFIG_FAIL_DESC = " ospf interface configuration failed.";
+
+    public static final String ISIS_INSTANCE_CONFIG_FAIL_DESC = " ospf interface configuration failed.";
+
+    public static final String ISIS_INSTANCE_CONFIG_DESC = " isis instance configured successfully.";
+
+    public static final String LDP_GLOBAL_PREFIX = "<ldp xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n" +
+            "\t<global xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n";
+
+    public static final String LDP_PROCESS_SUFFIX = "</global>\n" +
+            "</ldp>";
+
+    public static final String LDP_INSTANCE_CONFIG_FAIL_DESC = " ldp instance configuration failed.";
+
+    public static final String LDP_INSTANCE_CONFIG_DESC = " ldp instance configured successfully.";
+
+    public static final String LDP_PEER_CONFIG_FAIL_DESC = " ldp peer configuration failed.";
+
+    public static final String LDP_PEER_CONFIG_DESC = " ldp peer configured successfully.";
+
+    public static final String LDP_INTERFACE_PROCESS_PREFIX = "<ldp xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n <interfaces xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n" +
+            "<interface xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n";
+
+    public static final String OCNOS_LDP_INTERFACE_SUFFIX = "</interface>\n" +
+            "</interfaces>\n </ldp>";
+
+    public static final Object OCNOS_MPLS_PREFIX = "<mpls xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-mpls\">\n <interfaces xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-mpls\">\n <interface xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-mpls\">\n";
+
+    public static final Object OCNOS_MPLS_LABEL_SWITCHING_PREFIX ="<label-switching xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-mpls\">\n" +
+            " <config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-mpls\">\n";
+
+    public static final Object OCNOS_MPLS_SUFFIX = "</config>\n" +
+            " </label-switching>\n" +
+            " </interface>\n" +
+            " </interfaces>\n" +
+            " </mpls>";
+
+    public static final String LDP_L2VPN_PREFIX = "<ldp xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n" +
+            "<vpls-list>\n";
+
+    public static final String LDP_L2VPN_SUFFIX = "</vpls-list>\n" +
+            "</ldp>";
+
+    public static final String VPLS_PEERS_PREFIX = "<vpls-peers xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n";
+
+    public static final String VPLS_PEERS_SUFFIX = "</vpls-peers>\n";
+
+    public static final String PEER_TYPE_MANUAL = "<peer-type>manual</peer-type>\n";
+
+    public static final String PEER_TYPE_BGP = "<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n" +
+            " <signaling-protocol-bgp></signaling-protocol-bgp>\n</config>";
+
+    public static final String PEER_TYPE_LDP = "<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n" +
+            " <signaling-protocol-ldp></signaling-protocol-ldp>\n</config>";
+
+    public static final String VPLS_PREFIX = "<vpls xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n" +
+            " <attachment-circuit xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n";
+
+    public static final String VPLS_SUFFIX = "</attachment-circuit>\n" +
+            " </vpls>\n";
+
+    public static final String NETWORK_INSTANCES_PREFIX = "<network-instances xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-network-instance\">\n" +
+            " <network-instance xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-network-instance\">\n";
+
+    public static final String NETWORK_INSTANCES_SUFFIX = "</vpls-instance>\n</network-instance>\n</network-instances>\n";
+
+    public static final String VPWS_PREFIX = "<vpws xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpws\">\n" +
+            " <interfaces xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpws\">\n";
+
+    public static final String VPWS_SUFFIX = "</interfaces>\n" +
+            " </vpws>\n";
+
+    public static final String NETWORK_VPWS_INSTANCES_SUFFIX = "</vpws-instance>\n</network-instance>\n";
+
+    public static final String INTERFACE_PREFIX = "";
 }

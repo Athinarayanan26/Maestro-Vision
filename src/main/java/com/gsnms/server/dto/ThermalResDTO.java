@@ -16,13 +16,13 @@ public class ThermalResDTO {
 
     private String description;
 
-    private Long temperature;
+    private String temperature;
 
-    private Long warning;
+    private String warning;
 
-    private Long error;
+    private String error;
 
-    private Long shutdown;
+    private String shutdown;
 
     public static List<ThermalResDTO> getThermalList(List<ThermalListDTO> thermalListDTOList) {
         List<ThermalResDTO> thermalResDTOList = new ArrayList<>();
@@ -30,10 +30,10 @@ public class ThermalResDTO {
             ThermalResDTO thermalResDTO = new ThermalResDTO();
             thermalResDTO.setName(thermalListDTO.getName());
             thermalResDTO.setDescription(thermalListDTO.getDescription());
-            thermalResDTO.setTemperature(thermalListDTO.getThermal().getState().getTemperature());
-            thermalResDTO.setError(thermalListDTO.getThermal().getState().getThresholds().getError());
-            thermalResDTO.setWarning(thermalListDTO.getThermal().getState().getThresholds().getWarning());
-            thermalResDTO.setShutdown(thermalListDTO.getThermal().getState().getThresholds().getShutdown());
+            thermalResDTO.setTemperature(thermalListDTO.getThermal().getState().getTemperature().toString());
+            thermalResDTO.setError(thermalListDTO.getThermal().getState().getThresholds().getError().toString());
+            thermalResDTO.setWarning(thermalListDTO.getThermal().getState().getThresholds().getWarning().toString());
+            thermalResDTO.setShutdown(thermalListDTO.getThermal().getState().getThresholds().getShutdown().toString());
             thermalResDTOList.add(thermalResDTO);
         });
         return thermalResDTOList;
@@ -46,8 +46,8 @@ public class ThermalResDTO {
             ThermalResDTO thermalResDTO = new ThermalResDTO();
             thermalResDTO.setName(thermalListDTO.getName());
             thermalResDTO.setDescription(thermalListDTO.getName());
-            thermalResDTO.setTemperature(Long.valueOf(thermalListDTO.getTemperature()));
-            thermalResDTO.setWarning(Long.valueOf(thermalListDTO.getWarningStatus()));
+            thermalResDTO.setTemperature(thermalListDTO.getTemperature());
+            thermalResDTO.setWarning(thermalListDTO.getWarningStatus());
             thermalResDTOList.add(thermalResDTO);
         });
         return thermalResDTOList;

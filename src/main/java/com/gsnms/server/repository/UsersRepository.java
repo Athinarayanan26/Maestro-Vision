@@ -1,15 +1,15 @@
 package com.gsnms.server.repository;
 
 import com.arangodb.springframework.repository.ArangoRepository;
-import com.gsnms.server.entity.UserEntity;
+import com.gsnms.server.entity.UsersEntity;
 import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
 @Repository
-public interface UserRepository extends ArangoRepository<UserEntity, String> {
+public interface UsersRepository extends ArangoRepository<UsersEntity, String> {
 
-    Optional<UserEntity> findByUsername(String username);
+    Optional<UsersEntity> findByUsername(String username);
 
     Boolean existsByUsername(String username);
 
