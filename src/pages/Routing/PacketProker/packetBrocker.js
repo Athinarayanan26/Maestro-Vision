@@ -1,120 +1,136 @@
-import React, { useState } from 'react';
+import React, { useState,useEffect } from 'react';
 import { Modals } from './Modal';
 import { FaEdit } from 'react-icons/fa';
+import { useSelector, useDispatch } from "react-redux";
+import { useParams } from 'react-router-dom';
+import { getInterfacesData } from '../../../store/PacketProker/action';
+
 
 
 
 
 
 const CardComponent = () => {
-
+    const deviceIpAddress = useParams().id;
+    console.log("deviceIpAddress",deviceIpAddress)
     const [showModal, setShowModal] = useState(false);
     const [mapRuleData, setMapRuleData] = useState({});
     const [mapGeneralData, setMapGeneralData] = useState({});
     const [showFilterCriteria, setShowFilterCriteria] = useState(false);
+    const dispatch = useDispatch();
+    const PacketProkerMapList = useSelector(
+    (state) => state?.PacketProker_reducer?.coOrdinateDataSet?.mapEntityList
+
+    );
+  console.log("interfaceConfigDataSet",PacketProkerMapList)
+
+    useEffect(() => {
+        dispatch(getInterfacesData(deviceIpAddress));
+    }, [dispatch]);
 
     // Sample data with multiple objects
     const cardDataList = [
-        // {
-        //     description: "Map successfully created",
-        //     deviceId: "172.26.1.59",
-        //     from: ["Ethernet4", "Ethernet5"], // Multiple values for 'From'
-        //     isUpdate: false,
-        //     mapId: "16",
-        //     pushVlan: "23",
-        //     to: ["Ethernet9", "Ethernet10"], // Multiple values for 'To'
-        // },
-        // // Add more data objects if you have multiple records
-        // {
-        //     description: "Another Description",
-        //     deviceId: "172.26.1.60",
-        //     from: ["Ethernet1", "Ethernet2"],
-        //     isUpdate: true,
-        //     mapId: "17",
-        //     pushVlan: "34",
-        //     to: ["Ethernet7", "Ethernet8"],
-        // },
-        // {
-        //     description: "Another Description",
-        //     deviceId: "172.26.1.60",
-        //     from: ["Ethernet1", "Ethernet2"],
-        //     isUpdate: true,
-        //     mapId: "18",
-        //     pushVlan: "34",
-        //     to: ["Ethernet7", "Ethernet8"],
-        // },
-        // {
-        //     description: "Another Description",
-        //     deviceId: "172.26.1.60",
-        //     from: ["Ethernet1", "Ethernet2"],
-        //     isUpdate: true,
-        //     mapId: "19",
-        //     pushVlan: "34",
-        //     to: ["Ethernet7", "Ethernet8"],
-        // },
-        // {
-        //     description: "Another Description",
-        //     deviceId: "172.26.1.60",
-        //     from: ["Ethernet1", "Ethernet2"],
-        //     isUpdate: true,
-        //     mapId: "20",
-        //     pushVlan: "34",
-        //     to: ["Ethernet7", "Ethernet8"],
-        // },
-        // {
-        //     description: "Another Description",
-        //     deviceId: "172.26.1.60",
-        //     from: ["Ethernet1", "Ethernet2"],
-        //     isUpdate: true,
-        //     mapId: "21",
-        //     pushVlan: "34",
-        //     to: ["Ethernet7", "Ethernet8"],
-        // },
-        // {
-        //     description: "Another Description",
-        //     deviceId: "172.26.1.60",
-        //     from: ["Ethernet1", "Ethernet2"],
-        //     isUpdate: true,
-        //     mapId: "17",
-        //     pushVlan: "34",
-        //     to: ["Ethernet7", "Ethernet8"],
-        // },
-        // {
-        //     description: "Another Description",
-        //     deviceId: "172.26.1.60",
-        //     from: ["Ethernet1", "Ethernet2"],
-        //     isUpdate: true,
-        //     mapId: "17",
-        //     pushVlan: "34",
-        //     to: ["Ethernet7", "Ethernet8"],
-        // },
-        // {
-        //     description: "Another Description",
-        //     deviceId: "172.26.1.60",
-        //     from: ["Ethernet1", "Ethernet2"],
-        //     isUpdate: true,
-        //     mapId: "17",
-        //     pushVlan: "34",
-        //     to: ["Ethernet7", "Ethernet8"],
-        // }, {
-        //     description: "Another Description",
-        //     deviceId: "172.26.1.60",
-        //     from: ["Ethernet1", "Ethernet2"],
-        //     isUpdate: true,
-        //     mapId: "17",
-        //     pushVlan: "34",
-        //     to: ["Ethernet7", "Ethernet8"],
-        // },
-        // {
-        //     description: "Another Description",
-        //     deviceId: "172.26.1.60",
-        //     from: ["Ethernet1", "Ethernet2"],
-        //     isUpdate: true,
-        //     mapId: "17",
-        //     pushVlan: "34",
-        //     to: ["Ethernet7", "Ethernet8"],
-        // },
+        {
+            description: "Map successfully created",
+            deviceId: "172.26.1.59",
+            from: ["Ethernet4", "Ethernet5"], // Multiple values for 'From'
+            isUpdate: false,
+            mapId: "16",
+            pushVlan: "23",
+            to: ["Ethernet9", "Ethernet10"], // Multiple values for 'To'
+        },
+        // Add more data objects if you have multiple records
+        {
+            description: "Another Description",
+            deviceId: "172.26.1.60",
+            from: ["Ethernet1", "Ethernet2"],
+            isUpdate: true,
+            mapId: "17",
+            pushVlan: "34",
+            to: ["Ethernet7", "Ethernet8"],
+        },
+        {
+            description: "Another Description",
+            deviceId: "172.26.1.60",
+            from: ["Ethernet1", "Ethernet2"],
+            isUpdate: true,
+            mapId: "18",
+            pushVlan: "34",
+            to: ["Ethernet7", "Ethernet8"],
+        },
+        {
+            description: "Another Description",
+            deviceId: "172.26.1.60",
+            from: ["Ethernet1", "Ethernet2"],
+            isUpdate: true,
+            mapId: "19",
+            pushVlan: "34",
+            to: ["Ethernet7", "Ethernet8"],
+        },
+        {
+            description: "Another Description",
+            deviceId: "172.26.1.60",
+            from: ["Ethernet1", "Ethernet2"],
+            isUpdate: true,
+            mapId: "20",
+            pushVlan: "34",
+            to: ["Ethernet7", "Ethernet8"],
+        },
+        {
+            description: "Another Description",
+            deviceId: "172.26.1.60",
+            from: ["Ethernet1", "Ethernet2"],
+            isUpdate: true,
+            mapId: "21",
+            pushVlan: "34",
+            to: ["Ethernet7", "Ethernet8"],
+        },
+        {
+            description: "Another Description",
+            deviceId: "172.26.1.60",
+            from: ["Ethernet1", "Ethernet2"],
+            isUpdate: true,
+            mapId: "17",
+            pushVlan: "34",
+            to: ["Ethernet7", "Ethernet8"],
+        },
+        {
+            description: "Another Description",
+            deviceId: "172.26.1.60",
+            from: ["Ethernet1", "Ethernet2"],
+            isUpdate: true,
+            mapId: "17",
+            pushVlan: "34",
+            to: ["Ethernet7", "Ethernet8"],
+        },
+        {
+            description: "Another Description",
+            deviceId: "172.26.1.60",
+            from: ["Ethernet1", "Ethernet2"],
+            isUpdate: true,
+            mapId: "17",
+            pushVlan: "34",
+            to: ["Ethernet7", "Ethernet8"],
+        }, {
+            description: "Another Description",
+            deviceId: "172.26.1.60",
+            from: ["Ethernet1", "Ethernet2"],
+            isUpdate: true,
+            mapId: "17",
+            pushVlan: "34",
+            to: ["Ethernet7", "Ethernet8"],
+        },
+        {
+            description: "Another Description",
+            deviceId: "172.26.1.60",
+            from: ["Ethernet1", "Ethernet2"],
+            isUpdate: true,
+            mapId: "17",
+            pushVlan: "34",
+            to: ["Ethernet7", "Ethernet8"],
+        },
     ];
+
 
 
     // Function to handle the delete action for each card
@@ -138,7 +154,7 @@ const CardComponent = () => {
                     < i class="ri-pin-distance-fill" style={{ marginRight: '7px' }}></i>Create Map
                 </button>
 
-                {cardDataList.map((cardData, index) => (
+                {PacketProkerMapList?.map((cardData, index) => (
                     <div key={index} className='row card card-margin mt-5'>
 
                         <div className="card-header no-border d-flex justify-content-between">
@@ -157,21 +173,21 @@ const CardComponent = () => {
 
                             <p className="card-text">
                                 Network Ports
-                                {cardData.from.map((item, index) => (
+                                {/* {cardData.from.map((item, index) => (
                                     <span key={index} className="from-item">
                                         {index > 0 && ','} {item}
                                     </span>
-                                ))}
+                                ))} */}
                             </p>
 
 
                             <p className="card-text">
                                 Tool Ports:
-                                {cardData.to.map((item, index) => (
+                                {/* {cardData.to.map((item, index) => (
                                     <span key={index} className="to-item">
                                         {index > 0 && ','} {item}
                                     </span>
-                                ))}
+                                ))} */}
                             </p>
                             <p className="card-text">Push VLAN: {cardData.pushVlan}</p>
                             <p className="card-text">
