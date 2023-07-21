@@ -23,6 +23,6 @@ public class MapResponseDTO {
         this.mapId = jsonObject.getString("map_id");
         this.from = jsonObject.getString("from");
         this.to = jsonObject.getString("to");
-        this.pushVlan = jsonObject.getString("push-vlan");
+        this.pushVlan = jsonObject.has("push-vlan") ? jsonObject.getString("push-vlan") : null;
     }
 }
