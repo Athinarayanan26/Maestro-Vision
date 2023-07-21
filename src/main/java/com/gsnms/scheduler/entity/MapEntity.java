@@ -34,5 +34,7 @@ public class MapEntity {
 
     private String description;
 
+    private Boolean isCLI;
+
     private List<RuleResponseDTO> ruleList;
 }
