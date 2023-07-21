@@ -85,4 +85,6 @@ public interface DeviceService {
     ResponseEntity<Object> configureL2vpnServiceTemplate(OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO);
 
     ResponseEntity<Object> getL2vpnServiceTemplate(OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO);
+
+    ResponseEntity<Object> getMapList(String deviceId);
 }

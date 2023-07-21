@@ -109,15 +109,29 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         ResponseEntity<String> response;
         if (configureMapRequestDTO.getIsUpdate())
             response = restTemplate.exchange(url, HttpMethod.PUT, entity, String.class);
-        else
-            response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+//        else
+//            response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
 
-        String status = response.getBody();
+        String status = "";
 
         if (!status.contains("errval") && !status.contains("exists")) {
+            saveMap(configureMapRequestDTO);
             return ResponseEntity.ok(new BaseResponseDTO("Map is configured successfully", 200));
         }
         return ResponseEntity.ok(new BaseResponseDTO("Error occurred: Map is not configured", 400));
+    }
+
+    private void saveMap(ConfigureMapRequestDTO configureMapRequestDTO) {
+        Optional<MapEntity>  mapEntityOptional =mapRepository.findByDeviceIdAndMapId(configureMapRequestDTO.getDeviceId(), configureMapRequestDTO.getMapId());
+        MapEntity mapEntity = mapEntityOptional.orElseGet(MapEntity::new);
+        mapEntity.setMapId(configureMapRequestDTO.getMapId());
+        mapEntity.setDeviceId(configureMapRequestDTO.getDeviceId());
+        mapEntity.setFrom(configureMapRequestDTO.getFrom());
+        mapEntity.setTo(configureMapRequestDTO.getTo());
+        mapEntity.setDescription(configureMapRequestDTO.getDescription());
+        mapEntity.setPushVlan(configureMapRequestDTO.getPushVlan());
+        mapEntity.setIsCLI(false);
+        mapRepository.save(mapEntity);
     }
 
     @Override
