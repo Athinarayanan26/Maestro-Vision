@@ -28,7 +28,7 @@ public class RunAfterStartupService {
     @EventListener(ApplicationReadyEvent.class)
     public void runAfterStartup() {
 
-        cronConfigForDeviceEntity.setCronExpression("*/30 * * * * *");
+        cronConfigForDeviceEntity.setCronExpression("*/15 * * * * *");
         scheduledTaskForDeviceEntity.enableScheduling();
 
         cronConfigForDeviceEntity.setCronExpression("*/30 * * * * *");

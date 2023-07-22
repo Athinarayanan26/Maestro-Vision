@@ -75,128 +75,134 @@ public class GoldstoneDeviceService {
         JSONObject lldpObj = org.json.XML.toJSONObject(lldpStr);
         JSONObject piuObj = org.json.XML.toJSONObject(piuStr);
         JSONObject systemInfo = org.json.XML.toJSONObject(sysInfoStr);
-        List<PIUResponseDTO> piuResponseDTOList = new ArrayList<>();
 
-        if (piuObj.has("rpc-reply") && piuObj.getJSONObject("rpc-reply").has("data") && piuObj.getJSONObject("rpc-reply").getJSONObject("data").has("modules")) {
-            JSONArray modulesArray = new JSONArray();
-
-            Object modules = piuObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("modules").get("module");
-
-            if (modules instanceof JSONArray) {
-                modulesArray = (JSONArray) modules;
-            } else {
-                modulesArray.put(modules);
-            }
-
-            for (int i = 0; i < modulesArray.length(); i++) {
-                piuResponseDTOList.add(new PIUResponseDTO(modulesArray.getJSONObject(i)));
-            }
-        }
-        List<LldpDTO> lldpDTOList = new ArrayList<>();
-
-        JSONArray interfaceList = new JSONArray(), lldpArray = new JSONArray(), systemInfoArray = new JSONArray();
-        if (interfaceObj.has("rpc-reply") && interfaceObj.getJSONObject("rpc-reply").has("data"))
-            interfaceList = interfaceObj.getJSONObject("rpc-reply").getJSONObject("data")
-                    .getJSONObject("interfaces").getJSONArray("interface");
-        if (lldpObj.has("rpc-reply") && lldpObj.getJSONObject("rpc-reply").get("data") instanceof JSONObject && lldpObj.getJSONObject("rpc-reply").getJSONObject("data").has("lldp")) {
-            if (lldpObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("lldp")
-                    .has("interfaces")) {
-                Object lldpInterfaces = lldpObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("lldp")
-                        .getJSONObject("interfaces").get("interface");
-
-                if (lldpInterfaces instanceof JSONArray) {
-                    lldpArray = (JSONArray) lldpInterfaces;
-                } else {
-                    lldpArray.put(lldpInterfaces);
-                }
-
-                for (int i = 0; i < lldpArray.length(); i++) {
-                    LldpStateDTO state = new LldpStateDTO(lldpArray.getJSONObject(i));
-                    lldpDTOList.add(new LldpDTO(lldpArray.getJSONObject(i), state));
-                }
-            }
-
-        }
-        if (systemInfo.has("rpc-reply") && systemInfo.getJSONObject("rpc-reply").has("data"))
-            systemInfoArray = systemInfo.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
-        List<ThermalListDTO> thermalList = new ArrayList<>();
-        List<FanListDTO> fanList = new ArrayList<>();
-        List<PsuListDTO> psuList = new ArrayList<>();
-        List<PiuListDTO> piuList = new ArrayList<>();
-        List<TransceiverListDTO> transceiverList = new ArrayList<>();
-        List<SystemListDTO> sysList = new ArrayList<>();
-
-        for (int i = 0; i < systemInfoArray.length(); i++) {
-            JSONObject systemInfos = systemInfoArray.getJSONObject(i);
-            if (systemInfos.getString("name").startsWith("THERMAL")) {
-                ThresholdsDTO thresholds = new ThresholdsDTO(systemInfos);
-                ThermalStateDTO state = new ThermalStateDTO(systemInfos, thresholds);
-                thermalList.add(new ThermalListDTO(systemInfos, new ThermalDTO(state)));
-            } else if (systemInfos.getString("name").startsWith("FAN")) {
-                FanStateDTO state = new FanStateDTO(systemInfos);
-                fanList.add(new FanListDTO(systemInfos, new FanDTO(state)));
-            } else if (systemInfos.getString("name").startsWith("PSU")) {
-                PsuStateDTO state = new PsuStateDTO(systemInfos);
-                psuList.add(new PsuListDTO(systemInfos, new PsuDTO(state)));
-            } else if (systemInfos.getString("name").startsWith("piu")) {
-                PiuStateDTO state = new PiuStateDTO(systemInfos);
-                piuList.add(new PiuListDTO(systemInfos, new PiuDTO(state)));
-            } else if (systemInfos.getString("name").startsWith("port")) {
-                TransceiverStateDTO state = new TransceiverStateDTO(systemInfos);
-                transceiverList.add(new TransceiverListDTO(systemInfos, new TransceiverDTO(state)));
-            } else if (systemInfos.getString("name").startsWith("SYS")) {
-                sysList.add(new SystemListDTO(new OnieInfoDTO(systemInfos)));
-            }
-        }
-        List<InterfaceDTO> interfaces = new ArrayList<>();
-
-        for (int i = 0; i < interfaceList.length(); i++) {
-            JSONObject interfacesObject = interfaceList.getJSONObject(i);
-            CounterDTO counters = new CounterDTO(interfacesObject, new EthernetDTO(interfacesObject));
-            interfaces.add(new InterfaceDTO(interfacesObject, new StateDTO(interfacesObject, counters)));
-        }
-        SystemProcessDTO systemInfoDTO = new SystemProcessDTO(thermalList, fanList, psuList, piuList, transceiverList, sysList);
-
-        Boolean isValueChanged = false;
         device = deviceRepository.findByDeviceId(device.getDeviceId()).get();
-        if (device.getInterfaces() != null) {
-            if (!device.getInterfaces().equals(interfaces)) {
+        Boolean isValueChanged = false;
+
+        if (!piuStr.contains("timeout") && !piuStr.contains("error")) {
+            List<PIUResponseDTO> piuResponseDTOList = new ArrayList<>();
+            if (piuObj.has("rpc-reply") && piuObj.getJSONObject("rpc-reply").has("data") && piuObj.getJSONObject("rpc-reply").getJSONObject("data").has("modules")) {
+                JSONArray modulesArray = new JSONArray();
+
+                Object modules = piuObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("modules").get("module");
+
+                if (modules instanceof JSONArray) {
+                    modulesArray = (JSONArray) modules;
+                } else {
+                    modulesArray.put(modules);
+                }
+
+                for (int i = 0; i < modulesArray.length(); i++) {
+                    piuResponseDTOList.add(new PIUResponseDTO(modulesArray.getJSONObject(i)));
+                }
+                if (device.getPiuResult() != null) {
+                    if (!device.getPiuResult().equals(piuResponseDTOList)) {
+                        isValueChanged = true;
+                        device.setPiuResult(piuResponseDTOList);
+                    }
+                } else if (!piuResponseDTOList.isEmpty()) {
+                    isValueChanged = true;
+                    device.setPiuResult(piuResponseDTOList);
+                }
+            }
+        }
+        JSONArray interfaceList = new JSONArray(), lldpArray = new JSONArray(), systemInfoArray = new JSONArray();
+
+        if (!interfaceStr.contains("timeout") && !interfaceStr.contains("error")) {
+            if (interfaceObj.has("rpc-reply") && interfaceObj.getJSONObject("rpc-reply").has("data"))
+                interfaceList = interfaceObj.getJSONObject("rpc-reply").getJSONObject("data")
+                        .getJSONObject("interfaces").getJSONArray("interface");
+            List<InterfaceDTO> interfaces = new ArrayList<>();
+
+            for (int i = 0; i < interfaceList.length(); i++) {
+                JSONObject interfacesObject = interfaceList.getJSONObject(i);
+                CounterDTO counters = new CounterDTO(interfacesObject, new EthernetDTO(interfacesObject));
+                interfaces.add(new InterfaceDTO(interfacesObject, new StateDTO(interfacesObject, counters)));
+            }
+            if (device.getInterfaces() != null) {
+                if (!device.getInterfaces().equals(interfaces)) {
+                    isValueChanged = true;
+                    device.setInterfaces(interfaces);
+                }
+            } else if (!interfaces.isEmpty()) {
                 isValueChanged = true;
                 device.setInterfaces(interfaces);
             }
-        } else if (!interfaces.isEmpty()) {
-            isValueChanged = true;
-            device.setInterfaces(interfaces);
         }
 
-        if (device.getLldp() != null) {
-            if (!device.getLldp().equals(lldpDTOList)) {
-                isValueChanged = true;
-                device.setLldp(lldpDTOList);
+        if (!lldpStr.contains("timeout") && !lldpStr.contains("error")) {
+            List<LldpDTO> lldpDTOList = new ArrayList<>();
+             if (lldpObj.has("rpc-reply") && lldpObj.getJSONObject("rpc-reply").get("data") instanceof JSONObject && lldpObj.getJSONObject("rpc-reply").getJSONObject("data").has("lldp")) {
+                if (lldpObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("lldp")
+                        .has("interfaces")) {
+                    Object lldpInterfaces = lldpObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("lldp")
+                            .getJSONObject("interfaces").get("interface");
+
+                    if (lldpInterfaces instanceof JSONArray) {
+                        lldpArray = (JSONArray) lldpInterfaces;
+                    } else {
+                        lldpArray.put(lldpInterfaces);
+                    }
+
+                    for (int i = 0; i < lldpArray.length(); i++) {
+                        LldpStateDTO state = new LldpStateDTO(lldpArray.getJSONObject(i));
+                        lldpDTOList.add(new LldpDTO(lldpArray.getJSONObject(i), state));
+                    }
+                    if (device.getLldp() != null) {
+                        if (!device.getLldp().equals(lldpDTOList)) {
+                            isValueChanged = true;
+                            device.setLldp(lldpDTOList);
+                        }
+                    } else if (!lldpDTOList.isEmpty()) {
+                        isValueChanged = true;
+                        device.setLldp(lldpDTOList);
+                    }
+                }
             }
-        } else if (!lldpDTOList.isEmpty()) {
-            isValueChanged = true;
-            device.setLldp(lldpDTOList);
         }
 
-        if (device.getSystemInfo() != null) {
-            if (!device.getSystemInfo().equals(systemInfoDTO)) {
+        if (!sysInfoStr.contains("timeout") && !sysInfoStr.contains("error")) {
+            if (systemInfo.has("rpc-reply") && systemInfo.getJSONObject("rpc-reply").has("data"))
+                systemInfoArray = systemInfo.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
+            List<ThermalListDTO> thermalList = new ArrayList<>();
+            List<FanListDTO> fanList = new ArrayList<>();
+            List<PsuListDTO> psuList = new ArrayList<>();
+            List<PiuListDTO> piuList = new ArrayList<>();
+            List<TransceiverListDTO> transceiverList = new ArrayList<>();
+            List<SystemListDTO> sysList = new ArrayList<>();
+
+            for (int i = 0; i < systemInfoArray.length(); i++) {
+                JSONObject systemInfos = systemInfoArray.getJSONObject(i);
+                if (systemInfos.getString("name").startsWith("THERMAL")) {
+                    ThresholdsDTO thresholds = new ThresholdsDTO(systemInfos);
+                    ThermalStateDTO state = new ThermalStateDTO(systemInfos, thresholds);
+                    thermalList.add(new ThermalListDTO(systemInfos, new ThermalDTO(state)));
+                } else if (systemInfos.getString("name").startsWith("FAN")) {
+                    FanStateDTO state = new FanStateDTO(systemInfos);
+                    fanList.add(new FanListDTO(systemInfos, new FanDTO(state)));
+                } else if (systemInfos.getString("name").startsWith("PSU")) {
+                    PsuStateDTO state = new PsuStateDTO(systemInfos);
+                    psuList.add(new PsuListDTO(systemInfos, new PsuDTO(state)));
+                } else if (systemInfos.getString("name").startsWith("piu")) {
+                    PiuStateDTO state = new PiuStateDTO(systemInfos);
+                    piuList.add(new PiuListDTO(systemInfos, new PiuDTO(state)));
+                } else if (systemInfos.getString("name").startsWith("port")) {
+                    TransceiverStateDTO state = new TransceiverStateDTO(systemInfos);
+                    transceiverList.add(new TransceiverListDTO(systemInfos, new TransceiverDTO(state)));
+                } else if (systemInfos.getString("name").startsWith("SYS")) {
+                    sysList.add(new SystemListDTO(new OnieInfoDTO(systemInfos)));
+                }
+            }
+            SystemProcessDTO systemInfoDTO = new SystemProcessDTO(thermalList, fanList, psuList, piuList, transceiverList, sysList);
+            if (device.getSystemInfo() != null) {
+                if (!device.getSystemInfo().equals(systemInfoDTO)) {
+                    isValueChanged = true;
+                    device.setSystemInfo(systemInfoDTO);
+                }
+            } else if (systemInfoDTO != null) {
                 isValueChanged = true;
                 device.setSystemInfo(systemInfoDTO);
             }
-        } else if (systemInfoDTO != null) {
-            isValueChanged = true;
-            device.setSystemInfo(systemInfoDTO);
-        }
-
-        if (device.getPiuResult() != null) {
-            if (!device.getPiuResult().equals(piuResponseDTOList)) {
-                isValueChanged = true;
-                device.setPiuResult(piuResponseDTOList);
-            }
-        } else if (!piuResponseDTOList.isEmpty()) {
-            isValueChanged = true;
-            device.setPiuResult(piuResponseDTOList);
         }
 
         if (isValueChanged) {

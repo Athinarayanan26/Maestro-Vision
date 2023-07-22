@@ -53,7 +53,7 @@ public class ScheduledTaskForDeviceProcessEntity {
 
         if (((Collection<?>) deviceList).size() > 0) {
             deviceList.forEach(device -> {
-                if (device.getDeviceId() != null) {
+                if (device.getDeviceId() != null && device.getStatus().equalsIgnoreCase("Reachable")) {
                     if (device.getOsVersion().equalsIgnoreCase(Constants.SONIC)) {
                         sonicDeviceService.updateSonicDeviceSystemProcessInfo(device);
                         sonicDeviceService.updateSonicPacketBrokerInfo(device.getDeviceId());
