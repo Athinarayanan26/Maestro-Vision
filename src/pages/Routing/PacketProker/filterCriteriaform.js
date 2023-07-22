@@ -37,8 +37,8 @@ function FilterCriteriaForm(props) {
     const [brokerRequestBody, setBrokerRequestBody] = useState({
         deviceId: deviceIpAddress,
         counters: "",
-        map_id: "",
-        rule_id: "",
+        mapid: "",
+        ruleid: "",
         stats: "",
         action: "",
         srcmac: "",
@@ -54,6 +54,7 @@ function FilterCriteriaForm(props) {
         src_l4port: "",
         dst_l4port: "",
         protocol: "",
+        isUpdate:false
     });
     console.log("brokerRequestBody", brokerRequestBody)
     useEffect(() => {
@@ -98,8 +99,8 @@ function FilterCriteriaForm(props) {
             deviceId: deviceIpAddress,
             mapId: PacketProkerMapList[0].mapId,
             counters: "",
-            map_id: "",
-            rule_id: "",
+            mapid: "",
+            ruleid: "",
             stats: "",
             action: "",
             srcmac: "",
@@ -135,11 +136,11 @@ function FilterCriteriaForm(props) {
                                     placeholder="name"
                                     size="sm"
                                     className="form-control"
-                                    value={brokerRequestBody?.map_id}
+                                    value={brokerRequestBody?.mapid}
                                     onChange={(e) => {
                                         setBrokerRequestBody({
                                             ...brokerRequestBody,
-                                            map_id: e.target.value,
+                                            mapid: e.target.value,
                                         });
                                     }}
 
@@ -155,11 +156,11 @@ function FilterCriteriaForm(props) {
                                     placeholder="name"
                                     size="sm"
                                     className="form-control"
-                                    value={brokerRequestBody?.rule_id}
+                                    value={brokerRequestBody?.ruleid}
                                     onChange={(e) => {
                                         setBrokerRequestBody({
                                             ...brokerRequestBody,
-                                            rule_id: e.target.value,
+                                            ruleid: e.target.value,
                                         });
                                     }}
                                 />
