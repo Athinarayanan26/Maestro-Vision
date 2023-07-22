@@ -49,6 +49,7 @@ const FilterCriteriaTable = (props) => {
     };
     return (
         <>
+         {PacketProkerOneMapRuleList && (
             <Grid
                 data={PacketProkerOneMapRuleList}
                 columns={[
@@ -72,8 +73,7 @@ const FilterCriteriaTable = (props) => {
                                 <>
                                     <div className="d-flex flex-row align-items-center justify-content-between overflow-auto">
                                         <div>
-                                            {Object.keys(JSON.parse(cell)).map(
-                                                (d, index) => (
+                                        {Object.keys(JSON.parse(cell)).map((d, index) => (
                                                     <>
                                                         {/* {(index >= 4 || index >= 8 || index >= 12) ? (
                                         <>
@@ -159,6 +159,7 @@ const FilterCriteriaTable = (props) => {
                 sort={true}
                 pagination={{ enabled: false, limit: 10 }}
             />
+         )}
         </>
     );
 };
