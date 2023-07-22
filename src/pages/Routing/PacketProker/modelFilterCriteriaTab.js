@@ -31,11 +31,6 @@ const FilterCriteriaTab = (props) => {
     }, []);
 
 
-    const onEditRules = (props) => {
-
-
-    };
-
 
     return (
         <>

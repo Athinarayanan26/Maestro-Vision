@@ -2,13 +2,13 @@ import React, { useEffect, useState } from 'react';
 
 
 import { Grid, _ } from "gridjs-react";
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import { getOneRuleData, getRuleData } from '../../../store/actions';
 
 const FilterCriteriaTable = (props) => {
-  
 
+   
     const dispatch = useDispatch();
     const deviceIpAddress = useParams().id;
 
@@ -20,6 +20,12 @@ const FilterCriteriaTable = (props) => {
             })
         )
     }, []);
+
+    const PacketProkerOneMapRuleList = useSelector(
+        (state) => state?.PacketProker_reducer?.getRule_red
+    );
+    console.log("PacketProkerOneMapRuleList",PacketProkerOneMapRuleList)
+
 
     const configFilter = [
         { ruleId: 1, stats: 'Enable', filters: '{"key": "value"}' },
