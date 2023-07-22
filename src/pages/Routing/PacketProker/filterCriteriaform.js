@@ -54,7 +54,7 @@ function FilterCriteriaForm(props) {
         src_l4port: "",
         dst_l4port: "",
         protocol: "",
-        isUpdate:false
+        isUpdate:true
     });
     console.log("brokerRequestBody", brokerRequestBody)
     useEffect(() => {
