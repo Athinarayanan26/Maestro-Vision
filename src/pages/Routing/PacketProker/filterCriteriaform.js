@@ -131,10 +131,17 @@ function FilterCriteriaForm(props) {
                             <FloatingLabel controlId="floatingInput" label="Map ID" className="mb-3">
                                 <Field
                                     type="text"
-                                    name="mapId"
+                                    name="map_Id"
                                     placeholder="name"
                                     size="sm"
                                     className="form-control"
+                                    value={brokerRequestBody?.map_id}
+                                    onChange={(e) => {
+                                        setBrokerRequestBody({
+                                            ...brokerRequestBody,
+                                            map_id: e.target.value,
+                                        });
+                                    }}
 
 
                                 />
