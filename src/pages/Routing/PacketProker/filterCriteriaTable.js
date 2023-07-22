@@ -22,7 +22,7 @@ const FilterCriteriaTable = (props) => {
     }, []);
 
     const PacketProkerOneMapRuleList = useSelector(
-        (state) => state?.PacketProker_reducer
+        (state) => state?.PacketProker_reducer?.getRule_red
     );
     console.log("PacketProkerOneMapRuleList",PacketProkerOneMapRuleList)
 
@@ -50,7 +50,7 @@ const FilterCriteriaTable = (props) => {
     return (
         <>
             <Grid
-                data={configFilter}
+                data={PacketProkerOneMapRuleList}
                 columns={[
                     {
                         name: "Rule Id",
