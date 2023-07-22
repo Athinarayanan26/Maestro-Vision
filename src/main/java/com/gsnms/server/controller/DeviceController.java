@@ -147,7 +147,7 @@ public class DeviceController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<Object> registerAPI(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO){
+    public ResponseEntity<Object> registerAPI(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return deviceService.registerDevice(deviceIfRequestDTO.getDeviceId());
     }
 
@@ -209,5 +209,10 @@ public class DeviceController {
     @PostMapping("/ocnos/ldp/service-template/list")
     public ResponseEntity<Object> getL2vpnServiceTemplate(@RequestBody OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO) {
         return deviceService.getL2vpnServiceTemplate(ocnosL2VPNServiceTemplateDTO);
+    }
+
+    @PostMapping("/map/list")
+    public ResponseEntity<Object> getMapList(@RequestBody ConfigureMapRequestDTO configureMapRequestDTO) {
+        return deviceService.getMapList(configureMapRequestDTO.getDeviceId());
     }
 }

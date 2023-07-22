@@ -99,6 +99,9 @@ public class DeviceServiceImpl implements DeviceService {
     @Autowired
     private ServiceTemplateRepository serviceTemplateRepository;
 
+    @Autowired
+    private MapRepository mapRepository;
+
     @Override
     public ResponseEntity<BaseResponseDTO> saveDevices(DeviceDTO deviceDTO) throws IOException {
         if (deviceDTO.getIpAddress() != null) {
@@ -1819,5 +1822,11 @@ public class DeviceServiceImpl implements DeviceService {
     public ResponseEntity<Object> getL2vpnServiceTemplate(OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO) {
         List<ServiceTemplateEntity> serviceTemplateEntityList = serviceTemplateRepository.findByDeviceId(ocnosL2VPNServiceTemplateDTO.getDeviceId());
         return ResponseEntity.ok(serviceTemplateEntityList);
+    }
+
+    @Override
+    public ResponseEntity<Object> getMapList(String deviceId) {
+        List<MapEntity> mapEntityList = mapRepository.findByDeviceId(deviceId);
+        return ResponseEntity.ok(mapEntityList);
     }
 }
