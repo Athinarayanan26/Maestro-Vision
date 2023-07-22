@@ -12,4 +12,6 @@ public interface AlarmsService {
     ResponseEntity<AlarmsResponseDTO> getAlarmsList();
 
     ResponseEntity<List<EventsEntity>> getEventsList();
+
+
 }

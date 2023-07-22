@@ -173,7 +173,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
         ResponseEntity<String> response;
-        if (ruleRequestDTO.getIsUpdate())
+        if (ruleRequestDTO.getIsUpdate() != null && ruleRequestDTO.getIsUpdate())
             response = restTemplate.exchange(url, HttpMethod.PUT, entity, String.class);
         else
             response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
