@@ -7,7 +7,7 @@ import * as Yup from 'yup'; // Import Yup for validation
 import { getInterfaceData } from "../../../store/Interfaces/action";
 import { useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { setMapData } from '../../../store/actions';
+import { getInterfacesData, setMapData } from '../../../store/actions';
 
 const GeneralTab = (props) => {
 
@@ -34,8 +34,7 @@ const GeneralTab = (props) => {
                 ...prevState,
                 deviceId: props?.deviceID || "",
                 mapId: props?.EditMapData?.mapId || "",
-                to: toArr,
-                from: fromArr,
+                
                 description: props?.EditMapData?.description || "",
                 pushVlan: props?.EditMapData?.pushVlan || "",
                 isUpdate: true
@@ -47,10 +46,11 @@ const GeneralTab = (props) => {
     const interfaceList = useSelector((state) => state.Interface_reducer?.interfaceData?.interfaceList);
 
     const interfaceNamesArray = interfaceList ? interfaceList.map((interfaceItem) => interfaceItem.name) : [];
-    const fromOptions = createMapformData.from.map(item => ({ label: item, value: item }));
+
 
     useEffect(() => {
         dispatch(getInterfaceData(deviceIpAddress));
+
     }, []);
 
     const networkPortsOptions = interfaceNamesArray.filter((name) => !createMapformData?.from?.includes(name)).map((name) => ({ value: name, label: name }));
@@ -92,6 +92,7 @@ const GeneralTab = (props) => {
             pushVlan: '',
         });
         props.onCloseModal();
+        dispatch(getInterfacesData(deviceIpAddress));
     };
 
     const validationSchema = Yup.object().shape({
