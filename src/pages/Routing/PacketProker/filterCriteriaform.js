@@ -23,81 +23,35 @@ function FilterCriteriaForm(props) {
         (state) => state?.PacketProker_reducer?.coOrdinateDataSet
     );
 
-    console.log("PacketProkerMapList", PacketProkerMapList[0].mapId)
-
-
-    const BrokerUpdateRuleDataSet = useSelector(
-        (state) => state?.PacketProker_reducer?.getOneRule_red
-    );
-
-    const [submittedData, setSubmittedData] = useState([]);
-    console.log('%c⧭', 'color: #ffcc00', submittedData);
-
-
     const [brokerRequestBody, setBrokerRequestBody] = useState({
         deviceId: deviceIpAddress,
-        counters: "",
-        mapId: "",
-        ruleId: "",
-        stats: "",
-        action: "",
-        srcmac: "",
-        destmac: "",
-        ethertype: "",
-        ipdst: "",
-        ipsrc: "",
-        srcipv6: "",
-        smask: "",
-        dstipv6: "",
-        dmask: "",
-        ttl: "",
-        src_l4port: "",
-        dst_l4port: "",
-        protocol: "",
-        isUpdate:true
+        // counters: "",
+        // mapId: "",
+        // ruleId: "",
+        // stats: "",
+        // action: "",
+        // srcmac: "",
+        // destmac: "",
+        // ethertype: "",
+        // ipdst: "",
+        // ipsrc: "",
+        // srcipv6: "",
+        // smask: "",
+        // dstipv6: "",
+        // dmask: "",
+        // ttl: "",
+        // src_l4port: "",
+        // dst_l4port: "",
+        // protocol: "",
+        isUpdate: false
     });
     console.log("brokerRequestBody", brokerRequestBody)
-    useEffect(() => {
-        if (
-            BrokerUpdateRuleDataSet &&
-            Object.keys(BrokerUpdateRuleDataSet)?.length > 0
-        ) {
-            setBrokerRequestBody((prevState) => ({
-                ...prevState,
-                counters: BrokerUpdateRuleDataSet?.counters,
-                map_id: PacketProkerMapList[0].mapId,
-                rule_id: BrokerUpdateRuleDataSet?.ruleId,
-                stats: BrokerUpdateRuleDataSet?.stats,
-                action: BrokerUpdateRuleDataSet?.action,
-                srcmac: BrokerUpdateRuleDataSet?.srcmac,
-                destmac: BrokerUpdateRuleDataSet?.destmac,
-                ethertype: BrokerUpdateRuleDataSet?.ethertype,
-                ipdst: BrokerUpdateRuleDataSet?.ipdst,
-                ipsrc: BrokerUpdateRuleDataSet?.ipsrc,
-                srcipv6: BrokerUpdateRuleDataSet?.srcipv6,
-                smask: BrokerUpdateRuleDataSet?.smask,
-                dstipv6: BrokerUpdateRuleDataSet?.dstipv6,
-                dmask: BrokerUpdateRuleDataSet?.dmask,
-                ttl: BrokerUpdateRuleDataSet?.ttl,
-                src_l4port: BrokerUpdateRuleDataSet?.src_l4port,
-                dst_l4port: BrokerUpdateRuleDataSet?.dst_l4port,
-                protocol: BrokerUpdateRuleDataSet?.protocol,
-            }));
-        }
-    }, [BrokerUpdateRuleDataSet]);
 
-
-
-
-    const handleSubmit = (event) => {
+    const handleSubmit = () => {
         dispatch(setRuleData(brokerRequestBody));
-        setSubmittedData(brokerRequestBody);
-        //setSubmittedData(() => [ brokerRequestBody]); // Add the current brokerRequestBody to the submittedData array
         setBrokerRequestBody({
-            // Reset the brokerRequestBody to the initial state after submission
-            // You can modify this based on your requirement
             deviceId: deviceIpAddress,
-            mapId: PacketProkerMapList[0].mapId,
+            mapId: "",
             counters: "",
             mapid: "",
             ruleid: "",
@@ -120,6 +74,13 @@ function FilterCriteriaForm(props) {
 
     };
 
+    const handleInputChange = (fieldName, value) => {
+        setBrokerRequestBody({
+            ...brokerRequestBody,
+            [fieldName]: value,
+        });
+    };
+
 
 
     return (
@@ -137,14 +98,7 @@ function FilterCriteriaForm(props) {
                                     size="sm"
                                     className="form-control"
                                     value={brokerRequestBody?.mapId}
-                                    onChange={(e) => {
-                                        setBrokerRequestBody({
-                                            ...brokerRequestBody,
-                                            mapId: e.target.value,
-                                        });
-                                    }}
-
-
+                                    onChange={(e) => handleInputChange("mapId", e.target.value)}
                                 />
                             </FloatingLabel>
                         </Col>
