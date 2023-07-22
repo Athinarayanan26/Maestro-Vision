@@ -36,7 +36,7 @@ const FilterCriteriaTab = (props) => {
         <>
             <div className='row'>
                 <div className='col-4'>
-                    < FilterCriteriaForm onEditRules={onEditRules} />
+                    < FilterCriteriaForm  />
                 </div>
                 <div className='col-8'>
                     < FilterCriteriaTable mapId={props.EditMapData?.mapId} />
