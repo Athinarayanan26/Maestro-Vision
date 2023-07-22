@@ -1,20 +1,32 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 
 
 import { Grid, _ } from "gridjs-react";
 import { useDispatch } from 'react-redux';
 import { useParams } from 'react-router-dom';
-import { getOneRuleData } from '../../../store/actions';
+import { getOneRuleData, getRuleData } from '../../../store/actions';
 
 const FilterCriteriaTable = (props) => {
+  
+
+    const dispatch = useDispatch();
+    const deviceIpAddress = useParams().id;
+
+    useEffect(() => {
+        dispatch(
+            getRuleData({
+                mapId: props?.mapId,
+                deviceId: deviceIpAddress,
+            })
+        )
+    }, []);
 
     const configFilter = [
         { ruleId: 1, stats: 'Enable', filters: '{"key": "value"}' },
         { ruleId: 2, stats: 'Disable', filters: '{"key": "value"}' },
         // Add more rows here as needed
     ];
-    const dispatch = useDispatch();
-    const deviceIpAddress = useParams().id;
+
 
     const onEditRules = (id, editid) => {
         // console.log("Edit", id, mapRuleData.mapId);

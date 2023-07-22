@@ -16,18 +16,35 @@ import {
     setRuleData,
 } from "../../../store/PacketProker/action";
 
-const FilterCriteriaTab = () => {
+const FilterCriteriaTab = (props) => {
+    console.log("propsFilterCriteriaTab", props)
+    const dispatch = useDispatch();
+    const deviceIpAddress = useParams().id;
 
+    useEffect(() => {
+        dispatch(
+            getRuleData({
+                mapId: props.EditMapData?.mapId,
+                deviceId: deviceIpAddress,
+            })
+        )
+    }, []);
+
+
+    const onEditRules = (props) => {
+
+
+    };
 
 
     return (
         <>
             <div className='row'>
                 <div className='col-4'>
-                    < FilterCriteriaForm />
+                    < FilterCriteriaForm onEditRules={onEditRules} />
                 </div>
                 <div className='col-8'>
-                    < FilterCriteriaTable />
+                    < FilterCriteriaTable mapId={props.EditMapData?.mapId} />
                 </div>
             </div>
         </>

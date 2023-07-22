@@ -49,28 +49,7 @@ function FilterCriteriaForm(props) {
 
     const handleSubmit = () => {
         dispatch(setRuleData(brokerRequestBody));
-        setBrokerRequestBody({
-            deviceId: deviceIpAddress,
-            mapId: "",
-            counters: "",
-            mapid: "",
-            ruleid: "",
-            stats: "",
-            action: "",
-            srcmac: "",
-            destmac: "",
-            ethertype: "",
-            ipdst: "",
-            ipsrc: "",
-            srcipv6: "",
-            smask: "",
-            dstipv6: "",
-            dmask: "",
-            ttl: "",
-            src_l4port: "",
-            dst_l4port: "",
-            protocol: "",
-        });
+        setBrokerRequestBody({});
 
     };
 

@@ -33,7 +33,7 @@ const DynamicFilterModal = (props) => {
                     {/* Conditionally render the "Filter Criteria" tab based on showFilterCriteria */}
                     {props.showFilterCriteria && (
                         <Tab eventKey="filterCriteria" title="Filter Criteria">
-                            <FilterCriteriaTab sectionName="filterCriteria" />
+                            <FilterCriteriaTab sectionName="filterCriteria"  EditMapData={props.MapData}/>
                         </Tab>
                     )}
                 </Tabs>
