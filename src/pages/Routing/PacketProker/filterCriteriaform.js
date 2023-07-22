@@ -36,7 +36,6 @@ function FilterCriteriaForm(props) {
 
     const [brokerRequestBody, setBrokerRequestBody] = useState({
         deviceId: deviceIpAddress,
-        mapId: PacketProkerMapList[0].mapId,
         counters: "",
         map_id: "",
         rule_id: "",
