@@ -44,6 +44,7 @@ import OcnosLdf from "./OcnosDevice/OcnosLdf/ocnosLdf";
 import SyslogyLogs_logs from "./syslog_logs";
 import SyslogyLogs_alarms from "./syslogs_alarms";
 import CardComp from "../Routing/PacketProker/packetBrocker";
+import PocketBrockerMaplist from "../Routing/PacketProker/packetBrocker";
 const DeviceComponents = (props) => {
   const deviceId = useParams().id;
   const deviceName = useParams().osVersion;
@@ -357,7 +358,7 @@ const DeviceComponents = (props) => {
                   </NavItem> */}
                   <NavItem>
                     <UncontrolledDropdown direction="down">
-                      <DropdownToggle caret className="btn  custom-toggle" style={{ backgroundColor: '#f5f5f5', color: '#333', outline: 'none' }}>
+                      <DropdownToggle caret class="nav-link dropdown-toggle" style={{ backgroundColor: '#f5f5f5', color: '#333', outline: 'none' }}>
                         Troubleshoot
                       </DropdownToggle>
                       <DropdownMenu style={{ backgroundColor: '#ffffff', boxShadow: '0 2px 4px rgba(0, 0, 0, 0.15)', padding: '0px 0', width: '200px', }}>
@@ -425,7 +426,7 @@ const DeviceComponents = (props) => {
                     {/* <DevicePacketBroker /> */}
                     {hidePacketBroker ? null : arrowNavTab == 5 ? (
                       // <PacketProkerSetup deviceId={deviceId} />
-                      <CardComp />
+                      <PocketBrockerMaplist />
                     ) : (
                       ""
                     )}

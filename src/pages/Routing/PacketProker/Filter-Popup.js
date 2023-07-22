@@ -59,12 +59,6 @@ export default function FilterPopup({
   const deviceIpAddress = useParams().id;
 
 
-  useEffect(() => { dispatch(getInterfaceData(deviceIpAddress)); }, [dispatch]);
-
-
-
-
-
   const { getRule_red, getOneRule_red } = useSelector((state) => ({
     getRule_red: state.PacketProker_reducer.getRule_red,
     getOneRule_red: state.PacketProker_reducer.getOneRule_red,
@@ -126,12 +120,10 @@ export default function FilterPopup({
   const [actionChecked, setActionChecked] = useState(true);
   const interfaceList = useSelector((state) => state.Interface_reducer?.interfaceData?.interfaceList);
   const interfaceNamesArray = interfaceList ? interfaceList.map((interfaceItem) => interfaceItem.name) : [];
-  const [selectedNetworkPorts, setSelectedNetworkPorts] = useState([]);
-  const [selectedToolPorts, setSelectedToolPorts] = useState([]);
 
 
   const [createMapformData, setCreateMapFormData] = useState({
-    deviceId:deviceIpAddress,
+    deviceId: deviceIpAddress,
     mapId: '',
     to: [],
     from: [],
@@ -141,10 +133,10 @@ export default function FilterPopup({
   });
 
   const networkPortsOptions = interfaceNamesArray.filter((name) => !createMapformData?.from?.includes(name)).map((name) => ({ value: name, label: name }));
-  console.log("networkPortsOptions", networkPortsOptions)
+
   const toolPortsOptions = interfaceNamesArray.filter((name) => !createMapformData?.to?.includes(name)).map((name) => ({ value: name, label: name }));
 
-  console.log("formData", createMapformData)
+
 
   const handleFormInputChange = (event) => {
     const { name, value } = event.target;
@@ -461,7 +453,7 @@ export default function FilterPopup({
                   <Select
                     isMulti
                     placeholder="Select tool ports"
-                   // value={createMapformData?.to?.map((name) => ({ value: name, label: name }))}
+                    // value={createMapformData?.to?.map((name) => ({ value: name, label: name }))}
                     options={networkPortsOptions}
                     onChange={handleToolPortsChange}
                   />

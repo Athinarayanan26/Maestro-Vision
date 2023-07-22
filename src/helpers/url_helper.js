@@ -237,7 +237,7 @@ export const SET_MAP_CONFIG_DATA = "http://127.0.0.1:8081/map";
 
 // Packet Broker Interfaces List
 export const GET_PACKET_BROKER_INTERFACES_DATA =
-  "http://localhost:8081/packet-broker/coordinates/deviceId";
+  "http://localhost:8081/device/map/list";
 export const SET_PACKET_BROKER_INTERFACES_DATA =
   "http://localhost:8081/packet-broker/coordinates";
 
