@@ -37,8 +37,8 @@ function FilterCriteriaForm(props) {
     const [brokerRequestBody, setBrokerRequestBody] = useState({
         deviceId: deviceIpAddress,
         counters: "",
-        mapid: "",
-        ruleid: "",
+        mapId: "",
+        ruleId: "",
         stats: "",
         action: "",
         srcmac: "",
@@ -136,11 +136,11 @@ function FilterCriteriaForm(props) {
                                     placeholder="name"
                                     size="sm"
                                     className="form-control"
-                                    value={brokerRequestBody?.mapid}
+                                    value={brokerRequestBody?.mapId}
                                     onChange={(e) => {
                                         setBrokerRequestBody({
                                             ...brokerRequestBody,
-                                            mapid: e.target.value,
+                                            mapId: e.target.value,
                                         });
                                     }}
 
@@ -156,11 +156,11 @@ function FilterCriteriaForm(props) {
                                     placeholder="name"
                                     size="sm"
                                     className="form-control"
-                                    value={brokerRequestBody?.ruleid}
+                                    value={brokerRequestBody?.ruleId}
                                     onChange={(e) => {
                                         setBrokerRequestBody({
                                             ...brokerRequestBody,
-                                            ruleid: e.target.value,
+                                            ruleId: e.target.value,
                                         });
                                     }}
                                 />
