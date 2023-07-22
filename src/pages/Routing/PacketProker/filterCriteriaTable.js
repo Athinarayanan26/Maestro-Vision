@@ -22,7 +22,7 @@ const FilterCriteriaTable = (props) => {
     }, []);
 
     const PacketProkerOneMapRuleList = useSelector(
-        (state) => state?.PacketProker_reducer?.getRule_red
+        (state) => state?.PacketProker_reducer
     );
     console.log("PacketProkerOneMapRuleList",PacketProkerOneMapRuleList)
 
