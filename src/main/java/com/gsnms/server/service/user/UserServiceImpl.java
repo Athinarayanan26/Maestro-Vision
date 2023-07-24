@@ -15,6 +15,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -89,6 +90,17 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public ResponseEntity<BaseResponseDTO> deleteUserById(String userId) {
+        List<UsersEntity> usersEntities = (List<UsersEntity>) userRepository.findAll();
+        long countAdmin = 0;
+        for (UsersEntity usersEntity : usersEntities) {
+            String arrayAsString = Arrays.toString(usersEntity.getRoles().toArray());
+            if (arrayAsString.equals("[ROLE_ADMIN]")) {
+                countAdmin++;
+            }
+        }
+        if (countAdmin == 1 && usersEntities.size() == 1) {
+            return ResponseEntity.ok(new BaseResponseDTO("Cannot be Deleted", 200));
+        }
         userRepository.deleteById(userId);
         return ResponseEntity.ok(new BaseResponseDTO("Given user is deleted", 200));
     }
