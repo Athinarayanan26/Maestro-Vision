@@ -116,9 +116,9 @@ function FilterCriteriaForm(props) {
                                             className="form-check-input"
                                             id="action"
                                             name="action"
-                                            checked={brokerRequestBody.action === "Permit"} // Check if the action is "Permit" to set the checkbox state
+                                            checked={brokerRequestBody.action === "permit"} // Check if the action is "Permit" to set the checkbox state
                                             onChange={(e) => {
-                                                const newAction = e.target.checked ? "Permit" : "Deny"; // Ternary operator to set the new action based on checkbox state
+                                                const newAction = e.target.checked ? "permit" : "deny"; // Ternary operator to set the new action based on checkbox state
                                                 setBrokerRequestBody({
                                                     ...brokerRequestBody,
                                                     action: newAction,

@@ -76,6 +76,7 @@ const FilterCriteriaTable = (props) => {
                                                 {(() => {
                                                     try {
                                                         const parsedData = JSON.parse(cell);
+                                                        console.log(parsedData)
                                                         return Object.keys(parsedData).map((d, index) => (
                                                             <React.Fragment key={d}>
                                                                 {parsedData[d] !== null && (
