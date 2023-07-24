@@ -238,38 +238,10 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
     @Override
     public ResponseEntity<Object> getRules(RulesReqDTO rulesReqDTO) {
         List<RuleResponseListDTO> ruleResponseListDTO = new ArrayList<>();
-        Optional<MapEntity> mapEntityOptional = mapRepository.findByDeviceIdAndMapId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId());
-        if (mapEntityOptional.isPresent() && mapEntityOptional.get().getIsCLI().equals(true)) {
-//            int totalSize = mapEntityOptional.get().getRuleList().size();
-            mapEntityOptional.get().getRuleList().forEach(ruleResponseDTO -> {
-                ruleResponseListDTO.add(new RuleResponseListDTO(ruleResponseDTO));
-            });
-//            if (rulesReqDTO.getPageNo() != null) {
-//                Comparator<RuleResponseListDTO> ruleIdComparator = rulesReqDTO.getSortBy().equals("ruleId") ? Comparator.comparingInt(ruleResponseDTO -> Integer.parseInt(ruleResponseDTO.getRuleId())) : Comparator.comparingInt(ruleResponseDTO -> Integer.parseInt(ruleResponseDTO.getCounters()));
-//                List<RuleResponseListDTO> ruleResponseList = paginateAndSortList(ruleResponseListDTO, rulesReqDTO.getPageNo(), rulesReqDTO.getPageSize(), ruleIdComparator, rulesReqDTO.getSortOrder());
-//            }
-            //   return ResponseEntity.ok(new RuleListResponseDTO(ruleResponseListDTO, totalSize));
-            return ResponseEntity.ok(ruleResponseListDTO);
-        }
-//        if (rulesReqDTO.getPageNo() != null) {
-//            Sort sortBy = null;
-//            if (rulesReqDTO.getSortOrder().equals("ASC")) {
-//                sortBy = rulesReqDTO.getSortBy().equals("ruleId") ? Sort.by("ruleId").ascending() : Sort.by("counters").ascending();
-//            } else if (rulesReqDTO.getSortOrder().equals("DESC")) {
-//                sortBy = rulesReqDTO.getSortBy().equals("ruleId") ? Sort.by("ruleId").descending() : Sort.by("counters").descending();
-//            } else {
-//                throw new IllegalArgumentException("Invalid sort value: " + rulesReqDTO.getSortBy());
-//            }
-//
-//            Pageable paging = PageRequest.of(rulesReqDTO.getPageNo() - 1, rulesReqDTO.getPageSize(), sortBy);
-//                Page<RuleEntity> ruleEntityList = ruleRepository.findByDeviceIdAndMapId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId(), paging);
-//        }
         List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceIdAndMapId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId());
-//        int totalSize = Math.toIntExact(ruleEntityList.size());
         ruleEntityList.forEach(ruleEntity -> {
             ruleResponseListDTO.add(new RuleResponseListDTO(ruleEntity));
         });
-//         return ResponseEntity.ok(new RuleListResponseDTO(ruleResponseListDTO, totalSize));
         return ResponseEntity.ok(ruleResponseListDTO);
 
     }
