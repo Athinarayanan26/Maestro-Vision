@@ -14,11 +14,10 @@ const SyslogyLogs_logs = (props) => {
     const [loading, setLoading] = useState(true);
     const tableHeaders = [
         "DATE",
-        "SOURCEIP",
         "SOURCE",
         "PRIORITY",
         "PROGRAM",
-        "HOST",
+
         "FACILITY",
         "MESSAGE",
     ];
@@ -47,7 +46,7 @@ const SyslogyLogs_logs = (props) => {
             return;
         } else {
             const filtered = SysLogData.filter((log) => {
-                const logString = `${log.date} ${log.sourceip} ${log.source} ${log.program} ${log.host} ${log.facility} ${log.message}`.toLowerCase();
+                const logString = `${log.message}`.toLowerCase();
                 const query = searchQuery.toLowerCase();
                 const logDate = moment(log.date, "MMM D HH:mm:ss");
                 const matchesQuery = logString.includes(query);
@@ -208,11 +207,9 @@ const SyslogyLogs_logs = (props) => {
                                         {currentLogs.map((log, index) => (
                                             <tr key={index} className="hover-effect">
                                                 <td align="center">{log?.date}</td>
-                                                <td align="center">{log?.sourceip}</td>
                                                 <td align="center">{log?.source}</td>
                                                 <td align="center">{log?.priority}</td>
                                                 <td align="center">{log?.program}</td>
-                                                <td align="center">{log?.host}</td>
                                                 <td align="center">{log?.facility}</td>
                                                 <td align="center">{log?.message}</td>
                                             </tr>

@@ -108,8 +108,8 @@ const HomeComponents = (props) => {
               </Col>
             </Col>
 
-            <Col lg={8}>
-              <Col lg={4}>
+            <Col lg={4}>
+              <Col lg={8}>
                 <Card className="bg-info rounded-3">
                   <CardBody>
                     <div className="text-light fs-2 fw-bold gap-1 d-flex align-items-center">
@@ -132,8 +132,35 @@ const HomeComponents = (props) => {
                   </UncontrolledTooltip>
                 </Card>
               </Col>
+
             </Col>
 
+            <Col lg={4}>
+              <Col lg={8}>
+                <Card className="bg-info rounded-3">
+                  <CardBody>
+                    <div className="text-light fs-2 fw-bold gap-1 d-flex align-items-center">
+                      <span>{dashboardData?.transceiverCount}</span>
+                      <i class="ri-device-line fs-3"></i>
+                    </div>
+                    <h4 className="card-title mb-0 text-light fs-4 gap-1">
+                      Transceivers{" "}
+                      <i
+                        class="ri-information-fill fs-5"
+                        id="transceiverCount"
+                      ></i>
+                    </h4>
+                  </CardBody>
+                  <UncontrolledTooltip
+                    placement="bottom"
+                    target="transceiverCount"
+                  >
+                    Number of transceivers currently attached to devices
+                  </UncontrolledTooltip>
+                </Card>
+              </Col>
+
+            </Col>
             <Col lg={4}>
               <Card className="border border-3 rounded-3">
                 <CardHeader className="border-1 border-m3 rounded-3">

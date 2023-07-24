@@ -54,8 +54,7 @@ const PocketBrockerMaplist = () => {
     return (
 
         <div className="">
-
-            <div className='row flex justify-content-end'>
+            <div className="card-containers gap-2">
                 <button
                     id='create-map'
                     onClick={handleCreateMap}

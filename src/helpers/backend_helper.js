@@ -629,11 +629,10 @@ export const getSysLogData = (data) => {
   return api.get(url.GET_SYSLOG_DATA, data);
 };
 
-// Register Device
-// export const RegisterDeviceHelper = (data) => api.put(url.REGISTER_DEVICE_URL, data);
-// export const putPortchannelData = (portdata) =>
-//   api.put(url.UPDATE_PORTCHANNEL_DATA, { data: portdata });
-
 export const RegisterDeviceHelper = (deviceIds) => {
   return api.create(url.REGISTER_DEVICE_URL, { deviceId: deviceIds.payload });
+};
+
+export const SyslogDeviceMgmtIPHelper = (server_ips) => {
+  return api.create(url.SYSLOG_MGMT_IP, { server_ip: server_ips.payload });
 };

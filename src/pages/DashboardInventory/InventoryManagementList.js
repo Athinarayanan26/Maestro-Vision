@@ -49,7 +49,8 @@ import {
   setDeviceProcessInterval,
   setDevicePolling,
   getDevicePolling,
-  registerDeviceaction
+  registerDeviceaction,
+  syslogDeviceaction
 } from "../../store/DevicesList/action";
 import { InputGroup, Form } from "react-bootstrap";
 
@@ -69,6 +70,7 @@ const InventoryManagementList = (props) => {
   const [upsDowns, setupsDowns] = useState([]);
   const [knownupsDowns, setknownupsDowns] = useState([]);
   const [unknownupsDowns, setunknownupsDowns] = useState([]);
+  const [syslogMgmtIP, setSyslogMgmtIP] = useState('');
 
   const dispatch = useDispatch();
   const history = useNavigate();
@@ -638,6 +640,16 @@ const InventoryManagementList = (props) => {
   const handleDeviceSettingModal = () => {
     setDeviceSettingModal(true);
   };
+
+  const handleSyslogChange = (event) => {
+    setSyslogMgmtIP(event.target.value);
+  };
+
+  const SyslogMgmtIP = () => {
+    console.log(syslogMgmtIP);
+    dispatch(syslogDeviceaction(syslogMgmtIP));
+  };
+
   const knownOsDevices = deviceList.filter(device => device.osVersion.toLowerCase() !== 'unknown' && device.osVersion !== null && device.osVersion !== '');
   const totalKnownOsDevices = knownOsDevices.length;
   const unknownOsDevices = deviceList.filter(device => device.osVersion === null || device.osVersion === '' || device.osVersion.toLowerCase() === 'unknown');
@@ -964,12 +976,12 @@ const InventoryManagementList = (props) => {
                               </th>
                               <td className="device_ip" >{item?.deviceId}</td>
                               <td className="vendor" >{item.osVersion === 'sonic' ? (
-                                  <>
-                                    {item?.systemInfo?.vendorName}
-                                  </>
-                                ) : (
-                                  item?.systemInfo?.vendor
-                                )}</td>
+                                <>
+                                  {item?.systemInfo?.vendorName}
+                                </>
+                              ) : (
+                                item?.systemInfo?.vendor
+                              )}</td>
                               <td className="os_version" >{item?.osVersion}</td>
                               <td className="mac_address">
                                 {item.osVersion === 'sonic' ? (
@@ -1701,12 +1713,48 @@ const InventoryManagementList = (props) => {
                 </UncontrolledTooltip>
               </InputGroup>
             </>
+            <>
+              <Form.Label htmlFor="processInterval" className="fs-5">
+                Device Mgmt IP
+                <p className="fs-6 mb-2 text-muted">
+                  Your Device Management IP to Fetch Syslog Data
+                </p>
+              </Form.Label>
+              {/* <Form.Text className="text-muted fs-6">
+                Polling Interval for CPU, Memory, Transponder Info
+              </Form.Text> */}
+              <InputGroup className="mb-1">
+                <Form.Control
+                  id="syslogservermgmtip"
+                  aria-describedby="basic-addon2"
+                  onChange={handleSyslogChange}
+                  value={syslogMgmtIP}
+                />
+
+                <Button
+                  variant="outline-secondary"
+                  id="updateProcessInterval"
+                  className="bg-light"
+                  onClick={SyslogMgmtIP}
+                >
+                  <span>
+                    <i class="ri-save-2-line fs-4 text-dark"></i>
+                  </span>
+                </Button>
+                <UncontrolledTooltip
+                  placement="bottom"
+                  target="updateProcessInterval"
+                >
+                  Save
+                </UncontrolledTooltip>
+              </InputGroup>
+            </>
             {/* )} */}
           </div>
         </ModalBody>
         <ModalFooter></ModalFooter>
       </Modal>
-    </React.Fragment>
+    </React.Fragment >
   );
 };
 

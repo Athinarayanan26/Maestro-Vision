@@ -55,7 +55,10 @@ import {
   REBOOT_DEVICE_SUCCESS,
   REGISTER_DEVICE_ACTION_TYPE,
   REGISTER_DEVICE_FAIL_ACTION_TYPE,
-  REGISTER_DEVICE_SUCCESS_ACTION_TYPE
+  REGISTER_DEVICE_SUCCESS_ACTION_TYPE,
+  SYSLOG_DEVICE_ACTION_TYPE,
+  SYSLOG_DEVICE_FAIL_ACTION_TYPE,
+  SYSLOG_DEVICE_SUCCESS_ACTION_TYPE
 } from "./actionTypes";
 
 // GET
@@ -417,6 +420,25 @@ export const registerDeviceaction = (osVersions) => {
   return {
     type: REGISTER_DEVICE_ACTION_TYPE,
     payload: osVersions,
+  };
+};
+
+
+//Syslog Device
+export const syslogDeviceSuccessaction = (server_ips) => ({
+  type: SYSLOG_DEVICE_SUCCESS_ACTION_TYPE,
+  payload: server_ips,
+});
+
+export const syslogDeviceFailaction = (error) => ({
+  type: SYSLOG_DEVICE_FAIL_ACTION_TYPE,
+  payload: error,
+});
+
+export const syslogDeviceaction = (server_ips) => {
+  return {
+    type: SYSLOG_DEVICE_ACTION_TYPE,
+    payload: server_ips,
   };
 };
 

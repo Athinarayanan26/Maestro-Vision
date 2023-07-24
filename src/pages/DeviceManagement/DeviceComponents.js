@@ -358,16 +358,20 @@ const DeviceComponents = (props) => {
                   </NavItem> */}
                   <NavItem>
                     <UncontrolledDropdown direction="down">
-                      <DropdownToggle caret class="nav-link dropdown-toggle" style={{ backgroundColor: '#f5f5f5', color: '#333', outline: 'none' }}>
+                      <DropdownToggle caret className="btn  custom-toggle" style={{ backgroundColor: '#f3f6f9', color: '#333', outline: 'none', border: 'none' }}>
                         Troubleshoot
                       </DropdownToggle>
-                      <DropdownMenu style={{ backgroundColor: '#ffffff', boxShadow: '0 2px 4px rgba(0, 0, 0, 0.15)', padding: '0px 0', width: '200px', }}>
+                      <DropdownMenu style={{ backgroundColor: '#ffffff', boxShadow: '0 2px 4px rgba(0, 0, 0, 0.15)', padding: '0px 0', width: '90%' }}>
                         <DropdownItem >
                           <NavLink
-                            style={{ cursor: 'pointer', color: '#333', display: 'block' }}
-                            className={classnames({
-                              active: arrowNavTab === '12',
-                            })}
+                            style={{
+                              cursor: 'pointer',
+                              color: '#333',
+                              display: 'block',
+                              padding: '8px 20px',
+                              backgroundColor: arrowNavTab === '12' ? '#0AB39C' : 'transparent',
+                              fontWeight: arrowNavTab === '12' ? 'bold' : 'normal',
+                            }}
                             onClick={() => {
                               arrowNavToggle('12');
                             }}
@@ -375,13 +379,17 @@ const DeviceComponents = (props) => {
                             Logs
                           </NavLink>
                         </DropdownItem>
-                        <DropdownItem divider />
+                        {/* <DropdownItem divider /> */}
                         <DropdownItem>
                           <NavLink
-                            style={{ cursor: 'pointer', color: '#333', padding: '8px 20px' }}
-                            className={classnames({
-                              active: arrowNavTab === '13',
-                            })}
+                            style={{
+                              cursor: 'pointer',
+                              color: '#333',
+                              display: 'block',
+                              padding: '8px 20px',
+                              backgroundColor: arrowNavTab === '13' ? '#0AB39C' : 'transparent',
+                              fontWeight: arrowNavTab === '13' ? 'bold' : 'normal',
+                            }}
                             onClick={() => {
                               arrowNavToggle('13');
                             }}

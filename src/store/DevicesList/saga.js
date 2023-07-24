@@ -21,7 +21,8 @@ import {
   GET_DEVICE_CREDENTIALS,
   VERIFY_LICENSE,
   REBOOT_DEVICE,
-  REGISTER_DEVICE_ACTION_TYPE
+  REGISTER_DEVICE_ACTION_TYPE,
+  SYSLOG_DEVICE_ACTION_TYPE
 } from "./actionTypes";
 import {
   getDevicesDataSuccess,
@@ -62,7 +63,9 @@ import {
   rebootDeviceSuccess,
   rebootDeviceFail,
   registerDeviceSuccessaction,
-  registerDeviceFailaction
+  registerDeviceFailaction,
+  syslogDeviceSuccessaction,
+  syslogDeviceFailaction
 } from "./action";
 
 import {
@@ -85,6 +88,7 @@ import {
   verifyLicenseKey,
   rebootDevice,
   RegisterDeviceHelper,
+  SyslogDeviceMgmtIPHelper
 } from "../../helpers/backend_helper";
 
 // TOPOLOGY VIEWER CONFIGURATION
@@ -366,6 +370,19 @@ export function* watchDeviceRegisterDevice() {
   yield takeEvery(REGISTER_DEVICE_ACTION_TYPE, RegisterDeviceSaga);
 }
 
+function* Syslog_Device_MGMT_IPSaga(server_ips) {
+  try {
+    const response = yield call(SyslogDeviceMgmtIPHelper(server_ips));
+    yield put(syslogDeviceSuccessaction(response));
+  } catch (error) {
+    yield put(syslogDeviceFailaction(error));
+  }
+}
+
+export function* watchSyslogDevice() {
+  yield takeEvery(SYSLOG_DEVICE_ACTION_TYPE, Syslog_Device_MGMT_IPSaga);
+}
+
 function* getDevicesSaga() {
   yield all([fork(watchDevicesData)]);
   yield all([fork(watchDeleteDevicesData)]);
@@ -386,6 +403,7 @@ function* getDevicesSaga() {
   yield all([fork(watchverifyLicenseKey)]);
   yield all([fork(watchDeviceReboot)]);
   yield all([fork(watchDeviceRegisterDevice)]);
+  yield all([fork(watchSyslogDevice)]);
 }
 
 export default getDevicesSaga;

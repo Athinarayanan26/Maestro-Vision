@@ -51,7 +51,10 @@ import {
   REBOOT_DEVICE_SUCCESS,
   REGISTER_DEVICE_ACTION_TYPE,
   REGISTER_DEVICE_FAIL_ACTION_TYPE,
-  REGISTER_DEVICE_SUCCESS_ACTION_TYPE
+  REGISTER_DEVICE_SUCCESS_ACTION_TYPE,
+  SYSLOG_DEVICE_ACTION_TYPE,
+  SYSLOG_DEVICE_FAIL_ACTION_TYPE,
+  SYSLOG_DEVICE_SUCCESS_ACTION_TYPE
 } from "./actionTypes";
 
 const INIT_STATE = {
@@ -74,6 +77,7 @@ const INIT_STATE = {
   LicenseKeyStatus: {},
   rebootDevice: {},
   registerDevice: [],
+  syslogDeviceip: [],
 };
 
 const DevicesListData = (state = INIT_STATE, action) => {
@@ -336,6 +340,19 @@ const DevicesListData = (state = INIT_STATE, action) => {
       return {
         ...state,
         registerDevice: action.payload,
+      };
+
+    //Syslog Device IP
+    case SYSLOG_DEVICE_SUCCESS_ACTION_TYPE:
+      return {
+        ...state,
+        syslogDeviceip: action.payload,
+      };
+
+    case SYSLOG_DEVICE_FAIL_ACTION_TYPE:
+      return {
+        ...state,
+        syslogDeviceip: action.payload,
       };
 
     default:

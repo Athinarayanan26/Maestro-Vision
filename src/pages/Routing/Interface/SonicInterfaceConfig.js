@@ -9,7 +9,7 @@ import { Formik, Field } from "formik";
 import { useDispatch, useSelector } from "react-redux";
 import { updateInterfaceConfigData } from "../../../store/Interfaces/action";
 import { getInterfaceData } from "../../../store/Interfaces/action";
-
+import { isEmpty } from "lodash";
 function SonicInterfaceConfig(props) {
 
   const dispatch = useDispatch();
@@ -32,7 +32,32 @@ function SonicInterfaceConfig(props) {
     ipv4Address: "",
     lagId: "",
   });
+  const [userId, setUserId] = useState("");
+  const [userName, setUserName] = useState("");
+  const [role, setRole] = useState("");
 
+  const { user, success, error } = useSelector(state => ({
+    user: state.Profile.user,
+    success: state.Profile.success,
+    error: state.Profile.error
+  }));
+
+  useEffect(() => {
+    if (sessionStorage.getItem("authUser")) {
+      const obj = JSON.parse(sessionStorage.getItem("authUser"));
+
+      if (!isEmpty(user)) {
+        obj.data.username = user.username;
+        sessionStorage.removeItem("authUser");
+        sessionStorage.setItem("authUser", JSON.stringify(obj));
+      }
+      setUserId(obj.id);
+      setUserName(obj.username);
+      setRole(obj.roles);
+
+    }
+  }, [user]);
+  const isAdmin = role.includes("ROLE_ADMIN");
   const [piurequestBody, setPiuRequestBody] = useState({
     deviceId: "",
     name: " ",
@@ -101,7 +126,7 @@ function SonicInterfaceConfig(props) {
               props.goldstonemodalProps?.hostIf?.[0]?.state?.["fec-type"] || "",
             loopBack:
               props.goldstonemodalProps?.hostIf?.[0]?.state?.[
-                "loopback-type"
+              "loopback-type"
               ] || "",
           },
           {
@@ -112,7 +137,7 @@ function SonicInterfaceConfig(props) {
               props.goldstonemodalProps?.hostIf?.[1]?.state?.["fec-type"] || "",
             loopBack:
               props.goldstonemodalProps?.hostIf?.[1]?.state?.[
-                "loopback-type"
+              "loopback-type"
               ] || "",
           },
         ],
@@ -134,236 +159,238 @@ function SonicInterfaceConfig(props) {
 
   return (
     <>
-      <Modal
-        show={props.showModal}
-        onHide={closeModal}
-        dialogClassName="modal-90w"
-        size="xl"
-        fullscreen="true"
-      >
-        <Modal.Header closeButton>
-          <Modal.Title>Sonic Device Configuration</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <label className="form-label fw-bold badge fs-4 bg-info">
-            <span>{props.goldstonemodalProps.name}</span>
-          </label>{" "}
+      {isAdmin && (
+        <Modal
+          show={props.showModal}
+          onHide={closeModal}
+          dialogClassName="modal-90w"
+          size="xl"
+          fullscreen="true"
+        >
+          <Modal.Header closeButton>
+            <Modal.Title>Sonic Device Configuration</Modal.Title>
+          </Modal.Header>
           <Modal.Body>
-            <Formik
-              initialValues={interfaceRequestBody}
-              onSubmit={handleSubmit}
-            >
-              {({}) => (
-                <Form>
-                  <Row className="d-flex justify-content-between">
-                    <Col>
-                      <div className="mb-3">
-                        <label
-                          htmlFor="adminStatus"
-                          className="form-label fw-bold"
-                        >
-                          Admin Status:
-                        </label>
-                        <div className="form-check form-switch">
+            <label className="form-label fw-bold badge fs-4 bg-info">
+              <span>{props.goldstonemodalProps.name}</span>
+            </label>{" "}
+            <Modal.Body>
+              <Formik
+                initialValues={interfaceRequestBody}
+                onSubmit={handleSubmit}
+              >
+                {({ }) => (
+                  <Form>
+                    <Row className="d-flex justify-content-between">
+                      <Col>
+                        <div className="mb-3">
+                          <label
+                            htmlFor="adminStatus"
+                            className="form-label fw-bold"
+                          >
+                            Admin Status:
+                          </label>
+                          <div className="form-check form-switch">
+                            <Field
+                              type="checkbox"
+                              className="form-check-input"
+                              id="adminStatus"
+                              name="adminStatus"
+                              checked={interfaceRequestBody.adminStatus}
+                              onChange={(e) => {
+                                setInterfaceRequestBody({
+                                  ...interfaceRequestBody,
+                                  adminStatus: e.target.checked,
+                                });
+                              }}
+                            />
+                          </div>
+                        </div>
+                      </Col>
+                      <Col>
+                        <div className="mb-3">
+                          <label htmlFor="mtu" className="form-label">
+                            MTU:
+                          </label>
                           <Field
-                            type="checkbox"
-                            className="form-check-input"
-                            id="adminStatus"
-                            name="adminStatus"
-                            checked={interfaceRequestBody.adminStatus}
+                            type="text"
+                            className="form-control"
+                            id="mtu"
+                            name="mtu"
+                            placeholder="MTU"
+                            value={interfaceRequestBody.mtu}
                             onChange={(e) => {
                               setInterfaceRequestBody({
                                 ...interfaceRequestBody,
-                                adminStatus: e.target.checked,
+                                mtu: e.target.value,
                               });
                             }}
                           />
                         </div>
-                      </div>
-                    </Col>
-                    <Col>
-                      <div className="mb-3">
-                        <label htmlFor="mtu" className="form-label">
-                          MTU:
+                      </Col>
+                      <Col>
+                        <div className="mb-3">
+                          <label htmlFor="speed" className="form-label">
+                            Speed:
+                          </label>
+                          <Field
+                            as="select"
+                            className="form-select"
+                            id="speed"
+                            name="speed"
+                            value={interfaceRequestBody.speed}
+                            onChange={(e) => {
+                              const selectedSpeed = e.target.value;
+                              setInterfaceRequestBody((prevState) => ({
+                                ...prevState,
+                                speed: selectedSpeed,
+                              }));
+                            }}
+                          >
+                            {speedOptions.map((option) => (
+                              <option key={option.value} value={option.value}>
+                                {option.label}
+                              </option>
+                            ))}
+                          </Field>
+                        </div>
+                      </Col>
+                    </Row>
+                    <Row>
+                      <Col>
+                        <div className="mb-3">
+                          <label htmlFor="fecMode" className="form-label">
+                            FEC:
+                          </label>
+                          <Field
+                            as="select"
+                            className="form-select"
+                            id="fec"
+                            name="fec"
+                            placeholder="FEC (in capital)"
+                            onChange={(e) => {
+                              setInterfaceRequestBody({
+                                ...interfaceRequestBody,
+                                fec: e.target.value,
+                              });
+                            }}
+                          >
+                            {FecMode.map((option) => (
+                              <option key={option.value} value={option.value}>
+                                {option.label}
+                              </option>
+                            ))}
+                          </Field>
+                        </div>
+                      </Col>
+                      <Col>
+                        <div className="">
+                          <label htmlFor="ipAdress" className="form-label">
+                            IP V4Address:
+                          </label>
+                          <Field
+                            type="text"
+                            className="form-control"
+                            id="ipAdress"
+                            name="ipAddress"
+                            placeholder="IP v4Address"
+                            value={interfaceRequestBody.ipv4Address}
+                            onChange={(e) => {
+                              setInterfaceRequestBody({
+                                ...interfaceRequestBody,
+                                ipv4Address: e.target.value,
+                              });
+                            }}
+                          />
+                        </div>
+                      </Col>
+                      <Col>
+                        <div className="">
+                          <label htmlFor="ipV6Address" className="form-label">
+                            IPV6 Address:
+                          </label>
+                          <Field
+                            type="text"
+                            className="form-control"
+                            id="ipV6Address"
+                            name="ipV6Address"
+                            placeholder="IPV6 Adress"
+                            value={interfaceRequestBody.ipV6Address}
+                            onChange={(e) => {
+                              setInterfaceRequestBody({
+                                ...interfaceRequestBody,
+                                ipV6Address: e.target.value,
+                              });
+                            }}
+                          />
+                        </div>
+                      </Col>
+                    </Row>
+                    <Row>
+                      <div className="col ">
+                        <label htmlFor="lagId" className="form-label">
+                          LAG ID
                         </label>
                         <Field
-                          type="text"
+                          as="input"
+                          type="number"
                           className="form-control"
-                          id="mtu"
-                          name="mtu"
-                          placeholder="MTU"
-                          value={interfaceRequestBody.mtu}
+                          id="lagId"
+                          name="lagId"
+                          placeholder="Lag ID"
+                          value={interfaceRequestBody.lagId}
+                          onChange={(e) => {
+                            const inputValue = parseInt(e.target.value);
+                            if (inputValue >= 1 && inputValue <= 16) {
+                              setInterfaceRequestBody({
+                                lagId: inputValue,
+                              });
+                            } else {
+                              setInterfaceRequestBody({});
+                              e.target.value = "";
+                            }
+                          }}
+                        />
+                        <p className="text-muted">
+                          Please enter a value between 1 and 16.
+                        </p>
+                      </div>
+                      <div className="col">
+                        <label htmlFor="description" className="form-label">
+                          Description:
+                        </label>
+                        <Field
+                          as="textarea"
+                          className="form-control"
+                          id="description"
+                          name="description"
+                          placeholder="Description"
+                          value={interfaceRequestBody.description}
+                          style={{ height: "40px" }} // Set the desired height here
                           onChange={(e) => {
                             setInterfaceRequestBody({
                               ...interfaceRequestBody,
-                              mtu: e.target.value,
+                              description: e.target.value,
                             });
                           }}
                         />
                       </div>
-                    </Col>
-                    <Col>
-                      <div className="mb-3">
-                        <label htmlFor="speed" className="form-label">
-                          Speed:
-                        </label>
-                        <Field
-                          as="select"
-                          className="form-select"
-                          id="speed"
-                          name="speed"
-                          value={interfaceRequestBody.speed}
-                          onChange={(e) => {
-                            const selectedSpeed = e.target.value;
-                            setInterfaceRequestBody((prevState) => ({
-                              ...prevState,
-                              speed: selectedSpeed,
-                            }));
-                          }}
-                        >
-                          {speedOptions.map((option) => (
-                            <option key={option.value} value={option.value}>
-                              {option.label}
-                            </option>
-                          ))}
-                        </Field>
-                      </div>
-                    </Col>
-                  </Row>
-                  <Row>
-                    <Col>
-                      <div className="mb-3">
-                        <label htmlFor="fecMode" className="form-label">
-                          FEC:
-                        </label>
-                        <Field
-                          as="select"
-                          className="form-select"
-                          id="fec"
-                          name="fec"
-                          placeholder="FEC (in capital)"
-                          onChange={(e) => {
-                            setInterfaceRequestBody({
-                              ...interfaceRequestBody,
-                              fec: e.target.value,
-                            });
-                          }}
-                        >
-                          {FecMode.map((option) => (
-                            <option key={option.value} value={option.value}>
-                              {option.label}
-                            </option>
-                          ))}
-                        </Field>
-                      </div>
-                    </Col>
-                    <Col>
-                      <div className="">
-                        <label htmlFor="ipAdress" className="form-label">
-                          IP V4Address:
-                        </label>
-                        <Field
-                          type="text"
-                          className="form-control"
-                          id="ipAdress"
-                          name="ipAddress"
-                          placeholder="IP v4Address"
-                          value={interfaceRequestBody.ipv4Address}
-                          onChange={(e) => {
-                            setInterfaceRequestBody({
-                              ...interfaceRequestBody,
-                              ipv4Address: e.target.value,
-                            });
-                          }}
-                        />
-                      </div>
-                    </Col>
-                    <Col>
-                      <div className="">
-                        <label htmlFor="ipV6Address" className="form-label">
-                          IPV6 Address:
-                        </label>
-                        <Field
-                          type="text"
-                          className="form-control"
-                          id="ipV6Address"
-                          name="ipV6Address"
-                          placeholder="IPV6 Adress"
-                          value={interfaceRequestBody.ipV6Address}
-                          onChange={(e) => {
-                            setInterfaceRequestBody({
-                              ...interfaceRequestBody,
-                              ipV6Address: e.target.value,
-                            });
-                          }}
-                        />
-                      </div>
-                    </Col>
-                  </Row>
-                  <Row>
-                    <div className="col ">
-                      <label htmlFor="lagId" className="form-label">
-                        LAG ID
-                      </label>
-                      <Field
-                        as="input"
-                        type="number"
-                        className="form-control"
-                        id="lagId"
-                        name="lagId"
-                        placeholder="Lag ID"
-                        value={interfaceRequestBody.lagId}
-                        onChange={(e) => {
-                          const inputValue = parseInt(e.target.value);
-                          if (inputValue >= 1 && inputValue <= 16) {
-                            setInterfaceRequestBody({
-                              lagId: inputValue,
-                            });
-                          } else {
-                            setInterfaceRequestBody({});
-                            e.target.value = "";
-                          }
-                        }}
-                      />
-                      <p className="text-muted">
-                        Please enter a value between 1 and 16.
-                      </p>
-                    </div>
-                    <div className="col">
-                      <label htmlFor="description" className="form-label">
-                        Description:
-                      </label>
-                      <Field
-                        as="textarea"
-                        className="form-control"
-                        id="description"
-                        name="description"
-                        placeholder="Description"
-                        value={interfaceRequestBody.description}
-                        style={{ height: "40px" }} // Set the desired height here
-                        onChange={(e) => {
-                          setInterfaceRequestBody({
-                            ...interfaceRequestBody,
-                            description: e.target.value,
-                          });
-                        }}
-                      />
-                    </div>
-                  </Row>
-                </Form>
-              )}
-            </Formik>
+                    </Row>
+                  </Form>
+                )}
+              </Formik>
+            </Modal.Body>
           </Modal.Body>
-        </Modal.Body>
-        <Modal.Footer>
-          <button type="button" class="btn btn-light" onClick={closeModal}>
-            Cancel
-          </button>
-          <button type="button" class="btn btn-success" onClick={handleSubmit}>
-            Save
-          </button>
-        </Modal.Footer>
-      </Modal>
+          <Modal.Footer>
+            <button type="button" class="btn btn-light" onClick={closeModal}>
+              Cancel
+            </button>
+            <button type="button" class="btn btn-success" onClick={handleSubmit}>
+              Save
+            </button>
+          </Modal.Footer>
+        </Modal>
+      )}
     </>
   );
 }

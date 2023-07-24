@@ -366,3 +366,6 @@ export const OCNOS_LDP_INSTANCE = `${ENVIRONMENT_URL}/device/ocnos/ldp/instance`
 //Ocnos LDB Interface
 
 export const OCNOS_LDP_INTERFACE = `${ENVIRONMENT_URL}/device/ocnos/ldp/interface`;
+
+//SERVR DEVISE MGMT IP FOR SYSLOG
+export const SYSLOG_MGMT_IP = `http://172.27.1.113:8090/syslog_server`;

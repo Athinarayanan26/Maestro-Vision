@@ -140,7 +140,7 @@ const UserManagement = (props) => {
     deleteUserDataList: state.Users.deleteUserDataList,
     updateUserDataList: state.Users.updateUserDataList,
   }));
-
+  console.log(editUserData)
   useEffect(() => {
     setUsersDataListSearch(usersDataList);
     setUserDataList(usersDataList);
@@ -150,7 +150,7 @@ const UserManagement = (props) => {
     usersDataList?.filter((user) => user.roles === "ROLE_ADMIN"),
     usersDataList?.filter((user) => user.roles === "ROLE_USER"),
   ];
- 
+
 
   const userUpdateData = useFormik({
     enableReinitialize: true,
@@ -160,7 +160,7 @@ const UserManagement = (props) => {
       email: editUserData !== undefined ? editUserData.email : "",
       phoneNumber: editUserData !== undefined ? editUserData.phoneNumber : "",
       newPassword: null,
-      role: editUserData !== undefined ? editUserData.roles : "",
+      roles: editUserData !== undefined ? editUserData.roles : "",
     },
     onSubmit: async (values) => {
       setmodal_edit(!modal_edit);
@@ -205,6 +205,7 @@ const UserManagement = (props) => {
       userId: "",
       email: "",
       phoneNumber: "",
+      role: "",
     },
     onSubmit: (values) => {
       setmodal_update(!modal_update);
@@ -218,6 +219,7 @@ const UserManagement = (props) => {
     username: editUserData !== undefined ? editUserData.username : "",
     email: editUserData !== undefined ? editUserData.email : "",
     phoneNumber: editUserData !== undefined ? editUserData.phoneNumber : "",
+    roles: editUserData !== undefined ? editUserData.roles : "",
   });
 
   useEffect(() => {
@@ -753,7 +755,6 @@ const UserManagement = (props) => {
                 onBlur={userUpdateData.handleBlur}
                 id="role"
               >
-                <option value=""></option>
                 <option value="admin">Admin</option>
                 <option value="user">User</option>
               </select>
