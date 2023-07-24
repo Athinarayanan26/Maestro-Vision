@@ -21,17 +21,63 @@ const FilterCriteriaTable = (props) => {
         )
     }, []);
 
-    const PacketProkerOneMapRuleList = useSelector(
+    const getRule_red = useSelector(
         (state) => state?.PacketProker_reducer?.getRule_red
     );
-    console.log("PacketProkerOneMapRuleList", PacketProkerOneMapRuleList)
+    console.log("PacketProkerOneMapRuleList", getRule_red)
 
 
-    const configFilter = [
-        { ruleId: 1, stats: 'Enable', filters: '{"key": "value"}' },
-        { ruleId: 2, stats: 'Disable', filters: '{"key": "value"}' },
-        // Add more rows here as needed
-    ];
+    // const configFilter = [
+    //     { ruleId: 1, stats: 'Enable', filters: '{"key": "value"}' },
+    //     { ruleId: 2, stats: 'Disable', filters: '{"key": "value"}' },
+    //     // Add more rows here as needed
+    // ];
+
+
+    var rulesList;
+    if (getRule_red != []) {
+        rulesList = getRule_red;
+    }
+    console.log(getRule_red != []);
+    console.log("Rule List", rulesList);
+
+    var configFilter = [];
+    var mapidconfig;
+
+    if (rulesList && rulesList != undefined) {
+        Object.keys(rulesList).map((key) => {
+            mapidconfig = rulesList[key];
+            var insertArr = [];
+            var filtersArr = [];
+            var ruleIdArr = [];
+            var statsArr = [];
+            Object.keys(rulesList[key]).map((keys) => {
+                console.log(keys);
+                if (keys == "ruleId") {
+                    ruleIdArr.push(rulesList[key][keys]);
+                } else if (keys == "counters") {
+                    statsArr.push(rulesList[key][keys]);
+                } else if (keys != "counters") {
+                    let result1 = [];
+                    result1 = [rulesList[key]].map(
+                        ({ ruleId, counters, ...rest }) => ({ ...rest })
+                    );
+                    // if(rulesList[key] != null)
+                    filtersArr.push(JSON.stringify(result1));
+                }
+            });
+            configFilter?.push([
+                ...insertArr,
+                ruleIdArr,
+                statsArr,
+                JSON.stringify(JSON.parse(filtersArr[0])[0]),
+            ]);
+            insertArr = [];
+        });
+    }
+
+    console.log(configFilter);
+
 
 
     const onEditRules = (id, editid) => {
@@ -49,9 +95,9 @@ const FilterCriteriaTable = (props) => {
     };
     return (
         <>
-            {PacketProkerOneMapRuleList && (
+            {configFilter && (
                 <Grid
-                    data={PacketProkerOneMapRuleList}
+                    data={configFilter}
                     columns={[
                         {
                             name: "Rule Id",
