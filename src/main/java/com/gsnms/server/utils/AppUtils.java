@@ -145,4 +145,8 @@ public class AppUtils {
     public static final String L2VPN_SERVICE_TEMPLATE_PREFIX = "<mpls xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-mpls\">\n <l2vpn>\n <customer-service-template>\n";
 
     public static final String L2VPN_SERVICE_TEMPLATE_SUFFIX = "</customer-service-template>\n </l2vpn>\n </mpls>";
+
+    public static final String ISIS_INTERFACE_PREFIX = "<isis xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-isis\">\n <interfaces>\n <interface>\n";
+
+    public static final String ISIS_INTERFACE_SUFFIX = "<interface>\n <interfaces>\n </isis>\n";
 }

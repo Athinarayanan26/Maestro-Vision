@@ -64,7 +64,7 @@ public interface DeviceService {
 
     ResponseEntity<Object> configureOspfInstance(OspfInstanceRequestDTO ospfDTO);
 
-    ResponseEntity<Object> configureIsisInstance(OspfInstanceRequestDTO ospfDTO);
+    ResponseEntity<Object> configureIsisInstance(ISISInstanceDTO instanceDTO);
 
     ResponseEntity<Object> configureOspfInterface(OspfInterfaceRequestDTO ospfDTO);
 
@@ -87,4 +87,6 @@ public interface DeviceService {
     ResponseEntity<Object> getL2vpnServiceTemplate(OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO);
 
     ResponseEntity<Object> getMapList(String deviceId);
+
+    ResponseEntity<Object> configureIsisInterface(ISISInterfaceDTO interfaceDTO);
 }

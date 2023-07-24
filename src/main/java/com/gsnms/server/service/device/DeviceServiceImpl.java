@@ -102,6 +102,12 @@ public class DeviceServiceImpl implements DeviceService {
     @Autowired
     private MapRepository mapRepository;
 
+    @Autowired
+    private OcnosISISInstanceRepository ocnosISISInstanceRepository;
+
+    @Autowired
+    private OcnosISISInterfaceRepository ocnosISISInterfaceRepository;
+
     @Override
     public ResponseEntity<BaseResponseDTO> saveDevices(DeviceDTO deviceDTO) throws IOException {
         if (deviceDTO.getIpAddress() != null) {
@@ -1015,29 +1021,35 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public ResponseEntity<Object> configureIsisInstance(OspfInstanceRequestDTO ospfDTO) {
-        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(ospfDTO.getDeviceId());
+    public ResponseEntity<Object> configureIsisInstance(ISISInstanceDTO instanceDTO) {
+        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(instanceDTO.getDeviceId());
         if (devicesEntityOptional.isPresent()) {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
-            NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosIsisInstanceNetconfRequest(ospfDTO));
+            NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosIsisInstanceNetconfRequest(instanceDTO));
             String result = getConfiguration(netConfRequestDTO).toString();
             int statusCode;
             if (result.contains("error") || result.contains("Error")) {
-                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.ISIS_INSTANCE_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId() + " " + ospfDTO.getOspfId(), result, "400");
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.ISIS_INSTANCE_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId() + " " + instanceDTO.getInstance(), result, "400");
                 statusCode = 400;
             } else {
                 NetConfRequestDTO netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
                 getConfiguration(netConfCommitRequest);
 
-                // Update ocnos instance entity
-                // updateOcnosInstanceEntity(ospfDTO);
+                // Update ocnos ISIS instance entity
+                updateOcnosISISInstanceEntity(instanceDTO);
 
-                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.ISIS_INSTANCE_CONFIG_DESC, AppUtils.INTERFACE_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId() + " " + ospfDTO.getOspfId(), result, "200");
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.ISIS_INSTANCE_CONFIG_DESC, AppUtils.INTERFACE_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId() + " " + instanceDTO.getInstance(), result, "200");
                 statusCode = 200;
             }
             return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
         }
         return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+    }
+
+    private void updateOcnosISISInstanceEntity(ISISInstanceDTO instanceDTO) {
+        Optional<OcnosISISInstanceEntity> ocnosISISInterfaceEntityOptional = ocnosISISInstanceRepository.findByDeviceIdAndInstance(instanceDTO.getDeviceId(), instanceDTO.getInstance());
+        OcnosISISInstanceEntity ocnosISISInstanceEntity = OcnosISISInstanceEntity.getOcnosISISInstanceEntityObj(ocnosISISInterfaceEntityOptional, instanceDTO);
+        ocnosISISInstanceRepository.save(ocnosISISInstanceEntity);
     }
 
     @Override
@@ -1176,11 +1188,11 @@ public class DeviceServiceImpl implements DeviceService {
         return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.OSPF_INTERFACE_PROCESS_PREFIX + nameRequest + configRequest + timersRequest + authenticationRequest + AppUtils.OSPF_INTERFACE_PROCESS_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
     }
 
-    private String createOcnosIsisInstanceNetconfRequest(OspfInstanceRequestDTO ospfDTO) {
-        String instanceRequest = "<instance>" + ospfDTO.getInstance() + "</instance>\n";
+    private String createOcnosIsisInstanceNetconfRequest(ISISInstanceDTO instanceDTO) {
+        String instanceRequest = "<instance>" + instanceDTO.getInstance() + "</instance>\n";
         String configRequest = "<config>\n" + instanceRequest;
-        if (ospfDTO.getVrfName() != null) {
-            configRequest += "<vrf-name>" + ospfDTO.getVrfName() + "</vrf-name>\n";
+        if (instanceDTO.getVrfName() != null) {
+            configRequest += "<vrf-name>" + instanceDTO.getVrfName() + "</vrf-name>\n";
         }
         configRequest += "</config>\n";
         return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.OSPF_PROCESS_PREFIX + configRequest + AppUtils.OSPF_PROCESS_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
@@ -1828,5 +1840,108 @@ public class DeviceServiceImpl implements DeviceService {
     public ResponseEntity<Object> getMapList(String deviceId) {
         List<MapEntity> mapEntityList = mapRepository.findByDeviceId(deviceId);
         return ResponseEntity.ok(mapEntityList);
+    }
+
+    @Override
+    public ResponseEntity<Object> configureIsisInterface(ISISInterfaceDTO interfaceDTO) {
+        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(interfaceDTO.getDeviceId());
+        if (devicesEntityOptional.isPresent()) {
+            DevicesEntity devicesEntity = devicesEntityOptional.get();
+            NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosISISInterfaceNetconfRequest(interfaceDTO));
+            String result = getConfiguration(netConfRequestDTO).toString();
+            int statusCode;
+            if (result.contains("error") || result.contains("Error")) {
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId(), result, "400");
+                statusCode = 400;
+            } else {
+                NetConfRequestDTO netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
+                result = getConfiguration(netConfCommitRequest).toString();
+
+                // Update ocnos interface entity
+                updateOcnosISISInterfaceEntity(interfaceDTO);
+
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_DESC, AppUtils.INTERFACE_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId(), result, "200");
+                statusCode = 200;
+            }
+            return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+    }
+
+    private void updateOcnosISISInterfaceEntity(ISISInterfaceDTO interfaceDTO) {
+        Optional<OcnosISISInterfaceEntity> interfaceEntityOptional = ocnosISISInterfaceRepository.findByDeviceIdAndInterfaceName(interfaceDTO.getDeviceId(), interfaceDTO.getInterfaceName());
+        OcnosISISInterfaceEntity isisInterfaceEntity = OcnosISISInterfaceEntity.getOcnosISISInterfaceObj(interfaceEntityOptional, interfaceDTO);
+        ocnosISISInterfaceRepository.save(isisInterfaceEntity);
+    }
+
+    private String createOcnosISISInterfaceNetconfRequest(ISISInterfaceDTO interfaceDTO) {
+        String nameRequest = "<name>" + interfaceDTO.getInterfaceName() + "</name>\n";
+        String configRequest = "<config>" + nameRequest + "</config>\n", paramConfigRequest = "";
+
+        if (interfaceDTO.getAuthentication() != null) {
+            paramConfigRequest += "<authentication>" + interfaceDTO.getAuthentication() + "</authentication>\n";
+        }
+        if (interfaceDTO.getBfd() != null) {
+            paramConfigRequest += "<bfd>" + interfaceDTO.getBfd() + "</bfd>\n";
+        }
+        if (interfaceDTO.getCircuitType() != null) {
+            paramConfigRequest += "<circuit-type>" + interfaceDTO.getCircuitType() + "</circuit-type>\n";
+        }
+        if (interfaceDTO.getCsnpInterval() != null) {
+            paramConfigRequest += "<csnp-interval>" + interfaceDTO.getCsnpInterval() + "</csnp-interval>\n";
+        }
+        if (interfaceDTO.getFastReroute() != null) {
+            paramConfigRequest += "<fast-reroute>" + interfaceDTO.getFastReroute() + "</fast-reroute>\n";
+        }
+        if (interfaceDTO.getHello() != null) {
+            paramConfigRequest += "<hello>" + interfaceDTO.getHello() + "</hello>\n";
+        }
+        if (interfaceDTO.getHelloInterval() != null) {
+            paramConfigRequest += "<hello-interval>" + interfaceDTO.getHelloInterval() + "</hello-interval>\n";
+        }
+        if (interfaceDTO.getHelloMultiplier() != null) {
+            paramConfigRequest += "<hello-multiplier>" + interfaceDTO.getFastReroute() + "</hello-multiplier>\n";
+        }
+        if (interfaceDTO.getLspInterval() != null) {
+            paramConfigRequest += "<lsp-interval>" + interfaceDTO.getLspInterval() + "</lsp-interval>\n";
+        }
+        if (interfaceDTO.getMeshGroup() != null) {
+            paramConfigRequest += "<mesh-group>" + interfaceDTO.getMeshGroup() + "</mesh-group>\n";
+        }
+        if (interfaceDTO.getMetric() != null) {
+            paramConfigRequest += "<metric>" + interfaceDTO.getMetric() + "</metric>\n";
+        }
+        if (interfaceDTO.getNetwork() != null) {
+            paramConfigRequest += "<network>" + interfaceDTO.getNetwork() + "</network>\n";
+        }
+        if (interfaceDTO.getPassword() != null) {
+            paramConfigRequest += "<password>" + interfaceDTO.getPassword() + "</password>\n";
+        }
+        if (interfaceDTO.getFastReroute() != null) {
+            paramConfigRequest += "<fast-reroute>" + interfaceDTO.getFastReroute() + "</fast-reroute>\n";
+        }
+        if (interfaceDTO.getPriority() != null) {
+            paramConfigRequest += "<priority>" + interfaceDTO.getPriority() + "</priority>\n";
+        }
+        if (interfaceDTO.getRestartHelloInterval() != null) {
+            paramConfigRequest += "<restart-hello-interval>" + interfaceDTO.getRestartHelloInterval() + "</restart-hello-interval>\n";
+        }
+        if (interfaceDTO.getRetransmitInterval() != null) {
+            paramConfigRequest += "<retransmit-interval>" + interfaceDTO.getRetransmitInterval() + "</retransmit-interval>\n";
+        }
+        if (interfaceDTO.getTag() != null) {
+            paramConfigRequest += "<tag>" + interfaceDTO.getTag() + "</tag>\n";
+        }
+        if (interfaceDTO.getTeMetric() != null) {
+            paramConfigRequest += "<te-metric>" + interfaceDTO.getTeMetric() + "</te-metric>\n";
+        }
+        if (interfaceDTO.getWideMetric() != null) {
+            paramConfigRequest += "<wide-metric>" + interfaceDTO.getWideMetric() + "</wide-metric>\n";
+        }
+
+        if (!paramConfigRequest.isEmpty()) {
+            paramConfigRequest = "<interface-parameters>\n<config>\n" + nameRequest + configRequest + paramConfigRequest + "</config>\n</interface-parameters>\n";
+        }
+        return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.ISIS_INTERFACE_PREFIX + nameRequest + configRequest + paramConfigRequest + AppUtils.ISIS_INTERFACE_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
     }
 }

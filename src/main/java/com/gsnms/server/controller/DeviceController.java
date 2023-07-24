@@ -167,8 +167,13 @@ public class DeviceController {
     }
 
     @PostMapping("/ocnos/isis-instance")
-    public ResponseEntity<Object> configureIsisInstance(@RequestBody OspfInstanceRequestDTO ospfDTO) {
-        return deviceService.configureIsisInstance(ospfDTO);
+    public ResponseEntity<Object> configureIsisInstance(@RequestBody ISISInstanceDTO instanceDTO) {
+        return deviceService.configureIsisInstance(instanceDTO);
+    }
+
+    @PostMapping("/ocnos/isis-interface")
+    public ResponseEntity<Object> configureIsisInterface(@RequestBody ISISInterfaceDTO interfaceDTO) {
+        return deviceService.configureIsisInterface(interfaceDTO);
     }
 
     @PostMapping("/ocnos/ldp/instance")
