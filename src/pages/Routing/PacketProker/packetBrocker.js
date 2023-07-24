@@ -25,7 +25,6 @@ const PocketBrockerMaplist = () => {
         setShowModal(false);
     };
 
-
     useEffect(() => {
         dispatch(getInterfacesData(deviceIpAddress));
     }, [dispatch]);
@@ -35,6 +34,7 @@ const PocketBrockerMaplist = () => {
         setEditMap(null)
         openModal();
     };
+
     const handleEditMap = (MapData) => {
         setShowFilterCriteria(true);
         setEditMap(MapData)
@@ -54,15 +54,18 @@ const PocketBrockerMaplist = () => {
     return (
 
         <div className="">
-            <div className="card-containers gap-2">
+
+            <div className='row flex justify-content-end'>
                 <button
                     id='create-map'
                     onClick={handleCreateMap}
-                    className='btn btn-success create-map-btn'
-                    style={{ position: "absolute", top: "21%", right: "3%" }}
+                    className='btn btn-success create-map-btn '
+                    style={{ width: "9%", right: "4%" }}
                 >
                     <i class="ri-pin-distance-fill" style={{ marginRight: '7px' }}></i>Create Map
                 </button>
+            </div>
+            <div className="card-containers">
                 {PacketProkerMapList?.map((cardData, index) => (
                     <div key={index} className='row card card-margin mt-5'>
 

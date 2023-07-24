@@ -12,32 +12,37 @@ import { getInterfacesData, setMapData } from '../../../store/actions';
 const GeneralTab = (props) => {
 
     const dispatch = useDispatch();
+
+    const fromArr = props.EditMapData && props.EditMapData.from ? props.EditMapData.from.split(",") : [];
+    const toArr = props.EditMapData && props.EditMapData.to ? props.EditMapData.to.split(",") : [];
+    const fromArrWithLabels = fromArr.map((value) => ({ value, label: value }));
+    const toArrWithLabels = toArr.map((value) => ({ value, label: value }));
+    const [selectedFromOptions, setSelectedFromOptions] = useState(fromArrWithLabels);
+    const [selectedToOptions, setSelectedToOptions] = useState(toArrWithLabels);
+
     const deviceIpAddress = useParams().id;
+
+    // setSelectedOption(fromArr.map((value) => ({ value, label: value })));
+
+
     const [createMapformData, setCreateMapFormData] = useState({
         deviceId: deviceIpAddress,
         mapId: '',
-        to: [],
-        from: [],
         description: '',
         pushVlan: '',
         isUpdate: false,
     });
-    console.log("createMapformData", createMapformData)
+
 
     useEffect(() => {
-        if (props.EditMapData) {
-            // Convert comma-separated strings to arrays
-            const toArr = props.EditMapData.to ? props.EditMapData.to.split(",") : [];
-            const fromArr = props.EditMapData.from ? props.EditMapData.from.split(",") : [];
-
+        if (props?.EditMapData) {
             setCreateMapFormData((prevState) => ({
                 ...prevState,
-                deviceId: props?.deviceID || "",
                 mapId: props?.EditMapData?.mapId || "",
-                
+                from: props?.EditMapData?.from || "",
+                to: props?.EditMapData?.to || "",
                 description: props?.EditMapData?.description || "",
                 pushVlan: props?.EditMapData?.pushVlan || "",
-                isUpdate: true
             }));
         }
     }, [props.EditMapData]);
@@ -66,8 +71,13 @@ const GeneralTab = (props) => {
         }));
     };
 
+
+
     const handleNetworkPortsChange = (selectedOptions) => {
-        const selectedValues = selectedOptions.map((option) => option.value).join(',');
+        setSelectedFromOptions(selectedOptions)
+        console.log("selectedOptions", selectedOptions)
+        const selectedValues = selectedOptions?.map((option) => option.value).join(',');
+        console.log("selectedValues", selectedValues)
         setCreateMapFormData((prevData) => ({
             ...prevData,
             from: selectedValues,
@@ -76,12 +86,15 @@ const GeneralTab = (props) => {
 
 
     const handleToolPortsChange = (selectedOptions) => {
+        setSelectedToOptions(selectedOptions)
         const selectedValues = selectedOptions.map((option) => option.value).join(',');
         setCreateMapFormData((prevData) => ({
             ...prevData,
             to: selectedValues
         }));
     };
+
+    // const combinedOptions = [...toolPortsOptions, ...fromArrWithLabels]
     const handleCreateMap = () => {
         dispatch(setMapData(createMapformData));
         setCreateMapFormData({
@@ -92,7 +105,6 @@ const GeneralTab = (props) => {
             pushVlan: '',
         });
         props.onCloseModal();
-        dispatch(getInterfacesData(deviceIpAddress));
     };
 
     const validationSchema = Yup.object().shape({
@@ -140,6 +152,7 @@ const GeneralTab = (props) => {
                                         isMulti
                                         placeholder="Select network ports"
                                         options={toolPortsOptions}
+                                        value={selectedFromOptions}
                                         onChange={handleNetworkPortsChange}
                                     />
                                 </FloatingLabel>
@@ -151,6 +164,7 @@ const GeneralTab = (props) => {
                                         isMulti
                                         placeholder="Select tool ports"
                                         options={networkPortsOptions}
+                                        value={selectedToOptions}
                                         onChange={handleToolPortsChange} />
                                 </FloatingLabel>
                             </div>
@@ -185,7 +199,7 @@ const GeneralTab = (props) => {
                         <Col>
                             <div className="d-grid gap-2 mt-2">
                                 <Button variant="primary" type="submit" disabled={isSubmitting} onClick={handleCreateMap} >
-                                    Create
+                                    {props.EditMapData ? 'Update' : 'Create'}
                                 </Button>
                             </div>
                         </Col>
