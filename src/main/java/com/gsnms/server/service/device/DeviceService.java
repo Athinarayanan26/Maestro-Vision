@@ -90,4 +90,6 @@ public interface DeviceService {
     ResponseEntity<Object> getMapList(String deviceId);
 
     ResponseEntity<Object> configureIsisInterface(ISISInterfaceDTO interfaceDTO);
+
+    ResponseEntity<Object> configureOcnosL3VPNBGP(L3VPNBgpRequestDTO l3VPNBgpRequestDTO);
 }

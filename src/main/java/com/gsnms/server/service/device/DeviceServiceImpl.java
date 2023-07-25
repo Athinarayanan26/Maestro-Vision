@@ -108,6 +108,9 @@ public class DeviceServiceImpl implements DeviceService {
     @Autowired
     private OcnosISISInterfaceRepository ocnosISISInterfaceRepository;
 
+    @Autowired
+    private OcnosL3VPNBgpRepository ocnosL3VPNBgpRepository;
+
     @Override
     public ResponseEntity<BaseResponseDTO> saveDevices(DeviceDTO deviceDTO) throws IOException {
         if (deviceDTO.getIpAddress() != null) {
@@ -1872,6 +1875,55 @@ public class DeviceServiceImpl implements DeviceService {
             return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
         }
         return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+    }
+
+    @Override
+    public ResponseEntity<Object> configureOcnosL3VPNBGP(L3VPNBgpRequestDTO l3VPNBgpRequestDTO) {
+        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(l3VPNBgpRequestDTO.getDeviceId());
+        if (devicesEntityOptional.isPresent()) {
+            DevicesEntity devicesEntity = devicesEntityOptional.get();
+            NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosL3VPNBGPNetconfRequest(l3VPNBgpRequestDTO));
+            String result = getConfiguration(netConfRequestDTO).toString();
+            int statusCode;
+            if (result.contains("error") || result.contains("Error")) {
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId(), result, "400");
+                statusCode = 400;
+            } else {
+                NetConfRequestDTO netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
+                result = getConfiguration(netConfCommitRequest).toString();
+
+                // Update ocnos interface entity
+                updateOcnosL3VPNBgpEntity(l3VPNBgpRequestDTO);
+
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_DESC, AppUtils.INTERFACE_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId(), result, "200");
+                statusCode = 200;
+            }
+            return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+    }
+
+    private void updateOcnosL3VPNBgpEntity(L3VPNBgpRequestDTO l3VPNBgpRequestDTO) {
+        Optional<OcnosL3VPNBgpEntity> optionalOcnosL3VPNBgpEntity = ocnosL3VPNBgpRepository.findByDeviceIdAndBgpAs(l3VPNBgpRequestDTO.getDeviceId(), l3VPNBgpRequestDTO.getBgpAs());
+        OcnosL3VPNBgpEntity ocnosL3VPNBgpEntity = OcnosL3VPNBgpEntity.getOcnosL3VPNBgpObj(optionalOcnosL3VPNBgpEntity, l3VPNBgpRequestDTO);
+        ocnosL3VPNBgpRepository.save(ocnosL3VPNBgpEntity);
+    }
+
+    private String createOcnosL3VPNBGPNetconfRequest(L3VPNBgpRequestDTO l3VPNBgpRequestDTO) {
+        String bgpRequest = "<bgp-as>" + l3VPNBgpRequestDTO.getBgpAs() + "</bgp-as>\n";
+        String configRequest = "<config>" + bgpRequest + "</config>\n", addressFamilyRequest = "";
+
+        if (l3VPNBgpRequestDTO.getAfi() != null) {
+            addressFamilyRequest += "<afi>" + l3VPNBgpRequestDTO.getAfi() + "</afi>\n";
+        }
+        if (l3VPNBgpRequestDTO.getSafi() != null) {
+            addressFamilyRequest += "<safi>" + l3VPNBgpRequestDTO.getSafi() + "</safi>\n";
+        }
+
+        if (!addressFamilyRequest.isEmpty()) {
+            addressFamilyRequest = "<address-family>\n" + addressFamilyRequest + "<config>\n" + addressFamilyRequest + "</config>\n </address-family>\n";
+        }
+        return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.BGP_INSTANCE_PREFIX + bgpRequest + configRequest + addressFamilyRequest + AppUtils.BGP_INSTANCE_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
     }
 
     private void updateOcnosISISInterfaceEntity(ISISInterfaceDTO interfaceDTO) {

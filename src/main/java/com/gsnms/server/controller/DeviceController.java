@@ -220,4 +220,9 @@ public class DeviceController {
     public ResponseEntity<Object> getMapList(@RequestBody ConfigureMapRequestDTO configureMapRequestDTO) {
         return deviceService.getMapList(configureMapRequestDTO.getDeviceId());
     }
+
+    @PostMapping("/ocnos/l3vpn/bgp")
+    public ResponseEntity<Object> configureOcnosL3VPNBGP(@RequestBody L3VPNBgpRequestDTO l3VPNBgpRequestDTO) {
+        return deviceService.configureOcnosL3VPNBGP(l3VPNBgpRequestDTO);
+    }
 }

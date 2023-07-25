@@ -154,5 +154,8 @@ public class AppUtils {
 
     public static final String ISIS_INSTANCE_SUFFIX = "</isis-instance>\n </isis>\n";
 
+    public static final String BGP_INSTANCE_PREFIX = "<bgp xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-bgp\">\n <bgp-instance>\n";
+
+    public static final String BGP_INSTANCE_SUFFIX = "</bgp-instance>\n </bgp>";
 
 }
