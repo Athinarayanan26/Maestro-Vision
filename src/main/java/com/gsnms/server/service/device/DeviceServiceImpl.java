@@ -144,8 +144,8 @@ public class DeviceServiceImpl implements DeviceService {
         List<DevicesEntity> devicesEntityList = (List<DevicesEntity>) deviceRepository.findAll();
 
         devicesEntityList.forEach(devicesEntity -> {
-        //    if (devicesEntity.getStatus().equalsIgnoreCase("Reachable"))
-                interfaceResponseDTOList.add(new InterfaceResponseDTO(devicesEntity));
+            //    if (devicesEntity.getStatus().equalsIgnoreCase("Reachable"))
+            interfaceResponseDTOList.add(new InterfaceResponseDTO(devicesEntity));
         });
         return ResponseEntity.ok(new ArrayList<>(interfaceResponseDTOList));
     }
@@ -485,8 +485,8 @@ public class DeviceServiceImpl implements DeviceService {
                 } else if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
                     PlatformDTO platformDTO = objectToDtoConverter.convertObjectToPlatformDTODTO(devicesEntity.getSystemInfo());
                     if (platformDTO.getSysVersionInfo() != null) {
-                            if (platformDTO.getSysVersionInfo().getVendorName() != null)
-                                hardwareDistributionList.add(platformDTO.getSysVersionInfo().getVendorName());
+                        if (platformDTO.getSysVersionInfo().getVendorName() != null)
+                            hardwareDistributionList.add(platformDTO.getSysVersionInfo().getVendorName());
                     }
                     if (platformDTO.getTransceiverInfo() != null) {
                         transceiverCount += platformDTO.getTransceiverInfo().size();
@@ -1911,7 +1911,78 @@ public class DeviceServiceImpl implements DeviceService {
 
     private String createOcnosL3VPNBGPNetconfRequest(L3VPNBgpRequestDTO l3VPNBgpRequestDTO) {
         String bgpRequest = "<bgp-as>" + l3VPNBgpRequestDTO.getBgpAs() + "</bgp-as>\n";
-        String configRequest = "<config>" + bgpRequest + "</config>\n", addressFamilyRequest = "";
+        String configRequest = "<config>" + bgpRequest, addressFamilyRequest = "";
+
+        if (l3VPNBgpRequestDTO.getRouterId() != null) {
+            configRequest += "<router-id>" + l3VPNBgpRequestDTO.getRouterId() + "</router-id>\n";
+        }
+        if (l3VPNBgpRequestDTO.getRouterId() != null) {
+            configRequest += "<router-id>" + l3VPNBgpRequestDTO.getRouterId() + "</router-id>\n";
+        }
+        if (l3VPNBgpRequestDTO.getClusterId() != null) {
+            configRequest += "<cluster-id>" + l3VPNBgpRequestDTO.getClusterId() + "</cluster-id>\n";
+        }
+        if (l3VPNBgpRequestDTO.getConfederationIdentifier() != null) {
+            configRequest += "<confederation-identifier>" + l3VPNBgpRequestDTO.getConfederationIdentifier() + "</confederation-identifier>\n";
+        }
+        if (l3VPNBgpRequestDTO.getLocalPreference() != null) {
+            configRequest += "<local-preference>" + l3VPNBgpRequestDTO.getLocalPreference() + "</local-preference>\n";
+        }
+        if (l3VPNBgpRequestDTO.getGracefulShutdown() != null) {
+            configRequest += "<graceful-shutdown>" + l3VPNBgpRequestDTO.getGracefulShutdown() + "</graceful-shutdown>\n";
+        }
+        if (l3VPNBgpRequestDTO.getGracefulShutdownCapable() != null) {
+            configRequest += "<graceful-shutdown-capable>" + l3VPNBgpRequestDTO.getGracefulShutdownCapable() + "</graceful-shutdown-capable>\n";
+        }
+        if (l3VPNBgpRequestDTO.getGracefulShutdownLocalPreference() != null) {
+            configRequest += "<graceful-shutdown-local-preference>" + l3VPNBgpRequestDTO.getGracefulShutdownLocalPreference() + "</graceful-shutdown-local-preference>\n";
+        }
+        if (l3VPNBgpRequestDTO.getInboundRouteFilterEnable() != null) {
+            configRequest += "<inbound-route-filter-enable>" + l3VPNBgpRequestDTO.getInboundRouteFilterEnable() + "</inbound-route-filter-enable>\n";
+        }
+        if (l3VPNBgpRequestDTO.getLogNeighborChanges() != null) {
+            configRequest += "<log-neighbor-changes>" + l3VPNBgpRequestDTO.getLogNeighborChanges() + "</log-neighbor-changes>\n";
+        }
+        if (l3VPNBgpRequestDTO.getScanInterval() != null) {
+            configRequest += "<scan-interval>" + l3VPNBgpRequestDTO.getScanInterval() + "</scan-interval>\n";
+        }
+        if (l3VPNBgpRequestDTO.getBestPathDontCompareOriginator() != null) {
+            configRequest += "<best-path-dont-compare-originator>" + l3VPNBgpRequestDTO.getBestPathDontCompareOriginator() + "</best-path-dont-compare-originator>\n";
+        }
+        if (l3VPNBgpRequestDTO.getNoBestPathTieBreak() != null) {
+            configRequest += "<no-best-path-tie-break>" + l3VPNBgpRequestDTO.getNoBestPathTieBreak() + "</no-best-path-tie-break>\n";
+        }
+        if (l3VPNBgpRequestDTO.getEnableDeterministicMed() != null) {
+            configRequest += "<enable-deterministic-med>" + l3VPNBgpRequestDTO.getEnableDeterministicMed() + "</enable-deterministic-med>\n";
+        }
+        if (l3VPNBgpRequestDTO.getEnforceFirstAsForEbgp() != null) {
+            configRequest += "<enforce-first-as-for-ebgp>" + l3VPNBgpRequestDTO.getEnforceFirstAsForEbgp() + "</enforce-first-as-for-ebgp>\n";
+        }
+        if (l3VPNBgpRequestDTO.getNoExternalFailOver() != null) {
+            configRequest += "<no-external-fail-over>" + l3VPNBgpRequestDTO.getNoExternalFailOver() + "</no-external-fail-over>\n";
+        }
+        if (l3VPNBgpRequestDTO.getLocalAsCount() != null) {
+            configRequest += "<local-as-count>" + l3VPNBgpRequestDTO.getLocalAsCount() + "</local-as-count>\n";
+        }
+        if (l3VPNBgpRequestDTO.getNoClientRouteReflection() != null) {
+            configRequest += "<no-client-route-reflection>" + l3VPNBgpRequestDTO.getNoClientRouteReflection() + "</no-client-route-reflection>\n";
+        }
+        if (l3VPNBgpRequestDTO.getMedType() != null) {
+            configRequest += "<med-type>" + l3VPNBgpRequestDTO.getMedType() + "</med-type>\n";
+        }
+        if (l3VPNBgpRequestDTO.getMultiPathRelax() != null) {
+            configRequest += "<multi-path-relax>" + l3VPNBgpRequestDTO.getMultiPathRelax() + "</multi-path-relax>\n";
+        }
+        if (l3VPNBgpRequestDTO.getPeerAsNumber() != null) {
+            configRequest += "<peer-as-number>" + l3VPNBgpRequestDTO.getPeerAsNumber() + "</peer-as-number>\n";
+        }
+        if (l3VPNBgpRequestDTO.getEnableMplsNexthopTracking() != null) {
+            configRequest += "<enable-mpls-nexthop-tracking>" + l3VPNBgpRequestDTO.getEnableMplsNexthopTracking() + "</enable-mpls-nexthop-tracking>\n";
+        }
+        if (l3VPNBgpRequestDTO.getIgnoreAigpForBestpath() != null) {
+            configRequest += "<ignore-aigp-for-bestpath>" + l3VPNBgpRequestDTO.getIgnoreAigpForBestpath() + "</ignore-aigp-for-bestpath>\n";
+        }
+        configRequest += "</config>\n";
 
         if (l3VPNBgpRequestDTO.getAfi() != null) {
             addressFamilyRequest += "<afi>" + l3VPNBgpRequestDTO.getAfi() + "</afi>\n";
