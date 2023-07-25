@@ -90,18 +90,23 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public ResponseEntity<BaseResponseDTO> deleteUserById(String userId) {
-        List<UsersEntity> usersEntities = (List<UsersEntity>) userRepository.findAll();
-        long countAdmin = 0;
-        for (UsersEntity usersEntity : usersEntities) {
-            String arrayAsString = Arrays.toString(usersEntity.getRoles().toArray());
-            if (arrayAsString.equals("[ROLE_ADMIN]")) {
-                countAdmin++;
+        Optional<UsersEntity> usersEntities = findUserById(userId);
+        if (usersEntities.isPresent()) {
+            UsersEntity user = usersEntities.get();
+            if (user.getRoles().get(0).equals(RoleEnum.ROLE_ADMIN)) {
+                List<UsersEntity> usersEntityList = (List<UsersEntity>) userRepository.findAll();
+                long countAdmin = 0;
+                for (UsersEntity usersEntity : usersEntityList) {
+                    if (usersEntity.getRoles().get(0).equals(RoleEnum.ROLE_ADMIN)) {
+                        countAdmin++;
+                    }
+                }
+                if (countAdmin == 1) {
+                    return ResponseEntity.ok(new BaseResponseDTO("Cannot be Deleted", 200));
+                }
             }
+            userRepository.deleteById(userId);
         }
-        if (countAdmin == 1 && usersEntities.size() == 1) {
-            return ResponseEntity.ok(new BaseResponseDTO("Cannot be Deleted", 200));
-        }
-        userRepository.deleteById(userId);
         return ResponseEntity.ok(new BaseResponseDTO("Given user is deleted", 200));
     }
 
