@@ -657,7 +657,7 @@ const UserManagement = (props) => {
               >
                 <option value="">Select Role</option>
                 <option value="admin">Admin</option>
-                <option value="Block">User</option>
+                <option value="user">User</option>
               </select>
             </div>
           </ModalBody>
@@ -755,6 +755,7 @@ const UserManagement = (props) => {
                 onBlur={userUpdateData.handleBlur}
                 id="role"
               >
+                <option value="">Select Role</option>
                 <option value="admin">Admin</option>
                 <option value="user">User</option>
               </select>
