@@ -1,9 +1,11 @@
 package com.gsnms.server.repository;
 
 import com.arangodb.springframework.repository.ArangoRepository;
+import com.gsnms.server.entity.RoleEnum;
 import com.gsnms.server.entity.UsersEntity;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -14,4 +16,6 @@ public interface UsersRepository extends ArangoRepository<UsersEntity, String> {
     Boolean existsByUsername(String username);
 
     Boolean existsByEmail(String email);
+
+    List<UsersEntity> findByRoles(List<RoleEnum> roles);
 }

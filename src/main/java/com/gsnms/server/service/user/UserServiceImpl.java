@@ -94,14 +94,8 @@ public class UserServiceImpl implements UserService {
         if (usersEntities.isPresent()) {
             UsersEntity user = usersEntities.get();
             if (user.getRoles().get(0).equals(RoleEnum.ROLE_ADMIN)) {
-                List<UsersEntity> usersEntityList = (List<UsersEntity>) userRepository.findAll();
-                long countAdmin = 0;
-                for (UsersEntity usersEntity : usersEntityList) {
-                    if (usersEntity.getRoles().get(0).equals(RoleEnum.ROLE_ADMIN)) {
-                        countAdmin++;
-                    }
-                }
-                if (countAdmin == 1) {
+                List<UsersEntity> usersEntityList = userRepository.findByRoles(user.getRoles());
+                if (usersEntityList.size() == 1) {
                     return ResponseEntity.ok(new BaseResponseDTO("Cannot be Deleted", 200));
                 }
             }
