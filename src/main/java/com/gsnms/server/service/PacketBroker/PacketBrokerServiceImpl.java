@@ -257,11 +257,6 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
 
     @Override
     public ResponseEntity<Object> getRulesbyId(RulesReqDTO rulesReqDTO) {
-        Optional<MapEntity> mapEntityOptional = mapRepository.findByDeviceIdAndMapId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId());
-        if (mapEntityOptional.isPresent()) {
-            return ResponseEntity.ok(mapEntityOptional.get().getRuleList().stream().filter(rule -> rule.getRuleId().equals(rulesReqDTO.getRuleId()))
-                    .findFirst().orElse(new RuleResponseDTO()));
-        }
         Optional<RuleEntity> ruleEntity = Optional.ofNullable(ruleRepository.findByDeviceIdAndMapIdAndRuleId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId(), rulesReqDTO.getRuleId()));
         if (ruleEntity.isPresent()) {
             RuleEntity rule = ruleEntity.get();
