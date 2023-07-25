@@ -6,7 +6,6 @@
 import React, { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { Form, Row, Col, FloatingLabel, Table, Button } from "react-bootstrap";
-import Modal from "react-bootstrap/Modal";
 import { Formik, Field } from "formik";
 import {
     getRuleData,
@@ -17,7 +16,7 @@ import { useParams } from "react-router-dom";
 
 
 function FilterCriteriaForm(props) {
-    console.log("props", props.getOneRule)
+    console.log("props", props)
     const deviceIpAddress = useParams().id;
     const dispatch = useDispatch();
     // const PacketProkerMapList = useSelector(
@@ -25,58 +24,74 @@ function FilterCriteriaForm(props) {
     // );
     const [brokerRequestBody, setBrokerRequestBody] = useState({
         deviceId: deviceIpAddress,
-        // counters: "",
-        // mapId: "",
-        // ruleId: "",
-        // stats: "",
-        // action: "",
-        // srcmac: "",
-        // destmac: "",
-        // ethertype: "",
-        // ipdst: "",
-        // ipsrc: "",
-        // srcipv6: "",
-        // smask: "",
-        // dstipv6: "",
-        // dmask: "",
-        // ttl: "",
-        // src_l4port: "",
-        // dst_l4port: "",
-        // protocol: "",
-        isUpdate: props?.getOneRule ? true : false
+        mapId: props?.mapId,
+        isUpdate: false,
     });
 
+    useEffect(() => {
+        if (props.getOneRule) {
+            setBrokerRequestBody((prev) => ({ ...prev, isUpdate: true }));
+        } else {
+            setBrokerRequestBody((prev) => ({ ...prev, isUpdate: false }));
+        }
+    }, [props.getOneRule]);
 
     useEffect(() => {
         if (props?.getOneRule) {
             setBrokerRequestBody((prevState) => ({
                 ...prevState,
-                mapId: props?.mapId || "",
-                ruleId: props?.getOneRule?.ruleId || "",
-                action: props?.getOneRule?.action || "",
-                srcmac: props?.getOneRule?.srcmac || "",
-                destmac: props?.getOneRule?.destmac || "",
-                ethertype: props?.getOneRule?.ethertype || "",
-                ipdst: props?.getOneRule?.ipdst || "",
-                ipsrc: props?.getOneRule?.ipsrc || "",
-                srcipv6: props?.getOneRule?.srcipv6 || "",
-                smask: props?.getOneRule?.smask || "",
-                dstipv6: props?.getOneRule?.dstipv6 || "",
-                dmask: props?.getOneRule?.dmask || "",
-                ttl: props?.getOneRule?.ttl || "",
-                src_l4port: props?.getOneRule?.src_l4port || "",
-                dst_l4port: props?.getOneRule?.src_l4port || "",
-                dst_l4port: props?.getOneRule?.src_l4port || "",
-                protocol: props?.getOneRule?.protocol || "",
+
+                ruleId: props?.getOneRule?.ruleId,
+                action: props?.getOneRule?.action,
+                stats: props?.getOneRule?.stats,
+                srcmac: props?.getOneRule?.srcmac,
+                destmac: props?.getOneRule?.destmac,
+                ethertype: props?.getOneRule?.ethertype,
+                ipdst: props?.getOneRule?.ipdst,
+                ipsrc: props?.getOneRule?.ipsrc,
+                srcipv6: props?.getOneRule?.srcipv6,
+                smask: props?.getOneRule?.smask,
+                dstipv6: props?.getOneRule?.dstipv6,
+                dmask: props?.getOneRule?.dmask,
+                ttl: props?.getOneRule?.ttl,
+                src_l4port: props?.getOneRule?.src_l4port,
+                dst_l4port: props?.getOneRule?.src_l4port,
+                dst_l4port: props?.getOneRule?.src_l4port,
+                protocol: props?.getOneRule?.protocol,
             }));
         }
     }, [props?.getOneRule]);
 
-    const handleSubmit = () => {
-        dispatch(setRuleData(brokerRequestBody));
-        setBrokerRequestBody({});
+    const handleSubmit = async (event) => {
+        // Dispatch the API call using the setRuleData action with brokerRequestBody
+        await dispatch(setRuleData(brokerRequestBody));
 
+        // If the API call is successful, reset the brokerRequestBody state to an empty object
+        setBrokerRequestBody({
+            // ruleId: "",
+            action: "deny",
+            stats: "disabled",
+            srcmac: "",
+            destmac: "",
+            ethertype: "",
+            ipdst: "",
+            ipsrc: "",
+            srcipv6: "",
+            smask: '',
+            dstipv6: '',
+            dmask: "",
+            ttl: "",
+            src_l4port: "",
+            dst_l4port: "",
+            dst_l4port: "",
+            protocol: "",
+            deviceId: deviceIpAddress,
+            mapId: props?.mapId,
+            isUpdate: props.getOneRule ? true : false
+        });
+        props.handleRuleSubmit(event)
     };
+
 
     const handleInputChange = (fieldName, value) => {
         setBrokerRequestBody({
@@ -89,7 +104,6 @@ function FilterCriteriaForm(props) {
 
     return (
         <>
-
             <Formik onSubmit={handleSubmit}>
                 {({ }) => (
                     <Form>
@@ -103,6 +117,7 @@ function FilterCriteriaForm(props) {
                                     className="form-control"
                                     value={brokerRequestBody?.mapId}
                                     onChange={(e) => handleInputChange("mapId", e.target.value)}
+                                    readOnly
                                 />
                             </FloatingLabel>
                         </Col>
@@ -137,7 +152,7 @@ function FilterCriteriaForm(props) {
                                 <div className="col-8">
 
                                     <div className="row">
-                                        <label>
+                                        <label className="d-flex">
                                             <input
                                                 type="checkbox"
                                                 className="form-check-input"
@@ -512,7 +527,7 @@ function FilterCriteriaForm(props) {
                                         variant="primary"
                                         onClick={handleSubmit}
                                     >
-                                        {props.getOneRule ? 'Update Rule' : 'Add Rule'}
+                                        Add Rule
                                     </Button>
                                 </div>
                             </Col>

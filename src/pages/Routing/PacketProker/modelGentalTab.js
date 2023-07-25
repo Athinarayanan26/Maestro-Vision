@@ -95,7 +95,7 @@ const GeneralTab = (props) => {
     };
 
     // const combinedOptions = [...toolPortsOptions, ...fromArrWithLabels]
-    const handleCreateMap = () => {
+    const handleCreateMap = (event) => {
         dispatch(setMapData(createMapformData));
         setCreateMapFormData({
             mapid: '',

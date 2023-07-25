@@ -12,9 +12,10 @@ const FilterCriteriaTable = (props) => {
     const dispatch = useDispatch();
     const deviceIpAddress = useParams().id;
 
-
-
-
+    const ruleSuccess = useSelector(
+        (state) => state?.PacketProker_reducer?.setRule_red?.message ===
+            "Rule is configured successfully"
+    );
 
     useEffect(() => {
         dispatch(
@@ -23,13 +24,15 @@ const FilterCriteriaTable = (props) => {
                 deviceId: deviceIpAddress,
             })
         )
-    }, []);
+    }, [props?.submitEvent, ruleSuccess]);
 
     const getRule_red = useSelector(
         (state) => state?.PacketProker_reducer?.getRule_red
     );
     console.log("PacketProkerOneMapRuleList", getRule_red)
 
+
+    console.log("ruleSuccess", ruleSuccess)
     var rulesList;
     if (getRule_red != []) {
         rulesList = getRule_red;
@@ -83,16 +86,11 @@ const FilterCriteriaTable = (props) => {
                 deviceId: deviceIpAddress,
             })
         );
-
-
-
-
     };
     const getOneRule = useSelector(
         (state) => state?.PacketProker_reducer?.getOneRule_red
     );
     props.onGetOneRuleData(getOneRule);
-
 
     return (
         <>

@@ -4,6 +4,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { useParams } from 'react-router-dom';
 import { getInterfacesData } from '../../../store/PacketProker/action';
 import DynamicFilterModal from './PacketBrockerModal';
+import { toast, ToastContainer } from "react-toastify";
 
 
 const PocketBrockerMaplist = () => {
@@ -52,7 +53,7 @@ const PocketBrockerMaplist = () => {
 
 
     return (
-
+        <><ToastContainer autoClose={false} />
         <div className="">
             <div className='row flex justify-content-end'>
                 <button
@@ -115,7 +116,7 @@ const PocketBrockerMaplist = () => {
                 ))}
             </div>
             {showModal && <DynamicFilterModal showModal={showModal} closeModal={closeModal} buttonId="create-map" MapData={editMap} showFilterCriteria={showFilterCriteria} />}
-        </div>
+        </div></>
     );
 };
 export default PocketBrockerMaplist;

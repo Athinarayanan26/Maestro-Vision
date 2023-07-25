@@ -10,10 +10,11 @@ import {
 } from "../../../store/PacketProker/action";
 
 const FilterCriteriaTab = (props) => {
-    console.log("propsFilterCriteriaTab", props)
+
     const dispatch = useDispatch();
     const deviceIpAddress = useParams().id;
     const [editRuleFormData, setEditRuleFormData] = useState();
+    const [submitEvent, setSubmitEvent] = useState();
 
     useEffect(() => {
         dispatch(
@@ -28,6 +29,11 @@ const FilterCriteriaTab = (props) => {
         setEditRuleFormData(data)
     };
 
+    const handleRuleSubmit = (event) => {
+        console.log("eventeventevent", event)
+        setSubmitEvent(event)
+    };
+
 
 
 
@@ -35,10 +41,10 @@ const FilterCriteriaTab = (props) => {
         <>
             <div className='row'>
                 <div className='col-4'>
-                    < FilterCriteriaForm mapId={props.EditMapData?.mapId} getOneRule={editRuleFormData} />
+                    < FilterCriteriaForm mapId={props.EditMapData?.mapId} getOneRule={editRuleFormData} handleRuleSubmit={handleRuleSubmit} />
                 </div>
                 <div className='col-8'>
-                    < FilterCriteriaTable mapId={props.EditMapData?.mapId} onGetOneRuleData={handleGetOneRuleData} />
+                    < FilterCriteriaTable mapId={props.EditMapData?.mapId} onGetOneRuleData={handleGetOneRuleData}  submitEvent = {submitEvent}/>
                 </div>
             </div>
         </>
