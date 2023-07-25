@@ -1,4 +1,3 @@
-
 package com.gsnms.server.entity;
 
 import com.arangodb.springframework.annotation.ArangoId;
@@ -23,4 +22,6 @@ public class PollingIntervalEntity {
     private Integer devicePollingInterval;
 
     private Integer deviceProcessPollingInterval;
+
+    private String syslogId;
 }

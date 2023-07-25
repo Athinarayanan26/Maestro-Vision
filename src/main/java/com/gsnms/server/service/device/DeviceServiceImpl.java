@@ -923,6 +923,13 @@ public class DeviceServiceImpl implements DeviceService {
             pollingIntervalEntity.setDevicePollingInterval(devicePollingRequestDTO.getDevicePollingInterval());
         if (devicePollingRequestDTO.getDevicePollingProcessInterval() != null)
             pollingIntervalEntity.setDeviceProcessPollingInterval(devicePollingRequestDTO.getDevicePollingProcessInterval());
+        if (devicePollingRequestDTO.getSyslogId() != null) {
+            pollingIntervalEntity.setSyslogId(devicePollingRequestDTO.getSyslogId());
+            List<DevicesEntity> devicesEntityList = (List<DevicesEntity>) deviceRepository.findAll();
+
+            // Update System log polling interval
+            commonUtils.updateSysLogsWithDevice(devicePollingRequestDTO.getSyslogId(), devicesEntityList);
+        }
         pollingIntervalRepository.save(pollingIntervalEntity);
         return ResponseEntity.ok(new BaseResponseDTO("Given polling details is updated successfully", 200));
     }
@@ -976,8 +983,7 @@ public class DeviceServiceImpl implements DeviceService {
                 HttpHeaders headers = new HttpHeaders();
                 headers.setContentType(MediaType.APPLICATION_JSON);
                 HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
-                ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
-                String status = response.getBody();
+                restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
             }
         }
         return ResponseEntity.ok(new BaseResponseDTO("Reboot Successful", 200));
@@ -1195,7 +1201,7 @@ public class DeviceServiceImpl implements DeviceService {
             configRequest += "<vrf-name>" + instanceDTO.getVrfName() + "</vrf-name>\n";
         }
         configRequest += "</config>\n";
-        return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.OSPF_PROCESS_PREFIX + configRequest + AppUtils.OSPF_PROCESS_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
+        return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.ISIS_INSTANCE_PREFIX + instanceRequest + configRequest + AppUtils.ISIS_INSTANCE_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
     }
 
     private void updateOcnosInstanceEntity(OspfInstanceRequestDTO ospfDTO) {
@@ -1940,7 +1946,7 @@ public class DeviceServiceImpl implements DeviceService {
         }
 
         if (!paramConfigRequest.isEmpty()) {
-            paramConfigRequest = "<interface-parameters>\n<config>\n" + nameRequest + configRequest + paramConfigRequest + "</config>\n</interface-parameters>\n";
+            paramConfigRequest = "<interface-parameters>\n<config>\n" + paramConfigRequest + "</config>\n</interface-parameters>\n";
         }
         return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.ISIS_INTERFACE_PREFIX + nameRequest + configRequest + paramConfigRequest + AppUtils.ISIS_INTERFACE_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
     }

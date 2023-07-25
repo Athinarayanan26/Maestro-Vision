@@ -180,7 +180,6 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         Optional.ofNullable(ruleRequestDTO.getSrc_l4port()).ifPresent(src_l4port -> map.put("src_l4port", src_l4port));
         Optional.ofNullable(ruleRequestDTO.getDst_l4port()).ifPresent(dst_l4port -> map.put("dst_l4port", dst_l4port));
 
-
         String url = "http://" + ruleRequestDTO.getDeviceId() + ":8090/rules/" + ruleRequestDTO.getMapId() + "/" + ruleRequestDTO.getRuleId();
 
         HttpHeaders headers = new HttpHeaders();
@@ -243,7 +242,6 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
             ruleResponseListDTO.add(new RuleResponseListDTO(ruleEntity));
         });
         return ResponseEntity.ok(ruleResponseListDTO);
-
     }
 
     public List<RuleResponseListDTO> paginateAndSortList(List<RuleResponseListDTO> originalList, int pageNumber, int pageSize, Comparator<RuleResponseListDTO> comparator, String sortBy) {

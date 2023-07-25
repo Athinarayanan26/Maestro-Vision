@@ -1,6 +1,7 @@
 package com.gsnms.server.service.device;
 
 import com.gsnms.server.dto.*;
+import com.gsnms.server.entity.DevicesEntity;
 import org.springframework.http.ResponseEntity;
 
 import java.io.IOException;

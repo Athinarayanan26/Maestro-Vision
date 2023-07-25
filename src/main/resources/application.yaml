@@ -10,6 +10,8 @@ spring:
     mongodb:
       uri: mongodb://mongoadmin:bdung@172.27.1.104:27017/syslog?authSource=admin
       database: syslog
+  main:
+    allow-circular-references: true
 gsnms:
   app:
     jwtExpirationMs: 86400000

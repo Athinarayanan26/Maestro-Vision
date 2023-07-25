@@ -149,4 +149,10 @@ public class AppUtils {
     public static final String ISIS_INTERFACE_PREFIX = "<isis xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-isis\">\n <interfaces>\n <interface>\n";
 
     public static final String ISIS_INTERFACE_SUFFIX = "<interface>\n <interfaces>\n </isis>\n";
+
+    public static final String ISIS_INSTANCE_PREFIX = "<isis xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-isis\">\n <isis-instance>\n";
+
+    public static final String ISIS_INSTANCE_SUFFIX = "</isis-instance>\n </isis>\n";
+
+
 }
