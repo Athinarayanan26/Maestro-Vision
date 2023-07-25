@@ -82,6 +82,12 @@ public class UserServiceImpl implements UserService {
             userEntity.setPhoneNumber(userRequestDTO.getPhoneNumber());
         }
         if (userRequestDTO.getRole() != null && !userRequestDTO.getRole().isBlank()) {
+            if (userEntity.getRoles().get(0).equals(RoleEnum.ROLE_ADMIN)) {
+                List<UsersEntity> usersEntityList = userRepository.findByRoles(userEntity.getRoles());
+                if (usersEntityList.size() == 1) {
+                    return ResponseEntity.ok(new BaseResponseDTO("Cannot be updated", 200));
+                }
+            }
             userEntity.setRoles(Arrays.asList(userRequestDTO.getRole().equalsIgnoreCase("admin") ? RoleEnum.ROLE_ADMIN : RoleEnum.ROLE_USER));
         }
         userRepository.save(userEntity);
