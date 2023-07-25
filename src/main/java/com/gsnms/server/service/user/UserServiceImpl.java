@@ -75,8 +75,8 @@ public class UserServiceImpl implements UserService {
 //            } else if (bCryptPasswordEncoder.matches(userRequestDTO.getNewPassword(), userEntity.getPassword())) {
 //                return ResponseEntity.ok(new BaseResponseDTO("Given new and current passwords are same", 400));
 //            } else if (bCryptPasswordEncoder.matches(userRequestDTO.getCurrentPassword(), userEntity.getPassword())) {
-                userEntity.setPassword(bCryptPasswordEncoder.encode(userRequestDTO.getNewPassword()));
-          //  }
+            userEntity.setPassword(bCryptPasswordEncoder.encode(userRequestDTO.getNewPassword()));
+            //  }
         }
         if (userRequestDTO.getPhoneNumber() != null) {
             userEntity.setPhoneNumber(userRequestDTO.getPhoneNumber());
@@ -106,6 +106,8 @@ public class UserServiceImpl implements UserService {
                 }
             }
             userRepository.deleteById(userId);
+        } else {
+            return ResponseEntity.ok(new BaseResponseDTO("User not found", 400));
         }
         return ResponseEntity.ok(new BaseResponseDTO("Given user is deleted", 200));
     }
