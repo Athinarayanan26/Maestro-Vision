@@ -12,6 +12,10 @@ const FilterCriteriaTable = (props) => {
     const dispatch = useDispatch();
     const deviceIpAddress = useParams().id;
 
+
+
+
+
     useEffect(() => {
         dispatch(
             getRuleData({
@@ -25,14 +29,6 @@ const FilterCriteriaTable = (props) => {
         (state) => state?.PacketProker_reducer?.getRule_red
     );
     console.log("PacketProkerOneMapRuleList", getRule_red)
-
-
-    // const configFilter = [
-    //     { ruleId: 1, stats: 'Enable', filters: '{"key": "value"}' },
-    //     { ruleId: 2, stats: 'Disable', filters: '{"key": "value"}' },
-    //     // Add more rows here as needed
-    // ];
-
 
     var rulesList;
     if (getRule_red != []) {
@@ -79,20 +75,25 @@ const FilterCriteriaTable = (props) => {
     console.log(configFilter);
 
 
-
-    const onEditRules = (id, editid) => {
-        // console.log("Edit", id, mapRuleData.mapId);
-        //console.log(editid);
-
-        dispatch(
+    const onEditRules = async (id, editid) => {
+        await dispatch(
             getOneRuleData({
-                // mapId: localStorage.getItem("mapId"),
+                mapId: props?.mapId,
                 ruleId: id.toString(),
                 deviceId: deviceIpAddress,
             })
         );
 
+
+
+
     };
+    const getOneRule = useSelector(
+        (state) => state?.PacketProker_reducer?.getOneRule_red
+    );
+    props.onGetOneRuleData(getOneRule);
+
+
     return (
         <>
             {configFilter && (

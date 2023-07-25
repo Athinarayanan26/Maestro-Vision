@@ -17,12 +17,12 @@ import { useParams } from "react-router-dom";
 
 
 function FilterCriteriaForm(props) {
+    console.log("props", props.getOneRule)
     const deviceIpAddress = useParams().id;
     const dispatch = useDispatch();
-    const PacketProkerMapList = useSelector(
-        (state) => state?.PacketProker_reducer?.coOrdinateDataSet
-    );
-
+    // const PacketProkerMapList = useSelector(
+    //     (state) => state?.PacketProker_reducer?.coOrdinateDataSet
+    // );
     const [brokerRequestBody, setBrokerRequestBody] = useState({
         deviceId: deviceIpAddress,
         // counters: "",
@@ -43,9 +43,34 @@ function FilterCriteriaForm(props) {
         // src_l4port: "",
         // dst_l4port: "",
         // protocol: "",
-        isUpdate: false
+        isUpdate: props?.getOneRule ? true : false
     });
-    console.log("brokerRequestBody", brokerRequestBody)
+
+
+    useEffect(() => {
+        if (props?.getOneRule) {
+            setBrokerRequestBody((prevState) => ({
+                ...prevState,
+                mapId: props?.mapId || "",
+                ruleId: props?.getOneRule?.ruleId || "",
+                action: props?.getOneRule?.action || "",
+                srcmac: props?.getOneRule?.srcmac || "",
+                destmac: props?.getOneRule?.destmac || "",
+                ethertype: props?.getOneRule?.ethertype || "",
+                ipdst: props?.getOneRule?.ipdst || "",
+                ipsrc: props?.getOneRule?.ipsrc || "",
+                srcipv6: props?.getOneRule?.srcipv6 || "",
+                smask: props?.getOneRule?.smask || "",
+                dstipv6: props?.getOneRule?.dstipv6 || "",
+                dmask: props?.getOneRule?.dmask || "",
+                ttl: props?.getOneRule?.ttl || "",
+                src_l4port: props?.getOneRule?.src_l4port || "",
+                dst_l4port: props?.getOneRule?.src_l4port || "",
+                dst_l4port: props?.getOneRule?.src_l4port || "",
+                protocol: props?.getOneRule?.protocol || "",
+            }));
+        }
+    }, [props?.getOneRule]);
 
     const handleSubmit = () => {
         dispatch(setRuleData(brokerRequestBody));
@@ -110,22 +135,43 @@ function FilterCriteriaForm(props) {
                                     </label>
                                 </div>
                                 <div className="col-8">
-                                    <div className="form-check form-switch">
-                                        <Field
-                                            type="checkbox"
-                                            className="form-check-input"
-                                            id="action"
-                                            name="action"
-                                            checked={brokerRequestBody.action === "permit"} // Check if the action is "Permit" to set the checkbox state
-                                            onChange={(e) => {
-                                                const newAction = e.target.checked ? "permit" : "deny"; // Ternary operator to set the new action based on checkbox state
-                                                setBrokerRequestBody({
-                                                    ...brokerRequestBody,
-                                                    action: newAction,
-                                                });
-                                            }}
-                                        />
+
+                                    <div className="row">
+                                        <label>
+                                            <input
+                                                type="checkbox"
+                                                className="form-check-input"
+                                                id="permit"
+                                                name="permit"
+                                                checked={brokerRequestBody.action === "permit"}
+                                                onChange={() => {
+                                                    setBrokerRequestBody({
+                                                        ...brokerRequestBody,
+                                                        action: "permit",
+                                                    });
+                                                }}
+                                            />
+                                            Permit
+                                        </label>
+                                        <label>
+                                            <input
+                                                type="checkbox"
+                                                className="form-check-input"
+                                                id="deny"
+                                                name="deny"
+                                                checked={brokerRequestBody.action === "deny"}
+                                                onChange={() => {
+                                                    setBrokerRequestBody({
+                                                        ...brokerRequestBody,
+                                                        action: "deny",
+                                                    });
+                                                }}
+                                            />
+                                            Deny
+                                        </label>
                                     </div>
+
+
                                 </div>
                             </Col>
                             <Col>
@@ -138,22 +184,41 @@ function FilterCriteriaForm(props) {
                                     </label>
                                 </div>
                                 <div className="col-8">
-                                    <div className="form-check form-switch">
-                                        <Field
-                                            type="checkbox"
-                                            className="form-check-input"
-                                            id="stats"
-                                            name="stats"
-                                            checked={brokerRequestBody.stats === "enabled"}
-                                            onChange={(e) => {
-                                                const newStats = e.target.checked ? "enabled" : "disabled";
-                                                setBrokerRequestBody({
-                                                    ...brokerRequestBody,
-                                                    stats: newStats,
-                                                });
-                                            }}
-                                        />
+                                    <div className="row">
+                                        <label>
+                                            <input
+                                                type="checkbox"
+                                                className="form-check-input"
+                                                id="enabled"
+                                                name="stats"
+                                                checked={brokerRequestBody.stats === "enabled"}
+                                                onChange={() => {
+                                                    setBrokerRequestBody({
+                                                        ...brokerRequestBody,
+                                                        stats: "enabled",
+                                                    });
+                                                }}
+                                            />
+                                            Enabled
+                                        </label>
+                                        <label>
+                                            <input
+                                                type="checkbox"
+                                                className="form-check-input"
+                                                id="disabled"
+                                                name="stats"
+                                                checked={brokerRequestBody.stats === "disabled"}
+                                                onChange={() => {
+                                                    setBrokerRequestBody({
+                                                        ...brokerRequestBody,
+                                                        stats: "disabled",
+                                                    });
+                                                }}
+                                            />
+                                            Disabled
+                                        </label>
                                     </div>
+
                                 </div>
                             </Col>
                         </Row>
@@ -447,7 +512,7 @@ function FilterCriteriaForm(props) {
                                         variant="primary"
                                         onClick={handleSubmit}
                                     >
-                                        Add Rule
+                                        {props.getOneRule ? 'Update Rule' : 'Add Rule'}
                                     </Button>
                                 </div>
                             </Col>
@@ -455,10 +520,6 @@ function FilterCriteriaForm(props) {
                     </Form>
                 )}
             </Formik>
-
-
-
-
         </>
     );
 }
