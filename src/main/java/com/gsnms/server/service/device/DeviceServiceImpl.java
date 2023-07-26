@@ -2073,4 +2073,19 @@ public class DeviceServiceImpl implements DeviceService {
         }
         return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.ISIS_INTERFACE_PREFIX + nameRequest + configRequest + paramConfigRequest + AppUtils.ISIS_INTERFACE_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
     }
+
+    @Override
+    public ResponseEntity<Object> getOcnosLdpList(LdpInterfaceDTO ldpInterfaceDTO) {
+        Optional<OcnosLdpPeersEntity> ldpPeersEntity = ocnosLdpPeersRepository.findByDeviceId(ldpInterfaceDTO.getDeviceId());
+        Optional<OcnosLdpInterfaceEntity> ocnosLdpInterfaceEntities = ocnosLdpInterfaceRepository.findByDeviceId(ldpInterfaceDTO.getDeviceId());
+        Optional<OcnosLdpInstanceEntity> ocnosLdpInstanceEntities = ocnosLdpInstanceRepository.findByDeviceId(ldpInterfaceDTO.getDeviceId());
+        OcnosLdpTransportAddressEntity ocnosLdpTransportAddressEntity = ocnosLdpTransportAddressRepository.findByDeviceId(ldpInterfaceDTO.getDeviceId());
+        return ResponseEntity.ok(new OcnosLdpResponseDTO(new LdpInterfaceDTO(ocnosLdpInterfaceEntities.get()), new LdpInstanceDTO(ocnosLdpInstanceEntities.get()), new LdpPeersDTO(ldpPeersEntity.get()),new OcnosLdpTransportAddressDTO(ocnosLdpTransportAddressEntity)));
+    }
+
+    @Override
+    public ResponseEntity<Object> getOcnosIsisList(OspfInstanceRequestDTO ospfInstanceRequestDTO) {
+        List<OcnosOspfInstanceEntity> ocnosOspfInstanceEntity = ocnosInstanceRepository.findByDeviceId(ospfInstanceRequestDTO.getDeviceId());
+        return ResponseEntity.ok(OspfInstanceRequestDTO.getOspfInstanceRequestDTO(ocnosOspfInstanceEntity));
+    }
 }
