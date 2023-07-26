@@ -43,6 +43,7 @@ const GeneralTab = (props) => {
                 to: props?.EditMapData?.to || "",
                 description: props?.EditMapData?.description || "",
                 pushVlan: props?.EditMapData?.pushVlan || "",
+                isUpdate: props?.EditMapData?.mapId ? true : false
             }));
         }
     }, [props.EditMapData]);
@@ -103,6 +104,7 @@ const GeneralTab = (props) => {
             to: "",
             description: '',
             pushVlan: '',
+            isUpdate: false
         });
         props.onCloseModal();
     };

@@ -14,11 +14,11 @@ const PocketBrockerMaplist = () => {
     const [editMap, setEditMap] = useState(null);
     const [showFilterCriteria, setShowFilterCriteria] = useState(false);
 
-    
+
 
     const CreateMapMessage = useSelector((state) => state?.PacketProker_reducer?.mapCreationResponse?.message === 'Map is configured successfully');
     const Delete = useSelector((state) => state?.PacketProker_reducer);
-    console.log("Delete",Delete)
+    console.log("Delete", Delete)
     const openModal = () => {
         setShowModal(true);
     };
@@ -31,8 +31,8 @@ const PocketBrockerMaplist = () => {
         dispatch(getInterfacesData(deviceIpAddress));
     }, [CreateMapMessage]);
 
-    const PacketProkerMapList = useSelector( (state) => state?.PacketProker_reducer?.coOrdinateDataSet);
-    console.log("PacketProkerMapList",PacketProkerMapList)
+    const PacketProkerMapList = useSelector((state) => state?.PacketProker_reducer?.coOrdinateDataSet);
+    console.log("PacketProkerMapList", PacketProkerMapList)
 
     const handleCreateMap = (data) => {
         setShowFilterCriteria(false);
