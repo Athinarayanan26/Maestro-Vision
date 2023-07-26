@@ -16,7 +16,7 @@ import { useParams } from "react-router-dom";
 
 
 function FilterCriteriaForm(props) {
-    console.log("props", props)
+    console.log("props", props.getOneRule)
     const deviceIpAddress = useParams().id;
     const dispatch = useDispatch();
     // const PacketProkerMapList = useSelector(
@@ -25,16 +25,16 @@ function FilterCriteriaForm(props) {
     const [brokerRequestBody, setBrokerRequestBody] = useState({
         deviceId: deviceIpAddress,
         mapId: props?.mapId,
-        isUpdate: false,
+        isUpdate: props?.getOneRule === [] ? false : true,
     });
 
-    useEffect(() => {
-        if (props.getOneRule) {
-            setBrokerRequestBody((prev) => ({ ...prev, isUpdate: true }));
-        } else {
-            setBrokerRequestBody((prev) => ({ ...prev, isUpdate: false }));
-        }
-    }, [props.getOneRule]);
+    // useEffect(() => {
+    //     if (props.getOneRule) {
+    //         setBrokerRequestBody((prev) => ({ ...prev, isUpdate: true }));
+    //     } else {
+    //         setBrokerRequestBody((prev) => ({ ...prev, isUpdate: false }));
+    //     }
+    // }, [props.getOneRule]);
 
     useEffect(() => {
         if (props?.getOneRule) {
@@ -87,7 +87,7 @@ function FilterCriteriaForm(props) {
             protocol: "",
             deviceId: deviceIpAddress,
             mapId: props?.mapId,
-            isUpdate: props.getOneRule ? true : false
+            isUpdate: props.getOneRule ? false : true
         });
         props.handleRuleSubmit(event)
     };
@@ -527,7 +527,7 @@ function FilterCriteriaForm(props) {
                                         variant="primary"
                                         onClick={handleSubmit}
                                     >
-                                        Add Rule
+                                        {props.getOneRule === [] ? " Add Rule" : " Update Rule"}
                                     </Button>
                                 </div>
                             </Col>

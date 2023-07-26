@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Grid, _ } from "gridjs-react";
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
-import { getOneRuleData, getRuleData } from '../../../store/actions';
+import { deleteRuleData, getOneRuleData, getRuleData } from '../../../store/actions';
 
 const FilterCriteriaTable = (props) => {
 
@@ -92,6 +92,18 @@ const FilterCriteriaTable = (props) => {
     );
     props.onGetOneRuleData(getOneRule);
 
+    const deleteRule = (delmapid, ruleid) => {
+        console.log("Delete", ruleid);
+        let ruleDataForDelete = {
+            mapId: props?.mapId,
+            ruleId: ruleid.toString(),
+            deviceId: deviceIpAddress,
+        };
+        console.log("deleting rule it ");
+        dispatch(deleteRuleData(ruleDataForDelete));
+
+    };
+
     return (
         <>
             {configFilter && (
@@ -168,12 +180,12 @@ const FilterCriteriaTable = (props) => {
                                         <div className="remove">
                                             <button
                                                 className="btn btn-sm btn-danger remove-item-btn"
-                                                // onClick={() =>
-                                                //     deleteRule(
-                                                //         mapRuleData.mapId,
-                                                //         row._cells[0].data
-                                                //     )
-                                                // }
+                                                onClick={() =>
+                                                    deleteRule(
+                                                        props?.mapId,
+                                                        row._cells[0].data
+                                                    )
+                                                }
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#deleteRecordModal"
                                             >
