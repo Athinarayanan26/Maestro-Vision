@@ -8,14 +8,12 @@ import { deleteRuleData, getOneRuleData, getRuleData } from '../../../store/acti
 import axios from 'axios';
 
 const FilterCriteriaTable = (props) => {
-console.log("props",props)
 
     const dispatch = useDispatch();
     const deviceIpAddress = useParams().id;
-    const [getRule_red,setgetRule_red] = useState();
-    console.log("response",getRule_red)
-    const ruleSuccess = useSelector((state) => state?.PacketProker_reducer?.setRule_red?.message === "Rule is configured successfully");
-    console.log("ruleSuccess",ruleSuccess)
+    const [getRule_red, setgetRule_red] = useState();
+    const ruleSuccess = useSelector((state) => state?.PacketProker_reducer?.setRule_red);
+
     // const getRule_red = useSelector(
     //     (state) => state?.PacketProker_reducer?.getRule_red
     // );
@@ -29,28 +27,24 @@ console.log("props",props)
 
     // }, [ruleSuccess]);
 
-
-
     useEffect(() => {
-        // Define the URL and request body
         const url = 'http://localhost:8081/packet-broker/rule/list';
         const requestBody = {
             mapId: props?.mapId,
-            deviceId: deviceIpAddress, // Make sure to define 'deviceIpAddress' before this point
+            deviceId: deviceIpAddress
         };
 
-        // Make the API call
         axios.post(url, requestBody)
             .then((response) => {
-                // Handle the response
-                
+
+
                 setgetRule_red(response)
             })
             .catch((error) => {
                 // Handle errors
                 console.error('Error fetching rules:', error);
             });
-    }, [props?.mapId,ruleSuccess]); 
+    }, [props?.mapId, ruleSuccess]);
 
     var rulesList;
     if (getRule_red != []) {
@@ -67,7 +61,6 @@ console.log("props",props)
             var ruleIdArr = [];
             var statsArr = [];
             Object.keys(rulesList[key]).map((keys) => {
-                console.log(keys);
                 if (keys == "ruleId") {
                     ruleIdArr.push(rulesList[key][keys]);
                 } else if (keys == "counters") {
@@ -91,23 +84,21 @@ console.log("props",props)
         });
     }
 
-    console.log(configFilter);
-
-
     const onEditRules = async (id) => {
+        let mapID = props?.mapId
         await dispatch(
             getOneRuleData({
-                mapId: props?.mapId,
+                mapId: mapID,
                 ruleId: id.toString(),
                 deviceId: deviceIpAddress,
             })
         );
+        mapID = null;
     };
     const getOneRule = useSelector((state) => state?.PacketProker_reducer?.getOneRule_red);
     props.onGetOneRuleData(getOneRule);
 
-    const deleteRule = (delmapid, ruleid) => {
-        console.log("Delete", ruleid);
+    const deleteRule = (ruleid) => {
         let ruleDataForDelete = {
             mapId: props?.mapId,
             ruleId: ruleid.toString(),
@@ -115,6 +106,18 @@ console.log("props",props)
         };
         console.log("deleting rule it ");
         dispatch(deleteRuleData(ruleDataForDelete));
+        let timerId;
+        if (!timerId) {
+            timerId = setTimeout(() => {
+                dispatch(
+                    getRuleData({
+                        mapId: props?.mapId,
+                        deviceId: deviceIpAddress,
+                    })
+                )
+                timerId = null;
+            }, 2000);
+        }
     };
 
     return (
@@ -146,7 +149,6 @@ console.log("props",props)
                                                 {(() => {
                                                     try {
                                                         const parsedData = JSON.parse(cell);
-                                                        console.log(parsedData)
                                                         return Object.keys(parsedData).map((d, index) => (
                                                             <React.Fragment key={d}>
                                                                 {parsedData[d] !== null && (

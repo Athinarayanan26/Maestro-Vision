@@ -13,12 +13,8 @@ const PocketBrockerMaplist = () => {
     const [showModal, setShowModal] = useState(false);
     const [editMap, setEditMap] = useState(null);
     const [showFilterCriteria, setShowFilterCriteria] = useState(false);
+    const CreateMapMessage = useSelector((state) => state?.PacketProker_reducer?.mapCreationResponse);
 
-
-
-    const CreateMapMessage = useSelector((state) => state?.PacketProker_reducer?.mapCreationResponse?.message === 'Map is configured successfully');
-    const Delete = useSelector((state) => state?.PacketProker_reducer);
-    console.log("Delete", Delete)
     const openModal = () => {
         setShowModal(true);
     };
@@ -32,27 +28,29 @@ const PocketBrockerMaplist = () => {
     }, [CreateMapMessage]);
 
     const PacketProkerMapList = useSelector((state) => state?.PacketProker_reducer?.coOrdinateDataSet);
-    console.log("PacketProkerMapList", PacketProkerMapList)
 
     const handleCreateMap = (data) => {
         setShowFilterCriteria(false);
         setEditMap(null)
         openModal();
-        dispatch(getInterfacesData(deviceIpAddress));
     };
 
     const handleEditMap = (MapData) => {
         setShowFilterCriteria(true);
         setEditMap(MapData)
         openModal();
-        dispatch(getInterfacesData(deviceIpAddress));
     };
 
-    // Function to handle the delete action for each card
+
     const handleDeleteMap = (mapId) => {
         dispatch(deleteMapData({ mapId: mapId, deviceId: deviceIpAddress }));
-
-        dispatch(getInterfacesData(deviceIpAddress));
+        let timerId;
+        if (!timerId) {
+            timerId = setTimeout(() => {
+                dispatch(getInterfacesData(deviceIpAddress));
+                timerId = null;
+            }, 2000);
+        }
     };
 
 
@@ -86,7 +84,7 @@ const PocketBrockerMaplist = () => {
                                         <FaEdit />
                                     </button>
 
-                                    <button onClick={() => handleDeleteMap(cardData.mapId)} className='btn btn-danger btn-sm rounded-circle '>
+                                    <button onClick={(event) => handleDeleteMap(cardData.mapId, event)} className='btn btn-danger btn-sm rounded-circle '>
                                         <i class="ri-delete-bin-3-fill" style={{ marginRight: '1px', }}></i>
                                     </button>
 

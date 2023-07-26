@@ -16,12 +16,14 @@ import { useParams } from "react-router-dom";
 
 
 function FilterCriteriaForm(props) {
+
     const deviceIpAddress = useParams().id;
     const dispatch = useDispatch();
     const [isRuleUpdated, setIsRuleUpdated] = useState(false);
     const [brokerRequestBody, setBrokerRequestBody] = useState({
         deviceId: deviceIpAddress,
         mapId: props?.mapId,
+        ruleId:props?.getOneRule?.ruleId,
         isUpdate: false,
     });
 
@@ -89,6 +91,7 @@ function FilterCriteriaForm(props) {
 
         // Reset any state related to rule updates (e.g., setIsRuleUpdated(false))
         setIsRuleUpdated(false);
+        
     };
 
     // Utility function to remove empty or falsy fields from an object
@@ -130,6 +133,7 @@ function FilterCriteriaForm(props) {
             dst_l4port: "",
             dst_l4port: "",
             protocol: "",
+            ruleId:"",
             deviceId: deviceIpAddress,
             mapId: props?.mapId,
             isUpdate: props.getOneRule ? false : true

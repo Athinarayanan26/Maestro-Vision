@@ -12,18 +12,13 @@ import { getInterfacesData, setMapData } from '../../../store/actions';
 const GeneralTab = (props) => {
 
     const dispatch = useDispatch();
-
     const fromArr = props.EditMapData && props.EditMapData.from ? props.EditMapData.from.split(",") : [];
     const toArr = props.EditMapData && props.EditMapData.to ? props.EditMapData.to.split(",") : [];
     const fromArrWithLabels = fromArr.map((value) => ({ value, label: value }));
     const toArrWithLabels = toArr.map((value) => ({ value, label: value }));
     const [selectedFromOptions, setSelectedFromOptions] = useState(fromArrWithLabels);
     const [selectedToOptions, setSelectedToOptions] = useState(toArrWithLabels);
-
     const deviceIpAddress = useParams().id;
-
-    // setSelectedOption(fromArr.map((value) => ({ value, label: value })));
-
 
     const [createMapformData, setCreateMapFormData] = useState({
         deviceId: deviceIpAddress,
@@ -32,6 +27,7 @@ const GeneralTab = (props) => {
         pushVlan: '',
         isUpdate: false,
     });
+
 
 
     useEffect(() => {
@@ -56,8 +52,7 @@ const GeneralTab = (props) => {
 
     useEffect(() => {
         dispatch(getInterfaceData(deviceIpAddress));
-
-    }, []);
+        }, []);
 
     const networkPortsOptions = interfaceNamesArray.filter((name) => !createMapformData?.from?.includes(name)).map((name) => ({ value: name, label: name }));
 
@@ -76,9 +71,7 @@ const GeneralTab = (props) => {
 
     const handleNetworkPortsChange = (selectedOptions) => {
         setSelectedFromOptions(selectedOptions)
-        console.log("selectedOptions", selectedOptions)
         const selectedValues = selectedOptions?.map((option) => option.value).join(',');
-        console.log("selectedValues", selectedValues)
         setCreateMapFormData((prevData) => ({
             ...prevData,
             from: selectedValues,
@@ -95,7 +88,6 @@ const GeneralTab = (props) => {
         }));
     };
 
-    // const combinedOptions = [...toolPortsOptions, ...fromArrWithLabels]
     const handleCreateMap = (event) => {
         dispatch(setMapData(createMapformData));
         setCreateMapFormData({
