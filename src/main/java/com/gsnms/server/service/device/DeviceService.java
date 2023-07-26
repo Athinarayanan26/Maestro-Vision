@@ -92,4 +92,8 @@ public interface DeviceService {
     ResponseEntity<Object> configureIsisInterface(ISISInterfaceDTO interfaceDTO);
 
     ResponseEntity<Object> configureOcnosL3VPNBGP(L3VPNBgpRequestDTO l3VPNBgpRequestDTO);
+
+    ResponseEntity<Object> getOcnosLdpList(LdpInterfaceDTO ldpInterfaceDTO);
+
+    ResponseEntity<Object> getOcnosIsisList(OspfInstanceRequestDTO ospfInstanceRequestDTO);
 }

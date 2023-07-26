@@ -225,4 +225,14 @@ public class DeviceController {
     public ResponseEntity<Object> configureOcnosL3VPNBGP(@RequestBody L3VPNBgpRequestDTO l3VPNBgpRequestDTO) {
         return deviceService.configureOcnosL3VPNBGP(l3VPNBgpRequestDTO);
     }
+
+    @PostMapping("/ocnos/ldp/list")
+    public ResponseEntity<Object> getOcnosLdpList(@RequestBody LdpInterfaceDTO ldpInterfaceDTO) {
+        return deviceService.getOcnosLdpList(ldpInterfaceDTO);
+    }
+
+    @PostMapping("/ocnos/isis/list")
+    public ResponseEntity<Object> getOcnosIsisList(@RequestBody OspfInstanceRequestDTO ospfInstanceRequestDTO) {
+        return deviceService.getOcnosIsisList(ospfInstanceRequestDTO);
+    }
 }

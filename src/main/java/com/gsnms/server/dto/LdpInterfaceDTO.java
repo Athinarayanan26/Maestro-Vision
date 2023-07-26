@@ -1,5 +1,6 @@
 package com.gsnms.server.dto;
 
+import com.gsnms.server.entity.OcnosLdpInterfaceEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -34,4 +35,21 @@ public class LdpInterfaceDTO {
     private String interfaceAdvertisementMode;
 
     private String interfaceRetentionMode;
+
+    public LdpInterfaceDTO(OcnosLdpInterfaceEntity ocnosLdpInterfaceEntity) {
+        this.deviceId = ocnosLdpInterfaceEntity.getDeviceId();
+        this.name = ocnosLdpInterfaceEntity.getName();
+        this.enableLdpIpv4 = ocnosLdpInterfaceEntity.getConfig().getEnableLdpIpv4();
+        this.enableLdpIpv6 = ocnosLdpInterfaceEntity.getConfig().getEnableLdpIpv6();
+        this.multicastHelloDisable = ocnosLdpInterfaceEntity.getConfig().getMulticastHelloDisable();
+        this.maximumPduLength = ocnosLdpInterfaceEntity.getConfig().getMaximumPduLength();
+        this.ldpIgpSyncDelayInterval = ocnosLdpInterfaceEntity.getConfig().getLdpIgpSyncDelayInterval();
+        this.helloInterval = ocnosLdpInterfaceEntity.getHelloTimers().getHelloInterval();
+        this.helloHoldtime = ocnosLdpInterfaceEntity.getHelloTimers().getHelloHoldtime();
+        this.keepaliveTimeout = ocnosLdpInterfaceEntity.getSessionTimers().getKeepaliveTimeout();
+        this.keepaliveInterval = ocnosLdpInterfaceEntity.getSessionTimers().getKeepaliveInterval();
+        this.interfaceAdvertisementMode = ocnosLdpInterfaceEntity.getLabelManagement().getInterfaceAdvertisementMode();
+        this.interfaceRetentionMode = ocnosLdpInterfaceEntity.getLabelManagement().getInterfaceRetentionMode();
+
+    }
 }
