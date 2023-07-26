@@ -38,6 +38,7 @@ import "xterm/css/xterm.css";
 //Import Flatepicker
 import Flatpickr from "react-flatpickr";
 import RebootModal from "./sonicRebootModal";
+import { isEmpty } from "lodash";
 //redux
 import { useSelector, useDispatch } from "react-redux";
 
@@ -71,7 +72,9 @@ const InventoryManagementList = (props) => {
   const [knownupsDowns, setknownupsDowns] = useState([]);
   const [unknownupsDowns, setunknownupsDowns] = useState([]);
   const [syslogMgmtIP, setSyslogMgmtIP] = useState('');
-
+  const [userId, setUserId] = useState("");
+  const [userName, setUserName] = useState("");
+  const [role, setRole] = useState("");
   const dispatch = useDispatch();
   const history = useNavigate();
   const tog_list = () => {
@@ -655,6 +658,39 @@ const InventoryManagementList = (props) => {
   const unknownOsDevices = deviceList.filter(device => device.osVersion === null || device.osVersion === '' || device.osVersion.toLowerCase() === 'unknown');
   const totalUnknownOsDevices = unknownOsDevices.length;
 
+
+  const { user, success, error } = useSelector(state => ({
+    user: state.Profile.user,
+    success: state.Profile.success,
+    error: state.Profile.error
+  }));
+
+  useEffect(() => {
+    if (sessionStorage.getItem("authUser")) {
+      const obj = JSON.parse(sessionStorage.getItem("authUser"));
+
+      if (!isEmpty(user)) {
+        obj.data.username = user.username;
+        sessionStorage.removeItem("authUser");
+        sessionStorage.setItem("authUser", JSON.stringify(obj));
+      }
+      setUserId(obj.id);
+      setUserName(obj.username);
+      setRole(obj.roles);
+    }
+  }, [user]);
+
+  const { usersDataList } = useSelector((state) => ({
+    usersDataList: state.Users.usersDataList,
+  }));
+  const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
+  const sessionUserId = sessionstoragedata.id
+  const sessionUsername = sessionstoragedata.username
+
+  const currentUser = usersDataList.find((user) => user.username === sessionUsername);
+
+  console.log(currentUser, sessionUsername);
+  const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
   return (
     <React.Fragment>
       <Row className="mb-3 pb-1">
@@ -710,57 +746,63 @@ const InventoryManagementList = (props) => {
                       </UncontrolledTooltip>
                     </Col>
                   </div>
-                  <div className="col-auto">
-                    <button
-                      type="button"
-                      className="btn btn-success"
-                      onClick={() => {
-                        setShowBtn(true);
-                        tog_list();
-                      }}
-                      id="addnewdevices"
+                  {isAdmin && (
+                    <div className="col-auto">
+                      <button
+                        type="button"
+                        className="btn btn-success"
+                        onClick={() => {
+                          setShowBtn(true);
+                          tog_list();
+                        }}
+                        id="addnewdevices"
+                      >
+                        <i className="ri-add-circle-line align-middle me-1"></i>{" "}
+                        Add Device
+                      </button>
+                      <UncontrolledTooltip
+                        placement="bottom"
+                        target="addnewdevices"
+                      >
+                        Add New Devices
+                      </UncontrolledTooltip>
+                    </div>
+                  )}
+                  {isAdmin && (
+                    <div
+                      className="col-auto"
+                      onClick={() => handleDeviceSettingModal()}
                     >
-                      <i className="ri-add-circle-line align-middle me-1"></i>{" "}
-                      Add Device
-                    </button>
-                    <UncontrolledTooltip
-                      placement="bottom"
-                      target="addnewdevices"
-                    >
-                      Add New Devices
-                    </UncontrolledTooltip>
-                  </div>
-                  <div
-                    className="col-auto"
-                    onClick={() => handleDeviceSettingModal()}
-                  >
-                    <i
-                      class="ri-settings-3-line fs-3 bg-warning rounded p-2"
-                      id="deviceSetting"
-                    ></i>
-                    <UncontrolledTooltip
-                      placement="bottom"
-                      target="deviceSetting"
-                    >
-                      Device Setting
-                    </UncontrolledTooltip>
-                  </div>
-                  <div className="col-auto">
-                    <button
-                      type="button"
-                      className="btn btn-danger btn-icon waves-effect waves-light layout-rightside-btn"
-                      onClick={props.rightClickBtn}
-                      id="deletedevices"
-                    >
-                      <i className="ri-delete-bin-line"></i>
-                    </button>
-                    <UncontrolledTooltip
-                      placement="bottom"
-                      target="deletedevices"
-                    >
-                      Delete Devices
-                    </UncontrolledTooltip>
-                  </div>
+                      <i
+                        class="ri-settings-3-line fs-3 bg-warning rounded p-2"
+                        id="deviceSetting"
+                      ></i>
+                      <UncontrolledTooltip
+                        placement="bottom"
+                        target="deviceSetting"
+                      >
+                        Device Setting
+                      </UncontrolledTooltip>
+                    </div>
+                  )}
+                  {isAdmin && (
+                    <div className="col-auto">
+                      <button
+                        type="button"
+                        className="btn btn-danger btn-icon waves-effect waves-light layout-rightside-btn"
+                        onClick={props.rightClickBtn}
+                        id="deletedevices"
+                      >
+                        <i className="ri-delete-bin-line"></i>
+                      </button>
+                      <UncontrolledTooltip
+                        placement="bottom"
+                        target="deletedevices"
+                      >
+                        Delete Devices
+                      </UncontrolledTooltip>
+                    </div>
+                  )}
                   {/* Hidden for demo purpose only */}
                   {/* <div className="col-auto">
                     <button
@@ -943,9 +985,11 @@ const InventoryManagementList = (props) => {
                         <th className="sort" data-sort="state">
                           State
                         </th>
-                        <th className="action">
-                          Action
-                        </th>
+                        {isAdmin && (
+                          <th className="action">
+                            Action
+                          </th>
+                        )}
                       </tr>
                     </thead>
                     <tbody className="list form-check-all">
@@ -1021,39 +1065,89 @@ const InventoryManagementList = (props) => {
                                   </>
                                 )}
                               </td>
-                              <td >
-                                <div className="d-flex gap-2">
-                                  <div className="edit">
-                                    <button
-                                      className="btn btn-sm btn-success edit-item-btn"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#showModal"
-                                      id="viewdeviceinfo343"
-                                      onClick={() => {
-                                        history(
-                                          `/device/${item?.deviceId}/${item?.osVersion}`
-                                        );
-                                      }}
-                                    >
-                                      Manage
-                                    </button>
-                                    <UncontrolledTooltip
-                                      placement="bottom"
-                                      target="viewdeviceinfo343"
-                                    >
-                                      Manage Device
-                                    </UncontrolledTooltip>
-                                  </div>
-                                  <div className="console" id="console897">
-                                    <Link
-                                      to={consoleurl + item?.deviceId}
-                                      target="_blank"
-                                    >
+                              {isAdmin && (
+                                <td >
+                                  <div className="d-flex gap-2">
+                                    <div className="edit">
                                       <button
-                                        className="btn btn-sm btn-warning open-item-btn"
-                                      // onClick={openConsoleTab}
+                                        className="btn btn-sm btn-success edit-item-btn"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#showModal"
+                                        id="viewdeviceinfo343"
+                                        onClick={() => {
+                                          history(
+                                            `/device/${item?.deviceId}/${item?.osVersion}`
+                                          );
+                                        }}
                                       >
-                                        <VscDebugConsole
+                                        Manage
+                                      </button>
+                                      <UncontrolledTooltip
+                                        placement="bottom"
+                                        target="viewdeviceinfo343"
+                                      >
+                                        Manage Device
+                                      </UncontrolledTooltip>
+                                    </div>
+                                    <div className="console" id="console897">
+                                      <Link
+                                        to={consoleurl + item?.deviceId}
+                                        target="_blank"
+                                      >
+                                        <button
+                                          className="btn btn-sm btn-warning open-item-btn"
+                                        // onClick={openConsoleTab}
+                                        >
+                                          <VscDebugConsole
+                                            style={{
+                                              color: "white",
+                                              width: 20,
+                                              height: 20,
+                                            }}
+                                          />
+                                        </button>
+                                      </Link>
+                                      <UncontrolledTooltip
+                                        placement="bottom"
+                                        target="console897"
+                                      >
+                                        Open console
+                                      </UncontrolledTooltip>
+                                    </div>
+                                    <div>
+                                      {item.osVersion === "sonic" && (
+                                        <div className="reboot" id="reboot-div">
+                                          <button
+                                            type="button"
+                                            className="btn btn-sm open-item-btn custom-btn-color"
+                                            onClick={() => {
+                                              handleRebootButton(item.osVersion);
+                                            }}
+                                          >
+                                            <RiRestartFill
+                                              style={{
+                                                color: "black",
+                                                width: 20,
+                                                height: 20,
+                                              }}
+                                            />
+                                          </button>
+                                          <UncontrolledTooltip placement="bottom" target="reboot-div">
+                                            Reboot Device
+                                          </UncontrolledTooltip>
+                                        </div>
+                                      )}
+                                      {rebootModalOpen && <RebootModal onClose={handleRebootCloseModal} rebootingDevice={item} />}
+                                    </div>
+
+                                    <div className="remove">
+                                      <button
+                                        className="btn btn-sm btn-danger remove-item-btn"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteRecordModal"
+                                        onClick={() => deleteDevices(item.deviceId)}
+                                      >
+                                        <RiDeleteBin5Fill
                                           style={{
                                             color: "white",
                                             width: 20,
@@ -1061,58 +1155,10 @@ const InventoryManagementList = (props) => {
                                           }}
                                         />
                                       </button>
-                                    </Link>
-                                    <UncontrolledTooltip
-                                      placement="bottom"
-                                      target="console897"
-                                    >
-                                      Open console
-                                    </UncontrolledTooltip>
+                                    </div>
                                   </div>
-                                  <div>
-                                    {item.osVersion === "sonic" && (
-                                      <div className="reboot" id="reboot-div">
-                                        <button
-                                          type="button"
-                                          className="btn btn-sm open-item-btn custom-btn-color"
-                                          onClick={() => {
-                                            handleRebootButton(item.osVersion);
-                                          }}
-                                        >
-                                          <RiRestartFill
-                                            style={{
-                                              color: "black",
-                                              width: 20,
-                                              height: 20,
-                                            }}
-                                          />
-                                        </button>
-                                        <UncontrolledTooltip placement="bottom" target="reboot-div">
-                                          Reboot Device
-                                        </UncontrolledTooltip>
-                                      </div>
-                                    )}
-                                    {rebootModalOpen && <RebootModal onClose={handleRebootCloseModal} rebootingDevice={item} />}
-                                  </div>
-
-                                  <div className="remove">
-                                    <button
-                                      className="btn btn-sm btn-danger remove-item-btn"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#deleteRecordModal"
-                                      onClick={() => deleteDevices(item.deviceId)}
-                                    >
-                                      <RiDeleteBin5Fill
-                                        style={{
-                                          color: "white",
-                                          width: 20,
-                                          height: 20,
-                                        }}
-                                      />
-                                    </button>
-                                  </div>
-                                </div>
-                              </td>
+                                </td>
+                              )}
                             </tr>
                           );
                         }
@@ -1264,9 +1310,11 @@ const InventoryManagementList = (props) => {
                                 <th className="sort" data-sort="state">
                                   State
                                 </th>
-                                <th className="sort" data-sort="action">
-                                  Action
-                                </th>
+                                {isAdmin && (
+                                  <th className="sort" data-sort="action">
+                                    Action
+                                  </th>
+                                )}
                               </tr>
                             </thead>
                             <tbody className="list form-check-all">
@@ -1322,44 +1370,46 @@ const InventoryManagementList = (props) => {
                                           </>
                                         )}
                                       </td>
-                                      <td>
-                                        <div className="d-flex gap-2">
-                                          <div className="edit">
-                                            <button
-                                              className="btn btn-sm btn-success edit-item-btn"
-                                              data-bs-toggle="modal"
-                                              data-bs-target="#showModal"
-                                              id="registerdeviceinfo343"
-                                              style={{ fontSize: "14px" }}
-                                              onClick={() => RegisterDevices(item.deviceId)}
-                                            >
-                                              Register
-                                            </button>
-                                            <UncontrolledTooltip
-                                              placement="bottom"
-                                              target="registerdeviceinfo343"
-                                            >
-                                              Register Device
-                                            </UncontrolledTooltip>
+                                      {isAdmin && (
+                                        <td>
+                                          <div className="d-flex gap-2">
+                                            <div className="edit">
+                                              <button
+                                                className="btn btn-sm btn-success edit-item-btn"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#showModal"
+                                                id="registerdeviceinfo343"
+                                                style={{ fontSize: "14px" }}
+                                                onClick={() => RegisterDevices(item.deviceId)}
+                                              >
+                                                Register
+                                              </button>
+                                              <UncontrolledTooltip
+                                                placement="bottom"
+                                                target="registerdeviceinfo343"
+                                              >
+                                                Register Device
+                                              </UncontrolledTooltip>
+                                            </div>
+                                            <div className="remove">
+                                              <button
+                                                className="btn btn-sm btn-danger remove-item-btn"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#deleteRecordModal"
+                                                onClick={() => deleteDevices(item.deviceId)}
+                                              >
+                                                <RiDeleteBin5Fill
+                                                  style={{
+                                                    color: "white",
+                                                    width: 20,
+                                                    height: 20,
+                                                  }}
+                                                />
+                                              </button>
+                                            </div>
                                           </div>
-                                          <div className="remove">
-                                            <button
-                                              className="btn btn-sm btn-danger remove-item-btn"
-                                              data-bs-toggle="modal"
-                                              data-bs-target="#deleteRecordModal"
-                                              onClick={() => deleteDevices(item.deviceId)}
-                                            >
-                                              <RiDeleteBin5Fill
-                                                style={{
-                                                  color: "white",
-                                                  width: 20,
-                                                  height: 20,
-                                                }}
-                                              />
-                                            </button>
-                                          </div>
-                                        </div>
-                                      </td>
+                                        </td>
+                                      )}
                                     </tr>
                                   );
                                 }

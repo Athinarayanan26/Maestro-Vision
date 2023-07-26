@@ -70,7 +70,6 @@ const UserManagement = (props) => {
 
     }
   }, [user]);
-  const isAdmin = role.includes("ROLE_ADMIN");
   const [usersDataListSearch, setUsersDataListSearch] = useState([]);
   const [userDataList, setUserDataList] = useState([]);
   const [modal_list, setmodal_list] = useState(false);
@@ -140,7 +139,7 @@ const UserManagement = (props) => {
     deleteUserDataList: state.Users.deleteUserDataList,
     updateUserDataList: state.Users.updateUserDataList,
   }));
-  console.log(editUserData)
+
   useEffect(() => {
     setUsersDataListSearch(usersDataList);
     setUserDataList(usersDataList);
@@ -297,6 +296,18 @@ const UserManagement = (props) => {
     }
   };
 
+
+
+
+  const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
+  const sessionUserId = sessionstoragedata.id
+  const sessionUsername = sessionstoragedata.username
+
+  const currentUser = usersDataList.find((user) => user.username === sessionUsername);
+
+  console.log(currentUser, sessionUsername);
+  const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
+  console.log(isAdmin);
   return (
     <React.Fragment>
       <Row className="mb-3 pb-1">

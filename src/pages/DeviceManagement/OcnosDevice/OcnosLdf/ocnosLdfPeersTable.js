@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-
+import React, { useState, useEffect } from 'react';
+import { useSelector, useDispatch } from "react-redux";
+import { isEmpty } from "lodash";
 
 const generateData = () => {
 
@@ -66,6 +67,10 @@ const generateData = () => {
 };
 
 const OcnosLdfPeers = () => {
+    const dispatch = useDispatch();
+    const [userId, setUserId] = useState("");
+    const [userName, setUserName] = useState("");
+    const [role, setRole] = useState("");
     const [data, setData] = useState(generateData());
     const [editingId, setEditingId] = useState(null);
     const [formValues, setFormValues] = useState({
@@ -160,10 +165,43 @@ const OcnosLdfPeers = () => {
         }));
     };
 
+    const { user, success, error } = useSelector(state => ({
+        user: state.Profile.user,
+        success: state.Profile.success,
+        error: state.Profile.error
+    }));
+
+    useEffect(() => {
+        if (sessionStorage.getItem("authUser")) {
+            const obj = JSON.parse(sessionStorage.getItem("authUser"));
+
+            if (!isEmpty(user)) {
+                obj.data.username = user.username;
+                sessionStorage.removeItem("authUser");
+                sessionStorage.setItem("authUser", JSON.stringify(obj));
+            }
+            setUserId(obj.id);
+            setUserName(obj.username);
+            setRole(obj.roles);
+        }
+    }, [user]);
+
+    const { usersDataList } = useSelector((state) => ({
+        usersDataList: state.Users.usersDataList,
+    }));
+    const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
+    const sessionUserId = sessionstoragedata.id
+    const sessionUsername = sessionstoragedata.username
+
+    const currentUser = usersDataList.find((user) => user.username === sessionUsername);
+
+    console.log(currentUser, sessionUsername);
+    const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
+
     return (
 
         <>
-        <div className='row'></div>
+            <div className='row'></div>
             <div class="accordion" id="accordionExample">
                 <div className={`accordion-item ${isOpen ? 'show' : ''}`}>
                     <h2 class="accordion-header" id="headingOne">
@@ -183,9 +221,11 @@ const OcnosLdfPeers = () => {
                             <div className='row'>
                                 <div className='col-10'></div>
                                 <div className='col-2 d-flex justify-content-end mt-2 mb-4'>
-                                    <button class="d-flex justify-content-end" style={{ position: 'relative' }} className="btn btn-success" onClick={handleAdd}>
-                                        <i class="ri-menu-add-line   align-middle me-1"></i>ADD Peers
-                                    </button>
+                                    {isAdmin && (
+                                        <button class="d-flex justify-content-end" style={{ position: 'relative' }} className="btn btn-success" onClick={handleAdd}>
+                                            <i class="ri-menu-add-line   align-middle me-1"></i>ADD Peers
+                                        </button>
+                                    )}
                                 </div>
                             </div>
                             <div style={{ overflowX: "auto", maxHeight: "710px" }}>
@@ -193,9 +233,9 @@ const OcnosLdfPeers = () => {
                                     <thead className="table-light" style={{ position: "sticky", top: 0, zIndex: 1 }}>
                                         <tr className="text-center">
                                             <th>S No</th>
-                                            
+
                                             <th >Peer Address</th>
-                                           
+
                                             <th style={{ position: 'sticky', right: "0px" }}>Action</th>
                                         </tr>
                                         {/* <tr className="text-center">
@@ -281,21 +321,22 @@ const OcnosLdfPeers = () => {
                                                         item['is-targeted-peer']
                                                     )}
                                                 </td> */}
-
-                                                <td style={{ position: 'sticky', right: "0px", }}>
-                                                    {editingId === item.id ? (
-                                                        <>
-                                                            <button className=" btn btn-light  ml-2" onClick={() => handleSave(item.id)}><i class="ri-save-line"></i></button>
-                                                            <button className='btn btn-danger ml-2' onClick={handleCancel}><i class="ri-close-circle-line" style={{ fontSize: "15px" }}></i></button>
-                                                        </>
-                                                    ) : (
-                                                        <>
-                                                            <button className="btn btn-warning  ml-2" onClick={() => handleEdit(item.id)}>
-                                                                <i class="ri-file-edit-line"></i></button>
-                                                            <button className="btn btn-danger  ml-2" onClick={() => handleRemove(item.id)}><i className="ri-delete-bin-2-line"></i></button>
-                                                        </>
-                                                    )}
-                                                </td>
+                                                {isAdmin && (
+                                                    <td style={{ position: 'sticky', right: "0px", }}>
+                                                        {editingId === item.id ? (
+                                                            <>
+                                                                <button className=" btn btn-light  ml-2" onClick={() => handleSave(item.id)}><i class="ri-save-line"></i></button>
+                                                                <button className='btn btn-danger ml-2' onClick={handleCancel}><i class="ri-close-circle-line" style={{ fontSize: "15px" }}></i></button>
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <button className="btn btn-warning  ml-2" onClick={() => handleEdit(item.id)}>
+                                                                    <i class="ri-file-edit-line"></i></button>
+                                                                <button className="btn btn-danger  ml-2" onClick={() => handleRemove(item.id)}><i className="ri-delete-bin-2-line"></i></button>
+                                                            </>
+                                                        )}
+                                                    </td>
+                                                )}
                                             </tr>
                                         ))}
                                     </tbody>

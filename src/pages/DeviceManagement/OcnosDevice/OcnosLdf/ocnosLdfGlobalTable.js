@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-
+import React, { useState, useEffect } from 'react';
+import { useSelector, useDispatch } from "react-redux";
+import { isEmpty } from "lodash";
 import { Col, Row } from 'reactstrap';
 
 const generateData = () => {
@@ -31,6 +32,9 @@ const generateData = () => {
 
 const GlobalSettings = () => {
 
+    const [userId, setUserId] = useState("");
+    const [userName, setUserName] = useState("");
+    const [role, setRole] = useState("");
     const [data, setData] = useState(generateData());
     const [editingId, setEditingId] = useState(null);
     const [formValues, setFormValues] = useState({
@@ -200,24 +204,59 @@ const GlobalSettings = () => {
         }));
     };
 
+    const { user, success, error } = useSelector(state => ({
+        user: state.Profile.user,
+        success: state.Profile.success,
+        error: state.Profile.error
+    }));
+
+    useEffect(() => {
+        if (sessionStorage.getItem("authUser")) {
+            const obj = JSON.parse(sessionStorage.getItem("authUser"));
+
+            if (!isEmpty(user)) {
+                obj.data.username = user.username;
+                sessionStorage.removeItem("authUser");
+                sessionStorage.setItem("authUser", JSON.stringify(obj));
+            }
+            setUserId(obj.id);
+            setUserName(obj.username);
+            setRole(obj.roles);
+        }
+    }, [user]);
+
+    const { usersDataList } = useSelector((state) => ({
+        usersDataList: state.Users.usersDataList,
+    }));
+    const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
+    const sessionUserId = sessionstoragedata.id
+    const sessionUsername = sessionstoragedata.username
+
+    const currentUser = usersDataList.find((user) => user.username === sessionUsername);
+
+    console.log(currentUser, sessionUsername);
+    const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
+
     return (<div>
         {data?.map(item => (
 
             <div key={item.id}>
                 <div style={{ display: 'flex' }}>
                     <h3 style={{ textAlign: 'left' }}>Global Settings</h3>
-                    <div className="d-flex justify-content-end"  >
-                        {editingId === item.id ? (
-                            <>
-                                <button className="btn btn-light ml-2" onClick={() => handleSave(item.id)}>Save</button>
-                                <button className="btn btn-danger ml-2" onClick={handleCancel}>Close</button>
-                            </>
-                        ) : (
-                            <>
-                                <button style={{ textAlign: 'right' }} className="btn btn-warning ml-2 d-flex justify-content-end" onClick={() => handleEdit(item.id)}>Edit</button>
-                            </>
-                        )}
-                    </div>
+                    {isAdmin && (
+                        <div className="d-flex justify-content-end"  >
+                            {editingId === item.id ? (
+                                <>
+                                    <button className="btn btn-light ml-2" onClick={() => handleSave(item.id)}>Save</button>
+                                    <button className="btn btn-danger ml-2" onClick={handleCancel}>Close</button>
+                                </>
+                            ) : (
+                                <>
+                                    <button style={{ textAlign: 'right' }} className="btn btn-warning ml-2 d-flex justify-content-end" onClick={() => handleEdit(item.id)}>Edit</button>
+                                </>
+                            )}
+                        </div>
+                    )}
                 </div>
 
 

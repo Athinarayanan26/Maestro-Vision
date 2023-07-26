@@ -32,6 +32,7 @@ function SonicInterfaceConfig(props) {
     ipv4Address: "",
     lagId: "",
   });
+
   const [userId, setUserId] = useState("");
   const [userName, setUserName] = useState("");
   const [role, setRole] = useState("");
@@ -54,10 +55,19 @@ function SonicInterfaceConfig(props) {
       setUserId(obj.id);
       setUserName(obj.username);
       setRole(obj.roles);
-
     }
   }, [user]);
-  const isAdmin = role.includes("ROLE_ADMIN");
+
+  const { usersDataList } = useSelector((state) => ({
+    usersDataList: state.Users.usersDataList,
+  }));
+  const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
+  const sessionUserId = sessionstoragedata.id
+  const sessionUsername = sessionstoragedata.username
+
+  const currentUser = usersDataList.find((user) => user.username === sessionUsername);
+
+  const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
   const [piurequestBody, setPiuRequestBody] = useState({
     deviceId: "",
     name: " ",

@@ -1,13 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import Modal from 'react-bootstrap/Modal';
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import Button from 'react-bootstrap/Button';
 import { useParams } from "react-router-dom";
 import Tooltip from 'react-bootstrap/Tooltip';
 import { createCustumField, getOidList } from '../../store/actions';
 import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
 import { getOpticalMonitorData } from "../../store/OpticalManagement/action";
-
+import { isEmpty } from "lodash";
+import { getUserData } from "../../store/user/action";
 
 
 const DynamicGraph = () => {
@@ -16,7 +17,9 @@ const DynamicGraph = () => {
     const [modalIsOpen, setModalIsOpen] = useState(false);
     const [formValues, setFormValues] = useState({ name: '', oid: '' });
     const [isSubmitDisabled, setIsSubmitDisabled] = useState(true);
-
+    const [userId, setUserId] = useState("");
+    const [userName, setUserName] = useState("");
+    const [role, setRole] = useState("");
     const handleInputChange = (e) => {
         setFormValues((prevValues) => ({ ...prevValues, [e.target.name]: e.target.value }));
     };
@@ -33,11 +36,13 @@ const DynamicGraph = () => {
 
     useEffect(() => {
         dispatch(getOidList(deviceIdforform));
-        
+
 
     }, [dispatch]);
 
-
+    useEffect(() => {
+        dispatch(getUserData());
+    }, []);
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (formValues.name.trim() !== '' && formValues.oid.trim() !== '') {
@@ -55,11 +60,49 @@ const DynamicGraph = () => {
         }
     };
 
+
+    const { user, success, error } = useSelector(state => ({
+        user: state.Profile.user,
+        success: state.Profile.success,
+        error: state.Profile.error
+    }));
+    useEffect(() => {
+        dispatch(getUserData());
+    }, []);
+    useEffect(() => {
+        if (sessionStorage.getItem("authUser")) {
+            const obj = JSON.parse(sessionStorage.getItem("authUser"));
+
+            if (!isEmpty(user)) {
+                obj.data.username = user.username;
+                sessionStorage.removeItem("authUser");
+                sessionStorage.setItem("authUser", JSON.stringify(obj));
+            }
+            setUserId(obj.id);
+            setUserName(obj.username);
+            setRole(obj.roles);
+        }
+    }, [user]);
+
+    const { usersDataList } = useSelector((state) => ({
+        usersDataList: state.Users.usersDataList,
+    }));
+    const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
+    const sessionUserId = sessionstoragedata.id
+    const sessionUsername = sessionstoragedata.username
+
+    const currentUser = usersDataList.find((user) => user.username === sessionUsername);
+
+    console.log(currentUser, sessionUsername);
+    const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
+    console.log(isAdmin);
     return (
         <div>
-            <Button variant="primary" style={{ width: '188px' }} onClick={() => setModalIsOpen(true)}>
-                Add OID
-            </Button>
+            {isAdmin && (
+                <Button variant="primary" style={{ width: '188px' }} onClick={() => setModalIsOpen(true)}>
+                    Add OID
+                </Button>
+            )}
             <Modal show={modalIsOpen} onHide={() => setModalIsOpen(false)}>
                 <Modal.Header closeButton>
                     <Modal.Title> Create  Graph FieldList</Modal.Title>

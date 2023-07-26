@@ -1,4 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useSelector, useDispatch } from "react-redux";
+import { isEmpty } from "lodash";
+import { getUserData } from "../../../store/user/action";
 
 
 const generateData = () => {
@@ -194,13 +197,17 @@ const OcnosOspf = () => {
         disableGracefulRestart: '',
         linkLocalSignaling: '',
     });
-
+    const dispatch = useDispatch();
     const [isOpen, setIsOpen] = useState(true);
-
+    const [userId, setUserId] = useState("");
+    const [userName, setUserName] = useState("");
+    const [role, setRole] = useState("");
     const handleToggle = () => {
         setIsOpen((prevState) => !prevState); // Toggle the isOpen state
     };
-
+    useEffect(() => {
+        dispatch(getUserData());
+    }, []);
     const handleEdit = (id) => {
         setEditingId(id);
         const selectedItem = data.find(item => item.id === id);
@@ -371,6 +378,38 @@ const OcnosOspf = () => {
             linkLocalSignaling: formValues.ospfId ? prevValues.linkLocalSignaling : ''
         }));
     };
+    const { user, success, error } = useSelector(state => ({
+        user: state.Profile.user,
+        success: state.Profile.success,
+        error: state.Profile.error
+    }));
+
+    useEffect(() => {
+        if (sessionStorage.getItem("authUser")) {
+            const obj = JSON.parse(sessionStorage.getItem("authUser"));
+
+            if (!isEmpty(user)) {
+                obj.data.username = user.username;
+                sessionStorage.removeItem("authUser");
+                sessionStorage.setItem("authUser", JSON.stringify(obj));
+            }
+            setUserId(obj.id);
+            setUserName(obj.username);
+            setRole(obj.roles);
+        }
+    }, [user]);
+
+    const { usersDataList } = useSelector((state) => ({
+        usersDataList: state.Users.usersDataList,
+    }));
+    const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
+    const sessionUserId = sessionstoragedata.id
+    const sessionUsername = sessionstoragedata.username
+
+    const currentUser = usersDataList.find((user) => user.username === sessionUsername);
+
+    console.log(currentUser, sessionUsername);
+    const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
 
     return (
 
@@ -396,9 +435,11 @@ const OcnosOspf = () => {
                             <div className='row'>
                                 <div className='col-10'></div>
                                 <div className='col-2 d-flex justify-content-end mt-2 mb-4'>
-                                    <button class="d-flex justify-content-end" style={{ position: 'relative' }} className="btn btn-success" onClick={handleAdd}>
-                                        <i class="ri-menu-add-line   align-middle me-1"></i>ADD INSTANCE
-                                    </button>
+                                    {isAdmin && (
+                                        <button class="d-flex justify-content-end" style={{ position: 'relative' }} className="btn btn-success" onClick={handleAdd}>
+                                            <i class="ri-menu-add-line   align-middle me-1"></i>ADD INSTANCE
+                                        </button>
+                                    )}
                                 </div>
                             </div>
                             <div style={{ overflowX: "auto", maxHeight: "710px" }}>
@@ -429,7 +470,8 @@ const OcnosOspf = () => {
                                             <th >disableTrafficEngineering</th>
                                             <th >disableGracefulRestart</th>
                                             <th >linkLocalSignaling</th>
-                                            <th style={{ position: 'sticky', right: "0px", }}>Action</th>
+                                            {isAdmin && (
+                                                <th style={{ position: 'sticky', right: "0px", }}>Action</th>)}
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -488,10 +530,10 @@ const OcnosOspf = () => {
                                                         item.routerId
                                                     )}
                                                 </td>
-                                                <td  className='d-flex justify-content-center'>
+                                                <td className='d-flex justify-content-center'>
                                                     {editingId === item.id ? (
                                                         <input
-                                                        style={{fontSize:"120%"}}
+                                                            style={{ fontSize: "120%" }}
                                                             type="checkbox"
                                                             checked={formValues.floodReduction}
                                                             className="form-check-input"
@@ -768,21 +810,22 @@ const OcnosOspf = () => {
                                                     )}
                                                 </td>
 
-
-                                                <td style={{ position: 'sticky', right: "0px", }}>
-                                                    {editingId === item.id ? (
-                                                        <>
-                                                            <button className=" btn btn-light  ml-2" onClick={() => handleSave(item.id)}><i class="ri-save-line"></i></button>
-                                                            <button className='btn btn-danger ml-2' onClick={handleCancel}><i class="ri-close-circle-line" style={{ fontSize: "15px" }}></i></button>
-                                                        </>
-                                                    ) : (
-                                                        <>
-                                                            <button className="btn btn-warning  ml-2" onClick={() => handleEdit(item.id)}>
-                                                                <i class="ri-file-edit-line"></i></button>
-                                                            <button className="btn btn-danger  ml-2" onClick={() => handleRemove(item.id)}><i className="ri-delete-bin-2-line"></i></button>
-                                                        </>
-                                                    )}
-                                                </td>
+                                                {isAdmin && (
+                                                    <td style={{ position: 'sticky', right: "0px", }}>
+                                                        {editingId === item.id ? (
+                                                            <>
+                                                                <button className=" btn btn-light  ml-2" onClick={() => handleSave(item.id)}><i class="ri-save-line"></i></button>
+                                                                <button className='btn btn-danger ml-2' onClick={handleCancel}><i class="ri-close-circle-line" style={{ fontSize: "15px" }}></i></button>
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <button className="btn btn-warning  ml-2" onClick={() => handleEdit(item.id)}>
+                                                                    <i class="ri-file-edit-line"></i></button>
+                                                                <button className="btn btn-danger  ml-2" onClick={() => handleRemove(item.id)}><i className="ri-delete-bin-2-line"></i></button>
+                                                            </>
+                                                        )}
+                                                    </td>
+                                                )}
                                             </tr>
                                         ))}
                                     </tbody>

@@ -40,12 +40,15 @@ import OcnosL2Vpn from "./OcnosL2Vpn";
 import OcnosOspf from "../DeviceManagement/OcnosDevice/ospf";
 import OcnosIsis from "./OcnosDevice/isis";
 import OcnosLdf from "./OcnosDevice/OcnosLdf/ocnosLdf";
-
+import { isEmpty } from "lodash";
+import { useSelector, useDispatch } from "react-redux";
+import { getUserData } from "../../store/user/action";
 import SyslogyLogs_logs from "./syslog_logs";
 import SyslogyLogs_alarms from "./syslogs_alarms";
 import CardComp from "../Routing/PacketProker/packetBrocker";
 import PocketBrockerMaplist from "../Routing/PacketProker/packetBrocker";
 const DeviceComponents = (props) => {
+  const dispatch = useDispatch();
   const deviceId = useParams().id;
   const deviceName = useParams().osVersion;
   const history = useNavigate();
@@ -54,8 +57,14 @@ const DeviceComponents = (props) => {
   const [deviceList, setDeviceList] = useState([]);
   const [devices, setDevices] = useState([]);
   const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [userId, setUserId] = useState("");
+  const [userName, setUserName] = useState("");
+  const [role, setRole] = useState("");
   useEffect(() => {
     fetchDevices();
+  }, []);
+  useEffect(() => {
+    dispatch(getUserData());
   }, []);
   const arrowNavToggle = (tab) => {
 
@@ -83,6 +92,38 @@ const DeviceComponents = (props) => {
       // Handle the error state or display an error message to the user
     }
   };
+  const { user, success, error } = useSelector(state => ({
+    user: state.Profile.user,
+    success: state.Profile.success,
+    error: state.Profile.error
+  }));
+
+  useEffect(() => {
+    if (sessionStorage.getItem("authUser")) {
+      const obj = JSON.parse(sessionStorage.getItem("authUser"));
+
+      if (!isEmpty(user)) {
+        obj.data.username = user.username;
+        sessionStorage.removeItem("authUser");
+        sessionStorage.setItem("authUser", JSON.stringify(obj));
+      }
+      setUserId(obj.id);
+      setUserName(obj.username);
+      setRole(obj.roles);
+    }
+  }, [user]);
+
+  const { usersDataList } = useSelector((state) => ({
+    usersDataList: state.Users.usersDataList,
+  }));
+  const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
+  const sessionUserId = sessionstoragedata.id
+  const sessionUsername = sessionstoragedata.username
+
+  const currentUser = usersDataList.find((user) => user.username === sessionUsername);
+
+  console.log(currentUser, sessionUsername);
+  const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
 
 
   const currentDevice = devices.find((device) => device.deviceId === deviceId);
@@ -112,20 +153,23 @@ const DeviceComponents = (props) => {
               Back to Devices{" "}
             </UncontrolledTooltip>
           </Col>
-          <Col className="d-flex justify-content-end">
-            <div
-              className="col-auto"
-              onClick={() => handleDeviceSettingModal()}
-            >
-              <i
-                class="ri-settings-3-line fs-3 bg-warning rounded p-2"
-                id="deviceSetting"
-              ></i>
-              <UncontrolledTooltip placement="bottom" target="deviceSetting">
-                Device Setting
-              </UncontrolledTooltip>
-            </div>
-          </Col>
+
+          {isAdmin && (
+            <Col className="d-flex justify-content-end">
+              <div
+                className="col-auto"
+                onClick={() => handleDeviceSettingModal()}
+              >
+                <i
+                  class="ri-settings-3-line fs-3 bg-warning rounded p-2"
+                  id="deviceSetting"
+                ></i>
+                <UncontrolledTooltip placement="bottom" target="deviceSetting">
+                  Device Setting
+                </UncontrolledTooltip>
+              </div>
+            </Col>
+          )}
           <hr />
         </Row>
         <Row>
