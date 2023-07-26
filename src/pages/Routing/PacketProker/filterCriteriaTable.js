@@ -5,37 +5,57 @@ import { Grid, _ } from "gridjs-react";
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import { deleteRuleData, getOneRuleData, getRuleData } from '../../../store/actions';
+import axios from 'axios';
 
 const FilterCriteriaTable = (props) => {
-
+console.log("props",props)
 
     const dispatch = useDispatch();
     const deviceIpAddress = useParams().id;
+    const [getRule_red,setgetRule_red] = useState();
+    console.log("response",getRule_red)
     const ruleSuccess = useSelector((state) => state?.PacketProker_reducer?.setRule_red?.message === "Rule is configured successfully");
+    console.log("ruleSuccess",ruleSuccess)
+    // const getRule_red = useSelector(
+    //     (state) => state?.PacketProker_reducer?.getRule_red
+    // );
+    // useEffect(() => {
+    //     dispatch(
+    //         getRuleData({
+    //             mapId: props?.mapId,
+    //             deviceId: deviceIpAddress,
+    //         })
+    //     )
+
+    // }, [ruleSuccess]);
+
+
 
     useEffect(() => {
-        dispatch(
-            getRuleData({
-                mapId: props?.mapId,
-                deviceId: deviceIpAddress,
+        // Define the URL and request body
+        const url = 'http://localhost:8081/packet-broker/rule/list';
+        const requestBody = {
+            mapId: props?.mapId,
+            deviceId: deviceIpAddress, // Make sure to define 'deviceIpAddress' before this point
+        };
+
+        // Make the API call
+        axios.post(url, requestBody)
+            .then((response) => {
+                // Handle the response
+                
+                setgetRule_red(response)
             })
-        )
-    }, [ruleSuccess]);
+            .catch((error) => {
+                // Handle errors
+                console.error('Error fetching rules:', error);
+            });
+    }, [props?.mapId,ruleSuccess]); 
 
-    const getRule_red = useSelector(
-        (state) => state?.PacketProker_reducer?.getRule_red
-    );
-    console.log("PacketProkerOneMapRuleList", getRule_red)
-
-
-    console.log("ruleSuccess", ruleSuccess)
     var rulesList;
     if (getRule_red != []) {
         rulesList = getRule_red;
     }
-    console.log(getRule_red != []);
-    console.log("Rule List", rulesList);
-
     var configFilter = [];
     var mapidconfig;
 
@@ -74,7 +94,7 @@ const FilterCriteriaTable = (props) => {
     console.log(configFilter);
 
 
-    const onEditRules = async (id, editid) => {
+    const onEditRules = async (id) => {
         await dispatch(
             getOneRuleData({
                 mapId: props?.mapId,

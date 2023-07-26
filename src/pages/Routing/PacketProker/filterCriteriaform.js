@@ -53,10 +53,66 @@ function FilterCriteriaForm(props) {
         setIsRuleUpdated(Boolean(props.getOneRule?.ruleId));
     }, [props?.getOneRule]);
 
-    const handleSubmit = async (event) => {      
-        await dispatch(setRuleData(brokerRequestBody));
+    // Function to handle the form submission
+    const handleSubmit = async (event) => {
+        // Remove fields with empty or falsy values from the 'brokerRequestBody'
+        const cleanedRequestBody = removeEmptyFields(brokerRequestBody);
+
+        // Dispatch the action with the cleaned request body
+        await dispatch(setRuleData(cleanedRequestBody));
+
+        // Reset the 'brokerRequestBody' to its initial state
         setBrokerRequestBody({
-            // ruleId: "",
+            action: "deny",
+            stats: "disabled",
+            srcmac: "",
+            destmac: "",
+            ethertype: "",
+            ipdst: "",
+            ipsrc: "",
+            srcipv6: "",
+            smask: '',
+            dstipv6: '',
+            dmask: "",
+            ttl: "",
+            src_l4port: "",
+            dst_l4port: "",
+            protocol: "",
+            deviceId: deviceIpAddress,
+            mapId: props?.mapId,
+            isUpdate: false
+        });
+
+        // Call the external function to handle the rule submission
+        props.handleRuleSubmit(event);
+
+        // Reset any state related to rule updates (e.g., setIsRuleUpdated(false))
+        setIsRuleUpdated(false);
+    };
+
+    // Utility function to remove empty or falsy fields from an object
+    const removeEmptyFields = (obj) => {
+        const cleanedObj = { isUpdate: false};
+        for (const key in obj) {
+            if (Object.prototype.hasOwnProperty.call(obj, key) && obj[key]) {
+                cleanedObj[key] = obj[key];
+            }
+        }   
+        return cleanedObj;
+    };
+
+
+
+    const handleInputChange = (fieldName, value) => {
+        setBrokerRequestBody({
+            ...brokerRequestBody,
+            [fieldName]: value,
+        });
+    };
+
+    const handleReset = () => {
+        // Reset the value to an initial state (e.g., empty string)
+        setBrokerRequestBody({
             action: "deny",
             stats: "disabled",
             srcmac: "",
@@ -76,17 +132,7 @@ function FilterCriteriaForm(props) {
             deviceId: deviceIpAddress,
             mapId: props?.mapId,
             isUpdate: props.getOneRule ? false : true
-        });
-        props.handleRuleSubmit(event);
-        setIsRuleUpdated(false)
-    };
-
-
-    const handleInputChange = (fieldName, value) => {
-        setBrokerRequestBody({
-            ...brokerRequestBody,
-            [fieldName]: value,
-        });
+        })
     };
 
 
@@ -504,7 +550,7 @@ function FilterCriteriaForm(props) {
                                 <div className="d-grid gap-2">
                                     <Button
                                         variant="secondary"
-
+                                        onClick={handleReset}
                                     >
                                         Reset
                                     </Button>
