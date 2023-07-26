@@ -118,7 +118,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
             saveMap(configureMapRequestDTO);
             return ResponseEntity.ok(new BaseResponseDTO("Map is configured successfully", 200));
         }
-        return ResponseEntity.ok(new BaseResponseDTO("Error occurred: Map is not configured", 400));
+        return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
     }
 
     private void saveMap(ConfigureMapRequestDTO configureMapRequestDTO) {
@@ -220,7 +220,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
             ruleRepository.save(ruleEntity);
             return ResponseEntity.ok(new BaseResponseDTO("Rule is configured successfully", 200));
         }
-        return ResponseEntity.ok(new BaseResponseDTO("Error occurred: Rule is not configured", 400));
+        return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
     }
 
     @Override
