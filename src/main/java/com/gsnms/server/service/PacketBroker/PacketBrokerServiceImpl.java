@@ -109,10 +109,10 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         ResponseEntity<String> response;
         if (configureMapRequestDTO.getIsUpdate())
             response = restTemplate.exchange(url, HttpMethod.PUT, entity, String.class);
-//        else
-//            response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+        else
+            response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
 
-        String status = "";
+        String status = response.getBody();
 
         if (!status.contains("errval") && !status.contains("exists")) {
             saveMap(configureMapRequestDTO);
@@ -140,9 +140,11 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         String status = response.getBody();
         if (!status.contains("errval")) {
+            MapEntity mapEntity = mapRepository.findByDeviceIdAndMapId(configureMapRequestDTO.getDeviceId(), configureMapRequestDTO.getMapId()).get();
+            mapRepository.delete(mapEntity);
             return ResponseEntity.ok(new BaseResponseDTO("Map is deleted successfully", 200));
         }
-        return ResponseEntity.ok(new BaseResponseDTO("Error occurred: Map is not deleted", 400));
+        return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
     }
 
     public static String toJsonString(Map<String, String> map) {

@@ -1984,15 +1984,18 @@ public class DeviceServiceImpl implements DeviceService {
         }
         configRequest += "</config>\n";
 
-        if (l3VPNBgpRequestDTO.getAfi() != null) {
-            addressFamilyRequest += "<afi>" + l3VPNBgpRequestDTO.getAfi() + "</afi>\n";
-        }
-        if (l3VPNBgpRequestDTO.getSafi() != null) {
-            addressFamilyRequest += "<safi>" + l3VPNBgpRequestDTO.getSafi() + "</safi>\n";
-        }
-
-        if (!addressFamilyRequest.isEmpty()) {
-            addressFamilyRequest = "<address-family>\n" + addressFamilyRequest + "<config>\n" + addressFamilyRequest + "</config>\n </address-family>\n";
+        if (l3VPNBgpRequestDTO.getAddressFamily() != null && !l3VPNBgpRequestDTO.getAddressFamily().isEmpty()) {
+            for (AddressFamilyDTO addressFamilyDTO : l3VPNBgpRequestDTO.getAddressFamily()) {
+                String addressFamilyFields = "";
+                addressFamilyRequest += "<address-family>\n";
+                if (addressFamilyDTO.getAfi() != null) {
+                    addressFamilyFields += "<afi>" + addressFamilyDTO.getAfi() + "</afi>\n";
+                }
+                if (addressFamilyDTO.getSafi() != null) {
+                    addressFamilyFields += "<safi>" + addressFamilyDTO.getSafi() + "</safi>\n";
+                }
+                addressFamilyRequest = addressFamilyRequest + addressFamilyFields + "<config>\n" + addressFamilyFields + "</config>\n </address-family>\n";
+            }
         }
         return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.BGP_INSTANCE_PREFIX + bgpRequest + configRequest + addressFamilyRequest + AppUtils.BGP_INSTANCE_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
     }

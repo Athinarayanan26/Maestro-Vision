@@ -4,6 +4,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -13,13 +15,9 @@ public class L3VPNBgpRequestDTO {
 
     private String bgpAs;
 
-    private String afi;
+    private List<AddressFamilyDTO> addressFamily;
 
-    private String safi;
-
-    private String peerAddress;
-
-    private String peerAs;
+    private List<BgpPeerDTO> peer;
 
     private String routerId;
 
