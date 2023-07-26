@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-
+import React, { useState, useEffect } from 'react';
+import { useSelector, useDispatch } from "react-redux";
+import { isEmpty } from "lodash";
 
 const generateData = () => {
 
@@ -27,6 +28,10 @@ const generateData = () => {
 };
 
 const OcnosLdfInterfaces = () => {
+    const dispatch = useDispatch();
+    const [userId, setUserId] = useState("");
+    const [userName, setUserName] = useState("");
+    const [role, setRole] = useState("");
     const [data, setData] = useState(generateData());
     const [editingId, setEditingId] = useState(null);
     const [formValues, setFormValues] = useState({
@@ -156,6 +161,38 @@ const OcnosLdfInterfaces = () => {
 
     };
 
+    const { user, success, error } = useSelector(state => ({
+        user: state.Profile.user,
+        success: state.Profile.success,
+        error: state.Profile.error
+    }));
+
+    useEffect(() => {
+        if (sessionStorage.getItem("authUser")) {
+            const obj = JSON.parse(sessionStorage.getItem("authUser"));
+
+            if (!isEmpty(user)) {
+                obj.data.username = user.username;
+                sessionStorage.removeItem("authUser");
+                sessionStorage.setItem("authUser", JSON.stringify(obj));
+            }
+            setUserId(obj.id);
+            setUserName(obj.username);
+            setRole(obj.roles);
+        }
+    }, [user]);
+
+    const { usersDataList } = useSelector((state) => ({
+        usersDataList: state.Users.usersDataList,
+    }));
+    const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
+    const sessionUserId = sessionstoragedata.id
+    const sessionUsername = sessionstoragedata.username
+
+    const currentUser = usersDataList.find((user) => user.username === sessionUsername);
+
+    console.log(currentUser, sessionUsername);
+    const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
 
 
     return (
@@ -207,7 +244,9 @@ const OcnosLdfInterfaces = () => {
                                             <th >label-space-identifier</th>
                                             <th >transport-address-ipv4</th>
                                             <th >transport-address-ipv6</th>
-                                            <th style={{ position: 'sticky', right: "0px", }}>Action</th>
+                                            {isAdmin && (
+                                                <th style={{ position: 'sticky', right: "0px", }}>Action</th>
+                                            )}
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -449,21 +488,22 @@ const OcnosLdfInterfaces = () => {
 
 
 
-
-                                                <td style={{ position: 'sticky', right: "0px", }}>
-                                                    {editingId === item.id ? (
-                                                        <>
-                                                            <button className=" btn btn-light  ml-2" onClick={() => handleSave(item.id)}><i class="ri-save-line"></i></button>
-                                                            <button className='btn btn-danger ml-2' onClick={handleCancel}><i class="ri-close-circle-line" style={{ fontSize: "15px" }}></i></button>
-                                                        </>
-                                                    ) : (
-                                                        <>
-                                                            <button className="btn btn-warning  ml-2" onClick={() => handleEdit(item.id)}>
-                                                                <i class="ri-edit-box-line"></i></button>
-                                                            <button className="btn btn-danger  ml-2" onClick={() => handleRemove(item.id)}><i className="ri-delete-bin-2-line"></i></button>
-                                                        </>
-                                                    )}
-                                                </td>
+                                                {isAdmin && (
+                                                    <td style={{ position: 'sticky', right: "0px", }}>
+                                                        {editingId === item.id ? (
+                                                            <>
+                                                                <button className=" btn btn-light  ml-2" onClick={() => handleSave(item.id)}><i class="ri-save-line"></i></button>
+                                                                <button className='btn btn-danger ml-2' onClick={handleCancel}><i class="ri-close-circle-line" style={{ fontSize: "15px" }}></i></button>
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                <button className="btn btn-warning  ml-2" onClick={() => handleEdit(item.id)}>
+                                                                    <i class="ri-edit-box-line"></i></button>
+                                                                <button className="btn btn-danger  ml-2" onClick={() => handleRemove(item.id)}><i className="ri-delete-bin-2-line"></i></button>
+                                                            </>
+                                                        )}
+                                                    </td>
+                                                )}
                                             </tr>
                                         ))}
                                     </tbody>

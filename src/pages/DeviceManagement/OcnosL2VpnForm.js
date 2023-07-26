@@ -1,10 +1,15 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import Select from "react-select";
-
+import { useSelector, useDispatch } from "react-redux";
+import { isEmpty } from "lodash";
 
 
 const OcnosL2VpnForm = () => {
+    const dispatch = useDispatch();
+    const [userId, setUserId] = useState("");
+    const [userName, setUserName] = useState("");
+    const [role, setRole] = useState("");
     const initialValues = {
         VPNID: "",
         Description: "",
@@ -50,6 +55,39 @@ const OcnosL2VpnForm = () => {
         // Handle form submission logic
         setSubmitting(false);
     };
+    const { user, success, error } = useSelector(state => ({
+        user: state.Profile.user,
+        success: state.Profile.success,
+        error: state.Profile.error
+    }));
+
+    useEffect(() => {
+        if (sessionStorage.getItem("authUser")) {
+            const obj = JSON.parse(sessionStorage.getItem("authUser"));
+
+            if (!isEmpty(user)) {
+                obj.data.username = user.username;
+                sessionStorage.removeItem("authUser");
+                sessionStorage.setItem("authUser", JSON.stringify(obj));
+            }
+            setUserId(obj.id);
+            setUserName(obj.username);
+            setRole(obj.roles);
+        }
+    }, [user]);
+
+    const { usersDataList } = useSelector((state) => ({
+        usersDataList: state.Users.usersDataList,
+    }));
+    const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
+    const sessionUserId = sessionstoragedata.id
+    const sessionUsername = sessionstoragedata.username
+
+    const currentUser = usersDataList.find((user) => user.username === sessionUsername);
+
+    console.log(currentUser, sessionUsername);
+    const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
+
 
     return (
         <Formik
@@ -213,15 +251,15 @@ const OcnosL2VpnForm = () => {
                                 </div>
                                 <ErrorMessage name="SignallingProtocol" component="div" className="text-danger" />
                             </div>
-
-                            <button
-                                type="submit"
-                                className="btn btn-primary"
-                                disabled={isSubmitting}
-                            >
-                                UPDATE
-                            </button>
-
+                            {isAdmin && (
+                                <button
+                                    type="submit"
+                                    className="btn btn-primary"
+                                    disabled={isSubmitting}
+                                >
+                                    UPDATE
+                                </button>
+                            )}
                         </div>
                     </div>
                 </Form>

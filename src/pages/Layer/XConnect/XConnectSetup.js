@@ -78,7 +78,7 @@ import CustomInterfaceNode from "./Custom_Interface_Node";
 import CustomFilterNode from "../XConnect/Custom_Filter_Node";
 import ParentChildGroupNode from "../XConnect/ParentNode";
 import InterfaceJson from "../XConnect/interfaces.json";
-
+import { isEmpty } from "lodash";
 import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useNavigate, useParams } from "react-router-dom";
@@ -107,7 +107,9 @@ const DeviceManagentSetupFlow = (props) => {
 
   const dispatch = useDispatch();
   const history = useNavigate();
-
+  const [userId, setUserId] = useState("");
+  const [userName, setUserName] = useState("");
+  const [role, setRole] = useState("");
   const { mapDataList } = useSelector((state) => ({
     mapDataList: state.PacketProker_reducer.mapDataList,
   }));
@@ -396,7 +398,7 @@ const DeviceManagentSetupFlow = (props) => {
     connectingNodeId.current = params.nodeId;
   }, []);
 
-  const onConnectEnd = useCallback((event) => {});
+  const onConnectEnd = useCallback((event) => { });
 
   const [showModal, setShowModal] = useState(false);
   const [modalProps, setModalProps] = useState({ section: "" });
@@ -1265,7 +1267,7 @@ const DeviceManagentSetupFlow = (props) => {
     dispatch(setInterfaceConfigData(formData));
   };
 
-  const onPaneScroll = (event) => {};
+  const onPaneScroll = (event) => { };
 
   const { project } = useReactFlow();
 
@@ -1290,7 +1292,39 @@ const DeviceManagentSetupFlow = (props) => {
       dispatch(setInterfaceConfigData(formData));
     }
   };
-  
+  const { user, success, error } = useSelector(state => ({
+    user: state.Profile.user,
+    success: state.Profile.success,
+    error: state.Profile.error
+  }));
+
+  useEffect(() => {
+    if (sessionStorage.getItem("authUser")) {
+      const obj = JSON.parse(sessionStorage.getItem("authUser"));
+
+      if (!isEmpty(user)) {
+        obj.data.username = user.username;
+        sessionStorage.removeItem("authUser");
+        sessionStorage.setItem("authUser", JSON.stringify(obj));
+      }
+      setUserId(obj.id);
+      setUserName(obj.username);
+      setRole(obj.roles);
+    }
+  }, [user]);
+
+  const { usersDataList } = useSelector((state) => ({
+    usersDataList: state.Users.usersDataList,
+  }));
+  const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
+  const sessionUserId = sessionstoragedata.id
+  const sessionUsername = sessionstoragedata.username
+
+  const currentUser = usersDataList.find((user) => user.username === sessionUsername);
+
+  console.log(currentUser, sessionUsername);
+  const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
+
 
   const applyNodeChanges = (changes, nodes) => console.log(changes, nodes);
   return (
@@ -1367,13 +1401,15 @@ const DeviceManagentSetupFlow = (props) => {
                     className="d-flex align-items-center"
                   >
                     X Connect &nbsp;
-                    <Button
-                      variant="success"
-                      size="sm"
-                      onClick={addDynamicFilterNode}
-                    >
-                      <i className="ri-add-line align-bottom me-1"></i> Add
-                    </Button>
+                    {isAdmin && (
+                      <Button
+                        variant="success"
+                        size="sm"
+                        onClick={addDynamicFilterNode}
+                      >
+                        <i className="ri-add-line align-bottom me-1"></i> Add
+                      </Button>
+                    )}
                   </Panel>
                   <Panel position="top-right">Endpoint 2</Panel>
                 </ReactFlow>
