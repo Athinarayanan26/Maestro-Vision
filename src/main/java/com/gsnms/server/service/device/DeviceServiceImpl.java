@@ -1911,11 +1911,8 @@ public class DeviceServiceImpl implements DeviceService {
 
     private String createOcnosL3VPNBGPNetconfRequest(L3VPNBgpRequestDTO l3VPNBgpRequestDTO) {
         String bgpRequest = "<bgp-as>" + l3VPNBgpRequestDTO.getBgpAs() + "</bgp-as>\n";
-        String configRequest = "<config>" + bgpRequest, addressFamilyRequest = "";
+        String configRequest = "<config>" + bgpRequest, addressFamilyRequest = "", peerRequest = "";
 
-        if (l3VPNBgpRequestDTO.getRouterId() != null) {
-            configRequest += "<router-id>" + l3VPNBgpRequestDTO.getRouterId() + "</router-id>\n";
-        }
         if (l3VPNBgpRequestDTO.getRouterId() != null) {
             configRequest += "<router-id>" + l3VPNBgpRequestDTO.getRouterId() + "</router-id>\n";
         }
@@ -1997,7 +1994,19 @@ public class DeviceServiceImpl implements DeviceService {
                 addressFamilyRequest = addressFamilyRequest + addressFamilyFields + "<config>\n" + addressFamilyFields + "</config>\n </address-family>\n";
             }
         }
-        return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.BGP_INSTANCE_PREFIX + bgpRequest + configRequest + addressFamilyRequest + AppUtils.BGP_INSTANCE_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
+        if (l3VPNBgpRequestDTO.getPeer() != null && !l3VPNBgpRequestDTO.getPeer().isEmpty()) {
+            for (BgpPeerDTO peerDTO : l3VPNBgpRequestDTO.getPeer()) {
+                String peerFields = "", peerAddress = "<peer-address>" + peerDTO.getPeerAddress() + "</peer-address>\n";
+                peerRequest += "<peer>\n" + peerAddress;
+                if (peerDTO.getPeerAs() != null) {
+                    peerFields += "<peer-as>" + peerDTO.getPeerAs() + "</peer-as>\n";
+                }
+                peerRequest = peerRequest + "<config>\n" + peerAddress + peerFields + "</config>\n </peer>\n";
+            }
+        }
+        String test = AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.BGP_INSTANCE_PREFIX + bgpRequest + configRequest + addressFamilyRequest + peerRequest + AppUtils.BGP_INSTANCE_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
+
+        return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.BGP_INSTANCE_PREFIX + bgpRequest + configRequest + addressFamilyRequest + peerRequest + AppUtils.BGP_INSTANCE_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
     }
 
     private void updateOcnosISISInterfaceEntity(ISISInterfaceDTO interfaceDTO) {

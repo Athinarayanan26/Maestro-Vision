@@ -233,7 +233,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
             ruleRepository.delete(ruleEntity);
             return ResponseEntity.ok(new BaseResponseDTO("Rule is deleted successfully", 200));
         }
-        return ResponseEntity.ok(new BaseResponseDTO("Error occurred: Rule is not deleted", 400));
+        return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
     }
 
     @Override
