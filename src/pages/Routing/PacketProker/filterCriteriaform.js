@@ -80,6 +80,7 @@ function FilterCriteriaForm(props) {
             protocol: "",
             deviceId: deviceIpAddress,
             mapId: props?.mapId,
+            ruleId:"",
             isUpdate: false
         });
 
