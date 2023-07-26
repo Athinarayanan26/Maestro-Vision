@@ -16,25 +16,14 @@ import { useParams } from "react-router-dom";
 
 
 function FilterCriteriaForm(props) {
-    console.log("props", props.getOneRule)
     const deviceIpAddress = useParams().id;
     const dispatch = useDispatch();
-    // const PacketProkerMapList = useSelector(
-    //     (state) => state?.PacketProker_reducer?.coOrdinateDataSet
-    // );
+    const [isRuleUpdated, setIsRuleUpdated] = useState(false);
     const [brokerRequestBody, setBrokerRequestBody] = useState({
         deviceId: deviceIpAddress,
         mapId: props?.mapId,
-        isUpdate: props?.getOneRule === [] ? false : true,
+        isUpdate: false,
     });
-
-    // useEffect(() => {
-    //     if (props.getOneRule) {
-    //         setBrokerRequestBody((prev) => ({ ...prev, isUpdate: true }));
-    //     } else {
-    //         setBrokerRequestBody((prev) => ({ ...prev, isUpdate: false }));
-    //     }
-    // }, [props.getOneRule]);
 
     useEffect(() => {
         if (props?.getOneRule) {
@@ -58,15 +47,14 @@ function FilterCriteriaForm(props) {
                 dst_l4port: props?.getOneRule?.src_l4port,
                 dst_l4port: props?.getOneRule?.src_l4port,
                 protocol: props?.getOneRule?.protocol,
+                isUpdate: props?.getOneRule?.ruleId ? true : false
             }));
         }
+        setIsRuleUpdated(Boolean(props.getOneRule?.ruleId));
     }, [props?.getOneRule]);
 
-    const handleSubmit = async (event) => {
-        // Dispatch the API call using the setRuleData action with brokerRequestBody
+    const handleSubmit = async (event) => {      
         await dispatch(setRuleData(brokerRequestBody));
-
-        // If the API call is successful, reset the brokerRequestBody state to an empty object
         setBrokerRequestBody({
             // ruleId: "",
             action: "deny",
@@ -89,7 +77,8 @@ function FilterCriteriaForm(props) {
             mapId: props?.mapId,
             isUpdate: props.getOneRule ? false : true
         });
-        props.handleRuleSubmit(event)
+        props.handleRuleSubmit(event);
+        setIsRuleUpdated(false)
     };
 
 
@@ -527,7 +516,7 @@ function FilterCriteriaForm(props) {
                                         variant="primary"
                                         onClick={handleSubmit}
                                     >
-                                        {props.getOneRule === [] ? " Add Rule" : " Update Rule"}
+                                        {isRuleUpdated ? 'Update Rule' : 'Add Rule'}
                                     </Button>
                                 </div>
                             </Col>

@@ -14,11 +14,11 @@ const PocketBrockerMaplist = () => {
     const [editMap, setEditMap] = useState(null);
     const [showFilterCriteria, setShowFilterCriteria] = useState(false);
 
-    const PacketProkerMapList = useSelector( (state) => state?.PacketProker_reducer?.coOrdinateDataSet);
+    
 
     const CreateMapMessage = useSelector((state) => state?.PacketProker_reducer?.mapCreationResponse?.message === 'Map is configured successfully');
-
-
+    const Delete = useSelector((state) => state?.PacketProker_reducer);
+    console.log("Delete",Delete)
     const openModal = () => {
         setShowModal(true);
     };
@@ -29,26 +29,29 @@ const PocketBrockerMaplist = () => {
 
     useEffect(() => {
         dispatch(getInterfacesData(deviceIpAddress));
-    }, [dispatch, CreateMapMessage]);
+    }, [CreateMapMessage]);
+
+    const PacketProkerMapList = useSelector( (state) => state?.PacketProker_reducer?.coOrdinateDataSet);
+    console.log("PacketProkerMapList",PacketProkerMapList)
 
     const handleCreateMap = (data) => {
-        console.log("ChechCheck", data)
         setShowFilterCriteria(false);
         setEditMap(null)
         openModal();
+        dispatch(getInterfacesData(deviceIpAddress));
     };
 
     const handleEditMap = (MapData) => {
         setShowFilterCriteria(true);
         setEditMap(MapData)
         openModal();
+        dispatch(getInterfacesData(deviceIpAddress));
     };
 
     // Function to handle the delete action for each card
     const handleDeleteMap = (mapId) => {
         dispatch(deleteMapData({ mapId: mapId, deviceId: deviceIpAddress }));
 
-        console.log(`Map with ID ${mapId} is deleted.`);
         dispatch(getInterfacesData(deviceIpAddress));
     };
 

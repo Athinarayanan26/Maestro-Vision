@@ -13,38 +13,31 @@ const FilterCriteriaTab = (props) => {
 
     const dispatch = useDispatch();
     const deviceIpAddress = useParams().id;
-    const [editRuleFormData, setEditRuleFormData] = useState();
+    const [editRuleFormData, setEditRuleFormData] = useState(null);
     const [submitEvent, setSubmitEvent] = useState();
 
-    useEffect(() => {
-        dispatch(
-            getRuleData({
-                mapId: props.EditMapData?.mapId,
-                deviceId: deviceIpAddress,
-            })
-        )
-    }, []);
 
     const handleGetOneRuleData = (data) => {
-        setEditRuleFormData(data)
+        setEditRuleFormData(data);
     };
 
     const handleRuleSubmit = (event) => {
-        console.log("eventeventevent", event)
         setSubmitEvent(event)
     };
 
-
+    const resetEditRuleFormData = () => {
+        setEditRuleFormData(null);
+    };
 
 
     return (
         <>
             <div className='row'>
                 <div className='col-4'>
-                    < FilterCriteriaForm mapId={props.EditMapData?.mapId} getOneRule={editRuleFormData} handleRuleSubmit={handleRuleSubmit} />
+                    < FilterCriteriaForm mapId={props.EditMapData?.mapId} getOneRule={editRuleFormData} handleRuleSubmit={handleRuleSubmit} refresh={resetEditRuleFormData} />
                 </div>
                 <div className='col-8'>
-                    < FilterCriteriaTable mapId={props.EditMapData?.mapId} onGetOneRuleData={handleGetOneRuleData}  submitEvent = {submitEvent}/>
+                    < FilterCriteriaTable mapId={props.EditMapData?.mapId} onGetOneRuleData={handleGetOneRuleData} submitEvent={submitEvent} />
                 </div>
             </div>
         </>

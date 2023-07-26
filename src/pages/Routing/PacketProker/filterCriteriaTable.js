@@ -11,11 +11,7 @@ const FilterCriteriaTable = (props) => {
 
     const dispatch = useDispatch();
     const deviceIpAddress = useParams().id;
-
-    const ruleSuccess = useSelector(
-        (state) => state?.PacketProker_reducer?.setRule_red?.message ===
-            "Rule is configured successfully"
-    );
+    const ruleSuccess = useSelector((state) => state?.PacketProker_reducer?.setRule_red?.message === "Rule is configured successfully");
 
     useEffect(() => {
         dispatch(
@@ -24,7 +20,7 @@ const FilterCriteriaTable = (props) => {
                 deviceId: deviceIpAddress,
             })
         )
-    }, [props?.submitEvent, ruleSuccess]);
+    }, [ruleSuccess]);
 
     const getRule_red = useSelector(
         (state) => state?.PacketProker_reducer?.getRule_red
@@ -87,9 +83,7 @@ const FilterCriteriaTable = (props) => {
             })
         );
     };
-    const getOneRule = useSelector(
-        (state) => state?.PacketProker_reducer?.getOneRule_red
-    );
+    const getOneRule = useSelector((state) => state?.PacketProker_reducer?.getOneRule_red);
     props.onGetOneRuleData(getOneRule);
 
     const deleteRule = (delmapid, ruleid) => {
@@ -101,7 +95,6 @@ const FilterCriteriaTable = (props) => {
         };
         console.log("deleting rule it ");
         dispatch(deleteRuleData(ruleDataForDelete));
-
     };
 
     return (
