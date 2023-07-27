@@ -13,6 +13,9 @@ const FilterCriteriaTable = (props) => {
     const deviceIpAddress = useParams().id;
     const [getRule_red, setgetRule_red] = useState();
     const ruleSuccess = useSelector((state) => state?.PacketProker_reducer?.setRule_red);
+    const DeleteRule = useSelector((state) => state?.PacketProker_reducer?.delRule_red);
+
+
 
     // const getRule_red = useSelector(
     //     (state) => state?.PacketProker_reducer?.getRule_red
@@ -44,7 +47,7 @@ const FilterCriteriaTable = (props) => {
                 // Handle errors
                 console.error('Error fetching rules:', error);
             });
-    }, [props?.mapId, ruleSuccess]);
+    }, [props?.mapId,ruleSuccess,DeleteRule]);
 
     var rulesList;
     if (getRule_red != []) {
