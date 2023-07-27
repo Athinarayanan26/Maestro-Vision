@@ -987,11 +987,11 @@ const InventoryManagementList = (props) => {
                         <th className="sort" data-sort="state">
                           State
                         </th>
-                        {isAdmin && (
-                          <th className="action">
-                            Action
-                          </th>
-                        )}
+
+                        <th className="action">
+                          Action
+                        </th>
+
                       </tr>
                     </thead>
                     <tbody className="list form-check-all">
@@ -1067,30 +1067,31 @@ const InventoryManagementList = (props) => {
                                   </>
                                 )}
                               </td>
-                              {isAdmin && (
-                                <td >
-                                  <div className="d-flex gap-2">
-                                    <div className="edit">
-                                      <button
-                                        className="btn btn-sm btn-success edit-item-btn"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#showModal"
-                                        id="viewdeviceinfo343"
-                                        onClick={() => {
-                                          history(
-                                            `/device/${item?.deviceId}/${item?.osVersion}`
-                                          );
-                                        }}
-                                      >
-                                        Manage
-                                      </button>
-                                      <UncontrolledTooltip
-                                        placement="bottom"
-                                        target="viewdeviceinfo343"
-                                      >
-                                        Manage Device
-                                      </UncontrolledTooltip>
-                                    </div>
+
+                              <td >
+                                <div className="d-flex gap-2">
+                                  <div className="edit">
+                                    <button
+                                      className="btn btn-sm btn-success edit-item-btn"
+                                      data-bs-toggle="modal"
+                                      data-bs-target="#showModal"
+                                      id="viewdeviceinfo343"
+                                      onClick={() => {
+                                        history(
+                                          `/device/${item?.deviceId}/${item?.osVersion}`
+                                        );
+                                      }}
+                                    >
+                                      Manage
+                                    </button>
+                                    <UncontrolledTooltip
+                                      placement="bottom"
+                                      target="viewdeviceinfo343"
+                                    >
+                                      Manage Device
+                                    </UncontrolledTooltip>
+                                  </div>
+                                  {isAdmin && (
                                     <div className="console" id="console897">
                                       <Link
                                         to={consoleurl + item?.deviceId}
@@ -1116,6 +1117,8 @@ const InventoryManagementList = (props) => {
                                         Open console
                                       </UncontrolledTooltip>
                                     </div>
+                                  )}
+                                  {isAdmin && (
                                     <div>
                                       {item.osVersion === "sonic" && (
                                         <div className="reboot" id="reboot-div">
@@ -1141,7 +1144,8 @@ const InventoryManagementList = (props) => {
                                       )}
                                       {rebootModalOpen && <RebootModal onClose={handleRebootCloseModal} rebootingDevice={item} />}
                                     </div>
-
+                                  )}
+                                  {isAdmin && (
                                     <div className="remove">
                                       <button
                                         className="btn btn-sm btn-danger remove-item-btn"
@@ -1158,9 +1162,10 @@ const InventoryManagementList = (props) => {
                                         />
                                       </button>
                                     </div>
-                                  </div>
-                                </td>
-                              )}
+                                  )}
+                                </div>
+                              </td>
+
                             </tr>
                           );
                         }
