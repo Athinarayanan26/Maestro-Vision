@@ -1157,7 +1157,7 @@ public class DeviceServiceImpl implements DeviceService {
             timersRequest += "<dead-interval>" + ospfDTO.getDeadInterval() + "</dead-interval>\n";
         }
         if (ospfDTO.getHelloInterval() != null) {
-            timersRequest += "<enable-vrf-lite>" + ospfDTO.getHelloInterval() + "</enable-vrf-lite>\n";
+            timersRequest += "<hello-interval>" + ospfDTO.getHelloInterval() + "</hello-interval>\n";
         }
         if (ospfDTO.getTransmitDelay() != null) {
             timersRequest += "<transmit-delay>" + ospfDTO.getTransmitDelay() + "</transmit-delay>\n";
@@ -1178,6 +1178,7 @@ public class DeviceServiceImpl implements DeviceService {
         if (ospfDTO.getKey() != null) {
             authenticationRequest += "<key>" + ospfDTO.getKey() + "</key>\n";
         }
+        authenticationRequest += "</config>\n";
 
         if (ospfDTO.getMessageDigestId() != null) {
             String messageDigestIdRequest = "<message-digest-id>" + ospfDTO.getMessageDigestId() + "</message-digest-id>\n";
@@ -1189,7 +1190,7 @@ public class DeviceServiceImpl implements DeviceService {
                 messageDigestConfigRequest += "<message-digest-key>" + ospfDTO.getMessageDigestKey() + "</message-digest-key>\n";
             }
             messageDigestConfigRequest += "</config>\n";
-            messageDigestRequest = "<message-digests xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ospf\"> <message-digest>" + messageDigestIdRequest + "<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ospf\">\n" + messageDigestConfigRequest + "</config>\n</message-digest>\n</message-digests>\n";
+            messageDigestRequest = "<message-digests xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ospf\"> <message-digest>" + messageDigestIdRequest + messageDigestConfigRequest + "</message-digest>\n</message-digests>\n";
         }
         if (!authenticationRequest.isEmpty() || !messageDigestRequest.isEmpty()) {
             authenticationRequest = "<authentication xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ospf\"> <config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ospf\">\n" + authenticationRequest + messageDigestRequest + "</authentication>\n";

@@ -50,7 +50,7 @@ public class AppUtils {
 
     public static final String OSPF_PROCESS_PREFIX = "<ospfv2 xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ospf\">\n" +
             "\t<processes xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ospf\">\n" +
-            "\t\t<process keys=\"ospf-id\">\n";
+            "\t\t<process>\n";
 
     public static final String OSPF_PROCESS_SUFFIX = "</process>\n" +
             "\t</processes>\n" +
@@ -61,7 +61,7 @@ public class AppUtils {
     public static final String OSPF_INSTANCE_CONFIG_FAIL_DESC = " ospf instance configuration failed.";
 
     public static final String OSPF_INTERFACE_PROCESS_PREFIX = "<interfaces xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ospf\">\n" +
-            "\t\t\t<interface keys=\"name\">\n";
+            "\t\t\t<interface>\n";
 
     public static final String OSPF_INTERFACE_PROCESS_SUFFIX = "</interface>\n" +
             "\t</interfaces>\n";
