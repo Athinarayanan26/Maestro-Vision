@@ -98,12 +98,14 @@ const FilterCriteriaTable = (props) => {
     const getOneRule = useSelector((state) => state?.PacketProker_reducer?.getOneRule_red);
     props.onGetOneRuleData(getOneRule);
 
-    const deleteRule = (ruleid) => {
+    const deleteRule = (delmapid, ruleid) => {
+        console.log("ruleid", ruleid)
         let ruleDataForDelete = {
             mapId: props?.mapId,
             ruleId: ruleid.toString(),
             deviceId: deviceIpAddress,
         };
+
         console.log("deleting rule it ");
         dispatch(deleteRuleData(ruleDataForDelete));
         let timerId;
@@ -195,9 +197,9 @@ const FilterCriteriaTable = (props) => {
                                         <div className="remove">
                                             <button
                                                 className="btn btn-sm btn-danger remove-item-btn"
-                                                onClick={() =>
+                                                onClick={(ruleId) =>
                                                     deleteRule(
-                                                        props?.mapId,
+                                                        props?.ruleId,
                                                         row._cells[0].data
                                                     )
                                                 }
