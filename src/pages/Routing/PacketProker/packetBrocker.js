@@ -114,20 +114,21 @@ const PocketBrockerMaplist = () => {
 
                             <div className="card-header no-border d-flex justify-content-between">
                                 <p className="card-text">Map ID: {cardData.mapId}</p>
-                                <div className='d-flex justify-content-end gap-2'>
-                                    <button
+                                {isAdmin && (
+                                    <div className='d-flex justify-content-end gap-2'>
+                                        <button
 
-                                        className="btn btn-primary btn-sm rounded-circle"
-                                        onClick={() => handleEditMap(cardData)}
-                                    >
-                                        <FaEdit />
-                                    </button>
+                                            className="btn btn-primary btn-sm rounded-circle"
+                                            onClick={() => handleEditMap(cardData)}
+                                        >
+                                            <FaEdit />
+                                        </button>
 
-                                    <button onClick={(event) => handleDeleteMap(cardData.mapId, event)} className='btn btn-danger btn-sm rounded-circle '>
-                                        <i class="ri-delete-bin-3-fill" style={{ marginRight: '1px', }}></i>
-                                    </button>
-
-                                </div>
+                                        <button onClick={(event) => handleDeleteMap(cardData.mapId, event)} className='btn btn-danger btn-sm rounded-circle '>
+                                            <i class="ri-delete-bin-3-fill" style={{ marginRight: '1px', }}></i>
+                                        </button>
+                                    </div>
+                                )}
                             </div>
                             <div className="card-body">
 
