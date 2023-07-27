@@ -11,6 +11,8 @@ import com.gsnms.server.repository.MapRepository;
 import com.gsnms.server.repository.PacketBrokerRepository;
 import com.gsnms.server.repository.PortChannelRepository;
 import com.gsnms.server.repository.RuleRepository;
+import com.gsnms.server.service.common.CommonService;
+import com.gsnms.server.utils.AppUtils;
 import com.gsnms.server.utils.CommonUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,6 +22,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.*;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
@@ -42,6 +45,9 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
 
     @Autowired
     private PortChannelRepository portChannelRepository;
+
+    @Autowired
+    private CommonService commonService;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(PacketBrokerServiceImpl.class);
 
@@ -116,13 +122,19 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
 
         if (!status.contains("errval") && !status.contains("exists")) {
             saveMap(configureMapRequestDTO);
+
+            // Capturing alarms
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MAP_CONFIG_DESC, AppUtils.MAP_CONFIG_ALARM_TYPE, configureMapRequestDTO.getDeviceId(), status, "200");
             return ResponseEntity.ok(new BaseResponseDTO("Map is configured successfully", 200));
         }
+
+        // Capturing alarms
+        commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MAP_CONFIG_FAIL_DESC, AppUtils.MAP_CONFIG_FAIL_ALARM_TYPE, configureMapRequestDTO.getDeviceId(), status, "400");
         return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
     }
 
     private void saveMap(ConfigureMapRequestDTO configureMapRequestDTO) {
-        Optional<MapEntity>  mapEntityOptional =mapRepository.findByDeviceIdAndMapId(configureMapRequestDTO.getDeviceId(), configureMapRequestDTO.getMapId());
+        Optional<MapEntity> mapEntityOptional = mapRepository.findByDeviceIdAndMapId(configureMapRequestDTO.getDeviceId(), configureMapRequestDTO.getMapId());
         MapEntity mapEntity = mapEntityOptional.orElseGet(MapEntity::new);
         mapEntity.setMapId(configureMapRequestDTO.getMapId());
         mapEntity.setDeviceId(configureMapRequestDTO.getDeviceId());
@@ -142,8 +154,13 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         if (!status.contains("errval")) {
             MapEntity mapEntity = mapRepository.findByDeviceIdAndMapId(configureMapRequestDTO.getDeviceId(), configureMapRequestDTO.getMapId()).get();
             mapRepository.delete(mapEntity);
+            // Capturing alarms
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MAP_DELETE_DESC, AppUtils.MAP_DELETE_ALARM_TYPE, configureMapRequestDTO.getDeviceId(), status, "200");
             return ResponseEntity.ok(new BaseResponseDTO("Map is deleted successfully", 200));
         }
+
+        // Capturing alarms
+        commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MAP_DELETE_FAIL_DESC, AppUtils.MAP_DELETE_FAIL_ALARM_TYPE, configureMapRequestDTO.getDeviceId(), status, "400");
         return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
     }
 
@@ -218,8 +235,13 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
             ruleEntity.setDst_l4port(ruleRequestDTO.getDst_l4port() != null ? ruleRequestDTO.getDst_l4port() : null);
 
             ruleRepository.save(ruleEntity);
+
+            // Capturing alarms
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.RULE_CONFIG_DESC, AppUtils.RULE_CONFIG_ALARM_TYPE, ruleRequestDTO.getDeviceId(), status, "200");
             return ResponseEntity.ok(new BaseResponseDTO("Rule is configured successfully", 200));
         }
+        // Capturing alarms
+        commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.RULE_CONFIG_FAIL_DESC, AppUtils.RULE_CONFIG_FAIL_ALARM_TYPE, ruleRequestDTO.getDeviceId(), status, "400");
         return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
     }
 
@@ -231,8 +253,12 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         if (!status.contains("errval")) {
             RuleEntity ruleEntity = ruleRepository.findByDeviceIdAndMapIdAndRuleId(ruleRequestDTO.getDeviceId(), ruleRequestDTO.getMapId(), ruleRequestDTO.getRuleId());
             ruleRepository.delete(ruleEntity);
+            // Capturing alarms
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.RULE_DELETE_DESC, AppUtils.RULE_DELETE_ALARM_TYPE, ruleRequestDTO.getDeviceId(), status, "200");
             return ResponseEntity.ok(new BaseResponseDTO("Rule is deleted successfully", 200));
         }
+        // Capturing alarms
+        commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.RULE_DELETE_FAIL_DESC, AppUtils.RULE_DELETE_FAIL_ALARM_TYPE, ruleRequestDTO.getDeviceId(), status, "400");
         return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
     }
 

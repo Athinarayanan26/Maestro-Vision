@@ -158,4 +158,36 @@ public class AppUtils {
 
     public static final String BGP_INSTANCE_SUFFIX = "</bgp-instance>\n </bgp>";
 
+    public static final String MAP_CONFIG_FAIL_DESC = "map configuration failed.";
+
+    public static final String MAP_CONFIG_DESC = "map configuration successfully.";
+
+    public static final String MAP_DELETE_DESC = "map deleted successfully.";
+
+    public static final String MAP_DELETE_FAIL_DESC = "map deleted failed.";
+
+    public static final String MAP_DELETE_FAIL_ALARM_TYPE = "MAP_DELETE_FAIL";
+
+    public static final String MAP_DELETE_ALARM_TYPE = "MAP_DELETE_SUCCESS";
+
+    public static final String MAP_CONFIG_FAIL_ALARM_TYPE = "MAP_CONFIG_FAIL";
+
+    public static final String MAP_CONFIG_ALARM_TYPE = "MAP_CONFIG_SUCCESS";
+
+    public static final String RULE_CONFIG_FAIL_ALARM_TYPE = "RULE_CONFIG_FAIL";
+
+    public static final String RULE_CONFIG_ALARM_TYPE = "RULE_CONFIG_SUCCESS";
+
+    public static final String RULE_CONFIG_FAIL_DESC = "rule configuration failed.";
+
+    public static final String RULE_CONFIG_DESC = "rule configuration successfully.";
+
+    public static final String RULE_DELETE_DESC = "rule deleted successfully.";
+
+    public static final String RULE_DELETE_FAIL_DESC = "rule deleted failed.";
+
+    public static final String RULE_DELETE_FAIL_ALARM_TYPE = "RULE_DELETE_FAIL";
+
+    public static final String RULE_DELETE_ALARM_TYPE = "RULE_DELETE_SUCCESS";
+
 }
