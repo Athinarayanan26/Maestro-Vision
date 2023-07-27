@@ -108,7 +108,7 @@ const SyslogyLogs_alarms_notification = (props) => {
 
     return (
         <>
-            <Container fluid className="mt-4">
+            <Container fluid style={{ marginTop: "60px" }}>
                 <Row>
                     <Col lg={12} className="mt-4">
                         <div className="d-flex align-items-lg-center flex-lg-row flex-column">

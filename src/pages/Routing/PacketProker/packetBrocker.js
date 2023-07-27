@@ -5,7 +5,8 @@ import { useParams } from 'react-router-dom';
 import { deleteMapData, getInterfacesData } from '../../../store/PacketProker/action';
 import DynamicFilterModal from './PacketBrockerModal';
 import { toast, ToastContainer } from "react-toastify";
-
+import { getUserData } from "../../../store/user/action";
+import { isEmpty } from "lodash";
 
 const PocketBrockerMaplist = () => {
     const dispatch = useDispatch();
@@ -14,7 +15,9 @@ const PocketBrockerMaplist = () => {
     const [editMap, setEditMap] = useState(null);
     const [showFilterCriteria, setShowFilterCriteria] = useState(false);
     const CreateMapMessage = useSelector((state) => state?.PacketProker_reducer?.mapCreationResponse);
-
+    const [userId, setUserId] = useState("");
+    const [userName, setUserName] = useState("");
+    const [role, setRole] = useState("");
     const openModal = () => {
         setShowModal(true);
     };
@@ -22,7 +25,9 @@ const PocketBrockerMaplist = () => {
     const closeModal = () => {
         setShowModal(false);
     };
-
+    useEffect(() => {
+        dispatch(getUserData());
+    }, []);
     useEffect(() => {
         dispatch(getInterfacesData(deviceIpAddress));
     }, [CreateMapMessage]);
@@ -54,20 +59,54 @@ const PocketBrockerMaplist = () => {
     };
 
 
+    const { user, success, error } = useSelector(state => ({
+        user: state.Profile.user,
+        success: state.Profile.success,
+        error: state.Profile.error
+    }));
+
+    useEffect(() => {
+        if (sessionStorage.getItem("authUser")) {
+            const obj = JSON.parse(sessionStorage.getItem("authUser"));
+
+            if (!isEmpty(user)) {
+                obj.data.username = user.username;
+                sessionStorage.removeItem("authUser");
+                sessionStorage.setItem("authUser", JSON.stringify(obj));
+            }
+            setUserId(obj.id);
+            setUserName(obj.username);
+            setRole(obj.roles);
+        }
+    }, [user]);
+
+    const { usersDataList } = useSelector((state) => ({
+        usersDataList: state.Users.usersDataList,
+    }));
+    const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
+    const sessionUserId = sessionstoragedata.id
+    const sessionUsername = sessionstoragedata.username
+
+    const currentUser = usersDataList.find((user) => user.username === sessionUsername);
+
+    console.log(currentUser, sessionUsername);
+    const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
 
 
     return (
         <><ToastContainer autoClose={false} />
             <div className="">
                 <div className='row flex justify-content-end'>
-                    <button
-                        id='create-map'
-                        onClick={handleCreateMap}
-                        className='btn btn-success create-map-btn '
-                        style={{ width: "8%", right: "4%" }}
-                    >
-                        <i class="ri-pin-distance-fill" style={{ marginRight: '7px' }}></i>Create Map
-                    </button>
+                    {isAdmin && (
+                        <button
+                            id='create-map'
+                            onClick={handleCreateMap}
+                            className='btn btn-success create-map-btn '
+                            style={{ width: "8%", right: "4%" }}
+                        >
+                            <i class="ri-pin-distance-fill" style={{ marginRight: '7px' }}></i>Create Map
+                        </button>
+                    )}
                 </div>
                 <div className="card-containers">
                     {PacketProkerMapList?.map((cardData, index) => (

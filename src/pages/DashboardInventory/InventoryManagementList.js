@@ -54,6 +54,7 @@ import {
   syslogDeviceaction
 } from "../../store/DevicesList/action";
 import { InputGroup, Form } from "react-bootstrap";
+import { getUserData } from "../../store/user/action";
 
 const InventoryManagementList = (props) => {
   const [modal_list, setmodal_list] = useState(false);
@@ -104,7 +105,9 @@ const InventoryManagementList = (props) => {
   };
 
 
-
+  useEffect(() => {
+    dispatch(getUserData());
+  }, []);
   const toggleAccordion = () => {
     setShowUnknownTable(!showUnknownTable);
   };
@@ -689,7 +692,6 @@ const InventoryManagementList = (props) => {
 
   const currentUser = usersDataList.find((user) => user.username === sessionUsername);
 
-  console.log(currentUser, sessionUsername);
   const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
   return (
     <React.Fragment>
