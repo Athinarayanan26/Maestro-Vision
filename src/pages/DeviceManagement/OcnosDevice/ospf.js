@@ -205,9 +205,7 @@ const OcnosOspf = () => {
     const handleToggle = () => {
         setIsOpen((prevState) => !prevState); // Toggle the isOpen state
     };
-    useEffect(() => {
-        dispatch(getUserData());
-    }, []);
+
     const handleEdit = (id) => {
         setEditingId(id);
         const selectedItem = data.find(item => item.id === id);

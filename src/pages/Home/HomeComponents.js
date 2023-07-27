@@ -26,9 +26,6 @@ const HomeComponents = (props) => {
     dispatch(getDashboardData());
   }, []);
   useEffect(() => {
-    dispatch(getUserData());
-  }, []);
-  useEffect(() => {
     let interval = setInterval(() => {
       dispatch(getDashboardData());
     }, 5000);
@@ -36,11 +33,7 @@ const HomeComponents = (props) => {
       clearInterval(interval);
     };
   }, []);
-  useEffect(() => {
-    let interval = setInterval(() => {
-      dispatch(getUserData());
-    }, 5000);
-  }, []);
+
   const dashboardData = useSelector(
     (state) => state?.Dashboard_reducer?.dashboardData
   );

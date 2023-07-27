@@ -104,10 +104,6 @@ const InventoryManagementList = (props) => {
     setrebootModalOpen(false);
   };
 
-
-  useEffect(() => {
-    dispatch(getUserData());
-  }, []);
   const toggleAccordion = () => {
     setShowUnknownTable(!showUnknownTable);
   };

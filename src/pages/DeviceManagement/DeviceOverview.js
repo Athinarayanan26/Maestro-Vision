@@ -15,7 +15,6 @@ import {
   Table,
   UncontrolledTooltip,
 } from "reactstrap";
-import { getUserData } from "../../store/user/action";
 
 const DeviceOverview = (props) => {
   const sysInfo = {};
@@ -29,9 +28,7 @@ const DeviceOverview = (props) => {
   const transeiverInfo = [{ PRESENT: [], UNPLUGGED: [] }];
   const devicesystemdata = useSelector((state) => state.DevicesListData.devicesystemdata);
 
-  useEffect(() => {
-    dispatch(getUserData());
-  }, []);
+
   useEffect(() => {
     dispatch(getDeviceSystemInfoAction(deviceIpAddress));
   }, [dispatch]);

@@ -25,9 +25,7 @@ const PocketBrockerMaplist = () => {
     const closeModal = () => {
         setShowModal(false);
     };
-    useEffect(() => {
-        dispatch(getUserData());
-    }, []);
+
     useEffect(() => {
         dispatch(getInterfacesData(deviceIpAddress));
     }, [CreateMapMessage]);

@@ -40,9 +40,7 @@ const DynamicGraph = () => {
 
     }, [dispatch]);
 
-    useEffect(() => {
-        dispatch(getUserData());
-    }, []);
+
     const handleSubmit = async (e) => {
         e.preventDefault();
         if (formValues.name.trim() !== '' && formValues.oid.trim() !== '') {
@@ -66,9 +64,7 @@ const DynamicGraph = () => {
         success: state.Profile.success,
         error: state.Profile.error
     }));
-    useEffect(() => {
-        dispatch(getUserData());
-    }, []);
+
     useEffect(() => {
         if (sessionStorage.getItem("authUser")) {
             const obj = JSON.parse(sessionStorage.getItem("authUser"));
@@ -93,9 +89,8 @@ const DynamicGraph = () => {
 
     const currentUser = usersDataList.find((user) => user.username === sessionUsername);
 
-    console.log(currentUser, sessionUsername);
     const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
-    console.log(isAdmin);
+
     return (
         <div>
             {isAdmin && (
