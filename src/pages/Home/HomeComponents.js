@@ -21,7 +21,7 @@ import { getUserData } from "../../store/user/action";
 const HomeComponents = (props) => {
   const [isFullScreenMode, setIsFullScreenMode] = useState(true);
   const dispatch = useDispatch();
-
+  const [error, setError] = useState(null);
   useEffect(() => {
     dispatch(getDashboardData());
   }, []);
@@ -33,7 +33,19 @@ const HomeComponents = (props) => {
       clearInterval(interval);
     };
   }, []);
+  useEffect(() => {
+    console.log("useEffect for fetching user data is called.");
 
+    const fetchData = async () => {
+      try {
+        await dispatch(getUserData());
+        setError(null); // Clear the error if successful
+      } catch (error) {
+        setError(error); // Set the error state if an error occurs
+      }
+    };
+    fetchData();
+  }, [dispatch]);
   const dashboardData = useSelector(
     (state) => state?.Dashboard_reducer?.dashboardData
   );

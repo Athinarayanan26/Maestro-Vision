@@ -69,7 +69,10 @@ const DeviceComponents = (props) => {
       setarrowNavTab(tab);
     }
   };
-
+  useEffect(() => {
+    console.log("useEffect for fetching user data is called.");
+    dispatch(getUserData());
+  }, [dispatch]);
   const handleDeviceSettingModal = () => {
     setDeviceSettingModal(true);
   };

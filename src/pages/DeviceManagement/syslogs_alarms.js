@@ -72,7 +72,7 @@ const SyslogyLogs_alarms = (props) => {
 
     useEffect(() => {
         dispatch(getsyslogData());
-    }, []);
+    }, [dispatch]);
 
     const SysLogData = useSelector((state) => {
         return state.TopologyLogsData.getSysLogData?.alarmList;
