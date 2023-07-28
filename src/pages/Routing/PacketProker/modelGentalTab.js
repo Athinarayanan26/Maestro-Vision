@@ -24,7 +24,6 @@ const GeneralTab = (props) => {
         deviceId: deviceIpAddress,
         mapId: '',
         description: '',
-        pushVlan: '',
         isUpdate: false,
     });
 
@@ -38,7 +37,6 @@ const GeneralTab = (props) => {
                 from: props?.EditMapData?.from || "",
                 to: props?.EditMapData?.to || "",
                 description: props?.EditMapData?.description || "",
-                pushVlan: props?.EditMapData?.pushVlan || "",
                 isUpdate: props?.EditMapData?.mapId ? true : false
             }));
         }
@@ -102,7 +100,6 @@ const GeneralTab = (props) => {
                 from: '',
                 to: '',
                 description: '',
-                pushVlan: '',
                 isUpdate: false
             });
             props.onCloseModal();
@@ -110,7 +107,6 @@ const GeneralTab = (props) => {
     };
     const validationSchema = Yup.object().shape({
         mapId: Yup.string().nullable().required('Map ID is required'),
-        pushVlan: Yup.number().nullable().required('Push Vlan is required').integer('Vlan must be an integer'),
         description: Yup.string().nullable().required('Description is required'),
     });
 
@@ -121,7 +117,6 @@ const GeneralTab = (props) => {
                 networkPorts: [],
                 toolPorts: [],
                 description: "",
-                pushVlan: "",
             }}
             validationSchema={validationSchema}
             onSubmit={handleCreateMap}
@@ -183,17 +178,7 @@ const GeneralTab = (props) => {
                                     {/* <ErrorMessage name="description" component="div" className="text-danger" /> */}
                                 </FloatingLabel>
                             </div>
-                            <div className="col-12 mt-2">
-                                <FloatingLabel controlId="floatingInput" label="Push Vlan">
-                                    <Field type="number"
-                                        placeholder="push-vlan"
-                                        name="pushVlan"
-                                        className="form-control"
-                                        value={createMapformData.pushVlan}
-                                        onChange={handleFormInputChange} as={Form.Control} />
-                                    {/* <ErrorMessage name="pushVlan" component="div" className="text-danger" /> */}
-                                </FloatingLabel>
-                            </div>
+
                         </Row>
                     </Row>
                     <Row>
