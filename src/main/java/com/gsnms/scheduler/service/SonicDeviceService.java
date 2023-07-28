@@ -373,6 +373,8 @@ public class SonicDeviceService {
         List<RuleEntity> ruleEntityList = new ArrayList<>();
         for (int i = 0; i < ruleArray.length(); i++) {
             RuleEntity ruleEntity = new RuleEntity();
+            ruleEntity.setDeviceId(deviceId);
+            ruleEntity.setMapId(mapResponseDTO.getMapId());
             ruleEntity.setRuleId(ruleArray.getJSONObject(i).getString("rule_id"));
             ruleEntity.setAction(ruleArray.getJSONObject(i).getString("action"));
             ruleEntity.setIpdst(ruleArray.getJSONObject(i).has("dstipv4") ? ruleArray.getJSONObject(i).getString("dstipv4") : null);

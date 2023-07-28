@@ -59,4 +59,5 @@ public class CommonUtils {
         validOSVersions.add("goldstone");
         return validOSVersions.contains(os);
     }
+
 }

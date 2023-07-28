@@ -2,6 +2,7 @@ package com.gsnms.scheduler.service;
 
 import com.gsnms.scheduler.entity.DevicesEntity;
 import com.gsnms.scheduler.repository.DeviceRepository;
+import com.gsnms.scheduler.utils.CommonUtils;
 import com.gsnms.scheduler.utils.Constants;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.TaskScheduler;
@@ -49,6 +50,7 @@ public class ScheduledTaskForDeviceEntity {
     }
 
     private void executeTask() {
+        goldstoneDeviceService.updateDeviceAlarmEntity( "name","100000", "172.27.1.199");
         Iterable<DevicesEntity> deviceList = deviceRepository.findAll();
 
         if (((Collection<?>) deviceList).size() > 0) {
