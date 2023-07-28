@@ -3,6 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
 import { getDeviceStatsInfoAction } from "../../store/DevicesList/action";
 import { SimplePie } from "../Charts/PieCharts";
+import { FcRefresh } from "react-icons/fc";
 
 import {
   Button,
@@ -13,6 +14,7 @@ import {
   Container,
   Row,
   Table,
+  UncontrolledTooltip
 } from "reactstrap";
 
 const TrafficStats = (props) => {
@@ -33,7 +35,11 @@ const TrafficStats = (props) => {
   const devicestatsdata = useSelector(
     (state) => state.DevicesListData.devicestatsdata
   );
-
+  const buttonStyle = {
+    width: "40px",
+    height: "40px",
+    borderRadius: "50%",
+  };
   const interfaceStatisticsInfo = [];
   const xconnectStatisticsInfo = [];
 
@@ -59,21 +65,21 @@ const TrafficStats = (props) => {
                     devicestatsdata[keys][key][key2]["counter"]["packetIn"],
                   packetInError:
                     devicestatsdata[keys][key][key2]["counter"][
-                      "packetInError"
+                    "packetInError"
                     ],
                   packetInDiscard:
                     devicestatsdata[keys][key][key2]["counter"][
-                      "packetInDiscard"
+                    "packetInDiscard"
                     ],
                   packetOut:
                     devicestatsdata[keys][key][key2]["counter"]["packetOut"],
                   packetOutError:
                     devicestatsdata[keys][key][key2]["counter"][
-                      "packetOutError"
+                    "packetOutError"
                     ],
                   packetOutDiscard:
                     devicestatsdata[keys][key][key2]["counter"][
-                      "packetOutDiscard"
+                    "packetOutDiscard"
                     ],
                 });
               }
@@ -143,6 +149,23 @@ const TrafficStats = (props) => {
             <Card>
               <CardHeader>
                 <h4 className="card-title mb-0">Interface Counter Stats</h4>
+                <div style={{ marginLeft: "auto" }}>
+                  <button
+                    type="button"
+                    className="btn btn-success btn-icon waves-effect waves-light layout-rightside-btn"
+                    id="refreshstats"
+                    onClick={() =>
+                      dispatch(getDeviceStatsInfoAction(deviceIpAddress))
+                    }
+                  // style={{ backgroundColor: "white", borderColor: "white", color: "green" }}
+                  >
+                    <i className="ri-refresh-line"></i>
+                  </button>
+
+                  <UncontrolledTooltip placement="bottom" target="refreshstats">
+                    Refresh Stats
+                  </UncontrolledTooltip>
+                </div>
               </CardHeader>
               <CardBody>
                 <div className="table-responsive">
@@ -185,7 +208,7 @@ const TrafficStats = (props) => {
             </Card>
           </Col>
         </Row>
-      </Container>
+      </Container >
     </>
   );
 };

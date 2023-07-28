@@ -305,9 +305,7 @@ const UserManagement = (props) => {
 
   const currentUser = usersDataList.find((user) => user.username === sessionUsername);
 
-  console.log(currentUser, sessionUsername);
   const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
-  console.log(isAdmin);
   return (
     <React.Fragment>
       <Row className="mb-3 pb-1">

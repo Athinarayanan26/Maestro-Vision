@@ -34,7 +34,6 @@ const HomeComponents = (props) => {
     };
   }, []);
   useEffect(() => {
-    console.log("useEffect for fetching user data is called.");
 
     const fetchData = async () => {
       try {

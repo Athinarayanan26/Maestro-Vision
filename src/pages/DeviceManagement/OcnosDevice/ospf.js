@@ -406,7 +406,6 @@ const OcnosOspf = () => {
 
     const currentUser = usersDataList.find((user) => user.username === sessionUsername);
 
-    console.log(currentUser, sessionUsername);
     const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
 
     return (

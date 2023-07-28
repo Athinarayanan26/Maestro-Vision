@@ -83,7 +83,6 @@ const InventoryManagementList = (props) => {
   };
   const tableRef = useRef(null);
   useEffect(() => {
-    console.log("useEffect for fetching user data is called.");
     dispatch(getUserData());
   }, [dispatch]);
   useEffect(() => {
