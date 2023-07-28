@@ -95,95 +95,77 @@ const PocketBrockerMaplist = () => {
     return (
         <><ToastContainer autoClose={false} />
             <div className="row">
-
-                <div className='row flex justify-content-end'>
-                    {isAdmin && (
-                        <><div
-                            style={{
-                                position: 'absolute',
-                                top: 0,
-                                left: "2%",
-                                padding: '5px',
-                                textAlign: 'center',
-                                width: '8%',
-                                fontSize: '20px',
-                                borderColor: "#405189"
-                            }}
-                            className='card'
-
-                        >
-                            <span class=" text-dark"><AccountTreeIcon /> Map {PacketProkerMapList?.length}</span>
-                        </div><button
-                            id='create-map'
-                            onClick={handleCreateMap}
-                            className='btn btn-success create-map-btn '
-                            style={{ width: "8%" }}
-                        >
-                                <i class="ri-pin-distance-fill" style={{ marginRight: '7px' }}></i>Create Map
-                            </button></>
-                    )}
-                </div>
-                <div className="card-containers">
-                    <div className='row'>
-
-                        {PacketProkerMapList?.map((cardData, index) => (
-                            <div key={index} className='col-4'>
-                                <div className='row card card-margin mt-5'>
-
-                                    <div className="card-header no-border d-flex justify-content-between">
-                                        <p className="card-text">Map ID:<b>{cardData.mapId}</b> </p>
-                                        {isAdmin && (
-                                            <div className='d-flex justify-content-end gap-2'>
-                                                <button
-
-                                                    className="btn btn-primary btn-sm rounded-circle"
-                                                    onClick={() => handleEditMap(cardData)}
-                                                >
-                                                    <FaEdit />
-                                                </button>
-
-                                                <button
-                                                    onClick={() => showDeleteConfirmationModal(cardData.mapId)}
-                                                    className="btn btn-danger btn-sm rounded-circle "
-                                                >
-                                                    <i className="ri-delete-bin-3-fill" style={{ marginRight: '1px' }}></i>
-                                                </button>
-                                            </div>
-                                        )}
-                                    </div>
-                                    <div className="card-body">
-
-                                        <p className="card-text">
-                                            Network Ports
-                                            {cardData.from.split(',').map((item, index) => (
-                                                <span key={index} className="from-item">
-                                                    {index > 0 && ','} {item.trim()} {/* Use .trim() to remove any leading/trailing whitespaces */}
-                                                </span>
-                                            ))}
-                                        </p>
-
-
-                                        <p className="card-text">
-                                            Tool Ports:
-
-                                            {cardData.to.split(',').map((item, index) => (
-                                                <span key={index} className="to-item">
-                                                    {index > 0 && ','} {item.trim()} {/* Use .trim() to remove any leading/trailing whitespaces */}
-                                                </span>
-                                            ))}
-
-                                        </p>
-                                        <p className="card-text">Push VLAN: {cardData.pushVlan}</p>
-                                        <p className="card-text">
-                                            Description :{cardData.description}
-
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        ))}
-
+            <div className='row flex justify-content-end'>
+                        {isAdmin && (
+                            <>
+                                <button
+                                    id='create-map'
+                                    onClick={handleCreateMap}
+                                    className='btn btn-success create-map-btn'
+                                    style={{ width: "auto", minWidth: "100px" }} /* Using auto for width and setting a minimum width */
+                                >
+                                    <i class="ri-pin-distance-fill" style={{ marginRight: '0.5em' }}></i>Create Map
+                                </button>
+                            </>
+                        )}
                     </div>
+                <div className="">
+                <div className=''>
+  <div className='row'>
+
+    {PacketProkerMapList?.map((cardData, index) => (
+      <div key={index} className='col-lg-4 col-md-6 col-sm-12'>
+        <div className='card card-margin mt-5'>
+
+          <div className="card-header no-border d-flex justify-content-between">
+            <p className="card-text">Map ID:<b>{cardData.mapId}</b> </p>
+            {isAdmin && (
+              <div className='d-flex justify-content-end gap-2'>
+                <button
+                  className="btn btn-primary btn-sm rounded-circle"
+                  onClick={() => handleEditMap(cardData)}
+                >
+                  <FaEdit />
+                </button>
+
+                <button
+                  onClick={() => showDeleteConfirmationModal(cardData.mapId)}
+                  className="btn btn-danger btn-sm rounded-circle "
+                >
+                  <i className="ri-delete-bin-3-fill" style={{ marginRight: '1px' }}></i>
+                </button>
+              </div>
+            )}
+          </div>
+          <div className="card-body">
+            <p className="card-text">
+              Network Ports
+              {cardData.from.split(',').map((item, index) => (
+                <span key={index} className="from-item">
+                  {index > 0 && ','} {item.trim()} {/* Use .trim() to remove any leading/trailing whitespaces */}
+                </span>
+              ))}
+            </p>
+            <p className="card-text">
+              Tool Ports:
+              {cardData.to.split(',').map((item, index) => (
+                <span key={index} className="to-item">
+                  {index > 0 && ','} {item.trim()} {/* Use .trim() to remove any leading/trailing whitespaces */}
+                </span>
+              ))}
+            </p>
+            <p className="card-text">Push VLAN: {cardData.pushVlan}</p>
+            <p className="card-text">
+              Description: {cardData.description}
+            </p>
+          </div>
+        </div>
+      </div>
+    ))}
+
+  </div>
+</div>
+
                 </div>
                 {showModal && <DynamicFilterModal showModal={showModal} closeModal={closeModal} buttonId="create-map" MapData={editMap} showFilterCriteria={showFilterCriteria} />}
 
