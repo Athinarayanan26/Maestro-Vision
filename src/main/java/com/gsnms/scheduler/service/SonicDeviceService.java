@@ -391,6 +391,8 @@ public class SonicDeviceService {
             ruleEntity.setDmask(ruleArray.getJSONObject(i).has("dmask") ? ruleArray.getJSONObject(i).getString("dmask") : null);
             ruleEntity.setSrc_l4port(ruleArray.getJSONObject(i).has("src_l4port") ? ruleArray.getJSONObject(i).getString("src_l4port") : null);
             ruleEntity.setDst_l4port(ruleArray.getJSONObject(i).has("dst_l4port") ? ruleArray.getJSONObject(i).getString("dst_l4port") : null);
+            ruleEntity.setInnervlan(ruleArray.getJSONObject(i).has("innervlan") ? ruleArray.getJSONObject(i).getString("innervlan") : null);
+            ruleEntity.setOutervlan(ruleArray.getJSONObject(i).has("outervlan") ? ruleArray.getJSONObject(i).getString("outervlan") : null);
             ruleEntityList.add(ruleEntity);
         }
         ruleRepository.saveAll(ruleEntityList);
