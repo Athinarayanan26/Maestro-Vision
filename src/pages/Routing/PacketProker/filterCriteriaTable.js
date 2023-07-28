@@ -12,6 +12,8 @@ const FilterCriteriaTable = (props) => {
     const dispatch = useDispatch();
     const deviceIpAddress = useParams().id;
     const [getRule_red, setgetRule_red] = useState();
+    const [getOneRule_red, setOnegetRule_red] = useState();
+
     const ruleSuccess = useSelector((state) => state?.PacketProker_reducer?.setRule_red);
     const DeleteRule = useSelector((state) => state?.PacketProker_reducer?.delRule_red);
 
@@ -67,7 +69,7 @@ const FilterCriteriaTable = (props) => {
                 if (keys == "ruleId") {
                     ruleIdArr.push(rulesList[key][keys]);
                 } else if (keys == "counters") {
-                    statsArr.push(rulesList[key][keys]);
+                    statsArr.push(rulesList[key][keys]=== null ? "0":rulesList[key][keys]);
                 } else if (keys != "counters") {
                     let result1 = [];
                     result1 = [rulesList[key]].map(
@@ -97,9 +99,11 @@ const FilterCriteriaTable = (props) => {
             })
         );
         mapID = null;
+        setOnegetRule_red(getOneRule)
     };
     const getOneRule = useSelector((state) => state?.PacketProker_reducer?.getOneRule_red);
-    props.onGetOneRuleData(getOneRule);
+    
+    props.onGetOneRuleData(getOneRule_red);
 
     const deleteRule = (delmapid, ruleid) => {
         console.log("ruleid", ruleid)
@@ -141,7 +145,12 @@ const FilterCriteriaTable = (props) => {
                         {
                             name: "Stats",
                             width: "10px",
-                            formatter: (cell) => _(<a href="/#"> {cell} </a>),
+                            formatter: (cell) => {
+                                if (cell === null) {
+                                    return "0";
+                                }
+                                return _(<a href="/#"> {cell} </a>);
+                            },
                         },
                         {
                             name: "Filters",

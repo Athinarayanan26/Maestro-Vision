@@ -52,7 +52,7 @@ const GeneralTab = (props) => {
 
     useEffect(() => {
         dispatch(getInterfaceData(deviceIpAddress));
-        }, []);
+    }, []);
 
     const networkPortsOptions = interfaceNamesArray.filter((name) => !createMapformData?.from?.includes(name)).map((name) => ({ value: name, label: name }));
 
@@ -87,20 +87,27 @@ const GeneralTab = (props) => {
             to: selectedValues
         }));
     };
+    const mapIdValidationData = useSelector((state) => state?.PacketProker_reducer?.coOrdinateDataSet.map((mapid) => (mapid.mapId)));
+    const InputMapId = createMapformData?.mapId
+    const isMapIdValid = mapIdValidationData.includes(InputMapId);
 
     const handleCreateMap = (event) => {
-        dispatch(setMapData(createMapformData));
-        setCreateMapFormData({
-            mapid: '',
-            from: "",
-            to: "",
-            description: '',
-            pushVlan: '',
-            isUpdate: false
-        });
-        props.onCloseModal();
+        if (isMapIdValid) {
+            // Show alert message that mapID already exists
+            alert('Map ID already exists. Please use a different ID.');
+        } else {
+            dispatch(setMapData(createMapformData));
+            setCreateMapFormData({
+                mapId: '',
+                from: '',
+                to: '',
+                description: '',
+                pushVlan: '',
+                isUpdate: false
+            });
+            props.onCloseModal();
+        }
     };
-
     const validationSchema = Yup.object().shape({
         mapId: Yup.string().nullable().required('Map ID is required'),
         pushVlan: Yup.number().nullable().required('Push Vlan is required').integer('Vlan must be an integer'),

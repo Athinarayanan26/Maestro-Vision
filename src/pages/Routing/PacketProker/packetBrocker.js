@@ -1,23 +1,30 @@
 import React, { useState, useEffect } from 'react';
-import { FaEdit } from 'react-icons/fa';
+import AccountTreeIcon from '@mui/icons-material/AccountTree';
 import { useSelector, useDispatch } from "react-redux";
+import { ToastContainer } from "react-toastify";
 import { useParams } from 'react-router-dom';
+import { FaEdit } from 'react-icons/fa';
+import { isEmpty } from "lodash";
 import { deleteMapData, getInterfacesData } from '../../../store/PacketProker/action';
 import DynamicFilterModal from './PacketBrockerModal';
-import { toast, ToastContainer } from "react-toastify";
-import { getUserData } from "../../../store/user/action";
-import { isEmpty } from "lodash";
 
 const PocketBrockerMaplist = () => {
     const dispatch = useDispatch();
     const deviceIpAddress = useParams().id;
     const [showModal, setShowModal] = useState(false);
     const [editMap, setEditMap] = useState(null);
+    const [deleteMapId, setDeleteMapId] = useState(null);
     const [showFilterCriteria, setShowFilterCriteria] = useState(false);
     const CreateMapMessage = useSelector((state) => state?.PacketProker_reducer?.mapCreationResponse);
-    const [userId, setUserId] = useState("");
-    const [userName, setUserName] = useState("");
-    const [role, setRole] = useState("");
+    const showDeleteConfirmationModal = (mapId) => {
+        setDeleteMapId(mapId);
+    };
+
+    // Function to hide the delete confirmation modal
+    const hideDeleteConfirmationModal = () => {
+        setDeleteMapId(null);
+    };
+
     const openModal = () => {
         setShowModal(true);
     };
@@ -44,20 +51,19 @@ const PocketBrockerMaplist = () => {
         openModal();
     };
 
+    const handleDeleteMap = async (mapId) => {
 
-    const handleDeleteMap = (mapId) => {
-        dispatch(deleteMapData({ mapId: mapId, deviceId: deviceIpAddress }));
+        await dispatch(deleteMapData({ mapId: mapId, deviceId: deviceIpAddress }));
         let timerId;
         if (!timerId) {
-            timerId = setTimeout(() => {
-                dispatch(getInterfacesData(deviceIpAddress));
+            timerId = setTimeout(async () => {
+                await dispatch(getInterfacesData(deviceIpAddress));
                 timerId = null;
             }, 2000);
         }
     };
 
-
-    const { user, success, error } = useSelector(state => ({
+    const { user } = useSelector(state => ({
         user: state.Profile.user,
         success: state.Profile.success,
         error: state.Profile.error
@@ -72,93 +78,157 @@ const PocketBrockerMaplist = () => {
                 sessionStorage.removeItem("authUser");
                 sessionStorage.setItem("authUser", JSON.stringify(obj));
             }
-            setUserId(obj.id);
-            setUserName(obj.username);
-            setRole(obj.roles);
         }
     }, [user]);
 
     const { usersDataList } = useSelector((state) => ({
         usersDataList: state.Users.usersDataList,
     }));
+
+
     const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
-    const sessionUserId = sessionstoragedata.id
     const sessionUsername = sessionstoragedata.username
-
     const currentUser = usersDataList.find((user) => user.username === sessionUsername);
-
-    console.log(currentUser, sessionUsername);
     const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
 
 
     return (
         <><ToastContainer autoClose={false} />
-            <div className="">
+            <div className="row">
+
                 <div className='row flex justify-content-end'>
                     {isAdmin && (
-                        <button
+                        <><div
+                            style={{
+                                position: 'absolute',
+                                top: 0,
+                                left: "2%",
+                                padding: '5px',
+                                textAlign: 'center',
+                                width: '8%',
+                                fontSize: '20px',
+                                borderColor: "#405189"
+                            }}
+                            className='card'
+
+                        >
+                            <span class=" text-dark"><AccountTreeIcon /> Map {PacketProkerMapList?.length}</span>
+                        </div><button
                             id='create-map'
                             onClick={handleCreateMap}
                             className='btn btn-success create-map-btn '
-                            style={{ width: "8%", right: "4%" }}
+                            style={{ width: "8%" }}
                         >
-                            <i class="ri-pin-distance-fill" style={{ marginRight: '7px' }}></i>Create Map
-                        </button>
+                                <i class="ri-pin-distance-fill" style={{ marginRight: '7px' }}></i>Create Map
+                            </button></>
                     )}
                 </div>
                 <div className="card-containers">
-                    {PacketProkerMapList?.map((cardData, index) => (
-                        <div key={index} className='row card card-margin mt-5'>
+                    <div className='row'>
 
-                            <div className="card-header no-border d-flex justify-content-between">
-                                <p className="card-text">Map ID: {cardData.mapId}</p>
-                                {isAdmin && (
-                                    <div className='d-flex justify-content-end gap-2'>
-                                        <button
+                        {PacketProkerMapList?.map((cardData, index) => (
+                            <div key={index} className='col-4'>
+                                <div className='row card card-margin mt-5'>
 
-                                            className="btn btn-primary btn-sm rounded-circle"
-                                            onClick={() => handleEditMap(cardData)}
-                                        >
-                                            <FaEdit />
-                                        </button>
+                                    <div className="card-header no-border d-flex justify-content-between">
+                                        <p className="card-text">Map ID:<b>{cardData.mapId}</b> </p>
+                                        {isAdmin && (
+                                            <div className='d-flex justify-content-end gap-2'>
+                                                <button
 
-                                        <button onClick={(event) => handleDeleteMap(cardData.mapId, event)} className='btn btn-danger btn-sm rounded-circle '>
-                                            <i class="ri-delete-bin-3-fill" style={{ marginRight: '1px', }}></i>
-                                        </button>
+                                                    className="btn btn-primary btn-sm rounded-circle"
+                                                    onClick={() => handleEditMap(cardData)}
+                                                >
+                                                    <FaEdit />
+                                                </button>
+
+                                                <button
+                                                    onClick={() => showDeleteConfirmationModal(cardData.mapId)}
+                                                    className="btn btn-danger btn-sm rounded-circle "
+                                                >
+                                                    <i className="ri-delete-bin-3-fill" style={{ marginRight: '1px' }}></i>
+                                                </button>
+                                            </div>
+                                        )}
                                     </div>
-                                )}
+                                    <div className="card-body">
+
+                                        <p className="card-text">
+                                            Network Ports
+                                            {cardData.from.split(',').map((item, index) => (
+                                                <span key={index} className="from-item">
+                                                    {index > 0 && ','} {item.trim()} {/* Use .trim() to remove any leading/trailing whitespaces */}
+                                                </span>
+                                            ))}
+                                        </p>
+
+
+                                        <p className="card-text">
+                                            Tool Ports:
+
+                                            {cardData.to.split(',').map((item, index) => (
+                                                <span key={index} className="to-item">
+                                                    {index > 0 && ','} {item.trim()} {/* Use .trim() to remove any leading/trailing whitespaces */}
+                                                </span>
+                                            ))}
+
+                                        </p>
+
+
+                                        <p className="card-text">Push VLAN: {cardData.pushVlan}</p>
+                                        <p className="card-text">
+                                            Description :{cardData.description}
+
+                                        </p>
+                                    </div>
+                                </div>
                             </div>
-                            <div className="card-body">
+                        ))}
 
-                                <p className="card-text">
-                                    Network Ports
-                                    {cardData.from.split(',').map((item, index) => (
-                                        <span key={index} className="from-item">
-                                            {index > 0 && ','} {item.trim()} {/* Use .trim() to remove any leading/trailing whitespaces */}
-                                        </span>
-                                    ))}
-                                </p>
-
-                                <p className="card-text">
-                                    Tool Ports:
-                                    {cardData.to.split(',').map((item, index) => (
-                                        <span key={index} className="to-item">
-                                            {index > 0 && ','} {item.trim()} {/* Use .trim() to remove any leading/trailing whitespaces */}
-                                        </span>
-                                    ))}
-                                </p>
-
-                                <p className="card-text">Push VLAN: {cardData.pushVlan}</p>
-                                <p className="card-text">
-                                    Description :{cardData.description}
-
-                                </p>
-                            </div>
-                        </div>
-                    ))}
+                    </div>
                 </div>
                 {showModal && <DynamicFilterModal showModal={showModal} closeModal={closeModal} buttonId="create-map" MapData={editMap} showFilterCriteria={showFilterCriteria} />}
-            </div></>
+
+            </div>
+            {/* Delete Confirmation Modal */}
+            <div
+                className={`modal ${deleteMapId ? 'show' : ''}`}
+                tabIndex="-1"
+                role="dialog"
+                style={{
+                    display: deleteMapId ? 'block' : 'none',
+                    position: 'fixed',
+                    top: 0,
+                    left: 0,
+                    width: '100%',
+                    height: '100%',
+                    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+                    zIndex: 9999,
+                }}
+            >
+                <div className="modal-dialog" role="document" style={{ margin: '10% auto', maxWidth: '500px' }}>
+                    <div className="modal-content" style={{ borderRadius: '10px', boxShadow: '0 4px 8px rgba(0, 0, 0, 0.2)' }}>
+                        <div className="modal-header" style={{ backgroundColor: '#f8f9fa', borderRadius: '10px 10px 0 0' }}>
+                            <h5 className="modal-title h4" style={{ color: '#343a40' }}>Confirm Delete</h5>
+                            <button type="button" className="btn-close" data-dismiss="modal" onClick={hideDeleteConfirmationModal} style={{ color: '#343a40', opacity: '0.7' }}>
+                                <span aria-hidden="true">&times;</span>
+                            </button>
+                        </div>
+                        <div className="modal-body h5" style={{ padding: '20px', color: '#343a40' }}>
+                            <p>Are you sure you want to delete this map?</p>
+                        </div>
+                        <div className="modal-footer" style={{ backgroundColor: '#f8f9fa', borderRadius: '0 0 10px 10px', padding: '10px' }}>
+                            <button type="button" className="btn btn-light btn-sm" onClick={hideDeleteConfirmationModal} style={{ marginRight: '10px', backgroundColor: '#6c757d', border: 'none' }}>Cancel</button>
+                            <button type="button" className="btn btn-danger btn-sm" onClick={() => {
+                                handleDeleteMap(deleteMapId);
+                                hideDeleteConfirmationModal();
+                            }} style={{ color: '#fff', backgroundColor: '#dc3545', border: 'none' }}>Delete</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </>
     );
 };
 export default PocketBrockerMaplist;
