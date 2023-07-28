@@ -90,10 +90,7 @@ const GeneralTab = (props) => {
     const isMapIdValid = mapIdValidationData.includes(InputMapId);
 
     const handleCreateMap = (event) => {
-        if (isMapIdValid) {
-            // Show alert message that mapID already exists
-            alert('Map ID already exists. Please use a different ID.');
-        } else {
+       
             dispatch(setMapData(createMapformData));
             setCreateMapFormData({
                 mapId: '',
@@ -103,7 +100,7 @@ const GeneralTab = (props) => {
                 isUpdate: false
             });
             props.onCloseModal();
-        }
+        
     };
     const validationSchema = Yup.object().shape({
         mapId: Yup.string().nullable().required('Map ID is required'),
