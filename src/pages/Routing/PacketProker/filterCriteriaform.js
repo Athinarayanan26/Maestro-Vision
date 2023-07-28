@@ -25,6 +25,8 @@ function FilterCriteriaForm(props) {
         stats: "",
     });
 
+
+
     useEffect(() => {
         dispatch(
             getRuleData({
@@ -62,13 +64,9 @@ function FilterCriteriaForm(props) {
     const getRule_red = useSelector((state) => state?.PacketProker_reducer?.getRule_red.map((Rule) => (Rule.ruleId)));
     const RuleIdValidation = brokerRequestBody?.ruleId;
     const isMapIdValid = getRule_red.includes(RuleIdValidation);
-    console.log("isValidateRuleId", isMapIdValid)
 
     const handleSubmit = async (event) => {
-        if (isMapIdValid || !brokerRequestBody.ruleId || !brokerRequestBody.action || !brokerRequestBody.stats) {
-            alert('Map ID already exists. Please use a different ID.');
-            return;
-        }
+
         const cleanedRequestBody = removeEmptyFields(brokerRequestBody);
 
         await dispatch(setRuleData(cleanedRequestBody));

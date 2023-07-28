@@ -173,8 +173,6 @@ const PocketBrockerMaplist = () => {
                                             ))}
 
                                         </p>
-
-
                                         <p className="card-text">Push VLAN: {cardData.pushVlan}</p>
                                         <p className="card-text">
                                             Description :{cardData.description}
@@ -217,7 +215,7 @@ const PocketBrockerMaplist = () => {
                         <div className="modal-body h5" style={{ padding: '20px', color: '#343a40' }}>
                             <p>Are you sure you want to delete this map?</p>
                         </div>
-                        <div className="modal-footer" style={{  borderRadius: '0 0 10px 10px', padding: '10px' }}>
+                        <div className="modal-footer" style={{ borderRadius: '0 0 10px 10px', padding: '10px' }}>
                             <button type="button" className="btn btn-light btn-sm" onClick={hideDeleteConfirmationModal} style={{ marginRight: '10px', border: 'none' }}>Cancel</button>
                             <button type="button" className="btn btn-danger btn-sm" onClick={() => {
                                 handleDeleteMap(deleteMapId);

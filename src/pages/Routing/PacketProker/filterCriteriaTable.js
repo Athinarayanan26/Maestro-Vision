@@ -113,20 +113,7 @@ const FilterCriteriaTable = (props) => {
             deviceId: deviceIpAddress,
         };
 
-        console.log("deleting rule it ");
         dispatch(deleteRuleData(ruleDataForDelete));
-        let timerId;
-        if (!timerId) {
-            timerId = setTimeout(() => {
-                dispatch(
-                    getRuleData({
-                        mapId: props?.mapId,
-                        deviceId: deviceIpAddress,
-                    })
-                )
-                timerId = null;
-            }, 2000);
-        }
     };
 
     return (
