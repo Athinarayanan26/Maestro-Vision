@@ -40,7 +40,6 @@ import {
 //toast.configure()
 function* AddUser({ payload: user }) {
   try {
-    console.log("** Flag add user");
     const response = yield call(adduserData, user);
     yield put(addUserSuccessful(response));
     toast("Added Successfully", { autoClose: 3000 });
@@ -51,7 +50,6 @@ function* AddUser({ payload: user }) {
 }
 function* onGetUser() {
   try {
-    console.log("saga add user");
     const response = yield call(getUserData);
     yield put(getUserSuccess(response));
   } catch (error) {
@@ -61,7 +59,6 @@ function* onGetUser() {
 
 function* onGetUserById({ payload: userId }) {
   try {
-    console.log("saga get user by id", userId);
     const response = yield call(getUserDataById, userId);
     yield put(getUserDataByIdSuccess(response));
   } catch (error) {
@@ -73,11 +70,21 @@ function* deleteUsersDataById({ payload: userId }) {
   try {
     const response = yield call(deleteUserById, userId);
     yield put(deleteUserSuccess(response));
-    toast.success("Deleted Successfully", {
-      autoClose: 3000,
-      position: toast.POSITION.TOP_RIGHT,
-      //hideProgressBar: true,
-    });
+    console.log(response);
+    if (response.message === "Cannot be Deleted") {
+      toast.error(response.message, {
+        autoClose: 3000,
+        position: toast.POSITION.TOP_RIGHT,
+        //hideProgressBar: true,
+      });
+    } else {
+      toast.success(response.message, {
+        autoClose: 3000,
+        position: toast.POSITION.TOP_RIGHT,
+        //hideProgressBar: true,
+      });
+
+    }
   } catch (error) {
     yield put(deleteUserFail(error));
     toast.error("Deletion Failed", {
@@ -90,7 +97,6 @@ function* deleteUsersDataById({ payload: userId }) {
 
 function* onUpdateUser({ payload: userdata }) {
   try {
-    console.log("saga file on update user func", userdata);
     const response = yield call(putUserData, userdata);
     yield put(updateUserSuccess(response));
   } catch (error) {
@@ -99,9 +105,7 @@ function* onUpdateUser({ payload: userdata }) {
 }
 
 function* onChangePassword({ payload: userdata }) {
-  console.log(userdata);
   try {
-    console.log("saga file on change password", userdata);
     const response = yield call(changePassword, userdata);
     yield put(changePasswordSuccess(response));
   } catch (error) {

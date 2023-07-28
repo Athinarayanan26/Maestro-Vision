@@ -63,7 +63,7 @@ const NotificationDropdown = () => {
           type="button"
           tag="button"
           className="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle"
-          id="listofevents43"
+          id="listofalarms43"
         >
           <i className="bx bx-bell fs-22"></i>
           <span className="position-absolute cartitem-badge topbar-badge fs-10 translate-middle badge rounded-pill bg-info">
@@ -71,7 +71,7 @@ const NotificationDropdown = () => {
             <span className="visually-hidden">unread Alarms</span>
           </span>
         </DropdownToggle>
-        <UncontrolledTooltip placement="bottom" target="listofevents43">
+        <UncontrolledTooltip placement="bottom" target="listofalarms43">
           Alarms
         </UncontrolledTooltip>
         <DropdownMenu
