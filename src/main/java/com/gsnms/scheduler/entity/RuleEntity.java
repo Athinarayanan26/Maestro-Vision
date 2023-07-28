@@ -59,4 +59,8 @@ public class RuleEntity {
 
     private String dst_l4port;
 
+    private String innervlan;
+
+    private String outervlan;
+
 }
