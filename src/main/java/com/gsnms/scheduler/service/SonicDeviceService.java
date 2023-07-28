@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.scheduler.dto.*;
 import com.gsnms.scheduler.entity.*;
 import com.gsnms.scheduler.repository.*;
+import com.gsnms.scheduler.service.alaram.AlaramService;
 import com.gsnms.scheduler.utils.Constants;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -53,6 +54,9 @@ public class SonicDeviceService {
     @Autowired
     private PacketBrokerRepository packetBrokerRepository;
 
+    @Autowired
+    private AlaramService alaramService;
+
     private static final Logger LOGGER = LoggerFactory.getLogger(SonicDeviceService.class);
 
     @Async
@@ -88,6 +92,15 @@ public class SonicDeviceService {
             if (platformStr != null && !platformStr.isBlank()) {
                 JSONObject platformObj = new JSONObject(platformStr);
                 platformDTO = new PlatformDTO(platformObj);
+            }
+
+            if(platformDTO.getThermalInfo()!= null){
+                DevicesEntity finalDevice = device;
+                platformDTO.getThermalInfo().forEach(sonicThermalDTO -> {
+                    if(Integer.valueOf(sonicThermalDTO.getWarningStatus()) > 45000){
+                        alaramService.captureAlaram(finalDevice.getDeviceId(),sonicThermalDTO,"ThermalInfo");
+                    }
+                });
             }
 
             if (versionStr != null && !versionStr.isBlank()) {
