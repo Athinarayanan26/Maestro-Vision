@@ -9,6 +9,9 @@ import { Form, Row, Col, FloatingLabel, Table, Button } from "react-bootstrap";
 import { Formik, Field } from "formik";
 import { getRuleData, setRuleData } from "../../../store/PacketProker/action";
 import { useParams } from "react-router-dom";
+import { toast } from "react-toastify";
+import * as Yup from 'yup'; // Import Yup for validation
+
 
 
 function FilterCriteriaForm(props) {
@@ -21,11 +24,10 @@ function FilterCriteriaForm(props) {
         mapId: props?.mapId,
         ruleId: props?.getOneRule?.ruleId,
         isUpdate: false,
-        action: "",
-        stats: "",
+        action: "permit",
+        stats: "disabled",
     });
-
-
+    console.log("brokerRequestBody", brokerRequestBody)
 
     useEffect(() => {
         dispatch(
@@ -55,25 +57,152 @@ function FilterCriteriaForm(props) {
                 dst_l4port: props?.getOneRule?.src_l4port,
                 dst_l4port: props?.getOneRule?.src_l4port,
                 protocol: props?.getOneRule?.protocol,
+                innervaln: props?.getOneRule?.innervaln,
+                outervaln: props?.getOneRule?.outervaln,
                 isUpdate: props?.getOneRule?.ruleId ? true : false
             }));
         }
         setIsRuleUpdated(Boolean(props.getOneRule?.ruleId));
     }, [props?.getOneRule]);
 
+    const validationSchema = Yup.object().shape({
+        ruleId: Yup
+            .string()
+            .required('Rule ID is required.'),
+        action: Yup
+            .string()
+            .required('Action is required.'),
+        stats: Yup
+            .string()
+            .required('Stats is required.'),
+        srcmac: Yup
+            .string()
+            .matches(/^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/, 'Please enter a valid Src MAC address in the format "AA:BB:CC:DD:EE:FF".'),
+        destmac: Yup
+            .string()
+            .matches(/^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/, 'Please enter a valid dest MAC address in the format "AA:BB:CC:DD:EE:FF".'),
+        ethertype: Yup
+            .string()
+            .matches(/^0x[0-9a-fA-F]+$/, 'Please enter a valid Ethertype in the format "0x0A00".'),
+        innervaln: Yup
+            .number()
+            .min(0, 'Inner VLAN number must be greater than or equal to 0.')
+            .max(4096, 'Inner VLAN number must be less than or equal to 4096.'),
+        outervaln: Yup
+            .number()
+            .min(0, 'Outer VLAN number must be greater than or equal to 0.')
+            .max(4096, 'Outer VLAN number must be less than or equal to 4096.'),
+        srcipv6: Yup
+            .string()
+            .matches(/:/, 'Please enter a valid src IPv6 address in the correct format.'),
+        smask: Yup
+            .string()
+            .matches(/:/, 'Please enter a valid smask value.'),
+        dstipv6: Yup
+            .string()
+            .matches(/:/, 'Please enter a valid IPv6 address in the incorrect format.'),
+        dmask: Yup
+            .string()
+            .matches(/:/, 'Please enter a valid dmask value.'),
+    });
+
+    // Function to check if Rule ID exists in getRule_red array
+    function isRuleIdAlreadyExists(ruleId, getRuleRedArray) {
+        return getRuleRedArray.includes(ruleId);
+    }
+
     const getRule_red = useSelector((state) => state?.PacketProker_reducer?.getRule_red.map((Rule) => (Rule.ruleId)));
     const RuleIdValidation = brokerRequestBody?.ruleId;
-    const isMapIdValid = getRule_red.includes(RuleIdValidation);
+    const isRuleIdValid = getRule_red.includes(RuleIdValidation);
+
 
     const handleSubmit = async (event) => {
+        
+        const mandatoryFields = ["ruleId", "action", "stats"];
+        const missingFields = mandatoryFields.filter((field) => !brokerRequestBody[field]);
+
+        if (missingFields.length > 0) {
+            const missingFieldsString = missingFields.join(", ");
+            toast.error(`Mandatory fields ${missingFieldsString} are missing or have invalid values.`);
+            return;
+        }
+
+        if (isRuleIdValid) {
+            toast.error("Given Rule ID Already Exits.");
+            return;
+        }
+
+        const srcmacRegex = /^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/;
+        if (brokerRequestBody.srcmac && !srcmacRegex.test(brokerRequestBody.srcmac)) {
+            toast.error("Please enter a valid Src MAC address in the format 'AA:BB:CC:DD:EE:FF'.");
+            return;
+        }
+
+        const destmacRegex = /^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/;
+        if (brokerRequestBody.destmac && !destmacRegex.test(brokerRequestBody.destmac)) {
+            toast.error("Please enter a valid dest MAC address in the format 'AA:BB:CC:DD:EE:FF'.");
+            return;
+        }
+        // Validate ethertype field
+        const ethertypeRegex = /^0x[0-9a-fA-F]+$/;
+        if (brokerRequestBody.ethertype && !ethertypeRegex.test(brokerRequestBody.ethertype)) {
+            toast.error("Please enter a valid Ethertype in the format '0x0A00'.");
+            return;
+        }
+
+        // Validate innervaln field
+        const innervaln = brokerRequestBody.innervaln;
+        if (innervaln && (!/^\d+$/.test(innervaln) || +innervaln < 0 || +innervaln > 4096)) {
+            toast.error("Please enter a valid Inner VLAN number between 0 and 4096.");
+            return;
+        }
+
+        const outervaln = brokerRequestBody.outervaln;
+        if (outervaln && (!/^\d+$/.test(outervaln) || +outervaln < 0 || +outervaln > 4096)) {
+            toast.error("Please enter a valid Outer VLAN number between 0 and 4096.");
+            return;
+        }
+
+        // Validate srcipv6 field
+        const srcipv6 = brokerRequestBody.srcipv6;
+        const srcipv6Regex = /:/;
+        if (srcipv6 && !srcipv6Regex.test(srcipv6)) {
+            toast.error("Please enter a valid src IPv6 address in the correct format.");
+            return;
+        }
+
+
+        // Validate smask field
+        const smask = brokerRequestBody.smask;
+        const smaskRegex = /:/;
+        if (smask && !smaskRegex.test(smask)) {
+            toast.error("Please enter a valid smask value.");
+            return;
+        }
+
+        // Validate dstipv6 field
+        const dstipv6 = brokerRequestBody.dstipv6;
+        const dstipv6Regex = /:/;
+
+        if (dstipv6 && !dstipv6Regex.test(dstipv6)) {
+            toast.error("Please enter a valid IPv6 address in the incorrect  format");
+            return;
+        }
+        // Validate dmask field
+        const dmask = brokerRequestBody.dmask;
+        const dmaskRegex = /:/;
+        if (dmask && !dmaskRegex.test(smask)) {
+            toast.error("Please enter a valid dmask value.");
+            return;
+        }
 
         const cleanedRequestBody = removeEmptyFields(brokerRequestBody);
 
         await dispatch(setRuleData(cleanedRequestBody));
 
         setBrokerRequestBody({
-            action: "",
-            stats: "",
+            action: "permit",
+            stats: "disabled",
             srcmac: "",
             destmac: "",
             ethertype: "",
@@ -90,6 +219,8 @@ function FilterCriteriaForm(props) {
             deviceId: deviceIpAddress,
             mapId: props?.mapId,
             ruleId: "",
+            innervaln: "",
+            outervaln: "",
             isUpdate: false
         });
 
@@ -98,6 +229,7 @@ function FilterCriteriaForm(props) {
         setIsRuleUpdated(false);
 
     };
+
 
     // Utility function to remove empty or falsy fields from an object
     const removeEmptyFields = (obj) => {
@@ -110,8 +242,6 @@ function FilterCriteriaForm(props) {
         return cleanedObj;
     };
 
-
-
     const handleInputChange = (fieldName, value) => {
         setBrokerRequestBody({
             ...brokerRequestBody,
@@ -122,7 +252,7 @@ function FilterCriteriaForm(props) {
     const handleReset = () => {
         // Reset the value to an initial state (e.g., empty string)
         setBrokerRequestBody({
-            action: "deny",
+            action: "permit",
             stats: "disabled",
             srcmac: "",
             destmac: "",
@@ -138,14 +268,14 @@ function FilterCriteriaForm(props) {
             dst_l4port: "",
             dst_l4port: "",
             protocol: "",
+            innervaln: "",
+            outervaln: "",
             ruleId: "",
             deviceId: deviceIpAddress,
             mapId: props?.mapId,
             isUpdate: props.getOneRule ? false : true
         })
     };
-
-
 
     return (
         <>
@@ -164,12 +294,13 @@ function FilterCriteriaForm(props) {
                                     onChange={(e) => handleInputChange("mapId", e.target.value)}
                                     readOnly
                                 />
+                                 {/* {validationErrors.ruleId && <div className="error">{validationErrors.ruleId}</div>} */}
                             </FloatingLabel>
                         </Col>
                         <Col>
-                            <FloatingLabel controlId="floatingInput" label="Rule ID" className="mb-3">
+                            <FloatingLabel controlId="floatingInput" label="Rule ID*" className="mb-3">
                                 <Field
-                                    type="text"
+                                    type="number"
                                     name="ruleId"
                                     placeholder="name"
                                     size="sm"
@@ -191,7 +322,7 @@ function FilterCriteriaForm(props) {
                                         htmlFor="matchall"
                                         className="form-label fw-bold"
                                     >
-                                        Action :
+                                        Action* :
                                     </label>
                                 </div>
                                 <div className="col-8">
@@ -240,7 +371,7 @@ function FilterCriteriaForm(props) {
                                         htmlFor="stats"
                                         className="form-label fw-bold"
                                     >
-                                        Stats :
+                                        Stats*  :
                                     </label>
                                 </div>
                                 <div className="col-8">
@@ -289,66 +420,125 @@ function FilterCriteriaForm(props) {
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr>
+                                <tr rowSpan={3}>
                                     <td>L2</td>
-                                    <td>
-                                        <FloatingLabel controlId="floatingInput" label="SMAC" className="mb-3">
-                                            <Field
-                                                type="text"
-                                                name="srcmac"
-                                                id="srcmac"
-                                                size="sm"
-                                                className="form-control"
-                                                style={{ height: '50px' }}
-                                                value={brokerRequestBody?.srcmac}
-                                                onChange={(e) => {
-                                                    setBrokerRequestBody({
-                                                        ...brokerRequestBody,
-                                                        srcmac: e.target.value,
-                                                    });
-                                                }}
-                                            />
-                                        </FloatingLabel>
+                                    <td colSpan={3}>
+                                        <tr>
+                                            <td >
+                                                <FloatingLabel controlId="floatingInput" label="SMAC" className="mb-3">
+                                                    <Field
+                                                        type="text"
+                                                        name="srcmac"
+                                                        id="srcmac"
+                                                        size="sm"
+                                                        className="form-control"
+                                                        style={{ height: '50px' }}
+                                                        value={brokerRequestBody?.srcmac}
+                                                        onChange={(e) => {
+                                                            setBrokerRequestBody({
+                                                                ...brokerRequestBody,
+                                                                srcmac: e.target.value,
+                                                            });
+                                                        }}
+                                                    />
+                                                </FloatingLabel>
+                                            </td>
+                                            <td>
+                                                <FloatingLabel controlId="floatingInput" label="DMAC" className="mb-3">
+                                                    <Field
+                                                        type="text"
+                                                        name="destmac"
+                                                        id="destmac"
+                                                        size="sm"
+                                                        className="form-control"
+                                                        style={{ height: '50px' }}
+                                                        value={brokerRequestBody?.destmac}
+                                                        onChange={(e) => {
+                                                            setBrokerRequestBody({
+                                                                ...brokerRequestBody,
+                                                                destmac: e.target.value,
+                                                            });
+                                                        }}
+                                                    />
+                                                </FloatingLabel>
+                                            </td>
+                                            <td>
+                                                <FloatingLabel controlId="floatingInput" label="Ether Type" className="mb-3">
+                                                    <Field
+                                                        type="text"
+                                                        name="ethertype"
+                                                        id="ethertype"
+                                                        size="sm"
+                                                        className="form-control"
+                                                        style={{ height: '50px' }}
+                                                        value={brokerRequestBody?.ethertype}
+                                                        onChange={(e) => {
+                                                            setBrokerRequestBody({
+                                                                ...brokerRequestBody,
+                                                                ethertype: e.target.value,
+                                                            });
+                                                        }}
+                                                    />
+                                                </FloatingLabel>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <FloatingLabel controlId="floatingInput" label="Inner Valn" className="mb-3">
+                                                    <Field
+                                                        type="number"
+                                                        name="innervaln"
+                                                        id="innervaln"
+                                                        size="sm"
+                                                        className="form-control"
+                                                        style={{ height: '50px' }}
+                                                        value={brokerRequestBody?.innervaln}
+                                                        onChange={(e) => {
+                                                            const newValue = e.target.value;
+                                                            if (newValue === "" || (parseInt(newValue, 10) >= 0 && parseInt(newValue, 10) <= 4096)) {
+                                                                setBrokerRequestBody({
+                                                                    ...brokerRequestBody,
+                                                                    innervaln: newValue,
+                                                                });
+                                                            }
+                                                        }}
+
+                                                    />
+                                                    <p className="text-info">
+                                                        value between 0- 4096.
+                                                    </p>
+                                                </FloatingLabel>
+                                            </td>
+                                            <td>
+                                                <FloatingLabel controlId="floatingInput" label="Outer Valn" className="mb-3">
+                                                    <Field
+                                                        type="number"
+                                                        name="outervaln"
+                                                        id="outervaln"
+                                                        size="sm"
+                                                        className="form-control"
+                                                        style={{ height: '50px' }}
+                                                        value={brokerRequestBody?.outervaln}
+                                                        onChange={(e) => {
+                                                            const newValue = e.target.value;
+                                                            if (newValue === "" || (parseInt(newValue, 10) >= 0 && parseInt(newValue, 10) <= 4096)) {
+                                                                setBrokerRequestBody({
+                                                                    ...brokerRequestBody,
+                                                                    outervaln: newValue,
+                                                                });
+                                                            }
+                                                        }}
+                                                    />
+                                                    <p className="text-info">
+                                                        value between 0- 4096.
+                                                    </p>
+                                                </FloatingLabel>
+                                            </td>
+                                        </tr>
                                     </td>
-                                    <td>
-                                        <FloatingLabel controlId="floatingInput" label="DMAC" className="mb-3">
-                                            <Field
-                                                type="text"
-                                                name="destmac"
-                                                id="destmac"
-                                                size="sm"
-                                                className="form-control"
-                                                style={{ height: '50px' }}
-                                                value={brokerRequestBody?.destmac}
-                                                onChange={(e) => {
-                                                    setBrokerRequestBody({
-                                                        ...brokerRequestBody,
-                                                        destmac: e.target.value,
-                                                    });
-                                                }}
-                                            />
-                                        </FloatingLabel>
-                                    </td>
-                                    <td>
-                                        <FloatingLabel controlId="floatingInput" label="Ether Type" className="mb-3">
-                                            <Field
-                                                type="text"
-                                                name="ethertype"
-                                                id="ethertype"
-                                                size="sm"
-                                                className="form-control"
-                                                style={{ height: '50px' }}
-                                                value={brokerRequestBody?.ethertype}
-                                                onChange={(e) => {
-                                                    setBrokerRequestBody({
-                                                        ...brokerRequestBody,
-                                                        ethertype: e.target.value,
-                                                    });
-                                                }}
-                                            />
-                                        </FloatingLabel>
-                                    </td>
+
                                 </tr>
+
                                 <tr rowSpan={4}>
                                     <td>L3</td>
                                     <td colSpan={3}>
@@ -473,7 +663,7 @@ function FilterCriteriaForm(props) {
                                             <td>
                                                 <FloatingLabel controlId="floatingInput" label="TTL" className="mb-3">
                                                     <Field
-                                                        type="text"
+                                                        type="number"
                                                         name="ttl"
                                                         id="ttl"
                                                         size="sm"
@@ -481,13 +671,21 @@ function FilterCriteriaForm(props) {
                                                         style={{ height: '50px' }}
                                                         value={brokerRequestBody?.ttl}
                                                         onChange={(e) => {
-                                                            setBrokerRequestBody({
-                                                                ...brokerRequestBody,
-                                                                ttl: e.target.value,
-                                                            });
+                                                            const inputValue = e.target.value;
+                                                            if (!isNaN(inputValue) && inputValue >= 0 && inputValue <= 255) {
+                                                                setBrokerRequestBody({
+                                                                    ...brokerRequestBody,
+                                                                    ttl: inputValue,
+                                                                });
+                                                            }
+                                                            // Optionally, you can add an else condition to display an error message if the input is invalid.
                                                         }}
                                                     />
+                                                    <p className="text-muted">
+                                                        TTL value between 1-255.
+                                                    </p>
                                                 </FloatingLabel>
+
                                             </td>
                                         </tr>
                                     </td>
@@ -497,7 +695,7 @@ function FilterCriteriaForm(props) {
                                     <td>
                                         <FloatingLabel controlId="floatingInput" label="S Port" className="mb-3">
                                             <Field
-                                                type="text"
+                                                type="number"
                                                 name="src_l4port"
                                                 id="src_l4port"
                                                 size="sm"
@@ -516,7 +714,7 @@ function FilterCriteriaForm(props) {
                                     <td>
                                         <FloatingLabel controlId="floatingInput" label="D Port" className="mb-3">
                                             <Field
-                                                type="text"
+                                                type="number"
                                                 name="dst_l4port"
                                                 id="dst_l4port"
                                                 size="sm"
@@ -535,7 +733,7 @@ function FilterCriteriaForm(props) {
                                     <td>
                                         <FloatingLabel controlId="floatingInput" label="Protocol" className="mb-3">
                                             <Field
-                                                type="text"
+                                                type="number"
                                                 name="protocol"
                                                 id="protocol"
                                                 size="sm"

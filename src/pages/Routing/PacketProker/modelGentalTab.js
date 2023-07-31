@@ -90,17 +90,17 @@ const GeneralTab = (props) => {
     const isMapIdValid = mapIdValidationData.includes(InputMapId);
 
     const handleCreateMap = (event) => {
-       
-            dispatch(setMapData(createMapformData));
-            setCreateMapFormData({
-                mapId: '',
-                from: '',
-                to: '',
-                description: '',
-                isUpdate: false
-            });
-            props.onCloseModal();
-        
+
+        dispatch(setMapData(createMapformData));
+        setCreateMapFormData({
+            mapId: '',
+            from: '',
+            to: '',
+            description: '',
+            isUpdate: false
+        });
+        props.onCloseModal();
+
     };
     const validationSchema = Yup.object().shape({
         mapId: Yup.string().nullable().required('Map ID is required'),
