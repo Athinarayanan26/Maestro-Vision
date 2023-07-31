@@ -244,11 +244,28 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
     @Override
     public ResponseEntity<Object> getRules(RulesReqDTO rulesReqDTO) {
         List<RuleResponseListDTO> ruleResponseListDTO = new ArrayList<>();
-        List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceIdAndMapId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId());
+//        List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceIdAndMapId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId());
+//        ruleEntityList.forEach(ruleEntity -> {
+//            ruleResponseListDTO.add(new RuleResponseListDTO(ruleEntity));
+//        });
+//        return ResponseEntity.ok(ruleResponseListDTO);
+//    }
+        Sort sortBy = null;
+        if (rulesReqDTO.getSortOrder().equals("ASC")) {
+            sortBy = rulesReqDTO.getSortBy().equals("ruleId") ? Sort.by("ruleId").ascending() : Sort.by("counters").ascending();
+        } else if (rulesReqDTO.getSortOrder().equals("DESC")) {
+            sortBy = rulesReqDTO.getSortBy().equals("ruleId") ? Sort.by("ruleId").descending() : Sort.by("counters").descending();
+        } else {
+            throw new IllegalArgumentException("Invalid sort value: " + rulesReqDTO.getSortBy());
+        }
+
+        Pageable paging = PageRequest.of(rulesReqDTO.getPageNo() - 1, rulesReqDTO.getPageSize(), sortBy);
+        Page<RuleEntity> ruleEntityList = ruleRepository.findByDeviceIdAndMapId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId(), paging);
+        int totalSize = Math.toIntExact(ruleEntityList.getTotalElements());
         ruleEntityList.forEach(ruleEntity -> {
             ruleResponseListDTO.add(new RuleResponseListDTO(ruleEntity));
         });
-        return ResponseEntity.ok(ruleResponseListDTO);
+        return ResponseEntity.ok(new RuleListResponseDTO(ruleResponseListDTO, totalSize));
     }
 
     public List<RuleResponseListDTO> paginateAndSortList(List<RuleResponseListDTO> originalList, int pageNumber, int pageSize, Comparator<RuleResponseListDTO> comparator, String sortBy) {
