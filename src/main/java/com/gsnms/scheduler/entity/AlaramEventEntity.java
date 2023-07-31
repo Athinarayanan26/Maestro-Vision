@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 import com.gsnms.scheduler.dto.*;
 
+import java.util.List;
 import java.util.Map;
 
 @Document(collection = "alaram-events")
@@ -24,5 +25,7 @@ public class AlaramEventEntity {
 
     private String deviceId;
 
-    private Map<String , Object> captureAlarams;
+    private String name;
+
+    private AlaramDTO captureAlarams;
 }

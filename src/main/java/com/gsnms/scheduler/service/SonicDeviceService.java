@@ -97,9 +97,7 @@ public class SonicDeviceService {
             if(platformDTO.getThermalInfo()!= null){
                 DevicesEntity finalDevice = device;
                 platformDTO.getThermalInfo().forEach(sonicThermalDTO -> {
-                    if(Integer.valueOf(sonicThermalDTO.getWarningStatus()) > 45000){
-                        alaramService.captureAlaram(finalDevice.getDeviceId(),sonicThermalDTO,"ThermalInfo");
-                    }
+                        alaramService.captureAlaram(finalDevice.getDeviceId(),sonicThermalDTO);
                 });
             }
 
