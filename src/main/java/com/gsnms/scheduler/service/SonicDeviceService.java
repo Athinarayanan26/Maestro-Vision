@@ -134,7 +134,7 @@ public class SonicDeviceService {
             }
 
 //            if (!device.getLldp().equals(sonicLLDPResponseDTOList))
-                updateInterfaces(lldpList, device);
+            updateInterfaces(lldpList, device);
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
@@ -345,7 +345,6 @@ public class SonicDeviceService {
                             mapEntity.setTo(mapResponseDTO.getTo());
                             mapEntity.setPushVlan(mapResponseDTO.getPushVlan());
                             mapEntity.setIsCLI(true);
-                            saveRules(deviceId , mapResponseDTO);
                             newMapList.add(mapEntity);
                         }
                     });
@@ -360,42 +359,31 @@ public class SonicDeviceService {
                     mapRepository.deleteAll(deletedMapList);
                 }
             }
+            updateRuleEntity(deviceId);
         } catch (Exception e) {
             e.printStackTrace();
             LOGGER.error(e.getMessage());
         }
     }
 
-    private void saveRules(String deviceId, MapResponseDTO mapResponseDTO) {
-        String ruleListStr = restTemplate.getForObject("http://" + deviceId + ":8090/maps/" + mapResponseDTO.getMapId() + "/rules", String.class);
-        JSONArray ruleArray = new JSONObject(ruleListStr).getJSONArray("rules");
-        RuleResponseDTO.getListFromJSONArray(ruleArray);
+    private void updateRuleEntity(String deviceId) {
         List<RuleEntity> ruleEntityList = new ArrayList<>();
-        for (int i = 0; i < ruleArray.length(); i++) {
-            RuleEntity ruleEntity = new RuleEntity();
-            ruleEntity.setDeviceId(deviceId);
-            ruleEntity.setMapId(mapResponseDTO.getMapId());
-            ruleEntity.setRuleId(ruleArray.getJSONObject(i).getString("rule_id"));
-            ruleEntity.setAction(ruleArray.getJSONObject(i).getString("action"));
-            ruleEntity.setIpdst(ruleArray.getJSONObject(i).has("dstipv4") ? ruleArray.getJSONObject(i).getString("dstipv4") : null);
-            ruleEntity.setTtl(ruleArray.getJSONObject(i).has("ttl") ? ruleArray.getJSONObject(i).getString("ttl") : null);
-            ruleEntity.setProtocol(ruleArray.getJSONObject(i).has("protocol") ? ruleArray.getJSONObject(i).getString("protocol") : null);
-            ruleEntity.setCounters(ruleArray.getJSONObject(i).has("counters") ? ruleArray.getJSONObject(i).get("counters").toString() : null);
-            ruleEntity.setPriority(ruleArray.getJSONObject(i).has("priority") ? ruleArray.getJSONObject(i).getString("priority") : null);
-            ruleEntity.setStats(ruleArray.getJSONObject(i).has("stats") ? ruleArray.getJSONObject(i).getString("stats") : null);
-            ruleEntity.setSrcmac(ruleArray.getJSONObject(i).has("srcmac") ? ruleArray.getJSONObject(i).getString("srcmac") : null);
-            ruleEntity.setDestmac(ruleArray.getJSONObject(i).has("destmac") ? ruleArray.getJSONObject(i).getString("destmac") : null);
-            ruleEntity.setEthertype(ruleArray.getJSONObject(i).has("ethertype") ? ruleArray.getJSONObject(i).getString("ethertype") : null);
-            ruleEntity.setIpsrc(ruleArray.getJSONObject(i).has("srcipv4") ? ruleArray.getJSONObject(i).getString("srcipv4") : null);
-            ruleEntity.setSrcipv6(ruleArray.getJSONObject(i).has("srcipv6") ? ruleArray.getJSONObject(i).getString("srcipv6") : null);
-            ruleEntity.setSmask(ruleArray.getJSONObject(i).has("smask") ? ruleArray.getJSONObject(i).getString("smask") : null);
-            ruleEntity.setDstipv6(ruleArray.getJSONObject(i).has("dstipv6") ? ruleArray.getJSONObject(i).getString("dstipv6") : null);
-            ruleEntity.setDmask(ruleArray.getJSONObject(i).has("dmask") ? ruleArray.getJSONObject(i).getString("dmask") : null);
-            ruleEntity.setSrc_l4port(ruleArray.getJSONObject(i).has("src_l4port") ? ruleArray.getJSONObject(i).getString("src_l4port") : null);
-            ruleEntity.setDst_l4port(ruleArray.getJSONObject(i).has("dst_l4port") ? ruleArray.getJSONObject(i).getString("dst_l4port") : null);
-            ruleEntity.setInnervlan(ruleArray.getJSONObject(i).has("innervlan") ? ruleArray.getJSONObject(i).getString("innervlan") : null);
-            ruleEntity.setOutervlan(ruleArray.getJSONObject(i).has("outervlan") ? ruleArray.getJSONObject(i).getString("outervlan") : null);
-            ruleEntityList.add(ruleEntity);
+        List<MapEntity> existingMapList = mapRepository.findByDeviceId(deviceId);
+        List<String> existingMapIdList = existingMapList.stream().map(MapEntity::getMapId).collect(Collectors.toList());
+        List<RuleEntity> existingRuleList = ruleRepository.findByDeviceId(deviceId);
+        List<String> existingRuleIdList = existingRuleList.stream().map(RuleEntity::getRuleId).collect(Collectors.toList());
+
+        for (String mapId : existingMapIdList) {
+            String ruleListStr = restTemplate.getForObject("http://" + deviceId + ":8090/maps/" + mapId + "/rules", String.class);
+            JSONArray ruleArray = new JSONObject(ruleListStr).getJSONArray("rules");
+            RuleResponseDTO.getListFromJSONArray(ruleArray);
+            for (int i = 0; i < ruleArray.length(); i++) {
+                String ruleId = ruleArray.getJSONObject(i).getString("rule_id");
+                if (!existingRuleIdList.contains(ruleId)) {
+                    RuleEntity ruleEntity = RuleEntity.getRuleEntity(deviceId, mapId, ruleArray.getJSONObject(i), ruleId);
+                    ruleEntityList.add(ruleEntity);
+                }
+            }
         }
         ruleRepository.saveAll(ruleEntityList);
     }
