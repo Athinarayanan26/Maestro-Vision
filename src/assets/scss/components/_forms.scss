@@ -723,7 +723,6 @@ body {
   text-transform: uppercase;
 }
 
-
 body {
   background: #f4f7fd;
   margin-top: 20px;
@@ -775,7 +774,7 @@ body {
 
 .from-item {
   color: #36afff;
-  margin-right: 5px;    
+  margin-right: 5px;
 }
 
 .to-item {
@@ -811,7 +810,28 @@ body {
 
 /* Custom styles for the DropdownToggle */
 .custom-toggle {
- font-weight: 500;
- 
- 
+  font-weight: 500;
+}
+
+/* Add the following styles to your CSS file or style section */
+
+.search-box-container {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.search-box {
+  padding: 4px;
+  font-size: 13px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  width: 260px;
+  transition: all 0.3s ease;
+}
+
+.search-box:focus {
+  outline: none;
+  border-color:#405189;
+  box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
 }

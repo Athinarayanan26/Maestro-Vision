@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-
-
-import { Grid, _ } from "gridjs-react";
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import { deleteRuleData, getOneRuleData, getRuleData } from '../../../store/actions';
+import Table from 'react-bootstrap/Table';
 import axios from 'axios';
+import Pagination from 'react-bootstrap/Pagination';
+
 
 const FilterCriteriaTable = (props) => {
 
@@ -13,43 +13,52 @@ const FilterCriteriaTable = (props) => {
     const deviceIpAddress = useParams().id;
     const [getRule_red, setgetRule_red] = useState();
     const [getOneRule_red, setOnegetRule_red] = useState();
-
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalCount, setTotalCount] = useState(0);
+    const [searchQuery, setSearchQuery] = useState('');
+    const [sortDirection, setSortDirection] = useState('ASC');
     const ruleSuccess = useSelector((state) => state?.PacketProker_reducer?.setRule_red);
     const DeleteRule = useSelector((state) => state?.PacketProker_reducer?.delRule_red);
 
-
-
-    // const getRule_red = useSelector(
-    //     (state) => state?.PacketProker_reducer?.getRule_red
-    // );
-    // useEffect(() => {
-    //     dispatch(
-    //         getRuleData({
-    //             mapId: props?.mapId,
-    //             deviceId: deviceIpAddress,
-    //         })
-    //     )
-
-    // }, [ruleSuccess]);
-
-    useEffect(() => {
+    // API call function
+    const fetchRuleData = () => {
         const url = 'http://localhost:8081/packet-broker/rule/list';
         const requestBody = {
             mapId: props?.mapId,
-            deviceId: deviceIpAddress
+            deviceId: deviceIpAddress,
+            pageNo: currentPage,
+            pageSize: 10,
+            sortBy: "ruleId",
+            sortOrder: sortDirection,
+            ruleId: searchQuery,
         };
 
         axios.post(url, requestBody)
             .then((response) => {
-
-
-                setgetRule_red(response)
+                setgetRule_red(response?.ruleResponseListDTO);
+                setTotalCount(response?.totalSize);
             })
             .catch((error) => {
-                // Handle errors
                 console.error('Error fetching rules:', error);
             });
-    }, [props?.mapId,ruleSuccess,DeleteRule]);
+    };
+
+    useEffect(() => {
+        fetchRuleData(); 
+    }, [props?.mapId, currentPage, deviceIpAddress, searchQuery, sortDirection]);
+
+    // ... (rest of the component code)
+
+
+    const handlePagination = (pageNumber) => {
+        setCurrentPage(pageNumber);
+    };
+
+    const totalPages = Math.ceil(totalCount / 10);
+
+    const handleSort = () => {
+        setSortDirection(sortDirection === 'ASC' ? 'DESC' : 'ASC');
+    };
 
     var rulesList;
     if (getRule_red != []) {
@@ -69,7 +78,7 @@ const FilterCriteriaTable = (props) => {
                 if (keys == "ruleId") {
                     ruleIdArr.push(rulesList[key][keys]);
                 } else if (keys == "counters") {
-                    statsArr.push(rulesList[key][keys]=== null ? "0":rulesList[key][keys]);
+                    statsArr.push(rulesList[key][keys] === null ? "0" : rulesList[key][keys]);
                 } else if (keys != "counters") {
                     let result1 = [];
                     result1 = [rulesList[key]].map(
@@ -102,11 +111,10 @@ const FilterCriteriaTable = (props) => {
         setOnegetRule_red(getOneRule)
     };
     const getOneRule = useSelector((state) => state?.PacketProker_reducer?.getOneRule_red);
-    
+
     props.onGetOneRuleData(getOneRule_red);
 
-    const deleteRule = (delmapid, ruleid) => {
-        console.log("ruleid", ruleid)
+    const deleteRule = ( ruleid) => {
         let ruleDataForDelete = {
             mapId: props?.mapId,
             ruleId: ruleid.toString(),
@@ -116,76 +124,82 @@ const FilterCriteriaTable = (props) => {
         dispatch(deleteRuleData(ruleDataForDelete));
     };
 
+
+
+
+
     return (
         <>
+            <div className="search-box-container d-flex justify-content-start">
+                <input
+                    type="text"
+                    className="search-box"
+                    placeholder="&#128269; Search by Rule Id..." // Unicode for the search icon (&#128269;)
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                />
+            </div>
             {configFilter && (
-                <Grid
-                    data={configFilter}
-                    columns={[
-                        {
-                            name: "Rule Id",
-                            width: "10px",
-                            formatter: (cell) =>
-                                _(<span className="fw-semibold">{cell}</span>),
-                        },
-
-                        {
-                            name: "Stats",
-                            width: "10px",
-                            formatter: (cell) => {
-                                if (cell === null) {
-                                    return "0";
-                                }
-                                return _(<a href="/#"> {cell} </a>);
-                            },
-                        },
-                        {
-                            name: "Filters",
-                            width: "120px",
-                            formatter: (cell) =>
-                                _(
-                                    <>
+                <>
+                    <Table striped bordered hover responsive>
+                        <thead>
+                            <tr>
+                                <th onClick={handleSort} style={{ width: '8%' }}>
+                                    <div className="sortable-header">
+                                        Rule Id
+                                        <span className={`sort-icon ${sortDirection === 'ASC' ? 'asc' : 'desc'}`}>
+                                            {sortDirection === 'ASC' ? '▲' : '▼'}
+                                        </span>
+                                    </div>
+                                </th>
+                                <th>Stats</th>
+                                <th>Filters</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {configFilter.map((row, rowIndex) => (
+                                <tr key={rowIndex}>
+                                    <td>{row[0]}</td>
+                                    <td>
+                                        {row[1] === null ? (
+                                            '0'
+                                        ) : (
+                                            <a href="/#">{row[1]}</a>
+                                        )}
+                                    </td>
+                                    <td>
                                         <div className="d-flex flex-row align-items-center justify-content-between overflow-auto">
                                             <div>
                                                 {(() => {
                                                     try {
-                                                        const parsedData = JSON.parse(cell);
+                                                        const parsedData = JSON.parse(row[2]);
+
                                                         return Object.keys(parsedData).map((d, index) => (
-                                                            <React.Fragment key={d}>
+
+                                                            <React.Fragment key={index}>
                                                                 {parsedData[d] !== null && (
                                                                     <>
-                                                                        <span className="fw-bold">{d.toUpperCase()}</span> :{" "}
-                                                                        <span>{parsedData[d]}</span>,{" "}
+                                                                        <span className="fw-bold">{d.toUpperCase()}</span> :{' '}
+                                                                        <span>{parsedData[d]}</span>,{' '}
                                                                     </>
                                                                 )}
                                                             </React.Fragment>
                                                         ));
                                                     } catch (error) {
-                                                        return ""; // Return empty string or some fallback value when JSON parsing fails
+                                                        return ''; // Return empty string or some fallback value when JSON parsing fails
                                                     }
                                                 })()}
                                             </div>
-                                            {/* <div>
-                                {Object.values(JSON.parse(cell)).map((d) => (
-                                    <span key={d}>{d}</span>
-                                ))}
-                                </div> */}
                                         </div>
-                                    </>
-                                ),
-                        },
-                        {
-                            name: "Actions",
-                            width: "30px",
-                            formatter: (cell, row) =>
-                                _(
+                                    </td>
                                     <td className="d-flex justify-content-around align-items-center">
                                         <div className="edit">
                                             <button
                                                 className="btn btn-sm btn-success edit-item-btn"
                                                 onClick={() => {
-                                                    console.log(row._cells[0].data);
-                                                    onEditRules(row._cells[0].data);
+                                                    console.log(row[0]);
+                                                    onEditRules(row[0]);
                                                 }}
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#showModal"
@@ -193,15 +207,10 @@ const FilterCriteriaTable = (props) => {
                                                 Edit
                                             </button>
                                         </div>
-                                        <div className="remove">
+                                        <div className="remove" style={{ marginLeft: '10px', marginRight: '10px' }}>
                                             <button
                                                 className="btn btn-sm btn-danger remove-item-btn"
-                                                onClick={(ruleId) =>
-                                                    deleteRule(
-                                                        props?.ruleId,
-                                                        row._cells[0].data
-                                                    )
-                                                }
+                                                onClick={() => deleteRule(props?.mapId, row[0])}
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#deleteRecordModal"
                                             >
@@ -209,16 +218,27 @@ const FilterCriteriaTable = (props) => {
                                             </button>
                                         </div>
                                     </td>
-                                ),
-                        },
-                    ]}
-                    search={true}
-                    sort={true}
-                    pagination={{ enabled: false, limit: 10 }}
-                />
+
+                                </tr>
+                            ))}
+                        </tbody>
+                    </Table>
+                    <div className="d-flex justify-content-end">
+                        <Pagination>
+                            {Array.from({ length: totalPages }).map((_, index) => (
+                                <Pagination.Item
+                                    key={index}
+                                    active={currentPage === index + 1}
+                                    onClick={() => handlePagination(index + 1)}
+                                >
+                                    {index + 1}
+                                </Pagination.Item>
+                            ))}
+                        </Pagination>
+                    </div>
+                </>
             )}
         </>
     );
 };
-
 export default FilterCriteriaTable;

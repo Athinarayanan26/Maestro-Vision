@@ -30,12 +30,12 @@ function FilterCriteriaForm(props) {
     console.log("brokerRequestBody", brokerRequestBody)
 
     useEffect(() => {
-        dispatch(
-            getRuleData({
-                mapId: props?.mapId,
-                deviceId: deviceIpAddress,
-            })
-        )
+        // dispatch(
+        //     getRuleData({
+        //         mapId: props?.mapId,
+        //         deviceId: deviceIpAddress,
+        //     })
+        // )
         if (props?.getOneRule) {
             setBrokerRequestBody((prevState) => ({
                 ...prevState,
@@ -117,7 +117,7 @@ function FilterCriteriaForm(props) {
 
 
     const handleSubmit = async (event) => {
-        
+
         const mandatoryFields = ["ruleId", "action", "stats"];
         const missingFields = mandatoryFields.filter((field) => !brokerRequestBody[field]);
 
@@ -294,7 +294,7 @@ function FilterCriteriaForm(props) {
                                     onChange={(e) => handleInputChange("mapId", e.target.value)}
                                     readOnly
                                 />
-                                 {/* {validationErrors.ruleId && <div className="error">{validationErrors.ruleId}</div>} */}
+                                {/* {validationErrors.ruleId && <div className="error">{validationErrors.ruleId}</div>} */}
                             </FloatingLabel>
                         </Col>
                         <Col>
