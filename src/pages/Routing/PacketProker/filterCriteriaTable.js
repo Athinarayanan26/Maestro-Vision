@@ -44,7 +44,7 @@ const FilterCriteriaTable = (props) => {
     };
 
     useEffect(() => {
-        fetchRuleData(); 
+        fetchRuleData();
     }, [props?.mapId, currentPage, deviceIpAddress, searchQuery, sortDirection]);
 
     // ... (rest of the component code)
@@ -53,6 +53,15 @@ const FilterCriteriaTable = (props) => {
     const handlePagination = (pageNumber) => {
         setCurrentPage(pageNumber);
     };
+
+    const handlePreviousPage = () => {
+        setCurrentPage((prevPage) => Math.max(prevPage - 1, 1));
+    };
+
+    const handleNextPage = () => {
+        setCurrentPage((prevPage) => Math.min(prevPage + 1, totalPages));
+    };
+
 
     const totalPages = Math.ceil(totalCount / 10);
 
@@ -114,7 +123,7 @@ const FilterCriteriaTable = (props) => {
 
     props.onGetOneRuleData(getOneRule_red);
 
-    const deleteRule = ( ruleid) => {
+    const deleteRule = (ruleid) => {
         let ruleDataForDelete = {
             mapId: props?.mapId,
             ruleId: ruleid.toString(),
@@ -225,6 +234,7 @@ const FilterCriteriaTable = (props) => {
                     </Table>
                     <div className="d-flex justify-content-end">
                         <Pagination>
+                            <Pagination.Prev onClick={handlePreviousPage} disabled={currentPage === 1} >Previous</Pagination.Prev>
                             {Array.from({ length: totalPages }).map((_, index) => (
                                 <Pagination.Item
                                     key={index}
@@ -234,6 +244,7 @@ const FilterCriteriaTable = (props) => {
                                     {index + 1}
                                 </Pagination.Item>
                             ))}
+                            <Pagination.Next onClick={handleNextPage} disabled={currentPage === totalPages} >Next</Pagination.Next>
                         </Pagination>
                     </div>
                 </>
