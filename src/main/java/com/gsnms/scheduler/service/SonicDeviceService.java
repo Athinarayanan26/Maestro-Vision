@@ -5,7 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.scheduler.dto.*;
 import com.gsnms.scheduler.entity.*;
 import com.gsnms.scheduler.repository.*;
-import com.gsnms.scheduler.service.alaram.AlaramService;
+import com.gsnms.scheduler.service.alaram.AlarmService;
 import com.gsnms.scheduler.utils.Constants;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -19,7 +19,6 @@ import org.springframework.web.client.RestTemplate;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -55,7 +54,7 @@ public class SonicDeviceService {
     private PacketBrokerRepository packetBrokerRepository;
 
     @Autowired
-    private AlaramService alaramService;
+    private AlarmService alarmService;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SonicDeviceService.class);
 
@@ -71,8 +70,8 @@ public class SonicDeviceService {
                     String.class);
             String lldpStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/lldp",
                     String.class);
-            String platformStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/platform",
-                    String.class);
+
+            String platformStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/platform", String.class);
             String versionStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/version",
                     String.class);
 
@@ -94,10 +93,35 @@ public class SonicDeviceService {
                 platformDTO = new PlatformDTO(platformObj);
             }
 
-            if(platformDTO.getThermalInfo()!= null){
+            if (platformDTO.getThermalInfo().size() > 1) {
                 DevicesEntity finalDevice = device;
                 platformDTO.getThermalInfo().forEach(sonicThermalDTO -> {
-                        alaramService.captureAlaram(finalDevice.getDeviceId(),sonicThermalDTO);
+                    if (sonicThermalDTO.getWarningStatus().equalsIgnoreCase("true")) {
+                        alarmService.captureAlarmEventForWarning(finalDevice.getDeviceId(), sonicThermalDTO.getName(), Constants.THERMAL_DESC, sonicThermalDTO.getTemperature());
+                    } else {
+                        alarmService.captureAlarmForNormal(finalDevice.getDeviceId(), sonicThermalDTO.getName(), Constants.THERMAL_DESC_NORMAL, sonicThermalDTO.getTemperature());
+                    }
+                });
+            }
+            if (platformDTO.getFanInfo().size() > 1) {
+                DevicesEntity finalDevice = device;
+                platformDTO.getFanInfo().forEach(fanDTO -> {
+                    if (fanDTO.getLedStatus().equalsIgnoreCase("red")) {
+                        alarmService.captureAlarmEventForWarning(finalDevice.getDeviceId(), fanDTO.getName(), Constants.FAN_DESC, fanDTO.getSpeed());
+                    } else {
+                        alarmService.captureAlarmForNormal(finalDevice.getDeviceId(), fanDTO.getName(), Constants.FAN_DESC_NORMAL, fanDTO.getSpeed());
+                    }
+                });
+            }
+
+            if (platformDTO.getPsuInfo().size() > 1) {
+                DevicesEntity finalDevice = device;
+                platformDTO.getPsuInfo().forEach(psudto -> {
+                    if (psudto.getLedStatus().equalsIgnoreCase("red")) {
+                        alarmService.captureAlarmEventForWarning(finalDevice.getDeviceId(), psudto.getName(), Constants.PSU_DESC, psudto.getTemp());
+                    } else {
+                        alarmService.captureAlarmForNormal(finalDevice.getDeviceId(), psudto.getName(), Constants.PSU_DESC_NORMAL, psudto.getTemp());
+                    }
                 });
             }
 
@@ -145,7 +169,7 @@ public class SonicDeviceService {
             }
 
 //            if (!device.getLldp().equals(sonicLLDPResponseDTOList))
-                updateInterfaces(lldpList, device);
+            updateInterfaces(lldpList, device);
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
@@ -356,7 +380,7 @@ public class SonicDeviceService {
                             mapEntity.setTo(mapResponseDTO.getTo());
                             mapEntity.setPushVlan(mapResponseDTO.getPushVlan());
                             mapEntity.setIsCLI(true);
-                            saveRules(deviceId , mapResponseDTO);
+                            saveRules(deviceId, mapResponseDTO);
                             newMapList.add(mapEntity);
                         }
                     });
