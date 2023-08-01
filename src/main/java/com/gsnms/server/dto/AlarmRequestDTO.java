@@ -12,4 +12,9 @@ public class AlarmRequestDTO {
     private String deviceId;
 
     private String name;
+
+    private Integer pageNo;
+
+    private Integer pageSize;
+
 }

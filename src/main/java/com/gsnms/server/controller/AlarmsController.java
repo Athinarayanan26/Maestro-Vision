@@ -29,9 +29,9 @@ public class AlarmsController {
     }
 
 
-    @GetMapping("/alarm/events")
-    public ResponseEntity<List<AlarmEventEntity>> getAlamEvent() {
-        return alarmsService.getAlamEvent();
+    @PostMapping("/alarm/events")
+    public ResponseEntity<Object> getAlamEvent(@RequestBody AlarmRequestDTO alarmRequestDTO) {
+        return alarmsService.getAlamEvent(alarmRequestDTO);
     }
 
     @DeleteMapping("/alarm/events")
