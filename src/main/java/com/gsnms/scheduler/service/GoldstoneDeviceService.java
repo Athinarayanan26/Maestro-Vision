@@ -106,7 +106,7 @@ public class GoldstoneDeviceService {
         }
         JSONArray interfaceList = new JSONArray(), lldpArray = new JSONArray(), systemInfoArray = new JSONArray();
 
-        if (!interfaceStr.contains("timeout") && !interfaceStr.contains("error")) {
+        if (interfaceStr.contains("rpc-reply")) {
             if (interfaceObj.has("rpc-reply") && interfaceObj.getJSONObject("rpc-reply").has("data"))
                 interfaceList = interfaceObj.getJSONObject("rpc-reply").getJSONObject("data")
                         .getJSONObject("interfaces").getJSONArray("interface");

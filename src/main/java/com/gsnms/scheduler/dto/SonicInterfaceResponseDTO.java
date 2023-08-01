@@ -35,4 +35,17 @@ public class SonicInterfaceResponseDTO {
 
     private SonicCounterDTO counters;
 
+    public SonicInterfaceResponseDTO(JSONObject jsonObject) {
+        this.name = jsonObject.has("name") ? jsonObject.getString("name") : null;
+        this.alias = jsonObject.has("alias") ? jsonObject.getString("alias") : null;
+        this.index = jsonObject.has("index") ? jsonObject.getString("index") : null;
+        this.lanes = jsonObject.has("lanes") ? jsonObject.getString("lanes") : null;
+        this.mtu = jsonObject.has("mtu") ? jsonObject.getString("mtu") : null;
+        this.speed = jsonObject.has("speed") ? jsonObject.getString("speed") : null;
+        this.autoneg = jsonObject.has("autoneg") ? jsonObject.getString("autoneg") : null;
+        this.description = jsonObject.has("description") ? jsonObject.getString("description") : null;
+        this.operationStatus = jsonObject.has("oper_status") ? jsonObject.getString("oper_status") : null;
+        this.adminStatus = jsonObject.has("admin_status") ? jsonObject.getString("admin_status") : null;
+        this.counters = jsonObject.has("counters") ? new SonicCounterDTO(jsonObject.getJSONObject("counters")) : null;
+    }
 }

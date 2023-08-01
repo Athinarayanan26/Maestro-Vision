@@ -73,7 +73,8 @@ public class SonicDeviceService {
                     String.class);
 
             if (interfaceStr != null && !interfaceStr.isBlank()) {
-                sonicInterfaceDTOList = convertStringToDTOList(interfaceStr);
+                //sonicInterfaceDTOList = convertStringToDTOList(interfaceStr);
+                sonicInterfaceDTOList = convertJsonObjToDTOList(interfaceStr);
             }
 
             if (lldpStr != null && !lldpStr.isBlank() && lldpStr.contains("lldp")) {
@@ -138,6 +139,15 @@ public class SonicDeviceService {
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
+    }
+
+    private List<SonicInterfaceResponseDTO> convertJsonObjToDTOList(String interfaceStr) {
+        JSONArray interfaceArray = new JSONArray(interfaceStr);
+        List<SonicInterfaceResponseDTO> sonicInterfaceResponseDTOList = new ArrayList<>();
+        for (int i = 0; i < interfaceArray.length(); i++) {
+            sonicInterfaceResponseDTOList.add(new SonicInterfaceResponseDTO(interfaceArray.getJSONObject(i)));
+        }
+        return sonicInterfaceResponseDTOList;
     }
 
     public static List<SonicInterfaceResponseDTO> convertStringToDTOList(String jsonString) {
