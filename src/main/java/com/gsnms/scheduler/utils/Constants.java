@@ -31,4 +31,12 @@ public class Constants {
     public static final String PSU_DESC = "Psu Temperature Increased";
 
     public static final String PSU_DESC_NORMAL = "Psu Temperature Normal";
+
+    public static final String CPU_DESC = "CPU used Increased";
+
+    public static final String CPU_DESC_NORMAL = "CPU used Normal";
+
+    public static final String MEMORY_DESC_NORMAL = "Memory used Normal";
+
+    public static final String MEMORY_DESC = "Memory used Increased";
 }
