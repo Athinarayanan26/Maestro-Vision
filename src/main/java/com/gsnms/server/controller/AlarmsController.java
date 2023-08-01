@@ -1,7 +1,7 @@
 package com.gsnms.server.controller;
 
 import com.gsnms.server.dto.AlarmsResponseDTO;
-import com.gsnms.server.entity.AlarmsEntity;
+import com.gsnms.server.entity.AlarmEventEntity;
 import com.gsnms.server.entity.EventsEntity;
 import com.gsnms.server.service.alarms.AlarmsService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +27,12 @@ public class AlarmsController {
     @GetMapping("/events")
     public ResponseEntity<List<EventsEntity>> getEventsList() {
         return alarmsService.getEventsList();
+    }
+
+
+    @GetMapping("/alarm/events")
+    public ResponseEntity<List<AlarmEventEntity>> getAlamEvent() {
+        return alarmsService.getAlamEvent();
     }
 
 }
