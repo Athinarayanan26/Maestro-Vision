@@ -16,21 +16,22 @@ const FilterCriteriaTable = (props) => {
     const [currentPage, setCurrentPage] = useState(1);
     const [totalCount, setTotalCount] = useState(0);
     const [searchQuery, setSearchQuery] = useState('');
-    const [sortDirection, setSortDirection] = useState('ASC');
-    const ruleSuccess = useSelector((state) => state?.PacketProker_reducer?.setRule_red);
-    const DeleteRule = useSelector((state) => state?.PacketProker_reducer?.delRule_red);
+    const [ruleIdSortDirection, setRuleIdSortDirection] = useState('ASC');
+    const [statsSortDirection, setStatsSortDirection] = useState('ASC');
+
 
     // API call function
-    const fetchRuleData = () => {
+    const fetchRuleData = (sortDirection, column) => {
+        
+        console.log("sortDirection",column)
         const url = 'http://localhost:8081/packet-broker/rule/list';
         const requestBody = {
             mapId: props?.mapId,
             deviceId: deviceIpAddress,
             pageNo: currentPage,
             pageSize: 10,
-            sortBy: "ruleId",
-            sortOrder: sortDirection,
-            ruleId: searchQuery,
+            sortBy: column === undefined ? "ruleId" : column,
+            sortOrder: sortDirection === undefined  ? "ASC" : sortDirection
         };
 
         axios.post(url, requestBody)
@@ -42,10 +43,11 @@ const FilterCriteriaTable = (props) => {
                 console.error('Error fetching rules:', error);
             });
     };
+    
 
     useEffect(() => {
         fetchRuleData();
-    }, [props?.mapId, currentPage, deviceIpAddress, searchQuery, sortDirection]);
+    }, [props?.mapId, currentPage, deviceIpAddress],ruleIdSortDirection,statsSortDirection);
 
     // ... (rest of the component code)
 
@@ -65,8 +67,14 @@ const FilterCriteriaTable = (props) => {
 
     const totalPages = Math.ceil(totalCount / 10);
 
-    const handleSort = () => {
-        setSortDirection(sortDirection === 'ASC' ? 'DESC' : 'ASC');
+    const handleSort = (column) => {
+        if (column === 'ruleId') {
+            setRuleIdSortDirection(ruleIdSortDirection === 'ASC' ? 'DESC' : 'ASC');
+            fetchRuleData(ruleIdSortDirection, column);
+        } else if (column === 'counters') {
+            setStatsSortDirection(statsSortDirection === 'ASC' ? 'DESC' : 'ASC');
+            fetchRuleData(statsSortDirection, column);
+        }
     };
 
     var rulesList;
@@ -134,9 +142,6 @@ const FilterCriteriaTable = (props) => {
     };
 
 
-
-
-
     return (
         <>
             <div className="search-box-container d-flex justify-content-start">
@@ -153,15 +158,21 @@ const FilterCriteriaTable = (props) => {
                     <Table striped bordered hover responsive>
                         <thead>
                             <tr>
-                                <th onClick={handleSort} style={{ width: '8%' }}>
+                            <th onClick={() => handleSort('ruleId', ruleIdSortDirection)} style={{ width: '8%' }}>
                                     <div className="sortable-header">
                                         Rule Id
-                                        <span className={`sort-icon ${sortDirection === 'ASC' ? 'asc' : 'desc'}`}>
-                                            {sortDirection === 'ASC' ? '▲' : '▼'}
+                                        <span className={`sort-icon ${ruleIdSortDirection === 'ASC' ? 'asc' : 'desc'}`}>
+                                            {ruleIdSortDirection === 'ASC' ? '▲' : '▼'}
                                         </span>
                                     </div>
                                 </th>
-                                <th>Stats</th>
+                                <th onClick={() => handleSort('counters', statsSortDirection)}> <div className="sortable-header">
+                                    Stats
+                                    <span className={`sort-icon ${statsSortDirection === 'ASC' ? 'asc' : 'desc'}`}>
+                                        {statsSortDirection === 'ASC' ? '▲' : '▼'}
+                                    </span>
+                                </div>
+                                </th>
                                 <th>Filters</th>
                                 <th>Actions</th>
                             </tr>

@@ -27,7 +27,7 @@ function FilterCriteriaForm(props) {
         action: "permit",
         stats: "disabled",
     });
-    console.log("brokerRequestBody", brokerRequestBody)
+
 
     useEffect(() => {
         // dispatch(
@@ -396,345 +396,336 @@ function FilterCriteriaForm(props) {
                             </Col>
                         </Row>
                         <div className="table-responsive">
-                        <Table striped bordered hover className="mt-3" >
-                            <thead>
-                                <tr>
-                                    <th colSpan={4}>Available Filters</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr rowSpan={3}>
-                                    <td>L2</td>
-                                    <td colSpan={3}>
-                                        <tr>
-                                            <td >
-                                                <FloatingLabel controlId="floatingInput" label="SMAC" className="mb-3">
-                                                    <Field
-                                                        type="text"
-                                                        name="srcmac"
-                                                        id="srcmac"
-                                                        size="sm"
-                                                        className="form-control"
-                                                        style={{ height: '50px' }}
-                                                        value={brokerRequestBody?.srcmac}
-                                                        onChange={(e) => {
-                                                            setBrokerRequestBody({
-                                                                ...brokerRequestBody,
-                                                                srcmac: e.target.value,
-                                                            });
-                                                        }}
-                                                    />
-                                                </FloatingLabel>
-                                            </td>
-                                            <td>
-                                                <FloatingLabel controlId="floatingInput" label="DMAC" className="mb-3">
-                                                    <Field
-                                                        type="text"
-                                                        name="destmac"
-                                                        id="destmac"
-                                                        size="sm"
-                                                        className="form-control"
-                                                        style={{ height: '50px' }}
-                                                        value={brokerRequestBody?.destmac}
-                                                        onChange={(e) => {
-                                                            setBrokerRequestBody({
-                                                                ...brokerRequestBody,
-                                                                destmac: e.target.value,
-                                                            });
-                                                        }}
-                                                    />
-                                                </FloatingLabel>
-                                            </td>
-                                            <td>
-                                                <FloatingLabel controlId="floatingInput" label="Ether Type" className="mb-3">
-                                                    <Field
-                                                        type="text"
-                                                        name="ethertype"
-                                                        id="ethertype"
-                                                        size="sm"
-                                                        className="form-control"
-                                                        style={{ height: '50px' }}
-                                                        value={brokerRequestBody?.ethertype}
-                                                        onChange={(e) => {
-                                                            setBrokerRequestBody({
-                                                                ...brokerRequestBody,
-                                                                ethertype: e.target.value,
-                                                            });
-                                                        }}
-                                                    />
-                                                </FloatingLabel>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td>
-                                                <FloatingLabel controlId="floatingInput" label="Inner Valn" className="mb-3">
-                                                    <Field
-                                                        type="number"
-                                                        name="innervaln"
-                                                        id="innervaln"
-                                                        size="sm"
-                                                        className="form-control"
-                                                        style={{ height: '50px' }}
-                                                        value={brokerRequestBody?.innervaln}
-                                                        onChange={(e) => {
-                                                            const newValue = e.target.value;
-                                                            if (newValue === "" || (parseInt(newValue, 10) >= 0 && parseInt(newValue, 10) <= 4096)) {
+                            <Table striped bordered hover className="mt-3" >
+                                <thead>
+                                    <tr>
+                                        <th colSpan={4}>Available Filters</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr rowSpan={3}>
+                                        <td>L2</td>
+                                        <td colSpan={3}>
+                                            <tr>
+                                                <td >
+                                                    <FloatingLabel controlId="floatingInput" label="SMAC" className="mb-3">
+                                                        <Field
+                                                            type="text"
+                                                            name="srcmac"
+                                                            id="srcmac"
+                                                            size="sm"
+                                                            className="form-control"
+                                                            style={{ height: '50px' }}
+                                                            value={brokerRequestBody?.srcmac}
+                                                            onChange={(e) => {
                                                                 setBrokerRequestBody({
                                                                     ...brokerRequestBody,
-                                                                    innervaln: newValue,
+                                                                    srcmac: e.target.value,
                                                                 });
-                                                            }
-                                                        }}
-
-                                                    />
-                                                    <p className="text-muted">
-                                                        value between 0- 4096.
-                                                    </p>
-                                                </FloatingLabel>
-                                            </td>
-                                            <td>
-                                                <FloatingLabel controlId="floatingInput" label="Outer Valn" className="mb-3">
-                                                    <Field
-                                                        type="number"
-                                                        name="outervaln"
-                                                        id="outervaln"
-                                                        size="sm"
-                                                        className="form-control"
-                                                        style={{ height: '50px' }}
-                                                        value={brokerRequestBody?.outervaln}
-                                                        onChange={(e) => {
-                                                            const newValue = e.target.value;
-                                                            if (newValue === "" || (parseInt(newValue, 10) >= 0 && parseInt(newValue, 10) <= 4096)) {
+                                                            }}
+                                                        />
+                                                    </FloatingLabel>
+                                                </td>
+                                                <td>
+                                                    <FloatingLabel controlId="floatingInput" label="DMAC" className="mb-3">
+                                                        <Field
+                                                            type="text"
+                                                            name="destmac"
+                                                            id="destmac"
+                                                            size="sm"
+                                                            className="form-control"
+                                                            style={{ height: '50px' }}
+                                                            value={brokerRequestBody?.destmac}
+                                                            onChange={(e) => {
                                                                 setBrokerRequestBody({
                                                                     ...brokerRequestBody,
-                                                                    outervaln: newValue,
+                                                                    destmac: e.target.value,
                                                                 });
-                                                            }
-                                                        }}
-                                                    />
-                                                    <p className="text-muted">
-                                                        value between 0- 4096.
-                                                    </p>
-                                                </FloatingLabel>
-                                            </td>
-                                        </tr>
-                                    </td>
-
-                                </tr>
-
-                                <tr rowSpan={4}>
-                                    <td>L3</td>
-                                    <td colSpan={3}>
-                                        <tr>
-                                            <td>
-                                                <FloatingLabel controlId="floatingInput" label="DIP" className="mb-3">
-                                                    <Field
-                                                        type="text"
-                                                        name="ipdst"
-                                                        id="ipdst"
-                                                        size="sm"
-                                                        className="form-control"
-                                                        style={{ height: '50px' }}
-                                                        value={brokerRequestBody?.ipdst}
-                                                        onChange={(e) => {
-                                                            setBrokerRequestBody({
-                                                                ...brokerRequestBody,
-                                                                ipdst: e.target.value,
-                                                            });
-                                                        }}
-                                                    />
-                                                </FloatingLabel>
-                                            </td>
-                                            <td>
-                                                <FloatingLabel controlId="floatingInput" label="SIP" className="mb-3">
-                                                    <Field
-                                                        type="text"
-                                                        name="ipsrc"
-                                                        id="ipsrc"
-                                                        size="sm"
-                                                        className="form-control"
-                                                        style={{ height: '50px' }}
-                                                        value={brokerRequestBody?.ipsrc}
-                                                        onChange={(e) => {
-                                                            setBrokerRequestBody({
-                                                                ...brokerRequestBody,
-                                                                ipsrc: e.target.value,
-                                                            });
-                                                        }}
-                                                    />
-                                                </FloatingLabel>
-                                            </td>
-                                            <td>
-                                                <FloatingLabel controlId="floatingInput" label="SIP V6" className="mb-3">
-                                                    <Field
-                                                        type="text"
-                                                        name="srcipv6"
-                                                        id="srcipv6"
-                                                        size="sm"
-                                                        className="form-control"
-                                                        style={{ height: '50px' }}
-                                                        value={brokerRequestBody?.srcipv6}
-                                                        onChange={(e) => {
-                                                            setBrokerRequestBody({
-                                                                ...brokerRequestBody,
-                                                                srcipv6: e.target.value,
-                                                            });
-                                                        }}
-                                                    />
-                                                </FloatingLabel>
-                                            </td>
-                                            <td>
-                                                <FloatingLabel controlId="floatingInput" label="SMASK" className="mb-3">
-                                                    <Field
-                                                        type="text"
-                                                        name="smask"
-                                                        id="smask"
-                                                        size="sm"
-                                                        className="form-control"
-                                                        style={{ height: '50px' }}
-                                                        value={brokerRequestBody?.smask}
-                                                        onChange={(e) => {
-                                                            setBrokerRequestBody({
-                                                                ...brokerRequestBody,
-                                                                smask: e.target.value,
-                                                            });
-                                                        }}
-                                                    />
-                                                </FloatingLabel>
-                                            </td>
-                                        </tr>
-                                        <br />
-                                        <tr>
-                                            <td>
-                                                <FloatingLabel controlId="floatingInput" label="DIP V6" className="mb-3">
-                                                    <Field
-                                                        type="text"
-                                                        name="dstipv6"
-                                                        id="dstipv6"
-                                                        size="sm"
-                                                        className="form-control"
-                                                        style={{ height: '50px' }}
-                                                        value={brokerRequestBody?.dstipv6}
-                                                        onChange={(e) => {
-                                                            setBrokerRequestBody({
-                                                                ...brokerRequestBody,
-                                                                dstipv6: e.target.value,
-                                                            });
-                                                        }}
-                                                    />
-                                                </FloatingLabel>
-                                            </td>
-                                            <td>
-                                                <FloatingLabel controlId="floatingInput" label="DMASK" className="mb-3">
-                                                    <Field
-                                                        type="text"
-                                                        name="dmask"
-                                                        id="dmask"
-                                                        size="sm"
-                                                        className="form-control"
-                                                        style={{ height: '50px' }}
-                                                        value={brokerRequestBody?.dmask}
-                                                        onChange={(e) => {
-                                                            setBrokerRequestBody({
-                                                                ...brokerRequestBody,
-                                                                dmask: e.target.value,
-                                                            });
-                                                        }}
-                                                    />
-                                                </FloatingLabel>
-                                            </td>
-                                            <td>
-                                                <FloatingLabel controlId="floatingInput" label="TTL" className="mb-3">
-                                                    <Field
-                                                        type="number"
-                                                        name="ttl"
-                                                        id="ttl"
-                                                        size="sm"
-                                                        className="form-control"
-                                                        style={{ height: '50px' }}
-                                                        value={brokerRequestBody?.ttl}
-                                                        onChange={(e) => {
-                                                            const inputValue = e.target.value;
-                                                            if (!isNaN(inputValue) && inputValue >= 0 && inputValue <= 255) {
+                                                            }}
+                                                        />
+                                                    </FloatingLabel>
+                                                </td>
+                                                <td>
+                                                    <FloatingLabel controlId="floatingInput" label="Ether Type" className="mb-3">
+                                                        <Field
+                                                            type="text"
+                                                            name="ethertype"
+                                                            id="ethertype"
+                                                            size="sm"
+                                                            className="form-control"
+                                                            style={{ height: '50px' }}
+                                                            value={brokerRequestBody?.ethertype}
+                                                            onChange={(e) => {
                                                                 setBrokerRequestBody({
                                                                     ...brokerRequestBody,
-                                                                    ttl: inputValue,
+                                                                    ethertype: e.target.value,
                                                                 });
-                                                            }
-                                                            // Optionally, you can add an else condition to display an error message if the input is invalid.
-                                                        }}
-                                                    />
-                                                    <p className="text-muted">
-                                                        TTL value between 1-255.
-                                                    </p>
-                                                </FloatingLabel>
+                                                            }}
+                                                        />
+                                                    </FloatingLabel>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <td>
+                                                    <FloatingLabel controlId="floatingInput" label="Inner Valn" className="mb-3">
+                                                        <Field
+                                                            type="number"
+                                                            name="innervaln"
+                                                            id="innervaln"
+                                                            size="sm"
+                                                            className="form-control"
+                                                            style={{ height: '50px' }}
+                                                            value={brokerRequestBody?.innervaln}
+                                                            onChange={(e) => {
+                                                                const newValue = e.target.value;
+                                                                if (newValue === "" || (parseInt(newValue, 10) >= 0 && parseInt(newValue, 10) <= 4096)) {
+                                                                    setBrokerRequestBody({
+                                                                        ...brokerRequestBody,
+                                                                        innervaln: newValue,
+                                                                    });
+                                                                }
+                                                            }}
 
-                                            </td>
-                                        </tr>
-                                    </td>
-                                </tr>
-                                <tr >
-                                    <td>L4</td>
-                                    <td>
-                                        <FloatingLabel controlId="floatingInput" label="S Port" className="mb-3">
-                                            <Field
-                                                type="number"
-                                                name="src_l4port"
-                                                id="src_l4port"
-                                                size="sm"
-                                                className="form-control"
-                                                style={{ height: '50px' }}
-                                                value={brokerRequestBody?.src_l4port}
-                                                onChange={(e) => {
-                                                    setBrokerRequestBody({
-                                                        ...brokerRequestBody,
-                                                        src_l4port: e.target.value,
-                                                    });
-                                                }}
-                                            />
-                                        </FloatingLabel>
-                                    </td>
-                                    <td>
-                                        <FloatingLabel controlId="floatingInput" label="D Port" className="mb-3">
-                                            <Field
-                                                type="number"
-                                                name="dst_l4port"
-                                                id="dst_l4port"
-                                                size="sm"
-                                                className="form-control"
-                                                style={{ height: '50px' }}
-                                                value={brokerRequestBody?.dst_l4port}
-                                                onChange={(e) => {
-                                                    setBrokerRequestBody({
-                                                        ...brokerRequestBody,
-                                                        dst_l4port: e.target.value,
-                                                    });
-                                                }}
-                                            />
-                                        </FloatingLabel>
-                                    </td>
-                                    <td>
-                                        <FloatingLabel controlId="floatingInput" label="Protocol" className="mb-3">
-                                            <Field
-                                                type="number"
-                                                name="protocol"
-                                                id="protocol"
-                                                size="sm"
-                                                className="form-control"
-                                                style={{ height: '50px' }}
-                                                value={brokerRequestBody?.protocol}
-                                                onChange={(e) => {
-                                                    setBrokerRequestBody({
-                                                        ...brokerRequestBody,
-                                                        protocol: e.target.value,
-                                                    });
-                                                }}
-                                            />
-                                        </FloatingLabel>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </Table>
+                                                        />
+                                                    </FloatingLabel>
+                                                </td>
+                                                <td>
+                                                    <FloatingLabel controlId="floatingInput" label="Outer Valn" className="mb-3">
+                                                        <Field
+                                                            type="number"
+                                                            name="outervaln"
+                                                            id="outervaln"
+                                                            size="sm"
+                                                            className="form-control"
+                                                            style={{ height: '50px' }}
+                                                            value={brokerRequestBody?.outervaln}
+                                                            onChange={(e) => {
+                                                                const newValue = e.target.value;
+                                                                if (newValue === "" || (parseInt(newValue, 10) >= 0 && parseInt(newValue, 10) <= 4096)) {
+                                                                    setBrokerRequestBody({
+                                                                        ...brokerRequestBody,
+                                                                        outervaln: newValue,
+                                                                    });
+                                                                }
+                                                            }}
+                                                        />
+                                                    </FloatingLabel>
+                                                </td>
+                                            </tr>
+                                        </td>
+
+                                    </tr>
+
+                                    <tr rowSpan={4}>
+                                        <td>L3</td>
+                                        <td colSpan={3}>
+                                            <tr>
+                                                <td>
+                                                    <FloatingLabel controlId="floatingInput" label="DIP" className="mb-3">
+                                                        <Field
+                                                            type="text"
+                                                            name="ipdst"
+                                                            id="ipdst"
+                                                            size="sm"
+                                                            className="form-control"
+                                                            style={{ height: '50px' }}
+                                                            value={brokerRequestBody?.ipdst}
+                                                            onChange={(e) => {
+                                                                setBrokerRequestBody({
+                                                                    ...brokerRequestBody,
+                                                                    ipdst: e.target.value,
+                                                                });
+                                                            }}
+                                                        />
+                                                    </FloatingLabel>
+                                                </td>
+                                                <td>
+                                                    <FloatingLabel controlId="floatingInput" label="SIP" className="mb-3">
+                                                        <Field
+                                                            type="text"
+                                                            name="ipsrc"
+                                                            id="ipsrc"
+                                                            size="sm"
+                                                            className="form-control"
+                                                            style={{ height: '50px' }}
+                                                            value={brokerRequestBody?.ipsrc}
+                                                            onChange={(e) => {
+                                                                setBrokerRequestBody({
+                                                                    ...brokerRequestBody,
+                                                                    ipsrc: e.target.value,
+                                                                });
+                                                            }}
+                                                        />
+                                                    </FloatingLabel>
+                                                </td>
+                                                <td>
+                                                    <FloatingLabel controlId="floatingInput" label="SIP V6" className="mb-3">
+                                                        <Field
+                                                            type="text"
+                                                            name="srcipv6"
+                                                            id="srcipv6"
+                                                            size="sm"
+                                                            className="form-control"
+                                                            style={{ height: '50px' }}
+                                                            value={brokerRequestBody?.srcipv6}
+                                                            onChange={(e) => {
+                                                                setBrokerRequestBody({
+                                                                    ...brokerRequestBody,
+                                                                    srcipv6: e.target.value,
+                                                                });
+                                                            }}
+                                                        />
+                                                    </FloatingLabel>
+                                                </td>
+                                                <td>
+                                                    <FloatingLabel controlId="floatingInput" label="SMASK" className="mb-3">
+                                                        <Field
+                                                            type="text"
+                                                            name="smask"
+                                                            id="smask"
+                                                            size="sm"
+                                                            className="form-control"
+                                                            style={{ height: '50px' }}
+                                                            value={brokerRequestBody?.smask}
+                                                            onChange={(e) => {
+                                                                setBrokerRequestBody({
+                                                                    ...brokerRequestBody,
+                                                                    smask: e.target.value,
+                                                                });
+                                                            }}
+                                                        />
+                                                    </FloatingLabel>
+                                                </td>
+                                            </tr>
+                                            <br />
+                                            <tr>
+                                                <td>
+                                                    <FloatingLabel controlId="floatingInput" label="DIP V6" className="mb-3">
+                                                        <Field
+                                                            type="text"
+                                                            name="dstipv6"
+                                                            id="dstipv6"
+                                                            size="sm"
+                                                            className="form-control"
+                                                            style={{ height: '50px' }}
+                                                            value={brokerRequestBody?.dstipv6}
+                                                            onChange={(e) => {
+                                                                setBrokerRequestBody({
+                                                                    ...brokerRequestBody,
+                                                                    dstipv6: e.target.value,
+                                                                });
+                                                            }}
+                                                        />
+                                                    </FloatingLabel>
+                                                </td>
+                                                <td>
+                                                    <FloatingLabel controlId="floatingInput" label="DMASK" className="mb-3">
+                                                        <Field
+                                                            type="text"
+                                                            name="dmask"
+                                                            id="dmask"
+                                                            size="sm"
+                                                            className="form-control"
+                                                            style={{ height: '50px' }}
+                                                            value={brokerRequestBody?.dmask}
+                                                            onChange={(e) => {
+                                                                setBrokerRequestBody({
+                                                                    ...brokerRequestBody,
+                                                                    dmask: e.target.value,
+                                                                });
+                                                            }}
+                                                        />
+                                                    </FloatingLabel>
+                                                </td>
+                                                <td>
+                                                    <FloatingLabel controlId="floatingInput" label="TTL" className="mb-3">
+                                                        <Field
+                                                            type="number"
+                                                            name="ttl"
+                                                            id="ttl"
+                                                            size="sm"
+                                                            className="form-control"
+                                                            style={{ height: '50px' }}
+                                                            value={brokerRequestBody?.ttl}
+                                                            onChange={(e) => {
+                                                                const inputValue = e.target.value;
+                                                                if (!isNaN(inputValue) && inputValue >= 0 && inputValue <= 255) {
+                                                                    setBrokerRequestBody({
+                                                                        ...brokerRequestBody,
+                                                                        ttl: inputValue,
+                                                                    });
+                                                                }
+                                                                // Optionally, you can add an else condition to display an error message if the input is invalid.
+                                                            }}
+                                                        />
+                                                    </FloatingLabel>
+
+                                                </td>
+                                            </tr>
+                                        </td>
+                                    </tr>
+                                    <tr >
+                                        <td>L4</td>
+                                        <td>
+                                            <FloatingLabel controlId="floatingInput" label="S Port" className="mb-3">
+                                                <Field
+                                                    type="number"
+                                                    name="src_l4port"
+                                                    id="src_l4port"
+                                                    size="sm"
+                                                    className="form-control"
+                                                    style={{ height: '50px' }}
+                                                    value={brokerRequestBody?.src_l4port}
+                                                    onChange={(e) => {
+                                                        setBrokerRequestBody({
+                                                            ...brokerRequestBody,
+                                                            src_l4port: e.target.value,
+                                                        });
+                                                    }}
+                                                />
+                                            </FloatingLabel>
+                                        </td>
+                                        <td>
+                                            <FloatingLabel controlId="floatingInput" label="D Port" className="mb-3">
+                                                <Field
+                                                    type="number"
+                                                    name="dst_l4port"
+                                                    id="dst_l4port"
+                                                    size="sm"
+                                                    className="form-control"
+                                                    style={{ height: '50px' }}
+                                                    value={brokerRequestBody?.dst_l4port}
+                                                    onChange={(e) => {
+                                                        setBrokerRequestBody({
+                                                            ...brokerRequestBody,
+                                                            dst_l4port: e.target.value,
+                                                        });
+                                                    }}
+                                                />
+                                            </FloatingLabel>
+                                        </td>
+                                        <td>
+                                            <FloatingLabel controlId="floatingInput" label="Protocol" className="mb-3">
+                                                <Field
+                                                    type="number"
+                                                    name="protocol"
+                                                    id="protocol"
+                                                    size="sm"
+                                                    className="form-control"
+                                                    style={{ height: '50px' }}
+                                                    value={brokerRequestBody?.protocol}
+                                                    onChange={(e) => {
+                                                        setBrokerRequestBody({
+                                                            ...brokerRequestBody,
+                                                            protocol: e.target.value,
+                                                        });
+                                                    }}
+                                                />
+                                            </FloatingLabel>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </Table>
                         </div>
                         <br />
                         <Row>
