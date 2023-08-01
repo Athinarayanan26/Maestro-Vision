@@ -15,7 +15,12 @@ const PocketBrockerMaplist = () => {
     const [editMap, setEditMap] = useState(null);
     const [deleteMapId, setDeleteMapId] = useState(null);
     const [showFilterCriteria, setShowFilterCriteria] = useState(false);
+    const [searchQuery, setSearchQuery] = useState("");
     const CreateMapMessage = useSelector((state) => state?.PacketProker_reducer?.mapCreationResponse);
+    const PacketProkerMapList = useSelector((state) => state?.PacketProker_reducer?.coOrdinateDataSet);
+    const [filteredMaps, setFilteredMaps] = useState(PacketProkerMapList);
+
+
     const showDeleteConfirmationModal = (mapId) => {
         setDeleteMapId(mapId);
     };
@@ -37,8 +42,7 @@ const PocketBrockerMaplist = () => {
         dispatch(getInterfacesData(deviceIpAddress));
     }, [CreateMapMessage]);
 
-    const PacketProkerMapList = useSelector((state) => state?.PacketProker_reducer?.coOrdinateDataSet);
-
+    console.log(PacketProkerMapList);
     const handleCreateMap = (data) => {
         setShowFilterCriteria(false);
         setEditMap(null)
@@ -63,6 +67,11 @@ const PocketBrockerMaplist = () => {
         }
     };
 
+    const handleSearchChange = (event) => {
+        console.log(event);
+        setSearchQuery(event.target.value);
+    };
+
     const { user } = useSelector(state => ({
         user: state.Profile.user,
         success: state.Profile.success,
@@ -81,6 +90,26 @@ const PocketBrockerMaplist = () => {
         }
     }, [user]);
 
+    useEffect(() => {
+        const filteredData = PacketProkerMapList.filter((cardData) => {
+            const { mapId, id, isCLI, from, to, description } = cardData;
+            const lowerCaseSearchQuery = searchQuery.toLowerCase();
+            if (lowerCaseSearchQuery.includes('nms')) {
+                return !isCLI;
+            } else if (lowerCaseSearchQuery.includes('other')) {
+                return isCLI;
+            }
+            return (
+                mapId?.includes(lowerCaseSearchQuery) ||
+                id?.includes(lowerCaseSearchQuery) ||
+                from?.toLowerCase().includes(lowerCaseSearchQuery) ||
+                to?.toLowerCase().includes(lowerCaseSearchQuery) ||
+                description?.toLowerCase().includes(lowerCaseSearchQuery)
+            );
+        });
+        setFilteredMaps(filteredData);
+    }, [PacketProkerMapList, searchQuery]);
+
     const { usersDataList } = useSelector((state) => ({
         usersDataList: state.Users.usersDataList,
     }));
@@ -95,30 +124,42 @@ const PocketBrockerMaplist = () => {
     return (
         <><ToastContainer autoClose={false} />
             <div className="row">
-                <div className='row flex justify-content-end'>
-                    {isAdmin && (
-                        <>
+                <div className="d-flex justify-content-between align-items-center w-100">
+
+                    <div className="search-box ms-2">
+                        <input
+                            type="text"
+                            className="form-control search"
+                            placeholder="Search with Map ID"
+                            id="searchbymapid"
+                            value={searchQuery}
+                            onChange={handleSearchChange}
+                        />
+                    </div>
+                    <div className="d-flex">
+                        {isAdmin && (
                             <button
-                                id='create-map'
+                                id="create-map"
                                 onClick={handleCreateMap}
-                                className='btn btn-success create-map-btn'
-                                style={{ width: "auto", minWidth: "100px" }} /* Using auto for width and setting a minimum width */
+                                className="btn btn-success create-map-btn"
+                                style={{ width: "auto", minWidth: "100px", marginRight: "10px" }}
                             >
-                                <i class="ri-pin-distance-fill" style={{ marginRight: '0.5em' }}></i>Create Map
+                                <i class="ri-pin-distance-fill" style={{ marginRight: "0.5em" }}></i>
+                                Create Map
                             </button>
-                        </>
-                    )}
+                        )}
+                    </div>
                 </div>
                 <div className="">
                     <div className=''>
                         <div className='row'>
 
-                            {PacketProkerMapList?.map((cardData, index) => (
+                            {filteredMaps?.map((cardData, index) => (
                                 <div key={index} className='col-lg-4 col-md-6 col-sm-12'>
                                     <div className='card card-margin mt-5'>
 
                                         <div className="card-header no-border d-flex justify-content-between">
-                                            <p className="card-text">Map ID:<b>{cardData.mapId}</b> </p>
+                                            <p className="card-text">Map ID:<b>{cardData.mapId}</b>  </p>
                                             {isAdmin && (
                                                 <div className='d-flex justify-content-end gap-2'>
                                                     <button
@@ -156,6 +197,9 @@ const PocketBrockerMaplist = () => {
                                             </p>
                                             <p className="card-text">
                                                 Description: {cardData.description}
+                                            </p>
+                                            <p className="card-text">
+                                                Created From: {cardData.isCLI === false && <span >NMS</span> || cardData.isCLI === true && <span >Others</span>}
                                             </p>
                                         </div>
                                     </div>
