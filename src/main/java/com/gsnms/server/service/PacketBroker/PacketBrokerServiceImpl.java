@@ -213,28 +213,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
 
         if (!status.contains("errval")) {
             RuleEntity ruleEntity = ruleRequestDTO.getIsUpdate() ? ruleRepository.findByDeviceIdAndMapIdAndRuleId(ruleRequestDTO.getDeviceId(), ruleRequestDTO.getMapId(), ruleRequestDTO.getRuleId()) : new RuleEntity();
-            ruleEntity.setDeviceId(ruleRequestDTO.getDeviceId());
-            ruleEntity.setMapId(ruleRequestDTO.getMapId());
-            ruleEntity.setRuleId(ruleRequestDTO.getRuleId());
-            ruleEntity.setAction(ruleRequestDTO.getAction() != null ? ruleRequestDTO.getAction() : null);
-            ruleEntity.setIpdst(ruleRequestDTO.getIpdst() != null ? ruleRequestDTO.getIpdst() : null);
-            ruleEntity.setPriority(ruleRequestDTO.getPriority() != null ? ruleRequestDTO.getPriority() : null);
-            ruleEntity.setCounters(ruleRequestDTO.getCounters() != null ? ruleRequestDTO.getCounters() : null);
-            ruleEntity.setTtl(ruleRequestDTO.getTtl() != null ? ruleRequestDTO.getTtl() : null);
-            ruleEntity.setProtocol(ruleRequestDTO.getProtocol() != null ? ruleRequestDTO.getProtocol() : null);
-            ruleEntity.setStats(ruleRequestDTO.getStats() != null ? ruleRequestDTO.getStats() : null);
-            ruleEntity.setSrcmac(ruleRequestDTO.getSrcmac() != null ? ruleRequestDTO.getSrcmac() : null);
-            ruleEntity.setDestmac(ruleRequestDTO.getDestmac() != null ? ruleRequestDTO.getDestmac() : null);
-            ruleEntity.setEthertype(ruleRequestDTO.getEthertype() != null ? ruleRequestDTO.getEthertype() : null);
-            ruleEntity.setIpsrc(ruleRequestDTO.getIpsrc() != null ? ruleRequestDTO.getIpsrc() : null);
-            ruleEntity.setSrcipv6(ruleRequestDTO.getSrcipv6() != null ? ruleRequestDTO.getSrcipv6() : null);
-            ruleEntity.setSmask(ruleRequestDTO.getSmask() != null ? ruleRequestDTO.getSmask() : null);
-            ruleEntity.setDstipv6(ruleRequestDTO.getDstipv6() != null ? ruleRequestDTO.getDstipv6() : null);
-            ruleEntity.setDmask(ruleRequestDTO.getDmask() != null ? ruleRequestDTO.getDmask() : null);
-            ruleEntity.setSrc_l4port(ruleRequestDTO.getSrc_l4port() != null ? ruleRequestDTO.getSrc_l4port() : null);
-            ruleEntity.setDst_l4port(ruleRequestDTO.getDst_l4port() != null ? ruleRequestDTO.getDst_l4port() : null);
-
-            ruleRepository.save(ruleEntity);
+            ruleRepository.save(RuleRequestDTO.setRule(ruleEntity, ruleRequestDTO));
 
             // Capturing alarms
             commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.RULE_CONFIG_DESC, AppUtils.RULE_CONFIG_ALARM_TYPE, ruleRequestDTO.getDeviceId(), status, "200");
@@ -265,11 +244,28 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
     @Override
     public ResponseEntity<Object> getRules(RulesReqDTO rulesReqDTO) {
         List<RuleResponseListDTO> ruleResponseListDTO = new ArrayList<>();
-        List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceIdAndMapId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId());
+//        List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceIdAndMapId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId());
+//        ruleEntityList.forEach(ruleEntity -> {
+//            ruleResponseListDTO.add(new RuleResponseListDTO(ruleEntity));
+//        });
+//        return ResponseEntity.ok(ruleResponseListDTO);
+//    }
+        Sort sortBy = null;
+        if (rulesReqDTO.getSortOrder().equals("ASC")) {
+            sortBy = rulesReqDTO.getSortBy().equals("ruleId") ? Sort.by("ruleId").ascending() : Sort.by("counters").ascending();
+        } else if (rulesReqDTO.getSortOrder().equals("DESC")) {
+            sortBy = rulesReqDTO.getSortBy().equals("ruleId") ? Sort.by("ruleId").descending() : Sort.by("counters").descending();
+        } else {
+            throw new IllegalArgumentException("Invalid sort value: " + rulesReqDTO.getSortBy());
+        }
+
+        Pageable paging = PageRequest.of(rulesReqDTO.getPageNo() - 1, rulesReqDTO.getPageSize(), sortBy);
+        Page<RuleEntity> ruleEntityList = ruleRepository.findByDeviceIdAndMapId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId(), paging);
+        int totalSize = Math.toIntExact(ruleEntityList.getTotalElements());
         ruleEntityList.forEach(ruleEntity -> {
             ruleResponseListDTO.add(new RuleResponseListDTO(ruleEntity));
         });
-        return ResponseEntity.ok(ruleResponseListDTO);
+        return ResponseEntity.ok(new RuleListResponseDTO(ruleResponseListDTO, totalSize));
     }
 
     public List<RuleResponseListDTO> paginateAndSortList(List<RuleResponseListDTO> originalList, int pageNumber, int pageSize, Comparator<RuleResponseListDTO> comparator, String sortBy) {
