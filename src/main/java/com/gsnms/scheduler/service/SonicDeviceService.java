@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.scheduler.dto.*;
 import com.gsnms.scheduler.entity.*;
 import com.gsnms.scheduler.repository.*;
+import com.gsnms.scheduler.service.alaram.AlarmService;
 import com.gsnms.scheduler.utils.Constants;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -18,7 +19,6 @@ import org.springframework.web.client.RestTemplate;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -53,6 +53,9 @@ public class SonicDeviceService {
     @Autowired
     private PacketBrokerRepository packetBrokerRepository;
 
+    @Autowired
+    private AlarmService alarmService;
+
     private static final Logger LOGGER = LoggerFactory.getLogger(SonicDeviceService.class);
 
     @Async
@@ -67,8 +70,7 @@ public class SonicDeviceService {
                     String.class);
             String lldpStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/lldp",
                     String.class);
-            String platformStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/platform",
-                    String.class);
+            String platformStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/platform", String.class);
             String versionStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/version",
                     String.class);
 
@@ -89,6 +91,38 @@ public class SonicDeviceService {
             if (platformStr != null && !platformStr.isBlank()) {
                 JSONObject platformObj = new JSONObject(platformStr);
                 platformDTO = new PlatformDTO(platformObj);
+            }
+
+            if (platformDTO.getThermalInfo().size() > 1) {
+                DevicesEntity finalDevice = device;
+                platformDTO.getThermalInfo().forEach(sonicThermalDTO -> {
+                    if (sonicThermalDTO.getWarningStatus().equalsIgnoreCase("true")) {
+                        alarmService.captureAlarmEventForWarning(finalDevice.getDeviceId(), sonicThermalDTO.getName(), Constants.THERMAL_DESC, sonicThermalDTO.getTemperature());
+                    } else {
+                        alarmService.captureAlarmForNormal(finalDevice.getDeviceId(), sonicThermalDTO.getName(), Constants.THERMAL_DESC_NORMAL, sonicThermalDTO.getTemperature());
+                    }
+                });
+            }
+            if (platformDTO.getFanInfo().size() > 1) {
+                DevicesEntity finalDevice = device;
+                platformDTO.getFanInfo().forEach(fanDTO -> {
+                    if (fanDTO.getLedStatus().equalsIgnoreCase("red")) {
+                        alarmService.captureAlarmEventForWarning(finalDevice.getDeviceId(), fanDTO.getName(), Constants.FAN_DESC, fanDTO.getSpeed());
+                    } else {
+                        alarmService.captureAlarmForNormal(finalDevice.getDeviceId(), fanDTO.getName(), Constants.FAN_DESC_NORMAL, fanDTO.getSpeed());
+                    }
+                });
+            }
+
+            if (platformDTO.getPsuInfo().size() > 1) {
+                DevicesEntity finalDevice = device;
+                platformDTO.getPsuInfo().forEach(psudto -> {
+                    if (psudto.getLedStatus().equalsIgnoreCase("red")) {
+                        alarmService.captureAlarmEventForWarning(finalDevice.getDeviceId(), psudto.getName(), Constants.PSU_DESC, psudto.getTemp());
+                    } else {
+                        alarmService.captureAlarmForNormal(finalDevice.getDeviceId(), psudto.getName(), Constants.PSU_DESC_NORMAL, psudto.getTemp());
+                    }
+                });
             }
 
             if (versionStr != null && !versionStr.isBlank()) {
@@ -255,7 +289,6 @@ public class SonicDeviceService {
             SonicSystemInfoDTO sonicSystemInfoDTO = new SonicSystemInfoDTO();
             PlatformDTO platformDTO = new PlatformDTO();
             SystemProcessDTO systemProcessDTO = new SystemProcessDTO();
-
             String systemInfoStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/system",
                     String.class);
             String platformStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/platform",
@@ -263,7 +296,26 @@ public class SonicDeviceService {
             if (systemInfoStr != null && !systemInfoStr.isBlank()) {
                 sonicSystemInfoDTO = convertStringToSonicSystemInfoDTO(systemInfoStr);
             }
-
+            if (sonicSystemInfoDTO.getCpu_info() != null) {
+                Double used = Double.valueOf(sonicSystemInfoDTO.getCpu_info().getUsed());
+                Double total = Double.valueOf(sonicSystemInfoDTO.getCpu_info().getTotal());
+                Double percentage = used / total * 100;
+                if (percentage > 90) {
+                    alarmService.captureAlarmEventForWarning(device.getDeviceId(), "CPU", Constants.CPU_DESC, String.valueOf(percentage));
+                } else {
+                    alarmService.captureAlarmEventForWarning(device.getDeviceId(), "CPU", Constants.CPU_DESC_NORMAL, String.valueOf(percentage));
+                }
+            }
+            if (sonicSystemInfoDTO.getMemory_info() != null) {
+                Long used = Long.valueOf(sonicSystemInfoDTO.getMemory_info().getUsed());
+                Long total = Long.valueOf(sonicSystemInfoDTO.getMemory_info().getTotal());
+                Long percentage = used / total * 100;
+                if (percentage > 90) {
+                    alarmService.captureAlarmEventForWarning(device.getDeviceId(), "MEMORY", Constants.MEMORY_DESC, String.valueOf(percentage));
+                } else {
+                    alarmService.captureAlarmEventForWarning(device.getDeviceId(), "MEMORY", Constants.MEMORY_DESC_NORMAL, String.valueOf(percentage));
+                }
+            }
             if (platformStr != null && !platformStr.isBlank()) {
                 JSONObject platformObj = new JSONObject(platformStr);
                 platformDTO = new PlatformDTO(platformObj);
@@ -385,11 +437,11 @@ public class SonicDeviceService {
         List<RuleEntity> existingRuleList = ruleRepository.findByDeviceId(deviceId);
         List<String> existingRuleIdList = existingRuleList.stream().map(RuleEntity::getRuleId).collect(Collectors.toList());
 
-        List<String> cliMapIdList =  new ArrayList<>();
+        List<String> cliMapIdList = new ArrayList<>();
         for (String mapId : existingMapIdList) {
             String ruleListStr = restTemplate.getForObject("http://" + deviceId + ":8090/maps/" + mapId + "/rules", String.class);
             JSONArray ruleArray = new JSONObject(ruleListStr).getJSONArray("rules");
-           // RuleResponseDTO.getListFromJSONArray(ruleArray);
+            // RuleResponseDTO.getListFromJSONArray(ruleArray);
             for (int i = 0; i < ruleArray.length(); i++) {
                 String ruleId = ruleArray.getJSONObject(i).getString("rule_id");
                 cliMapIdList.add(ruleId);
