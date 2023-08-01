@@ -9,7 +9,7 @@ import java.util.Optional;
 @Repository
 public interface AlarmEventRepository extends ArangoRepository<AlarmEventEntity, String> {
 
-    Optional<AlarmEventEntity> findByDeviceId(String deviceId);
-
     Optional<AlarmEventEntity> findByDeviceIdAndName(String deviceId, String name);
+
+    Optional<AlarmEventEntity> findByDeviceIdAndNameAndCurrentStatus(String deviceId, String name, String currentStatus);
 }

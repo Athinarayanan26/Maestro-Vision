@@ -6,7 +6,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
-import com.gsnms.scheduler.dto.*;
+
+import java.time.Instant;
 
 @Document(collection = "alarm-events")
 @Data
@@ -24,5 +25,16 @@ public class AlarmEventEntity {
 
     private String name;
 
-    private AlarmDTO captureAlarams;
+    private Instant firstEvent;
+
+    private Instant lastEvent;
+
+    private String severity;
+
+    private String currentStatus;
+
+    private String value;
+
+    private String alaramDesc;
+
 }
