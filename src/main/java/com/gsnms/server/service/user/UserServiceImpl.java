@@ -5,6 +5,7 @@ import com.gsnms.server.dto.UserRequestDTO;
 import com.gsnms.server.dto.UserResponseDTO;
 import com.gsnms.server.entity.RoleEnum;
 import com.gsnms.server.entity.UsersEntity;
+import com.gsnms.server.exception.BadRequestException;
 import com.gsnms.server.repository.RoleRepository;
 import com.gsnms.server.repository.UsersRepository;
 import org.slf4j.Logger;
@@ -102,7 +103,8 @@ public class UserServiceImpl implements UserService {
             if (user.getRoles().get(0).equals(RoleEnum.ROLE_ADMIN)) {
                 List<UsersEntity> usersEntityList = userRepository.findByRoles(user.getRoles());
                 if (usersEntityList.size() == 1) {
-                    return ResponseEntity.ok(new BaseResponseDTO("Cannot be Deleted", 200));
+                    // return ResponseEntity.ok(new BaseResponseDTO("Cannot be Deleted", 200));
+                    throw new BadRequestException("User cannot be deleted. Admin count: 1");
                 }
             }
             userRepository.deleteById(userId);

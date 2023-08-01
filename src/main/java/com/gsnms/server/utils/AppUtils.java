@@ -190,4 +190,6 @@ public class AppUtils {
 
     public static final String RULE_DELETE_ALARM_TYPE = "RULE_DELETE_SUCCESS";
 
+    public static final String BAD_REQUEST_MSG = "Bad Request";
+
 }
