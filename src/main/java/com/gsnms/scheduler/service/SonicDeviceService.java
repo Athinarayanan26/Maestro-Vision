@@ -350,6 +350,8 @@ public class SonicDeviceService {
                     });
                     mapRepository.saveAll(newMapList);
                 }
+
+                //Deleting the maps which are not present in CLI
                 if (!deletedMapIdList.isEmpty()) {
                     List<MapEntity> deletedMapList = new ArrayList<>();
                     existingMapList.forEach(mapEntity -> {
@@ -373,12 +375,14 @@ public class SonicDeviceService {
         List<RuleEntity> existingRuleList = ruleRepository.findByDeviceId(deviceId);
         List<String> existingRuleIdList = existingRuleList.stream().map(RuleEntity::getRuleId).collect(Collectors.toList());
 
+        List<String> cliMapIdList =  new ArrayList<>();
         for (String mapId : existingMapIdList) {
             String ruleListStr = restTemplate.getForObject("http://" + deviceId + ":8090/maps/" + mapId + "/rules", String.class);
             JSONArray ruleArray = new JSONObject(ruleListStr).getJSONArray("rules");
-            RuleResponseDTO.getListFromJSONArray(ruleArray);
+           // RuleResponseDTO.getListFromJSONArray(ruleArray);
             for (int i = 0; i < ruleArray.length(); i++) {
                 String ruleId = ruleArray.getJSONObject(i).getString("rule_id");
+                cliMapIdList.add(ruleId);
                 if (!existingRuleIdList.contains(ruleId)) {
                     RuleEntity ruleEntity = RuleEntity.getRuleEntity(deviceId, mapId, ruleArray.getJSONObject(i), ruleId);
                     ruleEntityList.add(ruleEntity);
@@ -386,6 +390,19 @@ public class SonicDeviceService {
             }
         }
         ruleRepository.saveAll(ruleEntityList);
+
+        //Deleting the rules which are not present in CLI
+        List<String> deletedRuleIdList = existingRuleIdList.stream()
+                .filter(mapId -> !cliMapIdList.contains(mapId))
+                .collect(Collectors.toList());
+        if (!deletedRuleIdList.isEmpty()) {
+            List<RuleEntity> deletedRuleList = new ArrayList<>();
+            existingRuleList.forEach(ruleEntity -> {
+                if (deletedRuleIdList.contains(ruleEntity.getRuleId()))
+                    deletedRuleList.add(ruleEntity);
+            });
+            ruleRepository.deleteAll(deletedRuleList);
+        }
     }
 
     public void updateSonicPacketBrokerPortChannelInfo(String deviceId) {
