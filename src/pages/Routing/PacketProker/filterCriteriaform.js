@@ -282,58 +282,54 @@ function FilterCriteriaForm(props) {
             <Formik onSubmit={handleSubmit}>
                 {({ }) => (
                     <Form>
-                        <Col>
-                            <FloatingLabel controlId="floatingInput" label="Map ID" className="mb-3">
-                                <Field
-                                    type="text"
-                                    name="map_Id"
-                                    placeholder="name"
-                                    size="sm"
-                                    className="form-control"
-                                    value={brokerRequestBody?.mapId}
-                                    onChange={(e) => handleInputChange("mapId", e.target.value)}
-                                    readOnly
-                                />
-                                {/* {validationErrors.ruleId && <div className="error">{validationErrors.ruleId}</div>} */}
-                            </FloatingLabel>
-                        </Col>
-                        <Col>
-                            <FloatingLabel controlId="floatingInput" label="Rule ID*" className="mb-3">
-                                <Field
-                                    type="number"
-                                    name="ruleId"
-                                    placeholder="name"
-                                    size="sm"
-                                    className="form-control"
-                                    value={brokerRequestBody?.ruleId}
-                                    onChange={(e) => {
-                                        setBrokerRequestBody({
-                                            ...brokerRequestBody,
-                                            ruleId: e.target.value,
-                                        });
-                                    }}
-                                />
-                            </FloatingLabel>
-                        </Col>
                         <Row>
-                            <Col>
-                                <div className="col-6">
-                                    <label
-                                        htmlFor="matchall"
-                                        className="form-label fw-bold"
-                                    >
-                                        Action* :
-                                    </label>
-                                </div>
-                                <div className="col-8">
+                            <Col xs={12} md={6}>
+                                <Form.Group className="mb-3">
+                                    <Form.Label className="fw-bold">Map ID</Form.Label>
+                                    <Form.Control
+                                        type="text"
+                                        name="map_Id"
+                                        placeholder="Map ID"
+                                        className="form-control"
+                                        size="sm"
+                                        value={brokerRequestBody?.mapId}
+                                        onChange={(e) => handleInputChange("mapId", e.target.value)}
+                                        readOnly
+                                    />
+                                </Form.Group>
+                            </Col>
+                            <Col xs={12} md={6}>
+                                <Form.Group className="mb-3">
+                                    <Form.Label className="fw-bold">Rule ID*</Form.Label>
+                                    <Form.Control
+                                        type="number"
+                                        name="ruleId"
+                                        placeholder="Rule Id"
+                                        size="sm"
+                                        className="form-control"
+                                        value={brokerRequestBody?.ruleId}
+                                        onChange={(e) => {
+                                            setBrokerRequestBody({
+                                                ...brokerRequestBody,
+                                                ruleId: e.target.value,
+                                            });
+                                        }}
+                                    />
+                                </Form.Group>
+                            </Col>
+                        </Row>
 
+                        <Row>
+                            <Col xs={12} md={6}>
+                                <div className="mb-3">
+                                    <Form.Label className="fw-bold">Action* :</Form.Label>
                                     <div className="row">
-                                        <label className="d-flex">
-                                            <input
+                                        <div className="col-6">
+                                            <Form.Check
                                                 type="checkbox"
-                                                className="form-check-input"
                                                 id="permit"
                                                 name="permit"
+                                                label="Permit"
                                                 checked={brokerRequestBody.action === "permit"}
                                                 onChange={() => {
                                                     setBrokerRequestBody({
@@ -342,14 +338,13 @@ function FilterCriteriaForm(props) {
                                                     });
                                                 }}
                                             />
-                                            Permit
-                                        </label>
-                                        <label>
-                                            <input
+                                        </div>
+                                        <div className="col-6">
+                                            <Form.Check
                                                 type="checkbox"
-                                                className="form-check-input"
                                                 id="deny"
                                                 name="deny"
+                                                label="Deny"
                                                 checked={brokerRequestBody.action === "deny"}
                                                 onChange={() => {
                                                     setBrokerRequestBody({
@@ -358,30 +353,20 @@ function FilterCriteriaForm(props) {
                                                     });
                                                 }}
                                             />
-                                            Deny
-                                        </label>
+                                        </div>
                                     </div>
-
-
                                 </div>
                             </Col>
-                            <Col>
-                                <div className="col-6">
-                                    <label
-                                        htmlFor="stats"
-                                        className="form-label fw-bold"
-                                    >
-                                        Stats*  :
-                                    </label>
-                                </div>
-                                <div className="col-8">
+                            <Col xs={12} md={6}>
+                                <div className="mb-3">
+                                    <Form.Label className="fw-bold">Stats* :</Form.Label>
                                     <div className="row">
-                                        <label>
-                                            <input
+                                        <div className="col-6">
+                                            <Form.Check
                                                 type="checkbox"
-                                                className="form-check-input"
                                                 id="enabled"
                                                 name="stats"
+                                                label="Enabled"
                                                 checked={brokerRequestBody.stats === "enabled"}
                                                 onChange={() => {
                                                     setBrokerRequestBody({
@@ -390,14 +375,13 @@ function FilterCriteriaForm(props) {
                                                     });
                                                 }}
                                             />
-                                            Enabled
-                                        </label>
-                                        <label>
-                                            <input
+                                        </div>
+                                        <div className="col-6">
+                                            <Form.Check
                                                 type="checkbox"
-                                                className="form-check-input"
                                                 id="disabled"
                                                 name="stats"
+                                                label="Disabled"
                                                 checked={brokerRequestBody.stats === "disabled"}
                                                 onChange={() => {
                                                     setBrokerRequestBody({
@@ -406,13 +390,12 @@ function FilterCriteriaForm(props) {
                                                     });
                                                 }}
                                             />
-                                            Disabled
-                                        </label>
+                                        </div>
                                     </div>
-
                                 </div>
                             </Col>
                         </Row>
+                        <div className="table-responsive">
                         <Table striped bordered hover className="mt-3" >
                             <thead>
                                 <tr>
@@ -504,7 +487,7 @@ function FilterCriteriaForm(props) {
                                                         }}
 
                                                     />
-                                                    <p className="text-info">
+                                                    <p className="text-muted">
                                                         value between 0- 4096.
                                                     </p>
                                                 </FloatingLabel>
@@ -529,7 +512,7 @@ function FilterCriteriaForm(props) {
                                                             }
                                                         }}
                                                     />
-                                                    <p className="text-info">
+                                                    <p className="text-muted">
                                                         value between 0- 4096.
                                                     </p>
                                                 </FloatingLabel>
@@ -752,6 +735,7 @@ function FilterCriteriaForm(props) {
                                 </tr>
                             </tbody>
                         </Table>
+                        </div>
                         <br />
                         <Row>
                             <Col>
