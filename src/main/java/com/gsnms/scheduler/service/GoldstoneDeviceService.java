@@ -6,8 +6,9 @@ import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 import com.gsnms.scheduler.dto.*;
-import com.gsnms.scheduler.entity.DeviceProcessEntity;
-import com.gsnms.scheduler.repository.DeviceProcessInfoRepository;
+import com.gsnms.scheduler.entity.*;
+import com.gsnms.scheduler.repository.*;
+import com.gsnms.scheduler.utils.CommonUtils;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.slf4j.Logger;
@@ -24,12 +25,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
-import com.gsnms.scheduler.entity.DevicesEntity;
-import com.gsnms.scheduler.entity.InterfaceEdgeEntity;
-import com.gsnms.scheduler.entity.InterfacesEntity;
-import com.gsnms.scheduler.repository.DeviceRepository;
-import com.gsnms.scheduler.repository.InterfaceEdgeRepository;
-import com.gsnms.scheduler.repository.InterfacesRepository;
 import com.gsnms.scheduler.utils.AppUtils;
 
 import net.juniper.netconf.Device;
@@ -58,6 +53,9 @@ public class GoldstoneDeviceService {
     private static String community = "public";
 
     private static final Logger LOGGER = LoggerFactory.getLogger(OcnosDeviceService.class);
+
+    @Autowired
+    private DeviceAlarmsRepository deviceAlarmsRepository;
 
     @Async
     public void updateGoldstoneDevice(DevicesEntity device) {
@@ -176,6 +174,11 @@ public class GoldstoneDeviceService {
                 if (systemInfos.getString("name").startsWith("THERMAL")) {
                     ThresholdsDTO thresholds = new ThresholdsDTO(systemInfos);
                     ThermalStateDTO state = new ThermalStateDTO(systemInfos, thresholds);
+                    if (state.getTemperature() != null) {
+                        if (state.getTemperature() > thresholds.getWarning()) {
+                            updateDeviceAlarmEntity(systemInfos.getString("name"), state.getTemperature().toString(), device.getDeviceId());
+                        }
+                    }
                     thermalList.add(new ThermalListDTO(systemInfos, new ThermalDTO(state)));
                 } else if (systemInfos.getString("name").startsWith("FAN")) {
                     FanStateDTO state = new FanStateDTO(systemInfos);
@@ -519,5 +522,17 @@ public class GoldstoneDeviceService {
         pdu.setRequestID(new Integer32(1));
         pdu.add(new VariableBinding(new OID(oid)));
         return pdu;
+    }
+
+    public void updateDeviceAlarmEntity(String name, String temperature, String deviceId) {
+        DeviceAlarmsEntity deviceAlarmsEntity = new DeviceAlarmsEntity();
+        deviceAlarmsEntity.setAlarmType("Warning");
+        deviceAlarmsEntity.setCreatedDate(Instant.now().toString());
+        deviceAlarmsEntity.setDescription("Temperature is above threshold");
+        deviceAlarmsEntity.setProperty("Thermal");
+        deviceAlarmsEntity.setDeviceId(deviceId);
+        deviceAlarmsEntity.setValue(temperature);
+        deviceAlarmsEntity.setName(name);
+        deviceAlarmsRepository.save(deviceAlarmsEntity);
     }
 }
