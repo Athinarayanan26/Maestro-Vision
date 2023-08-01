@@ -20,8 +20,15 @@ public class Constants {
 
     public static final String RPC_REPLY = "rpc-reply";
 
+    public static final String THERMAL_DESC = "Thermal Temperature Increased";
 
+    public static final String THERMAL_DESC_NORMAL = "Thermal Temperature Normal";
 
+    public static final String FAN_DESC = "Fan Speed Increased";
 
+    public static final String FAN_DESC_NORMAL = "Fan Speed Normal";
 
+    public static final String PSU_DESC = "Psu Temperature Increased";
+
+    public static final String PSU_DESC_NORMAL = "Psu Temperature Normal";
 }
