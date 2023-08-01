@@ -1,5 +1,6 @@
 package com.gsnms.server.service.alarms;
 
+import com.gsnms.server.dto.AlarmRequestDTO;
 import com.gsnms.server.dto.AlarmsResponseDTO;
 import com.gsnms.server.entity.AlarmEventEntity;
 import com.gsnms.server.entity.EventsEntity;
@@ -14,4 +15,6 @@ public interface AlarmsService {
     ResponseEntity<List<EventsEntity>> getEventsList();
 
     ResponseEntity<List<AlarmEventEntity>> getAlamEvent();
+
+    ResponseEntity<Object> deleteAlarm(AlarmRequestDTO alarmRequestDTO);
 }
