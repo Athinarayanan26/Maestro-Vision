@@ -1,14 +1,13 @@
 package com.gsnms.server.controller;
 
+import com.gsnms.server.dto.AlarmRequestDTO;
 import com.gsnms.server.dto.AlarmsResponseDTO;
 import com.gsnms.server.entity.AlarmEventEntity;
 import com.gsnms.server.entity.EventsEntity;
 import com.gsnms.server.service.alarms.AlarmsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -33,6 +32,11 @@ public class AlarmsController {
     @GetMapping("/alarm/events")
     public ResponseEntity<List<AlarmEventEntity>> getAlamEvent() {
         return alarmsService.getAlamEvent();
+    }
+
+    @DeleteMapping("/alarm/events")
+    public ResponseEntity<Object> deleteAlarmEvent(@RequestBody AlarmRequestDTO alarmRequestDTO){
+        return alarmsService.deleteAlarm(alarmRequestDTO);
     }
 
 }

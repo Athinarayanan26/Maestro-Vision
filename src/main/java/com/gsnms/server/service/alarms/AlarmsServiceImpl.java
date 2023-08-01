@@ -1,6 +1,8 @@
 package com.gsnms.server.service.alarms;
 
+import com.gsnms.server.dto.AlarmRequestDTO;
 import com.gsnms.server.dto.AlarmsResponseDTO;
+import com.gsnms.server.dto.BaseResponseDTO;
 import com.gsnms.server.entity.AlarmEventEntity;
 import com.gsnms.server.entity.AlarmsEntity;
 import com.gsnms.server.entity.EventsEntity;
@@ -13,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class AlarmsServiceImpl implements AlarmsService {
@@ -43,6 +46,16 @@ public class AlarmsServiceImpl implements AlarmsService {
     public ResponseEntity<List<AlarmEventEntity>> getAlamEvent() {
         List<AlarmEventEntity> alarmEventEntityList = (List<AlarmEventEntity>) alarmEventRepository.findAll();
         return new ResponseEntity<>(alarmEventEntityList, HttpStatus.OK);
+    }
 
+    @Override
+    public ResponseEntity<Object> deleteAlarm(AlarmRequestDTO alarmRequestDTO) {
+        if (alarmRequestDTO.getName() != null) {
+            Optional<AlarmEventEntity> alarmEventEntityOptional = alarmEventRepository.findByDeviceIdAndName(alarmRequestDTO.getDeviceId(), alarmRequestDTO.getName());
+            alarmEventRepository.delete(alarmEventEntityOptional.get());
+        }
+        List<AlarmEventEntity> alarmEventEntityList = alarmEventRepository.findByDeviceId(alarmRequestDTO.getDeviceId());
+        alarmEventRepository.deleteAll(alarmEventEntityList);
+        return ResponseEntity.ok(new BaseResponseDTO("Alarm Deleted Successfully", 200));
     }
 }
