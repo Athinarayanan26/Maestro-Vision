@@ -8,7 +8,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 
-@Document(collection = "alaram-events")
+@Document(collection = "alarm-events")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
