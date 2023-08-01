@@ -106,7 +106,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         Map<String, String> mapRequest = new HashMap<>();
         mapRequest.put("from", configureMapRequestDTO.getFrom());
         mapRequest.put("to", configureMapRequestDTO.getTo());
-      //  mapRequest.put("push-vlan", configureMapRequestDTO.getPushVlan());
+        //  mapRequest.put("push-vlan", configureMapRequestDTO.getPushVlan());
 
         String url = "http://" + configureMapRequestDTO.getDeviceId() + ":8090/maps/" + configureMapRequestDTO.getMapId();
         HttpHeaders headers = new HttpHeaders();
@@ -141,7 +141,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         mapEntity.setFrom(configureMapRequestDTO.getFrom());
         mapEntity.setTo(configureMapRequestDTO.getTo());
         mapEntity.setDescription(configureMapRequestDTO.getDescription());
-       // mapEntity.setPushVlan(configureMapRequestDTO.getPushVlan());
+        // mapEntity.setPushVlan(configureMapRequestDTO.getPushVlan());
         mapEntity.setIsCLI(false);
         mapRepository.save(mapEntity);
     }
@@ -244,12 +244,14 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
     @Override
     public ResponseEntity<Object> getRules(RulesReqDTO rulesReqDTO) {
         List<RuleResponseListDTO> ruleResponseListDTO = new ArrayList<>();
-//        List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceIdAndMapId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId());
-//        ruleEntityList.forEach(ruleEntity -> {
-//            ruleResponseListDTO.add(new RuleResponseListDTO(ruleEntity));
-//        });
-//        return ResponseEntity.ok(ruleResponseListDTO);
-//    }
+        if (rulesReqDTO.getRuleId() != null) {
+            RuleEntity ruleEntity = ruleRepository.findByDeviceIdAndMapIdAndRuleId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId(), rulesReqDTO.getRuleId());
+            if (ruleEntity != null) {
+                return ResponseEntity.ok(ruleEntity);
+            } else {
+                return ResponseEntity.ok(new BaseResponseDTO("Given rule is not found", 400));
+            }
+        }
         Sort sortBy = null;
         if (rulesReqDTO.getSortOrder().equals("ASC")) {
             sortBy = rulesReqDTO.getSortBy().equals("ruleId") ? Sort.by("ruleId").ascending() : Sort.by("counters").ascending();

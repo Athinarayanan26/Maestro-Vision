@@ -14,7 +14,7 @@ public interface AlarmsService {
 
     ResponseEntity<List<EventsEntity>> getEventsList();
 
-    ResponseEntity<List<AlarmEventEntity>> getAlamEvent();
+    ResponseEntity<Object> getAlamEvent(AlarmRequestDTO alarmRequestDTO);
 
     ResponseEntity<Object> deleteAlarm(AlarmRequestDTO alarmRequestDTO);
 }
