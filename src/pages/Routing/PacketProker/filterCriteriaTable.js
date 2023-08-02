@@ -55,7 +55,7 @@ const FilterCriteriaTable = (props) => {
 
     useEffect(() => {
         fetchRuleData();
-    }, [props?.mapId, currentPage, deviceIpAddress], ruleIdSortDirection, statsSortDirection);
+    }, [props?.mapId, currentPage, deviceIpAddress, ruleIdSortDirection, statsSortDirection,ruleSuccess,DeleteRule]);
 
     // ... (rest of the component code)
 
