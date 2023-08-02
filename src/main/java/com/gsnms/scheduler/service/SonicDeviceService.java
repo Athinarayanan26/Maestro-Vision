@@ -381,12 +381,12 @@ public class SonicDeviceService {
         try {
             String mapListStr = restTemplate.getForObject("http://" + deviceId + ":8090/maps", String.class);
             JSONArray mapObj = new JSONArray(mapListStr);
+            List<MapEntity> existingMapList = mapRepository.findByDeviceId(deviceId);
             if (mapObj != null && !mapObj.isEmpty()) {
                 List<MapResponseDTO> mapResponseDTOList = new ArrayList<>();
                 for (int i = 0; i < mapObj.length(); i++) {
                     mapResponseDTOList.add(new MapResponseDTO(mapObj.getJSONObject(i)));
                 }
-                List<MapEntity> existingMapList = mapRepository.findByDeviceId(deviceId);
                 List<String> mapIdList = mapResponseDTOList.stream().map(MapResponseDTO::getMapId).collect(Collectors.toList());
                 List<String> existingMapIdList = existingMapList.stream().map(MapEntity::getMapId).collect(Collectors.toList());
 
@@ -422,6 +422,9 @@ public class SonicDeviceService {
                     });
                     mapRepository.deleteAll(deletedMapList);
                 }
+            }
+            if (mapObj.isEmpty()) {
+                mapRepository.deleteAll(existingMapList);
             }
             updateRuleEntity(deviceId);
         } catch (Exception e) {
