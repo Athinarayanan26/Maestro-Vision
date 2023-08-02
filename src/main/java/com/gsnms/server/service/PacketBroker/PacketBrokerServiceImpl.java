@@ -246,7 +246,8 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         List<RuleResponseListDTO> ruleResponseListDTO = new ArrayList<>();
         if (rulesReqDTO.getRuleId() != null) {
             RuleEntity ruleEntity = ruleRepository.findByDeviceIdAndMapIdAndRuleId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId(), Long.valueOf(rulesReqDTO.getRuleId()));
-            ruleResponseListDTO.add(new RuleResponseListDTO(ruleEntity));
+            if (ruleEntity != null)
+                ruleResponseListDTO.add(new RuleResponseListDTO(ruleEntity));
             return ResponseEntity.ok(ruleResponseListDTO);
         }
         Sort sortBy = null;
