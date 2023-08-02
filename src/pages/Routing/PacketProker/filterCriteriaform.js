@@ -11,10 +11,12 @@ import { getRuleData, setRuleData } from "../../../store/PacketProker/action";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import * as Yup from 'yup'; // Import Yup for validation
+import { isEmpty } from "lodash";
 
 
 
 function FilterCriteriaForm(props) {
+    console.log("props?.get", props.getOneRule)
 
     const deviceIpAddress = useParams().id;
     const dispatch = useDispatch();
@@ -27,7 +29,7 @@ function FilterCriteriaForm(props) {
         action: "permit",
         stats: "disabled",
     });
-
+    console.log("props?.getOneRule", props?.getOneRule)
 
     useEffect(() => {
         // dispatch(
@@ -57,8 +59,8 @@ function FilterCriteriaForm(props) {
                 dst_l4port: props?.getOneRule?.src_l4port,
                 dst_l4port: props?.getOneRule?.src_l4port,
                 protocol: props?.getOneRule?.protocol,
-                innervaln: props?.getOneRule?.innervaln,
-                outervaln: props?.getOneRule?.outervaln,
+                innervlan: props?.getOneRule?.innerVlan,
+                outervlan: props?.getOneRule?.outerVlan,
                 isUpdate: props?.getOneRule?.ruleId ? true : false
             }));
         }
@@ -84,11 +86,11 @@ function FilterCriteriaForm(props) {
         ethertype: Yup
             .string()
             .matches(/^0x[0-9a-fA-F]+$/, 'Please enter a valid Ethertype in the format "0x0A00".'),
-        innervaln: Yup
+        innervlan: Yup
             .number()
             .min(0, 'Inner VLAN number must be greater than or equal to 0.')
             .max(4096, 'Inner VLAN number must be less than or equal to 4096.'),
-        outervaln: Yup
+        outervlan: Yup
             .number()
             .min(0, 'Outer VLAN number must be greater than or equal to 0.')
             .max(4096, 'Outer VLAN number must be less than or equal to 4096.'),
@@ -150,15 +152,15 @@ function FilterCriteriaForm(props) {
             return;
         }
 
-        // Validate innervaln field
-        const innervaln = brokerRequestBody.innervaln;
-        if (innervaln && (!/^\d+$/.test(innervaln) || +innervaln < 0 || +innervaln > 4096)) {
+        // Validate innervlan field
+        const innervlan = brokerRequestBody.innervlan;
+        if (innervlan && (!/^\d+$/.test(innervlan) || +innervlan < 0 || +innervlan > 4096)) {
             toast.error("Please enter a valid Inner VLAN number between 0 and 4096.");
             return;
         }
 
-        const outervaln = brokerRequestBody.outervaln;
-        if (outervaln && (!/^\d+$/.test(outervaln) || +outervaln < 0 || +outervaln > 4096)) {
+        const outervlan = brokerRequestBody.outervlan;
+        if (outervlan && (!/^\d+$/.test(outervlan) || +outervlan < 0 || +outervlan > 4096)) {
             toast.error("Please enter a valid Outer VLAN number between 0 and 4096.");
             return;
         }
@@ -219,8 +221,8 @@ function FilterCriteriaForm(props) {
             deviceId: deviceIpAddress,
             mapId: props?.mapId,
             ruleId: "",
-            innervaln: "",
-            outervaln: "",
+            innervlan: "",
+            outervlan: "",
             isUpdate: false
         });
 
@@ -268,14 +270,40 @@ function FilterCriteriaForm(props) {
             dst_l4port: "",
             dst_l4port: "",
             protocol: "",
-            innervaln: "",
-            outervaln: "",
+            innervlan: "",
+            outervlan: "",
             ruleId: "",
             deviceId: deviceIpAddress,
             mapId: props?.mapId,
             isUpdate: props.getOneRule ? false : true
         })
     };
+    const { user, success, error } = useSelector(state => ({
+        user: state.Profile.user,
+        success: state.Profile.success,
+        error: state.Profile.error
+    }));
+
+    useEffect(() => {
+        if (sessionStorage.getItem("authUser")) {
+            const obj = JSON.parse(sessionStorage.getItem("authUser"));
+
+            if (!isEmpty(user)) {
+                obj.data.username = user.username;
+                sessionStorage.removeItem("authUser");
+                sessionStorage.setItem("authUser", JSON.stringify(obj));
+            }
+        }
+    }, [user]);
+
+    const { usersDataList } = useSelector((state) => ({
+        usersDataList: state.Users.usersDataList,
+    }));
+    const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
+    const sessionUserId = sessionstoragedata.id
+    const sessionUsername = sessionstoragedata.username
+    const currentUser = usersDataList.find((user) => user.username === sessionUsername);
+    const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
 
     return (
         <>
@@ -467,21 +495,21 @@ function FilterCriteriaForm(props) {
                                             </tr>
                                             <tr>
                                                 <td>
-                                                    <FloatingLabel controlId="floatingInput" label="Inner Valn" className="mb-3">
+                                                    <FloatingLabel controlId="floatingInput" label="Inner Vlan" className="mb-3">
                                                         <Field
                                                             type="number"
-                                                            name="innervaln"
-                                                            id="innervaln"
+                                                            name="innervlan"
+                                                            id="innervlan"
                                                             size="sm"
                                                             className="form-control"
                                                             style={{ height: '50px' }}
-                                                            value={brokerRequestBody?.innervaln}
+                                                            value={brokerRequestBody?.innervlan}
                                                             onChange={(e) => {
                                                                 const newValue = e.target.value;
                                                                 if (newValue === "" || (parseInt(newValue, 10) >= 0 && parseInt(newValue, 10) <= 4096)) {
                                                                     setBrokerRequestBody({
                                                                         ...brokerRequestBody,
-                                                                        innervaln: newValue,
+                                                                        innervlan: newValue,
                                                                     });
                                                                 }
                                                             }}
@@ -490,21 +518,21 @@ function FilterCriteriaForm(props) {
                                                     </FloatingLabel>
                                                 </td>
                                                 <td>
-                                                    <FloatingLabel controlId="floatingInput" label="Outer Valn" className="mb-3">
+                                                    <FloatingLabel controlId="floatingInput" label="Outer Vlan" className="mb-3">
                                                         <Field
                                                             type="number"
-                                                            name="outervaln"
-                                                            id="outervaln"
+                                                            name="outervlan"
+                                                            id="outervlan"
                                                             size="sm"
                                                             className="form-control"
                                                             style={{ height: '50px' }}
-                                                            value={brokerRequestBody?.outervaln}
+                                                            value={brokerRequestBody?.outervlan}
                                                             onChange={(e) => {
                                                                 const newValue = e.target.value;
                                                                 if (newValue === "" || (parseInt(newValue, 10) >= 0 && parseInt(newValue, 10) <= 4096)) {
                                                                     setBrokerRequestBody({
                                                                         ...brokerRequestBody,
-                                                                        outervaln: newValue,
+                                                                        outervlan: newValue,
                                                                     });
                                                                 }
                                                             }}
@@ -740,14 +768,18 @@ function FilterCriteriaForm(props) {
                                 </div>
                             </Col>
                             <Col>
-                                <div className="d-grid gap-2">
-                                    <Button
-                                        variant="primary"
-                                        onClick={handleSubmit}
-                                    >
-                                        {isRuleUpdated ? 'Update Rule' : 'Add Rule'}
-                                    </Button>
-                                </div>
+                                <>
+                                    {isAdmin && (
+                                        <div className="d-grid gap-2">
+                                            <Button
+                                                variant="primary"
+                                                onClick={handleSubmit}
+                                            >
+                                                {isRuleUpdated ? 'Update Rule' : 'Add Rule'}
+                                            </Button>
+                                        </div>
+                                    )}
+                                </>
                             </Col>
                         </Row>
                     </Form>

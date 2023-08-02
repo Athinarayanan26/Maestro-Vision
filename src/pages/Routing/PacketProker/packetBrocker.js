@@ -3,7 +3,7 @@ import AccountTreeIcon from '@mui/icons-material/AccountTree';
 import { useSelector, useDispatch } from "react-redux";
 import { ToastContainer } from "react-toastify";
 import { useParams } from 'react-router-dom';
-import { FaEdit } from 'react-icons/fa';
+import { FaEdit, FaEye } from 'react-icons/fa';
 import { isEmpty } from "lodash";
 import { deleteMapData, getInterfacesData } from '../../../store/PacketProker/action';
 import DynamicFilterModal from './PacketBrockerModal';
@@ -42,7 +42,6 @@ const PocketBrockerMaplist = () => {
         dispatch(getInterfacesData(deviceIpAddress));
     }, [CreateMapMessage]);
 
-    console.log(PacketProkerMapList);
     const handleCreateMap = (data) => {
         setShowFilterCriteria(false);
         setEditMap(null)
@@ -130,11 +129,12 @@ const PocketBrockerMaplist = () => {
                         <input
                             type="text"
                             className="form-control search"
-                            placeholder="Search with Map ID"
+                            placeholder="Search Through Maps"
                             id="searchbymapid"
                             value={searchQuery}
                             onChange={handleSearchChange}
                         />
+                        <i className="ri-search-line search-icon"></i>
                     </div>
                     <div className="d-flex">
                         {isAdmin && (
@@ -160,23 +160,33 @@ const PocketBrockerMaplist = () => {
 
                                         <div className="card-header no-border d-flex justify-content-between">
                                             <p className="card-text">Map ID:<b>{cardData.mapId}</b>  </p>
-                                            {isAdmin && (
-                                                <div className='d-flex justify-content-end gap-2'>
+
+                                            <div className='d-flex justify-content-end gap-2'>
+                                                {isAdmin ? (
                                                     <button
                                                         className="btn btn-primary btn-sm rounded-circle"
                                                         onClick={() => handleEditMap(cardData)}
                                                     >
                                                         <FaEdit />
                                                     </button>
-
+                                                ) : (
+                                                    <button
+                                                        className="btn btn-primary btn-sm rounded-circle"
+                                                        onClick={() => handleEditMap(cardData)}
+                                                    >
+                                                        <FaEye />
+                                                    </button>
+                                                )}
+                                                {isAdmin && (
                                                     <button
                                                         onClick={() => showDeleteConfirmationModal(cardData.mapId)}
                                                         className="btn btn-danger btn-sm rounded-circle "
                                                     >
                                                         <i className="ri-delete-bin-3-fill" style={{ marginRight: '1px' }}></i>
                                                     </button>
-                                                </div>
-                                            )}
+                                                )}
+                                            </div>
+
                                         </div>
                                         <div className="card-body">
                                             <p className="card-text">

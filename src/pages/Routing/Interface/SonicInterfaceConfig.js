@@ -273,6 +273,7 @@ function SonicInterfaceConfig(props) {
                             FEC:
                           </label>
                           <Field
+                            disabled
                             as="select"
                             className="form-select"
                             id="fec"
@@ -299,6 +300,7 @@ function SonicInterfaceConfig(props) {
                             IP V4Address:
                           </label>
                           <Field
+                            disabled
                             type="text"
                             className="form-control"
                             id="ipAdress"
@@ -320,6 +322,7 @@ function SonicInterfaceConfig(props) {
                             IPV6 Address:
                           </label>
                           <Field
+                            disabled
                             type="text"
                             className="form-control"
                             id="ipV6Address"
@@ -386,6 +389,37 @@ function SonicInterfaceConfig(props) {
                         />
                       </div>
                     </Row>
+                    {/* <Row>
+                      <Col>
+                        <div className="mb-3">
+                          <label htmlFor="portbreakout" className="form-label">
+                            Port breakout:
+                          </label>
+                          <Field
+                            as="select"
+                            className="form-select"
+                            id="PortBreakout"
+                            name="Port Breakout"
+                            value={interfaceRequestBody.speed}
+                            onChange={(e) => {
+                              const selectedSpeed = e.target.value;
+                              setInterfaceRequestBody((prevState) => ({
+                                ...prevState,
+                                speed: selectedSpeed,
+                              }));
+                            }}
+                          >
+                            {speedOptions.map((option) => (
+                              <option key={option.value} value={option.value}>
+                                {option.label}
+                              </option>
+                            ))}
+                          </Field>
+                        </div>
+                      </Col>
+
+                    </Row> */}
+
                   </Form>
                 )}
               </Formik>

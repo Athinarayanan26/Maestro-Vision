@@ -38,6 +38,7 @@ import Tabs from "react-bootstrap/Tabs";
 
 import { AiTwotoneStar } from "react-icons/ai";
 import { VscDebugConsole } from "react-icons/vsc";
+import { RiDeleteBin5Fill, RiRestartFill, RiRestartLine } from "react-icons/ri";
 import {
   RiDeleteBin5Fill,
   RiRestartFill,
@@ -1169,7 +1170,6 @@ const InventoryManagementList = (props) => {
                                   <div className="edit">
                                     <button
                                       className="btn btn-sm btn-success edit-item-btn"
-                                      style={{ padding: "0.491em" }}
                                       data-bs-toggle="modal"
                                       data-bs-target="#showModal"
                                       id="viewdeviceinfo343"
@@ -1884,7 +1884,7 @@ const InventoryManagementList = (props) => {
               {/* <Form.Text className="text-muted fs-6">
                 Polling Interval for CPU, Memory, Transponder Info
               </Form.Text> */}
-              <InputGroup className="mb-1">
+              <InputGroup className="mb-4">
                 <Form.Control
                   id="processInterval"
                   placeholder=""
@@ -1917,8 +1917,8 @@ const InventoryManagementList = (props) => {
               </InputGroup>
             </>
             <>
-              <Form.Label htmlFor="processInterval" className="fs-5">
-                Device Mgmt IP
+              <Form.Label htmlFor="syslogserverip" className="fs-5">
+                Device Mgmt IP{" "}
                 <p className="fs-6 mb-2 text-muted">
                   Your Device Management IP to Fetch Syslog Data
                 </p>
@@ -1926,9 +1926,9 @@ const InventoryManagementList = (props) => {
               {/* <Form.Text className="text-muted fs-6">
                 Polling Interval for CPU, Memory, Transponder Info
               </Form.Text> */}
-              <InputGroup className="mb-1">
+              <InputGroup className="mb-4">
                 <Form.Control
-                  id="syslogservermgmtip"
+                  id="syslogserverip"
                   aria-describedby="basic-addon2"
                   onChange={handleSyslogChange}
                   value={syslogMgmtIP}
@@ -1936,7 +1936,7 @@ const InventoryManagementList = (props) => {
 
                 <Button
                   variant="outline-secondary"
-                  id="updateProcessInterval"
+                  id="savesyslogip"
                   className="bg-light"
                   onClick={SyslogMgmtIP}
                 >
@@ -1944,10 +1944,7 @@ const InventoryManagementList = (props) => {
                     <i class="ri-save-2-line fs-4 text-dark"></i>
                   </span>
                 </Button>
-                <UncontrolledTooltip
-                  placement="bottom"
-                  target="updateProcessInterval"
-                >
+                <UncontrolledTooltip placement="bottom" target="savesyslogip">
                   Save
                 </UncontrolledTooltip>
               </InputGroup>
