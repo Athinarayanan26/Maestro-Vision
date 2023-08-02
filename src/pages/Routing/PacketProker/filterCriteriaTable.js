@@ -165,6 +165,16 @@ const FilterCriteriaTable = (props) => {
         dispatch(deleteRuleData(ruleDataForDelete));
     };
 
+    const { usersDataList } = useSelector((state) => ({
+        usersDataList: state.Users.usersDataList,
+    }));
+
+
+    const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
+    const sessionUsername = sessionstoragedata.username
+    const currentUser = usersDataList.find((user) => user.username === sessionUsername);
+    const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
+
 
     return (
         <>
