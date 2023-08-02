@@ -307,7 +307,11 @@ export const PUT_USER_DATA = "/user";
 export const DELETE_USER_DATA = "/user";
 export const ADD_USER_DATA = "/api/auth/signup";
 export const CHANGE_PASSWORD = "/user";
+//Events
 
+export const GET_ALARM_EVENTS_DATA = `${ENVIRONMENT_URL}/alarm/events`;
+
+export const DELETE_ALARM_EVENTS_DATA = `${ENVIRONMENT_URL}/alarm/events`;
 //Alarms
 
 export const GET_ALARMS_DATA = `${ENVIRONMENT_URL}/device/alarms`;
