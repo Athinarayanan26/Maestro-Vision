@@ -42,7 +42,6 @@ const PocketBrockerMaplist = () => {
         dispatch(getInterfacesData(deviceIpAddress));
     }, [CreateMapMessage]);
 
-    console.log(PacketProkerMapList);
     const handleCreateMap = (data) => {
         setShowFilterCriteria(false);
         setEditMap(null)

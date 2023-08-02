@@ -24,7 +24,7 @@ import {
 } from "reactstrap";
 import { AiTwotoneStar } from "react-icons/ai";
 import { VscDebugConsole } from "react-icons/vsc";
-import { RiDeleteBin5Fill, RiRestartFill,RiRestartLine } from "react-icons/ri";
+import { RiDeleteBin5Fill, RiRestartFill, RiRestartLine } from "react-icons/ri";
 import { IoSave } from "react-icons/io";
 import * as Yup from "yup";
 import { useFormik } from "formik";
@@ -1070,8 +1070,8 @@ const InventoryManagementList = (props) => {
                                 <div className="d-flex gap-2">
                                   <div className="edit">
                                     <button
-                                      className="btn btn-sm btn-success edit-item-btn" 
-                                      style={{padding:"0.524em"}}
+                                      className="btn btn-sm btn-success edit-item-btn"
+                                      style={{ padding: "0.524em" }}
                                       data-bs-toggle="modal"
                                       data-bs-target="#showModal"
                                       id="viewdeviceinfo343"
@@ -1128,12 +1128,12 @@ const InventoryManagementList = (props) => {
                                               handleRebootButton(item.osVersion);
                                             }}
                                           >
-                                            <RiRestartLine 
+                                            <RiRestartLine
                                               style={{
                                                 color: "white",
                                                 width: 20,
                                                 height: 20,
-                                              }}/>
+                                              }} />
                                           </button>
                                           <UncontrolledTooltip placement="bottom" target="reboot-div">
                                             Reboot Device
@@ -1736,7 +1736,7 @@ const InventoryManagementList = (props) => {
               {/* <Form.Text className="text-muted fs-6">
                 Polling Interval for CPU, Memory, Transponder Info
               </Form.Text> */}
-              <InputGroup className="mb-1">
+              <InputGroup className="mb-4">
                 <Form.Control
                   id="processInterval"
                   placeholder=""
@@ -1769,8 +1769,8 @@ const InventoryManagementList = (props) => {
               </InputGroup>
             </>
             <>
-              <Form.Label htmlFor="processInterval" className="fs-5">
-                Device Mgmt IP
+              <Form.Label htmlFor="syslogserverip" className="fs-5">
+                Device Mgmt IP{" "}
                 <p className="fs-6 mb-2 text-muted">
                   Your Device Management IP to Fetch Syslog Data
                 </p>
@@ -1778,9 +1778,9 @@ const InventoryManagementList = (props) => {
               {/* <Form.Text className="text-muted fs-6">
                 Polling Interval for CPU, Memory, Transponder Info
               </Form.Text> */}
-              <InputGroup className="mb-1">
+              <InputGroup className="mb-4">
                 <Form.Control
-                  id="syslogservermgmtip"
+                  id="syslogserverip"
                   aria-describedby="basic-addon2"
                   onChange={handleSyslogChange}
                   value={syslogMgmtIP}
@@ -1788,7 +1788,7 @@ const InventoryManagementList = (props) => {
 
                 <Button
                   variant="outline-secondary"
-                  id="updateProcessInterval"
+                  id="savesyslogip"
                   className="bg-light"
                   onClick={SyslogMgmtIP}
                 >
@@ -1798,7 +1798,7 @@ const InventoryManagementList = (props) => {
                 </Button>
                 <UncontrolledTooltip
                   placement="bottom"
-                  target="updateProcessInterval"
+                  target="savesyslogip"
                 >
                   Save
                 </UncontrolledTooltip>

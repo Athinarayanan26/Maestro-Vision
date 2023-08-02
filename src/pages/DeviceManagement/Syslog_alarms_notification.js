@@ -107,11 +107,34 @@ const SyslogyLogs_alarms_notification = (props) => {
     const handleNextPage = () => {
         setCurrentPage((prevPage) => Math.min(prevPage + 1, totalPages));
     };
-    const DeleteParticularAlarm = (name, deviceId) => {
-        dispatch(deleteparticularalarmseventdata(name, deviceId));
+    const DeleteParticularAlarm = (deviceId, name) => {
+        const requestBody = {
+            deviceId: deviceId,
+            name: name,
+        };
+
+        axios.delete("http://localhost:8081/alarm/events", { data: requestBody })
+            .then((response) => {
+                console.log("DELETE request successful:", response.data);
+                fetchData();
+                // Handle the success response if needed
+            })
+            .catch((error) => {
+                console.error("DELETE request failed:", error);
+                // Handle the error response if needed
+            });
     };
-    const DeleteAllAlarm = (deviceId) => {
-        dispatch(deleteallalarmseventdata(deviceId));
+    const DeleteAllAlarm = () => {
+        axios.delete("http://localhost:8081/alarms")
+            .then((response) => {
+                console.log("DELETE request successful:", response.data);
+                fetchData();
+                // Handle the success response if needed
+            })
+            .catch((error) => {
+                console.error("DELETE request failed:", error);
+                // Handle the error response if needed
+            });
     };
     const totalPages = Math.ceil(totalCount / 10);
 
@@ -156,9 +179,7 @@ const SyslogyLogs_alarms_notification = (props) => {
                                         id="refresh-alarms"
                                         className="btn btn-sm btn-success open-item-btn"
                                         style={{ width: "auto", minWidth: "100px", marginRight: "10px" }}
-                                        onClick={() =>
-                                            dispatch(getalarmeventdata())
-                                        }
+                                        onClick={() => fetchData()}
                                     >
                                         < TfiReload style={{
                                             color: "white",
@@ -173,6 +194,7 @@ const SyslogyLogs_alarms_notification = (props) => {
                                         id="delete-alarm"
                                         className="btn btn-sm btn-danger open-item-btn"
                                         style={{ width: "auto", minWidth: "100px", marginRight: "10px" }}
+                                        onClick={() => DeleteAllAlarm()}
                                     >
                                         <FcDeleteDatabase style={{
                                             color: "white",
@@ -243,7 +265,7 @@ const SyslogyLogs_alarms_notification = (props) => {
                                                                 className="btn btn-sm btn-danger remove-item-btn"
                                                                 data-bs-toggle="modal"
                                                                 data-bs-target="#deleteRecordModal"
-                                                                onClick={() => DeleteParticularAlarm(deviceId, log.name)}
+                                                                onClick={() => DeleteParticularAlarm(log.deviceId, log.name)}
                                                             >
                                                                 Del
                                                             </button>

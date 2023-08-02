@@ -11,11 +11,12 @@ import { getRuleData, setRuleData } from "../../../store/PacketProker/action";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import * as Yup from 'yup'; // Import Yup for validation
+import { isEmpty } from "lodash";
 
 
 
 function FilterCriteriaForm(props) {
-    console.log("props?.get",props.getOneRule)
+    console.log("props?.get", props.getOneRule)
 
     const deviceIpAddress = useParams().id;
     const dispatch = useDispatch();
@@ -28,7 +29,7 @@ function FilterCriteriaForm(props) {
         action: "permit",
         stats: "disabled",
     });
-console.log("props?.getOneRule",props?.getOneRule)
+    console.log("props?.getOneRule", props?.getOneRule)
 
     useEffect(() => {
         // dispatch(
@@ -277,6 +278,32 @@ console.log("props?.getOneRule",props?.getOneRule)
             isUpdate: props.getOneRule ? false : true
         })
     };
+    const { user, success, error } = useSelector(state => ({
+        user: state.Profile.user,
+        success: state.Profile.success,
+        error: state.Profile.error
+    }));
+
+    useEffect(() => {
+        if (sessionStorage.getItem("authUser")) {
+            const obj = JSON.parse(sessionStorage.getItem("authUser"));
+
+            if (!isEmpty(user)) {
+                obj.data.username = user.username;
+                sessionStorage.removeItem("authUser");
+                sessionStorage.setItem("authUser", JSON.stringify(obj));
+            }
+        }
+    }, [user]);
+
+    const { usersDataList } = useSelector((state) => ({
+        usersDataList: state.Users.usersDataList,
+    }));
+    const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
+    const sessionUserId = sessionstoragedata.id
+    const sessionUsername = sessionstoragedata.username
+    const currentUser = usersDataList.find((user) => user.username === sessionUsername);
+    const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
 
     return (
         <>
@@ -741,14 +768,18 @@ console.log("props?.getOneRule",props?.getOneRule)
                                 </div>
                             </Col>
                             <Col>
-                                <div className="d-grid gap-2">
-                                    <Button
-                                        variant="primary"
-                                        onClick={handleSubmit}
-                                    >
-                                        {isRuleUpdated ? 'Update Rule' : 'Add Rule'}
-                                    </Button>
-                                </div>
+                                <>
+                                    {isAdmin && (
+                                        <div className="d-grid gap-2">
+                                            <Button
+                                                variant="primary"
+                                                onClick={handleSubmit}
+                                            >
+                                                {isRuleUpdated ? 'Update Rule' : 'Add Rule'}
+                                            </Button>
+                                        </div>
+                                    )}
+                                </>
                             </Col>
                         </Row>
                     </Form>
