@@ -38,7 +38,6 @@ import Tabs from "react-bootstrap/Tabs";
 
 import { AiTwotoneStar } from "react-icons/ai";
 import { VscDebugConsole } from "react-icons/vsc";
-import { RiDeleteBin5Fill, RiRestartFill, RiRestartLine } from "react-icons/ri";
 import {
   RiDeleteBin5Fill,
   RiRestartFill,
