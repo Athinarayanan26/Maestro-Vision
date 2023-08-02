@@ -27,7 +27,7 @@ function FilterCriteriaForm(props) {
         action: "permit",
         stats: "disabled",
     });
-
+console.log("props?.getOneRule",props?.getOneRule)
 
     useEffect(() => {
         // dispatch(
@@ -467,7 +467,7 @@ function FilterCriteriaForm(props) {
                                             </tr>
                                             <tr>
                                                 <td>
-                                                    <FloatingLabel controlId="floatingInput" label="Inner Valn" className="mb-3">
+                                                    <FloatingLabel controlId="floatingInput" label="Inner Vlan" className="mb-3">
                                                         <Field
                                                             type="number"
                                                             name="innervlan"
@@ -490,7 +490,7 @@ function FilterCriteriaForm(props) {
                                                     </FloatingLabel>
                                                 </td>
                                                 <td>
-                                                    <FloatingLabel controlId="floatingInput" label="Outer Valn" className="mb-3">
+                                                    <FloatingLabel controlId="floatingInput" label="Outer Vlan" className="mb-3">
                                                         <Field
                                                             type="number"
                                                             name="outervlan"

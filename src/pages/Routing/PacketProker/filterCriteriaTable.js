@@ -122,6 +122,7 @@ const FilterCriteriaTable = (props) => {
     }
 
     const onEditRules = async (id) => {
+        console.log("id",id)
         let mapID = props?.mapId
         await dispatch(
             getOneRuleData({
@@ -137,7 +138,8 @@ const FilterCriteriaTable = (props) => {
 
     props.onGetOneRuleData(getOneRule_red);
 
-    const deleteRule = (ruleid) => {
+    const deleteRule = ( ruleid) => {
+       
         let ruleDataForDelete = {
             mapId: props?.mapId,
             ruleId: ruleid.toString(),
@@ -234,8 +236,10 @@ const FilterCriteriaTable = (props) => {
                                         </div>
                                         <div className="remove" style={{ marginLeft: '10px', marginRight: '10px' }}>
                                             <button
+                                            
                                                 className="btn btn-sm btn-danger remove-item-btn"
-                                                onClick={() => deleteRule(props?.mapId, row[0])}
+                                                onClick={() => deleteRule( row[0] )
+                                                }
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#deleteRecordModal"
                                             >
