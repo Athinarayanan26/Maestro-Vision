@@ -234,7 +234,7 @@ const InventoryManagementList = (props) => {
     dispatch(getDevicePolling());
   }, []);
 
-  const deleteDevicesById = () => {};
+  const deleteDevicesById = () => { };
 
   const deleteDevices = async (deviceId) => {
     await dispatch(deleteDevicesData(deviceId));
@@ -375,7 +375,7 @@ const InventoryManagementList = (props) => {
       setDeviceList(deviceListSearch);
     } else {
       setDeviceList(
-        deviceListSearch?.filter((device) => device.deviceId.includes(val))
+        deviceListSearch?.filter((device) => device?.deviceId.includes(val))
       );
     }
   };
@@ -768,14 +768,13 @@ const InventoryManagementList = (props) => {
                   style={{
                     position: "absolute",
                     marginTop: "28px",
-                    fontSize: "12px",
-                    fontStyle: "italic",
+                    fontSize: "14px", // Increased font size to 14px
+                    fontWeight: "bold", // Added font weight to make it bold
                     color: "#777777",
                   }}
                 >
-                  Network Devices running SONiC, Goldstone, OCNOS or
-                  disaggregated NOS{" "}
-                  <RiInformationFill color="danger" onClick={toggle} />
+                  Manage Network Devices running Disaggregated NOS {" "}
+                  <RiInformationFill color="danger" size={24} onClick={toggle} /> {/* Increased icon size to 24 */}
                 </span>
                 Total Devices ({totalKnownOsDevices}){" "}
                 <Badge color="success" id="reachabledevice">
@@ -1093,14 +1092,14 @@ const InventoryManagementList = (props) => {
                                       setCheckedDevices((dvs) => {
                                         return dvs.includes(event.target.value)
                                           ? dvs.filter((device) => {
-                                              return (
-                                                device !== event.target.value
-                                              );
-                                            })
+                                            return (
+                                              device !== event.target.value
+                                            );
+                                          })
                                           : [
-                                              ...checkedDevices,
-                                              event.target.value,
-                                            ];
+                                            ...checkedDevices,
+                                            event.target.value,
+                                          ];
                                       });
                                       deleteDevicesById();
                                     }}
@@ -1131,39 +1130,26 @@ const InventoryManagementList = (props) => {
                               </td>
                               <td className="sys_info">{item?.osVersion}</td>
                               <td className="state">
-                                {item?.status == "Reachable" ? (
+                                {item?.status === "Reachable" ? (
                                   <>
-                                    <Badge
-                                      color="success"
-                                      id="reachabledevice443"
-                                    >
+                                    <Badge color="success" id={`reachabledevice_${index}`} style={{ fontSize: "14px" }}>
                                       <i className="ri-arrow-up-line"></i>
                                     </Badge>
-                                    <UncontrolledTooltip
-                                      placement="bottom"
-                                      target="reachabledevice443"
-                                    >
+                                    <UncontrolledTooltip placement="bottom" target={`reachabledevice_${index}`}>
                                       Device is reachable
                                     </UncontrolledTooltip>
                                   </>
                                 ) : (
                                   <>
-                                    <Badge
-                                      color="danger"
-                                      id="unreachabledevice443"
-                                    >
+                                    <Badge color="danger" id={`unreachabledevice_${index}`} style={{ fontSize: "14px" }}>
                                       <i className="ri-arrow-down-line"></i>
                                     </Badge>{" "}
-                                    <UncontrolledTooltip
-                                      placement="bottom"
-                                      target="unreachabledevice443"
-                                    >
+                                    <UncontrolledTooltip placement="bottom" target={`unreachabledevice_${index}`}>
                                       Device is unreachable
                                     </UncontrolledTooltip>
                                   </>
                                 )}
                               </td>
-
                               <td>
                                 <div className="d-flex gap-2">
                                   <div className="edit">
@@ -1195,7 +1181,7 @@ const InventoryManagementList = (props) => {
                                       >
                                         <button
                                           className="btn btn-sm btn-warning open-item-btn"
-                                          // onClick={openConsoleTab}
+                                        // onClick={openConsoleTab}
                                         >
                                           <VscDebugConsole
                                             style={{
@@ -1319,9 +1305,8 @@ const InventoryManagementList = (props) => {
           <div className="accordion-header" onClick={toggleAccordion}>
             <h5 className="accordion-header" id="panelsStayOpen-headingOne">
               <button
-                className={`accordion-button ${
-                  showUnknownTable ? "collapsed" : ""
-                }`}
+                className={`accordion-button ${showUnknownTable ? "collapsed" : ""
+                  }`}
                 type="button"
                 data-bs-toggle="collapse"
                 data-bs-target="#panelsStayOpen-collapseOne"
@@ -1441,7 +1426,7 @@ const InventoryManagementList = (props) => {
                                 if (
                                   item.osVersion &&
                                   item.osVersion.toString().toLowerCase() ===
-                                    "unknown"
+                                  "unknown"
                                 ) {
                                   return (
                                     <tr key={index}>
@@ -1458,15 +1443,15 @@ const InventoryManagementList = (props) => {
                                                   event.target.value
                                                 )
                                                   ? dvs.filter((device) => {
-                                                      return (
-                                                        device !==
-                                                        event.target.value
-                                                      );
-                                                    })
+                                                    return (
+                                                      device !==
+                                                      event.target.value
+                                                    );
+                                                  })
                                                   : [
-                                                      ...checkedDevices,
-                                                      event.target.value,
-                                                    ];
+                                                    ...checkedDevices,
+                                                    event.target.value,
+                                                  ];
                                               });
                                               deleteDevicesById();
                                             }}
@@ -1480,37 +1465,21 @@ const InventoryManagementList = (props) => {
                                         {item?.deviceId}
                                       </td>
                                       <td className="state">
-                                        {item?.status == "Reachable" ? (
+                                        {item?.status === "Reachable" ? (
                                           <>
-                                            <Badge
-                                              color="success"
-                                              id="reachabledevice443"
-                                              style={{ fontSize: "14px" }}
-                                            >
-                                              Reachable{" "}
-                                              <i className="ri-arrow-up-line"></i>
+                                            <Badge color="success" id={`reachabledevice${index}`} style={{ fontSize: "14px" }}>
+                                              Reachable <i className="ri-arrow-up-line"></i>
                                             </Badge>
-                                            <UncontrolledTooltip
-                                              placement="bottom"
-                                              target="reachabledevice443"
-                                            >
+                                            <UncontrolledTooltip placement="bottom" target={`reachabledevice${index}`}>
                                               Device is reachable
                                             </UncontrolledTooltip>
                                           </>
                                         ) : (
                                           <>
-                                            <Badge
-                                              color="danger"
-                                              id="unreachabledevice443"
-                                              style={{ fontSize: "14px" }}
-                                            >
-                                              Unreachable{" "}
-                                              <i className="ri-arrow-down-line"></i>
+                                            <Badge color="danger" id={`unreachabledevice${index}`} style={{ fontSize: "14px" }}>
+                                              Unreachable <i className="ri-arrow-down-line"></i>
                                             </Badge>{" "}
-                                            <UncontrolledTooltip
-                                              placement="bottom"
-                                              target="unreachabledevice443"
-                                            >
+                                            <UncontrolledTooltip placement="bottom" target={`unreachabledevice${index}`}>
                                               Device is unreachable
                                             </UncontrolledTooltip>
                                           </>
@@ -1628,11 +1597,11 @@ const InventoryManagementList = (props) => {
         <form
           className="tablelist-form"
           onSubmit={(event) => handleSubmit(event)}
-          // onSubmit={(e) => {
-          //   e.preventDefault()
-          //   deviceManagementForm.handleSubmit()
-          // return false;
-          // }}
+        // onSubmit={(e) => {
+        //   e.preventDefault()
+        //   deviceManagementForm.handleSubmit()
+        // return false;
+        // }}
         >
           <ModalBody>
             <div className="mb-3">
@@ -2047,11 +2016,6 @@ const InventoryManagementList = (props) => {
           device to a known device in order to monitor using SNMP..
           <br></br>
         </ModalBody>
-        <ModalFooter>
-          <Button color="secondary" onClick={toggle}>
-            Cancel
-          </Button>
-        </ModalFooter>
       </Modal>
     </React.Fragment>
   );

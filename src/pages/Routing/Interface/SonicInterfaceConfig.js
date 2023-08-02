@@ -33,10 +33,6 @@ function SonicInterfaceConfig(props) {
     lagId: "",
   });
 
-  const [userId, setUserId] = useState("");
-  const [userName, setUserName] = useState("");
-  const [role, setRole] = useState("");
-
   const { user, success, error } = useSelector(state => ({
     user: state.Profile.user,
     success: state.Profile.success,
@@ -52,9 +48,7 @@ function SonicInterfaceConfig(props) {
         sessionStorage.removeItem("authUser");
         sessionStorage.setItem("authUser", JSON.stringify(obj));
       }
-      setUserId(obj.id);
-      setUserName(obj.username);
-      setRole(obj.roles);
+
     }
   }, [user]);
 

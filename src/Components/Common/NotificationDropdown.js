@@ -30,6 +30,7 @@ const NotificationDropdown = () => {
 
   const [firstTwoLetters, setFirstTwoLetters] = useState('');
   const [isCartDropdown, setIsCartDropdown] = useState(false);
+  const [latestFiveLogs, setLatestFiveLogs] = useState([]);
   const filterLogs = () => {
     if (!SysLogData || !Array.isArray(SysLogData)) {
       setFilteredLogs([]);
@@ -48,19 +49,29 @@ const NotificationDropdown = () => {
   }, [searchQuery]);
   const SysLogData = filteredLogs;
   const fetchData = () => {
-    const url = 'http://localhost:8081/alarm/events';
+    const url = "http://localhost:8081/alarm/events";
     const requestBody = {
       pageNo: currentPage,
       pageSize: 10,
     };
 
-    axios.post(url, requestBody)
+    axios
+      .post(url, requestBody)
       .then((response) => {
         setFilteredLogs(response?.content);
+
+        const sortedLogs = response?.content.sort(
+          (a, b) => new Date(b.lastEvent) - new Date(a.lastEvent)
+        );
+
+        const latestFive = sortedLogs.slice(0, 5);
+
+        setLatestFiveLogs(latestFive);
+
         setTotalCount(response?.totalSize);
       })
       .catch((error) => {
-        console.error('Error fetching rules:', error);
+        console.error("Error fetching rules:", error);
       });
   };
 
@@ -122,15 +133,15 @@ const NotificationDropdown = () => {
               </Col>
               <div className="col-auto">
                 <span className="badge badge-soft-warning fs-13">
-                  <span className="cartitem-badge"> {currentLogs?.length} </span> Alarms
+                  <span className="cartitem-badge"> {currentLogs?.length} </span> Active Alarms
                 </span>
               </div>
             </Row>
           </div>
           <SimpleBar style={{ maxHeight: "300px" }}>
             <div className="p-2">
-              {Array.isArray(currentLogs) ? (
-                currentLogs.map((item, index) => (
+              {Array.isArray(latestFiveLogs) && latestFiveLogs.length > 0 ? (
+                latestFiveLogs.map((item, index) => (
                   <div
                     className="d-block dropdown-item text-wrap dropdown-item-cart px-3 py-2"
                     key={index}

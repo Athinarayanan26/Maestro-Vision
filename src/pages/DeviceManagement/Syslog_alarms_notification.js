@@ -10,11 +10,17 @@ import { TbHttpDelete } from "react-icons/tb";
 import { FcDeleteDatabase } from "react-icons/fc";
 import { TfiReload } from "react-icons/tfi";
 import axios from "axios";
+import { isEmpty } from "lodash";
+import {
+    UncontrolledTooltip,
+    Tooltip
+} from "reactstrap";
 const SyslogyLogs_alarms_notification = (props) => {
     const dispatch = useDispatch();
     const [loading, setLoading] = useState(true);
     const tableHeaders = [
         "COMPONENT",
+        "DEVICEIP",
         "STATUS",
         "SEVERITY",
         "FIRSTEVENT",
@@ -141,6 +147,32 @@ const SyslogyLogs_alarms_notification = (props) => {
 
 
     const currentLogs = filteredLogs;
+    const { user, success, error } = useSelector(state => ({
+        user: state.Profile.user,
+        success: state.Profile.success,
+        error: state.Profile.error
+    }));
+
+    useEffect(() => {
+        if (sessionStorage.getItem("authUser")) {
+            const obj = JSON.parse(sessionStorage.getItem("authUser"));
+
+            if (!isEmpty(user)) {
+                obj.data.username = user.username;
+                sessionStorage.removeItem("authUser");
+                sessionStorage.setItem("authUser", JSON.stringify(obj));
+            }
+        }
+    }, [user]);
+
+    const { usersDataList } = useSelector((state) => ({
+        usersDataList: state.Users.usersDataList,
+    }));
+    const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
+    const sessionUserId = sessionstoragedata.id
+    const sessionUsername = sessionstoragedata.username
+    const currentUser = usersDataList.find((user) => user.username === sessionUsername);
+    const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
 
     return (
         <>
@@ -187,23 +219,37 @@ const SyslogyLogs_alarms_notification = (props) => {
                                             height: 20,
                                         }} />
                                     </button>
-
-                                </div>
-                                <div className="d-flex">
-                                    <button
-                                        id="delete-alarm"
-                                        className="btn btn-sm btn-danger open-item-btn"
-                                        style={{ width: "auto", minWidth: "100px", marginRight: "10px" }}
-                                        onClick={() => DeleteAllAlarm()}
+                                    <UncontrolledTooltip
+                                        placement="bottom"
+                                        target="refresh-alarms"
                                     >
-                                        <FcDeleteDatabase style={{
-                                            color: "white",
-                                            width: 20,
-                                            height: 20,
-                                        }} />
-                                    </button>
-
+                                        Refreash Alarms Data of All Devices
+                                    </UncontrolledTooltip>
                                 </div>
+                                <>
+                                    {isAdmin && (
+                                        <div className="d-flex">
+                                            <button
+                                                id="delete-alarm"
+                                                className="btn btn-sm btn-danger open-item-btn"
+                                                style={{ width: "auto", minWidth: "100px", marginRight: "10px" }}
+                                                onClick={() => DeleteAllAlarm()}
+                                            >
+                                                <FcDeleteDatabase style={{
+                                                    color: "white",
+                                                    width: 20,
+                                                    height: 20,
+                                                }} />
+                                            </button>
+                                            <UncontrolledTooltip
+                                                placement="bottom"
+                                                target="delete-alarm"
+                                            >
+                                                Delete Alarms Data of All Devices
+                                            </UncontrolledTooltip>
+                                        </div>
+                                    )}
+                                </>
                             </div>
                         </div>
                         <div className="d-flex align-items-lg-center flex-lg-row flex-column">
@@ -259,18 +305,27 @@ const SyslogyLogs_alarms_notification = (props) => {
                                                     <td align="center">{log.lastEvent ? moment(log.lastEvent).format("YYYY-MM-DD HH:mm:ss") : "N/A"}</td>
 
                                                     <td align="center">{log.value}</td>
-                                                    <td className="d-flex justify-content-around align-items-center">
-                                                        <div className="remove" style={{ marginLeft: '10px', marginRight: '10px' }}>
-                                                            <button
-                                                                className="btn btn-sm btn-danger remove-item-btn"
-                                                                data-bs-toggle="modal"
-                                                                data-bs-target="#deleteRecordModal"
-                                                                onClick={() => DeleteParticularAlarm(log.deviceId, log.name)}
-                                                            >
-                                                                Del
-                                                            </button>
-                                                        </div>
-                                                    </td>
+                                                    {isAdmin && (
+                                                        <td className="d-flex justify-content-around align-items-center">
+                                                            <div className="remove" style={{ marginLeft: '10px', marginRight: '10px' }}>
+                                                                <button
+                                                                    id="delete_particular_alarms"
+                                                                    className="btn btn-sm btn-danger remove-item-btn"
+                                                                    data-bs-toggle="modal"
+                                                                    data-bs-target="#deleteRecordModal"
+                                                                    onClick={() => DeleteParticularAlarm(log.deviceId, log.name)}
+                                                                >
+                                                                    Del
+                                                                </button>
+                                                                <UncontrolledTooltip
+                                                                    placement="bottom"
+                                                                    target="delete_particular_alarms"
+                                                                >
+                                                                    Delete this alarm
+                                                                </UncontrolledTooltip>
+                                                            </div>
+                                                        </td>
+                                                    )}
                                                 </tr>
                                             );
                                         })}

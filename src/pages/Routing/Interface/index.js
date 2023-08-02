@@ -326,8 +326,28 @@ const Interface = (props) => {
                       <p className="mb-0">
                         <strong>{interfaces.name}</strong>
                       </p>
-                      <p className="mb-0">
-                        {interfaces?.port_speed?.replace("SPEED_", "")}
+                      <p
+                        className={`mb-0 ${interfaces?.speed?.toLowerCase().includes('mbps')
+                            ? 'mbps-color'
+                            : interfaces?.speed?.toLowerCase().includes('kbps')
+                              ? 'kbps-color'
+                              : interfaces?.speed?.toLowerCase().includes('gbps')
+                                ? 'gbps-color'
+                                : 'primary-color'
+                          }`}
+                        style={{
+                          color: interfaces?.speed?.toLowerCase().includes('mbps')
+                            ? 'blue'
+                            : interfaces?.speed?.toLowerCase().includes('kbps')
+                              ? 'red'
+                              : interfaces?.speed?.toLowerCase().includes('gbps')
+                                ? 'green'
+                                : 'inherit',
+                        }}
+                      >
+                        <strong>
+                          {interfaces?.speed}
+                        </strong>
                       </p>
                       <p className="mb-0">&nbsp;</p>
                     </div>
@@ -342,8 +362,8 @@ const Interface = (props) => {
             modalProps={modalProps}
             goldstonemodalProps={goldstonemodalProps}
             deviceID={deviceID}
-            // configuringMap={configuringMap}
-            // configuringRule={configuringRule}
+          // configuringMap={configuringMap}
+          // configuringRule={configuringRule}
           />
         </>
         {/* ) : (

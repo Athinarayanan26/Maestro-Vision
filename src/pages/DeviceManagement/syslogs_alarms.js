@@ -11,7 +11,10 @@ import { FcDeleteDatabase } from "react-icons/fc";
 import { TfiReload } from "react-icons/tfi";
 import axios from "axios";
 import { isEmpty } from "lodash";
-
+import {
+    UncontrolledTooltip,
+    Tooltip
+} from "reactstrap";
 const SyslogyLogs_alarms = () => {
     const dispatch = useDispatch();
     const [loading, setLoading] = useState(true);
@@ -223,7 +226,12 @@ const SyslogyLogs_alarms = () => {
                                             height: 20,
                                         }} />
                                     </button>
-
+                                    <UncontrolledTooltip
+                                        placement="bottom"
+                                        target="refresh-alarms"
+                                    >
+                                        Refreash Alarms Data of This Devices
+                                    </UncontrolledTooltip>
                                 </div>
                                 {isAdmin && (
                                     <div className="d-flex">
@@ -239,7 +247,12 @@ const SyslogyLogs_alarms = () => {
                                                 height: 20,
                                             }} />
                                         </button>
-
+                                        <UncontrolledTooltip
+                                            placement="bottom"
+                                            target="delete-alarms"
+                                        >
+                                            Delete Alarms Data of All Devices
+                                        </UncontrolledTooltip>
                                     </div>
                                 )}
                             </div>
@@ -300,6 +313,7 @@ const SyslogyLogs_alarms = () => {
                                                         <td className="d-flex justify-content-around align-items-center">
                                                             <div className="remove" style={{ marginLeft: '10px', marginRight: '10px' }}>
                                                                 <button
+                                                                    id="delete_particular_alarm"
                                                                     className="btn btn-sm btn-danger remove-item-btn"
                                                                     data-bs-toggle="modal"
                                                                     data-bs-target="#deleteRecordModal"
@@ -307,6 +321,12 @@ const SyslogyLogs_alarms = () => {
                                                                 >
                                                                     Del
                                                                 </button>
+                                                                <UncontrolledTooltip
+                                                                    placement="bottom"
+                                                                    target="delete_particular_alarm"
+                                                                >
+                                                                    Delete This Alarm
+                                                                </UncontrolledTooltip>
                                                             </div>
                                                         </td>
                                                     )}
