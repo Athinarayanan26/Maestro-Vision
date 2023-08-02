@@ -39,7 +39,8 @@ const FilterCriteriaTable = (props) => {
             pageNo: currentPage,
             pageSize: 10,
             sortBy: column === undefined ? "ruleId" : column,
-            sortOrder: sortDirection === undefined ? "ASC" : sortDirection
+            sortOrder: sortDirection === undefined ? "ASC" : sortDirection,
+            ruleId: searchQuery === "" ? null : searchQuery
         };
 
         axios.post(url, requestBody)
@@ -55,7 +56,7 @@ const FilterCriteriaTable = (props) => {
 
     useEffect(() => {
         fetchRuleData();
-    }, [props?.mapId, currentPage, deviceIpAddress, ruleIdSortDirection, statsSortDirection,ruleSuccess,DeleteRule]);
+    }, [props?.mapId, currentPage, deviceIpAddress, ruleIdSortDirection, statsSortDirection, ruleSuccess, DeleteRule]);
 
     // ... (rest of the component code)
 
@@ -84,7 +85,7 @@ const FilterCriteriaTable = (props) => {
         setCurrentPage((prevPage) => Math.max(prevPage - 1, 1));
     };
 
-    const handleNextPage = () => {
+    const handleNextPage = (e) => {
         setCurrentPage((prevPage) => Math.min(prevPage + 1, totalPages));
     };
 
@@ -171,7 +172,12 @@ const FilterCriteriaTable = (props) => {
         usersDataList: state.Users.usersDataList,
     }));
 
-
+  
+    const handleSearchClick = (e) => {
+        setSearchQuery(e.target.value); // Perform the search logic when the user clicks on the search button
+        fetchRuleData();
+        // Replace the console.log with the actual search logic
+    };
     const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
     const sessionUsername = sessionstoragedata.username
     const currentUser = usersDataList.find((user) => user.username === sessionUsername);
@@ -186,8 +192,9 @@ const FilterCriteriaTable = (props) => {
                     className="search-box"
                     placeholder=" Search by Rule Id"
                     value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
+                    onChange={handleSearchClick}
                 />
+                {/* <button onClick={handleSearchClick}>Search</button> */}
             </div>
             {configFilter && (
                 <>
