@@ -5,10 +5,11 @@ import { deleteRuleData, getOneRuleData, getRuleData } from '../../../store/acti
 import Table from 'react-bootstrap/Table';
 import axios from 'axios';
 import Pagination from 'react-bootstrap/Pagination';
+import { isEmpty } from "lodash";
 
 
 const FilterCriteriaTable = (props) => {
-    console.log("props",props)
+    console.log("props", props)
 
     const dispatch = useDispatch();
     const deviceIpAddress = useParams().id;
@@ -22,13 +23,15 @@ const FilterCriteriaTable = (props) => {
 
 
 
-    
+
     const [ruleIdSortDirection, setRuleIdSortDirection] = useState('ASC');
     const [statsSortDirection, setStatsSortDirection] = useState('ASC');
 
 
     // API call function
     const fetchRuleData = (sortDirection, column) => {
+
+        console.log("sortDirection", column)
         const url = 'http://localhost:8081/packet-broker/rule/list';
         const requestBody = {
             mapId: props?.mapId,
@@ -36,8 +39,7 @@ const FilterCriteriaTable = (props) => {
             pageNo: currentPage,
             pageSize: 10,
             sortBy: column === undefined ? "ruleId" : column,
-            sortOrder: sortDirection === undefined  ? "ASC" : sortDirection,
-            ruleId: searchQuery === '' ? null :searchQuery
+            sortOrder: sortDirection === undefined ? "ASC" : sortDirection
         };
 
         axios.post(url, requestBody)
@@ -49,15 +51,31 @@ const FilterCriteriaTable = (props) => {
                 console.error('Error fetching rules:', error);
             });
     };
-    
+
 
     useEffect(() => {
         fetchRuleData();
-    }, [props?.mapId ,currentPage, deviceIpAddress,ruleIdSortDirection,statsSortDirection,searchQuery,ruleSuccess,DeleteRule]);
+    }, [props?.mapId, currentPage, deviceIpAddress], ruleIdSortDirection, statsSortDirection);
 
     // ... (rest of the component code)
 
+    const { user } = useSelector(state => ({
+        user: state.Profile.user,
+        success: state.Profile.success,
+        error: state.Profile.error
+    }));
 
+    useEffect(() => {
+        if (sessionStorage.getItem("authUser")) {
+            const obj = JSON.parse(sessionStorage.getItem("authUser"));
+
+            if (!isEmpty(user)) {
+                obj.data.username = user.username;
+                sessionStorage.removeItem("authUser");
+                sessionStorage.setItem("authUser", JSON.stringify(obj));
+            }
+        }
+    }, [user]);
     const handlePagination = (pageNumber) => {
         setCurrentPage(pageNumber);
     };
@@ -122,7 +140,7 @@ const FilterCriteriaTable = (props) => {
     }
 
     const onEditRules = async (id) => {
-        console.log("id",id)
+        console.log("id", id)
         let mapID = props?.mapId
         await dispatch(
             getOneRuleData({
@@ -138,8 +156,8 @@ const FilterCriteriaTable = (props) => {
 
     props.onGetOneRuleData(getOneRule_red);
 
-    const deleteRule = ( ruleid) => {
-       
+    const deleteRule = (ruleid) => {
+
         let ruleDataForDelete = {
             mapId: props?.mapId,
             ruleId: ruleid.toString(),
@@ -148,6 +166,17 @@ const FilterCriteriaTable = (props) => {
 
         dispatch(deleteRuleData(ruleDataForDelete));
     };
+
+    const { usersDataList } = useSelector((state) => ({
+        usersDataList: state.Users.usersDataList,
+    }));
+
+
+    const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
+    const sessionUsername = sessionstoragedata.username
+    const currentUser = usersDataList.find((user) => user.username === sessionUsername);
+    const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
+
 
     return (
         <>
@@ -165,7 +194,7 @@ const FilterCriteriaTable = (props) => {
                     <Table striped bordered hover responsive>
                         <thead>
                             <tr>
-                            <th onClick={() => handleSort('ruleId', ruleIdSortDirection)} style={{ width: '8%' }}>
+                                <th onClick={() => handleSort('ruleId', ruleIdSortDirection)} style={{ width: '8%' }}>
                                     <div className="sortable-header">
                                         Rule Id
                                         <span className={`sort-icon ${ruleIdSortDirection === 'ASC' ? 'asc' : 'desc'}`}>
@@ -181,7 +210,9 @@ const FilterCriteriaTable = (props) => {
                                 </div>
                                 </th>
                                 <th>Filters</th>
-                                <th>Actions</th>
+                                <>
+                                    {isAdmin && (<th>Actions</th>)}
+                                </>
                             </tr>
                         </thead>
                         <tbody>
@@ -236,9 +267,9 @@ const FilterCriteriaTable = (props) => {
                                         </div>
                                         <div className="remove" style={{ marginLeft: '10px', marginRight: '10px' }}>
                                             <button
-                                            
+
                                                 className="btn btn-sm btn-danger remove-item-btn"
-                                                onClick={() => deleteRule( row[0] )
+                                                onClick={() => deleteRule(row[0])
                                                 }
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#deleteRecordModal"
@@ -246,6 +277,37 @@ const FilterCriteriaTable = (props) => {
                                                 Del
                                             </button>
                                         </div>
+                                        <>
+                                            {isAdmin && (
+                                                <div className="edit">
+                                                    <button
+                                                        className="btn btn-sm btn-success edit-item-btn"
+                                                        onClick={() => {
+                                                            console.log(row[0]);
+                                                            onEditRules(row[0]);
+                                                        }}
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#showModal"
+                                                    >
+                                                        Edit
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </>
+                                        <>
+                                            {isAdmin && (
+                                                <div className="remove" style={{ marginLeft: '10px', marginRight: '10px' }}>
+                                                    <button
+                                                        className="btn btn-sm btn-danger remove-item-btn"
+                                                        onClick={() => deleteRule(row[0])}
+                                                        data-bs-toggle="modal"
+                                                        data-bs-target="#deleteRecordModal"
+                                                    >
+                                                        Del
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </>
                                     </td>
 
                                 </tr>

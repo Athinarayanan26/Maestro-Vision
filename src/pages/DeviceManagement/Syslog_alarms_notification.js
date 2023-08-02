@@ -3,43 +3,36 @@ import { React, useEffect, useState } from "react";
 import Loader from "../../Components/Common/Loader";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { Row, Container, Card, Col, Pagination } from "react-bootstrap";
-import { getAlarmsData, getsyslogData } from "../../store/TopologyLogs/action";
-import syslogsampledata from "../DashboardTopology/sample-logs.json";
-import Flatpickr from "react-flatpickr";
+import { Row, Container, Col, Pagination } from "react-bootstrap";
+import { getalarmeventdata, deleteallalarmseventdata, deleteparticularalarmseventdata } from "../../store/TopologyLogs/action";
 import { AiOutlineClear } from "react-icons/ai";
-
+import { TbHttpDelete } from "react-icons/tb";
+import { FcDeleteDatabase } from "react-icons/fc";
+import { TfiReload } from "react-icons/tfi";
+import axios from "axios";
 const SyslogyLogs_alarms_notification = (props) => {
     const dispatch = useDispatch();
     const [loading, setLoading] = useState(true);
     const tableHeaders = [
-        "DATE",
-        "SOURCEIP",
-        "SOURCE",
-        "PRIORITY",
-        "PROGRAM",
-        "HOST",
-        "FACILITY",
-        "MESSAGE",
+        "COMPONENT",
+        "STATUS",
+        "SEVERITY",
+        "FIRSTEVENT",
+        "LASTEVENT",
+        "VALUE",
+        "ACTION"
     ];
     const deviceId = useParams().id;
-    const [devices, setDevices] = useState([]);
     const [searchQuery, setSearchQuery] = useState("");
     const [filteredLogs, setFilteredLogs] = useState([]);
-    const [searchByDate, setSearchByDate] = useState([]);
-    const [selectedDate, setSelectedDate] = useState(null);
-    const [startDate, setStartDate] = useState(null);
-    const [endDate, setEndDate] = useState(null);
     const [currentPage, setCurrentPage] = useState(1);
+    const [totalCount, setTotalCount] = useState(0);
     const [logsPerPage, setLogsPerPage] = useState(50);
-
-    const handleStartDateChange = (date) => {
-        setStartDate(date);
+    const [sortOrder, setSortOrder] = useState("asc");
+    const toggleSortOrder = () => {
+        setSortOrder((prevSortOrder) => (prevSortOrder === "asc" ? "desc" : "asc"));
     };
 
-    const handleEndDateChange = (date) => {
-        setEndDate(date);
-    };
 
     const filterLogs = () => {
         if (!SysLogData || !Array.isArray(SysLogData)) {
@@ -47,160 +40,169 @@ const SyslogyLogs_alarms_notification = (props) => {
             return;
         } else {
             const filtered = SysLogData.filter((log) => {
-                const logString = `${log.date} ${log.sourceip} ${log.source} ${log.program} ${log.host} ${log.facility} ${log.message}`.toLowerCase();
+                const logString = `${log.name}`.toLowerCase();
                 const query = searchQuery.toLowerCase();
-                const logDate = moment(log.date, "MMM D HH:mm:ss");
-                const matchesQuery = logString.includes(query);
-                const matchesDeviceId = log.sourceip === deviceId;
-
-                if (startDate === null && endDate === null) {
-                    return (searchQuery === "" || matchesQuery);
-                } else if (startDate !== null && endDate !== null) {
-                    const isAfterStartDate = logDate.isSameOrAfter(startDate);
-                    const isBeforeEndDate = logDate.isSameOrBefore(endDate);
-                    return (searchQuery === "" || matchesQuery) && isAfterStartDate && isBeforeEndDate;
-                } else if (startDate !== null) {
-                    const isAfterStartDate = logDate.isSameOrAfter(startDate);
-                    return (searchQuery === "" || matchesQuery) && isAfterStartDate;
-                } else {
-                    const isBeforeEndDate = logDate.isSameOrBefore(endDate);
-                    return (searchQuery === "" || matchesQuery) && isBeforeEndDate;
-                }
+                return logString.includes(query);
             });
             setFilteredLogs(filtered);
         }
     };
+    const sortLogs = (column) => {
+        const sortedLogs = [...filteredLogs];
+        sortedLogs.sort((a, b) => {
+            const valueA = a[column]?.toString().toLowerCase() || "";
+            const valueB = b[column]?.toString().toLowerCase() || "";
+
+            if (sortOrder === "asc") {
+                return valueA.localeCompare(valueB);
+            } else {
+                return valueB.localeCompare(valueA);
+            }
+        });
+        setFilteredLogs(sortedLogs);
+    };
+    const fetchData = () => {
+        const url = 'http://localhost:8081/alarm/events';
+        const requestBody = {
+            pageNo: currentPage,
+            pageSize: 10,
+        };
+
+        axios.post(url, requestBody)
+            .then((response) => {
+                setFilteredLogs(response?.content);
+                setTotalCount(response?.totalSize);
+            })
+            .catch((error) => {
+                console.error('Error fetching rules:', error);
+            });
+    };
 
     useEffect(() => {
-        dispatch(getsyslogData());
-    }, []);
+        fetchData();
+    }, [searchQuery, currentPage]);
 
-    const SysLogData = useSelector((state) => {
-        return state.TopologyLogsData.getSysLogData?.alarmList;
-    });
 
+    const SysLogData = filteredLogs;
     useEffect(() => {
         if (SysLogData?.length > 0) {
             setLoading(false);
             filterLogs();
         }
-    }, [SysLogData, searchQuery, startDate, endDate]);
+    }, [SysLogData, searchQuery]);
 
     useEffect(() => {
         setCurrentPage(1);
-    }, [searchQuery, startDate, endDate]);
+    }, [searchQuery]);
 
-    const indexOfLastLog = currentPage * logsPerPage;
-    const indexOfFirstLog = indexOfLastLog - logsPerPage;
-    const currentLogs = filteredLogs.slice(indexOfFirstLog, indexOfLastLog);
+    const handlePagination = (pageNumber) => {
+        console.log(pageNumber)
+        setCurrentPage(pageNumber);
+    };
 
-    const totalPages = Math.ceil(filteredLogs.length / logsPerPage);
+    const handlePreviousPage = () => {
+        setCurrentPage((prevPage) => Math.max(prevPage - 1, 1));
+    };
 
     const handleNextPage = () => {
-        if (currentPage < totalPages) {
-            setCurrentPage((prev) => prev + 1);
-        }
+        setCurrentPage((prevPage) => Math.min(prevPage + 1, totalPages));
     };
+    const DeleteParticularAlarm = (name, deviceId) => {
+        dispatch(deleteparticularalarmseventdata(name, deviceId));
+    };
+    const DeleteAllAlarm = (deviceId) => {
+        dispatch(deleteallalarmseventdata(deviceId));
+    };
+    const totalPages = Math.ceil(totalCount / 10);
 
-    const handleLastPage = () => {
-        setCurrentPage(totalPages);
-    };
+
+
+    const currentLogs = filteredLogs;
 
     return (
         <>
             <Container fluid style={{ marginTop: "60px" }}>
+
                 <Row>
                     <Col lg={12} className="mt-4">
-                        <div className="d-flex align-items-lg-center flex-lg-row flex-column">
-                            <div className="d-flex justify-content-sm-end">
-                                <div className="search-box ms-2 me-2">
-                                    <Flatpickr
-                                        className="form-control"
-                                        placeholder="Start Date"
-                                        options={{
-                                            dateFormat: "M j H:i:S",
-                                            enableTime: true,
-                                            time_24hr: true,
-                                            onClose: () => {
-                                                document.activeElement.blur();
-                                            },
-                                        }}
-                                        value={startDate}
-                                        onChange={(date) => setStartDate(date[0])}
-                                    />
-                                    {startDate && (
-                                        <AiOutlineClear
-                                            style={{
-                                                cursor: "pointer",
-                                                position: "absolute",
-                                                top: "50%",
-                                                right: "10px",
-                                                transform: "translateY(-50%)",
-                                                color: "gray",
-                                            }}
-                                            onClick={() => setStartDate(null)}
-                                        />
-                                    )}
-                                </div>
+                        <div className="d-flex justify-content-between align-items-center w-100">
+                            <div className="search-box ms-2 me-2">
+                                <input
+                                    type="text"
+                                    className="form-control"
+                                    placeholder="Search by Keyword"
+                                    value={searchQuery}
+                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                />
+                                <i className="ri-search-line search-icon"></i>
 
-                                <div className="search-box ms-2 me-2">
-                                    <Flatpickr
-                                        className="form-control"
-                                        placeholder="End Date"
-                                        options={{
-                                            dateFormat: "M j H:i:S",
-                                            enableTime: true,
-                                            time_24hr: true,
+                                {searchQuery && (
+                                    <AiOutlineClear
+                                        style={{
+                                            cursor: "pointer",
+                                            position: "absolute",
+                                            top: "50%",
+                                            right: "10px",
+                                            transform: "translateY(-50%)",
+                                            color: "gray",
                                         }}
-                                        value={endDate}
-                                        onChange={(date) => setEndDate(date[0])}
+                                        onClick={() => setSearchQuery("")}
                                     />
-                                    {endDate && (
-                                        <AiOutlineClear
-                                            style={{
-                                                cursor: "pointer",
-                                                position: "absolute",
-                                                top: "50%",
-                                                right: "10px",
-                                                transform: "translateY(-50%)",
-                                                color: "gray",
-                                            }}
-                                            onClick={() => setEndDate(null)}
-                                        />
-                                    )}
-                                </div>
+                                )}
+                            </div>
+                            <div className="d-flex gap-2">
+                                <div className="d-flex">
+                                    <button
+                                        id="refresh-alarms"
+                                        className="btn btn-sm btn-success open-item-btn"
+                                        style={{ width: "auto", minWidth: "100px", marginRight: "10px" }}
+                                        onClick={() =>
+                                            dispatch(getalarmeventdata())
+                                        }
+                                    >
+                                        < TfiReload style={{
+                                            color: "white",
+                                            width: 20,
+                                            height: 20,
+                                        }} />
+                                    </button>
 
-                                <div className="search-box ms-2 me-2">
-                                    <input
-                                        type="text"
-                                        className="form-control"
-                                        placeholder="Search by Keyword"
-                                        value={searchQuery}
-                                        onChange={(e) => setSearchQuery(e.target.value)}
-                                    />
-                                    {searchQuery && (
-                                        <AiOutlineClear
-                                            style={{
-                                                cursor: "pointer",
-                                                position: "absolute",
-                                                top: "50%",
-                                                right: "10px",
-                                                transform: "translateY(-50%)",
-                                                color: "gray",
-                                            }}
-                                            onClick={() => setSearchQuery("")}
-                                        />
-                                    )}
+                                </div>
+                                <div className="d-flex">
+                                    <button
+                                        id="delete-alarm"
+                                        className="btn btn-sm btn-danger open-item-btn"
+                                        style={{ width: "auto", minWidth: "100px", marginRight: "10px" }}
+                                    >
+                                        <FcDeleteDatabase style={{
+                                            color: "white",
+                                            width: 20,
+                                            height: 20,
+                                        }} />
+                                    </button>
+
                                 </div>
                             </div>
                         </div>
+                        <div className="d-flex align-items-lg-center flex-lg-row flex-column">
+                            <div className="d-flex justify-content-sm-end">
 
+                            </div>
+                        </div>
                         <div className="table-responsive table-card mb-1 mt-4">
                             <table className="table table-bordered" id="syslogtable">
                                 <thead align="center" className="table-light">
                                     <tr>
                                         {tableHeaders.map((header) => (
-                                            <th key={header}>{header}</th>
+                                            <th key={header} onClick={() => (header === "STATUS" ? toggleSortOrder() : sortLogs(header))}>
+                                                {header}
+                                                {header === "STATUS" && (
+                                                    <span className="d-flex flex-column">
+                                                        <i className={`bi bi-caret-up-fill ${sortOrder === "asc" ? "text-primary" : ""}`}></i>
+                                                        <i className={`bi bi-caret-down-fill ${sortOrder === "desc" ? "text-primary" : ""}`}></i>
+                                                    </span>
+                                                )}
+                                            </th>
                                         ))}
                                     </tr>
                                 </thead>
@@ -210,55 +212,65 @@ const SyslogyLogs_alarms_notification = (props) => {
                                     </td>
                                 ) : (
                                     <tbody className="list form-check-all">
-                                        {currentLogs.map((log, index) => (
-                                            <tr key={index} className="hover-effect">
-                                                <td align="center">{log?.date}</td>
-                                                <td align="center">{log?.sourceip}</td>
-                                                <td align="center">{log?.source}</td>
-                                                <td align="center">{log?.priority}</td>
-                                                <td align="center">{log?.program}</td>
-                                                <td align="center">{log?.host}</td>
-                                                <td align="center">{log?.facility}</td>
-                                                <td align="center">{log?.message}</td>
-                                            </tr>
-                                        ))}
+                                        {currentLogs.map((log, index) => {
+                                            return (
+                                                <tr key={index} className="hover-effect">
+                                                    <td align="center">{log.name}</td>
+                                                    <td align="center">{log.deviceId}</td>
+                                                    <td align="center">
+                                                        <span
+                                                            className={`badge ${log.currentStatus.toLowerCase() === "on" ? "bg-success" : "bg-danger"}`}
+                                                        >
+                                                            {log.currentStatus}
+                                                        </span>
+
+                                                    </td>
+                                                    <td align="center">
+                                                        <span
+                                                            className={`badge ${log.severity.toLowerCase() === "warning" ? "bg-warning" : "bg-success"}`}
+                                                        >
+                                                            {log.severity}
+                                                        </span>
+
+                                                    </td>
+                                                    <td align="center">{moment(log.firstEvent).format("YYYY-MM-DD HH:mm:ss")}</td>
+                                                    <td align="center">{log.lastEvent ? moment(log.lastEvent).format("YYYY-MM-DD HH:mm:ss") : "N/A"}</td>
+
+                                                    <td align="center">{log.value}</td>
+                                                    <td className="d-flex justify-content-around align-items-center">
+                                                        <div className="remove" style={{ marginLeft: '10px', marginRight: '10px' }}>
+                                                            <button
+                                                                className="btn btn-sm btn-danger remove-item-btn"
+                                                                data-bs-toggle="modal"
+                                                                data-bs-target="#deleteRecordModal"
+                                                                onClick={() => DeleteParticularAlarm(deviceId, log.name)}
+                                                            >
+                                                                Del
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })}
                                     </tbody>
                                 )}
                             </table>
                         </div>
-                        <Pagination className="mt-3">
-                            <Pagination.First
-                                disabled={currentPage === 1}
-                                onClick={() => setCurrentPage(1)}
-                            />
-                            <Pagination.Prev
-                                disabled={currentPage === 1}
-                                onClick={() => setCurrentPage((prev) => prev - 1)}
-                            />
-                            {Array.from({ length: totalPages > 10 ? 10 : totalPages }).map(
-                                (_, index) => {
-                                    const pageNumber =
-                                        (currentPage - 5 > 0 ? currentPage - 5 : 1) + index;
-                                    return (
-                                        <Pagination.Item
-                                            key={pageNumber}
-                                            active={pageNumber === currentPage}
-                                            onClick={() => setCurrentPage(pageNumber)}
-                                        >
-                                            {pageNumber}
-                                        </Pagination.Item>
-                                    );
-                                }
-                            )}
-                            <Pagination.Next
-                                disabled={currentPage === totalPages}
-                                onClick={handleNextPage}
-                            />
-                            <Pagination.Last
-                                disabled={currentPage === totalPages}
-                                onClick={handleLastPage}
-                            />
-                        </Pagination>
+                        <div className="d-flex justify-content-end">
+                            <Pagination>
+                                <Pagination.Prev onClick={handlePreviousPage} disabled={currentPage === 1} >Previous</Pagination.Prev>
+                                {Array.from({ length: totalPages }).map((_, index) => (
+                                    <Pagination.Item
+                                        key={index}
+                                        active={currentPage === index + 1}
+                                        onClick={() => handlePagination(index + 1)}
+                                    >
+                                        {index + 1}
+                                    </Pagination.Item>
+                                ))}
+                                <Pagination.Next onClick={handleNextPage} disabled={currentPage === totalPages} >Next</Pagination.Next>
+                            </Pagination>
+                        </div>
                     </Col>
                 </Row>
             </Container>

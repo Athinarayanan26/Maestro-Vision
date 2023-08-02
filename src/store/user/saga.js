@@ -89,7 +89,7 @@ function* deleteUsersDataById({ payload: userId }) {
     yield put(deleteUserFail(error));
     toast.error("Deletion Failed", {
       autoClose: 3000,
-      position: toast.POSITION.TOP_CENTER,
+      position: toast.POSITION.TOP_RIGHT,
       //hideProgressBar: false,
     });
   }
