@@ -8,6 +8,7 @@ import { getInterfaceData } from "../../../store/Interfaces/action";
 import { useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { getInterfacesData, setMapData } from '../../../store/actions';
+import { isEmpty } from "lodash";
 
 const GeneralTab = (props) => {
 
@@ -47,6 +48,23 @@ const GeneralTab = (props) => {
 
     const interfaceNamesArray = interfaceList ? interfaceList.map((interfaceItem) => interfaceItem.name) : [];
 
+    const { user } = useSelector(state => ({
+        user: state.Profile.user,
+        success: state.Profile.success,
+        error: state.Profile.error
+    }));
+
+    useEffect(() => {
+        if (sessionStorage.getItem("authUser")) {
+            const obj = JSON.parse(sessionStorage.getItem("authUser"));
+
+            if (!isEmpty(user)) {
+                obj.data.username = user.username;
+                sessionStorage.removeItem("authUser");
+                sessionStorage.setItem("authUser", JSON.stringify(obj));
+            }
+        }
+    }, [user]);
 
     useEffect(() => {
         dispatch(getInterfaceData(deviceIpAddress));
@@ -106,7 +124,15 @@ const GeneralTab = (props) => {
         mapId: Yup.string().nullable().required('Map ID is required'),
         description: Yup.string().nullable().required('Description is required'),
     });
+    const { usersDataList } = useSelector((state) => ({
+        usersDataList: state.Users.usersDataList,
+    }));
 
+
+    const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
+    const sessionUsername = sessionstoragedata.username
+    const currentUser = usersDataList.find((user) => user.username === sessionUsername);
+    const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
     return (
         <Formik
             initialValues={{
@@ -180,11 +206,15 @@ const GeneralTab = (props) => {
                     </Row>
                     <Row>
                         <Col>
-                            <div className="d-grid gap-2 mt-2">
-                                <Button variant="primary" type="submit" disabled={isSubmitting} onClick={handleCreateMap} >
-                                    {props.EditMapData ? 'Update' : 'Create'}
-                                </Button>
-                            </div>
+                            <>
+                                {isAdmin && (
+                                    <div className="d-grid gap-2 mt-2">
+                                        <Button variant="primary" type="submit" disabled={isSubmitting} onClick={handleCreateMap} >
+                                            {props.EditMapData ? 'Update' : 'Create'}
+                                        </Button>
+                                    </div>
+                                )}
+                            </>
                         </Col>
                     </Row>
                 </Form></>

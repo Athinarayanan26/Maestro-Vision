@@ -556,6 +556,23 @@ export const changePassword = (userdata) =>
 // Alarms
 export const getAlarmsData = () => api.get(url.GET_ALARMS_DATA);
 
+// Alarms
+export const getAlarmEventsData = () => api.get(url.GET_ALARM_EVENTS_DATA);
+
+export const deleteAlarmEventsData = (deviceIds) => {
+  return api.delete(url.DELETE_ALARM_EVENTS_DATA, {
+    data: {
+      deviceId: deviceIds.payload,
+    },
+  });
+};
+
+export const deleteParticularAlarmEventsData = (deviceIds, name) => {
+  return api.delete(url.DELETE_ALARM_EVENTS_DATA, {
+    deviceIds: deviceIds,
+    name: name,
+  });
+};
 // Dashboard
 export const getDashboardData = () => api.get(url.GET_DASHBOARD_DATA);
 
