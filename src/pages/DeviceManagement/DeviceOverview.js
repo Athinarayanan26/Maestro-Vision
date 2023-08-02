@@ -165,15 +165,11 @@ const DeviceOverview = (props) => {
                   dataColors='["--vz-secondary","--vz-success"]'
                   value={[
                     transeiverInfo[0]["PRESENT"].length,
-                    transeiverInfo[0]["UNPLUGGED"].length,
                   ]}
                   label={[
                     "PRESENT (" +
                     transeiverInfo[0]["PRESENT"].length +
-                    " Ports)",
-                    "UNPLUGGED (" +
-                    transeiverInfo[0]["UNPLUGGED"].length +
-                    " Ports)",
+                    " Ports)"
                   ]}
                   title="PRESENT vs UNPLUGGED"
                 />
@@ -228,8 +224,8 @@ const DeviceOverview = (props) => {
                     psuInfo[0]["UNPLUGGED"].length,
                   ]}
                   label={[
-                    "RUNNING (" + psuInfo[0]["RUNNING"].length + " Ports)",
-                    "UNPLUGGED (" + psuInfo[0]["UNPLUGGED"].length + " Ports)",
+                    "RUNNING (" + psuInfo[0]["RUNNING"].length + " PSU)",
+                    "UNPLUGGED (" + psuInfo[0]["UNPLUGGED"].length + " PSU)",
                   ]}
                   title="RUNNING vs UNPLUGGED"
                 />

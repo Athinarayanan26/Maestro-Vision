@@ -288,7 +288,7 @@ const Interface = (props) => {
                     color: "#777777",
                   }}
                 >
-                  Total number of interfaces in the device. click on interface
+                  Interfaces in the device. click on interface
                   to add/modify <br></br>configurations such as admin-state,
                   MTU, speed,etc....
                 </span>
@@ -328,18 +328,18 @@ const Interface = (props) => {
                       </p>
                       <p
                         className={`mb-0 ${interfaces?.speed?.toLowerCase().includes('mbps')
-                            ? 'mbps-color'
-                            : interfaces?.speed?.toLowerCase().includes('kbps')
-                              ? 'kbps-color'
-                              : interfaces?.speed?.toLowerCase().includes('gbps')
-                                ? 'gbps-color'
-                                : 'primary-color'
+                          ? 'mbps-color'
+                          : interfaces?.speed?.toLowerCase().includes('kbps')
+                            ? 'kbps-color'
+                            : interfaces?.speed?.toLowerCase().includes('gbps')
+                              ? 'gbps-color'
+                              : 'primary-color'
                           }`}
                         style={{
                           color: interfaces?.speed?.toLowerCase().includes('mbps')
                             ? 'blue'
                             : interfaces?.speed?.toLowerCase().includes('kbps')
-                              ? 'red'
+                              ? 'black'
                               : interfaces?.speed?.toLowerCase().includes('gbps')
                                 ? 'green'
                                 : 'inherit',
