@@ -174,14 +174,18 @@ const FilterCriteriaTable = (props) => {
 
     const handleInputChange = (e) => {
         setSearchQuery(e.target.value);
-        // Any additional logic you want to perform while the user types can be added here
     };
 
     const handleSearchClick = () => {
-        // Perform the search logic when the user clicks on the search button
         fetchRuleData();
-        // Replace the console.log with the actual search logic
     };
+
+    const handleEnterKey = (e) => {
+        if (e.keyCode === 13) {
+            handleSearchClick();
+        }
+    };
+
     const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
     const sessionUsername = sessionstoragedata.username
     const currentUser = usersDataList.find((user) => user.username === sessionUsername);
@@ -197,6 +201,7 @@ const FilterCriteriaTable = (props) => {
                     placeholder=" Search by Rule Id"
                     value={searchQuery}
                     onChange={handleInputChange}
+                    onKeyDown={handleEnterKey}
                 />
                 <button class="btn btn-primary" onClick={handleSearchClick}>
                     < i class="ri-search-line"></i></button>
