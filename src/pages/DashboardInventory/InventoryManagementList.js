@@ -20,11 +20,31 @@ import {
   UncontrolledTooltip,
   Accordion,
   AccordionItem,
-  Tooltip
+  Tooltip,
 } from "reactstrap";
+
+import add_device from "../../assets/images/docs/add_device.PNG";
+import device_settings from "../../assets/images/docs/device_settings.PNG";
+import delete_devices from "../../assets/images/docs/delete_devices.PNG";
+import manage_devices from "../../assets/images/docs/manage_devices.PNG";
+import device_terminal from "../../assets/images/docs/device_terminal.PNG";
+import device_status from "../../assets/images/docs/device_status.PNG";
+import device_delete from "../../assets/images/docs/device_delete.PNG";
+import register_unknown_device from "../../assets/images/docs/register_unknown_device.PNG";
+import reachable_interface from "../../assets/images/docs/reachable_interface.PNG";
+
+import Tab from "react-bootstrap/Tab";
+import Tabs from "react-bootstrap/Tabs";
+
 import { AiTwotoneStar } from "react-icons/ai";
 import { VscDebugConsole } from "react-icons/vsc";
-import { RiDeleteBin5Fill, RiRestartFill } from "react-icons/ri";
+import {
+  RiDeleteBin5Fill,
+  RiRestartFill,
+  RiRestartLine,
+  RiInformationLine,
+  RiInformationFill,
+} from "react-icons/ri";
 import { IoSave } from "react-icons/io";
 import * as Yup from "yup";
 import { useFormik } from "formik";
@@ -51,7 +71,7 @@ import {
   setDevicePolling,
   getDevicePolling,
   registerDeviceaction,
-  syslogDeviceaction
+  syslogDeviceaction,
 } from "../../store/DevicesList/action";
 import { InputGroup, Form } from "react-bootstrap";
 import { getUserData } from "../../store/user/action";
@@ -72,7 +92,7 @@ const InventoryManagementList = (props) => {
   const [upsDowns, setupsDowns] = useState([]);
   const [knownupsDowns, setknownupsDowns] = useState([]);
   const [unknownupsDowns, setunknownupsDowns] = useState([]);
-  const [syslogMgmtIP, setSyslogMgmtIP] = useState('');
+  const [syslogMgmtIP, setSyslogMgmtIP] = useState("");
   const [userId, setUserId] = useState("");
   const [userName, setUserName] = useState("");
   const [role, setRole] = useState("");
@@ -82,13 +102,22 @@ const InventoryManagementList = (props) => {
     setmodal_list(!modal_list);
   };
   const tableRef = useRef(null);
+
+  const [lgShow, setLgShow] = useState(false);
   useEffect(() => {
     dispatch(getUserData());
   }, [dispatch]);
   useEffect(() => {
     if (tableRef.current) {
       const options = {
-        valueNames: ['device_ip', 'vendor', 'os_version', 'mac_address', 'model', 'state'],
+        valueNames: [
+          "device_ip",
+          "vendor",
+          "os_version",
+          "mac_address",
+          "model",
+          "state",
+        ],
         item: '<tr class="list-item"><td></td></tr>',
       };
 
@@ -97,6 +126,10 @@ const InventoryManagementList = (props) => {
   }, [deviceList]);
   const [showUnknownTable, setShowUnknownTable] = useState(false);
   const [rebootModalOpen, setrebootModalOpen] = useState(false);
+
+  const [modalINS, setModalINS] = useState(false);
+
+  const toggle = () => setModalINS(!modalINS);
 
   const handleRebootButton = (item) => {
     setrebootModalOpen(true);
@@ -196,14 +229,12 @@ const InventoryManagementList = (props) => {
     }
   };
 
-
   useEffect(() => {
     fetchDevices();
     dispatch(getDevicePolling());
   }, []);
 
-  const deleteDevicesById = () => {
-  };
+  const deleteDevicesById = () => {};
 
   const deleteDevices = async (deviceId) => {
     await dispatch(deleteDevicesData(deviceId));
@@ -263,8 +294,20 @@ const InventoryManagementList = (props) => {
       setknownupsDowns([[0], [0]]);
     } else {
       setknownupsDowns([
-        deviceList?.filter((device) => device?.status == "Reachable" && device?.osVersion.toLowerCase() !== "unknown" && device?.osVersion !== null && device?.osVersion !== ""),
-        deviceList?.filter((device) => device?.status != "Reachable" && device?.osVersion.toLowerCase() !== "unknown" && device?.osVersion !== null && device?.osVersion !== ""),
+        deviceList?.filter(
+          (device) =>
+            device?.status == "Reachable" &&
+            device?.osVersion.toLowerCase() !== "unknown" &&
+            device?.osVersion !== null &&
+            device?.osVersion !== ""
+        ),
+        deviceList?.filter(
+          (device) =>
+            device?.status != "Reachable" &&
+            device?.osVersion.toLowerCase() !== "unknown" &&
+            device?.osVersion !== null &&
+            device?.osVersion !== ""
+        ),
       ]);
     }
   }, [deviceList]);
@@ -278,8 +321,20 @@ const InventoryManagementList = (props) => {
       setunknownupsDowns([[0], [0]]);
     } else {
       setunknownupsDowns([
-        deviceList?.filter((device) => device?.status == "Reachable" && (device?.osVersion.toLowerCase() === "unknown" || device?.osVersion === null || device?.osVersion === "")),
-        deviceList?.filter((device) => device?.status != "Reachable" && (device?.osVersion.toLowerCase() === "unknown" || device?.osVersion === null || device?.osVersion === "")),
+        deviceList?.filter(
+          (device) =>
+            device?.status == "Reachable" &&
+            (device?.osVersion.toLowerCase() === "unknown" ||
+              device?.osVersion === null ||
+              device?.osVersion === "")
+        ),
+        deviceList?.filter(
+          (device) =>
+            device?.status != "Reachable" &&
+            (device?.osVersion.toLowerCase() === "unknown" ||
+              device?.osVersion === null ||
+              device?.osVersion === "")
+        ),
       ]);
     }
   }, [deviceList]);
@@ -654,16 +709,25 @@ const InventoryManagementList = (props) => {
     dispatch(syslogDeviceaction(syslogMgmtIP));
   };
 
-  const knownOsDevices = deviceList.filter(device => device.osVersion.toLowerCase() !== 'unknown' && device.osVersion !== null && device.osVersion !== '');
+  const knownOsDevices = deviceList.filter(
+    (device) =>
+      device.osVersion.toLowerCase() !== "unknown" &&
+      device.osVersion !== null &&
+      device.osVersion !== ""
+  );
   const totalKnownOsDevices = knownOsDevices.length;
-  const unknownOsDevices = deviceList.filter(device => device.osVersion === null || device.osVersion === '' || device.osVersion.toLowerCase() === 'unknown');
+  const unknownOsDevices = deviceList.filter(
+    (device) =>
+      device.osVersion === null ||
+      device.osVersion === "" ||
+      device.osVersion.toLowerCase() === "unknown"
+  );
   const totalUnknownOsDevices = unknownOsDevices.length;
 
-
-  const { user, success, error } = useSelector(state => ({
+  const { user, success, error } = useSelector((state) => ({
     user: state.Profile.user,
     success: state.Profile.success,
-    error: state.Profile.error
+    error: state.Profile.error,
   }));
 
   useEffect(() => {
@@ -685,10 +749,12 @@ const InventoryManagementList = (props) => {
     usersDataList: state.Users.usersDataList,
   }));
   const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
-  const sessionUserId = sessionstoragedata.id
-  const sessionUsername = sessionstoragedata.username
+  const sessionUserId = sessionstoragedata.id;
+  const sessionUsername = sessionstoragedata.username;
 
-  const currentUser = usersDataList.find((user) => user.username === sessionUsername);
+  const currentUser = usersDataList.find(
+    (user) => user.username === sessionUsername
+  );
 
   const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
   return (
@@ -698,9 +764,23 @@ const InventoryManagementList = (props) => {
           <div className="d-flex align-items-lg-center flex-lg-row flex-column">
             <div className="flex-grow-1">
               <div className="fs-18 mb-1">
+                <span
+                  style={{
+                    position: "absolute",
+                    marginTop: "28px",
+                    fontSize: "12px",
+                    fontStyle: "italic",
+                    color: "#777777",
+                  }}
+                >
+                  Network Devices running SONiC, Goldstone, OCNOS or
+                  disaggregated NOS{" "}
+                  <RiInformationFill color="danger" onClick={toggle} />
+                </span>
                 Total Devices ({totalKnownOsDevices}){" "}
                 <Badge color="success" id="reachabledevice">
-                  {knownupsDowns[0]?.length} <i className="ri-arrow-up-line"></i>
+                  {knownupsDowns[0]?.length}{" "}
+                  <i className="ri-arrow-up-line"></i>
                 </Badge>
                 <UncontrolledTooltip
                   placement="bottom"
@@ -710,7 +790,8 @@ const InventoryManagementList = (props) => {
                 </UncontrolledTooltip>
                 &nbsp;
                 <Badge color="danger" id="unreachabledevices">
-                  {knownupsDowns[1]?.length} <i className="ri-arrow-down-line"></i>
+                  {knownupsDowns[1]?.length}{" "}
+                  <i className="ri-arrow-down-line"></i>
                 </Badge>
                 <UncontrolledTooltip
                   placement="bottom"
@@ -951,7 +1032,10 @@ const InventoryManagementList = (props) => {
                 </Row> */}
 
                 <div className="table-responsive table-card p-2 mb-1">
-                  <table className="table align-middle table-nowrap" ref={tableRef}>
+                  <table
+                    className="table align-middle table-nowrap"
+                    ref={tableRef}
+                  >
                     <thead className="table-light">
                       <tr>
                         <th scope="col" style={{ width: "50px" }}>
@@ -986,16 +1070,16 @@ const InventoryManagementList = (props) => {
                           State
                         </th>
 
-                        <th className="action">
-                          Action
-                        </th>
-
+                        <th className="action">Action</th>
                       </tr>
                     </thead>
                     <tbody className="list form-check-all">
                       {deviceList?.map((item, index) => {
                         // if (item.osVersion && item.osVersion.toString().toLowerCase() === "unknown")
-                        if (item?.osVersion && item.osVersion.toString().toLowerCase() !== "unknown") {
+                        if (
+                          item?.osVersion &&
+                          item.osVersion.toString().toLowerCase() !== "unknown"
+                        ) {
                           return (
                             <tr key={index}>
                               <th scope="row">
@@ -1009,39 +1093,50 @@ const InventoryManagementList = (props) => {
                                       setCheckedDevices((dvs) => {
                                         return dvs.includes(event.target.value)
                                           ? dvs.filter((device) => {
-                                            return device !== event.target.value;
-                                          })
-                                          : [...checkedDevices, event.target.value];
+                                              return (
+                                                device !== event.target.value
+                                              );
+                                            })
+                                          : [
+                                              ...checkedDevices,
+                                              event.target.value,
+                                            ];
                                       });
                                       deleteDevicesById();
                                     }}
                                   />
                                 </div>
                               </th>
-                              <td className="device_ip" >{item?.deviceId}</td>
-                              <td className="vendor" >{item.osVersion === 'sonic' ? (
-                                <>
-                                  {item?.systemInfo?.vendorName}
-                                </>
-                              ) : (
-                                item?.systemInfo?.vendor
-                              )}</td>
-                              <td className="os_version" >{item?.osVersion}</td>
+                              <td className="device_ip">{item?.deviceId}</td>
+                              <td className="vendor">
+                                {item.osVersion === "sonic" ? (
+                                  <>{item?.systemInfo?.vendorName}</>
+                                ) : (
+                                  item?.systemInfo?.vendor
+                                )}
+                              </td>
+                              <td className="os_version">{item?.osVersion}</td>
                               <td className="mac_address">
-                                {item.osVersion === 'sonic' ? (
+                                {item.osVersion === "sonic" ? (
                                   <>
-                                    {item?.systemInfo?.baseMacAddress} {item?.macAddress}
+                                    {item?.systemInfo?.baseMacAddress}{" "}
+                                    {item?.macAddress}
                                   </>
                                 ) : (
                                   item?.systemInfo?.mac
                                 )}
                               </td>
-                              <td className="model" >{item?.systemInfo?.["platformName"]}</td>
-                              <td className="sys_info" >{item?.osVersion}</td>
-                              <td className="state" >
+                              <td className="model">
+                                {item?.systemInfo?.["platformName"]}
+                              </td>
+                              <td className="sys_info">{item?.osVersion}</td>
+                              <td className="state">
                                 {item?.status == "Reachable" ? (
                                   <>
-                                    <Badge color="success" id="reachabledevice443">
+                                    <Badge
+                                      color="success"
+                                      id="reachabledevice443"
+                                    >
                                       <i className="ri-arrow-up-line"></i>
                                     </Badge>
                                     <UncontrolledTooltip
@@ -1053,7 +1148,10 @@ const InventoryManagementList = (props) => {
                                   </>
                                 ) : (
                                   <>
-                                    <Badge color="danger" id="unreachabledevice443">
+                                    <Badge
+                                      color="danger"
+                                      id="unreachabledevice443"
+                                    >
                                       <i className="ri-arrow-down-line"></i>
                                     </Badge>{" "}
                                     <UncontrolledTooltip
@@ -1066,11 +1164,12 @@ const InventoryManagementList = (props) => {
                                 )}
                               </td>
 
-                              <td >
+                              <td>
                                 <div className="d-flex gap-2">
                                   <div className="edit">
                                     <button
                                       className="btn btn-sm btn-success edit-item-btn"
+                                      style={{ padding: "0.491em" }}
                                       data-bs-toggle="modal"
                                       data-bs-target="#showModal"
                                       id="viewdeviceinfo343"
@@ -1097,7 +1196,7 @@ const InventoryManagementList = (props) => {
                                       >
                                         <button
                                           className="btn btn-sm btn-warning open-item-btn"
-                                        // onClick={openConsoleTab}
+                                          // onClick={openConsoleTab}
                                         >
                                           <VscDebugConsole
                                             style={{
@@ -1122,25 +1221,35 @@ const InventoryManagementList = (props) => {
                                         <div className="reboot" id="reboot-div">
                                           <button
                                             type="button"
-                                            className="btn btn-sm open-item-btn custom-btn-color"
+                                            className="btn btn-sm btn-info open-item-btn"
                                             onClick={() => {
-                                              handleRebootButton(item.osVersion);
+                                              handleRebootButton(
+                                                item.osVersion
+                                              );
                                             }}
                                           >
-                                            <RiRestartFill
+                                            <RiRestartLine
                                               style={{
-                                                color: "black",
+                                                color: "white",
                                                 width: 20,
                                                 height: 20,
                                               }}
                                             />
                                           </button>
-                                          <UncontrolledTooltip placement="bottom" target="reboot-div">
+                                          <UncontrolledTooltip
+                                            placement="bottom"
+                                            target="reboot-div"
+                                          >
                                             Reboot Device
                                           </UncontrolledTooltip>
                                         </div>
                                       )}
-                                      {rebootModalOpen && <RebootModal onClose={handleRebootCloseModal} rebootingDevice={item} />}
+                                      {rebootModalOpen && (
+                                        <RebootModal
+                                          onClose={handleRebootCloseModal}
+                                          rebootingDevice={item}
+                                        />
+                                      )}
                                     </div>
                                   )}
                                   {isAdmin && (
@@ -1149,7 +1258,9 @@ const InventoryManagementList = (props) => {
                                         className="btn btn-sm btn-danger remove-item-btn"
                                         data-bs-toggle="modal"
                                         data-bs-target="#deleteRecordModal"
-                                        onClick={() => deleteDevices(item.deviceId)}
+                                        onClick={() =>
+                                          deleteDevices(item.deviceId)
+                                        }
                                       >
                                         <RiDeleteBin5Fill
                                           style={{
@@ -1163,7 +1274,6 @@ const InventoryManagementList = (props) => {
                                   )}
                                 </div>
                               </td>
-
                             </tr>
                           );
                         }
@@ -1205,20 +1315,20 @@ const InventoryManagementList = (props) => {
         </Col>
       </Row>
 
-
-
       <div className="accordion">
         <div className="accordion-item">
           <div className="accordion-header" onClick={toggleAccordion}>
             <h5 className="accordion-header" id="panelsStayOpen-headingOne">
               <button
-                className={`accordion-button ${showUnknownTable ? 'collapsed' : ''}`}
+                className={`accordion-button ${
+                  showUnknownTable ? "collapsed" : ""
+                }`}
                 type="button"
                 data-bs-toggle="collapse"
                 data-bs-target="#panelsStayOpen-collapseOne"
-                aria-expanded={showUnknownTable ? 'true' : 'false'}
+                aria-expanded={showUnknownTable ? "true" : "false"}
                 aria-controls="panelsStayOpen-collapseOne"
-                style={{ background: '#ffffff' }}
+                style={{ background: "#ffffff" }}
                 id="unknowndevice123"
               >
                 Unknown Devices
@@ -1233,9 +1343,10 @@ const InventoryManagementList = (props) => {
                     <div className="d-flex align-items-lg-center flex-lg-row flex-column">
                       <div className="flex-grow-1">
                         <div className="fs-18 mb-1">
-                          Total Devices ({totalUnknownOsDevices}){" "}
+                          Total Devices({totalUnknownOsDevices}){" "}
                           <Badge color="success" id="reachabledevice">
-                            {unknownupsDowns[0]?.length} <i className="ri-arrow-up-line"></i>
+                            {unknownupsDowns[0]?.length}{" "}
+                            <i className="ri-arrow-up-line"></i>
                           </Badge>
                           <UncontrolledTooltip
                             placement="bottom"
@@ -1245,7 +1356,8 @@ const InventoryManagementList = (props) => {
                           </UncontrolledTooltip>
                           &nbsp;
                           <Badge color="danger" id="unreachabledevices">
-                            {unknownupsDowns[1]?.length} <i className="ri-arrow-down-line"></i>
+                            {unknownupsDowns[1]?.length}{" "}
+                            <i className="ri-arrow-down-line"></i>
                           </Badge>
                           <UncontrolledTooltip
                             placement="bottom"
@@ -1268,7 +1380,9 @@ const InventoryManagementList = (props) => {
                                       className="form-control search"
                                       placeholder="Search..."
                                       id="searchdevicelist"
-                                      onChange={(e) => searchByDeviceId(e.target.value)}
+                                      onChange={(e) =>
+                                        searchByDeviceId(e.target.value)
+                                      }
                                     />
                                     <i className="ri-search-line search-icon"></i>
                                   </div>
@@ -1291,12 +1405,13 @@ const InventoryManagementList = (props) => {
               <Row>
                 <Col lg={6}>
                   <Card>
-
                     <CardBody>
                       <div id="deviceList">
-
                         <div className="table-responsive table-card p-2 mb-1">
-                          <table className="table align-middle table-nowrap" ref={tableRef}>
+                          <table
+                            className="table align-middle table-nowrap"
+                            ref={tableRef}
+                          >
                             <thead className="table-light">
                               <tr>
                                 <th scope="col" style={{ width: "50px" }}>
@@ -1324,7 +1439,11 @@ const InventoryManagementList = (props) => {
                             </thead>
                             <tbody className="list form-check-all">
                               {deviceList?.map((item, index) => {
-                                if (item.osVersion && item.osVersion.toString().toLowerCase() === "unknown") {
+                                if (
+                                  item.osVersion &&
+                                  item.osVersion.toString().toLowerCase() ===
+                                    "unknown"
+                                ) {
                                   return (
                                     <tr key={index}>
                                       <th scope="row">
@@ -1336,23 +1455,41 @@ const InventoryManagementList = (props) => {
                                             value={item.deviceId}
                                             onChange={(event) => {
                                               setCheckedDevices((dvs) => {
-                                                return dvs.includes(event.target.value)
+                                                return dvs.includes(
+                                                  event.target.value
+                                                )
                                                   ? dvs.filter((device) => {
-                                                    return device !== event.target.value;
-                                                  })
-                                                  : [...checkedDevices, event.target.value];
+                                                      return (
+                                                        device !==
+                                                        event.target.value
+                                                      );
+                                                    })
+                                                  : [
+                                                      ...checkedDevices,
+                                                      event.target.value,
+                                                    ];
                                               });
                                               deleteDevicesById();
                                             }}
                                           />
                                         </div>
                                       </th>
-                                      <td style={{ fontSize: "15px" }} className="device_ip">{item?.deviceId}</td>
-                                      <td className="state" >
+                                      <td
+                                        style={{ fontSize: "15px" }}
+                                        className="device_ip"
+                                      >
+                                        {item?.deviceId}
+                                      </td>
+                                      <td className="state">
                                         {item?.status == "Reachable" ? (
                                           <>
-                                            <Badge color="success" id="reachabledevice443" style={{ fontSize: "14px" }}>
-                                              Reachable <i className="ri-arrow-up-line"></i>
+                                            <Badge
+                                              color="success"
+                                              id="reachabledevice443"
+                                              style={{ fontSize: "14px" }}
+                                            >
+                                              Reachable{" "}
+                                              <i className="ri-arrow-up-line"></i>
                                             </Badge>
                                             <UncontrolledTooltip
                                               placement="bottom"
@@ -1363,8 +1500,13 @@ const InventoryManagementList = (props) => {
                                           </>
                                         ) : (
                                           <>
-                                            <Badge color="danger" id="unreachabledevice443" style={{ fontSize: "14px" }}>
-                                              Unreachable <i className="ri-arrow-down-line"></i>
+                                            <Badge
+                                              color="danger"
+                                              id="unreachabledevice443"
+                                              style={{ fontSize: "14px" }}
+                                            >
+                                              Unreachable{" "}
+                                              <i className="ri-arrow-down-line"></i>
                                             </Badge>{" "}
                                             <UncontrolledTooltip
                                               placement="bottom"
@@ -1385,7 +1527,9 @@ const InventoryManagementList = (props) => {
                                                 data-bs-target="#showModal"
                                                 id="registerdeviceinfo343"
                                                 style={{ fontSize: "14px" }}
-                                                onClick={() => RegisterDevices(item.deviceId)}
+                                                onClick={() =>
+                                                  RegisterDevices(item.deviceId)
+                                                }
                                               >
                                                 Register
                                               </button>
@@ -1401,7 +1545,9 @@ const InventoryManagementList = (props) => {
                                                 className="btn btn-sm btn-danger remove-item-btn"
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#deleteRecordModal"
-                                                onClick={() => deleteDevices(item.deviceId)}
+                                                onClick={() =>
+                                                  deleteDevices(item.deviceId)
+                                                }
                                               >
                                                 <RiDeleteBin5Fill
                                                   style={{
@@ -1432,8 +1578,8 @@ const InventoryManagementList = (props) => {
                               ></lord-icon>
                               <h5 className="mt-2">Sorry! No Result Found</h5>
                               <p className="text-muted mb-0">
-                                We've searched more than 150+ Orders We did not find any
-                                orders for you search.
+                                We've searched more than 150+ Orders We did not
+                                find any orders for you search.
                               </p>
                             </div>
                           </div>
@@ -1441,7 +1587,10 @@ const InventoryManagementList = (props) => {
 
                         <div className="d-flex justify-content-end">
                           <div className="pagination-wrap hstack gap-2">
-                            <Link className="page-item pagination-prev disabled" to="#">
+                            <Link
+                              className="page-item pagination-prev disabled"
+                              to="#"
+                            >
                               Previous
                             </Link>
                             <ul className="pagination listjs-pagination mb-0"></ul>
@@ -1459,7 +1608,6 @@ const InventoryManagementList = (props) => {
           )}
         </div>
       </div>
-
 
       {/* Add Modal */}
       <Modal
@@ -1481,11 +1629,11 @@ const InventoryManagementList = (props) => {
         <form
           className="tablelist-form"
           onSubmit={(event) => handleSubmit(event)}
-        // onSubmit={(e) => {
-        //   e.preventDefault()
-        //   deviceManagementForm.handleSubmit()
-        // return false;
-        // }}
+          // onSubmit={(e) => {
+          //   e.preventDefault()
+          //   deviceManagementForm.handleSubmit()
+          // return false;
+          // }}
         >
           <ModalBody>
             <div className="mb-3">
@@ -1809,7 +1957,107 @@ const InventoryManagementList = (props) => {
         </ModalBody>
         <ModalFooter></ModalFooter>
       </Modal>
-    </React.Fragment >
+
+      <Modal
+        size="lg"
+        show={lgShow}
+        onHide={() => setLgShow(false)}
+        aria-labelledby="example-modal-sizes-title-lg"
+      >
+        <Modal.Header closeButton>
+          <Modal.Title id="example-modal-sizes-title-lg">
+            Instructions
+          </Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <Tabs
+            defaultActiveKey="devices"
+            id="fill-tab-example"
+            className="mb-3"
+            fill
+          >
+            <Tab eventKey="devices" title="Devices">
+              <h2>Devices</h2>
+              <b>1.</b> Network Devices running <b>SONiC</b>, <b>Goldstone</b>,{" "}
+              <b>OCNOS</b> or disaggregated <b>NOS</b>.<br></br>
+              <b>2.</b> click on <img src={add_device} height={40} /> button to
+              add new device into NMS.
+              <br></br>
+              <b>3.</b> Select devices from list of devices and click on
+              settings toggle <img src={device_settings} height={40} /> to set
+              device polling interval and management IP.
+              <br></br>
+              <b>4.</b> To delete multiple devices from the list, select the
+              devices and click (Last one){" "}
+              <img src={delete_devices} height={40} />.<br></br>
+              <b>5.</b> Click on manage button{" "}
+              <img src={manage_devices} height={40} /> to edit device
+              configurations.
+              <br></br>
+              <b>6.</b> Click on open console button{" "}
+              <img src={device_terminal} height={40} /> to open device console.
+              <br></br>
+              <b>7.</b> State <img src={device_status} height={40} /> shows the
+              current state of device.
+              <br></br>
+              <b>8.</b> Click on delete (Last one){" "}
+              <img src={device_delete} height={40} /> in device tray to delete
+              that device from NMS
+              <h2>Unknown Devices</h2>
+              <b>1.</b> Devices containing unknown OS (other than SONiC,
+              Goldstone or OCNos). Please click on register{" "}
+              <img src={register_unknown_device} height={40} /> to convert
+              unknown device to a known device in order to monitor using SNMP..
+              <br></br>
+            </Tab>
+          </Tabs>
+        </Modal.Body>
+      </Modal>
+
+      {/* instructions */}
+      <Modal isOpen={modalINS} toggle={toggle}>
+        <ModalHeader toggle={toggle}>Instructions</ModalHeader>
+        <ModalBody>
+          <h2>Devices</h2>
+          <b>1.</b> Network Devices running <b>SONiC</b>, <b>Goldstone</b>,{" "}
+          <b>OCNOS</b> or disaggregated <b>NOS</b>.<br></br>
+          <b>2.</b> click on <img src={add_device} height={40} /> button to add
+          new device into NMS.
+          <br></br>
+          <b>3.</b> Select devices from list of devices and click on settings
+          toggle <img src={device_settings} height={40} /> to set device polling
+          interval and management IP.
+          <br></br>
+          <b>4.</b> To delete multiple devices from the list, select the devices
+          and click (Last one) <img src={delete_devices} height={40} />.
+          <br></br>
+          <b>5.</b> Click on manage button{" "}
+          <img src={manage_devices} height={40} /> to edit device
+          configurations.
+          <br></br>
+          <b>6.</b> Click on open console button{" "}
+          <img src={device_terminal} height={40} /> to open device console.
+          <br></br>
+          <b>7.</b> State <img src={device_status} height={40} /> shows the
+          current state of device.
+          <br></br>
+          <b>8.</b> Click on delete (Last one){" "}
+          <img src={device_delete} height={40} /> in device tray to delete that
+          device from NMS
+          <h2>Unknown Devices</h2>
+          <b>1.</b> Devices containing unknown OS (other than SONiC, Goldstone
+          or OCNos). Please click on register{" "}
+          <img src={register_unknown_device} height={40} /> to convert unknown
+          device to a known device in order to monitor using SNMP..
+          <br></br>
+        </ModalBody>
+        <ModalFooter>
+          <Button color="secondary" onClick={toggle}>
+            Cancel
+          </Button>
+        </ModalFooter>
+      </Modal>
+    </React.Fragment>
   );
 };
 

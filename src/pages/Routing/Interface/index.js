@@ -259,9 +259,7 @@ const Interface = (props) => {
                       }}
                     >
                       <span className="ps-2">
-                        <b>
-                          {/* <h5>{piu?.name}</h5> */}
-                        </b>
+                        <b>{/* <h5>{piu?.name}</h5> */}</b>
                       </span>
                       <div className="d-flex align-items-center flex-column justify-content-between">
                         <img src={QSPF} width={110} height={70} />
@@ -279,7 +277,21 @@ const Interface = (props) => {
           )}
           {interfaceData && interfaceData.length !== 0 && (
             <div className="mb-5">
-              <h1 style={{ paddingLeft: "15px" }}>
+              <h1 style={{ paddingLeft: "15px", marginTop: "-60px" }}>
+                <span
+                  style={{
+                    position: "absolute",
+                    marginTop: "40px",
+                    marginBottom: "40px",
+                    fontSize: "14px",
+                    fontStyle: "italic",
+                    color: "#777777",
+                  }}
+                >
+                  Total number of interfaces in the device. click on interface
+                  to add/modify <br></br>configurations such as admin-state,
+                  MTU, speed,etc....
+                </span>
                 <b>Interface</b>
               </h1>
             </div>
@@ -299,27 +311,27 @@ const Interface = (props) => {
                     );
                     setGoldstoneModalProps(interfaces);
                     setModalProps({ section: deviceVersion });
-                    setDeviceID(deviceIpAddress)
+                    setDeviceID(deviceIpAddress);
                     setShowModal(true);
                     setDeviceID(deviceIpAddress);
                   }}
                 >
-
                   <div className="d-flex align-items-center flex-column justify-content-between">
                     {interfaces?.operationStatus?.toLowerCase() === "up" ? (
-
                       <img src={PortUP} width={70} height={70} />
                     ) : (
                       <img src={PortDOWN} width={70} height={70} />
-
                     )}
                     <div className="text-center">
-                      <p className="mb-0"><strong>{interfaces.name}</strong></p>
-                      <p className="mb-0">{interfaces?.port_speed?.replace("SPEED_", "")}</p>
+                      <p className="mb-0">
+                        <strong>{interfaces.name}</strong>
+                      </p>
+                      <p className="mb-0">
+                        {interfaces?.port_speed?.replace("SPEED_", "")}
+                      </p>
                       <p className="mb-0">&nbsp;</p>
                     </div>
                   </div>
-
                 </div>
               );
             })}
@@ -330,8 +342,8 @@ const Interface = (props) => {
             modalProps={modalProps}
             goldstonemodalProps={goldstonemodalProps}
             deviceID={deviceID}
-          // configuringMap={configuringMap}
-          // configuringRule={configuringRule}
+            // configuringMap={configuringMap}
+            // configuringRule={configuringRule}
           />
         </>
         {/* ) : (

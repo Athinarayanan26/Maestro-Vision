@@ -64,7 +64,6 @@ const DeviceComponents = (props) => {
     fetchDevices();
   }, []);
   const arrowNavToggle = (tab) => {
-
     if (arrowNavTab !== tab) {
       setarrowNavTab(tab);
     }
@@ -91,10 +90,10 @@ const DeviceComponents = (props) => {
       // Handle the error state or display an error message to the user
     }
   };
-  const { user, success, error } = useSelector(state => ({
+  const { user, success, error } = useSelector((state) => ({
     user: state.Profile.user,
     success: state.Profile.success,
-    error: state.Profile.error
+    error: state.Profile.error,
   }));
 
   useEffect(() => {
@@ -116,13 +115,14 @@ const DeviceComponents = (props) => {
     usersDataList: state.Users.usersDataList,
   }));
   const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
-  const sessionUserId = sessionstoragedata.id
-  const sessionUsername = sessionstoragedata.username
+  const sessionUserId = sessionstoragedata.id;
+  const sessionUsername = sessionstoragedata.username;
 
-  const currentUser = usersDataList.find((user) => user.username === sessionUsername);
+  const currentUser = usersDataList.find(
+    (user) => user.username === sessionUsername
+  );
 
   const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
-
 
   const currentDevice = devices.find((device) => device.deviceId === deviceId);
   const hidePacketBroker =
@@ -323,7 +323,8 @@ const DeviceComponents = (props) => {
                         >
                           OSPF
                         </NavLink>
-                      </NavItem><NavItem>
+                      </NavItem>
+                      <NavItem>
                         <NavLink
                           style={{ cursor: "pointer" }}
                           className={classnames({
@@ -335,7 +336,8 @@ const DeviceComponents = (props) => {
                         >
                           ISIS
                         </NavLink>
-                      </NavItem><NavItem>
+                      </NavItem>
+                      <NavItem>
                         <NavLink
                           style={{ cursor: "pointer" }}
                           className={classnames({
@@ -347,7 +349,8 @@ const DeviceComponents = (props) => {
                         >
                           LDP
                         </NavLink>
-                      </NavItem><NavItem>
+                      </NavItem>
+                      <NavItem>
                         <NavLink
                           style={{ cursor: "pointer" }}
                           className={classnames({
@@ -360,7 +363,6 @@ const DeviceComponents = (props) => {
                           L2VPN
                         </NavLink>
                       </NavItem>
-
                     </>
                   )}
                   {/* <NavItem>
@@ -400,22 +402,42 @@ const DeviceComponents = (props) => {
                   </NavItem> */}
                   <NavItem>
                     <UncontrolledDropdown direction="down">
-                      <DropdownToggle caret className="btn  custom-toggle" style={{ backgroundColor: '#f3f6f9', color: '#333', outline: 'none', border: 'none' }}>
+                      <DropdownToggle
+                        caret
+                        className="btn  custom-toggle"
+                        style={{
+                          backgroundColor: "#f3f6f9",
+                          color: "#333",
+                          outline: "none",
+                          border: "none",
+                        }}
+                      >
                         Troubleshoot
                       </DropdownToggle>
-                      <DropdownMenu style={{ backgroundColor: '#ffffff', boxShadow: '0 2px 4px rgba(0, 0, 0, 0.15)', padding: '0px 0', width: '90%' }}>
-                        <DropdownItem >
+                      <DropdownMenu
+                        style={{
+                          backgroundColor: "#ffffff",
+                          boxShadow: "0 2px 4px rgba(0, 0, 0, 0.15)",
+                          padding: "0px 0",
+                          width: "90%",
+                        }}
+                      >
+                        <DropdownItem>
                           <NavLink
                             style={{
-                              cursor: 'pointer',
-                              color: '#333',
-                              display: 'block',
-                              padding: '8px 20px',
-                              backgroundColor: arrowNavTab === '12' ? '#0AB39C' : 'transparent',
-                              fontWeight: arrowNavTab === '12' ? 'bold' : 'normal',
+                              cursor: "pointer",
+                              color: "#333",
+                              display: "block",
+                              padding: "8px 20px",
+                              backgroundColor:
+                                arrowNavTab === "12"
+                                  ? "#0AB39C"
+                                  : "transparent",
+                              fontWeight:
+                                arrowNavTab === "12" ? "bold" : "normal",
                             }}
                             onClick={() => {
-                              arrowNavToggle('12');
+                              arrowNavToggle("12");
                             }}
                           >
                             Logs
@@ -425,15 +447,19 @@ const DeviceComponents = (props) => {
                         <DropdownItem>
                           <NavLink
                             style={{
-                              cursor: 'pointer',
-                              color: '#333',
-                              display: 'block',
-                              padding: '8px 20px',
-                              backgroundColor: arrowNavTab === '13' ? '#0AB39C' : 'transparent',
-                              fontWeight: arrowNavTab === '13' ? 'bold' : 'normal',
+                              cursor: "pointer",
+                              color: "#333",
+                              display: "block",
+                              padding: "8px 20px",
+                              backgroundColor:
+                                arrowNavTab === "13"
+                                  ? "#0AB39C"
+                                  : "transparent",
+                              fontWeight:
+                                arrowNavTab === "13" ? "bold" : "normal",
                             }}
                             onClick={() => {
-                              arrowNavToggle('13');
+                              arrowNavToggle("13");
                             }}
                           >
                             Alarms
@@ -441,10 +467,8 @@ const DeviceComponents = (props) => {
                         </DropdownItem>
                       </DropdownMenu>
                     </UncontrolledDropdown>
-
                   </NavItem>
                 </Nav>
-
 
                 <TabContent activeTab={arrowNavTab} className="text-muted">
                   <TabPane tabId="1" id="arrow-overview">
@@ -490,32 +514,16 @@ const DeviceComponents = (props) => {
                     )}
                   </TabPane>
                   <TabPane tabId="11" id="arrow-contact">
-                    {arrowNavTab == 11 ? (
-                      <OcnosL2Vpn />
-                    ) : (
-                      ""
-                    )}
+                    {arrowNavTab == 11 ? <OcnosL2Vpn /> : ""}
                   </TabPane>
                   <TabPane tabId="8" id="arrow-contact">
-                    {arrowNavTab == 8 ? (
-                      <OcnosOspf />
-                    ) : (
-                      ""
-                    )}
+                    {arrowNavTab == 8 ? <OcnosOspf /> : ""}
                   </TabPane>
                   <TabPane tabId="9" id="arrow-contact">
-                    {arrowNavTab == 9 ? (
-                      <OcnosIsis />
-                    ) : (
-                      ""
-                    )}
+                    {arrowNavTab == 9 ? <OcnosIsis /> : ""}
                   </TabPane>
                   <TabPane tabId="10" id="arrow-contact">
-                    {arrowNavTab == 10 ? (
-                      <OcnosLdf />
-                    ) : (
-                      ""
-                    )}
+                    {arrowNavTab == 10 ? <OcnosLdf /> : ""}
                   </TabPane>
                   <TabPane tabId="12" id="arrow-overview">
                     {arrowNavTab == 12 ? <SyslogyLogs_logs /> : ""}

@@ -72,7 +72,6 @@ export default function Devices({
     filteredDeviceList?.filter((device) => device?.status != "Reachable"),
   ];
 
-
   return (
     <>
       {showDeviceSelection ? (
@@ -94,7 +93,7 @@ export default function Devices({
                     </UncontrolledTooltip>
                     &nbsp;
                     <Badge color="danger" id="unreachabledevices">
-                    {downs?.length} <i className="ri-arrow-down-line"></i>
+                      {downs?.length} <i className="ri-arrow-down-line"></i>
                     </Badge>
                     <UncontrolledTooltip
                       placement="bottom"
