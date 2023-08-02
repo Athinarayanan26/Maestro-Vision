@@ -981,12 +981,16 @@ public class DeviceServiceImpl implements DeviceService {
             DevicesEntity devices = devicesEntity.get();
             if (devices.getOsVersion().equals("sonic")) {
                 Map<String, String> map = new HashMap<>();
-                Optional.ofNullable(rebootDTO.getConfigsave()).ifPresent(configsave -> map.put("configsave", configsave));
+                Optional.ofNullable(rebootDTO.getConfigsave()).ifPresent(configsave -> map.put("configsave", "true"));
                 String url = "http://" + rebootDTO.getDeviceId() + ":8090/reboot";
                 HttpHeaders headers = new HttpHeaders();
                 headers.setContentType(MediaType.APPLICATION_JSON);
                 HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
                 restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+               // if (response.getStatusCode().equals(200)) {
+                    devices.setStatus("Not Reachable");
+                    deviceRepository.save(devices);
+               // }
             }
         }
         return ResponseEntity.ok(new BaseResponseDTO("Reboot Successful", 200));
