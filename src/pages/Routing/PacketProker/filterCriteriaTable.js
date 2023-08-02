@@ -153,7 +153,7 @@ const FilterCriteriaTable = (props) => {
                 <input
                     type="text"
                     className="search-box"
-                    placeholder={ + " Search by Rule Id..."}
+                    placeholder=" Search by Rule Id"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                 />
