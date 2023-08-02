@@ -1,7 +1,8 @@
 package com.gsnms.server.service.alarms;
 
+import com.gsnms.server.dto.AlarmRequestDTO;
 import com.gsnms.server.dto.AlarmsResponseDTO;
-import com.gsnms.server.entity.AlarmsEntity;
+import com.gsnms.server.entity.AlarmEventEntity;
 import com.gsnms.server.entity.EventsEntity;
 import org.springframework.http.ResponseEntity;
 
@@ -13,5 +14,9 @@ public interface AlarmsService {
 
     ResponseEntity<List<EventsEntity>> getEventsList();
 
+    ResponseEntity<Object> getAlamEvent(AlarmRequestDTO alarmRequestDTO);
 
+    ResponseEntity<Object> deleteAlarm(AlarmRequestDTO alarmRequestDTO);
+
+    ResponseEntity<Object> deleteAllAlarms();
 }

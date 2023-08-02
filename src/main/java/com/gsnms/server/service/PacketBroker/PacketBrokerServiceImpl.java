@@ -106,7 +106,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         Map<String, String> mapRequest = new HashMap<>();
         mapRequest.put("from", configureMapRequestDTO.getFrom());
         mapRequest.put("to", configureMapRequestDTO.getTo());
-      //  mapRequest.put("push-vlan", configureMapRequestDTO.getPushVlan());
+        //  mapRequest.put("push-vlan", configureMapRequestDTO.getPushVlan());
 
         String url = "http://" + configureMapRequestDTO.getDeviceId() + ":8090/maps/" + configureMapRequestDTO.getMapId();
         HttpHeaders headers = new HttpHeaders();
@@ -141,7 +141,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         mapEntity.setFrom(configureMapRequestDTO.getFrom());
         mapEntity.setTo(configureMapRequestDTO.getTo());
         mapEntity.setDescription(configureMapRequestDTO.getDescription());
-       // mapEntity.setPushVlan(configureMapRequestDTO.getPushVlan());
+        // mapEntity.setPushVlan(configureMapRequestDTO.getPushVlan());
         mapEntity.setIsCLI(false);
         mapRepository.save(mapEntity);
     }
@@ -212,7 +212,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         String status = response.getBody();
 
         if (!status.contains("errval")) {
-            RuleEntity ruleEntity = ruleRequestDTO.getIsUpdate() ? ruleRepository.findByDeviceIdAndMapIdAndRuleId(ruleRequestDTO.getDeviceId(), ruleRequestDTO.getMapId(), ruleRequestDTO.getRuleId()) : new RuleEntity();
+            RuleEntity ruleEntity = ruleRequestDTO.getIsUpdate() ? ruleRepository.findByDeviceIdAndMapIdAndRuleId(ruleRequestDTO.getDeviceId(), ruleRequestDTO.getMapId(), Long.valueOf(ruleRequestDTO.getRuleId())) : new RuleEntity();
             ruleRepository.save(RuleRequestDTO.setRule(ruleEntity, ruleRequestDTO));
 
             // Capturing alarms
@@ -230,7 +230,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         String status = response.getBody();
         if (!status.contains("errval")) {
-            RuleEntity ruleEntity = ruleRepository.findByDeviceIdAndMapIdAndRuleId(ruleRequestDTO.getDeviceId(), ruleRequestDTO.getMapId(), ruleRequestDTO.getRuleId());
+            RuleEntity ruleEntity = ruleRepository.findByDeviceIdAndMapIdAndRuleId(ruleRequestDTO.getDeviceId(), ruleRequestDTO.getMapId(), Long.valueOf(ruleRequestDTO.getRuleId()));
             ruleRepository.delete(ruleEntity);
             // Capturing alarms
             commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.RULE_DELETE_DESC, AppUtils.RULE_DELETE_ALARM_TYPE, ruleRequestDTO.getDeviceId(), status, "200");
@@ -244,12 +244,13 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
     @Override
     public ResponseEntity<Object> getRules(RulesReqDTO rulesReqDTO) {
         List<RuleResponseListDTO> ruleResponseListDTO = new ArrayList<>();
-//        List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceIdAndMapId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId());
-//        ruleEntityList.forEach(ruleEntity -> {
-//            ruleResponseListDTO.add(new RuleResponseListDTO(ruleEntity));
-//        });
-//        return ResponseEntity.ok(ruleResponseListDTO);
-//    }
+        if (rulesReqDTO.getRuleId() != null) {
+            RuleEntity ruleEntity = ruleRepository.findByDeviceIdAndMapIdAndRuleId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId(), Long.valueOf(rulesReqDTO.getRuleId()));
+            if (ruleEntity != null) ;
+            ruleResponseListDTO.add(new RuleResponseListDTO(ruleEntity));
+            int totalSize = Math.toIntExact(ruleResponseListDTO.size());
+            return ResponseEntity.ok(new RuleListResponseDTO(ruleResponseListDTO, totalSize));
+        }
         Sort sortBy = null;
         if (rulesReqDTO.getSortOrder().equals("ASC")) {
             sortBy = rulesReqDTO.getSortBy().equals("ruleId") ? Sort.by("ruleId").ascending() : Sort.by("counters").ascending();
@@ -281,7 +282,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
 
     @Override
     public ResponseEntity<Object> getRulesbyId(RulesReqDTO rulesReqDTO) {
-        Optional<RuleEntity> ruleEntity = Optional.ofNullable(ruleRepository.findByDeviceIdAndMapIdAndRuleId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId(), rulesReqDTO.getRuleId()));
+        Optional<RuleEntity> ruleEntity = Optional.ofNullable(ruleRepository.findByDeviceIdAndMapIdAndRuleId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId(), Long.valueOf(rulesReqDTO.getRuleId())));
         if (ruleEntity.isPresent()) {
             RuleEntity rule = ruleEntity.get();
             return ResponseEntity.ok(new RuleResponseListDTO(rule));

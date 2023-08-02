@@ -23,7 +23,7 @@ public class RuleEntity {
 
     private String mapId;
 
-    private String ruleId;
+    private Long ruleId;
 
     private String action;
 

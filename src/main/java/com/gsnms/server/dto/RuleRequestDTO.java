@@ -60,7 +60,7 @@ public class RuleRequestDTO {
     public static RuleEntity setRule(RuleEntity ruleEntity, RuleRequestDTO ruleRequestDTO) {
         ruleEntity.setDeviceId(ruleRequestDTO.getDeviceId());
         ruleEntity.setMapId(ruleRequestDTO.getMapId());
-        ruleEntity.setRuleId(ruleRequestDTO.getRuleId());
+        ruleEntity.setRuleId(Long.valueOf(ruleRequestDTO.getRuleId()));
         ruleEntity.setAction(ruleRequestDTO.getAction() != null ? ruleRequestDTO.getAction() : null);
         ruleEntity.setIpdst(ruleRequestDTO.getIpdst() != null ? ruleRequestDTO.getIpdst() : null);
         ruleEntity.setPriority(ruleRequestDTO.getPriority() != null ? ruleRequestDTO.getPriority() : null);
