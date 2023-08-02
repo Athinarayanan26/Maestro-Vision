@@ -53,7 +53,7 @@ public class RuleResponseListDTO {
         this.protocol = ruleEntity.getProtocol();
         this.counters = ruleEntity.getCounters();
         this.priority = ruleEntity.getPriority();
-        this.ruleId = ruleEntity.getRuleId();
+        this.ruleId = String.valueOf(ruleEntity.getRuleId());
         this.stats = ruleEntity.getStats();
         this.srcmac = ruleEntity.getSrcmac();
         this.destmac = ruleEntity.getDestmac();
@@ -74,7 +74,7 @@ public class RuleResponseListDTO {
             this.protocol = ruleEntity.getProtocol();
             this.counters = ruleEntity.getCounters();
             this.priority = ruleEntity.getPriority();
-            this.ruleId = ruleEntity.getRuleId();
+            this.ruleId = String.valueOf(ruleEntity.getRuleId());
             this.stats = ruleEntity.getStats();
             this.srcmac = ruleEntity.getSrcmac();
             this.destmac = ruleEntity.getDestmac();
