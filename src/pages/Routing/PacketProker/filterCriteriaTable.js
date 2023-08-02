@@ -172,9 +172,13 @@ const FilterCriteriaTable = (props) => {
         usersDataList: state.Users.usersDataList,
     }));
 
-  
-    const handleSearchClick = (e) => {
-        setSearchQuery(e.target.value); // Perform the search logic when the user clicks on the search button
+    const handleInputChange = (e) => {
+        setSearchQuery(e.target.value);
+        // Any additional logic you want to perform while the user types can be added here
+    };
+
+    const handleSearchClick = () => {
+        // Perform the search logic when the user clicks on the search button
         fetchRuleData();
         // Replace the console.log with the actual search logic
     };
@@ -192,9 +196,10 @@ const FilterCriteriaTable = (props) => {
                     className="search-box"
                     placeholder=" Search by Rule Id"
                     value={searchQuery}
-                    onChange={handleSearchClick}
+                    onChange={handleInputChange}
                 />
-                {/* <button onClick={handleSearchClick}>Search</button> */}
+                <button class="btn btn-primary" onClick={handleSearchClick}>
+                    < i class="ri-search-line"></i></button>
             </div>
             {configFilter && (
                 <>
