@@ -46,6 +46,10 @@ public class RuleResponseListDTO {
 
     private String dst_l4port;
 
+    private String outervlan;
+
+    private String innervlan;
+
     public RuleResponseListDTO(RuleEntity ruleEntity) {
         this.action = ruleEntity.getAction();
         this.ipdst = ruleEntity.getIpdst();
@@ -65,6 +69,8 @@ public class RuleResponseListDTO {
         this.dmask = ruleEntity.getDmask();
         this.src_l4port = ruleEntity.getSrc_l4port();
         this.dst_l4port = ruleEntity.getDst_l4port();
+        this.outervlan = ruleEntity.getOutervlan();
+        this.innervlan = ruleEntity.getInnervlan();
     }
 
     public RuleResponseListDTO(RuleResponseDTO ruleEntity) {
