@@ -8,6 +8,7 @@ import Pagination from 'react-bootstrap/Pagination';
 
 
 const FilterCriteriaTable = (props) => {
+    console.log("props",props)
 
     const dispatch = useDispatch();
     const deviceIpAddress = useParams().id;
@@ -16,14 +17,18 @@ const FilterCriteriaTable = (props) => {
     const [currentPage, setCurrentPage] = useState(1);
     const [totalCount, setTotalCount] = useState(0);
     const [searchQuery, setSearchQuery] = useState('');
+    const ruleSuccess = useSelector((state) => state?.PacketProker_reducer?.setRule_red);
+    const DeleteRule = useSelector((state) => state?.PacketProker_reducer?.delRule_red);
+
+
+
+    
     const [ruleIdSortDirection, setRuleIdSortDirection] = useState('ASC');
     const [statsSortDirection, setStatsSortDirection] = useState('ASC');
 
 
     // API call function
     const fetchRuleData = (sortDirection, column) => {
-        
-        console.log("sortDirection",column)
         const url = 'http://localhost:8081/packet-broker/rule/list';
         const requestBody = {
             mapId: props?.mapId,
@@ -31,7 +36,8 @@ const FilterCriteriaTable = (props) => {
             pageNo: currentPage,
             pageSize: 10,
             sortBy: column === undefined ? "ruleId" : column,
-            sortOrder: sortDirection === undefined  ? "ASC" : sortDirection
+            sortOrder: sortDirection === undefined  ? "ASC" : sortDirection,
+            ruleId: searchQuery === '' ? null :searchQuery
         };
 
         axios.post(url, requestBody)
@@ -47,7 +53,7 @@ const FilterCriteriaTable = (props) => {
 
     useEffect(() => {
         fetchRuleData();
-    }, [props?.mapId, currentPage, deviceIpAddress],ruleIdSortDirection,statsSortDirection);
+    }, [props?.mapId ,currentPage, deviceIpAddress,ruleIdSortDirection,statsSortDirection,searchQuery,ruleSuccess,DeleteRule]);
 
     // ... (rest of the component code)
 
@@ -141,14 +147,13 @@ const FilterCriteriaTable = (props) => {
         dispatch(deleteRuleData(ruleDataForDelete));
     };
 
-
     return (
         <>
             <div className="search-box-container d-flex justify-content-start">
                 <input
                     type="text"
                     className="search-box"
-                    placeholder="&#128269; Search by Rule Id..." // Unicode for the search icon (&#128269;)
+                    placeholder={ + " Search by Rule Id..."}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                 />
