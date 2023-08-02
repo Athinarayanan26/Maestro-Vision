@@ -1992,7 +1992,34 @@ public class DeviceServiceImpl implements DeviceService {
                 if (addressFamilyDTO.getSafi() != null) {
                     addressFamilyFields += "<safi>" + addressFamilyDTO.getSafi() + "</safi>\n";
                 }
-                addressFamilyRequest = addressFamilyRequest + addressFamilyFields + "<config>\n" + addressFamilyFields + "</config>\n </address-family>\n";
+                addressFamilyRequest = addressFamilyRequest + addressFamilyFields + "<config>\n" + addressFamilyFields + "</config>\n";
+
+                for (String aggregateAddress : addressFamilyDTO.getAggregateAddressList()) {
+                    String aggregateAddressTag = "<aggregate-address>" + aggregateAddress + "</aggregate-address>\n";
+                    addressFamilyRequest += "<aggregate-address-list>\n " + aggregateAddressTag + "<config>\n" + aggregateAddressTag + "</config>\n </aggregate-address-list>\n";
+                }
+                for (String routeRedistribute : addressFamilyDTO.getRouteRedistributeList()) {
+                    String protocolTypeTag = "<protocol-type>" + routeRedistribute + "</protocol-type>\n";
+                    addressFamilyRequest += "<route-redistribute-list>\n " + protocolTypeTag + "<config>\n" + protocolTypeTag + "</config>\n </route-redistribute-list>\n";
+                }
+                for (AddressFamilyDistanceDTO addressFamilyDistanceDTO : addressFamilyDTO.getDistance()) {
+                    String addressFamilyDistanceFields = "";
+                    if (addressFamilyDistanceDTO.getEbgp() != null) {
+                        addressFamilyDistanceFields += "<ebgp>" + addressFamilyDistanceDTO.getEbgp() + "</ebgp>\n";
+                    }
+                    if (addressFamilyDistanceDTO.getIbgp() != null) {
+                        addressFamilyDistanceFields += "<ibgp>" + addressFamilyDistanceDTO.getIbgp() + "</ibgp>\n";
+                    }
+                    if (addressFamilyDistanceDTO.getLocal() != null) {
+                        addressFamilyDistanceFields += "<local>" + addressFamilyDistanceDTO.getLocal() + "</local>\n";
+                    }
+                    addressFamilyDistanceFields = "<distance>\n" + addressFamilyDistanceFields + "<config>" + addressFamilyDistanceFields + "</config>\n </distance>\n";
+                    addressFamilyRequest += addressFamilyDistanceFields;
+                }
+                for (String maximumPath : addressFamilyDTO.getMaximumPath()) {
+                    addressFamilyRequest += "<maximum-paths>\n <config>\n <ibgp-max-path>" + maximumPath + "</ibgp-max-path>\n </config>\n </maximum-paths>\n";
+                }
+                addressFamilyRequest += "</address-family>\n";
             }
         }
         if (l3VPNBgpRequestDTO.getPeer() != null && !l3VPNBgpRequestDTO.getPeer().isEmpty()) {
@@ -2005,7 +2032,6 @@ public class DeviceServiceImpl implements DeviceService {
                 peerRequest = peerRequest + "<config>\n" + peerAddress + peerFields + "</config>\n </peer>\n";
             }
         }
-        String test = AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.BGP_INSTANCE_PREFIX + bgpRequest + configRequest + addressFamilyRequest + peerRequest + AppUtils.BGP_INSTANCE_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
 
         return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.BGP_INSTANCE_PREFIX + bgpRequest + configRequest + addressFamilyRequest + peerRequest + AppUtils.BGP_INSTANCE_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
     }
@@ -2093,7 +2119,7 @@ public class DeviceServiceImpl implements DeviceService {
         Optional<OcnosLdpInterfaceEntity> ocnosLdpInterfaceEntities = ocnosLdpInterfaceRepository.findByDeviceId(ldpInterfaceDTO.getDeviceId());
         Optional<OcnosLdpInstanceEntity> ocnosLdpInstanceEntities = ocnosLdpInstanceRepository.findByDeviceId(ldpInterfaceDTO.getDeviceId());
         OcnosLdpTransportAddressEntity ocnosLdpTransportAddressEntity = ocnosLdpTransportAddressRepository.findByDeviceId(ldpInterfaceDTO.getDeviceId());
-        return ResponseEntity.ok(new OcnosLdpResponseDTO(new LdpInterfaceDTO(ocnosLdpInterfaceEntities.get()), new LdpInstanceDTO(ocnosLdpInstanceEntities.get()), new LdpPeersDTO(ldpPeersEntity.get()),new OcnosLdpTransportAddressDTO(ocnosLdpTransportAddressEntity)));
+        return ResponseEntity.ok(new OcnosLdpResponseDTO(new LdpInterfaceDTO(ocnosLdpInterfaceEntities.get()), new LdpInstanceDTO(ocnosLdpInstanceEntities.get()), new LdpPeersDTO(ldpPeersEntity.get()), new OcnosLdpTransportAddressDTO(ocnosLdpTransportAddressEntity)));
     }
 
     @Override
