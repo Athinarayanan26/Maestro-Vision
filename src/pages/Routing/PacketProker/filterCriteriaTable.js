@@ -252,31 +252,6 @@ const FilterCriteriaTable = (props) => {
                                         </div>
                                     </td>
                                     <td className="d-flex justify-content-around align-items-center">
-                                        <div className="edit">
-                                            <button
-                                                className="btn btn-sm btn-success edit-item-btn"
-                                                onClick={() => {
-                                                    console.log(row[0]);
-                                                    onEditRules(row[0]);
-                                                }}
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#showModal"
-                                            >
-                                                Edit
-                                            </button>
-                                        </div>
-                                        <div className="remove" style={{ marginLeft: '10px', marginRight: '10px' }}>
-                                            <button
-
-                                                className="btn btn-sm btn-danger remove-item-btn"
-                                                onClick={() => deleteRule(row[0])
-                                                }
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#deleteRecordModal"
-                                            >
-                                                Del
-                                            </button>
-                                        </div>
                                         <>
                                             {isAdmin && (
                                                 <div className="edit">
