@@ -17,4 +17,6 @@ public interface AlarmsService {
     ResponseEntity<Object> getAlamEvent(AlarmRequestDTO alarmRequestDTO);
 
     ResponseEntity<Object> deleteAlarm(AlarmRequestDTO alarmRequestDTO);
+
+    ResponseEntity<Object> deleteAllAlarms();
 }

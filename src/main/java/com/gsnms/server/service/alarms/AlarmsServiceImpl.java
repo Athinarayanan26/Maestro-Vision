@@ -64,4 +64,11 @@ public class AlarmsServiceImpl implements AlarmsService {
         alarmEventRepository.deleteAll(alarmEventEntityList);
         return ResponseEntity.ok(new BaseResponseDTO("Alarm Deleted Successfully", 200));
     }
+
+    @Override
+    public ResponseEntity<Object> deleteAllAlarms() {
+        List<AlarmEventEntity> alarmEventEntityList = (List<AlarmEventEntity>) alarmEventRepository.findAll();
+        alarmEventRepository.deleteAll(alarmEventEntityList);
+        return ResponseEntity.ok(new BaseResponseDTO("Alarms Deleted Successfully", 200));
+    }
 }

@@ -39,4 +39,9 @@ public class AlarmsController {
         return alarmsService.deleteAlarm(alarmRequestDTO);
     }
 
+    @DeleteMapping("/alarms")
+    public ResponseEntity<Object> deleteAllAlarms() {
+        return alarmsService.deleteAllAlarms();
+    }
+
 }
