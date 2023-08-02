@@ -24,7 +24,7 @@ import {
 } from "reactstrap";
 import { AiTwotoneStar } from "react-icons/ai";
 import { VscDebugConsole } from "react-icons/vsc";
-import { RiDeleteBin5Fill, RiRestartFill } from "react-icons/ri";
+import { RiDeleteBin5Fill, RiRestartFill,RiRestartLine } from "react-icons/ri";
 import { IoSave } from "react-icons/io";
 import * as Yup from "yup";
 import { useFormik } from "formik";
@@ -1070,7 +1070,8 @@ const InventoryManagementList = (props) => {
                                 <div className="d-flex gap-2">
                                   <div className="edit">
                                     <button
-                                      className="btn btn-sm btn-success edit-item-btn"
+                                      className="btn btn-sm btn-success edit-item-btn" 
+                                      style={{padding:"0.524em"}}
                                       data-bs-toggle="modal"
                                       data-bs-target="#showModal"
                                       id="viewdeviceinfo343"
@@ -1122,18 +1123,17 @@ const InventoryManagementList = (props) => {
                                         <div className="reboot" id="reboot-div">
                                           <button
                                             type="button"
-                                            className="btn btn-sm open-item-btn custom-btn-color"
+                                            className="btn btn-sm btn-info open-item-btn"
                                             onClick={() => {
                                               handleRebootButton(item.osVersion);
                                             }}
                                           >
-                                            <RiRestartFill
+                                            <RiRestartLine 
                                               style={{
-                                                color: "black",
+                                                color: "white",
                                                 width: 20,
                                                 height: 20,
-                                              }}
-                                            />
+                                              }}/>
                                           </button>
                                           <UncontrolledTooltip placement="bottom" target="reboot-div">
                                             Reboot Device
