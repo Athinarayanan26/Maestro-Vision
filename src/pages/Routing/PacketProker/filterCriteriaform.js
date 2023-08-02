@@ -15,6 +15,7 @@ import * as Yup from 'yup'; // Import Yup for validation
 
 
 function FilterCriteriaForm(props) {
+    console.log("props?.get",props.getOneRule)
 
     const deviceIpAddress = useParams().id;
     const dispatch = useDispatch();
@@ -57,8 +58,8 @@ function FilterCriteriaForm(props) {
                 dst_l4port: props?.getOneRule?.src_l4port,
                 dst_l4port: props?.getOneRule?.src_l4port,
                 protocol: props?.getOneRule?.protocol,
-                innervlan: props?.getOneRule?.innervlan,
-                outervlan: props?.getOneRule?.outervlan,
+                innervlan: props?.getOneRule?.innerVlan,
+                outervlan: props?.getOneRule?.outerVlan,
                 isUpdate: props?.getOneRule?.ruleId ? true : false
             }));
         }
