@@ -82,6 +82,4 @@ public class RuleRequestDTO {
         ruleEntity.setOutervlan(ruleRequestDTO.getOutervlan() != null ? ruleRequestDTO.getOutervlan() : null);
         return ruleEntity;
     }
-
-
 }
