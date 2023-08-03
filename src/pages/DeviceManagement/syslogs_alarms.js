@@ -236,7 +236,7 @@ const SyslogyLogs_alarms = () => {
                                 {isAdmin && (
                                     <div className="d-flex">
                                         <button
-                                            id="delete-alarm"
+                                            id="delete-alarms"
                                             className="btn btn-sm btn-danger open-item-btn"
                                             style={{ width: "auto", minWidth: "100px", marginRight: "10px" }}
                                             onClick={() => DeleteAllAlarm(deviceId)}

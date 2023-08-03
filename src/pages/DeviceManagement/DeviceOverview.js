@@ -64,7 +64,7 @@ const DeviceOverview = (props) => {
       }
       if (keys === "psuList") {
         Object.values(devicesystemdata[keys]).map((values, index) => {
-          const status = values?.presence === "true";
+          const status = values?.status === "true";
           const name = values?.name;
           if (status === true) {
             psuInfo[0]["RUNNING"].push(name);

@@ -31,6 +31,8 @@ import device_terminal from "../../assets/images/docs/device_terminal.PNG";
 import device_status from "../../assets/images/docs/device_status.PNG";
 import device_delete from "../../assets/images/docs/device_delete.PNG";
 import register_unknown_device from "../../assets/images/docs/register_unknown_device.PNG";
+import single_device_delete from "../../assets/images/docs/Single_Device_Delete_Button.png";
+import multiple_device_delete from "../../assets/images/docs/selected_devices_delete_button.png";
 import reachable_interface from "../../assets/images/docs/reachable_interface.PNG";
 
 import Tab from "react-bootstrap/Tab";
@@ -1994,7 +1996,7 @@ const InventoryManagementList = (props) => {
           interval and management IP.
           <br></br>
           <b>4.</b> To delete multiple devices from the list, select the devices
-          and click (Last one) <img src={delete_devices} height={40} />.
+          and click <img src={multiple_device_delete} height={40} />.
           <br></br>
           <b>5.</b> Click on manage button{" "}
           <img src={manage_devices} height={40} /> to edit device
@@ -2006,8 +2008,8 @@ const InventoryManagementList = (props) => {
           <b>7.</b> State <img src={device_status} height={40} /> shows the
           current state of device.
           <br></br>
-          <b>8.</b> Click on delete (Last one){" "}
-          <img src={device_delete} height={40} /> in device tray to delete that
+          <b>8.</b> Click on delete{" "}
+          <img src={single_device_delete} height={40} /> in device tray to delete that
           device from NMS
           <h2>Unknown Devices</h2>
           <b>1.</b> Devices containing unknown OS (other than SONiC, Goldstone

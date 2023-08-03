@@ -10,6 +10,9 @@ import { useDispatch, useSelector } from "react-redux";
 import { updateInterfaceConfigData } from "../../../store/Interfaces/action";
 import { getInterfaceData } from "../../../store/Interfaces/action";
 import { isEmpty } from "lodash";
+import {
+  portSpeedOptions
+} from "./interfaceCommonConfigData";
 function SonicInterfaceConfig(props) {
 
   const dispatch = useDispatch();
@@ -31,6 +34,7 @@ function SonicInterfaceConfig(props) {
     ipV6Address: "",
     ipv4Address: "",
     lagId: "",
+    numchannel: "",
   });
 
   const { user, success, error } = useSelector(state => ({
@@ -383,7 +387,7 @@ function SonicInterfaceConfig(props) {
                         />
                       </div>
                     </Row>
-                    {/* <Row>
+                    <Row>
                       <Col>
                         <div className="mb-3">
                           <label htmlFor="portbreakout" className="form-label">
@@ -394,25 +398,28 @@ function SonicInterfaceConfig(props) {
                             className="form-select"
                             id="PortBreakout"
                             name="Port Breakout"
-                            value={interfaceRequestBody.speed}
-                            onChange={(e) => {
-                              const selectedSpeed = e.target.value;
-                              setInterfaceRequestBody((prevState) => ({
-                                ...prevState,
-                                speed: selectedSpeed,
-                              }));
-                            }}
+                          // value={`${interfaceRequestBody.numchannel}X${interfaceRequestBody.channelspeed.replace("SPEED_", "")}`}
+                          // onChange={(e) => {
+                          //   const selectedValue = e.target.value;
+                          //   const [numChannels, channelspeed] = selectedValue.split("X");
+                          //   const newChannelspeed = `SPEED_${channelspeed}`;
+                          //   setInterfaceRequestBody({
+                          //     ...interfaceRequestBody,
+                          //     numchannel: numChannels,
+                          //     channelspeed: newChannelspeed,
+                          //   });
+                          // }}
                           >
-                            {speedOptions.map((option) => (
+                            {portSpeedOptions.map((option) => (
                               <option key={option.value} value={option.value}>
-                                {option.label}
+                                {option.label.replace("SPEED_", "")}
                               </option>
                             ))}
                           </Field>
                         </div>
                       </Col>
 
-                    </Row> */}
+                    </Row>
 
                   </Form>
                 )}

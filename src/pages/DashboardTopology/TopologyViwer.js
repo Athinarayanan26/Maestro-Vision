@@ -58,8 +58,8 @@ const Topologydata = ({ globalState }) => {
     },
     edges: {
       // arrows: 'from, to',
-      color: "red",
-      font: "12px arial #1be74e",
+      color: "green",
+      font: "12px arial #ff0000",
       scaling: {
         label: true,
       },
