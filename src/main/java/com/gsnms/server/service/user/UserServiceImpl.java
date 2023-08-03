@@ -5,6 +5,7 @@ import com.gsnms.server.dto.UserRequestDTO;
 import com.gsnms.server.dto.UserResponseDTO;
 import com.gsnms.server.entity.RoleEnum;
 import com.gsnms.server.entity.UsersEntity;
+import com.gsnms.server.exception.BadRequestException;
 import com.gsnms.server.repository.RoleRepository;
 import com.gsnms.server.repository.UsersRepository;
 import org.slf4j.Logger;
@@ -15,6 +16,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.concurrent.atomic.AtomicInteger;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -74,13 +76,19 @@ public class UserServiceImpl implements UserService {
 //            } else if (bCryptPasswordEncoder.matches(userRequestDTO.getNewPassword(), userEntity.getPassword())) {
 //                return ResponseEntity.ok(new BaseResponseDTO("Given new and current passwords are same", 400));
 //            } else if (bCryptPasswordEncoder.matches(userRequestDTO.getCurrentPassword(), userEntity.getPassword())) {
-                userEntity.setPassword(bCryptPasswordEncoder.encode(userRequestDTO.getNewPassword()));
-          //  }
+            userEntity.setPassword(bCryptPasswordEncoder.encode(userRequestDTO.getNewPassword()));
+            //  }
         }
         if (userRequestDTO.getPhoneNumber() != null) {
             userEntity.setPhoneNumber(userRequestDTO.getPhoneNumber());
         }
         if (userRequestDTO.getRole() != null && !userRequestDTO.getRole().isBlank()) {
+            if (userEntity.getRoles().get(0).equals(RoleEnum.ROLE_ADMIN)) {
+                List<UsersEntity> usersEntityList = userRepository.findByRoles(userEntity.getRoles());
+                if (usersEntityList.size() == 1) {
+                    return ResponseEntity.ok(new BaseResponseDTO("Cannot be updated", 200));
+                }
+            }
             userEntity.setRoles(Arrays.asList(userRequestDTO.getRole().equalsIgnoreCase("admin") ? RoleEnum.ROLE_ADMIN : RoleEnum.ROLE_USER));
         }
         userRepository.save(userEntity);
@@ -89,7 +97,20 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public ResponseEntity<BaseResponseDTO> deleteUserById(String userId) {
-        userRepository.deleteById(userId);
+        Optional<UsersEntity> usersEntities = findUserById(userId);
+        if (usersEntities.isPresent()) {
+            UsersEntity user = usersEntities.get();
+            if (user.getRoles().get(0).equals(RoleEnum.ROLE_ADMIN)) {
+                List<UsersEntity> usersEntityList = userRepository.findByRoles(user.getRoles());
+                if (usersEntityList.size() == 1) {
+                    // return ResponseEntity.ok(new BaseResponseDTO("Cannot be Deleted", 200));
+                    throw new BadRequestException("User cannot be deleted. Admin count: 1");
+                }
+            }
+            userRepository.deleteById(userId);
+        } else {
+            return ResponseEntity.ok(new BaseResponseDTO("User not found", 400));
+        }
         return ResponseEntity.ok(new BaseResponseDTO("Given user is deleted", 200));
     }
 

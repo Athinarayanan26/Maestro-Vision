@@ -15,4 +15,6 @@ public class DevicePollingRequestDTO {
     private Integer devicePollingInterval;
 
     private Integer devicePollingProcessInterval;
+
+    private String syslogId;
 }

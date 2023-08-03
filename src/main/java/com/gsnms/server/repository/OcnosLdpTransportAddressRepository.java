@@ -11,4 +11,5 @@ public interface OcnosLdpTransportAddressRepository extends ArangoRepository<Ocn
 
     Optional<OcnosLdpTransportAddressEntity> findByDeviceIdAndLabelSpaceIdentifier(String deviceId, String labelSpaceIdentifier);
 
+    OcnosLdpTransportAddressEntity findByDeviceId(String deviceId);
 }

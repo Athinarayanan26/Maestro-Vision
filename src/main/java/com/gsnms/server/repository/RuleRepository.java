@@ -11,11 +11,13 @@ import java.util.List;
 @Repository
 public interface RuleRepository extends ArangoRepository<RuleEntity, String> {
 
-    RuleEntity findByDeviceIdAndMapIdAndRuleId(String deviceId, String mapId, String ruleId);
+    RuleEntity findByDeviceIdAndMapIdAndRuleId(String deviceId, String mapId, Long ruleId);
 
-   // Page<RuleEntity> findByDeviceIdAndMapId(String deviceId, String mapId, Pageable paging);
-
-    List<RuleEntity> findByDeviceIdAndMapId(String deviceId, String mapId);
+    Page<RuleEntity> findByDeviceIdAndMapId(String deviceId, String mapId, Pageable paging);
 
     List<RuleEntity> findByDeviceIdIn(List<String> deviceId);
+
+    List<RuleEntity> findByRuleIdIn(List<Long> ruleList);
+
+    List<RuleEntity> findByMapId(String mapId);
 }

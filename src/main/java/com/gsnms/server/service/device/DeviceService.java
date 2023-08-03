@@ -1,6 +1,7 @@
 package com.gsnms.server.service.device;
 
 import com.gsnms.server.dto.*;
+import com.gsnms.server.entity.DevicesEntity;
 import org.springframework.http.ResponseEntity;
 
 import java.io.IOException;
@@ -64,7 +65,7 @@ public interface DeviceService {
 
     ResponseEntity<Object> configureOspfInstance(OspfInstanceRequestDTO ospfDTO);
 
-    ResponseEntity<Object> configureIsisInstance(OspfInstanceRequestDTO ospfDTO);
+    ResponseEntity<Object> configureIsisInstance(ISISInstanceDTO instanceDTO);
 
     ResponseEntity<Object> configureOspfInterface(OspfInterfaceRequestDTO ospfDTO);
 
@@ -81,4 +82,18 @@ public interface DeviceService {
     ResponseEntity<Object> configureLdpL2VPN(OcnosLdpL2VPNDTO transportAddressDTO);
 
     ResponseEntity<Object> getLdpL2VPNList(OcnosLdpL2VPNDTO ldpL2VPNDTO);
+
+    ResponseEntity<Object> configureL2vpnServiceTemplate(OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO);
+
+    ResponseEntity<Object> getL2vpnServiceTemplate(OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO);
+
+    ResponseEntity<Object> getMapList(String deviceId);
+
+    ResponseEntity<Object> configureIsisInterface(ISISInterfaceDTO interfaceDTO);
+
+    ResponseEntity<Object> configureOcnosL3VPNBGP(L3VPNBgpRequestDTO l3VPNBgpRequestDTO);
+
+    ResponseEntity<Object> getOcnosLdpList(LdpInterfaceDTO ldpInterfaceDTO);
+
+    ResponseEntity<Object> getOcnosIsisList(OspfInstanceRequestDTO ospfInstanceRequestDTO);
 }

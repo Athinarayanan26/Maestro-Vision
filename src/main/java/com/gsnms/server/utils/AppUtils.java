@@ -50,7 +50,7 @@ public class AppUtils {
 
     public static final String OSPF_PROCESS_PREFIX = "<ospfv2 xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ospf\">\n" +
             "\t<processes xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ospf\">\n" +
-            "\t\t<process keys=\"ospf-id\">\n";
+            "\t\t<process>\n";
 
     public static final String OSPF_PROCESS_SUFFIX = "</process>\n" +
             "\t</processes>\n" +
@@ -61,7 +61,7 @@ public class AppUtils {
     public static final String OSPF_INSTANCE_CONFIG_FAIL_DESC = " ospf instance configuration failed.";
 
     public static final String OSPF_INTERFACE_PROCESS_PREFIX = "<interfaces xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ospf\">\n" +
-            "\t\t\t<interface keys=\"name\">\n";
+            "\t\t\t<interface>\n";
 
     public static final String OSPF_INTERFACE_PROCESS_SUFFIX = "</interface>\n" +
             "\t</interfaces>\n";
@@ -142,5 +142,54 @@ public class AppUtils {
 
     public static final String NETWORK_VPWS_INSTANCES_SUFFIX = "</vpws-instance>\n</network-instance>\n";
 
-    public static final String INTERFACE_PREFIX = "";
+    public static final String L2VPN_SERVICE_TEMPLATE_PREFIX = "<mpls xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-mpls\">\n <l2vpn>\n <customer-service-template>\n";
+
+    public static final String L2VPN_SERVICE_TEMPLATE_SUFFIX = "</customer-service-template>\n </l2vpn>\n </mpls>";
+
+    public static final String ISIS_INTERFACE_PREFIX = "<isis xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-isis\">\n <interfaces>\n <interface>\n";
+
+    public static final String ISIS_INTERFACE_SUFFIX = "<interface>\n <interfaces>\n </isis>\n";
+
+    public static final String ISIS_INSTANCE_PREFIX = "<isis xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-isis\">\n <isis-instance>\n";
+
+    public static final String ISIS_INSTANCE_SUFFIX = "</isis-instance>\n </isis>\n";
+
+    public static final String BGP_INSTANCE_PREFIX = "<bgp xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-bgp\">\n <bgp-instance>\n";
+
+    public static final String BGP_INSTANCE_SUFFIX = "</bgp-instance>\n </bgp>";
+
+    public static final String MAP_CONFIG_FAIL_DESC = "map configuration failed.";
+
+    public static final String MAP_CONFIG_DESC = "map configuration successfully.";
+
+    public static final String MAP_DELETE_DESC = "map deleted successfully.";
+
+    public static final String MAP_DELETE_FAIL_DESC = "map deleted failed.";
+
+    public static final String MAP_DELETE_FAIL_ALARM_TYPE = "MAP_DELETE_FAIL";
+
+    public static final String MAP_DELETE_ALARM_TYPE = "MAP_DELETE_SUCCESS";
+
+    public static final String MAP_CONFIG_FAIL_ALARM_TYPE = "MAP_CONFIG_FAIL";
+
+    public static final String MAP_CONFIG_ALARM_TYPE = "MAP_CONFIG_SUCCESS";
+
+    public static final String RULE_CONFIG_FAIL_ALARM_TYPE = "RULE_CONFIG_FAIL";
+
+    public static final String RULE_CONFIG_ALARM_TYPE = "RULE_CONFIG_SUCCESS";
+
+    public static final String RULE_CONFIG_FAIL_DESC = "rule configuration failed.";
+
+    public static final String RULE_CONFIG_DESC = "rule configuration successfully.";
+
+    public static final String RULE_DELETE_DESC = "rule deleted successfully.";
+
+    public static final String RULE_DELETE_FAIL_DESC = "rule deleted failed.";
+
+    public static final String RULE_DELETE_FAIL_ALARM_TYPE = "RULE_DELETE_FAIL";
+
+    public static final String RULE_DELETE_ALARM_TYPE = "RULE_DELETE_SUCCESS";
+
+    public static final String BAD_REQUEST_MSG = "Bad Request";
+
 }

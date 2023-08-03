@@ -23,7 +23,7 @@ public class RuleEntity {
 
     private String mapId;
 
-    private String ruleId;
+    private Long ruleId;
 
     private String action;
 
@@ -33,7 +33,7 @@ public class RuleEntity {
 
     private String protocol;
 
-    private String counters;
+    private Integer counters;
 
     private String priority;
 
@@ -58,5 +58,9 @@ public class RuleEntity {
     private String src_l4port;
 
     private String dst_l4port;
+
+    private String innervlan;
+
+    private String outervlan;
 
 }

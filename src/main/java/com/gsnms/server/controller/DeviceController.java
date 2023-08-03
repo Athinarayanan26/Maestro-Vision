@@ -147,7 +147,7 @@ public class DeviceController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<Object> registerAPI(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO){
+    public ResponseEntity<Object> registerAPI(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return deviceService.registerDevice(deviceIfRequestDTO.getDeviceId());
     }
 
@@ -167,8 +167,13 @@ public class DeviceController {
     }
 
     @PostMapping("/ocnos/isis-instance")
-    public ResponseEntity<Object> configureIsisInstance(@RequestBody OspfInstanceRequestDTO ospfDTO) {
-        return deviceService.configureIsisInstance(ospfDTO);
+    public ResponseEntity<Object> configureIsisInstance(@RequestBody ISISInstanceDTO instanceDTO) {
+        return deviceService.configureIsisInstance(instanceDTO);
+    }
+
+    @PostMapping("/ocnos/isis-interface")
+    public ResponseEntity<Object> configureIsisInterface(@RequestBody ISISInterfaceDTO interfaceDTO) {
+        return deviceService.configureIsisInterface(interfaceDTO);
     }
 
     @PostMapping("/ocnos/ldp/instance")
@@ -199,5 +204,35 @@ public class DeviceController {
     @PostMapping("/ocnos/ldp/l2vpn/list")
     public ResponseEntity<Object> getLdpL2VPNList(@RequestBody OcnosLdpL2VPNDTO ldpL2VPNDTO) {
         return deviceService.getLdpL2VPNList(ldpL2VPNDTO);
+    }
+
+    @PostMapping("/ocnos/ldp/service-template")
+    public ResponseEntity<Object> configureL2vpnServiceTemplate(@RequestBody OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO) {
+        return deviceService.configureL2vpnServiceTemplate(ocnosL2VPNServiceTemplateDTO);
+    }
+
+    @PostMapping("/ocnos/ldp/service-template/list")
+    public ResponseEntity<Object> getL2vpnServiceTemplate(@RequestBody OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO) {
+        return deviceService.getL2vpnServiceTemplate(ocnosL2VPNServiceTemplateDTO);
+    }
+
+    @PostMapping("/map/list")
+    public ResponseEntity<Object> getMapList(@RequestBody ConfigureMapRequestDTO configureMapRequestDTO) {
+        return deviceService.getMapList(configureMapRequestDTO.getDeviceId());
+    }
+
+    @PostMapping("/ocnos/l3vpn/bgp")
+    public ResponseEntity<Object> configureOcnosL3VPNBGP(@RequestBody L3VPNBgpRequestDTO l3VPNBgpRequestDTO) {
+        return deviceService.configureOcnosL3VPNBGP(l3VPNBgpRequestDTO);
+    }
+
+    @PostMapping("/ocnos/ldp/list")
+    public ResponseEntity<Object> getOcnosLdpList(@RequestBody LdpInterfaceDTO ldpInterfaceDTO) {
+        return deviceService.getOcnosLdpList(ldpInterfaceDTO);
+    }
+
+    @PostMapping("/ocnos/isis/list")
+    public ResponseEntity<Object> getOcnosIsisList(@RequestBody OspfInstanceRequestDTO ospfInstanceRequestDTO) {
+        return deviceService.getOcnosIsisList(ospfInstanceRequestDTO);
     }
 }

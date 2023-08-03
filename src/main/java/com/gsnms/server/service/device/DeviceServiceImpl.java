@@ -100,6 +100,21 @@ public class DeviceServiceImpl implements DeviceService {
     @Autowired
     private OcnosLdpL2VPNRepository ocnosLdpL2VPNRepository;
 
+    @Autowired
+    private ServiceTemplateRepository serviceTemplateRepository;
+
+    @Autowired
+    private MapRepository mapRepository;
+
+    @Autowired
+    private OcnosISISInstanceRepository ocnosISISInstanceRepository;
+
+    @Autowired
+    private OcnosISISInterfaceRepository ocnosISISInterfaceRepository;
+
+    @Autowired
+    private OcnosL3VPNBgpRepository ocnosL3VPNBgpRepository;
+
     @Override
     public ResponseEntity<BaseResponseDTO> saveDevices(DeviceDTO deviceDTO) throws IOException {
         if (deviceDTO.getIpAddress() != null) {
@@ -954,6 +969,13 @@ public class DeviceServiceImpl implements DeviceService {
             pollingIntervalEntity.setDevicePollingInterval(devicePollingRequestDTO.getDevicePollingInterval());
         if (devicePollingRequestDTO.getDevicePollingProcessInterval() != null)
             pollingIntervalEntity.setDeviceProcessPollingInterval(devicePollingRequestDTO.getDevicePollingProcessInterval());
+        if (devicePollingRequestDTO.getSyslogId() != null) {
+            pollingIntervalEntity.setSyslogId(devicePollingRequestDTO.getSyslogId());
+            List<DevicesEntity> devicesEntityList = (List<DevicesEntity>) deviceRepository.findAll();
+
+            // Update System log polling interval
+            commonUtils.updateSysLogsWithDevice(devicePollingRequestDTO.getSyslogId(), devicesEntityList);
+        }
         pollingIntervalRepository.save(pollingIntervalEntity);
         return ResponseEntity.ok(new BaseResponseDTO("Given polling details is updated successfully", 200));
     }
@@ -1002,13 +1024,16 @@ public class DeviceServiceImpl implements DeviceService {
             DevicesEntity devices = devicesEntity.get();
             if (devices.getOsVersion().equals("sonic")) {
                 Map<String, String> map = new HashMap<>();
-                Optional.ofNullable(rebootDTO.getConfigsave()).ifPresent(configsave -> map.put("configsave", configsave));
+                Optional.ofNullable(rebootDTO.getConfigsave()).ifPresent(configsave -> map.put("configsave", "true"));
                 String url = "http://" + rebootDTO.getDeviceId() + ":8090/reboot";
                 HttpHeaders headers = new HttpHeaders();
                 headers.setContentType(MediaType.APPLICATION_JSON);
                 HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
-                ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
-                String status = response.getBody();
+                restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+               // if (response.getStatusCode().equals(200)) {
+                    devices.setStatus("Not Reachable");
+                    deviceRepository.save(devices);
+               // }
             }
         }
         return ResponseEntity.ok(new BaseResponseDTO("Reboot Successful", 200));
@@ -1052,29 +1077,35 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public ResponseEntity<Object> configureIsisInstance(OspfInstanceRequestDTO ospfDTO) {
-        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(ospfDTO.getDeviceId());
+    public ResponseEntity<Object> configureIsisInstance(ISISInstanceDTO instanceDTO) {
+        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(instanceDTO.getDeviceId());
         if (devicesEntityOptional.isPresent()) {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
-            NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosIsisInstanceNetconfRequest(ospfDTO));
+            NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosIsisInstanceNetconfRequest(instanceDTO));
             String result = getConfiguration(netConfRequestDTO).toString();
             int statusCode;
             if (result.contains("error") || result.contains("Error")) {
-                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.ISIS_INSTANCE_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId() + " " + ospfDTO.getOspfId(), result, "400");
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.ISIS_INSTANCE_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId() + " " + instanceDTO.getInstance(), result, "400");
                 statusCode = 400;
             } else {
                 NetConfRequestDTO netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
                 getConfiguration(netConfCommitRequest);
 
-                // Update ocnos instance entity
-                // updateOcnosInstanceEntity(ospfDTO);
+                // Update ocnos ISIS instance entity
+                updateOcnosISISInstanceEntity(instanceDTO);
 
-                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.ISIS_INSTANCE_CONFIG_DESC, AppUtils.INTERFACE_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId() + " " + ospfDTO.getOspfId(), result, "200");
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.ISIS_INSTANCE_CONFIG_DESC, AppUtils.INTERFACE_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId() + " " + instanceDTO.getInstance(), result, "200");
                 statusCode = 200;
             }
             return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
         }
         return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+    }
+
+    private void updateOcnosISISInstanceEntity(ISISInstanceDTO instanceDTO) {
+        Optional<OcnosISISInstanceEntity> ocnosISISInterfaceEntityOptional = ocnosISISInstanceRepository.findByDeviceIdAndInstance(instanceDTO.getDeviceId(), instanceDTO.getInstance());
+        OcnosISISInstanceEntity ocnosISISInstanceEntity = OcnosISISInstanceEntity.getOcnosISISInstanceEntityObj(ocnosISISInterfaceEntityOptional, instanceDTO);
+        ocnosISISInstanceRepository.save(ocnosISISInstanceEntity);
     }
 
     @Override
@@ -1173,7 +1204,7 @@ public class DeviceServiceImpl implements DeviceService {
             timersRequest += "<dead-interval>" + ospfDTO.getDeadInterval() + "</dead-interval>\n";
         }
         if (ospfDTO.getHelloInterval() != null) {
-            timersRequest += "<enable-vrf-lite>" + ospfDTO.getHelloInterval() + "</enable-vrf-lite>\n";
+            timersRequest += "<hello-interval>" + ospfDTO.getHelloInterval() + "</hello-interval>\n";
         }
         if (ospfDTO.getTransmitDelay() != null) {
             timersRequest += "<transmit-delay>" + ospfDTO.getTransmitDelay() + "</transmit-delay>\n";
@@ -1194,6 +1225,7 @@ public class DeviceServiceImpl implements DeviceService {
         if (ospfDTO.getKey() != null) {
             authenticationRequest += "<key>" + ospfDTO.getKey() + "</key>\n";
         }
+        authenticationRequest += "</config>\n";
 
         if (ospfDTO.getMessageDigestId() != null) {
             String messageDigestIdRequest = "<message-digest-id>" + ospfDTO.getMessageDigestId() + "</message-digest-id>\n";
@@ -1205,7 +1237,7 @@ public class DeviceServiceImpl implements DeviceService {
                 messageDigestConfigRequest += "<message-digest-key>" + ospfDTO.getMessageDigestKey() + "</message-digest-key>\n";
             }
             messageDigestConfigRequest += "</config>\n";
-            messageDigestRequest = "<message-digests xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ospf\"> <message-digest>" + messageDigestIdRequest + "<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ospf\">\n" + messageDigestConfigRequest + "</config>\n</message-digest>\n</message-digests>\n";
+            messageDigestRequest = "<message-digests xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ospf\"> <message-digest>" + messageDigestIdRequest + messageDigestConfigRequest + "</message-digest>\n</message-digests>\n";
         }
         if (!authenticationRequest.isEmpty() || !messageDigestRequest.isEmpty()) {
             authenticationRequest = "<authentication xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ospf\"> <config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ospf\">\n" + authenticationRequest + messageDigestRequest + "</authentication>\n";
@@ -1213,14 +1245,14 @@ public class DeviceServiceImpl implements DeviceService {
         return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.OSPF_INTERFACE_PROCESS_PREFIX + nameRequest + configRequest + timersRequest + authenticationRequest + AppUtils.OSPF_INTERFACE_PROCESS_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
     }
 
-    private String createOcnosIsisInstanceNetconfRequest(OspfInstanceRequestDTO ospfDTO) {
-        String instanceRequest = "<instance>" + ospfDTO.getInstance() + "</instance>\n";
+    private String createOcnosIsisInstanceNetconfRequest(ISISInstanceDTO instanceDTO) {
+        String instanceRequest = "<instance>" + instanceDTO.getInstance() + "</instance>\n";
         String configRequest = "<config>\n" + instanceRequest;
-        if (ospfDTO.getVrfName() != null) {
-            configRequest += "<vrf-name>" + ospfDTO.getVrfName() + "</vrf-name>\n";
+        if (instanceDTO.getVrfName() != null) {
+            configRequest += "<vrf-name>" + instanceDTO.getVrfName() + "</vrf-name>\n";
         }
         configRequest += "</config>\n";
-        return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.OSPF_PROCESS_PREFIX + configRequest + AppUtils.OSPF_PROCESS_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
+        return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.ISIS_INSTANCE_PREFIX + instanceRequest + configRequest + AppUtils.ISIS_INSTANCE_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
     }
 
     private void updateOcnosInstanceEntity(OspfInstanceRequestDTO ospfDTO) {
@@ -1573,7 +1605,6 @@ public class DeviceServiceImpl implements DeviceService {
             return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
         }
         return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
-
     }
 
     @Override
@@ -1797,5 +1828,350 @@ public class DeviceServiceImpl implements DeviceService {
             mplsRequest = AppUtils.OCNOS_MPLS_PREFIX + "<name>" + ldpInterfaceDTO.getName() + "</name>" + AppUtils.OCNOS_MPLS_LABEL_SWITCHING_PREFIX + "<enable></enable>" + AppUtils.OCNOS_MPLS_SUFFIX;
         }
         return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.LDP_INTERFACE_PROCESS_PREFIX + nameRequest + configRequest + helloTimersRequest + sessionTimersRequest + labelManagementRequest + AppUtils.OCNOS_LDP_INTERFACE_SUFFIX + mplsRequest + AppUtils.EDIT_RPC_SUFFIX;
+    }
+
+    @Override
+    public ResponseEntity<Object> configureL2vpnServiceTemplate(OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO) {
+        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(ocnosL2VPNServiceTemplateDTO.getDeviceId());
+        if (devicesEntityOptional.isPresent()) {
+            DevicesEntity devicesEntity = devicesEntityOptional.get();
+            NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosL2VPNServiceTemplateNetconfRequest(ocnosL2VPNServiceTemplateDTO));
+            String result = getConfiguration(netConfRequestDTO).toString();
+            int statusCode;
+            if (result.contains("error") || result.contains("Error")) {
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId(), result, "400");
+                statusCode = 400;
+            } else {
+                NetConfRequestDTO netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
+                result = getConfiguration(netConfCommitRequest).toString();
+
+                // Update ocnos interface entity
+                updateOcnosL2VPNServiceTemplateEntity(ocnosL2VPNServiceTemplateDTO);
+
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_DESC, AppUtils.INTERFACE_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId(), result, "200");
+                statusCode = 200;
+            }
+            return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+    }
+
+    private void updateOcnosL2VPNServiceTemplateEntity(OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO) {
+        Optional<ServiceTemplateEntity> serviceTemplateEntityOptional = serviceTemplateRepository.findByDeviceIdAndName(ocnosL2VPNServiceTemplateDTO.getDeviceId(), ocnosL2VPNServiceTemplateDTO.getName());
+        ServiceTemplateEntity serviceTemplateEntity = ServiceTemplateEntity.getOcnosL2VPNServiceTemplateObj(serviceTemplateEntityOptional, ocnosL2VPNServiceTemplateDTO);
+        serviceTemplateRepository.save(serviceTemplateEntity);
+    }
+
+    private String createOcnosL2VPNServiceTemplateNetconfRequest(OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO) {
+        String nameRequest = "<name>" + ocnosL2VPNServiceTemplateDTO.getName() + "</name>\n";
+        String configRequest = "<config>\n" + nameRequest;
+        if (ocnosL2VPNServiceTemplateDTO.getIsAll() != null && ocnosL2VPNServiceTemplateDTO.getIsAll()) {
+            configRequest += "<match-all></match-all>\n";
+        }
+        if (ocnosL2VPNServiceTemplateDTO.getIsUntagged() != null && ocnosL2VPNServiceTemplateDTO.getIsUntagged()) {
+            configRequest += "<match-untagged></match-untagged>\n";
+        }
+        if (ocnosL2VPNServiceTemplateDTO.getIsOuterVlan() != null && ocnosL2VPNServiceTemplateDTO.getIsOuterVlan()) {
+            configRequest += "<match-single-tag-outer-vlan-range>" + ocnosL2VPNServiceTemplateDTO.getOuterVlanRange() + "</match-single-tag-outer-vlan-range>\n";
+        }
+        if (ocnosL2VPNServiceTemplateDTO.getIsOuterVlan() != null && ocnosL2VPNServiceTemplateDTO.getIsOuterVlan()) {
+            configRequest += "<match-single-tag-outer-vlan-range>" + ocnosL2VPNServiceTemplateDTO.getOuterVlanRange() + "</match-single-tag-outer-vlan-range>\n";
+        }
+        configRequest += "</config>\n";
+        if (ocnosL2VPNServiceTemplateDTO.getIsOuterInnerVlan() != null && ocnosL2VPNServiceTemplateDTO.getIsOuterInnerVlan()) {
+            configRequest += "<double-tag>\n <match-outer-vlan-id>" + ocnosL2VPNServiceTemplateDTO.getOuterVlanId() + "</match-outer-vlan-id>\n";
+            configRequest += "<match-inner-vlan-id>" + ocnosL2VPNServiceTemplateDTO.getOuterVlanId() + "</match-inner-vlan-id>\n";
+            configRequest += "<config>\n <match-outer-vlan-id>" + ocnosL2VPNServiceTemplateDTO.getOuterVlanId() + "</match-outer-vlan-id>\n";
+            configRequest += "<match-inner-vlan-id>" + ocnosL2VPNServiceTemplateDTO.getOuterVlanId() + "</match-inner-vlan-id>\n </config>\n </double-tag>\n";
+        }
+        return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.L2VPN_SERVICE_TEMPLATE_PREFIX + nameRequest + configRequest + AppUtils.L2VPN_SERVICE_TEMPLATE_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
+    }
+
+    @Override
+    public ResponseEntity<Object> getL2vpnServiceTemplate(OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO) {
+        List<ServiceTemplateEntity> serviceTemplateEntityList = serviceTemplateRepository.findByDeviceId(ocnosL2VPNServiceTemplateDTO.getDeviceId());
+        return ResponseEntity.ok(serviceTemplateEntityList);
+    }
+
+    @Override
+    public ResponseEntity<Object> getMapList(String deviceId) {
+        List<MapEntity> mapEntityList = mapRepository.findByDeviceId(deviceId);
+        return ResponseEntity.ok(mapEntityList);
+    }
+
+    @Override
+    public ResponseEntity<Object> configureIsisInterface(ISISInterfaceDTO interfaceDTO) {
+        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(interfaceDTO.getDeviceId());
+        if (devicesEntityOptional.isPresent()) {
+            DevicesEntity devicesEntity = devicesEntityOptional.get();
+            NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosISISInterfaceNetconfRequest(interfaceDTO));
+            String result = getConfiguration(netConfRequestDTO).toString();
+            int statusCode;
+            if (result.contains("error") || result.contains("Error")) {
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId(), result, "400");
+                statusCode = 400;
+            } else {
+                NetConfRequestDTO netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
+                result = getConfiguration(netConfCommitRequest).toString();
+
+                // Update ocnos interface entity
+                updateOcnosISISInterfaceEntity(interfaceDTO);
+
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_DESC, AppUtils.INTERFACE_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId(), result, "200");
+                statusCode = 200;
+            }
+            return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+    }
+
+    @Override
+    public ResponseEntity<Object> configureOcnosL3VPNBGP(L3VPNBgpRequestDTO l3VPNBgpRequestDTO) {
+        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(l3VPNBgpRequestDTO.getDeviceId());
+        if (devicesEntityOptional.isPresent()) {
+            DevicesEntity devicesEntity = devicesEntityOptional.get();
+            NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosL3VPNBGPNetconfRequest(l3VPNBgpRequestDTO));
+            String result = getConfiguration(netConfRequestDTO).toString();
+            int statusCode;
+            if (result.contains("error") || result.contains("Error")) {
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId(), result, "400");
+                statusCode = 400;
+            } else {
+                NetConfRequestDTO netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
+                result = getConfiguration(netConfCommitRequest).toString();
+
+                // Update ocnos interface entity
+                updateOcnosL3VPNBgpEntity(l3VPNBgpRequestDTO);
+
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_DESC, AppUtils.INTERFACE_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId(), result, "200");
+                statusCode = 200;
+            }
+            return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+    }
+
+    private void updateOcnosL3VPNBgpEntity(L3VPNBgpRequestDTO l3VPNBgpRequestDTO) {
+        Optional<OcnosL3VPNBgpEntity> optionalOcnosL3VPNBgpEntity = ocnosL3VPNBgpRepository.findByDeviceIdAndBgpAs(l3VPNBgpRequestDTO.getDeviceId(), l3VPNBgpRequestDTO.getBgpAs());
+        OcnosL3VPNBgpEntity ocnosL3VPNBgpEntity = OcnosL3VPNBgpEntity.getOcnosL3VPNBgpObj(optionalOcnosL3VPNBgpEntity, l3VPNBgpRequestDTO);
+        ocnosL3VPNBgpRepository.save(ocnosL3VPNBgpEntity);
+    }
+
+    private String createOcnosL3VPNBGPNetconfRequest(L3VPNBgpRequestDTO l3VPNBgpRequestDTO) {
+        String bgpRequest = "<bgp-as>" + l3VPNBgpRequestDTO.getBgpAs() + "</bgp-as>\n";
+        String configRequest = "<config>" + bgpRequest, addressFamilyRequest = "", peerRequest = "";
+
+        if (l3VPNBgpRequestDTO.getRouterId() != null) {
+            configRequest += "<router-id>" + l3VPNBgpRequestDTO.getRouterId() + "</router-id>\n";
+        }
+        if (l3VPNBgpRequestDTO.getClusterId() != null) {
+            configRequest += "<cluster-id>" + l3VPNBgpRequestDTO.getClusterId() + "</cluster-id>\n";
+        }
+        if (l3VPNBgpRequestDTO.getConfederationIdentifier() != null) {
+            configRequest += "<confederation-identifier>" + l3VPNBgpRequestDTO.getConfederationIdentifier() + "</confederation-identifier>\n";
+        }
+        if (l3VPNBgpRequestDTO.getLocalPreference() != null) {
+            configRequest += "<local-preference>" + l3VPNBgpRequestDTO.getLocalPreference() + "</local-preference>\n";
+        }
+        if (l3VPNBgpRequestDTO.getGracefulShutdown() != null) {
+            configRequest += "<graceful-shutdown>" + l3VPNBgpRequestDTO.getGracefulShutdown() + "</graceful-shutdown>\n";
+        }
+        if (l3VPNBgpRequestDTO.getGracefulShutdownCapable() != null) {
+            configRequest += "<graceful-shutdown-capable>" + l3VPNBgpRequestDTO.getGracefulShutdownCapable() + "</graceful-shutdown-capable>\n";
+        }
+        if (l3VPNBgpRequestDTO.getGracefulShutdownLocalPreference() != null) {
+            configRequest += "<graceful-shutdown-local-preference>" + l3VPNBgpRequestDTO.getGracefulShutdownLocalPreference() + "</graceful-shutdown-local-preference>\n";
+        }
+        if (l3VPNBgpRequestDTO.getInboundRouteFilterEnable() != null) {
+            configRequest += "<inbound-route-filter-enable>" + l3VPNBgpRequestDTO.getInboundRouteFilterEnable() + "</inbound-route-filter-enable>\n";
+        }
+        if (l3VPNBgpRequestDTO.getLogNeighborChanges() != null) {
+            configRequest += "<log-neighbor-changes>" + l3VPNBgpRequestDTO.getLogNeighborChanges() + "</log-neighbor-changes>\n";
+        }
+        if (l3VPNBgpRequestDTO.getScanInterval() != null) {
+            configRequest += "<scan-interval>" + l3VPNBgpRequestDTO.getScanInterval() + "</scan-interval>\n";
+        }
+        if (l3VPNBgpRequestDTO.getBestPathDontCompareOriginator() != null) {
+            configRequest += "<best-path-dont-compare-originator>" + l3VPNBgpRequestDTO.getBestPathDontCompareOriginator() + "</best-path-dont-compare-originator>\n";
+        }
+        if (l3VPNBgpRequestDTO.getNoBestPathTieBreak() != null) {
+            configRequest += "<no-best-path-tie-break>" + l3VPNBgpRequestDTO.getNoBestPathTieBreak() + "</no-best-path-tie-break>\n";
+        }
+        if (l3VPNBgpRequestDTO.getEnableDeterministicMed() != null) {
+            configRequest += "<enable-deterministic-med>" + l3VPNBgpRequestDTO.getEnableDeterministicMed() + "</enable-deterministic-med>\n";
+        }
+        if (l3VPNBgpRequestDTO.getEnforceFirstAsForEbgp() != null) {
+            configRequest += "<enforce-first-as-for-ebgp>" + l3VPNBgpRequestDTO.getEnforceFirstAsForEbgp() + "</enforce-first-as-for-ebgp>\n";
+        }
+        if (l3VPNBgpRequestDTO.getNoExternalFailOver() != null) {
+            configRequest += "<no-external-fail-over>" + l3VPNBgpRequestDTO.getNoExternalFailOver() + "</no-external-fail-over>\n";
+        }
+        if (l3VPNBgpRequestDTO.getLocalAsCount() != null) {
+            configRequest += "<local-as-count>" + l3VPNBgpRequestDTO.getLocalAsCount() + "</local-as-count>\n";
+        }
+        if (l3VPNBgpRequestDTO.getNoClientRouteReflection() != null) {
+            configRequest += "<no-client-route-reflection>" + l3VPNBgpRequestDTO.getNoClientRouteReflection() + "</no-client-route-reflection>\n";
+        }
+        if (l3VPNBgpRequestDTO.getMedType() != null) {
+            configRequest += "<med-type>" + l3VPNBgpRequestDTO.getMedType() + "</med-type>\n";
+        }
+        if (l3VPNBgpRequestDTO.getMultiPathRelax() != null) {
+            configRequest += "<multi-path-relax>" + l3VPNBgpRequestDTO.getMultiPathRelax() + "</multi-path-relax>\n";
+        }
+        if (l3VPNBgpRequestDTO.getPeerAsNumber() != null) {
+            configRequest += "<peer-as-number>" + l3VPNBgpRequestDTO.getPeerAsNumber() + "</peer-as-number>\n";
+        }
+        if (l3VPNBgpRequestDTO.getEnableMplsNexthopTracking() != null) {
+            configRequest += "<enable-mpls-nexthop-tracking>" + l3VPNBgpRequestDTO.getEnableMplsNexthopTracking() + "</enable-mpls-nexthop-tracking>\n";
+        }
+        if (l3VPNBgpRequestDTO.getIgnoreAigpForBestpath() != null) {
+            configRequest += "<ignore-aigp-for-bestpath>" + l3VPNBgpRequestDTO.getIgnoreAigpForBestpath() + "</ignore-aigp-for-bestpath>\n";
+        }
+        configRequest += "</config>\n";
+
+        if (l3VPNBgpRequestDTO.getAddressFamily() != null && !l3VPNBgpRequestDTO.getAddressFamily().isEmpty()) {
+            for (AddressFamilyDTO addressFamilyDTO : l3VPNBgpRequestDTO.getAddressFamily()) {
+                String addressFamilyFields = "";
+                addressFamilyRequest += "<address-family>\n";
+                if (addressFamilyDTO.getAfi() != null) {
+                    addressFamilyFields += "<afi>" + addressFamilyDTO.getAfi() + "</afi>\n";
+                }
+                if (addressFamilyDTO.getSafi() != null) {
+                    addressFamilyFields += "<safi>" + addressFamilyDTO.getSafi() + "</safi>\n";
+                }
+                addressFamilyRequest = addressFamilyRequest + addressFamilyFields + "<config>\n" + addressFamilyFields + "</config>\n";
+
+                for (String aggregateAddress : addressFamilyDTO.getAggregateAddressList()) {
+                    String aggregateAddressTag = "<aggregate-address>" + aggregateAddress + "</aggregate-address>\n";
+                    addressFamilyRequest += "<aggregate-address-list>\n " + aggregateAddressTag + "<config>\n" + aggregateAddressTag + "</config>\n </aggregate-address-list>\n";
+                }
+                for (String routeRedistribute : addressFamilyDTO.getRouteRedistributeList()) {
+                    String protocolTypeTag = "<protocol-type>" + routeRedistribute + "</protocol-type>\n";
+                    addressFamilyRequest += "<route-redistribute-list>\n " + protocolTypeTag + "<config>\n" + protocolTypeTag + "</config>\n </route-redistribute-list>\n";
+                }
+                for (AddressFamilyDistanceDTO addressFamilyDistanceDTO : addressFamilyDTO.getDistance()) {
+                    String addressFamilyDistanceFields = "";
+                    if (addressFamilyDistanceDTO.getEbgp() != null) {
+                        addressFamilyDistanceFields += "<ebgp>" + addressFamilyDistanceDTO.getEbgp() + "</ebgp>\n";
+                    }
+                    if (addressFamilyDistanceDTO.getIbgp() != null) {
+                        addressFamilyDistanceFields += "<ibgp>" + addressFamilyDistanceDTO.getIbgp() + "</ibgp>\n";
+                    }
+                    if (addressFamilyDistanceDTO.getLocal() != null) {
+                        addressFamilyDistanceFields += "<local>" + addressFamilyDistanceDTO.getLocal() + "</local>\n";
+                    }
+                    addressFamilyDistanceFields = "<distance>\n" + addressFamilyDistanceFields + "<config>" + addressFamilyDistanceFields + "</config>\n </distance>\n";
+                    addressFamilyRequest += addressFamilyDistanceFields;
+                }
+                for (String maximumPath : addressFamilyDTO.getMaximumPath()) {
+                    addressFamilyRequest += "<maximum-paths>\n <config>\n <ibgp-max-path>" + maximumPath + "</ibgp-max-path>\n </config>\n </maximum-paths>\n";
+                }
+                addressFamilyRequest += "</address-family>\n";
+            }
+        }
+        if (l3VPNBgpRequestDTO.getPeer() != null && !l3VPNBgpRequestDTO.getPeer().isEmpty()) {
+            for (BgpPeerDTO peerDTO : l3VPNBgpRequestDTO.getPeer()) {
+                String peerFields = "", peerAddress = "<peer-address>" + peerDTO.getPeerAddress() + "</peer-address>\n";
+                peerRequest += "<peer>\n" + peerAddress;
+                if (peerDTO.getPeerAs() != null) {
+                    peerFields += "<peer-as>" + peerDTO.getPeerAs() + "</peer-as>\n";
+                }
+                peerRequest = peerRequest + "<config>\n" + peerAddress + peerFields + "</config>\n </peer>\n";
+            }
+        }
+
+        return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.BGP_INSTANCE_PREFIX + bgpRequest + configRequest + addressFamilyRequest + peerRequest + AppUtils.BGP_INSTANCE_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
+    }
+
+    private void updateOcnosISISInterfaceEntity(ISISInterfaceDTO interfaceDTO) {
+        Optional<OcnosISISInterfaceEntity> interfaceEntityOptional = ocnosISISInterfaceRepository.findByDeviceIdAndInterfaceName(interfaceDTO.getDeviceId(), interfaceDTO.getInterfaceName());
+        OcnosISISInterfaceEntity isisInterfaceEntity = OcnosISISInterfaceEntity.getOcnosISISInterfaceObj(interfaceEntityOptional, interfaceDTO);
+        ocnosISISInterfaceRepository.save(isisInterfaceEntity);
+    }
+
+    private String createOcnosISISInterfaceNetconfRequest(ISISInterfaceDTO interfaceDTO) {
+        String nameRequest = "<name>" + interfaceDTO.getInterfaceName() + "</name>\n";
+        String configRequest = "<config>" + nameRequest + "</config>\n", paramConfigRequest = "";
+
+        if (interfaceDTO.getAuthentication() != null) {
+            paramConfigRequest += "<authentication>" + interfaceDTO.getAuthentication() + "</authentication>\n";
+        }
+        if (interfaceDTO.getBfd() != null) {
+            paramConfigRequest += "<bfd>" + interfaceDTO.getBfd() + "</bfd>\n";
+        }
+        if (interfaceDTO.getCircuitType() != null) {
+            paramConfigRequest += "<circuit-type>" + interfaceDTO.getCircuitType() + "</circuit-type>\n";
+        }
+        if (interfaceDTO.getCsnpInterval() != null) {
+            paramConfigRequest += "<csnp-interval>" + interfaceDTO.getCsnpInterval() + "</csnp-interval>\n";
+        }
+        if (interfaceDTO.getFastReroute() != null) {
+            paramConfigRequest += "<fast-reroute>" + interfaceDTO.getFastReroute() + "</fast-reroute>\n";
+        }
+        if (interfaceDTO.getHello() != null) {
+            paramConfigRequest += "<hello>" + interfaceDTO.getHello() + "</hello>\n";
+        }
+        if (interfaceDTO.getHelloInterval() != null) {
+            paramConfigRequest += "<hello-interval>" + interfaceDTO.getHelloInterval() + "</hello-interval>\n";
+        }
+        if (interfaceDTO.getHelloMultiplier() != null) {
+            paramConfigRequest += "<hello-multiplier>" + interfaceDTO.getFastReroute() + "</hello-multiplier>\n";
+        }
+        if (interfaceDTO.getLspInterval() != null) {
+            paramConfigRequest += "<lsp-interval>" + interfaceDTO.getLspInterval() + "</lsp-interval>\n";
+        }
+        if (interfaceDTO.getMeshGroup() != null) {
+            paramConfigRequest += "<mesh-group>" + interfaceDTO.getMeshGroup() + "</mesh-group>\n";
+        }
+        if (interfaceDTO.getMetric() != null) {
+            paramConfigRequest += "<metric>" + interfaceDTO.getMetric() + "</metric>\n";
+        }
+        if (interfaceDTO.getNetwork() != null) {
+            paramConfigRequest += "<network>" + interfaceDTO.getNetwork() + "</network>\n";
+        }
+        if (interfaceDTO.getPassword() != null) {
+            paramConfigRequest += "<password>" + interfaceDTO.getPassword() + "</password>\n";
+        }
+        if (interfaceDTO.getFastReroute() != null) {
+            paramConfigRequest += "<fast-reroute>" + interfaceDTO.getFastReroute() + "</fast-reroute>\n";
+        }
+        if (interfaceDTO.getPriority() != null) {
+            paramConfigRequest += "<priority>" + interfaceDTO.getPriority() + "</priority>\n";
+        }
+        if (interfaceDTO.getRestartHelloInterval() != null) {
+            paramConfigRequest += "<restart-hello-interval>" + interfaceDTO.getRestartHelloInterval() + "</restart-hello-interval>\n";
+        }
+        if (interfaceDTO.getRetransmitInterval() != null) {
+            paramConfigRequest += "<retransmit-interval>" + interfaceDTO.getRetransmitInterval() + "</retransmit-interval>\n";
+        }
+        if (interfaceDTO.getTag() != null) {
+            paramConfigRequest += "<tag>" + interfaceDTO.getTag() + "</tag>\n";
+        }
+        if (interfaceDTO.getTeMetric() != null) {
+            paramConfigRequest += "<te-metric>" + interfaceDTO.getTeMetric() + "</te-metric>\n";
+        }
+        if (interfaceDTO.getWideMetric() != null) {
+            paramConfigRequest += "<wide-metric>" + interfaceDTO.getWideMetric() + "</wide-metric>\n";
+        }
+
+        if (!paramConfigRequest.isEmpty()) {
+            paramConfigRequest = "<interface-parameters>\n<config>\n" + paramConfigRequest + "</config>\n</interface-parameters>\n";
+        }
+        return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.ISIS_INTERFACE_PREFIX + nameRequest + configRequest + paramConfigRequest + AppUtils.ISIS_INTERFACE_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
+    }
+
+    @Override
+    public ResponseEntity<Object> getOcnosLdpList(LdpInterfaceDTO ldpInterfaceDTO) {
+        Optional<OcnosLdpPeersEntity> ldpPeersEntity = ocnosLdpPeersRepository.findByDeviceId(ldpInterfaceDTO.getDeviceId());
+        Optional<OcnosLdpInterfaceEntity> ocnosLdpInterfaceEntities = ocnosLdpInterfaceRepository.findByDeviceId(ldpInterfaceDTO.getDeviceId());
+        Optional<OcnosLdpInstanceEntity> ocnosLdpInstanceEntities = ocnosLdpInstanceRepository.findByDeviceId(ldpInterfaceDTO.getDeviceId());
+        OcnosLdpTransportAddressEntity ocnosLdpTransportAddressEntity = ocnosLdpTransportAddressRepository.findByDeviceId(ldpInterfaceDTO.getDeviceId());
+        return ResponseEntity.ok(new OcnosLdpResponseDTO(new LdpInterfaceDTO(ocnosLdpInterfaceEntities.get()), new LdpInstanceDTO(ocnosLdpInstanceEntities.get()), new LdpPeersDTO(ldpPeersEntity.get()), new OcnosLdpTransportAddressDTO(ocnosLdpTransportAddressEntity)));
+    }
+
+    @Override
+    public ResponseEntity<Object> getOcnosIsisList(OspfInstanceRequestDTO ospfInstanceRequestDTO) {
+        List<OcnosOspfInstanceEntity> ocnosOspfInstanceEntity = ocnosInstanceRepository.findByDeviceId(ospfInstanceRequestDTO.getDeviceId());
+        return ResponseEntity.ok(OspfInstanceRequestDTO.getOspfInstanceRequestDTO(ocnosOspfInstanceEntity));
     }
 }

@@ -11,7 +11,10 @@ import com.gsnms.server.repository.MapRepository;
 import com.gsnms.server.repository.PacketBrokerRepository;
 import com.gsnms.server.repository.PortChannelRepository;
 import com.gsnms.server.repository.RuleRepository;
+import com.gsnms.server.service.common.CommonService;
+import com.gsnms.server.utils.AppUtils;
 import com.gsnms.server.utils.CommonUtils;
+import org.apache.tomcat.util.digester.Rule;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,10 +23,12 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.*;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class PacketBrokerServiceImpl implements PacketBrokerService {
@@ -42,6 +47,9 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
 
     @Autowired
     private PortChannelRepository portChannelRepository;
+
+    @Autowired
+    private CommonService commonService;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(PacketBrokerServiceImpl.class);
 
@@ -100,7 +108,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         Map<String, String> mapRequest = new HashMap<>();
         mapRequest.put("from", configureMapRequestDTO.getFrom());
         mapRequest.put("to", configureMapRequestDTO.getTo());
-        mapRequest.put("push-vlan", configureMapRequestDTO.getPushVlan());
+        //  mapRequest.put("push-vlan", configureMapRequestDTO.getPushVlan());
 
         String url = "http://" + configureMapRequestDTO.getDeviceId() + ":8090/maps/" + configureMapRequestDTO.getMapId();
         HttpHeaders headers = new HttpHeaders();
@@ -115,9 +123,29 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         String status = response.getBody();
 
         if (!status.contains("errval") && !status.contains("exists")) {
+            saveMap(configureMapRequestDTO);
+
+            // Capturing alarms
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MAP_CONFIG_DESC, AppUtils.MAP_CONFIG_ALARM_TYPE, configureMapRequestDTO.getDeviceId(), status, "200");
             return ResponseEntity.ok(new BaseResponseDTO("Map is configured successfully", 200));
         }
-        return ResponseEntity.ok(new BaseResponseDTO("Error occurred: Map is not configured", 400));
+
+        // Capturing alarms
+        commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MAP_CONFIG_FAIL_DESC, AppUtils.MAP_CONFIG_FAIL_ALARM_TYPE, configureMapRequestDTO.getDeviceId(), status, "400");
+        return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+    }
+
+    private void saveMap(ConfigureMapRequestDTO configureMapRequestDTO) {
+        Optional<MapEntity> mapEntityOptional = mapRepository.findByDeviceIdAndMapId(configureMapRequestDTO.getDeviceId(), configureMapRequestDTO.getMapId());
+        MapEntity mapEntity = mapEntityOptional.orElseGet(MapEntity::new);
+        mapEntity.setMapId(configureMapRequestDTO.getMapId());
+        mapEntity.setDeviceId(configureMapRequestDTO.getDeviceId());
+        mapEntity.setFrom(configureMapRequestDTO.getFrom());
+        mapEntity.setTo(configureMapRequestDTO.getTo());
+        mapEntity.setDescription(configureMapRequestDTO.getDescription());
+        // mapEntity.setPushVlan(configureMapRequestDTO.getPushVlan());
+        mapEntity.setIsCLI(false);
+        mapRepository.save(mapEntity);
     }
 
     @Override
@@ -126,9 +154,16 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         String status = response.getBody();
         if (!status.contains("errval")) {
+            MapEntity mapEntity = mapRepository.findByDeviceIdAndMapId(configureMapRequestDTO.getDeviceId(), configureMapRequestDTO.getMapId()).get();
+            mapRepository.delete(mapEntity);
+            // Capturing alarms
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MAP_DELETE_DESC, AppUtils.MAP_DELETE_ALARM_TYPE, configureMapRequestDTO.getDeviceId(), status, "200");
             return ResponseEntity.ok(new BaseResponseDTO("Map is deleted successfully", 200));
         }
-        return ResponseEntity.ok(new BaseResponseDTO("Error occurred: Map is not deleted", 400));
+
+        // Capturing alarms
+        commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MAP_DELETE_FAIL_DESC, AppUtils.MAP_DELETE_FAIL_ALARM_TYPE, configureMapRequestDTO.getDeviceId(), status, "400");
+        return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
     }
 
     public static String toJsonString(Map<String, String> map) {
@@ -166,46 +201,29 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         Optional.ofNullable(ruleRequestDTO.getSrc_l4port()).ifPresent(src_l4port -> map.put("src_l4port", src_l4port));
         Optional.ofNullable(ruleRequestDTO.getDst_l4port()).ifPresent(dst_l4port -> map.put("dst_l4port", dst_l4port));
 
-
         String url = "http://" + ruleRequestDTO.getDeviceId() + ":8090/rules/" + ruleRequestDTO.getMapId() + "/" + ruleRequestDTO.getRuleId();
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
         ResponseEntity<String> response;
-        if (ruleRequestDTO.getIsUpdate())
+        if (ruleRequestDTO.getIsUpdate() != null && ruleRequestDTO.getIsUpdate())
             response = restTemplate.exchange(url, HttpMethod.PUT, entity, String.class);
         else
             response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
         String status = response.getBody();
 
         if (!status.contains("errval")) {
-            RuleEntity ruleEntity = ruleRequestDTO.getIsUpdate() ? ruleRepository.findByDeviceIdAndMapIdAndRuleId(ruleRequestDTO.getDeviceId(), ruleRequestDTO.getMapId(), ruleRequestDTO.getRuleId()) : new RuleEntity();
-            ruleEntity.setDeviceId(ruleRequestDTO.getDeviceId());
-            ruleEntity.setMapId(ruleRequestDTO.getMapId());
-            ruleEntity.setRuleId(ruleRequestDTO.getRuleId());
-            ruleEntity.setAction(ruleRequestDTO.getAction());
-            ruleEntity.setIpdst(ruleRequestDTO.getIpdst());
-            ruleEntity.setPriority(ruleRequestDTO.getPriority());
-            ruleEntity.setCounters(ruleRequestDTO.getCounters());
-            ruleEntity.setTtl(ruleRequestDTO.getTtl());
-            ruleEntity.setProtocol(ruleRequestDTO.getProtocol());
-            ruleEntity.setStats(ruleRequestDTO.getStats());
-            ruleEntity.setSrcmac(ruleRequestDTO.getSrcmac());
-            ruleEntity.setDestmac(ruleRequestDTO.getDestmac());
-            ruleEntity.setEthertype(ruleRequestDTO.getEthertype());
-            ruleEntity.setIpsrc(ruleRequestDTO.getIpsrc());
-            ruleEntity.setSrcipv6(ruleRequestDTO.getSrcipv6());
-            ruleEntity.setSmask(ruleRequestDTO.getSmask());
-            ruleEntity.setDstipv6(ruleRequestDTO.getDstipv6());
-            ruleEntity.setDmask(ruleRequestDTO.getDmask());
-            ruleEntity.setSrc_l4port(ruleRequestDTO.getSrc_l4port());
-            ruleEntity.setDst_l4port(ruleRequestDTO.getDst_l4port());
+            RuleEntity ruleEntity = ruleRequestDTO.getIsUpdate() ? ruleRepository.findByDeviceIdAndMapIdAndRuleId(ruleRequestDTO.getDeviceId(), ruleRequestDTO.getMapId(), Long.valueOf(ruleRequestDTO.getRuleId())) : new RuleEntity();
+            ruleRepository.save(RuleRequestDTO.setRule(ruleEntity, ruleRequestDTO));
 
-            ruleRepository.save(ruleEntity);
+            // Capturing alarms
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.RULE_CONFIG_DESC, AppUtils.RULE_CONFIG_ALARM_TYPE, ruleRequestDTO.getDeviceId(), status, "200");
             return ResponseEntity.ok(new BaseResponseDTO("Rule is configured successfully", 200));
         }
-        return ResponseEntity.ok(new BaseResponseDTO("Error occurred: Rule is not configured", 400));
+        // Capturing alarms
+        commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.RULE_CONFIG_FAIL_DESC, AppUtils.RULE_CONFIG_FAIL_ALARM_TYPE, ruleRequestDTO.getDeviceId(), status, "400");
+        return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
     }
 
     @Override
@@ -214,50 +232,43 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         String status = response.getBody();
         if (!status.contains("errval")) {
-            RuleEntity ruleEntity = ruleRepository.findByDeviceIdAndMapIdAndRuleId(ruleRequestDTO.getDeviceId(), ruleRequestDTO.getMapId(), ruleRequestDTO.getRuleId());
+            RuleEntity ruleEntity = ruleRepository.findByDeviceIdAndMapIdAndRuleId(ruleRequestDTO.getDeviceId(), ruleRequestDTO.getMapId(), Long.valueOf(ruleRequestDTO.getRuleId()));
             ruleRepository.delete(ruleEntity);
+            // Capturing alarms
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.RULE_DELETE_DESC, AppUtils.RULE_DELETE_ALARM_TYPE, ruleRequestDTO.getDeviceId(), status, "200");
             return ResponseEntity.ok(new BaseResponseDTO("Rule is deleted successfully", 200));
         }
-        return ResponseEntity.ok(new BaseResponseDTO("Error occurred: Rule is not deleted", 400));
+        // Capturing alarms
+        commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.RULE_DELETE_FAIL_DESC, AppUtils.RULE_DELETE_FAIL_ALARM_TYPE, ruleRequestDTO.getDeviceId(), status, "400");
+        return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
     }
 
     @Override
     public ResponseEntity<Object> getRules(RulesReqDTO rulesReqDTO) {
         List<RuleResponseListDTO> ruleResponseListDTO = new ArrayList<>();
-        Optional<MapEntity> mapEntityOptional = mapRepository.findByDeviceIdAndMapId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId());
-        if (mapEntityOptional.isPresent()) {
-            int totalSize = mapEntityOptional.get().getRuleList().size();
-            mapEntityOptional.get().getRuleList().forEach(ruleResponseDTO -> {
-                ruleResponseListDTO.add(new RuleResponseListDTO(ruleResponseDTO));
-            });
-            if (rulesReqDTO.getPageNo() != null) {
-                Comparator<RuleResponseListDTO> ruleIdComparator = rulesReqDTO.getSortBy().equals("ruleId") ? Comparator.comparingInt(ruleResponseDTO -> Integer.parseInt(ruleResponseDTO.getRuleId())) : Comparator.comparingInt(ruleResponseDTO -> Integer.parseInt(ruleResponseDTO.getCounters()));
-                List<RuleResponseListDTO> ruleResponseList = paginateAndSortList(ruleResponseListDTO, rulesReqDTO.getPageNo(), rulesReqDTO.getPageSize(), ruleIdComparator, rulesReqDTO.getSortOrder());
-            }
-            //   return ResponseEntity.ok(new RuleListResponseDTO(ruleResponseListDTO, totalSize));
-            return ResponseEntity.ok(mapEntityOptional.get().getRuleList());
+        if (rulesReqDTO.getRuleId() != null) {
+            RuleEntity ruleEntity = ruleRepository.findByDeviceIdAndMapIdAndRuleId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId(), Long.valueOf(rulesReqDTO.getRuleId()));
+            if (ruleEntity != null)
+                ruleResponseListDTO.add(new RuleResponseListDTO(ruleEntity));
+            int totalSize = Math.toIntExact(ruleResponseListDTO.size());
+            return ResponseEntity.ok(new RuleListResponseDTO(ruleResponseListDTO, totalSize));
         }
-        if (rulesReqDTO.getPageNo() != null) {
-            Sort sortBy = null;
-            if (rulesReqDTO.getSortOrder().equals("ASC")) {
-                sortBy = rulesReqDTO.getSortBy().equals("ruleId") ? Sort.by("ruleId").ascending() : Sort.by("counters").ascending();
-            } else if (rulesReqDTO.getSortOrder().equals("DESC")) {
-                sortBy = rulesReqDTO.getSortBy().equals("ruleId") ? Sort.by("ruleId").descending() : Sort.by("counters").descending();
-            } else {
-                throw new IllegalArgumentException("Invalid sort value: " + rulesReqDTO.getSortBy());
-            }
+        Sort sortBy = null;
+        if (rulesReqDTO.getSortOrder().equals("ASC")) {
+            sortBy = rulesReqDTO.getSortBy().equals("ruleId") ? Sort.by("ruleId").ascending() : Sort.by("counters").ascending();
+        } else if (rulesReqDTO.getSortOrder().equals("DESC")) {
+            sortBy = rulesReqDTO.getSortBy().equals("ruleId") ? Sort.by("ruleId").descending() : Sort.by("counters").descending();
+        } else {
+            throw new IllegalArgumentException("Invalid sort value: " + rulesReqDTO.getSortBy());
+        }
 
-            Pageable paging = PageRequest.of(rulesReqDTO.getPageNo() - 1, rulesReqDTO.getPageSize(), sortBy);
-            //    Page<RuleEntity> ruleEntityList = ruleRepository.findByDeviceIdAndMapId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId(), paging);
-        }
-        List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceIdAndMapId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId());
-        int totalSize = Math.toIntExact(ruleEntityList.size());
+        Pageable paging = PageRequest.of(rulesReqDTO.getPageNo() - 1, rulesReqDTO.getPageSize(), sortBy);
+        Page<RuleEntity> ruleEntityList = ruleRepository.findByDeviceIdAndMapId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId(), paging);
+        int totalSize = Math.toIntExact(ruleEntityList.getTotalElements());
         ruleEntityList.forEach(ruleEntity -> {
             ruleResponseListDTO.add(new RuleResponseListDTO(ruleEntity));
         });
-        // return ResponseEntity.ok(new RuleListResponseDTO(ruleResponseListDTO, totalSize));
-        return ResponseEntity.ok(ruleResponseListDTO);
-
+        return ResponseEntity.ok(new RuleListResponseDTO(ruleResponseListDTO, totalSize));
     }
 
     public List<RuleResponseListDTO> paginateAndSortList(List<RuleResponseListDTO> originalList, int pageNumber, int pageSize, Comparator<RuleResponseListDTO> comparator, String sortBy) {
@@ -273,12 +284,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
 
     @Override
     public ResponseEntity<Object> getRulesbyId(RulesReqDTO rulesReqDTO) {
-        Optional<MapEntity> mapEntityOptional = mapRepository.findByDeviceIdAndMapId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId());
-        if (mapEntityOptional.isPresent()) {
-            return ResponseEntity.ok(mapEntityOptional.get().getRuleList().stream().filter(rule -> rule.getRuleId().equals(rulesReqDTO.getRuleId()))
-                    .findFirst().orElse(new RuleResponseDTO()));
-        }
-        Optional<RuleEntity> ruleEntity = Optional.ofNullable(ruleRepository.findByDeviceIdAndMapIdAndRuleId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId(), rulesReqDTO.getRuleId()));
+        Optional<RuleEntity> ruleEntity = Optional.ofNullable(ruleRepository.findByDeviceIdAndMapIdAndRuleId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId(), Long.valueOf(rulesReqDTO.getRuleId())));
         if (ruleEntity.isPresent()) {
             RuleEntity rule = ruleEntity.get();
             return ResponseEntity.ok(new RuleResponseListDTO(rule));
@@ -330,5 +336,25 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
             return ResponseEntity.ok(new BaseResponseDTO("PortChannel is deleted successfully", 200));
         }
         return ResponseEntity.ok(new BaseResponseDTO("Error occurred: PortChannel is not deleted", 400));
+    }
+
+    @Override
+    public ResponseEntity<Object> getRuleStats(RuleStatsRequestDTO ruleStatsRequestDTO) {
+        List<RuleResponseListDTO> ruleStatsResponseDTOList = new ArrayList<>();
+        List<RuleEntity> ruleEntityList = new ArrayList<>();
+        if (ruleStatsRequestDTO.getRuleList() != null && !ruleStatsRequestDTO.getRuleList().isEmpty()) {
+            ruleEntityList = ruleRepository.findByRuleIdIn(ruleStatsRequestDTO.getRuleList());
+        } else {
+            ruleEntityList = ruleRepository.findByMapId(ruleStatsRequestDTO.getMapId());
+            ruleEntityList = ruleEntityList.stream()
+                    .sorted(Comparator.comparingInt(RuleEntity::getCounters).reversed())
+                    .limit(ruleStatsRequestDTO.getCount() != null ? ruleStatsRequestDTO.getCount() : 10)
+                    .collect(Collectors.toList());
+        }
+
+        ruleEntityList.forEach(rule -> {
+            ruleStatsResponseDTOList.add(new RuleResponseListDTO(rule));
+        });
+        return ResponseEntity.ok(ruleStatsResponseDTOList);
     }
 }

@@ -7,9 +7,12 @@ import com.gsnms.server.dto.NetConfRequestDTO;
 import com.gsnms.server.dto.SystemVersionDTO;
 import com.gsnms.server.entity.DevicesEntity;
 import com.gsnms.server.entity.IpDraftEntity;
+import com.gsnms.server.entity.PollingIntervalEntity;
 import com.gsnms.server.repository.DeviceRepository;
 import com.gsnms.server.repository.IpDraftRepository;
+import com.gsnms.server.repository.PollingIntervalRepository;
 import com.gsnms.server.service.common.CommonService;
+import com.gsnms.server.service.device.DeviceService;
 import net.juniper.netconf.Device;
 import net.juniper.netconf.NetconfException;
 import net.juniper.netconf.XML;
@@ -25,6 +28,10 @@ import org.snmp4j.mp.SnmpConstants;
 import org.snmp4j.smi.*;
 import org.snmp4j.transport.DefaultUdpTransportMapping;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -36,6 +43,8 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
+
+import static com.gsnms.server.service.PacketBroker.PacketBrokerServiceImpl.toJsonString;
 
 @Service
 public class CommonUtils {
@@ -57,6 +66,12 @@ public class CommonUtils {
 
     @Autowired
     private RestTemplate restTemplate;
+
+    @Autowired
+    private PollingIntervalRepository pollingIntervalRepository;
+
+    @Autowired
+    private DeviceService deviceService;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(CommonUtils.class);
 
@@ -119,12 +134,12 @@ public class CommonUtils {
                 String errorStatusText = responsePDU.getErrorStatusText();
                 if (errorStatus == PDU.noError) {
                     String value = responsePDU.getVariableBindings().get(0).getVariable().toString();
-                    if (value.contains("SONiC"))
-                        return "sonic";
+                    if (value.contains("cassini") || value.contains("goldstone"))
+                        return "goldstone";
                     else if (value.contains("OcNOS"))
                         return "ocnos";
-                    else if (value.contains("Goldstone") || value.contains("OpenNetworkLinux") || value.contains("cassini"))
-                        return "goldstone";
+                    else if (value.contains("SONiC"))
+                        return "sonic";
                 } else {
                     LOGGER.error("Error: Request Failed");
                     LOGGER.error("Error Status = " + errorStatus);
@@ -195,48 +210,54 @@ public class CommonUtils {
     @Async
     public void updateDeviceDetails(DeviceDTO deviceDTO) throws IOException {
         try {
-        List<String> inputDeviceIps = getIpAddressList(deviceDTO.getIpAddress(), deviceDTO.getStartIp(), deviceDTO.getEndIp());
-        List<String> existingDeviceIps = deviceRepository.findByDeviceIdIn(inputDeviceIps).stream().map(DevicesEntity::getDeviceId).collect(Collectors.toList());
-        List<String> newDeviceIps = inputDeviceIps.stream().filter(ip -> !existingDeviceIps.contains(ip)).collect(Collectors.toList());
-        List<DevicesEntity> newDevices = new ArrayList<>();
-        Map<String, String> osVersionsMap = getOSVersions(newDeviceIps);
-        if (deviceDTO.getStartIp() != null) {
-            ipDraftRepository.save(IpDraftEntity.mapFromDeviceDTO(deviceDTO));
-        }
-        newDeviceIps.forEach(newDeviceIp -> {
-            DevicesEntity device = new DevicesEntity();
-            device.setDeviceId(newDeviceIp);
-            device.setUsername(deviceDTO.getUsername());
-            device.setPassword(deviceDTO.getPassword());
-            device.setOsVersion(osVersionsMap.get(device.getDeviceId()));
-            device.setStatus(osVersionsMap.get(device.getDeviceId()).equals("Unknown") ? "Not Reachable" : "Reachable");
-            newDevices.add(device);
-        });
-
-        newDevices.forEach(device -> {
-            if (device.getOsVersion().equalsIgnoreCase("goldstone")) {
-                NetConfRequestDTO netconfProcessRequestDTO = createNetconfRequest(device, AppUtils.PROCESS_CMDTEXT);
-                String processInfoStr = getConfiguration(netconfProcessRequestDTO).toString();
-
-                JSONObject processInfoObj = org.json.XML.toJSONObject(processInfoStr);
-
-                if (processInfoObj.has("rpc-reply")) {
-                    device.setSoftwareVersion(processInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("system").getJSONObject("state").get("software-version").toString());
-                }
-            } else if (device.getOsVersion().equalsIgnoreCase("sonic")) {
-                String systemStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/version",
-                        String.class);
-                if (systemStr != null && !systemStr.isBlank()) {
-                    JSONObject systemVersionObj = new JSONObject(systemStr);
-                    String softwareVersion = systemVersionObj.has("hardware_detail") ? systemVersionObj.getJSONObject("hardware_detail").getString("sonic_version") : "";
-                    device.setSoftwareVersion(softwareVersion);
-                }
+            List<String> inputDeviceIps = getIpAddressList(deviceDTO.getIpAddress(), deviceDTO.getStartIp(), deviceDTO.getEndIp());
+            List<String> existingDeviceIps = deviceRepository.findByDeviceIdIn(inputDeviceIps).stream().map(DevicesEntity::getDeviceId).collect(Collectors.toList());
+            List<String> newDeviceIps = inputDeviceIps.stream().filter(ip -> !existingDeviceIps.contains(ip)).collect(Collectors.toList());
+            List<DevicesEntity> newDevices = new ArrayList<>();
+            Map<String, String> osVersionsMap = getOSVersions(newDeviceIps);
+            if (deviceDTO.getStartIp() != null) {
+                ipDraftRepository.save(IpDraftEntity.mapFromDeviceDTO(deviceDTO));
             }
+            newDeviceIps.forEach(newDeviceIp -> {
+                DevicesEntity device = new DevicesEntity();
+                device.setDeviceId(newDeviceIp);
+                device.setUsername(deviceDTO.getUsername());
+                device.setPassword(deviceDTO.getPassword());
+                device.setOsVersion(osVersionsMap.get(device.getDeviceId()));
+                device.setStatus(osVersionsMap.get(device.getDeviceId()).equals("Unknown") ? "Not Reachable" : "Reachable");
+                newDevices.add(device);
+            });
 
-            // Capturing alarms
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_ALARM_DESC, AppUtils.DEVICE_ALARM_TYPE, device.getDeviceId(), device.getStatus(), device.getStatus().equalsIgnoreCase("Reachable") ? "200" : "400", device.getStatus());
-        });
-        deviceRepository.saveAll(newDevices);
+            newDevices.forEach(device -> {
+                if (device.getOsVersion().equalsIgnoreCase("goldstone")) {
+                    NetConfRequestDTO netconfProcessRequestDTO = createNetconfRequest(device, AppUtils.PROCESS_CMDTEXT);
+                    String processInfoStr = getConfiguration(netconfProcessRequestDTO).toString();
+
+                    JSONObject processInfoObj = org.json.XML.toJSONObject(processInfoStr);
+
+                    if (processInfoObj.has("rpc-reply")) {
+                        device.setSoftwareVersion(processInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("system").getJSONObject("state").get("software-version").toString());
+                    }
+                } else if (device.getOsVersion().equalsIgnoreCase("sonic")) {
+                    String systemStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/version",
+                            String.class);
+                    if (systemStr != null && !systemStr.isBlank()) {
+                        JSONObject systemVersionObj = new JSONObject(systemStr);
+                        String softwareVersion = systemVersionObj.has("hardware_detail") ? systemVersionObj.getJSONObject("hardware_detail").getString("sonic_version") : "";
+                        device.setSoftwareVersion(softwareVersion);
+                    }
+                }
+
+                // Capturing alarms
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_ALARM_DESC, AppUtils.DEVICE_ALARM_TYPE, device.getDeviceId(), device.getStatus(), device.getStatus().equalsIgnoreCase("Reachable") ? "200" : "400", device.getStatus());
+            });
+            deviceRepository.saveAll(newDevices);
+            List<PollingIntervalEntity> pollingIntervalEntityList = (List<PollingIntervalEntity>) pollingIntervalRepository.findAll();
+            if (!pollingIntervalEntityList.isEmpty()) {
+                PollingIntervalEntity pollingIntervalEntity = pollingIntervalEntityList.get(0);
+                if (pollingIntervalEntity.getDevicePollingInterval() != null)
+                    updateSysLogsWithDevice(pollingIntervalEntity.getSyslogId(), newDevices);
+            }
         } catch (Exception ex) {
             LOGGER.error(ex.getMessage());
         }
@@ -306,5 +327,20 @@ public class CommonUtils {
             }
         }
         return result;
+    }
+
+    @Async
+    public void updateSysLogsWithDevice(String syslogId, List<DevicesEntity> devicesEntityList) {
+        Map<String, String> map = new HashMap<>();
+        map.put("server_ip", syslogId);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
+        for (DevicesEntity devicesEntity : devicesEntityList) {
+            if (devicesEntity.getDeviceId() != null) {
+                String url = "http://" + devicesEntity.getDeviceId() + ":8090/syslog_server";
+                restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+            }
+        }
     }
 }

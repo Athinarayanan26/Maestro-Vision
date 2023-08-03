@@ -68,4 +68,9 @@ public class PacketBrokerController {
     public ResponseEntity<BaseResponseDTO> deletePortChannelAll(@RequestBody PortChannelDTO portChannelDTO) {
         return packetBrokerService.deletePortChannelAll(portChannelDTO);
     }
+
+    @PostMapping("/rule/stats")
+    public ResponseEntity<Object> getRuleStats(@RequestBody RuleStatsRequestDTO ruleStatsRequestDTO) {
+        return packetBrokerService.getRuleStats(ruleStatsRequestDTO);
+    }
 }
