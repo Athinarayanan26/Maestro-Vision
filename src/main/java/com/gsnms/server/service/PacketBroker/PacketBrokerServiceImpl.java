@@ -14,6 +14,7 @@ import com.gsnms.server.repository.RuleRepository;
 import com.gsnms.server.service.common.CommonService;
 import com.gsnms.server.utils.AppUtils;
 import com.gsnms.server.utils.CommonUtils;
+import org.apache.tomcat.util.digester.Rule;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +28,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class PacketBrokerServiceImpl implements PacketBrokerService {
@@ -334,5 +336,25 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
             return ResponseEntity.ok(new BaseResponseDTO("PortChannel is deleted successfully", 200));
         }
         return ResponseEntity.ok(new BaseResponseDTO("Error occurred: PortChannel is not deleted", 400));
+    }
+
+    @Override
+    public ResponseEntity<Object> getRuleStats(RuleStatsRequestDTO ruleStatsRequestDTO) {
+        List<RuleResponseListDTO> ruleStatsResponseDTOList = new ArrayList<>();
+        List<RuleEntity> ruleEntityList = new ArrayList<>();
+        if (ruleStatsRequestDTO.getRuleList() != null && !ruleStatsRequestDTO.getRuleList().isEmpty()) {
+            ruleEntityList = ruleRepository.findByRuleIdIn(ruleStatsRequestDTO.getRuleList());
+        } else {
+            ruleEntityList = ruleRepository.findByMapId(ruleStatsRequestDTO.getMapId());
+            ruleEntityList = ruleEntityList.stream()
+                    .sorted(Comparator.comparingInt(RuleEntity::getCounters).reversed())
+                    .limit(5)
+                    .collect(Collectors.toList());
+        }
+
+        ruleEntityList.forEach(rule -> {
+            ruleStatsResponseDTOList.add(new RuleResponseListDTO(rule));
+        });
+        return ResponseEntity.ok(ruleStatsResponseDTOList);
     }
 }

@@ -33,7 +33,7 @@ public class RuleEntity {
 
     private String protocol;
 
-    private String counters;
+    private Integer counters;
 
     private String priority;
 

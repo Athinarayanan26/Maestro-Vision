@@ -64,7 +64,7 @@ public class RuleRequestDTO {
         ruleEntity.setAction(ruleRequestDTO.getAction() != null ? ruleRequestDTO.getAction() : null);
         ruleEntity.setIpdst(ruleRequestDTO.getIpdst() != null ? ruleRequestDTO.getIpdst() : null);
         ruleEntity.setPriority(ruleRequestDTO.getPriority() != null ? ruleRequestDTO.getPriority() : null);
-        ruleEntity.setCounters(ruleRequestDTO.getCounters() != null ? ruleRequestDTO.getCounters() : null);
+       // ruleEntity.setCounters(ruleRequestDTO.getCounters() != null ? ruleRequestDTO.getCounters() : null);
         ruleEntity.setTtl(ruleRequestDTO.getTtl() != null ? ruleRequestDTO.getTtl() : null);
         ruleEntity.setProtocol(ruleRequestDTO.getProtocol() != null ? ruleRequestDTO.getProtocol() : null);
         ruleEntity.setStats(ruleRequestDTO.getStats() != null ? ruleRequestDTO.getStats() : null);
