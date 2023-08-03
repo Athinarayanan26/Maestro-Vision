@@ -13,7 +13,7 @@ public class RuleStatsRequestDTO {
 
     private String mapId;
 
-    private String count;
+    private Integer count;
 
     private List<Long> ruleList;
 }

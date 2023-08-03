@@ -348,7 +348,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
             ruleEntityList = ruleRepository.findByMapId(ruleStatsRequestDTO.getMapId());
             ruleEntityList = ruleEntityList.stream()
                     .sorted(Comparator.comparingInt(RuleEntity::getCounters).reversed())
-                    .limit(5)
+                    .limit(ruleStatsRequestDTO.getCount() != null ? ruleStatsRequestDTO.getCount() : 10)
                     .collect(Collectors.toList());
         }
 
