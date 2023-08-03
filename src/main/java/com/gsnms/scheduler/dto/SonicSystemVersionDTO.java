@@ -50,7 +50,7 @@ public class SonicSystemVersionDTO {
         this.macAddresses = versionObj.has("mac_addresses") ? versionObj.getString("mac_addresses") : "";
         this.manufacturer = versionObj.has("manufacturer") ? versionObj.getString("manufacturer") : "";
         this.manufactureCountry = versionObj.has("manufacture_country") ? versionObj.getString("manufacture_country") : "";
-        this.vendorName = versionObj.has("vendor_name") ? versionObj.getString("vendor_name") : "";
+        this.vendorName = versionObj.has("vendor_name") ? versionObj.getString("vendor_name") : "Unknown";
         this.diagVersion = versionObj.has("diag_version") ? versionObj.getString("diag_version") : "";
         this.crc32 = versionObj.has("crc-32") ? versionObj.getString("crc-32") : "";
     }
