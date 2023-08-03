@@ -56,9 +56,10 @@ public class ScheduledTaskForDeviceEntity {
         if (((Collection<?>) deviceList).size() > 0) {
             deviceList.forEach(device -> {
                 if (device.getDeviceId() != null && device.getStatus().equalsIgnoreCase("Reachable")) {
-                    if (device.getOsVersion().equalsIgnoreCase(Constants.SONIC))
+                    if (device.getOsVersion().equalsIgnoreCase(Constants.SONIC)) {
                         sonicDeviceService.updateSonicDevice(device);
-                    else if (device.getOsVersion().equalsIgnoreCase(Constants.OCNOS))
+                        sonicDeviceService.updateSonicDeviceRuleInfo(device.getDeviceId());
+                    } else if (device.getOsVersion().equalsIgnoreCase(Constants.OCNOS))
                         ocnosDeviceService.updateOcnosDevice(device);
                     else if (device.getOsVersion().equalsIgnoreCase(Constants.GOLDSTONE))
                         goldstoneDeviceService.updateGoldstoneDevice(device);

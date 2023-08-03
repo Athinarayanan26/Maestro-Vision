@@ -56,7 +56,7 @@ public class SonicCounterDTO {
         this.inErrors = counters.has("in-errors") ? counters.getString("in-errors") : null;
         this.inMulticastPkts = counters.has("in-multicast-pkts") ? counters.getString("in-multicast-pkts") : null;
         this.inOctets = counters.has("in-octets") ? counters.getString("in-octets") : null;
-        this.inUnicastPkts = counters.has("in-unicast-pkts") ? counters.getString("in-unicast-pkts") : null;
+        this.inUnicastPkts = counters.has("in-unicast-pkts") ? counters.get("in-unicast-pkts").toString() : null;
         this.inUnknownProtos = counters.has("in-unknown-protos") ? counters.getString("in-unknown-protos") : null;
         this.outBroadcastPkts = counters.has("out-broadcast-pkts") ? counters.getString("out-broadcast-pkts") : null;
         this.outDiscards = counters.has("out-discards") ? counters.getString("out-discards") : null;
