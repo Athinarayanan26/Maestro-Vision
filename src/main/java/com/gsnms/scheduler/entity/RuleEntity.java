@@ -24,7 +24,7 @@ public class RuleEntity {
 
     private String mapId;
 
-    private String ruleId;
+    private Long ruleId;
 
     private String action;
 
@@ -34,7 +34,7 @@ public class RuleEntity {
 
     private String protocol;
 
-    private String counters;
+    private Integer counters;
 
     private String priority;
 
@@ -64,7 +64,7 @@ public class RuleEntity {
 
     private String outervlan;
 
-    public static RuleEntity getRuleEntity(String deviceId, String mapId, JSONObject ruleObj, String ruleId) {
+    public static RuleEntity getRuleEntity(String deviceId, String mapId, JSONObject ruleObj, Long ruleId) {
         RuleEntity ruleEntity = new RuleEntity();
         ruleEntity.setDeviceId(deviceId);
         ruleEntity.setMapId(mapId);
@@ -73,7 +73,7 @@ public class RuleEntity {
         ruleEntity.setIpdst(ruleObj.has("dstipv4") ? ruleObj.getString("dstipv4") : null);
         ruleEntity.setTtl(ruleObj.has("ttl") ? ruleObj.getString("ttl") : null);
         ruleEntity.setProtocol(ruleObj.has("protocol") ? ruleObj.getString("protocol") : null);
-        ruleEntity.setCounters(ruleObj.has("counters") ? ruleObj.get("counters").toString() : null);
+        ruleEntity.setCounters(ruleObj.has("counters") ? Integer.valueOf(ruleObj.get("counters").toString()) : null);
         ruleEntity.setPriority(ruleObj.has("priority") ? ruleObj.getString("priority") : null);
         ruleEntity.setStats(ruleObj.has("stats") ? ruleObj.getString("stats") : null);
         ruleEntity.setSrcmac(ruleObj.has("srcmac") ? ruleObj.getString("srcmac") : null);
