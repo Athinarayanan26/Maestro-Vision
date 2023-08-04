@@ -176,7 +176,12 @@ public class SonicDeviceService {
     }
 
     private List<SonicInterfaceResponseDTO> convertJsonObjToDTOList(String interfaceStr) {
-        JSONArray interfaceArray = new JSONArray(interfaceStr);
+        JSONObject interfaceObj = new JSONObject(interfaceStr);
+        JSONArray interfaceArray = new JSONArray();
+        if (interfaceObj.has("interfaces"))
+            interfaceArray = new JSONArray(interfaceObj.getJSONArray("interfaces"));
+        else
+            interfaceArray = new JSONArray(interfaceStr);
         List<SonicInterfaceResponseDTO> sonicInterfaceResponseDTOList = new ArrayList<>();
         for (int i = 0; i < interfaceArray.length(); i++) {
             sonicInterfaceResponseDTOList.add(new SonicInterfaceResponseDTO(interfaceArray.getJSONObject(i)));
