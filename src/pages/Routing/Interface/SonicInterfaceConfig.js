@@ -372,6 +372,7 @@ function SonicInterfaceConfig(props) {
                           Description:
                         </label>
                         <Field
+                          disabled
                           as="textarea"
                           className="form-control"
                           id="description"
@@ -399,17 +400,14 @@ function SonicInterfaceConfig(props) {
                             className="form-select"
                             id="PortBreakout"
                             name="Port Breakout"
-                          // value={`${interfaceRequestBody.numchannel}X${interfaceRequestBody.channelspeed.replace("SPEED_", "")}`}
-                          // onChange={(e) => {
-                          //   const selectedValue = e.target.value;
-                          //   const [numChannels, channelspeed] = selectedValue.split("X");
-                          //   const newChannelspeed = `SPEED_${channelspeed}`;
-                          //   setInterfaceRequestBody({
-                          //     ...interfaceRequestBody,
-                          //     numchannel: numChannels,
-                          //     channelspeed: newChannelspeed,
-                          //   });
-                          // }}
+                            value={interfaceRequestBody.numchannel}
+                            onChange={(e) => {
+                              const selectedSpeed = e.target.value;
+                              setInterfaceRequestBody((prevState) => ({
+                                ...prevState,
+                                numchannel: selectedSpeed,
+                              }));
+                            }}
                           >
                             {portSpeedOptions.map((option) => (
                               <option key={option.value} value={option.value}>
