@@ -6,6 +6,7 @@ const HorizontalBarChart = (props) => {
     const [mode, setMode] = useState('select');
 
     const [topN, setTopN] = useState(5);
+
     const [ruleIdsInput, setRuleIdsInput] = useState('');
     const [data, setData] = useState([]);
     const [error, setError] = useState(null);
@@ -131,65 +132,67 @@ const HorizontalBarChart = (props) => {
     const chartSeries = getChartData();
 
     return (
-        <div className="row">
-            <div className="col">
-                <div className="option-container">
-                    <div className="option">
-                        <label className="option-label">Select Options:</label>
-                    </div>
-                    <div className="option">
-                        <label className="radio-label">
-                            <input
-                                type="radio"
-                                value="select"
-                                checked={mode === 'select'}
-                                onChange={handleModeChange}
-                            />
-                            <span style={{ marginRight: "10px" }}>Top</span>
-                            <input
-                                type="number"
-                                value={topN}
-                                placeholder="Enter Count"
-                                min="1"
-                                style={{ maxWidth: '500px' }}
-                                className="form-control"
-                                onChange={handleTopNInputChange}
-                                disabled={mode === 'search'} // Disable if mode is 'search'
-                            />
-                            <span style={{ marginLeft: "10px" }}>    Active Flows</span>
-                        </label>
-                    </div>
-                    <div className="option">
-                        <label className="radio-label">
-                            <input
-                                type="radio"
-                                value="search"
-                                checked={mode === 'search'}
-                                onChange={handleModeChange}
-                            />
-                            <span style={{ marginRight: "10px" }}>Stats of</span>
-                            <input
-                                type="text"
-                                value={ruleIdsInput}
-                                style={{ maxWidth: '500px' }}
-                                placeholder="Enter Rule id separate by comma"
-                                className="form-control"
-                                onChange={(event) => setRuleIdsInput(event.target.value)}
-                                disabled={mode === 'select'} // Disable if mode is 'select'
-                            />
-                            <span style={{ marginLeft: "10px" }}>Rules</span>
-                        </label>
+        <>
+            <div className="row">
+                <div className="col">
+                    <div className="option-container">
+                        <div className="option">
+                            <label className="option-label">Select Options:</label>
+                        </div>
+                        <div className="option">
+                            <label className="radio-label">
+                                <input
+                                    type="radio"
+                                    value="select"
+                                    checked={mode === 'select'}
+                                    onChange={handleModeChange} />
+                                <input
+                                    type="number"
+                                    value={topN}
+                                    placeholder="Enter Count"
+                                    min="1"
+                                    style={{ maxWidth: '500px' }}
+                                    className="form-control"
+                                    onChange={handleTopNInputChange}
+                                    disabled={mode === 'search'} // Disable if mode is 'search'
+                                />
+                            </label>
+                        </div>
+                        <div className="option">
+                            <label className="radio-label">
+                                <input
+                                    type="radio"
+                                    value="search"
+                                    checked={mode === 'search'}
+                                    onChange={handleModeChange} />
+                                <input
+                                    type="text"
+                                    value={ruleIdsInput}
+                                    style={{ maxWidth: '500px' }}
+                                    placeholder="Enter Rule id separate by comma"
+                                    className="form-control"
+                                    onChange={(event) => setRuleIdsInput(event.target.value)}
+                                    disabled={mode === 'select'} // Disable if mode is 'select'
+                                />
+
+                            </label>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-
-            {/* <div className='col'>
-                <div className="input-section">{renderInput()}</div></div> */}
-            <div className="chart-container">
-                <ReactApexChart options={chartOptions} series={chartSeries} type="bar" height={350} />
-            </div>
-        </div>
+                <div style={{ display: 'flex', alignItems: 'center' }} className='d-flex justify-content-center'>
+                    {mode === 'select' ? (
+                        <span className='radio-label' style={{ marginRight: "10px" }}><b>Top {isNaN(topN) ? '' : topN} Active Flows</b></span>
+                    ) : mode === 'search' ? (
+                        <span className='radio-label' style={{ marginRight: "10px" }}><b>Stats of Specified Rules</b></span>
+                    ) : null}
+                </div>
+                {/* <div className='col'>
+        <div className="input-section">{renderInput()}</div></div> */}
+                <div className="chart-container">
+                    <ReactApexChart options={chartOptions} series={chartSeries} type="bar" height={350} />
+                </div>
+            </div></>
     );
 };
 
