@@ -51,19 +51,19 @@ public class SonicCounterDTO {
     private String outErrors;
 
     public SonicCounterDTO(JSONObject counters) {
-        this.inBroadcastPkts = counters.has("in-broadcast-pkts") ? counters.getString("in-broadcast-pkts") : null;
-        this.inDiscards = counters.has("in-discards") ? counters.getString("in-discards") : null;
-        this.inErrors = counters.has("in-errors") ? counters.getString("in-errors") : null;
-        this.inMulticastPkts = counters.has("in-multicast-pkts") ? counters.getString("in-multicast-pkts") : null;
-        this.inOctets = counters.has("in-octets") ? counters.getString("in-octets") : null;
+        this.inBroadcastPkts = counters.has("in-broadcast-pkts") ? counters.get("in-broadcast-pkts").toString() : null;
+        this.inDiscards = counters.has("in-discards") ? counters.get("in-discards").toString() : null;
+        this.inErrors = counters.has("in-errors") ? counters.get("in-errors").toString() : null;
+        this.inMulticastPkts = counters.has("in-multicast-pkts") ? counters.get("in-multicast-pkts").toString() : null;
+        this.inOctets = counters.has("in-octets") ? counters.get("in-octets").toString() : null;
         this.inUnicastPkts = counters.has("in-unicast-pkts") ? counters.get("in-unicast-pkts").toString() : null;
-        this.inUnknownProtos = counters.has("in-unknown-protos") ? counters.getString("in-unknown-protos") : null;
-        this.outBroadcastPkts = counters.has("out-broadcast-pkts") ? counters.getString("out-broadcast-pkts") : null;
-        this.outDiscards = counters.has("out-discards") ? counters.getString("out-discards") : null;
-        this.outErrors = counters.has("out-errors") ? counters.getString("out-errors") : null;
-        this.outMulticastPkts = counters.has("out-multicast-pkts") ? counters.getString("out-multicast-pkts") : null;
-        this.outOctets = counters.has("out-octets") ? counters.getString("out-octets") : null;
-        this.outUnicastPkts = counters.has("out-unicast-pkts") ? counters.getString("out-unicast-pkts") : null;
+        this.inUnknownProtos = counters.has("in-unknown-protos") ? counters.get("in-unknown-protos").toString() : null;
+        this.outBroadcastPkts = counters.has("out-broadcast-pkts") ? counters.get("out-broadcast-pkts").toString() : null;
+        this.outDiscards = counters.has("out-discards") ? counters.get("out-discards").toString() : null;
+        this.outErrors = counters.has("out-errors") ? counters.get("out-errors").toString() : null;
+        this.outMulticastPkts = counters.has("out-multicast-pkts") ? counters.get("out-multicast-pkts").toString() : null;
+        this.outOctets = counters.has("out-octets") ? counters.get("out-octets").toString() : null;
+        this.outUnicastPkts = counters.has("out-unicast-pkts") ? counters.get("out-unicast-pkts").toString() : null;
     }
 
 }
