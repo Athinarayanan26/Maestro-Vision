@@ -62,6 +62,7 @@ public class SonicDeviceService {
     public void updateSonicDevice(DevicesEntity device) {
         try {
             List<SonicInterfaceResponseDTO> sonicInterfaceDTOList = new ArrayList<>();
+            List<SonicPortChannelInterfaceList> sonicPortChannelInterfaceListList = new ArrayList<>();
             List<SonicLLDPResponseDTO> sonicLLDPResponseDTOList = new ArrayList<>();
             PlatformDTO platformDTO = new PlatformDTO();
             JSONArray lldpList = new JSONArray();
@@ -76,7 +77,9 @@ public class SonicDeviceService {
 
             if (interfaceStr != null && !interfaceStr.isBlank()) {
                 //sonicInterfaceDTOList = convertStringToDTOList(interfaceStr);
-                sonicInterfaceDTOList = convertJsonObjToDTOList(interfaceStr);
+                JSONObject interfaceObj = new JSONObject(interfaceStr);
+                sonicInterfaceDTOList = convertJsonObjToDTOList(interfaceObj);
+                sonicPortChannelInterfaceListList = convertJsonObjToPortChannelDTOList(interfaceObj);
             }
 
             if (lldpStr != null && !lldpStr.isBlank() && lldpStr.contains("lldp")) {
@@ -163,6 +166,16 @@ public class SonicDeviceService {
                 device.setSystemInfo(platformDTO);
             }
 
+            if (device.getPortChannelInterfaceList() != null) {
+                if (!device.getPortChannelInterfaceList().equals(sonicPortChannelInterfaceListList)) {
+                    isValueChanged = true;
+                    device.setPortChannelInterfaceList(sonicPortChannelInterfaceListList);
+                }
+            } else if (platformDTO != null) {
+                isValueChanged = true;
+                device.setPortChannelInterfaceList(sonicPortChannelInterfaceListList);
+            }
+
             if (isValueChanged) {
                 deviceRepository.save(device);
                 LOGGER.info("Updated device: " + device.getDeviceId());
@@ -175,18 +188,28 @@ public class SonicDeviceService {
         }
     }
 
-    private List<SonicInterfaceResponseDTO> convertJsonObjToDTOList(String interfaceStr) {
-        JSONObject interfaceObj = new JSONObject(interfaceStr);
+    private List<SonicInterfaceResponseDTO> convertJsonObjToDTOList(JSONObject interfaceObj) {
         JSONArray interfaceArray = new JSONArray();
         if (interfaceObj.has("interfaces"))
             interfaceArray = new JSONArray(interfaceObj.getJSONArray("interfaces"));
         else
-            interfaceArray = new JSONArray(interfaceStr);
+            interfaceArray = new JSONArray(interfaceObj);
         List<SonicInterfaceResponseDTO> sonicInterfaceResponseDTOList = new ArrayList<>();
         for (int i = 0; i < interfaceArray.length(); i++) {
             sonicInterfaceResponseDTOList.add(new SonicInterfaceResponseDTO(interfaceArray.getJSONObject(i)));
         }
         return sonicInterfaceResponseDTOList;
+    }
+
+    private List<SonicPortChannelInterfaceList> convertJsonObjToPortChannelDTOList(JSONObject interfaceObj) {
+        JSONArray portChannelArray = new JSONArray();
+        List<SonicPortChannelInterfaceList> sonicPortChannelInterfaceList = new ArrayList<>();
+        if (interfaceObj.has("portchannel_interfaces"))
+            portChannelArray = new JSONArray(interfaceObj.getJSONArray("portchannel_interfaces"));
+        for (int i = 0; i < portChannelArray.length(); i++) {
+            sonicPortChannelInterfaceList.add(new SonicPortChannelInterfaceList(portChannelArray.getJSONObject(i)));
+        }
+        return sonicPortChannelInterfaceList;
     }
 
     public static List<SonicInterfaceResponseDTO> convertStringToDTOList(String jsonString) {
