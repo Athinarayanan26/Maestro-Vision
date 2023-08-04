@@ -4,7 +4,7 @@ import Loader from "../../Components/Common/Loader";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Row, Container, Col, Pagination } from "react-bootstrap";
-import { getalarmeventdata, deleteallalarmseventdata, deleteparticularalarmseventdata } from "../../store/TopologyLogs/action";
+import { getalarmeventdata, deleteallalarmseventdata, deleteparticularalarmseventdata, postalarmeventdata } from "../../store/TopologyLogs/action";
 import { AiOutlineClear } from "react-icons/ai";
 import { TbHttpDelete } from "react-icons/tb";
 import { FcDeleteDatabase } from "react-icons/fc";
@@ -86,6 +86,9 @@ const SyslogyLogs_alarms = () => {
                 console.error('Error fetching rules:', error);
             });
     };
+    const AlarmsData = useSelector((state) => {
+        return state.TopologyLogsData.postalarmsdata;
+    });
 
     useEffect(() => {
         fetchData();
@@ -132,27 +135,32 @@ const SyslogyLogs_alarms = () => {
                 // Handle the error response if needed
             });
     };
-    const DeleteParticularAlarm = (deviceId, name) => {
-        const requestBody = {
-            deviceId: deviceId,
-            name: name,
-        };
+    // const DeleteParticularAlarm = (deviceId, name) => {
+    //     const requestBody = {
+    //         deviceId: deviceId,
+    //         name: name,
+    //     };
 
-        axios.delete("http://localhost:8081/alarm/events", { data: requestBody })
-            .then((response) => {
-                console.log("DELETE request successful:", response.data);
-                fetchData();
-                // Handle the success response if needed
-            })
-            .catch((error) => {
-                console.error("DELETE request failed:", error);
-                // Handle the error response if needed
-            });
-    };
+    //     axios.delete("http://localhost:8081/alarm/events", { data: requestBody })
+    //         .then((response) => {
+    //             console.log("DELETE request successful:", response.data);
+    //             fetchData();
+    //             // Handle the success response if needed
+    //         })
+    //         .catch((error) => {
+    //             console.error("DELETE request failed:", error);
+    //             // Handle the error response if needed
+    //         });
+    // };
     const totalPages = Math.ceil(totalCount / 10);
 
+    const DeleteParticularAlarm = async (deviceId) => {
+        dispatch(deleteparticularalarmseventdata(deviceId));
+    };
 
-
+    const PostAlarmEvents = async (pageNo) => {
+        dispatch(postalarmeventdata(pageNo));
+    };
 
     const currentLogs = filteredLogs.filter((log) => log.deviceId === deviceId);
     const { user } = useSelector(state => ({
@@ -218,7 +226,10 @@ const SyslogyLogs_alarms = () => {
                                         id="refresh-alarms"
                                         className="btn btn-sm btn-success open-item-btn"
                                         style={{ width: "auto", minWidth: "100px", marginRight: "10px" }}
-                                        onClick={() => fetchData()}
+                                        onClick={() => PostAlarmEvents({
+                                            pageNo: 1,
+                                            pageSize: 10
+                                        })}
                                     >
                                         < TfiReload style={{
                                             color: "white",
@@ -236,7 +247,7 @@ const SyslogyLogs_alarms = () => {
                                 {isAdmin && (
                                     <div className="d-flex">
                                         <button
-                                            id="delete-alarm"
+                                            id="delete-alarms"
                                             className="btn btn-sm btn-danger open-item-btn"
                                             style={{ width: "auto", minWidth: "100px", marginRight: "10px" }}
                                             onClick={() => DeleteAllAlarm(deviceId)}

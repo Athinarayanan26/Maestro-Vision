@@ -19,7 +19,10 @@ import {
   DELETE_PARTICULAR_ALARM_EVENTS_DATA_SUCCESS,
   DELETE_SELECTED_ALARMS_EVENTS_DATA,
   DELETE_SELECTED_ALARM_EVENTS_DATA_FAIL,
-  DELETE_SELECTED_ALARM_EVENTS_DATA_SUCCESS
+  DELETE_SELECTED_ALARM_EVENTS_DATA_SUCCESS,
+  POST_ALARM_EVENTS_DATA,
+  POST_ALARM_EVENTS_DATA_FAIL,
+  POST_ALARM_EVENTS_DATA_SUCCESS
 } from "./actionTypes";
 
 // ALARAMS
@@ -58,9 +61,6 @@ export const getsyslogData = () => {
 
 
 //DEVICE ALARMS 
-
-
-
 export const getalarmeventdatasuccess = (data) => ({
 
   type: GET_ALARM_EVENTS_DATA_SUCCESS,
@@ -76,7 +76,26 @@ export const getalarmeventdata = () => {
   return {
     type: GET_ALARM_EVENTS_DATA
   }
-}
+};
+
+export const postalarmeventdatasuccess = (data) => ({
+
+  type: POST_ALARM_EVENTS_DATA_SUCCESS,
+  payload: data,
+});
+
+export const postalarmeventdatafail = (error) => ({
+  type: POST_ALARM_EVENTS_DATA_FAIL,
+  payload: error,
+});
+
+export const postalarmeventdata = (pageNo) => {
+  console.log(pageNo)
+  return {
+    type: POST_ALARM_EVENTS_DATA,
+    payload: pageNo,
+  }
+};
 
 export const deletealarmseventdetailsuccess = (data) => ({
   type: DELETE_ALARM_EVENTS_DATA_SUCCESS,
@@ -94,7 +113,7 @@ export const deletealarmseventdata = (deviceIds) => {
     type: DELETE_ALARMS_EVENTS_DATA,
     payload: deviceIds,
   }
-}
+};
 
 
 export const deleteallalarmseventdetailsuccess = (data) => ({
@@ -113,7 +132,7 @@ export const deleteallalarmseventdata = (deviceIds) => {
     type: DELETE_ALL_ALARMS_EVENTS_DATA,
     payload: deviceIds,
   }
-}
+};
 
 export const deleteparticularalarmseventdetailsuccess = (data) => ({
   type: DELETE_PARTICULAR_ALARM_EVENTS_DATA_SUCCESS,
@@ -125,14 +144,13 @@ export const deleteparticularalarmseventsdatafail = (error) => ({
   payload: error,
 });
 
-export const deleteparticularalarmseventdata = (deviceIds, name) => {
-  console.log(deviceIds, name)
+export const deleteparticularalarmseventdata = (deviceIds) => {
+  console.log(deviceIds)
   return {
     type: DELETE_PARTICULAR_ALARMS_EVENTS_DATA,
-    payload: { deviceIds, name }
+    payload: deviceIds,
   }
-}
-
+};
 
 export const deleteselectedalararmseventdetailsuccess = (data) => ({
   type: DELETE_SELECTED_ALARM_EVENTS_DATA_SUCCESS,
@@ -150,6 +168,6 @@ export const deleteselectedalararmseventdata = (deviceIds) => {
     type: DELETE_SELECTED_ALARMS_EVENTS_DATA,
     payload: deviceIds,
   }
-}
+};
 
 

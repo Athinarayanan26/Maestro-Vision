@@ -1,4 +1,4 @@
-import React, { Fragment, useState, useEffect, useRef } from "react";
+import React, { Fragment, useState, useEffect, useRef, Component } from "react";
 import { useNavigate } from "react-router-dom";
 import { connect, useDispatch, useSelector } from "react-redux";
 import Graph from "react-graph-vis";
@@ -21,7 +21,7 @@ const Topologydata = ({ globalState }) => {
     let interval = setInterval(() => {
       dispatch(getEdgesData());
       dispatch(getNodesData());
-    }, 2000);
+    }, 5000);
     return () => {
       clearInterval(interval);
     };
@@ -30,7 +30,6 @@ const Topologydata = ({ globalState }) => {
   const nodesData = useSelector(
     (state) => state.TopologyViewerData.getNodesData
   );
-
   const edgesData = useSelector(
     (state) => state.TopologyViewerData.getEdgesData
   );
@@ -48,105 +47,35 @@ const Topologydata = ({ globalState }) => {
     edges: Object.keys(edgesData).length > 0 ? edgesData : [],
   };
 
-
   const options = {
     layout: {
       hierarchical: true,
     },
     edges: {
-      color: "#000000",
-    },
-    edges: {
-      // arrows: 'from, to',
-      color: "red",
-      font: "12px arial #1be74e",
+      color: "green",
+      font: "12px arial #ff0000",
       scaling: {
         label: true,
       },
-      // shadow: true,
       smooth: {
         enabled: true,
         type: "curvedCW",
         roundness: 0.65,
       },
     },
-    // layout: {
-    //   randomSeed: 100,
-    //   improvedLayout: false,
-    //   clusterThreshold: 350,
-    //   hierarchical: {
-    //     enabled: false,
-    //     levelSeparation: 50,
-    //     nodeSpacing: 300,
-    //     treeSpacing: 500,
-    //     blockShifting: true,
-    //     edgeMinimization: true,
-    //     parentCentralization: true,
-    //     direction: "LR", // UD, DU, LR, RL
-    //     sortMethod: "directed", // hubsize, directed
-    //     shakeTowards: "roots", // roots, leaves
-    //   },
-    // },
-    // physics: {
-    //   enabled: true,
-    //   barnesHut: {
-    //     theta: 0.5,
-    //     gravitationalConstant: -2000,
-    //     centralGravity: 0.3,
-    //     springLength: 95,
-    //     springConstant: 0.04,
-    //     damping: 0.09,
-    //     avoidOverlap: 0.9,
-    //   },
-    //   forceAtlas2Based: {
-    //     theta: 0.5,
-    //     gravitationalConstant: -50,
-    //     centralGravity: 0.01,
-    //     springConstant: 0.08,
-    //     springLength: 100,
-    //     damping: 0.4,
-    //     avoidOverlap: 1,
-    //   },
-    //   repulsion: {
-    //     centralGravity: 0,
-    //     springLength: 500,
-    //     springConstant: 0.1,
-    //     nodeDistance: 100,
-    //     damping: 0.09,
-    //   },
-    //   hierarchicalRepulsion: {
-    //     centralGravity: 0.0,
-    //     springLength: 100,
-    //     springConstant: 0.01,
-    //     nodeDistance: 120,
-    //     damping: 0.09,
-    //     avoidOverlap: 0.9,
-    //   },
-    //   maxVelocity: 50,
-    //   minVelocity: 0.1,
-    //   solver: "hierarchicalRepulsion",
-    //   stabilization: {
-    //     enabled: true,
-    //     iterations: 1000,
-    //     updateInterval: 100,
-    //     onlyDynamicEdges: false,
-    //     fit: true,
-    //   },
-    //   timestep: 0.5,
-    //   adaptiveTimestep: true,
-    //   wind: { x: 0, y: 0 },
-    // },
     interaction: {
       hover: true,
       tooltipDelay: 300,
       hoverConnectedEdges: true,
       navigationButtons: false,
       keyboard: true,
+      zoomView: false,
     },
     height: "650",
     minZoomLevel: 0,
-    maxZoomLevel: 0,
+    maxZoomLevel: 0
   };
+
   var selectedNode = {};
   const event = {
     click: function (event) {
@@ -226,37 +155,41 @@ const Topologydata = ({ globalState }) => {
       default:
         break;
     }
-    console.log(selectedNodeId.current);
     // history("/routing/packetproker");
     // history("/routing/packetproker" + selectedNodeId.current);
   };
-
-  return (
-    <Fragment>
-      <RightContext
-        context={context}
-        setContext={setContext}
-        xYPosistion={xYPosistion}
-        setXyPosistion={setXyPosistion}
-        handleClick={handleClick}
-        contextMenuOption={contextMenuOption}
-      />
-
-      {nodesData?.length > 0 || edgesData?.length > 0 ? (
-        <Graph
-          graph={graph}
-          options={options}
-          events={event}
-          getNetwork={(network) => {
-            console.log(network);
-            //  if you want access to vis.js network api you can set the state in a parent component using this property
-          }}
+  try {
+    return (
+      <Fragment>
+        <RightContext
+          context={context}
+          setContext={setContext}
+          xYPosistion={xYPosistion}
+          setXyPosistion={setXyPosistion}
+          handleClick={handleClick}
+          contextMenuOption={contextMenuOption}
         />
-      ) : (
-        ""
-      )}
-    </Fragment>
-  );
+
+        {nodesData?.length > 0 || edgesData?.length > 0 ? (
+          <Graph
+            graph={graph}
+            options={options}
+            events={event}
+            getNetwork={(network) => {
+            }}
+          />
+        ) : (
+          <div>Loading topology data...</div>
+        )}
+      </Fragment>
+    );
+  } catch (error) {
+    console.error("Error occurred in Topologydata component:", error);
+    return <div>Error: Something went wrong while rendering the topology.</div>;
+  }
+
+
+
 };
 
 function mapStateToProps(state) {

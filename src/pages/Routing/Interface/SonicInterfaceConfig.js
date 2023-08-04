@@ -1,7 +1,7 @@
 /**
 @Description      : This file contain Sonic config form 
 **/
-import { speedOptions, FecMode } from "./interfaceCommonConfigData";
+import { sonicspeedOptions, FecMode } from "./interfaceCommonConfigData";
 import React, { useState, useEffect } from "react";
 import { Form, Row, Col } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
@@ -10,6 +10,9 @@ import { useDispatch, useSelector } from "react-redux";
 import { updateInterfaceConfigData } from "../../../store/Interfaces/action";
 import { getInterfaceData } from "../../../store/Interfaces/action";
 import { isEmpty } from "lodash";
+import {
+  portSpeedOptions
+} from "./interfaceCommonConfigData";
 function SonicInterfaceConfig(props) {
 
   const dispatch = useDispatch();
@@ -20,17 +23,18 @@ function SonicInterfaceConfig(props) {
   const closeModal = () => props.setShowModal(false);
 
   const [interfaceRequestBody, setInterfaceRequestBody] = useState({
-    deviceId: "",
-    name: "",
+    deviceId: null,
+    name: null,
     adminStatus: false,
-    mtu: "",
-    fec: "",
-    interfaceType: "",
-    speed: "",
-    description: "",
-    ipV6Address: "",
-    ipv4Address: "",
-    lagId: "",
+    mtu: null,
+    fec: null,
+    interfaceType: null,
+    speed: null,
+    description: null,
+    ipV6Address: null,
+    ipv4Address: null,
+    lagId: null,
+    mode: null,
   });
 
   const { user, success, error } = useSelector(state => ({
@@ -251,9 +255,9 @@ function SonicInterfaceConfig(props) {
                               }));
                             }}
                           >
-                            {speedOptions.map((option) => (
+                            {sonicspeedOptions.map((option) => (
                               <option key={option.value} value={option.value}>
-                                {option.label}
+                                {option.label.replace("SPEED_", "")}
                               </option>
                             ))}
                           </Field>
@@ -367,6 +371,7 @@ function SonicInterfaceConfig(props) {
                           Description:
                         </label>
                         <Field
+                          disabled
                           as="textarea"
                           className="form-control"
                           id="description"
@@ -383,7 +388,7 @@ function SonicInterfaceConfig(props) {
                         />
                       </div>
                     </Row>
-                    {/* <Row>
+                    <Row>
                       <Col>
                         <div className="mb-3">
                           <label htmlFor="portbreakout" className="form-label">
@@ -394,25 +399,25 @@ function SonicInterfaceConfig(props) {
                             className="form-select"
                             id="PortBreakout"
                             name="Port Breakout"
-                            value={interfaceRequestBody.speed}
+                            value={interfaceRequestBody.mode}
                             onChange={(e) => {
                               const selectedSpeed = e.target.value;
                               setInterfaceRequestBody((prevState) => ({
                                 ...prevState,
-                                speed: selectedSpeed,
+                                mode: selectedSpeed,
                               }));
                             }}
                           >
-                            {speedOptions.map((option) => (
+                            {portSpeedOptions.map((option) => (
                               <option key={option.value} value={option.value}>
-                                {option.label}
+                                {option.label.replace("SPEED_", "")}
                               </option>
                             ))}
                           </Field>
                         </div>
                       </Col>
 
-                    </Row> */}
+                    </Row>
 
                   </Form>
                 )}

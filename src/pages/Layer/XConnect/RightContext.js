@@ -10,7 +10,6 @@ function RightContext({
   handleClick,
   contextMenuOption,
 }) {
-  console.log(xYPosistion);
   const hideContext = (event) => {
     setContext(false);
   };

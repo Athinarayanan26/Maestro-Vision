@@ -25,6 +25,27 @@ export const speedOptions = [
     { value: "SPEED_10000G", label: "10000 Gbps" },
 ];
 
+//{"errval": "The speed must be within 10,100,1000,2500,5000,10000values"}
+
+export const sonicspeedOptions = [
+
+    { value: "", label: "Select Speed" },
+    { value: "SPEED_UNKNOWN", label: "Unknown" },
+    // { value: "SPEED_100M", label: "100 Mbps" },
+    // { value: "SPEED_1000M", label: "1 Gbps" },
+    // { value: "SPEED_2500M", label: "2.5 Gbps" },
+    // { value: "SPEED_5000M", label: "5 Gbps" },
+    { value: "10", label: "10 Gbps" },
+    { value: "20", label: "20 Gbps" },
+    { value: "25", label: "25 Gbps" },
+    { value: "40", label: "40 Gbps" },
+    { value: "50", label: "50 Gbps" },
+    { value: "100", label: "100 Gbps" },
+    { value: "200", label: "200 Gbps" },
+    { value: "400", label: "400 Gbps" },
+    { value: "1000", label: "1000 Gbps" },
+    { value: "10000", label: "10000 Gbps" },
+];
 export const interfaceTypeOptions = [
     { value: "", label: "Select Interface Type" },
     { value: "SR", label: "SR" },

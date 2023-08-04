@@ -337,11 +337,11 @@ const Interface = (props) => {
                           }`}
                         style={{
                           color: interfaces?.speed?.toLowerCase().includes('mbps')
-                            ? 'blue'
+                            ? '#0096FF'
                             : interfaces?.speed?.toLowerCase().includes('kbps')
-                              ? 'black'
+                              ? '#3A98B9'
                               : interfaces?.speed?.toLowerCase().includes('gbps')
-                                ? 'green'
+                                ? '#BA704F'
                                 : 'inherit',
                         }}
                       >
@@ -370,7 +370,7 @@ const Interface = (props) => {
           ""
         )} */}
       </div>
-    </React.Fragment>
+    </React.Fragment >
   );
 };
 

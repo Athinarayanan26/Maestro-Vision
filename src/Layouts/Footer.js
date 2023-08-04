@@ -12,7 +12,7 @@ const Footer = () => {
                         </Col>
                         <Col sm={6}>
                             <div className="text-sm-end d-none d-sm-block">
-                                Design & Develop by PalC Networks Pvt Ltd.
+                                Designed & Developed by PalC Networks Pvt Ltd.
                             </div>
                         </Col>
                     </Row>

@@ -653,3 +653,17 @@ export const RegisterDeviceHelper = (deviceIds) => {
 export const SyslogDeviceMgmtIPHelper = (server_ips) => {
   return api.create(url.SYSLOG_MGMT_IP, { server_ip: server_ips.payload });
 };
+
+export const DeleteAllAlarmsHelper = () => {
+  return api.delete(url.REGISTER_DEVICE_URL);
+};
+
+export const PostAlarmEventsHeper = (pageNo) => {
+  console.log("Page number:", pageNo);
+  return api.create(url.POST_DEVICE_ALARMS_EVENT_URL, { pageNo: pageNo.payload.pageNo, pageSize: pageNo.payload.pageSize });
+};
+
+export const DeleteParticularAlarmsHelper = (deviceIds) => {
+  console.log(deviceIds)
+  return api.delete(url.REGISTER_DEVICE_URL, { deviceId: deviceIds.payload.deviceId, name: deviceIds.payload.name });
+};

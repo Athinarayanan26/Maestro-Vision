@@ -9,7 +9,10 @@ import {
   DELETE_ALARM_EVENTS_DATA_SUCCESS,
   DELETE_PARTICULAR_ALARMS_EVENTS_DATA,
   DELETE_PARTICULAR_ALARM_EVENTS_DATA_SUCCESS,
-  DELETE_PARTICULAR_ALARM_EVENTS_DATA_FAIL
+  DELETE_PARTICULAR_ALARM_EVENTS_DATA_FAIL,
+  POST_ALARM_EVENTS_DATA,
+  POST_ALARM_EVENTS_DATA_FAIL,
+  POST_ALARM_EVENTS_DATA_SUCCESS
 } from "./actionTypes";
 
 const INIT_STATE = {
@@ -18,6 +21,7 @@ const INIT_STATE = {
   getAlarmsEventsData: [],
   deleteAlarmsEventsData: [],
   deleteParticularAlarmData: [],
+  postalarmsdata: []
 };
 
 const TopologyLogsData = (state = INIT_STATE, action) => {
@@ -58,6 +62,20 @@ const TopologyLogsData = (state = INIT_STATE, action) => {
       return {
         ...state,
         getAlarmsEventsData: action.payload,
+      };
+
+    case POST_ALARM_EVENTS_DATA_SUCCESS:
+      console.log(action);
+      return {
+        ...state,
+        postalarmsdata: action.payload,
+      };
+
+    case POST_ALARM_EVENTS_DATA_FAIL:
+      console.log(action);
+      return {
+        ...state,
+        error: action.payload,
       };
 
     case DELETE_ALARM_EVENTS_DATA_SUCCESS:
