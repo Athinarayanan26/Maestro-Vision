@@ -53,4 +53,6 @@ public class DevicesEntity {
 
     private List<CustomOidResponseDTO> customOidFieldList;
 
+    private List<SonicPortChannelInterfaceList> portChannelInterfaceList;
+
 }

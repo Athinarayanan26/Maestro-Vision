@@ -91,7 +91,7 @@ public class InterfaceResDTO {
         this.alias = sonicInterfaceResponseDTO.getAlias();
         this.speed = sonicInterfaceResponseDTO.getSpeed();
         this.description = sonicInterfaceResponseDTO.getDescription();
-        this.autoNegotiate = sonicInterfaceResponseDTO.getAutoneg() != null ? sonicInterfaceResponseDTO.getAutoneg().equalsIgnoreCase("up") ? true : false : false;
+//        this.autoNegotiate = sonicInterfaceResponseDTO.getAutoneg() != null ? sonicInterfaceResponseDTO.getAutoneg().equalsIgnoreCase("up") ? true : false : false;
         this.mtu = sonicInterfaceResponseDTO.getMtu();
         if (sonicInterfaceResponseDTO.getCounters() != null) {
             this.inOctets = sonicInterfaceResponseDTO.getCounters().getInOctets();

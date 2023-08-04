@@ -4,6 +4,9 @@ import com.gsnms.server.dto.*;
 import org.json.JSONArray;
 import org.modelmapper.ModelMapper;
 
+import java.lang.reflect.Type;
+import java.util.List;
+
 public class ObjectToDtoConverter {
 
     private ModelMapper modelMapper;
@@ -22,6 +25,10 @@ public class ObjectToDtoConverter {
 
     public SonicInterfaceResponseDTO convertObjectToSonicInterfaceResponseDTO(Object myObject) {
         return modelMapper.map(myObject, SonicInterfaceResponseDTO.class);
+    }
+
+    public List<SonicInterfaceResponseDTO> convertObjectToSonicInterfaceResponseDTOList(Object myObject) {
+        return modelMapper.map(myObject, (Type) SonicInterfaceResponseDTO.class);
     }
 
     public PlatformDTO convertObjectToPlatformDTODTO(Object myObject) {

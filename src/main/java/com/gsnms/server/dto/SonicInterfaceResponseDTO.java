@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class SonicInterfaceResponseDTO {
 
-    private String name;
+    private String adminStatus;
 
     private String alias;
 
@@ -17,19 +17,17 @@ public class SonicInterfaceResponseDTO {
 
     private String lanes;
 
-    private String mtu;
-
     private String speed;
-
-    private String autoneg;
 
     private String description;
 
     private String operationStatus;
 
-    private String adminStatus;
+    private String mtu;
 
-    private Integer lagValue;
+    private String mode;
+
+    private String name;
 
     private CounterDTO counters;
 

@@ -71,4 +71,6 @@ public class DeviceIfRequestDTO {
 
     private Integer lagValue;
 
+    private String mode;
+
 }
