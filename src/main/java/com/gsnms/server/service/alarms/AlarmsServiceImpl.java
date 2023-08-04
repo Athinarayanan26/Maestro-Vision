@@ -6,7 +6,6 @@ import com.gsnms.server.dto.BaseResponseDTO;
 import com.gsnms.server.entity.AlarmEventEntity;
 import com.gsnms.server.entity.AlarmsEntity;
 import com.gsnms.server.entity.EventsEntity;
-import com.gsnms.server.entity.RuleEntity;
 import com.gsnms.server.repository.AlarmEventRepository;
 import com.gsnms.server.repository.AlarmsRepository;
 import com.gsnms.server.repository.EventsRepository;

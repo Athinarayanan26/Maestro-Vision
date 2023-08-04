@@ -68,4 +68,7 @@ public class DeviceIfRequestDTO {
     private List<HostIfRequestDTO> hostIfRequestList;
 
     private Integer filterBy;
+
+    private Integer lagValue;
+
 }

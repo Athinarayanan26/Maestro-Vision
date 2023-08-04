@@ -2,7 +2,6 @@ package com.gsnms.server.controller;
 
 import com.gsnms.server.dto.AlarmRequestDTO;
 import com.gsnms.server.dto.AlarmsResponseDTO;
-import com.gsnms.server.entity.AlarmEventEntity;
 import com.gsnms.server.entity.EventsEntity;
 import com.gsnms.server.service.alarms.AlarmsService;
 import org.springframework.beans.factory.annotation.Autowired;

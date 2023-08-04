@@ -2,7 +2,6 @@ package com.gsnms.server.service.alarms;
 
 import com.gsnms.server.dto.AlarmRequestDTO;
 import com.gsnms.server.dto.AlarmsResponseDTO;
-import com.gsnms.server.entity.AlarmEventEntity;
 import com.gsnms.server.entity.EventsEntity;
 import org.springframework.http.ResponseEntity;
 

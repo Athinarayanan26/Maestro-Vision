@@ -29,6 +29,8 @@ public class SonicInterfaceResponseDTO {
 
     private String adminStatus;
 
+    private Integer lagValue;
+
     private CounterDTO counters;
 
 }

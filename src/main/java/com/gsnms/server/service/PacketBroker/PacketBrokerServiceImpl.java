@@ -294,9 +294,9 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
 
     @Override
     public ResponseEntity<BaseResponseDTO> configurePortChannel(PortChannelDTO portChannelDTO) {
-        Map<String, String> map = new HashMap<>();
-        Optional.ofNullable(portChannelDTO.getEthernet()).ifPresent(ethernetValue -> map.put("member_ports", ethernetValue));
+        Map<String, String> map = new TreeMap<>();
         Optional.ofNullable(portChannelDTO.getAdmin_status()).ifPresent(admin_status -> map.put("admin_status", admin_status));
+        Optional.ofNullable(portChannelDTO.getMember_ports()).ifPresent(member_ports -> map.put("member_ports", member_ports));
 
         String url = "http://" + portChannelDTO.getDeviceId() + ":8090/channelgroup/" + portChannelDTO.getPortId();
         HttpHeaders headers = new HttpHeaders();
