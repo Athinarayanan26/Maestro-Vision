@@ -9,7 +9,6 @@ import { isEmpty } from "lodash";
 
 
 const FilterCriteriaTable = (props) => {
-    console.log("props", props)
 
     const dispatch = useDispatch();
     const deviceIpAddress = useParams().id;

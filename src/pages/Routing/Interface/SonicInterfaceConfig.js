@@ -35,6 +35,7 @@ function SonicInterfaceConfig(props) {
     ipv4Address: "",
     lagId: "",
     numchannel: "",
+    channelspeed: "",
   });
 
   const { user, success, error } = useSelector(state => ({

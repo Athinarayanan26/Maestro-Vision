@@ -4,7 +4,7 @@ import Loader from "../../Components/Common/Loader";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Row, Container, Col, Pagination } from "react-bootstrap";
-import { getalarmeventdata, deleteallalarmseventdata, deleteparticularalarmseventdata } from "../../store/TopologyLogs/action";
+import { getalarmeventdata, deleteallalarmseventdata, deleteparticularalarmseventdata, postalarmeventdata } from "../../store/TopologyLogs/action";
 import { AiOutlineClear } from "react-icons/ai";
 import { TbHttpDelete } from "react-icons/tb";
 import { FcDeleteDatabase } from "react-icons/fc";
@@ -86,6 +86,9 @@ const SyslogyLogs_alarms = () => {
                 console.error('Error fetching rules:', error);
             });
     };
+    const AlarmsData = useSelector((state) => {
+        return state.TopologyLogsData.postalarmsdata;
+    });
 
     useEffect(() => {
         fetchData();
@@ -152,7 +155,9 @@ const SyslogyLogs_alarms = () => {
     const totalPages = Math.ceil(totalCount / 10);
 
 
-
+    const PostAlarmEvents = async (pageNo) => {
+        dispatch(postalarmeventdata(pageNo));
+    };
 
     const currentLogs = filteredLogs.filter((log) => log.deviceId === deviceId);
     const { user } = useSelector(state => ({
@@ -218,7 +223,10 @@ const SyslogyLogs_alarms = () => {
                                         id="refresh-alarms"
                                         className="btn btn-sm btn-success open-item-btn"
                                         style={{ width: "auto", minWidth: "100px", marginRight: "10px" }}
-                                        onClick={() => fetchData()}
+                                        onClick={() => PostAlarmEvents({
+                                            pageNo: 1,
+                                            pageSize: 10
+                                        })}
                                     >
                                         < TfiReload style={{
                                             color: "white",

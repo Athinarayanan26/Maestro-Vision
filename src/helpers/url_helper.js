@@ -371,5 +371,15 @@ export const OCNOS_LDP_INSTANCE = `${ENVIRONMENT_URL}/device/ocnos/ldp/instance`
 
 export const OCNOS_LDP_INTERFACE = `${ENVIRONMENT_URL}/device/ocnos/ldp/interface`;
 
-//SERVR DEVISE MGMT IP FOR SYSLOG
-export const SYSLOG_MGMT_IP = `http://172.27.1.113:8090/syslog_server`;
+//SERVR DEVICE MGMT IP FOR SYSLOG
+export const SYSLOG_MGMT_IP = `${ENVIRONMENT_URL}/syslog_server`;
+
+export const DEVICE_ALARMS_EVENT_URL = `${ENVIRONMENT_URL}/alarm/events`;
+
+export const DELETE_ALL_ALARMS_EVENT_URL = `${ENVIRONMENT_URL}/alarms`;
+
+export const DELETE_PARTICULAR_ALARMS_EVENT_URL = `${ENVIRONMENT_URL}/alarm/events`;
+
+export const DELETE_ALL_DEVICE_ALARMS_EVENT_URL = `${ENVIRONMENT_URL}/alarm/events`;
+
+export const POST_DEVICE_ALARMS_EVENT_URL = `${ENVIRONMENT_URL}/alarm/events`;
