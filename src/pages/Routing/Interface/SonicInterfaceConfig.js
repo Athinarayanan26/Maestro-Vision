@@ -1,7 +1,7 @@
 /**
 @Description      : This file contain Sonic config form 
 **/
-import { speedOptions, FecMode } from "./interfaceCommonConfigData";
+import { sonicspeedOptions, FecMode } from "./interfaceCommonConfigData";
 import React, { useState, useEffect } from "react";
 import { Form, Row, Col } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
@@ -34,8 +34,7 @@ function SonicInterfaceConfig(props) {
     ipV6Address: "",
     ipv4Address: "",
     lagId: "",
-    numchannel: "",
-    channelspeed: "",
+    mode: "",
   });
 
   const { user, success, error } = useSelector(state => ({
@@ -256,9 +255,9 @@ function SonicInterfaceConfig(props) {
                               }));
                             }}
                           >
-                            {speedOptions.map((option) => (
+                            {sonicspeedOptions.map((option) => (
                               <option key={option.value} value={option.value}>
-                                {option.label}
+                                {option.label.replace("SPEED_", "")}
                               </option>
                             ))}
                           </Field>
@@ -400,12 +399,12 @@ function SonicInterfaceConfig(props) {
                             className="form-select"
                             id="PortBreakout"
                             name="Port Breakout"
-                            value={interfaceRequestBody.numchannel}
+                            value={interfaceRequestBody.mode}
                             onChange={(e) => {
                               const selectedSpeed = e.target.value;
                               setInterfaceRequestBody((prevState) => ({
                                 ...prevState,
-                                numchannel: selectedSpeed,
+                                mode: selectedSpeed,
                               }));
                             }}
                           >

@@ -73,6 +73,7 @@ const Topologydata = ({ globalState }) => {
     },
     height: "650",
     minZoomLevel: 0,
+    maxZoomLevel: 0
   };
 
   var selectedNode = {};
@@ -157,37 +158,38 @@ const Topologydata = ({ globalState }) => {
     // history("/routing/packetproker");
     // history("/routing/packetproker" + selectedNodeId.current);
   };
-  const handleError = (error) => {
-    console.error("Error occurred in Topologydata component:", error);
-    // For simplicity, we will just render an error message here.
-    return <div>Error: Something went wrong while rendering the topology.</div>;
-  };
-
-  return (
-    <Fragment>
-      <RightContext
-        context={context}
-        setContext={setContext}
-        xYPosistion={xYPosistion}
-        setXyPosistion={setXyPosistion}
-        handleClick={handleClick}
-        contextMenuOption={contextMenuOption}
-      />
-
-      {nodesData?.length > 0 || edgesData?.length > 0 ? (
-        <Graph
-          graph={graph}
-          options={options}
-          events={event}
-          getNetwork={(network) => {
-            //  if you want access to vis.js network api you can set the state in a parent component using this property
-          }}
+  try {
+    return (
+      <Fragment>
+        <RightContext
+          context={context}
+          setContext={setContext}
+          xYPosistion={xYPosistion}
+          setXyPosistion={setXyPosistion}
+          handleClick={handleClick}
+          contextMenuOption={contextMenuOption}
         />
-      ) : (
-        <div>Loading topology data...</div>
-      )}
-    </Fragment>
-  );
+
+        {nodesData?.length > 0 || edgesData?.length > 0 ? (
+          <Graph
+            graph={graph}
+            options={options}
+            events={event}
+            getNetwork={(network) => {
+            }}
+          />
+        ) : (
+          <div>Loading topology data...</div>
+        )}
+      </Fragment>
+    );
+  } catch (error) {
+    console.error("Error occurred in Topologydata component:", error);
+    return <div>Error: Something went wrong while rendering the topology.</div>;
+  }
+
+
+
 };
 
 function mapStateToProps(state) {
