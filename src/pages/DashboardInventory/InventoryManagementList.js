@@ -680,6 +680,7 @@ const InventoryManagementList = (props) => {
       devicePollingId: pollingData?.id,
       devicePollingInterval: pollingData?.devicePollingInterval,
       devicePollingProcessInterval: pollingData?.deviceProcessPollingInterval,
+      syslogId: pollingData?.syslogId
     };
     dispatch(setDevicePolling(pollingResData));
     setDeviceSettingModal(false);
@@ -693,6 +694,8 @@ const InventoryManagementList = (props) => {
       devicePollingId: pollingData?.id,
       devicePollingInterval: pollingData?.devicePollingInterval,
       devicePollingProcessInterval: pollingData?.deviceProcessPollingInterval,
+      syslogId: pollingData?.syslogId
+
     };
     dispatch(setDevicePolling(procesResData));
     setDeviceSettingModal(false);
@@ -1144,18 +1147,18 @@ const InventoryManagementList = (props) => {
                                     <Badge color="success" id="reachabledevice_1234" style={{ fontSize: "14px" }}>
                                       <i className="ri-arrow-up-line"></i>
                                     </Badge>
-                                    <UncontrolledTooltip placement="bottom" target="reachabledevice_1234">
+                                    {/* <UncontrolledTooltip placement="bottom" target="reachabledevice_1234">
                                       Device is reachable
-                                    </UncontrolledTooltip>
+                                    </UncontrolledTooltip> */}
                                   </>
                                 ) : (
                                   <>
                                     <Badge color="danger" id="unreachabledevice_1234" style={{ fontSize: "14px" }}>
                                       <i className="ri-arrow-down-line"></i>
                                     </Badge>{" "}
-                                    <UncontrolledTooltip placement="bottom" target="unreachabledevice_1234">
+                                    {/* <UncontrolledTooltip placement="bottom" target="unreachabledevice_1234">
                                       Device is unreachable
-                                    </UncontrolledTooltip>
+                                    </UncontrolledTooltip> */}
                                   </>
                                 )}
                               </td>
@@ -1347,23 +1350,23 @@ const InventoryManagementList = (props) => {
                             {unknownupsDowns[0]?.length}{" "}
                             <i className="ri-arrow-up-line"></i>
                           </Badge>
-                          <UncontrolledTooltip
+                          {/* <UncontrolledTooltip
                             placement="bottom"
                             target="reachabledevice"
                           >
                             Reachable Devices
-                          </UncontrolledTooltip>
+                          </UncontrolledTooltip> */}
                           &nbsp;
                           <Badge color="danger" id="unreachabledevices">
                             {unknownupsDowns[1]?.length}{" "}
                             <i className="ri-arrow-down-line"></i>
                           </Badge>
-                          <UncontrolledTooltip
+                          {/* <UncontrolledTooltip
                             placement="bottom"
                             target="unreachabledevices"
                           >
                             Unreachable Devices
-                          </UncontrolledTooltip>{" "}
+                          </UncontrolledTooltip>{" "} */}
                         </div>
                       </div>
 
@@ -1939,29 +1942,37 @@ const InventoryManagementList = (props) => {
               </Form.Text> */}
               <InputGroup className="mb-4">
                 <Form.Control
-                  id="syslogserverip"
+                  id="processInterval"
+                  placeholder=""
+                  aria-label="Recipient's username"
                   aria-describedby="basic-addon2"
-                  onChange={handleSyslogChange}
-                  value={syslogMgmtIP}
+                  value={pollingData?.syslogId}
+                  onChange={(event) =>
+                    setPollingData({
+                      ...pollingData,
+                      syslogId: event.target.value,
+                    })
+                  }
                 />
-
                 <Button
                   variant="outline-secondary"
-                  id="savesyslogip"
+                  id="updateProcessInterval"
                   className="bg-light"
-                  onClick={SyslogMgmtIP}
+                  onClick={() => updateProcessInterval()}
                 >
                   <span>
                     <i class="ri-save-2-line fs-4 text-dark"></i>
                   </span>
                 </Button>
-                <UncontrolledTooltip placement="bottom" target="savesyslogip">
+                <UncontrolledTooltip
+                  placement="bottom"
+                  target="updateProcessInterval"
+                >
                   Save
                 </UncontrolledTooltip>
               </InputGroup>
             </>
 
-            {/* )} */}
           </div>
         </ModalBody>
         <ModalFooter></ModalFooter>

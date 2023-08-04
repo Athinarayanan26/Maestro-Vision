@@ -122,6 +122,7 @@ const SettingModel = () => {
             devicePollingId: pollingData?.id,
             devicePollingInterval: pollingData?.devicePollingInterval,
             devicePollingProcessInterval: pollingData?.deviceProcessPollingInterval,
+            syslogId: pollingData?.syslogId,
         };
         dispatch(setDevicePolling(pollingResData));
         setDeviceSettingModal(false);
@@ -135,6 +136,7 @@ const SettingModel = () => {
             devicePollingId: pollingData?.id,
             devicePollingInterval: pollingData?.devicePollingInterval,
             devicePollingProcessInterval: pollingData?.deviceProcessPollingInterval,
+            syslogId: pollingData?.syslogId,
         };
         dispatch(setDevicePolling(procesResData));
         setDeviceSettingModal(false);
@@ -282,28 +284,36 @@ const SettingModel = () => {
               </Form.Text> */}
                             <InputGroup className="mb-4">
                                 <Form.Control
-                                    id="syslogserverip"
+                                    id="processInterval"
+                                    placeholder=""
+                                    aria-label="Recipient's username"
                                     aria-describedby="basic-addon2"
-                                    onChange={handleSyslogChange}
-                                    value={syslogMgmtIP}
+                                    value={pollingData?.syslogId}
+                                    onChange={(event) =>
+                                        setPollingData({
+                                            ...pollingData,
+                                            syslogId: event.target.value,
+                                        })
+                                    }
                                 />
-
                                 <Button
                                     variant="outline-secondary"
-                                    id="savesyslogip"
+                                    id="updateProcessInterval"
                                     className="bg-light"
-                                    onClick={SyslogMgmtIP}
+                                    onClick={() => updateProcessInterval()}
                                 >
                                     <span>
                                         <i class="ri-save-2-line fs-4 text-dark"></i>
                                     </span>
                                 </Button>
-                                <UncontrolledTooltip placement="bottom" target="savesyslogip">
+                                <UncontrolledTooltip
+                                    placement="bottom"
+                                    target="updateProcessInterval"
+                                >
                                     Save
                                 </UncontrolledTooltip>
                             </InputGroup>
                         </>
-
                         {/* )} */}
                     </div>
                 </ModalBody>

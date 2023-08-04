@@ -33,7 +33,7 @@ function SonicInterfaceConfig(props) {
     description: null,
     ipV6Address: null,
     ipv4Address: null,
-    lagId: null,
+    lagValue: null,
     mode: null,
   });
 
@@ -354,7 +354,7 @@ function SonicInterfaceConfig(props) {
                             const inputValue = parseInt(e.target.value);
                             if (inputValue >= 1 && inputValue <= 16) {
                               setInterfaceRequestBody({
-                                lagId: inputValue,
+                                lagValue: inputValue,
                               });
                             } else {
                               setInterfaceRequestBody({});
