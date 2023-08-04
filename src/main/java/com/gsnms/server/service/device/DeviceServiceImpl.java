@@ -368,23 +368,24 @@ public class DeviceServiceImpl implements DeviceService {
         ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
         SonicInterfaceResponseDTO sonicInterfaceResponseDTO = objectToDtoConverter.convertObjectToSonicInterfaceResponseDTO(devicesEntity.getInterfaces());
         Map<String, String> map = new HashMap<>();
-        map.put("admin_status", deviceIfRequestDTO.getAdminStatus() ? "up" : "down");
+        if (deviceIfRequestDTO.getAdminStatus() != null)
+            map.put("admin_status", deviceIfRequestDTO.getAdminStatus() ? "up" : "down");
         if (deviceIfRequestDTO.getMtu() != null)
             map.put("mtu", deviceIfRequestDTO.getMtu());
         if (deviceIfRequestDTO.getSpeed() != null)
             map.put("speed", deviceIfRequestDTO.getSpeed());
-        map.put("autoneg", deviceIfRequestDTO.getAutoNegotiate() ? "on" : "off");
-        String status = restTemplate.postForObject("http://" + deviceIfRequestDTO.getDeviceId() + "/interfaces/" + deviceIfRequestDTO.getName(), map,
+        // map.put("autoneg", deviceIfRequestDTO.getAutoNegotiate() ? "on" : "off");
+        String status = restTemplate.postForObject("http://" + deviceIfRequestDTO.getDeviceId() + ":8090/interfaces/" + deviceIfRequestDTO.getName(), map,
                 String.class);
         if (!status.contains("errval")) {
             sonicInterfaceResponseDTO.setAdminStatus(String.valueOf(deviceIfRequestDTO.getAdminStatus()));
             sonicInterfaceResponseDTO.setMtu(deviceIfRequestDTO.getMtu());
             sonicInterfaceResponseDTO.setSpeed(deviceIfRequestDTO.getSpeed());
-            sonicInterfaceResponseDTO.getCounters().getEthernet().setAutoNegotiate(deviceIfRequestDTO.getAutoNegotiate());
+        //    sonicInterfaceResponseDTO.getCounters().getEthernet().setAutoNegotiate(deviceIfRequestDTO.getAutoNegotiate());
             sonicInterfaceResponseDTO.setLagValue(deviceIfRequestDTO.getLagValue() != null ? deviceIfRequestDTO.getLagValue() : null);
             devicesEntity.setInterfaces(sonicInterfaceResponseDTO);
             deviceRepository.save(devicesEntity);
-            if(deviceIfRequestDTO.getLagValue() != null) {
+            if (deviceIfRequestDTO.getLagValue() != null) {
                 portChannelGrouping(devicesEntity, deviceIfRequestDTO);
             }
             return ResponseEntity.ok(new BaseResponseDTO("Device Updated Successfully", 200));
@@ -1030,10 +1031,10 @@ public class DeviceServiceImpl implements DeviceService {
                 headers.setContentType(MediaType.APPLICATION_JSON);
                 HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
                 restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
-               // if (response.getStatusCode().equals(200)) {
-                    devices.setStatus("Not Reachable");
-                    deviceRepository.save(devices);
-               // }
+                // if (response.getStatusCode().equals(200)) {
+                devices.setStatus("Not Reachable");
+                deviceRepository.save(devices);
+                // }
             }
         }
         return ResponseEntity.ok(new BaseResponseDTO("Reboot Successful", 200));
