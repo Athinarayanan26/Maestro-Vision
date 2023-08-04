@@ -9,8 +9,6 @@ import { isEmpty } from "lodash";
 
 
 const FilterCriteriaTable = (props) => {
-    console.log("props", props)
-
     const dispatch = useDispatch();
     const deviceIpAddress = useParams().id;
     const [getRule_red, setgetRule_red] = useState();
@@ -31,7 +29,6 @@ const FilterCriteriaTable = (props) => {
     // API call function
     const fetchRuleData = (sortDirection, column) => {
 
-        console.log("sortDirection", column)
         const url = 'http://localhost:8081/packet-broker/rule/list';
         const requestBody = {
             mapId: props?.mapId,

@@ -1,8 +1,3 @@
-/**
-@Description      : This file contain Goldstone config form 
-**/
-
-
 import React, { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { Form, Row, Col, FloatingLabel, Table, Button } from "react-bootstrap";
@@ -16,7 +11,6 @@ import { isEmpty } from "lodash";
 
 
 function FilterCriteriaForm(props) {
-    console.log("props?.get", props.getOneRule)
 
     const deviceIpAddress = useParams().id;
     const dispatch = useDispatch();
@@ -29,7 +23,6 @@ function FilterCriteriaForm(props) {
         action: "permit",
         stats: "disabled",
     });
-    console.log("props?.getOneRule", props?.getOneRule)
 
     useEffect(() => {
         // dispatch(

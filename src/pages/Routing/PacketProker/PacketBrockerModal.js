@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
 import { Modal, Tabs, Tab } from 'react-bootstrap';
-import FilterPopup from '../PacketProker/Filter-Popup';
 import GeneralTab from './modelGentalTab';
 import FilterCriteriaTab from './modelFilterCriteriaTab';
+import HorizontalBarChart from './rulesStatisticsView';
 
 const DynamicFilterModal = (props) => {
+
+    
+
     const [key, setKey] = useState('general');
 
     return (
@@ -33,9 +36,13 @@ const DynamicFilterModal = (props) => {
                     {/* Conditionally render the "Filter Criteria" tab based on showFilterCriteria */}
                     {props.showFilterCriteria && (
                         <Tab eventKey="filterCriteria" title="Filter Criteria">
-                            <FilterCriteriaTab sectionName="filterCriteria"  EditMapData={props.MapData}/>
+                            <FilterCriteriaTab sectionName="filterCriteria" EditMapData={props.MapData} />
                         </Tab>
+
                     )}
+                    <Tab eventKey="Statistics" title="Statistics">
+                        <HorizontalBarChart MapId = {props?.MapData?.mapId}/>
+                    </Tab>
                 </Tabs>
             </Modal.Body>
         </Modal>
