@@ -853,7 +853,7 @@ const InventoryManagementList = (props) => {
                       </div>
                     )}
                   </>
-                  <>
+                  {/* <>
                     {isAdmin && (
                       <div
                         className="col-auto"
@@ -871,7 +871,8 @@ const InventoryManagementList = (props) => {
                         </UncontrolledTooltip>
                       </div>
                     )}
-                  </><>
+                  </> */}
+                  <>
                     {isAdmin && (
                       <div className="col-auto">
                         <button
@@ -1708,6 +1709,34 @@ const InventoryManagementList = (props) => {
               <Label htmlFor="password">Password</Label>
               <Input id="password" placeholder="password" type="password" />
             </FormGroup>
+            <Form.Group className="mb-3" controlId="exampleForm.ControlInput3">
+              <Form.Label style={{ display: 'flex', alignItems: 'center' }}>
+                License Key
+                {/* {isLicenseKeyChanged && (
+                  <button onClick={handleVerify} style={{ backgroundColor: 'Green', color: 'white', border: 'none', padding: '5px 10px', borderRadius: '5px', cursor: 'pointer', marginLeft: 'auto' }}>Verify</button>
+                )} */}
+              </Form.Label>
+
+              <Form.Control
+                type="text"
+                name="License Key"
+                placeholder="License Key"
+              // value={licenseKey}
+              // onChange={handleVerifyChange}
+              // className={LicenseKeyStatus === 200 ? 200 : ""}
+              />
+              {/* {LicenseKeyStatus === 200 && (
+                <div className="text-success" >
+                  <h5>✓ Verification successful</h5>
+                </div>
+              )}
+
+              {LicenseKeyStatus === 400 && (
+                <div className="text-danger">
+                  ✗ Verification failed
+                </div>
+              )} */}
+            </Form.Group>
           </ModalBody>
           <ModalFooter>
             <div className="hstack gap-2 justify-content-end">
@@ -1900,9 +1929,9 @@ const InventoryManagementList = (props) => {
             </>
             <>
               <Form.Label htmlFor="syslogserverip" className="fs-5">
-                Device Mgmt IP{" "}
+                NMS MGMT IP{" "}
                 <p className="fs-6 mb-2 text-muted">
-                  Your Device Management IP to Fetch Syslog Data
+                  NMS MGMT IP to receive logs from device.
                 </p>
               </Form.Label>
               {/* <Form.Text className="text-muted fs-6">
@@ -1931,6 +1960,7 @@ const InventoryManagementList = (props) => {
                 </UncontrolledTooltip>
               </InputGroup>
             </>
+
             {/* )} */}
           </div>
         </ModalBody>
@@ -1962,24 +1992,24 @@ const InventoryManagementList = (props) => {
               <b>2.</b> click on <img src={add_device} height={40} /> button to
               add new device into NMS.
               <br></br>
-              <b>3.</b> Select devices from list of devices and click on
+              {/* <b>3.</b> Select devices from list of devices and click on
               settings toggle <img src={device_settings} height={40} /> to set
               device polling interval and management IP.
-              <br></br>
-              <b>4.</b> To delete multiple devices from the list, select the
+              <br></br> */}
+              <b>3.</b> To delete multiple devices from the list, select the
               devices and click (Last one){" "}
               <img src={delete_devices} height={40} />.<br></br>
-              <b>5.</b> Click on manage button{" "}
+              <b>4.</b> Click on manage button{" "}
               <img src={manage_devices} height={40} /> to edit device
               configurations.
               <br></br>
-              <b>6.</b> Click on open console button{" "}
+              <b>5.</b> Click on open console button{" "}
               <img src={device_terminal} height={40} /> to open device console.
               <br></br>
-              <b>7.</b> State <img src={device_status} height={40} /> shows the
+              <b>6.</b> State <img src={device_status} height={40} /> shows the
               current state of device.
               <br></br>
-              <b>8.</b> Click on delete (Last one){" "}
+              <b>7.</b> Click on delete (Last one){" "}
               <img src={device_delete} height={40} /> in device tray to delete
               that device from NMS
               <h2>Unknown Devices</h2>
@@ -2003,24 +2033,24 @@ const InventoryManagementList = (props) => {
           <b>2.</b> click on <img src={add_device} height={40} /> button to add
           new device into NMS.
           <br></br>
-          <b>3.</b> Select devices from list of devices and click on settings
+          {/* <b>3.</b> Select devices from list of devices and click on settings
           toggle <img src={device_settings} height={40} /> to set device polling
           interval and management IP.
-          <br></br>
-          <b>4.</b> To delete multiple devices from the list, select the devices
+          <br></br> */}
+          <b>3.</b> To delete multiple devices from the list, select the devices
           and click <img src={multiple_device_delete} height={40} />.
           <br></br>
-          <b>5.</b> Click on manage button{" "}
+          <b>4.</b> Click on manage button{" "}
           <img src={manage_devices} height={40} /> to edit device
           configurations.
           <br></br>
-          <b>6.</b> Click on open console button{" "}
+          <b>5.</b> Click on open console button{" "}
           <img src={device_terminal} height={40} /> to open device console.
           <br></br>
-          <b>7.</b> State <img src={device_status} height={40} /> shows the
+          <b>6.</b> State <img src={device_status} height={40} /> shows the
           current state of device.
           <br></br>
-          <b>8.</b> Click on delete{" "}
+          <b>7.</b> Click on delete{" "}
           <img src={single_device_delete} height={40} /> in device tray to delete that
           device from NMS
           <h2>Unknown Devices</h2>

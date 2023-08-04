@@ -135,25 +135,28 @@ const SyslogyLogs_alarms = () => {
                 // Handle the error response if needed
             });
     };
-    const DeleteParticularAlarm = (deviceId, name) => {
-        const requestBody = {
-            deviceId: deviceId,
-            name: name,
-        };
+    // const DeleteParticularAlarm = (deviceId, name) => {
+    //     const requestBody = {
+    //         deviceId: deviceId,
+    //         name: name,
+    //     };
 
-        axios.delete("http://localhost:8081/alarm/events", { data: requestBody })
-            .then((response) => {
-                console.log("DELETE request successful:", response.data);
-                fetchData();
-                // Handle the success response if needed
-            })
-            .catch((error) => {
-                console.error("DELETE request failed:", error);
-                // Handle the error response if needed
-            });
-    };
+    //     axios.delete("http://localhost:8081/alarm/events", { data: requestBody })
+    //         .then((response) => {
+    //             console.log("DELETE request successful:", response.data);
+    //             fetchData();
+    //             // Handle the success response if needed
+    //         })
+    //         .catch((error) => {
+    //             console.error("DELETE request failed:", error);
+    //             // Handle the error response if needed
+    //         });
+    // };
     const totalPages = Math.ceil(totalCount / 10);
 
+    const DeleteParticularAlarm = async (deviceId) => {
+        dispatch(deleteparticularalarmseventdata(deviceId));
+    };
 
     const PostAlarmEvents = async (pageNo) => {
         dispatch(postalarmeventdata(pageNo));

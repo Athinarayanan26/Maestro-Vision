@@ -23,18 +23,18 @@ function SonicInterfaceConfig(props) {
   const closeModal = () => props.setShowModal(false);
 
   const [interfaceRequestBody, setInterfaceRequestBody] = useState({
-    deviceId: "",
-    name: "",
+    deviceId: null,
+    name: null,
     adminStatus: false,
-    mtu: "",
-    fec: "",
-    interfaceType: "",
-    speed: "",
-    description: "",
-    ipV6Address: "",
-    ipv4Address: "",
-    lagId: "",
-    mode: "",
+    mtu: null,
+    fec: null,
+    interfaceType: null,
+    speed: null,
+    description: null,
+    ipV6Address: null,
+    ipv4Address: null,
+    lagId: null,
+    mode: null,
   });
 
   const { user, success, error } = useSelector(state => ({

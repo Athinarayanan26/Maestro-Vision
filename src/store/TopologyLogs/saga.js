@@ -5,7 +5,7 @@ import "react-toastify/dist/ReactToastify.css";
 import { GET_ALARMS_DATA, GET_SYSLOG_DATA, GET_ALARM_EVENTS_DATA, DELETE_ALARMS_EVENTS_DATA, DELETE_ALL_ALARMS_EVENTS_DATA, DELETE_PARTICULAR_ALARMS_EVENTS_DATA, POST_ALARM_EVENTS_DATA } from "./actionTypes";
 import { getAlarmsDataSuccess, getAlarmsDataFail, getsyslogdatasuccess, getsyslogdatafail, getalarmeventdatafail, getalarmeventdatasuccess, deletealarmseventdetailsuccess, deletealarmseventsdatafail, deleteparticularalarmseventdetailsuccess, deleteparticularalarmseventsdatafail, postalarmeventdatafail, postalarmeventdatasuccess } from "./action";
 
-import { getAlarmsData, getSysLogData, getAlarmEventsData, deleteAlarmEventsData, deleteParticularAlarmEventsData, PostAlarmEventsHeper } from "../../helpers/backend_helper";
+import { getAlarmsData, getSysLogData, getAlarmEventsData, deleteAlarmEventsData, DeleteParticularAlarmsHelper, PostAlarmEventsHeper } from "../../helpers/backend_helper";
 
 // TOPOLOGY LOGS CONFIGURATION
 
@@ -61,13 +61,10 @@ function* DeleteAlarmsEventData(deviceIds) {
 
 
 
-function* DeleteParticularAlarmsEventData({ deviceIds, name }) {
-  console.log(deviceIds, name)
+function* DeleteParticularAlarmsEventData(deviceIds) {
+  console.log(deviceIds)
   try {
-    const response = yield call(
-      deviceIds,
-      name
-    );
+    const response = yield call(DeleteParticularAlarmsHelper, deviceIds);
     yield put(deleteparticularalarmseventdetailsuccess(response));
   } catch (error) {
     yield put(deleteparticularalarmseventsdatafail(error));

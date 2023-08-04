@@ -144,14 +144,13 @@ export const deleteparticularalarmseventsdatafail = (error) => ({
   payload: error,
 });
 
-export const deleteparticularalarmseventdata = (deviceIds, name) => {
-  console.log(deviceIds, name)
+export const deleteparticularalarmseventdata = (deviceIds) => {
+  console.log(deviceIds)
   return {
     type: DELETE_PARTICULAR_ALARMS_EVENTS_DATA,
-    payload: { deviceIds, name }
+    payload: deviceIds,
   }
 };
-
 
 export const deleteselectedalararmseventdetailsuccess = (data) => ({
   type: DELETE_SELECTED_ALARM_EVENTS_DATA_SUCCESS,
