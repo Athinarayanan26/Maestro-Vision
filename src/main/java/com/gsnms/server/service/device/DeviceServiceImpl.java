@@ -358,6 +358,7 @@ public class DeviceServiceImpl implements DeviceService {
 
         ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
         List<HashMap> interfaceMapList = (List<HashMap>) devicesEntity.getInterfaces();
+        System.out.println("interfaceMapList = " + interfaceMapList);
         for (HashMap interfaceNode : interfaceMapList) {
             SonicInterfaceResponseDTO sonicInterfaceResponseDTO = objectToDtoConverter.convertObjectToSonicInterfaceResponseDTO(interfaceNode);
             sonicInterfaceResponseDTOList.add(sonicInterfaceResponseDTO);
@@ -397,12 +398,12 @@ public class DeviceServiceImpl implements DeviceService {
         });
 
         if (deviceIfRequestDTO.getLagValue() != null) {
-            portChannelGrouping(devicesEntity, devicesEntity.getPortChannelInterfaceList() != null ? devicesEntity.getPortChannelInterfaceList() : null, deviceIfRequestDTO);
+            return portChannelGrouping(devicesEntity, devicesEntity.getPortChannelInterfaceList() != null ? devicesEntity.getPortChannelInterfaceList() : null, deviceIfRequestDTO);
         }
         return ResponseEntity.ok(new BaseResponseDTO("Device Updated Successfully", 200));
     }
 
-    private void portChannelGrouping(DevicesEntity devicesEntity, List<SonicPortChannelInterfaceList> sonicPortChannelInterfaceList, DeviceIfRequestDTO deviceIfRequestDTO) {
+    private ResponseEntity<Object> portChannelGrouping(DevicesEntity devicesEntity, List<SonicPortChannelInterfaceList> sonicPortChannelInterfaceList, DeviceIfRequestDTO deviceIfRequestDTO) {
     //  List<InterfacePortDTO> interfacePortDTOList = new ArrayList<>();
         String memberPorts = "";
         Boolean isUpdate = false;
@@ -421,23 +422,26 @@ public class DeviceServiceImpl implements DeviceService {
             }
         }
         if (!isUpdate) {
+            List<SonicPortChannelInterfaceList> sonicPortChannelInterfaceDTOList = new ArrayList<>();
+            if (sonicPortChannelInterfaceList != null && !sonicPortChannelInterfaceList.isEmpty()) {
+                sonicPortChannelInterfaceDTOList = sonicPortChannelInterfaceList;
+            }
             memberPorts = deviceIfRequestDTO.getName();
 
-            List<SonicPortChannelInterfaceList> sonicPortChannelInterfaceDTOList = new ArrayList<>();
             SonicPortChannelInterfaceList sonicPortChannelInterface = new SonicPortChannelInterfaceList();
             sonicPortChannelInterface.setName("PortChannel" + deviceIfRequestDTO.getLagValue());
             sonicPortChannelInterface.setAdminStatus(deviceIfRequestDTO.getAdminStatus() ? "up" : "down");
             sonicPortChannelInterface.setMemberPorts(Arrays.asList(deviceIfRequestDTO.getName()));
             sonicPortChannelInterfaceDTOList.add(sonicPortChannelInterface);
             devicesEntity.setPortChannelInterfaceList(sonicPortChannelInterfaceDTOList);
-            setPortChannelInfo(memberPorts, deviceIfRequestDTO, devicesEntity);
+            return setPortChannelInfo(memberPorts, deviceIfRequestDTO, devicesEntity);
         } else {
             devicesEntity.setPortChannelInterfaceList(sonicPortChannelInterfaceList);
-            setPortChannelInfo(memberPorts, deviceIfRequestDTO, devicesEntity);
+            return setPortChannelInfo(deviceIfRequestDTO.getName(), deviceIfRequestDTO, devicesEntity);
         }
     }
 
-    private void setPortChannelInfo(String memberPorts, DeviceIfRequestDTO deviceIfRequestDTO, DevicesEntity devicesEntity) {
+    private ResponseEntity<Object> setPortChannelInfo(String memberPorts, DeviceIfRequestDTO deviceIfRequestDTO, DevicesEntity devicesEntity) {
         Map<String, String> map = new TreeMap<>();
         Optional.ofNullable(memberPorts).ifPresent(ethernetValue -> map.put("member_ports", memberPorts));
         if (Optional.ofNullable(deviceIfRequestDTO.getAdminStatus()).isPresent()) {
@@ -450,8 +454,9 @@ public class DeviceServiceImpl implements DeviceService {
         if (!status.contains("errval")) {
             deviceRepository.save(devicesEntity);
             LOGGER.info("PortChannel configured successfully!");
+            return ResponseEntity.ok(new BaseResponseDTO("Device Updated Successfully", 200));
         }
-        LOGGER.info(status);
+        return ResponseEntity.ok(new BaseResponseDTO(status, 400));
     }
 
     private String createConnectRequestForGoldStoneTransponder(DeviceIfRequestDTO deviceIfRequestDTO) {
