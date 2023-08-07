@@ -149,6 +149,17 @@ const DeviceOverview = (props) => {
               </CardBody>
             </Card>
           </Col>
+          <Col lg={12}>
+            <Card className="border border-3 rounded-3">
+              <CardHeader>
+                <div
+                  style={{ display: "flex", justifyContent: "space-between" }}
+                >
+                  <span className="card-title mb-0">System Verification</span>
+                </div>
+              </CardHeader>
+            </Card>
+          </Col>
           <Col lg={4}>
             <Card>
               <CardHeader>

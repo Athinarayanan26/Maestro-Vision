@@ -4,7 +4,7 @@ import Loader from "../../Components/Common/Loader";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Row, Container, Col, Pagination } from "react-bootstrap";
-import { getalarmeventdata, deleteallalarmseventdata, deleteparticularalarmseventdata } from "../../store/TopologyLogs/action";
+import { deletealldevicesalarmsevents, postalarmeventdata } from "../../store/TopologyLogs/action";
 import { AiOutlineClear } from "react-icons/ai";
 import { TbHttpDelete } from "react-icons/tb";
 import { FcDeleteDatabase } from "react-icons/fc";
@@ -77,7 +77,7 @@ const SyslogyLogs_alarms_notification = (props) => {
         axios.post(url, requestBody)
             .then((response) => {
                 setFilteredLogs(response?.content);
-                setTotalCount(response?.totalSize);
+                setTotalCount(response?.totalPages);
             })
             .catch((error) => {
                 console.error('Error fetching rules:', error);
@@ -130,18 +130,6 @@ const SyslogyLogs_alarms_notification = (props) => {
                 // Handle the error response if needed
             });
     };
-    const DeleteAllAlarm = () => {
-        axios.delete("http://localhost:8081/alarms")
-            .then((response) => {
-                console.log("DELETE request successful:", response.data);
-                fetchData();
-                // Handle the success response if needed
-            })
-            .catch((error) => {
-                console.error("DELETE request failed:", error);
-                // Handle the error response if needed
-            });
-    };
     const totalPages = Math.ceil(totalCount / 10);
 
 
@@ -173,7 +161,6 @@ const SyslogyLogs_alarms_notification = (props) => {
     const sessionUsername = sessionstoragedata.username
     const currentUser = usersDataList.find((user) => user.username === sessionUsername);
     const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
-
     return (
         <>
             <Container fluid style={{ marginTop: "60px" }}>
@@ -211,7 +198,12 @@ const SyslogyLogs_alarms_notification = (props) => {
                                         id="refresh-alarms"
                                         className="btn btn-sm btn-success open-item-btn"
                                         style={{ width: "auto", minWidth: "100px", marginRight: "10px" }}
-                                        onClick={() => fetchData()}
+                                        onClick={() =>
+                                            dispatch(postalarmeventdata({
+                                                pageNo: currentPage,
+                                                pageSize: 10
+                                            }))
+                                        }
                                     >
                                         < TfiReload style={{
                                             color: "white",
@@ -233,7 +225,10 @@ const SyslogyLogs_alarms_notification = (props) => {
                                                 id="delete-alarm"
                                                 className="btn btn-sm btn-danger open-item-btn"
                                                 style={{ width: "auto", minWidth: "100px", marginRight: "10px" }}
-                                                onClick={() => DeleteAllAlarm()}
+                                                // onClick={() => DeleteAllAlarm()}
+                                                onClick={() =>
+                                                    dispatch(deletealldevicesalarmsevents())
+                                                }
                                             >
                                                 <FcDeleteDatabase style={{
                                                     color: "white",
@@ -280,14 +275,15 @@ const SyslogyLogs_alarms_notification = (props) => {
                                     </td>
                                 ) : (
                                     <tbody className="list form-check-all">
-                                        {currentLogs.map((log, index) => {
+                                        {currentLogs?.map((log, index) => {
+                                            console.log(log)
                                             return (
                                                 <tr key={index} className="hover-effect">
                                                     <td align="center">{log.name}</td>
                                                     <td align="center">{log.deviceId}</td>
                                                     <td align="center">
                                                         <span
-                                                            className={`badge ${log.currentStatus.toLowerCase() === "on" ? "bg-success" : "bg-danger"}`}
+                                                            className={`badge ${log?.currentStatus.toLowerCase() === "on" ? "bg-success" : "bg-danger"}`}
                                                         >
                                                             {log.currentStatus}
                                                         </span>

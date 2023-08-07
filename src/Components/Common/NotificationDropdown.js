@@ -18,6 +18,7 @@ import { getAlarmsData, getsyslogData } from "../../store/TopologyLogs/action";
 import { TbHttpDelete } from "react-icons/tb";
 import { FcDeleteDatabase } from "react-icons/fc";
 import { TfiReload } from "react-icons/tfi";
+import { getUserData } from "../../store/user/action"
 import axios from "axios";
 const NotificationDropdown = () => {
   const dispatch = useDispatch();
@@ -76,7 +77,9 @@ const NotificationDropdown = () => {
   };
 
 
-
+  useEffect(() => {
+    dispatch(getUserData());
+  }, [dispatch]);
   const toggleCartDropdown = () => {
     setIsCartDropdown(!isCartDropdown);
   };
@@ -99,7 +102,7 @@ const NotificationDropdown = () => {
     }
 
   };
-  const currentLogs = filteredLogs.filter((log) => log.currentStatus.toLowerCase() === "on");
+  const currentLogs = filteredLogs?.filter((log) => log.currentStatus.toLowerCase() === "on");
   return (
     <React.Fragment>
       <Dropdown

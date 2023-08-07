@@ -37,7 +37,7 @@ import reachable_interface from "../../assets/images/docs/reachable_interface.PN
 
 import Tab from "react-bootstrap/Tab";
 import Tabs from "react-bootstrap/Tabs";
-
+import { updateDeviceSetting, getDeviceCredentials, verifyLicenseKeyAction } from "../../store/actions";
 import { AiTwotoneStar } from "react-icons/ai";
 import { VscDebugConsole } from "react-icons/vsc";
 import {
@@ -98,6 +98,9 @@ const InventoryManagementList = (props) => {
   const [userId, setUserId] = useState("");
   const [userName, setUserName] = useState("");
   const [role, setRole] = useState("");
+  const [licenseKey, setLicenseKey] = useState("");
+  const [isLicenseKeyChanged, setIsLicenseKeyChanged] = useState(false);
+  const deviceId = useParams().id;
   const dispatch = useDispatch();
   const history = useNavigate();
   const tog_list = () => {
@@ -178,6 +181,7 @@ const InventoryManagementList = (props) => {
     : null;
 
   const handleSubmit = (event) => {
+    console.log(event)
     setShowBtn(false);
     event.preventDefault();
     let formData;
@@ -186,6 +190,7 @@ const InventoryManagementList = (props) => {
         ipAddress: event.target.elements["ip-address-field"].value,
         username: event.target.elements["username"].value,
         password: event.target.elements["password"].value,
+        licenseKey: event.target.elements["License Key"].value,
       };
     } else if (event.target.elements["device-type-field"].value === "M") {
       formData = {
@@ -193,6 +198,8 @@ const InventoryManagementList = (props) => {
         endIp: event.target.elements["end-ip-field"].value,
         username: event.target.elements["username"].value,
         password: event.target.elements["password"].value,
+        licenseKey: event.target.elements["License Key"].value,
+
       };
     }
     fetch("http://localhost:8081/device", {
@@ -227,7 +234,6 @@ const InventoryManagementList = (props) => {
       setDeviceListSearch(items);
     } catch (error) {
       console.error("Error fetching device data:", error);
-      // Handle the error state or display an error message to the user
     }
   };
 
@@ -255,7 +261,18 @@ const InventoryManagementList = (props) => {
   const pollingValue = useSelector(
     (state) => state.DevicesListData.devicePolling
   );
+  const LicenseKeyStatus = useSelector(
+    (state) => state.DevicesListData?.LicenseKeyStatus?.statusCode
+  );
 
+  const handleVerifyChange = (event) => {
+    setLicenseKey(event.target.value);
+    setIsLicenseKeyChanged(true);
+  };
+
+  const handleVerify = (event) => {
+    dispatch(verifyLicenseKeyAction({ deviceId: deviceId, license: licenseKey }));
+  };
   useEffect(() => {
     let key = "statusCode";
     if (
@@ -1740,6 +1757,7 @@ const InventoryManagementList = (props) => {
                 </div>
               )} */}
             </Form.Group>
+
           </ModalBody>
           <ModalFooter>
             <div className="hstack gap-2 justify-content-end">

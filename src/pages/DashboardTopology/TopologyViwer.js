@@ -6,7 +6,7 @@ import "vis-network/styles/vis-network.css";
 import "./TopologyViewer.css";
 import { getNodesData, getEdgesData } from "../../store/TopologyViewer/action";
 import RightContext from "../Routing/PacketProker/RightContext";
-
+import Loader from "../../Components/Common/Loader";
 const Topologydata = ({ globalState }) => {
   const history = useNavigate();
   const dispatch = useDispatch();
@@ -28,11 +28,13 @@ const Topologydata = ({ globalState }) => {
   }, [dispatch]);
 
   const nodesData = useSelector(
-    (state) => state.TopologyViewerData.getNodesData
+    (state) => state.TopologyViewerData?.getNodesData
   );
   const edgesData = useSelector(
-    (state) => state.TopologyViewerData.getEdgesData
+    (state) => state.TopologyViewerData?.getEdgesData
   );
+  console.log("nodesData type:", typeof nodesData);
+  console.log("edgesData type:", typeof edgesData);
 
   // const graph = {edges: [], nodes: []};
 
@@ -179,7 +181,7 @@ const Topologydata = ({ globalState }) => {
             }}
           />
         ) : (
-          <div>Loading topology data...</div>
+          <div><Loader /></div>
         )}
       </Fragment>
     );

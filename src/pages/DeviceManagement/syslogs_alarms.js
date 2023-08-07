@@ -4,7 +4,7 @@ import Loader from "../../Components/Common/Loader";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Row, Container, Col, Pagination } from "react-bootstrap";
-import { getalarmeventdata, deleteallalarmseventdata, deleteparticularalarmseventdata, postalarmeventdata } from "../../store/TopologyLogs/action";
+import { postalarmeventdata } from "../../store/TopologyLogs/action";
 import { AiOutlineClear } from "react-icons/ai";
 import { TbHttpDelete } from "react-icons/tb";
 import { FcDeleteDatabase } from "react-icons/fc";
@@ -155,7 +155,7 @@ const SyslogyLogs_alarms = () => {
     const totalPages = Math.ceil(totalCount / 10);
 
     const DeleteParticularAlarm = async (deviceId) => {
-        dispatch(deleteparticularalarmseventdata(deviceId));
+        dispatch(postalarmeventdata(deviceId));
     };
 
     const PostAlarmEvents = async (pageNo) => {
@@ -328,7 +328,7 @@ const SyslogyLogs_alarms = () => {
                                                                     className="btn btn-sm btn-danger remove-item-btn"
                                                                     data-bs-toggle="modal"
                                                                     data-bs-target="#deleteRecordModal"
-                                                                    onClick={() => DeleteParticularAlarm(log.deviceId, log.name)}
+                                                                    onClick={() => DeleteParticularAlarm({ deviceId: log.deviceId, name: log.name })}
                                                                 >
                                                                     Del
                                                                 </button>

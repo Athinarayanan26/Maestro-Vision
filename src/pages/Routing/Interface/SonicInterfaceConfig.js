@@ -389,7 +389,7 @@ function SonicInterfaceConfig(props) {
                       </div>
                     </Row>
                     <Row>
-                      <Col>
+                      <Col xs={6}>
                         <div className="mb-3">
                           <label htmlFor="portbreakout" className="form-label">
                             Port breakout:
@@ -432,8 +432,9 @@ function SonicInterfaceConfig(props) {
               Save
             </button>
           </Modal.Footer>
-        </Modal>
-      )}
+        </Modal >
+      )
+      }
     </>
   );
 }

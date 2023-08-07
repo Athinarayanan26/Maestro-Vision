@@ -376,10 +376,10 @@ export const SYSLOG_MGMT_IP = `${ENVIRONMENT_URL}/syslog_server`;
 
 export const DEVICE_ALARMS_EVENT_URL = `${ENVIRONMENT_URL}/alarm/events`;
 
-export const DELETE_ALL_ALARMS_EVENT_URL = `${ENVIRONMENT_URL}/alarms`;
+export const DELETE_ALL_DEVICE_ALARMS_EVENT_URL = `${ENVIRONMENT_URL}/alarms`;
 
 export const DELETE_PARTICULAR_ALARMS_EVENT_URL = `${ENVIRONMENT_URL}/alarm/events`;
 
-export const DELETE_ALL_DEVICE_ALARMS_EVENT_URL = `${ENVIRONMENT_URL}/alarm/events`;
+export const DELETE_PARTICULAR_DEVICE_ALL_DEVICE_ALARMS_EVENT_URL = `${ENVIRONMENT_URL}/alarm/events`;
 
 export const POST_DEVICE_ALARMS_EVENT_URL = `${ENVIRONMENT_URL}/alarm/events`;
