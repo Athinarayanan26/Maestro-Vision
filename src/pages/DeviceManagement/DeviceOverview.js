@@ -3,6 +3,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
 import { getDeviceSystemInfoAction } from "../../store/DevicesList/action";
 import { SimplePie } from "../Charts/PieCharts";
+import { updateDeviceSetting, getDeviceCredentials, verifyLicenseKeyAction } from "../../store/actions";
 
 import {
   Button,
@@ -33,6 +34,15 @@ const DeviceOverview = (props) => {
     dispatch(getDeviceSystemInfoAction(deviceIpAddress));
   }, [dispatch]);
 
+  useEffect(() => {
+    dispatch(getDeviceCredentials({ deviceId: deviceIpAddress }));
+  }, []);
+
+  const deviceUserDetails = useSelector(
+    (state) => state.DevicesListData.deviceCredentials
+  );
+
+  console.log(deviceUserDetails)
 
   if (devicesystemdata != undefined) {
 
@@ -151,15 +161,24 @@ const DeviceOverview = (props) => {
           </Col>
           <Col lg={12}>
             <Card className="border border-3 rounded-3">
-              <CardHeader>
-                <div
-                  style={{ display: "flex", justifyContent: "space-between" }}
-                >
-                  <span className="card-title mb-0">System Verification</span>
+              <CardBody>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <h5 className="mb-0">System Verification</h5>
+                  <div style={{ marginRight: "450px", display: "flex", alignItems: "center", fontSize: "16px" }}>
+                    <div style={{ marginRight: "30px" }}> {/* Added marginRight */}
+                      License Key: {deviceUserDetails.licenseKey}
+                    </div>
+                    {deviceUserDetails.isVerified ? (
+                      <span className="badge bg-success ml-2">{deviceUserDetails.status}</span>
+                    ) : (
+                      <span className="badge bg-danger ml-2">{deviceUserDetails.status}</span>
+                    )}
+                  </div>
                 </div>
-              </CardHeader>
+              </CardBody>
             </Card>
           </Col>
+
           <Col lg={4}>
             <Card>
               <CardHeader>

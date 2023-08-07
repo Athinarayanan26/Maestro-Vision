@@ -4,7 +4,7 @@ import Loader from "../../Components/Common/Loader";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Row, Container, Col, Pagination } from "react-bootstrap";
-import { postalarmeventdata } from "../../store/TopologyLogs/action";
+import { postalarmeventdata, postdevicealarmeventdata } from "../../store/TopologyLogs/action";
 import { AiOutlineClear } from "react-icons/ai";
 import { TbHttpDelete } from "react-icons/tb";
 import { FcDeleteDatabase } from "react-icons/fc";
@@ -39,7 +39,9 @@ const SyslogyLogs_alarms = () => {
         setSortOrder((prevSortOrder) => (prevSortOrder === "asc" ? "desc" : "asc"));
     };
 
-
+    const AlarmsEventsData = useSelector((state) => {
+        return state.TopologyLogsData?.postalarmsdata;
+    });
     const filterLogs = () => {
         if (!SysLogData || !Array.isArray(SysLogData)) {
             setFilteredLogs([]);
@@ -70,40 +72,17 @@ const SyslogyLogs_alarms = () => {
         setSortOrder((prevSortOrder) => (prevSortOrder === "asc" ? "desc" : "asc"));
         setFilteredLogs(sortedLogs);
     };
-    const fetchData = () => {
-        const url = 'http://localhost:8081/alarm/events';
-        const requestBody = {
-            pageNo: currentPage,
-            pageSize: 10,
-            deviceId: deviceId
-        };
 
-        setLoading(true); // Set loading to true before making the request
 
-        axios.post(url, requestBody)
-            .then((response) => {
-                console.log(response)
-                setFilteredLogs(response || []);
-                setTotalCount(response?.totalPages || 0);
-                setLoading(false); // Set loading to false after receiving the response
-            })
-            .catch((error) => {
-                console.error('Error fetching rules:', error);
-                setLoading(false); // Set loading to false in case of an error
-            });
-    };
-    const AlarmsData = useSelector((state) => {
-        console.log(state)
-        return state.TopologyLogsData?.postalarmsdata;
-    });
 
     useEffect(() => {
-        fetchData();
-    }, [searchQuery, currentPage]);
-
-
-    const SysLogData = filteredLogs;
-    console.log(SysLogData)
+        dispatch(postalarmeventdata({
+            pageNo: currentPage,
+            pageSize: 11
+        }));
+        setLoading(false)
+    }, [dispatch]);
+    const SysLogData = AlarmsEventsData;
     useEffect(() => {
 
     }, [SysLogData, searchQuery]);
@@ -116,7 +95,6 @@ const SyslogyLogs_alarms = () => {
         console.log(pageNumber)
         setCurrentPage(pageNumber);
     };
-
     const handlePreviousPage = () => {
         setCurrentPage((prevPage) => Math.max(prevPage - 1, 1));
     };
@@ -124,6 +102,7 @@ const SyslogyLogs_alarms = () => {
     const handleNextPage = () => {
         setCurrentPage((prevPage) => Math.min(prevPage + 1, totalPages));
     };
+
     const DeleteAllAlarm = (deviceId, name) => {
         const requestBody = {
             deviceId: deviceId,
@@ -132,7 +111,11 @@ const SyslogyLogs_alarms = () => {
         axios.delete("http://localhost:8081/alarm/events", { data: requestBody })
             .then((response) => {
                 console.log("DELETE request successful:", response.data);
-                fetchData();
+                postalarmeventdata({
+                    pageNo: currentPage,
+                    pageSize: 10
+                });
+                //fetchData();
                 // Handle the success response if needed
             })
             .catch((error) => {
@@ -140,35 +123,61 @@ const SyslogyLogs_alarms = () => {
                 // Handle the error response if needed
             });
     };
-    // const DeleteParticularAlarm = (deviceId, name) => {
-    //     const requestBody = {
-    //         deviceId: deviceId,
-    //         name: name,
-    //     };
+    const DeleteParticularAlarm = (deviceId, name) => {
+        const requestBody = {
+            deviceId: deviceId,
+            name: name,
+        };
 
-    //     axios.delete("http://localhost:8081/alarm/events", { data: requestBody })
-    //         .then((response) => {
-    //             console.log("DELETE request successful:", response.data);
-    //             fetchData();
-    //             // Handle the success response if needed
-    //         })
-    //         .catch((error) => {
-    //             console.error("DELETE request failed:", error);
-    //             // Handle the error response if needed
-    //         });
-    // };
+        axios.delete("http://localhost:8081/alarm/events", { data: requestBody })
+            .then((response) => {
+                console.log("DELETE request successful:", response.data);
+                PostAlarmEvents();
+                //fetchData();
+                // Handle the success response if needed
+            })
+            .catch((error) => {
+                console.error("DELETE request failed:", error);
+                PostAlarmEvents();
+                // Handle the error response if needed
+            });
+    };
     const totalPages = Math.ceil(totalCount / 10);
 
-    const DeleteParticularAlarm = async (deviceId) => {
-        dispatch(postalarmeventdata(deviceId));
+    // const DeleteParticularAlarm = async (deviceId) => {
+    //     dispatch(postalarmeventdata(deviceId));
+    // };
+
+    const PostAlarmEvents = async () => {
+        dispatch(postalarmeventdata({
+            pageNo: currentPage,
+            pageSize: 10
+        }));
     };
 
-    const PostAlarmEvents = async (pageNo) => {
-        dispatch(postalarmeventdata(pageNo));
+    const PostAlarmEventsPaginationPrevious = async (page) => {
+        console.log(currentPage)
+        const NewCurrentPage = currentPage - 1
+        console.log("NewCurrentPage :", NewCurrentPage)
+        setCurrentPage(NewCurrentPage)
+        dispatch(postalarmeventdata({
+            pageNo: NewCurrentPage,
+            pageSize: 10
+        }));
     };
 
-    const currentLogs = filteredLogs.filter((log) => log.deviceId === deviceId);
-    console.log(currentLogs)
+    const PostAlarmEventsPaginationNext = async (page) => {
+        console.log(currentPage)
+        const NewCurrentPage = currentPage + 1
+        setCurrentPage(NewCurrentPage)
+        console.log("NewCurrentPage :", NewCurrentPage)
+        dispatch(postalarmeventdata({
+            pageNo: NewCurrentPage,
+            pageSize: 10
+        }));
+    };
+
+    const currentLogs = AlarmsEventsData?.filter((log) => log.deviceId === deviceId);
 
     const { user } = useSelector(state => ({
         user: state.Profile.user,
@@ -309,24 +318,24 @@ const SyslogyLogs_alarms = () => {
                                                     <td align="center">{log.name}</td>
                                                     <td align="center">
                                                         <span
-                                                            className={`badge ${log.currentStatus.toLowerCase() === "on" ? "bg-success" : "bg-danger"}`}
+                                                            className={`badge ${log.currentStatus?.toLowerCase() === "on" ? "bg-success" : "bg-danger"}`}
                                                         >
-                                                            {log.currentStatus}
+                                                            {log?.currentStatus}
                                                         </span>
 
                                                     </td>
                                                     <td align="center">
                                                         <span
-                                                            className={`badge ${log.severity.toLowerCase() === "warning" ? "bg-warning" : "bg-success"}`}
+                                                            className={`badge ${log?.severity?.toLowerCase() === "warning" ? "bg-warning" : "bg-success"}`}
                                                         >
-                                                            {log.severity}
+                                                            {log?.severity}
                                                         </span>
 
                                                     </td>
-                                                    <td align="center">{moment(log.firstEvent).format("YYYY-MM-DD HH:mm:ss")}</td>
-                                                    <td align="center">{log.lastEvent ? moment(log.lastEvent).format("YYYY-MM-DD HH:mm:ss") : "N/A"}</td>
+                                                    <td align="center">{log?.firstEvent}</td>
+                                                    <td align="center">{log?.lastEvent}</td>
 
-                                                    <td align="center">{log.value}</td>
+                                                    <td align="center">{log?.value}</td>
                                                     {isAdmin && (
                                                         <td className="d-flex justify-content-around align-items-center">
                                                             <div className="remove" style={{ marginLeft: '10px', marginRight: '10px' }}>
@@ -335,7 +344,7 @@ const SyslogyLogs_alarms = () => {
                                                                     className="btn btn-sm btn-danger remove-item-btn"
                                                                     data-bs-toggle="modal"
                                                                     data-bs-target="#deleteRecordModal"
-                                                                    onClick={() => DeleteParticularAlarm({ deviceId: log.deviceId, name: log.name })}
+                                                                    onClick={() => DeleteParticularAlarm(log?.deviceId, log?.name)}
                                                                 >
                                                                     Del
                                                                 </button>
@@ -357,17 +366,20 @@ const SyslogyLogs_alarms = () => {
                         </div>
                         <div className="d-flex justify-content-end">
                             <Pagination>
-                                <Pagination.Prev onClick={handlePreviousPage} disabled={currentPage === 1} >Previous</Pagination.Prev>
+                                <Pagination.Prev onClick={PostAlarmEventsPaginationPrevious} >Previous</Pagination.Prev>
                                 {Array.from({ length: totalPages }).map((_, index) => (
                                     <Pagination.Item
                                         key={index}
                                         active={currentPage === index + 1}
-                                        onClick={() => handlePagination(index + 1)}
+                                        onClick={() => {
+                                            setCurrentPage(index + 1); // Update currentPage when a page is clicked
+                                            PostAlarmEvents(); // Dispatch action to fetch data for the new page
+                                        }}
                                     >
                                         {index + 1}
                                     </Pagination.Item>
                                 ))}
-                                <Pagination.Next onClick={handleNextPage} disabled={currentPage === totalPages} >Next</Pagination.Next>
+                                <Pagination.Next onClick={PostAlarmEventsPaginationNext} >Next</Pagination.Next>
                             </Pagination>
                         </div>
                     </Col>

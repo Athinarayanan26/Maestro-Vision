@@ -5,9 +5,15 @@ import {
   GET_SYSLOG_DATA,
   GET_SYSLOG_DATA_FAIL,
   GET_SYSLOG_DATA_SUCCESS,
+  GET_ALARMS_EVENT_DATA_ACTION,
+  GET_ALARMS_EVENT_DATA_ACTION_SUCCESS,
+  GET_ALARMS_EVENT_DATA_ACTION_FAIL,
   POST_ALARM_EVENTS_DATA,
   POST_ALARM_EVENTS_DATA_FAIL,
   POST_ALARM_EVENTS_DATA_SUCCESS,
+  POST_ALARM_EVENTS_DEVICE_DATA,
+  POST_ALARM_EVENTS_DEVICE_DATA_FAIL,
+  POST_ALARM_EVENTS_DEVICE_DATA_SUCCESS,
   DELETE_ALL_DEVICES_ALARMS_EVENTS,
   DELETE_ALL_DEVICES_ALARMS_EVENTS_FAIL,
   DELETE_ALL_DEVICES_ALARMS_EVENTS_SUCCESS
@@ -49,7 +55,21 @@ export const getsyslogData = () => {
 
 
 //DEVICE ALARMS 
+export const getAlarmsEventDataSuccess = (data) => ({
+  type: GET_ALARMS_EVENT_DATA_ACTION_SUCCESS,
+  payload: data,
+});
 
+export const getAlarmsEventDataFail = (error) => ({
+  type: GET_ALARMS_EVENT_DATA_ACTION_FAIL,
+  payload: error,
+});
+
+export const getAlarmsEventData = () => {
+  return {
+    type: GET_ALARMS_EVENT_DATA_ACTION,
+  }
+}
 export const postalarmeventdatasuccess = (data) => ({
 
   type: POST_ALARM_EVENTS_DATA_SUCCESS,
@@ -68,7 +88,24 @@ export const postalarmeventdata = (pageNo) => {
     payload: pageNo,
   }
 };
+export const postdevicealarmeventdatasuccess = (data) => ({
 
+  type: POST_ALARM_EVENTS_DEVICE_DATA_SUCCESS,
+  payload: data,
+});
+
+export const postdevicealarmeventdatafail = (error) => ({
+  type: POST_ALARM_EVENTS_DEVICE_DATA_FAIL,
+  payload: error,
+});
+
+export const postdevicealarmeventdata = (pageNo) => {
+  console.log(pageNo)
+  return {
+    type: POST_ALARM_EVENTS_DEVICE_DATA,
+    payload: pageNo,
+  }
+};
 export const deletealldevicesalarmsevents = () => {
   return {
     type: DELETE_ALL_DEVICES_ALARMS_EVENTS,

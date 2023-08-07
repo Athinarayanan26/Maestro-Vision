@@ -654,11 +654,17 @@ export const SyslogDeviceMgmtIPHelper = (server_ips) => {
   return api.create(url.SYSLOG_MGMT_IP, { server_ip: server_ips.payload });
 };
 
+export const getAlarmsEventsDataHelper = (data) => {
+  return api.get(url.GET_DEVICE_ALARMS_EVENT_URL, data);
+};
 
 export const PostAlarmEventsHeper = (pageNo) => {
   return api.create(url.POST_DEVICE_ALARMS_EVENT_URL, { pageNo: pageNo.payload.pageNo, pageSize: pageNo.payload.pageSize });
 };
 
+export const PostDeviceAlarmEventsHeper = (pageNo) => {
+  return api.create(url.POST_DEVICE_ALARMS_EVENT_URL, { pageNo: pageNo.payload.pageNo, pageSize: pageNo.payload.pageSize, deviceId: pageNo.payload.deviceId });
+};
 
 
 export const DeleteAllDeviceAlarmsHelper = () => {

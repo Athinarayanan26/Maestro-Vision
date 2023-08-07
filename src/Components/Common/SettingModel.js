@@ -43,10 +43,6 @@ import BreadCrumb from "../../Components/Common/BreadCrumb";
 import SimpleBar from "simplebar-react";
 import { Link, useParams } from "react-router-dom";
 import List from "list.js";
-//import { Terminal } from "xterm";
-//import "../xterm/css/xterm.css";
-import "xterm/css/xterm.css";
-//Import Flatepicker
 import Flatpickr from "react-flatpickr";
 import { isEmpty } from "lodash";
 //redux

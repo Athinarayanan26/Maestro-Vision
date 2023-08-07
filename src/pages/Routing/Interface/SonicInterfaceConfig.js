@@ -35,6 +35,7 @@ function SonicInterfaceConfig(props) {
     ipv4Address: null,
     lagValue: null,
     mode: null,
+    sourceportlabel: null,
   });
 
   const { user, success, error } = useSelector(state => ({
@@ -107,6 +108,7 @@ function SonicInterfaceConfig(props) {
         interfaceType: props?.goldstonemodalProps?.interfaceType || "",
         speed: props?.goldstonemodalProps?.speed || "",
         alias: props?.goldstonemodalProps?.alias || "",
+        lagValue: props?.goldstonemodalProps?.lagValue || "",
         autoNegotiate: props?.goldstonemodalProps?.autoNegotiate || false,
       }));
 
@@ -349,11 +351,12 @@ function SonicInterfaceConfig(props) {
                           id="lagId"
                           name="lagId"
                           placeholder="Lag ID"
-                          value={interfaceRequestBody.lagId}
+                          value={interfaceRequestBody.lagValue}
                           onChange={(e) => {
                             const inputValue = parseInt(e.target.value);
                             if (inputValue >= 1 && inputValue <= 16) {
                               setInterfaceRequestBody({
+                                ...interfaceRequestBody,
                                 lagValue: inputValue,
                               });
                             } else {
@@ -389,7 +392,7 @@ function SonicInterfaceConfig(props) {
                       </div>
                     </Row>
                     <Row>
-                      <Col xs={6}>
+                      <Col >
                         <div className="mb-3">
                           <label htmlFor="portbreakout" className="form-label">
                             Port breakout:
@@ -416,7 +419,27 @@ function SonicInterfaceConfig(props) {
                           </Field>
                         </div>
                       </Col>
-
+                      <Col>
+                        <div className="mb-3">
+                          <label htmlFor="sourceportlabel" className="form-label">
+                            Source Port Label:
+                          </label>
+                          <Field
+                            type="text"
+                            className="form-control"
+                            id="sourceportlabel"
+                            name="sourceportlabel"
+                            placeholder="Source Port Label"
+                            value={interfaceRequestBody.sourceportlabel}
+                            onChange={(e) => {
+                              setInterfaceRequestBody({
+                                ...interfaceRequestBody,
+                                sourceportlabel: e.target.value,
+                              });
+                            }}
+                          />
+                        </div>
+                      </Col>
                     </Row>
 
                   </Form>

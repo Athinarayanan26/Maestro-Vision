@@ -277,14 +277,13 @@ const Interface = (props) => {
           )}
           {interfaceData && interfaceData.length !== 0 && (
             <div className="mb-5">
-              <h1 style={{ paddingLeft: "15px", marginTop: "-60px" }}>
+              <h1 style={{ paddingLeft: "15px", marginTop: "-80px" }}>
                 <span
                   style={{
                     position: "absolute",
-                    marginTop: "40px",
-                    marginBottom: "40px",
-                    fontSize: "14px",
-                    fontStyle: "italic",
+                    marginTop: "35px",
+                    fontSize: "14px", // Increased font size to 14px
+                    fontWeight: "bold", // Added font weight to make it bold
                     color: "#777777",
                   }}
                 >

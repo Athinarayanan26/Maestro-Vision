@@ -24,7 +24,7 @@ import SimpleBar from "simplebar-react";
 import { Link } from "react-router-dom";
 import List from "list.js";
 import { ToastContainer, toast } from "react-toastify";
-
+import { FaEye, FaEyeSlash } from 'react-icons/fa';
 //Import Flatepicker
 import Flatpickr from "react-flatpickr";
 
@@ -48,7 +48,7 @@ const UserManagement = (props) => {
   const [userId, setUserId] = useState("");
   const [userName, setUserName] = useState("");
   const [role, setRole] = useState("");
-
+  const [showPassword, setShowPassword] = useState(false);
   const { user, success, error } = useSelector(state => ({
     user: state.Profile.user,
     success: state.Profile.success,
@@ -83,6 +83,9 @@ const UserManagement = (props) => {
     editUserData.email = "";
     editUserData.phoneNumber = "";
     setmodal_edit(!modal_edit);
+  };
+  const togglePasswordVisibility = () => {
+    setShowPassword(!showPassword);
   };
   const [modal_delete, setmodal_delete] = useState(false);
   const tog_delete = () => {
@@ -291,7 +294,7 @@ const UserManagement = (props) => {
       setUserDataList(usersDataList);
     } else {
       setUserDataList(
-        usersDataListSearch?.filter((user) => user.username.includes(val))
+        usersDataListSearch?.filter((user) => user?.username.includes(val))
       );
     }
   };
@@ -300,12 +303,12 @@ const UserManagement = (props) => {
 
 
   const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
-  const sessionUserId = sessionstoragedata.id
-  const sessionUsername = sessionstoragedata.username
+  const sessionUserId = sessionstoragedata?.id
+  const sessionUsername = sessionstoragedata?.username
 
   const currentUser = usersDataList.find((user) => user.username === sessionUsername);
 
-  const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
+  const isAdmin = currentUser && currentUser?.roles.includes("ROLE_ADMIN");
   return (
     <React.Fragment>
       <Row className="mb-3 pb-1">
@@ -363,41 +366,45 @@ const UserManagement = (props) => {
                       </UncontrolledTooltip>
                     </Col>
                   </div>
-                  {isAdmin && (
-                    <div className="col-auto">
+                  <>
+                    {isAdmin && (
+                      <div className="col-auto">
 
-                      <button
-                        type="button"
-                        className="btn btn-success d-flex align-items-center gap-1"
-                        onClick={() => tog_list()}
-                        id="addnewdevices"
-                      >
-                        <i class="ri-user-add-fill"></i> Add
-                      </button>
+                        <button
+                          type="button"
+                          className="btn btn-success d-flex align-items-center gap-1"
+                          onClick={() => tog_list()}
+                          id="addnewdevices"
+                        >
+                          <i class="ri-user-add-fill"></i> Add
+                        </button>
 
-                      <UncontrolledTooltip placement="bottom" target="addnewdevices">
-                        Add New User
-                      </UncontrolledTooltip>
-                    </div>
-                  )}
-                  {isAdmin && (
-                    <div className="col-auto">
-                      <button
-                        type="button"
-                        className="btn btn-danger btn-icon waves-effect waves-light layout-rightside-btn"
-                        onClick={props.rightClickBtn}
-                        id="deletedevices"
-                      >
-                        <i className="ri-delete-bin-line"></i>
-                      </button>
-                      <UncontrolledTooltip
-                        placement="bottom"
-                        target="deletedevices"
-                      >
-                        Delete All Users
-                      </UncontrolledTooltip>
-                    </div>
-                  )}
+                        <UncontrolledTooltip placement="bottom" target="addnewdevices">
+                          Add New User
+                        </UncontrolledTooltip>
+                      </div>
+                    )}
+                  </>
+                  <>
+                    {isAdmin && (
+                      <div className="col-auto">
+                        <button
+                          type="button"
+                          className="btn btn-danger btn-icon waves-effect waves-light layout-rightside-btn"
+                          onClick={props.rightClickBtn}
+                          id="deletedevices"
+                        >
+                          <i className="ri-delete-bin-line"></i>
+                        </button>
+                        <UncontrolledTooltip
+                          placement="bottom"
+                          target="deletedevices"
+                        >
+                          Delete All Users
+                        </UncontrolledTooltip>
+                      </div>
+                    )}
+                  </>
                   <div className="col-auto">
                     <button
                       type="button"
@@ -447,10 +454,10 @@ const UserManagement = (props) => {
                         {headerConfig.map((column) => (
                           <th
                             className="sort"
-                            data-sort={column.key}
-                            key={column.key}
+                            data-sort={column?.key}
+                            key={column?.key}
                           >
-                            {column.label}
+                            {column?.label}
                           </th>
                         ))}
                       </tr>
@@ -475,7 +482,7 @@ const UserManagement = (props) => {
                                 className="fw-medium link-primary"
                                 key={user}
                               >
-                                {user.userId}
+                                {user?.userId}
                               </Link>
                             </td>
                             <td
@@ -483,32 +490,32 @@ const UserManagement = (props) => {
                               key={user}
                               style={{ fontSize: "15px" }}
                             >
-                              {user.username}
+                              {user?.username}
                             </td>
                             <td
                               className="email"
                               key={user}
                               style={{ fontSize: "15px" }}
                             >
-                              {user.email}
+                              {user?.email}
                             </td>
                             <td
                               className="phone"
                               key={user}
                               style={{ fontSize: "15px" }}
                             >
-                              {user.phoneNumber}
+                              {user?.phoneNumber}
                             </td>
                             <td className="role">
                               <span
-                                className={`badge ${user.roles === "ROLE_USER"
+                                className={`badge ${user?.roles === "ROLE_USER"
                                   ? "badge-soft-danger"
                                   : "badge-soft-success"
                                   } text-uppercase`}
                                 key={user}
                                 style={{ fontSize: "12px" }}
                               >
-                                {user.roles.substring(5)}
+                                {user?.roles.substring(5)}
                               </span>
                             </td>
                             <td>
@@ -516,7 +523,7 @@ const UserManagement = (props) => {
                                 {isAdmin && (
                                   <div className="edit">
                                     <button
-                                      onClick={() => userEdit(user.userId)}
+                                      onClick={() => userEdit(user?.userId)}
                                       className="btn btn-sm btn-success edit-item-btn"
                                       data-bs-toggle="modal"
                                       data-bs-target="#showModal"
@@ -528,7 +535,7 @@ const UserManagement = (props) => {
                                 {isAdmin && (
                                   <div className="remove">
                                     <button
-                                      onClick={() => deleteUser(user.userId)}
+                                      onClick={() => deleteUser(user?.userId)}
                                       className="btn btn-sm btn-danger remove-item-btn"
                                       data-bs-toggle="modal"
                                       data-bs-target="#deleteRecordModal"
@@ -642,7 +649,7 @@ const UserManagement = (props) => {
                 Phone
               </label>
               <input
-                type="text"
+                type="number"
                 id="phoneNumber"
                 className="form-control"
                 onChange={userAddData.handleChange}
@@ -697,7 +704,7 @@ const UserManagement = (props) => {
         centered
       >
         <ModalHeader className="bg-light p-3" toggle={tog_edit}>
-          Edit User <br /> Username: {editUserData.username}
+          Edit User <br /> Username: {editUserData?.username}
         </ModalHeader>
         <form
           className="tablelist-form"
@@ -717,7 +724,7 @@ const UserManagement = (props) => {
                 type="email"
                 id="email"
                 name="email"
-                defaultValue={editUserData.email}
+                defaultValue={editUserData?.email}
                 onChange={userUpdateData.handleChange}
                 className="form-control"
                 onBlur={userUpdateData.handleBlur}
@@ -729,7 +736,7 @@ const UserManagement = (props) => {
                 Phone
               </label>
               <input
-                type="text"
+                type="number"
                 id="phoneNumber"
                 name="phoneNumber"
                 defaultValue={editUserData.phoneNumber}
@@ -743,14 +750,23 @@ const UserManagement = (props) => {
               <label htmlFor="newPassword" className="form-label">
                 New Password
               </label>
-              <input
-                type="text"
-                id="newPassword"
-                className="form-control"
-                onChange={userUpdateData.handleChange}
-                onBlur={userUpdateData.handleBlur}
-                placeholder="Enter Password."
-              />
+              <div className="input-group">
+                <input
+                  type={showPassword ? 'text' : 'password'}
+                  id="newPassword"
+                  className="form-control"
+                  onChange={userUpdateData.handleChange}
+                  onBlur={userUpdateData.handleBlur}
+                  placeholder="Enter Password."
+                />
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary"
+                  onClick={togglePasswordVisibility}
+                >
+                  {showPassword ? <FaEyeSlash /> : <FaEye />}
+                </button>
+              </div>
             </div>
             <div>
               <label htmlFor="role" className="form-label">

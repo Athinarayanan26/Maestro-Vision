@@ -116,7 +116,7 @@ export default function DeviceSetting(props) {
             </FormFeedback>
           ) : null}
         </Form.Group>
-        {/* <Form.Group className="mb-3" controlId="exampleForm.ControlInput3">
+        <Form.Group className="mb-3" controlId="exampleForm.ControlInput3">
           <Form.Label style={{ display: 'flex', alignItems: 'center' }}>
             License Key
             {isLicenseKeyChanged && (
@@ -143,7 +143,7 @@ export default function DeviceSetting(props) {
               ✗ Verification failed
             </div>
           )}
-        </Form.Group> */}
+        </Form.Group>
 
 
         <div className="d-flex justify-content-center">

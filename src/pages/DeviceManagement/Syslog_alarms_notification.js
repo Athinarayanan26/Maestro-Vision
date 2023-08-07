@@ -19,6 +19,7 @@ const SyslogyLogs_alarms_notification = (props) => {
     const dispatch = useDispatch();
     const [loading, setLoading] = useState(true);
     const tableHeaders = [
+        "#",
         "COMPONENT",
         "DEVICEIP",
         "STATUS",
@@ -39,7 +40,13 @@ const SyslogyLogs_alarms_notification = (props) => {
         setSortOrder((prevSortOrder) => (prevSortOrder === "asc" ? "desc" : "asc"));
     };
 
-
+    useEffect(() => {
+        dispatch(postalarmeventdata({
+            pageNo: currentPage,
+            pageSize: 11
+        }));
+        setLoading(false)
+    }, [dispatch]);
     const filterLogs = () => {
         if (!SysLogData || !Array.isArray(SysLogData)) {
             setFilteredLogs([]);
@@ -131,8 +138,34 @@ const SyslogyLogs_alarms_notification = (props) => {
             });
     };
     const totalPages = Math.ceil(totalCount / 10);
+    const PostAlarmEvents = async () => {
+        dispatch(postalarmeventdata({
+            pageNo: currentPage,
+            pageSize: 10
+        }));
+    };
 
+    const PostAlarmEventsPaginationPrevious = async (page) => {
+        console.log(currentPage)
+        const NewCurrentPage = currentPage - 1
+        console.log("NewCurrentPage :", NewCurrentPage)
+        setCurrentPage(NewCurrentPage)
+        dispatch(postalarmeventdata({
+            pageNo: NewCurrentPage,
+            pageSize: 10
+        }));
+    };
 
+    const PostAlarmEventsPaginationNext = async (page) => {
+        console.log(currentPage)
+        const NewCurrentPage = currentPage + 1
+        setCurrentPage(NewCurrentPage)
+        console.log("NewCurrentPage :", NewCurrentPage)
+        dispatch(postalarmeventdata({
+            pageNo: NewCurrentPage,
+            pageSize: 10
+        }));
+    };
 
     const currentLogs = filteredLogs;
     const { user, success, error } = useSelector(state => ({
@@ -276,31 +309,31 @@ const SyslogyLogs_alarms_notification = (props) => {
                                 ) : (
                                     <tbody className="list form-check-all">
                                         {currentLogs?.map((log, index) => {
-                                            console.log(log)
                                             return (
                                                 <tr key={index} className="hover-effect">
-                                                    <td align="center">{log.name}</td>
-                                                    <td align="center">{log.deviceId}</td>
+                                                    <td align="center">{index}</td>
+                                                    <td align="center">{log?.name}</td>
+                                                    <td align="center">{log?.deviceId}</td>
                                                     <td align="center">
                                                         <span
-                                                            className={`badge ${log?.currentStatus.toLowerCase() === "on" ? "bg-success" : "bg-danger"}`}
+                                                            className={`badge ${log?.currentStatus?.toLowerCase() === "on" ? "bg-success" : "bg-danger"}`}
                                                         >
-                                                            {log.currentStatus}
+                                                            {log?.currentStatus}
                                                         </span>
 
                                                     </td>
                                                     <td align="center">
                                                         <span
-                                                            className={`badge ${log.severity.toLowerCase() === "warning" ? "bg-warning" : "bg-success"}`}
+                                                            className={`badge ${log.severity?.toLowerCase() === "warning" ? "bg-warning" : "bg-success"}`}
                                                         >
-                                                            {log.severity}
+                                                            {log?.severity}
                                                         </span>
 
                                                     </td>
-                                                    <td align="center">{moment(log.firstEvent).format("YYYY-MM-DD HH:mm:ss")}</td>
-                                                    <td align="center">{log.lastEvent ? moment(log.lastEvent).format("YYYY-MM-DD HH:mm:ss") : "N/A"}</td>
+                                                    <td align="center">{moment(log?.firstEvent).format("YYYY-MM-DD HH:mm:ss")}</td>
+                                                    <td align="center">{log?.lastEvent ? moment(log.lastEvent).format("YYYY-MM-DD HH:mm:ss") : "N/A"}</td>
 
-                                                    <td align="center">{log.value}</td>
+                                                    <td align="center">{log?.value}</td>
                                                     {isAdmin && (
                                                         <td className="d-flex justify-content-around align-items-center">
                                                             <div className="remove" style={{ marginLeft: '10px', marginRight: '10px' }}>
@@ -309,7 +342,7 @@ const SyslogyLogs_alarms_notification = (props) => {
                                                                     className="btn btn-sm btn-danger remove-item-btn"
                                                                     data-bs-toggle="modal"
                                                                     data-bs-target="#deleteRecordModal"
-                                                                    onClick={() => DeleteParticularAlarm(log.deviceId, log.name)}
+                                                                    onClick={() => DeleteParticularAlarm(log?.deviceId, log?.name)}
                                                                 >
                                                                     Del
                                                                 </button>
@@ -331,17 +364,20 @@ const SyslogyLogs_alarms_notification = (props) => {
                         </div>
                         <div className="d-flex justify-content-end">
                             <Pagination>
-                                <Pagination.Prev onClick={handlePreviousPage} disabled={currentPage === 1} >Previous</Pagination.Prev>
+                                <Pagination.Prev onClick={PostAlarmEventsPaginationPrevious} >Previous</Pagination.Prev>
                                 {Array.from({ length: totalPages }).map((_, index) => (
                                     <Pagination.Item
                                         key={index}
                                         active={currentPage === index + 1}
-                                        onClick={() => handlePagination(index + 1)}
+                                        onClick={() => {
+                                            setCurrentPage(index + 1); // Update currentPage when a page is clicked
+                                            PostAlarmEvents(); // Dispatch action to fetch data for the new page
+                                        }}
                                     >
                                         {index + 1}
                                     </Pagination.Item>
                                 ))}
-                                <Pagination.Next onClick={handleNextPage} disabled={currentPage === totalPages} >Next</Pagination.Next>
+                                <Pagination.Next onClick={PostAlarmEventsPaginationNext} >Next</Pagination.Next>
                             </Pagination>
                         </div>
                     </Col>

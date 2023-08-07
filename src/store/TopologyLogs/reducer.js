@@ -6,9 +6,13 @@ import {
   POST_ALARM_EVENTS_DATA,
   POST_ALARM_EVENTS_DATA_FAIL,
   POST_ALARM_EVENTS_DATA_SUCCESS,
+  POST_ALARM_EVENTS_DEVICE_DATA_FAIL,
+  POST_ALARM_EVENTS_DEVICE_DATA_SUCCESS,
   DELETE_ALL_DEVICES_ALARMS_EVENTS,
   DELETE_ALL_DEVICES_ALARMS_EVENTS_SUCCESS,
-  DELETE_ALL_DEVICES_ALARMS_EVENTS_FAIL
+  DELETE_ALL_DEVICES_ALARMS_EVENTS_FAIL,
+  GET_ALARMS_EVENT_DATA_ACTION_SUCCESS,
+  GET_ALARMS_EVENT_DATA_ACTION_FAIL
 } from "./actionTypes";
 
 const INIT_STATE = {
@@ -18,7 +22,8 @@ const INIT_STATE = {
   deleteAlarmsEventsData: [],
   deleteParticularAlarmData: [],
   deleteAllDevicesAlarmsEventsData: [],
-  postalarmsdata: []
+  postalarmsdata: [],
+  postdevicealarmsdata: [],
 };
 
 const TopologyLogsData = (state = INIT_STATE, action) => {
@@ -49,6 +54,17 @@ const TopologyLogsData = (state = INIT_STATE, action) => {
         getSysLogData: action.payload,
       };
 
+    case GET_ALARMS_EVENT_DATA_ACTION_SUCCESS:
+      return {
+        ...state,
+        getAlarmsEventsData: action.payload
+      }
+
+    case GET_ALARMS_EVENT_DATA_ACTION_FAIL:
+      return {
+        ...state,
+        error: action.payload
+      }
 
     case POST_ALARM_EVENTS_DATA_SUCCESS:
       return {
@@ -57,6 +73,18 @@ const TopologyLogsData = (state = INIT_STATE, action) => {
       };
 
     case POST_ALARM_EVENTS_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+
+    case POST_ALARM_EVENTS_DEVICE_DATA_SUCCESS:
+      return {
+        ...state,
+        postdevicealarmsdata: action.payload,
+      };
+
+    case POST_ALARM_EVENTS_DEVICE_DATA_FAIL:
       return {
         ...state,
         error: action.payload,

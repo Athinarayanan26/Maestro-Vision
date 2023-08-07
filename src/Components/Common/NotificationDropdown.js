@@ -18,7 +18,8 @@ import { getAlarmsData, getsyslogData } from "../../store/TopologyLogs/action";
 import { TbHttpDelete } from "react-icons/tb";
 import { FcDeleteDatabase } from "react-icons/fc";
 import { TfiReload } from "react-icons/tfi";
-import { getUserData } from "../../store/user/action"
+import { getUserData } from "../../store/user/action";
+import { postalarmeventdata } from "../../store/TopologyLogs/action";
 import axios from "axios";
 const NotificationDropdown = () => {
   const dispatch = useDispatch();
@@ -31,51 +32,17 @@ const NotificationDropdown = () => {
 
   const [firstTwoLetters, setFirstTwoLetters] = useState('');
   const [isCartDropdown, setIsCartDropdown] = useState(false);
-  const [latestFiveLogs, setLatestFiveLogs] = useState([]);
-  const filterLogs = () => {
-    if (!SysLogData || !Array.isArray(SysLogData)) {
-      setFilteredLogs([]);
-      return;
-    } else {
-      const filtered = SysLogData.filter((log) => {
-        const logString = `${log.name}`.toLowerCase();
-        const query = searchQuery.toLowerCase();
-        return logString.includes(query);
-      });
-      setFilteredLogs(filtered);
-    }
-  };
+  const AlarmsEventsData = useSelector((state) => {
+    return state.TopologyLogsData?.postalarmsdata;
+  });
+
+  const SysLogData = AlarmsEventsData;
   useEffect(() => {
-    fetchData();
-  }, [searchQuery]);
-  const SysLogData = filteredLogs;
-  const fetchData = () => {
-    const url = "http://localhost:8081/alarm/events";
-    const requestBody = {
+    dispatch(postalarmeventdata({
       pageNo: currentPage,
-      pageSize: 10,
-    };
-
-    axios
-      .post(url, requestBody)
-      .then((response) => {
-        setFilteredLogs(response);
-
-        const sortedLogs = response?.sort(
-          (a, b) => new Date(b.lastEvent) - new Date(a.lastEvent)
-        );
-
-        const latestFive = sortedLogs.slice(0, 5);
-
-        setLatestFiveLogs(latestFive);
-
-        setTotalCount(response?.totalSize);
-      })
-      .catch((error) => {
-        console.error("Error fetching rules:", error);
-      });
-  };
-
+      pageSize: 1000
+    }));
+  }, [dispatch]);
 
   useEffect(() => {
     dispatch(getUserData());
@@ -101,9 +68,9 @@ const NotificationDropdown = () => {
     } else {
       ecart.style.display = "none";
     }
-
   };
-  const currentLogs = filteredLogs?.filter((log) => log.currentStatus.toLowerCase() === "on");
+  const latestFiveLogs = AlarmsEventsData;
+  const currentLogs = AlarmsEventsData?.filter((log) => log.currentStatus?.toLowerCase() === "on");
   return (
     <React.Fragment>
       <Dropdown
@@ -183,16 +150,6 @@ const NotificationDropdown = () => {
                             <b>{item.lastEvent ? moment(item.lastEvent).format("YYYY-MM-DD HH:mm:ss") : "N/A"}</b>
                           </span>
                         </h6>
-                      </div>
-                      <div className="ps-2">
-                        <button
-                          type="button"
-                          className="btn btn-icon btn-sm btn-ghost-secondary remove-item-btn"
-                          onClick={(e) => {
-                            removeItem(e.target);
-                          }}
-                        >
-                        </button>
                       </div>
                     </div>
                   </div>
