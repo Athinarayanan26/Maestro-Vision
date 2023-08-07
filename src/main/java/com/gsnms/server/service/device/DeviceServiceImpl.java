@@ -1,7 +1,5 @@
 package com.gsnms.server.service.device;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.server.dto.*;
 import com.gsnms.server.entity.*;
 import com.gsnms.server.repository.*;
@@ -526,15 +524,15 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public ResponseEntity<List<AlarmResponseDTO>> fetchAlarms() {
-        List<AlarmEntity> alarmEntityList = new ArrayList<>();
+        List<EventEntity> eventEntityList = new ArrayList<>();
         List<AlarmResponseDTO> alarmResponseDTOArrayList = new ArrayList<>();
-        Iterable<AlarmEntity> alarmEntityIterable = alarmRepository.findAll();
+        Iterable<EventEntity> alarmEntityIterable = alarmRepository.findAll();
 
-        alarmEntityIterable.forEach(alarmEntityList::add);
-        alarmEntityList.sort(Comparator.comparing(AlarmEntity::getCreatedDate).reversed());
-        alarmEntityList = alarmEntityList.stream().limit(20).collect(Collectors.toList());
+        alarmEntityIterable.forEach(eventEntityList::add);
+        eventEntityList.sort(Comparator.comparing(EventEntity::getCreatedDate).reversed());
+        eventEntityList = eventEntityList.stream().limit(20).collect(Collectors.toList());
 
-        alarmEntityList.forEach(alarmEntity -> alarmResponseDTOArrayList.add(new AlarmResponseDTO(alarmEntity)));
+        eventEntityList.forEach(eventEntity -> alarmResponseDTOArrayList.add(new AlarmResponseDTO(eventEntity)));
         return ResponseEntity.ok(alarmResponseDTOArrayList);
     }
 

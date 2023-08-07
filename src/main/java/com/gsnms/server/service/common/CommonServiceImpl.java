@@ -1,6 +1,6 @@
 package com.gsnms.server.service.common;
 
-import com.gsnms.server.entity.AlarmEntity;
+import com.gsnms.server.entity.EventEntity;
 import com.gsnms.server.repository.AlarmRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
@@ -17,26 +17,26 @@ public class CommonServiceImpl implements CommonService {
     @Async
     @Override
     public void captureAlarm(String username, String alarmDesc, String alarmType, String deviceId, String result, String status) {
-        AlarmEntity alarmEntity = new AlarmEntity();
-        alarmEntity.setAlarmType(alarmType);
-        alarmEntity.setDescription(username.split("@")[0] + (deviceId != null ? " " +  deviceId : "") + alarmDesc);
-        alarmEntity.setCreatedDate(Instant.now());
-        alarmEntity.setDeviceId(deviceId != null ? username.split("@")[0] + " @ " + deviceId.split(" ")[0] : null);
-        alarmEntity.setResult(result);
-        alarmEntity.setStatus(status);
-        alarmRepository.save(alarmEntity);
+        EventEntity eventEntity = new EventEntity();
+        eventEntity.setAlarmType(alarmType);
+        eventEntity.setDescription(username.split("@")[0] + (deviceId != null ? " " +  deviceId : "") + alarmDesc);
+        eventEntity.setCreatedDate(Instant.now());
+        eventEntity.setDeviceId(deviceId != null ? username.split("@")[0] + " @ " + deviceId.split(" ")[0] : null);
+        eventEntity.setResult(result);
+        eventEntity.setStatus(status);
+        alarmRepository.save(eventEntity);
     }
 
     @Async
     @Override
     public void captureAlarm(String username, String alarmDesc, String alarmType, String deviceId, String result, String status, String state) {
-        AlarmEntity alarmEntity = new AlarmEntity();
-        alarmEntity.setAlarmType(alarmType);
-        alarmEntity.setDescription(username.split("@")[0] + (deviceId != null ? " " +  deviceId : "") + alarmDesc + " State: " + state);
-        alarmEntity.setCreatedDate(Instant.now());
-        alarmEntity.setDeviceId(deviceId != null ? username.split("@")[0] + " @ " + deviceId : null);
-        alarmEntity.setResult(result);
-        alarmEntity.setStatus(status);
-        alarmRepository.save(alarmEntity);
+        EventEntity eventEntity = new EventEntity();
+        eventEntity.setAlarmType(alarmType);
+        eventEntity.setDescription(username.split("@")[0] + (deviceId != null ? " " +  deviceId : "") + alarmDesc + " State: " + state);
+        eventEntity.setCreatedDate(Instant.now());
+        eventEntity.setDeviceId(deviceId != null ? username.split("@")[0] + " @ " + deviceId : null);
+        eventEntity.setResult(result);
+        eventEntity.setStatus(status);
+        alarmRepository.save(eventEntity);
     }
 }

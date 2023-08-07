@@ -5,7 +5,7 @@ import com.gsnms.server.dto.AlarmsResponseDTO;
 import com.gsnms.server.dto.BaseResponseDTO;
 import com.gsnms.server.entity.AlarmEventEntity;
 import com.gsnms.server.entity.AlarmsEntity;
-import com.gsnms.server.entity.EventsEntity;
+import com.gsnms.server.entity.AllEventsEntity;
 import com.gsnms.server.repository.AlarmEventRepository;
 import com.gsnms.server.repository.AlarmsRepository;
 import com.gsnms.server.repository.EventsRepository;
@@ -35,14 +35,14 @@ public class AlarmsServiceImpl implements AlarmsService {
     @Override
     public ResponseEntity<AlarmsResponseDTO> getAlarmsList() {
         List<AlarmsEntity> alarmsEntityList = alarmsRepository.findAll();
-        List<EventsEntity> eventsEntityList = eventsRepository.findAll();
-        return ResponseEntity.ok(new AlarmsResponseDTO(alarmsEntityList, eventsEntityList));
+        List<AllEventsEntity> allEventsEntityList = eventsRepository.findAll();
+        return ResponseEntity.ok(new AlarmsResponseDTO(alarmsEntityList, allEventsEntityList));
     }
 
     @Override
-    public ResponseEntity<List<EventsEntity>> getEventsList() {
-        List<EventsEntity> eventsEntityList = eventsRepository.findAll();
-        return new ResponseEntity<>(eventsEntityList, HttpStatus.OK);
+    public ResponseEntity<List<AllEventsEntity>> getEventsList() {
+        List<AllEventsEntity> allEventsEntityList = eventsRepository.findAll();
+        return new ResponseEntity<>(allEventsEntityList, HttpStatus.OK);
     }
 
     @Override

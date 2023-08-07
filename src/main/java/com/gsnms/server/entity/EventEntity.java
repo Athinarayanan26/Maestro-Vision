@@ -13,7 +13,7 @@ import java.time.Instant;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class AlarmEntity {
+public class EventEntity {
 
     @Id
     private String id;
