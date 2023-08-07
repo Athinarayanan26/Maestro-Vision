@@ -1,7 +1,7 @@
 package com.gsnms.server.dto;
 
 import com.gsnms.server.entity.AlarmsEntity;
-import com.gsnms.server.entity.EventsEntity;
+import com.gsnms.server.entity.AllEventsEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -15,5 +15,5 @@ public class AlarmsResponseDTO {
 
     private List<AlarmsEntity> alarmList;
 
-    private List<EventsEntity> eventList;
+    private List<AllEventsEntity> eventList;
 }

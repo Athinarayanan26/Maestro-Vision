@@ -10,7 +10,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 @NoArgsConstructor
 @AllArgsConstructor
 @Data
-public class EventsEntity {
+public class AllEventsEntity {
 
     @Id
     private String id;
