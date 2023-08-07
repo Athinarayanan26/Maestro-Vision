@@ -77,17 +77,22 @@ const SyslogyLogs_alarms = () => {
             pageSize: 10,
         };
 
+        setLoading(true); // Set loading to true before making the request
+
         axios.post(url, requestBody)
             .then((response) => {
-                setFilteredLogs(response?.content);
-                setTotalCount(response?.totalSize);
+                setFilteredLogs(response?.content || []);
+                setTotalCount(response?.totalPages || 0);
+                setLoading(false); // Set loading to false after receiving the response
             })
             .catch((error) => {
                 console.error('Error fetching rules:', error);
+                setLoading(false); // Set loading to false in case of an error
             });
     };
     const AlarmsData = useSelector((state) => {
-        return state.TopologyLogsData.postalarmsdata;
+        console.log(state)
+        return state.TopologyLogsData?.postalarmsdata;
     });
 
     useEffect(() => {
@@ -97,10 +102,7 @@ const SyslogyLogs_alarms = () => {
 
     const SysLogData = filteredLogs;
     useEffect(() => {
-        if (SysLogData?.length > 0) {
-            setLoading(false);
-            filterLogs();
-        }
+
     }, [SysLogData, searchQuery]);
 
     useEffect(() => {

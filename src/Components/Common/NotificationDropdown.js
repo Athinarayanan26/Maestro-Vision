@@ -80,6 +80,7 @@ const NotificationDropdown = () => {
   useEffect(() => {
     dispatch(getUserData());
   }, [dispatch]);
+
   const toggleCartDropdown = () => {
     setIsCartDropdown(!isCartDropdown);
   };
