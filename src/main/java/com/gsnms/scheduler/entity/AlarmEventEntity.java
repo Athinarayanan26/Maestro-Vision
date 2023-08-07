@@ -9,7 +9,7 @@ import org.springframework.data.annotation.Id;
 
 import java.time.Instant;
 
-@Document(collection = "alarm-events")
+@Document(collection = "alarm_events")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
