@@ -8,7 +8,6 @@ import java.util.*;
 import com.gsnms.scheduler.dto.*;
 import com.gsnms.scheduler.entity.*;
 import com.gsnms.scheduler.repository.*;
-import com.gsnms.scheduler.utils.CommonUtils;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.slf4j.Logger;
@@ -54,8 +53,6 @@ public class GoldstoneDeviceService {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(OcnosDeviceService.class);
 
-    @Autowired
-    private DeviceAlarmsRepository deviceAlarmsRepository;
 
     @Async
     public void updateGoldstoneDevice(DevicesEntity device) {
@@ -174,11 +171,6 @@ public class GoldstoneDeviceService {
                 if (systemInfos.getString("name").startsWith("THERMAL")) {
                     ThresholdsDTO thresholds = new ThresholdsDTO(systemInfos);
                     ThermalStateDTO state = new ThermalStateDTO(systemInfos, thresholds);
-                    if (state.getTemperature() != null) {
-                        if (state.getTemperature() > thresholds.getWarning()) {
-                            updateDeviceAlarmEntity(systemInfos.getString("name"), state.getTemperature().toString(), device.getDeviceId());
-                        }
-                    }
                     thermalList.add(new ThermalListDTO(systemInfos, new ThermalDTO(state)));
                 } else if (systemInfos.getString("name").startsWith("FAN")) {
                     FanStateDTO state = new FanStateDTO(systemInfos);
@@ -524,15 +516,4 @@ public class GoldstoneDeviceService {
         return pdu;
     }
 
-    public void updateDeviceAlarmEntity(String name, String temperature, String deviceId) {
-        DeviceAlarmsEntity deviceAlarmsEntity = new DeviceAlarmsEntity();
-        deviceAlarmsEntity.setAlarmType("Warning");
-        deviceAlarmsEntity.setCreatedDate(Instant.now().toString());
-        deviceAlarmsEntity.setDescription("Temperature is above threshold");
-        deviceAlarmsEntity.setProperty("Thermal");
-        deviceAlarmsEntity.setDeviceId(deviceId);
-        deviceAlarmsEntity.setValue(temperature);
-        deviceAlarmsEntity.setName(name);
-        deviceAlarmsRepository.save(deviceAlarmsEntity);
-    }
 }

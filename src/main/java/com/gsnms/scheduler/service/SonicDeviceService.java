@@ -96,7 +96,7 @@ public class SonicDeviceService {
                 platformDTO = new PlatformDTO(platformObj);
             }
 
-            if (platformDTO.getThermalInfo().size() > 1) {
+            if (!platformDTO.getThermalInfo().isEmpty()) {
                 DevicesEntity finalDevice = device;
                 platformDTO.getThermalInfo().forEach(sonicThermalDTO -> {
                     if (sonicThermalDTO.getWarningStatus().equalsIgnoreCase("true")) {
@@ -106,7 +106,7 @@ public class SonicDeviceService {
                     }
                 });
             }
-            if (platformDTO.getFanInfo().size() > 1) {
+            if (!platformDTO.getFanInfo().isEmpty()) {
                 DevicesEntity finalDevice = device;
                 platformDTO.getFanInfo().forEach(fanDTO -> {
                     if (fanDTO.getLedStatus().equalsIgnoreCase("red")) {
@@ -117,7 +117,7 @@ public class SonicDeviceService {
                 });
             }
 
-            if (platformDTO.getPsuInfo().size() > 1) {
+            if (!platformDTO.getPsuInfo().isEmpty()) {
                 DevicesEntity finalDevice = device;
                 platformDTO.getPsuInfo().forEach(psudto -> {
                     if (psudto.getLedStatus().equalsIgnoreCase("red")) {
@@ -331,7 +331,7 @@ public class SonicDeviceService {
                 if (percentage > 90) {
                     alarmService.captureAlarmEventForWarning(device.getDeviceId(), "CPU", Constants.CPU_DESC, String.valueOf(percentage));
                 } else {
-                    alarmService.captureAlarmEventForWarning(device.getDeviceId(), "CPU", Constants.CPU_DESC_NORMAL, String.valueOf(percentage));
+                    alarmService.captureAlarmForNormal(device.getDeviceId(), "CPU", Constants.CPU_DESC_NORMAL, String.valueOf(percentage));
                 }
             }
             if (sonicSystemInfoDTO.getMemory_info() != null) {
@@ -341,7 +341,7 @@ public class SonicDeviceService {
                 if (percentage > 90) {
                     alarmService.captureAlarmEventForWarning(device.getDeviceId(), "MEMORY", Constants.MEMORY_DESC, String.valueOf(percentage));
                 } else {
-                    alarmService.captureAlarmEventForWarning(device.getDeviceId(), "MEMORY", Constants.MEMORY_DESC_NORMAL, String.valueOf(percentage));
+                    alarmService.captureAlarmForNormal(device.getDeviceId(), "MEMORY", Constants.MEMORY_DESC_NORMAL, String.valueOf(percentage));
                 }
             }
             if (platformStr != null && !platformStr.isBlank()) {
