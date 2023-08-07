@@ -2,12 +2,15 @@ package com.gsnms.server.utils;
 
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.gsnms.server.dto.BaseResponseDTO;
 import com.gsnms.server.dto.DeviceDTO;
 import com.gsnms.server.dto.NetConfRequestDTO;
 import com.gsnms.server.dto.SystemVersionDTO;
+import com.gsnms.server.entity.DeviceLicenseEntity;
 import com.gsnms.server.entity.DevicesEntity;
 import com.gsnms.server.entity.IpDraftEntity;
 import com.gsnms.server.entity.PollingIntervalEntity;
+import com.gsnms.server.repository.DeviceLicenseRepository;
 import com.gsnms.server.repository.DeviceRepository;
 import com.gsnms.server.repository.IpDraftRepository;
 import com.gsnms.server.repository.PollingIntervalRepository;
@@ -28,10 +31,7 @@ import org.snmp4j.mp.SnmpConstants;
 import org.snmp4j.smi.*;
 import org.snmp4j.transport.DefaultUdpTransportMapping;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.MediaType;
+import org.springframework.http.*;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -72,6 +72,9 @@ public class CommonUtils {
 
     @Autowired
     private DeviceService deviceService;
+
+    @Autowired
+    private DeviceLicenseRepository deviceLicenseRepository;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(CommonUtils.class);
 
@@ -252,6 +255,11 @@ public class CommonUtils {
                 commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_ALARM_DESC, AppUtils.DEVICE_ALARM_TYPE, device.getDeviceId(), device.getStatus(), device.getStatus().equalsIgnoreCase("Reachable") ? "200" : "400", device.getStatus());
             });
             deviceRepository.saveAll(newDevices);
+
+            if (deviceDTO.getLicenseKey() != null) {
+                // Update license key for new devices
+                updateLicenseKey(deviceDTO.getLicenseKey(), newDevices);
+            }
             List<PollingIntervalEntity> pollingIntervalEntityList = (List<PollingIntervalEntity>) pollingIntervalRepository.findAll();
             if (!pollingIntervalEntityList.isEmpty()) {
                 PollingIntervalEntity pollingIntervalEntity = pollingIntervalEntityList.get(0);
@@ -261,6 +269,32 @@ public class CommonUtils {
         } catch (Exception ex) {
             LOGGER.error(ex.getMessage());
         }
+    }
+
+    private void updateLicenseKey(String licenseKey, List<DevicesEntity> newDevices) {
+        newDevices.forEach(devicesEntity -> {
+            if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
+                Map<String, String> map = new HashMap<>();
+                map.put("license", licenseKey);
+                String url = "http://" + devicesEntity.getDeviceId() + ":8090/license";
+                HttpHeaders headers = new HttpHeaders();
+                headers.setContentType(MediaType.APPLICATION_JSON);
+                HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
+                ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+                String status = response.getBody();
+                DeviceLicenseEntity deviceLicenseEntity = new DeviceLicenseEntity();
+                deviceLicenseEntity.setDeviceId(devicesEntity.getDeviceId());
+                deviceLicenseEntity.setLicenseKey(licenseKey);
+                if (!status.contains("errval")) {
+                    deviceLicenseEntity.setIsVerified(true);
+                    deviceLicenseEntity.setStatus("License key verified successfully");
+                } else {
+                    deviceLicenseEntity.setIsVerified(false);
+                    deviceLicenseEntity.setStatus("License key not verified");
+                }
+                deviceLicenseRepository.save(deviceLicenseEntity);
+            }
+        });
     }
 
     public static StringBuilder getConfiguration(NetConfRequestDTO request) {

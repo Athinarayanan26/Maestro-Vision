@@ -117,6 +117,9 @@ public class DeviceServiceImpl implements DeviceService {
     @Autowired
     private OcnosL3VPNBgpRepository ocnosL3VPNBgpRepository;
 
+    @Autowired
+    private DeviceLicenseRepository deviceLicenseRepository;
+
     @Override
     public ResponseEntity<BaseResponseDTO> saveDevices(DeviceDTO deviceDTO) throws IOException {
         if (deviceDTO.getIpAddress() != null) {
@@ -1036,7 +1039,8 @@ public class DeviceServiceImpl implements DeviceService {
     public ResponseEntity<Object> getDeviceCredentials(InterfaceListRequestDTO requestDTO) {
         Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(requestDTO.getDeviceId());
         if (devicesEntityOptional.isPresent()) {
-            return ResponseEntity.ok(new DeviceInfoResponseDTO(devicesEntityOptional.get()));
+            Optional<DeviceLicenseEntity> deviceLicenseEntityOptional = deviceLicenseRepository.findByDeviceId(requestDTO.getDeviceId());
+            return ResponseEntity.ok(new DeviceInfoResponseDTO(devicesEntityOptional.get(), deviceLicenseEntityOptional));
         }
         return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
     }
@@ -1055,12 +1059,25 @@ public class DeviceServiceImpl implements DeviceService {
                 HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
                 ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
                 String status = response.getBody();
-                if (!status.contains("errval")) {
-                    return ResponseEntity.ok(new BaseResponseDTO("Licensed validation Successful", 200));
+                DeviceLicenseEntity deviceLicenseEntity = new DeviceLicenseEntity();
+                Optional<DeviceLicenseEntity> deviceLicenseEntityOptional = deviceLicenseRepository.findByDeviceId(licenseDTO.getDeviceId());
+                if (deviceLicenseEntityOptional.isPresent()) {
+                    deviceLicenseEntity = deviceLicenseEntityOptional.get();
                 }
+                deviceLicenseEntity.setDeviceId(licenseDTO.getDeviceId());
+                deviceLicenseEntity.setLicenseKey(licenseDTO.getLicense());
+                if (!status.contains("errval")) {
+                    deviceLicenseEntity.setIsVerified(true);
+                    deviceLicenseEntity.setStatus("License key verified successfully");
+                } else {
+                    deviceLicenseEntity.setIsVerified(false);
+                    deviceLicenseEntity.setStatus("License key not verified");
+                }
+                deviceLicenseRepository.save(deviceLicenseEntity);
+                return ResponseEntity.ok(new BaseResponseDTO("License validation done successfully!", 200));
             }
         }
-        return ResponseEntity.ok(new BaseResponseDTO("Error occurred: Licensed validation failed", 400));
+        return ResponseEntity.ok(new BaseResponseDTO("Error occurred: License validation failed", 400));
     }
 
     @Override

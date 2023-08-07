@@ -21,6 +21,8 @@ public class DeviceDTO {
 
     private String endIp;
 
+    private String licenseKey;
+
     public static List<DeviceDTO> mapFromIpDrafts(List<IpDraftEntity> ipDrafts) {
         return ipDrafts.stream().map(DeviceDTO::mapFromIpDraft).collect(Collectors.toList());
     }
