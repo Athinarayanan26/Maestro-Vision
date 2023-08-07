@@ -76,7 +76,7 @@ const SyslogyLogs_alarms_notification = (props) => {
 
         axios.post(url, requestBody)
             .then((response) => {
-                setFilteredLogs(response?.content);
+                setFilteredLogs(response);
                 setTotalCount(response?.totalPages);
             })
             .catch((error) => {

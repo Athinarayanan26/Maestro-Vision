@@ -75,13 +75,15 @@ const SyslogyLogs_alarms = () => {
         const requestBody = {
             pageNo: currentPage,
             pageSize: 10,
+            deviceId: deviceId
         };
 
         setLoading(true); // Set loading to true before making the request
 
         axios.post(url, requestBody)
             .then((response) => {
-                setFilteredLogs(response?.content || []);
+                console.log(response)
+                setFilteredLogs(response || []);
                 setTotalCount(response?.totalPages || 0);
                 setLoading(false); // Set loading to false after receiving the response
             })
@@ -101,6 +103,7 @@ const SyslogyLogs_alarms = () => {
 
 
     const SysLogData = filteredLogs;
+    console.log(SysLogData)
     useEffect(() => {
 
     }, [SysLogData, searchQuery]);
@@ -165,6 +168,8 @@ const SyslogyLogs_alarms = () => {
     };
 
     const currentLogs = filteredLogs.filter((log) => log.deviceId === deviceId);
+    console.log(currentLogs)
+
     const { user } = useSelector(state => ({
         user: state.Profile.user,
         success: state.Profile.success,

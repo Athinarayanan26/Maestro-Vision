@@ -59,9 +59,9 @@ const NotificationDropdown = () => {
     axios
       .post(url, requestBody)
       .then((response) => {
-        setFilteredLogs(response?.content);
+        setFilteredLogs(response);
 
-        const sortedLogs = response?.content.sort(
+        const sortedLogs = response?.sort(
           (a, b) => new Date(b.lastEvent) - new Date(a.lastEvent)
         );
 
@@ -146,6 +146,7 @@ const NotificationDropdown = () => {
             <div className="p-2">
               {Array.isArray(latestFiveLogs) && latestFiveLogs.length > 0 ? (
                 latestFiveLogs.map((item, index) => (
+
                   <div
                     className="d-block dropdown-item text-wrap dropdown-item-cart px-3 py-2"
                     key={index}
