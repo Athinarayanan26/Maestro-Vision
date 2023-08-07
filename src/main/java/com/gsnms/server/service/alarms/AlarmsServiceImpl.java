@@ -47,8 +47,16 @@ public class AlarmsServiceImpl implements AlarmsService {
 
     @Override
     public ResponseEntity<Object> getAlamEvent(AlarmRequestDTO alarmRequestDTO) {
-        Pageable paging = PageRequest.of(alarmRequestDTO.getPageNo() - 1, alarmRequestDTO.getPageSize());
-        Page<AlarmEventEntity> alarmEventEntityList = alarmEventRepository.findAll(paging);
+        List<AlarmEventEntity> alarmEventEntityList;
+        if (alarmRequestDTO.getDeviceId() != null) {
+            alarmEventEntityList = alarmEventRepository.findByDeviceId(alarmRequestDTO.getDeviceId());
+        } else if (alarmRequestDTO.getName() != null) {
+            alarmEventEntityList = alarmEventRepository.findByName(alarmRequestDTO.getName());
+        } else {
+            Pageable paging = PageRequest.of(alarmRequestDTO.getPageNo() - 1, alarmRequestDTO.getPageSize());
+            Page<AlarmEventEntity> page = alarmEventRepository.findAll(paging);
+            alarmEventEntityList = page.getContent();
+        }
         return ResponseEntity.ok(alarmEventEntityList);
     }
 

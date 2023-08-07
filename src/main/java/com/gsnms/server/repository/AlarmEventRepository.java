@@ -13,4 +13,6 @@ public interface AlarmEventRepository extends ArangoRepository<AlarmEventEntity,
     Optional<AlarmEventEntity> findByDeviceIdAndName(String deviceId, String name);
 
     List<AlarmEventEntity> findByDeviceId(String deviceId);
+
+    List<AlarmEventEntity> findByName(String name);
 }
