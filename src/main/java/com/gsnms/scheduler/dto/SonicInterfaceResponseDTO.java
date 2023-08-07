@@ -33,6 +33,9 @@ public class SonicInterfaceResponseDTO {
     @JsonProperty("admin_status")
     private String adminStatus;
 
+    @JsonProperty("source_port_label")
+    private String sourcePortLabel;
+
     private SonicCounterDTO counters;
 
     public SonicInterfaceResponseDTO(JSONObject jsonObject) {
@@ -46,6 +49,7 @@ public class SonicInterfaceResponseDTO {
         this.description = jsonObject.has("description") ? jsonObject.getString("description") : null;
         this.operationStatus = jsonObject.has("oper_status") ? jsonObject.getString("oper_status") : null;
         this.adminStatus = jsonObject.has("admin_status") ? jsonObject.getString("admin_status") : null;
+        this.sourcePortLabel = jsonObject.has("source_port_label") ? jsonObject.getString("source_port_label") : null;
         this.counters = jsonObject.has("counters") ? new SonicCounterDTO(jsonObject.getJSONObject("counters")) : null;
     }
 }
