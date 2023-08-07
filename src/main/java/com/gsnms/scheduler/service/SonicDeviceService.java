@@ -328,7 +328,7 @@ public class SonicDeviceService {
                 Double used = Double.valueOf(sonicSystemInfoDTO.getCpu_info().getUsed());
                 Double total = Double.valueOf(sonicSystemInfoDTO.getCpu_info().getTotal());
                 Double percentage = used / total * 100;
-                if (percentage > 90) {
+                if (total > 90) {
                     alarmService.captureAlarmEventForWarning(device.getDeviceId(), "CPU", Constants.CPU_DESC, String.valueOf(percentage));
                 } else {
                     alarmService.captureAlarmForNormal(device.getDeviceId(), "CPU", Constants.CPU_DESC_NORMAL, String.valueOf(percentage));
@@ -390,10 +390,13 @@ public class SonicDeviceService {
                         String.class);
                 JSONObject ruleInfoObj = new JSONObject(ruleInfoStr);
                 if (ruleInfoObj != null && ruleInfoObj.has("rules")) {
-                    JSONObject ruleObj = ruleInfoObj.getJSONArray("rules").getJSONObject(0);
-                    RuleEntity existingRuleEntity = ruleRepository.findByDeviceIdAndRuleIdAndMapId(deviceId, Long.valueOf(ruleEntity.getRuleId()), ruleEntity.getMapId());
-                    existingRuleEntity.setCounters(ruleObj.has("counters") ? Integer.valueOf(ruleObj.get("counters").toString()) : 0);
-                    ruleEntityUpdatedList.add(existingRuleEntity);
+                    JSONArray ruleArray = ruleInfoObj.getJSONArray("rules");
+                    if (!ruleArray.isEmpty()) {
+                        JSONObject ruleObj = ruleArray.getJSONObject(0);
+                        RuleEntity existingRuleEntity = ruleRepository.findByDeviceIdAndRuleIdAndMapId(deviceId, Long.valueOf(ruleEntity.getRuleId()), ruleEntity.getMapId());
+                        existingRuleEntity.setCounters(ruleObj.has("counters") ? Integer.valueOf(ruleObj.get("counters").toString()) : 0);
+                        ruleEntityUpdatedList.add(existingRuleEntity);
+                    }
                 }
             });
             ruleRepository.saveAll(ruleEntityUpdatedList);
