@@ -191,7 +191,7 @@ const PocketBrockerMaplist = () => {
                                         <div className="card-body">
                                             <p className="card-text">
                                                 Network Ports
-                                                {cardData.from.split(',').map((item, index) => (
+                                                {cardData.from?.split(',').map((item, index) => (
                                                     <span key={index} className="from-item">
                                                         {index > 0 && ','} {item.trim()} {/* Use .trim() to remove any leading/trailing whitespaces */}
                                                     </span>
@@ -199,7 +199,7 @@ const PocketBrockerMaplist = () => {
                                             </p>
                                             <p className="card-text">
                                                 Tool Ports:
-                                                {cardData.to.split(',').map((item, index) => (
+                                                {cardData.to?.split(',').map((item, index) => (
                                                     <span key={index} className="to-item">
                                                         {index > 0 && ','} {item.trim()} {/* Use .trim() to remove any leading/trailing whitespaces */}
                                                     </span>
