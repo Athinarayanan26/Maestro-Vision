@@ -1,6 +1,5 @@
 package com.gsnms.scheduler.dto;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -21,8 +20,8 @@ public class MapResponseDTO {
 
     public MapResponseDTO(JSONObject jsonObject) {
         this.mapId = jsonObject.getString("map_id");
-        this.from = jsonObject.getString("from");
-        this.to = jsonObject.getString("to");
+        this.from = jsonObject.has("from") ? jsonObject.getString("from") : null;
+        this.to = jsonObject.has("to") ? jsonObject.getString("to") : null;
         this.pushVlan = jsonObject.has("push-vlan") ? jsonObject.getString("push-vlan") : null;
     }
 }
