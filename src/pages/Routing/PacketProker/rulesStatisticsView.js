@@ -129,6 +129,16 @@ const HorizontalBarChart = (props) => {
         },
         xaxis: {
             categories: data.map((item) => `RULE ID ${item.ruleId}`),
+            title: {
+                text: 'Pocket Count', // Label for the x-axis
+                offsetY: 10,
+                style: {
+                    fontSize: '14px',
+                    fontWeight: 600,
+                },
+            },
+            offsetY: 10,
+            offsetX: 0,
         },
         colors: ['#355C7D'],
         tooltip: {
@@ -136,8 +146,8 @@ const HorizontalBarChart = (props) => {
             custom: tooltipContent,
             followCursor: false,
         },
-
     };
+    
 
     const chartSeries = getChartData();
 
