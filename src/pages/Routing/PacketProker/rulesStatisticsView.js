@@ -95,17 +95,17 @@ const HorizontalBarChart = (props) => {
         let rowContent = ''; // Content for the current row
         for (const key in dataItem) {
             const value = dataItem[key];
-            if (value !== null && fieldCount < 4) { // Display up to four fields
+            if (value !== null && fieldCount < 5) { // Display up to four fields
                 rowContent += `
                     <div class="tooltip-item">
-                        <span class="tooltip-label">${key}:</span>
-                        <span class="tooltip-value">${value}</span>
+                        <span class="tooltip-label me-2">${key}:</span>
+                        <span class="tooltip-value me-5">${value}, </span>
                     </div>
                 `;
                 fieldCount++;
 
                 // Check if we've displayed four fields or there are no more fields left
-                if (fieldCount === 4 || Object.keys(dataItem).length === fieldCount) {
+                if (fieldCount === 5 || Object.keys(dataItem).length === fieldCount) {
                     tooltipContent += `<div class="tooltip-row">${rowContent}</div>`;
                     rowContent = ''; // Clear row content
                     fieldCount = 0; // Reset field count
@@ -113,7 +113,7 @@ const HorizontalBarChart = (props) => {
             }
         }
 
-        tooltipContent += '</div>';
+        tooltipContent += '<div style="width: 10px;"></div>';
 
         return tooltipContent;
     };
