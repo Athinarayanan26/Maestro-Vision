@@ -148,7 +148,38 @@ const Peripherals = () => {
     });
   }
 
+  //let transformedPIUArray = [];
+  let FanSet = devicesystemdata["fanList"];
+  const FanArray = [];
 
+  if (Array.isArray(FanSet)) {
+    FanSet.forEach((obj) => {
+      const fanObj = obj
+        ? Object.entries(obj).map(([key, value]) => ({
+          label: capitalizeAndSplit(key),
+          value: value !== null ? String(value) : null,
+        }))
+        : [];
+
+      FanArray.push(fanObj);
+    });
+  }
+
+  let ThermalSet = devicesystemdata["thermalSensorList"];
+  const ThermalArray = [];
+
+  if (Array.isArray(FanSet)) {
+    ThermalSet.forEach((obj) => {
+      const thermalObj = obj
+        ? Object.entries(obj).map(([key, value]) => ({
+          label: capitalizeAndSplit(key),
+          value: value !== null ? String(value) : null,
+        }))
+        : [];
+
+      ThermalArray.push(thermalObj);
+    });
+  }
 
 
   /********FAN GRAPH*********/
@@ -443,20 +474,20 @@ const Peripherals = () => {
           <Col lg={12}>
             <Card>
               <CardHeader>
-                <h4 className="card-title mb-0">PSU Information</h4>
+                <h4 className="card-title mb-0">Thermal Information</h4>
               </CardHeader>
               <CardBody>
                 <div className="table-responsive">
                   <Table className="table-striped table-nowrap align-middle mb-0">
                     <thead>
                       <tr>
-                        {transformedPIUArray[0]?.map((obj, index) => (
+                        {ThermalArray[0]?.map((obj, index) => (
                           <th key={index}>{obj?.label}</th>
                         ))}
                       </tr>
                     </thead>
                     <tbody>
-                      {transformedPIUArray?.map((innerArray, rowIndex) => (
+                      {ThermalArray?.map((innerArray, rowIndex) => (
                         <tr key={rowIndex}>
                           {innerArray.map((obj, index) => (
                             <td key={index}>{obj.value}</td>
@@ -472,20 +503,20 @@ const Peripherals = () => {
           <Col lg={12}>
             <Card>
               <CardHeader>
-                <h4 className="card-title mb-0">PSU Information</h4>
+                <h4 className="card-title mb-0">Fan Information</h4>
               </CardHeader>
               <CardBody>
                 <div className="table-responsive">
                   <Table className="table-striped table-nowrap align-middle mb-0">
                     <thead>
                       <tr>
-                        {transformedPIUArray[0]?.map((obj, index) => (
+                        {FanArray[0]?.map((obj, index) => (
                           <th key={index}>{obj?.label}</th>
                         ))}
                       </tr>
                     </thead>
                     <tbody>
-                      {transformedPIUArray?.map((innerArray, rowIndex) => (
+                      {FanArray?.map((innerArray, rowIndex) => (
                         <tr key={rowIndex}>
                           {innerArray.map((obj, index) => (
                             <td key={index}>{obj.value}</td>
