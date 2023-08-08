@@ -440,6 +440,64 @@ const Peripherals = () => {
               </CardBody>
             </Card>
           </Col>
+          <Col lg={12}>
+            <Card>
+              <CardHeader>
+                <h4 className="card-title mb-0">PSU Information</h4>
+              </CardHeader>
+              <CardBody>
+                <div className="table-responsive">
+                  <Table className="table-striped table-nowrap align-middle mb-0">
+                    <thead>
+                      <tr>
+                        {transformedPIUArray[0]?.map((obj, index) => (
+                          <th key={index}>{obj?.label}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {transformedPIUArray?.map((innerArray, rowIndex) => (
+                        <tr key={rowIndex}>
+                          {innerArray.map((obj, index) => (
+                            <td key={index}>{obj.value}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </Table>
+                </div>
+              </CardBody>
+            </Card>
+          </Col>
+          <Col lg={12}>
+            <Card>
+              <CardHeader>
+                <h4 className="card-title mb-0">PSU Information</h4>
+              </CardHeader>
+              <CardBody>
+                <div className="table-responsive">
+                  <Table className="table-striped table-nowrap align-middle mb-0">
+                    <thead>
+                      <tr>
+                        {transformedPIUArray[0]?.map((obj, index) => (
+                          <th key={index}>{obj?.label}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {transformedPIUArray?.map((innerArray, rowIndex) => (
+                        <tr key={rowIndex}>
+                          {innerArray.map((obj, index) => (
+                            <td key={index}>{obj.value}</td>
+                          ))}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </Table>
+                </div>
+              </CardBody>
+            </Card>
+          </Col>
         </Row>
       </Container>
       <Container fluid>

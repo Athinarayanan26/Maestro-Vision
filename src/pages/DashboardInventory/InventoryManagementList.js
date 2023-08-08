@@ -208,9 +208,24 @@ const InventoryManagementList = (props) => {
       body: JSON.stringify(formData),
     }).then(() => {
       setmodal_list(false);
-      fetchDevices();
+      setTimeout(() => {
+        fetchDevices();
+      }, 1000);
+
+      setTimeout(() => {
+        fetchDevices();
+      }, 2000);
+
+      setTimeout(() => {
+        fetchDevices();
+      }, 5000);
+
+      setTimeout(() => {
+        fetchDevices();
+      }, 4000);
     });
   };
+
 
   const fetchDevices = async () => {
     try {
@@ -244,11 +259,17 @@ const InventoryManagementList = (props) => {
   const deleteDevices = async (deviceId) => {
     await dispatch(deleteDevicesData(deviceId));
     dispatch(getDevicesData());
+    setTimeout(() => {
+      fetchDevices();
+    }, 4000);
   };
 
   const RegisterDevices = async (deviceId) => {
     await dispatch(registerDeviceaction(deviceId));
     dispatch(getDevicesData());
+    setTimeout(() => {
+      fetchDevices();
+    }, 4000);
   };
 
   const filteredDevicesList = useSelector(

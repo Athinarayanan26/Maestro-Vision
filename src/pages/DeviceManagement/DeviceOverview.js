@@ -95,22 +95,48 @@ const DeviceOverview = (props) => {
   };
 
   let SystemInfoTableRow;
-  SystemInfoTableRow = devicesystemdata && devicesystemdata.sysInfo
-    ? Object.entries(devicesystemdata.sysInfo).map(([key, value]) => ({
+  SystemInfoTableRow = devicesystemdata && devicesystemdata?.sysInfo
+    ? Object.entries(devicesystemdata?.sysInfo).map(([key, value]) => ({
       label: capitalizeAndSplit(key),
       value,
     }))
     : [];
 
   const columnSize = 3;
-  const groupedRows = Array.from({ length: Math.ceil(SystemInfoTableRow.length / columnSize) }, (_, index) =>
-    SystemInfoTableRow.slice(index * columnSize, (index + 1) * columnSize)
+  const groupedRows = Array?.from({ length: Math.ceil(SystemInfoTableRow?.length / columnSize) }, (_, index) =>
+    SystemInfoTableRow?.slice(index * columnSize, (index + 1) * columnSize)
   );
 
   return (
     <>
       <Container fluid>
         <Row>
+          <Col lg={12}>
+            <Card className="border border-3 rounded-3">
+              <CardBody>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <h5 className="mb-0">Software License:</h5>
+                  <div style={{ marginRight: "400px", display: "flex", alignItems: "center", fontSize: "16px" }}>
+                    <div style={{ marginRight: "30px" }}> {/* Added marginRight */}
+                      License Key: {deviceUserDetails?.licenseKey}
+                    </div>
+                    <div>status :
+                      {deviceUserDetails.isVerified ? (
+                        <span className="badge bg-success ml-2">{deviceUserDetails?.status}</span>
+                      ) : (
+                        <span className="badge bg-danger ml-2">{deviceUserDetails?.status}</span>
+                      )}
+                    </div>
+                  </div>
+                  <div style={{ marginRight: "400px", display: "flex", alignItems: "center", fontSize: "16px" }}>
+                    <div style={{ marginRight: "30px" }}> {/* Added marginRight */}
+                      Validity : Lifetime
+                    </div>
+                  </div>
+                </div>
+              </CardBody>
+            </Card>
+          </Col>
           <Col lg={12}>
             <Card className="border border-3 rounded-3">
               <CardHeader>
@@ -159,25 +185,7 @@ const DeviceOverview = (props) => {
               </CardBody>
             </Card>
           </Col>
-          <Col lg={12}>
-            <Card className="border border-3 rounded-3">
-              <CardBody>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <h5 className="mb-0">System Verification</h5>
-                  <div style={{ marginRight: "450px", display: "flex", alignItems: "center", fontSize: "16px" }}>
-                    <div style={{ marginRight: "30px" }}> {/* Added marginRight */}
-                      License Key: {deviceUserDetails.licenseKey}
-                    </div>
-                    {deviceUserDetails.isVerified ? (
-                      <span className="badge bg-success ml-2">{deviceUserDetails.status}</span>
-                    ) : (
-                      <span className="badge bg-danger ml-2">{deviceUserDetails.status}</span>
-                    )}
-                  </div>
-                </div>
-              </CardBody>
-            </Card>
-          </Col>
+
 
           <Col lg={4}>
             <Card>
