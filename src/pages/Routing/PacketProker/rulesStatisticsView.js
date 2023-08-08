@@ -89,18 +89,26 @@ const HorizontalBarChart = (props) => {
 
     const tooltipContent = ({ seriesIndex, dataPointIndex, w }) => {
         const dataItem = data[dataPointIndex];
-        let tooltipContent = '<div class="custom-tooltip">';
+        let tooltipContent = '<div class: "custom-tooltip" style="display: flex; flex-direction: row; flex-wrap: wrap;">';
+
+        let fieldCounter = 0;
 
         for (const key in dataItem) {
             const value = dataItem[key];
             if (value !== null) {
                 tooltipContent += `
-            
-            <div class="tooltip-item">
-                <span class="tooltip-label">${key}:</span>
-                <span class="tooltip-value">${value}</span>
-            </div>
+              <div class="tooltip-item" style="display: flex; align-items: center; margin-right: 10px;">
+                <span class="tooltip-label">${key} :</span>
+                <span class="tooltip-value" style="margin-left: 5px;">${value}</span>
+              </div>
             `;
+
+                fieldCounter++;
+
+                if (fieldCounter === 4) {
+                    tooltipContent += '<div style="width: 100%;"></div>'; // Line break
+                    fieldCounter = 0;
+                }
             }
         }
 
@@ -108,6 +116,8 @@ const HorizontalBarChart = (props) => {
 
         return tooltipContent;
     };
+
+
     const chartOptions = {
         chart: {
             type: 'bar',
@@ -180,7 +190,7 @@ const HorizontalBarChart = (props) => {
                     </div>
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center' }} className='d-flex justify-content-center'>
+                <div className='d-flex justify-content-center'>
                     {mode === 'select' ? (
                         <span className='radio-label' style={{ marginRight: "10px" }}><b>Top {isNaN(topN) ? '' : topN} Active Flows</b></span>
                     ) : mode === 'search' ? (
