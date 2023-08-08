@@ -99,20 +99,22 @@ public class SonicDeviceService {
             if (!platformDTO.getThermalInfo().isEmpty()) {
                 DevicesEntity finalDevice = device;
                 platformDTO.getThermalInfo().forEach(sonicThermalDTO -> {
+                    String result = "Temperature: " + sonicThermalDTO.getTemperature();
                     if (sonicThermalDTO.getWarningStatus().equalsIgnoreCase("true")) {
-                        alarmService.captureAlarmEventForWarning(finalDevice.getDeviceId(), sonicThermalDTO.getName(), Constants.THERMAL_DESC, sonicThermalDTO.getTemperature());
+                        alarmService.captureAlarmEventForWarning(finalDevice.getDeviceId(), sonicThermalDTO.getName(), Constants.THERMAL_DESC, result);
                     } else {
-                        alarmService.captureAlarmForNormal(finalDevice.getDeviceId(), sonicThermalDTO.getName(), Constants.THERMAL_DESC_NORMAL, sonicThermalDTO.getTemperature());
+                        alarmService.captureAlarmForNormal(finalDevice.getDeviceId(), sonicThermalDTO.getName(), Constants.THERMAL_DESC_NORMAL, result);
                     }
                 });
             }
             if (!platformDTO.getFanInfo().isEmpty()) {
                 DevicesEntity finalDevice = device;
                 platformDTO.getFanInfo().forEach(fanDTO -> {
+                    String result = "Speed: " + fanDTO.getSpeed();
                     if (fanDTO.getLedStatus().equalsIgnoreCase("red")) {
-                        alarmService.captureAlarmEventForWarning(finalDevice.getDeviceId(), fanDTO.getName(), Constants.FAN_DESC, fanDTO.getSpeed());
+                        alarmService.captureAlarmEventForWarning(finalDevice.getDeviceId(), fanDTO.getName(), Constants.FAN_DESC, result);
                     } else {
-                        alarmService.captureAlarmForNormal(finalDevice.getDeviceId(), fanDTO.getName(), Constants.FAN_DESC_NORMAL, fanDTO.getSpeed());
+                        alarmService.captureAlarmForNormal(finalDevice.getDeviceId(), fanDTO.getName(), Constants.FAN_DESC_NORMAL, result);
                     }
                 });
             }
@@ -120,10 +122,11 @@ public class SonicDeviceService {
             if (!platformDTO.getPsuInfo().isEmpty()) {
                 DevicesEntity finalDevice = device;
                 platformDTO.getPsuInfo().forEach(psudto -> {
+                    String result = "Temp: " + psudto.getTemp();
                     if (psudto.getLedStatus().equalsIgnoreCase("red")) {
-                        alarmService.captureAlarmEventForWarning(finalDevice.getDeviceId(), psudto.getName(), Constants.PSU_DESC, psudto.getTemp());
+                        alarmService.captureAlarmEventForWarning(finalDevice.getDeviceId(), psudto.getName(), Constants.PSU_DESC, result);
                     } else {
-                        alarmService.captureAlarmForNormal(finalDevice.getDeviceId(), psudto.getName(), Constants.PSU_DESC_NORMAL, psudto.getTemp());
+                        alarmService.captureAlarmForNormal(finalDevice.getDeviceId(), psudto.getName(), Constants.PSU_DESC_NORMAL, result);
                     }
                 });
             }

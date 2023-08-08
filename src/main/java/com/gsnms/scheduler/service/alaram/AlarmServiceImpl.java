@@ -26,6 +26,7 @@ public class AlarmServiceImpl implements AlarmService {
             alarmEventEntity.setDeviceId(deviceId);
             alarmEventEntity.setName(name);
             alarmEventEntity.setFirstEvent(Instant.now());
+            alarmEventEntity.setLastEvent(Instant.now());
             alarmEventEntity.setCurrentStatus("on");
             alarmEventEntity.setSeverity("Warning");
             alarmEventEntity.setAlaramDesc(alaramdesc);
@@ -34,11 +35,12 @@ public class AlarmServiceImpl implements AlarmService {
             alarmEventEntity = alarmEventEntityOptional.get();
             alarmEventEntity.setName(name);
             alarmEventEntity.setValue(value);
+            alarmEventEntity.setLastEvent(Instant.now());
             Optional<AlarmEventEntity> alarmEvent = alaramEventRepository.findByDeviceIdAndNameAndCurrentStatus(deviceId, name, "off");
             if (!alarmEvent.isEmpty()) {
                 alarmEventEntity = alarmEvent.get();
                 alarmEventEntity.setFirstEvent(Instant.now());
-                alarmEventEntity.setLastEvent(null);
+                alarmEventEntity.setLastEvent(Instant.now());
                 alarmEventEntity.setCurrentStatus("on");
                 alarmEventEntity.setSeverity("Warning");
                 alarmEventEntity.setAlaramDesc(alaramdesc);
