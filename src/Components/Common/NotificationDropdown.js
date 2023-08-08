@@ -40,7 +40,8 @@ const NotificationDropdown = () => {
   useEffect(() => {
     dispatch(postalarmeventdata({
       pageNo: currentPage,
-      pageSize: 1000
+      pageSize: 1000,
+      isLatest: true
     }));
   }, [dispatch]);
 
@@ -70,7 +71,8 @@ const NotificationDropdown = () => {
     }
   };
   const latestFiveLogs = AlarmsEventsData;
-  const currentLogs = AlarmsEventsData?.filter((log) => log.currentStatus?.toLowerCase() === "on");
+  const currentLogs = AlarmsEventsData?.statusCount
+  const totalAlarmSize = AlarmsEventsData?.totalSize
   return (
     <React.Fragment>
       <Dropdown
@@ -86,7 +88,7 @@ const NotificationDropdown = () => {
         >
           <i className="bx bx-bell fs-22"></i>
           <span className="position-absolute cartitem-badge topbar-badge fs-10 translate-middle badge rounded-pill bg-info">
-            {currentLogs?.length}
+            {totalAlarmSize}
             <span className="visually-hidden">unread Alarms</span>
           </span>
         </DropdownToggle>
@@ -104,7 +106,7 @@ const NotificationDropdown = () => {
               </Col>
               <div className="col-auto">
                 <span className="badge badge-soft-warning fs-13">
-                  <span className="cartitem-badge"> {currentLogs?.length} </span> Active Alarms
+                  <span className="cartitem-badge"> {currentLogs} </span> Active Alarms
                 </span>
               </div>
             </Row>

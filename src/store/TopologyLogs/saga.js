@@ -41,6 +41,7 @@ function* getalarmeventData() {
 
 
 function* PostAlarmSaga(pageNo) {
+  console.log(pageNo)
   try {
     const response = yield call(PostAlarmEventsHeper, pageNo);
     console.log(response)

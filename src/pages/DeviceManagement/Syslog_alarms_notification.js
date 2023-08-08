@@ -43,10 +43,14 @@ const SyslogyLogs_alarms_notification = (props) => {
     useEffect(() => {
         dispatch(postalarmeventdata({
             pageNo: currentPage,
-            pageSize: 11
+            pageSize: 10,
+            isLatest: false
         }));
         setLoading(false)
     }, [dispatch]);
+    const AlarmsEventsData = useSelector((state) => {
+        return state.TopologyLogsData.postalarmsdata?.alarmEventEntityList
+    });
     const filterLogs = () => {
         if (!SysLogData || !Array.isArray(SysLogData)) {
             setFilteredLogs([]);
@@ -91,12 +95,12 @@ const SyslogyLogs_alarms_notification = (props) => {
             });
     };
 
-    useEffect(() => {
-        fetchData();
-    }, [searchQuery, currentPage]);
+    // useEffect(() => {
+    //     fetchData();
+    // }, [searchQuery, currentPage]);
 
 
-    const SysLogData = filteredLogs;
+    const SysLogData = AlarmsEventsData;
     useEffect(() => {
         if (SysLogData?.length > 0) {
             setLoading(false);
@@ -129,7 +133,7 @@ const SyslogyLogs_alarms_notification = (props) => {
         axios.delete("http://localhost:8081/alarm/events", { data: requestBody })
             .then((response) => {
                 console.log("DELETE request successful:", response.data);
-                fetchData();
+                PostAlarmEvents();
                 // Handle the success response if needed
             })
             .catch((error) => {
@@ -141,18 +145,21 @@ const SyslogyLogs_alarms_notification = (props) => {
     const PostAlarmEvents = async () => {
         dispatch(postalarmeventdata({
             pageNo: currentPage,
-            pageSize: 10
+            pageSize: 10,
+            isLatest: false
         }));
     };
 
     const PostAlarmEventsPaginationPrevious = async (page) => {
         console.log(currentPage)
         const NewCurrentPage = currentPage - 1
+        const finalCurrentPage = NewCurrentPage >= 0 ? NewCurrentPage : 0;
         console.log("NewCurrentPage :", NewCurrentPage)
-        setCurrentPage(NewCurrentPage)
+        setCurrentPage(finalCurrentPage)
         dispatch(postalarmeventdata({
             pageNo: NewCurrentPage,
-            pageSize: 10
+            pageSize: 10,
+            isLatest: false
         }));
     };
 
@@ -163,7 +170,8 @@ const SyslogyLogs_alarms_notification = (props) => {
         console.log("NewCurrentPage :", NewCurrentPage)
         dispatch(postalarmeventdata({
             pageNo: NewCurrentPage,
-            pageSize: 10
+            pageSize: 10,
+            isLatest: false
         }));
     };
 
@@ -234,7 +242,8 @@ const SyslogyLogs_alarms_notification = (props) => {
                                         onClick={() =>
                                             dispatch(postalarmeventdata({
                                                 pageNo: currentPage,
-                                                pageSize: 10
+                                                pageSize: 10,
+                                                isLatest: false
                                             }))
                                         }
                                     >
@@ -371,7 +380,7 @@ const SyslogyLogs_alarms_notification = (props) => {
                                         active={currentPage === index + 1}
                                         onClick={() => {
                                             setCurrentPage(index + 1); // Update currentPage when a page is clicked
-                                            PostAlarmEvents(); // Dispatch action to fetch data for the new page
+                                            // PostAlarmEvents(); // Dispatch action to fetch data for the new page
                                         }}
                                     >
                                         {index + 1}

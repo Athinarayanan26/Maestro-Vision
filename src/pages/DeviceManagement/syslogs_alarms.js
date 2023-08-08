@@ -40,8 +40,9 @@ const SyslogyLogs_alarms = () => {
     };
 
     const AlarmsEventsData = useSelector((state) => {
-        return state.TopologyLogsData?.postalarmsdata;
+        return state.TopologyLogsData.postalarmsdata?.alarmEventEntityList
     });
+    console.log(AlarmsEventsData)
     const filterLogs = () => {
         if (!SysLogData || !Array.isArray(SysLogData)) {
             setFilteredLogs([]);
@@ -78,7 +79,9 @@ const SyslogyLogs_alarms = () => {
     useEffect(() => {
         dispatch(postalarmeventdata({
             pageNo: currentPage,
-            pageSize: 11
+            pageSize: 10,
+            deviceId: deviceId,
+            isLatest: false
         }));
         setLoading(false)
     }, [dispatch]);
@@ -112,8 +115,9 @@ const SyslogyLogs_alarms = () => {
             .then((response) => {
                 console.log("DELETE request successful:", response.data);
                 postalarmeventdata({
-                    pageNo: currentPage,
-                    pageSize: 10
+
+                    deviceId: deviceId,
+
                 });
                 //fetchData();
                 // Handle the success response if needed
@@ -125,8 +129,8 @@ const SyslogyLogs_alarms = () => {
     };
     const DeleteParticularAlarm = (deviceId, name) => {
         const requestBody = {
-            deviceId: deviceId,
             name: name,
+            deviceId: deviceId,
         };
 
         axios.delete("http://localhost:8081/alarm/events", { data: requestBody })
@@ -151,18 +155,23 @@ const SyslogyLogs_alarms = () => {
     const PostAlarmEvents = async () => {
         dispatch(postalarmeventdata({
             pageNo: currentPage,
-            pageSize: 10
+            pageSize: 10,
+            deviceId: deviceId,
+            isLatest: false
         }));
     };
 
     const PostAlarmEventsPaginationPrevious = async (page) => {
         console.log(currentPage)
         const NewCurrentPage = currentPage - 1
+        const finalCurrentPage = NewCurrentPage >= 0 ? NewCurrentPage : 0;
         console.log("NewCurrentPage :", NewCurrentPage)
-        setCurrentPage(NewCurrentPage)
+        setCurrentPage(finalCurrentPage)
         dispatch(postalarmeventdata({
-            pageNo: NewCurrentPage,
-            pageSize: 10
+            pageNo: finalCurrentPage,
+            pageSize: 10,
+            deviceId: deviceId,
+            isLatest: false
         }));
     };
 
@@ -173,12 +182,14 @@ const SyslogyLogs_alarms = () => {
         console.log("NewCurrentPage :", NewCurrentPage)
         dispatch(postalarmeventdata({
             pageNo: NewCurrentPage,
-            pageSize: 10
+            pageSize: 10,
+            deviceId: deviceId,
+            isLatest: false
         }));
     };
 
-    const currentLogs = AlarmsEventsData?.filter((log) => log.deviceId === deviceId);
-
+    const currentLogs = AlarmsEventsData.filter(item => item.deviceId === deviceId);
+    console.log(currentLogs)
     const { user } = useSelector(state => ({
         user: state.Profile.user,
         success: state.Profile.success,
@@ -197,13 +208,13 @@ const SyslogyLogs_alarms = () => {
         }
     }, [user]);
     const { usersDataList } = useSelector((state) => ({
-        usersDataList: state.Users.usersDataList,
+        usersDataList: state.Users?.usersDataList,
     }));
 
 
     const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
-    const sessionUsername = sessionstoragedata.username
-    const currentUser = usersDataList.find((user) => user.username === sessionUsername);
+    const sessionUsername = sessionstoragedata?.username
+    const currentUser = usersDataList.find((user) => user?.username === sessionUsername);
     const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
 
     return (
@@ -243,7 +254,7 @@ const SyslogyLogs_alarms = () => {
                                         className="btn btn-sm btn-success open-item-btn"
                                         style={{ width: "auto", minWidth: "100px", marginRight: "10px" }}
                                         onClick={() => PostAlarmEvents({
-                                            pageNo: 1,
+                                            pageNo: currentPage,
                                             pageSize: 10
                                         })}
                                     >
@@ -312,13 +323,13 @@ const SyslogyLogs_alarms = () => {
                                     </td>
                                 ) : (
                                     <tbody className="list form-check-all">
-                                        {currentLogs.map((log, index) => {
+                                        {currentLogs?.map((log, index) => {
                                             return (
                                                 <tr key={index} className="hover-effect">
-                                                    <td align="center">{log.name}</td>
+                                                    <td align="center">{log?.name}</td>
                                                     <td align="center">
                                                         <span
-                                                            className={`badge ${log.currentStatus?.toLowerCase() === "on" ? "bg-success" : "bg-danger"}`}
+                                                            className={`badge ${log?.currentStatus?.toLowerCase() === "on" ? "bg-success" : "bg-danger"}`}
                                                         >
                                                             {log?.currentStatus}
                                                         </span>
@@ -373,7 +384,7 @@ const SyslogyLogs_alarms = () => {
                                         active={currentPage === index + 1}
                                         onClick={() => {
                                             setCurrentPage(index + 1); // Update currentPage when a page is clicked
-                                            PostAlarmEvents(); // Dispatch action to fetch data for the new page
+                                            // PostAlarmEvents(); // Dispatch action to fetch data for the new page
                                         }}
                                     >
                                         {index + 1}
