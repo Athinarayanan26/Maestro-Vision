@@ -1,8 +1,6 @@
 package com.gsnms.server.service.alarms;
 
-import com.gsnms.server.dto.AlarmRequestDTO;
-import com.gsnms.server.dto.AlarmsResponseDTO;
-import com.gsnms.server.dto.BaseResponseDTO;
+import com.gsnms.server.dto.*;
 import com.gsnms.server.entity.AlarmEventEntity;
 import com.gsnms.server.entity.AlarmsEntity;
 import com.gsnms.server.entity.AllEventsEntity;
@@ -13,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -47,24 +46,32 @@ public class AlarmsServiceImpl implements AlarmsService {
 
     @Override
     public ResponseEntity<Object> getAlamEvent(AlarmRequestDTO alarmRequestDTO) {
-        List<AlarmEventEntity> alarmEventEntityList;
-        if (alarmRequestDTO.getDeviceId() != null) {
-            alarmEventEntityList = alarmEventRepository.findByDeviceId(alarmRequestDTO.getDeviceId());
-        } else if (alarmRequestDTO.getName() != null) {
-            alarmEventEntityList = alarmEventRepository.findByName(alarmRequestDTO.getName());
+        Long totalCount = alarmEventRepository.count();
+        Long alarmEventEntities = alarmEventRepository.countByCurrentStatus("on");
+        if (alarmRequestDTO.getName() != null && alarmRequestDTO.getDeviceId() != null) {
+            List<AlarmEventEntity> alarmEventEntityList = alarmEventRepository.findByDeviceIdAndName(alarmRequestDTO.getDeviceId(), alarmRequestDTO.getName());
+            return ResponseEntity.ok(new AlarmEventResDTO(AlarmEventsDTO.getAlarmList(alarmEventEntityList), null, null));
+        } else if (alarmRequestDTO.getDeviceId() != null) {
+            List<AlarmEventEntity> alarmEventEntityList = alarmEventRepository.findByDeviceId(alarmRequestDTO.getDeviceId());
+            long currentStatus = alarmEventEntityList.stream()
+                    .filter(alarmEventEntity -> "on".equals(alarmEventEntity.getCurrentStatus()))
+                    .count();
+            return ResponseEntity.ok(new AlarmEventResDTO(AlarmEventsDTO.getAlarmList(alarmEventEntityList), currentStatus, (long) alarmEventEntityList.size()));
+        } else if (alarmRequestDTO.getIsLatest()) {
+            PageRequest pageRequest = PageRequest.of(0, 5, Sort.by(Sort.Order.desc("firstEvent")));
+            return ResponseEntity.ok(new AlarmEventResDTO(AlarmEventsDTO.getAlarmList(alarmEventRepository.findAll(pageRequest).getContent()), null, null));
         } else {
             Pageable paging = PageRequest.of(alarmRequestDTO.getPageNo() - 1, alarmRequestDTO.getPageSize());
-            Page<AlarmEventEntity> page = alarmEventRepository.findAll(paging);
-            alarmEventEntityList = page.getContent();
+            Page<AlarmEventEntity> alarmEventEntityList = alarmEventRepository.findAll(paging);
+            return ResponseEntity.ok(new AlarmEventResDTO(AlarmEventsDTO.getAlarmList(alarmEventEntityList.getContent()), alarmEventEntities, totalCount));
         }
-        return ResponseEntity.ok(alarmEventEntityList);
     }
 
     @Override
     public ResponseEntity<Object> deleteAlarm(AlarmRequestDTO alarmRequestDTO) {
         if (alarmRequestDTO.getName() != null) {
-            Optional<AlarmEventEntity> alarmEventEntityOptional = alarmEventRepository.findByDeviceIdAndName(alarmRequestDTO.getDeviceId(), alarmRequestDTO.getName());
-            alarmEventRepository.delete(alarmEventEntityOptional.get());
+            List<AlarmEventEntity> alarmEventEntityOptional = alarmEventRepository.findByDeviceIdAndName(alarmRequestDTO.getDeviceId(), alarmRequestDTO.getName());
+            alarmEventRepository.deleteAll(alarmEventEntityOptional);
             return ResponseEntity.ok(new BaseResponseDTO("Alarm Deleted Successfully", 200));
         }
         List<AlarmEventEntity> alarmEventEntityList = alarmEventRepository.findByDeviceId(alarmRequestDTO.getDeviceId());
