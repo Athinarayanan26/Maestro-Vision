@@ -236,7 +236,7 @@ const FilterCriteriaTable = (props) => {
                                         {row[1] === null ? (
                                             '0'
                                         ) : (
-                                            <a href="/#">{row[1]}</a>
+                                            <span>{row[1]}</span>
                                         )}
                                     </td>
                                     <td>
