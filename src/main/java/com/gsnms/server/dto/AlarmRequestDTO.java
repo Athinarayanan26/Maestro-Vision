@@ -17,4 +17,6 @@ public class AlarmRequestDTO {
 
     private Integer pageSize;
 
+    private Boolean isLatest;
+
 }
