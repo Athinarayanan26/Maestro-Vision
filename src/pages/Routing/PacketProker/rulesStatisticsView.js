@@ -89,25 +89,26 @@ const HorizontalBarChart = (props) => {
 
     const tooltipContent = ({ seriesIndex, dataPointIndex, w }) => {
         const dataItem = data[dataPointIndex];
-        let tooltipContent = '<div class: "custom-tooltip" style="display: flex; flex-direction: row; flex-wrap: wrap;">';
+        let tooltipContent = '<div class="horizontal-tooltip">'; // Add a class for styling
 
-        let fieldCounter = 0;
-
+        let fieldCount = 0; // Counter for the number of fields displayed
+        let rowContent = ''; // Content for the current row
         for (const key in dataItem) {
             const value = dataItem[key];
-            if (value !== null) {
-                tooltipContent += `
-              <div class="tooltip-item" style="display: flex; align-items: center; margin-right: 10px;">
-                <span class="tooltip-label">${key} :</span>
-                <span class="tooltip-value" style="margin-left: 5px;">${value}</span>
-              </div>
-            `;
+            if (value !== null && fieldCount < 4) { // Display up to four fields
+                rowContent += `
+                    <div class="tooltip-item">
+                        <span class="tooltip-label">${key}:</span>
+                        <span class="tooltip-value">${value}</span>
+                    </div>
+                `;
+                fieldCount++;
 
-                fieldCounter++;
-
-                if (fieldCounter === 4) {
-                    tooltipContent += '<div style="width: 100%;"></div>'; // Line break
-                    fieldCounter = 0;
+                // Check if we've displayed four fields or there are no more fields left
+                if (fieldCount === 4 || Object.keys(dataItem).length === fieldCount) {
+                    tooltipContent += `<div class="tooltip-row">${rowContent}</div>`;
+                    rowContent = ''; // Clear row content
+                    fieldCount = 0; // Reset field count
                 }
             }
         }
@@ -116,7 +117,6 @@ const HorizontalBarChart = (props) => {
 
         return tooltipContent;
     };
-
 
     const chartOptions = {
         chart: {

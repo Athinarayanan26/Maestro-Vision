@@ -912,14 +912,25 @@ body {
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
-/* Custom styles for the tooltip */
-.custom-tooltip {
-  width: 180px;
-  background-color: #f9f9f9;
-  padding: 8px;
-  border-radius: 4px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+.horizontal-tooltip {
+  display: flex; /* Display items in a row */
+  flex-direction: row; /* Arrange items horizontally */
+  align-items: center; /* Align items vertically in the center */
+  background-color: #f0f0f0; /* Background color */
+  padding: 10px; /* Add padding around the tooltip */
+  border: 1px solid #ccc; /* Add a border */
+  border-radius: 5px; /* Rounded corners */
+  width: 100%;
 }
+
+/* Custom styles for the tooltip */
+// .custom-tooltip {
+//   width: 180px;
+//   background-color: #f9f9f9;
+//   padding: 8px;
+//   border-radius: 4px;
+//   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+// }
 
 .tooltip-item {
   display: flex;
