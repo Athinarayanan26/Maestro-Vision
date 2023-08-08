@@ -29,14 +29,14 @@ public class RuleScheduler {
         int success = 0, failure = 0;
 
         for (int i = 200; i <= 300; i++) {
-            String url = "http://172.27.1.157:8090/rules/500/" + i;
+            String url = "http://172.27.1.157:8090/rules/100/" + i;
             Map<String, Object> map = new HashMap<>();
 
             map.put("action", "permit");
             map.put("ttl", "21");
             map.put("ipdst", "10.1.1.1/24");
             map.put("protocol", String.valueOf(i));
-            map.put("counters", "0");
+            map.put("counters", i);
             map.put("priority", "20");
             map.put("stats", "disabled");
             map.put("srcmac", "Aa:00:21:0c:24:CC");

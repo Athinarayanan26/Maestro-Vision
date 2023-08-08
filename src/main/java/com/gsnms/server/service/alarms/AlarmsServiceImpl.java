@@ -57,7 +57,7 @@ public class AlarmsServiceImpl implements AlarmsService {
                     .filter(alarmEventEntity -> "on".equals(alarmEventEntity.getCurrentStatus()))
                     .count();
             return ResponseEntity.ok(new AlarmEventResDTO(AlarmEventsDTO.getAlarmList(alarmEventEntityList), currentStatus, (long) alarmEventEntityList.size()));
-        } else if (alarmRequestDTO.getIsLatest()) {
+        } else if (alarmRequestDTO.getIsLatest() != null && alarmRequestDTO.getIsLatest()) {
             PageRequest pageRequest = PageRequest.of(0, 5, Sort.by(Sort.Order.desc("firstEvent")));
             return ResponseEntity.ok(new AlarmEventResDTO(AlarmEventsDTO.getAlarmList(alarmEventRepository.findAll(pageRequest).getContent()),alarmEventEntities, totalCount));
         } else {
