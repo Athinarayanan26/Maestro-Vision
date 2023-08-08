@@ -46,7 +46,7 @@ const GeneralTab = (props) => {
 
     let interfaceList = useSelector((state) => state.Interface_reducer?.interfaceData?.interfaceList);
     
-    interfaceList = interfaceList.concat(useSelector((state) => state.Interface_reducer?.interfaceData?.portChannelDTOList));
+//    interfaceList = interfaceList?.concat(useSelector((state) => state.Interface_reducer?.interfaceData?.portChannelDTOList));
 
     const interfaceNamesArray = interfaceList ? interfaceList.map((interfaceItem) => interfaceItem.name) : [];
 
