@@ -59,7 +59,7 @@ public class AlarmsServiceImpl implements AlarmsService {
             return ResponseEntity.ok(new AlarmEventResDTO(AlarmEventsDTO.getAlarmList(alarmEventEntityList), currentStatus, (long) alarmEventEntityList.size()));
         } else if (alarmRequestDTO.getIsLatest()) {
             PageRequest pageRequest = PageRequest.of(0, 5, Sort.by(Sort.Order.desc("firstEvent")));
-            return ResponseEntity.ok(new AlarmEventResDTO(AlarmEventsDTO.getAlarmList(alarmEventRepository.findAll(pageRequest).getContent()), null, null));
+            return ResponseEntity.ok(new AlarmEventResDTO(AlarmEventsDTO.getAlarmList(alarmEventRepository.findAll(pageRequest).getContent()),alarmEventEntities, totalCount));
         } else {
             Pageable paging = PageRequest.of(alarmRequestDTO.getPageNo() - 1, alarmRequestDTO.getPageSize());
             Page<AlarmEventEntity> alarmEventEntityList = alarmEventRepository.findAll(paging);
