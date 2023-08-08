@@ -17,4 +17,5 @@ public interface AlarmEventRepository extends ArangoRepository<AlarmEventEntity,
 
     long count();
 
+    List<AlarmEventEntity> findByDeviceIdIn(List<String> deviceId);
 }

@@ -13,4 +13,6 @@ public interface ServiceTemplateRepository extends ArangoRepository<ServiceTempl
     Optional<ServiceTemplateEntity> findByDeviceIdAndName(String deviceId, String name);
 
     List<ServiceTemplateEntity> findByDeviceId(String deviceId);
+
+    List<ServiceTemplateEntity> findByDeviceIdIn(List<String> deviceId);
 }

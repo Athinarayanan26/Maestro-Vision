@@ -118,6 +118,10 @@ public class DeviceServiceImpl implements DeviceService {
     @Autowired
     private DeviceLicenseRepository deviceLicenseRepository;
 
+    @Autowired
+    private AlarmEventRepository alarmEventRepository;
+
+
     @Override
     public ResponseEntity<BaseResponseDTO> saveDevices(DeviceDTO deviceDTO) throws IOException {
         if (deviceDTO.getIpAddress() != null) {
@@ -208,6 +212,12 @@ public class DeviceServiceImpl implements DeviceService {
         List<XConnectCoordinatesEntity> xConnectCoordinatesEntityList = xConnectCoordinatesRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
         List<PacketBrokerCoordinatesEntity> packetBrokerCoordinatesEntityList = packetBrokerCoordinatesRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
         List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
+        List<AlarmEventEntity> alarmEventEntityList = alarmEventRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
+        List<MapEntity> mapEntityList = mapRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
+        List<EventEntity> eventEntityList = alarmRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
+        List<PortChannelEntity> portChannelEntityList = portChannelRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
+        List<DeviceLicenseEntity> deviceLicenseEntityList = deviceLicenseRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
+        List<ServiceTemplateEntity> serviceTemplateEntityList = serviceTemplateRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
 
         for (int i = 0; i < deviceListRequestDTO.getDeviceId().size(); i++) {
             interfacesEntityList = interfacesRepository.findByFromLinkNameOrToLinkName(deviceListRequestDTO.getDeviceId().get(i), deviceListRequestDTO.getDeviceId().get(i));
@@ -227,6 +237,12 @@ public class DeviceServiceImpl implements DeviceService {
             ruleRepository.deleteAll(ruleEntityList);
             interfacesRepository.deleteAll(interfacesEntityList);
             interfaceEdgeRepository.deleteAll(interfaceEdgeEntityList);
+            alarmEventRepository.deleteAll(alarmEventEntityList);
+            mapRepository.deleteAll(mapEntityList);
+            alarmRepository.deleteAll(eventEntityList);
+            portChannelRepository.deleteAll(portChannelEntityList);
+            deviceLicenseRepository.deleteAll(deviceLicenseEntityList);
+            serviceTemplateRepository.deleteAll(serviceTemplateEntityList);
         }
         return ResponseEntity.ok(new BaseResponseDTO("Given devices deleted successfully", 200));
     }
@@ -405,7 +421,7 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     private ResponseEntity<Object> portChannelGrouping(DevicesEntity devicesEntity, List<SonicPortChannelInterfaceList> sonicPortChannelInterfaceList, DeviceIfRequestDTO deviceIfRequestDTO) {
-    //  List<InterfacePortDTO> interfacePortDTOList = new ArrayList<>();
+        //  List<InterfacePortDTO> interfacePortDTOList = new ArrayList<>();
         String memberPorts = "";
         Boolean isUpdate = false;
         if (sonicPortChannelInterfaceList != null) {

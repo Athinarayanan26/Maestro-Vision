@@ -10,4 +10,6 @@ import java.util.List;
 public interface PortChannelRepository extends ArangoRepository<PortChannelEntity, String> {
 
     PortChannelEntity findByDeviceId(String deviceId);
+
+    List<PortChannelEntity> findByDeviceIdIn(List<String> deviceId);
 }
