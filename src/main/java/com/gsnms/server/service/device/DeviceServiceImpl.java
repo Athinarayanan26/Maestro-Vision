@@ -189,7 +189,7 @@ public class DeviceServiceImpl implements DeviceService {
                     deviceInterfaceResponseDTOList.sort(Comparator.comparing(InterfaceResDTO::extractNumericValue));
                     interfacePIUResponseDTO.setInterfaceList(deviceInterfaceResponseDTOList);
                     interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
-                    //   interfacePIUResponseDTO.setPortChannelDTOList(response);
+                    interfacePIUResponseDTO.setPortChannelDTOList(devicesEntity.getPortChannelInterfaceList() != null ? devicesEntity.getPortChannelInterfaceList() : new ArrayList<>());
                     return ResponseEntity.ok(interfacePIUResponseDTO);
                 }
             }
