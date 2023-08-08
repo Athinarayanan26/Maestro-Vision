@@ -69,7 +69,7 @@ public class RuleEntity {
         ruleEntity.setDeviceId(deviceId);
         ruleEntity.setMapId(mapId);
         ruleEntity.setRuleId(ruleId);
-        ruleEntity.setAction(ruleObj.getString("action"));
+        ruleEntity.setAction(ruleObj.has("action") ? ruleObj.getString("action") : null);
         ruleEntity.setIpdst(ruleObj.has("dstipv4") ? ruleObj.getString("dstipv4") : null);
         ruleEntity.setTtl(ruleObj.has("ttl") ? ruleObj.getString("ttl") : null);
         ruleEntity.setProtocol(ruleObj.has("protocol") ? ruleObj.getString("protocol") : null);

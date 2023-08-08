@@ -22,7 +22,7 @@ public class SonicPortChannelInterfaceList {
 
     public SonicPortChannelInterfaceList(JSONObject jsonObject) {
         this.name = jsonObject.has("name") ? jsonObject.getString("name") : null;
-        this.adminStatus = jsonObject.has("admin_status") ? jsonObject.getString("admin_status") : null;
+        this.adminStatus = jsonObject.has("admin_status") ? jsonObject.get("admin_status").toString() : null;
         if (jsonObject.has("member_ports")) {
             JSONArray jsonArray = jsonObject.getJSONArray("member_ports");
             List<String> memberPorts = new ArrayList<>();
