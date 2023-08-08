@@ -19,26 +19,22 @@ const FilterCriteriaTable = (props) => {
     const [searchQuery, setSearchQuery] = useState('');
     const ruleSuccess = useSelector((state) => state?.PacketProker_reducer?.setRule_red);
     const DeleteRule = useSelector((state) => state?.PacketProker_reducer?.delRule_red);
-
-
-
-
     const [ruleIdSortDirection, setRuleIdSortDirection] = useState('ASC');
     const [statsSortDirection, setStatsSortDirection] = useState('ASC');
 
 
     // API call function
-    const fetchRuleData = (sortDirection, column) => {
 
+    const fetchRuleData = (sortDirection, column) => {
         const url = 'http://localhost:8081/packet-broker/rule/list';
         const requestBody = {
-            mapId: props?.mapId,
+            mapId: props.mapId,
             deviceId: deviceIpAddress,
             pageNo: currentPage,
             pageSize: 10,
-            sortBy: column === undefined ? "ruleId" : column,
-            sortOrder: sortDirection === undefined ? "ASC" : sortDirection,
-            ruleId: searchQuery === "" ? null : searchQuery
+            sortBy: column === undefined ? 'ruleId' : column,
+            sortOrder: sortDirection === undefined ? 'ASC' : sortDirection,
+            ruleId: searchQuery === '' ? null : searchQuery,
         };
 
         axios.post(url, requestBody)
@@ -51,11 +47,9 @@ const FilterCriteriaTable = (props) => {
             });
     };
 
-
     useEffect(() => {
-        fetchRuleData();
-    }, [props?.mapId, currentPage, deviceIpAddress, ruleIdSortDirection, statsSortDirection, ruleSuccess, DeleteRule]);
-
+        fetchRuleData(ruleIdSortDirection, 'ruleId');
+    }, [props.mapId, currentPage, deviceIpAddress, ruleIdSortDirection, ruleSuccess, DeleteRule]);
     // ... (rest of the component code)
 
     const { user } = useSelector(state => ({
@@ -92,13 +86,16 @@ const FilterCriteriaTable = (props) => {
 
     const handleSort = (column) => {
         if (column === 'ruleId') {
-            setRuleIdSortDirection(ruleIdSortDirection === 'ASC' ? 'DESC' : 'ASC');
-            fetchRuleData(ruleIdSortDirection, column);
+            const newDirection = ruleIdSortDirection === 'ASC' ? 'DESC' : 'ASC';
+            setRuleIdSortDirection(newDirection);
+            fetchRuleData(newDirection, column);
         } else if (column === 'counters') {
-            setStatsSortDirection(statsSortDirection === 'ASC' ? 'DESC' : 'ASC');
-            fetchRuleData(statsSortDirection, column);
+            const newDirection = statsSortDirection === 'ASC' ? 'DESC' : 'ASC';
+            setStatsSortDirection(newDirection);
+            fetchRuleData(newDirection, column);
         }
     };
+
 
     var rulesList;
     if (getRule_red != []) {
@@ -209,7 +206,7 @@ const FilterCriteriaTable = (props) => {
                     <Table striped bordered hover responsive>
                         <thead>
                             <tr>
-                                <th onClick={() => handleSort('ruleId', ruleIdSortDirection)} style={{ width: '8%' }}>
+                                <th onClick={() => handleSort('ruleId')} style={{ width: '8%' }}>
                                     <div className="sortable-header">
                                         Rule Id
                                         <span className={`sort-icon ${ruleIdSortDirection === 'ASC' ? 'asc' : 'desc'}`}>
@@ -217,12 +214,13 @@ const FilterCriteriaTable = (props) => {
                                         </span>
                                     </div>
                                 </th>
-                                <th onClick={() => handleSort('counters', statsSortDirection)}> <div className="sortable-header">
-                                    Stats
-                                    <span className={`sort-icon ${statsSortDirection === 'ASC' ? 'asc' : 'desc'}`}>
-                                        {statsSortDirection === 'ASC' ? '▲' : '▼'}
-                                    </span>
-                                </div>
+                                <th onClick={() => handleSort('counters')}>
+                                    <div className="sortable-header">
+                                        Stats
+                                        <span className={`sort-icon ${statsSortDirection === 'ASC' ? 'asc' : 'desc'}`}>
+                                            {statsSortDirection === 'ASC' ? '▲' : '▼'}
+                                        </span>
+                                    </div>
                                 </th>
                                 <th>Filters</th>
                                 <>
