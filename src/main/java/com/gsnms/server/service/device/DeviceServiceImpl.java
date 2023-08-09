@@ -1396,6 +1396,9 @@ public class DeviceServiceImpl implements DeviceService {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
             NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosLdpInstanceNetconfRequest(ldpInstanceDTO));
             String result = getConfiguration(netConfRequestDTO).toString();
+            System.out.println(result);
+            System.out.println(netConfRequestDTO.getCommandText());
+
             int statusCode;
             if (result.contains("error") || result.contains("Error")) {
                 commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_INSTANCE_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId() + " " + ldpInstanceDTO.getLdpInstance(), result, "400");
@@ -1828,7 +1831,7 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     private void updateOcnosLdpInterfaceEntity(LdpInterfaceDTO ldpInterfaceDTO) {
-        Optional<OcnosLdpInterfaceEntity> ocnosLdpInterfaceEntityOptional = ocnosLdpInterfaceRepository.findByDeviceId(ldpInterfaceDTO.getDeviceId());
+        Optional<OcnosLdpInterfaceEntity> ocnosLdpInterfaceEntityOptional = ocnosLdpInterfaceRepository.findByDeviceIdAndName(ldpInterfaceDTO.getDeviceId(), ldpInterfaceDTO.getName());
         OcnosLdpInterfaceEntity ocnosLdpInterfaceEntity = OcnosLdpInterfaceEntity.getOcnosLdpInterfaceEntityObj(ocnosLdpInterfaceEntityOptional, ldpInterfaceDTO);
         ocnosLdpInterfaceRepository.save(ocnosLdpInterfaceEntity);
     }
@@ -2223,11 +2226,24 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public ResponseEntity<Object> getOcnosLdpList(LdpInterfaceDTO ldpInterfaceDTO) {
+        OcnosLdpResponseDTO ocnosLdpResponseDTO = new OcnosLdpResponseDTO();
         Optional<OcnosLdpPeersEntity> ldpPeersEntity = ocnosLdpPeersRepository.findByDeviceId(ldpInterfaceDTO.getDeviceId());
-        Optional<OcnosLdpInterfaceEntity> ocnosLdpInterfaceEntities = ocnosLdpInterfaceRepository.findByDeviceId(ldpInterfaceDTO.getDeviceId());
+        List<OcnosLdpInterfaceEntity> ocnosLdpInterfaceEntities = ocnosLdpInterfaceRepository.findByDeviceId(ldpInterfaceDTO.getDeviceId());
         Optional<OcnosLdpInstanceEntity> ocnosLdpInstanceEntities = ocnosLdpInstanceRepository.findByDeviceId(ldpInterfaceDTO.getDeviceId());
         OcnosLdpTransportAddressEntity ocnosLdpTransportAddressEntity = ocnosLdpTransportAddressRepository.findByDeviceId(ldpInterfaceDTO.getDeviceId());
-        return ResponseEntity.ok(new OcnosLdpResponseDTO(new LdpInterfaceDTO(ocnosLdpInterfaceEntities.get()), new LdpInstanceDTO(ocnosLdpInstanceEntities.get()), new LdpPeersDTO(ldpPeersEntity.get()), new OcnosLdpTransportAddressDTO(ocnosLdpTransportAddressEntity)));
+        if (ldpPeersEntity.isPresent()) {
+            ocnosLdpResponseDTO.setOcnosLdpPeers(new LdpPeersDTO(ldpPeersEntity.get()));
+        }
+        if (!ocnosLdpInterfaceEntities.isEmpty()) {
+            ocnosLdpResponseDTO.setOcnosLdpInterface(LdpInterfaceDTO.getLdpInterfaceList(ocnosLdpInterfaceEntities));
+        }
+        if (ocnosLdpInstanceEntities.isPresent()) {
+            ocnosLdpResponseDTO.setOcnosLdpInstance(new LdpInstanceDTO(ocnosLdpInstanceEntities.get()));
+        }
+        if (ocnosLdpTransportAddressEntity != null) {
+            ocnosLdpResponseDTO.setOcnosLdpTransportAddressConfig(new OcnosLdpTransportAddressDTO(ocnosLdpTransportAddressEntity));
+        }
+        return ResponseEntity.ok(ocnosLdpResponseDTO);
     }
 
     @Override

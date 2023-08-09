@@ -16,23 +16,23 @@ public class LdpInstanceDTO {
 
     private String routerIdentifier;
 
-    private String pseudowireStatusTlv;
+    private Boolean pseudowireStatusTlv;
 
-    private String entropyLabelCapabilityEnable;
+    private Boolean entropyLabelCapabilityEnable;
 
     private String multicastHelloDisable;
 
     private String advertiseLabelForDefaultRoute;
 
-    private String importBgpRoutes;
+    private Boolean importBgpRoutes;
 
-    private String ldpOptimization;
+    private Boolean ldpOptimization;
 
-    private String explicitNull;
+    private Boolean explicitNull;
 
     private String globalMerge;
 
-    private String propagateRelease;
+    private Boolean propagateRelease;
 
     private String fastReroute;
 

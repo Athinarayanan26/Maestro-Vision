@@ -5,6 +5,9 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -51,5 +54,13 @@ public class LdpInterfaceDTO {
         this.interfaceAdvertisementMode = ocnosLdpInterfaceEntity.getLabelManagement().getInterfaceAdvertisementMode();
         this.interfaceRetentionMode = ocnosLdpInterfaceEntity.getLabelManagement().getInterfaceRetentionMode();
 
+    }
+
+    public static List<LdpInterfaceDTO> getLdpInterfaceList(List<OcnosLdpInterfaceEntity> ocnosLdpInterfaceEntities) {
+        List<LdpInterfaceDTO> ldpInterfaceDTOList = new ArrayList<>();
+        for (OcnosLdpInterfaceEntity ocnosLdpInterfaceEntity : ocnosLdpInterfaceEntities) {
+            ldpInterfaceDTOList.add(new LdpInterfaceDTO(ocnosLdpInterfaceEntity));
+        }
+        return ldpInterfaceDTOList;
     }
 }
