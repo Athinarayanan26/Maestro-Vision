@@ -113,7 +113,6 @@ const SyslogyLogs_alarms_notification = (props) => {
     }, [searchQuery]);
 
     const handlePagination = (pageNumber) => {
-        console.log(pageNumber)
         setCurrentPage(pageNumber);
     };
 
@@ -132,7 +131,6 @@ const SyslogyLogs_alarms_notification = (props) => {
 
         axios.delete("http://localhost:8081/alarm/events", { data: requestBody })
             .then((response) => {
-                console.log("DELETE request successful:", response.data);
                 PostAlarmEvents();
                 // Handle the success response if needed
             })
@@ -151,10 +149,8 @@ const SyslogyLogs_alarms_notification = (props) => {
     };
 
     const PostAlarmEventsPaginationPrevious = async (page) => {
-        console.log(currentPage)
         const NewCurrentPage = currentPage - 1
         const finalCurrentPage = NewCurrentPage >= 0 ? NewCurrentPage : 0;
-        console.log("NewCurrentPage :", NewCurrentPage)
         setCurrentPage(finalCurrentPage)
         dispatch(postalarmeventdata({
             pageNo: NewCurrentPage,
@@ -164,10 +160,8 @@ const SyslogyLogs_alarms_notification = (props) => {
     };
 
     const PostAlarmEventsPaginationNext = async (page) => {
-        console.log(currentPage)
         const NewCurrentPage = currentPage + 1
         setCurrentPage(NewCurrentPage)
-        console.log("NewCurrentPage :", NewCurrentPage)
         dispatch(postalarmeventdata({
             pageNo: NewCurrentPage,
             pageSize: 10,
@@ -343,27 +337,29 @@ const SyslogyLogs_alarms_notification = (props) => {
                                                     <td align="center">{log?.lastEvent ? moment(log.lastEvent).format("YYYY-MM-DD HH:mm:ss") : "N/A"}</td>
 
                                                     <td align="center">{log?.value}</td>
-                                                    {isAdmin && (
-                                                        <td className="d-flex justify-content-around align-items-center">
-                                                            <div className="remove" style={{ marginLeft: '10px', marginRight: '10px' }}>
-                                                                <button
-                                                                    id="delete_particular_alarms"
-                                                                    className="btn btn-sm btn-danger remove-item-btn"
-                                                                    data-bs-toggle="modal"
-                                                                    data-bs-target="#deleteRecordModal"
-                                                                    onClick={() => DeleteParticularAlarm(log?.deviceId, log?.name)}
-                                                                >
-                                                                    Del
-                                                                </button>
-                                                                <UncontrolledTooltip
-                                                                    placement="bottom"
-                                                                    target="delete_particular_alarms"
-                                                                >
-                                                                    Delete this alarm
-                                                                </UncontrolledTooltip>
-                                                            </div>
-                                                        </td>
-                                                    )}
+                                                    <>
+                                                        {isAdmin && (
+                                                            <td className="d-flex justify-content-around align-items-center">
+                                                                <div className="remove" style={{ marginLeft: '10px', marginRight: '10px' }}>
+                                                                    <button
+                                                                        id="delete_particular_alarms"
+                                                                        className="btn btn-sm btn-danger remove-item-btn"
+                                                                        data-bs-toggle="modal"
+                                                                        data-bs-target="#deleteRecordModal"
+                                                                        onClick={() => DeleteParticularAlarm(log?.deviceId, log?.name)}
+                                                                    >
+                                                                        Del
+                                                                    </button>
+                                                                    <UncontrolledTooltip
+                                                                        placement="bottom"
+                                                                        target="delete_particular_alarms"
+                                                                    >
+                                                                        Delete this alarm
+                                                                    </UncontrolledTooltip>
+                                                                </div>
+                                                            </td>
+                                                        )}
+                                                    </>
                                                 </tr>
                                             );
                                         })}
@@ -380,7 +376,6 @@ const SyslogyLogs_alarms_notification = (props) => {
                                         active={currentPage === index + 1}
                                         onClick={() => {
                                             setCurrentPage(index + 1); // Update currentPage when a page is clicked
-                                            // PostAlarmEvents(); // Dispatch action to fetch data for the new page
                                         }}
                                     >
                                         {index + 1}

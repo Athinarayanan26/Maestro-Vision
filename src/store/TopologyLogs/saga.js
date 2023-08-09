@@ -2,10 +2,10 @@ import { takeEvery, put, call, all, fork } from "redux-saga/effects";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
-import { DELETE_ALL_DEVICES_ALARMS_EVENTS, GET_ALARMS_DATA, GET_SYSLOG_DATA, POST_ALARM_EVENTS_DATA, POST_ALARM_EVENTS_DEVICE_DATA, GET_ALARMS_EVENT_DATA_ACTION } from "./actionTypes";
-import { getAlarmsDataSuccess, getAlarmsDataFail, getsyslogdatasuccess, getsyslogdatafail, deletealldevicesalarmseventsfail, deletealldevicesalarmseventssuccess, postalarmeventdatafail, postalarmeventdatasuccess, postdevicealarmeventdatafail, postdevicealarmeventdatasuccess, getAlarmsEventDataSuccess, getAlarmsEventDataFail } from "./action";
+import { DELETE_ALL_DEVICES_ALARMS_EVENTS, GET_ALARMS_DATA, GET_SYSLOG_DATA, POST_ALARM_EVENTS_DATA, POST_ALARM_EVENTS_DEVICE_DATA, POST_ALARM_EVENTS_LATEST5_DATA, GET_ALARMS_EVENT_DATA_ACTION } from "./actionTypes";
+import { getAlarmsDataSuccess, getAlarmsDataFail, getsyslogdatasuccess, getsyslogdatafail, deletealldevicesalarmseventsfail, deletealldevicesalarmseventssuccess, postalarmeventdatafail, postalarmeventdatasuccess, postdevicealarmeventdatafail, postdevicealarmeventdatasuccess, getAlarmsEventDataSuccess, getAlarmsEventDataFail, postlatestalarmeventdatasuccess, postlatestalarmeventdatafail } from "./action";
 
-import { getAlarmsData, getSysLogData, PostAlarmEventsHeper, DeleteAllDeviceAlarmsHelper, PostDeviceAlarmEventsHeper, getAlarmsEventsDataHelper } from "../../helpers/backend_helper";
+import { getAlarmsData, getSysLogData, PostAlarmEventsHeper, DeleteAllDeviceAlarmsHelper, PostDeviceAlarmEventsHeper, getAlarmsEventsDataHelper, PostLatestAlarmEventsHeper } from "../../helpers/backend_helper";
 
 // TOPOLOGY LOGS CONFIGURATION
 
@@ -41,10 +41,8 @@ function* getalarmeventData() {
 
 
 function* PostAlarmSaga(pageNo) {
-  console.log(pageNo)
   try {
     const response = yield call(PostAlarmEventsHeper, pageNo);
-    console.log(response)
     yield put(postalarmeventdatasuccess(response));
   } catch (error) {
     yield put(postalarmeventdatafail(error));
@@ -54,17 +52,24 @@ function* PostAlarmSaga(pageNo) {
 function* PostDeviceAlarmSaga(pageNo) {
   try {
     const response = yield call(PostDeviceAlarmEventsHeper, pageNo);
-    console.log(response)
     yield put(postdevicealarmeventdatasuccess(response));
   } catch (error) {
     yield put(postdevicealarmeventdatafail(error));
   }
 }
 
+function* PostLatestAlarmSaga(pageNo) {
+  try {
+    const response = yield call(PostLatestAlarmEventsHeper, pageNo);
+    yield put(postlatestalarmeventdatasuccess(response));
+  } catch (error) {
+    yield put(postlatestalarmeventdatafail(error));
+  }
+}
+
 function* DeleteAllDevicesAlarmsEventsSaga() {
   try {
     const response = yield call(DeleteAllDeviceAlarmsHelper);
-    console.log(response)
     yield put(deletealldevicesalarmseventssuccess(response));
   } catch (error) {
     yield put(deletealldevicesalarmseventsfail(error));
@@ -93,6 +98,10 @@ export function* watchpostdevicealarmseventdata() {
   yield takeEvery(POST_ALARM_EVENTS_DEVICE_DATA, PostDeviceAlarmSaga)
 }
 
+export function* watchpostlatestalarmseventdata() {
+  yield takeEvery(POST_ALARM_EVENTS_LATEST5_DATA, PostLatestAlarmSaga)
+}
+
 export function* watchdeleteAllDevicesAllAlarmsEvents() {
   yield takeEvery(DELETE_ALL_DEVICES_ALARMS_EVENTS, DeleteAllDevicesAlarmsEventsSaga);
 }
@@ -104,7 +113,7 @@ function* getAlarmSaga() {
   yield all([fork(watchpostdevicealarmseventdata)]);
   yield all([fork(watchpostalarmseventdata)]);
   yield all([fork(watchdeleteAllDevicesAllAlarmsEvents)]);
-  yield all([fork(watchpostdevicealarmseventdata)]);
+  yield all([fork(watchpostlatestalarmseventdata)]);
 }
 
 export default getAlarmSaga;

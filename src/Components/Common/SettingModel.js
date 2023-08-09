@@ -147,7 +147,6 @@ const SettingModel = () => {
     };
 
     const SyslogMgmtIP = () => {
-        console.log(syslogMgmtIP);
         dispatch(syslogDeviceaction(syslogMgmtIP));
     };
 

@@ -178,7 +178,6 @@ const InventoryManagementList = (props) => {
     : null;
 
   const handleSubmit = (event) => {
-    console.log(event)
     setShowBtn(false);
     event.preventDefault();
     let formData;
@@ -745,7 +744,6 @@ const InventoryManagementList = (props) => {
   };
 
   const SyslogMgmtIP = () => {
-    console.log(syslogMgmtIP);
     dispatch(syslogDeviceaction(syslogMgmtIP));
   };
 

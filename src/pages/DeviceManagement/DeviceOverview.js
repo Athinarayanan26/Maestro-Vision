@@ -42,7 +42,6 @@ const DeviceOverview = (props) => {
     (state) => state.DevicesListData.deviceCredentials
   );
 
-  console.log(deviceUserDetails)
 
   if (devicesystemdata != undefined) {
 

@@ -39,7 +39,6 @@ export function* watchInterfaceData() {
 
 function* updateInterfaceConfigData(interfaceConfigData) {
   try {
-    console.log("UPDATEINTERFACEDATA", interfaceConfigData);
     const response = yield call(
       updateInteterfacesData,
       interfaceConfigData.payload
@@ -65,7 +64,6 @@ export function* watchInterfaceConfigData() {
 
 function* getInterfaceConfigDatum(interfaceConfigData) {
   try {
-    console.log("GETINTERFACECONFIGDATA", interfaceConfigData);
     const response = yield call(
       getInterfaceConfigData,
       interfaceConfigData.payload

@@ -44,6 +44,7 @@ import QSPF from "../../../assets/images/device/qspf.png";
 import { Tooltip } from "react-bootstrap";
 import { SpaceBar } from "@mui/icons-material";
 import { useParams } from "react-router-dom";
+import { SimplePie } from "../../Charts/PieCharts";
 const Interface = (props) => {
   document.title = "PALC | Interface";
   const dispatch = useDispatch();
@@ -52,8 +53,68 @@ const Interface = (props) => {
 
   //redux data
   const interfaceDataSet = useSelector(
-    (state) => state.Interface_reducer.interfaceData
+    (state) => state.Interface_reducer?.interfaceData
   );
+
+  const upCount = interfaceDataSet?.interfaceList?.filter(
+    (interfaces) => interfaces?.operationStatus?.toLowerCase() === "up"
+  )?.length;
+
+  const downCount = interfaceDataSet?.interfaceList?.filter(
+    (interfaces) => interfaces?.operationStatus?.toLowerCase() === "down"
+  )?.length;
+
+  // const speedRanges = {
+  //   "Less than 1 kbps - 1 Mbps": 0,
+  //   "1 Mbps - 1 Gbps": 0,
+  //   "1 Gbps - 1 Tbps": 0,
+  //   "Others": 0,
+  // };
+
+  // interfaceDataSet.interfaceList.forEach((interfaces) => {
+  //   const speed = interfaces.speed;
+  //   if (speed) {
+  //     const numericSpeed = parseFloat(speed); // Extract the numeric value from the speed
+  //     const lowerCaseSpeed = speed?.toLowerCase(); // Convert to lowercase for case-insensitive comparison
+  //     if (numericSpeed < 1) {
+  //       speedRanges["Less than 1 kbps - 1 Mbps"]++;
+  //     } else if (numericSpeed >= 1 && numericSpeed < 1000) {
+  //       speedRanges["1 Mbps - 1 Gbps"]++;
+  //     } else if (numericSpeed >= 1000 && numericSpeed < 1000000) {
+  //       speedRanges["1 Gbps - 1 Tbps"]++;
+  //     } else {
+  //       speedRanges["Others"]++;
+  //     }
+  //   } else {
+  //     speedRanges["Others"]++;
+  //   }
+  // });
+
+
+
+
+  const speedUnitCounts = {
+    "Mbps": 0,
+    "Gbps": 0,
+    "Tbps": 0,
+    "Others": 0,
+  };
+
+  interfaceDataSet?.interfaceList?.forEach((interfaces) => {
+    const speed = interfaces?.speed ? interfaces?.speed?.toLowerCase() : "";
+    if (speed?.includes("mbps")) {
+      speedUnitCounts["Mbps"]++;
+    } else if (speed?.includes("gbps")) {
+      speedUnitCounts["Gbps"]++;
+    } else if (speed?.includes("tbps")) {
+      speedUnitCounts["Tbps"]++;
+    } else {
+      speedUnitCounts["Others"]++;
+    }
+  });
+
+
+
 
   const [showDeviceSelection, setShowDeviceSelection] = useState(true);
   const toggleRightColumn = () => {
@@ -105,7 +166,7 @@ const Interface = (props) => {
       );
     }
   };
-
+  const NoInterface = !interfaceDataSet?.interfaceList || interfaceDataSet.interfaceList.length === 0;
   return (
     <React.Fragment>
       <ToastContainer />
@@ -188,7 +249,7 @@ const Interface = (props) => {
                           type="button"
                           className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
                           onClick={(deviceInfo) =>
-                            dispatch(getInterfaceData(deviceInfo.deviceId))
+                            dispatch(getInterfaceData(deviceInfo?.deviceId))
                           }
                           id="tooltipBottom"
                         >
@@ -282,8 +343,8 @@ const Interface = (props) => {
                   style={{
                     position: "absolute",
                     marginTop: "35px",
-                    fontSize: "14px", // Increased font size to 14px
-                    fontWeight: "bold", // Added font weight to make it bold
+                    fontSize: "14px",
+                    fontWeight: "bold",
                     color: "#777777",
                   }}
                 >
@@ -323,7 +384,7 @@ const Interface = (props) => {
                     )}
                     <div className="text-center">
                       <p className="mb-0">
-                        <strong>{interfaces.name}</strong>
+                        <strong>{interfaces?.name}</strong>
                       </p>
                       <p
                         className={`mb-0 ${interfaces?.speed?.toLowerCase().includes('mbps')
@@ -355,6 +416,7 @@ const Interface = (props) => {
               );
             })}
           </div>
+
           <Modals
             showModal={showModal}
             setShowModal={setShowModal}
@@ -369,6 +431,93 @@ const Interface = (props) => {
           ""
         )} */}
       </div>
+      <>
+        {!NoInterface && (
+          <Row>
+            <Col lg={6}>
+              <Card className="border border-3 rounded-3">
+                <CardHeader>
+                  <div className="d-flex justify-content-between">
+                    <span className="card-title mb-0">
+                      Interface OperationStatus{" "}
+                      <i class="ri-information-line" id="hardwareDistribution"></i>
+                    </span>
+                  </div>
+                </CardHeader>
+                <CardBody>
+                  <SimplePie
+                    dataColors='["--vz-dark", "--vz-success"]'
+                    label={["Up", "Down"]}
+                    value={[upCount, downCount]}
+                  />
+                </CardBody>
+                <UncontrolledTooltip
+                  placement="bottom"
+                  target="hardwareDistribution"
+                  innerClassName="tooltip-style"
+                >
+                  Interface Status
+                </UncontrolledTooltip>
+              </Card>
+            </Col>
+            {/* <Col lg={4}>
+          <Card className="border border-3 rounded-3">
+            <CardHeader>
+              <div className="d-flex justify-content-between">
+                <span className="card-title mb-0">
+                  Speed Bandwidth Distribution{" "}
+                  <i class="ri-information-line" id="speedDistribution"></i>
+                </span>
+              </div>
+            </CardHeader>
+            <CardBody>
+              <SimplePie
+                dataColors='["--vz-dark", "--vz-success", "--vz-primary", "--vz-danger"]'
+                label={Object.keys(speedRanges)}
+                value={Object.values(speedRanges)}
+              />
+            </CardBody>
+            <UncontrolledTooltip
+              placement="bottom"
+              target="speedDistribution"
+              innerClassName="tooltip-style"
+            >
+              Distribution of speed bandwidth
+            </UncontrolledTooltip>
+          </Card>
+        </Col> */}
+
+            <Col lg={6}>
+              <Card className="border border-3 rounded-3">
+                <CardHeader>
+                  <div className="d-flex justify-content-between">
+                    <span className="card-title mb-0">
+                      Speed Unit Distribution{" "}
+                      <i class="ri-information-line" id="speedUnitDistribution"></i>
+                    </span>
+                  </div>
+                </CardHeader>
+                <CardBody>
+                  <SimplePie
+                    dataColors='["--vz-dark", "--vz-success", "--vz-primary", "--vz-danger"]'
+                    label={Object?.keys(speedUnitCounts)}
+                    value={Object?.values(speedUnitCounts)}
+                  />
+                </CardBody>
+                <UncontrolledTooltip
+                  placement="bottom"
+                  target="speedUnitDistribution"
+                  innerClassName="tooltip-style"
+                >
+                  Distribution of speed units
+                </UncontrolledTooltip>
+              </Card>
+            </Col>
+
+
+          </Row>
+        )}
+      </>
     </React.Fragment >
   );
 };

@@ -4,7 +4,7 @@ import Loader from "../../Components/Common/Loader";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Row, Container, Col, Pagination } from "react-bootstrap";
-import { postalarmeventdata, postdevicealarmeventdata } from "../../store/TopologyLogs/action";
+import { postdevicealarmeventdata } from "../../store/TopologyLogs/action";
 import { AiOutlineClear } from "react-icons/ai";
 import { TbHttpDelete } from "react-icons/tb";
 import { FcDeleteDatabase } from "react-icons/fc";
@@ -40,9 +40,8 @@ const SyslogyLogs_alarms = () => {
     };
 
     const AlarmsEventsData = useSelector((state) => {
-        return state.TopologyLogsData.postalarmsdata?.alarmEventEntityList
+        return state.TopologyLogsData.postdevicealarmsdata?.alarmEventEntityList
     });
-    console.log(AlarmsEventsData)
     const filterLogs = () => {
         if (!SysLogData || !Array.isArray(SysLogData)) {
             setFilteredLogs([]);
@@ -77,7 +76,7 @@ const SyslogyLogs_alarms = () => {
 
 
     useEffect(() => {
-        dispatch(postalarmeventdata({
+        dispatch(postdevicealarmeventdata({
             pageNo: currentPage,
             pageSize: 10,
             deviceId: deviceId,
@@ -95,7 +94,6 @@ const SyslogyLogs_alarms = () => {
     }, [searchQuery]);
 
     const handlePagination = (pageNumber) => {
-        console.log(pageNumber)
         setCurrentPage(pageNumber);
     };
     const handlePreviousPage = () => {
@@ -113,8 +111,7 @@ const SyslogyLogs_alarms = () => {
 
         axios.delete("http://localhost:8081/alarm/events", { data: requestBody })
             .then((response) => {
-                console.log("DELETE request successful:", response.data);
-                postalarmeventdata({
+                postdevicealarmeventdata({
 
                     deviceId: deviceId,
 
@@ -135,25 +132,22 @@ const SyslogyLogs_alarms = () => {
 
         axios.delete("http://localhost:8081/alarm/events", { data: requestBody })
             .then((response) => {
-                console.log("DELETE request successful:", response.data);
                 PostAlarmEvents();
-                //fetchData();
-                // Handle the success response if needed
             })
             .catch((error) => {
                 console.error("DELETE request failed:", error);
                 PostAlarmEvents();
-                // Handle the error response if needed
+
             });
     };
     const totalPages = Math.ceil(totalCount / 10);
 
     // const DeleteParticularAlarm = async (deviceId) => {
-    //     dispatch(postalarmeventdata(deviceId));
+    //     dispatch(postdevicealarmeventdata(deviceId));
     // };
 
     const PostAlarmEvents = async () => {
-        dispatch(postalarmeventdata({
+        dispatch(postdevicealarmeventdata({
             pageNo: currentPage,
             pageSize: 10,
             deviceId: deviceId,
@@ -162,12 +156,10 @@ const SyslogyLogs_alarms = () => {
     };
 
     const PostAlarmEventsPaginationPrevious = async (page) => {
-        console.log(currentPage)
         const NewCurrentPage = currentPage - 1
         const finalCurrentPage = NewCurrentPage >= 0 ? NewCurrentPage : 0;
-        console.log("NewCurrentPage :", NewCurrentPage)
         setCurrentPage(finalCurrentPage)
-        dispatch(postalarmeventdata({
+        dispatch(postdevicealarmeventdata({
             pageNo: finalCurrentPage,
             pageSize: 10,
             deviceId: deviceId,
@@ -176,11 +168,9 @@ const SyslogyLogs_alarms = () => {
     };
 
     const PostAlarmEventsPaginationNext = async (page) => {
-        console.log(currentPage)
         const NewCurrentPage = currentPage + 1
         setCurrentPage(NewCurrentPage)
-        console.log("NewCurrentPage :", NewCurrentPage)
-        dispatch(postalarmeventdata({
+        dispatch(postdevicealarmeventdata({
             pageNo: NewCurrentPage,
             pageSize: 10,
             deviceId: deviceId,
@@ -188,8 +178,7 @@ const SyslogyLogs_alarms = () => {
         }));
     };
 
-    const currentLogs = AlarmsEventsData.filter(item => item.deviceId === deviceId);
-    console.log(currentLogs)
+    const currentLogs = AlarmsEventsData?.filter(item => item.deviceId === deviceId);
     const { user } = useSelector(state => ({
         user: state.Profile.user,
         success: state.Profile.success,
@@ -271,28 +260,30 @@ const SyslogyLogs_alarms = () => {
                                         Refreash Alarms Data of This Devices
                                     </UncontrolledTooltip>
                                 </div>
-                                {isAdmin && (
-                                    <div className="d-flex">
-                                        <button
-                                            id="delete-alarms"
-                                            className="btn btn-sm btn-danger open-item-btn"
-                                            style={{ width: "auto", minWidth: "100px", marginRight: "10px" }}
-                                            onClick={() => DeleteAllAlarm(deviceId)}
-                                        >
-                                            <FcDeleteDatabase style={{
-                                                color: "white",
-                                                width: 20,
-                                                height: 20,
-                                            }} />
-                                        </button>
-                                        <UncontrolledTooltip
-                                            placement="bottom"
-                                            target="delete-alarms"
-                                        >
-                                            Delete Alarms Data of All Devices
-                                        </UncontrolledTooltip>
-                                    </div>
-                                )}
+                                <>
+                                    {isAdmin && (
+                                        <div className="d-flex">
+                                            <button
+                                                id="delete-alarms"
+                                                className="btn btn-sm btn-danger open-item-btn"
+                                                style={{ width: "auto", minWidth: "100px", marginRight: "10px" }}
+                                                onClick={() => DeleteAllAlarm(deviceId)}
+                                            >
+                                                <FcDeleteDatabase style={{
+                                                    color: "white",
+                                                    width: 20,
+                                                    height: 20,
+                                                }} />
+                                            </button>
+                                            <UncontrolledTooltip
+                                                placement="bottom"
+                                                target="delete-alarms"
+                                            >
+                                                Delete Alarms Data of All Devices
+                                            </UncontrolledTooltip>
+                                        </div>
+                                    )}
+                                </>
                             </div>
                         </div>
                         <div className="d-flex align-items-lg-center flex-lg-row flex-column">
@@ -347,27 +338,29 @@ const SyslogyLogs_alarms = () => {
                                                     <td align="center">{log?.lastEvent}</td>
 
                                                     <td align="center">{log?.value}</td>
-                                                    {isAdmin && (
-                                                        <td className="d-flex justify-content-around align-items-center">
-                                                            <div className="remove" style={{ marginLeft: '10px', marginRight: '10px' }}>
-                                                                <button
-                                                                    id="delete_particular_alarm"
-                                                                    className="btn btn-sm btn-danger remove-item-btn"
-                                                                    data-bs-toggle="modal"
-                                                                    data-bs-target="#deleteRecordModal"
-                                                                    onClick={() => DeleteParticularAlarm(log?.deviceId, log?.name)}
-                                                                >
-                                                                    Del
-                                                                </button>
-                                                                <UncontrolledTooltip
-                                                                    placement="bottom"
-                                                                    target="delete_particular_alarm"
-                                                                >
-                                                                    Delete This Alarm
-                                                                </UncontrolledTooltip>
-                                                            </div>
-                                                        </td>
-                                                    )}
+                                                    <>
+                                                        {isAdmin && (
+                                                            <td className="d-flex justify-content-around align-items-center">
+                                                                <div className="remove" style={{ marginLeft: '10px', marginRight: '10px' }}>
+                                                                    <button
+                                                                        id="delete_particular_alarm"
+                                                                        className="btn btn-sm btn-danger remove-item-btn"
+                                                                        data-bs-toggle="modal"
+                                                                        data-bs-target="#deleteRecordModal"
+                                                                        onClick={() => DeleteParticularAlarm(log?.deviceId, log?.name)}
+                                                                    >
+                                                                        Del
+                                                                    </button>
+                                                                    <UncontrolledTooltip
+                                                                        placement="bottom"
+                                                                        target="delete_particular_alarm"
+                                                                    >
+                                                                        Delete This Alarm
+                                                                    </UncontrolledTooltip>
+                                                                </div>
+                                                            </td>
+                                                        )}
+                                                    </>
                                                 </tr>
                                             );
                                         })}
@@ -383,8 +376,8 @@ const SyslogyLogs_alarms = () => {
                                         key={index}
                                         active={currentPage === index + 1}
                                         onClick={() => {
-                                            setCurrentPage(index + 1); // Update currentPage when a page is clicked
-                                            // PostAlarmEvents(); // Dispatch action to fetch data for the new page
+                                            setCurrentPage(index + 1);
+                                            // postdevicealarmeventdata(); 
                                         }}
                                     >
                                         {index + 1}

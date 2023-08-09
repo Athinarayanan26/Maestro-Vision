@@ -70,7 +70,6 @@ function* deleteUsersDataById({ payload: userId }) {
   try {
     const response = yield call(deleteUserById, userId);
     yield put(deleteUserSuccess(response));
-    console.log(response);
     if (response.message === "Cannot be Deleted") {
       toast.error(response.message, {
         autoClose: 3000,
