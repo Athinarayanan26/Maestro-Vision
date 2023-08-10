@@ -2,29 +2,36 @@ import React, { useEffect, useState } from 'react';
 import OcnosLdfPeers from './ocnosLdfPeersTable';
 import GlobalSettings from './ocnosLdfGlobalTable';
 import OcnosLdfInterfaces from './ocnosLdfInterfacesTable';
+import { ToastContainer } from 'react-toastify';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
 
-const OcnosLdf = () => {
+const OcnosLdf = (props) => {
+
+    console.log('%c⧭', 'color: #ffa640',props );
     const [showComponents, setShowComponents] = useState(false);
     const [globalSettingData, setGlobalSettingData] = useState();
-    console.log("globalSettingData",globalSettingData)
+    const [refresh, setRefresh] = useState();
+    console.log("refresh",refresh)
+
     const deviceIpAddress = useParams().id;
-    
+
 
     const handleClick = () => {
         setShowComponents(true);
     };
 
+    const handleChildApiCallComplete = (data) => {
+        console.log("Editcall", data);
+        setRefresh(data)
+    };
 
     useEffect(() => {
-        console.log("deviceIpAddress", deviceIpAddress)
-        // Request body
+
         const requestBody = {
             deviceId: deviceIpAddress
         };
 
-        // Make the API call
         axios.post('http://localhost:8081/device/ocnos/ldp/list', requestBody)
             .then(response => {
                 setGlobalSettingData(response?.ocnosLdpInstance);
@@ -32,7 +39,8 @@ const OcnosLdf = () => {
             .catch(error => {
                 console.error('Error fetching data:', error);
             });
-    }, [deviceIpAddress]);
+
+    }, [deviceIpAddress,refresh]);
 
     return (
         <>
@@ -60,8 +68,10 @@ const OcnosLdf = () => {
 
             {showComponents && (
                 <>
+
                     <div className='row'>
-                        <GlobalSettings  globalSettingData = {globalSettingData}/>
+                        <ToastContainer />
+                        <GlobalSettings globalSettingData={globalSettingData} onChildApiCallComplete={handleChildApiCallComplete} />
                     </div>
                     <div className='row'>
                         <OcnosLdfPeers />

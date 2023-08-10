@@ -4,9 +4,9 @@ import { isEmpty } from "lodash";
 import { Col, Row } from 'reactstrap';
 import axios from 'axios';
 import { useParams } from 'react-router-dom';
+import { toast } from 'react-toastify';
 
 const GlobalSettings = (props) => {
-
     const [editingId, setEditingId] = useState(null);
     const deviceIpAddress = useParams().id;
     const [formValues, setFormValues] = useState({});
@@ -63,11 +63,14 @@ const GlobalSettings = (props) => {
                 },
             });
 
-            console.log('POST request successful');
-            console.log('Response:', response.data);
+            console.log('Response:', response);
+            props?.onChildApiCallComplete(response)
+            response?.statusCode === 200 ?   toast.success('Instance configured successfully!') : toast.error('Error saving Instance!');
         } catch (error) {
             console.error('Error:', error.message);
+            toast.error('Error saving Instance!');
         }
+    
     };
 
 
@@ -200,7 +203,7 @@ const GlobalSettings = (props) => {
 
                                 <div className="col-md-3 col-sm-6">
                                     <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>entropyLabelCapabilityEnable :
-                                        {editingId || props?.globalSettingData === null  ? (
+                                        {editingId || props?.globalSettingData === null ? (
                                             <input
                                                 style={{ fontSize: "120%", marginLeft: "11%" }}
                                                 type="checkbox"
@@ -214,23 +217,23 @@ const GlobalSettings = (props) => {
                                         ) : (
                                             <span>{formValues['entropyLabelCapabilityEnable'] ? 'Enabled' : 'Disabled'}</span>
                                         )}</span> </li>
-                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>multicastHelloDisable : 
-                                    {editingId || props?.globalSettingData === null  ? (
-                                        <input
-                                            style={{ fontSize: "120%", marginLeft: "27%" }}
-                                            type="checkbox"
-                                            checked={formValues['multicastHelloDisable']}
-                                            className="form-check-input"
-                                            onChange={e => setFormValues(prevValues => ({
-                                                ...prevValues,
-                                                'multicastHelloDisable': e.target.checked
-                                            }))}
-                                        />
-                                    ) : (
-                                        <span>
-                                            {formValues['multicastHelloDisable'] ? 'Enabled' : 'Disabled'}
+                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>multicastHelloDisable :
+                                        {editingId || props?.globalSettingData === null ? (
+                                            <input
+                                                style={{ fontSize: "120%", marginLeft: "27%" }}
+                                                type="checkbox"
+                                                checked={formValues['multicastHelloDisable']}
+                                                className="form-check-input"
+                                                onChange={e => setFormValues(prevValues => ({
+                                                    ...prevValues,
+                                                    'multicastHelloDisable': e.target.checked
+                                                }))}
+                                            />
+                                        ) : (
+                                            <span>
+                                                {formValues['multicastHelloDisable'] ? 'Enabled' : 'Disabled'}
                                             </span>
-                                    )}</span> </li>
+                                        )}</span> </li>
 
                                     {/* <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>advertiseLabelForDefaultRoute : 
                                     {editingId || props?.globalSettingData === null  ? (
@@ -249,62 +252,62 @@ const GlobalSettings = (props) => {
                                     )}</span> </li> */}
                                 </div>
                                 <div className="col-md-3 col-sm-6">
-                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>importBgpRoutes : 
-                                    {editingId || props?.globalSettingData === null  ? (
-                                        <input
-                                            style={{ fontSize: "120%", marginLeft: "9%" }}
-                                            type="checkbox"
-                                            checked={formValues['importBgpRoutes']}
-                                            className="form-check-input"
-                                            onChange={e => setFormValues(prevValues => ({
-                                                ...prevValues,
-                                                'importBgpRoutes': e.target.checked
-                                            }))}
-                                        />
-                                    ) : (
-                                        <span>{formValues['importBgpRoutes'] ? 'Enabled' : 'disabled'}</span>
-                                    )}</span>
+                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>importBgpRoutes :
+                                        {editingId || props?.globalSettingData === null ? (
+                                            <input
+                                                style={{ fontSize: "120%", marginLeft: "9%" }}
+                                                type="checkbox"
+                                                checked={formValues['importBgpRoutes']}
+                                                className="form-check-input"
+                                                onChange={e => setFormValues(prevValues => ({
+                                                    ...prevValues,
+                                                    'importBgpRoutes': e.target.checked
+                                                }))}
+                                            />
+                                        ) : (
+                                            <span>{formValues['importBgpRoutes'] ? 'Enabled' : 'disabled'}</span>
+                                        )}</span>
                                     </li>
-                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>ldpOptimization : 
-                                    {editingId || props?.globalSettingData === null  ? (
-                                        <input
-                                            style={{ fontSize: "120%", marginLeft: "14%" }}
-                                            type="checkbox"
-                                            checked={formValues['ldpOptimization']}
-                                            className="form-check-input"
-                                            onChange={e => setFormValues(prevValues => ({
-                                                ...prevValues,
-                                                'ldpOptimization': e.target.checked
-                                            }))}
-                                        />
-                                    ) : (
-                                        <span>{formValues['ldpOptimization'] ? 'Enabled' : 'Disabled'}</span>
-                                    )}</span> </li>
+                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>ldpOptimization :
+                                        {editingId || props?.globalSettingData === null ? (
+                                            <input
+                                                style={{ fontSize: "120%", marginLeft: "14%" }}
+                                                type="checkbox"
+                                                checked={formValues['ldpOptimization']}
+                                                className="form-check-input"
+                                                onChange={e => setFormValues(prevValues => ({
+                                                    ...prevValues,
+                                                    'ldpOptimization': e.target.checked
+                                                }))}
+                                            />
+                                        ) : (
+                                            <span>{formValues['ldpOptimization'] ? 'Enabled' : 'Disabled'}</span>
+                                        )}</span> </li>
 
-                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>explicitNull : 
-                                    {editingId || props?.globalSettingData === null  ? (
-                                        <input
-                                            style={{ fontSize: "120%", marginLeft: "23%" }}
-                                            type="checkbox"
-                                            checked={formValues['explicitNull']}
-                                            className="form-check-input"
-                                            onChange={e => setFormValues(prevValues => ({
-                                                ...prevValues,
-                                                'explicitNull': e.target.checked
-                                            }))}
-                                        />
-                                    ) : (
-                                        <span >
-                                            {formValues['explicitNull'] ? 'Enabled' : 'Disabled'}
-                                        </span>
+                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>explicitNull :
+                                        {editingId || props?.globalSettingData === null ? (
+                                            <input
+                                                style={{ fontSize: "120%", marginLeft: "23%" }}
+                                                type="checkbox"
+                                                checked={formValues['explicitNull']}
+                                                className="form-check-input"
+                                                onChange={e => setFormValues(prevValues => ({
+                                                    ...prevValues,
+                                                    'explicitNull': e.target.checked
+                                                }))}
+                                            />
+                                        ) : (
+                                            <span >
+                                                {formValues['explicitNull'] ? 'Enabled' : 'Disabled'}
+                                            </span>
 
-                                    )}</span> </li>
+                                        )}</span> </li>
 
                                 </div>
                                 <div className="col-md-3 col-sm-6">
                                     <li className="list-group-item d-flex align-items-center">
                                         <span style={{ marginRight: "27%", color: "#333", fontSize: "14px" }}>pseudowireStatusTlv :</span>
-                                        {editingId || props?.globalSettingData === null  ? (
+                                        {editingId || props?.globalSettingData === null ? (
                                             <input
 
                                                 type="checkbox"
@@ -319,21 +322,21 @@ const GlobalSettings = (props) => {
                                             <span>{formValues['pseudowireStatusTlv'] ? 'Enabled' : 'Disabled'}</span>
                                         )}
                                     </li>
-                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>propagateRelease : 
-                                    {editingId || props?.globalSettingData === null  ? (
-                                        <input
-                                            style={{ fontSize: "120%", marginLeft: "29%" }}
-                                            type="checkbox"
-                                            checked={formValues['propagateRelease']}
-                                            className="form-check-input"
-                                            onChange={e => setFormValues(prevValues => ({
-                                                ...prevValues,
-                                                'propagateRelease': e.target.checked
-                                            }))}
-                                        />
-                                    ) : (
-                                        <span>{formValues['propagateRelease'] ? 'Enabled' : 'Disabled'}</span>
-                                    )}</span> </li>
+                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>propagateRelease :
+                                        {editingId || props?.globalSettingData === null ? (
+                                            <input
+                                                style={{ fontSize: "120%", marginLeft: "29%" }}
+                                                type="checkbox"
+                                                checked={formValues['propagateRelease']}
+                                                className="form-check-input"
+                                                onChange={e => setFormValues(prevValues => ({
+                                                    ...prevValues,
+                                                    'propagateRelease': e.target.checked
+                                                }))}
+                                            />
+                                        ) : (
+                                            <span>{formValues['propagateRelease'] ? 'Enabled' : 'Disabled'}</span>
+                                        )}</span> </li>
 
                                     {/* <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>fastReroute : {editingId ? (
                                         <input
@@ -374,7 +377,7 @@ const GlobalSettings = (props) => {
                             <ul className="list-group">
                                 <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
                                     <span style={{ marginRight: "22%", color: "#333", fontSize: "14px" }} >controlMode:</span>
-                                    {editingId || props?.globalSettingData === null  ? (
+                                    {editingId || props?.globalSettingData === null ? (
                                         <div style={{ display: 'flex', alignItems: 'center' }}>
                                             <select
                                                 style={{ width: "200px", borderRadius: "4px", padding: "8px" }}
@@ -398,7 +401,7 @@ const GlobalSettings = (props) => {
                                 </li>
                                 <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
                                     <span style={{ marginRight: "17%", color: "#333", fontSize: "14px" }} >retentionMode:</span>
-                                    {editingId || props?.globalSettingData === null  ? (
+                                    {editingId || props?.globalSettingData === null ? (
                                         <div style={{ display: 'flex', alignItems: 'center' }}>
                                             <select
                                                 style={{ width: "200px", borderRadius: "4px", padding: "8px" }}
@@ -422,7 +425,7 @@ const GlobalSettings = (props) => {
                                 </li>
                                 <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
                                     <span style={{ marginRight: "6%", color: "#333", fontSize: "14px" }} >advertisementMode:</span>
-                                    {editingId || props?.globalSettingData === null  ? (
+                                    {editingId || props?.globalSettingData === null ? (
                                         <div style={{ display: 'flex', alignItems: 'center' }}>
                                             <select
                                                 style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
@@ -453,7 +456,7 @@ const GlobalSettings = (props) => {
                                     <span style={{ marginRight: "17%", color: "#333", fontSize: "14px" }} >
                                         requestRetry:
                                     </span>
-                                    {editingId || props?.globalSettingData === null  ? (
+                                    {editingId || props?.globalSettingData === null ? (
                                         <input
                                             style={{ fontSize: "120%", marginLeft: "29%" }}
                                             type="checkbox"
@@ -470,7 +473,7 @@ const GlobalSettings = (props) => {
                                 </li>
                                 <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}> <span style={{ marginRight: "13%", color: "#333", fontSize: "14px" }} >
                                     requestRetryTimeout:</span>
-                                    {editingId || props?.globalSettingData === null  ? (
+                                    {editingId || props?.globalSettingData === null ? (
                                         <input
                                             type="text"
                                             style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
@@ -490,7 +493,7 @@ const GlobalSettings = (props) => {
                                     <span style={{ marginRight: "42px", color: "#333", fontSize: "14px" }} >
                                         labelRequestPolicyIpv4:
                                     </span>
-                                    {editingId || props?.globalSettingData === null  ? (
+                                    {editingId || props?.globalSettingData === null ? (
                                         <input
                                             type="text"
                                             style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
@@ -509,7 +512,7 @@ const GlobalSettings = (props) => {
                                     <span style={{ marginRight: "42px", color: "#333", fontSize: "14px" }} >
                                         labelRequestPolicyIpv6:
                                     </span>
-                                    {editingId || props?.globalSettingData === null  ? (
+                                    {editingId || props?.globalSettingData === null ? (
                                         <input
                                             type="text"
                                             style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
@@ -533,7 +536,7 @@ const GlobalSettings = (props) => {
                                     <span style={{ marginRight: "13px", color: "#333", fontSize: "14px" }} >
                                         loopDetectionEnable:
                                     </span>
-                                    {editingId || props?.globalSettingData === null  ? (
+                                    {editingId || props?.globalSettingData === null ? (
                                         <input
                                             style={{ fontSize: "120%", marginLeft: "29%" }}
                                             type="checkbox"
@@ -554,7 +557,7 @@ const GlobalSettings = (props) => {
                                     <span style={{ marginRight: "12%", color: "#333", fontSize: "14px" }} >
                                         pathVectorLimit:
                                     </span>
-                                    {editingId || props?.globalSettingData === null  ? (
+                                    {editingId || props?.globalSettingData === null ? (
                                         <input
                                             type="text"
                                             style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
@@ -574,7 +577,7 @@ const GlobalSettings = (props) => {
                                     <span style={{ marginRight: "14%", color: "#333", fontSize: "14px" }} >
                                         hopCountLimit:
                                     </span>
-                                    {editingId || props?.globalSettingData === null  ? (
+                                    {editingId || props?.globalSettingData === null ? (
                                         <input
                                             type="text"
                                             style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
@@ -598,7 +601,7 @@ const GlobalSettings = (props) => {
                                     <span style={{ marginRight: "7%", color: "#333", fontSize: "14px" }} >
                                         keepaliveTimeout:
                                     </span>
-                                    {editingId || props?.globalSettingData === null  ? (
+                                    {editingId || props?.globalSettingData === null ? (
                                         <input
                                             type="text"
                                             style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
@@ -617,7 +620,7 @@ const GlobalSettings = (props) => {
                                     <span style={{ marginRight: "9%", color: "#333", fontSize: "14px" }} >
                                         keepaliveInterval:
                                     </span>
-                                    {editingId || props?.globalSettingData === null  ? (
+                                    {editingId || props?.globalSettingData === null ? (
                                         <input
                                             type="text"
                                             style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
@@ -636,7 +639,7 @@ const GlobalSettings = (props) => {
                                     <span style={{ marginRight: "18%", color: "#333", fontSize: "14px" }} >
                                         helloInterval:
                                     </span>
-                                    {editingId || props?.globalSettingData === null  ? (
+                                    {editingId || props?.globalSettingData === null ? (
                                         <input
                                             type="text"
                                             style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
@@ -655,7 +658,7 @@ const GlobalSettings = (props) => {
                                     <span style={{ marginRight: "15%", color: "#333", fontSize: "14px" }} >
                                         helloHoldtime:
                                     </span>
-                                    {editingId || props?.globalSettingData === null  ? (
+                                    {editingId || props?.globalSettingData === null ? (
                                         <input
                                             type="text"
                                             style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
