@@ -123,6 +123,7 @@ function PortchannelConfig(props) {
                                                     </label>
                                                     <div className="form-check form-switch">
                                                         <Field
+                                                            disabled
                                                             type="checkbox"
                                                             className="form-check-input"
                                                             id="adminStatus"
@@ -141,14 +142,15 @@ function PortchannelConfig(props) {
                                             <Col>
                                                 <div className="mb-3">
                                                     <label htmlFor="mtu" className="form-label">
-                                                        SPEED:
+                                                        Bandwidth:
                                                     </label>
                                                     <Field
+                                                        disabled
                                                         type="text"
                                                         className="form-control"
                                                         id="mtu"
                                                         name="mtu"
-                                                        placeholder="SPEED"
+                                                        placeholder="Bandwidth"
 
                                                     />
                                                 </div>
@@ -167,7 +169,7 @@ function PortchannelConfig(props) {
                                                     className="form-control"
                                                     id="description"
                                                     name="description"
-                                                    placeholder="Description"
+                                                    placeholder="Member Ports"
                                                     value={PortChannelData?.memberPorts}
                                                 />
                                             </div>
@@ -179,15 +181,14 @@ function PortchannelConfig(props) {
                             </Formik>
                         </Modal.Body>
                     </Modal.Body>
-                    <Modal.Footer>
-                        {/* <button type="button" class="btn btn-light" onClick={closeModal}>
+                    {/* <Modal.Footer>
+                        <button type="button" class="btn btn-light" onClick={closeModal}>
                             Cancel
-                        </button> */}
-                        <button type="button" class="btn btn-success" >
-                            {/* <button type="button" class="btn btn-success" onClick={handleSubmit}> */}
-                            Save
                         </button>
-                    </Modal.Footer>
+                                <button type="button" class="btn btn-success" onClick={handleSubmit}>
+                                Save
+                            </button>
+                    </Modal.Footer> */}
                 </Modal >
             )
             }
