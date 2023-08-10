@@ -128,12 +128,12 @@ const GlobalSettings = (props) => {
                         <ul className="list-group">
                             <div className="row">
                                 <div className="col-md-3 col-sm-6">
-                                    <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
-                                        <span style={{ marginRight: "42px", color: "#333", fontSize: "14px" }} >ldpInstance:</span>
+                                    <li className="list-group-item d-flex align-items-center">
+                                        <span style={{ marginRight: "54px", color: "#333", fontSize: "14px" }}>ldpInstance:</span>
                                         {editingId ? (
                                             <input
                                                 type="text"
-                                                style={{ width: "200px", borderRadius: "4px", padding: "8px" }}
+                                                style={{ width: "100%", borderRadius: "4px", padding: "8px" }}
                                                 value={formValues['ldpInstance']}
                                                 className="form-control d-flex "
                                                 onChange={e => setFormValues(prevValues => ({
@@ -146,12 +146,12 @@ const GlobalSettings = (props) => {
                                         )}
                                     </li>
 
-                                    <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
-                                        <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>routerIdentifier :</span>
+                                    <li className="list-group-item d-flex align-items-center">
+                                        <span style={{ marginRight: "32px", color: "#333", fontSize: "14px" }}>routerIdentifier:</span>
                                         {editingId ? (
                                             <input
                                                 type="text"
-                                                style={{ width: "200px", borderRadius: "4px", padding: "8px" }}
+                                                style={{ width: "100%", borderRadius: "4px", padding: "8px" }}
                                                 value={formValues['routerIdentifier']}
                                                 className="form-control"
                                                 onChange={e => setFormValues(prevValues => ({
@@ -161,22 +161,28 @@ const GlobalSettings = (props) => {
                                             />
                                         ) : (
                                             <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues['routerIdentifier']}</span>
-                                        )}</li>
-                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>pseudowireStatusTlv : {editingId ? (
-                                        <input
-                                            style={{ fontSize: "120%", marginLeft: "10%" }}
-                                            type="checkbox"
-                                            checked={formValues['pseudowireStatusTlv']}
-                                            className="form-check-input"
-                                            onChange={e => setFormValues(prevValues => ({
-                                                ...prevValues,
-                                                'pseudowireStatusTlv': e.target.checked
-                                            }))}
-                                        />
-                                    ) : (
-                                        <span>{formValues['pseudowireStatusTlv'] ? 'Enabled' : 'Disabled'}</span>
-                                    )}</span> </li>
+                                        )}
+                                    </li>
+
+                                    <li className="list-group-item d-flex align-items-center">
+                                        <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>pseudowireStatusTlv :</span>
+                                        {editingId ? (
+                                            <input
+                                                style={{ marginLeft: "auto" }}
+                                                type="checkbox"
+                                                checked={formValues['pseudowireStatusTlv']}
+                                                className="form-check-input"
+                                                onChange={e => setFormValues(prevValues => ({
+                                                    ...prevValues,
+                                                    'pseudowireStatusTlv': e.target.checked
+                                                }))}
+                                            />
+                                        ) : (
+                                            <span>{formValues['pseudowireStatusTlv'] ? 'Enabled' : 'Disabled'}</span>
+                                        )}
+                                    </li>
                                 </div>
+
                                 <div className="col-md-3 col-sm-6">
                                     <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>entropyLabelCapabilityEnable : {editingId ? (
                                         <input
@@ -381,7 +387,7 @@ const GlobalSettings = (props) => {
                                                 <option value="conservative">conservative</option>
                                                 <option value="liberal">liberal</option>
                                             </select>
-                                            <i className="ri-arrow-down-s-line" style={{ fontSize: '18px', color: '#555',marginLeft: '-30px' }}></i>
+                                            <i className="ri-arrow-down-s-line" style={{ fontSize: '18px', color: '#555', marginLeft: '-30px' }}></i>
                                         </div>
                                     ) : (
                                         <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues['retentionMode']}</span>
@@ -544,11 +550,11 @@ const GlobalSettings = (props) => {
                             <ul className="list-group">
                                 <li className="list-group-item">
                                     <span style={{ marginRight: "42px", color: "#333", fontSize: "14px" }} >
-                                        keepaliveTimeout : :   {editingId ? (
+                                        keepaliveTimeout :    {editingId ? (
                                             <input
                                                 type="text"
                                                 style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
-                                                value={formValues['hopCountLimit']}
+                                                value={formValues['keepaliveTimeout']}
                                                 className="form-control d-flex "
                                                 onChange={e => setFormValues(prevValues => ({
                                                     ...prevValues,
@@ -599,11 +605,11 @@ const GlobalSettings = (props) => {
                                             <input
                                                 type="text"
                                                 style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
-                                                value={formValues['helloInterval']}
+                                                value={formValues['helloHoldtime']}
                                                 className="form-control d-flex "
                                                 onChange={e => setFormValues(prevValues => ({
                                                     ...prevValues,
-                                                    'helloInterval': e.target.value
+                                                    'helloHoldtime': e.target.value
                                                 }))}
                                             />
                                         ) : (
