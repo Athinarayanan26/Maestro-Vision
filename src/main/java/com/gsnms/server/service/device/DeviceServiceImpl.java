@@ -179,17 +179,17 @@ public class DeviceServiceImpl implements DeviceService {
                     interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
                     return ResponseEntity.ok(interfacePIUResponseDTO);
                 } else if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
+                    List<SonicPortChannelInterfaceList> sonicPortChannelInterfaceList = devicesEntity.getPortChannelInterfaceList() != null ? devicesEntity.getPortChannelInterfaceList() : new ArrayList<>();
                     List<HashMap> interfaceMapList = (List<HashMap>) devicesEntity.getInterfaces();
-                    // Object response = restTemplate.getForObject("http://" + deviceId + ":8090/channelgroup", Object.class);
                     ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
                     for (HashMap interfaceNode : interfaceMapList) {
                         SonicInterfaceResponseDTO sonicInterfaceResponseDTO = objectToDtoConverter.convertObjectToSonicInterfaceResponseDTO(interfaceNode);
-                        deviceInterfaceResponseDTOList.add(new InterfaceResDTO(sonicInterfaceResponseDTO));
+                        deviceInterfaceResponseDTOList.add(new InterfaceResDTO(sonicInterfaceResponseDTO, sonicPortChannelInterfaceList));
                     }
                     deviceInterfaceResponseDTOList.sort(Comparator.comparing(InterfaceResDTO::extractNumericValue));
                     interfacePIUResponseDTO.setInterfaceList(deviceInterfaceResponseDTOList);
                     interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
-                    interfacePIUResponseDTO.setPortChannelDTOList(devicesEntity.getPortChannelInterfaceList() != null ? devicesEntity.getPortChannelInterfaceList() : new ArrayList<>());
+                    interfacePIUResponseDTO.setPortChannelDTOList(sonicPortChannelInterfaceList);
                     return ResponseEntity.ok(interfacePIUResponseDTO);
                 }
             }
@@ -381,7 +381,7 @@ public class DeviceServiceImpl implements DeviceService {
         status = restTemplate.postForObject("http://" + deviceIfRequestDTO.getDeviceId() + ":8090/interfaces/" + deviceIfRequestDTO.getName(), map, String.class);
         System.out.println("status: " + status);
         System.out.println("map: " + map.toString());
-        if (status != null && !status.contains("errval")) {
+        if (status != null && status.contains("errval")) {
             return ResponseEntity.ok(new BaseResponseDTO(status, 400));
         }
         sonicInterfaceResponseDTOList.forEach(sonicInterfaceResponseDTO -> {
@@ -1599,6 +1599,7 @@ public class DeviceServiceImpl implements DeviceService {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
             NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosLdpInterfaceNetconfRequest(ldpInterfaceDTO));
             String result = getConfiguration(netConfRequestDTO).toString();
+            LOGGER.info(netConfRequestDTO.getCommandText());
             LOGGER.info(result);
             int statusCode;
             if (result.contains("error") || result.contains("Error")) {

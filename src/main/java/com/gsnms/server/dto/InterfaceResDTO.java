@@ -4,6 +4,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -57,6 +59,8 @@ public class InterfaceResDTO {
 
     private String description;
 
+    private String lagValue;
+
     public InterfaceResDTO(InterfaceDTO dto) {
         this.name = dto.getName();
         this.operationStatus = dto.getState().getOperationStatus();
@@ -83,7 +87,7 @@ public class InterfaceResDTO {
         this.fec = dto.getState().getCounters().getEthernet().getFec();
     }
 
-    public InterfaceResDTO(SonicInterfaceResponseDTO sonicInterfaceResponseDTO) {
+    public InterfaceResDTO(SonicInterfaceResponseDTO sonicInterfaceResponseDTO, List<SonicPortChannelInterfaceList> sonicPortChannelInterfaceList) {
         this.name = sonicInterfaceResponseDTO.getName();
         this.operationStatus = sonicInterfaceResponseDTO.getOperationStatus();
         this.adminStatus = sonicInterfaceResponseDTO.getAdminStatus().equalsIgnoreCase("up") ? true : false;
@@ -93,6 +97,12 @@ public class InterfaceResDTO {
         this.description = sonicInterfaceResponseDTO.getDescription();
 //        this.autoNegotiate = sonicInterfaceResponseDTO.getAutoneg() != null ? sonicInterfaceResponseDTO.getAutoneg().equalsIgnoreCase("up") ? true : false : false;
         this.mtu = sonicInterfaceResponseDTO.getMtu();
+        for (SonicPortChannelInterfaceList sonicPortChannelInterface : sonicPortChannelInterfaceList) {
+            if (sonicPortChannelInterface.getMemberPorts().contains(sonicInterfaceResponseDTO.getName())) {
+                this.lagValue = sonicPortChannelInterface.getName().replace("PortChannel", "");
+                break;
+            }
+        }
         if (sonicInterfaceResponseDTO.getCounters() != null) {
             this.inOctets = sonicInterfaceResponseDTO.getCounters().getInOctets();
             this.inUnicastPkts = sonicInterfaceResponseDTO.getCounters().getInUnicastPkts();
