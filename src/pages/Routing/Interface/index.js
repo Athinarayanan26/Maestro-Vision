@@ -93,11 +93,11 @@ const Interface = (props) => {
 
 
 
-  const speeds = interfaceDataSet.interfaceList.map((interfaces) =>
-    interfaces.speed.toLowerCase()
+  const speeds = interfaceDataSet?.interfaceList?.map((interfaces) =>
+    interfaces?.speed?.toLowerCase()
   );
 
-  const speedCounts = speeds.reduce((acc, speed) => {
+  const speedCounts = speeds?.reduce((acc, speed) => {
     acc[speed] = (acc[speed] || 0) + 1;
     return acc;
   }, {});
@@ -365,7 +365,7 @@ const Interface = (props) => {
                     </CardHeader>
                     <CardBody>
                       <SimplePie
-                        dataColors='["--vz-dark", "--vz-success"]'
+                        dataColors='["--vz-success", "--vz-danger"]'
                         label={["Up", "Down"]}
                         value={[upCount, downCount]}
                       />
@@ -418,9 +418,9 @@ const Interface = (props) => {
                     </CardHeader>
                     <CardBody>
                       <SimplePie
-                        dataColors='["--vz-dark", "--vz-success", "--vz-warning", "--vz-danger"]'
-                        label={Object.keys(speedCounts)}
-                        value={Object.values(speedCounts)}
+                        dataColors='["--vz-info", "--vz-success", "--vz-warning", "--vz-danger"]'
+                        label={Object?.keys(speedCounts)}
+                        value={Object?.values(speedCounts)}
                       />
                     </CardBody>
                     <UncontrolledTooltip

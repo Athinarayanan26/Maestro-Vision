@@ -15,6 +15,7 @@ import {
     UncontrolledTooltip,
     Tooltip
 } from "reactstrap";
+import { postlatestalarmeventdata } from "../../store/TopologyLogs/action";
 const SyslogyLogs_alarms_notification = (props) => {
     const dispatch = useDispatch();
     const [loading, setLoading] = useState(true);
@@ -45,6 +46,11 @@ const SyslogyLogs_alarms_notification = (props) => {
             pageNo: currentPage,
             pageSize: 10,
             isLatest: false
+        }));
+        dispatch(postlatestalarmeventdata({
+            pageNo: currentPage,
+            pageSize: 1000,
+            isLatest: true
         }));
         setLoading(false)
     }, [dispatch]);
@@ -146,6 +152,11 @@ const SyslogyLogs_alarms_notification = (props) => {
             pageSize: 10,
             isLatest: false
         }));
+        dispatch(postlatestalarmeventdata({
+            pageNo: currentPage,
+            pageSize: 1000,
+            isLatest: true
+        }));
     };
 
     const PostAlarmEventsPaginationPrevious = async (page) => {
@@ -157,6 +168,11 @@ const SyslogyLogs_alarms_notification = (props) => {
             pageSize: 10,
             isLatest: false
         }));
+        dispatch(postlatestalarmeventdata({
+            pageNo: currentPage,
+            pageSize: 1000,
+            isLatest: true
+        }));
     };
 
     const PostAlarmEventsPaginationNext = async (page) => {
@@ -166,6 +182,11 @@ const SyslogyLogs_alarms_notification = (props) => {
             pageNo: NewCurrentPage,
             pageSize: 10,
             isLatest: false
+        }));
+        dispatch(postlatestalarmeventdata({
+            pageNo: currentPage,
+            pageSize: 1000,
+            isLatest: true
         }));
     };
 
