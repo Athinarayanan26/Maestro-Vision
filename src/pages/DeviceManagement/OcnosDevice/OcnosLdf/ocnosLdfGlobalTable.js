@@ -36,6 +36,10 @@ const GlobalSettings = (props) => {
                 "labelRequestPolicyIpv4": props?.globalSettingData?.["labelRequestPolicyIpv4"] || "",
                 "labelRequestPolicyIpv6": props?.globalSettingData?.["labelRequestPolicyIpv6"] || "",
                 "loopDetectionEnable": props?.globalSettingData?.["loopDetectionEnable"] || "",
+                "keepaliveTimeout" :props?.globalSettingData?.["keepaliveTimeout"] || "",
+                "pathVectorLimit" :props?.globalSettingData?.["pathVectorLimit"] || "",
+                "keepaliveInterval" :props?.globalSettingData?.["keepaliveInterval"] || "",
+                
 
             }));
         }
@@ -222,25 +226,7 @@ const GlobalSettings = (props) => {
                                     ) : (
                                         <span>{formValues['multicastHelloDisable'] ? 'Enabled' : 'Disabled'}</span>
                                     )}</span> </li>
-                                    <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
-                                        <span style={{ marginRight: "17%", color: "#333", fontSize: "14px" }} >
-                                            requestRetry:
-                                        </span>
-                                        {editingId ? (
-                                            <input
-                                                style={{ fontSize: "120%", marginLeft: "29%" }}
-                                                type="checkbox"
-                                                checked={formValues['requestRetry']}
-                                                className="form-check-input"
-                                                onChange={e => setFormValues(prevValues => ({
-                                                    ...prevValues,
-                                                    'requestRetry': e.target.checked
-                                                }))}
-                                            />
-                                        ) : (
-                                            <span>{formValues['requestRetry'] ? 'Enabled' : 'Disabled'}</span>
-                                        )}
-                                    </li>
+
                                     {/* <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>advertiseLabelForDefaultRoute : {editingId  ? (
                                         <input
                                             style={{ fontSize: "120%", marginLeft: "9%" }}
@@ -473,6 +459,25 @@ const GlobalSettings = (props) => {
                         <Col className='mt-5'>
                             <h4>Label Request Policy</h4>
                             <ul className="list-group">
+                                <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
+                                    <span style={{ marginRight: "17%", color: "#333", fontSize: "14px" }} >
+                                        requestRetry:
+                                    </span>
+                                    {editingId ? (
+                                        <input
+                                            style={{ fontSize: "120%", marginLeft: "29%" }}
+                                            type="checkbox"
+                                            checked={formValues['requestRetry']}
+                                            className="form-check-input"
+                                            onChange={e => setFormValues(prevValues => ({
+                                                ...prevValues,
+                                                'requestRetry': e.target.checked
+                                            }))}
+                                        />
+                                    ) : (
+                                        <span>{formValues['requestRetry'] ? 'Enabled' : 'Disabled'}</span>
+                                    )}
+                                </li>
                                 <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}> <span style={{ marginRight: "13%", color: "#333", fontSize: "14px" }} >
                                     requestRetryTimeout:</span>
                                     {editingId ? (
