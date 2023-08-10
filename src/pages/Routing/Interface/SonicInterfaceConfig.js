@@ -59,24 +59,24 @@ function SonicInterfaceConfig(props) {
     }
   }, [user]);
 
-  const interfacespeed = props?.goldstonemodalProps?.speed
-  const sonicspeedOptions = [
+  const interfacespeedlabel = props?.goldstonemodalProps?.speed
+  const interfacespeedvalue = props?.goldstonemodalProps?.speed;
 
-    { value: "", label: interfacespeed },
+  if (interfacespeedvalue) {
+    const numericalValue = parseFloat(interfacespeedvalue);
+
+    if (!isNaN(numericalValue)) {
+      console.log(numericalValue); // This will output the numerical value
+    }
+  } const sonicspeedOptions = [
+
+    { valu: interfacespeedvalue, label: interfacespeedlabel },
     { value: "SPEED_UNKNOWN", label: "Unknown" },
-    // { value: "SPEED_100M", label: "100 Mbps" },
-    // { value: "SPEED_1000M", label: "1 Gbps" },
-    // { value: "SPEED_2500M", label: "2.5 Gbps" },
-    // { value: "SPEED_5000M", label: "5 Gbps" },
     { value: "10", label: "10 Gbps" },
-    { value: "20", label: "20 Gbps" },
-    { value: "25", label: "25 Gbps" },
-    { value: "40", label: "40 Gbps" },
-    { value: "50", label: "50 Gbps" },
     { value: "100", label: "100 Gbps" },
-    { value: "200", label: "200 Gbps" },
-    { value: "400", label: "400 Gbps" },
     { value: "1000", label: "1000 Gbps" },
+    { value: "2500", label: "2500 Gbps" },
+    { value: "5000", label: "5000 Gbps" },
     { value: "10000", label: "10000 Gbps" },
   ];
   const { usersDataList } = useSelector((state) => ({
@@ -120,19 +120,57 @@ function SonicInterfaceConfig(props) {
 
   useEffect(() => {
     if (props) {
-      setInterfaceRequestBody((prevState) => ({
-        ...prevState,
-        deviceId: props?.deviceID || "",
-        name: props?.goldstonemodalProps?.name || "",
-        adminStatus: props?.goldstonemodalProps?.adminStatus || false,
-        mtu: props?.goldstonemodalProps?.mtu || "",
-        fec: props?.goldstonemodalProps?.fec || null,
-        interfaceType: props?.goldstonemodalProps?.interfaceType || null,
-        speed: props?.goldstonemodalProps?.speed || "",
-        alias: props?.goldstonemodalProps?.alias || "",
-        lagValue: props?.goldstonemodalProps?.lagValue || null,
-        autoNegotiate: props?.goldstonemodalProps?.autoNegotiate || false,
-      }));
+      console.log(props.deviceId)
+      setInterfaceRequestBody((prevState) => {
+        const newRequestBody = {
+          deviceId: props?.deviceID,
+          name: props?.goldstonemodalProps?.name,
+        };
+
+        if (props?.goldstonemodalProps) {
+          if (props.goldstonemodalProps.adminStatus !== undefined &&
+            props.goldstonemodalProps.adminStatus !== prevState.adminStatus) {
+            newRequestBody.adminStatus = props.goldstonemodalProps.adminStatus;
+          }
+          if (props.goldstonemodalProps.mtu !== undefined &&
+            props.goldstonemodalProps.mtu !== prevState.mtu) {
+            newRequestBody.mtu = props.goldstonemodalProps.mtu;
+          }
+          // if (props.goldstonemodalProps.fec !== undefined &&
+          //   props.goldstonemodalProps.fec !== prevState.fec) {
+          //   newRequestBody.fec = props.goldstonemodalProps.fec;
+          // }
+          // if (props.goldstonemodalProps.interfaceType !== undefined &&
+          //   props.goldstonemodalProps.interfaceType !== prevState.interfaceType) {
+          //   newRequestBody.interfaceType = props.goldstonemodalProps.interfaceType;
+          // }
+          if (props.goldstonemodalProps.speed !== undefined &&
+            props.goldstonemodalProps.speed !== prevState.speed) {
+            newRequestBody.speed = props.goldstonemodalProps.speed;
+          }
+          // if (props.goldstonemodalProps.description !== undefined &&
+          //   props.goldstonemodalProps.description !== prevState.description) {
+          //   newRequestBody.description = props.goldstonemodalProps.description;
+          // }
+          if (props.goldstonemodalProps.lagValue !== undefined &&
+            props.goldstonemodalProps.lagValue !== prevState.lagValue) {
+            newRequestBody.lagValue = props.goldstonemodalProps.lagValue;
+          }
+          if (props.goldstonemodalProps.mode !== undefined &&
+            props.goldstonemodalProps.mode !== prevState.mode) {
+            newRequestBody.mode = props.goldstonemodalProps.mode;
+          }
+          if (props.goldstonemodalProps.sourceportlabel !== undefined &&
+            props.goldstonemodalProps.sourceportlabel !== prevState.sourceportlabel) {
+            newRequestBody.sourceportlabel = props.goldstonemodalProps.sourceportlabel;
+          }
+        }
+
+        return newRequestBody;
+      });
+
+
+
 
       setPiuRequestBody((prevState) => ({
         ...prevState,
@@ -181,6 +219,7 @@ function SonicInterfaceConfig(props) {
     if (props?.goldstonemodalProps?.name.startsWith("piu")) {
       dispatch(updateInterfaceConfigData(piurequestBody));
     } else {
+      console.log(interfaceRequestBody)
       dispatch(updateInterfaceConfigData(interfaceRequestBody));
     }
     setTimeout(() => {
