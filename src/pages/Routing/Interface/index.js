@@ -125,6 +125,7 @@ const Interface = (props) => {
   const [interfaceData, setInterfaceData] = useState([]);
   const [interfaceDataSearch, setInterfaceDataSearch] = useState([]);
   const [piuInterfaceData, setPiuInterfaceData] = useState([]);
+  const [portChannelData, setportChannelData] = useState([]);
   const [rightColumn, setRightColumn] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [deviceInfo, setDeviceInfo] = useState({});
@@ -145,6 +146,7 @@ const Interface = (props) => {
     setInterfaceData(interfaceDataSet?.interfaceList);
     setInterfaceDataSearch(interfaceDataSet?.interfaceList);
     setPiuInterfaceData(interfaceDataSet?.piuList);
+    setportChannelData(interfaceDataSet?.portChannelDTOList);
   }, [interfaceDataSet]);
 
   const [interfaceNodes, ups, downs] = [
@@ -430,6 +432,143 @@ const Interface = (props) => {
         {/* ) : (
           ""
         )} */}
+      </div>
+      <div>
+        <>
+          {/* <Row className="mb-3 pb-1">
+            <Col xs={12}>
+              <div className="d-flex align-items-lg-center flex-lg-row flex-column">
+                <div className="flex-grow-1">
+                </div>
+                <div className="mt-3 mt-lg-0">
+                  <form action="#">
+                    <Row className="g-3 mb-0 align-items-center">
+                      <div className="col-auto"></div>
+                      <div className="col-auto">
+                        <Col className="col-sm">
+                          <div className="d-flex justify-content-sm-end">
+                            <div className="search-box ms-2">
+                              <input
+                                type="text"
+                                className="form-control search"
+                                placeholder="Search Interface Name"
+                                id="searchdevicelist"
+                                onChange={(e) =>
+                                  searchByDeviceId(e.target.value)
+                                }
+                              />
+                              <i className="ri-search-line search-icon"></i>
+                            </div>
+                          </div>
+                          <UncontrolledTooltip
+                            placement="bottom"
+                            target="searchdevicelist"
+                          >
+                            Give Interface Name to search
+                          </UncontrolledTooltip>
+                        </Col>
+                      </div>
+                      <div className="col-auto">
+                        <button
+                          type="button"
+                          className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
+                          onClick={(deviceInfo) =>
+                            dispatch(getInterfaceData(deviceInfo?.deviceId))
+                          }
+                          id="tooltipBottom"
+                        >
+                          <i className="ri-refresh-line"></i>
+                        </button>
+                        <UncontrolledTooltip
+                          placement="bottom"
+                          target="tooltipBottom"
+                        >
+                          Refresh
+                        </UncontrolledTooltip>
+                      </div>
+                    </Row>
+                  </form>
+                </div>
+              </div>
+            </Col>
+          </Row> */}
+          {/* <div className="d-flex justify-content-end px-5 ">
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => {
+                  setShowDeviceSelection(true);
+                  setInterfaceData([]);
+                }}
+              >
+                Choose Device
+              </Button>
+            </div> */}
+        </>
+
+        <>
+
+          {/* {portChannelData && portChannelData.length !== 0 && (
+            <div className="mb-5">
+              <h1 style={{ paddingLeft: "15px", marginTop: "-80px" }}>
+                <span
+                  style={{
+                    position: "absolute",
+                    marginTop: "35px",
+                    fontSize: "14px",
+                    fontWeight: "bold",
+                    color: "#777777",
+                  }}
+                >
+                  Interfaces in the device. click on Portchannel
+                  to add/modify <br></br>configurations such as admin-state,
+                  MTU, speed,etc...
+                </span>
+                <b>Portchannel</b>
+              </h1>
+            </div>
+          )} */}
+          <div className="d-flex flex-wrap gap-3 justify-content-around px-2">
+            {(portChannelData || []).map((portchannel) => {
+              return (
+                <div
+                  key={portchannel}
+                  onClick={() => {
+                    // dispatch(
+                    //   getInterfaceConfigDatas({
+                    //     deviceId: deviceIpAddress,
+                    //     : portchannel?.name,
+                    //   })
+                    // );
+                    setGoldstoneModalProps(portchannel);
+                    setModalProps({ portchannel, section: 'portchannel' });
+                    setDeviceID(deviceIpAddress);
+                    setShowModal(true);
+                    setDeviceID(deviceIpAddress);
+                  }}
+                >
+                  <div className="d-flex align-items-center flex-column justify-content-between">
+
+                    <img src={PortUP} width={70} height={70} />
+                    <div className="text-center">
+                      <p className="mb-0">
+                        <strong>{portchannel?.name}</strong>
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <Modals
+            showModal={showModal}
+            setShowModal={setShowModal}
+            modalProps={modalProps}
+            goldstonemodalProps={goldstonemodalProps}
+            deviceID={deviceID}
+          />
+        </>
       </div>
       <>
         {!NoInterface && (

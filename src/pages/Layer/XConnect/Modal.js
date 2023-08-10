@@ -1,6 +1,7 @@
 import GoldstoneinterfaceCofig from "../../Routing/Interface/goldstoneinterfaceCofig.modal";
 import Ocnosinterfaceconfig from "../../Routing/Interface/ocnosinterfaceConfig";
 import SonicInterfaceConfig from "../../Routing/Interface/SonicInterfaceConfig";
+import PortchannelConfig from "../../Routing/Interface/PortchannelConfig";
 import React, { useEffect, useCallback, useState } from "react";
 import FilterPopup from "../XConnect/Filter-Popup";
 import { Tabs, Tab } from "react-bootstrap";
@@ -64,6 +65,15 @@ export function Modals({
           case "sonic":
             return (
               <SonicInterfaceConfig
+                showModal={showModal}
+                setShowModal={setShowModal}
+                goldstonemodalProps={goldstonemodalProps}
+                deviceID={deviceID}
+              />
+            );
+          case "portchannel":
+            return (
+              <PortchannelConfig
                 showModal={showModal}
                 setShowModal={setShowModal}
                 goldstonemodalProps={goldstonemodalProps}

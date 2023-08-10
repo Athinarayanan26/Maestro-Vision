@@ -141,15 +141,15 @@ const NotificationDropdown = () => {
                       </div>
                       <div className="px-2">
                         <h6 className="m-0 fw-normal fs-10">
-                          <b>firstEvent</b>
+                          <b>firstEvent :</b>
                           <span className="cart-item-price">
-                            <b>{item.firstEvent ? moment(item.firstEvent).format("YYYY-MM-DD HH:mm:ss") : "N/A"}</b>
+                            <b>{item.firstEvent}</b>
                           </span>
                         </h6>
                         <h6 className="m-0 fw-normal fs-10">
-                          <b>LastEvent</b>
+                          <b>LastEvent :</b>
                           <span className="cart-item-price">
-                            <b>{item.lastEvent ? moment(item.lastEvent).format("YYYY-MM-DD HH:mm:ss") : "N/A"}</b>
+                            <b>{item.lastEvent}</b>
                           </span>
                         </h6>
                       </div>
