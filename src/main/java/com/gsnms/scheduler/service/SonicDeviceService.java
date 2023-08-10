@@ -67,12 +67,12 @@ public class SonicDeviceService {
             PlatformDTO platformDTO = new PlatformDTO();
             JSONArray lldpList = new JSONArray();
 
-            String interfaceStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/interfaces",
+            String interfaceStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":9898/interfaces",
                     String.class);
-            String lldpStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/lldp",
+            String lldpStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":9898/lldp",
                     String.class);
-            String platformStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/platform", String.class);
-            String versionStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/version",
+            String platformStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":9898/platform", String.class);
+            String versionStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":9898/version",
                     String.class);
 
             if (interfaceStr != null && !interfaceStr.isBlank()) {
@@ -320,9 +320,9 @@ public class SonicDeviceService {
             SonicSystemInfoDTO sonicSystemInfoDTO = new SonicSystemInfoDTO();
             PlatformDTO platformDTO = new PlatformDTO();
             SystemProcessDTO systemProcessDTO = new SystemProcessDTO();
-            String systemInfoStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/system",
+            String systemInfoStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":9898/system",
                     String.class);
-            String platformStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/platform",
+            String platformStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":9898/platform",
                     String.class);
             if (systemInfoStr != null && !systemInfoStr.isBlank()) {
                 sonicSystemInfoDTO = convertStringToSonicSystemInfoDTO(systemInfoStr);
@@ -389,7 +389,7 @@ public class SonicDeviceService {
             List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceId(deviceId);
             List<RuleEntity> ruleEntityUpdatedList = new ArrayList<>();
             ruleEntityList.forEach(ruleEntity -> {
-                String ruleInfoStr = restTemplate.getForObject("http://" + deviceId + ":8090/maps/" + ruleEntity.getMapId() + "/rules" + ruleEntity.getRuleId(),
+                String ruleInfoStr = restTemplate.getForObject("http://" + deviceId + ":9898/maps/" + ruleEntity.getMapId() + "/rules" + ruleEntity.getRuleId(),
                         String.class);
                 JSONObject ruleInfoObj = new JSONObject(ruleInfoStr);
                 if (ruleInfoObj != null && ruleInfoObj.has("rules")) {
@@ -413,7 +413,7 @@ public class SonicDeviceService {
     @Async
     public void updateSonicPacketBrokerInfo(String deviceId) {
         try {
-            String mapListStr = restTemplate.getForObject("http://" + deviceId + ":8090/maps", String.class);
+            String mapListStr = restTemplate.getForObject("http://" + deviceId + ":9898/maps", String.class);
             JSONArray mapObj = new JSONArray(mapListStr);
             List<MapEntity> existingMapList = mapRepository.findByDeviceId(deviceId);
             if (mapObj != null && !mapObj.isEmpty()) {
@@ -476,7 +476,7 @@ public class SonicDeviceService {
 
         List<Long> cliRuleIdList = new ArrayList<>();
         for (String mapId : existingMapIdList) {
-            String ruleListStr = restTemplate.getForObject("http://" + deviceId + ":8090/maps/" + mapId + "/rules", String.class);
+            String ruleListStr = restTemplate.getForObject("http://" + deviceId + ":9898/maps/" + mapId + "/rules", String.class);
             JSONArray ruleArray = new JSONObject(ruleListStr).getJSONArray("rules");
             // RuleResponseDTO.getListFromJSONArray(ruleArray);
             for (int i = 0; i < ruleArray.length(); i++) {
@@ -506,7 +506,7 @@ public class SonicDeviceService {
 
     public void updateSonicPacketBrokerPortChannelInfo(String deviceId) {
         try {
-            String portChannelList = restTemplate.getForObject("http://" + deviceId + ":8090/channelgroup", String.class);
+            String portChannelList = restTemplate.getForObject("http://" + deviceId + ":9898/channelgroup", String.class);
             JSONArray portChannelObj = new JSONArray(portChannelList);
             if (portChannelObj != null && !portChannelObj.isEmpty()) {
                 List<PortChannelDTO> portChannelDTOList = new ArrayList<>();
