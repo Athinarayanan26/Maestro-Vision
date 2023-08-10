@@ -1,7 +1,7 @@
 /**
 @Description      : This file contain Sonic config form 
 **/
-import { sonicspeedOptions, FecMode } from "./interfaceCommonConfigData";
+import { FecMode } from "./interfaceCommonConfigData";
 import React, { useState, useEffect } from "react";
 import { Form, Row, Col } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
@@ -20,6 +20,8 @@ function SonicInterfaceConfig(props) {
   const interfaceConfigDataSet = useSelector(
     (state) => state.Interface_reducer?.interfaceConfigData
   );
+
+
   const closeModal = () => props.setShowModal(false);
 
   const [interfaceRequestBody, setInterfaceRequestBody] = useState({
@@ -57,6 +59,26 @@ function SonicInterfaceConfig(props) {
     }
   }, [user]);
 
+  const interfacespeed = props?.goldstonemodalProps?.speed
+  const sonicspeedOptions = [
+
+    { value: "", label: interfacespeed },
+    { value: "SPEED_UNKNOWN", label: "Unknown" },
+    // { value: "SPEED_100M", label: "100 Mbps" },
+    // { value: "SPEED_1000M", label: "1 Gbps" },
+    // { value: "SPEED_2500M", label: "2.5 Gbps" },
+    // { value: "SPEED_5000M", label: "5 Gbps" },
+    { value: "10", label: "10 Gbps" },
+    { value: "20", label: "20 Gbps" },
+    { value: "25", label: "25 Gbps" },
+    { value: "40", label: "40 Gbps" },
+    { value: "50", label: "50 Gbps" },
+    { value: "100", label: "100 Gbps" },
+    { value: "200", label: "200 Gbps" },
+    { value: "400", label: "400 Gbps" },
+    { value: "1000", label: "1000 Gbps" },
+    { value: "10000", label: "10000 Gbps" },
+  ];
   const { usersDataList } = useSelector((state) => ({
     usersDataList: state.Users.usersDataList,
   }));
@@ -104,11 +126,11 @@ function SonicInterfaceConfig(props) {
         name: props?.goldstonemodalProps?.name || "",
         adminStatus: props?.goldstonemodalProps?.adminStatus || false,
         mtu: props?.goldstonemodalProps?.mtu || "",
-        fec: props?.goldstonemodalProps?.fec || "",
-        interfaceType: props?.goldstonemodalProps?.interfaceType || "",
+        fec: props?.goldstonemodalProps?.fec || null,
+        interfaceType: props?.goldstonemodalProps?.interfaceType || null,
         speed: props?.goldstonemodalProps?.speed || "",
         alias: props?.goldstonemodalProps?.alias || "",
-        lagValue: props?.goldstonemodalProps?.lagValue || "",
+        lagValue: props?.goldstonemodalProps?.lagValue || null,
         autoNegotiate: props?.goldstonemodalProps?.autoNegotiate || false,
       }));
 
@@ -257,9 +279,9 @@ function SonicInterfaceConfig(props) {
                               }));
                             }}
                           >
-                            {sonicspeedOptions.map((option) => (
-                              <option key={option.value} value={option.value}>
-                                {option.label.replace("SPEED_", "")}
+                            {sonicspeedOptions?.map((option) => (
+                              <option key={option?.value} value={option?.value}>
+                                {option?.label?.replace("SPEED_", "")}
                               </option>
                             ))}
                           </Field>

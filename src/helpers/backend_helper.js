@@ -659,7 +659,6 @@ export const getAlarmsEventsDataHelper = (data) => {
 };
 
 export const PostAlarmEventsHeper = (pageNo) => {
-  console.log(pageNo.payload)
   return api.create(url.POST_DEVICE_ALARMS_EVENT_URL, pageNo.payload);
 };
 
@@ -667,7 +666,9 @@ export const PostDeviceAlarmEventsHeper = (pageNo) => {
   return api.create(url.POST_DEVICE_ALARMS_EVENT_URL, pageNo.payload);
 };
 
-
+export const PostLatestAlarmEventsHeper = (pageNo) => {
+  return api.create(url.POST_DEVICE_ALARMS_EVENT_URL, pageNo.payload);
+};
 export const DeleteAllDeviceAlarmsHelper = () => {
   return api.delete(url.DELETE_ALL_DEVICE_ALARMS_EVENT_URL);
 };

@@ -42,7 +42,6 @@ const DeviceOverview = (props) => {
     (state) => state.DevicesListData.deviceCredentials
   );
 
-  console.log(deviceUserDetails)
 
   if (devicesystemdata != undefined) {
 
@@ -114,29 +113,27 @@ const DeviceOverview = (props) => {
           <Col lg={12}>
             <Card className="border border-3 rounded-3">
               <CardBody>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <h5 className="mb-0">Software License:</h5>
-                  <div style={{ marginRight: "400px", display: "flex", alignItems: "center", fontSize: "16px" }}>
-                    <div style={{ marginRight: "30px" }}> {/* Added marginRight */}
-                      License Key: {deviceUserDetails?.licenseKey}
-                    </div>
-                    <div>status :
-                      {deviceUserDetails.isVerified ? (
-                        <span className="badge bg-success ml-2">{deviceUserDetails?.status}</span>
-                      ) : (
-                        <span className="badge bg-danger ml-2">{deviceUserDetails?.status}</span>
-                      )}
-                    </div>
+                <h5 className="mb-0">Software License:</h5>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "10px" }}>
+                  <h2 style={{ flex: 1, marginRight: "15px", fontSize: "16px" }}>
+                    License Key : {deviceUserDetails?.licenseKey}
+                  </h2>
+                  <div style={{ flex: 1, marginRight: "10px", fontSize: "16px" }}>
+                    Status :{" "}
+                    {deviceUserDetails.isVerified ? (
+                      <span className="badge bg-success">{deviceUserDetails?.status}</span>
+                    ) : (
+                      <span className="badge bg-danger">{deviceUserDetails?.status}</span>
+                    )}
                   </div>
-                  <div style={{ marginRight: "400px", display: "flex", alignItems: "center", fontSize: "16px" }}>
-                    <div style={{ marginRight: "30px" }}> {/* Added marginRight */}
-                      Validity : Lifetime
-                    </div>
+                  <div style={{ flex: 1, marginRight: "10px", fontSize: "16px" }}>
+                    Validity : Lifetime
                   </div>
                 </div>
               </CardBody>
             </Card>
           </Col>
+
           <Col lg={12}>
             <Card className="border border-3 rounded-3">
               <CardHeader>
@@ -271,7 +268,7 @@ const DeviceOverview = (props) => {
             </Card>
           </Col>
         </Row>
-      </Container>
+      </Container >
     </>
   );
 };

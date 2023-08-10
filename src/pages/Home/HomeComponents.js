@@ -17,7 +17,6 @@ import { getDashboardData } from "../../store/actions";
 import { useDispatch, useSelector } from "react-redux";
 import "../Home/HomeStyle.css";
 import { getUserData } from "../../store/user/action";
-
 const HomeComponents = (props) => {
   const [isFullScreenMode, setIsFullScreenMode] = useState(true);
   const dispatch = useDispatch();

@@ -113,7 +113,6 @@ export const updateDeviceSettingFail = (error) => ({
 });
 
 export const updateDeviceSetting = (deviceSettingInfo) => {
-  console.log(deviceSettingInfo);
   return {
     type: UPDATE_DEVICE_SETTING,
     payload: deviceSettingInfo,

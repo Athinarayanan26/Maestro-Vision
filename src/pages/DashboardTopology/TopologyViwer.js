@@ -33,8 +33,6 @@ const Topologydata = ({ globalState }) => {
   const edgesData = useSelector(
     (state) => state.TopologyViewerData?.getEdgesData
   );
-  console.log("nodesData type:", typeof nodesData);
-  console.log("edgesData type:", typeof edgesData);
 
   // const graph = {edges: [], nodes: []};
 
@@ -128,7 +126,6 @@ const Topologydata = ({ globalState }) => {
     vervalue = [];
     result = [];
     Object.keys(node).map((item) => {
-      console.log(item);
       result.push(Object.entries(node[item]));
       Object.entries(node[item]).map((key, value) => {
         vertices.push(key[0]);
@@ -141,7 +138,6 @@ const Topologydata = ({ globalState }) => {
   };
 
   const handleClick = (n) => {
-    console.log(n.target.textContent);
     setContext(false);
     switch (n.target.textContent) {
       case "Configure DPB":

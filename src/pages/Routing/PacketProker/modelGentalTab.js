@@ -43,12 +43,24 @@ const GeneralTab = (props) => {
         }
     }, [props.EditMapData]);
 
+    let interfaceList = useSelector((state) => {
+        const interfaceData = state?.Interface_reducer?.interfaceData;
+        const combinedList = [
+            ...(interfaceData?.interfaceList || []),
+            ...(interfaceData?.portChannelDTOList || [])
+        ];
+        return combinedList;
+    });
 
-    let interfaceList = useSelector((state) => state.Interface_reducer?.interfaceData?.interfaceList);
-    
-//    interfaceList = interfaceList?.concat(useSelector((state) => state.Interface_reducer?.interfaceData?.portChannelDTOList));
+    console.log(interfaceList)
 
-    const interfaceNamesArray = interfaceList ? interfaceList.map((interfaceItem) => interfaceItem.name) : [];
+
+
+    // let interfaceList = useSelector((state) => state?.Interface_reducer?.interfaceData?.interfaceList);
+
+    //    interfaceList = interfaceList?.concat(useSelector((state) => state.Interface_reducer?.interfaceData?.portChannelDTOList));
+
+    const interfaceNamesArray = interfaceList ? interfaceList.map((interfaceItem) => interfaceItem?.name) : [];
 
     const { user } = useSelector(state => ({
         user: state.Profile.user,
@@ -72,9 +84,9 @@ const GeneralTab = (props) => {
         dispatch(getInterfaceData(deviceIpAddress));
     }, []);
 
-    const networkPortsOptions = interfaceNamesArray.filter((name) => !createMapformData?.from?.includes(name)).map((name) => ({ value: name, label: name }));
+    const networkPortsOptions = interfaceNamesArray?.filter((name) => !createMapformData?.from?.includes(name)).map((name) => ({ value: name, label: name }));
 
-    const toolPortsOptions = interfaceNamesArray.filter((name) => !createMapformData?.to?.includes(name)).map((name) => ({ value: name, label: name }));
+    const toolPortsOptions = interfaceNamesArray?.filter((name) => !createMapformData?.to?.includes(name)).map((name) => ({ value: name, label: name }));
 
 
     const handleFormInputChange = (event) => {

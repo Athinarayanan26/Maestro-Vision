@@ -14,6 +14,9 @@ import {
   POST_ALARM_EVENTS_DEVICE_DATA,
   POST_ALARM_EVENTS_DEVICE_DATA_FAIL,
   POST_ALARM_EVENTS_DEVICE_DATA_SUCCESS,
+  POST_ALARM_EVENTS_LATEST5_DATA,
+  POST_ALARM_EVENTS_LATEST5_DATA_FAIL,
+  POST_ALARM_EVENTS_LATEST5_DATA_SUCCESS,
   DELETE_ALL_DEVICES_ALARMS_EVENTS,
   DELETE_ALL_DEVICES_ALARMS_EVENTS_FAIL,
   DELETE_ALL_DEVICES_ALARMS_EVENTS_SUCCESS
@@ -82,14 +85,12 @@ export const postalarmeventdatafail = (error) => ({
 });
 
 export const postalarmeventdata = (pageNo) => {
-  console.log(pageNo)
   return {
     type: POST_ALARM_EVENTS_DATA,
     payload: pageNo,
   }
 };
 export const postdevicealarmeventdatasuccess = (data) => ({
-
   type: POST_ALARM_EVENTS_DEVICE_DATA_SUCCESS,
   payload: data,
 });
@@ -100,9 +101,25 @@ export const postdevicealarmeventdatafail = (error) => ({
 });
 
 export const postdevicealarmeventdata = (pageNo) => {
-  console.log(pageNo)
   return {
     type: POST_ALARM_EVENTS_DEVICE_DATA,
+    payload: pageNo,
+  }
+};
+export const postlatestalarmeventdatasuccess = (data) => ({
+
+  type: POST_ALARM_EVENTS_LATEST5_DATA_SUCCESS,
+  payload: data,
+});
+
+export const postlatestalarmeventdatafail = (error) => ({
+  type: POST_ALARM_EVENTS_LATEST5_DATA_FAIL,
+  payload: error,
+});
+
+export const postlatestalarmeventdata = (pageNo) => {
+  return {
+    type: POST_ALARM_EVENTS_LATEST5_DATA,
     payload: pageNo,
   }
 };

@@ -19,7 +19,7 @@ import { TbHttpDelete } from "react-icons/tb";
 import { FcDeleteDatabase } from "react-icons/fc";
 import { TfiReload } from "react-icons/tfi";
 import { getUserData } from "../../store/user/action";
-import { postalarmeventdata } from "../../store/TopologyLogs/action";
+import { postlatestalarmeventdata } from "../../store/TopologyLogs/action";
 import axios from "axios";
 const NotificationDropdown = () => {
   const dispatch = useDispatch();
@@ -33,12 +33,12 @@ const NotificationDropdown = () => {
   const [firstTwoLetters, setFirstTwoLetters] = useState('');
   const [isCartDropdown, setIsCartDropdown] = useState(false);
   const AlarmsEventsData = useSelector((state) => {
-    return state.TopologyLogsData?.postalarmsdata;
+    return state.TopologyLogsData?.postlatestalarmsdata;
   });
 
   const SysLogData = AlarmsEventsData;
   useEffect(() => {
-    dispatch(postalarmeventdata({
+    dispatch(postlatestalarmeventdata({
       pageNo: currentPage,
       pageSize: 1000,
       isLatest: true
@@ -70,7 +70,7 @@ const NotificationDropdown = () => {
       ecart.style.display = "none";
     }
   };
-  const latestFiveLogs = AlarmsEventsData;
+  const latestFiveLogs = AlarmsEventsData?.alarmEventEntityList;
   const currentLogs = AlarmsEventsData?.statusCount
   const totalAlarmSize = AlarmsEventsData?.totalSize
   return (
@@ -141,15 +141,15 @@ const NotificationDropdown = () => {
                       </div>
                       <div className="px-2">
                         <h6 className="m-0 fw-normal fs-10">
-                          <b>firstEvent</b>
+                          <b>firstEvent :</b>
                           <span className="cart-item-price">
-                            <b>{item.firstEvent ? moment(item.firstEvent).format("YYYY-MM-DD HH:mm:ss") : "N/A"}</b>
+                            <b>{item.firstEvent}</b>
                           </span>
                         </h6>
                         <h6 className="m-0 fw-normal fs-10">
-                          <b>LastEvent</b>
+                          <b>LastEvent :</b>
                           <span className="cart-item-price">
-                            <b>{item.lastEvent ? moment(item.lastEvent).format("YYYY-MM-DD HH:mm:ss") : "N/A"}</b>
+                            <b>{item.lastEvent}</b>
                           </span>
                         </h6>
                       </div>
