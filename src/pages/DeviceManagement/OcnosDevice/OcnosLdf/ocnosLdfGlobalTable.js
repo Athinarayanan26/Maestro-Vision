@@ -397,19 +397,25 @@ const GlobalSettings = (props) => {
                                 <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
                                     <span style={{ marginRight: "42px", color: "#333", fontSize: "14px" }} >advertisementMode:</span>
                                     {editingId ? (
-                                        <input
-                                            type="text"
-                                            style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
-                                            value={formValues['advertisementMode']}
-                                            className="form-control d-flex "
-                                            onChange={e => setFormValues(prevValues => ({
-                                                ...prevValues,
-                                                'advertisementMode': e.target.value
-                                            }))}
-                                        />
+                                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                                            <select
+                                                style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
+                                                value={formValues['advertisementMode']}
+                                                className="form-control d-flex"
+                                                onChange={e => setFormValues(prevValues => ({
+                                                    ...prevValues,
+                                                    'advertisementMode': e.target.value
+                                                }))}
+                                            >
+                                                <option value="downstream-on-demand">Downstream On Demand</option>
+                                                <option value="downstream-unsolicited">Downstream Unsolicited</option>
+                                            </select>
+                                            <i className="ri-arrow-down-s-line" style={{ marginLeft: '-30px', fontSize: '18px', color: '#555' }}></i>
+                                        </div>
                                     ) : (
                                         <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues['advertisementMode']}</span>
                                     )}
+
                                 </li>
                             </ul>
                         </Col>
