@@ -17,4 +17,6 @@ public class OcnosLdpResponseDTO {
 
     private Object ocnosLdpTransportAddressConfig;
 
+    private Object ocnosLdpTargetedPeers;
+
 }

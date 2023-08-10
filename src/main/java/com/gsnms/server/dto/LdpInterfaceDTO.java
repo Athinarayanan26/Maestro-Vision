@@ -53,7 +53,6 @@ public class LdpInterfaceDTO {
         this.keepaliveInterval = ocnosLdpInterfaceEntity.getSessionTimers().getKeepaliveInterval();
         this.interfaceAdvertisementMode = ocnosLdpInterfaceEntity.getLabelManagement().getInterfaceAdvertisementMode();
         this.interfaceRetentionMode = ocnosLdpInterfaceEntity.getLabelManagement().getInterfaceRetentionMode();
-
     }
 
     public static List<LdpInterfaceDTO> getLdpInterfaceList(List<OcnosLdpInterfaceEntity> ocnosLdpInterfaceEntities) {

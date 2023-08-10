@@ -235,4 +235,9 @@ public class DeviceController {
     public ResponseEntity<Object> getOcnosIsisList(@RequestBody OspfInstanceRequestDTO ospfInstanceRequestDTO) {
         return deviceService.getOcnosIsisList(ospfInstanceRequestDTO);
     }
+
+    @PostMapping("/ocnos/ldp/targeted-peer")
+    public ResponseEntity<Object> configureLdpTargetedPeer(@RequestBody LdpTargetedPeerDTO ldpTargetedPeerDTO) {
+        return deviceService.configureLdpTargetedPeer(ldpTargetedPeerDTO);
+    }
 }
