@@ -130,58 +130,67 @@ const GlobalSettings = (props) => {
                             <div className="row">
                                 <div className="col-md-3 col-sm-6">
                                     <li className="list-group-item d-flex align-items-center">
-                                        <span style={{ marginRight: "54px", color: "#333", fontSize: "14px" }}>ldpInstance:</span>
+                                        <span className="field-label" style={{ marginRight: "54px", color: "#333", fontSize: "14px" }}>ldpInstance:</span>
                                         {editingId ? (
-                                            <input
-                                                type="text"
-                                                style={{ width: "100%", borderRadius: "4px", padding: "8px" }}
-                                                value={formValues['ldpInstance']}
-                                                className="form-control d-flex "
-                                                onChange={e => setFormValues(prevValues => ({
-                                                    ...prevValues,
-                                                    'ldpInstance': e.target.value
-                                                }))}
-                                            />
+                                            <div className="input-container">
+                                                <input
+                                                    type="text"
+                                                    value={formValues['ldpInstance']}
+                                                    className="form-control"
+                                                    onChange={e => setFormValues(prevValues => ({
+                                                        ...prevValues,
+                                                        'ldpInstance': e.target.value
+                                                    }))}
+                                                />
+                                            </div>
                                         ) : (
-                                            <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues?.['ldpInstance']}</span>
+                                            <span className="field-value">{formValues?.['ldpInstance']}</span>
                                         )}
                                     </li>
 
                                     <li className="list-group-item d-flex align-items-center">
-                                        <span style={{ marginRight: "32px", color: "#333", fontSize: "14px" }}>routerIdentifier:</span>
+                                        <span className="field-label" style={{ marginRight: "32px", color: "#333", fontSize: "14px" }}>routerIdentifier:</span>
                                         {editingId ? (
-                                            <input
-                                                type="text"
-                                                style={{ width: "100%", borderRadius: "4px", padding: "8px" }}
-                                                value={formValues['routerIdentifier']}
-                                                className="form-control"
-                                                onChange={e => setFormValues(prevValues => ({
-                                                    ...prevValues,
-                                                    'routerIdentifier': e.target.value
-                                                }))}
-                                            />
+                                            <div className="input-container">
+                                                <input
+                                                    type="text"
+                                                    className="form-control"
+                                                    value={formValues['routerIdentifier']}
+                                                    onChange={e => setFormValues(prevValues => ({
+                                                        ...prevValues,
+                                                        'routerIdentifier': e.target.value
+                                                    }))}
+                                                />
+                                            </div>
                                         ) : (
-                                            <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues['routerIdentifier']}</span>
+                                            <span className="field-value">{formValues['routerIdentifier']}</span>
                                         )}
                                     </li>
+                                    <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
+                                        <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>
+                                            globalMerge:
+                                        </span>
+                                        {editingId ? (
+                                            <div style={{ display: 'flex', alignItems: 'center' }}>
+                                                <select
+                                                    style={{ width: "200px", borderRadius: "4px", padding: "8px" }}
+                                                    value={formValues['globalMerge']}
+                                                    className="form-control d-flex"
+                                                    onChange={e => setFormValues(prevValues => ({
+                                                        ...prevValues,
+                                                        'globalMerge': e.target.value
+                                                    }))}
+                                                >
+                                                    <option value=""></option>
+                                                    <option value="merge-capable">merge-capable</option>
+                                                    <option value="non-merge-capable">non-merge-capable</option>
+                                                </select>
+                                                <i className="ri-arrow-down-s-line" style={{ marginLeft: '-30px', fontSize: '18px', color: '#555' }}></i>
+                                            </div>
+                                        ) : (
+                                            <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues?.['globalMerge']}</span>
+                                        )} </li>
 
-                                    <li className="list-group-item d-flex align-items-center">
-                                        <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>pseudowireStatusTlv :</span>
-                                        {editingId ? (
-                                            <input
-                                                style={{ marginLeft: "auto" }}
-                                                type="checkbox"
-                                                checked={formValues['pseudowireStatusTlv']}
-                                                className="form-check-input"
-                                                onChange={e => setFormValues(prevValues => ({
-                                                    ...prevValues,
-                                                    'pseudowireStatusTlv': e.target.checked
-                                                }))}
-                                            />
-                                        ) : (
-                                            <span>{formValues['pseudowireStatusTlv'] ? 'Enabled' : 'Disabled'}</span>
-                                        )}
-                                    </li>
                                 </div>
 
                                 <div className="col-md-3 col-sm-6">
@@ -213,6 +222,25 @@ const GlobalSettings = (props) => {
                                     ) : (
                                         <span>{formValues['multicastHelloDisable'] ? 'Enabled' : 'Disabled'}</span>
                                     )}</span> </li>
+                                    <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
+                                        <span style={{ marginRight: "17%", color: "#333", fontSize: "14px" }} >
+                                            requestRetry:
+                                        </span>
+                                        {editingId ? (
+                                            <input
+                                                style={{ fontSize: "120%", marginLeft: "29%" }}
+                                                type="checkbox"
+                                                checked={formValues['requestRetry']}
+                                                className="form-check-input"
+                                                onChange={e => setFormValues(prevValues => ({
+                                                    ...prevValues,
+                                                    'requestRetry': e.target.checked
+                                                }))}
+                                            />
+                                        ) : (
+                                            <span>{formValues['requestRetry'] ? 'Enabled' : 'Disabled'}</span>
+                                        )}
+                                    </li>
                                     {/* <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>advertiseLabelForDefaultRoute : {editingId  ? (
                                         <input
                                             style={{ fontSize: "120%", marginLeft: "9%" }}
@@ -271,7 +299,7 @@ const GlobalSettings = (props) => {
                                             }))}
                                         />
                                     ) : (
-                                        <span className={`badge rounded-pill ${formValues['explicitNull'] ? 'bg-success' : 'bg-warning text-dark'}`}>
+                                        <span >
                                             {formValues['explicitNull'] ? 'Enabled' : 'Disabled'}
                                         </span>
 
@@ -279,26 +307,23 @@ const GlobalSettings = (props) => {
 
                                 </div>
                                 <div className="col-md-3 col-sm-6">
-                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>globalMerge :
+                                    <li className="list-group-item d-flex align-items-center">
+                                        <span style={{ marginRight: "27%", color: "#333", fontSize: "14px" }}>pseudowireStatusTlv :</span>
                                         {editingId ? (
-                                            <div style={{ display: 'flex', alignItems: 'center' }}>
-                                                <select
-                                                    style={{ width: "200px", borderRadius: "4px", padding: "8px" }}
-                                                    value={formValues['globalMerge']}
-                                                    className="form-control d-flex"
-                                                    onChange={e => setFormValues(prevValues => ({
-                                                        ...prevValues,
-                                                        'globalMerge': e.target.value
-                                                    }))}
-                                                >
-                                                    <option value="merge-capable">merge-capable</option>
-                                                    <option value="non-merge-capable">non-merge-capable</option>
-                                                </select>
-                                                <i className="ri-arrow-down-s-line" style={{ marginLeft: '-30px', fontSize: '18px', color: '#555' }}></i>
-                                            </div>
+                                            <input
+
+                                                type="checkbox"
+                                                checked={formValues['pseudowireStatusTlv']}
+                                                className="form-check-input"
+                                                onChange={e => setFormValues(prevValues => ({
+                                                    ...prevValues,
+                                                    'pseudowireStatusTlv': e.target.checked
+                                                }))}
+                                            />
                                         ) : (
-                                            <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues?.['globalMerge']}</span>
-                                        )}</span> </li>
+                                            <span>{formValues['pseudowireStatusTlv'] ? 'Enabled' : 'Disabled'}</span>
+                                        )}
+                                    </li>
                                     <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>propagateRelease : {editingId ? (
                                         <input
                                             style={{ fontSize: "120%", marginLeft: "29%" }}
@@ -313,6 +338,27 @@ const GlobalSettings = (props) => {
                                     ) : (
                                         <span>{formValues['propagateRelease'] ? 'Enabled' : 'Disabled'}</span>
                                     )}</span> </li>
+                                    <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
+                                        <span style={{ marginRight: "-6px", color: "#333", fontSize: "14px" }} >
+                                            loopDetectionEnable:
+                                        </span>
+                                        {editingId ? (
+                                            <input
+                                                style={{ fontSize: "120%", marginLeft: "29%" }}
+                                                type="checkbox"
+                                                checked={formValues['loopDetectionEnable']}
+                                                className="form-check-input"
+                                                onChange={e => setFormValues(prevValues => ({
+                                                    ...prevValues,
+                                                    'loopDetectionEnable': e.target.checked
+                                                }))}
+                                            />
+                                        ) : (
+                                            <span>{formValues['loopDetectionEnable'] ? 'Enabled' : 'Disabled'}</span>
+                                        )}
+
+
+                                    </li>
                                     {/* <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>fastReroute : {editingId ? (
                                         <input
                                             style={{ fontSize: "120%", marginLeft: "43%" }}
@@ -363,6 +409,7 @@ const GlobalSettings = (props) => {
                                                     'controlMode': e.target.value
                                                 }))}
                                             >
+                                                <option value=""></option>
                                                 <option value="independent">Independent</option>
                                                 <option value="ordered">Ordered</option>
                                             </select>
@@ -386,6 +433,7 @@ const GlobalSettings = (props) => {
                                                     'retentionMode': e.target.value
                                                 }))}
                                             >
+                                                <option value=""></option>
                                                 <option value="conservative">conservative</option>
                                                 <option value="liberal">liberal</option>
                                             </select>
@@ -409,6 +457,7 @@ const GlobalSettings = (props) => {
                                                     'advertisementMode': e.target.value
                                                 }))}
                                             >
+                                                <option value=""></option>
                                                 <option value="downstream-on-demand">Downstream On Demand</option>
                                                 <option value="downstream-unsolicited">Downstream Unsolicited</option>
                                             </select>
@@ -441,25 +490,7 @@ const GlobalSettings = (props) => {
                                         <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues['requestRetryTimeout']}</span>
                                     )}
                                 </li>
-                                <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
-                                    <span style={{ marginRight: "28%", color: "#333", fontSize: "14px" }} >
-                                        requestRetry:
-                                    </span>
-                                    {editingId ? (
-                                        <input
-                                            type="text"
-                                            style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
-                                            value={formValues['requestRetry']}
-                                            className="form-control d-flex "
-                                            onChange={e => setFormValues(prevValues => ({
-                                                ...prevValues,
-                                                'requestRetry': e.target.value
-                                            }))}
-                                        />
-                                    ) : (
-                                        <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues['requestRetry']}</span>
-                                    )}
-                                </li>
+
                                 <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
                                     <span style={{ marginRight: "42px", color: "#333", fontSize: "14px" }} >
                                         labelRequestPolicyIpv4:
@@ -503,27 +534,7 @@ const GlobalSettings = (props) => {
                         <Col className='mt-5'>
                             <h4>Loop Detection Policy</h4>
                             <ul className="list-group">
-                                <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
-                                    <span style={{ marginRight: "3%", color: "#333", fontSize: "14px" }} >
-                                        loopDetectionEnable:
-                                    </span>
-                                    {editingId ? (
-                                        <input
-                                            type="text"
-                                            style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
-                                            value={formValues['loopDetectionEnable']}
-                                            className="form-control d-flex "
-                                            onChange={e => setFormValues(prevValues => ({
-                                                ...prevValues,
-                                                'loopDetectionEnable': e.target.value
-                                            }))}
-                                        />
-                                    ) : (
-                                        <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues['loopDetectionEnable']}</span>
-                                    )}
 
-
-                                </li>
                                 <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
                                     <span style={{ marginRight: "12%", color: "#333", fontSize: "14px" }} >
                                         pathVectorLimit:
@@ -569,7 +580,7 @@ const GlobalSettings = (props) => {
                             <h4>Timers</h4>
                             <ul className="list-group" >
                                 <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
-                                    <span style={{ marginRight: "42px", color: "#333", fontSize: "14px" }} >
+                                    <span style={{ marginRight: "7%", color: "#333", fontSize: "14px" }} >
                                         keepaliveTimeout:
                                     </span>
                                     {editingId ? (
@@ -588,7 +599,7 @@ const GlobalSettings = (props) => {
                                     )}
                                 </li>
                                 <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
-                                    <span style={{ marginRight: "42px", color: "#333", fontSize: "14px" }} >
+                                    <span style={{ marginRight: "9%", color: "#333", fontSize: "14px" }} >
                                         keepaliveInterval:
                                     </span>
                                     {editingId ? (
@@ -607,8 +618,8 @@ const GlobalSettings = (props) => {
                                     )}
                                 </li>
                                 <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
-                                    <span style={{ marginRight: "42px", color: "#333", fontSize: "14px" }} >
-                                        helloInterval  :
+                                    <span style={{ marginRight: "18%", color: "#333", fontSize: "14px" }} >
+                                        helloInterval:
                                     </span>
                                     {editingId ? (
                                         <input
@@ -625,23 +636,25 @@ const GlobalSettings = (props) => {
                                         <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues['helloInterval']}</span>
                                     )}
                                 </li>
-                                <li className="list-group-item">
-                                    <span style={{ marginRight: "42px", color: "#333", fontSize: "14px" }} >
-                                        helloHoldtime  :   {editingId ? (
-                                            <input
-                                                type="text"
-                                                style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
-                                                value={formValues['helloHoldtime']}
-                                                className="form-control d-flex "
-                                                onChange={e => setFormValues(prevValues => ({
-                                                    ...prevValues,
-                                                    'helloHoldtime': e.target.value
-                                                }))}
-                                            />
-                                        ) : (
-                                            <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues['helloHoldtime']}</span>
-                                        )}
-                                    </span></li>
+                                <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
+                                    <span style={{ marginRight: "15%", color: "#333", fontSize: "14px" }} >
+                                        helloHoldtime:
+                                    </span>
+                                    {editingId ? (
+                                        <input
+                                            type="text"
+                                            style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
+                                            value={formValues['helloHoldtime']}
+                                            className="form-control d-flex "
+                                            onChange={e => setFormValues(prevValues => ({
+                                                ...prevValues,
+                                                'helloHoldtime': e.target.value
+                                            }))}
+                                        />
+                                    ) : (
+                                        <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues['helloHoldtime']}</span>
+                                    )}
+                                </li>
                             </ul>
                         </Col>
                     </Row>

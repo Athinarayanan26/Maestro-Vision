@@ -947,3 +947,33 @@ body {
 .tooltip-value {
   color: #222;
 }
+
+
+
+//////////////////////////////////////////////////
+// / ocnos LDP
+
+.field-label {
+  margin-right: 20px; /* Adjust this value as needed for spacing */
+  color: #333;
+  font-size: 14px;
+}
+
+.input-container {
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.input-container input {
+  width: 100%;
+  border-radius: 4px;
+  padding: 8px;
+}
+
+.field-value {
+  font-weight: bold;
+  color: #555;
+  font-size: 14px;
+}
+

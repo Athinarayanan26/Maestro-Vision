@@ -196,7 +196,7 @@ const OcnosLdfInterfaces = () => {
     return (
 
         <>
-            <div class="accordion" id="accordionExample">
+            <div class="accordion" id="accordionExample" className='mt-5'>
                 <div className={`accordion-item ${isOpen ? 'show' : ''}`}>
                     <h2 class="accordion-header" id="headingOne">
                         <button class="accordion-button" className="accordion-button"
