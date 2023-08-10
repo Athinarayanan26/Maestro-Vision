@@ -383,7 +383,7 @@ public class DeviceServiceImpl implements DeviceService {
             if (interfaceNode.get("name").equals(deviceIfRequestDTO.getName())) {
                 interfaceNode.put("adminStatus", deviceIfRequestDTO.getAdminStatus() ? "up" : "down");
                 interfaceNode.put("mtu", deviceIfRequestDTO.getMtu());
-                interfaceNode.put("speed", deviceIfRequestDTO.getSpeed());
+                interfaceNode.put("speed", deviceIfRequestDTO.getSpeed() + " Gbps");
                 interfaceNode.put("mode", deviceIfRequestDTO.getMode());
             }
         }
