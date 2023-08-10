@@ -15,6 +15,7 @@ import {
     UncontrolledTooltip,
     Tooltip
 } from "reactstrap";
+import { postlatestalarmeventdata } from "../../store/TopologyLogs/action";
 const SyslogyLogs_alarms = () => {
     const dispatch = useDispatch();
     const [loading, setLoading] = useState(true);
@@ -82,6 +83,11 @@ const SyslogyLogs_alarms = () => {
             deviceId: deviceId,
             isLatest: false
         }));
+        dispatch(postlatestalarmeventdata({
+            pageNo: currentPage,
+            pageSize: 1000,
+            isLatest: true
+        }));
         setLoading(false)
     }, [dispatch]);
     const SysLogData = AlarmsEventsData;
@@ -116,12 +122,10 @@ const SyslogyLogs_alarms = () => {
                     deviceId: deviceId,
 
                 });
-                //fetchData();
-                // Handle the success response if needed
+
             })
             .catch((error) => {
                 console.error("DELETE request failed:", error);
-                // Handle the error response if needed
             });
     };
     const DeleteParticularAlarm = (deviceId, name) => {
@@ -153,6 +157,11 @@ const SyslogyLogs_alarms = () => {
             deviceId: deviceId,
             isLatest: false
         }));
+        dispatch(postlatestalarmeventdata({
+            pageNo: currentPage,
+            pageSize: 1000,
+            isLatest: true
+        }));
     };
 
     const PostAlarmEventsPaginationPrevious = async (page) => {
@@ -165,6 +174,11 @@ const SyslogyLogs_alarms = () => {
             deviceId: deviceId,
             isLatest: false
         }));
+        dispatch(postlatestalarmeventdata({
+            pageNo: currentPage,
+            pageSize: 1000,
+            isLatest: true
+        }));
     };
 
     const PostAlarmEventsPaginationNext = async (page) => {
@@ -175,6 +189,11 @@ const SyslogyLogs_alarms = () => {
             pageSize: 10,
             deviceId: deviceId,
             isLatest: false
+        }));
+        dispatch(postlatestalarmeventdata({
+            pageNo: currentPage,
+            pageSize: 1000,
+            isLatest: true
         }));
     };
 

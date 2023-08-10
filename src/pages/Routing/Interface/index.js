@@ -93,25 +93,17 @@ const Interface = (props) => {
 
 
 
-  const speedUnitCounts = {
-    "Mbps": 0,
-    "Gbps": 0,
-    "Tbps": 0,
-    "Others": 0,
-  };
+  const speeds = interfaceDataSet?.interfaceList?.map((interfaces) =>
+    interfaces?.speed?.toLowerCase()
+  );
 
-  interfaceDataSet?.interfaceList?.forEach((interfaces) => {
-    const speed = interfaces?.speed ? interfaces?.speed?.toLowerCase() : "";
-    if (speed?.includes("mbps")) {
-      speedUnitCounts["Mbps"]++;
-    } else if (speed?.includes("gbps")) {
-      speedUnitCounts["Gbps"]++;
-    } else if (speed?.includes("tbps")) {
-      speedUnitCounts["Tbps"]++;
-    } else {
-      speedUnitCounts["Others"]++;
-    }
-  });
+  const speedCounts = speeds?.reduce((acc, speed) => {
+    acc[speed] = (acc[speed] || 0) + 1;
+    return acc;
+  }, {});
+
+
+
 
 
 
@@ -358,6 +350,94 @@ const Interface = (props) => {
               </h1>
             </div>
           )}
+          <div className="mb-12"><>
+            {!NoInterface && (
+              <Row>
+                <Col lg={6}>
+                  <Card className="border border-3 rounded-3">
+                    <CardHeader>
+                      <div className="d-flex justify-content-between">
+                        <span className="card-title mb-0">
+                          Interface OperationStatus{" "}
+                          <i class="ri-information-line" id="hardwareDistribution"></i>
+                        </span>
+                      </div>
+                    </CardHeader>
+                    <CardBody>
+                      <SimplePie
+                        dataColors='["--vz-success", "--vz-danger"]'
+                        label={["Up", "Down"]}
+                        value={[upCount, downCount]}
+                      />
+                    </CardBody>
+                    <UncontrolledTooltip
+                      placement="bottom"
+                      target="hardwareDistribution"
+                      innerClassName="tooltip-style"
+                    >
+                      Interface Status
+                    </UncontrolledTooltip>
+                  </Card>
+                </Col>
+                {/* <Col lg={4}>
+          <Card className="border border-3 rounded-3">
+            <CardHeader>
+              <div className="d-flex justify-content-between">
+                <span className="card-title mb-0">
+                  Speed Bandwidth Distribution{" "}
+                  <i class="ri-information-line" id="speedDistribution"></i>
+                </span>
+              </div>
+            </CardHeader>
+            <CardBody>
+              <SimplePie
+                dataColors='["--vz-dark", "--vz-success", "--vz-primary", "--vz-danger"]'
+                label={Object.keys(speedRanges)}
+                value={Object.values(speedRanges)}
+              />
+            </CardBody>
+            <UncontrolledTooltip
+              placement="bottom"
+              target="speedDistribution"
+              innerClassName="tooltip-style"
+            >
+              Distribution of speed bandwidth
+            </UncontrolledTooltip>
+          </Card>
+        </Col> */}
+
+                <Col lg={6}>
+                  <Card className="border border-3 rounded-3">
+                    <CardHeader>
+                      <div className="d-flex justify-content-between">
+                        <span className="card-title mb-0">
+                          Speed Distribution{" "}
+                          <i class="ri-information-line" id="speedDistribution"></i>
+                        </span>
+                      </div>
+                    </CardHeader>
+                    <CardBody>
+                      <SimplePie
+                        dataColors='["--vz-info", "--vz-success", "--vz-warning", "--vz-danger"]'
+                        label={Object?.keys(speedCounts)}
+                        value={Object?.values(speedCounts)}
+                      />
+                    </CardBody>
+                    <UncontrolledTooltip
+                      placement="bottom"
+                      target="speedDistribution"
+                      innerClassName="tooltip-style"
+                    >
+                      Distribution of hardware speeds
+                    </UncontrolledTooltip>
+                  </Card>
+                </Col>
+
+
+
+              </Row>
+            )}
+          </></div>
           <div className="d-flex flex-wrap gap-3 justify-content-around px-2">
             {(interfaceData || []).map((interfaces) => {
               return (
@@ -570,93 +650,7 @@ const Interface = (props) => {
           />
         </>
       </div>
-      <>
-        {!NoInterface && (
-          <Row>
-            <Col lg={6}>
-              <Card className="border border-3 rounded-3">
-                <CardHeader>
-                  <div className="d-flex justify-content-between">
-                    <span className="card-title mb-0">
-                      Interface OperationStatus{" "}
-                      <i class="ri-information-line" id="hardwareDistribution"></i>
-                    </span>
-                  </div>
-                </CardHeader>
-                <CardBody>
-                  <SimplePie
-                    dataColors='["--vz-dark", "--vz-success"]'
-                    label={["Up", "Down"]}
-                    value={[upCount, downCount]}
-                  />
-                </CardBody>
-                <UncontrolledTooltip
-                  placement="bottom"
-                  target="hardwareDistribution"
-                  innerClassName="tooltip-style"
-                >
-                  Interface Status
-                </UncontrolledTooltip>
-              </Card>
-            </Col>
-            {/* <Col lg={4}>
-          <Card className="border border-3 rounded-3">
-            <CardHeader>
-              <div className="d-flex justify-content-between">
-                <span className="card-title mb-0">
-                  Speed Bandwidth Distribution{" "}
-                  <i class="ri-information-line" id="speedDistribution"></i>
-                </span>
-              </div>
-            </CardHeader>
-            <CardBody>
-              <SimplePie
-                dataColors='["--vz-dark", "--vz-success", "--vz-primary", "--vz-danger"]'
-                label={Object.keys(speedRanges)}
-                value={Object.values(speedRanges)}
-              />
-            </CardBody>
-            <UncontrolledTooltip
-              placement="bottom"
-              target="speedDistribution"
-              innerClassName="tooltip-style"
-            >
-              Distribution of speed bandwidth
-            </UncontrolledTooltip>
-          </Card>
-        </Col> */}
 
-            <Col lg={6}>
-              <Card className="border border-3 rounded-3">
-                <CardHeader>
-                  <div className="d-flex justify-content-between">
-                    <span className="card-title mb-0">
-                      Speed Unit Distribution{" "}
-                      <i class="ri-information-line" id="speedUnitDistribution"></i>
-                    </span>
-                  </div>
-                </CardHeader>
-                <CardBody>
-                  <SimplePie
-                    dataColors='["--vz-dark", "--vz-success", "--vz-primary", "--vz-danger"]'
-                    label={Object?.keys(speedUnitCounts)}
-                    value={Object?.values(speedUnitCounts)}
-                  />
-                </CardBody>
-                <UncontrolledTooltip
-                  placement="bottom"
-                  target="speedUnitDistribution"
-                  innerClassName="tooltip-style"
-                >
-                  Distribution of speed units
-                </UncontrolledTooltip>
-              </Card>
-            </Col>
-
-
-          </Row>
-        )}
-      </>
     </React.Fragment >
   );
 };
