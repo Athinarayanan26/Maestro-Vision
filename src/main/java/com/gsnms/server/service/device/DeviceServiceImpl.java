@@ -383,10 +383,14 @@ public class DeviceServiceImpl implements DeviceService {
         List<HashMap> interfaceMapList = (List<HashMap>) devicesEntity.getInterfaces();
         for (HashMap interfaceNode : interfaceMapList) {
             if (interfaceNode.get("name").equals(deviceIfRequestDTO.getName())) {
-                interfaceNode.put("adminStatus", deviceIfRequestDTO.getAdminStatus() ? "up" : "down");
-                interfaceNode.put("mtu", deviceIfRequestDTO.getMtu());
-                interfaceNode.put("speed", deviceIfRequestDTO.getSpeed() + " Gbps");
-                interfaceNode.put("mode", deviceIfRequestDTO.getMode());
+                if (deviceIfRequestDTO.getAdminStatus() != null)
+                    interfaceNode.put("adminStatus", deviceIfRequestDTO.getAdminStatus() ? "up" : "down");
+                if (deviceIfRequestDTO.getMtu() != null)
+                    interfaceNode.put("mtu", deviceIfRequestDTO.getMtu());
+                if (deviceIfRequestDTO.getSpeed() != null)
+                    interfaceNode.put("speed", deviceIfRequestDTO.getSpeed() + " Gbps");
+                if (deviceIfRequestDTO.getMode() != null)
+                    interfaceNode.put("mode", deviceIfRequestDTO.getMode());
             }
         }
 
@@ -440,7 +444,7 @@ public class DeviceServiceImpl implements DeviceService {
 
             SonicPortChannelInterfaceList sonicPortChannelInterface = new SonicPortChannelInterfaceList();
             sonicPortChannelInterface.setName("PortChannel" + deviceIfRequestDTO.getLagValue());
-            sonicPortChannelInterface.setAdminStatus(deviceIfRequestDTO.getAdminStatus() ? "up" : "down");
+            sonicPortChannelInterface.setAdminStatus(deviceIfRequestDTO.getAdminStatus() != null ? deviceIfRequestDTO.getAdminStatus()  ? "up" : "down" : null);
             sonicPortChannelInterface.setMemberPorts(Arrays.asList(deviceIfRequestDTO.getName()));
             sonicPortChannelInterfaceDTOList.add(sonicPortChannelInterface);
             devicesEntity.setPortChannelInterfaceList(sonicPortChannelInterfaceDTOList);
