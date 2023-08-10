@@ -69,10 +69,9 @@ function* onGetUserById({ payload: userId }) {
 function* deleteUsersDataById({ payload: userId }) {
   try {
     const response = yield call(deleteUserById, userId);
-    console.log(response)
     yield put(deleteUserSuccess(response));
-    if (response.message === "Cannot be Deleted") {
-      toast.error(response.message, {
+    if (response.lastadminuser === "yes") {
+      toast.error("Cannaot be Deleted (Last Admin User)", {
         autoClose: 3000,
         position: toast.POSITION.TOP_RIGHT,
       });
@@ -85,7 +84,6 @@ function* deleteUsersDataById({ payload: userId }) {
 
     }
   } catch (error) {
-    console.log(error)
     yield put(deleteUserFail(error));
     toast.error("Deletion Failed", {
       autoClose: 3000,
