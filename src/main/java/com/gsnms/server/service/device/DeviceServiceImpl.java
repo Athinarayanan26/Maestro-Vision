@@ -184,6 +184,7 @@ public class DeviceServiceImpl implements DeviceService {
                 } else if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
                     List<SonicPortChannelInterfaceList> sonicPortChannelInterfaceList = devicesEntity.getPortChannelInterfaceList() != null ? devicesEntity.getPortChannelInterfaceList() : new ArrayList<>();
                     List<HashMap> interfaceMapList = (List<HashMap>) devicesEntity.getInterfaces();
+
                     ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
                     for (HashMap interfaceNode : interfaceMapList) {
                         SonicInterfaceResponseDTO sonicInterfaceResponseDTO = objectToDtoConverter.convertObjectToSonicInterfaceResponseDTO(interfaceNode);
@@ -358,15 +359,6 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     private ResponseEntity<Object> sonicDevicePostForObject(DevicesEntity devicesEntity, DeviceIfRequestDTO deviceIfRequestDTO) {
-        List<SonicInterfaceResponseDTO> sonicInterfaceResponseDTOList = new ArrayList<>();
-
-        ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
-        List<HashMap> interfaceMapList = (List<HashMap>) devicesEntity.getInterfaces();
-        System.out.println("interfaceMapList = " + interfaceMapList);
-        for (HashMap interfaceNode : interfaceMapList) {
-            SonicInterfaceResponseDTO sonicInterfaceResponseDTO = objectToDtoConverter.convertObjectToSonicInterfaceResponseDTO(interfaceNode);
-            sonicInterfaceResponseDTOList.add(sonicInterfaceResponseDTO);
-        }
         Map<String, String> map = new HashMap<>();
         if (deviceIfRequestDTO.getAdminStatus() != null)
             map.put("admin_status", deviceIfRequestDTO.getAdminStatus() ? "up" : "down");
@@ -381,25 +373,37 @@ public class DeviceServiceImpl implements DeviceService {
 
         // map.put("autoneg", deviceIfRequestDTO.getAutoNegotiate() ? "on" : "off");
         String status = "";
-        status = restTemplate.postForObject("http://" + deviceIfRequestDTO.getDeviceId() + ":8090/interfaces/" + deviceIfRequestDTO.getName(), map, String.class);
-        System.out.println("status: " + status);
-        System.out.println("map: " + map.toString());
+        status = restTemplate.postForObject("http://" + deviceIfRequestDTO.getDeviceId() + ":9898/interfaces/" + deviceIfRequestDTO.getName(), map, String.class);
         if (status != null && status.contains("errval")) {
             return ResponseEntity.ok(new BaseResponseDTO(status, 400));
         }
-        sonicInterfaceResponseDTOList.forEach(sonicInterfaceResponseDTO -> {
-            if (sonicInterfaceResponseDTO.getName().equals(deviceIfRequestDTO.getName())) {
-                sonicInterfaceResponseDTO.setAdminStatus(deviceIfRequestDTO.getAdminStatus() ? "up" : "down");
-                sonicInterfaceResponseDTO.setMtu(deviceIfRequestDTO.getMtu());
-                sonicInterfaceResponseDTO.setSpeed(deviceIfRequestDTO.getSpeed());
-                sonicInterfaceResponseDTO.setMode(deviceIfRequestDTO.getMode());
-                sonicInterfaceResponseDTO.setDescription(deviceIfRequestDTO.getDescription());
-                //  sonicInterfaceResponseDTO.getCounters().getEthernet().setAutoNegotiate(deviceIfRequestDTO.getAutoNegotiate());
-                //  sonicInterfaceResponseDTO.setLagValue(deviceIfRequestDTO.getLagValue() != null ? deviceIfRequestDTO.getLagValue() : null);
-                devicesEntity.setInterfaces(sonicInterfaceResponseDTOList);
-                deviceRepository.save(devicesEntity);
+
+        List<HashMap> interfaceMapList = (List<HashMap>) devicesEntity.getInterfaces();
+        for (HashMap interfaceNode : interfaceMapList) {
+            if (interfaceNode.get("name").equals(deviceIfRequestDTO.getName())) {
+                interfaceNode.put("adminStatus", deviceIfRequestDTO.getAdminStatus() ? "up" : "down");
+                interfaceNode.put("mtu", deviceIfRequestDTO.getMtu());
+                interfaceNode.put("speed", deviceIfRequestDTO.getSpeed());
+                interfaceNode.put("mode", deviceIfRequestDTO.getMode());
             }
-        });
+        }
+
+//        List<SonicInterfaceResponseDTO> sonicInterfaceResponseDTOList = new ArrayList<>();
+//        ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
+//        sonicInterfaceResponseDTOList.forEach(sonicInterfaceResponseDTO -> {
+//            if (sonicInterfaceResponseDTO.getName().equals(deviceIfRequestDTO.getName())) {
+//                sonicInterfaceResponseDTO.setAdminStatus(deviceIfRequestDTO.getAdminStatus() ? "up" : "down");
+//                sonicInterfaceResponseDTO.setMtu(deviceIfRequestDTO.getMtu());
+//                sonicInterfaceResponseDTO.setSpeed(deviceIfRequestDTO.getSpeed());
+//                sonicInterfaceResponseDTO.setMode(deviceIfRequestDTO.getMode());
+//                sonicInterfaceResponseDTO.setDescription(deviceIfRequestDTO.getDescription());
+//                //  sonicInterfaceResponseDTO.getCounters().getEthernet().setAutoNegotiate(deviceIfRequestDTO.getAutoNegotiate());
+//                //  sonicInterfaceResponseDTO.setLagValue(deviceIfRequestDTO.getLagValue() != null ? deviceIfRequestDTO.getLagValue() : null);
+//            }
+//        });
+
+        devicesEntity.setInterfaces(interfaceMapList);
+        deviceRepository.save(devicesEntity);
 
         if (deviceIfRequestDTO.getLagValue() != null) {
             return portChannelGrouping(devicesEntity, devicesEntity.getPortChannelInterfaceList() != null ? devicesEntity.getPortChannelInterfaceList() : null, deviceIfRequestDTO);
@@ -408,7 +412,7 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     private ResponseEntity<Object> portChannelGrouping(DevicesEntity devicesEntity, List<SonicPortChannelInterfaceList> sonicPortChannelInterfaceList, DeviceIfRequestDTO deviceIfRequestDTO) {
-    //  List<InterfacePortDTO> interfacePortDTOList = new ArrayList<>();
+        //  List<InterfacePortDTO> interfacePortDTOList = new ArrayList<>();
         String memberPorts = "";
         Boolean isUpdate = false;
         if (sonicPortChannelInterfaceList != null) {
@@ -2309,7 +2313,7 @@ public class DeviceServiceImpl implements DeviceService {
             if (peer.getHelloInterval() != null) {
                 configRequest += "<hello-interval>" + peer.getHelloInterval() + "</hello-interval>\n";
             }
-            configRequest = "<targeted-peer>\n"+ peerRequest + configRequest + "</config>\n</targeted-peer>\n";
+            configRequest = "<targeted-peer>\n" + peerRequest + configRequest + "</config>\n</targeted-peer>\n";
         }
 
         return AppUtils.OCNOS_EDIT_RPC_PREFIX + "<ldp xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n <targeted-peers xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n " + configRequest + "</targeted-peers>\n </ldp>" + AppUtils.EDIT_RPC_SUFFIX;
