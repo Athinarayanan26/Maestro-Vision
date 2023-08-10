@@ -53,7 +53,6 @@ const OcnosLdfInterfaces = () => {
         "transport-address-ipv4": "",
         "transport-address-ipv6": ""
     });
-    console.log("wweweeeeeeeeeeeeeeeeeeeeeeeeeee", formValues)
 
     const [isOpen, setIsOpen] = useState(true);
 

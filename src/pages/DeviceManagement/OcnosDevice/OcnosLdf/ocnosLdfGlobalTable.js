@@ -2,206 +2,83 @@ import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from "react-redux";
 import { isEmpty } from "lodash";
 import { Col, Row } from 'reactstrap';
+import axios from 'axios';
+import { useParams } from 'react-router-dom';
 
-const generateData = () => {
+const GlobalSettings = (props) => {
 
-    const newData = [
-        {
-            id: 1,
-            "ldp-instance": "Instance-1",
-            "router-identifier": "192.168.0.1",
-            "pseudowire-status-tlv": "Enabled",
-            "entropy-label-capability-enable": "Enabled",
-            "multicast-hello-disable": "Disabled",
-            "advertise-label-for-default-route": "Enabled",
-            "import-bgp-routes": "Enabled",
-            "ldp-optimization": "Enabled",
-            "explicit-null": "Enabled",
-            "global-merge": "Enabled",
-            "propagate-release": "Enabled",
-            "fast-reroute": "Enabled",
-            "auto-targeted-session": "Enabled",
-            "control-mode": "Dynamic",
-            "retention-mode": "Conservative",
-            "advertisement-mode": "Basic",
-        },
-
-    ];
-    return newData;
-};
-
-const GlobalSettings = () => {
-
-    const [userId, setUserId] = useState("");
-    const [userName, setUserName] = useState("");
-    const [role, setRole] = useState("");
-    const [data, setData] = useState(generateData());
     const [editingId, setEditingId] = useState(null);
-    const [formValues, setFormValues] = useState({
-        "ldp-instance": "",
-        "router-identifier": "",
-        "pseudowire-status-tlv": "",
-        "entropy-label-capability-enable": "",
-        "multicast-hello-disable": "",
-        "advertise-label-for-default-route": "",
-        "import-bgp-routes": "",
-        "ldp-optimization": "",
-        "explicit-null": "",
-        "global-merge": "",
-        "propagate-release": "",
-        "fast-reroute": "",
-        "auto-targeted-session": "",
-        "control-mode": "",
-        "retention-mode": "",
-        "advertisement-mode": "",
-    });
+    const deviceIpAddress = useParams().id;
+    const [formValues, setFormValues] = useState({});
 
+    useEffect(() => {
+        if (props?.globalSettingData) {
+            setFormValues((prevState) => ({
+                ...prevState,
+                "ldpInstance": props?.globalSettingData?.ldpInstance || "",
+                "routerIdentifier": props?.globalSettingData?.["routerIdentifier"] || "",
+                "pseudowireStatusTlv": props?.globalSettingData?.["pseudowireStatusTlv"] || "",
+                "entropyLabelCapabilityEnable": props?.globalSettingData?.["entropyLabelCapabilityEnable"] || "",
+                "multicastHelloDisable": props?.globalSettingData?.["multicastHelloDisable"] || "",
+                "advertiseLabelForDefaultRoute": props?.globalSettingData?.["advertiseLabelForDefaultRoute"] || "",
+                "importBgpRoutes": props?.globalSettingData?.["importBgpRoutes"] || "",
+                "ldpOptimization": props?.globalSettingData?.["ldpOptimization"] || "",
+                "explicitNull": props?.globalSettingData?.["explicitNull"] || "",
+                "globalMerge": props?.globalSettingData?.["globalMerge"] || "",
+                "propagateRelease": props?.globalSettingData?.["propagateRelease"] || "",
+                "fastReroute": props?.globalSettingData?.["fastReroute"] || "",
+                "autoTargetedSession": props?.globalSettingData?.["autoTargetedSession"] || "",
+                "controlMode": props?.globalSettingData?.["controlMode"] || "",
+                "retentionMode": props?.globalSettingData?.["retentionMode"] || "",
+                "advertisementMode": props?.globalSettingData?.["advertisementMode"] || "",
+                "requestRetryTimeout": props?.globalSettingData?.["requestRetryTimeout"] || "",
+                "requestRetry": props?.globalSettingData?.["requestRetry"] || "",
+                "labelRequestPolicyIpv4": props?.globalSettingData?.["labelRequestPolicyIpv4"] || "",
+                "labelRequestPolicyIpv6": props?.globalSettingData?.["labelRequestPolicyIpv6"] || "",
+                "loopDetectionEnable": props?.globalSettingData?.["loopDetectionEnable"] || "",
+
+            }));
+        }
+    }, [props?.globalSettingData]);
 
     const handleEdit = (id) => {
         setEditingId(id);
-        const selectedItem = data.find(item => item.id === id);
-        setFormValues({
-            "ldp-instance": selectedItem["ldp-instance"],
-            "router-identifier": selectedItem["router-identifier"],
-            "pseudowire-status-tlv": selectedItem["pseudowire-status-tlv"],
-            "entropy-label-capability-enable": selectedItem["entropy-label-capability-enable"],
-            "multicast-hello-disable": selectedItem["multicast-hello-disable"],
-            "advertise-label-for-default-route": selectedItem["advertise-label-for-default-route"],
-            "import-bgp-routes": selectedItem["import-bgp-routes"],
-            "ldp-optimization": selectedItem["ldp-optimization"],
-            "explicit-null": selectedItem["explicit-null"],
-            "global-merge": selectedItem["global-merge"],
-            "propagate-release": selectedItem["propagate-release"],
-            "fast-reroute": selectedItem["fast-reroute"],
-            "auto-targeted-session": selectedItem["auto-targeted-session"],
-            "control-mode": selectedItem["control-mode"],
-            "retention-mode": selectedItem["retention-mode"],
-            "advertisement-mode": selectedItem["advertisement-mode"],
-
-        });
-
     };
 
-    const handleSave = (id) => {
-        const updatedData = data.map(item => {
-            if (item.id === id) {
-                return {
-                    ...item,
-                    "ldp-instance": formValues["ldp-instance"],
-                    "router-identifier": formValues["router-identifier"],
-                    "pseudowire-status-tlv": formValues["pseudowire-status-tlv"],
-                    "entropy-label-capability-enable": formValues["entropy-label-capability-enable"],
-                    "multicast-hello-disable": formValues["multicast-hello-disable"],
-                    "advertise-label-for-default-route": formValues["advertise-label-for-default-route"],
-                    "import-bgp-routes": formValues["import-bgp-routes"],
-                    "ldp-optimization": formValues["ldp-optimization"],
-                    "explicit-null": formValues["explicit-null"],
-                    "global-merge": formValues["global-merge"],
-                    "propagate-release": formValues["propagate-release"],
-                    "fast-reroute": formValues["fast-reroute"],
-                    "auto-targeted-session": formValues["auto-targeted-session"],
-                    "control-mode": formValues["control-mode"],
-                    "retention-mode": formValues["retention-mode"],
-                    "advertisement-mode": formValues["advertisement-mode"],
-
-                };
-
-            }
-            return item;
-        });
-        setData(updatedData);
+    const handleSave = async () => {
+        const cleanedRequestBody = removeEmptyFields(formValues);
         setEditingId(null);
-        setFormValues({
-            "ldp-instance": "",
-            "router-identifier": "",
-            "pseudowire-status-tlv": "",
-            "entropy-label-capability-enable": "",
-            "multicast-hello-disable": "",
-            "advertise-label-for-default-route": "",
-            "import-bgp-routes": "",
-            "ldp-optimization": "",
-            "explicit-null": "",
-            "global-merge": "",
-            "propagate-release": "",
-            "fast-reroute": "",
-            "auto-targeted-session": "",
-            "control-mode": "",
-            "retention-mode": "",
-            "advertisement-mode": "",
-        });
+        // Prepare the updatedData to be sent as the request body
+        const apiUrl = "http://localhost:8081/device/ocnos/ldp/instance";
 
+        try {
+            const response = await axios.post(apiUrl, cleanedRequestBody, {
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+            });
+
+            console.log('POST request successful');
+            console.log('Response:', response.data);
+        } catch (error) {
+            console.error('Error:', error.message);
+        }
     };
 
 
-    const handleRemove = (id) => {
-        const updatedData = data.filter(item => item.id !== id);
-        setData(updatedData);
+    // Utility function to remove empty or falsy fields from an object
+    const removeEmptyFields = (obj) => {
+        const cleanedObj = { deviceId: deviceIpAddress };
+        for (const key in obj) {
+            if (Object.prototype.hasOwnProperty.call(obj, key) && obj[key]) {
+                cleanedObj[key] = obj[key];
+            }
+        }
+        return cleanedObj;
     };
 
     const handleCancel = () => {
         setEditingId(null);
-        setFormValues({
-            "ldp-instance": "",
-            "router-identifier": "",
-            "pseudowire-status-tlv": "",
-            "entropy-label-capability-enable": "",
-            "multicast-hello-disable": "",
-            "advertise-label-for-default-route": "",
-            "import-bgp-routes": "",
-            "ldp-optimization": "",
-            "explicit-null": "",
-            "global-merge": "",
-            "propagate-release": "",
-            "fast-reroute": "",
-            "auto-targeted-session": "",
-            "control-mode": "",
-            "retention-mode": "",
-            "advertisement-mode": "",
-        });
-
-    };
-
-
-    const handleAdd = () => {
-        const newId = data.length + 1;
-        const newRow = {
-            id: newId,
-            "ldp-instance": formValues["ldp-instance"] ? formValues["ldp-instance"] : '',
-            "router-identifier": formValues["router-identifier"] ? formValues["router-identifier"] : '',
-            "pseudowire-status-tlv": formValues["pseudowire-status-tlv"] ? formValues["pseudowire-status-tlv"] : '',
-            "entropy-label-capability-enable": formValues["entropy-label-capability-enable"] ? formValues["entropy-label-capability-enable"] : '',
-            "multicast-hello-disable": formValues["multicast-hello-disable"] ? formValues["multicast-hello-disable"] : '',
-            "advertise-label-for-default-route": formValues["advertise-label-for-default-route"] ? formValues["advertise-label-for-default-route"] : '',
-            "import-bgp-routes": formValues["import-bgp-routes"] ? formValues["import-bgp-routes"] : '',
-            "ldp-optimization": formValues["ldp-optimization"] ? formValues["ldp-optimization"] : '',
-            "explicit-null": formValues["explicit-null"] ? formValues["explicit-null"] : '',
-            "global-merge": formValues["global-merge"] ? formValues["global-merge"] : '',
-            "propagate-release": formValues["propagate-release"] ? formValues["propagate-release"] : '',
-            "fast-reroute": formValues["fast-reroute"] ? formValues["fast-reroute"] : '',
-            "auto-targeted-session": formValues["auto-targeted-session"] ? formValues["auto-targeted-session"] : '',
-        };
-
-        setData([newRow, ...data]);
-        setEditingId(newId);
-        setFormValues(prevValues => ({
-            ...prevValues,
-            "ldp-instance": formValues["ldp-instance"] ? prevValues["ldp-instance"] : '',
-            "router-identifier": formValues["router-identifier"] ? prevValues["router-identifier"] : '',
-            "pseudowire-status-tlv": formValues["pseudowire-status-tlv"] ? prevValues["pseudowire-status-tlv"] : '',
-            "entropy-label-capability-enable": formValues["entropy-label-capability-enable"] ? prevValues["entropy-label-capability-enable"] : '',
-            "multicast-hello-disable": formValues["multicast-hello-disable"] ? prevValues["multicast-hello-disable"] : '',
-            "advertise-label-for-default-route": formValues["advertise-label-for-default-route"] ? prevValues["advertise-label-for-default-route"] : '',
-            "import-bgp-routes": formValues["import-bgp-routes"] ? prevValues["import-bgp-routes"] : '',
-            "ldp-optimization": formValues["ldp-optimization"] ? prevValues["ldp-optimization"] : '',
-            "explicit-null": formValues["explicit-null"] ? prevValues["explicit-null"] : '',
-            "global-merge": formValues["global-merge"] ? prevValues["global-merge"] : '',
-            "propagate-release": formValues["propagate-release"] ? prevValues["propagate-release"] : '',
-            "fast-reroute": formValues["fast-reroute"] ? prevValues["fast-reroute"] : '',
-            "auto-targeted-session": formValues["auto-targeted-session"] ? prevValues["auto-targeted-session"] : '',
-            "control-mode": formValues["control-mode"] ? prevValues["control-mode"] : '',
-            "retention-mode": formValues["retention-mode"] ? prevValues["retention-mode"] : '',
-            "advertisement-mode": formValues["advertisement-mode"] ? prevValues["advertisement-mode"] : '',
-        }));
     };
 
     const { user, success, error } = useSelector(state => ({
@@ -213,257 +90,250 @@ const GlobalSettings = () => {
     useEffect(() => {
         if (sessionStorage.getItem("authUser")) {
             const obj = JSON.parse(sessionStorage.getItem("authUser"));
-
             if (!isEmpty(user)) {
                 obj.data.username = user.username;
                 sessionStorage.removeItem("authUser");
                 sessionStorage.setItem("authUser", JSON.stringify(obj));
             }
-            setUserId(obj.id);
-            setUserName(obj.username);
-            setRole(obj.roles);
         }
     }, [user]);
 
-    const { usersDataList } = useSelector((state) => ({
-        usersDataList: state.Users.usersDataList,
-    }));
+    const { usersDataList } = useSelector((state) => ({ usersDataList: state.Users.usersDataList, }));
     const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
-    const sessionUserId = sessionstoragedata.id
     const sessionUsername = sessionstoragedata.username
-
     const currentUser = usersDataList.find((user) => user.username === sessionUsername);
-
     const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
 
-    return (<div>
-        {data?.map(item => (
+    return (
+        <div>
 
-            <div key={item.id}>
-                <div style={{ display: 'flex' }}>
+            <div >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                     <h3 style={{ textAlign: 'left' }}>Global Settings</h3>
                     {isAdmin && (
-                        <div className="d-flex justify-content-end"  >
-                            {editingId === item.id ? (
-                                <>
-                                    <button className="btn btn-light ml-2" onClick={() => handleSave(item.id)}>Save</button>
+                        <div>
+                            {editingId ? (
+                                <div>
+                                    <button className="btn btn-light" onClick={() => handleSave(props?.globalSettingData?.deviceId)}>Save</button>
                                     <button className="btn btn-danger ml-2" onClick={handleCancel}>Close</button>
-                                </>
+                                </div>
                             ) : (
-                                <>
-                                    <button style={{ textAlign: 'right' }} className="btn btn-warning ml-2 d-flex justify-content-end" onClick={() => handleEdit(item.id)}>Edit</button>
-                                </>
+                                <button className="btn btn-warning" onClick={() => handleEdit(props?.globalSettingData?.deviceId)}>Edit</button>
                             )}
                         </div>
                     )}
                 </div>
-
-
-                <Row>
+                <Row className='mt-3'>
                     <Col>
                         <ul className="list-group">
                             <div className="row">
-                                <div className="col-3">
+                                <div className="col-md-3 col-sm-6">
                                     <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
-                                        <span style={{ marginRight: "42px", color: "#333", fontSize: "14px" }} >ldp-instance:</span>
-                                        {editingId === item.id ? (
+                                        <span style={{ marginRight: "42px", color: "#333", fontSize: "14px" }} >ldpInstance:</span>
+                                        {editingId ? (
                                             <input
                                                 type="text"
                                                 style={{ width: "200px", borderRadius: "4px", padding: "8px" }}
-                                                value={formValues['ldp-instance']}
+                                                value={formValues['ldpInstance']}
                                                 className="form-control d-flex "
                                                 onChange={e => setFormValues(prevValues => ({
                                                     ...prevValues,
-                                                    'ldp-instance': e.target.value
+                                                    'ldpInstance': e.target.value
                                                 }))}
                                             />
                                         ) : (
-                                            <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{item['ldp-instance']}</span>
+                                            <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues?.['ldpInstance']}</span>
                                         )}
                                     </li>
 
                                     <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
-                                        <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>router-identifier :</span>
-                                        {editingId === item.id ? (
+                                        <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>routerIdentifier :</span>
+                                        {editingId ? (
                                             <input
                                                 type="text"
                                                 style={{ width: "200px", borderRadius: "4px", padding: "8px" }}
-                                                value={formValues['router-identifier']}
+                                                value={formValues['routerIdentifier']}
                                                 className="form-control"
                                                 onChange={e => setFormValues(prevValues => ({
                                                     ...prevValues,
-                                                    'router-identifier': e.target.value
+                                                    'routerIdentifier': e.target.value
                                                 }))}
                                             />
                                         ) : (
-                                            <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{item['router-identifier']}</span>
+                                            <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues['routerIdentifier']}</span>
                                         )}</li>
-                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>pseudowire-status-tlv : {editingId === item.id ? (
+                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>pseudowireStatusTlv : {editingId ? (
                                         <input
                                             style={{ fontSize: "120%", marginLeft: "10%" }}
                                             type="checkbox"
-                                            checked={formValues['pseudowire-status-tlv']}
+                                            checked={formValues['pseudowireStatusTlv']}
                                             className="form-check-input"
                                             onChange={e => setFormValues(prevValues => ({
                                                 ...prevValues,
-                                                'pseudowire-status-tlv': e.target.checked
+                                                'pseudowireStatusTlv': e.target.checked
                                             }))}
                                         />
                                     ) : (
-                                        <span>{item['pseudowire-status-tlv'] ? 'Enabled' : 'Disabled'}</span>
+                                        <span>{formValues['pseudowireStatusTlv'] ? 'Enabled' : 'Disabled'}</span>
                                     )}</span> </li>
                                 </div>
-                                <div className='col-3'>
-                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>entropy-label-capability-enable : {editingId === item.id ? (
+                                <div className="col-md-3 col-sm-6">
+                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>entropyLabelCapabilityEnable : {editingId ? (
                                         <input
                                             style={{ fontSize: "120%", marginLeft: "11%" }}
                                             type="checkbox"
-                                            checked={formValues['entropy-label-capability-enable']}
+                                            checked={formValues['entropyLabelCapabilityEnable']}
                                             className="form-check-input"
                                             onChange={e => setFormValues(prevValues => ({
                                                 ...prevValues,
-                                                'entropy-label-capability-enable': e.target.checked
+                                                'entropyLabelCapabilityEnable': e.target.checked
                                             }))}
                                         />
                                     ) : (
-                                        <span>{item['entropy-label-capability-enable'] ? 'Enabled' : 'Disabled'}</span>
+                                        <span>{formValues['entropyLabelCapabilityEnable'] ? 'Enabled' : 'Disabled'}</span>
                                     )}</span> </li>
-                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>multicast-hello-disable : {editingId === item.id ? (
+                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>multicastHelloDisable : {editingId ? (
                                         <input
                                             style={{ fontSize: "120%", marginLeft: "28%" }}
                                             type="checkbox"
-                                            checked={formValues['multicast-hello-disable']}
+                                            checked={formValues['multicastHelloDisable']}
                                             className="form-check-input"
                                             onChange={e => setFormValues(prevValues => ({
                                                 ...prevValues,
-                                                'multicast-hello-disable': e.target.checked
+                                                'multicastHelloDisable': e.target.checked
                                             }))}
                                         />
                                     ) : (
-                                        <span>{item['multicast-hello-disable'] ? 'Enabled' : 'Disabled'}</span>
+                                        <span>{formValues['multicastHelloDisable'] ? 'Enabled' : 'Disabled'}</span>
                                     )}</span> </li>
-                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>advertise-label-for-default-route : {editingId === item.id ? (
+                                    {/* <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>advertiseLabelForDefaultRoute : {editingId  ? (
                                         <input
                                             style={{ fontSize: "120%", marginLeft: "9%" }}
                                             type="checkbox"
-                                            checked={formValues['advertise-label-for-default-route']}
+                                            checked={formValues['advertiseLabelForDefaultRoute']}
                                             className="form-check-input"
                                             onChange={e => setFormValues(prevValues => ({
                                                 ...prevValues,
-                                                'advertise-label-for-default-route': e.target.checked
+                                                'advertiseLabelForDefaultRoute': e.target.checked
                                             }))}
                                         />
                                     ) : (
-                                        <span>{item['advertise-label-for-default-route'] ? 'Enabled' : 'Disabled'}</span>
-                                    )}</span> </li>
+                                        <span>{formValues['advertiseLabelForDefaultRoute'] ? 'Enabled' : 'Disabled'}</span>
+                                    )}</span> </li> */}
                                 </div>
-                                <div className='col-3'>
-                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>import-bgp-routes : {editingId === item.id ? (
+                                <div className="col-md-3 col-sm-6">
+                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>importBgpRoutes : {editingId ? (
                                         <input
                                             style={{ fontSize: "120%", marginLeft: "9%" }}
                                             type="checkbox"
-                                            checked={formValues['import-bgp-routes']}
+                                            checked={formValues['importBgpRoutes']}
                                             className="form-check-input"
                                             onChange={e => setFormValues(prevValues => ({
                                                 ...prevValues,
-                                                'import-bgp-routes': e.target.checked
+                                                'importBgpRoutes': e.target.checked
                                             }))}
                                         />
                                     ) : (
-                                        <span>{item['import-bgp-routes'] ? 'Enabled' : 'Disabled'}</span>
-                                    )}</span> </li>
-                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>ldp-optimization : {editingId === item.id ? (
+                                        <span>{formValues['importBgpRoutes'] ? 'Enabled' : 'disabled'}</span>
+                                    )}</span>
+                                    </li>
+                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>ldpOptimization : {editingId ? (
                                         <input
                                             style={{ fontSize: "120%", marginLeft: "14%" }}
                                             type="checkbox"
-                                            checked={formValues['ldp-optimization']}
+                                            checked={formValues['ldpOptimization']}
                                             className="form-check-input"
                                             onChange={e => setFormValues(prevValues => ({
                                                 ...prevValues,
-                                                'ldp-optimization': e.target.checked
+                                                'ldpOptimization': e.target.checked
                                             }))}
                                         />
                                     ) : (
-                                        <span>{item['ldp-optimization'] ? 'Enabled' : 'Disabled'}</span>
+                                        <span>{formValues['ldpOptimization'] ? 'Enabled' : 'Disabled'}</span>
                                     )}</span> </li>
 
-                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>explicit-null : {editingId === item.id ? (
+                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>explicitNull : {editingId ? (
                                         <input
                                             style={{ fontSize: "120%", marginLeft: "23%" }}
                                             type="checkbox"
-                                            checked={formValues['explicit-null']}
+                                            checked={formValues['explicitNull']}
                                             className="form-check-input"
                                             onChange={e => setFormValues(prevValues => ({
                                                 ...prevValues,
-                                                'explicit-null': e.target.checked
+                                                'explicitNull': e.target.checked
                                             }))}
                                         />
                                     ) : (
-                                        <span className={`badge rounded-pill ${item['explicit-null'] ? 'bg-success' : 'bg-warning text-dark'}`}>
-                                            {item['explicit-null'] ? 'Enabled' : 'Disabled'}
+                                        <span className={`badge rounded-pill ${formValues['explicitNull'] ? 'bg-success' : 'bg-warning text-dark'}`}>
+                                            {formValues['explicitNull'] ? 'Enabled' : 'Disabled'}
                                         </span>
 
                                     )}</span> </li>
 
                                 </div>
-                                <div className='col-3'>
-                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>global-merge : {editingId === item.id ? (
-                                        <input
-                                            style={{ fontSize: "120%", marginLeft: "38%" }}
-                                            type="checkbox"
-                                            checked={formValues['global-merge']}
-                                            className="form-check-input"
-                                            onChange={e => setFormValues(prevValues => ({
-                                                ...prevValues,
-                                                'global-merge': e.target.checked
-                                            }))}
-                                        />
+                                <div className="col-md-3 col-sm-6">
+                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>globalMerge :  {editingId ? (
+                                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                                            <select
+                                                style={{ width: "200px", borderRadius: "4px", padding: "8px" }}
+                                                value={formValues['globalMerge']}
+                                                className="form-control d-flex"
+                                                onChange={e => setFormValues(prevValues => ({
+                                                    ...prevValues,
+                                                    'globalMerge': e.target.value
+                                                }))}
+                                            >
+                                                <option value="merge-capable">merge-capable</option>
+                                                <option value="non-merge-capable">non-merge-capable</option>
+                                            </select>
+                                            <i className="ri-arrow-down-s-line" style={{ marginLeft: '-30px', fontSize: '18px', color: '#555' }}></i>
+                                        </div>
                                     ) : (
-                                        <span>{item['global-merge'] ? 'Enabled' : 'Disabled'}</span>
+                                        <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues?.['globalMerge']}</span>
                                     )}</span> </li>
-                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>propagate-release : {editingId === item.id ? (
+                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>propagateRelease : {editingId ? (
                                         <input
                                             style={{ fontSize: "120%", marginLeft: "29%" }}
                                             type="checkbox"
-                                            checked={formValues['propagate-release']}
+                                            checked={formValues['propagateRelease']}
                                             className="form-check-input"
                                             onChange={e => setFormValues(prevValues => ({
                                                 ...prevValues,
-                                                'propagate-release': e.target.checked
+                                                'propagateRelease': e.target.checked
                                             }))}
                                         />
                                     ) : (
-                                        <span>{item['propagate-release'] ? 'Enabled' : 'Disabled'}</span>
+                                        <span>{formValues['propagateRelease'] ? 'Enabled' : 'Disabled'}</span>
                                     )}</span> </li>
-                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>fast-reroute : {editingId === item.id ? (
+                                    {/* <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>fastReroute : {editingId ? (
                                         <input
                                             style={{ fontSize: "120%", marginLeft: "43%" }}
                                             type="checkbox"
-                                            checked={formValues['fast-reroute']}
+                                            checked={formValues['fastReroute']}
                                             className="form-check-input"
                                             onChange={e => setFormValues(prevValues => ({
                                                 ...prevValues,
-                                                'fast-reroute': e.target.checked
+                                                'fastReroute': e.target.checked
                                             }))}
                                         />
                                     ) : (
-                                        <span>{item['fast-reroute'] ? 'Enabled' : 'Disabled'}</span>
-                                    )}</span> </li>
+                                        <span>{formValues['fastReroute'] ? 'Enabled' : 'Disabled'}</span>
+                                    )}</span> </li> */}
 
-                                    <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>auto-targeted-session : {editingId === item.id ? (
+                                    {/* <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>autoTargetedSession : {editingId  ? (
                                         <input
                                             style={{ fontSize: "120%", marginLeft: "22%" }}
                                             type="checkbox"
-                                            checked={formValues['auto-targeted-session']}
+                                            checked={formValues['autoTargetedSession']}
                                             className="form-check-input"
                                             onChange={e => setFormValues(prevValues => ({
                                                 ...prevValues,
-                                                'auto-targeted-session': e.target.checked
+                                                'autoTargetedSession': e.target.checked
                                             }))}
                                         />
                                     ) : (
-                                        <span>{item['auto-targeted-session'] ? 'Enabled' : 'Disabled'}</span>
-                                    )}</span> </li>
+                                        <span>{formValues['autoTargetedSession'] ? 'Enabled' : 'Disabled'}</span>
+                                    )}</span> </li> */}
                                 </div>
                             </div>
                         </ul>
@@ -473,95 +343,280 @@ const GlobalSettings = () => {
                             <h4>Label Management</h4>
                             <ul className="list-group">
                                 <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
-                                    <span style={{ marginRight: "42px", color: "#333", fontSize: "14px" }} >control-mode:</span>
-                                    {editingId === item.id ? (
-                                        <input
-                                            type="text"
-                                            style={{ width: "200px", borderRadius: "4px", padding: "8px" }}
-                                            value={formValues['control-mode']}
-                                            className="form-control d-flex "
-                                            onChange={e => setFormValues(prevValues => ({
-                                                ...prevValues,
-                                                'control-mode': e.target.value
-                                            }))}
-                                        />
+                                    <span style={{ marginRight: "42px", color: "#333", fontSize: "14px" }} >controlMode:</span>
+                                    {editingId ? (
+                                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                                            <select
+                                                style={{ width: "200px", borderRadius: "4px", padding: "8px" }}
+                                                value={formValues['controlMode']}
+                                                className="form-control d-flex"
+                                                onChange={e => setFormValues(prevValues => ({
+                                                    ...prevValues,
+                                                    'controlMode': e.target.value
+                                                }))}
+                                            >
+                                                <option value="independent">Independent</option>
+                                                <option value="ordered">Ordered</option>
+                                            </select>
+                                            <i className="ri-arrow-down-s-line" style={{ marginLeft: '-30px', fontSize: '18px', color: '#555' }}></i>
+                                        </div>
                                     ) : (
-                                        <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{item['control-mode']}</span>
+                                        <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues['controlMode']}</span>
                                     )}
+
                                 </li>
                                 <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
-                                    <span style={{ marginRight: "42px", color: "#333", fontSize: "14px" }} >retention-mode:</span>
-                                    {editingId === item.id ? (
+                                    <span style={{ marginRight: "42px", color: "#333", fontSize: "14px" }} >retentionMode:</span>
+                                    {editingId ? (
+                                        <div style={{ display: 'flex', alignItems: 'center' }}>
+                                            <select
+                                                style={{ width: "200px", borderRadius: "4px", padding: "8px" }}
+                                                value={formValues['retentionMode']}
+                                                className="form-control d-flex"
+                                                onChange={e => setFormValues(prevValues => ({
+                                                    ...prevValues,
+                                                    'retentionMode': e.target.value
+                                                }))}
+                                            >
+                                                <option value="conservative">conservative</option>
+                                                <option value="liberal">liberal</option>
+                                            </select>
+                                            <i className="ri-arrow-down-s-line" style={{ fontSize: '18px', color: '#555',marginLeft: '-30px' }}></i>
+                                        </div>
+                                    ) : (
+                                        <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues['retentionMode']}</span>
+                                    )}
+
+                                </li>
+                                <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
+                                    <span style={{ marginRight: "42px", color: "#333", fontSize: "14px" }} >advertisementMode:</span>
+                                    {editingId ? (
                                         <input
                                             type="text"
                                             style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
-                                            value={formValues['retention-mode']}
+                                            value={formValues['advertisementMode']}
                                             className="form-control d-flex "
                                             onChange={e => setFormValues(prevValues => ({
                                                 ...prevValues,
-                                                'retention-mode': e.target.value
+                                                'advertisementMode': e.target.value
                                             }))}
                                         />
                                     ) : (
-                                        <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{item['retention-mode']}</span>
+                                        <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues['advertisementMode']}</span>
                                     )}
                                 </li>
-                                <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
-                                    <span style={{ marginRight: "42px", color: "#333", fontSize: "14px" }} >advertisement-mode:</span>
-                                    {editingId === item.id ? (
-                                        <input
-                                            type="text"
-                                            style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
-                                            value={formValues['advertisement-mode']}
-                                            className="form-control d-flex "
-                                            onChange={e => setFormValues(prevValues => ({
-                                                ...prevValues,
-                                                'advertisement-mode': e.target.value
-                                            }))}
-                                        />
-                                    ) : (
-                                        <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{item['advertisement-mode']}</span>
-                                    )}
-                                </li>
-                            </ul></Col>
+                            </ul>
+                        </Col>
                         <Col className='mt-5'>
                             <h4>Label Request Policy</h4>
                             <ul className="list-group">
-                                <li className="list-group-item">request-retry-timeout</li>
-                                <li className="list-group-item">request-retry</li>
-                                <li className="list-group-item">label-request-policy-ipv4</li>
-                                <li className="list-group-item">label-request-policy-ipv6</li>
+                                <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}> <span style={{ marginRight: "42px", color: "#333", fontSize: "14px" }} >
+                                    requestRetryTimeout:</span>
+                                    {editingId ? (
+                                        <input
+                                            type="text"
+                                            style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
+                                            value={formValues['advertisementMode']}
+                                            className="form-control d-flex "
+                                            onChange={e => setFormValues(prevValues => ({
+                                                ...prevValues,
+                                                'advertisementMode': e.target.value
+                                            }))}
+                                        />
+                                    ) : (
+                                        <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues['advertisementMode']}</span>
+                                    )}
+                                </li>
+                                <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}><span style={{ marginRight: "42px", color: "#333", fontSize: "14px" }} >requestRetry</span>
+                                    {editingId ? (
+                                        <input
+                                            type="text"
+                                            style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
+                                            value={formValues['requestRetry']}
+                                            className="form-control d-flex "
+                                            onChange={e => setFormValues(prevValues => ({
+                                                ...prevValues,
+                                                'requestRetry': e.target.value
+                                            }))}
+                                        />
+                                    ) : (
+                                        <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues['requestRetry']}</span>
+                                    )}
+                                </li>
+                                <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}><span style={{ marginRight: "42px", color: "#333", fontSize: "14px" }} >labelRequestPolicyIpv4 </span>
+                                    {editingId ? (
+                                        <input
+                                            type="text"
+                                            style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
+                                            value={formValues['labelRequestPolicyIpv4']}
+                                            className="form-control d-flex "
+                                            onChange={e => setFormValues(prevValues => ({
+                                                ...prevValues,
+                                                'labelRequestPolicyIpv4': e.target.value
+                                            }))}
+                                        />
+                                    ) : (
+                                        <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues['labelRequestPolicyIpv4']}</span>
+                                    )}
+                                </li>
+                                <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
+                                    <span style={{ marginRight: "42px", color: "#333", fontSize: "14px" }} >
+                                        labelRequestPolicyIpv6
+                                    </span>
+                                    {editingId ? (
+                                        <input
+                                            type="text"
+                                            style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
+                                            value={formValues['labelRequestPolicyIpv6']}
+                                            className="form-control d-flex "
+                                            onChange={e => setFormValues(prevValues => ({
+                                                ...prevValues,
+                                                'labelRequestPolicyIpv6': e.target.value
+                                            }))}
+                                        />
+                                    ) : (
+                                        <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues['labelRequestPolicyIpv6']}</span>
+                                    )}
+                                </li>
                             </ul>
-
                         </Col >
-
                         <Col className='mt-5'>
                             <h4>Loop Detection Policy</h4>
                             <ul className="list-group">
-                                <li className="list-group-item">loop-detection-enable</li>
-                                <li className="list-group-item">path-vector-limit</li>
-                                <li className="list-group-item">hop-count-limit</li>
+                                <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
+                                    <span style={{ marginRight: "42px", color: "#333", fontSize: "14px" }} >
+                                        loopDetectionEnable :   {editingId ? (
+                                            <input
+                                                type="text"
+                                                style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
+                                                value={formValues['loopDetectionEnable']}
+                                                className="form-control d-flex "
+                                                onChange={e => setFormValues(prevValues => ({
+                                                    ...prevValues,
+                                                    'loopDetectionEnable': e.target.value
+                                                }))}
+                                            />
+                                        ) : (
+                                            <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues['loopDetectionEnable']}</span>
+                                        )}
+                                    </span>
+
+                                </li>
+                                <li className="list-group-item">
+                                    <span style={{ marginRight: "42px", color: "#333", fontSize: "14px" }} >
+                                        pathVectorLimit : :   {editingId ? (
+                                            <input
+                                                type="text"
+                                                style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
+                                                value={formValues['pathVectorLimit']}
+                                                className="form-control d-flex "
+                                                onChange={e => setFormValues(prevValues => ({
+                                                    ...prevValues,
+                                                    'pathVectorLimit': e.target.value
+                                                }))}
+                                            />
+                                        ) : (
+                                            <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues['pathVectorLimit']}</span>
+                                        )}
+                                    </span>
+                                </li>
+                                <li className="list-group-item">
+                                    <span style={{ marginRight: "42px", color: "#333", fontSize: "14px" }} >
+                                        hopCountLimit : :   {editingId ? (
+                                            <input
+                                                type="text"
+                                                style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
+                                                value={formValues['hopCountLimit']}
+                                                className="form-control d-flex "
+                                                onChange={e => setFormValues(prevValues => ({
+                                                    ...prevValues,
+                                                    'hopCountLimit': e.target.value
+                                                }))}
+                                            />
+                                        ) : (
+                                            <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues['hopCountLimit']}</span>
+                                        )}
+                                    </span></li>
                             </ul>
                         </Col>
                         <Col className='mt-5'>
                             <h4>Timers</h4>
                             <ul className="list-group">
-                                <li className="list-group-item">keepalive-timeout</li>
-                                <li className="list-group-item">keepalive-interval</li>
-                                <li className="list-group-item">hello-interval</li>
-                                <li className="list-group-item">hello-holdtime</li>
+                                <li className="list-group-item">
+                                    <span style={{ marginRight: "42px", color: "#333", fontSize: "14px" }} >
+                                        keepaliveTimeout : :   {editingId ? (
+                                            <input
+                                                type="text"
+                                                style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
+                                                value={formValues['hopCountLimit']}
+                                                className="form-control d-flex "
+                                                onChange={e => setFormValues(prevValues => ({
+                                                    ...prevValues,
+                                                    'keepaliveTimeout': e.target.value
+                                                }))}
+                                            />
+                                        ) : (
+                                            <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues['keepaliveTimeout']}</span>
+                                        )}
+                                    </span></li>
+                                <li className="list-group-item">
+                                    <span style={{ marginRight: "42px", color: "#333", fontSize: "14px" }} >
+                                        keepaliveInterval  :   {editingId ? (
+                                            <input
+                                                type="text"
+                                                style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
+                                                value={formValues['keepaliveInterval']}
+                                                className="form-control d-flex "
+                                                onChange={e => setFormValues(prevValues => ({
+                                                    ...prevValues,
+                                                    'keepaliveInterval': e.target.value
+                                                }))}
+                                            />
+                                        ) : (
+                                            <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues['keepaliveInterval']}</span>
+                                        )}
+                                    </span></li>
+                                <li className="list-group-item">
+                                    <span style={{ marginRight: "42px", color: "#333", fontSize: "14px" }} >
+                                        helloInterval  :   {editingId ? (
+                                            <input
+                                                type="text"
+                                                style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
+                                                value={formValues['helloInterval']}
+                                                className="form-control d-flex "
+                                                onChange={e => setFormValues(prevValues => ({
+                                                    ...prevValues,
+                                                    'helloInterval': e.target.value
+                                                }))}
+                                            />
+                                        ) : (
+                                            <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues['helloInterval']}</span>
+                                        )}
+                                    </span></li>
+                                <li className="list-group-item">
+                                    <span style={{ marginRight: "42px", color: "#333", fontSize: "14px" }} >
+                                        helloHoldtime  :   {editingId ? (
+                                            <input
+                                                type="text"
+                                                style={{ width: "200px", borderRadius: "4px", padding: "8px", marginRight: "7%" }}
+                                                value={formValues['helloInterval']}
+                                                className="form-control d-flex "
+                                                onChange={e => setFormValues(prevValues => ({
+                                                    ...prevValues,
+                                                    'helloInterval': e.target.value
+                                                }))}
+                                            />
+                                        ) : (
+                                            <span style={{ fontWeight: "bold", color: "#555", fontSize: "14px" }}>{formValues['helloHoldtime']}</span>
+                                        )}
+                                    </span></li>
                             </ul>
-
                         </Col>
-
                     </Row>
-
-
                 </Row>
             </div>
-        ))
-        }
-    </div >
+
+        </div >
     );
 };
 

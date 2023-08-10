@@ -1,14 +1,38 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import OcnosLdfPeers from './ocnosLdfPeersTable';
 import GlobalSettings from './ocnosLdfGlobalTable';
 import OcnosLdfInterfaces from './ocnosLdfInterfacesTable';
+import { useParams } from 'react-router-dom';
+import axios from 'axios';
 
 const OcnosLdf = () => {
     const [showComponents, setShowComponents] = useState(false);
+    const [globalSettingData, setGlobalSettingData] = useState();
+    console.log("globalSettingData",globalSettingData)
+    const deviceIpAddress = useParams().id;
+    
 
     const handleClick = () => {
         setShowComponents(true);
     };
+
+
+    useEffect(() => {
+        console.log("deviceIpAddress", deviceIpAddress)
+        // Request body
+        const requestBody = {
+            deviceId: deviceIpAddress
+        };
+
+        // Make the API call
+        axios.post('http://localhost:8081/device/ocnos/ldp/list', requestBody)
+            .then(response => {
+                setGlobalSettingData(response?.ocnosLdpInstance);
+            })
+            .catch(error => {
+                console.error('Error fetching data:', error);
+            });
+    }, [deviceIpAddress]);
 
     return (
         <>
@@ -37,7 +61,7 @@ const OcnosLdf = () => {
             {showComponents && (
                 <>
                     <div className='row'>
-                        <GlobalSettings />
+                        <GlobalSettings  globalSettingData = {globalSettingData}/>
                     </div>
                     <div className='row'>
                         <OcnosLdfPeers />
