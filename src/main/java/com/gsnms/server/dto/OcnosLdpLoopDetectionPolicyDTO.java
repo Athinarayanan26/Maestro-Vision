@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class OcnosLdpLoopDetectionPolicyDTO {
 
-    private String loopDetectionEnable;
+    private Boolean loopDetectionEnable;
 
     private String pathVectorLimit;
 

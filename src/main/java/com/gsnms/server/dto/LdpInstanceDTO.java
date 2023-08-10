@@ -54,13 +54,13 @@ public class LdpInstanceDTO {
 
     private String requestRetryTimeout;
 
-    private String requestRetry;
+    private Boolean requestRetry;
 
     private String labelRequestPolicyIpv4;
 
     private String labelRequestPolicyIpv6;
 
-    private String loopDetectionEnable;
+    private Boolean loopDetectionEnable;
 
     private String pathVectorLimit;
 

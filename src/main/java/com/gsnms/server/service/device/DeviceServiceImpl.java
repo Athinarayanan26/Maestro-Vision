@@ -457,7 +457,7 @@ public class DeviceServiceImpl implements DeviceService {
         } else {
             map.put("admin_status", "up");
         }
-        String status = restTemplate.postForObject("http://" + deviceIfRequestDTO.getDeviceId() + ":8090/channelgroup/" + deviceIfRequestDTO.getLagValue(), map,
+        String status = restTemplate.postForObject("http://" + deviceIfRequestDTO.getDeviceId() + ":9898/channelgroup/" + deviceIfRequestDTO.getLagValue(), map,
                 String.class);
         if (!status.contains("errval")) {
             deviceRepository.save(devicesEntity);
@@ -1058,7 +1058,7 @@ public class DeviceServiceImpl implements DeviceService {
             if (devices.getOsVersion().equals("sonic")) {
                 Map<String, String> map = new HashMap<>();
                 Optional.ofNullable(licenseDTO.getLicense()).ifPresent(license -> map.put("license", license));
-                String url = "http://" + licenseDTO.getDeviceId() + ":8090/license";
+                String url = "http://" + licenseDTO.getDeviceId() + ":9898/license";
                 HttpHeaders headers = new HttpHeaders();
                 headers.setContentType(MediaType.APPLICATION_JSON);
                 HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
@@ -1093,7 +1093,7 @@ public class DeviceServiceImpl implements DeviceService {
             if (devices.getOsVersion().equals("sonic")) {
                 Map<String, String> map = new HashMap<>();
                 Optional.ofNullable(rebootDTO.getConfigsave()).ifPresent(configsave -> map.put("configsave", "true"));
-                String url = "http://" + rebootDTO.getDeviceId() + ":8090/reboot";
+                String url = "http://" + rebootDTO.getDeviceId() + ":9898/reboot";
                 HttpHeaders headers = new HttpHeaders();
                 headers.setContentType(MediaType.APPLICATION_JSON);
                 HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
@@ -1412,8 +1412,12 @@ public class DeviceServiceImpl implements DeviceService {
                 statusCode = 400;
             } else {
                 NetConfRequestDTO netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
-                getConfiguration(netConfCommitRequest);
+                result = getConfiguration(netConfCommitRequest).toString();
 
+                if (result.contains("error") || result.contains("Error")) {
+                    statusCode = 400;
+                    return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
+                }
                 // Update ocnos interface entity
                 updateOcnosLdpInstanceEntity(ldpInstanceDTO);
 
@@ -1508,7 +1512,7 @@ public class DeviceServiceImpl implements DeviceService {
         if (ldpInstanceDTO.getRequestRetryTimeout() != null) {
             labelRequestPolicy += "<request-retry-timeout>" + ldpInstanceDTO.getRequestRetryTimeout() + "</request-retry-timeout>\n";
         }
-        if (ldpInstanceDTO.getRequestRetry() != null) {
+        if (ldpInstanceDTO.getRequestRetry() != null && ldpInstanceDTO.getRequestRetry()) {
             labelRequestPolicy += "<request-retry>" + ldpInstanceDTO.getRequestRetry() + "</request-retry>\n";
         }
         if (ldpInstanceDTO.getLabelRequestPolicyIpv4() != null) {
@@ -1521,8 +1525,8 @@ public class DeviceServiceImpl implements DeviceService {
             labelRequestPolicy = "<label-request-policy xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n <config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n" + labelRequestPolicy + "</config>\n </label-request-policy>\n";
         }
 
-        if (ldpInstanceDTO.getLoopDetectionEnable() != null) {
-            loopDetectionPolicy += "<loop-detection-enable>" + ldpInstanceDTO.getLoopDetectionEnable() + "</loop-detection-enable>\n";
+        if (ldpInstanceDTO.getLoopDetectionEnable() != null && ldpInstanceDTO.getLoopDetectionEnable()) {
+            loopDetectionPolicy += "<loop-detection-enable></loop-detection-enable>\n";
         }
         if (ldpInstanceDTO.getPathVectorLimit() != null) {
             loopDetectionPolicy += "<path-vector-limit>" + ldpInstanceDTO.getPathVectorLimit() + "</path-vector-limit>\n";

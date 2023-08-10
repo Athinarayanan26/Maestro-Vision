@@ -33,12 +33,12 @@ public class CountersDTO {
     }
 
     public CountersDTO(HashMap countersMap) {
-        this.packetIn = Long.valueOf(countersMap.get("inUnicastPkts").toString()) + Long.valueOf(countersMap.get("inBroadcastPkts").toString()) + Long.valueOf(countersMap.get("inMulticastPkts").toString());
-        this.packetInError = Long.valueOf(countersMap.get("inErrors").toString());
-        this.packetInDiscard = Long.valueOf(countersMap.get("inDiscards").toString());
-        this.packetOut = Long.valueOf(countersMap.get("outUnicastPkts").toString()) + Long.valueOf(countersMap.get("outBroadcastPkts").toString()) + Long.valueOf(countersMap.get("outMulticastPkts").toString());
-        this.packetOutError = Long.valueOf(countersMap.get("outErrors").toString());
-        this.packetOutDiscard = Long.valueOf(countersMap.get("outDiscards").toString());
+        this.packetIn = countersMap.get("inUnicastPkts") != null && countersMap.get("inBroadcastPkts") != null && countersMap.get("inMulticastPkts") != null  ? Long.valueOf(countersMap.get("inUnicastPkts").toString()) + Long.valueOf(countersMap.get("inBroadcastPkts").toString()) + Long.valueOf(countersMap.get("inMulticastPkts").toString()) : null;
+        this.packetInError = countersMap.get("inErrors") != null ? Long.valueOf(countersMap.get("inErrors").toString()) : null;
+        this.packetInDiscard = countersMap.get("inDiscards") != null ? Long.valueOf(countersMap.get("inDiscards").toString()) : null;
+        this.packetOut = (countersMap.get("outUnicastPkts") != null && countersMap.get("outBroadcastPkts") != null && countersMap.get("outMulticastPkts") != null) ? Long.valueOf(countersMap.get("outUnicastPkts").toString()) + Long.valueOf(countersMap.get("outBroadcastPkts").toString()) + Long.valueOf(countersMap.get("outMulticastPkts").toString()) : null;
+        this.packetOutError = countersMap.get("outErrors") != null ? Long.valueOf(countersMap.get("outErrors").toString()) : null;
+        this.packetOutDiscard = countersMap.get("outDiscards") != null ? Long.valueOf(countersMap.get("outDiscards").toString()) : null;
     }
 }
 
