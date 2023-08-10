@@ -36,11 +36,12 @@ const GlobalSettings = (props) => {
                 "labelRequestPolicyIpv4": props?.globalSettingData?.["labelRequestPolicyIpv4"] || "",
                 "labelRequestPolicyIpv6": props?.globalSettingData?.["labelRequestPolicyIpv6"] || "",
                 "loopDetectionEnable": props?.globalSettingData?.["loopDetectionEnable"] || "",
-                "keepaliveTimeout" :props?.globalSettingData?.["keepaliveTimeout"] || "",
-                "pathVectorLimit" :props?.globalSettingData?.["pathVectorLimit"] || "",
-                "keepaliveInterval" :props?.globalSettingData?.["keepaliveInterval"] || "",
-                
-
+                "keepaliveTimeout": props?.globalSettingData?.["keepaliveTimeout"] || "",
+                "pathVectorLimit": props?.globalSettingData?.["pathVectorLimit"] || "",
+                "keepaliveInterval": props?.globalSettingData?.["keepaliveInterval"] || "",
+                "hopCountLimit": props?.globalSettingData?.["hopCountLimit"] || "",
+                "helloInterval": props?.globalSettingData?.["helloInterval"] || "",
+                "helloHoldtime": props?.globalSettingData?.["helloHoldtime"] || "",
             }));
         }
     }, [props?.globalSettingData]);
@@ -116,7 +117,7 @@ const GlobalSettings = (props) => {
                     <h3 style={{ textAlign: 'left' }} className='mt-2'>Global Settings</h3>
                     {isAdmin && (
                         <div>
-                            {editingId ? (
+                            {editingId || props?.globalSettingData === null ? (
                                 <div>
                                     <button className="btn btn-success ms-4" onClick={() => handleSave(props?.globalSettingData?.deviceId)}>Save</button>
                                     <button className="btn btn-light ms-4" onClick={handleCancel}>Close</button>
@@ -171,13 +172,13 @@ const GlobalSettings = (props) => {
                                         )}
                                     </li>
                                     <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
-                                        <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>
+                                        <span style={{ marginRight: "12%", color: "#333", fontSize: "14px" }}>
                                             globalMerge:
                                         </span>
                                         {editingId ? (
                                             <div style={{ display: 'flex', alignItems: 'center' }}>
                                                 <select
-                                                    style={{ width: "200px", borderRadius: "4px", padding: "8px" }}
+                                                    style={{ width: "240px", borderRadius: "4px", padding: "8px" }}
                                                     value={formValues['globalMerge']}
                                                     className="form-control d-flex"
                                                     onChange={e => setFormValues(prevValues => ({
@@ -324,27 +325,7 @@ const GlobalSettings = (props) => {
                                     ) : (
                                         <span>{formValues['propagateRelease'] ? 'Enabled' : 'Disabled'}</span>
                                     )}</span> </li>
-                                    <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
-                                        <span style={{ marginRight: "-6px", color: "#333", fontSize: "14px" }} >
-                                            loopDetectionEnable:
-                                        </span>
-                                        {editingId ? (
-                                            <input
-                                                style={{ fontSize: "120%", marginLeft: "29%" }}
-                                                type="checkbox"
-                                                checked={formValues['loopDetectionEnable']}
-                                                className="form-check-input"
-                                                onChange={e => setFormValues(prevValues => ({
-                                                    ...prevValues,
-                                                    'loopDetectionEnable': e.target.checked
-                                                }))}
-                                            />
-                                        ) : (
-                                            <span>{formValues['loopDetectionEnable'] ? 'Enabled' : 'Disabled'}</span>
-                                        )}
-
-
-                                    </li>
+                                   
                                     {/* <li className="list-group-item"> <span style={{ marginRight: "20px", color: "#333", fontSize: "14px" }}>fastReroute : {editingId ? (
                                         <input
                                             style={{ fontSize: "120%", marginLeft: "43%" }}
@@ -539,7 +520,27 @@ const GlobalSettings = (props) => {
                         <Col className='mt-5'>
                             <h4>Loop Detection Policy</h4>
                             <ul className="list-group">
+                            <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
+                                        <span style={{ marginRight: "13px", color: "#333", fontSize: "14px" }} >
+                                            loopDetectionEnable:
+                                        </span>
+                                        {editingId ? (
+                                            <input
+                                                style={{ fontSize: "120%", marginLeft: "29%" }}
+                                                type="checkbox"
+                                                checked={formValues['loopDetectionEnable']}
+                                                className="form-check-input"
+                                                onChange={e => setFormValues(prevValues => ({
+                                                    ...prevValues,
+                                                    'loopDetectionEnable': e.target.checked
+                                                }))}
+                                            />
+                                        ) : (
+                                            <span>{formValues['loopDetectionEnable'] ? 'Enabled' : 'Disabled'}</span>
+                                        )}
 
+
+                                    </li>
                                 <li className="list-group-item" style={{ display: "flex", alignItems: "center" }}>
                                     <span style={{ marginRight: "12%", color: "#333", fontSize: "14px" }} >
                                         pathVectorLimit:
