@@ -121,6 +121,8 @@ public class DeviceServiceImpl implements DeviceService {
     @Autowired
     private AlarmEventRepository alarmEventRepository;
 
+    @Autowired
+    private OcnosLdpTargetedPeerRepository ocnosLdpTargetedPeerRepository;
 
     @Override
     public ResponseEntity<BaseResponseDTO> saveDevices(DeviceDTO deviceDTO) throws IOException {
@@ -183,17 +185,18 @@ public class DeviceServiceImpl implements DeviceService {
                     interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
                     return ResponseEntity.ok(interfacePIUResponseDTO);
                 } else if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
+                    List<SonicPortChannelInterfaceList> sonicPortChannelInterfaceList = devicesEntity.getPortChannelInterfaceList() != null ? devicesEntity.getPortChannelInterfaceList() : new ArrayList<>();
                     List<HashMap> interfaceMapList = (List<HashMap>) devicesEntity.getInterfaces();
-                    // Object response = restTemplate.getForObject("http://" + deviceId + ":8090/channelgroup", Object.class);
+
                     ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
                     for (HashMap interfaceNode : interfaceMapList) {
                         SonicInterfaceResponseDTO sonicInterfaceResponseDTO = objectToDtoConverter.convertObjectToSonicInterfaceResponseDTO(interfaceNode);
-                        deviceInterfaceResponseDTOList.add(new InterfaceResDTO(sonicInterfaceResponseDTO));
+                        deviceInterfaceResponseDTOList.add(new InterfaceResDTO(sonicInterfaceResponseDTO, sonicPortChannelInterfaceList));
                     }
                     deviceInterfaceResponseDTOList.sort(Comparator.comparing(InterfaceResDTO::extractNumericValue));
                     interfacePIUResponseDTO.setInterfaceList(deviceInterfaceResponseDTOList);
                     interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
-                    interfacePIUResponseDTO.setPortChannelDTOList(devicesEntity.getPortChannelInterfaceList() != null ? devicesEntity.getPortChannelInterfaceList() : new ArrayList<>());
+                    interfacePIUResponseDTO.setPortChannelDTOList(sonicPortChannelInterfaceList);
                     return ResponseEntity.ok(interfacePIUResponseDTO);
                 }
             }
@@ -216,8 +219,8 @@ public class DeviceServiceImpl implements DeviceService {
         List<MapEntity> mapEntityList = mapRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
         List<EventEntity> eventEntityList = alarmRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
         List<PortChannelEntity> portChannelEntityList = portChannelRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
-        List<DeviceLicenseEntity> deviceLicenseEntityList = deviceLicenseRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
         List<ServiceTemplateEntity> serviceTemplateEntityList = serviceTemplateRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
+        List<DeviceLicenseEntity> deviceLicenseEntityList = deviceLicenseRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
 
         for (int i = 0; i < deviceListRequestDTO.getDeviceId().size(); i++) {
             interfacesEntityList = interfacesRepository.findByFromLinkNameOrToLinkName(deviceListRequestDTO.getDeviceId().get(i), deviceListRequestDTO.getDeviceId().get(i));
@@ -243,6 +246,7 @@ public class DeviceServiceImpl implements DeviceService {
             portChannelRepository.deleteAll(portChannelEntityList);
             deviceLicenseRepository.deleteAll(deviceLicenseEntityList);
             serviceTemplateRepository.deleteAll(serviceTemplateEntityList);
+            deviceLicenseRepository.deleteAll(deviceLicenseEntityList);
         }
         return ResponseEntity.ok(new BaseResponseDTO("Given devices deleted successfully", 200));
     }
@@ -371,15 +375,6 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     private ResponseEntity<Object> sonicDevicePostForObject(DevicesEntity devicesEntity, DeviceIfRequestDTO deviceIfRequestDTO) {
-        List<SonicInterfaceResponseDTO> sonicInterfaceResponseDTOList = new ArrayList<>();
-
-        ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
-        List<HashMap> interfaceMapList = (List<HashMap>) devicesEntity.getInterfaces();
-        System.out.println("interfaceMapList = " + interfaceMapList);
-        for (HashMap interfaceNode : interfaceMapList) {
-            SonicInterfaceResponseDTO sonicInterfaceResponseDTO = objectToDtoConverter.convertObjectToSonicInterfaceResponseDTO(interfaceNode);
-            sonicInterfaceResponseDTOList.add(sonicInterfaceResponseDTO);
-        }
         Map<String, String> map = new HashMap<>();
         if (deviceIfRequestDTO.getAdminStatus() != null)
             map.put("admin_status", deviceIfRequestDTO.getAdminStatus() ? "up" : "down");
@@ -394,25 +389,41 @@ public class DeviceServiceImpl implements DeviceService {
 
         // map.put("autoneg", deviceIfRequestDTO.getAutoNegotiate() ? "on" : "off");
         String status = "";
-        status = restTemplate.postForObject("http://" + deviceIfRequestDTO.getDeviceId() + ":8090/interfaces/" + deviceIfRequestDTO.getName(), map, String.class);
-        System.out.println("status: " + status);
-        System.out.println("map: " + map.toString());
-        if (status != null && !status.contains("errval")) {
+        status = restTemplate.postForObject("http://" + deviceIfRequestDTO.getDeviceId() + ":9898/interfaces/" + deviceIfRequestDTO.getName(), map, String.class);
+        if (status != null && status.contains("errval")) {
             return ResponseEntity.ok(new BaseResponseDTO(status, 400));
         }
-        sonicInterfaceResponseDTOList.forEach(sonicInterfaceResponseDTO -> {
-            if (sonicInterfaceResponseDTO.getName().equals(deviceIfRequestDTO.getName())) {
-                sonicInterfaceResponseDTO.setAdminStatus(deviceIfRequestDTO.getAdminStatus() ? "up" : "down");
-                sonicInterfaceResponseDTO.setMtu(deviceIfRequestDTO.getMtu());
-                sonicInterfaceResponseDTO.setSpeed(deviceIfRequestDTO.getSpeed());
-                sonicInterfaceResponseDTO.setMode(deviceIfRequestDTO.getMode());
-                sonicInterfaceResponseDTO.setDescription(deviceIfRequestDTO.getDescription());
-                //  sonicInterfaceResponseDTO.getCounters().getEthernet().setAutoNegotiate(deviceIfRequestDTO.getAutoNegotiate());
-                //  sonicInterfaceResponseDTO.setLagValue(deviceIfRequestDTO.getLagValue() != null ? deviceIfRequestDTO.getLagValue() : null);
-                devicesEntity.setInterfaces(sonicInterfaceResponseDTOList);
-                deviceRepository.save(devicesEntity);
+
+        List<HashMap> interfaceMapList = (List<HashMap>) devicesEntity.getInterfaces();
+        for (HashMap interfaceNode : interfaceMapList) {
+            if (interfaceNode.get("name").equals(deviceIfRequestDTO.getName())) {
+                if (deviceIfRequestDTO.getAdminStatus() != null)
+                    interfaceNode.put("adminStatus", deviceIfRequestDTO.getAdminStatus() ? "up" : "down");
+                if (deviceIfRequestDTO.getMtu() != null)
+                    interfaceNode.put("mtu", deviceIfRequestDTO.getMtu());
+                if (deviceIfRequestDTO.getSpeed() != null)
+                    interfaceNode.put("speed", deviceIfRequestDTO.getSpeed() + " Gbps");
+                if (deviceIfRequestDTO.getMode() != null)
+                    interfaceNode.put("mode", deviceIfRequestDTO.getMode());
             }
-        });
+        }
+
+//        List<SonicInterfaceResponseDTO> sonicInterfaceResponseDTOList = new ArrayList<>();
+//        ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
+//        sonicInterfaceResponseDTOList.forEach(sonicInterfaceResponseDTO -> {
+//            if (sonicInterfaceResponseDTO.getName().equals(deviceIfRequestDTO.getName())) {
+//                sonicInterfaceResponseDTO.setAdminStatus(deviceIfRequestDTO.getAdminStatus() ? "up" : "down");
+//                sonicInterfaceResponseDTO.setMtu(deviceIfRequestDTO.getMtu());
+//                sonicInterfaceResponseDTO.setSpeed(deviceIfRequestDTO.getSpeed());
+//                sonicInterfaceResponseDTO.setMode(deviceIfRequestDTO.getMode());
+//                sonicInterfaceResponseDTO.setDescription(deviceIfRequestDTO.getDescription());
+//                //  sonicInterfaceResponseDTO.getCounters().getEthernet().setAutoNegotiate(deviceIfRequestDTO.getAutoNegotiate());
+//                //  sonicInterfaceResponseDTO.setLagValue(deviceIfRequestDTO.getLagValue() != null ? deviceIfRequestDTO.getLagValue() : null);
+//            }
+//        });
+
+        devicesEntity.setInterfaces(interfaceMapList);
+        deviceRepository.save(devicesEntity);
 
         if (deviceIfRequestDTO.getLagValue() != null) {
             return portChannelGrouping(devicesEntity, devicesEntity.getPortChannelInterfaceList() != null ? devicesEntity.getPortChannelInterfaceList() : null, deviceIfRequestDTO);
@@ -447,7 +458,7 @@ public class DeviceServiceImpl implements DeviceService {
 
             SonicPortChannelInterfaceList sonicPortChannelInterface = new SonicPortChannelInterfaceList();
             sonicPortChannelInterface.setName("PortChannel" + deviceIfRequestDTO.getLagValue());
-            sonicPortChannelInterface.setAdminStatus(deviceIfRequestDTO.getAdminStatus() ? "up" : "down");
+            sonicPortChannelInterface.setAdminStatus(deviceIfRequestDTO.getAdminStatus() != null ? deviceIfRequestDTO.getAdminStatus()  ? "up" : "down" : null);
             sonicPortChannelInterface.setMemberPorts(Arrays.asList(deviceIfRequestDTO.getName()));
             sonicPortChannelInterfaceDTOList.add(sonicPortChannelInterface);
             devicesEntity.setPortChannelInterfaceList(sonicPortChannelInterfaceDTOList);
@@ -466,7 +477,7 @@ public class DeviceServiceImpl implements DeviceService {
         } else {
             map.put("admin_status", "up");
         }
-        String status = restTemplate.postForObject("http://" + deviceIfRequestDTO.getDeviceId() + ":8090/channelgroup/" + deviceIfRequestDTO.getLagValue(), map,
+        String status = restTemplate.postForObject("http://" + deviceIfRequestDTO.getDeviceId() + ":9898/channelgroup/" + deviceIfRequestDTO.getLagValue(), map,
                 String.class);
         if (!status.contains("errval")) {
             deviceRepository.save(devicesEntity);
@@ -1067,7 +1078,7 @@ public class DeviceServiceImpl implements DeviceService {
             if (devices.getOsVersion().equals("sonic")) {
                 Map<String, String> map = new HashMap<>();
                 Optional.ofNullable(licenseDTO.getLicense()).ifPresent(license -> map.put("license", license));
-                String url = "http://" + licenseDTO.getDeviceId() + ":8090/license";
+                String url = "http://" + licenseDTO.getDeviceId() + ":9898/license";
                 HttpHeaders headers = new HttpHeaders();
                 headers.setContentType(MediaType.APPLICATION_JSON);
                 HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
@@ -1102,7 +1113,7 @@ public class DeviceServiceImpl implements DeviceService {
             if (devices.getOsVersion().equals("sonic")) {
                 Map<String, String> map = new HashMap<>();
                 Optional.ofNullable(rebootDTO.getConfigsave()).ifPresent(configsave -> map.put("configsave", "true"));
-                String url = "http://" + rebootDTO.getDeviceId() + ":8090/reboot";
+                String url = "http://" + rebootDTO.getDeviceId() + ":9898/reboot";
                 HttpHeaders headers = new HttpHeaders();
                 headers.setContentType(MediaType.APPLICATION_JSON);
                 HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
@@ -1412,14 +1423,21 @@ public class DeviceServiceImpl implements DeviceService {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
             NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosLdpInstanceNetconfRequest(ldpInstanceDTO));
             String result = getConfiguration(netConfRequestDTO).toString();
+            System.out.println(result);
+            System.out.println(netConfRequestDTO.getCommandText());
+
             int statusCode;
             if (result.contains("error") || result.contains("Error")) {
                 commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_INSTANCE_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId() + " " + ldpInstanceDTO.getLdpInstance(), result, "400");
                 statusCode = 400;
             } else {
                 NetConfRequestDTO netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
-                getConfiguration(netConfCommitRequest);
+                result = getConfiguration(netConfCommitRequest).toString();
 
+                if (result.contains("error") || result.contains("Error")) {
+                    statusCode = 400;
+                    return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
+                }
                 // Update ocnos interface entity
                 updateOcnosLdpInstanceEntity(ldpInstanceDTO);
 
@@ -1514,7 +1532,7 @@ public class DeviceServiceImpl implements DeviceService {
         if (ldpInstanceDTO.getRequestRetryTimeout() != null) {
             labelRequestPolicy += "<request-retry-timeout>" + ldpInstanceDTO.getRequestRetryTimeout() + "</request-retry-timeout>\n";
         }
-        if (ldpInstanceDTO.getRequestRetry() != null) {
+        if (ldpInstanceDTO.getRequestRetry() != null && ldpInstanceDTO.getRequestRetry()) {
             labelRequestPolicy += "<request-retry>" + ldpInstanceDTO.getRequestRetry() + "</request-retry>\n";
         }
         if (ldpInstanceDTO.getLabelRequestPolicyIpv4() != null) {
@@ -1527,8 +1545,8 @@ public class DeviceServiceImpl implements DeviceService {
             labelRequestPolicy = "<label-request-policy xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n <config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n" + labelRequestPolicy + "</config>\n </label-request-policy>\n";
         }
 
-        if (ldpInstanceDTO.getLoopDetectionEnable() != null) {
-            loopDetectionPolicy += "<loop-detection-enable>" + ldpInstanceDTO.getLoopDetectionEnable() + "</loop-detection-enable>\n";
+        if (ldpInstanceDTO.getLoopDetectionEnable() != null && ldpInstanceDTO.getLoopDetectionEnable()) {
+            loopDetectionPolicy += "<loop-detection-enable></loop-detection-enable>\n";
         }
         if (ldpInstanceDTO.getPathVectorLimit() != null) {
             loopDetectionPolicy += "<path-vector-limit>" + ldpInstanceDTO.getPathVectorLimit() + "</path-vector-limit>\n";
@@ -1612,6 +1630,7 @@ public class DeviceServiceImpl implements DeviceService {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
             NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosLdpInterfaceNetconfRequest(ldpInterfaceDTO));
             String result = getConfiguration(netConfRequestDTO).toString();
+            LOGGER.info(netConfRequestDTO.getCommandText());
             LOGGER.info(result);
             int statusCode;
             if (result.contains("error") || result.contains("Error")) {
@@ -1844,7 +1863,7 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     private void updateOcnosLdpInterfaceEntity(LdpInterfaceDTO ldpInterfaceDTO) {
-        Optional<OcnosLdpInterfaceEntity> ocnosLdpInterfaceEntityOptional = ocnosLdpInterfaceRepository.findByDeviceId(ldpInterfaceDTO.getDeviceId());
+        Optional<OcnosLdpInterfaceEntity> ocnosLdpInterfaceEntityOptional = ocnosLdpInterfaceRepository.findByDeviceIdAndName(ldpInterfaceDTO.getDeviceId(), ldpInterfaceDTO.getName());
         OcnosLdpInterfaceEntity ocnosLdpInterfaceEntity = OcnosLdpInterfaceEntity.getOcnosLdpInterfaceEntityObj(ocnosLdpInterfaceEntityOptional, ldpInterfaceDTO);
         ocnosLdpInterfaceRepository.save(ocnosLdpInterfaceEntity);
     }
@@ -2239,16 +2258,88 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public ResponseEntity<Object> getOcnosLdpList(LdpInterfaceDTO ldpInterfaceDTO) {
+        OcnosLdpResponseDTO ocnosLdpResponseDTO = new OcnosLdpResponseDTO();
         Optional<OcnosLdpPeersEntity> ldpPeersEntity = ocnosLdpPeersRepository.findByDeviceId(ldpInterfaceDTO.getDeviceId());
-        Optional<OcnosLdpInterfaceEntity> ocnosLdpInterfaceEntities = ocnosLdpInterfaceRepository.findByDeviceId(ldpInterfaceDTO.getDeviceId());
+        List<OcnosLdpInterfaceEntity> ocnosLdpInterfaceEntities = ocnosLdpInterfaceRepository.findByDeviceId(ldpInterfaceDTO.getDeviceId());
         Optional<OcnosLdpInstanceEntity> ocnosLdpInstanceEntities = ocnosLdpInstanceRepository.findByDeviceId(ldpInterfaceDTO.getDeviceId());
         OcnosLdpTransportAddressEntity ocnosLdpTransportAddressEntity = ocnosLdpTransportAddressRepository.findByDeviceId(ldpInterfaceDTO.getDeviceId());
-        return ResponseEntity.ok(new OcnosLdpResponseDTO(new LdpInterfaceDTO(ocnosLdpInterfaceEntities.get()), new LdpInstanceDTO(ocnosLdpInstanceEntities.get()), new LdpPeersDTO(ldpPeersEntity.get()), new OcnosLdpTransportAddressDTO(ocnosLdpTransportAddressEntity)));
+        List<OcnosLdpTargetedPeerEntity> ocnosLdpTargetedPeerEntities = ocnosLdpTargetedPeerRepository.findByDeviceId(ldpInterfaceDTO.getDeviceId());
+        if (ldpPeersEntity.isPresent()) {
+            ocnosLdpResponseDTO.setOcnosLdpPeers(new LdpPeersDTO(ldpPeersEntity.get()));
+        }
+        if (!ocnosLdpInterfaceEntities.isEmpty()) {
+            ocnosLdpResponseDTO.setOcnosLdpInterface(LdpInterfaceDTO.getLdpInterfaceList(ocnosLdpInterfaceEntities));
+        }
+        if (ocnosLdpInstanceEntities.isPresent()) {
+            ocnosLdpResponseDTO.setOcnosLdpInstance(new LdpInstanceDTO(ocnosLdpInstanceEntities.get()));
+        }
+        if (ocnosLdpTransportAddressEntity != null) {
+            ocnosLdpResponseDTO.setOcnosLdpTransportAddressConfig(new OcnosLdpTransportAddressDTO(ocnosLdpTransportAddressEntity));
+        }
+        if (!ocnosLdpTargetedPeerEntities.isEmpty()) {
+            ocnosLdpResponseDTO.setOcnosLdpTargetedPeers(ocnosLdpTargetedPeerEntities);
+        }
+        return ResponseEntity.ok(ocnosLdpResponseDTO);
     }
 
     @Override
     public ResponseEntity<Object> getOcnosIsisList(OspfInstanceRequestDTO ospfInstanceRequestDTO) {
         List<OcnosOspfInstanceEntity> ocnosOspfInstanceEntity = ocnosInstanceRepository.findByDeviceId(ospfInstanceRequestDTO.getDeviceId());
         return ResponseEntity.ok(OspfInstanceRequestDTO.getOspfInstanceRequestDTO(ocnosOspfInstanceEntity));
+    }
+
+    @Override
+    public ResponseEntity<Object> configureLdpTargetedPeer(LdpTargetedPeerDTO ldpTargetedPeerDTO) {
+        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(ldpTargetedPeerDTO.getDeviceId());
+        if (devicesEntityOptional.isPresent()) {
+            DevicesEntity devicesEntity = devicesEntityOptional.get();
+            NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosLDPTargetedPeerNetconfRequest(ldpTargetedPeerDTO));
+            String result = getConfiguration(netConfRequestDTO).toString();
+            int statusCode;
+            if (result.contains("error") || result.contains("Error")) {
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId(), result, "400");
+                statusCode = 400;
+            } else {
+                NetConfRequestDTO netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
+                result = getConfiguration(netConfCommitRequest).toString();
+
+                // Update ocnos interface entity
+                updateOcnosLdpTargetedPeerEntity(ldpTargetedPeerDTO);
+
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_DESC, AppUtils.INTERFACE_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId(), result, "200");
+                statusCode = 200;
+            }
+            return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+    }
+
+    private void updateOcnosLdpTargetedPeerEntity(LdpTargetedPeerDTO ldpTargetedPeerDTO) {
+        List<OcnosLdpTargetedPeerEntity> ocnosLdpTargetedPeerEntityList = new ArrayList<>();
+        for (LdpTargetPeerRequestDTO ldpTargetPeerRequestDTO : ldpTargetedPeerDTO.getPeerList()) {
+            Optional<OcnosLdpTargetedPeerEntity> ocnosLdpTargetedPeerEntityOptional = ocnosLdpTargetedPeerRepository.findByDeviceIdAndTargetAddress(ldpTargetedPeerDTO.getDeviceId(), ldpTargetPeerRequestDTO.getTargetAddress());
+            OcnosLdpTargetedPeerEntity ocnosLdpTargetedPeerEntity = OcnosLdpTargetedPeerEntity.getOcnosLdpTargetedPeerObj(ocnosLdpTargetedPeerEntityOptional, ldpTargetPeerRequestDTO, ldpTargetedPeerDTO.getDeviceId());
+            ocnosLdpTargetedPeerEntityList.add(ocnosLdpTargetedPeerEntity);
+        }
+        ocnosLdpTargetedPeerRepository.saveAll(ocnosLdpTargetedPeerEntityList);
+    }
+
+    private String createOcnosLDPTargetedPeerNetconfRequest(LdpTargetedPeerDTO ldpTargetedPeerDTO) {
+        String peerRequest = "", configRequest = "";
+        for (LdpTargetPeerRequestDTO peer : ldpTargetedPeerDTO.getPeerList()) {
+            if (peer.getTargetAddress() != null) {
+                peerRequest = "<target-address>" + peer.getTargetAddress() + "</target-address>\n";
+            }
+            configRequest += "<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n" + peerRequest;
+            if (peer.getHoldTime() != null) {
+                configRequest += "<hold-time>" + peer.getHoldTime() + "</hold-time>\n";
+            }
+            if (peer.getHelloInterval() != null) {
+                configRequest += "<hello-interval>" + peer.getHelloInterval() + "</hello-interval>\n";
+            }
+            configRequest = "<targeted-peer>\n" + peerRequest + configRequest + "</config>\n</targeted-peer>\n";
+        }
+
+        return AppUtils.OCNOS_EDIT_RPC_PREFIX + "<ldp xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n <targeted-peers xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n " + configRequest + "</targeted-peers>\n </ldp>" + AppUtils.EDIT_RPC_SUFFIX;
     }
 }

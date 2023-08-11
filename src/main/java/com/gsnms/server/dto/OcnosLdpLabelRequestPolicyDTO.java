@@ -11,7 +11,7 @@ public class OcnosLdpLabelRequestPolicyDTO {
 
     private String requestRetryTimeout;
 
-    private String requestRetry;
+    private Boolean requestRetry;
 
     private String labelRequestPolicyIpv4;
 

@@ -29,7 +29,7 @@ public class RuleScheduler {
         int success = 0, failure = 0;
 
         for (int i = 200; i <= 300; i++) {
-            String url = "http://172.27.1.157:8090/rules/100/" + i;
+            String url = "http://172.27.1.157:9898/rules/100/" + i;
             Map<String, Object> map = new HashMap<>();
 
             map.put("action", "permit");

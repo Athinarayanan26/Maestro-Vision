@@ -1,6 +1,5 @@
 package com.gsnms.server.service.user;
 
-import com.gsnms.server.dto.BaseResponseDTO;
 import com.gsnms.server.dto.UserRequestDTO;
 import com.gsnms.server.dto.UserResponseDTO;
 import org.springframework.http.ResponseEntity;
@@ -15,5 +14,5 @@ public interface UserService {
 
     ResponseEntity<Object> updateUser(UserRequestDTO userRequestDTO);
 
-    ResponseEntity<BaseResponseDTO> deleteUserById(String userId);
+    ResponseEntity<Object> deleteUserById(String userId);
 }

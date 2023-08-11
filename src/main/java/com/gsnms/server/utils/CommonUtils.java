@@ -231,7 +231,9 @@ public class CommonUtils {
                 newDevices.add(device);
             });
 
-            newDevices.forEach(device -> {
+            Iterable<DevicesEntity> savedDevices = deviceRepository.saveAll(newDevices);
+
+            savedDevices.forEach(device -> {
                 if (device.getOsVersion().equalsIgnoreCase("goldstone")) {
                     NetConfRequestDTO netconfProcessRequestDTO = createNetconfRequest(device, AppUtils.PROCESS_CMDTEXT);
                     String processInfoStr = getConfiguration(netconfProcessRequestDTO).toString();
@@ -242,7 +244,7 @@ public class CommonUtils {
                         device.setSoftwareVersion(processInfoObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("system").getJSONObject("state").get("software-version").toString());
                     }
                 } else if (device.getOsVersion().equalsIgnoreCase("sonic")) {
-                    String systemStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":8090/version",
+                    String systemStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":9898/version",
                             String.class);
                     if (systemStr != null && !systemStr.isBlank()) {
                         JSONObject systemVersionObj = new JSONObject(systemStr);
@@ -254,7 +256,7 @@ public class CommonUtils {
                 // Capturing alarms
                 commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_ALARM_DESC, AppUtils.DEVICE_ALARM_TYPE, device.getDeviceId(), device.getStatus(), device.getStatus().equalsIgnoreCase("Reachable") ? "200" : "400", device.getStatus());
             });
-            deviceRepository.saveAll(newDevices);
+            deviceRepository.saveAll(savedDevices);
 
             if (deviceDTO.getLicenseKey() != null) {
                 // Update license key for new devices
@@ -276,7 +278,7 @@ public class CommonUtils {
             if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
                 Map<String, String> map = new HashMap<>();
                 map.put("license", licenseKey);
-                String url = "http://" + devicesEntity.getDeviceId() + ":8090/license";
+                String url = "http://" + devicesEntity.getDeviceId() + ":9898/license";
                 HttpHeaders headers = new HttpHeaders();
                 headers.setContentType(MediaType.APPLICATION_JSON);
                 HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
@@ -372,7 +374,7 @@ public class CommonUtils {
         HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
         for (DevicesEntity devicesEntity : devicesEntityList) {
             if (devicesEntity.getDeviceId() != null) {
-                String url = "http://" + devicesEntity.getDeviceId() + ":8090/syslog_server";
+                String url = "http://" + devicesEntity.getDeviceId() + ":9898/syslog_server";
                 restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
             }
         }

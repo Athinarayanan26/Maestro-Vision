@@ -34,7 +34,7 @@ public class UserController {
     }
 
     @DeleteMapping("/{userId}")
-    public ResponseEntity<BaseResponseDTO> deleteUserById(@PathVariable String userId) {
+    public ResponseEntity<Object> deleteUserById(@PathVariable String userId) {
         return userService.deleteUserById(userId);
     }
 

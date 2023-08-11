@@ -96,4 +96,6 @@ public interface DeviceService {
     ResponseEntity<Object> getOcnosLdpList(LdpInterfaceDTO ldpInterfaceDTO);
 
     ResponseEntity<Object> getOcnosIsisList(OspfInstanceRequestDTO ospfInstanceRequestDTO);
+
+    ResponseEntity<Object> configureLdpTargetedPeer(LdpTargetedPeerDTO ldpTargetedPeerDTO);
 }

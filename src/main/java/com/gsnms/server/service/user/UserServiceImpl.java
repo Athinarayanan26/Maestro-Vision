@@ -1,6 +1,7 @@
 package com.gsnms.server.service.user;
 
 import com.gsnms.server.dto.BaseResponseDTO;
+import com.gsnms.server.dto.UserErrorResponseDTO;
 import com.gsnms.server.dto.UserRequestDTO;
 import com.gsnms.server.dto.UserResponseDTO;
 import com.gsnms.server.entity.RoleEnum;
@@ -96,15 +97,15 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public ResponseEntity<BaseResponseDTO> deleteUserById(String userId) {
+    public ResponseEntity<Object> deleteUserById(String userId) {
         Optional<UsersEntity> usersEntities = findUserById(userId);
         if (usersEntities.isPresent()) {
             UsersEntity user = usersEntities.get();
             if (user.getRoles().get(0).equals(RoleEnum.ROLE_ADMIN)) {
                 List<UsersEntity> usersEntityList = userRepository.findByRoles(user.getRoles());
                 if (usersEntityList.size() == 1) {
-                    // return ResponseEntity.ok(new BaseResponseDTO("Cannot be Deleted", 200));
-                    throw new BadRequestException("User cannot be deleted. Admin count: 1");
+                    return ResponseEntity.ok(new UserErrorResponseDTO("Cannot be Deleted", 200, "yes"));
+                  //  throw new BadRequestException("User cannot be deleted. Admin count: 1");
                 }
             }
             userRepository.deleteById(userId);
