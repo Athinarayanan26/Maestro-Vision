@@ -66,6 +66,7 @@ function SonicInterfaceConfig(props) {
     const numericalValue = parseFloat(interfacespeedvalue);
 
     if (!isNaN(numericalValue)) {
+      console.log(numericalValue);
     }
   } const sonicspeedOptions = [
 
@@ -91,7 +92,7 @@ function SonicInterfaceConfig(props) {
   const [piurequestBody, setPiuRequestBody] = useState({
     deviceId: "",
     name: " ",
-    adminStatus: "",
+    adminStatus: false,
     berPeriod: "",
     ch1Frequency: "",
     netifyLoopbackType: "",
@@ -119,12 +120,12 @@ function SonicInterfaceConfig(props) {
 
   useEffect(() => {
     if (props) {
+      console.log(props.deviceId)
       setInterfaceRequestBody((prevState) => {
         const newRequestBody = {
           deviceId: props?.deviceID,
           name: props?.goldstonemodalProps?.name,
         };
-
 
         if (props?.goldstonemodalProps) {
           if (props.goldstonemodalProps.adminStatus !== undefined &&
@@ -215,32 +216,11 @@ function SonicInterfaceConfig(props) {
   }, [interfaceConfigDataSet, props.goldstonemodalProps]);
 
   const handleSubmit = (event) => {
-    const updatedFields = { deviceId: interfaceRequestBody.deviceId, name: interfaceRequestBody.name };
-    if (interfaceRequestBody.adminStatus !== props.goldstonemodalProps.adminStatus) {
-      updatedFields.adminStatus = interfaceRequestBody.adminStatus;
-    }
-    if (interfaceRequestBody.mtu !== props.goldstonemodalProps.mtu) {
-      updatedFields.mtu = interfaceRequestBody.mtu;
-    }
-    if (interfaceRequestBody.speed !== props.goldstonemodalProps.speed) {
-      updatedFields.speed = interfaceRequestBody.speed;
-    }
-    if (interfaceRequestBody.lagValue !== props.goldstonemodalProps.lagValue) {
-      updatedFields.lagValue = interfaceRequestBody.lagValue;
-    }
-    if (interfaceRequestBody.mode !== props.goldstonemodalProps.mode) {
-      updatedFields.mode = interfaceRequestBody.mode;
-    }
-    if (interfaceRequestBody.sourceportlabel !== props.goldstonemodalProps.sourceportlabel) {
-      updatedFields.sourceportlabel = interfaceRequestBody.sourceportlabel;
-    }
-    if (interfaceRequestBody.interfaceType !== props.goldstonemodalProps.interfaceType) {
-      updatedFields.interfaceType = interfaceRequestBody.interfaceType;
-    }
     if (props?.goldstonemodalProps?.name.startsWith("piu")) {
       dispatch(updateInterfaceConfigData(piurequestBody));
     } else {
-      dispatch(updateInterfaceConfigData(updatedFields));
+      console.log(interfaceRequestBody)
+      dispatch(updateInterfaceConfigData(interfaceRequestBody));
     }
     setTimeout(() => {
       dispatch(getInterfaceData(props?.deviceID));
