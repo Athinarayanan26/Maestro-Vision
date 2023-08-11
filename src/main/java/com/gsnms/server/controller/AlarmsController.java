@@ -2,12 +2,15 @@ package com.gsnms.server.controller;
 
 import com.gsnms.server.dto.AlarmRequestDTO;
 import com.gsnms.server.dto.AlarmsResponseDTO;
+import com.gsnms.server.dto.AlertNotificationDTO;
+import com.gsnms.server.entity.AlertNotificationEntity;
 import com.gsnms.server.entity.AllEventsEntity;
 import com.gsnms.server.service.alarms.AlarmsService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
 import java.util.List;
 
 @RestController
@@ -29,7 +32,7 @@ public class AlarmsController {
 
 
     @PostMapping("/alarm/events")
-    public ResponseEntity<Object> getAlamEvent(@RequestBody AlarmRequestDTO alarmRequestDTO) {
+    public ResponseEntity<Object> getAlamEvent(@RequestBody AlarmRequestDTO alarmRequestDTO) throws IOException {
         return alarmsService.getAlamEvent(alarmRequestDTO);
     }
 
@@ -43,4 +46,13 @@ public class AlarmsController {
         return alarmsService.deleteAllAlarms();
     }
 
+    @PostMapping("/alert")
+    public ResponseEntity<Object> saveAlertNotificationForTeams(@RequestBody AlertNotificationDTO alertNotificationDTO)  {
+        return alarmsService.saveAlertNotificationForTeams(alertNotificationDTO);
+    }
+
+    @GetMapping("/alert")
+    public ResponseEntity<Object> getAlertNotification() {
+        return alarmsService.getAlertNotification();
+    }
 }
