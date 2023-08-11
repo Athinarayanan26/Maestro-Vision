@@ -119,6 +119,9 @@ public class DeviceServiceImpl implements DeviceService {
     private DeviceLicenseRepository deviceLicenseRepository;
 
     @Autowired
+    private AlarmEventRepository alarmEventRepository;
+
+    @Autowired
     private OcnosLdpTargetedPeerRepository ocnosLdpTargetedPeerRepository;
 
     @Override
@@ -212,6 +215,11 @@ public class DeviceServiceImpl implements DeviceService {
         List<XConnectCoordinatesEntity> xConnectCoordinatesEntityList = xConnectCoordinatesRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
         List<PacketBrokerCoordinatesEntity> packetBrokerCoordinatesEntityList = packetBrokerCoordinatesRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
         List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
+        List<AlarmEventEntity> alarmEventEntityList = alarmEventRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
+        List<MapEntity> mapEntityList = mapRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
+        List<EventEntity> eventEntityList = alarmRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
+        List<PortChannelEntity> portChannelEntityList = portChannelRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
+        List<ServiceTemplateEntity> serviceTemplateEntityList = serviceTemplateRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
         List<DeviceLicenseEntity> deviceLicenseEntityList = deviceLicenseRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
 
         for (int i = 0; i < deviceListRequestDTO.getDeviceId().size(); i++) {
@@ -232,6 +240,12 @@ public class DeviceServiceImpl implements DeviceService {
             ruleRepository.deleteAll(ruleEntityList);
             interfacesRepository.deleteAll(interfacesEntityList);
             interfaceEdgeRepository.deleteAll(interfaceEdgeEntityList);
+            alarmEventRepository.deleteAll(alarmEventEntityList);
+            mapRepository.deleteAll(mapEntityList);
+            alarmRepository.deleteAll(eventEntityList);
+            portChannelRepository.deleteAll(portChannelEntityList);
+            deviceLicenseRepository.deleteAll(deviceLicenseEntityList);
+            serviceTemplateRepository.deleteAll(serviceTemplateEntityList);
             deviceLicenseRepository.deleteAll(deviceLicenseEntityList);
         }
         return ResponseEntity.ok(new BaseResponseDTO("Given devices deleted successfully", 200));
