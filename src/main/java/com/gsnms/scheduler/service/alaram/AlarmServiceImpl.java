@@ -52,7 +52,7 @@ public class AlarmServiceImpl implements AlarmService {
             alarmEventEntity.setSeverity("Warning");
             alarmEventEntity.setAlaramDesc(alaramdesc);
             alarmEventEntity.setValue(value);
-            message = "<b>Device IP: </b>"+deviceId+"<b> Component: </b>"+name+"<b>Status:</b> on <b>Severity:</b> Warning <b>FirstEvent:</b> "+Instant.now()+" <b>LastEvent: </b>"+Instant.now()+"<b> Description: </b>"+alaramdesc;
+            message = "<b>Device IP: </b>"+deviceId+"<b> Component: </b>"+name+"<b>Status:</b> on <b>Severity:</b> Warning <b>FirstEvent:</b> "+Instant.now()+" <b>LastEvent: </b>"+Instant.now()+"<b> Description: </b>"+alaramdesc+"<b> value:</b> "+value;
             AlertNotificationForTeams(message);
         } else {
             alarmEventEntity = alarmEventEntityOptional.get();
@@ -68,7 +68,7 @@ public class AlarmServiceImpl implements AlarmService {
                 alarmEventEntity.setSeverity("Warning");
                 alarmEventEntity.setAlaramDesc(alaramdesc);
                 alarmEventEntity.setValue(value);
-                message = "<b>Device IP: </b>"+deviceId+"<b> Component: </b>"+name+"<b>Status:</b> on <b>Severity:</b> Warning <b>FirstEvent</b>: "+Instant.now()+"<b> LastEvent: </b>"+Instant.now()+"<b> Description: </b>"+alaramdesc;
+                message = "<b>Device IP: </b>"+deviceId+"<b> Component: </b>"+name+"<b>Status:</b> on <b>Severity:</b> Warning <b>FirstEvent</b>: "+Instant.now()+"<b> LastEvent: </b>"+Instant.now()+"<b> Description: </b>"+alaramdesc+"<b> value:</b> "+value;;
                 AlertNotificationForTeams(message);
             }
         }
@@ -90,7 +90,7 @@ public class AlarmServiceImpl implements AlarmService {
             alarmEventEntity.setSeverity("Normal");
             alarmEventEntity.setAlaramDesc(alaramdesc);
             alarmEventEntity.setValue(value);
-            String message = "<b>Device IP: </b>"+deviceId+" Component: "+name+"Status: off Severity: Normal"+" FirstEvent: "+alarmEventEntity.getFirstEvent()+" LastEvent: "+Instant.now()+" Description: "+alaramdesc;
+            String message = "<b>Device IP: </b>"+deviceId+" Component: "+name+"Status: off Severity: Normal"+" FirstEvent: "+alarmEventEntity.getFirstEvent()+" LastEvent: "+Instant.now()+" Description: "+alaramdesc+"<b> value:</b> "+value;;
             AlertNotificationForTeams(message);
             alaramEventRepository.save(alarmEventEntity);
         }
@@ -100,7 +100,6 @@ public class AlarmServiceImpl implements AlarmService {
         if(!alertNotificationEntityList.isEmpty()) {
             for (AlertNotificationEntity alertNotificationEntity : alertNotificationEntityList) {
                 String webhookUrl = alertNotificationEntity.getUrl();
-                String message = "Alarm triggered! " + result;
 
                 CloseableHttpClient httpClient = HttpClients.createDefault();
                 HttpPost httpPost = new HttpPost(webhookUrl);
