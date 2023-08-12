@@ -34,7 +34,7 @@ const OcnosLdf = (props) => {
 
         axios.post('http://localhost:8081/device/ocnos/ldp/list', requestBody)
             .then(response => {
-                setGlobalSettingData(response?.ocnosLdpInstance);
+                setGlobalSettingData(response);
             })
             .catch(error => {
                 console.error('Error fetching data:', error);
@@ -71,10 +71,10 @@ const OcnosLdf = (props) => {
 
                     <div className='row'>
                         <ToastContainer />
-                        <GlobalSettings globalSettingData={globalSettingData} onChildApiCallComplete={handleChildApiCallComplete} />
+                        <GlobalSettings globalSettingData={globalSettingData?.ocnosLdpInstance} onChildApiCallComplete={handleChildApiCallComplete} />
                     </div>
                     <div className='row'>
-                        <OcnosLdfPeers />
+                        <OcnosLdfPeers  PeersData = {globalSettingData?.ocnosLdpTargetedPeers}/>
                     </div>
                     <div className='row'>
                         <OcnosLdfInterfaces />

@@ -1,169 +1,102 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from "react-redux";
 import { isEmpty } from "lodash";
+import { useParams } from 'react-router-dom';
+import axios from 'axios';
 
-const generateData = () => {
-
-    const newData = [
-        {
-            id: 1,
-            "peer-address": "examplePeerAddress",
-            "adjacency-prefix": "exampleAdjacencyPrefix",
-            "is-targeted-peer": "exampleIsTargetedPeer",
-            "name": "exampleName",
-
-        },
-        {
-            id: 2,
-            "peer-address": "examplePeerAddress",
-            "adjacency-prefix": "exampleAdjacencyPrefix",
-            "is-targeted-peer": "exampleIsTargetedPeer",
-            "name": "exampleName",
-
-        },
-        {
-            id: 3,
-            "peer-address": "examplePeerAddress",
-            "adjacency-prefix": "exampleAdjacencyPrefix",
-            "is-targeted-peer": "exampleIsTargetedPeer",
-            "name": "exampleName",
-
-        },
-        {
-            id: 4,
-            "peer-address": "examplePeerAddress",
-            "adjacency-prefix": "exampleAdjacencyPrefix",
-            "is-targeted-peer": "exampleIsTargetedPeer",
-            "name": "exampleName",
-
-        },
-        {
-            id: 5,
-            "peer-address": "examplePeerAddress",
-            "adjacency-prefix": "exampleAdjacencyPrefix",
-            "is-targeted-peer": "exampleIsTargetedPeer",
-            "name": "exampleName",
-
-        },
-        {
-            id: 6,
-            "peer-address": "examplePeerAddress",
-
-            "adjacency-prefix": "exampleAdjacencyPrefix",
-            "is-targeted-peer": "exampleIsTargetedPeer",
-            "name": "exampleName",
-
-        },
-        {
-            id: 7,
-            "peer-address": "examplePeerAddress",
-            "adjacency-prefix": "exampleAdjacencyPrefix",
-            "is-targeted-peer": "exampleIsTargetedPeer",
-            "name": "exampleName",
-
-        },
-    ];
-    return newData;
-};
-
-const OcnosLdfPeers = () => {
-    const dispatch = useDispatch();
-    const [userId, setUserId] = useState("");
-    const [userName, setUserName] = useState("");
-    const [role, setRole] = useState("");
-    const [data, setData] = useState(generateData());
-    const [editingId, setEditingId] = useState(null);
-    const [formValues, setFormValues] = useState({
-        "peer-address": "",
-        "adjacency-prefix": "",
-        "is-targeted-peer": "",
-        "name": "",
-    });
-
+const OcnosLdfPeers = (props) => {
+    console.log("props",props?.PeersData)
+    const deviceIpAddress = useParams().id;
     const [isOpen, setIsOpen] = useState(true);
+    const [peerList, setPeerList] = useState([]);
+    console.log("peerList", peerList)
+
+    const [editingId, setEditingId] = useState(null);
+
 
     const handleToggle = () => {
         setIsOpen((prevState) => !prevState); // Toggle the isOpen state
     };
 
+    const [formValues, setFormValues] = useState({
+
+
+        "deviceId": deviceIpAddress,
+        peerList
+
+    });
+
+    console.log("formValues", formValues)
+
+    const handleInputChange = (e) => {
+        const { name, value } = e.target;
+        setFormValues({
+            ...formValues,
+            [name]: value
+        });
+    };
+
     const handleEdit = (id) => {
-        setEditingId(id);
-        const selectedItem = data.find(item => item.id === id);
-        setFormValues({
-            "peer-address": selectedItem["peer-address"],
-            "adjacency-prefix": selectedItem["adjacency-prefix"],
-            "is-targeted-peer": selectedItem["is-targeted-peer"],
-            "name": selectedItem.name,
-
-        });
-
+        const peerToEdit = peerList.find(peer => peer.id === id);
+        if (peerToEdit) {
+            setFormValues({
+                helloInterval: peerToEdit.helloInterval,
+                holdTime: peerToEdit.holdTime,
+                targetAddress: peerToEdit.targetAddress
+            });
+            setEditingId(id);
+        }
     };
 
-    const handleSave = (id) => {
-        const updatedData = data.map(item => {
-            if (item.id === id) {
-                return {
-                    ...item,
-                    "peer-address": formValues["peer-address"],
-                    "adjacency-prefix": formValues["adjacency-prefix"],
-                    "is-targeted-peer": formValues["is-targeted-peer"],
-                    "name": formValues.name,
-                };
+    const handleSave = () => {
+        const url = 'http://localhost:8081/device/ocnos/ldp/targeted-peer';
+        const requestBody = {
+            "deviceId":deviceIpAddress ,
+            peerList
+        };
 
-            }
-            return item;
-        });
-        setData(updatedData);
-        setEditingId(null);
-        setFormValues({
-            "peer-address": "",
-            "adjacency-prefix": "",
-            "is-targeted-peer": "",
-            "name": "",
-        });
-
-    };
-
-
-    const handleRemove = (id) => {
-        const updatedData = data.filter(item => item.id !== id);
-        setData(updatedData);
+        axios.post(url, requestBody)
+            .then(response => {
+                console.log('Response:', response.data);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+            peerList([]);
     };
 
     const handleCancel = () => {
-        setEditingId(null);
         setFormValues({
-            "peer-address": "",
-            "adjacency-prefix": "",
-            "is-targeted-peer": "",
-            "name": "",
+            helloInterval: "",
+            holdTime: "",
+            targetAddress: ""
         });
-
+        setEditingId(null);
     };
 
+    const handleRemove = () => {
+
+    };
 
     const handleAdd = () => {
-        const newId = data.length + 1;
-        const newRow = {
-            id: newId,
-
-            "peer-address": formValues["peer-address"] ? formValues["peer-address"] : "",
-            "adjacency-prefix": formValues["adjacency-prefix"] ? formValues["adjacency-prefix"] : "",
-            "is-targeted-peer": formValues["is-targeted-peer"] ? formValues["is-targeted-peer"] : "",
-            "name": formValues.name ? formValues.name : "",
-
+        const newPeer = {
+            helloInterval: "",
+            holdTime: "",
+            targetAddress: ""
         };
 
-        setData([newRow, ...data]);
-        setEditingId(newId);
-        setFormValues(prevValues => ({
-            ...prevValues,
-            "peer-address": formValues["peer-address"] ? prevValues["peer-address"] : "",
-            "adjacency-prefix": formValues["adjacency-prefix"] ? prevValues["adjacency-prefix"] : "",
-            "is-targeted-peer": formValues["is-targeted-peer"] ? prevValues["is-targeted-peer"] : "",
-            "name": formValues.name ? prevValues.name : "",
-        }));
+        setPeerList([...peerList, newPeer]); // Add the new peer to the list
+        setFormValues(newPeer); // Set the form values to the new peer
+        setEditingId(null); // Clear the editingId
     };
+
+    const handleInputChangeForPeer = (index, e) => {
+        const { name, value } = e.target;
+        const newPeerList = [...peerList];
+        newPeerList[index][name] = value;
+        setPeerList(newPeerList);
+    };
+
 
     const { user, success, error } = useSelector(state => ({
         user: state.Profile.user,
@@ -180,9 +113,6 @@ const OcnosLdfPeers = () => {
                 sessionStorage.removeItem("authUser");
                 sessionStorage.setItem("authUser", JSON.stringify(obj));
             }
-            setUserId(obj.id);
-            setUserName(obj.username);
-            setRole(obj.roles);
         }
     }, [user]);
 
@@ -190,7 +120,7 @@ const OcnosLdfPeers = () => {
         usersDataList: state.Users.usersDataList,
     }));
     const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
-    const sessionUserId = sessionstoragedata.id
+
     const sessionUsername = sessionstoragedata.username
 
     const currentUser = usersDataList.find((user) => user.username === sessionUsername);
@@ -231,107 +161,61 @@ const OcnosLdfPeers = () => {
                                 <table className="table align-middle table-nowrap table-bordered">
                                     <thead className="table-light" style={{ position: "sticky", top: 0, zIndex: 1 }}>
                                         <tr className="text-center">
-                                            <th>S No</th>
-
-                                            <th >Peer Address</th>
-
+                                            <th>Hello Interval</th>
+                                            <th >Hold Time</th>
+                                            <th >TargetAddress</th>
                                             <th style={{ position: 'sticky', right: "0px" }}>Action</th>
                                         </tr>
-                                        {/* <tr className="text-center">
-                                            <th></th>
-                                            <th></th>
-                                            <th></th>
-                                            <th >Adjacency Prefix</th>
-                                            <th>Is Targeted Peer</th>
-                                            <th></th>
-                                        </tr> */}
                                     </thead>
-
                                     <tbody>
-                                        {data.map(item => (
-                                            <tr key={item.id}>
-                                                <td>{item.id.toString()}</td>
-                                                {/* <td>
-                                                    {editingId === item.id ? (
-                                                        <input
-                                                            type="text"
-
-                                                            style={{ width: "200px" }}
-                                                            value={formValues.name}
-                                                            className="form-control"
-                                                            onChange={e => setFormValues(prevValues => ({
-                                                                ...prevValues,
-                                                                name: e.target.value
-                                                            }))}
-                                                        />
-                                                    ) : (
-                                                        item.name
-                                                    )}
-                                                </td> */}
+                                        {peerList.map((peer, index) => (
+                                            <tr key={index}>
                                                 <td>
-                                                    {editingId === item.id ? (
-                                                        <input
-                                                            style={{ width: "200px" }}
-                                                            type="text"
-                                                            value={formValues['peer-address']}
-                                                            className="form-control"
-                                                            onChange={e => setFormValues(prevValues => ({
-                                                                ...prevValues,
-                                                                'peer-address': e.target.value
-                                                            }))}
-                                                        />
-                                                    ) : (
-                                                        item["peer-address"]
-                                                    )}
+                                                    <input
+                                                        type="text"
+                                                        name="helloInterval"
+                                                        className="form-control d-flex"
+                                                        value={peer.helloInterval}
+                                                        onChange={(e) => handleInputChangeForPeer(index, e)}
+                                                    />
                                                 </td>
-
-                                                {/* <td>
-                                                    {editingId === item.id ? (
-                                                        <input
-                                                            style={{ width: "200px" }}
-                                                            type="text"
-                                                            value={formValues['adjacency-prefix']}
-                                                            className="form-control"
-                                                            onChange={e => setFormValues(prevValues => ({
-                                                                ...prevValues,
-                                                                'adjacency-prefix': e.target.value
-                                                            }))}
-
-                                                        />
-                                                    ) : (
-                                                        item['adjacency-prefix']
-                                                    )}
-                                                </td> */}
-
-                                                {/* <td>
-                                                    {editingId === item.id ? (
-                                                        <input
-                                                            style={{ width: "200px" }}
-                                                            type="text"
-                                                            value={formValues['is-targeted-peer']}
-                                                            className="form-control"
-                                                            onChange={e => setFormValues(prevValues => ({
-                                                                ...prevValues,
-                                                                ['is-targeted-peer']: e.target.value
-                                                            }))}
-
-                                                        />
-                                                    ) : (
-                                                        item['is-targeted-peer']
-                                                    )}
-                                                </td> */}
+                                                <td>
+                                                    <input
+                                                        type="text"
+                                                        name="holdTime"
+                                                        className="form-control d-flex"
+                                                        value={peer.holdTime}
+                                                        onChange={(e) => handleInputChangeForPeer(index, e)}
+                                                    />
+                                                </td>
+                                                <td>
+                                                    <input
+                                                        type="text"
+                                                        name="targetAddress"
+                                                        className="form-control d-flex"
+                                                        value={peer.targetAddress}
+                                                        onChange={(e) => handleInputChangeForPeer(index, e)}
+                                                    />
+                                                </td>
                                                 {isAdmin && (
-                                                    <td style={{ position: 'sticky', right: "0px", }}>
-                                                        {editingId === item.id ? (
+                                                    <td style={{ position: 'sticky', right: "0px" }}>
+                                                        {handleAdd ? (
                                                             <>
-                                                                <button className=" btn btn-light  ml-2" onClick={() => handleSave(item.id)}><i class="ri-save-line"></i></button>
-                                                                <button className='btn btn-danger ml-2' onClick={handleCancel}><i class="ri-close-circle-line" style={{ fontSize: "15px" }}></i></button>
+                                                                <button className="btn btn-light ml-2" onClick={() => handleSave(index)}>
+                                                                    <i className="ri-save-line"></i>
+                                                                </button>
+                                                                <button className='btn btn-danger ml-2' onClick={() => handleCancel(index)}>
+                                                                    <i className="ri-close-circle-line" style={{ fontSize: "15px" }}></i>
+                                                                </button>
                                                             </>
                                                         ) : (
                                                             <>
-                                                                <button className="btn btn-warning  ml-2" onClick={() => handleEdit(item.id)}>
-                                                                    <i class="ri-file-edit-line"></i></button>
-                                                                <button className="btn btn-danger  ml-2" onClick={() => handleRemove(item.id)}><i className="ri-delete-bin-2-line"></i></button>
+                                                                <button className="btn btn-warning ml-2" onClick={() => handleEdit(index)}>
+                                                                    <i className="ri-file-edit-line"></i>
+                                                                </button>
+                                                                <button className="btn btn-danger ml-2" onClick={() => handleRemove(index)}>
+                                                                    <i className="ri-delete-bin-2-line"></i>
+                                                                </button>
                                                             </>
                                                         )}
                                                     </td>
@@ -339,6 +223,7 @@ const OcnosLdfPeers = () => {
                                             </tr>
                                         ))}
                                     </tbody>
+
                                 </table>
                             </div>
                         </div>
