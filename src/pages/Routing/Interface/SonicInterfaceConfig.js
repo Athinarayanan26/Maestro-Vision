@@ -66,7 +66,7 @@ function SonicInterfaceConfig(props) {
     const numericalValue = parseFloat(interfacespeedvalue);
 
     if (!isNaN(numericalValue)) {
-      console.log(numericalValue); // This will output the numerical value
+      console.log(numericalValue);
     }
   } const sonicspeedOptions = [
 

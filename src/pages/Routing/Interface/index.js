@@ -127,7 +127,7 @@ const Interface = (props) => {
     setInterfaceData([]);
     setShowDeviceSelection(false);
     setDeviceInfo(deviceInfo);
-    dispatch(getInterfaceData(deviceInfo.deviceId));
+    dispatch(getInterfaceData(deviceIpAddress));
   };
 
   useEffect(() => {
