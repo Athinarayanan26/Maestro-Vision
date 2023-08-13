@@ -7,6 +7,7 @@ import { useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 
 const GlobalSettings = (props) => {
+    
     const [editingId, setEditingId] = useState(null);
     const deviceIpAddress = useParams().id;
     const [formValues, setFormValues] = useState({});

@@ -1,108 +1,119 @@
 import React, { useState, useEffect } from 'react';
-import { useSelector, useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
 import { isEmpty } from "lodash";
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
+import { toast } from 'react-toastify';
+import { Loader } from 'feather-icons-react/build/IconComponents';
 
 const OcnosLdfPeers = (props) => {
-    console.log("props",props?.PeersData)
+
     const deviceIpAddress = useParams().id;
     const [isOpen, setIsOpen] = useState(true);
-    const [peerList, setPeerList] = useState([]);
-    console.log("peerList", peerList)
-
-    const [editingId, setEditingId] = useState(null);
-
-
-    const handleToggle = () => {
-        setIsOpen((prevState) => !prevState); // Toggle the isOpen state
-    };
-
+    const [isLoading, setIsLoading] = useState(false);
+    const [peerList, setPeerList] = useState(props?.PeersData);
+    const [editingIndex, setEditingIndex] = useState(-1);
     const [formValues, setFormValues] = useState({
-
-
         "deviceId": deviceIpAddress,
-        peerList
-
+        ...peerList[0]
     });
 
-    console.log("formValues", formValues)
-
-    const handleInputChange = (e) => {
-        const { name, value } = e.target;
-        setFormValues({
-            ...formValues,
-            [name]: value
-        });
+    const defaultPeer = {
+        deviceId: deviceIpAddress,
+        helloInterval: "",
+        holdTime: "",
+        targetAddress: ""
     };
 
-    const handleEdit = (id) => {
-        const peerToEdit = peerList.find(peer => peer.id === id);
+    const handleAdd = () => {
+        setPeerList([defaultPeer, ...peerList]);
+        setEditingIndex(0);
+        setFormValues([defaultPeer])
+    };
+
+    const handleEdit = (index) => {
+        setEditingIndex(index);
+        const peerToEdit = peerList[index];
         if (peerToEdit) {
             setFormValues({
+                deviceId: deviceIpAddress,
                 helloInterval: peerToEdit.helloInterval,
                 holdTime: peerToEdit.holdTime,
                 targetAddress: peerToEdit.targetAddress
             });
-            setEditingId(id);
+        }
+        setPeerList(props?.PeersData);
+    };
+
+    const handleSave = async (index) => {
+        const updatedPeerList = [...peerList];
+        const editedPeer = {
+            deviceId: deviceIpAddress,
+            helloInterval: formValues.helloInterval,
+            holdTime: formValues.holdTime,
+            targetAddress: formValues.targetAddress
+        };
+
+        updatedPeerList[index] = editedPeer;
+        const peersToUpdate = updatedPeerList.filter((peer, idx) => idx === index || !peer.id);
+        const url = 'http://localhost:8081/device/ocnos/ldp/targeted-peer';
+        const requestBody = {
+            "deviceId": deviceIpAddress,
+            "peerList": peersToUpdate // Send the edited/newly added peers to the server
+        };
+        setIsLoading(true);
+        try {
+            const response = await axios.post(url, requestBody);
+            props?.handlepeersRefresh(response);
+            if (response?.statusCode === 200) {
+                toast.success('Peers Added successfully!');
+            } else {
+                toast.error('Error saving Peers!');
+            }
+            console.log('Response:', response);
+        } catch (error) {
+            console.error('Error:', error);
+        }
+
+        setEditingIndex(-1);
+        setPeerList(props?.PeersData);
+        setFormValues();
+        setIsLoading(false);
+    };
+
+    const resetEditing = () => {
+        const originalPeer = peerList[editingIndex];
+        if (originalPeer) {
+            setFormValues({
+                deviceId: deviceIpAddress,
+                helloInterval: originalPeer.helloInterval,
+                holdTime: originalPeer.holdTime,
+                targetAddress: originalPeer.targetAddress
+            });
         }
     };
 
-    const handleSave = () => {
-        const url = 'http://localhost:8081/device/ocnos/ldp/targeted-peer';
-        const requestBody = {
-            "deviceId":deviceIpAddress ,
-            peerList
-        };
 
-        axios.post(url, requestBody)
-            .then(response => {
-                console.log('Response:', response.data);
-            })
-            .catch(error => {
-                console.error('Error:', error);
-            });
-            peerList([]);
+    const handleCancel = (index) => {
+        if (index === editingIndex) {
+            resetEditing();
+            setEditingIndex(-1);
+        }
     };
 
-    const handleCancel = () => {
-        setFormValues({
-            helloInterval: "",
-            holdTime: "",
-            targetAddress: ""
-        });
-        setEditingId(null);
+    const handleToggle = () => {
+        setIsOpen((prevState) => !prevState); // Toggle the isOpen state
     };
-
-    const handleRemove = () => {
-
-    };
-
-    const handleAdd = () => {
-        const newPeer = {
-            helloInterval: "",
-            holdTime: "",
-            targetAddress: ""
-        };
-
-        setPeerList([...peerList, newPeer]); // Add the new peer to the list
-        setFormValues(newPeer); // Set the form values to the new peer
-        setEditingId(null); // Clear the editingId
-    };
-
-    const handleInputChangeForPeer = (index, e) => {
-        const { name, value } = e.target;
-        const newPeerList = [...peerList];
-        newPeerList[index][name] = value;
-        setPeerList(newPeerList);
-    };
-
 
     const { user, success, error } = useSelector(state => ({
         user: state.Profile.user,
         success: state.Profile.success,
         error: state.Profile.error
     }));
+
+
+
+
 
     useEffect(() => {
         if (sessionStorage.getItem("authUser")) {
@@ -138,7 +149,7 @@ const OcnosLdfPeers = (props) => {
                             onClick={handleToggle}
                             aria-expanded={isOpen ? 'true' : 'false'}
                             aria-controls="collapseOne" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne"  >
-                            LDF Peers
+                            LDP Peers
                         </button>
                     </h2>
                     <div
@@ -167,75 +178,97 @@ const OcnosLdfPeers = (props) => {
                                             <th style={{ position: 'sticky', right: "0px" }}>Action</th>
                                         </tr>
                                     </thead>
-                                    <tbody>
+                                    <tbody className="text-center">
                                         {peerList.map((peer, index) => (
-                                            <tr key={index}>
+                                            <tr key={peer.id}>
                                                 <td>
-                                                    <input
-                                                        type="text"
-                                                        name="helloInterval"
-                                                        className="form-control d-flex"
-                                                        value={peer.helloInterval}
-                                                        onChange={(e) => handleInputChangeForPeer(index, e)}
-                                                    />
+                                                    {index === editingIndex ? (
+                                                        <input
+                                                            type="text"
+                                                            name="helloInterval"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues.helloInterval}
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                'helloInterval': e.target.value
+                                                            }))}
+                                                        />
+                                                    ) : (
+
+                                                        <span>{peer.helloInterval}</span>
+                                                    )}
+                                                </td>
+                                                <td >
+                                                    {index === editingIndex ? (
+                                                        <input
+                                                            type="text"
+                                                            name="holdTime"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues.holdTime}
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                'holdTime': e.target.value
+                                                            }))}
+                                                        />
+                                                    ) : (
+
+                                                        <span>{peer.holdTime}</span>
+                                                    )}
                                                 </td>
                                                 <td>
-                                                    <input
-                                                        type="text"
-                                                        name="holdTime"
-                                                        className="form-control d-flex"
-                                                        value={peer.holdTime}
-                                                        onChange={(e) => handleInputChangeForPeer(index, e)}
-                                                    />
-                                                </td>
-                                                <td>
-                                                    <input
-                                                        type="text"
-                                                        name="targetAddress"
-                                                        className="form-control d-flex"
-                                                        value={peer.targetAddress}
-                                                        onChange={(e) => handleInputChangeForPeer(index, e)}
-                                                    />
+                                                    {index === editingIndex ? (
+                                                        <input
+                                                            type="text"
+                                                            name="targetAddress"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues.targetAddress}
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                'targetAddress': e.target.value
+                                                            }))}
+                                                        />
+                                                    ) : (
+
+                                                        <span>{peer.targetAddress}</span>
+                                                    )}
                                                 </td>
                                                 {isAdmin && (
                                                     <td style={{ position: 'sticky', right: "0px" }}>
-                                                        {handleAdd ? (
-                                                            <>
-                                                                <button className="btn btn-light ml-2" onClick={() => handleSave(index)}>
-                                                                    <i className="ri-save-line"></i>
-                                                                </button>
-                                                                <button className='btn btn-danger ml-2' onClick={() => handleCancel(index)}>
-                                                                    <i className="ri-close-circle-line" style={{ fontSize: "15px" }}></i>
-                                                                </button>
-                                                            </>
-                                                        ) : (
-                                                            <>
-                                                                <button className="btn btn-warning ml-2" onClick={() => handleEdit(index)}>
-                                                                    <i className="ri-file-edit-line"></i>
-                                                                </button>
-                                                                <button className="btn btn-danger ml-2" onClick={() => handleRemove(index)}>
-                                                                    <i className="ri-delete-bin-2-line"></i>
-                                                                </button>
-                                                            </>
-                                                        )}
+                                                        <div className="d-flex justify-content-center">
+                                                            {index === editingIndex ? (
+                                                                <>
+                                                                    <button className="btn btn-light" onClick={() => handleSave(index)} disabled={isLoading}>
+                                                                        {isLoading ? <Loader size={16} /> : <i className="ri-save-line"></i>}
+                                                                    </button>
+                                                                    <button className='btn btn-danger ms-2' onClick={() => handleCancel(index)} disabled={isLoading}>
+                                                                        {isLoading ? null : <i className="ri-close-circle-line" style={{ fontSize: "15px" }}></i>}
+                                                                    </button>
+                                                                </>
+                                                            ) : (
+                                                                <>
+                                                                    <button className="btn btn-warning" onClick={() => handleEdit(index)} disabled={isLoading}>
+                                                                        <i className="ri-file-edit-line"></i>
+                                                                    </button>
+                                                                    <button className="btn btn-danger ms-2" disabled={isLoading}>
+                                                                        <i className="ri-delete-bin-2-line"></i>
+                                                                    </button>
+                                                                </>
+                                                            )}
+                                                        </div>
                                                     </td>
                                                 )}
+
                                             </tr>
                                         ))}
                                     </tbody>
-
                                 </table>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
-
-
         </>
     );
 };
 
 export default OcnosLdfPeers;
-
-
