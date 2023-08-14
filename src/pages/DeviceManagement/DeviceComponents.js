@@ -39,7 +39,7 @@ import DeviceSetting from "./DeviceSetting";
 import OcnosL2Vpn from "./OcnosL2Vpn";
 import OcnosOspf from "../DeviceManagement/OcnosDevice/ospf";
 import OcnosIsis from "./OcnosDevice/isis";
-import OcnosLdf from "./OcnosDevice/OcnosLdf/ocnosLdf";
+import OcnosLdf from "./OcnosDevice/OcnosLdf/ocnosLdp"; 
 import { isEmpty } from "lodash";
 import { useSelector, useDispatch } from "react-redux";
 import { getUserData } from "../../store/user/action";

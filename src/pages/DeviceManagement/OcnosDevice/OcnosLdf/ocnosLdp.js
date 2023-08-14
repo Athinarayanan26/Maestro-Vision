@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import OcnosLdfPeers from './ocnosLdfPeersTable';
-import GlobalSettings from './ocnosLdfGlobalTable';
-import OcnosLdfInterfaces from './ocnosLdfInterfacesTable';
+
 import { ToastContainer } from 'react-toastify';
 import { useParams } from 'react-router-dom';
 import axios from 'axios';
+import GlobalSettings from './ocnosLdpGlobalTable';
+import OcnosLdfPeers from './ocnosLdpPeersTable';
+import OcnosLdfInterfaces from './ocnosLdpInterfacesTable';
 
 const OcnosLdf = () => {
 
@@ -34,13 +35,13 @@ const OcnosLdf = () => {
         axios.post('http://localhost:8081/device/ocnos/ldp/list', requestBody)
             .then(response => {
                 setGlobalSettingData(response);
-                response?.ocnosLdpInstance !== null ? setShowComponents(true) : setShowComponents(false) 
+                response?.ocnosLdpInstance !== null ? setShowComponents(true) : setShowComponents(false)
             })
             .catch(error => {
                 console.error('Error fetching data:', error);
             });
 
-    }, [deviceIpAddress,Instancerefresh,peersRefresh]);
+    }, [deviceIpAddress, Instancerefresh, peersRefresh]);
 
     return (
         <>
@@ -74,7 +75,7 @@ const OcnosLdf = () => {
                         <GlobalSettings globalSettingData={globalSettingData?.ocnosLdpInstance} onChildApiCallComplete={handleChildApiCallComplete} />
                     </div>
                     <div className='row'>
-                        <OcnosLdfPeers  PeersData = {globalSettingData?.ocnosLdpTargetedPeers} handlepeersRefresh = {handlepeersRefresh} />
+                        <OcnosLdfPeers PeersData={globalSettingData?.ocnosLdpTargetedPeers} handlepeersRefresh={handlepeersRefresh} />
                     </div>
                     <div className='row'>
                         <OcnosLdfInterfaces />

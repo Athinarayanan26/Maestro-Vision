@@ -117,7 +117,6 @@ const OcnosLdfPeers = (props) => {
             targetAddress: address
         };
         setIsLoading(true);
-
         try {
             const response = await axios.delete('http://localhost:8081/device/ocnos/ldp/targeted-peer', {
                 data: requestBody
