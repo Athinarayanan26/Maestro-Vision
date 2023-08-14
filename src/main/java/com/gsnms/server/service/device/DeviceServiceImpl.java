@@ -2377,9 +2377,8 @@ public class DeviceServiceImpl implements DeviceService {
                 commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId(), result, "400");
                 statusCode = 400;
             } else {
-//                NetConfRequestDTO netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
-//                result = getConfiguration(netConfCommitRequest).toString();
-//                LOGGER.info("commit result", result);
+                NetConfRequestDTO netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
+                result = getConfiguration(netConfCommitRequest).toString();
 //                if (result.contains("error") || result.contains("Error")) {
 //                    statusCode = 400;
 //                    return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
@@ -2408,13 +2407,13 @@ public class DeviceServiceImpl implements DeviceService {
                 commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_INSTANCE_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId() + " " + ldpInstanceDTO.getLdpInstance(), result, "400");
                 statusCode = 400;
             } else {
-//                NetConfRequestDTO netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
-//                result = getConfiguration(netConfCommitRequest).toString();
-//
-//                if (result.contains("error") || result.contains("Error")) {
-//                    statusCode = 400;
-//                    return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
-//                }
+                NetConfRequestDTO netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
+                result = getConfiguration(netConfCommitRequest).toString();
+
+                if (result.contains("error") || result.contains("Error")) {
+                    statusCode = 400;
+                    return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
+                }
                 // Update ocnos interface entity
                 deleteOcnosLdpInstanceEntity(ldpInstanceDTO);
 
