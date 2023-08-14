@@ -60,7 +60,13 @@ public class AlarmsServiceImpl implements AlarmsService {
         if (alarmRequestDTO.getKeyword() != null) {
             List<AlarmEventEntity> alarmEventEntityList = alarmEventRepository.findByDeviceIdContainingOrNameContaining(alarmRequestDTO.getKeyword(), alarmRequestDTO.getKeyword());
             long currentStatus = alarmEventEntityList.stream()
-                    .filter(alarmEventEntity -> "on".equals(alarmEventEntity.getCurrentStatus()))
+                    .filter(alarmEventEntity -> alarmEventEntity.getCurrentStatus().equalsIgnoreCase("on"))
+                    .count();
+            return ResponseEntity.ok(new AlarmEventResDTO(AlarmEventsDTO.getAlarmList(alarmEventEntityList), currentStatus, (long) alarmEventEntityList.size()));
+        } else if (alarmRequestDTO.getDeviceId() != null) {
+            List<AlarmEventEntity> alarmEventEntityList = alarmEventRepository.findByDeviceId(alarmRequestDTO.getDeviceId());
+            long currentStatus = alarmEventEntityList.stream()
+                    .filter(alarmEventEntity -> alarmEventEntity.getCurrentStatus().equalsIgnoreCase("on"))
                     .count();
             return ResponseEntity.ok(new AlarmEventResDTO(AlarmEventsDTO.getAlarmList(alarmEventEntityList), currentStatus, (long) alarmEventEntityList.size()));
         } else if (alarmRequestDTO.getIsLatest() != null && alarmRequestDTO.getIsLatest()) {
