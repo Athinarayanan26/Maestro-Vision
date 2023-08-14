@@ -15,4 +15,6 @@ public class LdpTargetedPeerDTO {
 
     private List<LdpTargetPeerRequestDTO> peerList;
 
+    private String targetAddress;
+
 }

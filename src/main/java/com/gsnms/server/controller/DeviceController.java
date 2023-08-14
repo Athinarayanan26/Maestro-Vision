@@ -240,4 +240,14 @@ public class DeviceController {
     public ResponseEntity<Object> configureLdpTargetedPeer(@RequestBody LdpTargetedPeerDTO ldpTargetedPeerDTO) {
         return deviceService.configureLdpTargetedPeer(ldpTargetedPeerDTO);
     }
+
+    @DeleteMapping("/ocnos/ldp/targeted-peer")
+    public ResponseEntity<Object> deleteLdpTargetedPeer(@RequestBody LdpTargetedPeerDTO ldpTargetedPeerDTO) {
+        return deviceService.deleteLdpTargetedPeer(ldpTargetedPeerDTO);
+    }
+
+    @DeleteMapping("/ocnos/ldp/interface")
+    public ResponseEntity<Object> deleteLdpInterface(@RequestBody LdpInterfaceDTO ldpInterfaceDTO) {
+        return deviceService.deleteLdpInterface(ldpInterfaceDTO);
+    }
 }

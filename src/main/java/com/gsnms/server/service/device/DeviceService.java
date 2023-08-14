@@ -98,4 +98,8 @@ public interface DeviceService {
     ResponseEntity<Object> getOcnosIsisList(OspfInstanceRequestDTO ospfInstanceRequestDTO);
 
     ResponseEntity<Object> configureLdpTargetedPeer(LdpTargetedPeerDTO ldpTargetedPeerDTO);
+
+    ResponseEntity<Object> deleteLdpTargetedPeer(LdpTargetedPeerDTO ldpTargetedPeerDTO);
+
+    ResponseEntity<Object> deleteLdpInterface(LdpInterfaceDTO ldpInterfaceDTO);
 }
