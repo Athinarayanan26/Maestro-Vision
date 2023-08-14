@@ -1420,7 +1420,7 @@ public class DeviceServiceImpl implements DeviceService {
         Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(ldpInstanceDTO.getDeviceId());
         if (devicesEntityOptional.isPresent()) {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
-            NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosLdpInstanceNetconfRequest(ldpInstanceDTO));
+            NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosLdpInstanceNetconfRequest(ldpInstanceDTO, false));
             String result = getConfiguration(netConfRequestDTO).toString();
 
             int statusCode;
@@ -1452,7 +1452,10 @@ public class DeviceServiceImpl implements DeviceService {
         ocnosLdpInstanceRepository.save(ocnosLdpInstanceEntity);
     }
 
-    private String createOcnosLdpInstanceNetconfRequest(LdpInstanceDTO ldpInstanceDTO) {
+    private String createOcnosLdpInstanceNetconfRequest(LdpInstanceDTO ldpInstanceDTO, boolean isDelete) {
+        if (isDelete) {
+            return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.LDP_GLOBAL_PREFIX + "<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\"> <ldp-instance operation=\"delete\">" + ldpInstanceDTO.getLdpInstance() + "</ldp-instance>\n </config>" + AppUtils.LDP_PROCESS_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
+        }
         String configRequest = "", labelManagementRequest = "", timersRequest = "", labelRequestPolicy = "", loopDetectionPolicy = "";
         if (ldpInstanceDTO.getLdpInstance() != null) {
             configRequest += "<ldp-instance>" + ldpInstanceDTO.getLdpInstance() + "</ldp-instance>\n";
@@ -2369,21 +2372,18 @@ public class DeviceServiceImpl implements DeviceService {
 
             NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosLdpInterfaceNetconfRequest(ldpInterfaceDTO, true));
             String result = getConfiguration(netConfRequestDTO).toString();
-            LOGGER.info(netConfRequestDTO.getCommandText());
-            LOGGER.info(result);
-            LOGGER.info("commit result", result);
             int statusCode;
             if (result.contains("error") || result.contains("Error")) {
                 commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId(), result, "400");
                 statusCode = 400;
             } else {
-                NetConfRequestDTO netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
-                result = getConfiguration(netConfCommitRequest).toString();
-                LOGGER.info("commit result", result);
-                if (result.contains("error") || result.contains("Error")) {
-                    statusCode = 400;
-                    return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
-                }
+//                NetConfRequestDTO netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
+//                result = getConfiguration(netConfCommitRequest).toString();
+//                LOGGER.info("commit result", result);
+//                if (result.contains("error") || result.contains("Error")) {
+//                    statusCode = 400;
+//                    return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
+//                }
                 // Update ocnos interface entity
                 deleteOcnosLdpInterfaceEntity(ldpInterfaceDTO);
 
@@ -2393,6 +2393,47 @@ public class DeviceServiceImpl implements DeviceService {
             return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
         }
         return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+    }
+
+    @Override
+    public ResponseEntity<Object> deleteLdpInstance(LdpInstanceDTO ldpInstanceDTO) {
+        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(ldpInstanceDTO.getDeviceId());
+        if (devicesEntityOptional.isPresent()) {
+            DevicesEntity devicesEntity = devicesEntityOptional.get();
+            NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosLdpInstanceNetconfRequest(ldpInstanceDTO, true));
+            String result = getConfiguration(netConfRequestDTO).toString();
+
+            int statusCode;
+            if (result.contains("error") || result.contains("Error")) {
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_INSTANCE_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId() + " " + ldpInstanceDTO.getLdpInstance(), result, "400");
+                statusCode = 400;
+            } else {
+//                NetConfRequestDTO netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
+//                result = getConfiguration(netConfCommitRequest).toString();
+//
+//                if (result.contains("error") || result.contains("Error")) {
+//                    statusCode = 400;
+//                    return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
+//                }
+                // Update ocnos interface entity
+                deleteOcnosLdpInstanceEntity(ldpInstanceDTO);
+
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_INSTANCE_CONFIG_DESC, AppUtils.INTERFACE_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId() + " " + ldpInstanceDTO.getLdpInstance(), result, "200");
+                statusCode = 200;
+            }
+            return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+    }
+
+    private void deleteOcnosLdpInstanceEntity(LdpInstanceDTO ldpInstanceDTO) {
+        Optional<OcnosLdpInstanceEntity> ocnosLdpInstanceEntityOptional = ocnosLdpInstanceRepository.findByDeviceIdAndLdpInstance(ldpInstanceDTO.getDeviceId(), ldpInstanceDTO.getLdpInstance());
+        if (ocnosLdpInstanceEntityOptional.isPresent())
+            ocnosLdpInstanceRepository.delete(ocnosLdpInstanceEntityOptional.get());
+        List<OcnosLdpTargetedPeerEntity> ocnosLdpTargetedPeerEntityList = ocnosLdpTargetedPeerRepository.findByDeviceId(ldpInstanceDTO.getDeviceId());
+        ocnosLdpTargetedPeerRepository.deleteAll(ocnosLdpTargetedPeerEntityList);
+        List<OcnosLdpInterfaceEntity> ocnosLdpInterfaceEntityList = ocnosLdpInterfaceRepository.findByDeviceId(ldpInstanceDTO.getDeviceId());
+        ocnosLdpInterfaceRepository.deleteAll(ocnosLdpInterfaceEntityList);
     }
 
     private void deleteOcnosLdpInterfaceEntity(LdpInterfaceDTO ldpInterfaceDTO) {

@@ -10,4 +10,6 @@ import java.util.Optional;
 public interface OcnosLdpInstanceRepository extends ArangoRepository<OcnosLdpInstanceEntity, String> {
 
     Optional<OcnosLdpInstanceEntity> findByDeviceId(String deviceId);
+
+    Optional<OcnosLdpInstanceEntity> findByDeviceIdAndLdpInstance(String deviceId, String ldpInstance);
 }

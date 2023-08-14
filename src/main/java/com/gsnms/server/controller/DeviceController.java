@@ -250,4 +250,9 @@ public class DeviceController {
     public ResponseEntity<Object> deleteLdpInterface(@RequestBody LdpInterfaceDTO ldpInterfaceDTO) {
         return deviceService.deleteLdpInterface(ldpInterfaceDTO);
     }
+
+    @DeleteMapping("/ocnos/ldp/instance")
+    public ResponseEntity<Object> deleteLdpInstance(@RequestBody LdpInstanceDTO ldpInstanceDTO) {
+        return deviceService.deleteLdpInstance(ldpInstanceDTO);
+    }
 }

@@ -102,4 +102,6 @@ public interface DeviceService {
     ResponseEntity<Object> deleteLdpTargetedPeer(LdpTargetedPeerDTO ldpTargetedPeerDTO);
 
     ResponseEntity<Object> deleteLdpInterface(LdpInterfaceDTO ldpInterfaceDTO);
+
+    ResponseEntity<Object> deleteLdpInstance(LdpInstanceDTO ldpInstanceDTO);
 }
