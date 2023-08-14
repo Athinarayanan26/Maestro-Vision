@@ -19,4 +19,6 @@ public class AlarmRequestDTO {
 
     private Boolean isLatest;
 
+    private String keyword;
+
 }
