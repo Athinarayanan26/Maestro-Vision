@@ -2427,7 +2427,7 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     private void deleteOcnosLdpInstanceEntity(LdpInstanceDTO ldpInstanceDTO) {
-        Optional<OcnosLdpInstanceEntity> ocnosLdpInstanceEntityOptional = ocnosLdpInstanceRepository.findByDeviceIdAndLdpInstance(ldpInstanceDTO.getDeviceId(), ldpInstanceDTO.getLdpInstance());
+        Optional<OcnosLdpInstanceEntity> ocnosLdpInstanceEntityOptional = ocnosLdpInstanceRepository.findByDeviceId(ldpInstanceDTO.getDeviceId());
         if (ocnosLdpInstanceEntityOptional.isPresent())
             ocnosLdpInstanceRepository.delete(ocnosLdpInstanceEntityOptional.get());
         List<OcnosLdpTargetedPeerEntity> ocnosLdpTargetedPeerEntityList = ocnosLdpTargetedPeerRepository.findByDeviceId(ldpInstanceDTO.getDeviceId());
