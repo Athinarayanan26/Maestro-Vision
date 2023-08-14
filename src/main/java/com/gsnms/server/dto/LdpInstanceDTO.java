@@ -99,4 +99,8 @@ public class LdpInstanceDTO {
 
     }
 
+    public LdpInstanceDTO(String deviceId, String ldp) {
+        this.deviceId = deviceId;
+        this.ldpInstance = ldp;
+    }
 }

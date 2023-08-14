@@ -1423,8 +1423,6 @@ public class DeviceServiceImpl implements DeviceService {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
             NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosLdpInstanceNetconfRequest(ldpInstanceDTO));
             String result = getConfiguration(netConfRequestDTO).toString();
-            System.out.println(result);
-            System.out.println(netConfRequestDTO.getCommandText());
 
             int statusCode;
             if (result.contains("error") || result.contains("Error")) {
@@ -1628,18 +1626,27 @@ public class DeviceServiceImpl implements DeviceService {
         Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(ldpInterfaceDTO.getDeviceId());
         if (devicesEntityOptional.isPresent()) {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
+
+            Optional<OcnosLdpInstanceEntity> ocnosLdpInstanceEntityOptional = ocnosLdpInstanceRepository.findByDeviceId(ldpInterfaceDTO.getDeviceId());
+            if (ocnosLdpInstanceEntityOptional.isEmpty()) {
+                configureLdpInstance(new LdpInstanceDTO(ldpInterfaceDTO.getDeviceId(), "ldp"));
+            }
+
             NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosLdpInterfaceNetconfRequest(ldpInterfaceDTO));
             String result = getConfiguration(netConfRequestDTO).toString();
-            LOGGER.info(netConfRequestDTO.getCommandText());
-            LOGGER.info(result);
+
             int statusCode;
             if (result.contains("error") || result.contains("Error")) {
                 commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId(), result, "400");
                 statusCode = 400;
             } else {
                 NetConfRequestDTO netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
-                getConfiguration(netConfCommitRequest);
+                result = getConfiguration(netConfCommitRequest).toString();
 
+                if (result.contains("error") || result.contains("Error")) {
+                    statusCode = 400;
+                    return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
+                }
                 // Update ocnos interface entity
                 updateOcnosLdpInterfaceEntity(ldpInterfaceDTO);
 
@@ -2295,6 +2302,8 @@ public class DeviceServiceImpl implements DeviceService {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
             NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosLDPTargetedPeerNetconfRequest(ldpTargetedPeerDTO));
             String result = getConfiguration(netConfRequestDTO).toString();
+            LOGGER.info(netConfRequestDTO.getCommandText());
+            LOGGER.info(result);
             int statusCode;
             if (result.contains("error") || result.contains("Error")) {
                 commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId(), result, "400");
@@ -2302,8 +2311,13 @@ public class DeviceServiceImpl implements DeviceService {
             } else {
                 NetConfRequestDTO netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
                 result = getConfiguration(netConfCommitRequest).toString();
+                LOGGER.info(result);
 
-                // Update ocnos interface entity
+                if (result.contains("error") || result.contains("Error")) {
+                    statusCode = 400;
+                    return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
+                }
+                    // Update ocnos interface entity
                 updateOcnosLdpTargetedPeerEntity(ldpTargetedPeerDTO);
 
                 commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_DESC, AppUtils.INTERFACE_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId(), result, "200");
@@ -2332,7 +2346,7 @@ public class DeviceServiceImpl implements DeviceService {
             }
             configRequest += "<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-ldp\">\n" + peerRequest;
             if (peer.getHoldTime() != null) {
-                configRequest += "<hold-time>" + peer.getHoldTime() + "</hold-time>\n";
+                configRequest += "<hello-holdtime>" + peer.getHoldTime() + "</hello-holdtime>\n";
             }
             if (peer.getHelloInterval() != null) {
                 configRequest += "<hello-interval>" + peer.getHelloInterval() + "</hello-interval>\n";
