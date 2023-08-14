@@ -32,7 +32,6 @@ const OcnosLdfPeers = (props) => {
         setEditingIndex(0);
         setFormValues([defaultPeer])
         setAdd(true)
-        console.log("setAdd", add)
     };
 
     const handleEdit = (index) => {
@@ -72,13 +71,14 @@ const OcnosLdfPeers = (props) => {
         setAdd(false)
         try {
             const response = await axios.post(url, requestBody);
-            props?.handlepeersRefresh(response);
+
             if (response?.statusCode === 200) {
                 toast.success('Peers updated successfully!');
             } else {
                 toast.error('Error saving Peers!');
             }
-            console.log('Response:', response);
+            props?.handlepeersRefresh(response);
+
         } catch (error) {
             console.error('Error:', error);
         }
@@ -109,6 +109,31 @@ const OcnosLdfPeers = (props) => {
 
         }
         setAdd(false)
+    };
+
+    const handleDelete = async (address) => {
+        const requestBody = {
+            deviceId: deviceIpAddress,
+            targetAddress: address
+        };
+        setIsLoading(true);
+
+        try {
+            const response = await axios.delete('http://localhost:8081/device/ocnos/ldp/targeted-peer', {
+                data: requestBody
+            });
+
+            if (response?.statusCode === 200) {
+                toast.success('Peers Deleted successfully!');
+            } else {
+                toast.error('Error in deleting Peer!');
+            }
+            props?.handlepeersRefresh(response);
+        } catch (error) {
+            console.error('Error deleting peer:', error);
+        }
+        setIsLoading(false);
+        setPeerList(props?.PeersData);
     };
 
     const handleToggle = () => {
@@ -205,7 +230,6 @@ const OcnosLdfPeers = (props) => {
                                                             }))}
                                                         />
                                                     ) : (
-
                                                         <span>{peer.targetAddress}</span>
                                                     )}
                                                 </td>
@@ -261,7 +285,7 @@ const OcnosLdfPeers = (props) => {
                                                                     <button className="btn btn-warning" onClick={() => handleEdit(index)} disabled={isLoading}>
                                                                         <i className="ri-file-edit-line"></i>
                                                                     </button>
-                                                                    <button className="btn btn-danger ms-2" disabled={isLoading}>
+                                                                    <button className="btn btn-danger ms-2" onClick={() => handleDelete(peer?.targetAddress)} disabled={isLoading}>
                                                                         <i className="ri-delete-bin-2-line"></i>
                                                                     </button>
                                                                 </>
