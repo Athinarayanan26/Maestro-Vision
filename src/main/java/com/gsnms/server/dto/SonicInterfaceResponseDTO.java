@@ -29,6 +29,10 @@ public class SonicInterfaceResponseDTO {
 
     private String name;
 
+    private String sourcePortLabel;
+
+    private String breakoutMode;
+
     private CounterDTO counters;
 
 }

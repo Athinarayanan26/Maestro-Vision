@@ -20,4 +20,6 @@ public class SonicPortChannelInterfaceList {
 
     private List<String> memberPorts;
 
+    private String speed;
+
 }
