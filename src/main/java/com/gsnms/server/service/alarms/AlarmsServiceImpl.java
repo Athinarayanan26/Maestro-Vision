@@ -20,6 +20,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import org.springframework.stereotype.Service;
+
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
@@ -59,11 +60,8 @@ public class AlarmsServiceImpl implements AlarmsService {
     public ResponseEntity<Object> getAlamEvent(AlarmRequestDTO alarmRequestDTO) {
         Long totalCount = alarmEventRepository.count();
         Long alarmEventEntities = alarmEventRepository.countByCurrentStatus("on");
-        if (alarmRequestDTO.getName() != null && alarmRequestDTO.getDeviceId() != null) {
-            List<AlarmEventEntity> alarmEventEntityList = alarmEventRepository.findByDeviceIdAndName(alarmRequestDTO.getDeviceId(), alarmRequestDTO.getName());
-            return ResponseEntity.ok(new AlarmEventResDTO(AlarmEventsDTO.getAlarmList(alarmEventEntityList), null, null));
-        } else if (alarmRequestDTO.getDeviceId() != null) {
-            List<AlarmEventEntity> alarmEventEntityList = alarmEventRepository.findByDeviceId(alarmRequestDTO.getDeviceId());
+        if (alarmRequestDTO.getKeyword() != null) {
+            List<AlarmEventEntity> alarmEventEntityList = alarmEventRepository.findByDeviceIdContainingOrNameContaining(alarmRequestDTO.getKeyword(), alarmRequestDTO.getKeyword());
             long currentStatus = alarmEventEntityList.stream()
                     .filter(alarmEventEntity -> "on".equals(alarmEventEntity.getCurrentStatus()))
                     .count();
