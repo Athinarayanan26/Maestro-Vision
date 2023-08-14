@@ -13,6 +13,8 @@ const OcnosLdfPeers = (props) => {
     const [isLoading, setIsLoading] = useState(false);
     const [peerList, setPeerList] = useState(props?.PeersData);
     const [editingIndex, setEditingIndex] = useState(-1);
+    const [add, setAdd] = useState(false);
+
     const [formValues, setFormValues] = useState({
         "deviceId": deviceIpAddress,
         ...peerList[0]
@@ -29,11 +31,16 @@ const OcnosLdfPeers = (props) => {
         setPeerList([defaultPeer, ...peerList]);
         setEditingIndex(0);
         setFormValues([defaultPeer])
+        setAdd(true)
+        console.log("setAdd", add)
     };
 
     const handleEdit = (index) => {
+
         setEditingIndex(index);
         const peerToEdit = peerList[index];
+
+
         if (peerToEdit) {
             setFormValues({
                 deviceId: deviceIpAddress,
@@ -62,6 +69,7 @@ const OcnosLdfPeers = (props) => {
             "peerList": peersToUpdate // Send the edited/newly added peers to the server
         };
         setIsLoading(true);
+        setAdd(false)
         try {
             const response = await axios.post(url, requestBody);
             props?.handlepeersRefresh(response);
@@ -98,7 +106,9 @@ const OcnosLdfPeers = (props) => {
         if (index === editingIndex) {
             resetEditing();
             setEditingIndex(-1);
+
         }
+        setAdd(false)
     };
 
     const handleToggle = () => {
@@ -188,6 +198,7 @@ const OcnosLdfPeers = (props) => {
                                                             name="targetAddress"
                                                             className={`form-control d-flex`}
                                                             value={formValues.targetAddress}
+                                                            readOnly={add === true ? false : true}
                                                             onChange={e => setFormValues(prevValues => ({
                                                                 ...prevValues,
                                                                 'targetAddress': e.target.value
