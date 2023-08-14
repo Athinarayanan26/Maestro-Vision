@@ -173,8 +173,8 @@ const OcnosLdfPeers = (props) => {
                                     <thead className="table-light" style={{ position: "sticky", top: 0, zIndex: 1 }}>
                                         <tr className="text-center">
                                             <th>Hello Interval</th>
-                                            <th >Hold Time</th>
-                                            <th >TargetAddress</th>
+                                            <th >Hello Holdtime</th>
+                                            <th >Target Address</th>
                                             <th style={{ position: 'sticky', right: "0px" }}>Action</th>
                                         </tr>
                                     </thead>
