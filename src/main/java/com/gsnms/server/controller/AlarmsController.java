@@ -3,6 +3,7 @@ package com.gsnms.server.controller;
 import com.gsnms.server.dto.AlarmRequestDTO;
 import com.gsnms.server.dto.AlarmsResponseDTO;
 import com.gsnms.server.dto.AlertNotificationDTO;
+import com.gsnms.server.dto.UserAlertDTO;
 import com.gsnms.server.entity.AlertNotificationEntity;
 import com.gsnms.server.entity.AllEventsEntity;
 import com.gsnms.server.service.alarms.AlarmsService;
@@ -37,7 +38,7 @@ public class AlarmsController {
     }
 
     @DeleteMapping("/alarm/events")
-    public ResponseEntity<Object> deleteAlarmEvent(@RequestBody AlarmRequestDTO alarmRequestDTO){
+    public ResponseEntity<Object> deleteAlarmEvent(@RequestBody AlarmRequestDTO alarmRequestDTO) {
         return alarmsService.deleteAlarm(alarmRequestDTO);
     }
 
@@ -47,12 +48,27 @@ public class AlarmsController {
     }
 
     @PostMapping("/alert")
-    public ResponseEntity<Object> saveAlertNotificationForTeams(@RequestBody AlertNotificationDTO alertNotificationDTO)  {
+    public ResponseEntity<Object> saveAlertNotificationForTeams(@RequestBody AlertNotificationDTO alertNotificationDTO) {
         return alarmsService.saveAlertNotificationForTeams(alertNotificationDTO);
     }
 
     @GetMapping("/alert")
     public ResponseEntity<Object> getAlertNotification() {
         return alarmsService.getAlertNotification();
+    }
+
+    @PostMapping("/alert/notify")
+    public ResponseEntity<Object> saveAlertNotification(@RequestBody UserAlertDTO userAlertDTO) {
+        return alarmsService.saveAlertNotification(userAlertDTO);
+    }
+
+    @GetMapping("/alert/notify")
+    public ResponseEntity<Object> getUserAlertNotification(@RequestBody UserAlertDTO userAlertDTO) {
+        return alarmsService.getUserAlertNotification(userAlertDTO);
+    }
+
+    @DeleteMapping("/alert/notify")
+    public ResponseEntity<Object> deleteUserAlertNotification(@RequestBody UserAlertDTO userAlertDTO) {
+        return alarmsService.deleteUserAlertNotification(userAlertDTO);
     }
 }

@@ -1,14 +1,8 @@
 package com.gsnms.server.service.alarms;
 
 import com.gsnms.server.dto.*;
-import com.gsnms.server.entity.AlarmEventEntity;
-import com.gsnms.server.entity.AlarmsEntity;
-import com.gsnms.server.entity.AlertNotificationEntity;
-import com.gsnms.server.entity.AllEventsEntity;
-import com.gsnms.server.repository.AlarmEventRepository;
-import com.gsnms.server.repository.AlarmsRepository;
-import com.gsnms.server.repository.AlertNotificationRepository;
-import com.gsnms.server.repository.EventsRepository;
+import com.gsnms.server.entity.*;
+import com.gsnms.server.repository.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,6 +34,9 @@ public class AlarmsServiceImpl implements AlarmsService {
 
     @Autowired
     private AlertNotificationRepository alertNotificationRepository;
+
+    @Autowired
+    private UserAlertRepository userAlertRepository;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AlarmsServiceImpl.class);
 
@@ -113,5 +110,39 @@ public class AlarmsServiceImpl implements AlarmsService {
     public ResponseEntity<Object> getAlertNotification() {
         List<AlertNotificationEntity> alertNotificationEntity = (List<AlertNotificationEntity>) alertNotificationRepository.findAll();
         return ResponseEntity.ok(alertNotificationEntity);
+    }
+
+    @Override
+    public ResponseEntity<Object> saveAlertNotification(UserAlertDTO userAlertDTO) {
+        UserAlertEntity userAlertEntity = new UserAlertEntity();
+        Optional<UserAlertEntity> userAlertEntityOptional = userAlertRepository.findByDeviceIdAndSeverity(userAlertDTO.getDeviceId(),userAlertDTO.getSeverity());
+        if (userAlertEntityOptional.isPresent()) {
+            userAlertEntity = userAlertEntityOptional.get();
+            userAlertEntity.setUpdatedDate(Instant.now());
+        }
+        userAlertEntity.setDeviceId(userAlertDTO.getDeviceId());
+        userAlertEntity.setValue(userAlertDTO.getValue());
+        userAlertEntity.setSeverity(userAlertDTO.getSeverity());
+        userAlertEntity.setCreatedDate(Instant.now());
+        userAlertRepository.save(userAlertEntity);
+        return ResponseEntity.ok(new BaseResponseDTO("Alert Values Successfully Created", 200));
+    }
+
+    @Override
+    public ResponseEntity<Object> getUserAlertNotification(UserAlertDTO userAlertDTO) {
+        List<UserAlertEntity> userAlertEntityList = userAlertRepository.findByDeviceId(userAlertDTO.getDeviceId());
+        return ResponseEntity.ok(UserAlertDTO.getUserAlert(userAlertEntityList));
+    }
+
+    @Override
+    public ResponseEntity<Object> deleteUserAlertNotification(UserAlertDTO userAlertDTO) {
+        if (userAlertDTO.getSeverity() != null) {
+            Optional<UserAlertEntity> userAlertEntityOptional = userAlertRepository.findByDeviceIdAndSeverity(userAlertDTO.getDeviceId(), userAlertDTO.getSeverity());
+            userAlertEntityOptional.ifPresent(userAlertEntity -> userAlertRepository.delete(userAlertEntity));
+            return ResponseEntity.ok(new BaseResponseDTO("Deleted Successfully", 200));
+        }
+        List<UserAlertEntity> userAlertEntityList = userAlertRepository.findByDeviceId(userAlertDTO.getDeviceId());
+        userAlertRepository.deleteAll(userAlertEntityList);
+        return ResponseEntity.ok(new BaseResponseDTO("Deleted Successfully", 200));
     }
 }
