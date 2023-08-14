@@ -237,7 +237,17 @@ const SyslogyLogs_alarms = () => {
                                     className="form-control"
                                     placeholder="Search by Keyword"
                                     value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    onChange={(e) => {
+                                        setSearchQuery(e.target.value);
+
+                                        dispatch(postdevicealarmeventdata({
+                                            pageNo: currentPage,
+                                            pageSize: 10,
+                                            deviceId: deviceId,
+                                            isLatest: false,
+                                            name: e.target.value
+                                        }));
+                                    }}
                                 />
                                 <i className="ri-search-line search-icon"></i>
 

@@ -101,10 +101,6 @@ const SyslogyLogs_alarms_notification = (props) => {
             });
     };
 
-    // useEffect(() => {
-    //     fetchData();
-    // }, [searchQuery, currentPage]);
-
 
     const SysLogData = AlarmsEventsData;
     useEffect(() => {
@@ -138,11 +134,9 @@ const SyslogyLogs_alarms_notification = (props) => {
         axios.delete("http://localhost:8081/alarm/events", { data: requestBody })
             .then((response) => {
                 PostAlarmEvents();
-                // Handle the success response if needed
             })
             .catch((error) => {
                 console.error("DELETE request failed:", error);
-                // Handle the error response if needed
             });
     };
     const totalPages = Math.ceil(totalCount / 10);
@@ -230,7 +224,16 @@ const SyslogyLogs_alarms_notification = (props) => {
                                     className="form-control"
                                     placeholder="Search by Keyword"
                                     value={searchQuery}
-                                    onChange={(e) => setSearchQuery(e.target.value)}
+                                    onChange={(e) => {
+                                        setSearchQuery(e.target.value);
+
+                                        dispatch(postalarmeventdata({
+                                            pageNo: currentPage,
+                                            pageSize: 10,
+                                            isLatest: false,
+                                            name: e.target.value
+                                        }));
+                                    }}
                                 />
                                 <i className="ri-search-line search-icon"></i>
 
