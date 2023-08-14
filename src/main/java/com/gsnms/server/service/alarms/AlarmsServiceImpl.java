@@ -118,7 +118,7 @@ public class AlarmsServiceImpl implements AlarmsService {
     @Override
     public ResponseEntity<Object> saveAlertNotification(UserAlertDTO userAlertDTO) {
         UserAlertEntity userAlertEntity = new UserAlertEntity();
-        Optional<UserAlertEntity> userAlertEntityOptional = userAlertRepository.findByDeviceId(userAlertDTO.getDeviceId());
+        Optional<UserAlertEntity> userAlertEntityOptional = userAlertRepository.findByDeviceIdAndSeverity(userAlertDTO.getDeviceId(),userAlertDTO.getSeverity());
         if (userAlertEntityOptional.isPresent()) {
             userAlertEntity = userAlertEntityOptional.get();
             userAlertEntity.setUpdatedDate(Instant.now());
@@ -133,8 +133,8 @@ public class AlarmsServiceImpl implements AlarmsService {
 
     @Override
     public ResponseEntity<Object> getUserAlertNotification(UserAlertDTO userAlertDTO) {
-        Optional<UserAlertEntity> userAlertEntityOptional = userAlertRepository.findByDeviceId(userAlertDTO.getDeviceId());
-        return ResponseEntity.ok(UserAlertDTO.getUserAlert(userAlertEntityOptional.get()));
+        List<UserAlertEntity> userAlertEntityList = userAlertRepository.findByDeviceId(userAlertDTO.getDeviceId());
+        return ResponseEntity.ok(UserAlertDTO.getUserAlert(userAlertEntityList));
     }
 
     @Override
@@ -144,8 +144,8 @@ public class AlarmsServiceImpl implements AlarmsService {
             userAlertEntityOptional.ifPresent(userAlertEntity -> userAlertRepository.delete(userAlertEntity));
             return ResponseEntity.ok(new BaseResponseDTO("Deleted Successfully", 200));
         }
-        Optional<UserAlertEntity> userAlertEntityOptional = userAlertRepository.findByDeviceId(userAlertDTO.getDeviceId());
-        userAlertEntityOptional.ifPresent(userAlertEntity -> userAlertRepository.delete(userAlertEntity));
+        List<UserAlertEntity> userAlertEntityList = userAlertRepository.findByDeviceId(userAlertDTO.getDeviceId());
+        userAlertRepository.deleteAll(userAlertEntityList);
         return ResponseEntity.ok(new BaseResponseDTO("Deleted Successfully", 200));
     }
 }
