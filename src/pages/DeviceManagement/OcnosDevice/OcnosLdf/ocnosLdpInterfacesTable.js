@@ -1,163 +1,134 @@
 import React, { useState, useEffect } from 'react';
-import { useSelector, useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
 import { isEmpty } from "lodash";
+import { useParams } from 'react-router-dom';
+import { toast } from 'react-toastify';
+import axios from 'axios';
+import { Loader } from 'feather-icons-react/build/IconComponents';
 
-const generateData = () => {
 
-    const newData = [
-        {
-            "id": 1,
-            "name": "SampleName",
-            "enable-ldp-ipv4": true,
-            "enable-ldp-ipv6": false,
-            "multicast-hello-disable": false,
-            "maximum-pdu-length": "1500",
-            "ldp-igp-sync-delay-interval": "10",
-            "hello-interval": "5",
-            "hello-holdtime": "30",
-            "keepalive-timeout": "60",
-            "keepalive-interval": "15",
-            "interface-advertisement-mode": "automatic",
-            "interface-retention-mode": "time-based",
-            "label-space-identifier": "SampleLabelSpaceId",
-            "transport-address-ipv4": "192.168.0.1",
-            "transport-address-ipv6": "2001:0db8:85a3:0000:0000:8a2e:0370:7334"
-        }
-    ];
-    return newData;
-};
-
-const OcnosLdfInterfaces = () => {
-    const dispatch = useDispatch();
-    const [userId, setUserId] = useState("");
-    const [userName, setUserName] = useState("");
-    const [role, setRole] = useState("");
-    const [data, setData] = useState(generateData());
-    const [editingId, setEditingId] = useState(null);
-    const [formValues, setFormValues] = useState({
-
-        "name": "",
-        "enable-ldp-ipv4": "",
-        "enable-ldp-ipv6": "",
-        "multicast-hello-disable": "",
-        "maximum-pdu-length": "",
-        "ldp-igp-sync-delay-interval": "",
-        "hello-interval": "",
-        "hello-holdtime": "",
-        "keepalive-timeout": "",
-        "keepalive-interval": "",
-        "interface-advertisement-mode": "",
-        "interface-retention-mode": "",
-        "label-space-identifier": "",
-        "label-space-identifier": "",
-        "transport-address-ipv4": "",
-        "transport-address-ipv6": ""
-    });
-
+const OcnosLdfInterfaces = (props) => {
+    const deviceIpAddress = useParams().id;
     const [isOpen, setIsOpen] = useState(true);
+    const [isLoading, setIsLoading] = useState(false);
+    const [ldpInterfaceList, setLdpInterfaceList] = useState(props?.IntefaceList);
+    const [editingIndex, setEditingIndex] = useState(-1);
+
+    const [formValues, setFormValues] = useState({
+        "deviceId": deviceIpAddress,
+        ...ldpInterfaceList[0]
+    });
+    console.log(":", formValues)
+
+
+
+
+
+    const handleEdit = (index) => {
+        setEditingIndex(index);
+        const interfaeToEdit = ldpInterfaceList[index];
+        console.log("interfaeToEdit", interfaeToEdit)
+
+        if (interfaeToEdit) {
+            setFormValues({
+                deviceId: interfaeToEdit?.deviceId || "",
+                enableLdpIpv4: interfaeToEdit?.enableLdpIpv4 || "",
+                enableLdpIpv6: interfaeToEdit?.enableLdpIpv6 || "",
+                helloHoldtime: interfaeToEdit?.helloHoldtime || "",
+                helloInterval: interfaeToEdit?.helloInterval || "",
+                interfaceAdvertisementMode: interfaeToEdit?.interfaceAdvertisementMode || "",
+                interfaceRetentionMode: interfaeToEdit?.interfaceRetentionMode || "",
+                keepaliveInterval: interfaeToEdit?.keepaliveInterval || "",
+                keepaliveTimeout: interfaeToEdit?.keepaliveTimeout || "",
+                ldpIgpSyncDelayInterval: interfaeToEdit?.ldpIgpSyncDelayInterval || "",
+                maximumPduLength: interfaeToEdit?.maximumPduLength || "",
+                multicastHelloDisable: interfaeToEdit?.multicastHelloDisable || "",
+                name: interfaeToEdit?.name || "",
+
+            });
+        }
+        setLdpInterfaceList(props?.IntefaceList)
+    };
+
+    const handleSave = async (index) => {
+        const updatedInterfaceList = [...ldpInterfaceList];
+        const editedInterface = {
+        };
+
+        updatedInterfaceList[index] = editedInterface;
+        const InterfaceToUpdate = updatedInterfaceList.filter((peer, idx) => idx === index || !peer.id);
+        const url = 'http://localhost:8081/device/ocnos/ldp/interface';
+        const requestBody = formValues;
+        const cleanedRequestBody = removeEmptyFields(requestBody);
+
+        setIsLoading(true);
+        try {
+            const response = await axios.post(url, cleanedRequestBody);
+
+            if (response?.statusCode === 200) {
+                toast.success('Interface updated successfully!');
+            } else {
+                toast.error('Error saving Interface!');
+            }
+            props?.handleInterfaceRefresh(response);
+
+        } catch (error) {
+            console.error('Error:', error);
+        }
+
+        setEditingIndex(-1);
+        setLdpInterfaceList(props?.IntefaceList);
+        setFormValues();
+        setIsLoading(false);
+    };
+
+
+
+    const resetEditing = () => {
+        const originalInterfaceData = ldpInterfaceList[editingIndex];
+        if (originalInterfaceData) {
+            setFormValues({
+                deviceId: deviceIpAddress,
+            });
+        }
+    };
+
+
+    const handleCancel = (index) => {
+        if (index === editingIndex) {
+            resetEditing();
+            setEditingIndex(-1);
+
+        }
+    };
+
+    const handleDelete = async (name) => {
+
+        const requestBody = {
+            deviceId: deviceIpAddress,
+            name: name
+        };
+        setIsLoading(true);
+        try {
+            const response = await axios.delete('http://localhost:8081/device/ocnos/ldp/interface', {
+                data: requestBody
+            });
+
+            if (response?.statusCode === 200) {
+                toast.success('Interface Deleted successfully!');
+            } else {
+                toast.error('Error in deleting Interface!');
+            }
+            props?.handleInterfaceRefresh(response);
+        } catch (error) {
+            console.error('Error deleting peer:', error);
+        }
+        setIsLoading(false);
+        setLdpInterfaceList(props?.IntefaceList);
+    };
 
     const handleToggle = () => {
         setIsOpen((prevState) => !prevState); // Toggle the isOpen state
-    };
-
-    const handleEdit = (id) => {
-        setEditingId(id);
-        const selectedItem = data.find(item => item.id === id);
-        setFormValues({
-            "name": selectedItem?.name,
-            "enable-ldp-ipv4": selectedItem?.["enable-ldp-ipv4"],
-            "enable-ldp-ipv6": selectedItem?.["enable-ldp-ipv6"],
-            "multicast-hello-disable": selectedItem?.["multicast-hello-disable"],
-            "maximum-pdu-length": selectedItem?.["maximum-pdu-length"],
-            "ldp-igp-sync-delay-interval": selectedItem?.["ldp-igp-sync-delay-interval"],
-            "hello-interval": selectedItem?.["hello-interval"],
-            "hello-holdtime": selectedItem?.["hello-holdtime"],
-            "keepalive-timeout": selectedItem?.["keepalive-timeout"],
-            "keepalive-interval": selectedItem?.["keepalive-interval"],
-            "interface-advertisement-mode": selectedItem?.["interface-advertisement-mode"],
-            "interface-retention-mode": selectedItem?.["interface-retention-mode"],
-            "label-space-identifier": selectedItem?.["label-space-identifier"],
-            "transport-address-ipv4": selectedItem?.["transport-address-ipv4"],
-            "transport-address-ipv6": selectedItem?.["transport-address-ipv6"],
-        });
-
-    };
-
-    const handleSave = (id) => {
-        const updatedData = data.map(item => {
-            if (item.id === id) {
-                return {
-                    ...item,
-                    "name": formValues?.name,
-                    "enable-ldp-ipv4": formValues?.["enable-ldp-ipv4"],
-                    "enable-ldp-ipv6": formValues?.["enable-ldp-ipv6"],
-                    "multicast-hello-disable": formValues?.["multicast-hello-disable"],
-                    "maximum-pdu-length": formValues?.["maximum-pdu-length"],
-                    "ldp-igp-sync-delay-interval": formValues?.["ldp-igp-sync-delay-interval"],
-                    "hello-interval": formValues?.["hello-interval"],
-                    "hello-holdtime": formValues?.["hello-holdtime"],
-                    "keepalive-timeout": formValues?.["keepalive-timeout"],
-                    "keepalive-interval": formValues?.["keepalive-interval"],
-                    "interface-advertisement-mode": formValues?.["interface-advertisement-mode"],
-                    "interface-retention-mode": formValues?.["interface-retention-mode"],
-                    "label-space-identifier": formValues?.["label-space-identifier"],
-                    "transport-address-ipv4": formValues?.["transport-address-ipv4"],
-                    "transport-address-ipv6": formValues?.["transport-address-ipv6"]
-                };
-
-            }
-            return item;
-        });
-        setData(updatedData);
-        setEditingId(null);
-        setFormValues({
-            "name": "",
-            "enable-ldp-ipv4": "",
-            "enable-ldp-ipv6": "",
-            "multicast-hello-disable": "",
-            "maximum-pdu-length": "",
-            "ldp-igp-sync-delay-interval": "",
-            "hello-interval": "",
-            "hello-holdtime": "",
-            "keepalive-timeout": "",
-            "keepalive-interval": "",
-            "interface-advertisement-mode": "",
-            "interface-retention-mode": "",
-            "label-space-identifier": "",
-            "label-space-identifier": "",
-            "transport-address-ipv4": "",
-            "transport-address-ipv6": ""
-        });
-
-    };
-
-
-    const handleRemove = (id) => {
-        const updatedData = data.filter(item => item.id !== id);
-        setData(updatedData);
-    };
-
-    const handleCancel = () => {
-        setEditingId(null);
-        setFormValues({
-            "name": "",
-            "enable-ldp-ipv4": "",
-            "enable-ldp-ipv6": "",
-            "multicast-hello-disable": "",
-            "maximum-pdu-length": "",
-            "ldp-igp-sync-delay-interval": "",
-            "hello-interval": "",
-            "hello-holdtime": "",
-            "keepalive-timeout": "",
-            "keepalive-interval": "",
-            "interface-advertisement-mode": "",
-            "interface-retention-mode": "",
-            "label-space-identifier": "",
-            "label-space-identifier": "",
-            "transport-address-ipv4": "",
-            "transport-address-ipv6": ""
-        });
-
     };
 
     const { user, success, error } = useSelector(state => ({
@@ -165,6 +136,17 @@ const OcnosLdfInterfaces = () => {
         success: state.Profile.success,
         error: state.Profile.error
     }));
+
+    // Utility function to remove empty or falsy fields from an object
+    const removeEmptyFields = (obj) => {
+        const cleanedObj = {};
+        for (const key in obj) {
+            if (Object.prototype.hasOwnProperty.call(obj, key) && obj[key]) {
+                cleanedObj[key] = obj[key];
+            }
+        }
+        return cleanedObj;
+    };
 
     useEffect(() => {
         if (sessionStorage.getItem("authUser")) {
@@ -175,9 +157,6 @@ const OcnosLdfInterfaces = () => {
                 sessionStorage.removeItem("authUser");
                 sessionStorage.setItem("authUser", JSON.stringify(obj));
             }
-            setUserId(obj.id);
-            setUserName(obj.username);
-            setRole(obj.roles);
         }
     }, [user]);
 
@@ -185,11 +164,8 @@ const OcnosLdfInterfaces = () => {
         usersDataList: state.Users.usersDataList,
     }));
     const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
-    const sessionUserId = sessionstoragedata.id
     const sessionUsername = sessionstoragedata.username
-
     const currentUser = usersDataList.find((user) => user.username === sessionUsername);
-
     const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
 
 
@@ -224,287 +200,260 @@ const OcnosLdfInterfaces = () => {
                                 <table className="table align-middle table-nowrap table-bordered">
                                     <thead className="table-light" style={{ position: "sticky", top: 0, zIndex: 1 }}>
                                         <tr>
-                                            {/* {Object.keys(data[0]).map(key => (
-                                                <th key={key}>{key}</th>
-                                            ))} */}
-                                            <th>S No</th>
-                                            <th style={{ position: 'sticky', left: "0px", }} className='table-primary' >name</th>
-                                            <th > enable-ldp-ipv4</th>
-                                            <th > enable-ldp-ipv6</th>
-                                            <th > multicast-hello-disable</th>
-                                            <th > maximum-pdu-length</th>
-                                            <th > ldp-igp-sync-delay-interval</th>
-                                            <th >hello-interval</th>
-                                            <th >hello-holdtime</th>
-                                            <th >keepalive-timeout</th>
-                                            <th >interface-advertisement-mode</th>
-                                            <th >interface-retention-mode</th>
-                                            <th >label-space-identifier</th>
-                                            <th >transport-address-ipv4</th>
-                                            <th >transport-address-ipv6</th>
+                                            <th style={{ position: 'sticky', left: "0px", }} className='table-primary' >Name</th>
+                                            <th > Enable Ldp Ipv4</th>
+                                            <th > Enable Ldp Ipv6</th>
+                                            <th >Hello Holdtime</th>
+                                            <th >Hello Interval</th>
+                                            <th >Advertisement mode</th>
+                                            <th >Retention Mode</th>
+                                            <th>Keepalive Interval</th>
+                                            <th >Keepalive Timeout</th>
+                                            <th>ldp Igp Sync DelayInterval</th>
+                                            <th > Max pdu Length</th>
+                                            <th > Multcast Hello Disable</th>
                                             {isAdmin && (
                                                 <th style={{ position: 'sticky', right: "0px", }}>Action</th>
                                             )}
                                         </tr>
                                     </thead>
-                                    <tbody>
-                                        {data.map(item => (
-                                            <tr key={item.id}>
-                                                <td>{item.id}</td>
-                                                <td>
-                                                    {editingId === item.id ? (
+                                    <tbody className="text-center">
+                                        {ldpInterfaceList.map((inter, index) => (
+                                            <tr key={inter.deviceId}>
+                                                <td style={{ position: 'sticky', left: "0px", }}>
+                                                    {index === editingIndex ? (
                                                         <input
-                                                            style={{ width: "200px" }}
                                                             type="text"
+                                                            name="name"
+                                                            style={{ width: "200px" }}
+                                                            className={`form-control d-flex`}
                                                             value={formValues.name}
-                                                            className="form-control"
                                                             onChange={e => setFormValues(prevValues => ({
                                                                 ...prevValues,
                                                                 'name': e.target.value
                                                             }))}
-
                                                         />
                                                     ) : (
-                                                        item.name
+                                                        <span>{inter.name}</span>
                                                     )}
                                                 </td>
                                                 <td>
-                                                    {editingId === item.id ? (
+                                                    {index === editingIndex ? (
                                                         <input
-                                                            type="checkbox"
-                                                            checked={formValues['enable-ldp-ipv4']}
-                                                            className="form-check-input"
-                                                            onChange={e => setFormValues(prevValues => ({
-                                                                ...prevValues,
-                                                                'enable-ldp-ipv4': e.target.checked
-                                                            }))}
-
-                                                        />
-                                                    ) : (
-                                                        <span>{item['enable-ldp-ipv4'] ? 'Enabled' : 'Disabled'}</span>
-                                                    )}
-                                                </td>
-                                                <td>
-                                                    {editingId === item.id ? (
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={formValues['enable-ldp-ipv6']}
-                                                            className="form-check-input"
-                                                            onChange={e => setFormValues(prevValues => ({
-                                                                ...prevValues,
-                                                                'enable-ldp-ipv6': e.target.checked
-                                                            }))}
-
-                                                        />
-                                                    ) : (
-                                                        <span>{item['enable-ldp-ipv6'] ? 'Enabled' : 'Disabled'}</span>
-                                                    )}
-                                                </td>
-                                                <td>
-                                                    {editingId === item.id ? (
-                                                        <input
-                                                            type="checkbox"
-                                                            checked={formValues['multicast-hello-disable']}
-                                                            className="form-check-input"
-                                                            onChange={e => setFormValues(prevValues => ({
-                                                                ...prevValues,
-                                                                'multicast-hello-disable': e.target.checked
-                                                            }))}
-
-                                                        />
-                                                    ) : (
-                                                        <span>{item['multicast-hello-disable'] ? 'Enabled' : 'Disabled'}</span>
-                                                    )}
-                                                </td>
-                                                <td>
-                                                    {editingId === item.id ? (
-                                                        <input
-                                                            style={{ width: "200px" }}
                                                             type="text"
-                                                            value={formValues["maximum-pdu-length"]}
-                                                            className="form-control"
+                                                            style={{ width: "200px" }}
+                                                            name="enableLdpIpv4"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues.enableLdpIpv4}
                                                             onChange={e => setFormValues(prevValues => ({
                                                                 ...prevValues,
-                                                                'maximum-pdu-length': e.target.value
+                                                                'enableLdpIpv4': e.target.value
                                                             }))}
-
                                                         />
                                                     ) : (
-                                                        item["maximum-pdu-length"]
+                                                        <span>{inter.enableLdpIpv4}</span>
                                                     )}
                                                 </td>
                                                 <td>
-                                                    {editingId === item.id ? (
+                                                    {index === editingIndex ? (
                                                         <input
-                                                            style={{ width: "200px" }}
                                                             type="text"
-                                                            value={formValues["ldp-igp-sync-delay-interval"]}
-                                                            className="form-control"
+                                                            style={{ width: "200px" }}
+                                                            name="enableLdpIpv6"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues.enableLdpIpv6}
                                                             onChange={e => setFormValues(prevValues => ({
                                                                 ...prevValues,
-                                                                'ldp-igp-sync-delay-interval': e.target.value
+                                                                'enableLdpIpv6': e.target.value
                                                             }))}
-
                                                         />
                                                     ) : (
-                                                        item["ldp-igp-sync-delay-interval"]
+                                                        <span>{inter.enableLdpIpv6}</span>
                                                     )}
                                                 </td>
                                                 <td>
-                                                    {editingId === item.id ? (
+                                                    {index === editingIndex ? (
                                                         <input
-                                                            style={{ width: "200px" }}
                                                             type="text"
-                                                            value={formValues["hello-interval"]}
-                                                            className="form-control"
+                                                            style={{ width: "200px" }}
+                                                            name="helloHoldtime"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues.helloHoldtime}
                                                             onChange={e => setFormValues(prevValues => ({
                                                                 ...prevValues,
-                                                                'hello-interval': e.target.value
+                                                                'helloHoldtime': e.target.value
                                                             }))}
-
                                                         />
                                                     ) : (
-                                                        item["hello-interval"]
+                                                        <span>{inter.helloHoldtime}</span>
                                                     )}
                                                 </td>
                                                 <td>
-                                                    {editingId === item.id ? (
+                                                    {index === editingIndex ? (
                                                         <input
-                                                            style={{ width: "200px" }}
                                                             type="text"
-                                                            value={formValues["hello-holdtime"]}
-                                                            className="form-control"
+                                                            style={{ width: "200px" }}
+                                                            name="helloHoldtime"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues.helloInterval}
                                                             onChange={e => setFormValues(prevValues => ({
                                                                 ...prevValues,
-                                                                'hello-holdtime': e.target.value
+                                                                'helloInterval': e.target.value
                                                             }))}
-
                                                         />
                                                     ) : (
-                                                        item["hello-holdtime"]
+                                                        <span>{inter.helloInterval}</span>
                                                     )}
                                                 </td>
                                                 <td>
-                                                    {editingId === item.id ? (
+                                                    {index === editingIndex ? (
                                                         <input
-                                                            style={{ width: "200px" }}
                                                             type="text"
-                                                            value={formValues["keepalive-timeout"]}
-                                                            className="form-control"
+                                                            style={{ width: "200px" }}
+                                                            name="interfaceAdvertisementMode"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues.interfaceAdvertisementMode}
                                                             onChange={e => setFormValues(prevValues => ({
                                                                 ...prevValues,
-                                                                'keepalive-timeoute': e.target.value
+                                                                'interfaceAdvertisementMode': e.target.value
                                                             }))}
-
                                                         />
                                                     ) : (
-                                                        item["keepalive-timeout"]
+                                                        <span>{inter.interfaceAdvertisementMode}</span>
                                                     )}
                                                 </td>
                                                 <td>
-                                                    {editingId === item.id ? (
+                                                    {index === editingIndex ? (
                                                         <input
-                                                            style={{ width: "200px" }}
                                                             type="text"
-                                                            value={formValues["interface-advertisement-mode"]}
-                                                            className="form-control"
+                                                            style={{ width: "200px" }}
+                                                            name="interfaceRetentionMode"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues.interfaceRetentionMode}
                                                             onChange={e => setFormValues(prevValues => ({
                                                                 ...prevValues,
-                                                                'interface-advertisement-mode': e.target.value
+                                                                'interfaceRetentionMode': e.target.value
                                                             }))}
-
                                                         />
                                                     ) : (
-                                                        item["interface-advertisement-mode"]
+                                                        <span>{inter.interfaceRetentionMode}</span>
                                                     )}
                                                 </td>
                                                 <td>
-                                                    {editingId === item.id ? (
+                                                    {index === editingIndex ? (
                                                         <input
-                                                            style={{ width: "200px" }}
                                                             type="text"
-                                                            value={formValues["interface-retention-mode"]}
-                                                            className="form-control"
+                                                            style={{ width: "200px" }}
+                                                            name="keepaliveInterval"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues.keepaliveInterval}
                                                             onChange={e => setFormValues(prevValues => ({
                                                                 ...prevValues,
-                                                                'interface-retention-mode': e.target.value
+                                                                'keepaliveInterval': e.target.value
                                                             }))}
                                                         />
                                                     ) : (
-                                                        item["interface-retention-mode"]
+                                                        <span>{inter.keepaliveInterval}</span>
                                                     )}
                                                 </td>
                                                 <td>
-                                                    {editingId === item.id ? (
+                                                    {index === editingIndex ? (
                                                         <input
-                                                            style={{ width: "200px" }}
                                                             type="text"
-                                                            value={formValues["label-space-identifier"]}
-                                                            className="form-control"
+                                                            style={{ width: "200px" }}
+                                                            name="keepaliveTimeout"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues.keepaliveTimeout}
                                                             onChange={e => setFormValues(prevValues => ({
                                                                 ...prevValues,
-                                                                'label-space-identifier': e.target.value
+                                                                'keepaliveTimeout': e.target.value
                                                             }))}
                                                         />
                                                     ) : (
-                                                        item["label-space-identifier"]
+                                                        <span>{inter.keepaliveTimeout}</span>
                                                     )}
                                                 </td>
                                                 <td>
-                                                    {editingId === item.id ? (
+                                                    {index === editingIndex ? (
                                                         <input
-                                                            style={{ width: "200px" }}
                                                             type="text"
-                                                            value={formValues["transport-address-ipv4"]}
-                                                            className="form-control"
-                                                            onChange={e => setFormValues(prevValues => ({
-                                                                ...prevValues,
-                                                                'transport-address-ipv4': e.target.value
-                                                            }))}
-                                                        />
-                                                    ) : (
-                                                        item["transport-address-ipv4"]
-                                                    )}
-                                                </td>
-
-                                                <td>
-                                                    {editingId === item.id ? (
-                                                        <input
                                                             style={{ width: "200px" }}
-                                                            type="checkbox"
-                                                            checked={formValues["transport-address-ipv6"]}
-                                                            className="form-check-input"
+                                                            name="ldpIgpSyncDelayInterval"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues.ldpIgpSyncDelayInterval}
                                                             onChange={e => setFormValues(prevValues => ({
                                                                 ...prevValues,
-                                                                'transport-address-ipv6': e.target.value
+                                                                'ldpIgpSyncDelayInterval': e.target.value
                                                             }))}
                                                         />
                                                     ) : (
-                                                        item["transport-address-ipv6"]
+                                                        <span>{inter.ldpIgpSyncDelayInterval}</span>
                                                     )}
                                                 </td>
-
-
-
+                                                <td>
+                                                    {index === editingIndex ? (
+                                                        <input
+                                                            type="text"
+                                                            style={{ width: "200px" }}
+                                                            name="maximumPduLength"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues.maximumPduLength}
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                'maximumPduLength': e.target.value
+                                                            }))}
+                                                        />
+                                                    ) : (
+                                                        <span>{inter.maximumPduLength}</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {index === editingIndex ? (
+                                                        <input
+                                                            type="text"
+                                                            style={{ width: "200px" }}
+                                                            name="maximumPduLength"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues.multicastHelloDisable}
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                'multicastHelloDisable': e.target.value
+                                                            }))}
+                                                        />
+                                                    ) : (
+                                                        <span>{inter.multicastHelloDisable}</span>
+                                                    )}
+                                                </td>
                                                 {isAdmin && (
-                                                    <td style={{ position: 'sticky', right: "0px", }}>
-                                                        {editingId === item.id ? (
-                                                            <>
-                                                                <button className=" btn btn-light  ml-2" onClick={() => handleSave(item.id)}><i class="ri-save-line"></i></button>
-                                                                <button className='btn btn-danger ml-2' onClick={handleCancel}><i class="ri-close-circle-line" style={{ fontSize: "15px" }}></i></button>
-                                                            </>
-                                                        ) : (
-                                                            <>
-                                                                <button className="btn btn-warning  ml-2" onClick={() => handleEdit(item.id)}>
-                                                                    <i class="ri-edit-box-line"></i></button>
-                                                                <button className="btn btn-danger  ml-2" onClick={() => handleRemove(item.id)}><i className="ri-delete-bin-2-line"></i></button>
-                                                            </>
-                                                        )}
+                                                    <td style={{ position: 'sticky', right: "0px" }}>
+                                                        <div className="d-flex justify-content-center">
+                                                            {index === editingIndex ? (
+                                                                <>
+                                                                    <button className="btn btn-light" onClick={() => handleSave(index)} disabled={isLoading}>
+                                                                        {isLoading ? <Loader size={16} /> : <i className="ri-save-line"></i>}
+                                                                    </button>
+                                                                    <button className='btn btn-danger ms-2' onClick={() => handleCancel(index)} disabled={isLoading}>
+                                                                        {isLoading ? null : <i className="ri-close-circle-line" style={{ fontSize: "15px" }}></i>}
+                                                                    </button>
+                                                                </>
+                                                            ) : (
+                                                                <>
+                                                                    <button className="btn btn-warning" onClick={() => handleEdit(index)} disabled={isLoading}>
+                                                                        <i className="ri-file-edit-line"></i>
+                                                                    </button>
+                                                                    <button className="btn btn-danger ms-2" onClick={() => handleDelete(inter?.name)} disabled={isLoading}>
+                                                                        <i className="ri-delete-bin-2-line"></i>
+                                                                    </button>
+                                                                </>
+                                                            )}
+                                                        </div>
                                                     </td>
                                                 )}
+
                                             </tr>
                                         ))}
                                     </tbody>
+
                                 </table>
                             </div>
                         </div>

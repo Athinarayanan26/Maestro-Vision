@@ -13,6 +13,7 @@ const OcnosLdf = () => {
     const [globalSettingData, setGlobalSettingData] = useState()
     const [Instancerefresh, setInstanceRefresh] = useState();
     const [peersRefresh, setPeersRefresh] = useState();
+    const [interfaceRefresh, setInterfaceRefresh] = useState();
     const deviceIpAddress = useParams().id;
 
     const handleClick = () => {
@@ -26,6 +27,11 @@ const OcnosLdf = () => {
     const handlepeersRefresh = (data) => {
         setPeersRefresh(data)
     };
+
+    const handleInterfaceRefresh = (data) => {
+        setInterfaceRefresh(data)
+    };
+
     useEffect(() => {
 
         const requestBody = {
@@ -78,7 +84,7 @@ const OcnosLdf = () => {
                         <OcnosLdfPeers PeersData={globalSettingData?.ocnosLdpTargetedPeers} handlepeersRefresh={handlepeersRefresh} />
                     </div>
                     <div className='row'>
-                        <OcnosLdfInterfaces />
+                        <OcnosLdfInterfaces IntefaceList ={globalSettingData?.ocnosLdpInterface} handleInterfaceRefresh = {handleInterfaceRefresh} />
                     </div>
                 </>
             )}
