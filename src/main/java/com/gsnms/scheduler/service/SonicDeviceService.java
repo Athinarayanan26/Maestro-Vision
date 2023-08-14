@@ -56,6 +56,9 @@ public class SonicDeviceService {
     @Autowired
     private AlarmService alarmService;
 
+    @Autowired
+    private UserAlertRepository userAlertRepository;
+
     private static final Logger LOGGER = LoggerFactory.getLogger(SonicDeviceService.class);
 
     @Async
@@ -328,20 +331,24 @@ public class SonicDeviceService {
                 sonicSystemInfoDTO = convertStringToSonicSystemInfoDTO(systemInfoStr);
             }
             if (sonicSystemInfoDTO.getCpu_info() != null) {
+                Optional<UserAlertEntity> userAlertEntity = userAlertRepository.findByDeviceIdAndSeverity(device.getDeviceId(),"CPU");
+                Integer value = userAlertEntity.map(alertEntity -> Integer.valueOf(alertEntity.getValue())).orElse(90);
                 Double used = Double.valueOf(sonicSystemInfoDTO.getCpu_info().getUsed());
                 Double total = Double.valueOf(sonicSystemInfoDTO.getCpu_info().getTotal());
                 Double percentage = used / total * 100;
-                if (total > 90) {
+                if (total > value) {
                     alarmService.captureAlarmEventForWarning(device.getDeviceId(), "CPU", Constants.CPU_DESC, String.valueOf(percentage));
                 } else {
                     alarmService.captureAlarmForNormal(device.getDeviceId(), "CPU", Constants.CPU_DESC_NORMAL, String.valueOf(percentage));
                 }
             }
             if (sonicSystemInfoDTO.getMemory_info() != null) {
+                Optional<UserAlertEntity> userAlertEntity = userAlertRepository.findByDeviceIdAndSeverity(device.getDeviceId(),"MEMORY");
+                Integer value = userAlertEntity.map(alertEntity -> Integer.valueOf(alertEntity.getValue())).orElse(90);
                 Long used = Long.valueOf(sonicSystemInfoDTO.getMemory_info().getUsed());
                 Long total = Long.valueOf(sonicSystemInfoDTO.getMemory_info().getTotal());
                 Long percentage = used / total * 100;
-                if (percentage > 90) {
+                if (percentage > value) {
                     alarmService.captureAlarmEventForWarning(device.getDeviceId(), "MEMORY", Constants.MEMORY_DESC, String.valueOf(percentage));
                 } else {
                     alarmService.captureAlarmForNormal(device.getDeviceId(), "MEMORY", Constants.MEMORY_DESC_NORMAL, String.valueOf(percentage));
