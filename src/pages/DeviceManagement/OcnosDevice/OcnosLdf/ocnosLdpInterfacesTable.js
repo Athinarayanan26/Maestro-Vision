@@ -18,22 +18,15 @@ const OcnosLdfInterfaces = (props) => {
         "deviceId": deviceIpAddress,
         ...ldpInterfaceList[0]
     });
-    console.log(":", formValues)
-
-
-
-
 
     const handleEdit = (index) => {
         setEditingIndex(index);
         const interfaeToEdit = ldpInterfaceList[index];
-        console.log("interfaeToEdit", interfaeToEdit)
-
         if (interfaeToEdit) {
             setFormValues({
                 deviceId: interfaeToEdit?.deviceId || "",
-                enableLdpIpv4: interfaeToEdit?.enableLdpIpv4 || "",
-                enableLdpIpv6: interfaeToEdit?.enableLdpIpv6 || "",
+                enableLdpIpv4: interfaeToEdit?.enableLdpIpv4 || false,
+                enableLdpIpv6: interfaeToEdit?.enableLdpIpv6 || false,
                 helloHoldtime: interfaeToEdit?.helloHoldtime || "",
                 helloInterval: interfaeToEdit?.helloInterval || "",
                 interfaceAdvertisementMode: interfaeToEdit?.interfaceAdvertisementMode || "",
@@ -199,8 +192,8 @@ const OcnosLdfInterfaces = (props) => {
                             <div style={{ overflowX: "auto", maxHeight: "710px" }}>
                                 <table className="table align-middle table-nowrap table-bordered">
                                     <thead className="table-light" style={{ position: "sticky", top: 0, zIndex: 1 }}>
-                                        <tr>
-                                            <th style={{ position: 'sticky', left: "0px", }} className='table-primary' >Name</th>
+                                        <tr className="text-center">
+                                            <th style={{ position: 'sticky', left: "0px"     }} className='table-primary' >Name</th>
                                             <th > Enable Ldp Ipv4</th>
                                             <th > Enable Ldp Ipv6</th>
                                             <th >Hello Holdtime</th>
@@ -220,7 +213,7 @@ const OcnosLdfInterfaces = (props) => {
                                     <tbody className="text-center">
                                         {ldpInterfaceList.map((inter, index) => (
                                             <tr key={inter.deviceId}>
-                                                <td style={{ position: 'sticky', left: "0px", }}>
+                                                <td style={{ position: 'sticky', left: "0px" }}>
                                                     {index === editingIndex ? (
                                                         <input
                                                             type="text"
@@ -240,41 +233,40 @@ const OcnosLdfInterfaces = (props) => {
                                                 <td>
                                                     {index === editingIndex ? (
                                                         <input
-                                                            type="text"
-                                                            style={{ width: "200px" }}
+                                                            type="checkbox"
+                                                            checked={formValues['enableLdpIpv4']}
                                                             name="enableLdpIpv4"
-                                                            className={`form-control d-flex`}
-                                                            value={formValues.enableLdpIpv4}
+                                                            className="form-check-input"
                                                             onChange={e => setFormValues(prevValues => ({
                                                                 ...prevValues,
-                                                                'enableLdpIpv4': e.target.value
+                                                                'enableLdpIpv4': e.target.checked
                                                             }))}
                                                         />
+
                                                     ) : (
-                                                        <span>{inter.enableLdpIpv4}</span>
+                                                        <span>{inter.enableLdpIpv4 ? "Enabled" : "Disabled"}</span>
                                                     )}
                                                 </td>
                                                 <td>
                                                     {index === editingIndex ? (
                                                         <input
-                                                            type="text"
-                                                            style={{ width: "200px" }}
+                                                            type="checkbox"
+                                                            checked={formValues['enableLdpIpv6']}
                                                             name="enableLdpIpv6"
-                                                            className={`form-control d-flex`}
-                                                            value={formValues.enableLdpIpv6}
+                                                            className="form-check-input"
                                                             onChange={e => setFormValues(prevValues => ({
                                                                 ...prevValues,
-                                                                'enableLdpIpv6': e.target.value
+                                                                'enableLdpIpv6': e.target.checked
                                                             }))}
                                                         />
                                                     ) : (
-                                                        <span>{inter.enableLdpIpv6}</span>
+                                                        <span>{inter.enableLdpIpv6 ? "Enable" : "Disabled"}</span>
                                                     )}
                                                 </td>
                                                 <td>
                                                     {index === editingIndex ? (
                                                         <input
-                                                            type="text"
+                                                            type="number"
                                                             style={{ width: "200px" }}
                                                             name="helloHoldtime"
                                                             className={`form-control d-flex`}
@@ -291,7 +283,7 @@ const OcnosLdfInterfaces = (props) => {
                                                 <td>
                                                     {index === editingIndex ? (
                                                         <input
-                                                            type="text"
+                                                            type="number"
                                                             style={{ width: "200px" }}
                                                             name="helloHoldtime"
                                                             className={`form-control d-flex`}
@@ -308,7 +300,7 @@ const OcnosLdfInterfaces = (props) => {
                                                 <td>
                                                     {index === editingIndex ? (
                                                         <input
-                                                            type="text"
+                                                            type="number"
                                                             style={{ width: "200px" }}
                                                             name="interfaceAdvertisementMode"
                                                             className={`form-control d-flex`}
@@ -342,7 +334,7 @@ const OcnosLdfInterfaces = (props) => {
                                                 <td>
                                                     {index === editingIndex ? (
                                                         <input
-                                                            type="text"
+                                                            type="number"
                                                             style={{ width: "200px" }}
                                                             name="keepaliveInterval"
                                                             className={`form-control d-flex`}
@@ -359,7 +351,7 @@ const OcnosLdfInterfaces = (props) => {
                                                 <td>
                                                     {index === editingIndex ? (
                                                         <input
-                                                            type="text"
+                                                            type="number"
                                                             style={{ width: "200px" }}
                                                             name="keepaliveTimeout"
                                                             className={`form-control d-flex`}
@@ -376,7 +368,7 @@ const OcnosLdfInterfaces = (props) => {
                                                 <td>
                                                     {index === editingIndex ? (
                                                         <input
-                                                            type="text"
+                                                            type="number"
                                                             style={{ width: "200px" }}
                                                             name="ldpIgpSyncDelayInterval"
                                                             className={`form-control d-flex`}
@@ -393,7 +385,7 @@ const OcnosLdfInterfaces = (props) => {
                                                 <td>
                                                     {index === editingIndex ? (
                                                         <input
-                                                            type="text"
+                                                            type="number"
                                                             style={{ width: "200px" }}
                                                             name="maximumPduLength"
                                                             className={`form-control d-flex`}
@@ -410,9 +402,9 @@ const OcnosLdfInterfaces = (props) => {
                                                 <td>
                                                     {index === editingIndex ? (
                                                         <input
-                                                            type="text"
+                                                            type="number"
                                                             style={{ width: "200px" }}
-                                                            name="maximumPduLength"
+                                                            name="multicastHelloDisable"
                                                             className={`form-control d-flex`}
                                                             value={formValues.multicastHelloDisable}
                                                             onChange={e => setFormValues(prevValues => ({
@@ -460,8 +452,6 @@ const OcnosLdfInterfaces = (props) => {
                     </div>
                 </div>
             </div>
-
-
         </>
     );
 };

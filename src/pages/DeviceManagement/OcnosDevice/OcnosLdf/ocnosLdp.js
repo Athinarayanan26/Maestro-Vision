@@ -47,7 +47,7 @@ const OcnosLdf = () => {
                 console.error('Error fetching data:', error);
             });
 
-    }, [deviceIpAddress, Instancerefresh, peersRefresh]);
+    }, [deviceIpAddress, Instancerefresh, peersRefresh,interfaceRefresh]);
 
     return (
         <>
