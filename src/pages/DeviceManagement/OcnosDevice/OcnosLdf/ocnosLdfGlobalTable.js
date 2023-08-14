@@ -7,7 +7,7 @@ import { useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 
 const GlobalSettings = (props) => {
-    
+
     const [editingId, setEditingId] = useState(null);
     const deviceIpAddress = useParams().id;
     const [formValues, setFormValues] = useState({});
@@ -17,7 +17,7 @@ const GlobalSettings = (props) => {
             setFormValues((prevState) => ({
                 ...prevState,
                 "ldpInstance": props?.globalSettingData?.ldpInstance || "",
-                "routerIdentifier": props?.globalSettingData?.["routerIdentifier"] || "",
+                "routerIdentifier": props?.globalSettingData?.["routerIdentifier"] || props?.globalSettingData === null ? "5.5.5.5" : "",
                 "pseudowireStatusTlv": props?.globalSettingData?.["pseudowireStatusTlv"] || "",
                 "entropyLabelCapabilityEnable": props?.globalSettingData?.["entropyLabelCapabilityEnable"] || "",
                 "multicastHelloDisable": props?.globalSettingData?.["multicastHelloDisable"] || "",
@@ -25,24 +25,24 @@ const GlobalSettings = (props) => {
                 "importBgpRoutes": props?.globalSettingData?.["importBgpRoutes"] || "",
                 "ldpOptimization": props?.globalSettingData?.["ldpOptimization"] || "",
                 "explicitNull": props?.globalSettingData?.["explicitNull"] || "",
-                "globalMerge": props?.globalSettingData?.["globalMerge"] || "",
-                "propagateRelease": props?.globalSettingData?.["propagateRelease"] || "",
+                "globalMerge": props?.globalSettingData?.["globalMerge"] || props?.globalSettingData === null ? "merge-capable" : "",
+                "propagateRelease": props?.globalSettingData?.["propagateRelease"] || props?.globalSettingData === null ? false : "",
                 "fastReroute": props?.globalSettingData?.["fastReroute"] || "",
-                "autoTargetedSession": props?.globalSettingData?.["autoTargetedSession"] || "",
-                "controlMode": props?.globalSettingData?.["controlMode"] || "",
-                "retentionMode": props?.globalSettingData?.["retentionMode"] || "",
-                "advertisementMode": props?.globalSettingData?.["advertisementMode"] || "",
-                "requestRetryTimeout": props?.globalSettingData?.["requestRetryTimeout"] || "",
-                "requestRetry": props?.globalSettingData?.["requestRetry"] || "",
+                "autoTargetedSession": props?.globalSettingData?.["autoTargetedSession"] || props?.globalSettingData === null ? false : "",
+                "controlMode": props?.globalSettingData?.["controlMode"] || props?.globalSettingData === null ? "independent" : "",
+                "retentionMode": props?.globalSettingData?.["retentionMode"] || props?.globalSettingData === null ? "liberal" : "",
+                "advertisementMode": props?.globalSettingData?.["advertisementMode"] || props?.globalSettingData === null ? "downstream-unsolicited" : "",
+                "requestRetryTimeout": props?.globalSettingData?.["requestRetryTimeout"] || props?.globalSettingData === null ? "5" : "",
+                "requestRetry": props?.globalSettingData?.["requestRetry"] || props?.globalSettingData === null ? false : "",
                 "labelRequestPolicyIpv4": props?.globalSettingData?.["labelRequestPolicyIpv4"] || "",
                 "labelRequestPolicyIpv6": props?.globalSettingData?.["labelRequestPolicyIpv6"] || "",
-                "loopDetectionEnable": props?.globalSettingData?.["loopDetectionEnable"] || "",
-                "keepaliveTimeout": props?.globalSettingData?.["keepaliveTimeout"] || "",
+                "loopDetectionEnable": props?.globalSettingData?.["loopDetectionEnable"] || props?.globalSettingData === null ? false : "",
+                "keepaliveTimeout": props?.globalSettingData?.["keepaliveTimeout"] || props?.globalSettingData === null ? "30" : "",
                 "pathVectorLimit": props?.globalSettingData?.["pathVectorLimit"] || "",
-                "keepaliveInterval": props?.globalSettingData?.["keepaliveInterval"] || "",
+                "keepaliveInterval": props?.globalSettingData?.["keepaliveInterval"] || props?.globalSettingData === null ? "10" : "",
                 "hopCountLimit": props?.globalSettingData?.["hopCountLimit"] || "",
-                "helloInterval": props?.globalSettingData?.["helloInterval"] || "",
-                "helloHoldtime": props?.globalSettingData?.["helloHoldtime"] || "",
+                "helloInterval": props?.globalSettingData?.["helloInterval"] || props?.globalSettingData === null ? "5" : "",
+                "helloHoldtime": props?.globalSettingData?.["helloHoldtime"] || props?.globalSettingData === null ? "15" : "",
             }));
         }
     }, [props?.globalSettingData]);
@@ -66,12 +66,12 @@ const GlobalSettings = (props) => {
 
             console.log('Response:', response);
             props?.onChildApiCallComplete(response)
-            response?.statusCode === 200 ?   toast.success('Instance configured successfully!') : toast.error('Error saving Instance!');
+            response?.statusCode === 200 ? toast.success('Instance configured successfully!') : toast.error('Error saving Instance!');
         } catch (error) {
             console.error('Error:', error.message);
             toast.error('Error saving Instance!');
         }
-    
+
     };
 
 

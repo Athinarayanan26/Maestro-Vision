@@ -25,9 +25,6 @@ const OcnosLdf = () => {
     const handlepeersRefresh = (data) => {
         setPeersRefresh(data)
     };
-
-
-
     useEffect(() => {
 
         const requestBody = {
@@ -37,6 +34,7 @@ const OcnosLdf = () => {
         axios.post('http://localhost:8081/device/ocnos/ldp/list', requestBody)
             .then(response => {
                 setGlobalSettingData(response);
+                response?.ocnosLdpInstance !== null ? setShowComponents(true) : setShowComponents(false) 
             })
             .catch(error => {
                 console.error('Error fetching data:', error);

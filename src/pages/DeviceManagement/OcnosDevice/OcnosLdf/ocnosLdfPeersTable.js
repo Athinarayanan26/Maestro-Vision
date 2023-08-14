@@ -66,7 +66,7 @@ const OcnosLdfPeers = (props) => {
             const response = await axios.post(url, requestBody);
             props?.handlepeersRefresh(response);
             if (response?.statusCode === 200) {
-                toast.success('Peers Added successfully!');
+                toast.success('Peers updated successfully!');
             } else {
                 toast.error('Error saving Peers!');
             }
@@ -172,15 +172,32 @@ const OcnosLdfPeers = (props) => {
                                 <table className="table align-middle table-nowrap table-bordered">
                                     <thead className="table-light" style={{ position: "sticky", top: 0, zIndex: 1 }}>
                                         <tr className="text-center">
+                                            <th >TargetAddress</th>
                                             <th>Hello Interval</th>
                                             <th >Hold Time</th>
-                                            <th >TargetAddress</th>
                                             <th style={{ position: 'sticky', right: "0px" }}>Action</th>
                                         </tr>
                                     </thead>
                                     <tbody className="text-center">
                                         {peerList.map((peer, index) => (
                                             <tr key={peer.id}>
+                                                <td>
+                                                    {index === editingIndex ? (
+                                                        <input
+                                                            type="text"
+                                                            name="targetAddress"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues.targetAddress}
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                'targetAddress': e.target.value
+                                                            }))}
+                                                        />
+                                                    ) : (
+
+                                                        <span>{peer.targetAddress}</span>
+                                                    )}
+                                                </td>
                                                 <td>
                                                     {index === editingIndex ? (
                                                         <input
@@ -215,23 +232,7 @@ const OcnosLdfPeers = (props) => {
                                                         <span>{peer.holdTime}</span>
                                                     )}
                                                 </td>
-                                                <td>
-                                                    {index === editingIndex ? (
-                                                        <input
-                                                            type="text"
-                                                            name="targetAddress"
-                                                            className={`form-control d-flex`}
-                                                            value={formValues.targetAddress}
-                                                            onChange={e => setFormValues(prevValues => ({
-                                                                ...prevValues,
-                                                                'targetAddress': e.target.value
-                                                            }))}
-                                                        />
-                                                    ) : (
 
-                                                        <span>{peer.targetAddress}</span>
-                                                    )}
-                                                </td>
                                                 {isAdmin && (
                                                     <td style={{ position: 'sticky', right: "0px" }}>
                                                         <div className="d-flex justify-content-center">
