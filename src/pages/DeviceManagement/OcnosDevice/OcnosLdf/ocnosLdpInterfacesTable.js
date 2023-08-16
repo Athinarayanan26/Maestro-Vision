@@ -16,7 +16,21 @@ const OcnosLdfInterfaces = (props) => {
 
     const [formValues, setFormValues] = useState({
         "deviceId": deviceIpAddress,
-        ...ldpInterfaceList[0]
+        ...(ldpInterfaceList[0] === undefined ? {
+            deviceId: "",
+            enableLdpIpv4: false,
+            enableLdpIpv6: false,
+            helloHoldtime: "",
+            helloInterval: "",
+            interfaceAdvertisementMode: "",
+            interfaceRetentionMode: "",
+            keepaliveInterval: "",
+            keepaliveTimeout: "",
+            ldpIgpSyncDelayInterval: "",
+            maximumPduLength: "",
+            multicastHelloDisable: "",
+            name:  ""
+        } : ldpInterfaceList[0])
     });
 
     const handleEdit = (index) => {
@@ -193,7 +207,7 @@ const OcnosLdfInterfaces = (props) => {
                                 <table className="table align-middle table-nowrap table-bordered">
                                     <thead className="table-light" style={{ position: "sticky", top: 0, zIndex: 1 }}>
                                         <tr className="text-center">
-                                            <th style={{ position: 'sticky', left: "0px"     }} className='table-primary' >Name</th>
+                                            <th style={{ position: 'sticky', left: "0px" }} className='table-primary' >Name</th>
                                             <th > Enable Ldp Ipv4</th>
                                             <th > Enable Ldp Ipv6</th>
                                             <th >Hello Holdtime</th>
@@ -220,7 +234,7 @@ const OcnosLdfInterfaces = (props) => {
                                                             name="name"
                                                             style={{ width: "200px" }}
                                                             className={`form-control d-flex`}
-                                                            value={formValues.name}
+                                                            value={formValues?.name}
                                                             onChange={e => setFormValues(prevValues => ({
                                                                 ...prevValues,
                                                                 'name': e.target.value
@@ -270,7 +284,7 @@ const OcnosLdfInterfaces = (props) => {
                                                             style={{ width: "200px" }}
                                                             name="helloHoldtime"
                                                             className={`form-control d-flex`}
-                                                            value={formValues.helloHoldtime}
+                                                            value={formValues?.helloHoldtime}
                                                             onChange={e => setFormValues(prevValues => ({
                                                                 ...prevValues,
                                                                 'helloHoldtime': e.target.value
@@ -287,7 +301,7 @@ const OcnosLdfInterfaces = (props) => {
                                                             style={{ width: "200px" }}
                                                             name="helloHoldtime"
                                                             className={`form-control d-flex`}
-                                                            value={formValues.helloInterval}
+                                                            value={formValues?.helloInterval}
                                                             onChange={e => setFormValues(prevValues => ({
                                                                 ...prevValues,
                                                                 'helloInterval': e.target.value
@@ -304,7 +318,7 @@ const OcnosLdfInterfaces = (props) => {
                                                             style={{ width: "200px" }}
                                                             name="interfaceAdvertisementMode"
                                                             className={`form-control d-flex`}
-                                                            value={formValues.interfaceAdvertisementMode}
+                                                            value={formValues?.interfaceAdvertisementMode}
                                                             onChange={e => setFormValues(prevValues => ({
                                                                 ...prevValues,
                                                                 'interfaceAdvertisementMode': e.target.value
@@ -321,7 +335,7 @@ const OcnosLdfInterfaces = (props) => {
                                                             style={{ width: "200px" }}
                                                             name="interfaceRetentionMode"
                                                             className={`form-control d-flex`}
-                                                            value={formValues.interfaceRetentionMode}
+                                                            value={formValues?.interfaceRetentionMode}
                                                             onChange={e => setFormValues(prevValues => ({
                                                                 ...prevValues,
                                                                 'interfaceRetentionMode': e.target.value
@@ -338,7 +352,7 @@ const OcnosLdfInterfaces = (props) => {
                                                             style={{ width: "200px" }}
                                                             name="keepaliveInterval"
                                                             className={`form-control d-flex`}
-                                                            value={formValues.keepaliveInterval}
+                                                            value={formValues?.keepaliveInterval}
                                                             onChange={e => setFormValues(prevValues => ({
                                                                 ...prevValues,
                                                                 'keepaliveInterval': e.target.value
@@ -355,7 +369,7 @@ const OcnosLdfInterfaces = (props) => {
                                                             style={{ width: "200px" }}
                                                             name="keepaliveTimeout"
                                                             className={`form-control d-flex`}
-                                                            value={formValues.keepaliveTimeout}
+                                                            value={formValues?.keepaliveTimeout}
                                                             onChange={e => setFormValues(prevValues => ({
                                                                 ...prevValues,
                                                                 'keepaliveTimeout': e.target.value
@@ -372,7 +386,7 @@ const OcnosLdfInterfaces = (props) => {
                                                             style={{ width: "200px" }}
                                                             name="ldpIgpSyncDelayInterval"
                                                             className={`form-control d-flex`}
-                                                            value={formValues.ldpIgpSyncDelayInterval}
+                                                            value={formValues?.ldpIgpSyncDelayInterval}
                                                             onChange={e => setFormValues(prevValues => ({
                                                                 ...prevValues,
                                                                 'ldpIgpSyncDelayInterval': e.target.value
