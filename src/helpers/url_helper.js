@@ -385,3 +385,11 @@ export const DELETE_PARTICULAR_ALARMS_EVENT_URL = `${ENVIRONMENT_URL}/alarm/even
 export const DELETE_PARTICULAR_DEVICE_ALL_DEVICE_ALARMS_EVENT_URL = `${ENVIRONMENT_URL}/alarm/events`;
 
 export const POST_DEVICE_ALARMS_EVENT_URL = `${ENVIRONMENT_URL}/alarm/events`;
+
+export const OCNOS_ISIS_DELETE = `${ENVIRONMENT_URL}/delete`;
+
+export const OCNOS_ISIS_UPDATE = `${ENVIRONMENT_URL}/update`;
+
+export const OCNOS_ISIS_POST = `${ENVIRONMENT_URL}/post`;
+
+export const OCNOS_ISIS_GET = `${ENVIRONMENT_URL}/get`;

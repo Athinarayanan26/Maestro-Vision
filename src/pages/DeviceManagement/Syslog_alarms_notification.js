@@ -16,6 +16,7 @@ import {
     Tooltip
 } from "reactstrap";
 import { postlatestalarmeventdata } from "../../store/TopologyLogs/action";
+import { ENVIRONMENT_URL } from "../../helpers/url_helper";
 const SyslogyLogs_alarms_notification = (props) => {
     const dispatch = useDispatch();
     const [loading, setLoading] = useState(true);
@@ -114,7 +115,14 @@ const SyslogyLogs_alarms_notification = (props) => {
             deviceId: deviceId,
             name: name,
         };
-        dispatch(deleteparticulardevicesalarmsevents(pageNo));
+        // dispatch(deleteparticulardevicesalarmsevents(pageNo));
+        axios.delete(`${ENVIRONMENT_URL}/alarm/events`, { data: pageNo })
+            .then((response) => {
+                PostAlarmEvents();
+            })
+            .catch((error) => {
+                console.error("DELETE request failed:", error);
+            });
     };
     const totalPages = Math.ceil(totalCount / 10);
     const PostAlarmEvents = async () => {

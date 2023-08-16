@@ -28,7 +28,7 @@ const INIT_STATE = {
   getAlarmsEventsData: [],
   deleteAlarmsEventsData: [],
   deleteParticularAlarmData: [],
-  deleteParticularallAlarmData: [],
+  deleteParticulardeviceallAlarmData: [],
   deleteAllDevicesAlarmsEventsData: [],
   postalarmsdata: [],
   postdevicealarmsdata: [],
@@ -123,25 +123,28 @@ const TopologyLogsData = (state = INIT_STATE, action) => {
       }
     case DELETE_PARTICULAR_DEVICES_ALARMS_EVENTS_FAIL:
       console.log("delete fail")
+      console.log("reducers", action.payload)
+      return {
+        ...state,
+        error: action.payload
+      }
+    case DELETE_PARTICULAR_DEVICES_ALARMS_EVENTS_SUCCESS:
+      console.log("delete success")
+      console.log("reducers", action.payload)
+
       return {
         ...state,
         deleteParticularAlarmData: action.payload
       }
-    case DELETE_PARTICULAR_DEVICES_ALARMS_EVENTS_SUCCESS:
-      console.log("delete success")
-      return {
-        ...state,
-        error: action.payload
-      }
     case DELETE_PARTICULAR_DEVICES_ALL_ALARMS_EVENTS_FAIL:
       return {
         ...state,
-        deleteParticularallAlarmData: action.payload
+        error: action.payload
       }
     case DELETE_PARTICULAR_DEVICES_ALL_ALARMS_EVENTS_SUCCESS:
       return {
         ...state,
-        error: action.payload
+        deleteParticulardeviceallAlarmData: action.payload
       }
     default:
       return state;

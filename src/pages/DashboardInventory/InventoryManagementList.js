@@ -415,7 +415,17 @@ const InventoryManagementList = (props) => {
       );
     }
   };
-
+  const searchUnknownByDeviceId = (val) => {
+    if (!val) {
+      setDeviceList(deviceListSearch);
+    } else {
+      setDeviceList(
+        deviceListSearch?.filter((device) =>
+          device?.deviceId.includes(val)
+        )
+      );
+    }
+  };
   var consoleurl = "http://localhost:2222/ssh/host/";
 
   const openConsoleTab = () => {
@@ -1416,7 +1426,7 @@ const InventoryManagementList = (props) => {
                                       placeholder="Search..."
                                       id="searchdevicelist"
                                       onChange={(e) =>
-                                        searchByDeviceId(e.target.value)
+                                        searchUnknownByDeviceId(e.target.value)
                                       }
                                     />
                                     <i className="ri-search-line search-icon"></i>

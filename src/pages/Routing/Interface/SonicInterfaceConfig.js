@@ -77,7 +77,7 @@ function SonicInterfaceConfig(props) {
     { value: "5000", label: "5000 Gbps" },
     { value: "10000", label: "10000 Gbps" },
   ];
-  const breakoutvalue = props?.goldstonemodalProps?.breakoutMode;
+  const breakoutvalue = props?.goldstonemodalProps?.breakoutMode || "Port Breakout";
   const portSpeedOptions = [
     { value: breakoutvalue, label: breakoutvalue },
     { value: "2X50G", label: "2x50G" },
@@ -491,16 +491,16 @@ function SonicInterfaceConfig(props) {
                             className="form-select"
                             id="PortBreakout"
                             name="Port Breakout"
-                            value={interfaceRequestBody.breakoutMode}
+                            value={interfaceRequestBody?.breakoutMode}
                             onChange={(e) => {
                               const selectedSpeed = e.target.value;
                               handleFieldChange("mode", e.target.value);
                             }}
-                            disabled={!interfaceRequestBody.breakoutMode}
+                            disabled={!interfaceRequestBody?.breakoutMode}
                           >
-                            {portSpeedOptions.map((option) => (
-                              <option key={option.value} value={option.value}>
-                                {option.label.replace("SPEED_", "")}
+                            {portSpeedOptions?.map((option) => (
+                              <option key={option?.value} value={option?.value}>
+                                {option?.label?.replace("SPEED_", "")}
                               </option>
                             ))}
                           </Field>

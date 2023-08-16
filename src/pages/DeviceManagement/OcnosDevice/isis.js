@@ -866,7 +866,70 @@ const OcnosIsis = () => {
                                                         <span>{item.linkLocalSignaling ? 'Enabled' : 'Disabled'}</span>
                                                     )}
                                                 </td>
-
+                                                <td>
+                                                    {editingId === item.id ? (
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={formValues.linkLocalSignaling}
+                                                            className="form-check-input"
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                linkLocalSignaling: e.target.checked
+                                                            }))}
+                                                            disabled={!formValues.ospfId}
+                                                        />
+                                                    ) : (
+                                                        <span>{item.linkLocalSignaling ? 'Enabled' : 'Disabled'}</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {editingId === item.id ? (
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={formValues.linkLocalSignaling}
+                                                            className="form-check-input"
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                linkLocalSignaling: e.target.checked
+                                                            }))}
+                                                            disabled={!formValues.ospfId}
+                                                        />
+                                                    ) : (
+                                                        <span>{item.linkLocalSignaling ? 'Enabled' : 'Disabled'}</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {editingId === item.id ? (
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={formValues.linkLocalSignaling}
+                                                            className="form-check-input"
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                linkLocalSignaling: e.target.checked
+                                                            }))}
+                                                            disabled={!formValues.ospfId}
+                                                        />
+                                                    ) : (
+                                                        <span>{item.linkLocalSignaling ? 'Enabled' : 'Disabled'}</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {editingId === item.id ? (
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={formValues.linkLocalSignaling}
+                                                            className="form-check-input"
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                linkLocalSignaling: e.target.checked
+                                                            }))}
+                                                            disabled={!formValues.ospfId}
+                                                        />
+                                                    ) : (
+                                                        <span>{item.linkLocalSignaling ? 'Enabled' : 'Disabled'}</span>
+                                                    )}
+                                                </td>
                                                 {isAdmin && (
                                                     <td style={{ position: 'sticky', right: "0px", }}>
                                                         {editingId === item.id ? (
