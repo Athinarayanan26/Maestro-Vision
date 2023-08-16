@@ -65,8 +65,8 @@ public class OcnosDeviceService {
             JSONArray interfaceList = interfaceObj.getJSONObject("rpc-reply").getJSONObject("data")
                     .getJSONObject("interfaces").getJSONArray("interface");
 
-            JSONArray lldpList = lldpObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("lldp")
-                    .getJSONObject("interfaces").getJSONArray("interface");
+//            JSONArray lldpList = lldpObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("lldp")
+//                    .getJSONObject("interfaces").getJSONArray("interface");
 
 
 			for (int i = 0; i < interfaceList.length(); i++) {
