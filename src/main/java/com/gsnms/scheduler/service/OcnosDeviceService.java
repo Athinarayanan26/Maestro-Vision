@@ -272,7 +272,7 @@ public class OcnosDeviceService {
                 }
             }
 
-            SystemProcessDTO systemInfoDTO = new SystemProcessDTO(null, null, null, null, transceiverList, null);
+            SystemProcessDTO systemInfoDTO = new SystemProcessDTO(null, null, null, null, null, null);
 
             DeviceProcessEntity deviceProcessEntity = new DeviceProcessEntity();
             Instant instant = Instant.now();
