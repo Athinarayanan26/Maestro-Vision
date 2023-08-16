@@ -197,6 +197,17 @@ public class DeviceServiceImpl implements DeviceService {
                     interfacePIUResponseDTO.setPiuList(devicesEntity.getPiuResult());
                     interfacePIUResponseDTO.setPortChannelDTOList(sonicPortChannelInterfaceList);
                     return ResponseEntity.ok(interfacePIUResponseDTO);
+                } else if (devicesEntity.getOsVersion().equalsIgnoreCase("ocnos")) {
+                    List<OcnosInterfaceResDTO> ocnosInterfaceResDTOList = new ArrayList<>();
+                    List<HashMap> interfaceMapList = (List<HashMap>) devicesEntity.getInterfaces();
+
+                    ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
+                    for (HashMap interfaceNode : interfaceMapList) {
+                        OcnosInterfaceResDTO ocnosInterfaceResDTO = objectToDtoConverter.convertObjectToOcnosInterfaceResDTO(interfaceNode);
+                        ocnosInterfaceResDTOList.add(ocnosInterfaceResDTO);
+                    }
+                    interfacePIUResponseDTO.setInterfaceList(ocnosInterfaceResDTOList);
+                    return ResponseEntity.ok(interfacePIUResponseDTO);
                 }
             }
         }
