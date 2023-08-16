@@ -27,7 +27,7 @@ import { getOpticalMonitorData } from "../../store/OpticalManagement/action";
 const Peripherals = () => {
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
-  const [streamHour, setStreamHour] = useState("");
+  const [streamHour, setStreamHour] = useState("1");
   const CompareOidList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldList?.map((item) => item.name));
   const customOidFieldList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldResponse);
   const OidList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldList);
@@ -35,84 +35,21 @@ const Peripherals = () => {
   const devicesystemdata = useSelector((state) => state?.DevicesListData?.devicesystemdata);
 
   useEffect(() => {
-    dispatch(getDeviceSystemInfoAction(deviceIpAddress));
-    // dispatch(getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour)));
-    dispatch(getOpticalMonitorData(deviceIpAddress, parseInt(streamHour)));
-    dispatch(getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour)));
-  }, [dispatch]);
+    const fetchData = () => {
+        dispatch(getDeviceSystemInfoAction(deviceIpAddress));
+        dispatch(getOpticalMonitorData(deviceIpAddress, parseInt(streamHour)));
+        dispatch(getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour)));
+    };
+
+    fetchData();
+    const intervalId = setInterval(fetchData, 5000); 
+    return () => {
+        clearInterval(intervalId);
+    };
+}, [dispatch, deviceIpAddress, streamHour]);
+
 
   const infoLiveLabels = [];
-
-  // const customOidFieldList = [
-  //   {
-  //     "name": "rx-los",
-  //     "oid": ".1.3.6.1.4.65544.4.2.1.29",
-  //     "value": "0",
-  //     "timestamp": 1686757027.0694623
-  //   },
-  //   {
-  //     "name": "temp",
-  //     "oid": ".1.2.3.4.5",
-  //     "value": "0",
-  //     "timestamp": 1686757027.0694623
-  //   },
-  //   {
-  //     "name": "rx-los",
-  //     "oid": ".1.3.6.1.4.65544.4.2.1.29",
-  //     "value": "0",
-  //     "timestamp": 1686757055.2873914
-  //   },
-  //   {
-  //     "name": "test",
-  //     "oid": ".1.2.3.4.5",
-  //     "value": "0",
-  //     "timestamp": 1686757055.2873914
-  //   },
-  //   {
-  //     "name": "rx-los",
-  //     "oid": ".1.3.6.1.4.65544.4.2.1.29",
-  //     "value": "10",
-  //     "timestamp": 1686757085.2522414
-  //   },
-  //   {
-  //     "name": "temp",
-  //     "oid": ".1.2.3.4.5",
-  //     "value": "1",
-  //     "timestamp": 1686757085.2522414
-  //   },
-  //   {
-  //     "name": "rx-los",
-  //     "oid": ".1.3.6.1.4.65544.4.2.1.29",
-  //     "value": "0",
-  //     "timestamp": 1686757115.4302764
-  //   },
-  //   {
-  //     "name": "temp",
-  //     "oid": ".1.2.3.4.5",
-  //     "value": "0.2",
-  //     "timestamp": 1686757115.4302764
-  //   },
-  //   {
-  //     "name": "temp",
-  //     "oid": ".1.2.3.4.5",
-  //     "value": "0.9",
-  //     "timestamp": 1686757115.4302764
-  //   },
-  //   {
-  //     "name": "temp",
-  //     "oid": ".1.2.3.4.5",
-  //     "value": "0.10",
-  //     "timestamp": 1686757115.4302764
-  //   },
-  //   {
-  //     "name": "rx-los",
-  //     "oid": ".1.2.3.4.5",
-  //     "value": "0.10",
-  //     "timestamp": 1686757115.4302764
-  //   }
-
-  // ];
-  // Time Stramp
 
   const timestamps = Array.isArray(deviceprocessdata)
     ? deviceprocessdata.map((time) => time?.timestamp)
