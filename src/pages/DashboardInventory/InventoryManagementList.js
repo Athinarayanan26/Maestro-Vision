@@ -198,7 +198,7 @@ const InventoryManagementList = (props) => {
 
       };
     }
-    fetch(`/device`, {
+    fetch(`${ENVIRONMENT_URL}/device`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

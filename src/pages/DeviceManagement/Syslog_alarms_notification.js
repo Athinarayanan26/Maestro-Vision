@@ -115,7 +115,10 @@ const SyslogyLogs_alarms_notification = (props) => {
             deviceId: deviceId,
             name: name,
         };
-        //dispatch(deleteparticulardevicesalarmsevents(pageNo));
+        // dispatch(deleteparticulardevicesalarmsevents({
+        //     deviceId: deviceId,
+        //     name: name,
+        // }));
         axios.delete(`${ENVIRONMENT_URL}/alarm/events`, { data: pageNo })
             .then((response) => {
                 PostAlarmEvents();

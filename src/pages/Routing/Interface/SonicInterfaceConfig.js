@@ -32,9 +32,6 @@ function SonicInterfaceConfig(props) {
     success: state.Profile.success,
     error: state.Profile.error
   }));
-  console.log("initialFormValues", initialFormValues);
-  console.log("interfaceRequestBody", interfaceRequestBody);
-  console.log("goldstoneprops", props.goldstonemodalProps)
   useEffect(() => {
     if (props.goldstonemodalProps) {
       setInitialFormValues({
