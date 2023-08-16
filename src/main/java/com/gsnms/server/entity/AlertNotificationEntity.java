@@ -21,7 +21,9 @@ public class AlertNotificationEntity {
     @ArangoId
     private String arangoId;
 
-    private String url;
+    private String teamsUrl;
+
+    private String slackUrl;
 
     private Instant createdDate;
 
