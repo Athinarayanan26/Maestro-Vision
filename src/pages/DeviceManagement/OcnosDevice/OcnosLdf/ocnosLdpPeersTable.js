@@ -11,7 +11,7 @@ const OcnosLdfPeers = (props) => {
     const deviceIpAddress = useParams().id;
     const [isOpen, setIsOpen] = useState(true);
     const [isLoading, setIsLoading] = useState(false);
-    const [peerList, setPeerList] = useState(props?.PeersData || []);
+    const [peerList, setPeerList] = useState(props?.PeersData ===  null ? [] :props?.PeersData);
     const [editingIndex, setEditingIndex] = useState(-1);
     const [add, setAdd] = useState(false);
 
