@@ -11,5 +11,7 @@ public class AlertNotificationDTO {
 
     private String id;
 
-    private String url;
+    private String teamsUrl;
+
+    private String slackUrl;
 }
