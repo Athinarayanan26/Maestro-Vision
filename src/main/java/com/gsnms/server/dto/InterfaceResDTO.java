@@ -61,6 +61,10 @@ public class InterfaceResDTO {
 
     private String lagValue;
 
+    private String sourcePortLabel;
+
+    private String breakoutMode;
+
     public InterfaceResDTO(InterfaceDTO dto) {
         this.name = dto.getName();
         this.operationStatus = dto.getState().getOperationStatus();
@@ -95,6 +99,8 @@ public class InterfaceResDTO {
         this.alias = sonicInterfaceResponseDTO.getAlias();
         this.speed = sonicInterfaceResponseDTO.getSpeed();
         this.description = sonicInterfaceResponseDTO.getDescription();
+        this.sourcePortLabel = sonicInterfaceResponseDTO.getSourcePortLabel();
+        this.breakoutMode = sonicInterfaceResponseDTO.getBreakoutMode();
 //        this.autoNegotiate = sonicInterfaceResponseDTO.getAutoneg() != null ? sonicInterfaceResponseDTO.getAutoneg().equalsIgnoreCase("up") ? true : false : false;
         this.mtu = sonicInterfaceResponseDTO.getMtu();
         for (SonicPortChannelInterfaceList sonicPortChannelInterface : sonicPortChannelInterfaceList) {
