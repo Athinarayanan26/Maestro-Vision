@@ -17,9 +17,9 @@ const OcnosLdfPeers = (props) => {
 
     const [formValues, setFormValues] = useState({
         "deviceId": deviceIpAddress,
-        ...peerList[0]
+        ...peerList && peerList.length > 0 ? peerList[0] : {}
     });
-
+    
     const defaultPeer = {
         deviceId: deviceIpAddress,
         helloInterval: "",
