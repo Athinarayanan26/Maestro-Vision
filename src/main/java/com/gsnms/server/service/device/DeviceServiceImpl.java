@@ -334,6 +334,10 @@ public class DeviceServiceImpl implements DeviceService {
             else
                 netConfRequestDTO = createNetconfRequest(devicesEntity, createConnectRequestForGoldStoneTransponder(deviceIfRequestDTO));
         } else if (osVersion.equalsIgnoreCase("ocnos")) {
+            if (deviceIfRequestDTO.getIsLdp() != null && Boolean.TRUE.equals(deviceIfRequestDTO.getIsLdp())) {
+                updateLdpInterface(devicesEntity, deviceIfRequestDTO.getName());
+            }
+
             netConfRequestDTO = createNetconfRequest(devicesEntity, createConnectRequestForOcnos(deviceIfRequestDTO));
             result = getConfiguration(netConfRequestDTO).toString();
             netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
@@ -384,6 +388,11 @@ public class DeviceServiceImpl implements DeviceService {
         return ResponseEntity.ok(new BaseResponseDTO(osVersion.equalsIgnoreCase("ocnos") ? result : response, statusCode));
     }
 
+    private void updateLdpInterface(DevicesEntity devicesEntity, String name) {
+        LdpInterfaceDTO ldpInterfaceDTO = LdpInterfaceDTO.getLdpInterfaceDTOObj(devicesEntity, name);
+        configureLdpInterface(ldpInterfaceDTO);
+    }
+
     private ResponseEntity<Object> sonicDevicePostForObject(DevicesEntity devicesEntity, DeviceIfRequestDTO deviceIfRequestDTO) {
         Map<String, String> map = new HashMap<>();
         if (deviceIfRequestDTO.getAdminStatus() != null)
@@ -397,9 +406,14 @@ public class DeviceServiceImpl implements DeviceService {
         if (deviceIfRequestDTO.getDescription() != null)
             map.put("description", deviceIfRequestDTO.getDescription());
 
+        LOGGER.info("http://" + deviceIfRequestDTO.getDeviceId() + ":9898/interfaces/" + deviceIfRequestDTO.getName());
+        LOGGER.info(String.valueOf(map));
         // map.put("autoneg", deviceIfRequestDTO.getAutoNegotiate() ? "on" : "off");
         String status = "";
         status = restTemplate.postForObject("http://" + deviceIfRequestDTO.getDeviceId() + ":9898/interfaces/" + deviceIfRequestDTO.getName(), map, String.class);
+        LOGGER.info("http://" + deviceIfRequestDTO.getDeviceId() + ":9898/interfaces/" + deviceIfRequestDTO.getName());
+        LOGGER.info(String.valueOf(map));
+        LOGGER.info("status: " + status);
         if (status != null && status.contains("errval")) {
             return ResponseEntity.ok(new BaseResponseDTO(status, 400));
         }
