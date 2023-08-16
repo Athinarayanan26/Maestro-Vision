@@ -617,8 +617,8 @@ public class DeviceServiceImpl implements DeviceService {
                 }
             }
 
-            Iterable<DeviceProcessEntity> deviceProcessEntityList = deviceProcessInfoRepository.findByDeviceId(devicesEntity.getDeviceId());
-            DeviceProcessEntity latestDeviceProcessRecord = ((Collection<DeviceProcessEntity>) deviceProcessEntityList).stream()
+            List<DeviceProcessEntity> deviceProcessEntityList = deviceProcessInfoRepository.findByDeviceId(devicesEntity.getDeviceId());
+            DeviceProcessEntity latestDeviceProcessRecord = deviceProcessEntityList.stream()
                     .max(Comparator.comparing(DeviceProcessEntity::getTimestamp))
                     .orElse(null);
             if (latestDeviceProcessRecord != null) {
@@ -1693,6 +1693,7 @@ public class DeviceServiceImpl implements DeviceService {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
             NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosLdpL2VPNNetconfRequest(ldpL2VPNDTO));
             String result = getConfiguration(netConfRequestDTO).toString();
+            LOGGER.info(netConfRequestDTO.getCommandText());
             int statusCode;
             if (result.contains("error") || result.contains("Error")) {
                 commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId(), result, "400");
