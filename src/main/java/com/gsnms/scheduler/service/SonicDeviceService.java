@@ -327,17 +327,15 @@ public class SonicDeviceService {
             if (systemInfoStr != null && !systemInfoStr.isBlank()) {
                 sonicSystemInfoDTO = convertStringToSonicSystemInfoDTO(systemInfoStr);
             }
-            if (sonicSystemInfoDTO.getCpu_info() != null) {
-                Double used = Double.valueOf(sonicSystemInfoDTO.getCpu_info().getUsed());
+            if (sonicSystemInfoDTO.getCpu_info().getTotal() != null) {
                 Double total = Double.valueOf(sonicSystemInfoDTO.getCpu_info().getTotal());
-                Double percentage = used / total * 100;
                 if (total > 90) {
-                    alarmService.captureAlarmEventForWarning(device.getDeviceId(), "CPU", Constants.CPU_DESC, String.valueOf(percentage));
+                    alarmService.captureAlarmEventForWarning(device.getDeviceId(), "CPU", Constants.CPU_DESC, String.valueOf(total));
                 } else {
-                    alarmService.captureAlarmForNormal(device.getDeviceId(), "CPU", Constants.CPU_DESC_NORMAL, String.valueOf(percentage));
+                    alarmService.captureAlarmForNormal(device.getDeviceId(), "CPU", Constants.CPU_DESC_NORMAL, String.valueOf(total));
                 }
             }
-            if (sonicSystemInfoDTO.getMemory_info() != null) {
+            if (sonicSystemInfoDTO.getMemory_info().getTotal() != null && sonicSystemInfoDTO.getMemory_info().getUsed() != null) {
                 Long used = Long.valueOf(sonicSystemInfoDTO.getMemory_info().getUsed());
                 Long total = Long.valueOf(sonicSystemInfoDTO.getMemory_info().getTotal());
                 Long percentage = used / total * 100;
