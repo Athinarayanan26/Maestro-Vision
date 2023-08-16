@@ -53,8 +53,6 @@ public class OcnosDeviceService {
         String lldpStr = getConfiguration(netConfLldpRequestDTO).toString();
 		String platformStr = getConfiguration(netConfPlatformRequestDTO).toString();
 
-
-
         JSONObject interfaceObj = org.json.XML.toJSONObject(interfaceStr);
         JSONObject lldpObj = org.json.XML.toJSONObject(lldpStr);
         JSONObject platformObj = org.json.XML.toJSONObject(platformStr);
@@ -77,21 +75,21 @@ public class OcnosDeviceService {
         }
 
         JSONArray platformArray = new JSONArray(), componentArray = new JSONArray();
-        if (platformObj.has("rpc-reply") && platformObj.getJSONObject("rpc-reply").has("data"))
-            platformArray = platformObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
-
-        for (int i = 0; i < platformArray.length(); i++) {
-            JSONObject platformNodeObj = platformArray.getJSONObject(i);
-            if (platformNodeObj.getString("name").contains("SFP") || platformNodeObj.getString("name").contains("QSFP")) {
-                componentArray.put(platformNodeObj);
-            }
-        }
+//        if (platformObj.has("rpc-reply") && platformObj.getJSONObject("rpc-reply").has("data"))
+//            platformArray = platformObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
+//
+//        for (int i = 0; i < platformArray.length(); i++) {
+//            JSONObject platformNodeObj = platformArray.getJSONObject(i);
+//            if (platformNodeObj.getString("name").contains("SFP") || platformNodeObj.getString("name").contains("QSFP")) {
+//                componentArray.put(platformNodeObj);
+//            }
+//        }
 
         device.setInterfaces(ocnosInterfaceResDTOList);
         //device.setLldp(lldpList.toList());
         //device.setInterfaceResult(interfaceObj.toString());
-        OcnosPlatformDTO ocnosPlatformDTO = new OcnosPlatformDTO(componentArray.toList());
-        device.setSystemInfo(ocnosPlatformDTO);
+//        OcnosPlatformDTO ocnosPlatformDTO = new OcnosPlatformDTO(componentArray.toList());
+//        device.setSystemInfo(ocnosPlatformDTO);
         deviceRepository.save(device);
         LOGGER.info("Updated device: " + device.getDeviceId());
 
@@ -256,36 +254,36 @@ public class OcnosDeviceService {
     @Async
     public void updateOcnosDeviceSystemProcessInfo(DevicesEntity device) {
         try {
-            NetConfRequestDTO netConfPlatformRequestDTO = createNetconfRequest(device, AppUtils.OCNOS_PLATFORM_CMDTEXT);
-            String platformStr = getConfiguration(netConfPlatformRequestDTO).toString();
-
-            JSONObject platformObj = org.json.XML.toJSONObject(platformStr);
-
-            JSONArray platformArray = new JSONArray(), transceiverList = new JSONArray();
-            if (platformObj.has("rpc-reply") && platformObj.getJSONObject("rpc-reply").has("data"))
-                platformArray = platformObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
-
-            for (int i = 0; i < platformArray.length(); i++) {
-                JSONObject platformNodeObj = platformArray.getJSONObject(i);
-                if (platformNodeObj.getString("name").contains("SFP") || platformNodeObj.getString("name").contains("QSFP")) {
-                    transceiverList.put(platformNodeObj);
-                }
-            }
-
-            SystemProcessDTO systemInfoDTO = new SystemProcessDTO(null, null, null, null, null, null);
-
-            DeviceProcessEntity deviceProcessEntity = new DeviceProcessEntity();
-            Instant instant = Instant.now();
-            deviceProcessEntity.setDeviceId(device.getDeviceId());
-            deviceProcessEntity.setDeviceProcessInfo(systemInfoDTO);
-            deviceProcessEntity.setTimestamp(instant);
+//            NetConfRequestDTO netConfPlatformRequestDTO = createNetconfRequest(device, AppUtils.OCNOS_PLATFORM_CMDTEXT);
+//            String platformStr = getConfiguration(netConfPlatformRequestDTO).toString();
+//
+//            JSONObject platformObj = org.json.XML.toJSONObject(platformStr);
+//
+//            JSONArray platformArray = new JSONArray(), transceiverList = new JSONArray();
+//            if (platformObj.has("rpc-reply") && platformObj.getJSONObject("rpc-reply").has("data"))
+//                platformArray = platformObj.getJSONObject("rpc-reply").getJSONObject("data").getJSONObject("components").getJSONArray("component");
+//
+//            for (int i = 0; i < platformArray.length(); i++) {
+//                JSONObject platformNodeObj = platformArray.getJSONObject(i);
+//                if (platformNodeObj.getString("name").contains("SFP") || platformNodeObj.getString("name").contains("QSFP")) {
+//                    transceiverList.put(platformNodeObj);
+//                }
+//            }
+//
+//            SystemProcessDTO systemInfoDTO = new SystemProcessDTO(null, null, null, null, null, null);
+//
+//            DeviceProcessEntity deviceProcessEntity = new DeviceProcessEntity();
+//            Instant instant = Instant.now();
+//            deviceProcessEntity.setDeviceId(device.getDeviceId());
+//            deviceProcessEntity.setDeviceProcessInfo(systemInfoDTO);
+//            deviceProcessEntity.setTimestamp(instant);
 //            deviceProcessEntity.setMemoryInfo(memoryResponseDTO);
 //            deviceProcessEntity.setCpuInfo(cpuResponseDTO);
 //            deviceProcessEntity.setTransponder(transponderResponseDTOList);
 //            deviceProcessEntity.setCustomOidFieldList(customOidResponseDTOList);
 
-            deviceProcessInfoRepository.save(deviceProcessEntity);
-            deviceProcessInfoRepository.deleteByTimestampBefore(instant.minus(24, ChronoUnit.HOURS));
+//            deviceProcessInfoRepository.save(deviceProcessEntity);
+//            deviceProcessInfoRepository.deleteByTimestampBefore(instant.minus(24, ChronoUnit.HOURS));
         } catch (Exception e) {
             e.printStackTrace();
             LOGGER.error(e.getMessage());

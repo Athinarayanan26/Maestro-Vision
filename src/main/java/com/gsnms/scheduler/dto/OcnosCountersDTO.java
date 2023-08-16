@@ -62,22 +62,22 @@ public class OcnosCountersDTO {
     public OcnosCountersDTO(JSONObject object) {
         if (object.has("state")) {
             JSONObject jsonObject = object.getJSONObject("state").getJSONObject("counters");
-            this.lastClear = jsonObject.get("last-clear").toString();
-            this.outErrors = jsonObject.get("out-errors").toString();
-            this.outDiscards = jsonObject.get("out-discards").toString();
-            this.outMulticastPkts = jsonObject.get("out-multicast-pkts").toString();
-            this.outBroadcastPkts = jsonObject.get("out-broadcast-pkts").toString();
-            this.outUnicastPkts = jsonObject.get("out-unicast-pkts").toString();
-            this.outPkts = jsonObject.get("out-pkts").toString();
-            this.outOctets = jsonObject.get("out-octets").toString();
-            this.inFcsErrors = jsonObject.get("in-fcs-errors").toString();
-            this.inErrors = jsonObject.get("in-errors").toString();
-            this.inDiscards = jsonObject.get("in-discards").toString();
-            this.inMulticastPkts = jsonObject.get("in-multicast-pkts").toString();
-            this.inBroadcastPkts = jsonObject.get("in-broadcast-pkts").toString();
-            this.inUnicastPkts = jsonObject.get("in-unicast-pkts").toString();
-            this.inPkts = jsonObject.get("in-pkts").toString();
-            this.inOctets = jsonObject.get("in-octets").toString();
+            this.lastClear = jsonObject.has("last-clear") ? jsonObject.get("last-clear").toString() : null;
+            this.outErrors = jsonObject.has("out-errors") ? jsonObject.get("out-errors").toString() : null;
+            this.outDiscards = jsonObject.has("out-discards") ? jsonObject.get("out-discards").toString() : null;
+            this.outMulticastPkts = jsonObject.has("out-multicast-pkts") ? jsonObject.get("out-multicast-pkts").toString() : null;
+            this.outBroadcastPkts = jsonObject.has("out-broadcast-pkts") ? jsonObject.get("out-broadcast-pkts").toString() : null;
+            this.outUnicastPkts = jsonObject.has("out-unicast-pkts") ? jsonObject.get("out-unicast-pkts").toString() : null;
+            this.outPkts = jsonObject.has("out-pkts") ? jsonObject.get("out-pkts").toString() : null;
+            this.outOctets = jsonObject.has("out-octets") ? jsonObject.get("out-octets").toString() : null;
+            this.inFcsErrors = jsonObject.has("in-fcs-errors") ? jsonObject.get("in-fcs-errors").toString() : null;
+            this.inErrors = jsonObject.has("in-errors") ? jsonObject.get("in-errors").toString() : null;
+            this.inDiscards = jsonObject.has("in-discards") ? jsonObject.get("in-discards").toString() : null;
+            this.inMulticastPkts = jsonObject.has("in-multicast-pkts") ? jsonObject.get("in-multicast-pkts").toString() : null;
+            this.inBroadcastPkts = jsonObject.has("in-broadcast-pkts") ? jsonObject.get("in-broadcast-pkts").toString() : null;
+            this.inUnicastPkts = jsonObject.has("in-unicast-pkts") ? jsonObject.get("in-unicast-pkts").toString() : null;
+            this.inPkts = jsonObject.has("in-pkts") ? jsonObject.get("in-pkts").toString() : null;
+            this.inOctets = jsonObject.has("in-octets") ? jsonObject.get("in-octets").toString() : null;
         }
     }
 }

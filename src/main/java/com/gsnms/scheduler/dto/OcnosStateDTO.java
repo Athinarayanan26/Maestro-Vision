@@ -31,11 +31,11 @@ public class OcnosStateDTO {
     public OcnosStateDTO(JSONObject object, OcnosCountersDTO ocnosCountersDTO) {
         if (object.has("state")) {
             JSONObject jsonObject = object.getJSONObject("state");
-            this.logical = jsonObject.get("logical").toString();
-            this.lastChange = Long.valueOf(jsonObject.get("last-change").toString());
-            this.operStatus = jsonObject.get("oper-status").toString();
-            this.adminStatus = jsonObject.get("admin-status").toString();
-            this.ifindex = Long.valueOf(jsonObject.get("ifindex").toString());
+            this.logical = jsonObject.has("logical") ?  jsonObject.get("logical").toString() : null;
+            this.lastChange = jsonObject.has("last-change") ? Long.valueOf(jsonObject.get("last-change").toString()) : null;
+            this.operStatus = jsonObject.has("oper-status") ? jsonObject.get("oper-status").toString() : null;
+            this.adminStatus = jsonObject.has("admin-status") ? jsonObject.get("admin-status").toString() : null;
+            this.ifindex = jsonObject.has("ifindex") ? Long.valueOf(jsonObject.get("ifindex").toString()) : null;
         }
         this.countersDTO = ocnosCountersDTO;
     }
