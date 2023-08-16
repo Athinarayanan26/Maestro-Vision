@@ -78,12 +78,13 @@ function* DeleteAllDevicesAlarmsEventsSaga() {
 
 function* DeleteParticularAlarmsEventsSaga(pageNo) {
   try {
-    const response = yield call(DeleteParticularAlarmsHelper, pageNo);
-    console.log("saga", response)
+    const response = yield call(DeleteParticularAlarmsHelper, pageNo.payload);
+
     yield put(deleteparticulardevicesalarmseventssuccess(response));
     console.log(response)
   } catch (error) {
     console.log(error)
+    console.log("saga", pageNo);
     yield put(deleteparticulardevicesalarmseventsfail(error));
   }
 }

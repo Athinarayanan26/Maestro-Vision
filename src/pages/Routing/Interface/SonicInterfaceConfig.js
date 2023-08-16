@@ -21,16 +21,20 @@ function SonicInterfaceConfig(props) {
     (state) => state.Interface_reducer?.interfaceConfigData
   );
 
-
-  const closeModal = () => props.setShowModal(false);
-  const [initialFormValues, setInitialFormValues] = useState({});
+  const closeModal = () => {
+    setInitialFormValues({});
+    setInterfaceRequestBody({});
+    props.setShowModal(false);
+  }; const [initialFormValues, setInitialFormValues] = useState({});
   const [interfaceRequestBody, setInterfaceRequestBody] = useState({});
-  console.log(interfaceRequestBody)
   const { user, success, error } = useSelector(state => ({
     user: state.Profile.user,
     success: state.Profile.success,
     error: state.Profile.error
   }));
+  console.log("initialFormValues", initialFormValues);
+  console.log("interfaceRequestBody", interfaceRequestBody);
+  console.log("goldstoneprops", props.goldstonemodalProps)
   useEffect(() => {
     if (props.goldstonemodalProps) {
       setInitialFormValues({
@@ -286,7 +290,7 @@ function SonicInterfaceConfig(props) {
             </label>{" "}
             <Modal.Body>
               <Formik
-                initialValues={interfaceRequestBody}
+                initialValues={initialFormValues}
                 onSubmit={handleSubmit}
               >
                 {({ }) => (

@@ -115,7 +115,7 @@ const SyslogyLogs_alarms_notification = (props) => {
             deviceId: deviceId,
             name: name,
         };
-        // dispatch(deleteparticulardevicesalarmsevents(pageNo));
+        //dispatch(deleteparticulardevicesalarmsevents(pageNo));
         axios.delete(`${ENVIRONMENT_URL}/alarm/events`, { data: pageNo })
             .then((response) => {
                 PostAlarmEvents();
@@ -383,7 +383,7 @@ const SyslogyLogs_alarms_notification = (props) => {
                                         key={index}
                                         active={currentPage === index + 1}
                                         onClick={() => {
-                                            setCurrentPage(index + 1); // Update currentPage when a page is clicked
+                                            setCurrentPage(index + 1);
                                         }}
                                     >
                                         {index + 1}
