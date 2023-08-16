@@ -11,7 +11,7 @@ const OcnosLdfInterfaces = (props) => {
     const deviceIpAddress = useParams().id;
     const [isOpen, setIsOpen] = useState(true);
     const [isLoading, setIsLoading] = useState(false);
-    const [ldpInterfaceList, setLdpInterfaceList] = useState(props?.IntefaceList);
+    const [ldpInterfaceList, setLdpInterfaceList] = useState(props?.IntefaceList === null ? [] : props?.IntefaceList);
     const [editingIndex, setEditingIndex] = useState(-1);
 
     const [formValues, setFormValues] = useState({

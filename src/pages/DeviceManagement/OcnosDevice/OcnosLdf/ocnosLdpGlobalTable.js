@@ -11,42 +11,14 @@ const GlobalSettings = (props) => {
 
     const [editingId, setEditingId] = useState(null);
     const deviceIpAddress = useParams().id;
-    const [formValues, setFormValues] = useState(props?.globalSettingData === null ? {
-        "ldpInstance": "",
-        "routerIdentifier": "",
-        "pseudowireStatusTlv": "",
-        "entropyLabelCapabilityEnable": "",
-        "multicastHelloDisable": "",
-        "advertiseLabelForDefaultRoute": "",
-        "importBgpRoutes": "",
-        "ldpOptimization": "",
-        "explicitNull": "",
-        "globalMerge": "",
-        "propagateRelease": "",
-        "fastReroute": "",
-        "autoTargetedSession": "",
-        "controlMode": "",
-        "retentionMode": "",
-        "advertisementMode": "",
-        "requestRetryTimeout": "",
-        "requestRetry": "",
-        "labelRequestPolicyIpv4": "",
-        "labelRequestPolicyIpv6": "",
-        "loopDetectionEnable": "",
-        "keepaliveTimeout": "",
-        "pathVectorLimit": "",
-        "keepaliveInterval": "",
-        "hopCountLimit": "",
-        "helloInterval": "",
-        "helloHoldtime": "",
-    } : {})
+    const [formValues, setFormValues] = useState( {})
 
     useEffect(() => {
-        if (props?.globalSettingData) {
+        if (props?.globalSettingData || props?.globalSettingData === null) {
             setFormValues((prevState) => ({
                 ...prevState,
                 "ldpInstance": props?.globalSettingData?.ldpInstance || "",
-                "routerIdentifier": props?.globalSettingData?.["routerIdentifier"] || props?.globalSettingData === null || undefined ? "5.5.5.5" : "",
+                "routerIdentifier": props?.globalSettingData?.["routerIdentifier"] || "",
                 "pseudowireStatusTlv": props?.globalSettingData?.["pseudowireStatusTlv"] || "",
                 "entropyLabelCapabilityEnable": props?.globalSettingData?.["entropyLabelCapabilityEnable"] || "",
                 "multicastHelloDisable": props?.globalSettingData?.["multicastHelloDisable"] || "",
