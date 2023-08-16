@@ -4,7 +4,7 @@ import Loader from "../../Components/Common/Loader";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Row, Container, Col, Pagination } from "react-bootstrap";
-import { deletealldevicesalarmsevents, postalarmeventdata } from "../../store/TopologyLogs/action";
+import { deletealldevicesalarmsevents, postalarmeventdata, deleteparticulardevicesalarmsevents } from "../../store/TopologyLogs/action";
 import { AiOutlineClear } from "react-icons/ai";
 import { TbHttpDelete } from "react-icons/tb";
 import { FcDeleteDatabase } from "react-icons/fc";
@@ -84,22 +84,6 @@ const SyslogyLogs_alarms_notification = (props) => {
         });
         setFilteredLogs(sortedLogs);
     };
-    const fetchData = () => {
-        const url = 'http://localhost:8081/alarm/events';
-        const requestBody = {
-            pageNo: currentPage,
-            pageSize: 10,
-        };
-
-        axios.post(url, requestBody)
-            .then((response) => {
-                setFilteredLogs(response);
-                setTotalCount(response?.totalPages);
-            })
-            .catch((error) => {
-                console.error('Error fetching rules:', error);
-            });
-    };
 
 
     const SysLogData = AlarmsEventsData;
@@ -126,18 +110,11 @@ const SyslogyLogs_alarms_notification = (props) => {
         setCurrentPage((prevPage) => Math.min(prevPage + 1, totalPages));
     };
     const DeleteParticularAlarm = (deviceId, name) => {
-        const requestBody = {
+        const pageNo = {
             deviceId: deviceId,
             name: name,
         };
-
-        axios.delete("http://localhost:8081/alarm/events", { data: requestBody })
-            .then((response) => {
-                PostAlarmEvents();
-            })
-            .catch((error) => {
-                console.error("DELETE request failed:", error);
-            });
+        dispatch(deleteparticulardevicesalarmsevents(pageNo));
     };
     const totalPages = Math.ceil(totalCount / 10);
     const PostAlarmEvents = async () => {
@@ -357,9 +334,8 @@ const SyslogyLogs_alarms_notification = (props) => {
                                                         </span>
 
                                                     </td>
-                                                    <td align="center">{moment(log?.firstEvent).format("YYYY-MM-DD HH:mm:ss")}</td>
-                                                    <td align="center">{log?.lastEvent ? moment(log.lastEvent).format("YYYY-MM-DD HH:mm:ss") : "N/A"}</td>
-
+                                                    <td align="center">{(log?.firstEvent)}</td>
+                                                    <td align="center">{log?.lastEvent}</td>
                                                     <td align="center">{log?.value}</td>
                                                     <>
                                                         {isAdmin && (

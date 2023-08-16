@@ -1,5 +1,7 @@
-const ENVIRONMENT_URL = "http://localhost:8081";
-
+export const ENVIRONMENT_URL = "http://localhost:8081";
+export const ENVIRONMENT_URL1 = "http://localhost";
+export const ENVIRONMENT_PORT1 = 8081;
+export const ENVIRONMENT_PORT2 = 8082;
 //REGISTER
 export const POST_FAKE_REGISTER = "/api/auth/signup";
 
@@ -237,67 +239,66 @@ export const SET_MAP_CONFIG_DATA = "http://127.0.0.1:8081/map";
 
 // Packet Broker Interfaces List
 export const GET_PACKET_BROKER_INTERFACES_DATA =
-  "http://localhost:8081/device/map/list";
+  `${ENVIRONMENT_URL}/device/map/list`;
 export const SET_PACKET_BROKER_INTERFACES_DATA =
-  "http://localhost:8081/packet-broker/coordinates";
+  `${ENVIRONMENT_URL}/packet-broker/coordinates`;
 
 // Map
 export const GET_MAP_DATA = "http://172.27.1.106:8090/maps";
-export const SET_MAP_DATA = "http://localhost:8081/packet-broker/map";
+export const SET_MAP_DATA = `${ENVIRONMENT_URL}/packet-broker/map`;
 export const UPDATE_MAP_DATA = "http://172.27.1.106:8090/maps/<map-id>";
-export const DELETE_MAP_DATA = "http://localhost:8081/packet-broker/map";
+export const DELETE_MAP_DATA = `${ENVIRONMENT_URL}/packet-broker/map`;
 // Rules
-export const GET_RULE_DATA = "http://localhost:8081/packet-broker/rule/list";
-export const GET_RULE_DATA_BY_ID = "http://localhost:8081/packet-broker/rule/id";
-export const SET_RULE_DATA = "http://localhost:8081/packet-broker/rule";
+export const GET_RULE_DATA = `${ENVIRONMENT_URL}/packet-broker/rule/list`;
+export const GET_RULE_DATA_BY_ID = `${ENVIRONMENT_URL}/packet-broker/rule/id`;
+export const SET_RULE_DATA = `${ENVIRONMENT_URL}/packet-broker/rule`;
 export const UPDATE_RULE_DATA = "";
-export const DELETE_RULE_DATA = "http://localhost:8081/packet-broker/rule";
+export const DELETE_RULE_DATA = `${ENVIRONMENT_URL}/packet-broker/rule`;
 // Port Channel
 
 export const GET_PORTCHANNEL_DATA = "http://172.27.1.106:8090/channelgroup";
-export const SET_PORTCHANNEL_DATA = "http://localhost:8081/packet-broker/port-channel";
+export const SET_PORTCHANNEL_DATA = `${ENVIRONMENT_URL}/packet-broker/port-channel`;
 export const UPDATE_PORTCHANNEL_DATA = "http://172.27.1.106:8090/channelgroup";
-export const DELETE_PORTCHANNEL = "http://localhost:8081/packet-broker/port-channel";
+export const DELETE_PORTCHANNEL = `${ENVIRONMENT_URL}/packet-broker/port-channel`;
 export const DELETE_PORTCHANNEL_ALL_MEMBERS =
-  "http://localhost:8081/packet-broker/port-channel";
+  `${ENVIRONMENT_URL}/packet-broker/port-channel`;
 export const DELETE_PORTCHANNEL_PARTICULAR_MEMBERS = "http://172.27.1.106:8090";
-
 // Interface counter
 export const GET_INTERFACE_COUNT = "http://172.27.1.106:8090/intfcounter";
 // DPBSTAT
-export const GET_DPBSTAT = "http://localhost:8081/dpbstat";
+export const GET_DPBSTAT = `${ENVIRONMENT_URL}/dpbstat`;
 // TOPOLOGY VIEWER
-export const GET_NODES_DATA = "http://localhost:8081/device/nodes";
-export const GET_EDGES_DATA = "http://localhost:8081/device/links";
+export const GET_NODES_DATA = `${ENVIRONMENT_URL}/device/nodes`;
+export const GET_EDGES_DATA = `${ENVIRONMENT_URL}/device/links`;
 //export const GET_DPBSTAT = "http://172.26.1.129:8090/dpbstat";
 
 // Devices List
-export const GET_DEVICES_DATA = "http://localhost:8081/device";
-export const DELETE_DEVICES_DATA = "http://localhost:8081/device";
-export const UPDATE_DEVICE_SETTING = "http://localhost:8081/device";
+export const GET_DEVICES_DATA = `${ENVIRONMENT_URL}/device`;
+export const DELETE_DEVICES_DATA = `${ENVIRONMENT_URL}/device`;
+export const UPDATE_DEVICE_SETTING = `${ENVIRONMENT_URL}/device`;
 export const GET_DEVICE_INFO_FILTER =
-  "http://localhost:8081/device/process/info";
+  `${ENVIRONMENT_URL}/device/process/info`;
 export const GET_SYSTEM_INFO_FILTER =
-  "http://localhost:8081/device/system/info";
+  `${ENVIRONMENT_URL}/device/system/info`;
 export const GET_STATS_INFO_FILTER =
-  "http://localhost:8081/device/interface/statistics";
+  `${ENVIRONMENT_URL}/device/interface/statistics`;
 // Interfaces List
-export const GET_INTERFACES_DATA = "http://localhost:8081/device/id";
+export const GET_INTERFACES_DATA = `${ENVIRONMENT_URL}/device/id`;
 export const UPDATE_INTERFACES_DATA = `${ENVIRONMENT_URL}/device/interfaces/update`;
 export const GET_INTERFACE_DATA = `${ENVIRONMENT_URL}/device/interfaces`;
 
 //Register Device
-export const REGISTER_DEVICE_URL = "http://localhost:8081/device/register";
+export const REGISTER_DEVICE_URL = `${ENVIRONMENT_URL}/device/register`;
 // X-Connect Interfaces List
 export const GET_X_CONNECT_INTERFACES_DATA =
-  "http://localhost:8081/operation/coordinates/deviceId";
+  `${ENVIRONMENT_URL}/operation/coordinates/deviceId`;
 export const SET_X_CONNECT_INTERFACES_DATA =
-  "http://localhost:8081/operation/coordinates";
+  `${ENVIRONMENT_URL}/operation/coordinates`;
 // X-Connect X-Connect List
 export const GET_X_CONNECT_DATA =
-  "http://localhost:8081/operation/xconnect/deviceId";
-export const SET_X_CONNECT_DATA = "http://localhost:8081/operation/xconnect";
-export const DELETE_X_CONNECT_DATA = "http://localhost:8081/operation/xconnect";
+  `${ENVIRONMENT_URL}/operation/xconnect/deviceId`;
+export const SET_X_CONNECT_DATA = `${ENVIRONMENT_URL}/operation/xconnect`;
+export const DELETE_X_CONNECT_DATA = `${ENVIRONMENT_URL}/operation/xconnect`;
 
 // User
 export const GET_USER_DATA = "/user";
@@ -317,7 +318,7 @@ export const DELETE_ALARM_EVENTS_DATA = `${ENVIRONMENT_URL}/alarm/events`;
 export const GET_ALARMS_DATA = `${ENVIRONMENT_URL}/device/alarms`;
 
 //Syslog Data
-export const GET_SYSLOG_DATA = `http://localhost:8081/alarms`;
+export const GET_SYSLOG_DATA = `${ENVIRONMENT_URL}/alarms`;
 
 //Dashboard
 export const GET_DASHBOARD_DATA = `${ENVIRONMENT_URL}/device/dashboard`;
@@ -346,13 +347,13 @@ export const SET_DEVICE_POLLING_INTERVAL = `http://localhost:8082/scheduler/devi
 export const SET_DEVICE_PROCESS_INTERVAL = `http://localhost:8082/scheduler/process/start?expression=`;
 
 //Device Polling
-export const SET_DEVICE_POLLING = `http://localhost:8081/device/polling`;
+export const SET_DEVICE_POLLING = `${ENVIRONMENT_URL}/device/polling`;
 
 //Device Polling
-export const GET_DEVICE_POLLING = `http://localhost:8081/device/polling/list`;
+export const GET_DEVICE_POLLING = `${ENVIRONMENT_URL}/device/polling/list`;
 
 //Device Credentials
-export const GET_DEVICE_CREDENTIALS = `http://localhost:8081/device/info`;
+export const GET_DEVICE_CREDENTIALS = `${ENVIRONMENT_URL}/device/info`;
 
 //Verify License key 
 
@@ -360,8 +361,7 @@ export const VERIFY_LICENSE_KEY = `${ENVIRONMENT_URL}/device/license`;
 
 // Reboot Device 
 
-export const REBOOT_DEVICE = `${ENVIRONMENT_URL}/device/reboot`;
-
+export const REBOOT_DEVICE = `${ENVIRONMENT_URL1}:${ENVIRONMENT_PORT1}/device/reboot`;
 
 //Ocnos LDB Instance 
 

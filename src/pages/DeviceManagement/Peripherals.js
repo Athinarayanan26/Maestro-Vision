@@ -108,7 +108,7 @@ const Peripherals = () => {
   if (Array.isArray(FanSet)) {
     ThermalSet.forEach((obj) => {
       const thermalObj = obj
-        ? Object.entries(obj).map(([key, value]) => ({
+        ? Object.entries(obj)?.map(([key, value]) => ({
           label: capitalizeAndSplit(key),
           value: value !== null ? String(value) : null,
         }))
@@ -121,8 +121,8 @@ const Peripherals = () => {
 
   /********FAN GRAPH*********/
 
-  const fanRPMAndNameArray = Array.isArray(deviceprocessdata)
-    ? deviceprocessdata.map(({ fanList }) =>
+  const fanRPMAndNameArray = Array?.isArray(deviceprocessdata)
+    ? deviceprocessdata?.map(({ fanList }) =>
       fanList.map(({ description, rpm }) => ({
         name: description || '',
         rpm: rpm?.toString() || ''
@@ -130,16 +130,16 @@ const Peripherals = () => {
     )
     : [];
 
-  const fanDataByFanName = fanRPMAndNameArray.flat().reduce((result, { name, rpm }) => {
+  const fanDataByFanName = fanRPMAndNameArray?.flat()?.reduce((result, { name, rpm }) => {
     if (result[name]) {
-      result[name].data.push(rpm);
+      result[name].data?.push(rpm);
     } else {
       result[name] = { name, data: [rpm] };
     }
     return result;
   }, {});
 
-  const fanLiveStreams = Object.values(fanDataByFanName).map(({ name, data }) => ({
+  const fanLiveStreams = Object?.values(fanDataByFanName)?.map(({ name, data }) => ({
     name,
     data: data.map(String)
   }));
@@ -148,7 +148,7 @@ const Peripherals = () => {
 
   /********Memory Graph*********/
 
-  const dataForFilter = Array.isArray(deviceprocessdata)
+  const dataForFilter = Array?.isArray(deviceprocessdata)
     ? deviceprocessdata.map(({ memoryInfo }) => ({
       name: 'usage',
       data: [memoryInfo?.used !== null ? memoryInfo.used : '']
@@ -160,13 +160,13 @@ const Peripherals = () => {
 
   /********CPU Graph*********/
 
-  const cpuData = Array.isArray(deviceprocessdata)
+  const cpuData = Array?.isArray(deviceprocessdata)
     ? deviceprocessdata.map(({ cpuInfo }) => ({
       used: cpuInfo?.used || '',
       total: cpuInfo?.total || ''
     }))
     : [];
-  const dataForCpuFilter = cpuData.map(({ used }) => ({
+  const dataForCpuFilter = cpuData?.map(({ used }) => ({
     name: 'usage',
     data: [used !== null ? used : '']
   }));
@@ -177,7 +177,7 @@ const Peripherals = () => {
 
 
 
-  const ThermalData = Array.isArray(deviceprocessdata)
+  const ThermalData = Array?.isArray(deviceprocessdata)
     ? deviceprocessdata.flatMap(({ thermalSensorList }) => {
       if (!thermalSensorList) {
         return [];
@@ -192,7 +192,7 @@ const Peripherals = () => {
 
 
 
-  const tempDataByThermalDescription = ThermalData.reduce((result, { description, temperature }) => {
+  const tempDataByThermalDescription = ThermalData?.reduce((result, { description, temperature }) => {
     if (result[description]) {
       result[description].data.push(temperature);
     } else {
@@ -206,9 +206,9 @@ const Peripherals = () => {
   const errorValue = 55000;
   const shutdownValue = 60000;
 
-  var warningarray = Array(dataLength).fill(warningvalue);
-  var errorarray = Array(dataLength).fill(errorValue);
-  var shutdownarray = Array(dataLength).fill(shutdownValue);
+  var warningarray = Array(dataLength)?.fill(warningvalue);
+  var errorarray = Array(dataLength)?.fill(errorValue);
+  var shutdownarray = Array(dataLength)?.fill(shutdownValue);
 
   const tempDataByThermal = {
     warning: { description: "warning", data: warningarray },
