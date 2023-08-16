@@ -445,12 +445,13 @@ const Interface = (props) => {
                   key={interfaces}
                   // className=" interfaces-list"
                   onClick={() => {
-                    dispatch(
-                      getInterfaceConfigDatas({
-                        deviceId: deviceIpAddress,
-                        interfaceName: interfaces.name,
-                      })
-                    );
+                    dispatch(getInterfaceData(deviceIpAddress));
+                    // dispatch(
+                    //   getInterfaceConfigDatas({
+                    //     deviceId: deviceIpAddress,
+                    //     interfaceName: interfaces.name,
+                    //   })
+                    // );
                     setGoldstoneModalProps(interfaces);
                     setModalProps({ section: deviceVersion });
                     setDeviceID(deviceIpAddress);

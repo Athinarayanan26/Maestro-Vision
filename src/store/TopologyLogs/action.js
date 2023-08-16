@@ -19,7 +19,13 @@ import {
   POST_ALARM_EVENTS_LATEST5_DATA_SUCCESS,
   DELETE_ALL_DEVICES_ALARMS_EVENTS,
   DELETE_ALL_DEVICES_ALARMS_EVENTS_FAIL,
-  DELETE_ALL_DEVICES_ALARMS_EVENTS_SUCCESS
+  DELETE_ALL_DEVICES_ALARMS_EVENTS_SUCCESS,
+  DELETE_PARTICULAR_DEVICES_ALARMS_EVENTS,
+  DELETE_PARTICULAR_DEVICES_ALARMS_EVENTS_SUCCESS,
+  DELETE_PARTICULAR_DEVICES_ALARMS_EVENTS_FAIL,
+  DELETE_PARTICULAR_DEVICES_ALL_ALARMS_EVENTS,
+  DELETE_PARTICULAR_DEVICES_ALL_ALARMS_EVENTS_SUCCESS,
+  DELETE_PARTICULAR_DEVICES_ALL_ALARMS_EVENTS_FAIL
 } from "./actionTypes";
 
 // ALARAMS
@@ -136,6 +142,39 @@ export const deletealldevicesalarmseventsfail = (error) => ({
 
 export const deletealldevicesalarmseventssuccess = (data) => ({
   type: DELETE_ALL_DEVICES_ALARMS_EVENTS_SUCCESS,
+  payload: data,
+});
+export const deleteparticulardevicesalarmsevents = (pageNo) => {
+  console.log(pageNo)
+  return {
+    type: DELETE_PARTICULAR_DEVICES_ALARMS_EVENTS,
+    payload: pageNo,
+  }
+};
+
+export const deleteparticulardevicesalarmseventsfail = (error) => ({
+  type: DELETE_PARTICULAR_DEVICES_ALARMS_EVENTS_FAIL,
+  payload: error,
+});
+
+export const deleteparticulardevicesalarmseventssuccess = (data) => ({
+  type: DELETE_PARTICULAR_DEVICES_ALARMS_EVENTS_SUCCESS,
+  payload: data,
+});
+export const deleteparticulardeviceallalarmsevents = (pageNo) => {
+  return {
+    type: DELETE_PARTICULAR_DEVICES_ALL_ALARMS_EVENTS,
+    payload: pageNo,
+  }
+};
+
+export const deleteparticulardeviceallalarmseventsfail = (error) => ({
+  type: DELETE_PARTICULAR_DEVICES_ALL_ALARMS_EVENTS_FAIL,
+  payload: error,
+});
+
+export const deleteparticulardeviceallalarmseventssuccess = (data) => ({
+  type: DELETE_PARTICULAR_DEVICES_ALL_ALARMS_EVENTS_SUCCESS,
   payload: data,
 });
 

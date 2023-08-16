@@ -2,10 +2,10 @@ import { takeEvery, put, call, all, fork } from "redux-saga/effects";
 import { toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
-import { DELETE_ALL_DEVICES_ALARMS_EVENTS, GET_ALARMS_DATA, GET_SYSLOG_DATA, POST_ALARM_EVENTS_DATA, POST_ALARM_EVENTS_DEVICE_DATA, POST_ALARM_EVENTS_LATEST5_DATA, GET_ALARMS_EVENT_DATA_ACTION } from "./actionTypes";
-import { getAlarmsDataSuccess, getAlarmsDataFail, getsyslogdatasuccess, getsyslogdatafail, deletealldevicesalarmseventsfail, deletealldevicesalarmseventssuccess, postalarmeventdatafail, postalarmeventdatasuccess, postdevicealarmeventdatafail, postdevicealarmeventdatasuccess, getAlarmsEventDataSuccess, getAlarmsEventDataFail, postlatestalarmeventdatasuccess, postlatestalarmeventdatafail } from "./action";
+import { DELETE_ALL_DEVICES_ALARMS_EVENTS, GET_ALARMS_DATA, GET_SYSLOG_DATA, POST_ALARM_EVENTS_DATA, POST_ALARM_EVENTS_DEVICE_DATA, POST_ALARM_EVENTS_LATEST5_DATA, GET_ALARMS_EVENT_DATA_ACTION, DELETE_PARTICULAR_DEVICES_ALL_ALARMS_EVENTS, DELETE_PARTICULAR_DEVICES_ALARMS_EVENTS } from "./actionTypes";
+import { getAlarmsDataSuccess, getAlarmsDataFail, getsyslogdatasuccess, getsyslogdatafail, deletealldevicesalarmseventsfail, deletealldevicesalarmseventssuccess, postalarmeventdatafail, postalarmeventdatasuccess, postdevicealarmeventdatafail, postdevicealarmeventdatasuccess, getAlarmsEventDataSuccess, getAlarmsEventDataFail, postlatestalarmeventdatasuccess, postlatestalarmeventdatafail, deleteparticulardevicesalarmseventssuccess, deleteparticulardevicesalarmseventsfail, deleteparticulardeviceallalarmseventsfail, deleteparticulardeviceallalarmseventssuccess } from "./action";
 
-import { getAlarmsData, getSysLogData, PostAlarmEventsHeper, DeleteAllDeviceAlarmsHelper, PostDeviceAlarmEventsHeper, getAlarmsEventsDataHelper, PostLatestAlarmEventsHeper } from "../../helpers/backend_helper";
+import { getAlarmsData, getSysLogData, PostAlarmEventsHeper, DeleteAllDeviceAlarmsHelper, PostDeviceAlarmEventsHeper, getAlarmsEventsDataHelper, PostLatestAlarmEventsHeper, DeleteParticularAlarmsHelper, DeleteParticularDeviceAllAlarmsHelper } from "../../helpers/backend_helper";
 
 // TOPOLOGY LOGS CONFIGURATION
 
@@ -76,7 +76,24 @@ function* DeleteAllDevicesAlarmsEventsSaga() {
   }
 }
 
+function* DeleteParticularAlarmsEventsSaga() {
+  try {
+    const response = yield call(DeleteParticularAlarmsHelper);
+    console.log(response)
+    yield put(deleteparticulardevicesalarmseventssuccess(response));
+  } catch (error) {
+    yield put(deleteparticulardevicesalarmseventsfail(error));
+  }
+}
 
+function* DeleteParticularDeviceAllAlarmsEventsSaga() {
+  try {
+    const response = yield call(DeleteParticularDeviceAllAlarmsHelper);
+    yield put(deleteparticulardeviceallalarmseventssuccess(response));
+  } catch (error) {
+    yield put(deleteparticulardeviceallalarmseventsfail(error));
+  }
+}
 
 export function* watchAlarmsData() {
   yield takeEvery(GET_ALARMS_DATA, fetchAlarmsData);
@@ -106,6 +123,13 @@ export function* watchdeleteAllDevicesAllAlarmsEvents() {
   yield takeEvery(DELETE_ALL_DEVICES_ALARMS_EVENTS, DeleteAllDevicesAlarmsEventsSaga);
 }
 
+export function* watchdeleteParticularAlarmsEvents() {
+  yield takeEvery(DELETE_PARTICULAR_DEVICES_ALARMS_EVENTS, DeleteParticularAlarmsEventsSaga);
+}
+
+export function* watchdeleteAllDevicesParticularAlarmsEvents() {
+  yield takeEvery(DELETE_PARTICULAR_DEVICES_ALL_ALARMS_EVENTS, DeleteParticularDeviceAllAlarmsEventsSaga);
+}
 
 function* getAlarmSaga() {
   yield all([fork(watchAlarmsData)]);
@@ -113,6 +137,8 @@ function* getAlarmSaga() {
   yield all([fork(watchpostdevicealarmseventdata)]);
   yield all([fork(watchpostalarmseventdata)]);
   yield all([fork(watchdeleteAllDevicesAllAlarmsEvents)]);
+  yield all([fork(watchdeleteParticularAlarmsEvents)]);
+  yield all([fork(watchdeleteAllDevicesParticularAlarmsEvents)]);
   yield all([fork(watchpostlatestalarmseventdata)]);
 }
 

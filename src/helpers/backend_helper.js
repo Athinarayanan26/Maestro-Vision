@@ -672,3 +672,11 @@ export const PostLatestAlarmEventsHeper = (pageNo) => {
 export const DeleteAllDeviceAlarmsHelper = () => {
   return api.delete(url.DELETE_ALL_DEVICE_ALARMS_EVENT_URL);
 };
+
+export const DeleteParticularAlarmsHelper = (pageNo) => {
+  return api.delete(url.DELETE_ALL_DEVICE_ALARMS_EVENT_URL, pageNo.payload);
+};
+
+export const DeleteParticularDeviceAllAlarmsHelper = (pageNo) => {
+  return api.delete(url.DELETE_ALL_DEVICE_ALARMS_EVENT_URL, pageNo.payload);
+};
