@@ -106,7 +106,12 @@ public class AlarmsServiceImpl implements AlarmsService {
             alertNotificationEntity = alertNotificationEntityOptional.get();
             alertNotificationEntity.setUpdatedDate(Instant.now());
         }
-        alertNotificationEntity.setUrl(alertNotificationDTO.getUrl());
+        if(alertNotificationDTO.getTeamsUrl() != null) {
+            alertNotificationEntity.setTeamsUrl(alertNotificationDTO.getTeamsUrl());
+        }
+        if(alertNotificationDTO.getSlackUrl() != null) {
+            alertNotificationEntity.setSlackUrl(alertNotificationDTO.getSlackUrl());
+        }
         alertNotificationEntity.setCreatedDate(Instant.now());
         alertNotificationRepository.save(alertNotificationEntity);
         return ResponseEntity.ok(new BaseResponseDTO("Alert Notification Successfully Created", 200));
