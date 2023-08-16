@@ -85,7 +85,11 @@ public class OcnosDeviceService {
 //            }
 //        }
 
-        device.setInterfaces(ocnosInterfaceResDTOList);
+        if (device.getDeviceId() != null && device.getInterfaces().equals(ocnosInterfaceResDTOList)) {
+            device.setInterfaces(ocnosInterfaceResDTOList);
+        } else if (device.getDeviceId() == null) {
+            device.setInterfaces(ocnosInterfaceResDTOList);
+        }
         //device.setLldp(lldpList.toList());
         //device.setInterfaceResult(interfaceObj.toString());
 //        OcnosPlatformDTO ocnosPlatformDTO = new OcnosPlatformDTO(componentArray.toList());
