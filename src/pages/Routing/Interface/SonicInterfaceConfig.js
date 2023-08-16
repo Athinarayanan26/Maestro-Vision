@@ -25,7 +25,7 @@ function SonicInterfaceConfig(props) {
   const closeModal = () => props.setShowModal(false);
   const [initialFormValues, setInitialFormValues] = useState({});
   const [interfaceRequestBody, setInterfaceRequestBody] = useState({});
-  console.log(props.goldstonemodalProps)
+  console.log(interfaceRequestBody)
   const { user, success, error } = useSelector(state => ({
     user: state.Profile.user,
     success: state.Profile.success,
@@ -38,7 +38,7 @@ function SonicInterfaceConfig(props) {
         mtu: props.goldstonemodalProps.mtu,
         speed: props.goldstonemodalProps.speed,
         lagValue: props.goldstonemodalProps.lagValue,
-        mode: props.goldstonemodalProps.mode,
+        breakoutMode: props.goldstonemodalProps.breakoutMode,
         sourcePortLabel: props.goldstonemodalProps.sourcePortLabel
       });
       setInterfaceRequestBody({
@@ -76,6 +76,14 @@ function SonicInterfaceConfig(props) {
     { value: "2500", label: "2500 Gbps" },
     { value: "5000", label: "5000 Gbps" },
     { value: "10000", label: "10000 Gbps" },
+  ];
+  const breakoutvalue = props?.goldstonemodalProps?.breakoutMode;
+  const portSpeedOptions = [
+    { value: breakoutvalue, label: breakoutvalue },
+    { value: "2X50G", label: "2x50G" },
+    { value: "2X20G", label: "2x20G" },
+    { value: "4X25G", label: "4x25G" },
+    { value: "4X10G", label: "4x10G" },
   ];
   const { usersDataList } = useSelector((state) => ({
     usersDataList: state.Users.usersDataList,
@@ -153,9 +161,9 @@ function SonicInterfaceConfig(props) {
             props.goldstonemodalProps.lagValue !== prevState.lagValue) {
             newRequestBody.lagValue = props.goldstonemodalProps.lagValue;
           }
-          if (props.goldstonemodalProps.mode !== undefined &&
-            props.goldstonemodalProps.mode !== prevState.mode) {
-            newRequestBody.mode = props.goldstonemodalProps.mode;
+          if (props.goldstonemodalProps.breakoutMode !== undefined &&
+            props.goldstonemodalProps.breakoutMode !== prevState.breakoutMode) {
+            newRequestBody.breakoutMode = props.goldstonemodalProps.breakoutMode;
           }
           if (props.goldstonemodalProps.sourcePortLabel !== undefined &&
             props.goldstonemodalProps.sourcePortLabel !== prevState.sourcePortLabel) {
@@ -483,12 +491,12 @@ function SonicInterfaceConfig(props) {
                             className="form-select"
                             id="PortBreakout"
                             name="Port Breakout"
-                            value={interfaceRequestBody.mode}
+                            value={interfaceRequestBody.breakoutMode}
                             onChange={(e) => {
                               const selectedSpeed = e.target.value;
                               handleFieldChange("mode", e.target.value);
                             }}
-                            disabled={!interfaceRequestBody.mode}
+                            disabled={!interfaceRequestBody.breakoutMode}
                           >
                             {portSpeedOptions.map((option) => (
                               <option key={option.value} value={option.value}>
