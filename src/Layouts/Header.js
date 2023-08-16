@@ -9,9 +9,9 @@ import {
 } from "reactstrap";
 import HorizontalLayout from "../Layouts/HorizontalLayout";
 //import images
-import logoSm from "../assets/images/logo-sm.png";
-import logoDark from "../assets/images/logo-dark.png";
-import logoLight from "../assets/images/logo-light.png";
+import logoSm from "../assets/images/logo-sm-ECI-Networks.png";
+import logoDark from "../assets/images/logo-sm-ECI-Networks.png";
+import logoLight from "../assets/images/logo-sm-ECI-Networks.png";
 
 //import Components
 import MyCartDropdown from "../Components/Common/MyCartDropdown";
@@ -120,12 +120,12 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
                       <li class="menu-title">
                         <span data-key="t-menu">Menu</span>
                       </li>
-                      <li class="nav-item">
+                      {/* <li class="nav-item">
                         <Link class="nav-link menu-link" to="/dashboard">
                           <i class="ri-calendar-event-fill"></i>
                           <span data-key="t-apps">Dashboard</span>
                         </Link>
-                      </li>
+                      </li> */}
                       <li class="nav-item">
                         <Link class="nav-link menu-link" to="/devices">
                           <i class="ri-calendar-event-fill"></i>

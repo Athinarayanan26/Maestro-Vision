@@ -29,7 +29,7 @@ const Settings = () => {
     if (activeTab !== tab) setActiveTab(tab);
   };
 
-  document.title = "Profile Settings | Palc - React Admin & Dashboard Template";
+  document.title = "Profile Settings | DPB-NMS - React Admin & Dashboard Template";
 
   return (
     <React.Fragment>

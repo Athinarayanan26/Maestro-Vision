@@ -3,7 +3,7 @@ import { Col, Container, Row } from "reactstrap";
 import HomeComponents from "../Home/HomeComponents";
 
 const Home = () => {
-  document.title = "PALC | Topology Viewer";
+  document.title = "DPB-NMS | Topology Viewer";
 
   const [rightColumn, setRightColumn] = useState(true);
   const toggleRightColumn = () => {

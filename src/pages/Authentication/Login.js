@@ -32,7 +32,7 @@ import {
   resetLoginFlag,
 } from "../../store/actions";
 
-import logoLight from "../../assets/images/logo-light.png";
+import logoLight from "../../assets/images/logo-sm-ECI-Networks.png";
 //Import config
 import { facebook, google } from "../../config";
 
@@ -104,7 +104,7 @@ const Login = (props) => {
     }
   }, [dispatch, error]);
 
-  document.title = "GSNMS Login";
+  document.title = "DPB-NMS Login";
   return (
     <React.Fragment>
       <ParticlesAuth>
@@ -150,12 +150,12 @@ const Login = (props) => {
 
                       <div className="mb-3">
                         <Label htmlFor="email" className="form-label">
-                          UserName
+                          Email
                         </Label>
                         <Input
                           name="email"
                           className="form-control"
-                          placeholder="Enter Username"
+                          placeholder="Enter Email"
                           type="text"
                           onChange={validation.handleChange}
                           onBlur={validation.handleBlur}

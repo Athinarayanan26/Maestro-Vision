@@ -8,11 +8,11 @@ const Footer = () => {
                 <Container fluid>
                     <Row>
                         <Col sm={6}>
-                            {new Date().getFullYear()} © PalC.
+                            {new Date().getFullYear()} © ECI Networks.
                         </Col>
                         <Col sm={6}>
                             <div className="text-sm-end d-none d-sm-block">
-                                Designed & Developed by PalC Networks Pvt Ltd.
+                                
                             </div>
                         </Col>
                     </Row>

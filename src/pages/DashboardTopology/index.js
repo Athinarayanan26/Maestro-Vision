@@ -13,7 +13,7 @@ import TopologyLogs from "../DashboardTopology/TopologyLogs";
 // import TopSellers from "./TopSellers";
 
 const DashboardTopology = () => {
-  document.title = "PALC | Topology Viewer";
+  document.title = "DPB-NMS | Topology Viewer";
 
   const [rightColumn, setRightColumn] = useState(true);
   const toggleRightColumn = () => {

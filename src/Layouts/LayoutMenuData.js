@@ -61,13 +61,13 @@ const Navdata = () => {
       label: "Menu",
       isHeader: true,
     },
-    {
-      id: "topology",
-      label: "Home",
-      icon: "ri-home-wifi-line",
-      link: "/dashboard",
-      stateVariables: isDashboard,
-    },
+    // {
+    //   id: "topology",
+    //   label: "Home",
+    //   icon: "ri-home-wifi-line",
+    //   link: "/dashboard",
+    //   stateVariables: isDashboard,
+    // },
     {
       id: "inventory",
       label: "Devices",

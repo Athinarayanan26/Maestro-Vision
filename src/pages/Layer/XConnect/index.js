@@ -4,7 +4,7 @@ import XConnectSetup from "../XConnect/XConnectSetup";
 import BreadCrumb from "../../../Components/Common/BreadCrumb";
 
 const PacketProker = (props) => {
-  document.title = "PALC | Layer";
+  document.title = "DPB-NMS | Layer";
 
   const [rightColumn, setRightColumn] = useState(true);
   const toggleRightColumn = () => {

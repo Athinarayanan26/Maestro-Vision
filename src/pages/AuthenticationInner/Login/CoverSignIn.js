@@ -5,7 +5,7 @@ import AuthSlider from '../authCarousel';
 
 
 const CoverSignIn = () => {
-document.title="Cover SignIn | Palc - React Admin & Dashboard Template";
+document.title="Cover SignIn | DPB-NMS - React Admin & Dashboard Template";
     return (
         <React.Fragment>
             <div className="auth-page-wrapper auth-bg-cover py-5 d-flex justify-content-center align-items-center min-vh-100">
@@ -82,7 +82,7 @@ document.title="Cover SignIn | Palc - React Admin & Dashboard Template";
                         <Row>
                             <Col lg={12}>
                                 <div className="text-center">
-                                    <p className="mb-0">&copy; {new Date().getFullYear()} PALCNETWORKS PVT LTD</p>
+                                    <p className="mb-0">&copy; {new Date().getFullYear()} ECI NETWORKS</p>
                                 </div>
                             </Col>
                         </Row>

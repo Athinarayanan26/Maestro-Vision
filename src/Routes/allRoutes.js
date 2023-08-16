@@ -28,8 +28,7 @@ import SyslogyLogs_logs from "../pages/DeviceManagement/syslog_logs";
 import SyslogyLogs_alarms_notification from "../pages/DeviceManagement/Syslog_alarms_notification"
 import SyslogyLogs_Logs_notification from "../pages/DeviceManagement/SyslogyLogs_Logs_notification";
 const authProtectedRoutes = [
-  { path: "/dashboard", component: <Home /> },
-  { path: "/index", component: <Home /> },
+  { path: "/index", component: <Invenory /> },
   { path: "/devices", component: <Invenory /> },
   { path: "/routing/packetproker", component: <PacketBroker /> },
   { path: "/routing/interface", component: <Interface /> },
@@ -46,9 +45,9 @@ const authProtectedRoutes = [
   {
     path: "/",
     exact: true,
-    component: <Navigate to="/dashboard" />,
+    component: <Navigate to="/devices" />,
   },
-  { path: "*", component: <Navigate to="/dashboard" /> },
+  { path: "*", component: <Navigate to="/devices" /> },
 ];
 
 const publicRoutes = [

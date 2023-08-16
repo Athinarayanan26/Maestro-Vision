@@ -5,7 +5,7 @@ import BreadCrumb from "../../Components/Common/BreadCrumb";
 import Flatpickr from "react-flatpickr";
 
 const Inventory = (props) => {
-  document.title = "PALC | Topology Viewer";
+  document.title = "DPB-NMS | Topology Viewer";
 
   const [rightColumn, setRightColumn] = useState(true);
   const toggleRightColumn = () => {
