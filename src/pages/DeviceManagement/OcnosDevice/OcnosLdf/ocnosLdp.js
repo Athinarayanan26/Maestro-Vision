@@ -45,6 +45,7 @@ const OcnosLdf = () => {
             })
             .catch(error => {
                 console.error('Error fetching data:', error);
+                setGlobalSettingData([]);
             });
 
     }, [deviceIpAddress, Instancerefresh, peersRefresh,interfaceRefresh]);
@@ -81,7 +82,7 @@ const OcnosLdf = () => {
                         <GlobalSettings globalSettingData={globalSettingData?.ocnosLdpInstance} onChildApiCallComplete={handleChildApiCallComplete} />
                     </div>
                     <div className='row'>
-                        <OcnosLdfPeers PeersData={globalSettingData?.ocnosLdpTargetedPeers} handlepeersRefresh={handlepeersRefresh} />
+                        <OcnosLdfPeers PeersData={globalSettingData?.ocnosLdpTargetedPeers === null ? [] : globalSettingData?.ocnosLdpTargetedPeers} handlepeersRefresh={handlepeersRefresh} />
                     </div>
                     <div className='row'>
                         <OcnosLdfInterfaces IntefaceList ={globalSettingData?.ocnosLdpInterface} handleInterfaceRefresh = {handleInterfaceRefresh} />

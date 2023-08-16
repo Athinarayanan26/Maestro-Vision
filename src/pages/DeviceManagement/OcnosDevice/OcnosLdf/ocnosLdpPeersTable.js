@@ -8,18 +8,32 @@ import { Loader } from 'feather-icons-react/build/IconComponents';
 
 const OcnosLdfPeers = (props) => {
 
+
     const deviceIpAddress = useParams().id;
     const [isOpen, setIsOpen] = useState(true);
     const [isLoading, setIsLoading] = useState(false);
-    const [peerList, setPeerList] = useState(props?.PeersData ===  null ? [] :props?.PeersData);
+    const [peerList, setPeerList] = useState(props?.PeersData);
     const [editingIndex, setEditingIndex] = useState(-1);
     const [add, setAdd] = useState(false);
 
+
+    const defaultFormValues = {
+        deviceId: deviceIpAddress,
+        helloInterval: "",
+        holdTime: "",
+        targetAddress: ""
+    };
+    
     const [formValues, setFormValues] = useState({
         "deviceId": deviceIpAddress,
-        ...peerList && peerList.length > 0 ? peerList[0] : {}
+        ...(peerList[0] === undefined ? {
+            helloInterval: "",
+            holdTime: "",
+            targetAddress: ""
+        } : peerList[0])
     });
 
+    console.log("formValues", formValues)
     const defaultPeer = {
         deviceId: deviceIpAddress,
         helloInterval: "",
@@ -213,15 +227,15 @@ const OcnosLdfPeers = (props) => {
                                         </tr>
                                     </thead>
                                     <tbody className="text-center">
-                                        {peerList.map((peer, index) => (
-                                            <tr key={peer.id}>
+                                        {peerList?.map((peer, index) => (
+                                            <tr key={peer?.id}>
                                                 <td>
                                                     {index === editingIndex ? (
                                                         <input
                                                             type="text"
                                                             name="targetAddress"
                                                             className={`form-control d-flex`}
-                                                            value={formValues.targetAddress}
+                                                            value={formValues?.targetAddress === undefined ? "" : formValues?.targetAddress}
                                                             readOnly={add === true ? false : true}
                                                             onChange={e => setFormValues(prevValues => ({
                                                                 ...prevValues,
@@ -229,7 +243,7 @@ const OcnosLdfPeers = (props) => {
                                                             }))}
                                                         />
                                                     ) : (
-                                                        <span>{peer.targetAddress}</span>
+                                                        <span>{peer?.targetAddress}</span>
                                                     )}
                                                 </td>
                                                 <td>
@@ -238,7 +252,7 @@ const OcnosLdfPeers = (props) => {
                                                             type="text"
                                                             name="helloInterval"
                                                             className={`form-control d-flex`}
-                                                            value={formValues.helloInterval}
+                                                            value={formValues?.helloInterval === undefined ? "" : formValues.helloInterval}
                                                             onChange={e => setFormValues(prevValues => ({
                                                                 ...prevValues,
                                                                 'helloInterval': e.target.value
@@ -246,7 +260,7 @@ const OcnosLdfPeers = (props) => {
                                                         />
                                                     ) : (
 
-                                                        <span>{peer.helloInterval}</span>
+                                                        <span>{peer?.helloInterval}</span>
                                                     )}
                                                 </td>
                                                 <td >
@@ -255,7 +269,7 @@ const OcnosLdfPeers = (props) => {
                                                             type="text"
                                                             name="holdTime"
                                                             className={`form-control d-flex`}
-                                                            value={formValues.holdTime}
+                                                            value={formValues?.holdTime === undefined ? "" : formValues.holdTime}
                                                             onChange={e => setFormValues(prevValues => ({
                                                                 ...prevValues,
                                                                 'holdTime': e.target.value
@@ -263,7 +277,7 @@ const OcnosLdfPeers = (props) => {
                                                         />
                                                     ) : (
 
-                                                        <span>{peer.holdTime}</span>
+                                                        <span>{peer?.holdTime}</span>
                                                     )}
                                                 </td>
 
