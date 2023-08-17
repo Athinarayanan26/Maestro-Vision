@@ -9,31 +9,42 @@ import { Formik, Field } from 'formik';
 import { isEmpty } from "lodash";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
+import axios from 'axios';
 
 
 function Ocnosinterfaceconfig(props) {
+
     const deviceIpAddress = useParams().id;
     const [requestBody, setRequestBody] = useState({
         deviceId: deviceIpAddress,
-        name: ' ',
-        adminStatus: false,
-        mtu: '',
-        fec: '',
-        interfaceType: '',
-        speed: '',
-        description: '',
-        ipV6Address: {
-            primary: [''],
-            secondary: [''],
-        },
-        ipAddress: {
-            primary: [''],
-            secondary: ['']
-        },
+        name: props?.ocnosInterfaceData?.name,
+        // ipV6Address: {
+        //     primary: [''],
+        //     secondary: [''],
+        // },
+        // ipAddress: {
+        //     primary: [''],
+        //     secondary: ['']
+        // },
     });
-    console.log("requestBody",requestBody)
+    console.log("Request body", requestBody)
 
     const handleSubmit = (event) => {
+
+
+        const apiUrl = 'http://localhost:8081/device/interfaces/update';
+
+        // Make the API call using Axios
+        axios.post(apiUrl, requestBody)
+            .then(response => {
+                // Handle the success response
+                console.log('Response:', response);
+            })
+            .catch(error => {
+                // Handle errors
+                console.error('Error:', error);
+            });
+
         closeModal();
     };
 
@@ -347,12 +358,12 @@ function Ocnosinterfaceconfig(props) {
                                                                     type="checkbox"
                                                                     className="form-check-input"
                                                                     id="ldp"
-                                                                    name="ldp"
-                                                                    checked={requestBody.ldp}
+                                                                    name="isldp"
+                                                                    checked={requestBody.isldp}
                                                                     onChange={(e) => {
                                                                         setRequestBody({
                                                                             ...requestBody,
-                                                                            ldp: e.target.checked
+                                                                            isldp: e.target.checked
                                                                         });
                                                                     }}
 
@@ -385,7 +396,7 @@ function Ocnosinterfaceconfig(props) {
 
                                             </Col>
                                         </Row>
-                                        <Row>
+                                        {/* <Row>
                                             <div className="row">
                                                 <div className="col-4">
                                                     <h6>Primary IP Addresses</h6>
@@ -465,7 +476,7 @@ function Ocnosinterfaceconfig(props) {
                                                 </div>
                                             </div>
 
-                                        </Row>
+                                        </Row> */}
                                     </Form>
                                 )}
                             </Formik>

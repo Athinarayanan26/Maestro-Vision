@@ -26,7 +26,6 @@ export function Modals({
 
     // }
   };
-
   const keyPress = useCallback(
     (e) => {
       if (e.key === "Escape" && showModal) {
@@ -60,6 +59,7 @@ export function Modals({
               <Ocnosinterfaceconfig
                 showModal={showModal}
                 setShowModal={setShowModal}
+                ocnosInterfaceData = {goldstonemodalProps}
               />
             );
           case "sonic":
