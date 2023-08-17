@@ -5,6 +5,7 @@ import { useParams } from 'react-router-dom';
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import { Loader } from 'feather-icons-react/build/IconComponents';
+import { ENVIRONMENT_URL } from '../../../../helpers/url_helper';
 
 const OcnosLdfPeers = (props) => {
 
@@ -23,7 +24,7 @@ const OcnosLdfPeers = (props) => {
         holdTime: "",
         targetAddress: ""
     };
-    
+
     const [formValues, setFormValues] = useState({
         "deviceId": deviceIpAddress,
         ...(peerList[0] === undefined ? {
@@ -76,7 +77,7 @@ const OcnosLdfPeers = (props) => {
 
         updatedPeerList[index] = editedPeer;
         const peersToUpdate = updatedPeerList.filter((peer, idx) => idx === index || !peer.id);
-        const url = 'http://localhost:8081/device/ocnos/ldp/targeted-peer';
+        const url = `${ENVIRONMENT_URL}/device/ocnos/ldp/targeted-peer`;
         const requestBody = {
             "deviceId": deviceIpAddress,
             "peerList": peersToUpdate // Send the edited/newly added peers to the server
@@ -132,7 +133,7 @@ const OcnosLdfPeers = (props) => {
         };
         setIsLoading(true);
         try {
-            const response = await axios.delete('http://localhost:8081/device/ocnos/ldp/targeted-peer', {
+            const response = await axios.delete(`${ENVIRONMENT_URL}/device/ocnos/ldp/targeted-peer`, {
                 data: requestBody
             });
 

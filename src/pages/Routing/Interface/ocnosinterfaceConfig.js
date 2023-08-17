@@ -8,12 +8,13 @@ import Modal from "react-bootstrap/Modal";
 import { Formik, Field } from 'formik';
 import { isEmpty } from "lodash";
 import { useSelector, useDispatch } from "react-redux";
+import { useParams } from "react-router-dom";
 
 
 function Ocnosinterfaceconfig(props) {
-
+    const deviceIpAddress = useParams().id;
     const [requestBody, setRequestBody] = useState({
-        deviceId: '',
+        deviceId: deviceIpAddress,
         name: ' ',
         adminStatus: false,
         mtu: '',
@@ -30,6 +31,7 @@ function Ocnosinterfaceconfig(props) {
             secondary: ['']
         },
     });
+    console.log("requestBody",requestBody)
 
     const handleSubmit = (event) => {
         closeModal();
