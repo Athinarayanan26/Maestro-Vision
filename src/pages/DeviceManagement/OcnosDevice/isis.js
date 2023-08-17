@@ -206,6 +206,11 @@ const OcnosIsis = () => {
     const [role, setRole] = useState("");
     const [data, setData] = useState(generateData());
     const [editingId, setEditingId] = useState(null);
+    const dispatch = useDispatch();
+    const deviceIpAddress = useParams().id;
+    // useEffect(() => {
+    //     dispatch(getDeviceSystemInfoAction(deviceIpAddress));
+    // }, [dispatch]);
     const [formValues, setFormValues] = useState({
         "cost": "",
         "priority": "",
@@ -403,11 +408,7 @@ const OcnosIsis = () => {
             "message-digest-encryption-type": formValues["message-digest-encryption-type"],
             "message-digest-key": formValues["message-digest-key"],
         };
-        const dispatch = useDispatch();
-        const deviceIpAddress = useParams().id;
-        useEffect(() => {
-            dispatch(getDeviceSystemInfoAction(deviceIpAddress));
-        }, [dispatch]);
+
         setData([newRow, ...data]);
         setEditingId(newId);
         setFormValues(prevValues => ({
