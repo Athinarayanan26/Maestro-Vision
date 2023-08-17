@@ -60,7 +60,28 @@ const OcnosIsisInterfaces = (props) => {
         retransmitInterval: "",
         tag: "",
         teMetric: "",
-        wideMetric: ""
+        wideMetric: "",
+        areaBorderType: "",
+        bfdEnableAllInterfaces: "",
+        contextName: "",
+        databaseSummary: "",
+        disableCspf: "",
+        disableGracefulRestart: "",
+        disableOpaqueLsa: "",
+        disableTrafficEngineering: "",
+        enableVrfLite: "",
+        floodReduction: "",
+        instance: "",
+        linkLocalSignaling: "",
+        logAdjacencyChanges: "",
+        maxDatabaseDescriptors: "",
+        ospfId: "",
+        p2pRfcIncompatible: "",
+        referenceBandwidth: "",
+        rfc1583Compatibility: "",
+        routerId: "",
+        shutdown: "",
+        vrfName: "",
     };
     const initialFormValues = ldpInterfaceList && ldpInterfaceList.length > 0 ? ldpInterfaceList[0] : defaultFormValues;
     const [formValues, setFormValues] = useState({
@@ -94,6 +115,27 @@ const OcnosIsisInterfaces = (props) => {
                 tag: interfaeToEdit?.tag || "",
                 teMetric: interfaeToEdit?.teMetric || "",
                 wideMetric: interfaeToEdit?.wideMetric || "",
+                areaBorderType: interfaeToEdit?.areaBorderType || "",
+                bfdEnableAllInterfaces: interfaeToEdit?.bfdEnableAllInterfaces || "",
+                contextName: interfaeToEdit?.contextName || "",
+                databaseSummary: interfaeToEdit?.databaseSummary || "",
+                disableCspf: interfaeToEdit?.disableCspf || "",
+                disableGracefulRestart: interfaeToEdit?.disableGracefulRestart || "",
+                disableOpaqueLsa: interfaeToEdit?.disableOpaqueLsa || "",
+                disableTrafficEngineering: interfaeToEdit?.disableTrafficEngineering || "",
+                enableVrfLite: interfaeToEdit?.enableVrfLite || "",
+                floodReduction: interfaeToEdit?.floodReduction || "",
+                instance: interfaeToEdit?.instance || "",
+                linkLocalSignaling: interfaeToEdit?.linkLocalSignaling || "",
+                logAdjacencyChanges: interfaeToEdit?.logAdjacencyChanges || "",
+                maxDatabaseDescriptors: interfaeToEdit?.maxDatabaseDescriptors || "",
+                ospfId: interfaeToEdit?.ospfId || "",
+                p2pRfcIncompatible: interfaeToEdit?.p2pRfcIncompatible || "",
+                referenceBandwidth: interfaeToEdit?.referenceBandwidth || "",
+                rfc1583Compatibility: interfaeToEdit?.rfc1583Compatibility || "",
+                routerId: interfaeToEdit?.routerId || "",
+                shutdown: interfaeToEdit?.shutdown || "",
+                vrfName: interfaeToEdit?.vrfName || "",
             });
         }
         setLdpInterfaceList(props?.IntefaceList)
@@ -273,6 +315,28 @@ const OcnosIsisInterfaces = (props) => {
                                             <th>Tag</th>
                                             <th>TeMetric</th>
                                             <th>Wide Metric</th>
+                                            wideMetric: "",
+                                            <th>Area Border Type</th>
+                                            <th>BFD Enable All Interfaces</th>
+                                            <th>Context Name</th>
+                                            <th>Database Summary</th>
+                                            <th>Disable Cspf</th>
+                                            <th>DisablenGraceful Restart</th>
+                                            <th>Disable OpaqueLsa</th>
+                                            <th> Disable Traffic Engineering</th>
+                                            <th>Enable VrfLite</th>
+                                            <th>Flood Reduction</th>
+                                            <th>Instance</th>
+                                            <th>link Local Signaling</th>
+                                            <th>log Adjacency Changes</th>
+                                            <th>max Database Descriptors</th>
+                                            <th>ospf Id</th>
+                                            <th>p2pRfc Incompatible</th>
+                                            <th> Reference Bandwidth</th>
+                                            <th>rfc1583 Compatibility</th>
+                                            <th>Router Id</th>
+                                            <th>Shutdown</th>
+                                            <th>VRF Name</th>
                                             {isAdmin && (
                                                 <th style={{ position: 'sticky', right: "0px", }}>Action</th>
                                             )}
@@ -637,6 +701,346 @@ const OcnosIsisInterfaces = (props) => {
                                                         />
                                                     ) : (
                                                         <span>{inter?.wideMetric}</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {index === editingIndex ? (
+                                                        <input
+                                                            type="text"
+                                                            style={{ width: "200px" }}
+                                                            name="areaBorderType"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues?.areaBorderType}
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                'areaBorderType': e.target.value
+                                                            }))}
+                                                        />
+                                                    ) : (
+                                                        <span>{inter?.areaBorderType}</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {index === editingIndex ? (
+                                                        <input
+                                                            type="text"
+                                                            style={{ width: "200px" }}
+                                                            name="bfdEnableAllInterfaces"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues?.bfdEnableAllInterfaces}
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                'bfdEnableAllInterfaces': e.target.value
+                                                            }))}
+                                                        />
+                                                    ) : (
+                                                        <span>{inter?.bfdEnableAllInterfaces}</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {index === editingIndex ? (
+                                                        <input
+                                                            type="text"
+                                                            style={{ width: "200px" }}
+                                                            name="contextName"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues?.contextName}
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                'contextName': e.target.value
+                                                            }))}
+                                                        />
+                                                    ) : (
+                                                        <span>{inter?.contextName}</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {index === editingIndex ? (
+                                                        <input
+                                                            type="text"
+                                                            style={{ width: "200px" }}
+                                                            name="databaseSummary"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues?.databaseSummary}
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                'databaseSummary': e.target.value
+                                                            }))}
+                                                        />
+                                                    ) : (
+                                                        <span>{inter?.databaseSummary}</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {index === editingIndex ? (
+                                                        <input
+                                                            type="text"
+                                                            style={{ width: "200px" }}
+                                                            name="disableCspf"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues?.disableCspf}
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                'disableCspf': e.target.value
+                                                            }))}
+                                                        />
+                                                    ) : (
+                                                        <span>{inter?.disableCspf}</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {index === editingIndex ? (
+                                                        <input
+                                                            type="text"
+                                                            style={{ width: "200px" }}
+                                                            name="disableGracefulRestart"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues?.disableGracefulRestart}
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                'disableGracefulRestart': e.target.value
+                                                            }))}
+                                                        />
+                                                    ) : (
+                                                        <span>{inter?.disableGracefulRestart}</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {index === editingIndex ? (
+                                                        <input
+                                                            type="text"
+                                                            style={{ width: "200px" }}
+                                                            name="disableOpaqueLsa"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues?.disableOpaqueLsa}
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                'disableOpaqueLsa': e.target.value
+                                                            }))}
+                                                        />
+                                                    ) : (
+                                                        <span>{inter?.disableOpaqueLsa}</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {index === editingIndex ? (
+                                                        <input
+                                                            type="text"
+                                                            style={{ width: "200px" }}
+                                                            name="disableTrafficEngineering"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues?.disableTrafficEngineering}
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                'disableTrafficEngineering': e.target.value
+                                                            }))}
+                                                        />
+                                                    ) : (
+                                                        <span>{inter?.disableTrafficEngineering}</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {index === editingIndex ? (
+                                                        <input
+                                                            type="text"
+                                                            style={{ width: "200px" }}
+                                                            name="enableVrfLite"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues?.enableVrfLite}
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                'enableVrfLite': e.target.value
+                                                            }))}
+                                                        />
+                                                    ) : (
+                                                        <span>{inter?.enableVrfLite}</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {index === editingIndex ? (
+                                                        <input
+                                                            type="text"
+                                                            style={{ width: "200px" }}
+                                                            name="floodReduction"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues?.floodReduction}
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                'floodReduction': e.target.value
+                                                            }))}
+                                                        />
+                                                    ) : (
+                                                        <span>{inter?.floodReduction}</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {index === editingIndex ? (
+                                                        <input
+                                                            type="text"
+                                                            style={{ width: "200px" }}
+                                                            name="instance"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues?.instance}
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                'instance': e.target.value
+                                                            }))}
+                                                        />
+                                                    ) : (
+                                                        <span>{inter?.instance}</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {index === editingIndex ? (
+                                                        <input
+                                                            type="text"
+                                                            style={{ width: "200px" }}
+                                                            name="linkLocalSignaling"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues?.linkLocalSignaling}
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                'linkLocalSignaling': e.target.value
+                                                            }))}
+                                                        />
+                                                    ) : (
+                                                        <span>{inter?.linkLocalSignaling}</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {index === editingIndex ? (
+                                                        <input
+                                                            type="text"
+                                                            style={{ width: "200px" }}
+                                                            name="logAdjacencyChanges"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues?.logAdjacencyChanges}
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                'logAdjacencyChanges': e.target.value
+                                                            }))}
+                                                        />
+                                                    ) : (
+                                                        <span>{inter?.logAdjacencyChanges}</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {index === editingIndex ? (
+                                                        <input
+                                                            type="text"
+                                                            style={{ width: "200px" }}
+                                                            name="maxDatabaseDescriptors"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues?.maxDatabaseDescriptors}
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                'maxDatabaseDescriptors': e.target.value
+                                                            }))}
+                                                        />
+                                                    ) : (
+                                                        <span>{inter?.maxDatabaseDescriptors}</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {index === editingIndex ? (
+                                                        <input
+                                                            type="text"
+                                                            style={{ width: "200px" }}
+                                                            name="ospfId"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues?.ospfId}
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                'ospfId': e.target.value
+                                                            }))}
+                                                        />
+                                                    ) : (
+                                                        <span>{inter?.ospfId}</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {index === editingIndex ? (
+                                                        <input
+                                                            type="text"
+                                                            style={{ width: "200px" }}
+                                                            name="p2pRfcIncompatible"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues?.p2pRfcIncompatible}
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                'p2pRfcIncompatible': e.target.value
+                                                            }))}
+                                                        />
+                                                    ) : (
+                                                        <span>{inter?.p2pRfcIncompatible}</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {index === editingIndex ? (
+                                                        <input
+                                                            type="text"
+                                                            style={{ width: "200px" }}
+                                                            name="referenceBandwidth"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues?.referenceBandwidth}
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                'referenceBandwidth': e.target.value
+                                                            }))}
+                                                        />
+                                                    ) : (
+                                                        <span>{inter?.referenceBandwidth}</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {index === editingIndex ? (
+                                                        <input
+                                                            type="text"
+                                                            style={{ width: "200px" }}
+                                                            name="rfc1583Compatibility"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues?.rfc1583Compatibility}
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                'rfc1583Compatibility': e.target.value
+                                                            }))}
+                                                        />
+                                                    ) : (
+                                                        <span>{inter?.rfc1583Compatibility}</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {index === editingIndex ? (
+                                                        <input
+                                                            type="text"
+                                                            style={{ width: "200px" }}
+                                                            name="routerId"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues?.routerId}
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                'routerId': e.target.value
+                                                            }))}
+                                                        />
+                                                    ) : (
+                                                        <span>{inter?.routerId}</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {index === editingIndex ? (
+                                                        <input
+                                                            type="text"
+                                                            style={{ width: "200px" }}
+                                                            name="shutdown"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues?.shutdown}
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                'shutdown': e.target.value
+                                                            }))}
+                                                        />
+                                                    ) : (
+                                                        <span>{inter?.shutdown}</span>
                                                     )}
                                                 </td>
                                                 {isAdmin && (
