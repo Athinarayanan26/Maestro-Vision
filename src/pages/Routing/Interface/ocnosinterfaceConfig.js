@@ -19,6 +19,7 @@ function Ocnosinterfaceconfig(props) {
     const [requestBody, setRequestBody] = useState({
         deviceId: deviceIpAddress,
         name: props?.ocnosInterfaceData?.name,
+        "isInterface": true,
         // ipV6Address: {
         //     primary: [''],
         //     secondary: [''],
@@ -31,9 +32,9 @@ function Ocnosinterfaceconfig(props) {
     console.log("Request body", requestBody)
 
     const handleSubmit = (event) => {
+console.log("event")
 
-
-        const apiUrl = `${ENVIRONMENT_URL}:/device/interfaces/update`;
+        const apiUrl = `${ENVIRONMENT_URL}/device/interfaces/update`;
 
         // Make the API call using Axios
         axios.post(apiUrl, requestBody)
