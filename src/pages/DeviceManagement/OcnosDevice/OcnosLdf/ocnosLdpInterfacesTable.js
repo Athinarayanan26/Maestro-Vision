@@ -5,6 +5,7 @@ import { useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import axios from 'axios';
 import { Loader } from 'feather-icons-react/build/IconComponents';
+import { ENVIRONMENT_URL } from '../../../../helpers/url_helper';
 
 
 const OcnosLdfInterfaces = (props) => {
@@ -64,7 +65,7 @@ const OcnosLdfInterfaces = (props) => {
 
         updatedInterfaceList[index] = editedInterface;
         const InterfaceToUpdate = updatedInterfaceList.filter((peer, idx) => idx === index || !peer.id);
-        const url = 'http://localhost:8081/device/ocnos/ldp/interface';
+        const url = `${ENVIRONMENT_URL}/device/ocnos/ldp/interface`;
         const requestBody = formValues;
         const cleanedRequestBody = removeEmptyFields(requestBody);
 
@@ -82,7 +83,7 @@ const OcnosLdfInterfaces = (props) => {
         } catch (error) {
             console.error('Error:', error);
         }
-
+        setLdpInterfaceList();
         setEditingIndex(-1);
         setLdpInterfaceList(props?.IntefaceList);
         setFormValues();
@@ -117,7 +118,7 @@ const OcnosLdfInterfaces = (props) => {
         };
         setIsLoading(true);
         try {
-            const response = await axios.delete('http://localhost:8081/device/ocnos/ldp/interface', {
+            const response = await axios.delete( `${ENVIRONMENT_URL}/device/ocnos/ldp/interface `, {
                 data: requestBody
             });
 

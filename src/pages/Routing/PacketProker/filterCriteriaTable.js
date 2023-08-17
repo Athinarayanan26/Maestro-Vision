@@ -6,6 +6,7 @@ import Table from 'react-bootstrap/Table';
 import axios from 'axios';
 import Pagination from 'react-bootstrap/Pagination';
 import { isEmpty } from "lodash";
+import { ENVIRONMENT_URL } from '../../../helpers/url_helper';
 
 
 const FilterCriteriaTable = (props) => {
@@ -26,7 +27,7 @@ const FilterCriteriaTable = (props) => {
     // API call function
 
     const fetchRuleData = (sortDirection, column) => {
-        const url = 'http://localhost:8081/packet-broker/rule/list';
+        const url = `${ENVIRONMENT_URL}/packet-broker/rule/list`;
         const requestBody = {
             mapId: props.mapId,
             deviceId: deviceIpAddress,

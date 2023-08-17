@@ -6,6 +6,7 @@ import axios from 'axios';
 import GlobalSettings from './ocnosLdpGlobalTable';
 import OcnosLdfPeers from './ocnosLdpPeersTable';
 import OcnosLdfInterfaces from './ocnosLdpInterfacesTable';
+import { ENVIRONMENT_URL } from '../../../../helpers/url_helper';
 
 const OcnosLdf = () => {
 
@@ -37,8 +38,8 @@ const OcnosLdf = () => {
         const requestBody = {
             deviceId: deviceIpAddress
         };
-
-        axios.post('http://localhost:8081/device/ocnos/ldp/list', requestBody)
+        
+        axios.post( `${ENVIRONMENT_URL}/device/ocnos/ldp/list `, requestBody)
             .then(response => {
                 setGlobalSettingData(response);
                 response?.ocnosLdpInstance !== null ? setShowComponents(true) : setShowComponents(false)

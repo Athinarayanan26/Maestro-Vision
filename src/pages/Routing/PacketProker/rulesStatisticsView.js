@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import ReactApexChart from 'react-apexcharts';
 import axios from 'axios';
+import { ENVIRONMENT_URL } from '../../../helpers/url_helper';
 
 const HorizontalBarChart = (props) => {
     const [mode, setMode] = useState('select');
@@ -24,7 +25,7 @@ const HorizontalBarChart = (props) => {
 
     useEffect(() => {
         const fetchData = async () => {
-            const apiUrl = 'http://localhost:8081/packet-broker/rule/stats';
+            const apiUrl = `${ENVIRONMENT_URL}/packet-broker/rule/stats`;
 
             const baseRequest = {
                 mapId: props.MapId,

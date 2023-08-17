@@ -7,9 +7,10 @@ import { Form, Row, Col } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
 import { Formik, Field } from 'formik';
 import { isEmpty } from "lodash";
-import { useSelector, useDispatch } from "react-redux";
+import { useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
 import axios from 'axios';
+import { ENVIRONMENT_URL } from "../../../helpers/url_helper";
 
 
 function Ocnosinterfaceconfig(props) {
@@ -32,7 +33,7 @@ function Ocnosinterfaceconfig(props) {
     const handleSubmit = (event) => {
 
 
-        const apiUrl = 'http://localhost:8081/device/interfaces/update';
+        const apiUrl = `${ENVIRONMENT_URL}:/device/interfaces/update`;
 
         // Make the API call using Axios
         axios.post(apiUrl, requestBody)
