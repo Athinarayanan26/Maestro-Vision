@@ -360,12 +360,12 @@ console.log("event")
                                                                     type="checkbox"
                                                                     className="form-check-input"
                                                                     id="ldp"
-                                                                    name="isldp"
-                                                                    checked={requestBody.isldp}
+                                                                    name="isLdp"
+                                                                    checked={requestBody.isLdp}
                                                                     onChange={(e) => {
                                                                         setRequestBody({
                                                                             ...requestBody,
-                                                                            isldp: e.target.checked
+                                                                            isLdp: e.target.checked
                                                                         });
                                                                     }}
 
