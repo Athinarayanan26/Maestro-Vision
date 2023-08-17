@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from "react-redux";
 import { isEmpty } from "lodash";
-
+import { useParams } from "react-router-dom";
 
 const generateData = () => {
 
@@ -403,7 +403,11 @@ const OcnosIsis = () => {
             "message-digest-encryption-type": formValues["message-digest-encryption-type"],
             "message-digest-key": formValues["message-digest-key"],
         };
-
+        const dispatch = useDispatch();
+        const deviceIpAddress = useParams().id;
+        useEffect(() => {
+            dispatch(getDeviceSystemInfoAction(deviceIpAddress));
+        }, [dispatch]);
         setData([newRow, ...data]);
         setEditingId(newId);
         setFormValues(prevValues => ({

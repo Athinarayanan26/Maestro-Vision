@@ -1,7 +1,8 @@
 export const ENVIRONMENT_URL = "http://localhost:8081";
-export const ENVIRONMENT_URL1 = "http://localhost";
-export const ENVIRONMENT_PORT1 = 8081;
-export const ENVIRONMENT_PORT2 = 8082;
+export const DOMAIN = "localhost";
+export const PROTOCOL = "http";
+export const PORT_8081 = 8081;
+export const PORT_8082 = 8082;
 //REGISTER
 export const POST_FAKE_REGISTER = "/api/auth/signup";
 
@@ -301,9 +302,9 @@ export const SET_X_CONNECT_DATA = `${ENVIRONMENT_URL}/operation/xconnect`;
 export const DELETE_X_CONNECT_DATA = `${ENVIRONMENT_URL}/operation/xconnect`;
 
 // User
-export const GET_USER_DATA = "/user";
-export const GET_USER_DATA_BY_ID = "/user";
-export const SET_USER_DATA = "/api/auth/signup"; // localhost:8081/api/auth/signup
+export const GET_USER_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user`;
+export const GET_USER_DATA_BY_ID = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user`;
+export const SET_USER_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/api/auth/signup`;
 export const PUT_USER_DATA = "/user";
 export const DELETE_USER_DATA = "/user";
 export const ADD_USER_DATA = "/api/auth/signup";
@@ -344,10 +345,10 @@ export const DELETE_OID_LIST = `${ENVIRONMENT_URL}/device/custom/oid`;
 export const SET_DEVICE_POLLING_INTERVAL = `http://localhost:8082/scheduler/device/start?expression=`;
 
 //Device Process Interval
-export const SET_DEVICE_PROCESS_INTERVAL = `http://localhost:8082/scheduler/process/start?expression=`;
+export const SET_DEVICE_PROCESS_INTERVAL = `${PROTOCOL}://${DOMAIN}:${PORT_8082}/scheduler/process/start?expression=`;
 
 //Device Polling
-export const SET_DEVICE_POLLING = `${ENVIRONMENT_URL}/device/polling`;
+export const SET_DEVICE_POLLING = `${PROTOCOL}://${DOMAIN}:${PORT_8082}/device/polling`;
 
 //Device Polling
 export const GET_DEVICE_POLLING = `${ENVIRONMENT_URL}/device/polling/list`;
@@ -361,7 +362,7 @@ export const VERIFY_LICENSE_KEY = `${ENVIRONMENT_URL}/device/license`;
 
 // Reboot Device 
 
-export const REBOOT_DEVICE = `${ENVIRONMENT_URL1}:${ENVIRONMENT_PORT1}/device/reboot`;
+export const REBOOT_DEVICE = `${DOMAIN}:${PORT_8081}/device/reboot`;
 
 //Ocnos LDB Instance 
 
@@ -386,10 +387,10 @@ export const DELETE_PARTICULAR_DEVICE_ALL_DEVICE_ALARMS_EVENT_URL = `${ENVIRONME
 
 export const POST_DEVICE_ALARMS_EVENT_URL = `${ENVIRONMENT_URL}/alarm/events`;
 
-export const OCNOS_ISIS_DELETE = `${ENVIRONMENT_URL}/delete`;
+export const OCNOS_ISIS_DELETE = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/delete`;
 
-export const OCNOS_ISIS_UPDATE = `${ENVIRONMENT_URL}/update`;
+export const OCNOS_ISIS_UPDATE = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/update`;
 
-export const OCNOS_ISIS_POST = `${ENVIRONMENT_URL}/post`;
+export const OCNOS_ISIS_POST = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/post`;
 
-export const OCNOS_ISIS_GET = `${ENVIRONMENT_URL}/get`;
+export const OCNOS_ISIS_GET_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/isis/list`;

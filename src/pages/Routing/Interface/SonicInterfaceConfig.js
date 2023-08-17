@@ -494,8 +494,13 @@ function SonicInterfaceConfig(props) {
                             name="Port Breakout"
                             value={interfaceRequestBody?.breakoutMode}
                             onChange={(e) => {
-                              const selectedSpeed = e.target.value;
-                              handleFieldChange("mode", e.target.value);
+                              const selectedBreakoutMode = e.target.value;
+                              // Update both breakoutMode in UI and mode in the request body
+                              setInterfaceRequestBody(prevRequestBody => ({
+                                ...prevRequestBody,
+                                breakoutMode: selectedBreakoutMode,
+                                mode: selectedBreakoutMode, // Set mode to selectedBreakoutMode
+                              }));
                             }}
                             disabled={!interfaceRequestBody?.breakoutMode}
                           >
@@ -505,6 +510,7 @@ function SonicInterfaceConfig(props) {
                               </option>
                             ))}
                           </Field>
+
                         </div>
                       </Col>
                       <Col>
