@@ -18,7 +18,7 @@ const GlobalSettings = (props) => {
             setFormValues((prevState) => ({
                 ...prevState,
                 "ldpInstance": props?.globalSettingData?.ldpInstance || "",
-                "routerIdentifier": props?.globalSettingData?.["routerIdentifier"] || props?.globalSettingData === null || undefined ? "5.5.5.5" : "",
+                "routerIdentifier": props?.globalSettingData?.["routerIdentifier"] || "",
                 "pseudowireStatusTlv": props?.globalSettingData?.["pseudowireStatusTlv"] || "",
                 "entropyLabelCapabilityEnable": props?.globalSettingData?.["entropyLabelCapabilityEnable"] || "",
                 "multicastHelloDisable": props?.globalSettingData?.["multicastHelloDisable"] || "",
@@ -113,39 +113,6 @@ const GlobalSettings = (props) => {
     const sessionUsername = sessionstoragedata.username
     const currentUser = usersDataList.find((user) => user.username === sessionUsername);
     const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
-
-    // useEffect(() => {
-    //     // Function to calculate and set the width and height dynamically
-    //     const updateDimensions = () => {
-    //         const screenWidth = window.innerWidth;
-    //         const inputCount = 3; // Change this to the actual count of input elements in the div
-    //         let width, height;
-
-    //         if (screenWidth <= 576) { // Extra small screens
-    //             width = '100%';
-    //             height = `${inputCount * 60}px`; // Adjust the factor as needed
-    //         } else if (screenWidth <= 768) { // Small screens
-    //             width = '100%';
-    //             height = `${inputCount * 50}px`; // Adjust the factor as needed
-    //         } else { // Medium and larger screens
-    //             width = '24.3333%';
-    //             height = 'auto';
-    //         }
-
-    //         const colDiv = document.getElementById('col-div');
-    //         colDiv.style.width = width;
-    //         colDiv.style.height = height;
-    //     };
-
-    //     // Call the function on initial load and window resize
-    //     updateDimensions();
-    //     window.addEventListener('resize', updateDimensions);
-
-    //     // Clean up the event listener
-    //     return () => {
-    //         window.removeEventListener('resize', updateDimensions);
-    //     };
-    // }, []);
 
     return (
         <div>

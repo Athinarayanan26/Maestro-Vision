@@ -5,13 +5,14 @@ import {
   UPDATE_INTERFACE_CONFIG_DATA_SUCCESS,
   GET_INTERFACE_CONFIG_DATA_FAIL,
   GET_INTERFACE_CONFIG_DATA_SUCCESS,
-  
+  OCNOS_ISIS_GET_FAIL_ACTION_TYPE,
+  OCNOS_ISIS_GET_SUCCESS_ACTION_TYPE
 } from "./actionTypes";
 
 const INIT_STATE = {
   interfaceData: [],
-  interfaceConfigData: {}
-
+  interfaceConfigData: {},
+  isisDataGetState: [],
 };
 
 const Interface_reducer = (state = INIT_STATE, action) => {
@@ -36,17 +37,26 @@ const Interface_reducer = (state = INIT_STATE, action) => {
         ...state,
         error: action.payload,
       };
-      case GET_INTERFACE_CONFIG_DATA_SUCCESS:
-        return {
-          ...state,
-          interfaceConfigData: action.payload,
-        };
-      case GET_INTERFACE_CONFIG_DATA_FAIL:
-        return {
-          ...state,
-          error: action.payload,
-        };
-
+    case GET_INTERFACE_CONFIG_DATA_SUCCESS:
+      return {
+        ...state,
+        interfaceConfigData: action.payload,
+      };
+    case GET_INTERFACE_CONFIG_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    case OCNOS_ISIS_GET_SUCCESS_ACTION_TYPE:
+      return {
+        ...state,
+        isisDataGetState: action.payload,
+      };
+    case OCNOS_ISIS_GET_FAIL_ACTION_TYPE:
+      return {
+        ...state,
+        error: action.payload,
+      };
 
 
     default:

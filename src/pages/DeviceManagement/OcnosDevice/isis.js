@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from "react-redux";
 import { isEmpty } from "lodash";
-
+import { useParams } from "react-router-dom";
 
 const generateData = () => {
 
@@ -206,6 +206,11 @@ const OcnosIsis = () => {
     const [role, setRole] = useState("");
     const [data, setData] = useState(generateData());
     const [editingId, setEditingId] = useState(null);
+    const dispatch = useDispatch();
+    const deviceIpAddress = useParams().id;
+    // useEffect(() => {
+    //     dispatch(getDeviceSystemInfoAction(deviceIpAddress));
+    // }, [dispatch]);
     const [formValues, setFormValues] = useState({
         "cost": "",
         "priority": "",
@@ -866,7 +871,70 @@ const OcnosIsis = () => {
                                                         <span>{item.linkLocalSignaling ? 'Enabled' : 'Disabled'}</span>
                                                     )}
                                                 </td>
-
+                                                <td>
+                                                    {editingId === item.id ? (
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={formValues.linkLocalSignaling}
+                                                            className="form-check-input"
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                linkLocalSignaling: e.target.checked
+                                                            }))}
+                                                            disabled={!formValues.ospfId}
+                                                        />
+                                                    ) : (
+                                                        <span>{item.linkLocalSignaling ? 'Enabled' : 'Disabled'}</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {editingId === item.id ? (
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={formValues.linkLocalSignaling}
+                                                            className="form-check-input"
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                linkLocalSignaling: e.target.checked
+                                                            }))}
+                                                            disabled={!formValues.ospfId}
+                                                        />
+                                                    ) : (
+                                                        <span>{item.linkLocalSignaling ? 'Enabled' : 'Disabled'}</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {editingId === item.id ? (
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={formValues.linkLocalSignaling}
+                                                            className="form-check-input"
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                linkLocalSignaling: e.target.checked
+                                                            }))}
+                                                            disabled={!formValues.ospfId}
+                                                        />
+                                                    ) : (
+                                                        <span>{item.linkLocalSignaling ? 'Enabled' : 'Disabled'}</span>
+                                                    )}
+                                                </td>
+                                                <td>
+                                                    {editingId === item.id ? (
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={formValues.linkLocalSignaling}
+                                                            className="form-check-input"
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                linkLocalSignaling: e.target.checked
+                                                            }))}
+                                                            disabled={!formValues.ospfId}
+                                                        />
+                                                    ) : (
+                                                        <span>{item.linkLocalSignaling ? 'Enabled' : 'Disabled'}</span>
+                                                    )}
+                                                </td>
                                                 {isAdmin && (
                                                     <td style={{ position: 'sticky', right: "0px", }}>
                                                         {editingId === item.id ? (

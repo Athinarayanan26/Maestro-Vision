@@ -76,19 +76,25 @@ function* DeleteAllDevicesAlarmsEventsSaga() {
   }
 }
 
-function* DeleteParticularAlarmsEventsSaga() {
+function* DeleteParticularAlarmsEventsSaga(pageNo) {
   try {
-    const response = yield call(DeleteParticularAlarmsHelper);
-    console.log(response)
-    yield put(deleteparticulardevicesalarmseventssuccess(response));
+    const response = yield call(DeleteParticularAlarmsHelper, pageNo.payload);
+
+    if (response.success) {
+      yield put(deleteparticulardevicesalarmseventssuccess(response.data));
+    } else {
+      yield put(deleteparticulardevicesalarmseventsfail(response.error));
+    }
   } catch (error) {
+    console.log(error)
+    console.log("saga", pageNo);
     yield put(deleteparticulardevicesalarmseventsfail(error));
   }
 }
 
-function* DeleteParticularDeviceAllAlarmsEventsSaga() {
+function* DeleteParticularDeviceAllAlarmsEventsSaga(pageNo) {
   try {
-    const response = yield call(DeleteParticularDeviceAllAlarmsHelper);
+    const response = yield call(DeleteParticularDeviceAllAlarmsHelper, pageNo);
     yield put(deleteparticulardeviceallalarmseventssuccess(response));
   } catch (error) {
     yield put(deleteparticulardeviceallalarmseventsfail(error));

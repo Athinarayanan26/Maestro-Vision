@@ -21,11 +21,12 @@ function SonicInterfaceConfig(props) {
     (state) => state.Interface_reducer?.interfaceConfigData
   );
 
-
-  const closeModal = () => props.setShowModal(false);
-  const [initialFormValues, setInitialFormValues] = useState({});
+  const closeModal = () => {
+    setInitialFormValues({});
+    setInterfaceRequestBody({});
+    props.setShowModal(false);
+  }; const [initialFormValues, setInitialFormValues] = useState({});
   const [interfaceRequestBody, setInterfaceRequestBody] = useState({});
-  console.log(interfaceRequestBody)
   const { user, success, error } = useSelector(state => ({
     user: state.Profile.user,
     success: state.Profile.success,
@@ -77,7 +78,7 @@ function SonicInterfaceConfig(props) {
     { value: "5000", label: "5000 Gbps" },
     { value: "10000", label: "10000 Gbps" },
   ];
-  const breakoutvalue = props?.goldstonemodalProps?.breakoutMode;
+  const breakoutvalue = props?.goldstonemodalProps?.breakoutMode || "Port Breakout";
   const portSpeedOptions = [
     { value: breakoutvalue, label: breakoutvalue },
     { value: "2X50G", label: "2x50G" },
@@ -286,7 +287,7 @@ function SonicInterfaceConfig(props) {
             </label>{" "}
             <Modal.Body>
               <Formik
-                initialValues={interfaceRequestBody}
+                initialValues={initialFormValues}
                 onSubmit={handleSubmit}
               >
                 {({ }) => (
@@ -491,19 +492,25 @@ function SonicInterfaceConfig(props) {
                             className="form-select"
                             id="PortBreakout"
                             name="Port Breakout"
-                            value={interfaceRequestBody.breakoutMode}
+                            value={interfaceRequestBody?.breakoutMode}
                             onChange={(e) => {
-                              const selectedSpeed = e.target.value;
-                              handleFieldChange("mode", e.target.value);
+                              const selectedBreakoutMode = e.target.value;
+                              // Update both breakoutMode in UI and mode in the request body
+                              setInterfaceRequestBody(prevRequestBody => ({
+                                ...prevRequestBody,
+                                breakoutMode: selectedBreakoutMode,
+                                mode: selectedBreakoutMode, // Set mode to selectedBreakoutMode
+                              }));
                             }}
-                            disabled={!interfaceRequestBody.breakoutMode}
+                            disabled={!interfaceRequestBody?.breakoutMode}
                           >
-                            {portSpeedOptions.map((option) => (
-                              <option key={option.value} value={option.value}>
-                                {option.label.replace("SPEED_", "")}
+                            {portSpeedOptions?.map((option) => (
+                              <option key={option?.value} value={option?.value}>
+                                {option?.label?.replace("SPEED_", "")}
                               </option>
                             ))}
                           </Field>
+
                         </div>
                       </Col>
                       <Col>

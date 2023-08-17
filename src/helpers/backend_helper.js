@@ -674,9 +674,12 @@ export const DeleteAllDeviceAlarmsHelper = () => {
 };
 
 export const DeleteParticularAlarmsHelper = (pageNo) => {
-  return api.delete(url.DELETE_ALL_DEVICE_ALARMS_EVENT_URL, pageNo.payload);
+  return api.delete(url.POST_DEVICE_ALARMS_EVENT_URL, pageNo.payload);
+};
+export const DeleteParticularDeviceAllAlarmsHelper = (pageNo) => {
+  return api.delete(url.DELETE_PARTICULAR_DEVICE_ALL_DEVICE_ALARMS_EVENT_URL, pageNo.payload);
 };
 
-export const DeleteParticularDeviceAllAlarmsHelper = (pageNo) => {
-  return api.delete(url.DELETE_ALL_DEVICE_ALARMS_EVENT_URL, pageNo.payload);
+export const getISISDataHelper = (data) => {
+  return api.get(url.OCNOS_ISIS_GET_URL, data);
 };
