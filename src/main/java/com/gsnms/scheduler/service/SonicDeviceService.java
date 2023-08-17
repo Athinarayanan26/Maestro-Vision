@@ -56,6 +56,9 @@ public class SonicDeviceService {
     @Autowired
     private AlarmService alarmService;
 
+    @Autowired
+    private DeviceLicenseRepository deviceLicenseRepository;
+
     private static final Logger LOGGER = LoggerFactory.getLogger(SonicDeviceService.class);
 
     @Async
@@ -324,6 +327,8 @@ public class SonicDeviceService {
                     String.class);
             String platformStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":9898/platform",
                     String.class);
+            String versionStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":9898/version",
+                    String.class);
             if (systemInfoStr != null && !systemInfoStr.isBlank()) {
                 sonicSystemInfoDTO = convertStringToSonicSystemInfoDTO(systemInfoStr);
             }
@@ -349,6 +354,10 @@ public class SonicDeviceService {
                 JSONObject platformObj = new JSONObject(platformStr);
                 platformDTO = new PlatformDTO(platformObj);
             }
+
+            if (versionStr != null && !versionStr.isBlank()) {
+                updateDeviceLicenseEntity(device.getDeviceId(), versionStr);
+            }
             systemProcessDTO.setFanList(platformDTO.getFanInfo());
             systemProcessDTO.setPsuList(platformDTO.getPsuInfo());
             systemProcessDTO.setThermalList(platformDTO.getThermalInfo());
@@ -367,6 +376,28 @@ public class SonicDeviceService {
         } catch (Exception e) {
             e.printStackTrace();
             LOGGER.error(e.getMessage());
+        }
+    }
+
+    private void updateDeviceLicenseEntity(String deviceId, String versionStr) {
+        JSONObject versionObj = new JSONObject(versionStr);
+        if (versionObj.has("license_info")) {
+            JSONObject licenseInfoObj = versionObj.getJSONObject("license_info");
+            String licenseKey = licenseInfoObj.optString("license_key");
+            boolean isValid = licenseInfoObj.optString("validity", "").equalsIgnoreCase("valid");
+            if (licenseKey != null && !licenseKey.isEmpty()) {
+                Optional<DeviceLicenseEntity> deviceLicenseEntityOptional = deviceLicenseRepository.findByDeviceId(deviceId);
+
+                DeviceLicenseEntity deviceLicenseEntity = deviceLicenseEntityOptional.orElse(new DeviceLicenseEntity());
+
+                if (!licenseKey.equals(deviceLicenseEntity.getLicenseKey())) {
+                    deviceLicenseEntity.setDeviceId(deviceId);
+                    deviceLicenseEntity.setLicenseKey(licenseKey);
+                    deviceLicenseEntity.setStatus(isValid ? "License key verified successfully" : "License key not verified");
+                    deviceLicenseEntity.setIsVerified(isValid);
+                    deviceLicenseRepository.save(deviceLicenseEntity);
+                }
+            }
         }
     }
 
