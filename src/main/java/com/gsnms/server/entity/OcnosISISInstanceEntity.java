@@ -10,7 +10,7 @@ import org.springframework.data.annotation.Id;
 
 import java.util.Optional;
 
-@Document(collection = "ocnos_isis_interface")
+@Document(collection = "ocnos_isis_instance")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
