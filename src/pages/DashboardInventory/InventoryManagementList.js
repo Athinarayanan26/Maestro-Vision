@@ -74,7 +74,7 @@ import {
 } from "../../store/DevicesList/action";
 import { InputGroup, Form } from "react-bootstrap";
 import { getUserData } from "../../store/user/action";
-import { ENVIRONMENT_URL } from "../../helpers/url_helper";
+import { DOMAIN, PROTOCOL, PORT_8081, PORT_8082 } from "../../helpers/url_helper";
 const InventoryManagementList = (props) => {
   const [modal_list, setmodal_list] = useState(false);
   const [pollingInterval, setPollingInterval] = useState(false);
@@ -198,7 +198,7 @@ const InventoryManagementList = (props) => {
 
       };
     }
-    fetch(`${ENVIRONMENT_URL}/device`, {
+    fetch(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -228,7 +228,7 @@ const InventoryManagementList = (props) => {
 
   const fetchDevices = async () => {
     try {
-      const response = await fetch(`${ENVIRONMENT_URL}/device`);
+      const response = await fetch(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device`);
       if (!response.ok) {
         throw new Error("Failed to fetch device data");
       }

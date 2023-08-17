@@ -113,7 +113,6 @@ export const postdevicealarmeventdata = (pageNo) => {
   }
 };
 export const postlatestalarmeventdatasuccess = (data) => ({
-
   type: POST_ALARM_EVENTS_LATEST5_DATA_SUCCESS,
   payload: data,
 });

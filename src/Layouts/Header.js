@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import {
   Dropdown,
@@ -22,7 +22,7 @@ import LightDark from "../Components/Common/LightDark";
 import SettingModel from "../Components/Common/SettingModel";
 import { changeSidebarVisibility } from "../store/actions";
 import { useSelector, useDispatch } from "react-redux";
-
+import { postlatestalarmeventdata } from "../store/TopologyLogs/action";
 const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
   const [search, setSearch] = useState(false);
   const toogleSearch = () => {
@@ -33,7 +33,13 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
   const { sidebarVisibilitytype } = useSelector((state) => ({
     sidebarVisibilitytype: state.Layout.sidebarVisibilitytype,
   }));
-
+  useEffect(() => {
+    dispatch(postlatestalarmeventdata({
+      pageNo: 1,
+      pageSize: 1000,
+      isLatest: true
+    }));
+  }, [dispatch]);
   const toogleMenuBtn = () => {
     var windowSize = document.documentElement.clientWidth;
     dispatch(changeSidebarVisibility("show"));

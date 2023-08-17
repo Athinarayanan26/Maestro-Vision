@@ -35,16 +35,16 @@ function SonicInterfaceConfig(props) {
   useEffect(() => {
     if (props.goldstonemodalProps) {
       setInitialFormValues({
-        adminStatus: props.goldstonemodalProps.adminStatus,
-        mtu: props.goldstonemodalProps.mtu,
-        speed: props.goldstonemodalProps.speed,
-        lagValue: props.goldstonemodalProps.lagValue,
-        breakoutMode: props.goldstonemodalProps.breakoutMode,
-        sourcePortLabel: props.goldstonemodalProps.sourcePortLabel
+        adminStatus: props.goldstonemodalProps?.adminStatus,
+        mtu: props.goldstonemodalProps?.mtu,
+        speed: props.goldstonemodalProps?.speed,
+        lagValue: props.goldstonemodalProps?.lagValue,
+        breakoutMode: props.goldstonemodalProps?.breakoutMode,
+        sourcePortLabel: props.goldstonemodalProps?.sourcePortLabel
       });
       setInterfaceRequestBody({
-        deviceId: props.deviceID,
-        name: props.goldstonemodalProps.name,
+        deviceId: props?.deviceID,
+        name: props.goldstonemodalProps?.name,
       });
     }
   }, [props.goldstonemodalProps]);
@@ -87,15 +87,15 @@ function SonicInterfaceConfig(props) {
     { value: "4X10G", label: "4x10G" },
   ];
   const { usersDataList } = useSelector((state) => ({
-    usersDataList: state.Users.usersDataList,
+    usersDataList: state?.Users?.usersDataList,
   }));
-  const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
-  const sessionUserId = sessionstoragedata.id
-  const sessionUsername = sessionstoragedata.username
+  const sessionstoragedata = JSON.parse(sessionStorage?.getItem("authUser"));
+  const sessionUserId = sessionstoragedata?.id
+  const sessionUsername = sessionstoragedata?.username
 
-  const currentUser = usersDataList.find((user) => user.username === sessionUsername);
+  const currentUser = usersDataList?.find((user) => user?.username === sessionUsername);
 
-  const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
+  const isAdmin = currentUser && currentUser?.roles?.includes("ROLE_ADMIN");
   const [piurequestBody, setPiuRequestBody] = useState({
     deviceId: "",
     name: " ",
@@ -134,13 +134,13 @@ function SonicInterfaceConfig(props) {
         };
 
         if (props?.goldstonemodalProps) {
-          if (props.goldstonemodalProps.adminStatus !== undefined &&
-            props.goldstonemodalProps.adminStatus !== prevState.adminStatus) {
-            newRequestBody.adminStatus = props.goldstonemodalProps.adminStatus;
+          if (props.goldstonemodalProps?.adminStatus !== undefined &&
+            props.goldstonemodalProps?.adminStatus !== prevState?.adminStatus) {
+            newRequestBody.adminStatus = props.goldstonemodalProps?.adminStatus;
           }
-          if (props.goldstonemodalProps.mtu !== undefined &&
-            props.goldstonemodalProps.mtu !== prevState.mtu) {
-            newRequestBody.mtu = props.goldstonemodalProps.mtu;
+          if (props.goldstonemodalProps?.mtu !== undefined &&
+            props.goldstonemodalProps?.mtu !== prevState?.mtu) {
+            newRequestBody.mtu = props.goldstonemodalProps?.mtu;
           }
           // if (props.goldstonemodalProps.fec !== undefined &&
           //   props.goldstonemodalProps.fec !== prevState.fec) {
@@ -150,25 +150,25 @@ function SonicInterfaceConfig(props) {
           //   props.goldstonemodalProps.interfaceType !== prevState.interfaceType) {
           //   newRequestBody.interfaceType = props.goldstonemodalProps.interfaceType;
           // }
-          if (props.goldstonemodalProps.speed !== undefined &&
-            props.goldstonemodalProps.speed !== prevState.speed) {
-            newRequestBody.speed = props.goldstonemodalProps.speed;
+          if (props.goldstonemodalProps?.speed !== undefined &&
+            props.goldstonemodalProps?.speed !== prevState?.speed) {
+            newRequestBody.speed = props.goldstonemodalProps?.speed;
           }
           // if (props.goldstonemodalProps.description !== undefined &&
           //   props.goldstonemodalProps.description !== prevState.description) {
           //   newRequestBody.description = props.goldstonemodalProps.description;
           // }
-          if (props.goldstonemodalProps.lagValue !== undefined &&
-            props.goldstonemodalProps.lagValue !== prevState.lagValue) {
-            newRequestBody.lagValue = props.goldstonemodalProps.lagValue;
+          if (props.goldstonemodalProps?.lagValue !== undefined &&
+            props.goldstonemodalProps?.lagValue !== prevState?.lagValue) {
+            newRequestBody.lagValue = props.goldstonemodalProps?.lagValue;
           }
-          if (props.goldstonemodalProps.breakoutMode !== undefined &&
-            props.goldstonemodalProps.breakoutMode !== prevState.breakoutMode) {
-            newRequestBody.breakoutMode = props.goldstonemodalProps.breakoutMode;
+          if (props.goldstonemodalProps?.breakoutMode !== undefined &&
+            props.goldstonemodalProps?.breakoutMode !== prevState?.breakoutMode) {
+            newRequestBody.breakoutMode = props.goldstonemodalProps?.breakoutMode;
           }
-          if (props.goldstonemodalProps.sourcePortLabel !== undefined &&
-            props.goldstonemodalProps.sourcePortLabel !== prevState.sourcePortLabel) {
-            newRequestBody.sourcePortLabel = props.goldstonemodalProps.sourcePortLabel;
+          if (props.goldstonemodalProps?.sourcePortLabel !== undefined &&
+            props.goldstonemodalProps?.sourcePortLabel !== prevState?.sourcePortLabel) {
+            newRequestBody.sourcePortLabel = props.goldstonemodalProps?.sourcePortLabel;
           }
         }
 
@@ -219,7 +219,7 @@ function SonicInterfaceConfig(props) {
         ],
       }));
     }
-  }, [interfaceConfigDataSet, props.goldstonemodalProps]);
+  }, [interfaceConfigDataSet, props?.goldstonemodalProps]);
   const handleFieldChange = (fieldName, fieldValue) => {
     setInterfaceRequestBody((prevRequestBody) => ({
       ...prevRequestBody,
@@ -230,27 +230,27 @@ function SonicInterfaceConfig(props) {
 
   const handleSubmit = (event) => {
     const updatedFields = {
-      deviceId: props.deviceID,
-      name: props.goldstonemodalProps.name,
+      deviceId: props?.deviceID,
+      name: props.goldstonemodalProps?.name,
     };
 
-    if (interfaceRequestBody.adminStatus !== initialFormValues.adminStatus) {
-      updatedFields.adminStatus = interfaceRequestBody.adminStatus;
+    if (interfaceRequestBody?.adminStatus !== initialFormValues?.adminStatus) {
+      updatedFields.adminStatus = interfaceRequestBody?.adminStatus;
     }
-    if (interfaceRequestBody.mtu !== initialFormValues.mtu) {
-      updatedFields.mtu = interfaceRequestBody.mtu;
+    if (interfaceRequestBody?.mtu !== initialFormValues?.mtu) {
+      updatedFields.mtu = interfaceRequestBody?.mtu;
     }
-    if (interfaceRequestBody.speed !== initialFormValues.speed) {
-      updatedFields.speed = interfaceRequestBody.speed;
+    if (interfaceRequestBody?.speed !== initialFormValues?.speed) {
+      updatedFields.speed = interfaceRequestBody?.speed;
     }
-    if (interfaceRequestBody.lagValue !== initialFormValues.lagValue) {
-      updatedFields.lagValue = interfaceRequestBody.lagValue;
+    if (interfaceRequestBody?.lagValue !== initialFormValues?.lagValue) {
+      updatedFields.lagValue = interfaceRequestBody?.lagValue;
     }
-    if (interfaceRequestBody.mode !== initialFormValues.mode) {
-      updatedFields.mode = interfaceRequestBody.mode;
+    if (interfaceRequestBody?.mode !== initialFormValues?.mode) {
+      updatedFields.mode = interfaceRequestBody?.mode;
     }
-    if (interfaceRequestBody.sourcePortLabel !== initialFormValues.sourcePortLabel) {
-      updatedFields.sourcePortLabel = interfaceRequestBody.sourcePortLabel;
+    if (interfaceRequestBody?.sourcePortLabel !== initialFormValues?.sourcePortLabel) {
+      updatedFields.sourcePortLabel = interfaceRequestBody?.sourcePortLabel;
     }
     Object.keys(updatedFields).forEach((key) => {
       if (updatedFields[key] === undefined || updatedFields[key] === "" || updatedFields[key] === null) {
@@ -283,7 +283,7 @@ function SonicInterfaceConfig(props) {
           </Modal.Header>
           <Modal.Body>
             <label className="form-label fw-bold badge fs-4 bg-info">
-              <span>{props.goldstonemodalProps.name}</span>
+              <span>{props.goldstonemodalProps?.name}</span>
             </label>{" "}
             <Modal.Body>
               <Formik
@@ -307,7 +307,7 @@ function SonicInterfaceConfig(props) {
                               className="form-check-input"
                               id="adminStatus"
                               name="adminStatus"
-                              checked={interfaceRequestBody.adminStatus}
+                              checked={interfaceRequestBody?.adminStatus}
                               onChange={(e) => {
                                 handleFieldChange("adminStatus", e.target.value);
                               }}
@@ -326,7 +326,7 @@ function SonicInterfaceConfig(props) {
                             id="mtu"
                             name="mtu"
                             placeholder="MTU"
-                            value={interfaceRequestBody.mtu}
+                            value={interfaceRequestBody?.mtu}
                             onChange={(e) => {
                               handleFieldChange("mtu", e.target.value);
                             }}
@@ -343,7 +343,7 @@ function SonicInterfaceConfig(props) {
                             className="form-select"
                             id="speed"
                             name="speed"
-                            value={interfaceRequestBody.speed}
+                            value={interfaceRequestBody?.speed}
                             onChange={(e) => {
                               const selectedSpeed = e.target.value;
                               handleFieldChange("speed", selectedSpeed);
@@ -398,7 +398,7 @@ function SonicInterfaceConfig(props) {
                             id="ipAdress"
                             name="ipAddress"
                             placeholder="IP v4Address"
-                            value={interfaceRequestBody.ipv4Address}
+                            value={interfaceRequestBody?.ipv4Address}
                             onChange={(e) => {
                               setInterfaceRequestBody({
                                 ...interfaceRequestBody,
@@ -420,7 +420,7 @@ function SonicInterfaceConfig(props) {
                             id="ipV6Address"
                             name="ipV6Address"
                             placeholder="IPV6 Adress"
-                            value={interfaceRequestBody.ipV6Address}
+                            value={interfaceRequestBody?.ipV6Address}
                             onChange={(e) => {
                               setInterfaceRequestBody({
                                 ...interfaceRequestBody,
@@ -443,7 +443,7 @@ function SonicInterfaceConfig(props) {
                           id="lagId"
                           name="lagId"
                           placeholder="Lag ID"
-                          value={interfaceRequestBody.lagValue}
+                          value={interfaceRequestBody?.lagValue}
                           onChange={(e) => {
                             const inputValue = parseInt(e.target.value);
                             if (inputValue >= 1 && inputValue <= 16) {
@@ -470,7 +470,7 @@ function SonicInterfaceConfig(props) {
                           id="description"
                           name="description"
                           placeholder="Description"
-                          value={interfaceRequestBody.description}
+                          value={interfaceRequestBody?.description}
                           style={{ height: "40px" }} // Set the desired height here
                           onChange={(e) => {
                             setInterfaceRequestBody({
@@ -524,7 +524,7 @@ function SonicInterfaceConfig(props) {
                             id="sourceportlabel"
                             name="sourceportlabel"
                             placeholder="Source Port Label"
-                            value={interfaceRequestBody.sourcePortLabel}
+                            value={interfaceRequestBody?.sourcePortLabel}
                             onChange={(e) => {
                               handleFieldChange("sourcePortLabel", e.target.value);
                             }}

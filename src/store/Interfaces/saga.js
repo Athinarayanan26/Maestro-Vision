@@ -84,7 +84,9 @@ export function* watchGetInterfaceConfigData() {
 
 function* GetISISData(deviceId) {
   try {
+    console.log(deviceId);
     const response = yield call(getISISDataHelper, deviceId.payload);
+    console.log(response);
     yield put(getISISDataSuccess(response));
   } catch (error) {
     yield put(getISISDataFail(error));

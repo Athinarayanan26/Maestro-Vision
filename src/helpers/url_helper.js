@@ -240,109 +240,109 @@ export const SET_MAP_CONFIG_DATA = "http://127.0.0.1:8081/map";
 
 // Packet Broker Interfaces List
 export const GET_PACKET_BROKER_INTERFACES_DATA =
-  `${ENVIRONMENT_URL}/device/map/list`;
+  `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/map/list`;
 export const SET_PACKET_BROKER_INTERFACES_DATA =
-  `${ENVIRONMENT_URL}/packet-broker/coordinates`;
+  `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/coordinates`;
 
 // Map
 export const GET_MAP_DATA = "http://172.27.1.106:8090/maps";
-export const SET_MAP_DATA = `${ENVIRONMENT_URL}/packet-broker/map`;
+export const SET_MAP_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/map`;
 export const UPDATE_MAP_DATA = "http://172.27.1.106:8090/maps/<map-id>";
-export const DELETE_MAP_DATA = `${ENVIRONMENT_URL}/packet-broker/map`;
+export const DELETE_MAP_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/map`;
 // Rules
-export const GET_RULE_DATA = `${ENVIRONMENT_URL}/packet-broker/rule/list`;
-export const GET_RULE_DATA_BY_ID = `${ENVIRONMENT_URL}/packet-broker/rule/id`;
-export const SET_RULE_DATA = `${ENVIRONMENT_URL}/packet-broker/rule`;
+export const GET_RULE_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/rule/list`;
+export const GET_RULE_DATA_BY_ID = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/rule/id`;
+export const SET_RULE_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/rule`;
 export const UPDATE_RULE_DATA = "";
-export const DELETE_RULE_DATA = `${ENVIRONMENT_URL}/packet-broker/rule`;
+export const DELETE_RULE_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/rule`;
 // Port Channel
 
 export const GET_PORTCHANNEL_DATA = "http://172.27.1.106:8090/channelgroup";
-export const SET_PORTCHANNEL_DATA = `${ENVIRONMENT_URL}/packet-broker/port-channel`;
+export const SET_PORTCHANNEL_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/port-channel`;
 export const UPDATE_PORTCHANNEL_DATA = "http://172.27.1.106:8090/channelgroup";
-export const DELETE_PORTCHANNEL = `${ENVIRONMENT_URL}/packet-broker/port-channel`;
+export const DELETE_PORTCHANNEL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/port-channel`;
 export const DELETE_PORTCHANNEL_ALL_MEMBERS =
-  `${ENVIRONMENT_URL}/packet-broker/port-channel`;
+  `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/port-channel`;
 export const DELETE_PORTCHANNEL_PARTICULAR_MEMBERS = "http://172.27.1.106:8090";
 // Interface counter
 export const GET_INTERFACE_COUNT = "http://172.27.1.106:8090/intfcounter";
 // DPBSTAT
-export const GET_DPBSTAT = `${ENVIRONMENT_URL}/dpbstat`;
+export const GET_DPBSTAT = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/dpbstat`;
 // TOPOLOGY VIEWER
-export const GET_NODES_DATA = `${ENVIRONMENT_URL}/device/nodes`;
-export const GET_EDGES_DATA = `${ENVIRONMENT_URL}/device/links`;
+export const GET_NODES_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/nodes`;
+export const GET_EDGES_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/links`;
 //export const GET_DPBSTAT = "http://172.26.1.129:8090/dpbstat";
 
 // Devices List
-export const GET_DEVICES_DATA = `${ENVIRONMENT_URL}/device`;
-export const DELETE_DEVICES_DATA = `${ENVIRONMENT_URL}/device`;
-export const UPDATE_DEVICE_SETTING = `${ENVIRONMENT_URL}/device`;
+export const GET_DEVICES_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device`;
+export const DELETE_DEVICES_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device`;
+export const UPDATE_DEVICE_SETTING = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device`;
 export const GET_DEVICE_INFO_FILTER =
-  `${ENVIRONMENT_URL}/device/process/info`;
+  `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/process/info`;
 export const GET_SYSTEM_INFO_FILTER =
-  `${ENVIRONMENT_URL}/device/system/info`;
+  `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/system/info`;
 export const GET_STATS_INFO_FILTER =
-  `${ENVIRONMENT_URL}/device/interface/statistics`;
+  `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/interface/statistics`;
 // Interfaces List
-export const GET_INTERFACES_DATA = `${ENVIRONMENT_URL}/device/id`;
-export const UPDATE_INTERFACES_DATA = `${ENVIRONMENT_URL}/device/interfaces/update`;
-export const GET_INTERFACE_DATA = `${ENVIRONMENT_URL}/device/interfaces`;
+export const GET_INTERFACES_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/id`;
+export const UPDATE_INTERFACES_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/interfaces/update`;
+export const GET_INTERFACE_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/interfaces`;
 
 //Register Device
-export const REGISTER_DEVICE_URL = `${ENVIRONMENT_URL}/device/register`;
+export const REGISTER_DEVICE_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/register`;
 // X-Connect Interfaces List
 export const GET_X_CONNECT_INTERFACES_DATA =
-  `${ENVIRONMENT_URL}/operation/coordinates/deviceId`;
+  `${PROTOCOL}://${DOMAIN}:${PORT_8081}/operation/coordinates/deviceId`;
 export const SET_X_CONNECT_INTERFACES_DATA =
-  `${ENVIRONMENT_URL}/operation/coordinates`;
+  `${PROTOCOL}://${DOMAIN}:${PORT_8081}/operation/coordinates`;
 // X-Connect X-Connect List
 export const GET_X_CONNECT_DATA =
-  `${ENVIRONMENT_URL}/operation/xconnect/deviceId`;
-export const SET_X_CONNECT_DATA = `${ENVIRONMENT_URL}/operation/xconnect`;
-export const DELETE_X_CONNECT_DATA = `${ENVIRONMENT_URL}/operation/xconnect`;
+  `${PROTOCOL}://${DOMAIN}:${PORT_8081}/operation/xconnect/deviceId`;
+export const SET_X_CONNECT_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/operation/xconnect`;
+export const DELETE_X_CONNECT_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/operation/xconnect`;
 
 // User
 export const GET_USER_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user`;
 export const GET_USER_DATA_BY_ID = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user`;
 export const SET_USER_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/api/auth/signup`;
-export const PUT_USER_DATA = "/user";
-export const DELETE_USER_DATA = "/user";
-export const ADD_USER_DATA = "/api/auth/signup";
-export const CHANGE_PASSWORD = "/user";
+export const PUT_USER_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user`;
+export const DELETE_USER_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user`;
+export const ADD_USER_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/api/auth/signup`;
+export const CHANGE_PASSWORD = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user`;
 //Events
 
-export const GET_ALARM_EVENTS_DATA = `${ENVIRONMENT_URL}/alarm/events`;
+export const GET_ALARM_EVENTS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`;
 
-export const DELETE_ALARM_EVENTS_DATA = `${ENVIRONMENT_URL}/alarm/events`;
+export const DELETE_ALARM_EVENTS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`;
 //Alarms
 
-export const GET_ALARMS_DATA = `${ENVIRONMENT_URL}/device/alarms`;
+export const GET_ALARMS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/alarms`;
 
 //Syslog Data
-export const GET_SYSLOG_DATA = `${ENVIRONMENT_URL}/alarms`;
+export const GET_SYSLOG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarms`;
 
 //Dashboard
-export const GET_DASHBOARD_DATA = `${ENVIRONMENT_URL}/device/dashboard`;
+export const GET_DASHBOARD_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/dashboard`;
 
 //Optical Monitor List
-export const GET_OPTICAL_MONITOR_DATA = `${ENVIRONMENT_URL}/device/optical-monitoring/info`;
+export const GET_OPTICAL_MONITOR_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/optical-monitoring/info`;
 
 //Device  Historical Info
-export const SET_DEVICE_HISTORICAL_INFO = `${ENVIRONMENT_URL}/device/custom/graph`;
+export const SET_DEVICE_HISTORICAL_INFO = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/custom/graph`;
 
 //Get Custum Graph List
-export const GET_DEVICE_CUSTOM_GRAPH_LIST = `${ENVIRONMENT_URL}/device/custom/graph/list`;
+export const GET_DEVICE_CUSTOM_GRAPH_LIST = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/custom/graph/list`;
 
 
 //Add OID for Graph
-export const CREAT_CUSTUM_OID_LIST = `${ENVIRONMENT_URL}/device/custom/oid`;
+export const CREAT_CUSTUM_OID_LIST = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/custom/oid`;
 
 //Get OID list 
-export const GET_OID_LIST = `${ENVIRONMENT_URL}/device/custom/oid/list`;
+export const GET_OID_LIST = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/custom/oid/list`;
 
-export const DELETE_OID_LIST = `${ENVIRONMENT_URL}/device/custom/oid`;
+export const DELETE_OID_LIST = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/custom/oid`;
 //Device Polling Interval
-export const SET_DEVICE_POLLING_INTERVAL = `http://localhost:8082/scheduler/device/start?expression=`;
+export const SET_DEVICE_POLLING_INTERVAL = `${PROTOCOL}://${DOMAIN}:${PORT_8082}/scheduler/device/start?expression=`;
 
 //Device Process Interval
 export const SET_DEVICE_PROCESS_INTERVAL = `${PROTOCOL}://${DOMAIN}:${PORT_8082}/scheduler/process/start?expression=`;
@@ -351,41 +351,41 @@ export const SET_DEVICE_PROCESS_INTERVAL = `${PROTOCOL}://${DOMAIN}:${PORT_8082}
 export const SET_DEVICE_POLLING = `${PROTOCOL}://${DOMAIN}:${PORT_8082}/device/polling`;
 
 //Device Polling
-export const GET_DEVICE_POLLING = `${ENVIRONMENT_URL}/device/polling/list`;
+export const GET_DEVICE_POLLING = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/polling/list`;
 
 //Device Credentials
-export const GET_DEVICE_CREDENTIALS = `${ENVIRONMENT_URL}/device/info`;
+export const GET_DEVICE_CREDENTIALS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/info`;
 
 //Verify License key 
 
-export const VERIFY_LICENSE_KEY = `${ENVIRONMENT_URL}/device/license`;
+export const VERIFY_LICENSE_KEY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/license`;
 
 // Reboot Device 
 
-export const REBOOT_DEVICE = `${DOMAIN}:${PORT_8081}/device/reboot`;
+export const REBOOT_DEVICE = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/reboot`;
 
 //Ocnos LDB Instance 
 
-export const OCNOS_LDP_INSTANCE = `${ENVIRONMENT_URL}/device/ocnos/ldp/instance`;
+export const OCNOS_LDP_INSTANCE = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/ldp/instance`;
 
 //Ocnos LDB Interface
 
-export const OCNOS_LDP_INTERFACE = `${ENVIRONMENT_URL}/device/ocnos/ldp/interface`;
+export const OCNOS_LDP_INTERFACE = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/ldp/interface`;
 
 //SERVR DEVICE MGMT IP FOR SYSLOG
-export const SYSLOG_MGMT_IP = `${ENVIRONMENT_URL}/syslog_server`;
+export const SYSLOG_MGMT_IP = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/syslog_server`;
 
-export const DEVICE_ALARMS_EVENT_URL = `${ENVIRONMENT_URL}/alarm/events`;
+export const DEVICE_ALARMS_EVENT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`;
 
-export const GET_DEVICE_ALARMS_EVENT_URL = `${ENVIRONMENT_URL}/alarm/events`;
+export const GET_DEVICE_ALARMS_EVENT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`;
 
-export const DELETE_ALL_DEVICE_ALARMS_EVENT_URL = `${ENVIRONMENT_URL}/alarms`;
+export const DELETE_ALL_DEVICE_ALARMS_EVENT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarms`;
 
-export const DELETE_PARTICULAR_ALARMS_EVENT_URL = `${ENVIRONMENT_URL}/alarm/events`;
+export const DELETE_PARTICULAR_ALARMS_EVENT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`;
 
-export const DELETE_PARTICULAR_DEVICE_ALL_DEVICE_ALARMS_EVENT_URL = `${ENVIRONMENT_URL}/alarm/events`;
+export const DELETE_PARTICULAR_DEVICE_ALL_DEVICE_ALARMS_EVENT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`;
 
-export const POST_DEVICE_ALARMS_EVENT_URL = `${ENVIRONMENT_URL}/alarm/events`;
+export const POST_DEVICE_ALARMS_EVENT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`;
 
 export const OCNOS_ISIS_DELETE = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/delete`;
 

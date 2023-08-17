@@ -16,7 +16,7 @@ import {
     Tooltip
 } from "reactstrap";
 import { postlatestalarmeventdata } from "../../store/TopologyLogs/action";
-import { ENVIRONMENT_URL } from "../../helpers/url_helper";
+import { DOMAIN, PROTOCOL, PORT_8081, PORT_8082 } from "../../helpers/url_helper";
 const SyslogyLogs_alarms = () => {
     const dispatch = useDispatch();
     const [loading, setLoading] = useState(true);
@@ -116,14 +116,11 @@ const SyslogyLogs_alarms = () => {
             deviceId: deviceId,
         };
 
-        axios.delete(`${ENVIRONMENT_URL}/alarm/events`, { data: requestBody })
+        axios.delete(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`, { data: requestBody })
             .then((response) => {
                 postdevicealarmeventdata({
-
                     deviceId: deviceId,
-
                 });
-
             })
             .catch((error) => {
                 console.error("DELETE request failed:", error);
@@ -135,7 +132,7 @@ const SyslogyLogs_alarms = () => {
             deviceId: deviceId,
         };
 
-        axios.delete(`${ENVIRONMENT_URL}/alarm/events`, { data: requestBody })
+        axios.delete(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`, { data: requestBody })
             .then((response) => {
                 PostAlarmEvents();
             })
@@ -244,7 +241,6 @@ const SyslogyLogs_alarms = () => {
                                         dispatch(postdevicealarmeventdata({
                                             pageNo: currentPage,
                                             pageSize: 10,
-                                            deviceId: deviceId,
                                             isLatest: false,
                                             name: e.target.value
                                         }));

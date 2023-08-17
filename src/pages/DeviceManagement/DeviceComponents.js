@@ -47,7 +47,7 @@ import SyslogyLogs_logs from "./syslog_logs";
 import SyslogyLogs_alarms from "./syslogs_alarms";
 import CardComp from "../Routing/PacketProker/packetBrocker";
 import PocketBrockerMaplist from "../Routing/PacketProker/packetBrocker";
-import { ENVIRONMENT_URL } from "../../helpers/url_helper";
+import { PORT_8081, PORT_8082, PROTOCOL, DOMAIN } from "../../helpers/url_helper";
 const DeviceComponents = (props) => {
   const dispatch = useDispatch();
   const deviceId = useParams().id;
@@ -80,7 +80,7 @@ const DeviceComponents = (props) => {
   };
   const fetchDevices = async () => {
     try {
-      const response = await fetch(`${ENVIRONMENT_URL}/device`);
+      const response = await fetch(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device`);
       if (!response.ok) {
         throw new Error("Failed to fetch device data");
       }
