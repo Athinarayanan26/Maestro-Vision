@@ -54,6 +54,8 @@ public class ISISInterfaceDTO {
 
     private String ipv4InstanceTag;
 
+    private String level;
+
     public ISISInterfaceDTO(OcnosISISInterfaceEntity ocnosISISInterface) {
         this.deviceId = ocnosISISInterface.getDeviceId();
         this.interfaceName = ocnosISISInterface.getInterfaceName();
@@ -77,6 +79,6 @@ public class ISISInterfaceDTO {
         this.teMetric = ocnosISISInterface.getTeMetric();
         this.wideMetric = ocnosISISInterface.getWideMetric();
         this.ipv4InstanceTag = ocnosISISInterface.getIpv4InstanceTag();
-
+        this.level = ocnosISISInterface.getLevel();
     }
 }
