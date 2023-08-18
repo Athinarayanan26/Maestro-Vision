@@ -31,6 +31,10 @@ public class ObjectToDtoConverter {
         return modelMapper.map(myObject, (Type) SonicInterfaceResponseDTO.class);
     }
 
+    public OcnosInterfaceResDTO convertObjectToOcnosInterfaceResDTO(Object myObject) {
+        return modelMapper.map(myObject, OcnosInterfaceResDTO.class);
+    }
+
     public PlatformDTO convertObjectToPlatformDTODTO(Object myObject) {
         return modelMapper.map(myObject, PlatformDTO.class);
     }

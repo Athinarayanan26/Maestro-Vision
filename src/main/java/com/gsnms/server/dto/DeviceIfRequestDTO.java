@@ -73,4 +73,6 @@ public class DeviceIfRequestDTO {
 
     private String mode;
 
+    private Boolean isLdp;
+
 }

@@ -52,6 +52,4 @@ public class ISISInterfaceDTO {
     private String wideMetric;
 
     private String ipv4InstanceTag;
-
-    private String level;
 }
