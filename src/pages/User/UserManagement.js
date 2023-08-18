@@ -535,10 +535,11 @@ const UserManagement = (props) => {
                                 {isAdmin && (
                                   <div className="remove">
                                     <button
-                                      onClick={() => deleteUser(user?.userId)}
+                                      onClick={() => deleteUser(user.userId)}
                                       className="btn btn-sm btn-danger remove-item-btn"
                                       data-bs-toggle="modal"
                                       data-bs-target="#deleteRecordModal"
+                                      disabled={user.username === currentUser.username}
                                     >
                                       Remove
                                     </button>
