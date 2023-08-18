@@ -2227,7 +2227,7 @@ public class DeviceServiceImpl implements DeviceService {
 
     private String createOcnosISISInterfaceNetconfRequest(ISISInterfaceDTO interfaceDTO) {
         String nameRequest = "<name>" + interfaceDTO.getInterfaceName() + "</name>\n";
-        String configRequest = "<config" + nameRequest + "</config>\n",
+        String configRequest = "<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-isis\">\n" + nameRequest + "</config>\n",
                 paramConfigRequest = "";
         if(interfaceDTO.getLevel() != null){
             paramConfigRequest +=" <level>" +interfaceDTO.getLevel() + "</level>\n";
@@ -2294,7 +2294,7 @@ public class DeviceServiceImpl implements DeviceService {
         }
 
         if (!paramConfigRequest.isEmpty()) {
-            paramConfigRequest = "<interface-parameters>\n<level-info>\n<level>"+interfaceDTO.getLevel()+"</level>\n<config>\n" + paramConfigRequest + "</config>\n</level-info>\n</interface-parameters>\n";
+            paramConfigRequest = "<interface-parameters xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-isis\">\n<level-info>\n<level>"+interfaceDTO.getLevel()+"</level>\n<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-isis\">\n" + paramConfigRequest + "</config>\n</level-info>\n</interface-parameters>\n";
         }
         return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.ISIS_INTERFACE_PREFIX + nameRequest + configRequest + paramConfigRequest + AppUtils.ISIS_INTERFACE_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
     }
