@@ -196,22 +196,22 @@ public class DeviceController {
         return deviceService.configureLdpTransportAddress(transportAddressDTO);
     }
 
-    @PostMapping("/ocnos/ldp/l2vpn")
-    public ResponseEntity<Object> configureLdpL2VPN(@RequestBody OcnosLdpL2VPNDTO ldpL2VPNDTO) {
+    @PostMapping("/ocnos/l2vpn")
+    public ResponseEntity<Object> configureLdpL2VPN(@RequestBody OcnosL2VPNDTO ldpL2VPNDTO) {
         return deviceService.configureLdpL2VPN(ldpL2VPNDTO);
     }
 
-    @PostMapping("/ocnos/ldp/l2vpn/list")
-    public ResponseEntity<Object> getLdpL2VPNList(@RequestBody OcnosLdpL2VPNDTO ldpL2VPNDTO) {
+    @PostMapping("/ocnos/l2vpn/list")
+    public ResponseEntity<Object> getLdpL2VPNList(@RequestBody OcnosL2VPNDTO ldpL2VPNDTO) {
         return deviceService.getLdpL2VPNList(ldpL2VPNDTO);
     }
 
-    @PostMapping("/ocnos/ldp/service-template")
+    @PostMapping("/ocnos/service-template")
     public ResponseEntity<Object> configureL2vpnServiceTemplate(@RequestBody OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO) {
         return deviceService.configureL2vpnServiceTemplate(ocnosL2VPNServiceTemplateDTO);
     }
 
-    @PostMapping("/ocnos/ldp/service-template/list")
+    @PostMapping("/ocnos/service-template/list")
     public ResponseEntity<Object> getL2vpnServiceTemplate(@RequestBody OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO) {
         return deviceService.getL2vpnServiceTemplate(ocnosL2VPNServiceTemplateDTO);
     }

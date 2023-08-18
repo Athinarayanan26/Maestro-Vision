@@ -2,9 +2,8 @@ package com.gsnms.server.entity;
 
 import com.arangodb.springframework.annotation.ArangoId;
 import com.arangodb.springframework.annotation.Document;
-import com.gsnms.server.dto.OcnosLdpL2VPNConfigDTO;
-import com.gsnms.server.dto.OcnosLdpL2VPNDTO;
-import com.gsnms.server.dto.OcnosLdpL2VPNVirtualCircuitList;
+import com.gsnms.server.dto.L2VPNInterfaceListDTO;
+import com.gsnms.server.dto.OcnosL2VPNDTO;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -13,11 +12,11 @@ import org.springframework.data.annotation.Id;
 import java.util.List;
 import java.util.Optional;
 
-@Document(collection = "ocnos_ldp_l2vpn")
+@Document(collection = "ocnos_l2vpn")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class OcnosLdpL2VPNEntity {
+public class OcnosL2VPNEntity {
 
     @Id
     private String id;
@@ -37,16 +36,14 @@ public class OcnosLdpL2VPNEntity {
 
     private List<String> peerAddressList;
 
-    private List<String> interfaceList;
+    private List<L2VPNInterfaceListDTO> interfaceList;
 
     private String peerType; // ldp, bgp, static(manual)
 
-    private String serviceTemplateName;
-
     private String pseudowireLinkMode;
 
-    public static OcnosLdpL2VPNEntity getOcnosLdpL2VPNEntityObj(Optional<OcnosLdpL2VPNEntity> ocnosLdpL2VPNEntityOptional, OcnosLdpL2VPNDTO ldpL2VPNDTO) {
-        OcnosLdpL2VPNEntity ocnosLdpL2VPNEntity = new OcnosLdpL2VPNEntity();
+    public static OcnosL2VPNEntity getOcnosLdpL2VPNEntityObj(Optional<OcnosL2VPNEntity> ocnosLdpL2VPNEntityOptional, OcnosL2VPNDTO ldpL2VPNDTO) {
+        OcnosL2VPNEntity ocnosLdpL2VPNEntity = new OcnosL2VPNEntity();
         if (ocnosLdpL2VPNEntityOptional.isPresent()) {
             ocnosLdpL2VPNEntity = ocnosLdpL2VPNEntityOptional.get();
         }
@@ -57,7 +54,6 @@ public class OcnosLdpL2VPNEntity {
         ocnosLdpL2VPNEntity.setPeerAddressList(ldpL2VPNDTO.getPeerAddressList());
         ocnosLdpL2VPNEntity.setInterfaceList(ldpL2VPNDTO.getInterfaceList());
         ocnosLdpL2VPNEntity.setPeerType(ldpL2VPNDTO.getPeerType());
-        ocnosLdpL2VPNEntity.setServiceTemplateName(ldpL2VPNDTO.getServiceTemplateName());
         ocnosLdpL2VPNEntity.setPseudowireLinkMode(ldpL2VPNDTO.getPseudowireLinkMode());
         return ocnosLdpL2VPNEntity;
     }

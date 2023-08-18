@@ -26,13 +26,31 @@ public class ServiceTemplateEntity {
 
     private String deviceId;
 
-    private OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO;
+    private Boolean isAll;
+
+    private Boolean isUntagged;
+
+    private Boolean isOuterVlan;
+
+    private Boolean isOuterInnerVlan;
+
+    private String outerVlanRange;
+
+    private String outerVlanId;
+
+    private String innerVlanId;
 
     public static ServiceTemplateEntity getOcnosL2VPNServiceTemplateObj(Optional<ServiceTemplateEntity> serviceTemplateEntityOptional, OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO) {
         ServiceTemplateEntity serviceTemplateEntity = serviceTemplateEntityOptional.isPresent() ? serviceTemplateEntityOptional.get() : new ServiceTemplateEntity();
         serviceTemplateEntity.setName(ocnosL2VPNServiceTemplateDTO.getName());
         serviceTemplateEntity.setDeviceId(ocnosL2VPNServiceTemplateDTO.getDeviceId());
-        serviceTemplateEntity.setOcnosL2VPNServiceTemplateDTO(ocnosL2VPNServiceTemplateDTO);
+        serviceTemplateEntity.setIsAll(ocnosL2VPNServiceTemplateDTO.getIsAll());
+        serviceTemplateEntity.setIsUntagged(ocnosL2VPNServiceTemplateDTO.getIsUntagged());
+        serviceTemplateEntity.setIsOuterVlan(ocnosL2VPNServiceTemplateDTO.getIsOuterVlan());
+        serviceTemplateEntity.setIsOuterInnerVlan(ocnosL2VPNServiceTemplateDTO.getIsOuterInnerVlan());
+        serviceTemplateEntity.setOuterVlanRange(ocnosL2VPNServiceTemplateDTO.getOuterVlanRange());
+        serviceTemplateEntity.setOuterVlanId(ocnosL2VPNServiceTemplateDTO.getOuterVlanId());
+        serviceTemplateEntity.setInnerVlanId(ocnosL2VPNServiceTemplateDTO.getInnerVlanId());
         return serviceTemplateEntity;
     }
 }

@@ -68,9 +68,9 @@ public class LdpInterfaceDTO {
         LdpInterfaceDTO ldpInterfaceDTO = new LdpInterfaceDTO();
         ldpInterfaceDTO.setDeviceId(devicesEntity.getDeviceId());
         ldpInterfaceDTO.setName(name);
-        ldpInterfaceDTO.setEnableLdpIpv4("true");
-        ldpInterfaceDTO.setEnableLdpIpv6("true");
-        ldpInterfaceDTO.setMulticastHelloDisable("false");
+//        ldpInterfaceDTO.setEnableLdpIpv4("");
+//        ldpInterfaceDTO.setEnableLdpIpv6("");
+//        ldpInterfaceDTO.setMulticastHelloDisable("false");
         ldpInterfaceDTO.setMaximumPduLength("4096");
         ldpInterfaceDTO.setLdpIgpSyncDelayInterval("60");
         ldpInterfaceDTO.setHelloInterval("40");
@@ -78,7 +78,7 @@ public class LdpInterfaceDTO {
         ldpInterfaceDTO.setKeepaliveTimeout("200");
         ldpInterfaceDTO.setKeepaliveInterval("50");
         ldpInterfaceDTO.setInterfaceAdvertisementMode("downstream-on-demand");
-        ldpInterfaceDTO.setInterfaceRetentionMode("conservative");
+//        ldpInterfaceDTO.setInterfaceRetentionMode("conservative");
 
         return ldpInterfaceDTO;
     }

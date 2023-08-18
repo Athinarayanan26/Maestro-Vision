@@ -1,7 +1,6 @@
 package com.gsnms.server.service.device;
 
 import com.gsnms.server.dto.*;
-import com.gsnms.server.entity.DevicesEntity;
 import org.springframework.http.ResponseEntity;
 
 import java.io.IOException;
@@ -79,9 +78,9 @@ public interface DeviceService {
 
     ResponseEntity<Object> configureLdpTransportAddress(OcnosLdpTransportAddressDTO transportAddressDTO);
 
-    ResponseEntity<Object> configureLdpL2VPN(OcnosLdpL2VPNDTO transportAddressDTO);
+    ResponseEntity<Object> configureLdpL2VPN(OcnosL2VPNDTO transportAddressDTO);
 
-    ResponseEntity<Object> getLdpL2VPNList(OcnosLdpL2VPNDTO ldpL2VPNDTO);
+    ResponseEntity<Object> getLdpL2VPNList(OcnosL2VPNDTO ldpL2VPNDTO);
 
     ResponseEntity<Object> configureL2vpnServiceTemplate(OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO);
 

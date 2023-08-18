@@ -9,7 +9,7 @@ import java.util.List;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class OcnosLdpL2VPNDTO {
+public class OcnosL2VPNDTO {
 
     private String deviceId;
 
@@ -23,11 +23,9 @@ public class OcnosLdpL2VPNDTO {
 
     private List<String> peerAddressList;
 
-    private List<String> interfaceList;
+    private List<L2VPNInterfaceListDTO> interfaceList;
 
     private String peerType; // ldp, bgp, static(manual)
-
-    private String serviceTemplateName;
 
     private String pseudowireLinkMode;
 }
