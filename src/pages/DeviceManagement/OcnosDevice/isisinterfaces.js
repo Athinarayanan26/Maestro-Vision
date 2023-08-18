@@ -11,8 +11,12 @@ const OcnosIsisInterfaces = (props) => {
     const deviceIpAddress = useParams().id;
     const [isOpen, setIsOpen] = useState(true);
     const [isLoading, setIsLoading] = useState(false);
-    //const [ldpInterfaceList, setLdpInterfaceList] = useState(props?.IntefaceList === null ? [] : props?.IntefaceList);
-    const [ldpInterfaceList, setLdpInterfaceList] = useState([]);
+    const [ldpInterfaceList, setLdpInterfaceList] = useState(props?.globalSettingData);
+
+    useEffect(() => {
+        setLdpInterfaceList(props?.globalSettingData);
+    }, [props?.globalSettingData]);
+
     // {
     //   "authentication": "string",
     //   "bfd": "string",
@@ -138,18 +142,43 @@ const OcnosIsisInterfaces = (props) => {
                 vrfName: interfaeToEdit?.vrfName || "",
             });
         }
-        setLdpInterfaceList(props?.IntefaceList)
+        setLdpInterfaceList(props?.globalSettingData)
     };
+    const handlegetData = async (index) => {
+        const requestBody = {
+            deviceId: deviceIpAddress
+        };
 
+        axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/isis/list`, requestBody)
+            .then(response => {
+                //isisInterfaceDTOList
+                setLdpInterfaceList(response.isisInterfaceDTOList);
+            })
+            .catch(error => {
+                console.error('Error fetching data:', error);
+            });
+    };
     const handleSave = async (index) => {
         const updatedInterfaceList = [...ldpInterfaceList];
+        const interfaeToEdit = ldpInterfaceList[index];
         const editedInterface = {
         };
 
-        updatedInterfaceList[index] = editedInterface;
+        for (const key in formValues) {
+            if (formValues[key] !== interfaeToEdit[key]) {
+                editedInterface[key] = formValues[key];
+            }
+        }
+        updatedInterfaceList[index] = {
+            ...interfaeToEdit,
+            ...editedInterface
+        };
         const InterfaceToUpdate = updatedInterfaceList.filter((peer, idx) => idx === index || !peer.id);
         const url = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/isis-interface`;
-        const requestBody = formValues;
+        const requestBody = {
+            deviceId: deviceIpAddress,
+            ...editedInterface
+        };
         const cleanedRequestBody = removeEmptyFields(requestBody);
 
         setIsLoading(true);
@@ -157,8 +186,13 @@ const OcnosIsisInterfaces = (props) => {
             const response = await axios.post(url, cleanedRequestBody);
 
             if (response?.statusCode === 200) {
+                setLdpInterfaceList(updatedInterfaceList);
                 toast.success('Interface updated successfully!');
+                setTimeout(() => {
+                    handlegetData();
+                }, 3000);
             } else {
+                setLdpInterfaceList(props?.globalSettingData);
                 toast.error('Error saving Interface!');
             }
             props?.handleInterfaceRefresh(response);
@@ -168,7 +202,7 @@ const OcnosIsisInterfaces = (props) => {
         }
 
         setEditingIndex(-1);
-        setLdpInterfaceList(props?.IntefaceList);
+        setLdpInterfaceList(props?.globalSettingData);
         setFormValues();
         setIsLoading(false);
     };
@@ -215,7 +249,7 @@ const OcnosIsisInterfaces = (props) => {
             console.error('Error deleting peer:', error);
         }
         setIsLoading(false);
-        setLdpInterfaceList(props?.IntefaceList);
+        setLdpInterfaceList(props?.globalSettingData);
     };
 
     const handleToggle = () => {
@@ -291,7 +325,7 @@ const OcnosIsisInterfaces = (props) => {
                                 <table className="table align-middle table-nowrap table-bordered">
                                     <thead className="table-light" style={{ position: "sticky", top: 0, zIndex: 1 }}>
                                         <tr>
-                                            <th>S No</th>
+                                            <th style={{ position: 'sticky', right: "0px", }} >S No</th>
                                             <th >Interface Name</th>
                                             <th > Authentication</th>
                                             <th > BFD</th>
@@ -301,7 +335,6 @@ const OcnosIsisInterfaces = (props) => {
                                             <th >Hello</th>
                                             <th >Hello Interval</th>
                                             <th >Hello Multiplier</th>
-
                                             <th >Ipv4 InstanceTag</th>
                                             <th >lsp Interval</th>
                                             <th >MeshGroup</th>
@@ -311,11 +344,9 @@ const OcnosIsisInterfaces = (props) => {
                                             <th>Priority</th>
                                             <th >Restart Hello Interval</th>
                                             <th >Retransmission Interval</th>
-                                            <th >Resync Timeout</th>
                                             <th>Tag</th>
                                             <th>TeMetric</th>
                                             <th>Wide Metric</th>
-                                            wideMetric: "",
                                             <th>Area Border Type</th>
                                             <th>BFD Enable All Interfaces</th>
                                             <th>Context Name</th>
@@ -326,7 +357,6 @@ const OcnosIsisInterfaces = (props) => {
                                             <th> Disable Traffic Engineering</th>
                                             <th>Enable VrfLite</th>
                                             <th>Flood Reduction</th>
-                                            <th>Instance</th>
                                             <th>link Local Signaling</th>
                                             <th>log Adjacency Changes</th>
                                             <th>max Database Descriptors</th>
@@ -336,15 +366,19 @@ const OcnosIsisInterfaces = (props) => {
                                             <th>rfc1583 Compatibility</th>
                                             <th>Router Id</th>
                                             <th>Shutdown</th>
-                                            <th>VRF Name</th>
-                                            {isAdmin && (
-                                                <th style={{ position: 'sticky', right: "0px", }}>Action</th>
-                                            )}
+                                            <>
+                                                {isAdmin && (
+                                                    <th style={{ position: 'sticky', right: "0px", }}>Action</th>
+                                                )}
+                                            </>
                                         </tr>
                                     </thead>
                                     <tbody className="text-center">
                                         {ldpInterfaceList?.map((inter, index) => (
                                             <tr key={inter.deviceId}>
+                                                <td style={{ position: 'sticky', left: "0px" }}>
+                                                    <span>{index}</span>
+                                                </td>
                                                 <td>
                                                     {index === editingIndex ? (
                                                         <input
@@ -362,7 +396,7 @@ const OcnosIsisInterfaces = (props) => {
                                                         <span>{inter.interfaceName}</span>
                                                     )}
                                                 </td>
-                                                <td style={{ position: 'sticky', left: "0px" }}>
+                                                <td >
                                                     {index === editingIndex ? (
                                                         <input
                                                             type="text"
@@ -379,7 +413,7 @@ const OcnosIsisInterfaces = (props) => {
                                                         <span>{inter.authentication}</span>
                                                     )}
                                                 </td>
-                                                <td style={{ position: 'sticky', left: "0px" }}>
+                                                <td >
                                                     {index === editingIndex ? (
                                                         <input
                                                             type="text"
@@ -396,7 +430,7 @@ const OcnosIsisInterfaces = (props) => {
                                                         <span>{inter.bfd}</span>
                                                     )}
                                                 </td>
-                                                <td style={{ position: 'sticky', left: "0px" }}>
+                                                <td >
                                                     {index === editingIndex ? (
                                                         <input
                                                             type="text"
@@ -674,7 +708,7 @@ const OcnosIsisInterfaces = (props) => {
                                                         <input
                                                             type="number"
                                                             style={{ width: "200px" }}
-                                                            name="tag"
+                                                            name="teMetric"
                                                             className={`form-control d-flex`}
                                                             value={formValues?.teMetric}
                                                             onChange={e => setFormValues(prevValues => ({
@@ -873,23 +907,7 @@ const OcnosIsisInterfaces = (props) => {
                                                         <span>{inter?.floodReduction}</span>
                                                     )}
                                                 </td>
-                                                <td>
-                                                    {index === editingIndex ? (
-                                                        <input
-                                                            type="text"
-                                                            style={{ width: "200px" }}
-                                                            name="instance"
-                                                            className={`form-control d-flex`}
-                                                            value={formValues?.instance}
-                                                            onChange={e => setFormValues(prevValues => ({
-                                                                ...prevValues,
-                                                                'instance': e.target.value
-                                                            }))}
-                                                        />
-                                                    ) : (
-                                                        <span>{inter?.instance}</span>
-                                                    )}
-                                                </td>
+
                                                 <td>
                                                     {index === editingIndex ? (
                                                         <input

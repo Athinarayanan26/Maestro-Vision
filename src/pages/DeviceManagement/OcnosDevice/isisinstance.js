@@ -11,8 +11,11 @@ const OcnosIsisInstance = (props) => {
     const deviceIpAddress = useParams().id;
     const [isOpen, setIsOpen] = useState(true);
     const [isLoading, setIsLoading] = useState(false);
-    //const [ldpInterfaceList, setLdpInterfaceList] = useState(props?.IntefaceList === null ? [] : props?.IntefaceList);
-    const [ldpInterfaceList, setLdpInterfaceList] = useState([]);
+    const [ldpInterfaceList, setLdpInterfaceList] = useState(props?.globalSettingData);
+
+    useEffect(() => {
+        setLdpInterfaceList(props?.globalSettingData);
+    }, [props?.globalSettingData]);
 
     const [editingIndex, setEditingIndex] = useState(-1);
     const defaultFormValues = {
@@ -36,18 +39,43 @@ const OcnosIsisInstance = (props) => {
                 vrfName: interfaeToEdit?.vrfName || "",
             });
         }
-        setLdpInterfaceList(props?.IntefaceList)
+        setLdpInterfaceList(props?.globalSettingData)
+    };
+
+    const handlegetData = async (index) => {
+        const requestBody = {
+            deviceId: deviceIpAddress
+        };
+
+        axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/isis/list`, requestBody)
+            .then(response => {
+                //isisInterfaceDTOList
+                setLdpInterfaceList(response.isisInstanceDTOList);
+            })
+            .catch(error => {
+                console.error('Error fetching data:', error);
+            });
     };
 
     const handleSave = async (index) => {
         const updatedInterfaceList = [...ldpInterfaceList];
-        const editedInterface = {
+        const interfaeToEdit = ldpInterfaceList[index];
+        const editedInterface = {};
+        for (const key in formValues) {
+            if (formValues[key] !== interfaeToEdit[key]) {
+                editedInterface[key] = formValues[key];
+            }
+        }
+        updatedInterfaceList[index] = {
+            ...interfaeToEdit,
+            ...editedInterface
         };
-
-        updatedInterfaceList[index] = editedInterface;
         const InterfaceToUpdate = updatedInterfaceList.filter((peer, idx) => idx === index || !peer.id);
         const url = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/isis-instance`;
-        const requestBody = formValues;
+        const requestBody = {
+            deviceId: deviceIpAddress,
+            ...editedInterface
+        };
         const cleanedRequestBody = removeEmptyFields(requestBody);
 
         setIsLoading(true);
@@ -56,8 +84,12 @@ const OcnosIsisInstance = (props) => {
 
             if (response?.statusCode === 200) {
                 toast.success('Interface updated successfully!');
+                setTimeout(() => {
+                    handlegetData();
+                }, 3000);
             } else {
                 toast.error('Error saving Interface!');
+                setLdpInterfaceList(props.globalSettingData);
             }
             props?.handleInterfaceRefresh(response);
 
@@ -66,8 +98,12 @@ const OcnosIsisInstance = (props) => {
         }
 
         setEditingIndex(-1);
-        setLdpInterfaceList(props?.IntefaceList);
-        setFormValues();
+
+        setFormValues({
+            deviceId: deviceIpAddress,
+            instance: '',
+            vrfName: ''
+        });
         setIsLoading(false);
     };
 
@@ -113,7 +149,7 @@ const OcnosIsisInstance = (props) => {
             console.error('Error deleting peer:', error);
         }
         setIsLoading(false);
-        setLdpInterfaceList(props?.IntefaceList);
+        setLdpInterfaceList(props?.globalSettingData);
     };
 
     const handleToggle = () => {
@@ -159,7 +195,6 @@ const OcnosIsisInstance = (props) => {
 
 
 
-
     return (
 
         <>
@@ -182,27 +217,41 @@ const OcnosIsisInstance = (props) => {
                     >
                         <div class="accordion-body">
                             <div className='row'>
-                                <div className='col-10'></div>
-                                <div className='col-2 d-flex justify-content-end mt-2 mb-4'>
 
+                                <div className='col-2 d-flex justify-content-end mt-2 mb-4'>
+                                    {/* {isAdmin && (
+                                        <button class="d-flex justify-content-end" style={{ position: 'relative' }} className="btn btn-success" onClick={handleEdit}>
+                                            <i class="ri-menu-add-line   align-middle me-1"></i>ADD INSTANCE
+                                        </button>
+                                    )} */}
                                 </div>
                             </div>
                             <div style={{ overflowX: "auto", maxHeight: "710px" }}>
                                 <table className="table align-middle table-nowrap table-bordered">
                                     <thead className="table-light" style={{ position: "sticky", top: 0, zIndex: 1 }}>
                                         <tr>
-                                            <th>S No</th>
+                                            <th style={{ position: 'sticky', right: "0px", }}>S No</th>
                                             <th > instance</th>
                                             <th > vrfName</th>
-                                            {isAdmin && (
-                                                <th style={{ position: 'sticky', right: "0px", }}>Action</th>
-                                            )}
+                                            <>
+                                                {isAdmin && (
+                                                    <th style={{ position: 'sticky', right: "0px", }}>Action</th>
+                                                )}
+                                            </>
                                         </tr>
                                     </thead>
                                     <tbody className="text-center">
+
                                         {ldpInterfaceList?.map((inter, index) => (
+
                                             <tr key={inter.deviceId}>
+
                                                 <td style={{ position: 'sticky', left: "0px" }}>
+
+                                                    <span>{index}</span>
+
+                                                </td>
+                                                <td>
                                                     {index === editingIndex ? (
                                                         <input
                                                             type="text"
