@@ -18,6 +18,7 @@ import {
 } from "reactstrap";
 
 const TrafficStats = (props) => {
+  document.title = "DPB-NMS | Traffic Status";
   const dispatch = useDispatch();
   const deviceName = useParams().osVersion;
   const deviceIpAddress = useParams().id;

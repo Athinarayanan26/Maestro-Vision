@@ -76,7 +76,7 @@ const Register = () => {
 
     }, [dispatch, success, error, history]);
 
-    document.title = "Basic SignUp | Palc - React Admin & Dashboard Template";
+    document.title = "Basic SignUp | DPB-NMS - React Admin & Dashboard Template";
 
     return (
         <React.Fragment>

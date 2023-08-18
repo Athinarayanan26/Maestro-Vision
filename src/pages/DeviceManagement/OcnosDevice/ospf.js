@@ -173,6 +173,7 @@ const generateData = () => {
 };
 
 const OcnosOspf = () => {
+    document.title = "DPB-NMS | Ospf";
     const [data, setData] = useState(generateData());
     const [editingId, setEditingId] = useState(null);
     const [formValues, setFormValues] = useState({

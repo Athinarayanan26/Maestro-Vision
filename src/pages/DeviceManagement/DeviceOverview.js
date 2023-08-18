@@ -18,6 +18,7 @@ import {
 } from "reactstrap";
 
 const DeviceOverview = (props) => {
+  document.title = "DPB-NMS | Overview";
   const sysInfo = {};
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;

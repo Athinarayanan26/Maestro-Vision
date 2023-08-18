@@ -46,7 +46,7 @@ import { SpaceBar } from "@mui/icons-material";
 import { useParams } from "react-router-dom";
 import { SimplePie } from "../../Charts/PieCharts";
 const Interface = (props) => {
-  document.title = "PALC | Interface";
+  document.title = "DPB-NMS | Interface";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const deviceVersion = useParams().osVersion;

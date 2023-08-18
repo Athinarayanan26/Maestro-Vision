@@ -24,6 +24,7 @@ import { setDeviceHistoricalInfo, getDeviceCustumGraphList, getOidList, deleteOi
 
 
 function OpticalMonitoring() {
+  document.title = "DPB-NMS | Optical Monitoring";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const [streamHour, setStreamHour] = useState("");

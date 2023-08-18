@@ -13,7 +13,7 @@ import { PROTOCOL, DOMAIN, PORT_8081, PORT_8082 } from '../../../helpers/url_hel
 
 const OcnosIsis = (props) => {
 
-
+    document.title = "DPB-NMS | Isis";
     const [showComponents, setShowComponents] = useState(false);
     const [globalSettingData, setGlobalSettingData] = useState()
     const [Instancerefresh, setInstanceRefresh] = useState();

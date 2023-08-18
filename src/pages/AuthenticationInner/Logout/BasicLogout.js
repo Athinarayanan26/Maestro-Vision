@@ -7,7 +7,7 @@ import ParticlesAuth from "../ParticlesAuth";
 import logoLight from "../../../assets/images/logo-light.png";
 
 const BasicLogout = () => {
-  document.title = "Log Out | Palc - React Admin & Dashboard Template";
+  document.title = "Log Out | DPB-NMS - React Admin & Dashboard Template";
   return (
     <React.Fragment>
       <div className="auth-page-content">

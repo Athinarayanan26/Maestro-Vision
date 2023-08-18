@@ -56,6 +56,7 @@ const OcnosL2Vpn = () => {
         dispatch(getInterfaceData(deviceIpAddress));
     }, [deviceIpAddress]);
 
+    document.title = "DPB-NMS | L2vpn";
     return (
         <Container fluid>
             <Row>

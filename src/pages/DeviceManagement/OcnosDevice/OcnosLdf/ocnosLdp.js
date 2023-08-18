@@ -9,7 +9,7 @@ import OcnosLdfInterfaces from './ocnosLdpInterfacesTable';
 import { ENVIRONMENT_URL } from '../../../../helpers/url_helper';
 
 const OcnosLdf = () => {
-
+    document.title = "DPB-NMS | Ldp";
     const [showComponents, setShowComponents] = useState(false);
     const [globalSettingData, setGlobalSettingData] = useState()
     const [Instancerefresh, setInstanceRefresh] = useState();
