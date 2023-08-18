@@ -8,6 +8,7 @@ import { Loader } from 'feather-icons-react/build/IconComponents';
 import { ENVIRONMENT_URL } from '../../../../helpers/url_helper';
 
 const OcnosLdfPeers = (props) => {
+   
 
 
     const deviceIpAddress = useParams().id;
@@ -67,6 +68,8 @@ const OcnosLdfPeers = (props) => {
     };
 
     const handleSave = async (index) => {
+      
+     
         const updatedPeerList = [...peerList];
         const editedPeer = {
             deviceId: deviceIpAddress,
@@ -97,12 +100,16 @@ const OcnosLdfPeers = (props) => {
         } catch (error) {
             console.error('Error:', error);
         }
-
+        console.log("2",peerList)
         setEditingIndex(-1);
-        setPeerList(props?.PeersData);
         setFormValues();
         setIsLoading(false);
+   
     };
+
+    useEffect(() => {
+        setPeerList(props?.PeersData);
+    }, [props?.PeersData]);
 
     const resetEditing = () => {
         const originalPeer = peerList[editingIndex];

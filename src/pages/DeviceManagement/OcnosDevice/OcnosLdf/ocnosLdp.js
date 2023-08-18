@@ -42,7 +42,10 @@ const OcnosLdf = () => {
         axios.post( `${ENVIRONMENT_URL}/device/ocnos/ldp/list `, requestBody)
             .then(response => {
                 setGlobalSettingData(response);
-                response?.ocnosLdpInstance !== null ? setShowComponents(true) : setShowComponents(false)
+              if (response?.ocnosLdpInstance !== null ){
+                setShowComponents(true)
+              }  
+               
             })
             .catch(error => {
                 console.error('Error fetching data:', error);
@@ -66,7 +69,7 @@ const OcnosLdf = () => {
                                         class="btn btn-primary btn-sm"
                                         onClick={handleClick}
                                     >
-                                        <i class="ri-lightbulb-line" /> Update Instance
+                                        <i class="ri-lightbulb-line" /> Create Instance
                                     </button>
                                 </div>
                             </div>

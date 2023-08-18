@@ -18,7 +18,7 @@ const GlobalSettings = (props) => {
         if (props?.globalSettingData || props?.globalSettingData === null) {
             setFormValues((prevState) => ({
                 ...prevState,
-                "ldpInstance": props?.globalSettingData?.ldpInstance || "",
+                "ldpInstance": props?.globalSettingData?.ldpInstance ||props?.globalSettingData === null || undefined ? "ldp" : "",
                 "routerIdentifier": props?.globalSettingData?.["routerIdentifier"] || "",
                 "pseudowireStatusTlv": props?.globalSettingData?.["pseudowireStatusTlv"] || "",
                 "entropyLabelCapabilityEnable": props?.globalSettingData?.["entropyLabelCapabilityEnable"] || "",
