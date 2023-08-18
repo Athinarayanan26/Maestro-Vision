@@ -1,5 +1,6 @@
 package com.gsnms.server.dto;
 
+import com.gsnms.server.entity.OcnosISISInterfaceEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -52,4 +53,30 @@ public class ISISInterfaceDTO {
     private String wideMetric;
 
     private String ipv4InstanceTag;
+
+    public ISISInterfaceDTO(OcnosISISInterfaceEntity ocnosISISInterface) {
+        this.deviceId = ocnosISISInterface.getDeviceId();
+        this.interfaceName = ocnosISISInterface.getInterfaceName();
+        this.authentication = ocnosISISInterface.getAuthentication();
+        this.bfd = ocnosISISInterface.getBfd();
+        this.circuitType = ocnosISISInterface.getCircuitType();
+        this.csnpInterval = ocnosISISInterface.getCsnpInterval();
+        this.fastReroute = ocnosISISInterface.getFastReroute();
+        this.hello = ocnosISISInterface.getHello();
+        this.helloInterval = ocnosISISInterface.getHelloInterval();
+        this.helloMultiplier = ocnosISISInterface.getHelloMultiplier();
+        this.lspInterval = ocnosISISInterface.getLspInterval();
+        this.meshGroup = ocnosISISInterface.getMeshGroup();
+        this.metric = ocnosISISInterface.getMetric();
+        this.network = ocnosISISInterface.getNetwork();
+        this.password = ocnosISISInterface.getPassword();
+        this.priority = ocnosISISInterface.getPriority();
+        this.restartHelloInterval = ocnosISISInterface.getRestartHelloInterval();
+        this.retransmitInterval = ocnosISISInterface.getRetransmitInterval();
+        this.tag = ocnosISISInterface.getTag();
+        this.teMetric = ocnosISISInterface.getTeMetric();
+        this.wideMetric = ocnosISISInterface.getWideMetric();
+        this.ipv4InstanceTag = ocnosISISInterface.getIpv4InstanceTag();
+
+    }
 }

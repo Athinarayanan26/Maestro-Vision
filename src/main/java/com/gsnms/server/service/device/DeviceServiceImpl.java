@@ -2297,8 +2297,18 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Override
     public ResponseEntity<Object> getOcnosIsisList(OspfInstanceRequestDTO ospfInstanceRequestDTO) {
-        List<OcnosOspfInstanceEntity> ocnosOspfInstanceEntity = ocnosInstanceRepository.findByDeviceId(ospfInstanceRequestDTO.getDeviceId());
-        return ResponseEntity.ok(OspfInstanceRequestDTO.getOspfInstanceRequestDTO(ocnosOspfInstanceEntity));
+        List<ISISInstanceDTO> isisInstanceDTOS = new ArrayList<>();
+        List<ISISInterfaceDTO> isisInterfaceDTOS = new ArrayList<>();
+        List<OcnosISISInstanceEntity> ocnosISISInstanceEntity = ocnosISISInstanceRepository.findByDeviceId(ospfInstanceRequestDTO.getDeviceId());
+        List<OcnosISISInterfaceEntity> ocnosISISInterfaceEntity = ocnosISISInterfaceRepository.findByDeviceId(ospfInstanceRequestDTO.getDeviceId());
+        ocnosISISInstanceEntity.forEach(ocnosISISInstance -> {
+            isisInstanceDTOS.add(new ISISInstanceDTO(ocnosISISInstance));
+        });
+        ocnosISISInterfaceEntity.forEach(ocnosISISInterface -> {
+            isisInterfaceDTOS.add(new ISISInterfaceDTO(ocnosISISInterface));
+        });
+
+        return ResponseEntity.ok(new ISISListDTO(isisInstanceDTOS,isisInterfaceDTOS));
     }
 
     @Override
