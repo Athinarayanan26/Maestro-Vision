@@ -66,6 +66,8 @@ public class OcnosISISInterfaceEntity {
 
     private String ipv4InstanceTag;
 
+    private String level;
+
     public static OcnosISISInterfaceEntity getOcnosISISInterfaceObj(Optional<OcnosISISInterfaceEntity> interfaceEntityOptional, ISISInterfaceDTO interfaceDTO) {
         OcnosISISInterfaceEntity ocnosISISInterfaceEntity = new OcnosISISInterfaceEntity();
         if (interfaceEntityOptional.isPresent()) {
@@ -93,6 +95,7 @@ public class OcnosISISInterfaceEntity {
         ocnosISISInterfaceEntity.setTeMetric(interfaceDTO.getTeMetric());
         ocnosISISInterfaceEntity.setWideMetric(interfaceDTO.getWideMetric());
         ocnosISISInterfaceEntity.setIpv4InstanceTag(interfaceDTO.getIpv4InstanceTag());
+        ocnosISISInterfaceEntity.setLevel(interfaceDTO.getLevel());
         return ocnosISISInterfaceEntity;
     }
 }
