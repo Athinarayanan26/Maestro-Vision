@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react';
+import { ToastContainer } from 'react-toastify';
+
 import { useSelector } from "react-redux";
 import { isEmpty } from "lodash";
 import { useParams } from 'react-router-dom';
@@ -41,7 +43,7 @@ const OcnosIsis = (props) => {
             deviceId: deviceIpAddress
         };
 
-        axios.get(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/isis/list`)
+        axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/isis/list`, requestBody)
             .then(response => {
                 setGlobalSettingData(response);
                 response?.ocnosLdpInstance !== null ? setShowComponents(true) : setShowComponents(false)
@@ -53,15 +55,15 @@ const OcnosIsis = (props) => {
 
     }, [deviceIpAddress, Instancerefresh, peersRefresh, interfaceRefresh]);
 
-    console.log(globalSettingData)
     return (
 
         <>
             <div className='row'>
-                <OcnosIsisInstance globalSettingData={globalSettingData} />
+                <ToastContainer />
+                <OcnosIsisInstance globalSettingData={globalSettingData?.isisInstanceDTOList} />
             </div>
             <div className='row' style={{ marginTop: '20px' }}>
-                <OcnosIsisInterfaces globalSettingData={globalSettingData} />
+                <OcnosIsisInterfaces globalSettingData={globalSettingData?.isisInterfaceDTOList} />
             </div>
         </>
 

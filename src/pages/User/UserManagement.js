@@ -44,6 +44,7 @@ import {
 } from "../../store/user/action";
 
 const UserManagement = (props) => {
+  document.title = "User Management";
   const dispatch = useDispatch();
   const [userId, setUserId] = useState("");
   const [userName, setUserName] = useState("");
@@ -283,7 +284,6 @@ const UserManagement = (props) => {
     { label: "Role", key: "roles" },
     { label: "Action", key: "action" },
   ];
-  document.title = "User Management";
 
   const handleRefresh = () => {
     dispatch(getUserData());
@@ -535,10 +535,11 @@ const UserManagement = (props) => {
                                 {isAdmin && (
                                   <div className="remove">
                                     <button
-                                      onClick={() => deleteUser(user?.userId)}
+                                      onClick={() => deleteUser(user.userId)}
                                       className="btn btn-sm btn-danger remove-item-btn"
                                       data-bs-toggle="modal"
                                       data-bs-target="#deleteRecordModal"
+                                      disabled={user.username === currentUser.username}
                                     >
                                       Remove
                                     </button>
@@ -649,12 +650,13 @@ const UserManagement = (props) => {
                 Phone
               </label>
               <input
-                type="number"
+                type="tel"
                 id="phoneNumber"
                 className="form-control"
                 onChange={userAddData.handleChange}
                 onBlur={userAddData.handleBlur}
-                placeholder="Enter Phone no."
+                placeholder="Enter Phone no.with country code +91 8888888888" 
+                pattern="[+]{1}[0-9]{1,3} [0-9]{7,15}"
                 required
               />
             </div>
@@ -736,14 +738,15 @@ const UserManagement = (props) => {
                 Phone
               </label>
               <input
-                type="number"
+                type="tel"
                 id="phoneNumber"
                 name="phoneNumber"
                 defaultValue={editUserData.phoneNumber}
                 onChange={userUpdateData.handleChange}
                 className="form-control"
                 onBlur={userUpdateData.handleBlur}
-                placeholder="Enter Phone no."
+                placeholder="Enter Phone no. with country code +91 8888888888" 
+                pattern="[+]{1}[0-9]{1,3} [0-9]{7,15}"
               />
             </div>
             <div className="mb-3">
