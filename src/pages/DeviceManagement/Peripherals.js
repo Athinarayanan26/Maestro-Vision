@@ -178,7 +178,6 @@ const Peripherals = () => {
   /********thermalSensorGraph*********/
 
 
-
   const ThermalData = Array?.isArray(deviceprocessdata)
     ? deviceprocessdata.flatMap(({ thermalSensorList }) => {
       if (!thermalSensorList) {
