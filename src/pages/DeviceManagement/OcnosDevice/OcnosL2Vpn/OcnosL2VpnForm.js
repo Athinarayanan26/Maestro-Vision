@@ -27,7 +27,7 @@ const OcnosL2VpnForm = () => {
         if (data.Interface && data.serviceTemplate) {
             accumulator.push({
                 interfaceName: data.Interface.value,
-                serviceTemplate: data.serviceTemplate.value
+                serviceTemplateName: data.serviceTemplate.value
             });
         }
         return accumulator;
@@ -143,7 +143,7 @@ const OcnosL2VpnForm = () => {
             const obj = JSON.parse(sessionStorage.getItem("authUser"));
 
             if (!isEmpty(user)) {
-                obj.data.username = user.username;
+                obj.data.username = user.username;Name
                 sessionStorage.removeItem("authUser");
                 sessionStorage.setItem("authUser", JSON.stringify(obj));
             }
@@ -225,9 +225,9 @@ const OcnosL2VpnForm = () => {
                                                         type="radio"
                                                         id="VPLS"
                                                         name="instanceType"
-                                                        value="VPLS"
+                                                        value="vpls"
                                                         className="form-check-input"
-                                                        checked={l2vpnRequestBody?.instanceType === "VPLS"}
+                                                        checked={l2vpnRequestBody?.instanceType === "vpls"}
                                                         onChange={(e) => {
                                                             setL2vpnRequestBody(prevState => ({
                                                                 ...prevState,
@@ -236,8 +236,8 @@ const OcnosL2VpnForm = () => {
                                                         }}
                                                     />
                                                     <label
-                                                        htmlFor="VPLS"
-                                                        className={`form-check-label ms-2 ${l2vpnRequestBody.instanceType === "VPLS" ? "selected" : ""
+                                                        htmlFor="vpls"
+                                                        className={`form-check-label ms-2 ${l2vpnRequestBody.instanceType === "vpls" ? "selected" : ""
                                                             }`}
                                                     >
                                                         VPLS
@@ -248,19 +248,19 @@ const OcnosL2VpnForm = () => {
                                                         type="radio"
                                                         id="VPWS"
                                                         name="instanceType"
-                                                        value="VPWS"
-                                                        checked={l2vpnRequestBody?.instanceType === "VPWS"}
+                                                        value="vpws"
+                                                        checked={l2vpnRequestBody?.instanceType === "vpws"}
                                                         className="form-check-input"
                                                         onChange={() => {
                                                             setL2vpnRequestBody(prevState => ({
                                                                 ...prevState,
-                                                                instanceType: "VPWS"
+                                                                instanceType: "vpws"
                                                             }));
                                                         }}
                                                     />
                                                     <label
                                                         htmlFor="VPWS"
-                                                        className={`form-check-label ms-2 ${l2vpnRequestBody.instanceType === "VPWS" ? "selected" : ""
+                                                        className={`form-check-label ms-2 ${l2vpnRequestBody.instanceType === "vpws" ? "selected" : ""
                                                             }`}
                                                     >
                                                         VPWS
@@ -441,7 +441,7 @@ const OcnosL2VpnForm = () => {
                                                         }}
                                                     />
                                                     <label htmlFor="peerTypeManual" className="form-check-label ms-2">
-                                                        Manual
+                                                        manual
                                                     </label>
                                                 </div>
                                                 <ErrorMessage name="SignallingProtocol" component="div" className="text-danger" />
