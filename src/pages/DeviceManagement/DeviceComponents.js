@@ -36,7 +36,7 @@ import OpticalMonitoring from "./opticalMonitoring";
 import TrafficStats from "./TrafficStats";
 import { useParams } from "react-router-dom";
 import DeviceSetting from "./DeviceSetting";
-import OcnosL2Vpn from "./OcnosL2Vpn";
+
 import OcnosOspf from "../DeviceManagement/OcnosDevice/ospf";
 import OcnosIsis from "./OcnosDevice/isis";
 import OcnosLdf from "./OcnosDevice/OcnosLdf/ocnosLdp";
@@ -48,6 +48,7 @@ import SyslogyLogs_alarms from "./syslogs_alarms";
 import CardComp from "../Routing/PacketProker/packetBrocker";
 import PocketBrockerMaplist from "../Routing/PacketProker/packetBrocker";
 import { PORT_8081, PORT_8082, PROTOCOL, DOMAIN } from "../../helpers/url_helper";
+import OcnosL2Vpn from "./OcnosDevice/OcnosL2Vpn/OcnosL2Vpn";
 const DeviceComponents = (props) => {
   const dispatch = useDispatch();
   const deviceId = useParams().id;

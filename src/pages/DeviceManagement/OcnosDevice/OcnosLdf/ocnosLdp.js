@@ -38,21 +38,21 @@ const OcnosLdf = () => {
         const requestBody = {
             deviceId: deviceIpAddress
         };
-        
-        axios.post( `${ENVIRONMENT_URL}/device/ocnos/ldp/list `, requestBody)
+
+        axios.post(`${ENVIRONMENT_URL}/device/ocnos/ldp/list `, requestBody)
             .then(response => {
                 setGlobalSettingData(response);
-              if (response?.ocnosLdpInstance !== null ){
-                setShowComponents(true)
-              }  
-               
+                if (response?.ocnosLdpInstance !== null) {
+                    setShowComponents(true)
+                }
+
             })
             .catch(error => {
                 console.error('Error fetching data:', error);
                 setGlobalSettingData([]);
             });
 
-    }, [deviceIpAddress, Instancerefresh, peersRefresh,interfaceRefresh]);
+    }, [deviceIpAddress, Instancerefresh, peersRefresh, interfaceRefresh]);
 
     return (
         <>
@@ -89,7 +89,7 @@ const OcnosLdf = () => {
                         <OcnosLdfPeers PeersData={globalSettingData?.ocnosLdpTargetedPeers === null ? [] : globalSettingData?.ocnosLdpTargetedPeers} handlepeersRefresh={handlepeersRefresh} />
                     </div>
                     <div className='row'>
-                        <OcnosLdfInterfaces IntefaceList ={globalSettingData?.ocnosLdpInterface} handleInterfaceRefresh = {handleInterfaceRefresh} />
+                        <OcnosLdfInterfaces IntefaceList={globalSettingData?.ocnosLdpInterface} handleInterfaceRefresh={handleInterfaceRefresh} />
                     </div>
                 </>
             )}

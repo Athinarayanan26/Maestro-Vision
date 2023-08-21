@@ -93,7 +93,7 @@ function OpticalMonitoringPiu(props) {
                             options={dropdownOptions}
                             isMulti
                             onChange={handleHeaderSelection}
-                            value={dropdownOptions.filter(option => selectedHeaders.includes(option.value))}
+                            value={dropdownOptions?.filter(option => selectedHeaders.includes(option.value))}
                             className="dropdown-select"
                         />
                     </div>

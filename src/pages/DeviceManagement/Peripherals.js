@@ -27,6 +27,7 @@ import { getOpticalMonitorData } from "../../store/OpticalManagement/action";
 const Peripherals = () => {
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
+  const deviceOsVersion = useParams().osVersion;
   const [streamHour, setStreamHour] = useState("1");
   const CompareOidList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldList?.map((item) => item.name));
   const customOidFieldList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldResponse);

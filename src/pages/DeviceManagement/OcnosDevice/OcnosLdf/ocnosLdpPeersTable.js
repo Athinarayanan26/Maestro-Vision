@@ -8,8 +8,6 @@ import { Loader } from 'feather-icons-react/build/IconComponents';
 import { ENVIRONMENT_URL } from '../../../../helpers/url_helper';
 
 const OcnosLdfPeers = (props) => {
-   
-
 
     const deviceIpAddress = useParams().id;
     const [isOpen, setIsOpen] = useState(true);

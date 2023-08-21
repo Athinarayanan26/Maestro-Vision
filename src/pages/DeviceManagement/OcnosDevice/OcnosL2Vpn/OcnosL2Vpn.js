@@ -7,10 +7,10 @@ const OcnosL2Vpn = () => {
     return (
         <Container fluid>
             <Row>
-                <Col xs="3" style={{ height: "auto" }}>
+                <Col xs="4" style={{ height: "auto" }}>
                     <OcnosL2VpnForm />
                 </Col>
-                <Col xs="9">
+                <Col xs="8">
                     <OcnosL2VpnConfig />
                 </Col>
             </Row>
