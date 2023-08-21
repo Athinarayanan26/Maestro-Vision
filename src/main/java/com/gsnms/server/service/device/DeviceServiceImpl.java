@@ -2264,8 +2264,7 @@ public class DeviceServiceImpl implements DeviceService {
 
     private String createOcnosISISInterfaceNetconfRequest(ISISInterfaceDTO interfaceDTO) {
         String nameRequest = "<name>" + interfaceDTO.getInterfaceName() + "</name>\n";
-        String configRequest = "<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-isis\">\n" + nameRequest + "</config>\n",
-                paramConfigRequest = "";
+        String paramConfigRequest = "";
         if(interfaceDTO.getLevel() != null){
             paramConfigRequest +=" <level>" +interfaceDTO.getLevel() + "</level>\n";
         }
@@ -2291,7 +2290,7 @@ public class DeviceServiceImpl implements DeviceService {
             paramConfigRequest += "<hello-interval>" + interfaceDTO.getHelloInterval() + "</hello-interval>\n";
         }
         if (interfaceDTO.getHelloMultiplier() != null) {
-            paramConfigRequest += "<hello-multiplier>" + interfaceDTO.getFastReroute() + "</hello-multiplier>\n";
+            paramConfigRequest += "<hello-multiplier>" + interfaceDTO.getHelloMultiplier() + "</hello-multiplier>\n";
         }
         if (interfaceDTO.getLspInterval() != null) {
             paramConfigRequest += "<lsp-interval>" + interfaceDTO.getLspInterval() + "</lsp-interval>\n";
@@ -2333,7 +2332,7 @@ public class DeviceServiceImpl implements DeviceService {
         if (!paramConfigRequest.isEmpty()) {
             paramConfigRequest = "<interface-parameters xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-isis\">\n<level-info>\n<level>"+interfaceDTO.getLevel()+"</level>\n<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-isis\">\n" + paramConfigRequest + "</config>\n</level-info>\n</interface-parameters>\n";
         }
-        return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.ISIS_INTERFACE_PREFIX + nameRequest + configRequest + paramConfigRequest + AppUtils.ISIS_INTERFACE_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
+        return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.ISIS_INTERFACE_PREFIX + nameRequest + paramConfigRequest + AppUtils.ISIS_INTERFACE_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
     }
 
     @Override
