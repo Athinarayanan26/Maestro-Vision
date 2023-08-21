@@ -15,14 +15,10 @@ const OcnosL2VpnForm = () => {
     const deviceIpAddress = useParams().id;
     const [isLoading, setIsLoading] = useState(false);
     const [serviceTemplates, setServiceTemplates] = useState([]);
-    const [interfaceData, setInterfaceData] = useState([]);
-
     const interfaceDataSet = useSelector((state) => state.Interface_reducer?.interfaceData?.interfaceList);
-
+    const [interfaceData, setInterfaceData] = useState([{ Interface: null, serviceTemplate: null }]);
     const serviceTemplateOptions = serviceTemplates?.map(item => ({ value: item.name, label: item.name }));
-
     const interfaceOptions = interfaceDataSet?.map(item => ({ value: item.name, label: item.name }));
-
     const transformedData = interfaceData.reduce((accumulator, data) => {
         if (data.Interface && data.serviceTemplate) {
             accumulator.push({
@@ -32,6 +28,7 @@ const OcnosL2VpnForm = () => {
         }
         return accumulator;
     }, []);
+
 
     const filteredInterfaceOptions = interfaceOptions?.filter(option => {
         return !transformedData.some(data => data.interfaceName === option.value);
@@ -43,7 +40,7 @@ const OcnosL2VpnForm = () => {
         "instanceType": "",
         "vplsDescription": "",
         "vplsIdentifier": "",
-        "interfaceList": transformedData,
+        "interfaceList": [],
         "peerAddressList": [
 
         ],
@@ -143,7 +140,7 @@ const OcnosL2VpnForm = () => {
             const obj = JSON.parse(sessionStorage.getItem("authUser"));
 
             if (!isEmpty(user)) {
-                obj.data.username = user.username;Name
+                obj.data.username = user.username;
                 sessionStorage.removeItem("authUser");
                 sessionStorage.setItem("authUser", JSON.stringify(obj));
             }
@@ -212,7 +209,7 @@ const OcnosL2VpnForm = () => {
                                                         });
                                                     }}
                                                 />
-                                                <ErrorMessage name="vplsIdentifier" component="div" className="text-danger" />
+                                              {/* <ErrorMessage name="vplsIdentifier" component="div" className="text-danger" /> */}
                                             </div>
                                         </td>
                                     </tr>
@@ -267,7 +264,7 @@ const OcnosL2VpnForm = () => {
                                                     </label>
                                                 </div>
                                             </div>
-                                            <ErrorMessage name="instanceType" component="div" className="text-danger" />
+                                            {/* <ErrorMessage name="instanceType" component="div" className="text-danger" /> */}
                                         </td>
 
                                     </tr>
@@ -310,9 +307,14 @@ const OcnosL2VpnForm = () => {
                                                                 const newData = [...interfaceData];
                                                                 newData[index].Interface = selectedOptions;
                                                                 setInterfaceData(newData);
+
+                                                                // Update the l2vpnRequestBody with the modified interfaceList
                                                                 setL2vpnRequestBody(prevState => ({
                                                                     ...prevState,
-                                                                    interfaceList: transformedData,
+                                                                    interfaceList: newData.map(item => ({
+                                                                        interfaceName: item.Interface ? item.Interface.value : "",
+                                                                        serviceTemplateName: item.serviceTemplate ? item.serviceTemplate.value : ""
+                                                                    }))
                                                                 }));
                                                             }}
                                                         />
@@ -328,9 +330,14 @@ const OcnosL2VpnForm = () => {
                                                                 const newData = [...interfaceData];
                                                                 newData[index].serviceTemplate = selectedOption;
                                                                 setInterfaceData(newData);
+
+                                                                // Update the l2vpnRequestBody with the modified interfaceList
                                                                 setL2vpnRequestBody(prevState => ({
                                                                     ...prevState,
-                                                                    interfaceList: transformedData,
+                                                                    interfaceList: newData.map(item => ({
+                                                                        interfaceName: item.Interface ? item.Interface.value : "",
+                                                                        serviceTemplateName: item.serviceTemplate ? item.serviceTemplate.value : ""
+                                                                    }))
                                                                 }));
                                                             }}
                                                         />
@@ -349,6 +356,7 @@ const OcnosL2VpnForm = () => {
                                                 </tr>
                                             ))}
                                         </tbody>
+
                                     </table>
                                 </div>
                             </div>
@@ -444,7 +452,7 @@ const OcnosL2VpnForm = () => {
                                                         manual
                                                     </label>
                                                 </div>
-                                                <ErrorMessage name="SignallingProtocol" component="div" className="text-danger" />
+                                                {/* <ErrorMessage name="SignallingProtocol" component="div" className="text-danger" /> */}
                                             </div>
                                         </td>
                                     </tr>
@@ -472,7 +480,7 @@ const OcnosL2VpnForm = () => {
                                     }}
 
                                 />
-                                <ErrorMessage name="vplsDescription" component="div" className="text-danger" />
+                                {/* <ErrorMessage name="vplsDescription" component="div" className="text-danger" /> */}
                             </div>
 
                             {isAdmin && (
