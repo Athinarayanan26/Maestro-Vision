@@ -28,4 +28,14 @@ public class OcnosL2VPNServiceTemplateDTO {
     private String innerVlanId;
 
     private Boolean isDelete;
+
+    public OcnosL2VPNServiceTemplateDTO(Boolean isAll, String deviceId, String name) {
+        this.deviceId = deviceId;
+        this.name = name;
+        if (isAll) {
+            this.isAll = true;
+        } else {
+            this.isUntagged = true;
+        }
+    }
 }

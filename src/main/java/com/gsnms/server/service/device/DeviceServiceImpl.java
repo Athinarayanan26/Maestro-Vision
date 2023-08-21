@@ -1450,8 +1450,6 @@ public class DeviceServiceImpl implements DeviceService {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
             NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosLdpInstanceNetconfRequest(ldpInstanceDTO, false));
             String result = getConfiguration(netConfRequestDTO).toString();
-            LOGGER.info(netConfRequestDTO.getCommandText());
-            LOGGER.info(result);
 
             int statusCode;
             if (result.contains("error") || result.contains("Error")) {
@@ -1468,12 +1466,22 @@ public class DeviceServiceImpl implements DeviceService {
                 // Update ocnos interface entity
                 updateOcnosLdpInstanceEntity(ldpInstanceDTO);
 
+                // Update Service template for L2VPN flow
+                configureL2vpnServiceTemplate(devicesEntity.getDeviceId());
                 commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_INSTANCE_CONFIG_DESC, AppUtils.INTERFACE_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId() + " " + ldpInstanceDTO.getLdpInstance(), result, "200");
                 statusCode = 200;
             }
             return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
         }
         return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+    }
+
+    private void configureL2vpnServiceTemplate(String deviceId) {
+        List<OcnosL2VPNServiceTemplateDTO> ocnosL2VPNServiceTemplateDTOList = new ArrayList<>();
+        ocnosL2VPNServiceTemplateDTOList.add(new OcnosL2VPNServiceTemplateDTO(true, deviceId, "Match-All"));
+        ocnosL2VPNServiceTemplateDTOList.add(new OcnosL2VPNServiceTemplateDTO(false, deviceId, "Match-Untagged"));
+
+        ocnosL2VPNServiceTemplateDTOList.forEach(ocnosL2VPNServiceTemplateDTO -> configureL2vpnServiceTemplate(ocnosL2VPNServiceTemplateDTO));
     }
 
     private void updateOcnosLdpInstanceEntity(LdpInstanceDTO ldpInstanceDTO) {
