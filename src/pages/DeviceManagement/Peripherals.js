@@ -162,13 +162,13 @@ const Peripherals = () => {
 
   const cpuData = Array?.isArray(deviceprocessdata)
     ? deviceprocessdata.map(({ cpuInfo }) => ({
-      used: cpuInfo?.used || '',
+      idle: cpuInfo?.idle || '',
       total: cpuInfo?.total || ''
     }))
     : [];
-  const dataForCpuFilter = cpuData?.map(({ used }) => ({
-    name: 'usage',
-    data: [used !== null ? used : '']
+  const dataForCpuFilter = cpuData?.map(({ total }) => ({
+    name: 'total',
+    data: [total !== null ? total : '']
   }));
 
   const cpuLiveStream = FilterJSON(dataForCpuFilter);
@@ -206,25 +206,27 @@ const Peripherals = () => {
   const errorValue = 55000;
   const shutdownValue = 60000;
 
-  var warningarray = Array(dataLength)?.fill(warningvalue);
-  var errorarray = Array(dataLength)?.fill(errorValue);
-  var shutdownarray = Array(dataLength)?.fill(shutdownValue);
+  if(deviceOsVersion !== "sonic") {
+    var warningarray = Array(dataLength)?.fill(warningvalue);
+    var errorarray = Array(dataLength)?.fill(errorValue);
+    var shutdownarray = Array(dataLength)?.fill(shutdownValue);
 
-  const tempDataByThermal = {
-    warning: { description: "warning", data: warningarray },
-    error: { description: "error", data: errorarray },
-    shutdown: { description: "shutdown", data: shutdownarray },
-  };
+    const tempDataByThermal = {
+      warning: { description: "warning", data: warningarray },
+      error: { description: "error", data: errorarray },
+      shutdown: { description: "shutdown", data: shutdownarray },
+    };
 
 
-  // Merge tempDataByThermal into tempDataByThermalDescription
-  Object.entries(tempDataByThermal).forEach(([key, value]) => {
-    if (tempDataByThermalDescription[key]) {
-      tempDataByThermalDescription[key].data.push(...value.data);
-    } else {
-      tempDataByThermalDescription[key] = value;
-    }
-  });
+    // Merge tempDataByThermal into tempDataByThermalDescription
+    Object.entries(tempDataByThermal).forEach(([key, value]) => {
+      if (tempDataByThermalDescription[key]) {
+        tempDataByThermalDescription[key].data.push(...value.data);
+      } else {
+        tempDataByThermalDescription[key] = value;
+      }
+    });
+  }
 
   const thermalLiveStream = Object.values(tempDataByThermalDescription).map(({ description, data }) => ({
     name: description,
@@ -569,7 +571,7 @@ const Peripherals = () => {
                 <MarketplaceChart
                   data={cpuLiveStream}
                   label={infoLiveLabels}
-                  title="CPU Used (%)"
+                  title="CPU Total used (%)"
                   dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
                 />
               </CardBody>
