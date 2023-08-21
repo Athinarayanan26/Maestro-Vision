@@ -1783,6 +1783,9 @@ public class DeviceServiceImpl implements DeviceService {
         }
         configRequest += "</config>\n";
         if (ldpL2VPNDTO.getInstanceType().equalsIgnoreCase("vpls")) {
+            if (ldpL2VPNDTO.getIsDelete() != null && ldpL2VPNDTO.getIsDelete()) {
+                return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.NETWORK_INSTANCES_PREFIX + "<instance-name operation=\"delete\">" + ldpL2VPNDTO.getInstanceName() + "</instance-name>\n"  + AppUtils.NETWORK_INSTANCES_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
+            }
             String vplsInstanceConfig = "", vplsPeersConfig = "", vplsInterfaceRequest = "", interfaceSwitchportRequest = "";
             if (ldpL2VPNDTO.getVplsDescription() != null || ldpL2VPNDTO.getVplsIdentifier() != null) {
                 vplsInstanceConfig = "<vpls-instance xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n <config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n";
@@ -1803,6 +1806,9 @@ public class DeviceServiceImpl implements DeviceService {
             }
             return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.NETWORK_INSTANCES_PREFIX + instanceName + instanceType + configRequest + vplsInstanceConfig + vplsPeersConfig + AppUtils.NETWORK_INSTANCES_SUFFIX + interfaceSwitchportRequest + vplsInterfaceRequest + AppUtils.EDIT_RPC_SUFFIX;
         } else {
+            if (ldpL2VPNDTO.getIsDelete() != null && ldpL2VPNDTO.getIsDelete()) {
+                return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.VPWS_PREFIX + "<instance-name operation=\"delete\">" + ldpL2VPNDTO.getInstanceName() + "</instance-name>\n"  + AppUtils.VPWS_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
+            }
             String vpwsInstanceConfig = "", pseudowireIdentifier = "", peerAddress = "", vpwsInterfaceRequest = "";
             if (ldpL2VPNDTO.getPeerAddressList() != null || ldpL2VPNDTO.getVplsIdentifier() != null) {
                 vpwsInstanceConfig = "<vpws-instance xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpws\">\n" +
