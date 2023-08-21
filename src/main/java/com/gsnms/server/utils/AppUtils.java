@@ -8,8 +8,6 @@ public class AppUtils {
 
     public static final String EDIT_RPC_SUFFIX = " </config>\n    <default-operation>merge</default-operation>\n  </edit-config>\n</rpc>";
 
-    public static final String DELETE_RPC_SUFFIX = " </config>\n    <default-operation>delete</default-operation>\n  </edit-config>\n</rpc>";
-
     public static final String OCNOS_EDIT_RPC_PREFIX = "<rpc>\n  <edit-config>\n    <target>\n  <candidate/>\n  </target>\n  <config>\n";
 
     public static final String LOGIN_ALARM_DESC = " user logged in successfully.";
@@ -87,6 +85,10 @@ public class AppUtils {
     public static final String LDP_INSTANCE_CONFIG_DESC = " ldp instance configured successfully.";
 
     public static final String LDP_PEER_CONFIG_FAIL_DESC = " ldp peer configuration failed.";
+
+    public static final String SERVICE_TEMPLATE_CONFIG_FAIL_DESC = " service template configuration failed.";
+
+    public static final String SERVICE_TEMPLATE_CONFIG_DESC = " service template configured successfully.";
 
     public static final String LDP_PEER_CONFIG_DESC = " ldp peer configured successfully.";
 

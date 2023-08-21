@@ -26,4 +26,6 @@ public class OcnosL2VPNServiceTemplateDTO {
     private String outerVlanId;
 
     private String innerVlanId;
+
+    private Boolean isDelete;
 }

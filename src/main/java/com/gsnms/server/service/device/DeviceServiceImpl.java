@@ -1990,21 +1990,38 @@ public class DeviceServiceImpl implements DeviceService {
             String result = getConfiguration(netConfRequestDTO).toString();
             int statusCode;
             if (result.contains("error") || result.contains("Error")) {
-                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId(), result, "400");
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SERVICE_TEMPLATE_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId(), result, "400");
                 statusCode = 400;
             } else {
                 NetConfRequestDTO netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
                 result = getConfiguration(netConfCommitRequest).toString();
 
-                // Update ocnos interface entity
-                updateOcnosL2VPNServiceTemplateEntity(ocnosL2VPNServiceTemplateDTO);
+                if (result.contains("error") || result.contains("Error")) {
+                    statusCode = 400;
+                    commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SERVICE_TEMPLATE_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId(), result, "400");
+                    return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
+                }
+                if (ocnosL2VPNServiceTemplateDTO.getIsDelete() != null && ocnosL2VPNServiceTemplateDTO.getIsDelete()) {
+                    // Delete ocnos interface entity
+                    deleteOcnosL2VPNServiceTemplateEntity(ocnosL2VPNServiceTemplateDTO);
+                } else {
+                    // Update ocnos interface entity
+                    updateOcnosL2VPNServiceTemplateEntity(ocnosL2VPNServiceTemplateDTO);
+                }
 
-                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_DESC, AppUtils.INTERFACE_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId(), result, "200");
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SERVICE_TEMPLATE_CONFIG_DESC, AppUtils.INTERFACE_CONFIG_ALARM_TYPE, devicesEntity.getDeviceId(), result, "200");
                 statusCode = 200;
             }
             return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
         }
         return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+    }
+
+    private void deleteOcnosL2VPNServiceTemplateEntity(OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO) {
+        Optional<ServiceTemplateEntity> serviceTemplateEntityOptional = serviceTemplateRepository.findByDeviceIdAndName(ocnosL2VPNServiceTemplateDTO.getDeviceId(), ocnosL2VPNServiceTemplateDTO.getName());
+        if (serviceTemplateEntityOptional.isPresent()) {
+            serviceTemplateRepository.delete(serviceTemplateEntityOptional.get());
+        }
     }
 
     private void updateOcnosL2VPNServiceTemplateEntity(OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO) {
@@ -2014,6 +2031,10 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     private String createOcnosL2VPNServiceTemplateNetconfRequest(OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO) {
+        if (ocnosL2VPNServiceTemplateDTO.getIsDelete() != null && ocnosL2VPNServiceTemplateDTO.getIsDelete()) {
+            return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.L2VPN_SERVICE_TEMPLATE_PREFIX + "<name operation=\"delete\">" + ocnosL2VPNServiceTemplateDTO.getName() + "</name>" + AppUtils.L2VPN_SERVICE_TEMPLATE_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
+        }
+
         String nameRequest = "<name>" + ocnosL2VPNServiceTemplateDTO.getName() + "</name>\n";
         String configRequest = "<config>\n" + nameRequest;
         if (ocnosL2VPNServiceTemplateDTO.getIsAll() != null && ocnosL2VPNServiceTemplateDTO.getIsAll()) {
