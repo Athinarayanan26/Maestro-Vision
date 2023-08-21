@@ -258,7 +258,7 @@ public class CommonUtils {
             });
             deviceRepository.saveAll(savedDevices);
 
-            if (deviceDTO.getLicenseKey() != null) {
+            if (deviceDTO.getLicenseKey() != null && !deviceDTO.getLicenseKey().isEmpty()) {
                 // Update license key for new devices
                 updateLicenseKey(deviceDTO.getLicenseKey(), newDevices);
             }
