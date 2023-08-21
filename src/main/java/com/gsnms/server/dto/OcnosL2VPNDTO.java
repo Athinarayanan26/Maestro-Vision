@@ -28,4 +28,6 @@ public class OcnosL2VPNDTO {
     private String peerType; // ldp, bgp, static(manual)
 
     private String pseudowireLinkMode;
+
+    private Boolean isDelete;
 }
