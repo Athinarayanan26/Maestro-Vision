@@ -28,12 +28,6 @@ public class ScheduledTaskForDeviceEntity {
     @Autowired
     private SonicDeviceService sonicDeviceService;
 
-    @Autowired
-    private OcnosDeviceService ocnosDeviceService;
-
-    @Autowired
-    private GoldstoneDeviceService goldstoneDeviceService;
-
     public void enableScheduling() {
         String cronExpression = cronConfig.getCronExpression();
         if (scheduledFuture != null) {
@@ -57,10 +51,7 @@ public class ScheduledTaskForDeviceEntity {
                     if (device.getOsVersion().equalsIgnoreCase(Constants.SONIC)) {
                         sonicDeviceService.updateSonicDevice(device);
                         sonicDeviceService.updateSonicDeviceRuleInfo(device.getDeviceId());
-                    } else if (device.getOsVersion().equalsIgnoreCase(Constants.OCNOS))
-                        ocnosDeviceService.updateOcnosDevice(device);
-                    else if (device.getOsVersion().equalsIgnoreCase(Constants.GOLDSTONE))
-                        goldstoneDeviceService.updateGoldstoneDevice(device);
+                    }
                 }
             });
         }

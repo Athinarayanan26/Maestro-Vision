@@ -13,17 +13,14 @@ import java.util.List;
 @Builder
 public class SystemProcessDTO {
 
-    Object thermalList;
+    private Object thermalList;
 
-    Object fanList;
+    private Object fanList;
 
-    Object psuList;
+    private Object psuList;
 
-    List<PiuListDTO> piuList;
+    private Object transceiverList;
 
-    Object transceiverList;
-
-    List<SystemListDTO> sysList;
-
+    private List<SystemListDTO> sysList;
 
 }

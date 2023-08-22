@@ -22,12 +22,6 @@ public class JobScheduler {
     @Autowired
     private SonicDeviceService deviceService;
 
-    @Autowired
-    private OcnosDeviceService ocnosDeviceService;
-    
-    @Autowired
-    private GoldstoneDeviceService goldstoneDeviceService;
-
     public void scheduleJob(String cronExpression) {
         Runnable job = () -> {
             Iterable<DevicesEntity> deviceList = deviceRepository.findAll();
@@ -38,26 +32,7 @@ public class JobScheduler {
                         if(device.getOsVersion().equalsIgnoreCase(Constants.SONIC)) {
                             deviceService.updateSonicDevice(device);
                             deviceService.updateSonicDeviceRuleInfo(device.getDeviceId());
-                        } else if (device.getOsVersion().equalsIgnoreCase(Constants.OCNOS))
-                            ocnosDeviceService.updateOcnosDevice(device);
-                        else if (device.getOsVersion().equalsIgnoreCase(Constants.GOLDSTONE))
-                        	goldstoneDeviceService.updateGoldstoneDevice(device);
-                    }
-                });
-            }
-        };
-        taskScheduler.schedule(job, new CronTrigger(cronExpression));
-    }
-
-    public void scheduleJobForSystemProcessInfo(String cronExpression) {
-        Runnable job = () -> {
-            Iterable<DevicesEntity> deviceList = deviceRepository.findAll();
-
-            if(((Collection<?>)deviceList).size() > 0) {
-                deviceList.forEach(device -> {
-                    if (device.getDeviceId() != null) {
-                        if (device.getOsVersion().equalsIgnoreCase(Constants.GOLDSTONE))
-                            goldstoneDeviceService.updateGoldstoneDeviceSystemProcessInfo(device);
+                        }
                     }
                 });
             }
