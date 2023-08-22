@@ -118,6 +118,49 @@ const OcnosIsisInstance = (props) => {
         }
     };
 
+    const handleAdd = async() => {
+        const newId = ldpInterfaceList.length +1;
+        //const newId = 2;
+        const newRow = {
+            id: newId,
+			instance: formValues.instance,
+            vrfName: formValues.vrfName,
+        };
+        const url = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/isis-instance`;
+        const requestBody = {
+            deviceId: deviceIpAddress,
+            ...newRow
+        };
+        const cleanedRequestBody = removeEmptyFields(requestBody);
+        setIsLoading(true);
+        try {
+            const response = await axios.post(url, cleanedRequestBody);
+
+            if (response?.statusCode === 200) {
+                toast.success('Interface updated successfully!');
+                setTimeout(() => {
+                    handlegetData();
+                }, 3000);
+            } else {
+                toast.error('Error saving Interface!');
+                setLdpInterfaceList(props.globalSettingData);
+            }
+            props?.handleInterfaceRefresh(response);
+
+        } catch (error) {
+            console.error('Error:', error);
+        }
+
+        setEditingIndex(-1);
+        //setData([newRow, ...data]);
+        setEditingIndex(newId);
+        setFormValues(prevValues => ({
+            ...prevValues,
+			instance: formValues.instance,
+            vrfName: formValues.vrfName,
+        }));
+    };
+
 
     const handleCancel = (index) => {
         if (index === editingIndex) {
@@ -217,13 +260,13 @@ const OcnosIsisInstance = (props) => {
                     >
                         <div class="accordion-body">
                             <div className='row'>
-
+                                <div className='col-10'></div>
                                 <div className='col-2 d-flex justify-content-end mt-2 mb-4'>
-                                    {/* {isAdmin && (
-                                        <button class="d-flex justify-content-end" style={{ position: 'relative' }} className="btn btn-success" onClick={handleEdit}>
+                                    {isAdmin && (
+                                        <button class="d-flex justify-content-end" style={{ position: 'relative' }} className="btn btn-success" onClick={handleAdd}>
                                             <i class="ri-menu-add-line   align-middle me-1"></i>ADD INSTANCE
                                         </button>
-                                    )} */}
+                                    )}
                                 </div>
                             </div>
                             <div style={{ overflowX: "auto", maxHeight: "710px" }}>
