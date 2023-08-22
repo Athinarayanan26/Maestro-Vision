@@ -85,9 +85,9 @@ public class OcnosDeviceService {
 //            }
 //        }
 
-        if (device.getDeviceId() != null && device.getInterfaces().equals(ocnosInterfaceResDTOList)) {
+        if (device.getInterfaces() != null && device.getInterfaces().equals(ocnosInterfaceResDTOList)) {
             device.setInterfaces(ocnosInterfaceResDTOList);
-        } else if (device.getDeviceId() == null) {
+        } else if (device.getInterfaces() == null) {
             device.setInterfaces(ocnosInterfaceResDTOList);
         }
         //device.setLldp(lldpList.toList());
