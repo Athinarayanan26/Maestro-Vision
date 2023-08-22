@@ -50,7 +50,7 @@ public class RuleResponseListDTO {
 
     private String innervlan;
 
-    private Boolean isMatchAll;
+    private Boolean match_all;
 
     public RuleResponseListDTO(RuleEntity ruleEntity) {
         this.action = ruleEntity.getAction() != null ? ruleEntity.getAction() : null;
@@ -73,6 +73,6 @@ public class RuleResponseListDTO {
         this.dst_l4port = ruleEntity.getDst_l4port() != null ? ruleEntity.getDst_l4port() : null;
         this.outervlan = ruleEntity.getOutervlan() != null ? ruleEntity.getOutervlan() : null;
         this.innervlan = ruleEntity.getInnervlan() != null ? ruleEntity.getInnervlan() : null;
-        this.isMatchAll = ruleEntity.getIsMatchAll() != null ? ruleEntity.getIsMatchAll() : null;
+        this.match_all = ruleEntity.getIsMatchAll() != null ? ruleEntity.getIsMatchAll() : null;
     }
 }
