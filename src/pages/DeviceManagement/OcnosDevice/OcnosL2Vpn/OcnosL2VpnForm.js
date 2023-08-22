@@ -3,11 +3,13 @@ import { Formik, Form, Field, ErrorMessage } from "formik";
 import Select from "react-select";
 import { useSelector, useDispatch } from "react-redux";
 import { isEmpty } from "lodash";
-import OcnosL2VpnAcInterfaceConfig from "./OcnosL2VpnAcInterfaceConfig";
+
 import axios from "axios";
 import { useParams } from "react-router-dom";
 import { getInterfaceData } from "../../../../store/Interfaces/action";
-import { ENVIRONMENT_URL } from "../../../../helpers/url_helper";
+import { toast } from "react-toastify";
+import { PROTOCOL, DOMAIN, PORT_8081 } from "../../../../helpers/url_helper";
+
 
 
 const OcnosL2VpnForm = () => {
@@ -44,9 +46,12 @@ const OcnosL2VpnForm = () => {
         "peerAddressList": [
 
         ],
-        "peerType": "manual"
+        "peerType": "LDP"
     });
-    console.log("l2vpnRequestBody", l2vpnRequestBody)
+
+
+    console.log('%c⧭', 'color: #e57373', l2vpnRequestBody);
+
 
     const initialValues = {
         vplsIdentifier: "",
@@ -55,7 +60,7 @@ const OcnosL2VpnForm = () => {
         Interface: "",
         NetworkInterfaces: "",
         Neighbour: "",
-        peerType: ""
+        peerType: "LDP"
     };
 
     const handleAddRow = () => {
@@ -97,7 +102,7 @@ const OcnosL2VpnForm = () => {
 
     const handleSave = async (index) => {
         try {
-            const url = `${ENVIRONMENT_URL}/device/ocnos/l2vpn`;
+            const url = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/l2vpn`;
 
             // Make sure l2vpnRequestBody contains the required data
             const requestBody = {
@@ -108,19 +113,36 @@ const OcnosL2VpnForm = () => {
                 vplsIdentifier: l2vpnRequestBody.vplsIdentifier,
                 interfaceList: l2vpnRequestBody.interfaceList,
                 peerAddressList: l2vpnRequestBody.peerAddressList,
-                peerType: l2vpnRequestBody.peerType
+                peerType: l2vpnRequestBody.peerType 
             };
+            
+            if (l2vpnRequestBody.instanceType === "vpws") {
+                requestBody.pseudowireLinkMode = "primary";
+            }
 
-            // Make the POST request
             const response = await axios.post(url, requestBody);
+            response?.statusCode === 200 ? toast.success('L2Vpn List Updated Successfully!') : toast.error('Error updating L2Vpn List!');
+            console.log('Response:', response);
+            if (response?.statusCode === 200) {
+                setL2vpnRequestBody({
+                    "deviceId": deviceIpAddress,
+                    "instanceName": "", // ("vpls" + vplsIdentifier)
+                    "instanceType": "",
+                    "vplsDescription": "",
+                    "vplsIdentifier": "",
+                    "interfaceList": [],
+                    "peerAddressList": [
 
-            // Handle the response here
-            console.log('Response:', response.data);
+                    ],
+                    "peerType": "LDP"
+                })
+                setInterfaceData([{ Interface: null, serviceTemplate: null }])
+            }
 
-            // You can perform any additional actions here after a successful save
+
         } catch (error) {
-            // Handle errors here
             console.error('Error:', error);
+            toast.error('Error updating L2Vpn List!');
         }
     };
 
@@ -134,6 +156,23 @@ const OcnosL2VpnForm = () => {
         success: state.Profile.success,
         error: state.Profile.error
     }));
+
+    const handleReset = () => {
+        // Reset the value to an initial state (e.g., empty string)
+        setL2vpnRequestBody({
+            "deviceId": deviceIpAddress,
+            "instanceName": "", // ("vpls" + vplsIdentifier)
+            "instanceType": "",
+            "vplsDescription": "",
+            "vplsIdentifier": "",
+            "interfaceList": [],
+            "peerAddressList": [
+
+            ],
+            "peerType": "LDP"
+        })
+        setInterfaceData([{ Interface: null, serviceTemplate: null }])
+    };
 
     useEffect(() => {
         if (sessionStorage.getItem("authUser")) {
@@ -152,10 +191,11 @@ const OcnosL2VpnForm = () => {
         const requestBody = {
             deviceId: deviceIpAddress
         };
-        axios.post(`http://localhost:8081/device/ocnos/service-template/list`, requestBody
+        axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/service-template/list`, requestBody
         )
             .then(response => {
                 setServiceTemplates(response);
+
             })
             .catch(error => {
                 console.error('Error:', error);
@@ -179,7 +219,7 @@ const OcnosL2VpnForm = () => {
 
     return (
         <Formik
-            initialValues={initialValues}
+            initialValues={l2vpnRequestBody}
             validate={validateForm}
             onSubmit={handleSubmit}
         >
@@ -189,30 +229,6 @@ const OcnosL2VpnForm = () => {
                         <div className="card-body">
                             <table className="table ">
                                 <tbody>
-                                    <tr>
-                                        <td className="fw-bold">VPN ID*:</td>
-                                        <td>
-                                            <div className="mb-3">
-                                                <Field
-                                                    type="number"
-                                                    id="vplsIdentifier"
-                                                    className="form-control"
-                                                    name="vplsIdentifier"
-                                                    placeholder="VPN ID"
-                                                    value={l2vpnRequestBody?.vplsIdentifier}
-
-                                                    onChange={(e) => {
-                                                        setL2vpnRequestBody({
-                                                            ...l2vpnRequestBody,
-                                                            vplsIdentifier: e.target.value,
-                                                            instanceName: ("vpls" + e.target.value)
-                                                        });
-                                                    }}
-                                                />
-                                              {/* <ErrorMessage name="vplsIdentifier" component="div" className="text-danger" /> */}
-                                            </div>
-                                        </td>
-                                    </tr>
                                     <tr>
                                         <td className="fw-bold">Type*:</td>
                                         <td>
@@ -268,6 +284,31 @@ const OcnosL2VpnForm = () => {
                                         </td>
 
                                     </tr>
+                                    <tr>
+                                        <td className="fw-bold">VPN ID*:</td>
+                                        <td>
+                                            <div className="mb-3">
+                                                <Field
+                                                    type="number"
+                                                    id="vplsIdentifier"
+                                                    className="form-control"
+                                                    name="vplsIdentifier"
+                                                    placeholder="VPN ID"
+                                                    value={l2vpnRequestBody?.vplsIdentifier}
+                                                    onChange={(e) => {
+                                                        setL2vpnRequestBody({
+                                                            
+                                                            ...l2vpnRequestBody,
+                                                            vplsIdentifier: e.target.value,
+                                                            instanceName: (l2vpnRequestBody.instanceType + e.target.value)
+                                                        });
+                                                    }}
+                                                />
+                                                {/* <ErrorMessage name="vplsIdentifier" component="div" className="text-danger" /> */}
+                                            </div>
+                                        </td>
+                                    </tr>
+
                                 </tbody>
                             </table>
                             <div >
@@ -458,9 +499,6 @@ const OcnosL2VpnForm = () => {
                                     </tr>
                                 </tbody>
                             </table>
-
-
-
                             <div className="mb-3">
                                 <label htmlFor="vplsDescription" className="fw-bold">
                                     Description:
@@ -497,6 +535,7 @@ const OcnosL2VpnForm = () => {
                                         type="submit"
                                         className="btn btn-success"
                                         disabled={isSubmitting}
+                                        onClick={handleReset}
                                     >
                                         Reset
                                     </button>

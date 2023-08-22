@@ -5,7 +5,7 @@ import { Col, Row } from 'reactstrap';
 import axios from 'axios';
 import { useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { ENVIRONMENT_URL } from '../../../../helpers/url_helper';
+import { DOMAIN,  PORT_8081, PROTOCOL } from '../../../../helpers/url_helper';
 
 const GlobalSettings = (props) => {
     console.log("props", props?.globalSettingData)
@@ -57,7 +57,7 @@ const GlobalSettings = (props) => {
         const cleanedRequestBody = removeEmptyFields(formValues);
         setEditingId(null);
         // Prepare the updatedData to be sent as the request body
-        const apiUrl = `${ENVIRONMENT_URL}/device/ocnos/ldp/instance`;
+        const apiUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/ldp/instance`;
 
         try {
             const response = await axios.post(apiUrl, cleanedRequestBody, {
