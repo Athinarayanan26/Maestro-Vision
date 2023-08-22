@@ -170,6 +170,14 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         Optional.ofNullable(ruleRequestDTO.getDmask()).ifPresent(dmask -> map.put("dmaskv6", dmask));
         Optional.ofNullable(ruleRequestDTO.getSrc_l4port()).ifPresent(src_l4port -> map.put("src_l4port", src_l4port));
         Optional.ofNullable(ruleRequestDTO.getDst_l4port()).ifPresent(dst_l4port -> map.put("dst_l4port", dst_l4port));
+        Optional.ofNullable(ruleRequestDTO.getIsMatchAll()).ifPresent(isMatchAll -> {
+                    if (isMatchAll) {
+                        map.put("match_all", "true");
+                    } else {
+                        map.put("match_all", "false");
+                    }
+                }
+        );
 
         String url = "http://" + ruleRequestDTO.getDeviceId() + ":9898/rules/" + ruleRequestDTO.getMapId() + "/" + ruleRequestDTO.getRuleId();
 

@@ -56,6 +56,7 @@ public class RuleRequestDTO {
 
     private Boolean isUpdate;
 
+    private Boolean isMatchAll;
 
     public static RuleEntity setRule(RuleEntity ruleEntity, RuleRequestDTO ruleRequestDTO) {
         ruleEntity.setDeviceId(ruleRequestDTO.getDeviceId());
@@ -80,6 +81,7 @@ public class RuleRequestDTO {
         ruleEntity.setDst_l4port(ruleRequestDTO.getDst_l4port() != null ? ruleRequestDTO.getDst_l4port() : null);
         ruleEntity.setInnervlan(ruleRequestDTO.getInnervlan() != null ? ruleRequestDTO.getInnervlan() : null);
         ruleEntity.setOutervlan(ruleRequestDTO.getOutervlan() != null ? ruleRequestDTO.getOutervlan() : null);
+        ruleEntity.setIsMatchAll(ruleRequestDTO.getIsMatchAll() != null ? ruleRequestDTO.getIsMatchAll() : null);
         return ruleEntity;
     }
 }

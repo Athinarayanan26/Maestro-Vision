@@ -63,4 +63,6 @@ public class RuleEntity {
 
     private String outervlan;
 
+    private Boolean isMatchAll;
+
 }
