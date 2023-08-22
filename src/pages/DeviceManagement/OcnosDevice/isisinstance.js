@@ -58,7 +58,7 @@ const OcnosIsisInstance = (props) => {
             });
     };
 
-    const handleSave = async (index) => {
+    const handleSave = async (index,instance) => {
         const updatedInterfaceList = [...ldpInterfaceList];
         const interfaeToEdit = ldpInterfaceList[index];
         const editedInterface = {};
@@ -75,6 +75,7 @@ const OcnosIsisInstance = (props) => {
         const url = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/isis-instance`;
         const requestBody = {
             deviceId: deviceIpAddress,
+            instance: instance,
             ...editedInterface
         };
         const cleanedRequestBody = removeEmptyFields(requestBody);
@@ -145,9 +146,7 @@ const OcnosIsisInstance = (props) => {
         };
         setIsLoading(true);
         try {
-            const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/isis-instance`, {
-                data: requestBody
-            });
+            const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/isis-instance`, requestBody);
 
             if (response?.statusCode === 200) {
                 toast.success('Interface Deleted successfully!');
@@ -301,7 +300,7 @@ const OcnosIsisInstance = (props) => {
                                                         <div className="d-flex justify-content-center">
                                                             {index === editingIndex ? (
                                                                 <>
-                                                                    <button className="btn btn-light" onClick={() => handleSave(index)} disabled={isLoading}>
+                                                                    <button className="btn btn-light" onClick={() => handleSave(index,inter?.instance)} disabled={isLoading}>
                                                                         {isLoading ? <Loader size={16} /> : <i className="ri-save-line"></i>}
                                                                     </button>
                                                                     <button className='btn btn-danger ms-2' onClick={() => handleCancel(index)} disabled={isLoading}>

@@ -87,6 +87,7 @@ const OcnosIsisInterfaces = (props) => {
         routerId: "",
         shutdown: "",
         vrfName: "",
+        level: "",
     };
     const initialFormValues = ldpInterfaceList && ldpInterfaceList.length > 0 ? ldpInterfaceList[0] : defaultFormValues;
     const [formValues, setFormValues] = useState({
@@ -141,6 +142,7 @@ const OcnosIsisInterfaces = (props) => {
                 routerId: interfaeToEdit?.routerId || "",
                 shutdown: interfaeToEdit?.shutdown || "",
                 vrfName: interfaeToEdit?.vrfName || "",
+                level: interfaeToEdit?.level || "",
             });
         }
         setLdpInterfaceList(props?.globalSettingData)
@@ -159,7 +161,7 @@ const OcnosIsisInterfaces = (props) => {
                 console.error('Error fetching data:', error);
             });
     };
-    const handleSave = async (index) => {
+    const handleSave = async (index, interfacename) => {
         const updatedInterfaceList = [...ldpInterfaceList];
         const interfaeToEdit = ldpInterfaceList[index];
         const editedInterface = {
@@ -178,6 +180,7 @@ const OcnosIsisInterfaces = (props) => {
         const url = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/isis-interface`;
         const requestBody = {
             deviceId: deviceIpAddress,
+            interfaceName: interfacename,
             ...editedInterface
         };
         const cleanedRequestBody = removeEmptyFields(requestBody);
@@ -247,9 +250,7 @@ const OcnosIsisInterfaces = (props) => {
         };
         setIsLoading(true);
         try {
-            const response = await axios.delete(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/isis-interface`, {
-                data: requestBody
-            });
+            const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/isis-interface`, requestBody );
 
             if (response?.statusCode === 200) {
                 toast.success('Interface Deleted successfully!');
@@ -382,6 +383,7 @@ const OcnosIsisInterfaces = (props) => {
                                             <th>rfc1583 Compatibility</th>
                                             <th>Router Id</th>
                                             <th>Shutdown</th>
+                                            <th>level</th>
                                             <>
                                                 {isAdmin && (
                                                     <th style={{ position: 'sticky', right: "0px", }}>Action</th>
@@ -1077,12 +1079,29 @@ const OcnosIsisInterfaces = (props) => {
                                                         <span>{inter?.shutdown}</span>
                                                     )}
                                                 </td>
+                                                <td>
+                                                    {index === editingIndex ? (
+                                                        <input
+                                                            type="text"
+                                                            style={{ width: "200px" }}
+                                                            name="level"
+                                                            className={`form-control d-flex`}
+                                                            value={formValues?.level}
+                                                            onChange={e => setFormValues(prevValues => ({
+                                                                ...prevValues,
+                                                                'level': e.target.value
+                                                            }))}
+                                                        />
+                                                    ) : (
+                                                        <span>{inter?.level}</span>
+                                                    )}
+                                                </td>
                                                 {isAdmin && (
                                                     <td style={{ position: 'sticky', right: "0px" }}>
                                                         <div className="d-flex justify-content-center">
                                                             {index === editingIndex ? (
                                                                 <>
-                                                                    <button className="btn btn-light" onClick={() => handleSave(index)} disabled={isLoading}>
+                                                                    <button className="btn btn-light" onClick={() => handleSave(index, inter?.interfaceName)} disabled={isLoading}>
                                                                         {isLoading ? <Loader size={16} /> : <i className="ri-save-line"></i>}
                                                                     </button>
                                                                     <button className='btn btn-danger ms-2' onClick={() => handleCancel(index)} disabled={isLoading}>
