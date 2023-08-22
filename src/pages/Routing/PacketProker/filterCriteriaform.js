@@ -52,8 +52,8 @@ function FilterCriteriaForm(props) {
                 dst_l4port: props?.getOneRule?.src_l4port,
                 dst_l4port: props?.getOneRule?.src_l4port,
                 protocol: props?.getOneRule?.protocol,
-                innervlan: props?.getOneRule?.innerVlan,
-                outervlan: props?.getOneRule?.outerVlan,
+                innervlan: props?.getOneRule?.innervlan,
+                outervlan: props?.getOneRule?.outervlan,
                 isUpdate: props?.getOneRule?.ruleId ? true : false
             }));
         }
