@@ -54,6 +54,7 @@ function FilterCriteriaForm(props) {
                 protocol: props?.getOneRule?.protocol,
                 innervlan: props?.getOneRule?.innervlan,
                 outervlan: props?.getOneRule?.outervlan,
+                isMatchAll: props?.getOneRule?.isMatchAll,
                 isUpdate: props?.getOneRule?.ruleId ? true : false
             }));
         }
@@ -341,7 +342,7 @@ function FilterCriteriaForm(props) {
                         </Row>
 
                         <Row>
-                            <Col xs={12} md={6}>
+                            <Col xs={12} md={4}>
                                 <div className="mb-3">
                                     <Form.Label className="fw-bold">Action* :</Form.Label>
                                     <div className="row">
@@ -378,7 +379,7 @@ function FilterCriteriaForm(props) {
                                     </div>
                                 </div>
                             </Col>
-                            <Col xs={12} md={6}>
+                            <Col xs={12} md={4}>
                                 <div className="mb-3">
                                     <Form.Label className="fw-bold">Stats* :</Form.Label>
                                     <div className="row">
@@ -408,6 +409,43 @@ function FilterCriteriaForm(props) {
                                                     setBrokerRequestBody({
                                                         ...brokerRequestBody,
                                                         stats: "disabled",
+                                                    });
+                                                }}
+                                            />
+                                        </div>
+                                    </div>
+                                </div>
+                            </Col>
+                            <Col xs={12} md={4}>
+                                <div className="mb-3">
+                                    <Form.Label className="fw-bold">Match All* :</Form.Label>
+                                    <div className="row">
+                                        <div className="col-6">
+                                            <Form.Check
+                                                type="checkbox"
+                                                id="enabled"
+                                                name="stats"
+                                                label="Enabled"
+                                                checked={brokerRequestBody.isMatchAll === true}
+                                                onChange={() => {
+                                                    setBrokerRequestBody({
+                                                        ...brokerRequestBody,
+                                                        isMatchAll: true,
+                                                    });
+                                                }}
+                                            />
+                                        </div>
+                                        <div className="col-6">
+                                            <Form.Check
+                                                type="checkbox"
+                                                id="disabled"
+                                                name="stats"
+                                                label="Disabled"
+                                                checked={brokerRequestBody.isMatchAll === false}
+                                                onChange={() => {
+                                                    setBrokerRequestBody({
+                                                        ...brokerRequestBody,
+                                                        isMatchAll: false,
                                                     });
                                                 }}
                                             />
