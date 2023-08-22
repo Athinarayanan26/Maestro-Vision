@@ -12,6 +12,7 @@ const OcnosIsisInterfaces = (props) => {
     const [isOpen, setIsOpen] = useState(true);
     const [isLoading, setIsLoading] = useState(false);
     const [ldpInterfaceList, setLdpInterfaceList] = useState(props?.globalSettingData);
+    const [add, setAdd] = useState(false);
 
     useEffect(() => {
         setLdpInterfaceList(props?.globalSettingData);
@@ -182,6 +183,7 @@ const OcnosIsisInterfaces = (props) => {
         const cleanedRequestBody = removeEmptyFields(requestBody);
 
         setIsLoading(true);
+        setAdd(false);
         try {
             const response = await axios.post(url, cleanedRequestBody);
 
@@ -218,20 +220,30 @@ const OcnosIsisInterfaces = (props) => {
         }
     };
 
+    const handleAdd = () => {
+        setLdpInterfaceList([defaultFormValues, ...ldpInterfaceList]);
+        setEditingIndex(0);
+        setFormValues([defaultFormValues])
+        setAdd(true)
+    };
 
     const handleCancel = (index) => {
         if (index === editingIndex) {
             resetEditing();
             setEditingIndex(-1);
+            setAdd(false);
 
         }
     };
 
+
+
     const handleDelete = async (name) => {
 
         const requestBody = {
+            interfaceName: name,
             deviceId: deviceIpAddress,
-            name: name
+            isDelete: true
         };
         setIsLoading(true);
         try {
@@ -318,7 +330,11 @@ const OcnosIsisInterfaces = (props) => {
                             <div className='row'>
                                 <div className='col-10'></div>
                                 <div className='col-2 d-flex justify-content-end mt-2 mb-4'>
-
+                                    {isAdmin && (
+                                           <button class="d-flex justify-content-end" style={{ position: 'relative' }} className="btn btn-success" onClick={handleAdd}>
+                                                <i class="ri-menu-add-line   align-middle me-1"></i>ADD INTERFACE
+                                            </button>
+                                    )}
                                 </div>
                             </div>
                             <div style={{ overflowX: "auto", maxHeight: "710px" }}>
@@ -1078,7 +1094,7 @@ const OcnosIsisInterfaces = (props) => {
                                                                     <button className="btn btn-warning" onClick={() => handleEdit(index)} disabled={isLoading}>
                                                                         <i className="ri-file-edit-line"></i>
                                                                     </button>
-                                                                    <button className="btn btn-danger ms-2" onClick={() => handleDelete(inter?.name)} disabled={isLoading}>
+                                                                    <button className="btn btn-danger ms-2" onClick={() => handleDelete(inter?.interfaceName)} disabled={isLoading}>
                                                                         <i className="ri-delete-bin-2-line"></i>
                                                                     </button>
                                                                 </>

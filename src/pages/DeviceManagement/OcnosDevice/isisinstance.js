@@ -12,7 +12,8 @@ const OcnosIsisInstance = (props) => {
     const [isOpen, setIsOpen] = useState(true);
     const [isLoading, setIsLoading] = useState(false);
     const [ldpInterfaceList, setLdpInterfaceList] = useState(props?.globalSettingData);
-
+    const [add, setAdd] = useState(false);
+    
     useEffect(() => {
         setLdpInterfaceList(props?.globalSettingData);
     }, [props?.globalSettingData]);
@@ -79,6 +80,7 @@ const OcnosIsisInstance = (props) => {
         const cleanedRequestBody = removeEmptyFields(requestBody);
 
         setIsLoading(true);
+        setAdd(false);
         try {
             const response = await axios.post(url, cleanedRequestBody);
 
@@ -118,47 +120,11 @@ const OcnosIsisInstance = (props) => {
         }
     };
 
-    const handleAdd = async() => {
-        const newId = ldpInterfaceList.length +1;
-        //const newId = 2;
-        const newRow = {
-            id: newId,
-			instance: formValues.instance,
-            vrfName: formValues.vrfName,
-        };
-        const url = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/isis-instance`;
-        const requestBody = {
-            deviceId: deviceIpAddress,
-            ...newRow
-        };
-        const cleanedRequestBody = removeEmptyFields(requestBody);
-        setIsLoading(true);
-        try {
-            const response = await axios.post(url, cleanedRequestBody);
-
-            if (response?.statusCode === 200) {
-                toast.success('Interface updated successfully!');
-                setTimeout(() => {
-                    handlegetData();
-                }, 3000);
-            } else {
-                toast.error('Error saving Interface!');
-                setLdpInterfaceList(props.globalSettingData);
-            }
-            props?.handleInterfaceRefresh(response);
-
-        } catch (error) {
-            console.error('Error:', error);
-        }
-
-        setEditingIndex(-1);
-        //setData([newRow, ...data]);
-        setEditingIndex(newId);
-        setFormValues(prevValues => ({
-            ...prevValues,
-			instance: formValues.instance,
-            vrfName: formValues.vrfName,
-        }));
+    const handleAdd = () => {
+        setLdpInterfaceList([defaultFormValues, ...ldpInterfaceList]);
+        setEditingIndex(0);
+        setFormValues([defaultFormValues])
+        setAdd(true)
     };
 
 
@@ -166,19 +132,20 @@ const OcnosIsisInstance = (props) => {
         if (index === editingIndex) {
             resetEditing();
             setEditingIndex(-1);
-
+            setAdd(false)
         }
     };
 
     const handleDelete = async (name) => {
-
         const requestBody = {
+
             deviceId: deviceIpAddress,
-            name: name
+            instance:name,
+            isDelete: true
         };
         setIsLoading(true);
         try {
-            const response = await axios.delete(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/isis-instance`, {
+            const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/isis-instance`, {
                 data: requestBody
             });
 
@@ -346,7 +313,7 @@ const OcnosIsisInstance = (props) => {
                                                                     <button className="btn btn-warning" onClick={() => handleEdit(index)} disabled={isLoading}>
                                                                         <i className="ri-file-edit-line"></i>
                                                                     </button>
-                                                                    <button className="btn btn-danger ms-2" onClick={() => handleDelete(inter?.name)} disabled={isLoading}>
+                                                                    <button className="btn btn-danger ms-2" onClick={() => handleDelete(inter?.instance)} disabled={isLoading}>
                                                                         <i className="ri-delete-bin-2-line"></i>
                                                                     </button>
                                                                 </>
