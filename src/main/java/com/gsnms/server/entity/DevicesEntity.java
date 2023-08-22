@@ -39,8 +39,6 @@ public class DevicesEntity {
 
     private List<LldpDTO> lldp;
 
-    private List<PIUResponseDTO> piuResult;
-
     private Boolean isPIU;
 
     private String pingTime;

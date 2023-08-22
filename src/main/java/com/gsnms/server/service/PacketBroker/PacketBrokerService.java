@@ -9,8 +9,6 @@ public interface PacketBrokerService {
     
     ResponseEntity<BaseResponseDTO> setCoordinates(OperationRequestDTO operationRequestDTO);
 
-    ResponseEntity<Object> getCoordinates(String deviceId);
-
     ResponseEntity<BaseResponseDTO> configureMap(ConfigureMapRequestDTO configureMapRequestDTO);
 
     ResponseEntity<BaseResponseDTO> deleteMap(ConfigureMapRequestDTO configureMapRequestDTO);

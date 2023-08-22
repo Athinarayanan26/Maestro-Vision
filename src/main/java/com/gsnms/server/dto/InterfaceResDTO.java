@@ -65,32 +65,6 @@ public class InterfaceResDTO {
 
     private String breakoutMode;
 
-    public InterfaceResDTO(InterfaceDTO dto) {
-        this.name = dto.getName();
-        this.operationStatus = dto.getState().getOperationStatus();
-        this.adminStatus = dto.getState().getAdminStatus().equalsIgnoreCase("up") ? true : false;
-        this.lanes = dto.getState().getLanes();
-        this.alias = dto.getState().getAlias();
-        this.inOctets = dto.getState().getCounters().getInOctets();
-        this.inUnicastPkts = dto.getState().getCounters().getInUnicastPkts();
-        this.inBroadcastPkts = dto.getState().getCounters().getInBroadcastPkts();
-        this.inMulticastPkts = dto.getState().getCounters().getInMulticastPkts();
-        this.inDiscards = dto.getState().getCounters().getInDiscards();
-        this.inErrors = dto.getState().getCounters().getInErrors();
-        this.inUnknownProtos = dto.getState().getCounters().getInUnknownProtos();
-        this.outOctets = dto.getState().getCounters().getOutOctets();
-        this.outUnicastPkts = dto.getState().getCounters().getOutUnicastPkts();
-        this.outBroadcastPkts = dto.getState().getCounters().getOutBroadcastPkts();
-        this.outMulticastPkts = dto.getState().getCounters().getOutMulticastPkts();
-        this.outDiscards = dto.getState().getCounters().getOutDiscards();
-        this.outErrors = dto.getState().getCounters().getOutErrors();
-        this.mtu = dto.getState().getCounters().getEthernet().getMtu();
-        this.interfaceType = dto.getState().getCounters().getEthernet().getInterfaceType();
-        this.autoNegotiate = dto.getState().getCounters().getEthernet().getAutoNegotiate();
-        this.speed = dto.getState().getCounters().getEthernet().getSpeed();
-        this.fec = dto.getState().getCounters().getEthernet().getFec();
-    }
-
     public InterfaceResDTO(SonicInterfaceResponseDTO sonicInterfaceResponseDTO, List<SonicPortChannelInterfaceList> sonicPortChannelInterfaceList) {
         this.name = sonicInterfaceResponseDTO.getName();
         this.operationStatus = sonicInterfaceResponseDTO.getOperationStatus();

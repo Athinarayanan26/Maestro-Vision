@@ -34,10 +34,6 @@ public interface DeviceService {
 
     ResponseEntity<Object> getSystemInfo(String deviceId);
 
-    ResponseEntity<OpticalMonitoringResponseDTO> getOpticalMonitoringInfo(DeviceIfRequestDTO deviceIfRequestDTO);
-
-    ResponseEntity<StatisticsDTO> getInterfaceStatistics(DeviceInterfacesDTO deviceInterfaceDTO);
-
     ResponseEntity<BaseResponseDTO> updateDevice(DeviceDTO deviceDTO);
 
     ResponseEntity<BaseResponseDTO> updateCustomGraphList(DeviceInterfacesDTO deviceInterfaceDTO);
@@ -62,45 +58,6 @@ public interface DeviceService {
 
     ResponseEntity<Object> registerDevice(String deviceId);
 
-    ResponseEntity<Object> configureOspfInstance(OspfInstanceRequestDTO ospfDTO);
-
-    ResponseEntity<Object> configureIsisInstance(ISISInstanceDTO instanceDTO);
-
-    ResponseEntity<Object> configureOspfInterface(OspfInterfaceRequestDTO ospfDTO);
-
-    ResponseEntity<Object> getOSPFConfiguration(OspfInterfaceRequestDTO ospfDTO);
-
-    ResponseEntity<Object> configureLdpInstance(LdpInstanceDTO ldpInstanceDTO);
-
-    ResponseEntity<Object> configureLdpPeers(LdpPeersDTO ldpPeersDTO);
-
-    ResponseEntity<Object> configureLdpInterface(LdpInterfaceDTO ldpInterfaceDTO);
-
-    ResponseEntity<Object> configureLdpTransportAddress(OcnosLdpTransportAddressDTO transportAddressDTO);
-
-    ResponseEntity<Object> configureLdpL2VPN(OcnosL2VPNDTO transportAddressDTO);
-
-    ResponseEntity<Object> getLdpL2VPNList(OcnosL2VPNDTO ldpL2VPNDTO);
-
-    ResponseEntity<Object> configureL2vpnServiceTemplate(OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO);
-
-    ResponseEntity<Object> getL2vpnServiceTemplate(OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO);
-
     ResponseEntity<Object> getMapList(String deviceId);
 
-    ResponseEntity<Object> configureIsisInterface(ISISInterfaceDTO interfaceDTO);
-
-    ResponseEntity<Object> configureOcnosL3VPNBGP(L3VPNBgpRequestDTO l3VPNBgpRequestDTO);
-
-    ResponseEntity<Object> getOcnosLdpList(LdpInterfaceDTO ldpInterfaceDTO);
-
-    ResponseEntity<Object> getOcnosIsisList(OspfInstanceRequestDTO ospfInstanceRequestDTO);
-
-    ResponseEntity<Object> configureLdpTargetedPeer(LdpTargetedPeerDTO ldpTargetedPeerDTO);
-
-    ResponseEntity<Object> deleteLdpTargetedPeer(LdpTargetedPeerDTO ldpTargetedPeerDTO);
-
-    ResponseEntity<Object> deleteLdpInterface(LdpInterfaceDTO ldpInterfaceDTO);
-
-    ResponseEntity<Object> deleteLdpInstance(LdpInstanceDTO ldpInstanceDTO);
 }

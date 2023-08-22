@@ -25,8 +25,6 @@ public class SystemProcessInfoResponseDTO {
 
     private Object transceiverList;
 
-    //private List<TransponderResponseDTO> transponder;
-
     private String timestamp;
 
     public SystemProcessInfoResponseDTO(DevicesEntity devicesEntity, DeviceProcessEntity deviceProcessEntity) {
@@ -36,18 +34,12 @@ public class SystemProcessInfoResponseDTO {
         this.timestamp = deviceProcessEntity.getTimestamp().toString();
         if(deviceProcessEntity.getDeviceProcessInfo() != null) {
             ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
-            if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone")) {
-                SystemProcessDTO systemProcessDTO = objectToDtoConverter.convertObjectToSystemProcessDTO(deviceProcessEntity.getDeviceProcessInfo());
-                this.thermalSensorList = systemProcessDTO.getThermalList() != null ? ThermalResDTO.getThermalList(systemProcessDTO.getThermalList()) : null;
-                this.fanList = systemProcessDTO.getFanList() != null ? FanResDTO.getFanList(systemProcessDTO.getFanList()) : null;
-            } else if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
+            if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
                 PlatformDTO platformDTO = objectToDtoConverter.convertObjectToPlatformDTODTO(deviceProcessEntity.getDeviceProcessInfo());
                 this.thermalSensorList = platformDTO.getThermalList() != null ? ThermalResDTO.getThermalListForSonic(platformDTO.getThermalList()) : null;
                 this.fanList = platformDTO.getFanList() != null ? FanResDTO.getFanListForSonic(platformDTO.getFanList()) : null;
                 this.transceiverList = platformDTO.getTransceiverInfo() != null ? SonicTransceiverDTO.getTransceiverList(platformDTO.getTransceiverInfo()) : null;
             }
            }
-       // this.transponder = deviceProcessEntity.getTransponder();
     }
-
 }

@@ -48,9 +48,7 @@ public class DeviceListResponseDTO {
         this.pingDelay = devicesEntity.getPingTime();
         if (devicesEntity.getSystemInfo() != null) {
             ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
-            if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone"))
-                this.systemInfo = new SystemInfoDTO(objectToDtoConverter.convertObjectToSystemProcessDTO(devicesEntity.getSystemInfo()));
-            else if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic"))
+             if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic"))
                 this.systemInfo = new PlatformDTO(objectToDtoConverter.convertObjectToPlatformDTODTO(devicesEntity.getSystemInfo())).getSysVersionInfo();
         }
     }

@@ -86,16 +86,6 @@ public class DeviceController {
         return deviceService.getSystemInfo(deviceIfRequestDTO.getDeviceId());
     }
 
-    @PostMapping("/optical-monitoring/info")
-    public ResponseEntity<OpticalMonitoringResponseDTO> getOpticalMonitoringInfo(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return deviceService.getOpticalMonitoringInfo(deviceIfRequestDTO);
-    }
-
-    @PostMapping("/interface/statistics")
-    public ResponseEntity<StatisticsDTO> getInterfaceStatistics(@RequestBody DeviceInterfacesDTO deviceInterfaceDTO) {
-        return deviceService.getInterfaceStatistics(deviceInterfaceDTO);
-    }
-
     @PostMapping("/custom/graph")
     public ResponseEntity<BaseResponseDTO> updateCustomGraphList(@RequestBody DeviceInterfacesDTO deviceInterfaceDTO) {
         return deviceService.updateCustomGraphList(deviceInterfaceDTO);
@@ -151,108 +141,8 @@ public class DeviceController {
         return deviceService.registerDevice(deviceIfRequestDTO.getDeviceId());
     }
 
-    @PostMapping("/ocnos/ospf/instance")
-    public ResponseEntity<Object> configureOspfInstance(@RequestBody OspfInstanceRequestDTO ospfDTO) {
-        return deviceService.configureOspfInstance(ospfDTO);
-    }
-
-    @PostMapping("/ocnos/ospf/interface")
-    public ResponseEntity<Object> configureOspfInterface(@RequestBody OspfInterfaceRequestDTO ospfDTO) {
-        return deviceService.configureOspfInterface(ospfDTO);
-    }
-
-    @PostMapping("/ocnos/ospf/list")
-    public ResponseEntity<Object> getOSPFConfiguration(@RequestBody OspfInterfaceRequestDTO ospfDTO) {
-        return deviceService.getOSPFConfiguration(ospfDTO);
-    }
-
-    @PostMapping("/ocnos/isis-instance")
-    public ResponseEntity<Object> configureIsisInstance(@RequestBody ISISInstanceDTO instanceDTO) {
-        return deviceService.configureIsisInstance(instanceDTO);
-    }
-
-    @PostMapping("/ocnos/isis-interface")
-    public ResponseEntity<Object> configureIsisInterface(@RequestBody ISISInterfaceDTO interfaceDTO) {
-        return deviceService.configureIsisInterface(interfaceDTO);
-    }
-
-    @PostMapping("/ocnos/ldp/instance")
-    public ResponseEntity<Object> configureLdpInstance(@RequestBody LdpInstanceDTO ldpInstanceDTO) {
-        return deviceService.configureLdpInstance(ldpInstanceDTO);
-    }
-
-    @PostMapping("/ocnos/ldp/peers")
-    public ResponseEntity<Object> configureLdpPeers(@RequestBody LdpPeersDTO ldpPeersDTO) {
-        return deviceService.configureLdpPeers(ldpPeersDTO);
-    }
-
-    @PostMapping("/ocnos/ldp/interface")
-    public ResponseEntity<Object> configureLdpInterface(@RequestBody LdpInterfaceDTO ldpInterfaceDTO) {
-        return deviceService.configureLdpInterface(ldpInterfaceDTO);
-    }
-
-    @PostMapping("/ocnos/ldp/transport-address")
-    public ResponseEntity<Object> configureLdpTransportAddress(@RequestBody OcnosLdpTransportAddressDTO transportAddressDTO) {
-        return deviceService.configureLdpTransportAddress(transportAddressDTO);
-    }
-
-    @PostMapping("/ocnos/l2vpn")
-    public ResponseEntity<Object> configureLdpL2VPN(@RequestBody OcnosL2VPNDTO ldpL2VPNDTO) {
-        return deviceService.configureLdpL2VPN(ldpL2VPNDTO);
-    }
-
-    @PostMapping("/ocnos/l2vpn/list")
-    public ResponseEntity<Object> getLdpL2VPNList(@RequestBody OcnosL2VPNDTO ldpL2VPNDTO) {
-        return deviceService.getLdpL2VPNList(ldpL2VPNDTO);
-    }
-
-    @PostMapping("/ocnos/service-template")
-    public ResponseEntity<Object> configureL2vpnServiceTemplate(@RequestBody OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO) {
-        return deviceService.configureL2vpnServiceTemplate(ocnosL2VPNServiceTemplateDTO);
-    }
-
-    @PostMapping("/ocnos/service-template/list")
-    public ResponseEntity<Object> getL2vpnServiceTemplate(@RequestBody OcnosL2VPNServiceTemplateDTO ocnosL2VPNServiceTemplateDTO) {
-        return deviceService.getL2vpnServiceTemplate(ocnosL2VPNServiceTemplateDTO);
-    }
-
     @PostMapping("/map/list")
     public ResponseEntity<Object> getMapList(@RequestBody ConfigureMapRequestDTO configureMapRequestDTO) {
         return deviceService.getMapList(configureMapRequestDTO.getDeviceId());
-    }
-
-    @PostMapping("/ocnos/l3vpn/bgp")
-    public ResponseEntity<Object> configureOcnosL3VPNBGP(@RequestBody L3VPNBgpRequestDTO l3VPNBgpRequestDTO) {
-        return deviceService.configureOcnosL3VPNBGP(l3VPNBgpRequestDTO);
-    }
-
-    @PostMapping("/ocnos/ldp/list")
-    public ResponseEntity<Object> getOcnosLdpList(@RequestBody LdpInterfaceDTO ldpInterfaceDTO) {
-        return deviceService.getOcnosLdpList(ldpInterfaceDTO);
-    }
-
-    @PostMapping("/ocnos/isis/list")
-    public ResponseEntity<Object> getOcnosIsisList(@RequestBody OspfInstanceRequestDTO ospfInstanceRequestDTO) {
-        return deviceService.getOcnosIsisList(ospfInstanceRequestDTO);
-    }
-
-    @PostMapping("/ocnos/ldp/targeted-peer")
-    public ResponseEntity<Object> configureLdpTargetedPeer(@RequestBody LdpTargetedPeerDTO ldpTargetedPeerDTO) {
-        return deviceService.configureLdpTargetedPeer(ldpTargetedPeerDTO);
-    }
-
-    @DeleteMapping("/ocnos/ldp/targeted-peer")
-    public ResponseEntity<Object> deleteLdpTargetedPeer(@RequestBody LdpTargetedPeerDTO ldpTargetedPeerDTO) {
-        return deviceService.deleteLdpTargetedPeer(ldpTargetedPeerDTO);
-    }
-
-    @DeleteMapping("/ocnos/ldp/interface")
-    public ResponseEntity<Object> deleteLdpInterface(@RequestBody LdpInterfaceDTO ldpInterfaceDTO) {
-        return deviceService.deleteLdpInterface(ldpInterfaceDTO);
-    }
-
-    @DeleteMapping("/ocnos/ldp/instance")
-    public ResponseEntity<Object> deleteLdpInstance(@RequestBody LdpInstanceDTO ldpInstanceDTO) {
-        return deviceService.deleteLdpInstance(ldpInstanceDTO);
     }
 }

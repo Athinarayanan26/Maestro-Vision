@@ -36,14 +36,7 @@ public class InterfaceResponseDTO {
 
     public InterfaceResponseDTO(DevicesEntity devicesEntity) {
         ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
-        if (devicesEntity.getOsVersion().equalsIgnoreCase("goldstone")) {
-            if(devicesEntity.getSystemInfo() != null) {
-                SystemProcessDTO systemProcessDTO = objectToDtoConverter.convertObjectToSystemProcessDTO(devicesEntity.getSystemInfo());
-                systemProcessDTO.getSysList().forEach(systemListDTO -> {
-                    this.title = "Device : " + devicesEntity.getDeviceId() + "\nOS : " + devicesEntity.getDeviceId() + "\nVendor: " + systemListDTO.getOnie_info().getSysVendor() + "\nMAC Address: " + systemListDTO.getOnie_info().getMac() + "\nModel: " + systemListDTO.getOnie_info().getPlatformName();
-                });
-            }
-        } else if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
+         if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
             if(devicesEntity.getSystemInfo() != null) {
                 PlatformDTO platformDTO = objectToDtoConverter.convertObjectToPlatformDTODTO(devicesEntity.getSystemInfo());
                     this.title = "Device : " + devicesEntity.getDeviceId() + "\nOS : " + devicesEntity.getDeviceId() + "\nVendor: " + platformDTO.getSysVersionInfo().getVendorName() + "\nMAC Address: " + platformDTO.getSysVersionInfo().getBaseMacAddress() + "\nModel: " + platformDTO.getSysVersionInfo().getPlatformName();

@@ -19,11 +19,6 @@ public class PacketBrokerController {
         return packetBrokerService.setCoordinates(operationRequestDTO);
     }
 
-    @PostMapping("/coordinates/deviceId")
-    public ResponseEntity<Object> getCoordinates(@RequestBody OperationRequestDTO operationRequestDTO) {
-        return packetBrokerService.getCoordinates(operationRequestDTO.getDeviceId());
-    }
-
     @PostMapping("/map")
     public ResponseEntity<BaseResponseDTO> configureMap(@RequestBody ConfigureMapRequestDTO configureMapRequestDTO) {
         return packetBrokerService.configureMap(configureMapRequestDTO);

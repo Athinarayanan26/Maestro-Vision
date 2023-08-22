@@ -60,36 +60,6 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         return ResponseEntity.ok(new BaseResponseDTO("Given coordinates are updated successfully", 200));
     }
 
-    @Override
-    public ResponseEntity<Object> getCoordinates(String deviceId) {
-        Optional<PacketBrokerCoordinatesEntity> packetBrokerCoordinatesEntityOptional = packetBrokerRepository.findByDeviceId(deviceId);
-        List<MapEntity> mapEntityList = mapRepository.findByDeviceId(deviceId);
-        PacketBrokerCoordinatesEntity packetBrokerCoordinatesEntity = new PacketBrokerCoordinatesEntity();
-        Map<String, String> positionResultMap = new HashMap<>() {{
-            put("x", "50");
-            put("y", "100");
-        }}, positionMap = new HashMap<>();
-        PortChannelEntity portChannelEntityList = portChannelRepository.findByDeviceId(deviceId);
-        if (packetBrokerCoordinatesEntityOptional.isPresent()) {
-            packetBrokerCoordinatesEntity = packetBrokerCoordinatesEntityOptional.get();
-            List<Map> nodes = (List<Map>) packetBrokerCoordinatesEntity.getNodes();
-            Map<String, String> maxMap = null;
-            long maxValue = Long.MIN_VALUE;
-            for (Map map : nodes) {
-                positionMap = (Map<String, String>) map.get("position");
-                String value = CommonUtils.getStringFromNumericValue(String.valueOf(positionMap.get("y")));
-                if (Long.parseLong(value) > maxValue) {
-                    maxValue = Long.parseLong(value);
-                    maxMap = positionMap;
-                }
-            }
-
-            positionResultMap.put("x", String.valueOf(maxMap.get("x")));
-            positionResultMap.put("y", String.valueOf(maxMap.get("y")));
-        }
-        return ResponseEntity.ok(new PacketBrokerResponseDTO(new XconnectCoordinatesResponseDTO(packetBrokerCoordinatesEntity), mapEntityList, positionResultMap, portChannelEntityList != null ? portChannelEntityList.getPortChannelDTOList() : null));
-    }
-
     private void createPacketBrokerCoordinates(OperationRequestDTO operationRequestDTO) {
         Optional<PacketBrokerCoordinatesEntity> packetBrokerCoordinatesEntityOptional = packetBrokerRepository.findByDeviceId(operationRequestDTO.getDeviceId());
 
