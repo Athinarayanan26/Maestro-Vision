@@ -1194,7 +1194,6 @@ public class DeviceServiceImpl implements DeviceService {
         if (devicesEntityOptional.isPresent()) {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
             NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosIsisInstanceNetconfRequest(instanceDTO));
-            LOGGER.info(netConfRequestDTO.getCommandText());
             String result = getConfiguration(netConfRequestDTO).toString();
             int statusCode;
             if (result.contains("error") || result.contains("Error")) {
@@ -1227,9 +1226,7 @@ public class DeviceServiceImpl implements DeviceService {
         if (devicesEntityOptional.isPresent()) {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
             NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosOSPFInterfaceNetconfRequest(ospfDTO));
-            LOGGER.info(netConfRequestDTO.toString());
             String result = getConfiguration(netConfRequestDTO).toString();
-            LOGGER.info(result);
             int statusCode;
             if (result.contains("error") || result.contains("Error")) {
                 commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.OSPF_INTERFACE_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId() + " " + ospfDTO.getName(), result, "400");
@@ -1477,11 +1474,14 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     private void configureL2vpnServiceTemplate(String deviceId) {
-        List<OcnosL2VPNServiceTemplateDTO> ocnosL2VPNServiceTemplateDTOList = new ArrayList<>();
-        ocnosL2VPNServiceTemplateDTOList.add(new OcnosL2VPNServiceTemplateDTO(true, deviceId, "Match-All"));
-        ocnosL2VPNServiceTemplateDTOList.add(new OcnosL2VPNServiceTemplateDTO(false, deviceId, "Match-Untagged"));
+        List<ServiceTemplateEntity> serviceTemplateEntityList = serviceTemplateRepository.findByDeviceId(deviceId);
+        if (serviceTemplateEntityList.isEmpty()) {
+            List<OcnosL2VPNServiceTemplateDTO> ocnosL2VPNServiceTemplateDTOList = new ArrayList<>();
+            ocnosL2VPNServiceTemplateDTOList.add(new OcnosL2VPNServiceTemplateDTO(true, deviceId, "Match-All"));
+            ocnosL2VPNServiceTemplateDTOList.add(new OcnosL2VPNServiceTemplateDTO(false, deviceId, "Match-Untagged"));
 
-        ocnosL2VPNServiceTemplateDTOList.forEach(ocnosL2VPNServiceTemplateDTO -> configureL2vpnServiceTemplate(ocnosL2VPNServiceTemplateDTO));
+            ocnosL2VPNServiceTemplateDTOList.forEach(ocnosL2VPNServiceTemplateDTO -> configureL2vpnServiceTemplate(ocnosL2VPNServiceTemplateDTO));
+        }
     }
 
     private void updateOcnosLdpInstanceEntity(LdpInstanceDTO ldpInstanceDTO) {
@@ -1741,8 +1741,9 @@ public class DeviceServiceImpl implements DeviceService {
         if (devicesEntityOptional.isPresent()) {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
             NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosLdpL2VPNNetconfRequest(ldpL2VPNDTO));
-            String result = getConfiguration(netConfRequestDTO).toString();
             LOGGER.info(netConfRequestDTO.getCommandText());
+            String result = getConfiguration(netConfRequestDTO).toString();
+            LOGGER.info(result);
             int statusCode;
             if (result.contains("error") || result.contains("Error")) {
                 commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_PEER_CONFIG_FAIL_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId(), result, "400");
@@ -1750,6 +1751,12 @@ public class DeviceServiceImpl implements DeviceService {
             } else {
                 NetConfRequestDTO netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
                 result = getConfiguration(netConfCommitRequest).toString();
+                LOGGER.info(result);
+
+                if (result.contains("error") || result.contains("Error")) {
+                    statusCode = 400;
+                    return ResponseEntity.ok(new BaseResponseDTO(result, statusCode));
+                }
 
                 // Update ocnos interface entity
                 updateOcnosLdpL2VPNEntity(ldpL2VPNDTO);
@@ -1784,7 +1791,7 @@ public class DeviceServiceImpl implements DeviceService {
         configRequest += "</config>\n";
         if (ldpL2VPNDTO.getInstanceType().equalsIgnoreCase("vpls")) {
             if (ldpL2VPNDTO.getIsDelete() != null && ldpL2VPNDTO.getIsDelete()) {
-                return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.NETWORK_INSTANCES_PREFIX + "<instance-name operation=\"delete\">" + ldpL2VPNDTO.getInstanceName() + "</instance-name>\n"  + AppUtils.NETWORK_INSTANCES_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
+                return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.NETWORK_INSTANCES_PREFIX + "<instance-name operation=\"delete\">" + ldpL2VPNDTO.getInstanceName() + "</instance-name>\n" + AppUtils.NETWORK_INSTANCES_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
             }
             String vplsInstanceConfig = "", vplsPeersConfig = "", vplsInterfaceRequest = "", interfaceSwitchportRequest = "";
             if (ldpL2VPNDTO.getVplsDescription() != null || ldpL2VPNDTO.getVplsIdentifier() != null) {
@@ -1807,7 +1814,7 @@ public class DeviceServiceImpl implements DeviceService {
             return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.NETWORK_INSTANCES_PREFIX + instanceName + instanceType + configRequest + vplsInstanceConfig + vplsPeersConfig + AppUtils.NETWORK_INSTANCES_SUFFIX + interfaceSwitchportRequest + vplsInterfaceRequest + AppUtils.EDIT_RPC_SUFFIX;
         } else {
             if (ldpL2VPNDTO.getIsDelete() != null && ldpL2VPNDTO.getIsDelete()) {
-                return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.VPWS_PREFIX + "<instance-name operation=\"delete\">" + ldpL2VPNDTO.getInstanceName() + "</instance-name>\n"  + AppUtils.VPWS_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
+                return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.VPWS_PREFIX + "<instance-name operation=\"delete\">" + ldpL2VPNDTO.getInstanceName() + "</instance-name>\n" + AppUtils.VPWS_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
             }
             String vpwsInstanceConfig = "", pseudowireIdentifier = "", peerAddress = "", vpwsInterfaceRequest = "";
             if (ldpL2VPNDTO.getPeerAddressList() != null || ldpL2VPNDTO.getVplsIdentifier() != null) {
@@ -1865,7 +1872,7 @@ public class DeviceServiceImpl implements DeviceService {
             interfaceNode = "<interface-name>" + l2vpnInterfaceListDTO.getInterfaceName() + "</interface-name>\n";
             vplsNameNode = "<vpls-name>" + ldpL2VPNDTO.getInstanceName() + "</vpls-name>\n";
             if (l2vpnInterfaceListDTO.getInterfaceName() != null) {
-                serviceTemplateName = "<service-template-name>" + l2vpnInterfaceListDTO.getInterfaceName() + "</service-template-name>\n";
+                serviceTemplateName = "<service-template-name>" + l2vpnInterfaceListDTO.getServiceTemplateName() + "</service-template-name>\n";
             }
             serviceTemplateRequest += "<service-template-mapping xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n" + interfaceNode + vplsNameNode + serviceTemplateName + "<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-l2vpn-vpls\">\n" + interfaceNode + vplsNameNode + serviceTemplateName + "</config>\n </service-template-mapping>\n";
         }
@@ -2091,7 +2098,6 @@ public class DeviceServiceImpl implements DeviceService {
         if (devicesEntityOptional.isPresent()) {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
             NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosISISInterfaceNetconfRequest(interfaceDTO));
-            LOGGER.info(netConfRequestDTO.getCommandText());
             String result = getConfiguration(netConfRequestDTO).toString();
             int statusCode;
             if (result.contains("error") || result.contains("Error")) {
@@ -2280,8 +2286,8 @@ public class DeviceServiceImpl implements DeviceService {
         String nameRequest = "<name>" + interfaceDTO.getInterfaceName() + "</name>\n";
         String configRequest = "<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-isis\">\n" + nameRequest + "</config>\n",
                 paramConfigRequest = "";
-        if(interfaceDTO.getLevel() != null){
-            paramConfigRequest +=" <level>" +interfaceDTO.getLevel() + "</level>\n";
+        if (interfaceDTO.getLevel() != null) {
+            paramConfigRequest += " <level>" + interfaceDTO.getLevel() + "</level>\n";
         }
         if (interfaceDTO.getAuthentication() != null) {
             paramConfigRequest += "<authentication>" + interfaceDTO.getAuthentication() + "</authentication>\n";
@@ -2345,7 +2351,7 @@ public class DeviceServiceImpl implements DeviceService {
         }
 
         if (!paramConfigRequest.isEmpty()) {
-            paramConfigRequest = "<interface-parameters xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-isis\">\n<level-info>\n<level>"+interfaceDTO.getLevel()+"</level>\n<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-isis\">\n" + paramConfigRequest + "</config>\n</level-info>\n</interface-parameters>\n";
+            paramConfigRequest = "<interface-parameters xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-isis\">\n<level-info>\n<level>" + interfaceDTO.getLevel() + "</level>\n<config xmlns=\"http://www.ipinfusion.com/yang/ocnos/ipi-isis\">\n" + paramConfigRequest + "</config>\n</level-info>\n</interface-parameters>\n";
         }
         return AppUtils.OCNOS_EDIT_RPC_PREFIX + AppUtils.ISIS_INTERFACE_PREFIX + nameRequest + configRequest + paramConfigRequest + AppUtils.ISIS_INTERFACE_SUFFIX + AppUtils.EDIT_RPC_SUFFIX;
     }
@@ -2389,7 +2395,7 @@ public class DeviceServiceImpl implements DeviceService {
             isisInterfaceDTOS.add(new ISISInterfaceDTO(ocnosISISInterface));
         });
 
-        return ResponseEntity.ok(new ISISListDTO(isisInstanceDTOS,isisInterfaceDTOS));
+        return ResponseEntity.ok(new ISISListDTO(isisInstanceDTOS, isisInterfaceDTOS));
     }
 
     @Override
@@ -2429,8 +2435,6 @@ public class DeviceServiceImpl implements DeviceService {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
             NetConfRequestDTO netConfRequestDTO = createNetconfRequest(devicesEntity, createOcnosLDPTargetedPeerNetconfRequest(ldpTargetedPeerDTO, true));
             String result = getConfiguration(netConfRequestDTO).toString();
-            LOGGER.info(netConfRequestDTO.getCommandText());
-            LOGGER.info(result);
             int statusCode;
             if (result.contains("error") || result.contains("Error")) {
                 commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.LDP_TARGETED_PEER_DELETE_DESC, AppUtils.INTERFACE_CONFIG_FAIL_ALARM_TYPE, devicesEntity.getDeviceId(), result, "400");
@@ -2438,7 +2442,6 @@ public class DeviceServiceImpl implements DeviceService {
             } else {
                 NetConfRequestDTO netConfCommitRequest = createNetconfRequest(devicesEntity, "<rpc>\n  <commit/>\n</rpc>");
                 result = getConfiguration(netConfCommitRequest).toString();
-                LOGGER.info(result);
 
                 if (result.contains("error") || result.contains("Error")) {
                     statusCode = 400;
