@@ -11,8 +11,6 @@ import { isEmpty } from "lodash";
 
 
 function FilterCriteriaForm(props) {
-    console.log("props",props)
-
     const deviceIpAddress = useParams().id;
     const dispatch = useDispatch();
     const [isRuleUpdated, setIsRuleUpdated] = useState(false);
@@ -25,9 +23,42 @@ function FilterCriteriaForm(props) {
         stats: "disabled",
     });
 
+    console.log("brokerRequestBody", brokerRequestBody)
+
     const isMatchAll = brokerRequestBody?.isMatchAll || false;
 
-    useEffect( () => {
+    useEffect(() => {
+
+        if (props?.getOneRule === undefined) {
+            setBrokerRequestBody((prevState) => ({
+                ...prevState,
+                ruleId: "",
+                action: "",
+                stats: "",
+                srcmac: "",
+                destmac: "",
+                ethertype: "",
+                ipdst: "",
+                ipsrc: "",
+                srcipv6: "",
+                smask: "",
+                dstipv6: "",
+                dmask: "",
+                ttl: "",
+                src_l4port: "",
+                dst_l4port: "",
+                protocol: "",
+                innervlan: "",
+                outervlan: "",
+
+            }));
+        }
+
+
+    }, [props?.getOneRule === undefined]);
+
+    useEffect(() => {
+
         if (props?.getOneRule) {
             setBrokerRequestBody((prevState) => ({
                 ...prevState,
@@ -52,14 +83,12 @@ function FilterCriteriaForm(props) {
                 isMatchAll: props?.getOneRule?.match_all,
                 isUpdate: props?.getOneRule?.ruleId ? true : false
             }));
-
-
         }
 
 
         setIsRuleUpdated(Boolean(props.getOneRule?.ruleId));
 
-    
+
     }, [props?.getOneRule]);
 
     const validationSchema = Yup.object().shape({
@@ -247,6 +276,7 @@ function FilterCriteriaForm(props) {
     };
 
     const handleReset = () => {
+
         // Reset the value to an initial state (e.g., empty string)
         setBrokerRequestBody({
             action: "permit",
@@ -464,7 +494,7 @@ function FilterCriteriaForm(props) {
                                                             size="sm"
                                                             className="form-control"
                                                             style={{ height: '50px' }}
-                                                            value={brokerRequestBody?.srcmac  }
+                                                            value={isMatchAll ? "" : brokerRequestBody?.srcmac}
                                                             disabled={isMatchAll}
                                                             onChange={(e) => {
                                                                 setBrokerRequestBody({
@@ -484,7 +514,7 @@ function FilterCriteriaForm(props) {
                                                             size="sm"
                                                             className="form-control"
                                                             style={{ height: '50px' }}
-                                                            value={brokerRequestBody?.destmac}
+                                                            value={isMatchAll ? "" : brokerRequestBody?.destmac}
                                                             disabled={isMatchAll}
                                                             onChange={(e) => {
                                                                 setBrokerRequestBody({
@@ -504,7 +534,7 @@ function FilterCriteriaForm(props) {
                                                             size="sm"
                                                             className="form-control"
                                                             style={{ height: '50px' }}
-                                                            value={brokerRequestBody?.ethertype}
+                                                            value={isMatchAll ? "" : brokerRequestBody?.ethertype}
                                                             disabled={isMatchAll}
                                                             onChange={(e) => {
                                                                 setBrokerRequestBody({
@@ -526,7 +556,7 @@ function FilterCriteriaForm(props) {
                                                             size="sm"
                                                             className="form-control"
                                                             style={{ height: '50px' }}
-                                                            value={brokerRequestBody?.innervlan}
+                                                            value={isMatchAll ? "" : brokerRequestBody?.innervlan}
                                                             disabled={isMatchAll}
                                                             onChange={(e) => {
                                                                 const newValue = e.target.value;
@@ -550,7 +580,7 @@ function FilterCriteriaForm(props) {
                                                             size="sm"
                                                             className="form-control"
                                                             style={{ height: '50px' }}
-                                                            value={brokerRequestBody?.outervlan}
+                                                            value={isMatchAll ? "" : brokerRequestBody?.outervlan}
                                                             disabled={isMatchAll}
                                                             onChange={(e) => {
                                                                 const newValue = e.target.value;
@@ -582,7 +612,7 @@ function FilterCriteriaForm(props) {
                                                             size="sm"
                                                             className="form-control"
                                                             style={{ height: '50px' }}
-                                                            value={brokerRequestBody?.ipdst}
+                                                            value={isMatchAll ? "" : brokerRequestBody?.ipdst}
                                                             disabled={isMatchAll}
                                                             onChange={(e) => {
                                                                 setBrokerRequestBody({
@@ -602,7 +632,7 @@ function FilterCriteriaForm(props) {
                                                             size="sm"
                                                             className="form-control"
                                                             style={{ height: '50px' }}
-                                                            value={brokerRequestBody?.ipsrc}
+                                                            value={isMatchAll ? "" : brokerRequestBody?.ipsrc}
                                                             disabled={isMatchAll}
                                                             onChange={(e) => {
                                                                 setBrokerRequestBody({
@@ -622,7 +652,7 @@ function FilterCriteriaForm(props) {
                                                             size="sm"
                                                             className="form-control"
                                                             style={{ height: '50px' }}
-                                                            value={brokerRequestBody?.srcipv6}
+                                                            value={isMatchAll ? "" : brokerRequestBody?.srcipv6}
                                                             disabled={isMatchAll}
                                                             onChange={(e) => {
                                                                 setBrokerRequestBody({
@@ -642,7 +672,7 @@ function FilterCriteriaForm(props) {
                                                             size="sm"
                                                             className="form-control"
                                                             style={{ height: '50px' }}
-                                                            value={brokerRequestBody?.smask}
+                                                            value={isMatchAll ? "" : brokerRequestBody?.smask}
                                                             disabled={isMatchAll}
                                                             onChange={(e) => {
                                                                 setBrokerRequestBody({
@@ -665,7 +695,7 @@ function FilterCriteriaForm(props) {
                                                             size="sm"
                                                             className="form-control"
                                                             style={{ height: '50px' }}
-                                                            value={brokerRequestBody?.dstipv6}
+                                                            value={isMatchAll ? "" : brokerRequestBody?.dstipv6}
                                                             disabled={isMatchAll}
                                                             onChange={(e) => {
                                                                 setBrokerRequestBody({
@@ -685,7 +715,7 @@ function FilterCriteriaForm(props) {
                                                             size="sm"
                                                             className="form-control"
                                                             style={{ height: '50px' }}
-                                                            value={brokerRequestBody?.dmask}
+                                                            value={isMatchAll ? "" : brokerRequestBody?.dmask}
                                                             disabled={isMatchAll}
                                                             onChange={(e) => {
                                                                 setBrokerRequestBody({
@@ -705,7 +735,7 @@ function FilterCriteriaForm(props) {
                                                             size="sm"
                                                             className="form-control"
                                                             style={{ height: '50px' }}
-                                                            value={brokerRequestBody?.ttl}
+                                                            value={isMatchAll ? "" : brokerRequestBody?.ttl}
                                                             disabled={isMatchAll}
                                                             onChange={(e) => {
                                                                 const inputValue = e.target.value;
@@ -735,7 +765,7 @@ function FilterCriteriaForm(props) {
                                                     size="sm"
                                                     className="form-control"
                                                     style={{ height: '50px' }}
-                                                    value={brokerRequestBody?.src_l4port}
+                                                    value={isMatchAll ? "" : brokerRequestBody?.src_l4port}
                                                     disabled={isMatchAll}
                                                     onChange={(e) => {
                                                         setBrokerRequestBody({
@@ -755,7 +785,7 @@ function FilterCriteriaForm(props) {
                                                     size="sm"
                                                     className="form-control"
                                                     style={{ height: '50px' }}
-                                                    value={brokerRequestBody?.dst_l4port}
+                                                    value={isMatchAll ? "" : brokerRequestBody?.dst_l4port}
                                                     disabled={isMatchAll}
                                                     onChange={(e) => {
                                                         setBrokerRequestBody({
@@ -775,7 +805,7 @@ function FilterCriteriaForm(props) {
                                                     size="sm"
                                                     className="form-control"
                                                     style={{ height: '50px' }}
-                                                    value={brokerRequestBody?.protocol}
+                                                    value={isMatchAll ? "" : brokerRequestBody?.protocol}
                                                     disabled={isMatchAll}
                                                     onChange={(e) => {
                                                         setBrokerRequestBody({

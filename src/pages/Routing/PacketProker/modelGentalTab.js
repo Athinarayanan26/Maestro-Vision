@@ -52,10 +52,6 @@ const GeneralTab = (props) => {
         return combinedList;
     });
 
-    console.log(interfaceList)
-
-
-
     // let interfaceList = useSelector((state) => state?.Interface_reducer?.interfaceData?.interfaceList);
 
     //    interfaceList = interfaceList?.concat(useSelector((state) => state.Interface_reducer?.interfaceData?.portChannelDTOList));
@@ -82,7 +78,7 @@ const GeneralTab = (props) => {
 
     useEffect(() => {
         dispatch(getInterfaceData(deviceIpAddress));
-    }, []);
+    }, [deviceIpAddress]);
 
     const networkPortsOptions = interfaceNamesArray?.filter((name) => !createMapformData?.from?.includes(name)).map((name) => ({ value: name, label: name }));
 

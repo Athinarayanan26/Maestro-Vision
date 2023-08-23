@@ -6,7 +6,7 @@ import Table from 'react-bootstrap/Table';
 import axios from 'axios';
 import Pagination from 'react-bootstrap/Pagination';
 import { isEmpty } from "lodash";
-import { ENVIRONMENT_URL } from '../../../helpers/url_helper';
+import { DOMAIN, ENVIRONMENT_URL, PORT_8081, PROTOCOL } from '../../../helpers/url_helper';
 
 
 const FilterCriteriaTable = (props) => {
@@ -137,17 +137,37 @@ const FilterCriteriaTable = (props) => {
     }
 
     const onEditRules = async (id) => {
-        console.log("id", id)
+        setOnegetRule_red();
         let mapID = props?.mapId
-        await dispatch(
-            getOneRuleData({
-                mapId: mapID,
-                ruleId: id.toString(),
-                deviceId: deviceIpAddress,
+        const apiUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/rule/id`;
+
+        // Define the data to send in the request
+        const requestData = {
+            mapId: mapID, // Replace with the actual value of mapID
+            ruleId: id.toString(), // Replace with the actual value of id
+            deviceId: deviceIpAddress, // Replace with the actual value of deviceIpAddress
+        };
+
+        // Make the API call
+        axios.post(apiUrl, requestData)
+            .then(response => {
+                // Handle the response here
+                
+                mapID = null;
+                setOnegetRule_red(response)
             })
-        );
-        mapID = null;
-        setOnegetRule_red(getOneRule)
+            .catch(error => {
+                // Handle errors here
+                console.error('API error:', error);
+            });
+        // await dispatch(
+        //     getOneRuleData({
+        //         mapId: mapID,
+        //         ruleId: id.toString(),
+        //         deviceId: deviceIpAddress,
+        //     })
+        // );
+
     };
     const getOneRule = useSelector((state) => state?.PacketProker_reducer?.getOneRule_red);
 

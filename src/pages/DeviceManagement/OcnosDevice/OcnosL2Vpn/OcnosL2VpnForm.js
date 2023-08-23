@@ -12,15 +12,21 @@ import { PROTOCOL, DOMAIN, PORT_8081 } from "../../../../helpers/url_helper";
 
 
 
-const OcnosL2VpnForm = () => {
-    const dispatch = useDispatch();
+const OcnosL2VpnForm = (props) => {
+    console.log("props", props?.serviceTemplateList)
+
     const deviceIpAddress = useParams().id;
+
     const [isLoading, setIsLoading] = useState(false);
+    
     const [serviceTemplates, setServiceTemplates] = useState([]);
-    const interfaceDataSet = useSelector((state) => state.Interface_reducer?.interfaceData?.interfaceList);
+
     const [interfaceData, setInterfaceData] = useState([{ Interface: null, serviceTemplate: null }]);
+
     const serviceTemplateOptions = serviceTemplates?.map(item => ({ value: item.name, label: item.name }));
-    const interfaceOptions = interfaceDataSet?.map(item => ({ value: item.name, label: item.name }));
+
+    const interfaceOptions = props?.InterfaceList?.map(item => ({ value: item.name, label: item.name }));
+
     const transformedData = interfaceData.reduce((accumulator, data) => {
         if (data.Interface && data.serviceTemplate) {
             accumulator.push({
@@ -36,9 +42,11 @@ const OcnosL2VpnForm = () => {
         return !transformedData.some(data => data.interfaceName === option.value);
     });
 
+    useEffect(() => { setServiceTemplates(props?.serviceTemplateList) }, [props?.serviceTemplateList])
+
     const [l2vpnRequestBody, setL2vpnRequestBody] = useState({
         "deviceId": deviceIpAddress,
-        "instanceName": "", // ("vpls" + vplsIdentifier)
+        "instanceName": "", // ("instanceType" + vplsIdentifier)
         "instanceType": "",
         "vplsDescription": "",
         "vplsIdentifier": "",
@@ -48,10 +56,6 @@ const OcnosL2VpnForm = () => {
         ],
         "peerType": "LDP"
     });
-
-
-    console.log('%c⧭', 'color: #e57373', l2vpnRequestBody);
-
 
     const initialValues = {
         vplsIdentifier: "",
@@ -64,7 +68,6 @@ const OcnosL2VpnForm = () => {
     };
 
     const handleAddRow = () => {
-        // Add a new row with default values
         setInterfaceData(prevData => [...prevData, { Interface: null, serviceTemplate: null }]);
     };
 
@@ -100,7 +103,7 @@ const OcnosL2VpnForm = () => {
         return errors;
     };
 
-    const handleSave = async (index) => {
+    const handleSave = async () => {
         try {
             const url = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/l2vpn`;
 
@@ -113,9 +116,9 @@ const OcnosL2VpnForm = () => {
                 vplsIdentifier: l2vpnRequestBody.vplsIdentifier,
                 interfaceList: l2vpnRequestBody.interfaceList,
                 peerAddressList: l2vpnRequestBody.peerAddressList,
-                peerType: l2vpnRequestBody.peerType 
+                peerType: l2vpnRequestBody.peerType
             };
-            
+
             if (l2vpnRequestBody.instanceType === "vpws") {
                 requestBody.pseudowireLinkMode = "primary";
             }
@@ -138,19 +141,17 @@ const OcnosL2VpnForm = () => {
                 })
                 setInterfaceData([{ Interface: null, serviceTemplate: null }])
             }
-
-
         } catch (error) {
             console.error('Error:', error);
             toast.error('Error updating L2Vpn List!');
         }
     };
 
-
     const handleSubmit = (values, { setSubmitting }) => {
         // Handle form submission logic
         setSubmitting(false);
     };
+
     const { user, success, error } = useSelector(state => ({
         user: state.Profile.user,
         success: state.Profile.success,
@@ -158,7 +159,7 @@ const OcnosL2VpnForm = () => {
     }));
 
     const handleReset = () => {
-        // Reset the value to an initial state (e.g., empty string)
+
         setL2vpnRequestBody({
             "deviceId": deviceIpAddress,
             "instanceName": "", // ("vpls" + vplsIdentifier)
@@ -186,36 +187,11 @@ const OcnosL2VpnForm = () => {
         }
     }, [user]);
 
-
-    useEffect(() => {
-        const requestBody = {
-            deviceId: deviceIpAddress
-        };
-        axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/service-template/list`, requestBody
-        )
-            .then(response => {
-                setServiceTemplates(response);
-
-            })
-            .catch(error => {
-                console.error('Error:', error);
-            });
-        dispatch(getInterfaceData(deviceIpAddress));
-    }, [deviceIpAddress]);
-
-
-
-
-    const { usersDataList } = useSelector((state) => ({
-        usersDataList: state.Users.usersDataList,
-    }));
+    const { usersDataList } = useSelector((state) => ({ usersDataList: state.Users.usersDataList,}));
     const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
     const sessionUsername = sessionstoragedata.username
-
     const currentUser = usersDataList.find((user) => user.username === sessionUsername);
-
     const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
-
 
     return (
         <Formik
@@ -297,7 +273,7 @@ const OcnosL2VpnForm = () => {
                                                     value={l2vpnRequestBody?.vplsIdentifier}
                                                     onChange={(e) => {
                                                         setL2vpnRequestBody({
-                                                            
+
                                                             ...l2vpnRequestBody,
                                                             vplsIdentifier: e.target.value,
                                                             instanceName: (l2vpnRequestBody.instanceType + e.target.value)
