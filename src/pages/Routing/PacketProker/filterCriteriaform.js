@@ -11,6 +11,7 @@ import { isEmpty } from "lodash";
 
 
 function FilterCriteriaForm(props) {
+    console.log("props",props)
 
     const deviceIpAddress = useParams().id;
     const dispatch = useDispatch();
@@ -26,17 +27,10 @@ function FilterCriteriaForm(props) {
 
     const isMatchAll = brokerRequestBody?.isMatchAll || false;
 
-    useEffect(() => {
-        // dispatch(
-        //     getRuleData({
-        //         mapId: props?.mapId,
-        //         deviceId: deviceIpAddress,
-        //     })
-        // )
+    useEffect( () => {
         if (props?.getOneRule) {
             setBrokerRequestBody((prevState) => ({
                 ...prevState,
-
                 ruleId: props?.getOneRule?.ruleId,
                 action: props?.getOneRule?.action,
                 stats: props?.getOneRule?.stats,
@@ -51,16 +45,21 @@ function FilterCriteriaForm(props) {
                 dmask: props?.getOneRule?.dmask,
                 ttl: props?.getOneRule?.ttl,
                 src_l4port: props?.getOneRule?.src_l4port,
-                dst_l4port: props?.getOneRule?.src_l4port,
-                dst_l4port: props?.getOneRule?.src_l4port,
+                dst_l4port: props?.getOneRule?.dst_l4port,
                 protocol: props?.getOneRule?.protocol,
                 innervlan: props?.getOneRule?.innervlan,
                 outervlan: props?.getOneRule?.outervlan,
-                isMatchAll: props?.getOneRule?.isMatchAll,
+                isMatchAll: props?.getOneRule?.match_all,
                 isUpdate: props?.getOneRule?.ruleId ? true : false
             }));
+
+
         }
+
+
         setIsRuleUpdated(Boolean(props.getOneRule?.ruleId));
+
+    
     }, [props?.getOneRule]);
 
     const validationSchema = Yup.object().shape({
@@ -264,7 +263,6 @@ function FilterCriteriaForm(props) {
             ttl: "",
             src_l4port: "",
             dst_l4port: "",
-            dst_l4port: "",
             protocol: "",
             innervlan: "",
             outervlan: "",
@@ -274,6 +272,7 @@ function FilterCriteriaForm(props) {
             isUpdate: props.getOneRule ? false : true
         })
     };
+
     const { user, success, error } = useSelector(state => ({
         user: state.Profile.user,
         success: state.Profile.success,
@@ -345,7 +344,7 @@ function FilterCriteriaForm(props) {
 
                         <Row>
                             <Col xs={12} md={4}>
-                                <div className="mb-3">
+                                <div className="mb-3 mt-1">
                                     <Form.Label className="fw-bold">Action* :</Form.Label>
                                     <div className="row">
                                         <div className="col-6">
@@ -382,11 +381,12 @@ function FilterCriteriaForm(props) {
                                 </div>
                             </Col>
                             <Col xs={12} md={4}>
-                                <div className="mb-3">
+                                <div className="mb-3 mt-1">
                                     <Form.Label className="fw-bold">Stats* :</Form.Label>
                                     <div className="row">
                                         <div className="col-6">
                                             <Form.Check
+
                                                 type="checkbox"
                                                 id="enabled"
                                                 name="stats"
@@ -421,43 +421,30 @@ function FilterCriteriaForm(props) {
                             <Col xs={12} md={4}>
                                 <div className="mb-3">
                                     <Form.Label className="fw-bold">Match All* :</Form.Label>
-                                    <div className="row">
+
+                                    <div className="form-check form-switch">
                                         <div className="col-6">
                                             <Form.Check
+                                                style={{ fontSize: "11px" }}
                                                 type="checkbox"
                                                 id="enabled"
-                                                name="stats"
-                                                label="Enabled"
+                                                name="isMatchAll"
                                                 checked={brokerRequestBody.isMatchAll === true}
-                                                onChange={() => {
+                                                onChange={(e) => {
                                                     setBrokerRequestBody({
                                                         ...brokerRequestBody,
-                                                        isMatchAll: true,
-                                                    });
-                                                }}
-                                            />
-                                        </div>
-                                        <div className="col-6">
-                                            <Form.Check
-                                                type="checkbox"
-                                                id="disabled"
-                                                name="stats"
-                                                label="Disabled"
-                                                checked={brokerRequestBody.isMatchAll === false}
-                                                onChange={() => {
-                                                    setBrokerRequestBody({
-                                                        ...brokerRequestBody,
-                                                        isMatchAll: false,
+                                                        isMatchAll: e.target.checked,
                                                     });
                                                 }}
                                             />
                                         </div>
                                     </div>
+
                                 </div>
                             </Col>
                         </Row>
                         <div className="table-responsive">
-                            <Table  striped bordered hover className="mt-3" >
+                            <Table striped bordered hover className="mt-3" >
                                 <thead>
                                     <tr>
                                         <th colSpan={4}>Available Filters</th>
@@ -477,7 +464,7 @@ function FilterCriteriaForm(props) {
                                                             size="sm"
                                                             className="form-control"
                                                             style={{ height: '50px' }}
-                                                            value={brokerRequestBody?.srcmac}
+                                                            value={brokerRequestBody?.srcmac  }
                                                             disabled={isMatchAll}
                                                             onChange={(e) => {
                                                                 setBrokerRequestBody({
