@@ -11,11 +11,15 @@ import { updateInterfaceConfigData } from "../../../store/Interfaces/action";
 import { getInterfaceData } from "../../../store/Interfaces/action";
 import { isEmpty } from "lodash";
 import { useParams } from "react-router-dom";
+import axios from 'axios';
 
 import {
     portSpeedOptions
 } from "./interfaceCommonConfigData";
+import { toast } from "react-toastify";
 function PortchannelConfig(props) {
+
+
     const deviceIpAddress = useParams().id;
 
     const dispatch = useDispatch();
@@ -33,10 +37,36 @@ function PortchannelConfig(props) {
         memberPorts: null,
     });
 
+    const handleDelete = () => {
+        // Define the request body
+        const requestBody = {
+            deviceId: deviceIpAddress,
+            portId: props?.goldstonemodalProps?.name
+        };
+
+        // Make the DELETE request using Axios
+        axios.post('http://localhost:8081/packet-broker/port-channel',
+            requestBody,
+        )
+            .then(response => {
+                if (response?.statusCode === 200) {
+                    toast.success("port channel deleted successfully")
+                    closeModal();
+                } else {
+                    toast.error('Error in deleting this port channel');
+                }
+            })
+            .catch(error => {
+                toast.error('An error occurred while deleting the port channel');
+            });
+    };
+
+
     const { user, success, error } = useSelector(state => ({
         user: state.Profile.user,
     }));
     const PortChannelData = props?.goldstonemodalProps
+
     useEffect(() => {
         if (sessionStorage.getItem("authUser")) {
             const obj = JSON.parse(sessionStorage.getItem("authUser"));
@@ -49,7 +79,7 @@ function PortchannelConfig(props) {
 
         }
     }, [user]);
-    console.log("portpopup")
+
 
     const { usersDataList } = useSelector((state) => ({
         usersDataList: state.Users.usersDataList,
@@ -100,6 +130,24 @@ function PortchannelConfig(props) {
                 >
                     <Modal.Header closeButton>
                         <Modal.Title>PortChannel Configuration</Modal.Title>
+                        {/* Add the delete icon here */}
+                        <button
+                            className="btn btn-danger ms-2"
+                            style={{ fontSize: '15px', cursor: 'pointer' }}
+                            onClick={handleDelete}
+                        >
+                            Delete
+                        </button>
+
+                        {/* <i
+                            className="ri-delete-bin-6-fill"
+                            style={{
+                                fontSize: '1.5rem',
+                                cursor: 'pointer',
+                                color: 'red', // Add your desired color here
+                            }}
+                            onClick={handleDelete} // Don't forget to define this function
+                        /> */}
                     </Modal.Header>
                     <Modal.Body>
                         <label className="form-label fw-bold badge fs-4 bg-info">
