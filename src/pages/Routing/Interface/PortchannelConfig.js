@@ -38,28 +38,34 @@ function PortchannelConfig(props) {
         memberPorts: null,
     });
 
-    const handleDelete = () => {
+    const handleDelete = async () => {
         const requestBody = {
             deviceId: deviceIpAddress,
             portId: props?.goldstonemodalProps?.name
         };
-
-        axios.delete(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/port-channel`,
-            requestBody,
-        )
-            .then(response => {
-                if (response?.statusCode === 200) {
-                    toast.success("port channel deleted successfully")
-                    closeModal();
-                } else {
-                    toast.error('Error in deleting this port channel');
+    
+        try {
+            const response = await axios.delete(
+                `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/port-channel`,
+                {
+                    data: requestBody,
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
                 }
-            })
-            .catch(error => {
-                toast.error('An error occurred while deleting the port channel');
-            });
+            );
+    
+            if (response?.statusCode === 200) {
+                toast.success('Port channel deleted successfully');
+                closeModal();
+            } else {
+                toast.error('Error in deleting this port channel');
+            }
+        } catch (error) {
+            toast.error('An error occurred while deleting the port channel');
+        }
     };
-
+    
 
     const { user, success, error } = useSelector(state => ({
         user: state.Profile.user,
