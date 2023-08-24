@@ -296,9 +296,28 @@ public class DeviceServiceImpl implements DeviceService {
         deviceRepository.save(devicesEntity);
 
         if (deviceIfRequestDTO.getLagValue() != null) {
+            if (deviceIfRequestDTO.getIsLagRemoved() !=  null && deviceIfRequestDTO.getIsLagRemoved()) {
+                updatePortChannelList(devicesEntity, deviceIfRequestDTO);
+                return ResponseEntity.ok(new BaseResponseDTO("Device Updated Successfully", 200));
+            }
             return portChannelGrouping(devicesEntity, devicesEntity.getPortChannelInterfaceList() != null ? devicesEntity.getPortChannelInterfaceList() : null, deviceIfRequestDTO);
         }
         return ResponseEntity.ok(new BaseResponseDTO("Device Updated Successfully", 200));
+    }
+
+    private void updatePortChannelList(DevicesEntity devicesEntity, DeviceIfRequestDTO deviceIfRequestDTO) {
+        List<SonicPortChannelInterfaceList> sonicPortChannelInterfaceList = devicesEntity.getPortChannelInterfaceList();
+        if (sonicPortChannelInterfaceList != null) {
+            for (SonicPortChannelInterfaceList portChannelNode : sonicPortChannelInterfaceList) {
+                if (portChannelNode.getMemberPorts() != null && !portChannelNode.getMemberPorts().isEmpty()) {
+                    if (portChannelNode.getMemberPorts().contains(deviceIfRequestDTO.getName())) {
+                        portChannelNode.getMemberPorts().remove(deviceIfRequestDTO.getName());
+                    }
+                }
+            }
+        }
+        devicesEntity.setPortChannelInterfaceList(sonicPortChannelInterfaceList);
+        deviceRepository.save(devicesEntity);
     }
 
     private ResponseEntity<Object> portChannelGrouping(DevicesEntity devicesEntity, List<SonicPortChannelInterfaceList> sonicPortChannelInterfaceList, DeviceIfRequestDTO deviceIfRequestDTO) {

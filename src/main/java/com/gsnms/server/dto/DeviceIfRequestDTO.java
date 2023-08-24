@@ -75,4 +75,6 @@ public class DeviceIfRequestDTO {
 
     private Boolean isLdp;
 
+    private Boolean isLagRemoved;
+
 }
