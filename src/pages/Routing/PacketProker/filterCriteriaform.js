@@ -58,6 +58,35 @@ function FilterCriteriaForm(props) {
 
     }, [props?.getOneRule === undefined]);
 
+
+    useEffect(() => {
+
+        if (isMatchAll) {
+            setBrokerRequestBody((prevState) => ({
+                ...prevState,
+                ruleId: props?.getOneRule?.ruleId,
+                action: props?.getOneRule?.action,
+                stats: props?.getOneRule?.stats,
+                srcmac: "",
+                destmac: "",
+                ethertype: "",
+                ipdst: "",
+                ipsrc: "",
+                srcipv6: "",
+                smask: "",
+                dstipv6: "",
+                dmask: '',
+                ttl: "",
+                src_l4port: "",
+                dst_l4port: "",
+                protocol: "",
+                innervlan: "",
+                outervlan: "",
+                isUpdate: props?.getOneRule?.ruleId ? true : false
+            }));
+        }
+    }, [isMatchAll]);
+
     useEffect(() => {
 
         if (props?.getOneRule) {
@@ -87,10 +116,14 @@ function FilterCriteriaForm(props) {
         }
 
 
+
+
         setIsRuleUpdated(Boolean(props.getOneRule?.ruleId));
 
 
     }, [props?.getOneRule]);
+
+
 
     const validationSchema = Yup.object().shape({
         ruleId: Yup
@@ -248,7 +281,6 @@ function FilterCriteriaForm(props) {
             ruleId: "",
             innervlan: "",
             outervlan: "",
-            isMatchAll: false,
             isUpdate: false
         });
 
@@ -261,7 +293,7 @@ function FilterCriteriaForm(props) {
 
     // Utility function to remove empty or falsy fields from an object
     const removeEmptyFields = (obj) => {
-        const cleanedObj = { isUpdate: false };
+        const cleanedObj = { isUpdate: false, isMatchAll: brokerRequestBody?.isMatchAll };
         for (const key in obj) {
             if (Object.prototype.hasOwnProperty.call(obj, key) && obj[key]) {
                 cleanedObj[key] = obj[key];

@@ -156,11 +156,11 @@ function PortchannelConfig(props) {
 
             // Check response status code and display toast accordingly
             if (response.status === 200) {
-                toast.success('Successfully submitted!'
+                toast.success('Port Channel Updated Successfully!'
                 );
                 closeModal();
             } else {
-                toast.error('An error occurred', {
+                toast.error(' error occurres an Updating Port Channel', {
 
                 });
             }
