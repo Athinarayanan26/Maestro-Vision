@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useSelector } from "react-redux";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import { ENVIRONMENT_URL } from "../../../../helpers/url_helper";
+import { DOMAIN, PORT_8081, PROTOCOL } from "../../../../helpers/url_helper";
 import { Loader } from "feather-icons-react/build/IconComponents";
 import { isEmpty } from "lodash";
 import axios from "axios";
@@ -14,24 +14,27 @@ const OcnosServiceTemplate = (props) => {
     const [isOpen, setIsOpen] = useState(true);
     const [isLoading, setIsLoading] = useState(false);
     const [serviceTemplateList, setServiceTemplateList] = useState(props?.serviceTemplateList);
+
+    console.log('%c⧭', 'color: #cc0088', serviceTemplateList);
     const [editingIndex, setEditingIndex] = useState(-1);
     const [add, setAdd] = useState(false);
 
 
     const defaultFormValues = {
         deviceId: deviceIpAddress,
-        helloInterval: "",
-        holdTime: "",
-        targetAddress: ""
+        name: "",
+        outerVlanRange: "",
     };
 
     const [formValues, setFormValues] = useState({
         "deviceId": deviceIpAddress,
+        name: "",
+        outerVlanRange: "",
 
     });
 
     console.log("formValues", formValues)
-    const defaultPeer = {
+    const defaultServiceTemplateList = {
         deviceId: deviceIpAddress,
         helloInterval: "",
         holdTime: "",
@@ -39,46 +42,42 @@ const OcnosServiceTemplate = (props) => {
     };
 
     const handleAdd = () => {
-        setServiceTemplateList([defaultPeer, ...serviceTemplateList]);
+        setServiceTemplateList([defaultServiceTemplateList, ...serviceTemplateList]);
         setEditingIndex(0);
-        setFormValues([defaultPeer])
+        setFormValues([defaultServiceTemplateList])
         setAdd(true)
     };
 
     const handleEdit = (index) => {
 
         setEditingIndex(index);
-        const peerToEdit = serviceTemplateList[index];
-
-
-        if (peerToEdit) {
+        const templateToEdit = serviceTemplateList[index];
+        if (templateToEdit) {
             setFormValues({
                 deviceId: deviceIpAddress,
-                helloInterval: peerToEdit.helloInterval,
-                holdTime: peerToEdit.holdTime,
-                targetAddress: peerToEdit.targetAddress
+                name: templateToEdit.name,
+                outerVlanRange: templateToEdit.outerVlanRange,
             });
         }
-        setServiceTemplateList(props?.PeersData);
+        setServiceTemplateList(props?.serviceTemplateList);
     };
 
     const handleSave = async (index) => {
 
 
-        const updatedPeerList = [...serviceTemplateList];
-        const editedPeer = {
+        const updatedTemplateList = [...serviceTemplateList];
+        const editedTemplate = {
             deviceId: deviceIpAddress,
-            helloInterval: formValues.helloInterval,
-            holdTime: formValues.holdTime,
-            targetAddress: formValues.targetAddress
+            name: formValues.name,
+            outerVlanRange: formValues.outerVlanRange,
         };
 
-        updatedPeerList[index] = editedPeer;
-        const peersToUpdate = updatedPeerList.filter((peer, idx) => idx === index || !peer.id);
-        const url = `${ENVIRONMENT_URL}/device/ocnos/ldp/targeted-peer`;
+        updatedTemplateList[index] = editedTemplate;
+        const templateToUpdate = updatedTemplateList.filter((template, idx) => idx === index || !template.id);
+        const url = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/service-template`;
         const requestBody = {
             "deviceId": deviceIpAddress,
-            "serviceTemplateList": peersToUpdate // Send the edited/newly added peers to the server
+            "serviceTemplateList": templateToUpdate // Send the edited/newly added peers to the server
         };
         setIsLoading(true);
         setAdd(false)
@@ -86,16 +85,15 @@ const OcnosServiceTemplate = (props) => {
             const response = await axios.post(url, requestBody);
 
             if (response?.statusCode === 200) {
-                toast.success('Peers updated successfully!');
+                toast.success('Service Template List Updated Successfully!');
             } else {
-                toast.error('Error saving Peers!');
+                toast.error('Error saving Service Template!');
             }
 
 
         } catch (error) {
             console.error('Error:', error);
         }
-        console.log("2", serviceTemplateList)
         setEditingIndex(-1);
         setFormValues();
         setIsLoading(false);
@@ -103,17 +101,17 @@ const OcnosServiceTemplate = (props) => {
     };
 
     useEffect(() => {
-        setServiceTemplateList(props?.PeersData);
-    }, [props?.PeersData]);
+        setServiceTemplateList(props?.serviceTemplateList);
+    }, [props?.serviceTemplateList]);
 
     const resetEditing = () => {
         const originalPeer = serviceTemplateList[editingIndex];
         if (originalPeer) {
             setFormValues({
                 deviceId: deviceIpAddress,
-                helloInterval: originalPeer.helloInterval,
-                holdTime: originalPeer.holdTime,
-                targetAddress: originalPeer.targetAddress
+                name: formValues.name,
+                outerVlanRange: formValues.outerVlanRange,
+
             });
         }
     };
@@ -193,14 +191,14 @@ const OcnosServiceTemplate = (props) => {
 
         <>
             <div className='row mt-5'></div>
-            {/* <div class="accordion" id="accordionExample">
+            <div class="accordion" id="accordionExample">
                 <div className={`accordion-item ${isOpen ? 'show' : ''}`}>
                     <h2 class="accordion-header" id="headingOne">
                         <button class="accordion-button" className="accordion-button"
                             onClick={handleToggle}
                             aria-expanded={isOpen ? 'true' : 'false'}
                             aria-controls="collapseOne" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne"  >
-                            LDP Peers
+                            Service Template
                         </button>
                     </h2>
                     <div
@@ -214,7 +212,7 @@ const OcnosServiceTemplate = (props) => {
                                 <div className='col-2 d-flex justify-content-end mt-2 mb-4'>
                                     {isAdmin && (
                                         <button class="d-flex justify-content-end" style={{ position: 'relative' }} className="btn btn-success" onClick={handleAdd}>
-                                            <i class="ri-menu-add-line   align-middle me-1"></i>ADD Peers
+                                            <i class="ri-booklet-line  align-middle me-2"></i>ADD Service Template
                                         </button>
                                     )}
                                 </div>
@@ -223,47 +221,47 @@ const OcnosServiceTemplate = (props) => {
                                 <table className="table align-middle table-nowrap table-bordered">
                                     <thead className="table-light" style={{ position: "sticky", top: 0, zIndex: 1 }}>
                                         <tr className="text-center">
-                                            <th >TargetAddress</th>
-                                            <th>Hello Interval</th>
-                                            <th >Hello Hold Time</th>
+                                            <th >Name</th>
+                                            <th>Type</th>
+                                            <th >Values</th>
                                             <th style={{ position: 'sticky', right: "0px" }}>Action</th>
                                         </tr>
                                     </thead>
                                     <tbody className="text-center">
-                                        {serviceTemplateList?.map((peer, index) => (
-                                            <tr key={peer?.id}>
+                                        {serviceTemplateList?.map((template, index) => (
+                                            <tr key={template?.id}>
                                                 <td>
                                                     {index === editingIndex ? (
                                                         <input
                                                             type="text"
-                                                            name="targetAddress"
+                                                            name="name"
                                                             className={`form-control d-flex`}
-                                                            value={formValues?.targetAddress === undefined ? "" : formValues?.targetAddress}
+                                                            value={ formValues?.name}
                                                             readOnly={add === true ? false : true}
                                                             onChange={e => setFormValues(prevValues => ({
                                                                 ...prevValues,
-                                                                'targetAddress': e.target.value
+                                                                'name': e.target.value
                                                             }))}
                                                         />
                                                     ) : (
-                                                        <span>{peer?.targetAddress}</span>
+                                                        <span>{template?.name}</span>
                                                     )}
                                                 </td>
                                                 <td>
                                                     {index === editingIndex ? (
                                                         <input
                                                             type="text"
-                                                            name="helloInterval"
+                                                            name="outerVlanRange"
                                                             className={`form-control d-flex`}
-                                                            value={formValues?.helloInterval === undefined ? "" : formValues.helloInterval}
+                                                            value={ formValues.outerVlanRange}
                                                             onChange={e => setFormValues(prevValues => ({
                                                                 ...prevValues,
-                                                                'helloInterval': e.target.value
+                                                                'outerVlanRange': e.target.value
                                                             }))}
                                                         />
                                                     ) : (
 
-                                                        <span>{peer?.helloInterval}</span>
+                                                        <span>{template?.outerVlanRange}</span>
                                                     )}
                                                 </td>
                                                 <td >
@@ -280,7 +278,7 @@ const OcnosServiceTemplate = (props) => {
                                                         />
                                                     ) : (
 
-                                                        <span>{peer?.holdTime}</span>
+                                                        <span>{template?.holdTime}</span>
                                                     )}
                                                 </td>
 
@@ -318,7 +316,7 @@ const OcnosServiceTemplate = (props) => {
                         </div>
                     </div>
                 </div>
-            </div> */}
+            </div>
         </>
     );
 };

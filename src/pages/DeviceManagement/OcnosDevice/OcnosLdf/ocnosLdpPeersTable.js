@@ -32,8 +32,8 @@ const OcnosLdfPeers = (props) => {
             targetAddress: ""
         } : peerList[0])
     });
+    console.log("formValues", formValues?.helloInterval)
 
-    console.log("formValues", formValues)
     const defaultPeer = {
         deviceId: deviceIpAddress,
         helloInterval: "",
@@ -42,10 +42,25 @@ const OcnosLdfPeers = (props) => {
     };
 
     const handleAdd = () => {
-        setPeerList([defaultPeer, ...peerList]);
+        // Check if the first item (0th index) doesn't have an 'id' property
+        const shouldRemoveFirstItem = peerList.length > 0 && !peerList[0].id;
+
+        // Create a copy of the peer list
+        const updatedPeerList = [...peerList];
+
+        // If the condition is met, remove the first item from the list
+        if (shouldRemoveFirstItem) {
+            updatedPeerList.shift(); // Remove the first item
+        }
+
+        // Add the new default peer to the list
+        updatedPeerList.unshift(defaultPeer);
+
+        // Update state
+        setPeerList(updatedPeerList);
         setEditingIndex(0);
-        setFormValues([defaultPeer])
-        setAdd(true)
+        setFormValues([defaultPeer]);
+        setAdd(true);
     };
 
     const handleEdit = (index) => {
@@ -66,8 +81,8 @@ const OcnosLdfPeers = (props) => {
     };
 
     const handleSave = async (index) => {
-      
-     
+
+
         const updatedPeerList = [...peerList];
         const editedPeer = {
             deviceId: deviceIpAddress,
@@ -98,11 +113,11 @@ const OcnosLdfPeers = (props) => {
         } catch (error) {
             console.error('Error:', error);
         }
-        console.log("2",peerList)
+        console.log("2", peerList)
         setEditingIndex(-1);
         setFormValues();
         setIsLoading(false);
-   
+
     };
 
     useEffect(() => {
@@ -123,12 +138,14 @@ const OcnosLdfPeers = (props) => {
 
 
     const handleCancel = (index) => {
+        
         if (index === editingIndex) {
             resetEditing();
             setEditingIndex(-1);
 
         }
         setAdd(false)
+        setPeerList(props?.PeersData);
     };
 
     const handleDelete = async (address) => {
@@ -202,7 +219,7 @@ const OcnosLdfPeers = (props) => {
                         <button class="accordion-button" className="accordion-button"
                             onClick={handleToggle}
                             aria-expanded={isOpen ? 'true' : 'false'}
-                            aria-controls="collapseOne" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne"  >
+                            aria-controls="collapseOne" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" >
                             LDP Peers
                         </button>
                     </h2>

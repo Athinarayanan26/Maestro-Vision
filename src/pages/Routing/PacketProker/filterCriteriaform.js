@@ -50,6 +50,7 @@ function FilterCriteriaForm(props) {
                 protocol: "",
                 innervlan: "",
                 outervlan: "",
+                isMatchAll: false
 
             }));
         }
@@ -247,6 +248,7 @@ function FilterCriteriaForm(props) {
             ruleId: "",
             innervlan: "",
             outervlan: "",
+            isMatchAll: false,
             isUpdate: false
         });
 
@@ -281,6 +283,7 @@ function FilterCriteriaForm(props) {
         setBrokerRequestBody({
             action: "permit",
             stats: "disabled",
+            isMatchAll: false,
             srcmac: "",
             destmac: "",
             ethertype: "",
