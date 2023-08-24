@@ -17,6 +17,7 @@ import {
     portSpeedOptions
 } from "./interfaceCommonConfigData";
 import { toast } from "react-toastify";
+import { DOMAIN, PORT_8081, PROTOCOL } from "../../../helpers/url_helper";
 function PortchannelConfig(props) {
 
 
@@ -38,14 +39,12 @@ function PortchannelConfig(props) {
     });
 
     const handleDelete = () => {
-        // Define the request body
         const requestBody = {
             deviceId: deviceIpAddress,
             portId: props?.goldstonemodalProps?.name
         };
 
-        // Make the DELETE request using Axios
-        axios.post('http://localhost:8081/packet-broker/port-channel',
+        axios.delete(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/port-channel`,
             requestBody,
         )
             .then(response => {
