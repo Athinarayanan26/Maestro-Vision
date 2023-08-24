@@ -1,24 +1,19 @@
 /**
 @Description      : This file contain Sonic config form 
 **/
-import { sonicspeedOptions, FecMode } from "./interfaceCommonConfigData";
 import React, { useState, useEffect } from "react";
 import { Form, Row, Col } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
 import { Formik, Field } from "formik";
 import { useDispatch, useSelector } from "react-redux";
-import { updateInterfaceConfigData } from "../../../store/Interfaces/action";
-import { getInterfaceData } from "../../../store/Interfaces/action";
 import { isEmpty } from "lodash";
 import { useParams } from "react-router-dom";
 import axios from 'axios';
 
-import {
-    portSpeedOptions
-} from "./interfaceCommonConfigData";
 import { toast } from "react-toastify";
 import { DOMAIN, PORT_8081, PROTOCOL } from "../../../helpers/url_helper";
 function PortchannelConfig(props) {
+
 
 
     const deviceIpAddress = useParams().id;
@@ -31,19 +26,42 @@ function PortchannelConfig(props) {
     const closeModal = () => props.setShowModal(false);
 
     const [PortchannelBody, setPortChannelRequestBody] = useState({
-        deviceId: null,
-        name: null,
-        adminStatus: false,
-        speed: null,
-        memberPorts: null,
+        deviceId: deviceIpAddress,
+        portId: "",
+        admin_status: "",
+        // member_ports: "",
     });
+    console.log("PortchannelBody", PortchannelBody)
+
+    useEffect(() => {
+        if (props.goldstonemodalProps) {
+            setPortChannelRequestBody({
+                admin_status: props.goldstonemodalProps?.adminStatus,
+                portId: props.goldstonemodalProps?.name,
+                //member_ports: props.goldstonemodalProps?.memberPorts?.join('\n'), // Convert array to string,
+            });
+
+        }
+    }, [props.goldstonemodalProps]);
+
+    const handleMemberPortsChange = (e) => {
+        const newMemberPortsValue = e.target.value;
+        const memberPortsArray = newMemberPortsValue.split('\n').filter(port => port.trim() !== ''); // Convert to array and filter empty values
+        setPortChannelRequestBody({
+            ...PortchannelBody,
+            member_ports: memberPortsArray,
+        });
+    };
+
+
+
 
     const handleDelete = async () => {
         const requestBody = {
             deviceId: deviceIpAddress,
             portId: props?.goldstonemodalProps?.name
         };
-    
+
         try {
             const response = await axios.delete(
                 `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/port-channel`,
@@ -54,7 +72,7 @@ function PortchannelConfig(props) {
                     }
                 }
             );
-    
+
             if (response?.statusCode === 200) {
                 toast.success('Port channel deleted successfully');
                 closeModal();
@@ -65,7 +83,7 @@ function PortchannelConfig(props) {
             toast.error('An error occurred while deleting the port channel');
         }
     };
-    
+
 
     const { user, success, error } = useSelector(state => ({
         user: state.Profile.user,
@@ -123,6 +141,37 @@ function PortchannelConfig(props) {
     //     closeModal();
     // };
 
+    const handleSubmit = async (e) => {
+
+        const requestBody = {
+            deviceId: deviceIpAddress,
+            portId: props?.goldstonemodalProps?.name,
+            admin_status: PortchannelBody?.admin_status,
+        };
+        try {
+            const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/port-channel`, requestBody);
+
+            // Handle the response if needed
+            console.log('Response:', response);
+
+            // Check response status code and display toast accordingly
+            if (response.status === 200) {
+                toast.success('Successfully submitted!'
+                );
+                closeModal();
+            } else {
+                toast.error('An error occurred', {
+
+                });
+            }
+        } catch (error) {
+            // Handle errors
+            console.error('Error:', error);
+            toast.error('An error occurred'
+            );
+        }
+    };
+
     return (
         <>
             {isAdmin && (
@@ -174,22 +223,43 @@ function PortchannelConfig(props) {
                                                     >
                                                         Admin Status:
                                                     </label>
-                                                    <div className="form-check form-switch">
+                                                    {/* <div className="form-check form-switch">
                                                         <Field
-                                                            disabled
                                                             type="checkbox"
                                                             className="form-check-input"
                                                             id="adminStatus"
-                                                            name="adminStatus"
-                                                            checked={PortChannelData?.adminStatus}
-                                                        // onChange={(e) => {
-                                                        //     setInterfaceRequestBody({
-                                                        //         ...PortchannelBody,
-                                                        //         adminStatus: e.target.checked,
-                                                        //     });
-                                                        // }}
+                                                            name="admin_status"
+                                                            value={PortchannelBody?.admin_status}
+                                                            
+
+                                                            onChange={(e) => {
+
+                                                                setPortChannelRequestBody({
+                                                                    ...PortchannelBody,
+                                                                    admin_status: e.target.value
+                                                                });
+                                                            }}
+                                                        />
+                                                    </div> */}
+                                                    <div className="form-check form-switch">
+                                                        <Field
+                                                            type="checkbox"
+                                                            className="form-check-input"
+                                                            id="adminStatus"
+                                                            name="admin_status"
+                                                            checked={PortchannelBody.admin_status === 'up'}
+                                                            // onChange={handleAdminStatusChange}
+                                                            onChange={(e) => {
+                                                                const newAdminStatus = e.target.checked ? 'up' : 'down';
+                                                                setPortChannelRequestBody({
+                                                                    ...PortchannelBody,
+                                                                    admin_status: newAdminStatus,
+                                                                });
+                                                            }}
                                                         />
                                                     </div>
+
+
                                                 </div>
                                             </Col>
                                             <Col>
@@ -211,7 +281,6 @@ function PortchannelConfig(props) {
 
                                         </Row>
                                         <Row>
-
                                             <div className="col">
                                                 <label htmlFor="description" className="form-label">
                                                     Member Ports:
@@ -220,28 +289,27 @@ function PortchannelConfig(props) {
                                                     disabled
                                                     as="textarea"
                                                     className="form-control"
-                                                    id="description"
-                                                    name="description"
+                                                    id="memberPorts"
+                                                    name="memberPorts"
                                                     placeholder="Member Ports"
-                                                    value={PortChannelData?.memberPorts}
+                                                    value={PortchannelBody?.member_ports}
+                                                    onChange={handleMemberPortsChange}
                                                 />
                                             </div>
                                         </Row>
-
-
                                     </Form>
                                 )}
                             </Formik>
                         </Modal.Body>
                     </Modal.Body>
-                    {/* <Modal.Footer>
+                    <Modal.Footer>
                         <button type="button" class="btn btn-light" onClick={closeModal}>
                             Cancel
                         </button>
-                                <button type="button" class="btn btn-success" onClick={handleSubmit}>
-                                Save
-                            </button>
-                    </Modal.Footer> */}
+                        <button type="button" class="btn btn-success" onClick={handleSubmit}>
+                            Save
+                        </button>
+                    </Modal.Footer>
                 </Modal >
             )
             }

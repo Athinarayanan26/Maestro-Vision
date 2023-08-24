@@ -160,10 +160,6 @@ const OcnosServiceTemplate = (props) => {
         error: state.Profile.error
     }));
 
-
-
-
-
     useEffect(() => {
         if (sessionStorage.getItem("authUser")) {
             const obj = JSON.parse(sessionStorage.getItem("authUser"));
