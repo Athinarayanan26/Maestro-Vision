@@ -3,14 +3,8 @@ package com.gsnms.server.service.PacketBroker;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.server.dto.*;
-import com.gsnms.server.entity.MapEntity;
-import com.gsnms.server.entity.PacketBrokerCoordinatesEntity;
-import com.gsnms.server.entity.PortChannelEntity;
-import com.gsnms.server.entity.RuleEntity;
-import com.gsnms.server.repository.MapRepository;
-import com.gsnms.server.repository.PacketBrokerRepository;
-import com.gsnms.server.repository.PortChannelRepository;
-import com.gsnms.server.repository.RuleRepository;
+import com.gsnms.server.entity.*;
+import com.gsnms.server.repository.*;
 import com.gsnms.server.service.common.CommonService;
 import com.gsnms.server.utils.AppUtils;
 import com.gsnms.server.utils.CommonUtils;
@@ -51,8 +45,10 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
     @Autowired
     private CommonService commonService;
 
-    private static final Logger LOGGER = LoggerFactory.getLogger(PacketBrokerServiceImpl.class);
+    @Autowired
+    private DeviceRepository deviceRepository;
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(PacketBrokerServiceImpl.class);
 
     @Override
     public ResponseEntity<BaseResponseDTO> setCoordinates(OperationRequestDTO operationRequestDTO) {
@@ -78,6 +74,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         Map<String, String> mapRequest = new HashMap<>();
         mapRequest.put("from", configureMapRequestDTO.getFrom());
         mapRequest.put("to", configureMapRequestDTO.getTo());
+        mapRequest.put("description", configureMapRequestDTO.getDescription());
         //  mapRequest.put("push-vlan", configureMapRequestDTO.getPushVlan());
 
         String url = "http://" + configureMapRequestDTO.getDeviceId() + ":9898/maps/" + configureMapRequestDTO.getMapId();
@@ -299,10 +296,28 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         String url = "http://" + portChannelDTO.getDeviceId() + ":9898/channelgroup/" + portChannelDTO.getPortId();
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         String status = response.getBody();
-        if (!status.contains("errval")) {
-            return ResponseEntity.ok(new BaseResponseDTO("PortChannel is deleted successfully", 200));
+        if (status.contains("errval")) {
+            return ResponseEntity.ok(new BaseResponseDTO("Error occurred: PortChannel is not deleted", 400));
         }
-        return ResponseEntity.ok(new BaseResponseDTO("Error occurred: PortChannel is not deleted", 400));
+
+        // Updating portchannel list
+        updatePortchannelList(portChannelDTO);
+        return ResponseEntity.ok(new BaseResponseDTO("PortChannel is deleted successfully", 200));
+    }
+
+    private void updatePortchannelList(PortChannelDTO portChannelDTO) {
+        Optional<DevicesEntity> deviceEntity = deviceRepository.findByDeviceId(portChannelDTO.getDeviceId());
+        if (deviceEntity.isPresent()) {
+            DevicesEntity device = deviceEntity.get();
+            List<SonicPortChannelInterfaceList> portChannelList = device.getPortChannelInterfaceList();
+            portChannelList.forEach(portChannel -> {
+                if (portChannel.getName().equals(portChannelDTO.getPortId())) {
+                    portChannelList.remove(portChannel);
+                }
+            });
+            device.setPortChannelInterfaceList(portChannelList);
+            deviceRepository.save(device);
+        }
     }
 
     @Override
