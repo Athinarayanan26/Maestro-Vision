@@ -418,7 +418,7 @@ public class SonicDeviceService {
             List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceId(deviceId);
             List<RuleEntity> ruleEntityUpdatedList = new ArrayList<>();
             ruleEntityList.forEach(ruleEntity -> {
-                String ruleInfoStr = restTemplate.getForObject("http://" + deviceId + ":9898/maps/" + ruleEntity.getMapId() + "/rules" + ruleEntity.getRuleId(),
+                String ruleInfoStr = restTemplate.getForObject("http://" + deviceId + ":9898/maps/" + ruleEntity.getMapId() + "/rules/" + ruleEntity.getRuleId(),
                         String.class);
                 JSONObject ruleInfoObj = new JSONObject(ruleInfoStr);
                 if (ruleInfoObj != null && ruleInfoObj.has("rules")) {
