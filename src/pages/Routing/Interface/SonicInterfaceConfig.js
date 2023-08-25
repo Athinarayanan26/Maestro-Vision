@@ -12,10 +12,9 @@ import { getInterfaceData } from "../../../store/Interfaces/action";
 import { isEmpty } from "lodash";
 import { useParams } from "react-router-dom";
 function SonicInterfaceConfig(props) {
+
   const deviceIpAddress = useParams().id;
   const dispatch = useDispatch();
-
-  const interfaceConfigDataSet = useSelector((state) => state.Interface_reducer?.interfaceConfigData);
 
   const [interfaceRequestBody, setInterfaceRequestBody] = useState({
     deviceId: deviceIpAddress,
@@ -23,8 +22,15 @@ function SonicInterfaceConfig(props) {
     isUpdate: true
   });
 
+  console.log('%c⧭', 'color: #99adcc', interfaceRequestBody);
 
-  
+  const [lagIDRequestBody, setlagIDRequestBody] = useState({
+
+  });
+  console.log("lagIDRequestBody")
+
+
+
 
   useEffect(() => {
     if (props.goldstonemodalProps) {
@@ -33,12 +39,23 @@ function SonicInterfaceConfig(props) {
         name: props.goldstonemodalProps?.name,
         adminStatus: props.goldstonemodalProps?.adminStatus,
         mtu: props.goldstonemodalProps?.mtu,
-       // speed: props.goldstonemodalProps?.speed.replace(' Gbps', ''),
+        // speed: props.goldstonemodalProps?.speed.replace(' Gbps', ''),
         lagValue: props.goldstonemodalProps?.lagValue,
         breakoutMode: props.goldstonemodalProps?.breakoutMode,
-        sourcePortLabel: props.goldstonemodalProps?.sourcePortLabel,   
+        sourcePortLabel: props.goldstonemodalProps?.sourcePortLabel,
         isUpdate: true
       });
+    }
+
+    if (interfaceRequestBody?.lagValue === "") {
+      setlagIDRequestBody({
+        deviceId: deviceIpAddress,
+        name: props.goldstonemodalProps?.name,
+        isInterface: true,
+        isLagRemoved: true,
+        lagValue: props.goldstonemodalProps?.lagValue,
+      })
+
     }
   }, [props.goldstonemodalProps]);
 
@@ -77,10 +94,16 @@ function SonicInterfaceConfig(props) {
   };
 
   const handleSubmit = async (event) => {
-    const cleanedRequestBody = removeEmptyFields(interfaceRequestBody);
 
-    // Assuming that these functions return promises
-    await dispatch(updateInterfaceConfigData(cleanedRequestBody));
+    const cleanedRequestBody = removeEmptyFields(interfaceRequestBody);
+    const LogIdRequestBody = removeEmptyFields(lagIDRequestBody);
+
+    if (interfaceRequestBody?.lagValue === "") {
+      await dispatch(updateInterfaceConfigData(LogIdRequestBody));
+    }
+    if (interfaceRequestBody?.lagValue === null || !interfaceRequestBody?.lagValue === "") {
+      dispatch(updateInterfaceConfigData(cleanedRequestBody));
+    }
     await new Promise(resolve => setTimeout(resolve, 3000)); // This will introduce a delay of 3000 milliseconds
     await dispatch(getInterfaceData(props?.deviceID));
     closeModal();
@@ -94,7 +117,7 @@ function SonicInterfaceConfig(props) {
 
   // Utility function to remove empty or falsy fields from an object
   const removeEmptyFields = (obj) => {
-    const cleanedObj = {  adminStatus: interfaceRequestBody?.adminStatus };
+    const cleanedObj = { adminStatus: interfaceRequestBody?.adminStatus };
     for (const key in obj) {
       if (Object.prototype.hasOwnProperty.call(obj, key) && obj[key]) {
         cleanedObj[key] = obj[key];
@@ -125,11 +148,9 @@ function SonicInterfaceConfig(props) {
     }
   }, [user]);
 
-  const { usersDataList } = useSelector((state) => ({
-    usersDataList: state?.Users?.usersDataList,
-  }));
+  const { usersDataList } = useSelector((state) => ({ usersDataList: state?.Users?.usersDataList }));
+
   const sessionstoragedata = JSON.parse(sessionStorage?.getItem("authUser"));
-  const sessionUserId = sessionstoragedata?.id
   const sessionUsername = sessionstoragedata?.username
 
   const currentUser = usersDataList?.find((user) => user?.username === sessionUsername);
