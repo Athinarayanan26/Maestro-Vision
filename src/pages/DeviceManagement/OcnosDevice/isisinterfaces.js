@@ -161,7 +161,7 @@ const OcnosIsisInterfaces = (props) => {
                 console.error('Error fetching data:', error);
             });
     };
-    const handleSave = async (index, interfacename) => {
+    const handleSave = async (index, interfacename, level) => {
         const updatedInterfaceList = [...ldpInterfaceList];
         const interfaeToEdit = ldpInterfaceList[index];
         const editedInterface = {
@@ -181,6 +181,7 @@ const OcnosIsisInterfaces = (props) => {
         const requestBody = {
             deviceId: deviceIpAddress,
             interfaceName: interfacename,
+            level: level,
             ...editedInterface
         };
         const cleanedRequestBody = removeEmptyFields(requestBody);
@@ -1101,7 +1102,7 @@ const OcnosIsisInterfaces = (props) => {
                                                         <div className="d-flex justify-content-center">
                                                             {index === editingIndex ? (
                                                                 <>
-                                                                    <button className="btn btn-light" onClick={() => handleSave(index, inter?.interfaceName)} disabled={isLoading}>
+                                                                    <button className="btn btn-light" onClick={() => handleSave(index, inter?.interfaceName, inter?.level)} disabled={isLoading}>
                                                                         {isLoading ? <Loader size={16} /> : <i className="ri-save-line"></i>}
                                                                     </button>
                                                                     <button className='btn btn-danger ms-2' onClick={() => handleCancel(index)} disabled={isLoading}>
