@@ -38,7 +38,7 @@ function PortchannelConfig(props) {
             setPortChannelRequestBody({
                 admin_status: props.goldstonemodalProps?.adminStatus,
                 portId: props.goldstonemodalProps?.name,
-                //member_ports: props.goldstonemodalProps?.memberPorts?.join('\n'), // Convert array to string,
+                member_ports: props.goldstonemodalProps?.memberPorts?.join('\n'), // Convert array to string,
             });
 
         }
@@ -85,34 +85,6 @@ function PortchannelConfig(props) {
     };
 
 
-    const { user, success, error } = useSelector(state => ({
-        user: state.Profile.user,
-    }));
-    const PortChannelData = props?.goldstonemodalProps
-
-    useEffect(() => {
-        if (sessionStorage.getItem("authUser")) {
-            const obj = JSON.parse(sessionStorage.getItem("authUser"));
-
-            if (!isEmpty(user)) {
-                obj.data.username = user.username;
-                sessionStorage.removeItem("authUser");
-                sessionStorage.setItem("authUser", JSON.stringify(obj));
-            }
-
-        }
-    }, [user]);
-
-
-    const { usersDataList } = useSelector((state) => ({
-        usersDataList: state.Users.usersDataList,
-    }));
-    const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
-    const sessionUsername = sessionstoragedata.username
-
-    const currentUser = usersDataList.find((user) => user.username === sessionUsername);
-
-    const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
 
 
     // useEffect(() => {
@@ -171,6 +143,36 @@ function PortchannelConfig(props) {
             );
         }
     };
+
+
+    const { user, success, error } = useSelector(state => ({
+        user: state.Profile.user,
+    }));
+    const PortChannelData = props?.goldstonemodalProps
+
+    useEffect(() => {
+        if (sessionStorage.getItem("authUser")) {
+            const obj = JSON.parse(sessionStorage.getItem("authUser"));
+
+            if (!isEmpty(user)) {
+                obj.data.username = user.username;
+                sessionStorage.removeItem("authUser");
+                sessionStorage.setItem("authUser", JSON.stringify(obj));
+            }
+
+        }
+    }, [user]);
+
+
+    const { usersDataList } = useSelector((state) => ({
+        usersDataList: state.Users.usersDataList,
+    }));
+    const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
+    const sessionUsername = sessionstoragedata.username
+
+    const currentUser = usersDataList.find((user) => user.username === sessionUsername);
+
+    const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
 
     return (
         <>
