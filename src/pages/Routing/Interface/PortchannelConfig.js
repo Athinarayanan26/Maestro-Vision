@@ -29,6 +29,7 @@ function PortchannelConfig(props) {
         deviceId: deviceIpAddress,
         portId: "",
         admin_status: "",
+        isUpdate: true
         // member_ports: "",
     });
     console.log("PortchannelBody", PortchannelBody)
@@ -38,7 +39,7 @@ function PortchannelConfig(props) {
             setPortChannelRequestBody({
                 admin_status: props.goldstonemodalProps?.adminStatus,
                 portId: props.goldstonemodalProps?.name,
-                member_ports: props.goldstonemodalProps?.memberPorts?.join('\n'), // Convert array to string,
+                member_ports: props.goldstonemodalProps?.memberPorts?.join('\n'),
             });
 
         }
@@ -119,6 +120,7 @@ function PortchannelConfig(props) {
             deviceId: deviceIpAddress,
             portId: props?.goldstonemodalProps?.name,
             admin_status: PortchannelBody?.admin_status,
+            isUpdate: true
         };
         try {
             const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/port-channel`, requestBody);
