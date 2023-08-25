@@ -14,8 +14,6 @@ import { toast } from "react-toastify";
 import { DOMAIN, PORT_8081, PROTOCOL } from "../../../helpers/url_helper";
 
 function PortchannelConfig(props) {
-    console.log("props",props)
-
     const deviceIpAddress = useParams().id;
 
     const closeModal = () => props.setShowModal(false);
@@ -35,6 +33,7 @@ function PortchannelConfig(props) {
                 admin_status: props.goldstonemodalProps?.adminStatus,
                 portId: props.goldstonemodalProps?.name,
                 member_ports: props.goldstonemodalProps?.memberPorts?.join('\n'),
+                speed: props.goldstonemodalProps?.speed
             });
 
         }
@@ -222,24 +221,6 @@ function PortchannelConfig(props) {
                                                     >
                                                         Admin Status:
                                                     </label>
-                                                    {/* <div className="form-check form-switch">
-                                                        <Field
-                                                            type="checkbox"
-                                                            className="form-check-input"
-                                                            id="adminStatus"
-                                                            name="admin_status"
-                                                            value={PortchannelBody?.admin_status}
-                                                            
-
-                                                            onChange={(e) => {
-
-                                                                setPortChannelRequestBody({
-                                                                    ...PortchannelBody,
-                                                                    admin_status: e.target.value
-                                                                });
-                                                            }}
-                                                        />
-                                                    </div> */}
                                                     <div className="form-check form-switch">
                                                         <Field
                                                             type="checkbox"
@@ -263,16 +244,17 @@ function PortchannelConfig(props) {
                                             </Col>
                                             <Col>
                                                 <div className="mb-3">
-                                                    <label htmlFor="mtu" className="form-label">
+                                                    <label htmlFor="bandwidth" className="form-label">
                                                         Bandwidth:
                                                     </label>
                                                     <Field
                                                         disabled
-                                                        type="text"
+                                                        type="number"
                                                         className="form-control"
-                                                        id="mtu"
-                                                        name="mtu"
+                                                        id="bandwidth"
+                                                        name="bandwidth"
                                                         placeholder="Bandwidth"
+                                                        value={PortchannelBody?.speed}
 
                                                     />
                                                 </div>
