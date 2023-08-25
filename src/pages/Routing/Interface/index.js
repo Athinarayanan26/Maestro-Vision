@@ -630,7 +630,7 @@ const Interface = (props) => {
                 >
                   <div className="d-flex align-items-center flex-column justify-content-between">
 
-                    <img src={PortUP} width={70} height={70} />
+                    <img src={ portchannel?.adminStatus === "up" ?  PortUP :PortDOWN} width={70} height={70} />
                     <div className="text-center">
                       <p className="mb-0">
                         <strong>{portchannel?.name}</strong>
