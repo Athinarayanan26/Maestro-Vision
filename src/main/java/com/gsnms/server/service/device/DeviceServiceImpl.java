@@ -265,11 +265,13 @@ public class DeviceServiceImpl implements DeviceService {
         if (deviceIfRequestDTO.getMtu() != null)
             map.put("mtu", deviceIfRequestDTO.getMtu());
         if (deviceIfRequestDTO.getSpeed() != null)
-            map.put("speed", deviceIfRequestDTO.getSpeed());
+            map.put("speed", getSpeedFromGBPS(deviceIfRequestDTO.getSpeed()));
         if (deviceIfRequestDTO.getMode() != null)
             map.put("mode", deviceIfRequestDTO.getMode());
         if (deviceIfRequestDTO.getDescription() != null)
             map.put("description", deviceIfRequestDTO.getDescription());
+
+        LOGGER.info(map.toString());
 
         String status = "";
         status = restTemplate.postForObject("http://" + deviceIfRequestDTO.getDeviceId() + ":9898/interfaces/" + deviceIfRequestDTO.getName(), map, String.class);
@@ -296,7 +298,7 @@ public class DeviceServiceImpl implements DeviceService {
         deviceRepository.save(devicesEntity);
 
         if (deviceIfRequestDTO.getLagValue() != null) {
-            if (deviceIfRequestDTO.getIsLagRemoved() !=  null && deviceIfRequestDTO.getIsLagRemoved()) {
+            if (deviceIfRequestDTO.getIsLagRemoved() != null && deviceIfRequestDTO.getIsLagRemoved()) {
                 updatePortChannelList(devicesEntity, deviceIfRequestDTO);
                 return ResponseEntity.ok(new BaseResponseDTO("Device Updated Successfully", 200));
             }
@@ -305,19 +307,43 @@ public class DeviceServiceImpl implements DeviceService {
         return ResponseEntity.ok(new BaseResponseDTO("Device Updated Successfully", 200));
     }
 
+    private String getSpeedFromGBPS(String speed) {
+        if (speed.equalsIgnoreCase("10"))
+            return "10000";
+        else if (speed.equalsIgnoreCase("100"))
+            return "100000";
+        else if (speed.equalsIgnoreCase("1000"))
+            return "1000000";
+        else if (speed.equalsIgnoreCase("2500"))
+            return "2500000";
+        else if (speed.equalsIgnoreCase("5000"))
+            return "5000000";
+        else if (speed.equalsIgnoreCase("10000"))
+            return "10000000";
+        else
+            return "";
+    }
+
     private void updatePortChannelList(DevicesEntity devicesEntity, DeviceIfRequestDTO deviceIfRequestDTO) {
-        List<SonicPortChannelInterfaceList> sonicPortChannelInterfaceList = devicesEntity.getPortChannelInterfaceList();
-        if (sonicPortChannelInterfaceList != null) {
-            for (SonicPortChannelInterfaceList portChannelNode : sonicPortChannelInterfaceList) {
-                if (portChannelNode.getMemberPorts() != null && !portChannelNode.getMemberPorts().isEmpty()) {
-                    if (portChannelNode.getMemberPorts().contains(deviceIfRequestDTO.getName())) {
-                        portChannelNode.getMemberPorts().remove(deviceIfRequestDTO.getName());
+        String portId = deviceIfRequestDTO.getLagValue().toString();
+        String url = "http://" + devicesEntity.getDeviceId() + ":9898/channelgroup/" + portId + "/" + deviceIfRequestDTO.getName();
+        ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
+        String status = response.getBody();
+
+        if (!status.contains("errval")) {
+            List<SonicPortChannelInterfaceList> sonicPortChannelInterfaceList = devicesEntity.getPortChannelInterfaceList();
+            if (sonicPortChannelInterfaceList != null) {
+                for (SonicPortChannelInterfaceList portChannelNode : sonicPortChannelInterfaceList) {
+                    if (portChannelNode.getMemberPorts() != null && !portChannelNode.getMemberPorts().isEmpty()) {
+                        if (portChannelNode.getMemberPorts().contains(deviceIfRequestDTO.getName())) {
+                            portChannelNode.getMemberPorts().remove(deviceIfRequestDTO.getName());
+                        }
                     }
                 }
             }
+            devicesEntity.setPortChannelInterfaceList(sonicPortChannelInterfaceList);
+            deviceRepository.save(devicesEntity);
         }
-        devicesEntity.setPortChannelInterfaceList(sonicPortChannelInterfaceList);
-        deviceRepository.save(devicesEntity);
     }
 
     private ResponseEntity<Object> portChannelGrouping(DevicesEntity devicesEntity, List<SonicPortChannelInterfaceList> sonicPortChannelInterfaceList, DeviceIfRequestDTO deviceIfRequestDTO) {
@@ -418,7 +444,7 @@ public class DeviceServiceImpl implements DeviceService {
             }
             if (devicesEntity.getSystemInfo() != null) {
                 ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
-                 if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
+                if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
                     PlatformDTO platformDTO = objectToDtoConverter.convertObjectToPlatformDTODTO(devicesEntity.getSystemInfo());
                     if (platformDTO.getSysVersionInfo() != null) {
                         if (platformDTO.getSysVersionInfo().getVendorName() != null)

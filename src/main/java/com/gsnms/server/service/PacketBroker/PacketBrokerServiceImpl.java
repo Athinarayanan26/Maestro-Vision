@@ -293,9 +293,13 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
 
     @Override
     public ResponseEntity<BaseResponseDTO> deletePortChannel(PortChannelDTO portChannelDTO) {
-        String url = "http://" + portChannelDTO.getDeviceId() + ":9898/channelgroup/" + portChannelDTO.getPortId();
+        String portId = portChannelDTO.getPortId().replace("PortChannel", "");
+        String url = "http://" + portChannelDTO.getDeviceId() + ":9898/channelgroup/" + portId + "/all";
+        restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
+        url = "http://" + portChannelDTO.getDeviceId() + ":9898/channelgroup/" + portId;
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         String status = response.getBody();
+        LOGGER.info(status);
         if (status.contains("errval")) {
             return ResponseEntity.ok(new BaseResponseDTO("Error occurred: PortChannel is not deleted", 400));
         }
@@ -310,11 +314,14 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         if (deviceEntity.isPresent()) {
             DevicesEntity device = deviceEntity.get();
             List<SonicPortChannelInterfaceList> portChannelList = device.getPortChannelInterfaceList();
-            portChannelList.forEach(portChannel -> {
-                if (portChannel.getName().equals(portChannelDTO.getPortId())) {
-                    portChannelList.remove(portChannel);
+            LOGGER.info(portChannelList.toString());
+            for (SonicPortChannelInterfaceList sonicPortChannelInterface : portChannelList) {
+                if (sonicPortChannelInterface.getName().equals(portChannelDTO.getPortId())) {
+                    portChannelList.remove(sonicPortChannelInterface);
+                    break;
                 }
-            });
+            }
+            LOGGER.info(portChannelList.toString());
             device.setPortChannelInterfaceList(portChannelList);
             deviceRepository.save(device);
         }
@@ -322,7 +329,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
 
     @Override
     public ResponseEntity<BaseResponseDTO> deletePortChannelAll(PortChannelDTO portChannelDTO) {
-        String url = "http://" + portChannelDTO.getDeviceId() + ":9898/channelgroup/" + portChannelDTO.getPortId() + "/all";
+        String url = "http://" + portChannelDTO.getDeviceId() + ":9898/channelgroup/" + portChannelDTO.getPortId();
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         String status = response.getBody();
         if (!status.contains("errval")) {
