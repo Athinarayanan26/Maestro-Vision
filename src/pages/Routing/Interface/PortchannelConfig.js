@@ -12,17 +12,12 @@ import axios from 'axios';
 
 import { toast } from "react-toastify";
 import { DOMAIN, PORT_8081, PROTOCOL } from "../../../helpers/url_helper";
+
 function PortchannelConfig(props) {
-
-
+    console.log("props",props)
 
     const deviceIpAddress = useParams().id;
 
-    const dispatch = useDispatch();
-
-    const PortchannelDatas = useSelector(
-        (state) => state.Interface_reducer?.interfaceData?.portChannelDTOList
-    );
     const closeModal = () => props.setShowModal(false);
 
     const [PortchannelBody, setPortChannelRequestBody] = useState({
@@ -129,7 +124,7 @@ function PortchannelConfig(props) {
             console.log('Response:', response);
 
             // Check response status code and display toast accordingly
-            if (response.status === 200) {
+            if (response.statusCode === 200) {
                 toast.success('Port Channel Updated Successfully!'
                 );
                 closeModal();
