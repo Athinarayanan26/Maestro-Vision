@@ -96,7 +96,7 @@ function SonicInterfaceConfig(props) {
   const handleSubmit = async (event) => {
 
     const cleanedRequestBody = removeEmptyFields(interfaceRequestBody);
-    const LogIdRequestBody = removeEmptyFields(lagIDRequestBody);
+    // const LogIdRequestBody = removeEmptyFields(lagIDRequestBody);
 
 
 
