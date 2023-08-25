@@ -10,26 +10,33 @@ import { useDispatch, useSelector } from "react-redux";
 import { updateInterfaceConfigData } from "../../../store/Interfaces/action";
 import { getInterfaceData } from "../../../store/Interfaces/action";
 import { isEmpty } from "lodash";
+import { useParams } from "react-router-dom";
 function SonicInterfaceConfig(props) {
-
+  const deviceIpAddress = useParams().id;
   const dispatch = useDispatch();
 
   const interfaceConfigDataSet = useSelector((state) => state.Interface_reducer?.interfaceConfigData);
 
   const [interfaceRequestBody, setInterfaceRequestBody] = useState({
-    deviceId: props?.deviceID,
+    deviceId: deviceIpAddress,
     name: props.goldstonemodalProps?.name,
+    isUpdate: true
   });
+
+
+  console.log('%c⧭', 'color: #ffcc00', interfaceRequestBody);
 
   useEffect(() => {
     if (props.goldstonemodalProps) {
       setInterfaceRequestBody({
+        deviceId: deviceIpAddress,
         adminStatus: props.goldstonemodalProps?.adminStatus,
         mtu: props.goldstonemodalProps?.mtu,
-        speed: props.goldstonemodalProps?.speed,
+        speed: props.goldstonemodalProps?.speed.replace(' Gbps', ''),
         lagValue: props.goldstonemodalProps?.lagValue,
         breakoutMode: props.goldstonemodalProps?.breakoutMode,
-        sourcePortLabel: props.goldstonemodalProps?.sourcePortLabel
+        sourcePortLabel: props.goldstonemodalProps?.sourcePortLabel,   
+        isUpdate: true
       });
     }
   }, [props.goldstonemodalProps]);
@@ -86,7 +93,7 @@ function SonicInterfaceConfig(props) {
 
   // Utility function to remove empty or falsy fields from an object
   const removeEmptyFields = (obj) => {
-    const cleanedObj = { isUpdate: false, adminStatus: interfaceRequestBody?.adminStatus };
+    const cleanedObj = {  adminStatus: interfaceRequestBody?.adminStatus };
     for (const key in obj) {
       if (Object.prototype.hasOwnProperty.call(obj, key) && obj[key]) {
         cleanedObj[key] = obj[key];
