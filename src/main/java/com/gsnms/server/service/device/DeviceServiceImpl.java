@@ -271,8 +271,6 @@ public class DeviceServiceImpl implements DeviceService {
         if (deviceIfRequestDTO.getDescription() != null)
             map.put("description", deviceIfRequestDTO.getDescription());
 
-        LOGGER.info(map.toString());
-
         String status = "";
         status = restTemplate.postForObject("http://" + deviceIfRequestDTO.getDeviceId() + ":9898/interfaces/" + deviceIfRequestDTO.getName(), map, String.class);
 

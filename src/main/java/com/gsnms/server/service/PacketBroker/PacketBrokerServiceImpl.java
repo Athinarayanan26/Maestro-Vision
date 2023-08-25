@@ -273,7 +273,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         Optional.ofNullable(portChannelDTO.getAdmin_status()).ifPresent(admin_status -> map.put("admin_status", admin_status));
         Optional.ofNullable(portChannelDTO.getMember_ports()).ifPresent(member_ports -> map.put("member_ports", member_ports));
 
-        String url = "http://" + portChannelDTO.getDeviceId() + ":9898/channelgroup/" + portChannelDTO.getPortId();
+        String url = "http://" + portChannelDTO.getDeviceId() + ":9898/channelgroup/" + portChannelDTO.getPortId().replace("PortChannel", "");
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
@@ -286,6 +286,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         String status = response.getBody();
 
         if (!status.contains("errval") && !status.contains("exists")) {
+            updatePortchannelList(portChannelDTO);
             return ResponseEntity.ok(new BaseResponseDTO("PortChannel is configured successfully", 200));
         }
         return ResponseEntity.ok(new BaseResponseDTO("Error occurred: PortChannel is not configured", 400));
@@ -299,7 +300,6 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         url = "http://" + portChannelDTO.getDeviceId() + ":9898/channelgroup/" + portId;
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         String status = response.getBody();
-        LOGGER.info(status);
         if (status.contains("errval")) {
             return ResponseEntity.ok(new BaseResponseDTO("Error occurred: PortChannel is not deleted", 400));
         }
@@ -314,14 +314,15 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         if (deviceEntity.isPresent()) {
             DevicesEntity device = deviceEntity.get();
             List<SonicPortChannelInterfaceList> portChannelList = device.getPortChannelInterfaceList();
-            LOGGER.info(portChannelList.toString());
             for (SonicPortChannelInterfaceList sonicPortChannelInterface : portChannelList) {
                 if (sonicPortChannelInterface.getName().equals(portChannelDTO.getPortId())) {
-                    portChannelList.remove(sonicPortChannelInterface);
-                    break;
+                    if (portChannelDTO.getIsUpdate() != null && portChannelDTO.getIsUpdate())
+                        sonicPortChannelInterface.setAdminStatus(portChannelDTO.getAdmin_status());
+                } else {
+                        portChannelList.remove(sonicPortChannelInterface);
                 }
+                break;
             }
-            LOGGER.info(portChannelList.toString());
             device.setPortChannelInterfaceList(portChannelList);
             deviceRepository.save(device);
         }
