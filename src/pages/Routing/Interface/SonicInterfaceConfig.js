@@ -24,15 +24,16 @@ function SonicInterfaceConfig(props) {
   });
 
 
-  console.log('%c⧭', 'color: #ffcc00', interfaceRequestBody);
+  
 
   useEffect(() => {
     if (props.goldstonemodalProps) {
       setInterfaceRequestBody({
         deviceId: deviceIpAddress,
+        name: props.goldstonemodalProps?.name,
         adminStatus: props.goldstonemodalProps?.adminStatus,
         mtu: props.goldstonemodalProps?.mtu,
-        speed: props.goldstonemodalProps?.speed.replace(' Gbps', ''),
+       // speed: props.goldstonemodalProps?.speed.replace(' Gbps', ''),
         lagValue: props.goldstonemodalProps?.lagValue,
         breakoutMode: props.goldstonemodalProps?.breakoutMode,
         sourcePortLabel: props.goldstonemodalProps?.sourcePortLabel,   
