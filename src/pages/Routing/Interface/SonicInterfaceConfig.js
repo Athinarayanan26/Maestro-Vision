@@ -24,10 +24,10 @@ function SonicInterfaceConfig(props) {
 
   console.log('%c⧭', 'color: #99adcc', interfaceRequestBody);
 
-  const [lagIDRequestBody, setlagIDRequestBody] = useState({
+  // const [lagIDRequestBody, setlagIDRequestBody] = useState({
 
-  });
-  console.log("lagIDRequestBody")
+  // });
+  // console.log("lagIDRequestBody")
 
 
 
@@ -47,16 +47,16 @@ function SonicInterfaceConfig(props) {
       });
     }
 
-    if (interfaceRequestBody?.lagValue === "") {
-      setlagIDRequestBody({
-        deviceId: deviceIpAddress,
-        name: props.goldstonemodalProps?.name,
-        isInterface: true,
-        isLagRemoved: true,
-        lagValue: props.goldstonemodalProps?.lagValue,
-      })
+    // if (interfaceRequestBody?.lagValue === "") {
+    //   setlagIDRequestBody({
+    //     deviceId: deviceIpAddress,
+    //     name: props.goldstonemodalProps?.name,
+    //     isInterface: true,
+    //     isLagRemoved: true,
+    //     lagValue: props.goldstonemodalProps?.lagValue,
+    //   })
 
-    }
+    // }
   }, [props.goldstonemodalProps]);
 
   const interfacespeedlabel = props?.goldstonemodalProps?.speed
@@ -98,12 +98,10 @@ function SonicInterfaceConfig(props) {
     const cleanedRequestBody = removeEmptyFields(interfaceRequestBody);
     const LogIdRequestBody = removeEmptyFields(lagIDRequestBody);
 
-    if (interfaceRequestBody?.lagValue === "") {
-      await dispatch(updateInterfaceConfigData(LogIdRequestBody));
-    }
-    if (interfaceRequestBody?.lagValue === null || !interfaceRequestBody?.lagValue === "") {
-      dispatch(updateInterfaceConfigData(cleanedRequestBody));
-    }
+
+
+    dispatch(updateInterfaceConfigData(cleanedRequestBody));
+
     await new Promise(resolve => setTimeout(resolve, 3000)); // This will introduce a delay of 3000 milliseconds
     await dispatch(getInterfaceData(props?.deviceID));
     closeModal();
