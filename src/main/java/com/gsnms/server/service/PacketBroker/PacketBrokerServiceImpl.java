@@ -318,12 +318,13 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
             List<SonicPortChannelInterfaceList> portChannelList = device.getPortChannelInterfaceList();
             for (SonicPortChannelInterfaceList sonicPortChannelInterface : portChannelList) {
                 if (sonicPortChannelInterface.getName().equals(portChannelDTO.getPortId())) {
-                    if (portChannelDTO.getIsUpdate() != null && portChannelDTO.getIsUpdate())
+                    if (portChannelDTO.getIsUpdate() != null && portChannelDTO.getIsUpdate()) {
                         sonicPortChannelInterface.setAdminStatus(portChannelDTO.getAdmin_status());
-                } else {
+                    } else {
                         portChannelList.remove(sonicPortChannelInterface);
+                    }
+                    break;
                 }
-                break;
             }
             device.setPortChannelInterfaceList(portChannelList);
             deviceRepository.save(device);
