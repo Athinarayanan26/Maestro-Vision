@@ -772,39 +772,45 @@ const InventoryManagementList = (props) => {
   );
   const totalUnknownOsDevices = unknownOsDevices.length;
 
-  const { user, success, error } = useSelector((state) => ({
+  const { user } = useSelector((state) => ({
     user: state.Profile.user,
-    success: state.Profile.success,
-    error: state.Profile.error,
   }));
+
+  const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
+  const sessionUsername = sessionstoragedata?.username;
+
+  const { usersDataList } = useSelector((state) => ({
+    usersDataList: state?.Users?.usersDataList,
+  }));
+
+  const currentUser = usersDataList?.find(
+    (user) => user?.username === sessionUsername
+  );
+
+  const isAdmin = currentUser?.roles?.includes("ROLE_ADMIN");
 
   useEffect(() => {
     if (sessionStorage.getItem("authUser")) {
       const obj = JSON.parse(sessionStorage.getItem("authUser"));
 
       if (!isEmpty(user)) {
-        obj.data.username = user.username;
+        obj.data.username = user?.username; // Added null check here
         sessionStorage.removeItem("authUser");
         sessionStorage.setItem("authUser", JSON.stringify(obj));
       }
-      setUserId(obj.id);
-      setUserName(obj.username);
-      setRole(obj.roles);
+
+      if (obj) {
+        setUserId(obj.id);
+        setUserName(obj.username);
+        setRole(obj.roles);
+      }
     }
   }, [user]);
 
-  const { usersDataList } = useSelector((state) => ({
-    usersDataList: state.Users.usersDataList,
-  }));
-  const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
-  const sessionUserId = sessionstoragedata.id;
-  const sessionUsername = sessionstoragedata.username;
-
-  const currentUser = usersDataList.find(
-    (user) => user.username === sessionUsername
-  );
-
-  const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
+  // Utility function to check if an object is empty
+  function isEmpty(obj) {
+    return obj == null || Object.keys(obj).length === 0;
+  }
 
   return (
     <React.Fragment>

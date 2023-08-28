@@ -22,7 +22,6 @@ function SonicInterfaceConfig(props) {
     isUpdate: true
   });
 
-  console.log('%c⧭', 'color: #99adcc', interfaceRequestBody);
 
   // const [lagIDRequestBody, setlagIDRequestBody] = useState({
 
