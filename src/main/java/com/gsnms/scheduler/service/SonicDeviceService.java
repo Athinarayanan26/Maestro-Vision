@@ -114,7 +114,7 @@ public class SonicDeviceService {
             if (!platformDTO.getFanInfo().isEmpty()) {
                 DevicesEntity finalDevice = device;
                 platformDTO.getFanInfo().forEach(fanDTO -> {
-                    String result = "Speed: " + fanDTO.getSpeed();
+                    String result = "Led Status: " + fanDTO.getLedStatus();
                     if (fanDTO.getLedStatus().equalsIgnoreCase("red")) {
                         alarmService.captureAlarmEventForWarning(finalDevice.getDeviceId(), fanDTO.getName(), Constants.FAN_DESC, result);
                     } else {
@@ -126,7 +126,7 @@ public class SonicDeviceService {
             if (!platformDTO.getPsuInfo().isEmpty()) {
                 DevicesEntity finalDevice = device;
                 platformDTO.getPsuInfo().forEach(psudto -> {
-                    String result = "Temp: " + psudto.getTemp();
+                    String result = "Led Status: " + psudto.getLedStatus();
                     if (psudto.getLedStatus().equalsIgnoreCase("red")) {
                         alarmService.captureAlarmEventForWarning(finalDevice.getDeviceId(), psudto.getName(), Constants.PSU_DESC, result);
                     } else {
