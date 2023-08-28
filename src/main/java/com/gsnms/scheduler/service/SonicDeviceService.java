@@ -6,6 +6,7 @@ import com.gsnms.scheduler.dto.*;
 import com.gsnms.scheduler.entity.*;
 import com.gsnms.scheduler.repository.*;
 import com.gsnms.scheduler.service.alaram.AlarmService;
+import com.gsnms.scheduler.utils.CommonUtils;
 import com.gsnms.scheduler.utils.Constants;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -426,7 +427,9 @@ public class SonicDeviceService {
                     if (!ruleArray.isEmpty()) {
                         JSONObject ruleObj = ruleArray.getJSONObject(0);
                         RuleEntity existingRuleEntity = ruleRepository.findByDeviceIdAndRuleIdAndMapId(deviceId, Long.valueOf(ruleEntity.getRuleId()), ruleEntity.getMapId());
-                        existingRuleEntity.setCounters(ruleObj.has("counters") ? Integer.valueOf(ruleObj.get("counters").toString()) : 0);
+                        if (ruleObj.has("counters") && CommonUtils.isNumeric(ruleObj.get("counters").toString())) {
+                            existingRuleEntity.setCounters(Integer.valueOf(ruleObj.get("counters").toString()));
+                        }
                         ruleEntityUpdatedList.add(existingRuleEntity);
                     }
                 }
@@ -459,22 +462,42 @@ public class SonicDeviceService {
                 List<String> newMapIdList = mapIdList.stream()
                         .filter(mapId -> !existingMapIdList.contains(mapId))
                         .collect(Collectors.toList());
-                if (!newMapIdList.isEmpty()) {
-                    List<MapEntity> newMapList = new ArrayList<>();
-                    mapResponseDTOList.forEach(mapResponseDTO -> {
-                        if (newMapIdList.contains(mapResponseDTO.getMapId())) {
-                            MapEntity mapEntity = new MapEntity();
-                            mapEntity.setDeviceId(deviceId);
-                            mapEntity.setMapId(mapResponseDTO.getMapId());
-                            mapEntity.setFrom(mapResponseDTO.getFrom());
-                            mapEntity.setTo(mapResponseDTO.getTo());
-                            mapEntity.setPushVlan(mapResponseDTO.getPushVlan());
-                            mapEntity.setIsCLI(true);
-                            newMapList.add(mapEntity);
+                List<MapEntity> newMapList = new ArrayList<>();
+                mapResponseDTOList.forEach(mapResponseDTO -> {
+                    MapEntity mapEntity = new MapEntity();
+                    if (newMapIdList.contains(mapResponseDTO.getMapId())) {
+                        mapEntity.setDeviceId(deviceId);
+                        mapEntity.setMapId(mapResponseDTO.getMapId());
+                        mapEntity.setFrom(mapResponseDTO.getFrom());
+                        mapEntity.setTo(mapResponseDTO.getTo());
+                        mapEntity.setPushVlan(mapResponseDTO.getPushVlan());
+                        mapEntity.setIsCLI(true);
+                        newMapList.add(mapEntity);
+                    }
+                    if (existingMapIdList.contains(mapResponseDTO.getMapId())) {
+                        Boolean isUpdate = false;
+                        for (MapEntity existingMapEntity : existingMapList) {
+                            if (existingMapEntity.getMapId().equals(mapResponseDTO.getMapId())) {
+                                if (existingMapEntity.getFrom() != null && !existingMapEntity.getFrom().equals(mapResponseDTO.getFrom())) {
+                                    existingMapEntity.setFrom(mapResponseDTO.getFrom());
+                                    isUpdate = true;
+                                }
+                                if (existingMapEntity.getTo() != null && !existingMapEntity.getTo().equals(mapResponseDTO.getTo())) {
+                                    existingMapEntity.setTo(mapResponseDTO.getTo());
+                                    isUpdate = true;
+                                }
+                                if (existingMapEntity.getPushVlan() != null && !existingMapEntity.getPushVlan().equals(mapResponseDTO.getPushVlan())) {
+                                    existingMapEntity.setPushVlan(mapResponseDTO.getPushVlan());
+                                    isUpdate = true;
+                                }
+                                if (isUpdate)
+                                    newMapList.add(existingMapEntity);
+                            }
                         }
-                    });
+                    }
+                });
+                if (!newMapList.isEmpty())
                     mapRepository.saveAll(newMapList);
-                }
 
                 //Deleting the maps which are not present in CLI
                 if (!deletedMapIdList.isEmpty()) {
