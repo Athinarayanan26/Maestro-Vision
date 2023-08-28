@@ -167,6 +167,8 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         Optional.ofNullable(ruleRequestDTO.getDmask()).ifPresent(dmask -> map.put("dmaskv6", dmask));
         Optional.ofNullable(ruleRequestDTO.getSrc_l4port()).ifPresent(src_l4port -> map.put("src_l4port", src_l4port));
         Optional.ofNullable(ruleRequestDTO.getDst_l4port()).ifPresent(dst_l4port -> map.put("dst_l4port", dst_l4port));
+        Optional.ofNullable(ruleRequestDTO.getInnervlan()).ifPresent(innervlan -> map.put("innervlan", innervlan));
+        Optional.ofNullable(ruleRequestDTO.getOutervlan()).ifPresent(outervlan -> map.put("outervlan", outervlan));
         Optional.ofNullable(ruleRequestDTO.getIsMatchAll()).ifPresent(isMatchAll -> {
                     if (isMatchAll) {
                         map.put("match_all", "true");
