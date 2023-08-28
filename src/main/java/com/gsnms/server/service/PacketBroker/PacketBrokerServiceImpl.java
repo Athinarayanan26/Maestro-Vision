@@ -296,9 +296,9 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
     public ResponseEntity<BaseResponseDTO> deletePortChannel(PortChannelDTO portChannelDTO) {
         String portId = portChannelDTO.getPortId().replace("PortChannel", "");
         String url = "http://" + portChannelDTO.getDeviceId() + ":9898/channelgroup/" + portId + "/all";
-        restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
-        url = "http://" + portChannelDTO.getDeviceId() + ":9898/channelgroup/" + portId;
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
+        //url = "http://" + portChannelDTO.getDeviceId() + ":9898/channelgroup/" + portId;
+        //ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         String status = response.getBody();
         if (status.contains("errval")) {
             return ResponseEntity.ok(new BaseResponseDTO("Error occurred: PortChannel is not deleted", 400));

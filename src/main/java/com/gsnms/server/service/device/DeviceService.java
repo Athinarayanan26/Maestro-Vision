@@ -12,6 +12,8 @@ public interface DeviceService {
 
     ResponseEntity<List<DeviceListResponseDTO>> fetchDevices();
 
+    ResponseEntity<DevicePagingResponseDTO> fetchDevicesWithPagination(PaginationDTO paginationDTO);
+
     ResponseEntity<List<InterfaceEdgesResponseDTO>> getInterfaceEdges();
 
     ResponseEntity<List<InterfaceResponseDTO>> getInterfaces();

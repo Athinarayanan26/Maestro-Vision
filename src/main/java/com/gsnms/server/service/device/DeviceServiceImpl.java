@@ -14,6 +14,10 @@ import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.*;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -105,6 +109,28 @@ public class DeviceServiceImpl implements DeviceService {
             //     }
         });
         return ResponseEntity.ok(deviceListResponseDTOList);
+    }
+
+    @Override
+    public ResponseEntity<DevicePagingResponseDTO> fetchDevicesWithPagination(PaginationDTO paginationDTO) {
+        List<DeviceListResponseDTO> deviceListResponseDTOList = new ArrayList<>();
+        Sort sortBy = null;
+        if (paginationDTO.getSortOrder().equals("ASC")) {
+            sortBy = paginationDTO.getSortBy().equals(paginationDTO.getSortBy()) ? Sort.by(paginationDTO.getSortBy()).ascending() : Sort.by(paginationDTO.getSortBy()).ascending();
+        } else if (paginationDTO.getSortOrder().equals("DESC")) {
+            sortBy = paginationDTO.getSortBy().equals(paginationDTO.getSortBy()) ? Sort.by(paginationDTO.getSortBy()).descending() : Sort.by(paginationDTO.getSortBy()).descending();
+        }
+        Pageable paging = PageRequest.of(paginationDTO.getPageNo() - 1, paginationDTO.getPageSize(), sortBy);
+        Page<DevicesEntity> devicesEntityList = deviceRepository.findAll(paging);
+        int totalSize = Math.toIntExact(devicesEntityList.getTotalElements());
+
+//        Iterable<DevicesEntity> devicesEntityIterable = deviceRepository.findAll();
+        devicesEntityList.forEach(devicesEntity -> {
+            //     if (!devicesEntity.getStatus().equals("Not Reachable")) {
+            deviceListResponseDTOList.add(new DeviceListResponseDTO(devicesEntity));
+            //     }
+        });
+        return ResponseEntity.ok(new DevicePagingResponseDTO(deviceListResponseDTOList, totalSize));
     }
 
     @Override

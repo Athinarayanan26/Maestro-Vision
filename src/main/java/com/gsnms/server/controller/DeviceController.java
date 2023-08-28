@@ -31,6 +31,11 @@ public class DeviceController {
         return deviceService.fetchDevices();
     }
 
+    @PostMapping("/list")
+    public ResponseEntity<DevicePagingResponseDTO> listDevicesWithPagination(@RequestBody PaginationDTO paginationDTO) {
+        return deviceService.fetchDevicesWithPagination(paginationDTO);
+    }
+
     @GetMapping("/nodes")
     public ResponseEntity<List<InterfaceResponseDTO>> getInterfaces() {
         return deviceService.getInterfaces();
