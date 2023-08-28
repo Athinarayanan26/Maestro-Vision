@@ -1,12 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
 import { getDeviceStatsInfoAction } from "../../store/DevicesList/action";
-import { SimplePie } from "../Charts/PieCharts";
-import { FcRefresh } from "react-icons/fc";
 
 import {
-  Button,
   Card,
   CardBody,
   CardHeader,
@@ -18,6 +15,7 @@ import {
 } from "reactstrap";
 
 const TrafficStats = (props) => {
+
   document.title = "DPB-NMS | Traffic Status";
   const dispatch = useDispatch();
   const deviceName = useParams().osVersion;

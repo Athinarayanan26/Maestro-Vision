@@ -336,6 +336,8 @@ function FilterCriteriaForm(props) {
             mapId: props?.mapId,
             isUpdate: props.getOneRule ? false : true
         })
+        setIsRuleUpdated(false);
+
     };
 
     const { user, success, error } = useSelector(state => ({
@@ -396,6 +398,7 @@ function FilterCriteriaForm(props) {
                                         size="sm"
                                         className="form-control"
                                         value={brokerRequestBody?.ruleId}
+                                        readOnly= {isRuleUpdated}
                                         onChange={(e) => {
                                             setBrokerRequestBody({
                                                 ...brokerRequestBody,

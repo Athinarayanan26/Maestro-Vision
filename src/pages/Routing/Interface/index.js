@@ -237,7 +237,7 @@ const Interface = (props) => {
                           type="button"
                           className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
                           onClick={(deviceInfo) =>
-                            dispatch(getInterfaceData(deviceInfo?.deviceId))
+                            dispatch(getInterfaceData(deviceIpAddress))
                           }
                           id="tooltipBottom"
                         >
