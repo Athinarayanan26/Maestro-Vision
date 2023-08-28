@@ -5,7 +5,6 @@ import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { Row, Container, Card, Col, Pagination } from "react-bootstrap";
 import { getAlarmsData, getsyslogData } from "../../store/TopologyLogs/action";
-import syslogsampledata from "../DashboardTopology/sample-logs.json";
 import Flatpickr from "react-flatpickr";
 import { AiOutlineClear } from "react-icons/ai";
 

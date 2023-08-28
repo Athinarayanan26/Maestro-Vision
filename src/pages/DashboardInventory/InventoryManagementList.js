@@ -106,9 +106,11 @@ const InventoryManagementList = (props) => {
   const tableRef = useRef(null);
 
   const [lgShow, setLgShow] = useState(false);
+
   useEffect(() => {
     dispatch(getUserData());
-  }, [dispatch]);
+  }, []);
+
   useEffect(() => {
     if (tableRef.current) {
       const options = {
@@ -772,16 +774,16 @@ const InventoryManagementList = (props) => {
   );
   const totalUnknownOsDevices = unknownOsDevices.length;
 
+  const { usersDataList } = useSelector((state) => ({
+    usersDataList: state?.Users?.usersDataList,
+  }));
+
   const { user } = useSelector((state) => ({
-    user: state.Profile.user,
+    user: state?.Profile?.user,
   }));
 
   const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
   const sessionUsername = sessionstoragedata?.username;
-
-  const { usersDataList } = useSelector((state) => ({
-    usersDataList: state?.Users?.usersDataList,
-  }));
 
   const currentUser = usersDataList?.find(
     (user) => user?.username === sessionUsername
@@ -793,13 +795,11 @@ const InventoryManagementList = (props) => {
     if (sessionStorage.getItem("authUser")) {
       const obj = JSON.parse(sessionStorage.getItem("authUser"));
 
-      if (!isEmpty(user)) {
-        obj.data.username = user?.username; // Added null check here
+      if (user && !isEmpty(user)) {
+        obj.data.username = user.username;
         sessionStorage.removeItem("authUser");
         sessionStorage.setItem("authUser", JSON.stringify(obj));
-      }
 
-      if (obj) {
         setUserId(obj.id);
         setUserName(obj.username);
         setRole(obj.roles);
@@ -812,6 +812,7 @@ const InventoryManagementList = (props) => {
     return obj == null || Object.keys(obj).length === 0;
   }
 
+  console.log("currentUser", currentUser);
   return (
     <React.Fragment>
       <Row className="mb-3 pb-1">

@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { Col, Container, Row } from "reactstrap";
-import XConnectSetup from "../XConnect/XConnectSetup";
 import BreadCrumb from "../../../Components/Common/BreadCrumb";
 
 const PacketProker = (props) => {
