@@ -299,9 +299,6 @@ const UserManagement = (props) => {
     }
   };
 
-
-
-
   const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
   const sessionUserId = sessionstoragedata?.id
   const sessionUsername = sessionstoragedata?.username
@@ -655,7 +652,7 @@ const UserManagement = (props) => {
                 className="form-control"
                 onChange={userAddData.handleChange}
                 onBlur={userAddData.handleBlur}
-                placeholder="Enter Phone no.with country code +91 8888888888" 
+                placeholder="Enter Phone no.with country code +91 8888888888"
                 pattern="[+]{1}[0-9]{1,3} [0-9]{7,15}"
                 required
               />
@@ -745,7 +742,7 @@ const UserManagement = (props) => {
                 onChange={userUpdateData.handleChange}
                 className="form-control"
                 onBlur={userUpdateData.handleBlur}
-                placeholder="Enter Phone no. with country code +91 8888888888" 
+                placeholder="Enter Phone no. with country code +91 8888888888"
                 pattern="[+]{1}[0-9]{1,3} [0-9]{7,15}"
               />
             </div>
@@ -778,14 +775,15 @@ const UserManagement = (props) => {
               <select
                 className="form-control"
                 data-trigger
-                name="role"
+                name="roles "
+                value={userUpdateData.values.roles}  // Use the actual field value from userUpdateData
                 onChange={userUpdateData.handleChange}
                 onBlur={userUpdateData.handleBlur}
                 id="role"
               >
                 <option value="">Select Role</option>
-                <option value="admin">Admin</option>
-                <option value="user">User</option>
+                <option value="ROLE_ADMIN">Admin</option>
+                <option value="ROLE_USER">User</option>
               </select>
             </div>
           </ModalBody>
