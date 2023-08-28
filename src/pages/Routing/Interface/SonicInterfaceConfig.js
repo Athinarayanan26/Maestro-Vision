@@ -10,56 +10,53 @@ import { useDispatch, useSelector } from "react-redux";
 import { updateInterfaceConfigData } from "../../../store/Interfaces/action";
 import { getInterfaceData } from "../../../store/Interfaces/action";
 import { isEmpty } from "lodash";
-import {
-  portSpeedOptions
-} from "./interfaceCommonConfigData";
+import { useParams } from "react-router-dom";
 function SonicInterfaceConfig(props) {
 
+  const deviceIpAddress = useParams().id;
   const dispatch = useDispatch();
 
-  const interfaceConfigDataSet = useSelector(
-    (state) => state.Interface_reducer?.interfaceConfigData
-  );
+  const [interfaceRequestBody, setInterfaceRequestBody] = useState({
+    deviceId: deviceIpAddress,
+    name: props.goldstonemodalProps?.name,
+    isUpdate: true
+  });
 
-  const closeModal = () => {
-    setInitialFormValues({});
-    setInterfaceRequestBody({});
-    props.setShowModal(false);
-  }; const [initialFormValues, setInitialFormValues] = useState({});
-  const [interfaceRequestBody, setInterfaceRequestBody] = useState({});
-  const { user, success, error } = useSelector(state => ({
-    user: state.Profile.user,
-    success: state.Profile.success,
-    error: state.Profile.error
-  }));
+
+  // const [lagIDRequestBody, setlagIDRequestBody] = useState({
+
+  // });
+  // console.log("lagIDRequestBody")
+
+
+
+
   useEffect(() => {
     if (props.goldstonemodalProps) {
-      setInitialFormValues({
+      setInterfaceRequestBody({
+        deviceId: deviceIpAddress,
+        name: props.goldstonemodalProps?.name,
         adminStatus: props.goldstonemodalProps?.adminStatus,
         mtu: props.goldstonemodalProps?.mtu,
-        speed: props.goldstonemodalProps?.speed,
+        // speed: props.goldstonemodalProps?.speed.replace(' Gbps', ''),
         lagValue: props.goldstonemodalProps?.lagValue,
         breakoutMode: props.goldstonemodalProps?.breakoutMode,
-        sourcePortLabel: props.goldstonemodalProps?.sourcePortLabel
-      });
-      setInterfaceRequestBody({
-        deviceId: props?.deviceID,
-        name: props.goldstonemodalProps?.name,
+        sourcePortLabel: props.goldstonemodalProps?.sourcePortLabel,
+        isUpdate: true
       });
     }
+
+    // if (interfaceRequestBody?.lagValue === "") {
+    //   setlagIDRequestBody({
+    //     deviceId: deviceIpAddress,
+    //     name: props.goldstonemodalProps?.name,
+    //     isInterface: true,
+    //     isLagRemoved: true,
+    //     lagValue: props.goldstonemodalProps?.lagValue,
+    //   })
+
+    // }
   }, [props.goldstonemodalProps]);
-  useEffect(() => {
-    if (sessionStorage.getItem("authUser")) {
-      const obj = JSON.parse(sessionStorage.getItem("authUser"));
-
-      if (!isEmpty(user)) {
-        obj.data.username = user.username;
-        sessionStorage.removeItem("authUser");
-        sessionStorage.setItem("authUser", JSON.stringify(obj));
-      }
-
-    }
-  }, [user]);
 
   const interfacespeedlabel = props?.goldstonemodalProps?.speed
   const interfacespeedvalue = props?.goldstonemodalProps?.speed;
@@ -86,140 +83,8 @@ function SonicInterfaceConfig(props) {
     { value: "4X25G", label: "4x25G" },
     { value: "4X10G", label: "4x10G" },
   ];
-  const { usersDataList } = useSelector((state) => ({
-    usersDataList: state?.Users?.usersDataList,
-  }));
-  const sessionstoragedata = JSON.parse(sessionStorage?.getItem("authUser"));
-  const sessionUserId = sessionstoragedata?.id
-  const sessionUsername = sessionstoragedata?.username
-
-  const currentUser = usersDataList?.find((user) => user?.username === sessionUsername);
-
-  const isAdmin = currentUser && currentUser?.roles?.includes("ROLE_ADMIN");
-  const [piurequestBody, setPiuRequestBody] = useState({
-    deviceId: "",
-    name: " ",
-    adminStatus: false,
-    berPeriod: "",
-    ch1Frequency: "",
-    netifyLoopbackType: "",
-    modulationFormat: "",
-    outputPower: "",
-    prbsType: "",
-    pulseShaping: false,
-    txDisable: false,
-    txLaserFrequency: "",
-    isInterface: false,
-
-    hostIfRequestList: [
-      {
-        signalRate: "",
-        fecType: "",
-        loopBack: "",
-      },
-      {
-        signalRate: "",
-        fecType: "",
-        loopBack: "",
-      },
-    ],
-  });
-
-  useEffect(() => {
-    if (props) {
-      setInterfaceRequestBody((prevState) => {
-        const newRequestBody = {
-          deviceId: props?.deviceID,
-          name: props?.goldstonemodalProps?.name,
-        };
-
-        if (props?.goldstonemodalProps) {
-          if (props.goldstonemodalProps?.adminStatus !== undefined &&
-            props.goldstonemodalProps?.adminStatus !== prevState?.adminStatus) {
-            newRequestBody.adminStatus = props.goldstonemodalProps?.adminStatus;
-          }
-          if (props.goldstonemodalProps?.mtu !== undefined &&
-            props.goldstonemodalProps?.mtu !== prevState?.mtu) {
-            newRequestBody.mtu = props.goldstonemodalProps?.mtu;
-          }
-          // if (props.goldstonemodalProps.fec !== undefined &&
-          //   props.goldstonemodalProps.fec !== prevState.fec) {
-          //   newRequestBody.fec = props.goldstonemodalProps.fec;
-          // }
-          // if (props.goldstonemodalProps.interfaceType !== undefined &&
-          //   props.goldstonemodalProps.interfaceType !== prevState.interfaceType) {
-          //   newRequestBody.interfaceType = props.goldstonemodalProps.interfaceType;
-          // }
-          if (props.goldstonemodalProps?.speed !== undefined &&
-            props.goldstonemodalProps?.speed !== prevState?.speed) {
-            newRequestBody.speed = props.goldstonemodalProps?.speed;
-          }
-          // if (props.goldstonemodalProps.description !== undefined &&
-          //   props.goldstonemodalProps.description !== prevState.description) {
-          //   newRequestBody.description = props.goldstonemodalProps.description;
-          // }
-          if (props.goldstonemodalProps?.lagValue !== undefined &&
-            props.goldstonemodalProps?.lagValue !== prevState?.lagValue) {
-            newRequestBody.lagValue = props.goldstonemodalProps?.lagValue;
-          }
-          if (props.goldstonemodalProps?.breakoutMode !== undefined &&
-            props.goldstonemodalProps?.breakoutMode !== prevState?.breakoutMode) {
-            newRequestBody.breakoutMode = props.goldstonemodalProps?.breakoutMode;
-          }
-          if (props.goldstonemodalProps?.sourcePortLabel !== undefined &&
-            props.goldstonemodalProps?.sourcePortLabel !== prevState?.sourcePortLabel) {
-            newRequestBody.sourcePortLabel = props.goldstonemodalProps?.sourcePortLabel;
-          }
-        }
-
-        return newRequestBody;
-      });
 
 
-
-
-      setPiuRequestBody((prevState) => ({
-        ...prevState,
-        deviceId: props?.deviceID || "",
-        name: props?.goldstonemodalProps?.name || "",
-        adminStatus: props?.goldstonemodalProps?.adminStatus || false,
-        berPeriod: props?.goldstonemodalProps?.berPeriod || "",
-        ch1Frequency: props?.goldstonemodalProps?.ch1Frequency || "",
-        netifyLoopbackType:
-          props?.goldstonemodalProps?.netifyLoopbackType || "",
-        modulationFormat: props?.goldstonemodalProps?.modulationFormat || "",
-        outputPower: props?.goldstonemodalProps?.outputPower || "",
-        prbsType: props?.goldstonemodalProps?.prbsType || "",
-        txLaserFrequency: props?.goldstonemodalProps?.txLaserFrequency || "",
-        pulseShaping: props?.goldstonemodalProps?.pulseShaping || false,
-        txDisable: props?.goldstonemodalProps?.txDisable || false,
-        hostIfRequestList: [
-          {
-            signalRate:
-              props.goldstonemodalProps?.hostIf?.[0]?.state?.["signal-rate"] ||
-              "",
-            fecType:
-              props.goldstonemodalProps?.hostIf?.[0]?.state?.["fec-type"] || "",
-            loopBack:
-              props.goldstonemodalProps?.hostIf?.[0]?.state?.[
-              "loopback-type"
-              ] || "",
-          },
-          {
-            signalRate:
-              props.goldstonemodalProps?.hostIf?.[1]?.state?.["signal-rate"] ||
-              "",
-            fecType:
-              props.goldstonemodalProps?.hostIf?.[1]?.state?.["fec-type"] || "",
-            loopBack:
-              props.goldstonemodalProps?.hostIf?.[1]?.state?.[
-              "loopback-type"
-              ] || "",
-          },
-        ],
-      }));
-    }
-  }, [interfaceConfigDataSet, props?.goldstonemodalProps]);
   const handleFieldChange = (fieldName, fieldValue) => {
     setInterfaceRequestBody((prevRequestBody) => ({
       ...prevRequestBody,
@@ -227,46 +92,67 @@ function SonicInterfaceConfig(props) {
     }));
   };
 
+  const handleSubmit = async (event) => {
 
-  const handleSubmit = (event) => {
-    const updatedFields = {
-      deviceId: props?.deviceID,
-      name: props.goldstonemodalProps?.name,
-    };
+    const cleanedRequestBody = removeEmptyFields(interfaceRequestBody);
+    // const LogIdRequestBody = removeEmptyFields(lagIDRequestBody);
 
-    if (interfaceRequestBody?.adminStatus !== initialFormValues?.adminStatus) {
-      updatedFields.adminStatus = interfaceRequestBody?.adminStatus;
-    }
-    if (interfaceRequestBody?.mtu !== initialFormValues?.mtu) {
-      updatedFields.mtu = interfaceRequestBody?.mtu;
-    }
-    if (interfaceRequestBody?.speed !== initialFormValues?.speed) {
-      updatedFields.speed = interfaceRequestBody?.speed;
-    }
-    if (interfaceRequestBody?.lagValue !== initialFormValues?.lagValue) {
-      updatedFields.lagValue = interfaceRequestBody?.lagValue;
-    }
-    if (interfaceRequestBody?.mode !== initialFormValues?.mode) {
-      updatedFields.mode = interfaceRequestBody?.mode;
-    }
-    if (interfaceRequestBody?.sourcePortLabel !== initialFormValues?.sourcePortLabel) {
-      updatedFields.sourcePortLabel = interfaceRequestBody?.sourcePortLabel;
-    }
-    Object.keys(updatedFields).forEach((key) => {
-      if (updatedFields[key] === undefined || updatedFields[key] === "" || updatedFields[key] === null) {
-        delete updatedFields[key];
-      }
-    });
-    if (props?.goldstonemodalProps?.name.startsWith("piu")) {
-      dispatch(updateInterfaceConfigData(piurequestBody));
-    } else {
-      dispatch(updateInterfaceConfigData(updatedFields));
-    }
-    setTimeout(() => {
-      dispatch(getInterfaceData(props?.deviceID));
-    }, 3000);
+
+
+    dispatch(updateInterfaceConfigData(cleanedRequestBody));
+
+    await new Promise(resolve => setTimeout(resolve, 3000)); // This will introduce a delay of 3000 milliseconds
+    await dispatch(getInterfaceData(props?.deviceID));
     closeModal();
   };
+
+
+  const closeModal = () => {
+    setInterfaceRequestBody({});
+    props.setShowModal(false);
+  };
+
+  // Utility function to remove empty or falsy fields from an object
+  const removeEmptyFields = (obj) => {
+    const cleanedObj = { adminStatus: interfaceRequestBody?.adminStatus };
+    for (const key in obj) {
+      if (Object.prototype.hasOwnProperty.call(obj, key) && obj[key]) {
+        cleanedObj[key] = obj[key];
+      }
+    }
+    return cleanedObj;
+  };
+
+
+
+
+  const { user, success, error } = useSelector(state => ({
+    user: state.Profile.user,
+    success: state.Profile.success,
+    error: state.Profile.error
+  }));
+
+  useEffect(() => {
+    if (sessionStorage.getItem("authUser")) {
+      const obj = JSON.parse(sessionStorage.getItem("authUser"));
+
+      if (!isEmpty(user)) {
+        obj.data.username = user.username;
+        sessionStorage.removeItem("authUser");
+        sessionStorage.setItem("authUser", JSON.stringify(obj));
+      }
+
+    }
+  }, [user]);
+
+  const { usersDataList } = useSelector((state) => ({ usersDataList: state?.Users?.usersDataList }));
+
+  const sessionstoragedata = JSON.parse(sessionStorage?.getItem("authUser"));
+  const sessionUsername = sessionstoragedata?.username
+
+  const currentUser = usersDataList?.find((user) => user?.username === sessionUsername);
+
+  const isAdmin = currentUser && currentUser?.roles?.includes("ROLE_ADMIN");
 
   return (
     <>
@@ -287,7 +173,6 @@ function SonicInterfaceConfig(props) {
             </label>{" "}
             <Modal.Body>
               <Formik
-                initialValues={initialFormValues}
                 onSubmit={handleSubmit}
               >
                 {({ }) => (
@@ -309,7 +194,10 @@ function SonicInterfaceConfig(props) {
                               name="adminStatus"
                               checked={interfaceRequestBody?.adminStatus}
                               onChange={(e) => {
-                                handleFieldChange("adminStatus", e.target.value);
+                                setInterfaceRequestBody({
+                                  ...interfaceRequestBody,
+                                  adminStatus: e.target.checked,
+                                });
                               }}
                             />
                           </div>

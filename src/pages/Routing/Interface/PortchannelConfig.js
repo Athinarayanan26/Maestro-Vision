@@ -12,23 +12,17 @@ import axios from 'axios';
 
 import { toast } from "react-toastify";
 import { DOMAIN, PORT_8081, PROTOCOL } from "../../../helpers/url_helper";
+
 function PortchannelConfig(props) {
-
-
-
     const deviceIpAddress = useParams().id;
 
-    const dispatch = useDispatch();
-
-    const PortchannelDatas = useSelector(
-        (state) => state.Interface_reducer?.interfaceData?.portChannelDTOList
-    );
     const closeModal = () => props.setShowModal(false);
 
     const [PortchannelBody, setPortChannelRequestBody] = useState({
         deviceId: deviceIpAddress,
         portId: "",
         admin_status: "",
+        isUpdate: true
         // member_ports: "",
     });
     console.log("PortchannelBody", PortchannelBody)
@@ -38,7 +32,8 @@ function PortchannelConfig(props) {
             setPortChannelRequestBody({
                 admin_status: props.goldstonemodalProps?.adminStatus,
                 portId: props.goldstonemodalProps?.name,
-                //member_ports: props.goldstonemodalProps?.memberPorts?.join('\n'), // Convert array to string,
+                member_ports: props.goldstonemodalProps?.memberPorts?.join('\n'),
+                speed: props.goldstonemodalProps?.speed
             });
 
         }
@@ -85,34 +80,6 @@ function PortchannelConfig(props) {
     };
 
 
-    const { user, success, error } = useSelector(state => ({
-        user: state.Profile.user,
-    }));
-    const PortChannelData = props?.goldstonemodalProps
-
-    useEffect(() => {
-        if (sessionStorage.getItem("authUser")) {
-            const obj = JSON.parse(sessionStorage.getItem("authUser"));
-
-            if (!isEmpty(user)) {
-                obj.data.username = user.username;
-                sessionStorage.removeItem("authUser");
-                sessionStorage.setItem("authUser", JSON.stringify(obj));
-            }
-
-        }
-    }, [user]);
-
-
-    const { usersDataList } = useSelector((state) => ({
-        usersDataList: state.Users.usersDataList,
-    }));
-    const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
-    const sessionUsername = sessionstoragedata.username
-
-    const currentUser = usersDataList.find((user) => user.username === sessionUsername);
-
-    const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
 
 
     // useEffect(() => {
@@ -147,6 +114,7 @@ function PortchannelConfig(props) {
             deviceId: deviceIpAddress,
             portId: props?.goldstonemodalProps?.name,
             admin_status: PortchannelBody?.admin_status,
+            isUpdate: true
         };
         try {
             const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/port-channel`, requestBody);
@@ -155,7 +123,7 @@ function PortchannelConfig(props) {
             console.log('Response:', response);
 
             // Check response status code and display toast accordingly
-            if (response.status === 200) {
+            if (response.statusCode === 200) {
                 toast.success('Port Channel Updated Successfully!'
                 );
                 closeModal();
@@ -171,6 +139,36 @@ function PortchannelConfig(props) {
             );
         }
     };
+
+
+    const { user, success, error } = useSelector(state => ({
+        user: state.Profile.user,
+    }));
+    const PortChannelData = props?.goldstonemodalProps
+
+    useEffect(() => {
+        if (sessionStorage.getItem("authUser")) {
+            const obj = JSON.parse(sessionStorage.getItem("authUser"));
+
+            if (!isEmpty(user)) {
+                obj.data.username = user.username;
+                sessionStorage.removeItem("authUser");
+                sessionStorage.setItem("authUser", JSON.stringify(obj));
+            }
+
+        }
+    }, [user]);
+
+
+    const { usersDataList } = useSelector((state) => ({
+        usersDataList: state.Users.usersDataList,
+    }));
+    const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
+    const sessionUsername = sessionstoragedata.username
+
+    const currentUser = usersDataList.find((user) => user.username === sessionUsername);
+
+    const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
 
     return (
         <>
@@ -223,24 +221,6 @@ function PortchannelConfig(props) {
                                                     >
                                                         Admin Status:
                                                     </label>
-                                                    {/* <div className="form-check form-switch">
-                                                        <Field
-                                                            type="checkbox"
-                                                            className="form-check-input"
-                                                            id="adminStatus"
-                                                            name="admin_status"
-                                                            value={PortchannelBody?.admin_status}
-                                                            
-
-                                                            onChange={(e) => {
-
-                                                                setPortChannelRequestBody({
-                                                                    ...PortchannelBody,
-                                                                    admin_status: e.target.value
-                                                                });
-                                                            }}
-                                                        />
-                                                    </div> */}
                                                     <div className="form-check form-switch">
                                                         <Field
                                                             type="checkbox"
@@ -264,16 +244,17 @@ function PortchannelConfig(props) {
                                             </Col>
                                             <Col>
                                                 <div className="mb-3">
-                                                    <label htmlFor="mtu" className="form-label">
+                                                    <label htmlFor="bandwidth" className="form-label">
                                                         Bandwidth:
                                                     </label>
                                                     <Field
                                                         disabled
-                                                        type="text"
+                                                        type="number"
                                                         className="form-control"
-                                                        id="mtu"
-                                                        name="mtu"
+                                                        id="bandwidth"
+                                                        name="bandwidth"
                                                         placeholder="Bandwidth"
+                                                        value={PortchannelBody?.speed}
 
                                                     />
                                                 </div>

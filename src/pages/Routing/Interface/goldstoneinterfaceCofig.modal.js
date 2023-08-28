@@ -21,9 +21,9 @@ import {
 } from "./interfaceCommonConfigData";
 import {
     getInterfaceData,
-    getInterfaceConfigDatas,
 } from "../../../store/Interfaces/action";
 import { isEmpty } from "lodash";
+
 function GoldstoneinterfaceCofig(props) {
 
     const dispatch = useDispatch();

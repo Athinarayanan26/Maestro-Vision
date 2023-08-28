@@ -50,6 +50,17 @@ const Interface = (props) => {
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const deviceVersion = useParams().osVersion;
+  const [goldstonemodalProps, setGoldstoneModalProps] = useState();
+  const [modalProps, setModalProps] = useState({ section: "" });
+  const [interfaceData, setInterfaceData] = useState([]);
+  const [interfaceDataSearch, setInterfaceDataSearch] = useState([]);
+  const [piuInterfaceData, setPiuInterfaceData] = useState([]);
+  const [portChannelData, setportChannelData] = useState([]);
+  const [rightColumn, setRightColumn] = useState(true);
+  const [showModal, setShowModal] = useState(false);
+  const [deviceInfo, setDeviceInfo] = useState({});
+  const [deviceID, setDeviceID] = useState(deviceIpAddress);
+  const [showDeviceSelection, setShowDeviceSelection] = useState(true);
 
   //redux data
   const interfaceDataSet = useSelector(
@@ -91,8 +102,6 @@ const Interface = (props) => {
   // });
 
 
-
-
   const speeds = interfaceDataSet?.interfaceList?.map((interfaces) =>
     interfaces?.speed?.toLowerCase()
   );
@@ -101,27 +110,11 @@ const Interface = (props) => {
     acc[speed] = (acc[speed] || 0) + 1;
     return acc;
   }, {});
-
-
-
-
-
-
-
-  const [showDeviceSelection, setShowDeviceSelection] = useState(true);
+  
   const toggleRightColumn = () => {
     setRightColumn(!rightColumn);
   };
-  const [goldstonemodalProps, setGoldstoneModalProps] = useState();
-  const [modalProps, setModalProps] = useState({ section: "" });
-  const [interfaceData, setInterfaceData] = useState([]);
-  const [interfaceDataSearch, setInterfaceDataSearch] = useState([]);
-  const [piuInterfaceData, setPiuInterfaceData] = useState([]);
-  const [portChannelData, setportChannelData] = useState([]);
-  const [rightColumn, setRightColumn] = useState(true);
-  const [showModal, setShowModal] = useState(false);
-  const [deviceInfo, setDeviceInfo] = useState({});
-  const [deviceID, setDeviceID] = useState(deviceIpAddress);
+
 
   const chosenDeviceInfo = (event, deviceInfo) => {
     setInterfaceData([]);
@@ -161,6 +154,7 @@ const Interface = (props) => {
     }
   };
   const NoInterface = !interfaceDataSet?.interfaceList || interfaceDataSet.interfaceList.length === 0;
+
   return (
     <React.Fragment>
       <ToastContainer />
@@ -630,7 +624,7 @@ const Interface = (props) => {
                 >
                   <div className="d-flex align-items-center flex-column justify-content-between">
 
-                    <img src={PortUP} width={70} height={70} />
+                    <img src={ portchannel?.adminStatus === "up" ?  PortUP :PortDOWN} width={70} height={70} />
                     <div className="text-center">
                       <p className="mb-0">
                         <strong>{portchannel?.name}</strong>
