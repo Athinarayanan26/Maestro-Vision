@@ -488,11 +488,11 @@ const DeviceComponents = (props) => {
                   </TabPane>
                   <TabPane tabId="4" id="arrow-contact">
                     {/* <DeviceXconnect /> */}
-                    {hideXConnect ? null : arrowNavTab == 4 ? (
+                    {/* {hideXConnect ? null : arrowNavTab == 4 ? (
                       <XConnectSetup deviceId={deviceId} />
                     ) : (
                       ""
-                    )}
+                    )} */}
                   </TabPane>
                   <TabPane tabId="5" id="arrow-contact">
                     {/* <DevicePacketBroker /> */}
@@ -512,16 +512,16 @@ const DeviceComponents = (props) => {
                     )}
                   </TabPane>
                   <TabPane tabId="11" id="arrow-contact">
-                    {arrowNavTab == 11 ? <OcnosL2Vpn /> : ""}
+                    {/* {arrowNavTab == 11 ? <OcnosL2Vpn /> : ""} */}
                   </TabPane>
                   <TabPane tabId="8" id="arrow-contact">
-                    {arrowNavTab == 8 ? <OcnosOspf /> : ""}
+                    {/* {arrowNavTab == 8 ? <OcnosOspf /> : ""} */}
                   </TabPane>
                   <TabPane tabId="9" id="arrow-contact">
-                    {arrowNavTab == 9 ? <OcnosIsis /> : ""}
+                    {/* {arrowNavTab == 9 ? <OcnosIsis /> : ""} */}
                   </TabPane>
                   <TabPane tabId="10" id="arrow-contact">
-                    {arrowNavTab == 10 ? <OcnosLdf /> : ""}
+                    {/* {arrowNavTab == 10 ? <OcnosLdf /> : ""} */}
                   </TabPane>
                   <TabPane tabId="12" id="arrow-overview">
                     {arrowNavTab == 12 ? <SyslogyLogs_logs /> : ""}
