@@ -4,11 +4,7 @@ import {
   Badge,
   Card,
   CardBody,
-  CardHeader,
   Col,
-  Container,
-  ListGroup,
-  ListGroupItem,
   Modal,
   ModalBody,
   ModalFooter,
@@ -18,13 +14,9 @@ import {
   Label,
   Input,
   UncontrolledTooltip,
-  Accordion,
-  AccordionItem,
-  Tooltip,
 } from "reactstrap";
 
 import add_device from "../../assets/images/docs/add_device.PNG";
-import device_settings from "../../assets/images/docs/device_settings.PNG";
 import delete_devices from "../../assets/images/docs/delete_devices.PNG";
 import manage_devices from "../../assets/images/docs/manage_devices.PNG";
 import device_terminal from "../../assets/images/docs/device_terminal.PNG";
@@ -33,31 +25,23 @@ import device_delete from "../../assets/images/docs/device_delete.PNG";
 import register_unknown_device from "../../assets/images/docs/register_unknown_device.PNG";
 import single_device_delete from "../../assets/images/docs/Single_Device_Delete_Button.png";
 import multiple_device_delete from "../../assets/images/docs/selected_devices_delete_button.png";
-import reachable_interface from "../../assets/images/docs/reachable_interface.PNG";
 
 import Tab from "react-bootstrap/Tab";
 import Tabs from "react-bootstrap/Tabs";
-import { updateDeviceSetting, getDeviceCredentials, verifyLicenseKeyAction } from "../../store/actions";
+import { verifyLicenseKeyAction } from "../../store/actions";
 import { AiTwotoneStar } from "react-icons/ai";
 import { VscDebugConsole } from "react-icons/vsc";
 import {
   RiDeleteBin5Fill,
-  RiRestartFill,
   RiRestartLine,
-  RiInformationLine,
   RiInformationFill,
 } from "react-icons/ri";
-import { IoSave } from "react-icons/io";
 import * as Yup from "yup";
 import { useFormik } from "formik";
-import BreadCrumb from "../../Components/Common/BreadCrumb";
-import SimpleBar from "simplebar-react";
 import { Link, useParams } from "react-router-dom";
 import List from "list.js";
 //Import Flatepicker
-import Flatpickr from "react-flatpickr";
 import RebootModal from "./sonicRebootModal";
-import { isEmpty } from "lodash";
 //redux
 import { useSelector, useDispatch } from "react-redux";
 
@@ -73,8 +57,13 @@ import {
   syslogDeviceaction,
 } from "../../store/DevicesList/action";
 import { InputGroup, Form } from "react-bootstrap";
+import Table from 'react-bootstrap/Table';
 import { getUserData } from "../../store/user/action";
-import { DOMAIN, PROTOCOL, PORT_8081, PORT_8082 } from "../../helpers/url_helper";
+import { DOMAIN, PROTOCOL, PORT_8081 } from "../../helpers/url_helper";
+import axios from "axios";
+import Pagination from 'react-bootstrap/Pagination';
+
+
 const InventoryManagementList = (props) => {
   const [modal_list, setmodal_list] = useState(false);
   const [pollingInterval, setPollingInterval] = useState(false);
@@ -84,6 +73,7 @@ const InventoryManagementList = (props) => {
   const [showBtn, setShowBtn] = useState(true);
   const [deviceType, setDeviceType] = useState("S");
   const [deviceList, setDeviceList] = useState([]);
+  const [unknownDeviceList, setUnknownDeviceList] = useState([]);
   const [deviceListSearch, setDeviceListSearch] = useState([]);
   const [checkedDevices, setCheckedDevices] = useState([]);
   const [deviceSettingModal, setDeviceSettingModal] = useState(false);
@@ -97,6 +87,11 @@ const InventoryManagementList = (props) => {
   const [role, setRole] = useState("");
   const [licenseKey, setLicenseKey] = useState("");
   const [isLicenseKeyChanged, setIsLicenseKeyChanged] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const [UnknowncurrentPage, setUnknownCurrentPage] = useState(1);
+  const [UnknowntotalCount, setUnknownTotalCount] = useState(0);
+
   const deviceId = useParams().id;
   const dispatch = useDispatch();
   const history = useNavigate();
@@ -228,50 +223,144 @@ const InventoryManagementList = (props) => {
   };
 
 
+  // const fetchDevices = async () => {
+  //   try {
+  //     const response = await fetch(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device`);
+  //     if (!response.ok) {
+  //       throw new Error("Failed to fetch device data");
+  //     }
+  //     const items = await response.json();
+  //     let key = "status";
+  //     if (
+  //       Object.prototype.hasOwnProperty.call(items, key) &&
+  //       items.status === 500
+  //     ) {
+  //       setDeviceList([]);
+  //     } else {
+  //       setDeviceList(items);
+  //     }
+  //     setDeviceListSearch(items);
+  //   } catch (error) {
+  //     console.error("Error fetching device data:", error);
+  //   }
+  // };
+
   const fetchDevices = async () => {
     try {
-      const response = await fetch(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device`);
-      if (!response.ok) {
-        throw new Error("Failed to fetch device data");
-      }
-      const items = await response.json();
-      let key = "status";
-      if (
-        Object.prototype.hasOwnProperty.call(items, key) &&
-        items.status === 500
-      ) {
-        setDeviceList([]);
-      } else {
-        setDeviceList(items);
-      }
-      setDeviceListSearch(items);
+      const requestBody = {
+        pageNo: currentPage,
+        pageSize: 10,
+        sortBy: "deviceId",
+        sortOrder: "ASC"
+      };
+
+      const response = await axios.post(
+        `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/list`,
+        requestBody
+      );
+
+      console.log("response", response)
+      setDeviceList(response?.deviceListResponseDTO);
+      setTotalCount(response?.totalSize);
+      // Rest of the code...
     } catch (error) {
       console.error("Error fetching device data:", error);
     }
   };
 
+  const fetchUnknownDevices = async () => {
+    try {
+      const requestBody = {
+        pageNo: UnknowncurrentPage,
+        pageSize: 10,
+        sortBy: "deviceId",
+        sortOrder: "ASC"
+      };
+
+      const response = await axios.post(
+        `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/unknown/list`,
+        requestBody
+      );
+
+      console.log("response", response)
+      setUnknownDeviceList(response?.deviceListResponseDTO);
+      setUnknownTotalCount(response?.totalSize);
+      // Rest of the code...
+    } catch (error) {
+      console.error("Error fetching device data:", error);
+    }
+  };
+
+  const handlePagination = (pageNumber) => {
+    setCurrentPage(pageNumber);
+  };
+
+  const handlePreviousPage = () => {
+    setCurrentPage((prevPage) => Math.max(prevPage - 1, 1));
+  };
+
+  const handleNextPage = (e) => {
+    setUnknownCurrentPage((prevPage) => Math.min(prevPage + 1, totalPages));
+  };
+
+  const totalPages = Math.ceil(totalCount / 10);
+
+  const handleUnknownPagination = (pageNumber) => {
+    setUnknownCurrentPage(pageNumber);
+  };
+
+  const handleUnknownPreviousPage = () => {
+    setUnknownCurrentPage((prevPage) => Math.max(prevPage - 1, 1));
+  };
+
+  const handleUnknownNextPage = (e) => {
+    setUnknownCurrentPage((prevPage) => Math.min(prevPage + 1, UnknownTotalPages));
+  };
+
+  const UnknownTotalPages = Math.ceil(UnknowntotalCount / 10);
+
   useEffect(() => {
     fetchDevices();
+    fetchUnknownDevices();
     dispatch(getDevicePolling());
-  }, []);
+  }, [UnknowncurrentPage, currentPage]);
 
   const deleteDevicesById = () => { };
 
   const deleteDevices = async (deviceId) => {
+    setTotalCount(10)
+    setDeviceList([]);
     await dispatch(deleteDevicesData(deviceId));
-    dispatch(getDevicesData());
-    setTimeout(() => {
-      fetchDevices();
-    }, 4000);
+
+    // dispatch(getDevicesData());
+    const fetchAndReset = async () => {
+      await fetchDevices();
+      await fetchUnknownDevices();
+    };
+
+    // Perform async tasks after dispatches
+    setTimeout(fetchAndReset, 4000);
   };
 
   const RegisterDevices = async (deviceId) => {
+    setUnknownTotalCount(10)
+    // Clear the list immediately
+    setUnknownDeviceList([]);
+
+    // Dispatch actions synchronously
     await dispatch(registerDeviceaction(deviceId));
     dispatch(getDevicesData());
-    setTimeout(() => {
-      fetchDevices();
-    }, 4000);
+
+    // Use local variables to manage async tasks
+    const fetchAndReset = async () => {
+      await fetchDevices();
+      await fetchUnknownDevices();
+    };
+
+    // Perform async tasks after dispatches
+    setTimeout(fetchAndReset, 4000);
   };
+
 
   const filteredDevicesList = useSelector(
     (state) => state.DevicesListData.getDevicesData
@@ -359,14 +448,14 @@ const InventoryManagementList = (props) => {
       setunknownupsDowns([[0], [0]]);
     } else {
       setunknownupsDowns([
-        deviceList?.filter(
+        unknownDeviceList?.filter(
           (device) =>
             device?.status == "Reachable" &&
             (device?.osVersion.toLowerCase() === "unknown" ||
               device?.osVersion === null ||
               device?.osVersion === "")
         ),
-        deviceList?.filter(
+        unknownDeviceList?.filter(
           (device) =>
             device?.status != "Reachable" &&
             (device?.osVersion.toLowerCase() === "unknown" ||
@@ -772,7 +861,7 @@ const InventoryManagementList = (props) => {
       device.osVersion === "" ||
       device.osVersion.toLowerCase() === "unknown"
   );
-  const totalUnknownOsDevices = unknownOsDevices.length;
+  const totalUnknownOsDevices = unknownDeviceList.totalSize;
 
   const { usersDataList } = useSelector((state) => ({
     usersDataList: state?.Users?.usersDataList,
@@ -812,7 +901,6 @@ const InventoryManagementList = (props) => {
     return obj == null || Object.keys(obj).length === 0;
   }
 
-  console.log("currentUser", currentUser);
   return (
     <React.Fragment>
       <Row className="mb-3 pb-1">
@@ -1093,7 +1181,7 @@ const InventoryManagementList = (props) => {
                 </Row> */}
 
                 <div className="table-responsive table-card p-2 mb-1">
-                  <table
+                  <Table
                     className="table align-middle table-nowrap"
                     ref={tableRef}
                   >
@@ -1333,7 +1421,22 @@ const InventoryManagementList = (props) => {
                         return null;
                       })}
                     </tbody>
-                  </table>
+                  </Table>
+                  <div className="d-flex justify-content-end">
+                    <Pagination>
+                      <Pagination.Prev onClick={handlePreviousPage} disabled={currentPage === 1} >Previous</Pagination.Prev>
+                      {Array.from({ length: totalPages }).map((_, index) => (
+                        <Pagination.Item
+                          key={index}
+                          active={currentPage === index + 1}
+                          onClick={() => handlePagination(index + 1)}
+                        >
+                          {index + 1}
+                        </Pagination.Item>
+                      ))}
+                      <Pagination.Next onClick={handleNextPage} disabled={currentPage === totalPages} >Next</Pagination.Next>
+                    </Pagination>
+                  </div>
                   <div className="noresult" style={{ display: "none" }}>
                     <div className="text-center">
                       <lord-icon
@@ -1351,17 +1454,6 @@ const InventoryManagementList = (props) => {
                   </div>
                 </div>
 
-                <div className="d-flex justify-content-end">
-                  <div className="pagination-wrap hstack gap-2">
-                    <Link className="page-item pagination-prev disabled" to="#">
-                      Previous
-                    </Link>
-                    <ul className="pagination listjs-pagination mb-0"></ul>
-                    <Link className="page-item pagination-next" to="#">
-                      Next
-                    </Link>
-                  </div>
-                </div>
               </div>
             </CardBody>
           </Card>
@@ -1395,7 +1487,7 @@ const InventoryManagementList = (props) => {
                     <div className="d-flex align-items-lg-center flex-lg-row flex-column">
                       <div className="flex-grow-1">
                         <div className="fs-18 mb-1">
-                          Total Devices({totalUnknownOsDevices}){" "}
+                          Total Devices({UnknowntotalCount}){" "}
                           <Badge color="success" id="reachabledevice">
                             {unknownupsDowns[0]?.length}{" "}
                             <i className="ri-arrow-up-line"></i>
@@ -1490,7 +1582,7 @@ const InventoryManagementList = (props) => {
                               </tr>
                             </thead>
                             <tbody className="list form-check-all">
-                              {deviceList?.map((item, index) => {
+                              {unknownDeviceList?.map((item, index) => {
                                 if (
                                   item.osVersion &&
                                   item.osVersion.toString().toLowerCase() ===
@@ -1622,18 +1714,20 @@ const InventoryManagementList = (props) => {
                         </div>
 
                         <div className="d-flex justify-content-end">
-                          <div className="pagination-wrap hstack gap-2">
-                            <Link
-                              className="page-item pagination-prev disabled"
-                              to="#"
-                            >
-                              Previous
-                            </Link>
-                            <ul className="pagination listjs-pagination mb-0"></ul>
-                            <Link className="page-item pagination-next" to="#">
-                              Next
-                            </Link>
-                          </div>
+                          <Pagination>
+                            <Pagination.Prev onClick={handleUnknownPreviousPage} disabled={UnknownTotalPages === 1} >Previous</Pagination.Prev>
+                            {Array.from({ length: UnknownTotalPages }).map((_, index) => (
+
+                              <Pagination.Item
+                                key={index}
+                                active={UnknowncurrentPage === index + 1}
+                                onClick={() => handleUnknownPagination(index + 1)}
+                              >
+                                {index + 1}
+                              </Pagination.Item>
+                            ))}
+                            <Pagination.Next onClick={handleUnknownNextPage} disabled={UnknowncurrentPage === UnknownTotalPages} >Next</Pagination.Next>
+                          </Pagination>
                         </div>
                       </div>
                     </CardBody>
