@@ -91,6 +91,11 @@ public class DeviceController {
         return deviceService.getSystemProcessInfo(deviceIfRequestDTO);
     }
 
+    @PostMapping("/interface/statistics")
+    public ResponseEntity<StatisticsDTO> getInterfaceStatistics(@RequestBody DeviceInterfacesDTO deviceInterfaceDTO) {
+        return deviceService.getInterfaceStatistics(deviceInterfaceDTO);
+    }
+
     @PostMapping("/system/info")
     public ResponseEntity<Object> getSystemInfo(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return deviceService.getSystemInfo(deviceIfRequestDTO.getDeviceId());

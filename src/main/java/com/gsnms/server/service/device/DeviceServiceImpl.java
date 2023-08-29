@@ -863,4 +863,21 @@ public class DeviceServiceImpl implements DeviceService {
         List<MapEntity> mapEntityList = mapRepository.findByDeviceId(deviceId);
         return ResponseEntity.ok(mapEntityList);
     }
+
+    @Override
+    public ResponseEntity<StatisticsDTO> getInterfaceStatistics(DeviceInterfacesDTO deviceInterfaceDTO) {
+        DevicesEntity devicesEntity = deviceRepository.findByDeviceId(deviceInterfaceDTO.getDeviceId()).get();
+        List<InterfaceStatisticsDTO> interfaceStatisticsDTOList = new ArrayList<>();
+        List<HashMap> interfaceMapList = (List<HashMap>) devicesEntity.getInterfaces();
+        if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
+            for (HashMap interfaceNode : interfaceMapList) {
+                String name = interfaceNode.get("name").toString();
+                HashMap countersMap = (HashMap) interfaceNode.get("counters");
+                CountersDTO countersDTO = countersMap.isEmpty() ? new CountersDTO() : new CountersDTO(countersMap);
+                interfaceStatisticsDTOList.add(new InterfaceStatisticsDTO(name, countersDTO));
+            }
+        }
+        interfaceStatisticsDTOList.sort(Comparator.comparing(InterfaceStatisticsDTO::extractNumericValue));
+        return ResponseEntity.ok(new StatisticsDTO(interfaceStatisticsDTOList));
+    }
 }
