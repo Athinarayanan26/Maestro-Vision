@@ -19,7 +19,7 @@ const PacketProker = (props) => {
               <div className="h-100">
                 <Row>
                   <Col xl={12}>
-                    <XConnectSetup />
+                    {/* <XConnectSetup /> */}
                   </Col>
                 </Row>
               </div>
