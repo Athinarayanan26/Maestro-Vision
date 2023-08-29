@@ -19,8 +19,6 @@ const PocketBrockerMaplist = () => {
     const CreateMapMessage = useSelector((state) => state?.PacketProker_reducer?.mapCreationResponse);
     const PacketProkerMapList = useSelector((state) => state?.PacketProker_reducer?.coOrdinateDataSet);
     const [filteredMaps, setFilteredMaps] = useState(PacketProkerMapList);
-
-
     const showDeleteConfirmationModal = (mapId) => {
         setDeleteMapId(mapId);
     };
@@ -90,24 +88,30 @@ const PocketBrockerMaplist = () => {
     }, [user]);
 
     useEffect(() => {
-        const filteredData = PacketProkerMapList.filter((cardData) => {
+        const lowerCaseSearchQuery = searchQuery.toLowerCase();
+
+        const filteredData = PacketProkerMapList.filter(cardData => {
             const { mapId, id, isCLI, from, to, description } = cardData;
-            const lowerCaseSearchQuery = searchQuery.toLowerCase();
-            if (lowerCaseSearchQuery.includes('nms')) {
+
+            if (lowerCaseSearchQuery === 'nms') {
                 return !isCLI;
-            } else if (lowerCaseSearchQuery.includes('other')) {
+            }
+
+            if (lowerCaseSearchQuery === 'other') {
                 return isCLI;
             }
+
             return (
-                mapId?.includes(lowerCaseSearchQuery) ||
-                id?.includes(lowerCaseSearchQuery) ||
-                from?.toLowerCase().includes(lowerCaseSearchQuery) ||
-                to?.toLowerCase().includes(lowerCaseSearchQuery) ||
-                description?.toLowerCase().includes(lowerCaseSearchQuery)
+                mapId.includes(lowerCaseSearchQuery) ||
+                from.toLowerCase().includes(lowerCaseSearchQuery) ||
+                to.toLowerCase().includes(lowerCaseSearchQuery) ||
+                description.toLowerCase().includes(lowerCaseSearchQuery)
             );
         });
+
         setFilteredMaps(filteredData);
     }, [PacketProkerMapList, searchQuery]);
+
 
     const { usersDataList } = useSelector((state) => ({
         usersDataList: state.Users.usersDataList,
