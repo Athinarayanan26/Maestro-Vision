@@ -33,7 +33,12 @@ public class DeviceController {
 
     @PostMapping("/list")
     public ResponseEntity<DevicePagingResponseDTO> listDevicesWithPagination(@RequestBody PaginationDTO paginationDTO) {
-        return deviceService.fetchDevicesWithPagination(paginationDTO);
+        return deviceService.fetchDevicesWithPagination(paginationDTO, true);
+    }
+
+    @PostMapping("/unknown/list")
+    public ResponseEntity<DevicePagingResponseDTO> unknownListDevicesWithPagination(@RequestBody PaginationDTO paginationDTO) {
+        return deviceService.fetchDevicesWithPagination(paginationDTO, false);
     }
 
     @GetMapping("/nodes")

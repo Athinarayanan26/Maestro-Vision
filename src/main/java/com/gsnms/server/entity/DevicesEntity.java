@@ -35,7 +35,7 @@ public class DevicesEntity {
 
     private String status;
 
-    private Object interfaces;;
+    private Object interfaces;
 
     private List<LldpDTO> lldp;
 

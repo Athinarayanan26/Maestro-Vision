@@ -12,7 +12,7 @@ public interface DeviceService {
 
     ResponseEntity<List<DeviceListResponseDTO>> fetchDevices();
 
-    ResponseEntity<DevicePagingResponseDTO> fetchDevicesWithPagination(PaginationDTO paginationDTO);
+    ResponseEntity<DevicePagingResponseDTO> fetchDevicesWithPagination(PaginationDTO paginationDTO, Boolean isValid);
 
     ResponseEntity<List<InterfaceEdgesResponseDTO>> getInterfaceEdges();
 

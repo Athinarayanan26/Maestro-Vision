@@ -112,7 +112,7 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public ResponseEntity<DevicePagingResponseDTO> fetchDevicesWithPagination(PaginationDTO paginationDTO) {
+    public ResponseEntity<DevicePagingResponseDTO> fetchDevicesWithPagination(PaginationDTO paginationDTO, Boolean isValid) {
         List<DeviceListResponseDTO> deviceListResponseDTOList = new ArrayList<>();
         Sort sortBy = null;
         if (paginationDTO.getSortOrder().equals("ASC")) {
@@ -121,7 +121,13 @@ public class DeviceServiceImpl implements DeviceService {
             sortBy = paginationDTO.getSortBy().equals(paginationDTO.getSortBy()) ? Sort.by(paginationDTO.getSortBy()).descending() : Sort.by(paginationDTO.getSortBy()).descending();
         }
         Pageable paging = PageRequest.of(paginationDTO.getPageNo() - 1, paginationDTO.getPageSize(), sortBy);
-        Page<DevicesEntity> devicesEntityList = deviceRepository.findAll(paging);
+        List<String> validOsVerionList = Arrays.asList("sonic", "ocnos", "goldstone", "registered");
+        Page<DevicesEntity> devicesEntityList;
+        if (isValid)
+            devicesEntityList = deviceRepository.findByOsVersionIn(validOsVerionList, paging);
+        else
+            devicesEntityList = deviceRepository.findByOsVersionNotIn(validOsVerionList, paging);
+
         int totalSize = Math.toIntExact(devicesEntityList.getTotalElements());
 
 //        Iterable<DevicesEntity> devicesEntityIterable = deviceRepository.findAll();
