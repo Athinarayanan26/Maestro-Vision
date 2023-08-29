@@ -39,6 +39,7 @@ import PocketBrockerMaplist from "../Routing/PacketProker/packetBrocker";
 import { PORT_8081, PROTOCOL, DOMAIN } from "../../helpers/url_helper";
 
 const DeviceComponents = (props) => {
+  
   const dispatch = useDispatch();
   const deviceId = useParams().id;
   const deviceName = useParams().osVersion;
@@ -51,23 +52,28 @@ const DeviceComponents = (props) => {
   const [userId, setUserId] = useState("");
   const [userName, setUserName] = useState("");
   const [role, setRole] = useState("");
+
   useEffect(() => {
     fetchDevices();
   }, []);
+
   const arrowNavToggle = (tab) => {
     if (arrowNavTab !== tab) {
       setarrowNavTab(tab);
     }
   };
+
   useEffect(() => {
     dispatch(getUserData());
   }, [dispatch]);
   const handleDeviceSettingModal = () => {
     setDeviceSettingModal(true);
   };
+
   const toggleDropdown = () => {
     setDropdownOpen(!dropdownOpen);
   };
+
   const fetchDevices = async () => {
     try {
       const response = await fetch(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device`);
@@ -81,6 +87,7 @@ const DeviceComponents = (props) => {
       // Handle the error state or display an error message to the user
     }
   };
+
   const { user, success, error } = useSelector((state) => ({
     user: state.Profile.user,
     success: state.Profile.success,

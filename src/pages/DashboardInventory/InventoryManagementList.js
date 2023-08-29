@@ -789,7 +789,7 @@ const InventoryManagementList = (props) => {
     (user) => user?.username === sessionUsername
   );
 
-  const isAdmin = currentUser?.roles?.includes("ROLE_ADMIN");
+  const isAdmin = sessionstoragedata?.roles?.includes("ROLE_ADMIN");
 
   useEffect(() => {
     if (sessionStorage.getItem("authUser")) {
