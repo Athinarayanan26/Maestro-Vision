@@ -2,11 +2,11 @@ import React, { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { Form, Row, Col, FloatingLabel, Table, Button } from "react-bootstrap";
 import { Formik, Field } from "formik";
-import { getRuleData, setRuleData } from "../../../store/PacketProker/action";
+import {  setRuleData } from "../../../store/PacketProker/action";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import * as Yup from 'yup'; // Import Yup for validation
-import { isEmpty } from "lodash";
+
 
 
 
@@ -23,7 +23,8 @@ function FilterCriteriaForm(props) {
         stats: "disabled",
     });
 
-    console.log("brokerRequestBody", brokerRequestBody)
+
+    const isAdmin = props?.isAdmin
 
     const isMatchAll = brokerRequestBody?.isMatchAll || false;
 
@@ -122,8 +123,6 @@ function FilterCriteriaForm(props) {
 
 
     }, [props?.getOneRule]);
-
-
 
     const validationSchema = Yup.object().shape({
         ruleId: Yup
@@ -340,32 +339,6 @@ function FilterCriteriaForm(props) {
 
     };
 
-    const { user, success, error } = useSelector(state => ({
-        user: state.Profile.user,
-        success: state.Profile.success,
-        error: state.Profile.error
-    }));
-
-    useEffect(() => {
-        if (sessionStorage.getItem("authUser")) {
-            const obj = JSON.parse(sessionStorage.getItem("authUser"));
-
-            if (!isEmpty(user)) {
-                obj.data.username = user.username;
-                sessionStorage.removeItem("authUser");
-                sessionStorage.setItem("authUser", JSON.stringify(obj));
-            }
-        }
-    }, [user]);
-
-    const { usersDataList } = useSelector((state) => ({
-        usersDataList: state.Users.usersDataList,
-    }));
-    const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
-    const sessionUserId = sessionstoragedata.id
-    const sessionUsername = sessionstoragedata.username
-    const currentUser = usersDataList.find((user) => user.username === sessionUsername);
-    const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
 
     return (
         <>

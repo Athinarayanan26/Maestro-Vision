@@ -5,7 +5,6 @@ import { deleteRuleData, getOneRuleData, getRuleData } from '../../../store/acti
 import Table from 'react-bootstrap/Table';
 import axios from 'axios';
 import Pagination from 'react-bootstrap/Pagination';
-import { isEmpty } from "lodash";
 import { DOMAIN, ENVIRONMENT_URL, PORT_8081, PROTOCOL } from '../../../helpers/url_helper';
 
 
@@ -23,8 +22,7 @@ const FilterCriteriaTable = (props) => {
     const [ruleIdSortDirection, setRuleIdSortDirection] = useState('ASC');
     const [statsSortDirection, setStatsSortDirection] = useState('ASC');
 
-
-    // API call function
+    const isAdmin = props?.isAdmin
 
     const fetchRuleData = (sortDirection, column) => {
         const url = `${ENVIRONMENT_URL}/packet-broker/rule/list`;
@@ -51,25 +49,7 @@ const FilterCriteriaTable = (props) => {
     useEffect(() => {
         fetchRuleData(ruleIdSortDirection, 'ruleId');
     }, [props.mapId, currentPage, deviceIpAddress, ruleIdSortDirection, ruleSuccess, DeleteRule]);
-    // ... (rest of the component code)
 
-    const { user } = useSelector(state => ({
-        user: state.Profile.user,
-        success: state.Profile.success,
-        error: state.Profile.error
-    }));
-
-    useEffect(() => {
-        if (sessionStorage.getItem("authUser")) {
-            const obj = JSON.parse(sessionStorage.getItem("authUser"));
-
-            if (!isEmpty(user)) {
-                obj.data.username = user.username;
-                sessionStorage.removeItem("authUser");
-                sessionStorage.setItem("authUser", JSON.stringify(obj));
-            }
-        }
-    }, [user]);
     const handlePagination = (pageNumber) => {
         setCurrentPage(pageNumber);
     };
@@ -81,7 +61,6 @@ const FilterCriteriaTable = (props) => {
     const handleNextPage = (e) => {
         setCurrentPage((prevPage) => Math.min(prevPage + 1, totalPages));
     };
-
 
     const totalPages = Math.ceil(totalCount / 10);
 
@@ -96,7 +75,6 @@ const FilterCriteriaTable = (props) => {
             fetchRuleData(newDirection, column);
         }
     };
-
 
     var rulesList;
     if (getRule_red != []) {
@@ -160,18 +138,9 @@ const FilterCriteriaTable = (props) => {
                 // Handle errors here
                 console.error('API error:', error);
             });
-        // await dispatch(
-        //     getOneRuleData({
-        //         mapId: mapID,
-        //         ruleId: id.toString(),
-        //         deviceId: deviceIpAddress,
-        //     })
-        // );
-
     };
-    const getOneRule = useSelector((state) => state?.PacketProker_reducer?.getOneRule_red);
-
-    props.onGetOneRuleData(getOneRule_red);
+    
+    props?.onGetOneRuleData(getOneRule_red);
 
     const deleteRule = (ruleid) => {
 
@@ -183,10 +152,6 @@ const FilterCriteriaTable = (props) => {
 
         dispatch(deleteRuleData(ruleDataForDelete));
     };
-
-    const { usersDataList } = useSelector((state) => ({
-        usersDataList: state.Users.usersDataList,
-    }));
 
     const handleInputChange = (e) => {
         setSearchQuery(e.target.value);
@@ -201,12 +166,6 @@ const FilterCriteriaTable = (props) => {
             handleSearchClick();
         }
     };
-
-    const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
-    const sessionUsername = sessionstoragedata.username
-    const currentUser = usersDataList.find((user) => user.username === sessionUsername);
-    const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
-
 
     return (
         <>
