@@ -57,7 +57,12 @@ const GeneralTab = (props) => {
 
     //    interfaceList = interfaceList?.concat(useSelector((state) => state.Interface_reducer?.interfaceData?.portChannelDTOList));
 
-    const interfaceNamesArray = interfaceList ? interfaceList.map((interfaceItem) => interfaceItem?.name) : [];
+    const interfaceNamesArray = interfaceList
+        ? interfaceList.map((interfaceItem) => ({
+            name: interfaceItem?.name,
+            operationStatus: interfaceItem?.operationStatus,
+        }))
+        : [];
 
     const { user } = useSelector(state => ({
         user: state.Profile.user,
@@ -80,39 +85,37 @@ const GeneralTab = (props) => {
     useEffect(() => {
         dispatch(getInterfaceData(deviceIpAddress));
     }, [deviceIpAddress]);
-
-
-
-    const networkPortsOptions = interfaceList
-        ?.filter(name => !createMapformData?.from?.includes(name))
-        .map(interfaceItem => ({
-            value: interfaceItem.name,
+    console.log(interfaceNamesArray)
+    const networkPortsOptions = interfaceNamesArray
+        .filter(({ name }) => !createMapformData?.from?.includes(name))
+        .map(({ name, operationStatus }) => ({
+            value: name,
             label: (
                 <>
-                    {interfaceItem.name}{' '}
-                    {interfaceItem.operationStatus?.toLowerCase() === 'up' ? (
+                    {name}{' '}
+                    {operationStatus?.toLowerCase() === 'up' ? (
                         <FaArrowUp style={{ color: 'green' }} />
-                    ) : interfaceItem.operationStatus?.toLowerCase() === 'down' ? (
+                    ) : operationStatus?.toLowerCase() === 'down' ? (
                         <FaArrowDown style={{ color: 'red' }} />
                     ) : null}
                 </>
-            )
+            ),
         }));
 
-    const toolPortsOptions = interfaceList
-        ?.filter(name => !createMapformData?.to?.includes(name))
-        .map(interfaceItem => ({
-            value: interfaceItem.name,
+    const toolPortsOptions = interfaceNamesArray
+        .filter(({ name }) => !createMapformData?.to?.includes(name))
+        .map(({ name, operationStatus }) => ({
+            value: name,
             label: (
                 <>
-                    {interfaceItem.name}{' '}
-                    {interfaceItem.operationStatus?.toLowerCase() === 'up' ? (
+                    {name}{' '}
+                    {operationStatus?.toLowerCase() === 'up' ? (
                         <FaArrowUp style={{ color: 'green' }} />
-                    ) : interfaceItem.operationStatus?.toLowerCase() === 'down' ? (
+                    ) : operationStatus?.toLowerCase() === 'down' ? (
                         <FaArrowDown style={{ color: 'red' }} />
                     ) : null}
                 </>
-            )
+            ),
         }));
 
 
