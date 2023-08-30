@@ -9,6 +9,7 @@ import { useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { getInterfacesData, setMapData } from '../../../store/actions';
 import { isEmpty } from "lodash";
+import { FaArrowUp, FaArrowDown } from 'react-icons/fa';
 
 const GeneralTab = (props) => {
 
@@ -80,9 +81,39 @@ const GeneralTab = (props) => {
         dispatch(getInterfaceData(deviceIpAddress));
     }, [deviceIpAddress]);
 
-    const networkPortsOptions = interfaceNamesArray?.filter((name) => !createMapformData?.from?.includes(name)).map((name) => ({ value: name, label: name }));
 
-    const toolPortsOptions = interfaceNamesArray?.filter((name) => !createMapformData?.to?.includes(name)).map((name) => ({ value: name, label: name }));
+
+    const networkPortsOptions = interfaceList
+        ?.filter(name => !createMapformData?.from?.includes(name))
+        .map(interfaceItem => ({
+            value: interfaceItem.name,
+            label: (
+                <>
+                    {interfaceItem.name}{' '}
+                    {interfaceItem.operationStatus === 'up' ? (
+                        <FaArrowUp style={{ color: 'green' }} />
+                    ) : interfaceItem.operationStatus === 'down' ? (
+                        <FaArrowDown style={{ color: 'red' }} />
+                    ) : null}
+                </>
+            )
+        }));
+
+    const toolPortsOptions = interfaceList
+        ?.filter(name => !createMapformData?.to?.includes(name))
+        .map(interfaceItem => ({
+            value: interfaceItem.name,
+            label: (
+                <>
+                    {interfaceItem.name}{' '}
+                    {interfaceItem.operationStatus === 'up' ? (
+                        <FaArrowUp style={{ color: 'green' }} />
+                    ) : interfaceItem.operationStatus === 'down' ? (
+                        <FaArrowDown style={{ color: 'red' }} />
+                    ) : null}
+                </>
+            )
+        }));
 
 
     const handleFormInputChange = (event) => {
