@@ -90,9 +90,9 @@ const GeneralTab = (props) => {
             label: (
                 <>
                     {interfaceItem.name}{' '}
-                    {interfaceItem.operationStatus === 'up' ? (
+                    {interfaceItem.operationStatus?.toLowerCase() === 'up' ? (
                         <FaArrowUp style={{ color: 'green' }} />
-                    ) : interfaceItem.operationStatus === 'down' ? (
+                    ) : interfaceItem.operationStatus?.toLowerCase() === 'down' ? (
                         <FaArrowDown style={{ color: 'red' }} />
                     ) : null}
                 </>
@@ -106,9 +106,9 @@ const GeneralTab = (props) => {
             label: (
                 <>
                     {interfaceItem.name}{' '}
-                    {interfaceItem.operationStatus === 'up' ? (
+                    {interfaceItem.operationStatus?.toLowerCase() === 'up' ? (
                         <FaArrowUp style={{ color: 'green' }} />
-                    ) : interfaceItem.operationStatus === 'down' ? (
+                    ) : interfaceItem.operationStatus?.toLowerCase() === 'down' ? (
                         <FaArrowDown style={{ color: 'red' }} />
                     ) : null}
                 </>
