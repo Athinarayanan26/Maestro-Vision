@@ -29,7 +29,6 @@ const GeneralTab = (props) => {
         description: '',
         isUpdate: false,
     });
-
     useEffect(() => {
         if (props?.EditMapData) {
             setCreateMapFormData((prevState) => ({
@@ -62,6 +61,7 @@ const GeneralTab = (props) => {
 
     const toolPortsOptions = interfaceNamesArray?.filter((name) => !createMapformData?.to?.includes(name)).map((name) => ({ value: name, label: name }));
 
+
     const handleFormInputChange = (event) => {
         const { name, value } = event.target;
         setCreateMapFormData((prevData) => ({
@@ -69,6 +69,8 @@ const GeneralTab = (props) => {
             [name]: value,
         }));
     };
+
+
 
     const handleNetworkPortsChange = (selectedOptions) => {
         setSelectedFromOptions(selectedOptions)
@@ -78,6 +80,7 @@ const GeneralTab = (props) => {
             from: selectedValues,
         }));
     };
+
 
     const handleToolPortsChange = (selectedOptions) => {
         setSelectedToOptions(selectedOptions)

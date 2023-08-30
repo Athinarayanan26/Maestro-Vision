@@ -102,10 +102,10 @@ const PocketBrockerMaplist = () => {
             }
 
             return (
-                mapId.includes(lowerCaseSearchQuery) ||
-                from.toLowerCase().includes(lowerCaseSearchQuery) ||
-                to.toLowerCase().includes(lowerCaseSearchQuery) ||
-                description.toLowerCase().includes(lowerCaseSearchQuery)
+                mapId?.includes(lowerCaseSearchQuery) ||
+                from?.toLowerCase().includes(lowerCaseSearchQuery) ||
+                to?.toLowerCase().includes(lowerCaseSearchQuery) ||
+                description?.toLowerCase().includes(lowerCaseSearchQuery)
             );
         });
 

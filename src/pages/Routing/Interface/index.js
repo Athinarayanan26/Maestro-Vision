@@ -85,7 +85,7 @@ const Interface = (props) => {
     acc[speed] = (acc[speed] || 0) + 1;
     return acc;
   }, {});
-  
+
   const toggleRightColumn = () => {
     setRightColumn(!rightColumn);
   };
@@ -100,14 +100,14 @@ const Interface = (props) => {
 
   useEffect(() => {
     dispatch(getInterfaceData(deviceIpAddress));
-  }, [deviceIpAddress,showModal]);
+  }, [deviceIpAddress, showModal]);
 
   useEffect(() => {
     setInterfaceData(interfaceDataSet?.interfaceList);
     setInterfaceDataSearch(interfaceDataSet?.interfaceList);
     setPiuInterfaceData(interfaceDataSet?.piuList);
     setportChannelData(interfaceDataSet?.portChannelDTOList);
-  }, [interfaceDataSet,showModal]);
+  }, [interfaceDataSet, showModal]);
 
   const [interfaceNodes, ups, downs] = [
     interfaceDataSet?.interfaceList?.length + interfaceDataSet?.piuList?.length,
@@ -411,7 +411,8 @@ const Interface = (props) => {
             {(interfaceData || []).map((interfaces) => {
               return (
                 <div
-                  key={interfaces}
+                  key={`${interfaces?.name}-${interfaces?.operationStatus}`}
+
                   // className=" interfaces-list"
                   onClick={() => {
                     dispatch(getInterfaceData(deviceIpAddress));
@@ -599,7 +600,7 @@ const Interface = (props) => {
                 >
                   <div className="d-flex align-items-center flex-column justify-content-between">
 
-                    <img src={ portchannel?.adminStatus === "up" ?  PortUP :PortDOWN} width={70} height={70} />
+                    <img src={portchannel?.adminStatus === "up" ? PortUP : PortDOWN} width={70} height={70} />
                     <div className="text-center">
                       <p className="mb-0">
                         <strong>{portchannel?.name}</strong>

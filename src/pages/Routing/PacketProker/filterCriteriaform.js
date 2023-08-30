@@ -371,7 +371,7 @@ function FilterCriteriaForm(props) {
                                         size="sm"
                                         className="form-control"
                                         value={brokerRequestBody?.ruleId}
-                                        readOnly= {isRuleUpdated}
+                                        readOnly={isRuleUpdated}
                                         onChange={(e) => {
                                             setBrokerRequestBody({
                                                 ...brokerRequestBody,
@@ -810,7 +810,7 @@ function FilterCriteriaForm(props) {
                                         <td>
                                             <FloatingLabel controlId="floatingInput" label="Protocol" className="mb-3">
                                                 <Field
-                                                    type="number"
+                                                    type="text"
                                                     name="protocol"
                                                     id="protocol"
                                                     size="sm"
@@ -819,10 +819,13 @@ function FilterCriteriaForm(props) {
                                                     value={isMatchAll ? "" : brokerRequestBody?.protocol}
                                                     disabled={isMatchAll}
                                                     onChange={(e) => {
-                                                        setBrokerRequestBody({
-                                                            ...brokerRequestBody,
-                                                            protocol: e.target.value,
-                                                        });
+                                                        const inputValue = e.target.value;
+                                                        if (!/\d/.test(inputValue)) {
+                                                            setBrokerRequestBody({
+                                                                ...brokerRequestBody,
+                                                                protocol: inputValue,
+                                                            });
+                                                        }
                                                     }}
                                                 />
                                             </FloatingLabel>

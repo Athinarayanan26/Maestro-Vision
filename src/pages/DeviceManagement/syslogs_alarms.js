@@ -242,7 +242,7 @@ const SyslogyLogs_alarms = () => {
                                             pageNo: currentPage,
                                             pageSize: 10,
                                             isLatest: false,
-                                            name: e.target.value
+                                            keyword: e.target.value
                                         }));
                                     }}
                                 />
@@ -268,10 +268,7 @@ const SyslogyLogs_alarms = () => {
                                         id="refresh-alarms"
                                         className="btn btn-sm btn-success open-item-btn"
                                         style={{ width: "auto", minWidth: "100px", marginRight: "10px" }}
-                                        onClick={() => PostAlarmEvents({
-                                            pageNo: currentPage,
-                                            pageSize: 10
-                                        })}
+                                        onClick={() => PostAlarmEvents()}
                                     >
                                         < TfiReload style={{
                                             color: "white",
