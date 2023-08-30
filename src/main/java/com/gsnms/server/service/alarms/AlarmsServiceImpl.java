@@ -58,7 +58,7 @@ public class AlarmsServiceImpl implements AlarmsService {
         Long totalCount = alarmEventRepository.count();
         Long alarmEventEntities = alarmEventRepository.countByCurrentStatus("on");
         if (alarmRequestDTO.getKeyword() != null) {
-            List<AlarmEventEntity> alarmEventEntityList = alarmEventRepository.findByDeviceIdContainingOrNameContaining(alarmRequestDTO.getKeyword(), alarmRequestDTO.getKeyword());
+            List<AlarmEventEntity> alarmEventEntityList = alarmEventRepository.findByDeviceIdContainingOrNameContainingIgnoreCase(alarmRequestDTO.getKeyword(), alarmRequestDTO.getKeyword());
             long currentStatus = alarmEventEntityList.stream()
                     .filter(alarmEventEntity -> alarmEventEntity.getCurrentStatus().equalsIgnoreCase("on"))
                     .count();
