@@ -19,3 +19,9 @@ gsnms:
     jwtSecret: gsnmsSecretKey
 server:
   port: 8081
+  ssl:
+    key-store-type: JKS
+    key-store-provider: SUN
+    key-store: keystore.jks
+    key-alias: selfsigned
+    key-store-password: 123456
