@@ -168,7 +168,9 @@ public class AppUtils {
 
     public static final String MAP_CONFIG_FAIL_DESC = "map configuration failed.";
 
-    public static final String MAP_CONFIG_DESC = "map configuration successfully.";
+    public static final String MAP_CONFIG_DESC = "map create configuration successfully.";
+
+    public static final String MAP_UPDATE_DESC = "map update configuration successfully.";
 
     public static final String MAP_DELETE_DESC = "map deleted successfully.";
 
@@ -182,13 +184,19 @@ public class AppUtils {
 
     public static final String MAP_CONFIG_ALARM_TYPE = "MAP_CONFIG_SUCCESS";
 
+    public static final String MAP_UPDATE_ALARM_TYPE = "MAP_UPDATE_SUCCESS";
+
     public static final String RULE_CONFIG_FAIL_ALARM_TYPE = "RULE_CONFIG_FAIL";
+
+    public static final String RULE_UPDATE_ALARM_TYPE = "RULE_UPDATE_SUCCESS";
 
     public static final String RULE_CONFIG_ALARM_TYPE = "RULE_CONFIG_SUCCESS";
 
     public static final String RULE_CONFIG_FAIL_DESC = "rule configuration failed.";
 
-    public static final String RULE_CONFIG_DESC = "rule configuration successfully.";
+    public static final String RULE_UPDATE_DESC = "rule update configuration successfully.";
+
+    public static final String RULE_CONFIG_DESC = "rule create configuration successfully.";
 
     public static final String RULE_DELETE_DESC = "rule deleted successfully.";
 

@@ -82,7 +82,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         headers.setContentType(MediaType.APPLICATION_JSON);
         HttpEntity<String> entity = new HttpEntity<>(toJsonString(mapRequest), headers);
         ResponseEntity<String> response;
-        if (configureMapRequestDTO.getIsUpdate())
+        if (configureMapRequestDTO.getIsUpdate() != null && configureMapRequestDTO.getIsUpdate())
             response = restTemplate.exchange(url, HttpMethod.PUT, entity, String.class);
         else
             response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
@@ -93,7 +93,10 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
             saveMap(configureMapRequestDTO);
 
             // Capturing alarms
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MAP_CONFIG_DESC, AppUtils.MAP_CONFIG_ALARM_TYPE, configureMapRequestDTO.getDeviceId(), status, "200");
+            if (configureMapRequestDTO.getIsUpdate() != null && configureMapRequestDTO.getIsUpdate())
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MAP_UPDATE_DESC, AppUtils.MAP_UPDATE_ALARM_TYPE, configureMapRequestDTO.getDeviceId(), status, "200");
+            else
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MAP_CONFIG_DESC, AppUtils.MAP_CONFIG_ALARM_TYPE, configureMapRequestDTO.getDeviceId(), status, "200");
             return ResponseEntity.ok(new BaseResponseDTO("Map is configured successfully", 200));
         }
 
@@ -195,7 +198,10 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
             ruleRepository.save(RuleRequestDTO.setRule(ruleEntity, ruleRequestDTO));
 
             // Capturing alarms
-            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.RULE_CONFIG_DESC, AppUtils.RULE_CONFIG_ALARM_TYPE, ruleRequestDTO.getDeviceId(), status, "200");
+            if (ruleRequestDTO.getIsUpdate() != null && ruleRequestDTO.getIsUpdate())
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.RULE_UPDATE_DESC, AppUtils.RULE_UPDATE_ALARM_TYPE, ruleRequestDTO.getDeviceId(), status, "200");
+            else
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.RULE_CONFIG_DESC, AppUtils.RULE_CONFIG_ALARM_TYPE, ruleRequestDTO.getDeviceId(), status, "200");
             return ResponseEntity.ok(new BaseResponseDTO("Rule is configured successfully", 200));
         }
         // Capturing alarms
