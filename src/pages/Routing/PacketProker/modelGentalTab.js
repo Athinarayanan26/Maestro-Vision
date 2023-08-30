@@ -1,14 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { Row, Col, Button } from 'react-bootstrap';
-import { Formik, Form, Field, ErrorMessage } from 'formik';
+import { Formik, Form, Field } from 'formik';
 import Select from 'react-select';
 import FloatingLabel from 'react-bootstrap/FloatingLabel';
 import * as Yup from 'yup'; // Import Yup for validation
 import { getInterfaceData } from "../../../store/Interfaces/action";
 import { useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { getInterfacesData, setMapData } from '../../../store/actions';
-import { isEmpty } from "lodash";
+import { DOMAIN, PORT_8081, PROTOCOL } from '../../../helpers/url_helper';
+import axios from 'axios';
+import { toast } from 'react-toastify';
 
 const GeneralTab = (props) => {
 
@@ -20,6 +21,7 @@ const GeneralTab = (props) => {
     const [selectedFromOptions, setSelectedFromOptions] = useState(fromArrWithLabels);
     const [selectedToOptions, setSelectedToOptions] = useState(toArrWithLabels);
     const deviceIpAddress = useParams().id;
+    const isAdmin = props?.isAdmin
 
     const [createMapformData, setCreateMapFormData] = useState({
         deviceId: deviceIpAddress,
@@ -27,8 +29,6 @@ const GeneralTab = (props) => {
         description: '',
         isUpdate: false,
     });
-
-
 
     useEffect(() => {
         if (props?.EditMapData) {
@@ -52,29 +52,7 @@ const GeneralTab = (props) => {
         return combinedList;
     });
 
-    // let interfaceList = useSelector((state) => state?.Interface_reducer?.interfaceData?.interfaceList);
-
-    //    interfaceList = interfaceList?.concat(useSelector((state) => state.Interface_reducer?.interfaceData?.portChannelDTOList));
-
     const interfaceNamesArray = interfaceList ? interfaceList.map((interfaceItem) => interfaceItem?.name) : [];
-
-    const { user } = useSelector(state => ({
-        user: state.Profile.user,
-        success: state.Profile.success,
-        error: state.Profile.error
-    }));
-
-    useEffect(() => {
-        if (sessionStorage.getItem("authUser")) {
-            const obj = JSON.parse(sessionStorage.getItem("authUser"));
-
-            if (!isEmpty(user)) {
-                obj.data.username = user.username;
-                sessionStorage.removeItem("authUser");
-                sessionStorage.setItem("authUser", JSON.stringify(obj));
-            }
-        }
-    }, [user]);
 
     useEffect(() => {
         dispatch(getInterfaceData(deviceIpAddress));
@@ -84,7 +62,6 @@ const GeneralTab = (props) => {
 
     const toolPortsOptions = interfaceNamesArray?.filter((name) => !createMapformData?.to?.includes(name)).map((name) => ({ value: name, label: name }));
 
-
     const handleFormInputChange = (event) => {
         const { name, value } = event.target;
         setCreateMapFormData((prevData) => ({
@@ -92,8 +69,6 @@ const GeneralTab = (props) => {
             [name]: value,
         }));
     };
-
-
 
     const handleNetworkPortsChange = (selectedOptions) => {
         setSelectedFromOptions(selectedOptions)
@@ -103,7 +78,6 @@ const GeneralTab = (props) => {
             from: selectedValues,
         }));
     };
-
 
     const handleToolPortsChange = (selectedOptions) => {
         setSelectedToOptions(selectedOptions)
@@ -117,32 +91,44 @@ const GeneralTab = (props) => {
     const InputMapId = createMapformData?.mapId
     const isMapIdValid = mapIdValidationData.includes(InputMapId);
 
-    const handleCreateMap = (event) => {
+    const handleCreateMap = async (event) => {
+        const apiUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/map`;
 
-        dispatch(setMapData(createMapformData));
-        setCreateMapFormData({
-            mapId: '',
-            from: '',
-            to: '',
-            description: '',
-            isUpdate: false
-        });
-        props.onCloseModal();
+        try {
+            const response = await axios.post(apiUrl, createMapformData);
+            if (response.statusCode === 200) {
+                setTimeout(() => {
+                    props.onCloseModal();
+                }, 700);
+                toast.success(response.message, {
+                    autoClose: 3000 // Display for 3 seconds
+                });
+            } else {
+                toast.error("An error occurred while configuring the map.", {
+                    autoClose: 3000 // Display for 3 seconds
+                });
+            }
+            setCreateMapFormData({
+                mapId: '',
+                from: '',
+                to: '',
+                description: '',
+                isUpdate: false
+            });
+
+
+        } catch (error) {
+            toast.error("An error occurred while configuring the map.");
+        }
 
     };
+
     const validationSchema = Yup.object().shape({
         mapId: Yup.string().nullable().required('Map ID is required'),
         description: Yup.string().nullable().required('Description is required'),
     });
-    const { usersDataList } = useSelector((state) => ({
-        usersDataList: state.Users.usersDataList,
-    }));
 
 
-    const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
-    const sessionUsername = sessionstoragedata.username
-    const currentUser = usersDataList.find((user) => user.username === sessionUsername);
-    const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
     return (
         <Formik
             initialValues={{
@@ -169,6 +155,7 @@ const GeneralTab = (props) => {
                                         as={Form.Control}
                                         style={{ height: '40px' }} // Adjust the height value as needed
                                         value={createMapformData.mapId}
+                                        readOnly={props?.EditMapData !== null}
                                         onChange={handleFormInputChange} />
 
                                     {/* <ErrorMessage name="mapId" component="div" className="text-danger" /> */}

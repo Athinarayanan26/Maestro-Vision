@@ -61,7 +61,7 @@ const DynamicFilterModal = (props) => {
                 >
                     {isAdmin ? (
                         <Tab eventKey="general" title="General">
-                            <GeneralTab onCloseModal={props.closeModal} EditMapData={props.MapData} />
+                            <GeneralTab onCloseModal={props.closeModal} EditMapData={props.MapData} isAdmin={isAdmin} />
                         </Tab>
                     ) : null}
 
