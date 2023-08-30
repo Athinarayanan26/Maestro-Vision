@@ -1,48 +1,23 @@
 import React, { useEffect, useState } from "react";
 import {
-  Button,
-  Badge,
   Card,
   CardBody,
   CardHeader,
   Col,
-  Container,
-  ListGroup,
-  ListGroupItem,
-  Modal,
-  ModalBody,
-  ModalFooter,
-  ModalHeader,
   Row,
-  FormGroup,
-  Label,
-  Input,
   UncontrolledTooltip,
 } from "reactstrap";
-import Devices from "../../DeviceList/Devices";
-import BreadCrumb from "../../../Components/Common/BreadCrumb";
 import { useSelector, useDispatch } from "react-redux";
 import {
   getInterfaceData,
-  getInterfaceConfigDatas,
 } from "../../../store/Interfaces/action";
-import { BsCheckCircle } from "react-icons/bs";
-import { CgArrowLongRightL } from "react-icons/cg";
-import { BsFillCaretUpSquareFill } from "react-icons/bs";
-import { BsEthernet } from "react-icons/bs";
-import { BsCheckCircleFill } from "react-icons/bs";
-import { BsFillXCircleFill } from "react-icons/bs";
 import { Modals } from "../../Layer/XConnect/Modal";
-import { toast, ToastContainer } from "react-toastify";
+import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 // import "../XConnect/App.css";
-import newtworkTap from "../../../assets/images/nw-taps.png";
-import Transpond from "../../../assets/images/transpondor.png";
 import PortUP from "../../../assets/images/device/port-green.png";
 import PortDOWN from "../../../assets/images/device/port-red.png";
 import QSPF from "../../../assets/images/device/qspf.png";
-import { Tooltip } from "react-bootstrap";
-import { SpaceBar } from "@mui/icons-material";
 import { useParams } from "react-router-dom";
 import { SimplePie } from "../../Charts/PieCharts";
 const Interface = (props) => {
@@ -125,14 +100,14 @@ const Interface = (props) => {
 
   useEffect(() => {
     dispatch(getInterfaceData(deviceIpAddress));
-  }, [deviceIpAddress]);
+  }, [deviceIpAddress,showModal]);
 
   useEffect(() => {
     setInterfaceData(interfaceDataSet?.interfaceList);
     setInterfaceDataSearch(interfaceDataSet?.interfaceList);
     setPiuInterfaceData(interfaceDataSet?.piuList);
     setportChannelData(interfaceDataSet?.portChannelDTOList);
-  }, [interfaceDataSet]);
+  }, [interfaceDataSet,showModal]);
 
   const [interfaceNodes, ups, downs] = [
     interfaceDataSet?.interfaceList?.length + interfaceDataSet?.piuList?.length,
