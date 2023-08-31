@@ -348,7 +348,7 @@ export const SET_DEVICE_POLLING_INTERVAL = `${PROTOCOL}://${DOMAIN}:${PORT_8082}
 export const SET_DEVICE_PROCESS_INTERVAL = `${PROTOCOL}://${DOMAIN}:${PORT_8082}/scheduler/process/start?expression=`;
 
 //Device Polling
-export const SET_DEVICE_POLLING = `${PROTOCOL}://${DOMAIN}:${PORT_8082}/device/polling`;
+export const SET_DEVICE_POLLING = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/polling`;
 
 //Device Polling
 export const GET_DEVICE_POLLING = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/polling/list`;
