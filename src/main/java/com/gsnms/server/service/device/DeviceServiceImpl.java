@@ -299,7 +299,7 @@ public class DeviceServiceImpl implements DeviceService {
         if (deviceIfRequestDTO.getSpeed() != null)
             map.put("speed", getSpeedFromGBPS(deviceIfRequestDTO.getSpeed()));
         if (deviceIfRequestDTO.getMode() != null)
-            map.put("mode", deviceIfRequestDTO.getMode());
+            map.put("brkout_mode", deviceIfRequestDTO.getMode());
         if (deviceIfRequestDTO.getDescription() != null)
             map.put("description", deviceIfRequestDTO.getDescription());
 
