@@ -5,7 +5,7 @@ import React, { useState, useEffect } from "react";
 import { Form, Row, Col } from "react-bootstrap";
 import Modal from "react-bootstrap/Modal";
 import { Formik, Field } from "formik";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import { isEmpty } from "lodash";
 import { useParams } from "react-router-dom";
 import axios from 'axios';
@@ -15,9 +15,6 @@ import { DOMAIN, PORT_8081, PROTOCOL } from "../../../helpers/url_helper";
 
 function PortchannelConfig(props) {
     const deviceIpAddress = useParams().id;
-
-    const closeModal = () => props.setShowModal(false);
-
     const [PortchannelBody, setPortChannelRequestBody] = useState({
         deviceId: deviceIpAddress,
         portId: "",
@@ -25,7 +22,6 @@ function PortchannelConfig(props) {
         isUpdate: true
         // member_ports: "",
     });
-    console.log("PortchannelBody", PortchannelBody)
 
     useEffect(() => {
         if (props.goldstonemodalProps) {
@@ -39,6 +35,8 @@ function PortchannelConfig(props) {
         }
     }, [props.goldstonemodalProps]);
 
+    const closeModal = () => props.setShowModal(false);
+
     const handleMemberPortsChange = (e) => {
         const newMemberPortsValue = e.target.value;
         const memberPortsArray = newMemberPortsValue.split('\n').filter(port => port.trim() !== ''); // Convert to array and filter empty values
@@ -48,8 +46,34 @@ function PortchannelConfig(props) {
         });
     };
 
+    const handleSubmit = async (e) => {
 
+        const requestBody = {
+            deviceId: deviceIpAddress,
+            portId: props?.goldstonemodalProps?.name,
+            admin_status: PortchannelBody?.admin_status,
+            isUpdate: true
+        };
+        try {
+            const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/port-channel`, requestBody);
 
+            // Handle the response if needed
+            console.log('Response:', response);
+
+            // Check response status code and display toast accordingly
+            if (response.statusCode === 200) {
+                toast.success('Port Channel Updated Successfully!');
+                closeModal();
+            } else {
+                toast.error(' error occurres an Updating Port Channel');
+            }
+        } catch (error) {
+            // Handle errors
+            console.error('Error:', error);
+            toast.error('An error occurred'
+            );
+        }
+    };
 
     const handleDelete = async () => {
         const requestBody = {
@@ -69,77 +93,16 @@ function PortchannelConfig(props) {
             );
 
             if (response?.statusCode === 200) {
-                toast.success('Port channel deleted successfully');
-                closeModal();
+                await toast.success('Port channel deleted successfully');
+
             } else {
                 toast.error('Error in deleting this port channel');
             }
         } catch (error) {
             toast.error('An error occurred while deleting the port channel');
         }
+        closeModal();
     };
-
-
-
-
-    // useEffect(() => {
-    //     if (props) {
-    //         setPortChannelRequestBody((prevState) => ({
-    //             ...prevState,
-    //             deviceId: props?.deviceID || "",
-    //             name: props?.goldstonemodalProps?.name || "",
-    //             adminStatus: props?.goldstonemodalProps?.adminStatus || false,
-    //             speed: props?.goldstonemodalProps?.speed || "",
-    //         }));
-
-
-    //     }
-    // }, [PortchannelBody, props?.goldstonemodalProps]);
-
-    // const handleSubmit = (event) => {
-    //     if (props?.goldstonemodalProps?.name.startsWith("piu")) {
-    //         dispatch(updateInterfaceConfigData(piurequestBody));
-    //     } else {
-    //         dispatch(updateInterfaceConfigData(interfaceRequestBody));
-    //     }
-    //     setTimeout(() => {
-    //         dispatch(getInterfaceData(props?.deviceID));
-    //     }, 3000);
-    //     closeModal();
-    // };
-
-    const handleSubmit = async (e) => {
-
-        const requestBody = {
-            deviceId: deviceIpAddress,
-            portId: props?.goldstonemodalProps?.name,
-            admin_status: PortchannelBody?.admin_status,
-            isUpdate: true
-        };
-        try {
-            const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/port-channel`, requestBody);
-
-            // Handle the response if needed
-            console.log('Response:', response);
-
-            // Check response status code and display toast accordingly
-            if (response.statusCode === 200) {
-                toast.success('Port Channel Updated Successfully!'
-                );
-                closeModal();
-            } else {
-                toast.error(' error occurres an Updating Port Channel', {
-
-                });
-            }
-        } catch (error) {
-            // Handle errors
-            console.error('Error:', error);
-            toast.error('An error occurred'
-            );
-        }
-    };
-
 
     const { user, success, error } = useSelector(state => ({
         user: state.Profile.user,

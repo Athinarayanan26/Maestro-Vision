@@ -92,19 +92,47 @@ function SonicInterfaceConfig(props) {
     }));
   };
 
-  const handleSubmit = async (event) => {
+  const handleSubmit = async () => {
+    const originalInterfaceBody = props.goldstonemodalProps;
 
-    const cleanedRequestBody = removeEmptyFields(interfaceRequestBody);
-    // const LogIdRequestBody = removeEmptyFields(lagIDRequestBody);
+    const fieldsToUpdate = [
+      "adminStatus",
+      "mtu",
+      "lagValue",
+      "breakoutMode",
+      "sourcePortLabel",
+    ];
 
+    const updatedFields = {};
 
+    fieldsToUpdate.forEach(field => {
+      if (interfaceRequestBody[field] !== originalInterfaceBody[field]) {
+        updatedFields[field] = interfaceRequestBody[field];
+      }
+    });
+
+    if (interfaceRequestBody.lagValue === "") {
+      updatedFields.lagValue = props?.goldstonemodalProps?.lagValue;
+      updatedFields.isLagRemoved = true;
+      updatedFields.isInterface = true;
+    }
+
+    const requestBody = {
+      deviceId: deviceIpAddress,
+      name: props.goldstonemodalProps?.name,
+      isUpdate: true,
+      ...updatedFields,
+    };
+
+    const cleanedRequestBody = removeEmptyFields(requestBody);
 
     dispatch(updateInterfaceConfigData(cleanedRequestBody));
 
-    await new Promise(resolve => setTimeout(resolve, 3000)); // This will introduce a delay of 3000 milliseconds
+    await new Promise(resolve => setTimeout(resolve, 3000)); // Delay for 3000 milliseconds
     await dispatch(getInterfaceData(props?.deviceID));
     closeModal();
   };
+
 
 
   const closeModal = () => {
