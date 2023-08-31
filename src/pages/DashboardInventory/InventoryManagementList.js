@@ -91,7 +91,7 @@ const InventoryManagementList = (props) => {
   const [totalCount, setTotalCount] = useState(0);
   const [UnknowncurrentPage, setUnknownCurrentPage] = useState(1);
   const [UnknowntotalCount, setUnknownTotalCount] = useState(0);
-
+  const [unknownSearchQuery, setUnknownSearchQuery] = useState('');
   const deviceId = useParams().id;
   const dispatch = useDispatch();
   const history = useNavigate();
@@ -274,7 +274,8 @@ const InventoryManagementList = (props) => {
         pageNo: UnknowncurrentPage,
         pageSize: 10,
         sortBy: "deviceId",
-        sortOrder: "ASC"
+        sortOrder: "ASC",
+        deviceId: unknownSearchQuery === '' ? null : unknownSearchQuery,
       };
 
       const response = await axios.post(
@@ -910,6 +911,20 @@ const InventoryManagementList = (props) => {
     return obj == null || Object.keys(obj).length === 0;
   }
 
+  const handleInputChange = (e) => {
+    setUnknownSearchQuery(e.target.value);
+};
+
+  const handleSearchClick = () => {
+    fetchUnknownDevices();
+};
+
+
+const handleEnterKey = (e) => {
+  if (e.keyCode === 13) {
+      handleSearchClick();
+  }
+};
   return (
     <React.Fragment>
       <Row className="mb-3 pb-1">
@@ -1533,9 +1548,9 @@ const InventoryManagementList = (props) => {
                                       className="form-control search"
                                       placeholder="Search..."
                                       id="searchdevicelist"
-                                      onChange={(e) =>
-                                        searchUnknownByDeviceId(e.target.value)
-                                      }
+                                      value={unknownSearchQuery}
+                                      onKeyDown={handleEnterKey}
+                                      onChange={handleInputChange}
                                     />
                                     <i className="ri-search-line search-icon"></i>
                                   </div>
