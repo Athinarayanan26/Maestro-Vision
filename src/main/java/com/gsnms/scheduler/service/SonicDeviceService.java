@@ -137,8 +137,10 @@ public class SonicDeviceService {
 
             if (versionStr != null && !versionStr.isBlank()) {
                 JSONObject versionObj = new JSONObject(versionStr);
-                if (versionObj.has("syseeprom"))
-                    platformDTO.setSysVersionInfo(new SonicSystemVersionDTO(versionObj.getJSONObject("syseeprom")));
+                if (versionObj.has("syseeprom") && versionObj.has("version_detail")) {
+                    String buildVersion = versionObj.getJSONObject("version_detail").has("build_version") ? versionObj.getJSONObject("version_detail").get("build_version").toString() : null;
+                    platformDTO.setSysVersionInfo(new SonicSystemVersionDTO(versionObj.getJSONObject("syseeprom"), buildVersion));
+                }
             }
 
             Boolean isValueChanged = false;
@@ -385,6 +387,7 @@ public class SonicDeviceService {
         if (versionObj.has("license_info")) {
             JSONObject licenseInfoObj = versionObj.getJSONObject("license_info");
             String licenseKey = licenseInfoObj.optString("license_key");
+            String supportEndDate = licenseInfoObj.optString("support_end_date");
             boolean isValid = licenseInfoObj.optString("validity", "").equalsIgnoreCase("valid");
             if (licenseKey != null && !licenseKey.isEmpty()) {
                 Optional<DeviceLicenseEntity> deviceLicenseEntityOptional = deviceLicenseRepository.findByDeviceId(deviceId);
@@ -396,6 +399,7 @@ public class SonicDeviceService {
                     deviceLicenseEntity.setLicenseKey(licenseKey);
                     deviceLicenseEntity.setStatus(isValid ? "License key verified successfully" : "License key not verified");
                     deviceLicenseEntity.setIsVerified(isValid);
+                    deviceLicenseEntity.setSupportEndDate(supportEndDate);
                     deviceLicenseRepository.save(deviceLicenseEntity);
                 }
             }
