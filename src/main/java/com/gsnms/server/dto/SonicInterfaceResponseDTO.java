@@ -33,6 +33,8 @@ public class SonicInterfaceResponseDTO {
 
     private String breakoutMode;
 
+    private String supportedSpeeds;
+
     private CounterDTO counters;
 
 }

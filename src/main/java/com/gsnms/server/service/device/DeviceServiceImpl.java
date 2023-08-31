@@ -215,7 +215,6 @@ public class DeviceServiceImpl implements DeviceService {
             alarmRepository.deleteAll(eventEntityList);
             portChannelRepository.deleteAll(portChannelEntityList);
             deviceLicenseRepository.deleteAll(deviceLicenseEntityList);
-            deviceLicenseRepository.deleteAll(deviceLicenseEntityList);
         }
         return ResponseEntity.ok(new BaseResponseDTO("Given devices deleted successfully", 200));
     }

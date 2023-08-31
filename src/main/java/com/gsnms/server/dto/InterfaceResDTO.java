@@ -65,6 +65,8 @@ public class InterfaceResDTO {
 
     private String breakoutMode;
 
+    private String supportedSpeeds;
+
     public InterfaceResDTO(SonicInterfaceResponseDTO sonicInterfaceResponseDTO, List<SonicPortChannelInterfaceList> sonicPortChannelInterfaceList) {
         this.name = sonicInterfaceResponseDTO.getName();
         this.operationStatus = sonicInterfaceResponseDTO.getOperationStatus();
@@ -77,6 +79,7 @@ public class InterfaceResDTO {
         this.breakoutMode = sonicInterfaceResponseDTO.getBreakoutMode();
 //        this.autoNegotiate = sonicInterfaceResponseDTO.getAutoneg() != null ? sonicInterfaceResponseDTO.getAutoneg().equalsIgnoreCase("up") ? true : false : false;
         this.mtu = sonicInterfaceResponseDTO.getMtu();
+        this.supportedSpeeds = sonicInterfaceResponseDTO.getSupportedSpeeds();
         for (SonicPortChannelInterfaceList sonicPortChannelInterface : sonicPortChannelInterfaceList) {
             if (sonicPortChannelInterface.getMemberPorts().contains(sonicInterfaceResponseDTO.getName())) {
                 this.lagValue = sonicPortChannelInterface.getName().replace("PortChannel", "");
