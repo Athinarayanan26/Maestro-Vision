@@ -26,4 +26,6 @@ public class DeviceLicenseEntity {
     private Boolean isVerified;
 
     private String status;
+
+    private String supportEndDate;
 }

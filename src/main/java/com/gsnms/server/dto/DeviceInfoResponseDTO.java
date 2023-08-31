@@ -25,6 +25,8 @@ public class DeviceInfoResponseDTO {
 
     private String status;
 
+    private String supportEndDate;
+
     public DeviceInfoResponseDTO(DevicesEntity devicesEntity, Optional<DeviceLicenseEntity> deviceLicenseEntityOptional) {
         this.deviceId = devicesEntity.getDeviceId();
         this.username = devicesEntity.getUsername();
@@ -33,6 +35,7 @@ public class DeviceInfoResponseDTO {
             this.licenseKey = deviceLicenseEntityOptional.get().getLicenseKey();
             this.isVerified = deviceLicenseEntityOptional.get().getIsVerified();
             this.status = deviceLicenseEntityOptional.get().getStatus();
+            this.supportEndDate = deviceLicenseEntityOptional.get().getSupportEndDate();
         }
     }
 }

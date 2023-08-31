@@ -647,7 +647,6 @@ public class DeviceServiceImpl implements DeviceService {
         Object sysInfo = new Object();
 
         ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
-        Iterable<DeviceProcessEntity> deviceProcessEntityList = deviceProcessInfoRepository.findByDeviceId(devicesEntity.getDeviceId());
         if (devicesEntity.getSystemInfo() != null) {
             if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
                 PlatformDTO platformDTO = objectToDtoConverter.convertObjectToPlatformDTODTO(devicesEntity.getSystemInfo());
