@@ -413,13 +413,38 @@ const InventoryManagementList = (props) => {
   //   }
   // }, [deviceList]);
   useEffect(() => {
-
+    // Initial dispatch
     dispatch(postlatestalarmeventdata({
       pageNo: 1,
       pageSize: 1000,
       isLatest: true
     }));
+
+    // Dispatch after 3 seconds
+    const dispatchAfter3Seconds = setTimeout(() => {
+      dispatch(postlatestalarmeventdata({
+        pageNo: 1,
+        pageSize: 1000,
+        isLatest: true
+      }));
+    }, 3000);
+
+    // Dispatch after 5 seconds
+    const dispatchAfter5Seconds = setTimeout(() => {
+      dispatch(postlatestalarmeventdata({
+        pageNo: 1,
+        pageSize: 1000,
+        isLatest: true
+      }));
+    }, 5000);
+
+    // Cleanup function to clear the timeouts if the component unmounts or the effect is re-run
+    return () => {
+      clearTimeout(dispatchAfter3Seconds);
+      clearTimeout(dispatchAfter5Seconds);
+    };
   }, [dispatch]);
+
 
   useEffect(() => {
     let key = "status";
