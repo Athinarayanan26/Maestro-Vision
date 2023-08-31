@@ -38,6 +38,8 @@ public class SonicInterfaceResponseDTO {
 
     private String breakoutMode;
 
+    private String supportedSpeeds;
+
     private SonicCounterDTO counters;
 
     public SonicInterfaceResponseDTO(JSONObject jsonObject) {
@@ -53,6 +55,7 @@ public class SonicInterfaceResponseDTO {
         this.adminStatus = jsonObject.has("admin_status") ? jsonObject.getString("admin_status") : null;
         this.sourcePortLabel = jsonObject.has("source-port-label") ? jsonObject.getString("source-port-label") : null;
         this.breakoutMode = jsonObject.has("brkout_mode") ? jsonObject.getString("brkout_mode") : null;
+        this.supportedSpeeds = jsonObject.has("supported_speeds") ? jsonObject.getString("supported_speeds") : null;
         this.counters = jsonObject.has("counters") ? new SonicCounterDTO(jsonObject.getJSONObject("counters")) : null;
     }
 }
