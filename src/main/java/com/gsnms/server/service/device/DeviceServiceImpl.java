@@ -115,15 +115,21 @@ public class DeviceServiceImpl implements DeviceService {
     public ResponseEntity<DevicePagingResponseDTO> fetchDevicesWithPagination(PaginationDTO paginationDTO, Boolean isValid) {
         List<DeviceListResponseDTO> deviceListResponseDTOList = new ArrayList<>();
         Sort sortBy = null;
-        if (paginationDTO.getSortOrder().equals("ASC")) {
-            sortBy = paginationDTO.getSortBy().equals(paginationDTO.getSortBy()) ? Sort.by(paginationDTO.getSortBy()).ascending() : Sort.by(paginationDTO.getSortBy()).ascending();
-        } else if (paginationDTO.getSortOrder().equals("DESC")) {
-            sortBy = paginationDTO.getSortBy().equals(paginationDTO.getSortBy()) ? Sort.by(paginationDTO.getSortBy()).descending() : Sort.by(paginationDTO.getSortBy()).descending();
-        }
+        String sortField = paginationDTO.getSortBy() != null ? paginationDTO.getSortBy() : "deviceId";
+        if (paginationDTO.getSortOrder() != null) {
+            if (paginationDTO.getSortOrder().equals("ASC")) {
+                sortBy = paginationDTO.getSortBy().equals(sortField) ? Sort.by(paginationDTO.getSortBy()).ascending() : Sort.by(paginationDTO.getSortBy()).ascending();
+            } else if (paginationDTO.getSortOrder().equals("DESC")) {
+                sortBy = paginationDTO.getSortBy().equals(sortField) ? Sort.by(paginationDTO.getSortBy()).descending() : Sort.by(paginationDTO.getSortBy()).descending();
+            }
+        } else
+            sortBy = Sort.by(sortField).ascending();
         Pageable paging = PageRequest.of(paginationDTO.getPageNo() - 1, paginationDTO.getPageSize(), sortBy);
         List<String> validOsVerionList = Arrays.asList("sonic", "ocnos", "goldstone", "registered");
         Page<DevicesEntity> devicesEntityList;
-        if (isValid)
+        if (paginationDTO.getDeviceId() != null)
+            devicesEntityList = deviceRepository.findByDeviceIdContaining(paginationDTO.getDeviceId(), paging);
+        else if (isValid)
             devicesEntityList = deviceRepository.findByOsVersionIn(validOsVerionList, paging);
         else
             devicesEntityList = deviceRepository.findByOsVersionNotIn(validOsVerionList, paging);
