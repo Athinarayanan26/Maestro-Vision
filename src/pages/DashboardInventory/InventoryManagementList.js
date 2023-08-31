@@ -62,7 +62,7 @@ import { getUserData } from "../../store/user/action";
 import { DOMAIN, PROTOCOL, PORT_8081 } from "../../helpers/url_helper";
 import axios from "axios";
 import Pagination from 'react-bootstrap/Pagination';
-
+import { postlatestalarmeventdata } from "../../store/TopologyLogs/action";
 
 const InventoryManagementList = (props) => {
   const [modal_list, setmodal_list] = useState(false);
@@ -412,6 +412,15 @@ const InventoryManagementList = (props) => {
   //     ]);
   //   }
   // }, [deviceList]);
+  useEffect(() => {
+
+    dispatch(postlatestalarmeventdata({
+      pageNo: 1,
+      pageSize: 1000,
+      isLatest: true
+    }));
+  }, [dispatch]);
+
   useEffect(() => {
     let key = "status";
     if (
