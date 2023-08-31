@@ -130,6 +130,9 @@ const DeviceOverview = (props) => {
                   <div style={{ flex: 1, marginRight: "10px", fontSize: "16px" }}>
                     Validity : Lifetime
                   </div>
+                  <div style={{ flex: 1, marginRight: "10px", fontSize: "16px" }}>
+                      Support End Date : {deviceUserDetails?.supportEndDate}
+                    </div>
                 </div>
               </CardBody>
             </Card>
