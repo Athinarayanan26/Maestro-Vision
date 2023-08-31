@@ -219,7 +219,7 @@ const SyslogyLogs_alarms_notification = (props) => {
                                             pageNo: currentPage,
                                             pageSize: 10,
                                             isLatest: false,
-                                            keyword: e.target.value
+                                            ...(e.target.value && { keyword: e.target.value }),
                                         }));
                                     }}
                                 />

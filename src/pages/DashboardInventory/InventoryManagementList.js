@@ -91,7 +91,7 @@ const InventoryManagementList = (props) => {
   const [totalCount, setTotalCount] = useState(0);
   const [UnknowncurrentPage, setUnknownCurrentPage] = useState(1);
   const [UnknowntotalCount, setUnknownTotalCount] = useState(0);
-
+  const [unknownSearchQuery, setUnknownSearchQuery] = useState('');
   const deviceId = useParams().id;
   const dispatch = useDispatch();
   const history = useNavigate();
@@ -274,7 +274,8 @@ const InventoryManagementList = (props) => {
         pageNo: UnknowncurrentPage,
         pageSize: 10,
         sortBy: "deviceId",
-        sortOrder: "ASC"
+        sortOrder: "ASC",
+        deviceId: unknownSearchQuery === '' ? null : unknownSearchQuery,
       };
 
       const response = await axios.post(
@@ -413,13 +414,38 @@ const InventoryManagementList = (props) => {
   //   }
   // }, [deviceList]);
   useEffect(() => {
-
+    // Initial dispatch
     dispatch(postlatestalarmeventdata({
       pageNo: 1,
       pageSize: 1000,
       isLatest: true
     }));
+
+    // Dispatch after 3 seconds
+    const dispatchAfter3Seconds = setTimeout(() => {
+      dispatch(postlatestalarmeventdata({
+        pageNo: 1,
+        pageSize: 1000,
+        isLatest: true
+      }));
+    }, 3000);
+
+    // Dispatch after 5 seconds
+    const dispatchAfter5Seconds = setTimeout(() => {
+      dispatch(postlatestalarmeventdata({
+        pageNo: 1,
+        pageSize: 1000,
+        isLatest: true
+      }));
+    }, 5000);
+
+    // Cleanup function to clear the timeouts if the component unmounts or the effect is re-run
+    return () => {
+      clearTimeout(dispatchAfter3Seconds);
+      clearTimeout(dispatchAfter5Seconds);
+    };
   }, [dispatch]);
+
 
   useEffect(() => {
     let key = "status";
@@ -910,6 +936,20 @@ const InventoryManagementList = (props) => {
     return obj == null || Object.keys(obj).length === 0;
   }
 
+  const handleInputChange = (e) => {
+    setUnknownSearchQuery(e.target.value);
+};
+
+  const handleSearchClick = () => {
+    fetchUnknownDevices();
+};
+
+
+const handleEnterKey = (e) => {
+  if (e.keyCode === 13) {
+      handleSearchClick();
+  }
+};
   return (
     <React.Fragment>
       <Row className="mb-3 pb-1">
@@ -1533,9 +1573,9 @@ const InventoryManagementList = (props) => {
                                       className="form-control search"
                                       placeholder="Search..."
                                       id="searchdevicelist"
-                                      onChange={(e) =>
-                                        searchUnknownByDeviceId(e.target.value)
-                                      }
+                                      value={unknownSearchQuery}
+                                      onKeyDown={handleEnterKey}
+                                      onChange={handleInputChange}
                                     />
                                     <i className="ri-search-line search-icon"></i>
                                   </div>
