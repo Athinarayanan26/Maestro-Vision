@@ -330,7 +330,6 @@ const InventoryManagementList = (props) => {
 
   const deleteDevices = async (deviceId) => {
     setTotalCount(10)
-    setDeviceList([]);
     await dispatch(deleteDevicesData(deviceId));
 
     // dispatch(getDevicesData());
@@ -1697,7 +1696,7 @@ const handleEnterKey = (e) => {
                                       {isAdmin && (
                                         <td>
                                           <div className="d-flex gap-2">
-                                            <div className="edit">
+                                            {/* <div className="edit">
                                               <button
                                                 className="btn btn-sm btn-success edit-item-btn"
                                                 data-bs-toggle="modal"
@@ -1716,7 +1715,7 @@ const handleEnterKey = (e) => {
                                               >
                                                 Register Device
                                               </UncontrolledTooltip>
-                                            </div>
+                                            </div> */}
                                             <div className="remove">
                                               <button
                                                 className="btn btn-sm btn-danger remove-item-btn"
