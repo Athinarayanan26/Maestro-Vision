@@ -329,7 +329,7 @@ const InventoryManagementList = (props) => {
   const deleteDevices = async (deviceId) => {
     setTotalCount(10)
     setIsLoading(true)
-    setDeviceList([]);
+
     setUnknownDeviceList([]);
 
 
@@ -338,9 +338,13 @@ const InventoryManagementList = (props) => {
     // dispatch(getDevicesData());
     const fetchAndReset = async () => {
       setIsLoading(true);
+      setDeviceList([]);
+
       await fetchDevices();
-      await fetchUnknownDevices();
       setIsLoading(false);
+      setUnknownDeviceList([]);
+      await fetchUnknownDevices();
+
     };
 
     // Perform async tasks after dispatches
@@ -1643,119 +1647,100 @@ const InventoryManagementList = (props) => {
                               </tr>
                             </thead>
                             <tbody className="list form-check-all">
-                              {unknownDeviceList?.map((item, index) => {
-                                if (
-                                  item.osVersion &&
-                                  item.osVersion.toString().toLowerCase() ===
-                                  "unknown"
-                                ) {
-                                  return (
-                                    <tr key={index}>
-                                      <th scope="row">
-                                        <div className="form-check">
-                                          <input
-                                            className="form-check-input"
-                                            type="checkbox"
-                                            name="chk_child"
-                                            value={item.deviceId}
-                                            onChange={(event) => {
-                                              setCheckedDevices((dvs) => {
-                                                return dvs.includes(
-                                                  event.target.value
-                                                )
-                                                  ? dvs.filter((device) => {
-                                                    return (
-                                                      device !==
-                                                      event.target.value
-                                                    );
-                                                  })
-                                                  : [
-                                                    ...checkedDevices,
-                                                    event.target.value,
-                                                  ];
-                                              });
-                                              deleteDevicesById();
-                                            }}
-                                          />
-                                        </div>
-                                      </th>
-                                      <td
-                                        style={{ fontSize: "15px" }}
-                                        className="device_ip"
-                                      >
-                                        {item?.deviceId}
-                                      </td>
-                                      <td className="state">
-                                        {item?.status.toLowerCase() === "reachable" ? (
-                                          <>
-                                            <Badge color="success" id="reachable123" style={{ fontSize: "14px" }}>
-                                              Reachable <i className="ri-arrow-up-line"></i>
-                                            </Badge>
-                                            <UncontrolledTooltip placement="bottom" target="reachable123">
-                                              Device is reachable
-                                            </UncontrolledTooltip>
-                                          </>
-                                        ) : (
-                                          <>
-                                            <Badge color="danger" id="unreachable123" style={{ fontSize: "14px" }}>
-                                              Unreachable <i className="ri-arrow-down-line"></i>
-                                            </Badge>{" "}
-                                            <UncontrolledTooltip placement="bottom" target="unreachable123">
-                                              Device is unreachable
-                                            </UncontrolledTooltip>
-                                          </>
-                                        )}
-                                      </td>
-                                      {isAdmin && (
-                                        <td>
-                                          <div className="d-flex gap-2">
-                                            {/* <div className="edit">
-                                              <button
-                                                className="btn btn-sm btn-success edit-item-btn"
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#showModal"
-                                                id="registerdeviceinfo343"
-                                                style={{ fontSize: "14px" }}
-                                                onClick={() =>
-                                                  RegisterDevices(item.deviceId)
-                                                }
-                                              >
-                                                Register
-                                              </button>
-                                              <UncontrolledTooltip
-                                                placement="bottom"
-                                                target="registerdeviceinfo343"
-                                              >
-                                                Register Device
-                                              </UncontrolledTooltip>
-                                            </div> */}
-                                            <div className="remove">
-                                              <button
-                                                className="btn btn-sm btn-danger remove-item-btn"
-                                                data-bs-toggle="modal"
-                                                data-bs-target="#deleteRecordModal"
-                                                onClick={() =>
-                                                  deleteDevices(item.deviceId)
-                                                }
-                                              >
-                                                <RiDeleteBin5Fill
-                                                  style={{
-                                                    color: "white",
-                                                    width: 20,
-                                                    height: 20,
-                                                  }}
-                                                />
-                                              </button>
-                                            </div>
+                              {isLoading ? ( // Check if isLoading is true
+                                <tr>
+                                  <td colSpan="4"><Loader /></td> {/* Render a loading message */}
+                                </tr>
+                              ) : (
+                                unknownDeviceList?.map((item, index) => {
+                                  if (
+                                    item.osVersion &&
+                                    item.osVersion.toString().toLowerCase() === "unknown"
+                                  ) {
+                                    return (
+                                      <tr key={index}>
+                                        <th scope="row">
+                                          <div className="form-check">
+                                            <input
+                                              className="form-check-input"
+                                              type="checkbox"
+                                              name="chk_child"
+                                              value={item.deviceId}
+                                              onChange={(event) => {
+                                                setCheckedDevices((dvs) => {
+                                                  return dvs.includes(event.target.value)
+                                                    ? dvs.filter((device) => {
+                                                      return device !== event.target.value;
+                                                    })
+                                                    : [...checkedDevices, event.target.value];
+                                                });
+                                                deleteDevicesById();
+                                              }}
+                                            />
                                           </div>
+                                        </th>
+                                        <td style={{ fontSize: "15px" }} className="device_ip">
+                                          {item?.deviceId}
                                         </td>
-                                      )}
-                                    </tr>
-                                  );
-                                }
-                                return null;
-                              })}
+                                        <td className="state">
+                                          {item?.status.toLowerCase() === "reachable" ? (
+                                            <>
+                                              <Badge
+                                                color="success"
+                                                id="reachable123"
+                                                style={{ fontSize: "14px" }}
+                                              >
+                                                Reachable <i className="ri-arrow-up-line"></i>
+                                              </Badge>
+                                              <UncontrolledTooltip placement="bottom" target="reachable123">
+                                                Device is reachable
+                                              </UncontrolledTooltip>
+                                            </>
+                                          ) : (
+                                            <>
+                                              <Badge
+                                                color="danger"
+                                                id="unreachable123"
+                                                style={{ fontSize: "14px" }}
+                                              >
+                                                Unreachable <i className="ri-arrow-down-line"></i>
+                                              </Badge>{" "}
+                                              <UncontrolledTooltip placement="bottom" target="unreachable123">
+                                                Device is unreachable
+                                              </UncontrolledTooltip>
+                                            </>
+                                          )}
+                                        </td>
+                                        {isAdmin && (
+                                          <td>
+                                            <div className="d-flex gap-2">
+                                              <div className="remove">
+                                                <button
+                                                  className="btn btn-sm btn-danger remove-item-btn"
+                                                  data-bs-toggle="modal"
+                                                  data-bs-target="#deleteRecordModal"
+                                                  onClick={() => deleteDevices(item.deviceId)}
+                                                >
+                                                  <RiDeleteBin5Fill
+                                                    style={{
+                                                      color: "white",
+                                                      width: 20,
+                                                      height: 20,
+                                                    }}
+                                                  />
+                                                </button>
+                                              </div>
+                                            </div>
+                                          </td>
+                                        )}
+                                      </tr>
+                                    );
+                                  }
+                                  return null;
+                                })
+                              )}
                             </tbody>
+
                           </table>
                           <div className="noresult" style={{ display: "none" }}>
                             <div className="text-center">
