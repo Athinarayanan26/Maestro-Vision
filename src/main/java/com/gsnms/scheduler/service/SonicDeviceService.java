@@ -22,6 +22,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.stream.Collectors;
 
 @Service
@@ -144,7 +145,7 @@ public class SonicDeviceService {
             }
 
             Boolean isValueChanged = false;
-            device = deviceRepository.findByDeviceId(device.getDeviceId()).get();
+          //  device = deviceRepository.findByDeviceId(device.getDeviceId()).get();
             if (device.getInterfaces() != null) {
                 if (!device.getInterfaces().equals(sonicInterfaceDTOList)) {
                     isValueChanged = true;
@@ -186,8 +187,11 @@ public class SonicDeviceService {
             }
 
             if (isValueChanged) {
-                deviceRepository.save(device);
-                LOGGER.info("Updated device: " + device.getDeviceId());
+                Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(device.getDeviceId());
+                if (devicesEntityOptional.isPresent()) {
+                    deviceRepository.save(device);
+                    LOGGER.info("Updated device: " + device.getDeviceId());
+                }
             }
 
 //            if (!device.getLldp().equals(sonicLLDPResponseDTOList))
