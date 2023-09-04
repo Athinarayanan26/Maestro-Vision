@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { Form, Row, Col, FloatingLabel, Table, Button } from "react-bootstrap";
 import { Formik, Field } from "formik";
-import {  setRuleData } from "../../../store/PacketProker/action";
+import { setRuleData } from "../../../store/PacketProker/action";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import * as Yup from 'yup'; // Import Yup for validation
@@ -292,7 +292,7 @@ function FilterCriteriaForm(props) {
 
     // Utility function to remove empty or falsy fields from an object
     const removeEmptyFields = (obj) => {
-        const cleanedObj = { isUpdate: false, isMatchAll: brokerRequestBody?.isMatchAll };
+        const cleanedObj = { isUpdate: false };
         for (const key in obj) {
             if (Object.prototype.hasOwnProperty.call(obj, key) && obj[key]) {
                 cleanedObj[key] = obj[key];
@@ -810,7 +810,7 @@ function FilterCriteriaForm(props) {
                                         <td>
                                             <FloatingLabel controlId="floatingInput" label="Protocol" className="mb-3">
                                                 <Field
-                                                    type="text"
+                                                    type="number"
                                                     name="protocol"
                                                     id="protocol"
                                                     size="sm"
@@ -820,12 +820,10 @@ function FilterCriteriaForm(props) {
                                                     disabled={isMatchAll}
                                                     onChange={(e) => {
                                                         const inputValue = e.target.value;
-                                                        if (!/\d/.test(inputValue)) {
-                                                            setBrokerRequestBody({
-                                                                ...brokerRequestBody,
-                                                                protocol: inputValue,
-                                                            });
-                                                        }
+                                                        setBrokerRequestBody({
+                                                            ...brokerRequestBody,
+                                                            protocol: inputValue,
+                                                        });
                                                     }}
                                                 />
                                             </FloatingLabel>
