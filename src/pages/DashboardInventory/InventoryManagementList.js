@@ -75,6 +75,7 @@ const InventoryManagementList = (props) => {
   const [deviceType, setDeviceType] = useState("S");
   const [deviceList, setDeviceList] = useState([]);
   const [unknownDeviceList, setUnknownDeviceList] = useState([]);
+  console.log("unknownDeviceList",unknownDeviceList)
   const [deviceListSearch, setDeviceListSearch] = useState([]);
   const [checkedDevices, setCheckedDevices] = useState([]);
   const [deviceSettingModal, setDeviceSettingModal] = useState(false);
@@ -201,7 +202,6 @@ const InventoryManagementList = (props) => {
 
     setIsLoading(true);
     setDeviceList([]);
-    setUnknownDeviceList([]);
     fetch(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device`, {
       method: "POST",
       headers: {
@@ -244,6 +244,7 @@ const InventoryManagementList = (props) => {
   // };
 
   const fetchDevices = async () => {
+    setIsLoading(true);
     try {
       const requestBody = {
         pageNo: currentPage,
@@ -251,6 +252,7 @@ const InventoryManagementList = (props) => {
         sortBy: "deviceId",
         sortOrder: "ASC"
       };
+      setDeviceList([]);
 
       const response = await axios.post(
         `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/list`,
@@ -264,9 +266,11 @@ const InventoryManagementList = (props) => {
     } catch (error) {
       console.error("Error fetching device data:", error);
     }
+    setIsLoading(false);
   };
 
   const fetchUnknownDevices = async () => {
+    setIsLoading(true);
     try {
       const requestBody = {
         pageNo: UnknowncurrentPage,
@@ -275,7 +279,7 @@ const InventoryManagementList = (props) => {
         sortOrder: "ASC",
         deviceId: unknownSearchQuery === '' ? null : unknownSearchQuery,
       };
-
+      setUnknownDeviceList([]);
       const response = await axios.post(
         `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/unknown/list`,
         requestBody
@@ -288,6 +292,7 @@ const InventoryManagementList = (props) => {
     } catch (error) {
       console.error("Error fetching device data:", error);
     }
+    setIsLoading(false);
   };
 
   const handlePagination = (pageNumber) => {
