@@ -38,7 +38,7 @@ function SonicInterfaceConfig(props) {
         name: props.goldstonemodalProps?.name,
         adminStatus: props.goldstonemodalProps?.adminStatus,
         mtu: props.goldstonemodalProps?.mtu,
-        // speed: props.goldstonemodalProps?.speed.replace(' Gbps', ''),
+        speed: props.goldstonemodalProps?.speed,
         lagValue: props.goldstonemodalProps?.lagValue,
         breakoutMode: props.goldstonemodalProps?.breakoutMode,
         sourcePortLabel: props.goldstonemodalProps?.sourcePortLabel,
@@ -64,24 +64,42 @@ function SonicInterfaceConfig(props) {
   if (interfacespeedvalue) {
     const numericalValue = parseFloat(interfacespeedvalue);
 
-  } const sonicspeedOptions = [
+  }
+  // console.log(props.goldstonemodalProps)
+  // const sonicspeedOptions = [
 
-    { valu: interfacespeedvalue, label: interfacespeedlabel },
+  //   { value: interfacespeedvalue, label: interfacespeedlabel },
+  //   { value: "SPEED_UNKNOWN", label: "Unknown" },
+  //   { value: "10", label: "10 Gbps" },
+  //   { value: "100", label: "100 Gbps" },
+  //   { value: "1000", label: "1000 Gbps" },
+  //   { value: "2500", label: "2500 Gbps" },
+  //   { value: "5000", label: "5000 Gbps" },
+  //   { value: "10000", label: "10000 Gbps" },
+  // ];
+
+  console.log(props.goldstonemodalProps);
+
+  const supportedSpeedsArray = props.goldstonemodalProps.supportedSpeeds.split(',');
+
+  const sonicspeedOptions = [
+    { value: interfacespeedvalue, label: interfacespeedlabel },
+    ...supportedSpeedsArray.map(speed => ({
+      value: speed,
+      label: `${speed}`,
+    })),
     { value: "SPEED_UNKNOWN", label: "Unknown" },
-    { value: "10", label: "10 Gbps" },
-    { value: "100", label: "100 Gbps" },
-    { value: "1000", label: "1000 Gbps" },
-    { value: "2500", label: "2500 Gbps" },
-    { value: "5000", label: "5000 Gbps" },
-    { value: "10000", label: "10000 Gbps" },
   ];
+
+  sonicspeedOptions.sort((a, b) => parseInt(a.value) - parseInt(b.value));
+
   const breakoutvalue = props?.goldstonemodalProps?.breakoutMode || "Port Breakout";
   const portSpeedOptions = [
     { value: breakoutvalue, label: breakoutvalue },
-    { value: "2X50G", label: "2x50G" },
-    { value: "2X20G", label: "2x20G" },
-    { value: "4X25G", label: "4x25G" },
-    { value: "4X10G", label: "4x10G" },
+    { value: "2x50G", label: "2x50G" },
+    //{ value: "2X20G", label: "2x20G" },
+    { value: "4x25G", label: "4x25G" },
+    { value: "4x10G", label: "4x10G" },
   ];
 
 
@@ -140,7 +158,6 @@ function SonicInterfaceConfig(props) {
     props.setShowModal(false);
   };
 
-  // Utility function to remove empty or falsy fields from an object
   const removeEmptyFields = (obj) => {
     const cleanedObj = { adminStatus: interfaceRequestBody?.adminStatus };
     for (const key in obj) {
@@ -305,7 +322,7 @@ function SonicInterfaceConfig(props) {
                       <Col>
                         <div className="">
                           <label htmlFor="ipAdress" className="form-label">
-                            IP V4Address:
+                            IPV4 Address:
                           </label>
                           <Field
                             disabled
@@ -411,11 +428,10 @@ function SonicInterfaceConfig(props) {
                             value={interfaceRequestBody?.breakoutMode}
                             onChange={(e) => {
                               const selectedBreakoutMode = e.target.value;
-                              // Update both breakoutMode in UI and mode in the request body
                               setInterfaceRequestBody(prevRequestBody => ({
                                 ...prevRequestBody,
                                 breakoutMode: selectedBreakoutMode,
-                                mode: selectedBreakoutMode, // Set mode to selectedBreakoutMode
+                                mode: selectedBreakoutMode,
                               }));
                             }}
                             disabled={!interfaceRequestBody?.breakoutMode}
@@ -435,6 +451,7 @@ function SonicInterfaceConfig(props) {
                             Source Port Label:
                           </label>
                           <Field
+                            disabled
                             type="text"
                             className="form-control"
                             id="sourceportlabel"
