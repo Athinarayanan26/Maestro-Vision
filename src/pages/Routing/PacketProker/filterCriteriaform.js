@@ -810,7 +810,7 @@ function FilterCriteriaForm(props) {
                                         <td>
                                             <FloatingLabel controlId="floatingInput" label="Protocol" className="mb-3">
                                                 <Field
-                                                    type="number"
+                                                    type="text"
                                                     name="protocol"
                                                     id="protocol"
                                                     size="sm"
@@ -820,10 +820,12 @@ function FilterCriteriaForm(props) {
                                                     disabled={isMatchAll}
                                                     onChange={(e) => {
                                                         const inputValue = e.target.value;
-                                                        setBrokerRequestBody({
-                                                            ...brokerRequestBody,
-                                                            protocol: inputValue,
-                                                        });
+                                                        if (!/\d/.test(inputValue)) {
+                                                            setBrokerRequestBody({
+                                                                ...brokerRequestBody,
+                                                                protocol: inputValue,
+                                                            });
+                                                        }
                                                     }}
                                                 />
                                             </FloatingLabel>
