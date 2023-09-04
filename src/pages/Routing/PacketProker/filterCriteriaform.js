@@ -52,7 +52,6 @@ function FilterCriteriaForm(props) {
                 innervlan: "",
                 outervlan: "",
                 isMatchAll: false
-
             }));
         }
 
@@ -66,8 +65,8 @@ function FilterCriteriaForm(props) {
             setBrokerRequestBody((prevState) => ({
                 ...prevState,
                 ruleId: props?.getOneRule?.ruleId,
-                action: props?.getOneRule?.action,
-                stats: props?.getOneRule?.stats,
+                action: props?.getOneRule?.action || "permit",
+                stats: props?.getOneRule?.stats || "enabled",
                 srcmac: "",
                 destmac: "",
                 ethertype: "",
@@ -87,6 +86,7 @@ function FilterCriteriaForm(props) {
             }));
         }
     }, [isMatchAll]);
+    console.log("brokerRequestBody", brokerRequestBody)
 
     useEffect(() => {
 
@@ -820,12 +820,10 @@ function FilterCriteriaForm(props) {
                                                     disabled={isMatchAll}
                                                     onChange={(e) => {
                                                         const inputValue = e.target.value;
-                                                        if (!/\d/.test(inputValue)) {
-                                                            setBrokerRequestBody({
-                                                                ...brokerRequestBody,
-                                                                protocol: inputValue,
-                                                            });
-                                                        }
+                                                        setBrokerRequestBody({
+                                                            ...brokerRequestBody,
+                                                            protocol: inputValue,
+                                                        });
                                                     }}
                                                 />
                                             </FloatingLabel>
