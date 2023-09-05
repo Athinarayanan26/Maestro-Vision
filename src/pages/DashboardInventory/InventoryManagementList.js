@@ -568,7 +568,7 @@ const InventoryManagementList = (props) => {
       );
     }
   };
-  var consoleurl = "http://localhost:2222/ssh/host/";
+  var consoleurl = "http://127.0.0.1:2222/ssh/host/";
 
   const openConsoleTab = () => {
     const newTab = window.open("", "_blank");
