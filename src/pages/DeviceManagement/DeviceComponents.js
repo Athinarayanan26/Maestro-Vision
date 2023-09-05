@@ -236,7 +236,7 @@ const DeviceComponents = (props) => {
                   </NavItem>
                   {!hidePacketBrokerAndXConnect && (
                     <>
-                      {!hideXConnect && (
+                      {/* {!hideXConnect && (
                         <NavItem>
                           <NavLink
                             style={{ cursor: "pointer" }}
@@ -250,7 +250,7 @@ const DeviceComponents = (props) => {
                             XConnect
                           </NavLink>
                         </NavItem>
-                      )}
+                      )} */}
                       <NavItem>
                         <NavLink
                           style={{ cursor: "pointer" }}
