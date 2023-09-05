@@ -75,7 +75,6 @@ const InventoryManagementList = (props) => {
   const [deviceType, setDeviceType] = useState("S");
   const [deviceList, setDeviceList] = useState([]);
   const [unknownDeviceList, setUnknownDeviceList] = useState([]);
-  console.log("unknownDeviceList",unknownDeviceList)
   const [deviceListSearch, setDeviceListSearch] = useState([]);
   const [checkedDevices, setCheckedDevices] = useState([]);
   const [deviceSettingModal, setDeviceSettingModal] = useState(false);
@@ -129,16 +128,22 @@ const InventoryManagementList = (props) => {
   }, [deviceList]);
   const [showUnknownTable, setShowUnknownTable] = useState(false);
   const [rebootModalOpen, setrebootModalOpen] = useState(false);
-
+  const [rebootingDeviceId, setRebootingDeviceId] = useState(null);
   const [modalINS, setModalINS] = useState(false);
 
   const toggle = () => setModalINS(!modalINS);
 
   const handleRebootButton = (item) => {
+    console.log(item);
+    setRebootingDeviceId(item)
     setrebootModalOpen(true);
   };
-
+  const handleRebootOpenModal = (deviceId) => {
+    setRebootingDeviceId(deviceId);
+    setrebootModalOpen(true);
+  };
   const handleRebootCloseModal = () => {
+    setRebootingDeviceId(null);
     setrebootModalOpen(false);
   };
 
@@ -259,7 +264,6 @@ const InventoryManagementList = (props) => {
         requestBody
       );
 
-      console.log("response", response)
       setDeviceList(response?.deviceListResponseDTO);
       setTotalCount(response?.totalSize);
       // Rest of the code...
@@ -434,8 +438,8 @@ const InventoryManagementList = (props) => {
       isLatest: true
     }));
 
-    // Dispatch after 3 seconds
     const dispatchAfter3Seconds = setTimeout(() => {
+      dispatch(getUserData());
       dispatch(postlatestalarmeventdata({
         pageNo: 1,
         pageSize: 1000,
@@ -443,8 +447,8 @@ const InventoryManagementList = (props) => {
       }));
     }, 3000);
 
-    // Dispatch after 5 seconds
     const dispatchAfter5Seconds = setTimeout(() => {
+      dispatch(getUserData());
       dispatch(postlatestalarmeventdata({
         pageNo: 1,
         pageSize: 1000,
@@ -452,7 +456,6 @@ const InventoryManagementList = (props) => {
       }));
     }, 5000);
 
-    // Cleanup function to clear the timeouts if the component unmounts or the effect is re-run
     return () => {
       clearTimeout(dispatchAfter3Seconds);
       clearTimeout(dispatchAfter5Seconds);
@@ -1431,7 +1434,7 @@ const InventoryManagementList = (props) => {
                                                 className="btn btn-sm btn-info open-item-btn"
                                                 onClick={() => {
                                                   handleRebootButton(
-                                                    item.osVersion
+                                                    item.deviceId
                                                   );
                                                 }}
                                               >
@@ -1452,9 +1455,9 @@ const InventoryManagementList = (props) => {
                                             </div>
                                           )}
                                           {rebootModalOpen && (
-                                            <RebootModal
+                                            < RebootModal
                                               onClose={handleRebootCloseModal}
-                                              rebootingDevice={item}
+                                              rebootingDevice={rebootingDeviceId}
                                             />
                                           )}
                                         </div>

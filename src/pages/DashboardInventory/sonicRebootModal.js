@@ -3,16 +3,17 @@ import { useDispatch } from 'react-redux';
 import { rebootDevice } from '../../store/actions';
 
 const RebootModal = ({ rebootingDevice, onClose }) => {
+    console.log(rebootingDevice)
     const dispatch = useDispatch();
     const handleReboot = useCallback(() => {
         dispatch(
             rebootDevice({
                 configsave: "false",
-                deviceId: rebootingDevice.deviceId
+                deviceId: rebootingDevice
             })
         );
         onClose();
-    }, [dispatch, onClose, rebootingDevice.deviceId]);
+    }, [dispatch, onClose, rebootingDevice]);
 
     const handleCancel = useCallback(() => {
         onClose();
@@ -28,7 +29,7 @@ const RebootModal = ({ rebootingDevice, onClose }) => {
                     </div>
                     <div className="modal-body">
                         <div className="confirmation-content">
-                            <h3 className="confirmation-question">Are you sure you want to reboot this Sonic device?</h3>
+                            <h3 className="confirmation-question">Are you sure you want to reboot this Sonic device?  </h3>
                             <p className="confirmation-note">
                                 <span className="warning-text">
                                     <h6 className='text-warning'><b>Warning: This action will restart the device</b></h6>

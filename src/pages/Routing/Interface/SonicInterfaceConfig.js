@@ -78,7 +78,6 @@ function SonicInterfaceConfig(props) {
   //   { value: "10000", label: "10000 Gbps" },
   // ];
 
-  console.log(props.goldstonemodalProps);
 
   const supportedSpeedsArray = props.goldstonemodalProps.supportedSpeeds.split(',');
 
@@ -109,6 +108,7 @@ function SonicInterfaceConfig(props) {
       [fieldName]: fieldValue,
     }));
   };
+  console.log(interfaceRequestBody)
 
   const handleSubmit = async () => {
     const originalInterfaceBody = props.goldstonemodalProps;
@@ -119,6 +119,7 @@ function SonicInterfaceConfig(props) {
       "lagValue",
       "breakoutMode",
       "sourcePortLabel",
+      "speed"
     ];
 
     const updatedFields = {};
@@ -198,7 +199,6 @@ function SonicInterfaceConfig(props) {
   const currentUser = usersDataList?.find((user) => user?.username === sessionUsername);
 
   const isAdmin = currentUser && currentUser?.roles?.includes("ROLE_ADMIN");
-
   return (
     <>
       {isAdmin && (
