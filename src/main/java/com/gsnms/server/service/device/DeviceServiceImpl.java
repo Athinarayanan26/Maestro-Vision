@@ -303,8 +303,8 @@ public class DeviceServiceImpl implements DeviceService {
             map.put("mtu", deviceIfRequestDTO.getMtu());
         if (deviceIfRequestDTO.getSpeed() != null)
             map.put("speed", getSpeedFromGBPS(deviceIfRequestDTO.getSpeed()));
-        if (deviceIfRequestDTO.getMode() != null)
-            map.put("brkout_mode", deviceIfRequestDTO.getMode());
+        if (deviceIfRequestDTO.getBreakoutMode() != null)
+            map.put("brkout_mode", deviceIfRequestDTO.getBreakoutMode());
         if (deviceIfRequestDTO.getDescription() != null)
             map.put("description", deviceIfRequestDTO.getDescription());
 
@@ -324,8 +324,8 @@ public class DeviceServiceImpl implements DeviceService {
                     interfaceNode.put("mtu", deviceIfRequestDTO.getMtu());
                 if (deviceIfRequestDTO.getSpeed() != null)
                     interfaceNode.put("speed", deviceIfRequestDTO.getSpeed() + " Gbps");
-                if (deviceIfRequestDTO.getMode() != null)
-                    interfaceNode.put("breakoutMode", deviceIfRequestDTO.getMode());
+                if (deviceIfRequestDTO.getBreakoutMode() != null)
+                    interfaceNode.put("breakoutMode", deviceIfRequestDTO.getBreakoutMode());
             }
         }
 
