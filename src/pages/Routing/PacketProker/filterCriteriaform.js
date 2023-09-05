@@ -17,7 +17,7 @@ function FilterCriteriaForm(props) {
     const [brokerRequestBody, setBrokerRequestBody] = useState({
         deviceId: deviceIpAddress,
         mapId: props?.mapId,
-        ruleId: props?.getOneRule?.ruleId,
+        ruleId: "",
         isUpdate: false,
         action: "permit",
         stats: "disabled",
@@ -64,7 +64,7 @@ function FilterCriteriaForm(props) {
         if (isMatchAll) {
             setBrokerRequestBody((prevState) => ({
                 ...prevState,
-                ruleId: props?.getOneRule?.ruleId,
+                ruleId:brokerRequestBody?.ruleId,
                 action: props?.getOneRule?.action || "permit",
                 stats: props?.getOneRule?.stats || "enabled",
                 srcmac: "",
