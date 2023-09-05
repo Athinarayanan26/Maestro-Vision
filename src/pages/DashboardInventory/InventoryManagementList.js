@@ -982,7 +982,7 @@ const InventoryManagementList = (props) => {
                     color: "#777777",
                   }}
                 >
-                  Manage Network Devices running Disaggregated NOS {" "}
+                  Network Devices running Disaggregated Packet Broker {" "}
                   <RiInformationFill color="danger" size={24} onClick={toggle} /> {/* Increased icon size to 24 */}
                 </span>
                 Total Devices ({totalKnownOsDevices}){" "}
@@ -2197,8 +2197,7 @@ const InventoryManagementList = (props) => {
           >
             <Tab eventKey="devices" title="Devices">
               <h2>Devices</h2>
-              <b>1.</b> Network Devices running <b>SONiC</b>, <b>Goldstone</b>,{" "}
-              <b>OCNOS</b> or disaggregated <b>NOS</b>.<br></br>
+              <b>1.</b> Network Devices running disaggregated <b>Packet Broker</b>.<br></br>
               <b>2.</b> click on <img src={add_device} height={40} /> button to
               add new device into NMS.
               <br></br>
@@ -2223,10 +2222,7 @@ const InventoryManagementList = (props) => {
               <img src={device_delete} height={40} /> in device tray to delete
               that device from NMS
               <h2>Unknown Devices</h2>
-              <b>1.</b> Devices containing unknown OS (other than SONiC,
-              Goldstone or OCNos). Please click on register{" "}
-              <img src={register_unknown_device} height={40} /> to convert
-              unknown device to a known device in order to monitor using SNMP..
+              <b>1.</b> Devices containing unknown OS.
               <br></br>
             </Tab>
           </Tabs>
@@ -2238,8 +2234,7 @@ const InventoryManagementList = (props) => {
         <ModalHeader toggle={toggle}>Instructions</ModalHeader>
         <ModalBody>
           <h2>Devices</h2>
-          <b>1.</b> Network Devices running <b>SONiC</b>, <b>Goldstone</b>,{" "}
-          <b>OCNOS</b> or disaggregated <b>NOS</b>.<br></br>
+          <b>1.</b> Network Devices running disaggregated <b>Packet Broker</b>.<br></br>
           <b>2.</b> click on <img src={add_device} height={40} /> button to add
           new device into NMS.
           <br></br>
@@ -2264,10 +2259,7 @@ const InventoryManagementList = (props) => {
           <img src={single_device_delete} height={40} /> in device tray to delete that
           device from NMS
           <h2>Unknown Devices</h2>
-          <b>1.</b> Devices containing unknown OS (other than SONiC, Goldstone
-          or OCNos). Please click on register{" "}
-          <img src={register_unknown_device} height={40} /> to convert unknown
-          device to a known device in order to monitor using SNMP..
+          <b>1.</b> Devices containing unknown OS.
           <br></br>
         </ModalBody>
       </Modal>
