@@ -9,10 +9,13 @@ import com.gsnms.server.entity.UsersEntity;
 import com.gsnms.server.exception.BadRequestException;
 import com.gsnms.server.repository.RoleRepository;
 import com.gsnms.server.repository.UsersRepository;
+import com.gsnms.server.service.common.CommonService;
+import com.gsnms.server.utils.AppUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -30,6 +33,9 @@ public class UserServiceImpl implements UserService {
 
     @Autowired
     private BCryptPasswordEncoder bCryptPasswordEncoder;
+
+    @Autowired
+    private CommonService commonService;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(UserServiceImpl.class);
 
@@ -109,6 +115,10 @@ public class UserServiceImpl implements UserService {
                 }
             }
             userRepository.deleteById(userId);
+
+            // capture Alarm
+
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.USER_DELETED_ALARM_DESC, AppUtils.DELETED_ALARM_TYPE, null, null, "200");
         } else {
             return ResponseEntity.ok(new BaseResponseDTO("User not found", 400));
         }
