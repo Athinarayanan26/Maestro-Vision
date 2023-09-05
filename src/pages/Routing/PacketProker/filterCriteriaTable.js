@@ -130,7 +130,7 @@ const FilterCriteriaTable = (props) => {
         axios.post(apiUrl, requestData)
             .then(response => {
                 // Handle the response here
-                
+
                 mapID = null;
                 setOnegetRule_red(response)
             })
@@ -139,7 +139,7 @@ const FilterCriteriaTable = (props) => {
                 console.error('API error:', error);
             });
     };
-    
+
     props?.onGetOneRuleData(getOneRule_red);
 
     const deleteRule = (ruleid) => {
@@ -227,12 +227,11 @@ const FilterCriteriaTable = (props) => {
                                                         const parsedData = JSON.parse(row[2]);
 
                                                         return Object.keys(parsedData).map((d, index) => (
-
                                                             <React.Fragment key={index}>
                                                                 {parsedData[d] !== null && (
                                                                     <>
                                                                         <span className="fw-bold">{d.toUpperCase()}</span> :{' '}
-                                                                        <span>{parsedData[d]}</span>,{' '}
+                                                                        <span>{typeof parsedData[d] === 'boolean' ? parsedData[d].toString() : parsedData[d]}</span>,{' '}
                                                                     </>
                                                                 )}
                                                             </React.Fragment>
