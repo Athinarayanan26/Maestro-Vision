@@ -5,12 +5,15 @@ import "./assets/scss/themes.scss";
 
 //imoprt Route
 import Route from "./Routes";
-
+import ErrorBoundary from "../src/pages/Errors/ErrorBoundary"
+const route = <Route />
 function App() {
   return (
-    <React.Fragment>
-      <Route />
-    </React.Fragment>
+    <ErrorBoundary fallback={route}>
+      <React.Fragment>
+        <Route />
+      </React.Fragment>
+    </ErrorBoundary>
   );
 }
 

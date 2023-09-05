@@ -79,7 +79,7 @@ function SonicInterfaceConfig(props) {
   // ];
 
 
-  const supportedSpeedsArray = props.goldstonemodalProps.supportedSpeeds.split(',');
+  const supportedSpeedsArray = props?.goldstonemodalProps?.supportedSpeeds?.split(',');
 
   const sonicspeedOptions = [
     { value: interfacespeedvalue, label: interfacespeedlabel },
@@ -87,7 +87,6 @@ function SonicInterfaceConfig(props) {
       value: speed,
       label: `${speed}`,
     })),
-    { value: "SPEED_UNKNOWN", label: "Unknown" },
   ];
 
   sonicspeedOptions.sort((a, b) => parseInt(a.value) - parseInt(b.value));
