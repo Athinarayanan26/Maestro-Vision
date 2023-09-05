@@ -15,9 +15,6 @@ import { useParams } from "react-router-dom";
 //SimpleBar
 import SimpleBar from "simplebar-react";
 import { getAlarmsData, getsyslogData } from "../../store/TopologyLogs/action";
-import { TbHttpDelete } from "react-icons/tb";
-import { FcDeleteDatabase } from "react-icons/fc";
-import { TfiReload } from "react-icons/tfi";
 import { getUserData } from "../../store/user/action";
 import { postlatestalarmeventdata } from "../../store/TopologyLogs/action";
 import axios from "axios";
@@ -25,12 +22,9 @@ const NotificationDropdown = () => {
   const dispatch = useDispatch();
   const cardItemTotal = useRef(null);
   const deviceId = useParams().id;
-  const [searchQuery, setSearchQuery] = useState("");
-  const [filteredLogs, setFilteredLogs] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
 
-  const [firstTwoLetters, setFirstTwoLetters] = useState('');
   const [isCartDropdown, setIsCartDropdown] = useState(false);
   const AlarmsEventsData = useSelector((state) => {
     return state.TopologyLogsData?.postlatestalarmsdata;
@@ -53,23 +47,10 @@ const NotificationDropdown = () => {
     setIsCartDropdown(!isCartDropdown);
   };
 
-  const removeItem = (ele) => {
-    var price = ele
-      .closest(".dropdown-item-cart")
-      .querySelector(".cart-item-price").innerHTML;
-    var subTotal = cardItemTotal.current.innerHTML;
-    cardItemTotal.current.innerHTML = subTotal - price;
-
-    ele.closest(".dropdown-item-cart").remove();
-    const element = document.querySelectorAll(".dropdown-item-cart").length;
-    const ecart = document.getElementById("empty-cart");
-
-    if (element === 0) {
-      ecart.style.display = "block";
-    } else {
-      ecart.style.display = "none";
-    }
+  const handleViewAllClick = () => {
+    setIsCartDropdown(false);
   };
+
   const latestFiveLogs = AlarmsEventsData?.alarmEventEntityList;
   const currentLogs = AlarmsEventsData?.statusCount
   const totalAlarmSize = AlarmsEventsData?.totalSize
@@ -168,6 +149,7 @@ const NotificationDropdown = () => {
             <Link
               to="/All_alarms"
               className="btn btn-success text-center w-100"
+              onClick={handleViewAllClick}
             >
               View All Alarms
             </Link>
