@@ -4,7 +4,10 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Data
 @AllArgsConstructor
@@ -65,7 +68,7 @@ public class InterfaceResDTO {
 
     private String breakoutMode;
 
-    private String supportedSpeeds;
+    private List<String> supportedSpeeds;
 
     public InterfaceResDTO(SonicInterfaceResponseDTO sonicInterfaceResponseDTO, List<SonicPortChannelInterfaceList> sonicPortChannelInterfaceList) {
         this.name = sonicInterfaceResponseDTO.getName();
@@ -79,7 +82,7 @@ public class InterfaceResDTO {
         this.breakoutMode = sonicInterfaceResponseDTO.getBreakoutMode();
 //        this.autoNegotiate = sonicInterfaceResponseDTO.getAutoneg() != null ? sonicInterfaceResponseDTO.getAutoneg().equalsIgnoreCase("up") ? true : false : false;
         this.mtu = sonicInterfaceResponseDTO.getMtu();
-        this.supportedSpeeds = sonicInterfaceResponseDTO.getSupportedSpeeds();
+        this.supportedSpeeds = convertSupportedSpeeds(sonicInterfaceResponseDTO.getSupportedSpeeds());
         for (SonicPortChannelInterfaceList sonicPortChannelInterface : sonicPortChannelInterfaceList) {
             if (sonicPortChannelInterface.getMemberPorts().contains(sonicInterfaceResponseDTO.getName())) {
                 this.lagValue = sonicPortChannelInterface.getName().replace("PortChannel", "");
@@ -101,6 +104,15 @@ public class InterfaceResDTO {
             this.outDiscards = sonicInterfaceResponseDTO.getCounters().getOutDiscards();
             this.outErrors = sonicInterfaceResponseDTO.getCounters().getOutErrors();
         }
+    }
+
+    private List<String> convertSupportedSpeeds(String supportedSpeeds) {
+        if (supportedSpeeds != null) {
+            List<String> supportedSpeedList = new ArrayList<>();
+            Stream.of(supportedSpeeds.split(",")).collect(Collectors.toList()).forEach(supportedSpeed -> supportedSpeedList.add(supportedSpeed.concat(" Mbps")));
+            return supportedSpeedList;
+        }
+        return null;
     }
 
     public static int extractNumericValue(InterfaceResDTO deviceInterfaceResponseDTO) {
