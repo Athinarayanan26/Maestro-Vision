@@ -222,6 +222,10 @@ public class DeviceServiceImpl implements DeviceService {
             portChannelRepository.deleteAll(portChannelEntityList);
             deviceLicenseRepository.deleteAll(deviceLicenseEntityList);
         }
+
+        // capture Alarm
+        commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DELETE_DEVICE_ALARM_DESC, AppUtils.DELETE_DEVICE_ALARM_TYPE, deviceListRequestDTO.getDeviceId().toString(), null, "200");
+
         return ResponseEntity.ok(new BaseResponseDTO("Given devices deleted successfully", 200));
     }
 

@@ -208,4 +208,14 @@ public class AppUtils {
 
     public static final String BAD_REQUEST_MSG = "Bad Request";
 
+    public static final String DELETED_ALARM_TYPE = "USER_DELETED";
+
+    public static final String USER_DELETED_ALARM_DESC = " user deleted successfully.";
+
+    public static final String DELETE_DEVICE_ALARM_DESC = " device deleted successfully.";
+
+    public static final String DELETE_DEVICE_ALARM_TYPE = "DEVICE_DELETED";
+
+
+
 }
