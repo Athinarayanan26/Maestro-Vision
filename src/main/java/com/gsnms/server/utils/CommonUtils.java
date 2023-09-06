@@ -137,11 +137,7 @@ public class CommonUtils {
                 String errorStatusText = responsePDU.getErrorStatusText();
                 if (errorStatus == PDU.noError) {
                     String value = responsePDU.getVariableBindings().get(0).getVariable().toString();
-                    if (value.contains("cassini") || value.contains("goldstone"))
-                        return "goldstone";
-                    else if (value.contains("OcNOS"))
-                        return "ocnos";
-                    else if (value.contains("SONiC"))
+                    if (value.contains("SONiC"))
                         return "sonic";
                 } else {
                     LOGGER.error("Error: Request Failed");
@@ -213,6 +209,11 @@ public class CommonUtils {
     @Async
     public void updateDeviceDetails(DeviceDTO deviceDTO) throws IOException {
         try {
+            if (deviceDTO.getStartIp() != null && deviceDTO.getEndIp() != null) {
+                // Capturing alarms
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_RANGE_ALARM_DESC + " Range:" + deviceDTO.getStartIp() + " - " + deviceDTO.getEndIp(), AppUtils.DEVICE_RANGE_ALARM_TYPE, null, "In progress", "200");
+            }
+
             List<String> inputDeviceIps = getIpAddressList(deviceDTO.getIpAddress(), deviceDTO.getStartIp(), deviceDTO.getEndIp());
             List<String> existingDeviceIps = deviceRepository.findByDeviceIdIn(inputDeviceIps).stream().map(DevicesEntity::getDeviceId).collect(Collectors.toList());
             List<String> newDeviceIps = inputDeviceIps.stream().filter(ip -> !existingDeviceIps.contains(ip)).collect(Collectors.toList());
