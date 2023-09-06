@@ -115,6 +115,8 @@ function SonicInterfaceConfig(props) {
     //{ value: "2X20G", label: "2x20G" },
     { value: "4x25G", label: "4x25G" },
     { value: "4x10G", label: "4x10G" },
+    { value: "1x100G[40G]", label: "1x100G[40G]" },
+    //1x100G[40G]
   ];
 
 
