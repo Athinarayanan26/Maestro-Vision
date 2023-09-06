@@ -64,7 +64,7 @@ function FilterCriteriaForm(props) {
         if (isMatchAll) {
             setBrokerRequestBody((prevState) => ({
                 ...prevState,
-                ruleId:brokerRequestBody?.ruleId,
+                ruleId: brokerRequestBody?.ruleId,
                 action: props?.getOneRule?.action || "permit",
                 stats: props?.getOneRule?.stats || "enabled",
                 srcmac: "",
@@ -249,8 +249,8 @@ function FilterCriteriaForm(props) {
         }
         // Validate dmask field
         const dmask = brokerRequestBody.dmask;
-        const dmaskRegex = /:/;
-        if (dmask && !dmaskRegex.test(smask)) {
+        const dmaskRegex = /^(?:(?:[0-9a-fA-F]{1,4}:){0,7}[0-9a-fA-F]{1,4}|(?:[0-9a-fA-F]{1,4}::){1}(?:(?:[0-9a-fA-F]{1,4}:){0,5}[0-9a-fA-F]{1,4})?)$|^(?:[0-9]{1,5}(?:\.[0-9]{1,5}){3})\/[0-9]{1,2}$/;
+        if (dmask && !dmaskRegex.test(dmask)) {
             toast.error("Please enter a valid dmask value.");
             return;
         }
