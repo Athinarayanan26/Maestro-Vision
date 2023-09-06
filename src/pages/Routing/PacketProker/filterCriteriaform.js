@@ -247,9 +247,10 @@ function FilterCriteriaForm(props) {
             toast.error("Please enter a valid IPv6 address in the incorrect  format");
             return;
         }
+
         // Validate dmask field
         const dmask = brokerRequestBody.dmask;
-        const dmaskRegex = /^(?:(?:[0-9a-fA-F]{1,4}:){0,7}[0-9a-fA-F]{1,4}|(?:[0-9a-fA-F]{1,4}::){1}(?:(?:[0-9a-fA-F]{1,4}:){0,5}[0-9a-fA-F]{1,4})?)$|^(?:[0-9]{1,5}(?:\.[0-9]{1,5}){3})\/[0-9]{1,2}$/;
+        const dmaskRegex = /:/;
         if (dmask && !dmaskRegex.test(dmask)) {
             toast.error("Please enter a valid dmask value.");
             return;

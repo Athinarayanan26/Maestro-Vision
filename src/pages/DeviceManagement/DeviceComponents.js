@@ -39,7 +39,7 @@ import PocketBrockerMaplist from "../Routing/PacketProker/packetBrocker";
 import { PORT_8081, PROTOCOL, DOMAIN } from "../../helpers/url_helper";
 
 const DeviceComponents = (props) => {
-  
+
   const dispatch = useDispatch();
   const deviceId = useParams().id;
   const deviceName = useParams().osVersion;
@@ -294,9 +294,9 @@ const DeviceComponents = (props) => {
                       Settings
                     </NavLink>
                   </NavItem> */}
-                  {deviceName === "ocnos" && (
+                  {/* {deviceName === "ocnos" && (
                     <>
-                      {/* <NavItem>
+                      <NavItem>
                       <NavLink
                         style={{ cursor: "pointer" }}
                         className={classnames({
@@ -308,7 +308,7 @@ const DeviceComponents = (props) => {
                       >
                         IF
                       </NavLink>
-                    </NavItem> */}
+                    </NavItem> 
                       <NavItem>
                         <NavLink
                           style={{ cursor: "pointer" }}
@@ -362,7 +362,7 @@ const DeviceComponents = (props) => {
                         </NavLink>
                       </NavItem>
                     </>
-                  )}
+                  )} */}
                   {/* <NavItem>
                     <Dropdown isOpen={dropdownOpen} toggle={toggleDropdown}>
                       <DropdownToggle >
