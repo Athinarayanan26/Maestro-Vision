@@ -34,7 +34,7 @@ const NotificationDropdown = () => {
   useEffect(() => {
     dispatch(postlatestalarmeventdata({
       pageNo: currentPage,
-      pageSize: 1000,
+      pageSize: 10,
       isLatest: true
     }));
   }, [dispatch]);
@@ -66,6 +66,13 @@ const NotificationDropdown = () => {
           tag="button"
           className="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle"
           id="listofalarms43"
+          onClick={() =>
+            dispatch(postlatestalarmeventdata({
+              pageNo: currentPage,
+              pageSize: 10,
+              isLatest: true
+            }))
+          }
         >
           <i className="bx bx-bell fs-22"></i>
           <span className="position-absolute cartitem-badge topbar-badge fs-10 translate-middle badge rounded-pill bg-info">
@@ -156,7 +163,7 @@ const NotificationDropdown = () => {
           </div>
         </DropdownMenu>
       </Dropdown>
-    </React.Fragment>
+    </React.Fragment >
   );
 };
 
