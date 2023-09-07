@@ -63,15 +63,15 @@ public class AlarmsServiceImpl implements AlarmsService {
                     .filter(alarmEventEntity -> alarmEventEntity.getCurrentStatus().equalsIgnoreCase("on"))
                     .count();
             return ResponseEntity.ok(new AlarmEventResDTO(AlarmEventsDTO.getAlarmList(alarmEventEntityList), currentStatus, (long) alarmEventEntityList.size()));
+        } else if (alarmRequestDTO.getIsLatest() != null && alarmRequestDTO.getIsLatest()) {
+            PageRequest pageRequest = PageRequest.of(0, 5, Sort.by(Sort.Order.desc("firstEvent")));
+            return ResponseEntity.ok(new AlarmEventResDTO(AlarmEventsDTO.getAlarmList(alarmEventRepository.findAll(pageRequest).getContent()), alarmEventEntities, totalCount));
         } else if (alarmRequestDTO.getDeviceId() != null) {
             List<AlarmEventEntity> alarmEventEntityList = alarmEventRepository.findByDeviceId(alarmRequestDTO.getDeviceId());
             long currentStatus = alarmEventEntityList.stream()
                     .filter(alarmEventEntity -> alarmEventEntity.getCurrentStatus().equalsIgnoreCase("on"))
                     .count();
             return ResponseEntity.ok(new AlarmEventResDTO(AlarmEventsDTO.getAlarmList(alarmEventEntityList), currentStatus, (long) alarmEventEntityList.size()));
-        } else if (alarmRequestDTO.getIsLatest() != null && alarmRequestDTO.getIsLatest()) {
-            PageRequest pageRequest = PageRequest.of(0, 5, Sort.by(Sort.Order.desc("firstEvent")));
-            return ResponseEntity.ok(new AlarmEventResDTO(AlarmEventsDTO.getAlarmList(alarmEventRepository.findAll(pageRequest).getContent()), alarmEventEntities, totalCount));
         } else {
             Pageable paging = PageRequest.of(alarmRequestDTO.getPageNo() - 1, alarmRequestDTO.getPageSize());
             Page<AlarmEventEntity> alarmEventEntityList = alarmEventRepository.findAll(paging);
