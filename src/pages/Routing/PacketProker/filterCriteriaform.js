@@ -85,7 +85,7 @@ function FilterCriteriaForm(props) {
                 protocol: "",
                 innervlan: "",
                 outervlan: "",
-                isUpdate:brokerRequestBody?.ruleId || "" ? false : true
+                isUpdate:"" ? false : true
             }));
         }
     }, [isMatchAll]);
