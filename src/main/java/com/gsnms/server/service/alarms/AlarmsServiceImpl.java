@@ -16,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -41,9 +42,28 @@ public class AlarmsServiceImpl implements AlarmsService {
     private static final Logger LOGGER = LoggerFactory.getLogger(AlarmsServiceImpl.class);
 
     @Override
-    public ResponseEntity<AlarmsResponseDTO> getAlarmsList(String deviceId) {
-        List<AlarmsEntity> alarmsEntityList = alarmsRepository.findBySourceIp(deviceId);
-        List<AllEventsEntity> allEventsEntityList = eventsRepository.findBySourceIp(deviceId);
+    public ResponseEntity<AlarmsResponseDTO> getAlarmsList(PaginationDTO paginationDTO) {
+        List<AlarmsEntity> alarmsEntityList = new ArrayList<>();
+        List<AllEventsEntity> allEventsEntityList = new ArrayList<>();
+        if (paginationDTO.getPageNo() != null && paginationDTO.getPageSize() != null) {
+            Sort sortBy = null;
+            String sortField = paginationDTO.getSortBy() != null ? paginationDTO.getSortBy() : "sourceIp";
+            if (paginationDTO.getSortOrder() != null) {
+                if (paginationDTO.getSortOrder().equals("ASC")) {
+                    sortBy = paginationDTO.getSortBy().equals(sortField) ? Sort.by(paginationDTO.getSortBy()).ascending() : Sort.by(paginationDTO.getSortBy()).ascending();
+                } else if (paginationDTO.getSortOrder().equals("DESC")) {
+                    sortBy = paginationDTO.getSortBy().equals(sortField) ? Sort.by(paginationDTO.getSortBy()).descending() : Sort.by(paginationDTO.getSortBy()).descending();
+                }
+            } else
+                sortBy = Sort.by(sortField).ascending();
+            Pageable paging = PageRequest.of(paginationDTO.getPageNo() - 1, paginationDTO.getPageSize(), sortBy);
+
+            alarmsEntityList = alarmsRepository.findBySourceIp(paginationDTO.getDeviceId(), paging);
+            allEventsEntityList = eventsRepository.findBySourceIp(paginationDTO.getDeviceId(), paging);
+        } else {
+            alarmsEntityList = alarmsRepository.findBySourceIp(paginationDTO.getDeviceId());
+            allEventsEntityList = eventsRepository.findBySourceIp(paginationDTO.getDeviceId());
+        }
         return ResponseEntity.ok(new AlarmsResponseDTO(alarmsEntityList, allEventsEntityList));
     }
 

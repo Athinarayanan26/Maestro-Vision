@@ -21,7 +21,7 @@ public class AlarmsController {
 
     @PostMapping("/alarms")
     public ResponseEntity<AlarmsResponseDTO> getAlarmsList(@RequestBody PaginationDTO paginationDTO) {
-        return alarmsService.getAlarmsList(paginationDTO.getDeviceId());
+        return alarmsService.getAlarmsList(paginationDTO);
     }
 
     @GetMapping("/events")
