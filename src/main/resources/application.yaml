@@ -8,7 +8,7 @@ arangodb:
 spring:
   data:
     mongodb:
-      uri: mongodb://mongoadmin:bdung@localhost:27017/syslog?authSource=admin
+      uri: mongodb://mongoadmin:bdung@mongodb:27017/syslog?authSource=admin
       database: syslog
   main:
     allow-circular-references: true
