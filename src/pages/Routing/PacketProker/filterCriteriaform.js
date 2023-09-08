@@ -23,6 +23,9 @@ function FilterCriteriaForm(props) {
         stats: "disabled",
     });
 
+    
+    console.log('%c⧭', 'color: #00e600',brokerRequestBody );
+
 
     const isAdmin = props?.isAdmin
 
@@ -64,7 +67,7 @@ function FilterCriteriaForm(props) {
         if (isMatchAll) {
             setBrokerRequestBody((prevState) => ({
                 ...prevState,
-                ruleId: brokerRequestBody?.ruleId,
+                ruleId: brokerRequestBody?.ruleId || "",
                 action: props?.getOneRule?.action || "permit",
                 stats: props?.getOneRule?.stats || "enabled",
                 srcmac: "",
@@ -82,11 +85,11 @@ function FilterCriteriaForm(props) {
                 protocol: "",
                 innervlan: "",
                 outervlan: "",
-                isUpdate: props?.getOneRule?.ruleId ? true : false
+                isUpdate:brokerRequestBody?.ruleId || "" ? false : true
             }));
         }
     }, [isMatchAll]);
-    console.log("brokerRequestBody", brokerRequestBody)
+    
 
     useEffect(() => {
 
@@ -257,6 +260,7 @@ function FilterCriteriaForm(props) {
         }
 
         const cleanedRequestBody = removeEmptyFields(brokerRequestBody);
+        console.log("cleanedRequestBody",cleanedRequestBody)
 
         await dispatch(setRuleData(cleanedRequestBody));
 
