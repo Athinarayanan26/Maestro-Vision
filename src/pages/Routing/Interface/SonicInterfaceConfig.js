@@ -79,18 +79,34 @@ function SonicInterfaceConfig(props) {
   // ];
 
 
-  const supportedSpeedsArray = props.goldstonemodalProps.supportedSpeeds.split(',');
+  // const supportedSpeedsArray = props?.goldstonemodalProps?.supportedSpeeds?.split(',');
+
+  // const sonicspeedOptions = [
+  //   { value: interfacespeedvalue, label: interfacespeedlabel },
+  //   ...supportedSpeedsArray.map(speed => ({
+  //     value: speed,
+  //     label: `${speed}`,
+  //   })),
+  // ];
+
+  // sonicspeedOptions.sort((a, b) => parseInt(a.value) - parseInt(b.value));
+
+  const supportedSpeedsArray = props.goldstonemodalProps?.supportedSpeeds || [];
 
   const sonicspeedOptions = [
     { value: interfacespeedvalue, label: interfacespeedlabel },
-    ...supportedSpeedsArray.map(speed => ({
-      value: speed,
-      label: `${speed}`,
-    })),
-    { value: "SPEED_UNKNOWN", label: "Unknown" },
+    ...(supportedSpeedsArray || []).map((speed) => {
+      const matches = speed.match(/\d+/);
+      const numericValue = matches ? parseInt(matches[0]) : NaN;
+      return {
+        value: isNaN(numericValue) ? null : numericValue.toString(),
+        label: (speed || '').trim(),
+      };
+    }).filter((option) => option?.value !== null),
   ];
 
-  sonicspeedOptions.sort((a, b) => parseInt(a.value) - parseInt(b.value));
+  sonicspeedOptions.sort((a, b) => parseInt(a?.value) - parseInt(b?.value));
+
 
   const breakoutvalue = props?.goldstonemodalProps?.breakoutMode || "Port Breakout";
   const portSpeedOptions = [
@@ -99,6 +115,8 @@ function SonicInterfaceConfig(props) {
     //{ value: "2X20G", label: "2x20G" },
     { value: "4x25G", label: "4x25G" },
     { value: "4x10G", label: "4x10G" },
+    { value: "1x100G[40G]", label: "1x100G[40G]" },
+    //1x100G[40G]
   ];
 
 

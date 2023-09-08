@@ -64,7 +64,7 @@ function FilterCriteriaForm(props) {
         if (isMatchAll) {
             setBrokerRequestBody((prevState) => ({
                 ...prevState,
-                ruleId:brokerRequestBody?.ruleId,
+                ruleId: brokerRequestBody?.ruleId,
                 action: props?.getOneRule?.action || "permit",
                 stats: props?.getOneRule?.stats || "enabled",
                 srcmac: "",
@@ -247,10 +247,11 @@ function FilterCriteriaForm(props) {
             toast.error("Please enter a valid IPv6 address in the incorrect  format");
             return;
         }
+
         // Validate dmask field
         const dmask = brokerRequestBody.dmask;
         const dmaskRegex = /:/;
-        if (dmask && !dmaskRegex.test(smask)) {
+        if (dmask && !dmaskRegex.test(dmask)) {
             toast.error("Please enter a valid dmask value.");
             return;
         }

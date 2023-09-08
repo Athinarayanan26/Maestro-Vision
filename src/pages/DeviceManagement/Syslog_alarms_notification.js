@@ -50,7 +50,7 @@ const SyslogyLogs_alarms_notification = (props) => {
         }));
         dispatch(postlatestalarmeventdata({
             pageNo: currentPage,
-            pageSize: 1000,
+            pageSize: 10,
             isLatest: true
         }));
         setLoading(false)
@@ -141,6 +141,20 @@ const SyslogyLogs_alarms_notification = (props) => {
         }));
     };
 
+    const DeleteAllDeviceAllAlarmEvents = async () => {
+        dispatch(deletealldevicesalarmsevents())
+        dispatch(postalarmeventdata({
+            pageNo: currentPage,
+            pageSize: 10,
+            isLatest: false
+        }));
+        dispatch(postlatestalarmeventdata({
+            pageNo: currentPage,
+            pageSize: 1000,
+            isLatest: true
+        }));
+    };
+
     const PostAlarmEventsPaginationPrevious = async (page) => {
         const NewCurrentPage = currentPage - 1
         const finalCurrentPage = NewCurrentPage >= 0 ? NewCurrentPage : 0;
@@ -172,7 +186,7 @@ const SyslogyLogs_alarms_notification = (props) => {
         }));
     };
 
-    const currentLogs = filteredLogs;
+    const currentLogs = SysLogData;
     const { user, success, error } = useSelector(state => ({
         user: state.Profile.user,
         success: state.Profile.success,
@@ -273,10 +287,10 @@ const SyslogyLogs_alarms_notification = (props) => {
                                                 id="delete-alarm"
                                                 className="btn btn-sm btn-danger open-item-btn"
                                                 style={{ width: "auto", minWidth: "100px", marginRight: "10px" }}
-                                                // onClick={() => DeleteAllAlarm()}
-                                                onClick={() =>
-                                                    dispatch(deletealldevicesalarmsevents())
-                                                }
+                                                onClick={() => {
+                                                    DeleteAllDeviceAllAlarmEvents();
+                                                }}
+
                                             >
                                                 <FcDeleteDatabase style={{
                                                     color: "white",
@@ -397,7 +411,7 @@ const SyslogyLogs_alarms_notification = (props) => {
                         </div>
                     </Col>
                 </Row>
-            </Container>
+            </Container >
         </>
     );
 };
