@@ -964,6 +964,112 @@ const InventoryManagementList = (props) => {
       handleSearchClick();
     }
   };
+
+// Pagination Related things
+  const maxVisiblePages = 5; // Adjust the number of visible page numbers here
+
+  const getPageNumbers = () => {
+    const pageNumbers = [];
+    let startPage = Math.max(1, UnknowncurrentPage - Math.floor(maxVisiblePages / 2));
+    let endPage = Math.min(UnknownTotalPages, startPage + maxVisiblePages - 1);
+
+    if (endPage - startPage < maxVisiblePages - 1) {
+      startPage = Math.max(1, endPage - maxVisiblePages + 1);
+    }
+
+    for (let i = startPage; i <= endPage; i++) {
+      pageNumbers.push(i);
+    }
+
+    return pageNumbers;
+  };
+
+
+
+  const pageNumbers = [];
+
+  for (let i = 1; i <= totalPages; i++) {
+    pageNumbers.push(i);
+  }
+
+  const renderPageNumbers = () => {
+    if (pageNumbers.length <= maxVisiblePages) {
+      return pageNumbers.map((page) => (
+        <Pagination.Item
+          key={page}
+          active={currentPage === page}
+          onClick={() => handlePagination(page)}
+        >
+          {page}
+        </Pagination.Item>
+      ));
+    } else {
+      const leftEllipsis = currentPage > maxVisiblePages / 2 + 1;
+      const rightEllipsis = currentPage < pageNumbers.length - maxVisiblePages / 2;
+
+      if (!leftEllipsis) {
+        const visiblePages = pageNumbers.slice(0, maxVisiblePages - 1);
+        return (
+          <>
+            {visiblePages.map((page) => (
+              <Pagination.Item
+                key={page}
+                active={currentPage === page}
+                onClick={() => handlePagination(page)}
+              >
+                {page}
+              </Pagination.Item>
+            ))}
+            <Pagination.Ellipsis disabled />
+            <Pagination.Item onClick={() => handlePagination(pageNumbers.length)}>
+              {pageNumbers.length}
+            </Pagination.Item>
+          </>
+        );
+      } else if (!rightEllipsis) {
+        const visiblePages = pageNumbers.slice(-maxVisiblePages + 1);
+        return (
+          <>
+            <Pagination.Item onClick={() => handlePagination(1)}>1</Pagination.Item>
+            <Pagination.Ellipsis disabled />
+            {visiblePages.map((page) => (
+              <Pagination.Item
+                key={page}
+                active={currentPage === page}
+                onClick={() => handlePagination(page)}
+              >
+                {page}
+              </Pagination.Item>
+            ))}
+          </>
+        );
+      } else {
+        const startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+        const endPage = Math.min(pageNumbers.length, startPage + maxVisiblePages - 1);
+        return (
+          <>
+            <Pagination.Item onClick={() => handlePagination(1)}>1</Pagination.Item>
+            <Pagination.Ellipsis disabled />
+            {pageNumbers.slice(startPage - 1, endPage).map((page) => (
+              <Pagination.Item
+                key={page}
+                active={currentPage === page}
+                onClick={() => handlePagination(page)}
+              >
+                {page}
+              </Pagination.Item>
+            ))}
+            <Pagination.Ellipsis disabled />
+            <Pagination.Item onClick={() => handlePagination(pageNumbers.length)}>
+              {pageNumbers.length}
+            </Pagination.Item>
+          </>
+        );
+      }
+    }
+  };
+
+
   return (
     <React.Fragment>
       <Row className="mb-3 pb-1">
@@ -1495,17 +1601,13 @@ const InventoryManagementList = (props) => {
                   </Table>
                   <div className="d-flex justify-content-end">
                     <Pagination>
-                      <Pagination.Prev onClick={handlePreviousPage} disabled={currentPage === 1} >Previous</Pagination.Prev>
-                      {Array.from({ length: totalPages }).map((_, index) => (
-                        <Pagination.Item
-                          key={index}
-                          active={currentPage === index + 1}
-                          onClick={() => handlePagination(index + 1)}
-                        >
-                          {index + 1}
-                        </Pagination.Item>
-                      ))}
-                      <Pagination.Next onClick={handleNextPage} disabled={currentPage === totalPages} >Next</Pagination.Next>
+                      <Pagination.Prev onClick={handlePreviousPage} disabled={currentPage === 1}>
+                        Previous
+                      </Pagination.Prev>
+                      {renderPageNumbers()}
+                      <Pagination.Next onClick={handleNextPage} disabled={currentPage === totalPages}>
+                        Next
+                      </Pagination.Next>
                     </Pagination>
                   </div>
                   <div className="noresult" style={{ display: "none" }}>
@@ -1766,33 +1868,66 @@ const InventoryManagementList = (props) => {
                         </div>
                         <div className="d-flex justify-content-end">
                           <div className="pagination-container">
-                            <Pagination>
-                              <Pagination.Prev
-                                onClick={handleUnknownPreviousPage}
-                                disabled={UnknownTotalPages === 1}
-                              >
-                                Previous
-                              </Pagination.Prev>
+                            <ul className="pagination">
+                              <li className="page-item">
+                                <button
+                                  className="page-link"
+                                  onClick={handleUnknownPreviousPage}
+                                  disabled={UnknowncurrentPage === 1}
+                                >
+                                  Previous
+                                </button>
+                              </li>
 
-                              <div className="pagination-items" style={{ marginLeft: '30px' }}>
-                                {Array.from({ length: UnknownTotalPages }).map((_, index) => (
-                                  <Pagination.Item
-                                    key={index}
-                                    active={UnknowncurrentPage === index + 1}
-                                    onClick={() => handleUnknownPagination(index + 1)}
+                              {UnknowncurrentPage > maxVisiblePages && (
+                                <li className="page-item">
+                                  <button className="page-link" onClick={() => handleUnknownPagination(1)}>
+                                    1
+                                  </button>
+                                </li>
+                              )}
+
+                              {UnknowncurrentPage > maxVisiblePages + 1 && (
+                                <li className="page-item disabled">
+                                  <span className="page-link">...</span>
+                                </li>
+                              )}
+
+                              {getPageNumbers().map((page) => (
+                                <li key={page} className={`page-item ${UnknowncurrentPage === page ? 'active' : ''}`}>
+                                  <button className="page-link" onClick={() => handleUnknownPagination(page)}>
+                                    {page}
+                                  </button>
+                                </li>
+                              ))}
+
+                              {UnknownTotalPages - UnknowncurrentPage >= maxVisiblePages && (
+                                <li className="page-item disabled">
+                                  <span className="page-link">...</span>
+                                </li>
+                              )}
+
+                              {UnknownTotalPages !== UnknowncurrentPage && (
+                                <li className="page-item">
+                                  <button
+                                    className="page-link"
+                                    onClick={() => handleUnknownPagination(UnknownTotalPages)}
                                   >
-                                    {index + 1}
-                                  </Pagination.Item>
-                                ))}
-                              </div>
-                            </Pagination>
+                                    {UnknownTotalPages}
+                                  </button>
+                                </li>
+                              )}
 
-                            <Pagination.Next
-                              onClick={handleUnknownNextPage}
-                              disabled={UnknowncurrentPage === UnknownTotalPages}
-                            >
-                              Next
-                            </Pagination.Next>
+                              <li className="page-item">
+                                <button
+                                  className="page-link"
+                                  onClick={handleUnknownNextPage}
+                                  disabled={UnknowncurrentPage === UnknownTotalPages}
+                                >
+                                  Next
+                                </button>
+                              </li>
+                            </ul>
                           </div>
                         </div>
                       </div>
