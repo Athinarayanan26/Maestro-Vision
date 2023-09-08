@@ -294,7 +294,7 @@ function FilterCriteriaForm(props) {
 
     // Utility function to remove empty or falsy fields from an object
     const removeEmptyFields = (obj) => {
-        const cleanedObj = { isUpdate: false };
+        const cleanedObj = { isUpdate: false  ,  isMatchAll: props?.getOneRule?.match_all === true ? isMatchAll : false, };
         for (const key in obj) {
             if (Object.prototype.hasOwnProperty.call(obj, key) && obj[key]) {
                 cleanedObj[key] = obj[key];
