@@ -41,9 +41,9 @@ public class AlarmsServiceImpl implements AlarmsService {
     private static final Logger LOGGER = LoggerFactory.getLogger(AlarmsServiceImpl.class);
 
     @Override
-    public ResponseEntity<AlarmsResponseDTO> getAlarmsList() {
-        List<AlarmsEntity> alarmsEntityList = alarmsRepository.findAll();
-        List<AllEventsEntity> allEventsEntityList = eventsRepository.findAll();
+    public ResponseEntity<AlarmsResponseDTO> getAlarmsList(String deviceId) {
+        List<AlarmsEntity> alarmsEntityList = alarmsRepository.findBySourceIp(deviceId);
+        List<AllEventsEntity> allEventsEntityList = eventsRepository.findBySourceIp(deviceId);
         return ResponseEntity.ok(new AlarmsResponseDTO(alarmsEntityList, allEventsEntityList));
     }
 

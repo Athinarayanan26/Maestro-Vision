@@ -5,6 +5,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
 
 @Document("all_events")
 @NoArgsConstructor
@@ -15,25 +16,36 @@ public class AllEventsEntity {
     @Id
     private String id;
 
-    private String TAGS;
+    @Field("TAGS")
+    private String tags;
 
-    private String SOURCEIP;
+    @Field("SOURCEIP")
+    private String sourceIp;
 
-    private String SOURCE;
+    @Field("SOURCE")
+    private String source;
 
-    private String PROGRAM;
+    @Field("PROGRAM")
+    private String program;
 
-    private String PRIORITY;
+    @Field("PRIORITY")
+    private String priority;
 
-    private String MESSAGE;
+    @Field("MESSAGE")
+    private String message;
 
-    private String LEGACY_MSGHDR;
+    @Field("LEGACY_MSGHDR")
+    private String legacyMsgHdr;
 
-    private String HOST_FROM;
+    @Field("HOST_FROM")
+    private String hostFrom;
 
-    private String HOST;
+    @Field("HOST")
+    private String host;
 
-    private String FACILITY;
+    @Field("FACILITY")
+    private String facility;
 
-    private String DATE;
+    @Field("DATE")
+    private String date;
 }

@@ -12,7 +12,7 @@ import java.util.List;
 
 public interface AlarmsService {
 
-    ResponseEntity<AlarmsResponseDTO> getAlarmsList();
+    ResponseEntity<AlarmsResponseDTO> getAlarmsList(String deviceId);
 
     ResponseEntity<List<AllEventsEntity>> getEventsList();
 
