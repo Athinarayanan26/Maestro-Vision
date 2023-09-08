@@ -10,6 +10,11 @@ spring:
     mongodb:
       uri: mongodb://mongoadmin:bdung@mongodb:27017/syslog?authSource=admin
       database: syslog
+      retry:
+        max-attempts: '3'
+        enabled: 'true'
+        initial-interval: 1000ms
+        max-interval: 30000ms
   main:
     allow-circular-references: true
 gsnms:
