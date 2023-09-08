@@ -288,8 +288,6 @@ const InventoryManagementList = (props) => {
         `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/unknown/list`,
         requestBody
       );
-
-      console.log("response", response)
       setUnknownDeviceList(response?.deviceListResponseDTO);
       setUnknownTotalCount(response?.totalSize);
       // Rest of the code...
@@ -1766,22 +1764,36 @@ const InventoryManagementList = (props) => {
                             </div>
                           </div>
                         </div>
-
                         <div className="d-flex justify-content-end">
-                          <Pagination>
-                            <Pagination.Prev onClick={handleUnknownPreviousPage} disabled={UnknownTotalPages === 1} >Previous</Pagination.Prev>
-                            {Array.from({ length: UnknownTotalPages }).map((_, index) => (
-
-                              <Pagination.Item
-                                key={index}
-                                active={UnknowncurrentPage === index + 1}
-                                onClick={() => handleUnknownPagination(index + 1)}
+                          <div className="pagination-container">
+                            <Pagination>
+                              <Pagination.Prev
+                                onClick={handleUnknownPreviousPage}
+                                disabled={UnknownTotalPages === 1}
                               >
-                                {index + 1}
-                              </Pagination.Item>
-                            ))}
-                            <Pagination.Next onClick={handleUnknownNextPage} disabled={UnknowncurrentPage === UnknownTotalPages} >Next</Pagination.Next>
-                          </Pagination>
+                                Previous
+                              </Pagination.Prev>
+
+                              <div className="pagination-items" style={{ marginLeft: '30px' }}>
+                                {Array.from({ length: UnknownTotalPages }).map((_, index) => (
+                                  <Pagination.Item
+                                    key={index}
+                                    active={UnknowncurrentPage === index + 1}
+                                    onClick={() => handleUnknownPagination(index + 1)}
+                                  >
+                                    {index + 1}
+                                  </Pagination.Item>
+                                ))}
+                              </div>
+                            </Pagination>
+
+                            <Pagination.Next
+                              onClick={handleUnknownNextPage}
+                              disabled={UnknowncurrentPage === UnknownTotalPages}
+                            >
+                              Next
+                            </Pagination.Next>
+                          </div>
                         </div>
                       </div>
                     </CardBody>

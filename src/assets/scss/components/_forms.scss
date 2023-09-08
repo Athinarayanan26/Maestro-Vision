@@ -1032,4 +1032,35 @@ body {
   /* Custom styles for the control container */
   border: none;
   box-shadow: none;
+
 }
+
+/* Your existing CSS styles */
+
+// .pagination-container {
+//   display: flex;
+//   flex-direction: column;
+//   align-items: flex-end; /* Align everything to the right */
+//   max-width: 60%; /* Set your desired maximum width */
+//   overflow-x: auto; /* Enable horizontal scrolling if needed */
+// }
+
+// .pagination-items {
+//   display: flex;
+//   flex-wrap: wrap; /* Allow items to wrap to the next row */
+//   justify-content: flex-end; /* Align items to the right within rows */
+// }
+
+.pagination-container {
+  display: flex;
+  flex-direction: row; /* Display children in a row */
+  justify-content: flex-end; /* Align children to the right */
+  align-items: center; /* Center vertically */
+}
+
+.pagination-items {
+  display: flex;
+  flex-wrap: wrap; /* Allow items to wrap to the next row */
+}
+
+/* Add any additional styling for Pagination.Prev, Pagination.Item, and Pagination.Next here */
