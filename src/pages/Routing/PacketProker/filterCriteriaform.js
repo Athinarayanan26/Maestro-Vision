@@ -11,6 +11,7 @@ import * as Yup from 'yup'; // Import Yup for validation
 
 
 function FilterCriteriaForm(props) {
+    
     const deviceIpAddress = useParams().id;
     const dispatch = useDispatch();
     const [isRuleUpdated, setIsRuleUpdated] = useState(false);
@@ -22,10 +23,6 @@ function FilterCriteriaForm(props) {
         action: "permit",
         stats: "disabled",
     });
-
-    
-    console.log('%c⧭', 'color: #00e600',brokerRequestBody );
-
 
     const isAdmin = props?.isAdmin
 
@@ -85,7 +82,7 @@ function FilterCriteriaForm(props) {
                 protocol: "",
                 innervlan: "",
                 outervlan: "",
-                isUpdate:"" ? false : true
+                isUpdate:props?.getOneRule?.ruleId === undefined || props?.getOneRule?.ruleId !== brokerRequestBody?.ruleId  ? false : true
             }));
         }
     }, [isMatchAll]);
