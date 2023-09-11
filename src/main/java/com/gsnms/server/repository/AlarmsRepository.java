@@ -13,7 +13,5 @@ public interface AlarmsRepository extends MongoRepository<AlarmsEntity, String> 
 
     Page<AlarmsEntity> findBySourceIp(String deviceId, Pageable paging);
 
-    Page<AlarmsEntity> findBySourceIp(String deviceId);
-
     Page<AlarmsEntity> findBySourceIpAndSourceContainingOrMessageContaining(String deviceId, String searchBy, String searchBy1, Pageable paging);
 }
