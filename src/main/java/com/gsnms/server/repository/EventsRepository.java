@@ -13,4 +13,6 @@ public interface EventsRepository extends MongoRepository<AllEventsEntity, Strin
     List<AllEventsEntity> findBySourceIp(String deviceId, Pageable paging);
 
     List<AllEventsEntity> findBySourceIp(String deviceId);
+
+    List<AllEventsEntity> findBySourceIpAndSourceContainingOrMessageContaining(String deviceId, String searchBy, String searchBy1, Pageable paging);
 }

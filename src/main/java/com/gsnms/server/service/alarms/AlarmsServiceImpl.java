@@ -58,8 +58,13 @@ public class AlarmsServiceImpl implements AlarmsService {
                 sortBy = Sort.by(sortField).ascending();
             Pageable paging = PageRequest.of(paginationDTO.getPageNo() - 1, paginationDTO.getPageSize(), sortBy);
 
-            alarmsEntityList = alarmsRepository.findBySourceIp(paginationDTO.getDeviceId(), paging);
-            allEventsEntityList = eventsRepository.findBySourceIp(paginationDTO.getDeviceId(), paging);
+            if (paginationDTO.getSearchBy() != null) {
+                alarmsEntityList = alarmsRepository.findBySourceIpAndSourceContainingOrMessageContaining(paginationDTO.getDeviceId(), paginationDTO.getSearchBy(), paginationDTO.getSearchBy(), paging);
+                allEventsEntityList = eventsRepository.findBySourceIpAndSourceContainingOrMessageContaining(paginationDTO.getDeviceId(), paginationDTO.getSearchBy(), paginationDTO.getSearchBy(), paging);
+            } else {
+                alarmsEntityList = alarmsRepository.findBySourceIp(paginationDTO.getDeviceId(), paging);
+                allEventsEntityList = eventsRepository.findBySourceIp(paginationDTO.getDeviceId(), paging);
+            }
         } else {
             alarmsEntityList = alarmsRepository.findBySourceIp(paginationDTO.getDeviceId());
             allEventsEntityList = eventsRepository.findBySourceIp(paginationDTO.getDeviceId());
@@ -126,10 +131,10 @@ public class AlarmsServiceImpl implements AlarmsService {
             alertNotificationEntity = alertNotificationEntityOptional.get();
             alertNotificationEntity.setUpdatedDate(Instant.now());
         }
-        if(alertNotificationDTO.getTeamsUrl() != null) {
+        if (alertNotificationDTO.getTeamsUrl() != null) {
             alertNotificationEntity.setTeamsUrl(alertNotificationDTO.getTeamsUrl());
         }
-        if(alertNotificationDTO.getSlackUrl() != null) {
+        if (alertNotificationDTO.getSlackUrl() != null) {
             alertNotificationEntity.setSlackUrl(alertNotificationDTO.getSlackUrl());
         }
         alertNotificationEntity.setCreatedDate(Instant.now());
@@ -146,7 +151,7 @@ public class AlarmsServiceImpl implements AlarmsService {
     @Override
     public ResponseEntity<Object> saveAlertNotification(UserAlertDTO userAlertDTO) {
         UserAlertEntity userAlertEntity = new UserAlertEntity();
-        Optional<UserAlertEntity> userAlertEntityOptional = userAlertRepository.findByDeviceIdAndSeverity(userAlertDTO.getDeviceId(),userAlertDTO.getSeverity());
+        Optional<UserAlertEntity> userAlertEntityOptional = userAlertRepository.findByDeviceIdAndSeverity(userAlertDTO.getDeviceId(), userAlertDTO.getSeverity());
         if (userAlertEntityOptional.isPresent()) {
             userAlertEntity = userAlertEntityOptional.get();
             userAlertEntity.setUpdatedDate(Instant.now());
