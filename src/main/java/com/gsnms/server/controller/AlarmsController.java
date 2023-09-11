@@ -19,7 +19,7 @@ public class AlarmsController {
     @Autowired
     private AlarmsService alarmsService;
 
-    @PostMapping("/alarms")
+    @PostMapping("/logs")
     public ResponseEntity<AlarmsResponseDTO> getAlarmsList(@RequestBody PaginationDTO paginationDTO) {
         return alarmsService.getAlarmsList(paginationDTO);
     }
