@@ -16,4 +16,6 @@ public class AlarmsResponseDTO {
     private List<AlarmsEntity> alarmList;
 
     private List<AllEventsEntity> eventList;
+
+    private Integer totalSize;
 }
