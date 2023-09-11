@@ -43,8 +43,8 @@ public class AlarmsServiceImpl implements AlarmsService {
 
     @Override
     public ResponseEntity<AlarmsResponseDTO> getAlarmsList(PaginationDTO paginationDTO) {
-        List<AlarmsEntity> alarmsEntityList = new ArrayList<>();
-        List<AllEventsEntity> allEventsEntityList = new ArrayList<>();
+        Page<AlarmsEntity> alarmsEntityList;
+        Page<AllEventsEntity> allEventsEntityList;
         if (paginationDTO.getPageNo() != null && paginationDTO.getPageSize() != null) {
             Sort sortBy = null;
             String sortField = paginationDTO.getSortBy() != null ? paginationDTO.getSortBy() : "sourceIp";
@@ -69,7 +69,7 @@ public class AlarmsServiceImpl implements AlarmsService {
             alarmsEntityList = alarmsRepository.findBySourceIp(paginationDTO.getDeviceId());
             allEventsEntityList = eventsRepository.findBySourceIp(paginationDTO.getDeviceId());
         }
-        return ResponseEntity.ok(new AlarmsResponseDTO(alarmsEntityList, allEventsEntityList, alarmsEntityList.size() + allEventsEntityList.size()));
+        return ResponseEntity.ok(new AlarmsResponseDTO(alarmsEntityList, allEventsEntityList, allEventsEntityList.getTotalElements()));
     }
 
     @Override

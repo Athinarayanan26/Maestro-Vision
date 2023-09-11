@@ -5,6 +5,7 @@ import com.gsnms.server.entity.AllEventsEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.data.domain.Page;
 
 import java.util.List;
 
@@ -13,9 +14,9 @@ import java.util.List;
 @NoArgsConstructor
 public class AlarmsResponseDTO {
 
-    private List<AlarmsEntity> alarmList;
+    private Page<AlarmsEntity> alarmList;
 
-    private List<AllEventsEntity> eventList;
+    private Page<AllEventsEntity> eventList;
 
-    private Integer totalSize;
+    private Long totalSize;
 }
