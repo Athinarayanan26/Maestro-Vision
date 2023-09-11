@@ -66,7 +66,7 @@ public class AlarmsServiceImpl implements AlarmsService {
                 allEventsEntityList = eventsRepository.findBySourceIp(paginationDTO.getDeviceId(), paging);
             }
         } 
-        return ResponseEntity.ok(new AlarmsResponseDTO(alarmsEntityList, allEventsEntityList, allEventsEntityList.getTotalElements()));
+        return ResponseEntity.ok(new AlarmsResponseDTO(alarmsEntityList.getContent(), allEventsEntityList.getContent(), allEventsEntityList.getTotalElements()));
     }
 
     @Override

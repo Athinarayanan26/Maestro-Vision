@@ -14,9 +14,9 @@ import java.util.List;
 @NoArgsConstructor
 public class AlarmsResponseDTO {
 
-    private Page<AlarmsEntity> alarmList;
+    private List<AlarmsEntity> alarmList;
 
-    private Page<AllEventsEntity> eventList;
+    private List<AllEventsEntity> eventList;
 
     private Long totalSize;
 }
