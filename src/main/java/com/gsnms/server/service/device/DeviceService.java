@@ -63,4 +63,6 @@ public interface DeviceService {
     ResponseEntity<Object> getMapList(String deviceId);
 
     ResponseEntity<StatisticsDTO> getInterfaceStatistics(DeviceInterfacesDTO deviceInterfaceDTO);
+
+    ResponseEntity<Object> clearInterfaceCounters(String deviceId);
 }

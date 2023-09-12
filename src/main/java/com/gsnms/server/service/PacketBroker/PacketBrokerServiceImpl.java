@@ -367,4 +367,34 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         });
         return ResponseEntity.ok(ruleStatsResponseDTOList);
     }
+
+    @Override
+    public ResponseEntity<Object> clearMapCounters(RulesReqDTO rulesReqDTO) {
+        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(rulesReqDTO.getDeviceId());
+        if (devicesEntityOptional.isPresent()) {
+            String status = restTemplate.postForObject("http://" + rulesReqDTO.getDeviceId() + ":9898/clearcounters/dpbcounters/" + rulesReqDTO.getMapId(), "", String.class);
+
+            if (status != null && status.contains("errval")) {
+                return ResponseEntity.ok(new BaseResponseDTO(status, 400));
+            }
+            return ResponseEntity.ok(new BaseResponseDTO("Map counters cleared successfully", 200));
+        } else {
+            return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> clearRuleCounters(RulesReqDTO rulesReqDTO) {
+        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(rulesReqDTO.getDeviceId());
+        if (devicesEntityOptional.isPresent()) {
+            String status = restTemplate.postForObject("http://" + rulesReqDTO.getDeviceId() + ":9898//clearcounters/dpbcounters/" + rulesReqDTO.getMapId() + "/" + rulesReqDTO.getRuleId(), "", String.class);
+
+            if (status != null && status.contains("errval")) {
+                return ResponseEntity.ok(new BaseResponseDTO(status, 400));
+            }
+            return ResponseEntity.ok(new BaseResponseDTO("Rule counters cleared successfully", 200));
+        } else {
+            return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+        }
+    }
 }

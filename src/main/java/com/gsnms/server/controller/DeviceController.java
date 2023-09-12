@@ -160,4 +160,9 @@ public class DeviceController {
     public ResponseEntity<Object> getMapList(@RequestBody ConfigureMapRequestDTO configureMapRequestDTO) {
         return deviceService.getMapList(configureMapRequestDTO.getDeviceId());
     }
+
+    @PostMapping("/clear/interface-counters")
+    public ResponseEntity<Object> clearInterfaceCounters(@RequestBody RebootDTO rebootDTO) {
+        return deviceService.clearInterfaceCounters(rebootDTO.getDeviceId());
+    }
 }
