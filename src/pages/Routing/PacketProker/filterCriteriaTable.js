@@ -119,23 +119,19 @@ const FilterCriteriaTable = (props) => {
         let mapID = props?.mapId
         const apiUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/rule/id`;
 
-        // Define the data to send in the request
         const requestData = {
             mapId: mapID, // Replace with the actual value of mapID
             ruleId: id.toString(), // Replace with the actual value of id
             deviceId: deviceIpAddress, // Replace with the actual value of deviceIpAddress
         };
 
-        // Make the API call
         axios.post(apiUrl, requestData)
             .then(response => {
-                // Handle the response here
 
                 mapID = null;
                 setOnegetRule_red(response)
             })
             .catch(error => {
-                // Handle errors here
                 console.error('API error:', error);
             });
     };
@@ -165,6 +161,52 @@ const FilterCriteriaTable = (props) => {
         if (e.keyCode === 13) {
             handleSearchClick();
         }
+    };
+    const maxPagesToShow = 5;
+    const halfMaxPagesToShow = Math.floor(maxPagesToShow / 2);
+
+    const generatePaginationItems = () => {
+        const paginationItems = [];
+
+        if (totalPages <= maxPagesToShow) {
+            for (let i = 1; i <= totalPages; i++) {
+                paginationItems.push(
+                    <Pagination.Item
+                        key={i}
+                        active={currentPage === i}
+                        onClick={() => handlePagination(i)}
+                    >
+                        {i}
+                    </Pagination.Item>
+                );
+            }
+        } else {
+            // Determine the range of pages to display
+            let startPage = currentPage - halfMaxPagesToShow;
+            let endPage = currentPage + halfMaxPagesToShow;
+
+            if (currentPage < halfMaxPagesToShow) {
+                startPage = 1;
+                endPage = maxPagesToShow;
+            } else if (currentPage > totalPages - halfMaxPagesToShow) {
+                startPage = totalPages - maxPagesToShow + 1;
+                endPage = totalPages;
+            }
+
+            for (let i = startPage; i <= endPage; i++) {
+                paginationItems.push(
+                    <Pagination.Item
+                        key={i}
+                        active={currentPage === i}
+                        onClick={() => handlePagination(i)}
+                    >
+                        {i}
+                    </Pagination.Item>
+                );
+            }
+        }
+
+        return paginationItems;
     };
 
     return (
@@ -283,18 +325,13 @@ const FilterCriteriaTable = (props) => {
                     </Table>
                     <div className="d-flex justify-content-end">
                         <Pagination>
-                            <Pagination.Prev onClick={handlePreviousPage} disabled={currentPage === 1} >Previous</Pagination.Prev>
-                            {Array.from({ length: totalPages }).map((_, index) => (
-                                <Pagination.Item
-                                    key={index}
-                                    active={currentPage === index + 1}
-                                    onClick={() => handlePagination(index + 1)}
-                                >
-                                    {index + 1}
-                                </Pagination.Item>
-                            ))}
-                            <Pagination.Next onClick={handleNextPage} disabled={currentPage === totalPages} >Next</Pagination.Next>
+                            <Pagination.First onClick={() => handlePagination(1)} disabled={currentPage === 1} />
+                            <Pagination.Prev onClick={handlePreviousPage} disabled={currentPage === 1} />
+                            {generatePaginationItems()}
+                            <Pagination.Next onClick={handleNextPage} disabled={currentPage === totalPages} />
+                            <Pagination.Last onClick={() => handlePagination(totalPages)} disabled={currentPage === totalPages} />
                         </Pagination>
+                        <span className="ml-2">Total Pages: {totalPages}</span>
                     </div>
                 </>
             )}

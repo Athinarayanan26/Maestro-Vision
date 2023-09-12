@@ -37,7 +37,8 @@ import SyslogyLogs_logs from "./syslog_logs";
 import SyslogyLogs_alarms from "./syslogs_alarms";
 import PocketBrockerMaplist from "../Routing/PacketProker/packetBrocker";
 import { PORT_8081, PROTOCOL, DOMAIN } from "../../helpers/url_helper";
-
+import Error_500 from "../Errors/ErrorModals/Error_500";
+import Error_index from "../Errors/ErrorModals/Error_index";
 const DeviceComponents = (props) => {
 
   const dispatch = useDispatch();
@@ -190,7 +191,19 @@ const DeviceComponents = (props) => {
                       Overview
                     </NavLink>
                   </NavItem>
-
+                  {/* <NavItem>
+                    <NavLink
+                      style={{ cursor: "pointer" }}
+                      className={classnames({
+                        active: arrowNavTab === "14",
+                      })}
+                      onClick={() => {
+                        arrowNavToggle("14");
+                      }}
+                    >
+                      Error 500
+                    </NavLink>
+                  </NavItem> */}
                   <NavItem>
                     <NavLink
                       style={{ cursor: "pointer" }}
@@ -529,9 +542,9 @@ const DeviceComponents = (props) => {
                   <TabPane tabId="13" id="arrow-overview">
                     {arrowNavTab == 13 ? <SyslogyLogs_alarms /> : ""}
                   </TabPane>
-                  {/* <TabPane tabId="8" id="arrow-contact">
-                    {arrowNavTab == 8 ? <DeviceSetting /> : ""}
-                  </TabPane> */}
+                  <TabPane tabId="14" id="arrow-contact">
+                    {arrowNavTab == 14 ? <Error_index /> : ""}
+                  </TabPane>
                 </TabContent>
               </CardBody>
             </Card>

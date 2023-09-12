@@ -145,7 +145,19 @@ const NotificationDropdown = () => {
                   </div>
                 ))
               ) : (
-                <p>No alarm data available.</p>
+                <>
+                  <p></p>
+                  <div className="mt-2 text-center">
+
+                    <div className="mt-4 pt-2 fs-15 mx-4 mx-sm-5">
+                      <h4></h4>
+                      <p className="text-muted mx-4 mb-0">
+                        No alarm data available!.
+                      </p>
+                    </div>
+                  </div>
+                </>
+
               )}
             </div>
           </SimpleBar>

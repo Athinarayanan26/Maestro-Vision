@@ -20,26 +20,14 @@ import axios from "axios";
 import Pagination from 'react-bootstrap/Pagination';
 import { postLogsData } from "../../store/TopologyLogs/action";
 const SyslogyLogs_logs = (props) => {
-    const [modal_list, setmodal_list] = useState(false);
-    const [deviceType, setDeviceType] = useState("S");
     const [deviceList, setDeviceList] = useState([]);
     const [deviceListSearch, setDeviceListSearch] = useState([]);
     const [currentPage, setCurrentPage] = useState(1);
     const [totalCount, setTotalCount] = useState(0);
     const [UnknowncurrentPage, setUnknownCurrentPage] = useState(1);
     const [isLoading, setIsLoading] = useState(false);
-
     const deviceId = useParams().id;
     const dispatch = useDispatch();
-    const tog_list = () => {
-        setmodal_list(!modal_list);
-    };
-    const tableRef = useRef(null);
-
-
-    const [modalINS, setModalINS] = useState(false);
-
-    const toggle = () => setModalINS(!modalINS);
     // useEffect(() => {
     //     dispatch(postLogsData({
     //         deviceId: deviceId,
@@ -49,13 +37,6 @@ const SyslogyLogs_logs = (props) => {
     //         sortOrder: "ASC"
     //     }));
     // }, [dispatch]);
-
-
-    const [modal_delete, setmodal_delete] = useState(false);
-
-    const handleChange = (event) => {
-        setDeviceType(event.target.value);
-    };
 
 
     const fetchDevices = async (searchQuery = "") => {
@@ -101,7 +82,6 @@ const SyslogyLogs_logs = (props) => {
         fetchDevices();
     }, [UnknowncurrentPage, currentPage]);
 
-    const deleteDevicesById = () => { };
 
 
     const filteredDevicesList = useSelector(
@@ -301,7 +281,7 @@ const SyslogyLogs_logs = (props) => {
                                                         <td className="model">
                                                             {item?.facility}
                                                         </td>
-                                                        <td className="message_">{item?.message}</td>
+                                                        <td className="message_" align="center">{item?.message}</td>
                                                     </tr>
                                                 );
                                                 return null;

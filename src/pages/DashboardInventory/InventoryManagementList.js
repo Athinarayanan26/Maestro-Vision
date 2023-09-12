@@ -93,6 +93,7 @@ const InventoryManagementList = (props) => {
   const [UnknowncurrentPage, setUnknownCurrentPage] = useState(1);
   const [UnknowntotalCount, setUnknownTotalCount] = useState(0);
   const [unknownSearchQuery, setUnknownSearchQuery] = useState('');
+  const [knownSearchQuery, setknownSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
   const deviceId = useParams().id;
@@ -226,28 +227,6 @@ const InventoryManagementList = (props) => {
   };
 
 
-  // const fetchDevices = async () => {
-  //   try {
-  //     const response = await fetch(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device`);
-  //     if (!response.ok) {
-  //       throw new Error("Failed to fetch device data");
-  //     }
-  //     const items = await response.json();
-  //     let key = "status";
-  //     if (
-  //       Object.prototype.hasOwnProperty.call(items, key) &&
-  //       items.status === 500
-  //     ) {
-  //       setDeviceList([]);
-  //     } else {
-  //       setDeviceList(items);
-  //     }
-  //     setDeviceListSearch(items);
-  //   } catch (error) {
-  //     console.error("Error fetching device data:", error);
-  //   }
-  // };
-
   const fetchDevices = async () => {
     setIsLoading(true);
     try {
@@ -255,7 +234,8 @@ const InventoryManagementList = (props) => {
         pageNo: currentPage,
         pageSize: 10,
         sortBy: "deviceId",
-        sortOrder: "ASC"
+        sortOrder: "ASC",
+        deviceId: knownSearchQuery === '' ? null : knownSearchQuery,
       };
       setDeviceList([]);
 
@@ -266,7 +246,6 @@ const InventoryManagementList = (props) => {
 
       setDeviceList(response?.deviceListResponseDTO);
       setTotalCount(response?.totalSize);
-      // Rest of the code...
     } catch (error) {
       console.error("Error fetching device data:", error);
     }
@@ -428,7 +407,6 @@ const InventoryManagementList = (props) => {
   //   }
   // }, [deviceList]);
   useEffect(() => {
-    // Initial dispatch
     dispatch(postlatestalarmeventdata({
       pageNo: 1,
       pageSize: 1000,
@@ -514,36 +492,6 @@ const InventoryManagementList = (props) => {
     }
   }, [deviceList]);
 
-  // useEffect(() => {
-  //   let key = "status";
-  //   if (
-  //     Object.prototype.hasOwnProperty.call(deviceList, key) &&
-  //     deviceList.status === 500
-  //   ) {
-  //     setupsDowns([[0], [0]]);
-  //   } else {
-  //     setupsDowns([
-  //       deviceList?.filter((device) => device?.status == "Reachable" && device?.osVersion !== "unknown" && device?.osVersion !== null && device?.osVersion !== ""),
-  //       deviceList?.filter((device) => device?.status != "Reachable" && device?.osVersion !== "unknown" && device?.osVersion !== null && device?.osVersion !== ""),
-  //     ]);
-  //   }
-  //   if (
-  //     Object.prototype.hasOwnProperty.call(deviceList, key) &&
-  //     deviceList.status === 500
-  //   ) {
-  //     setupsDowns([[0], [0]]);
-  //   } else {
-  //     const reachableDevices = deviceList?.filter(
-  //       (device) => device?.status === "Reachable" && device?.osVersion !== "unknown" && device?.osVersion !== null && device?.osVersion !== ""
-  //     );
-
-  //     const unreachableDevices = deviceList?.filter(
-  //       (device) => device?.status !== "Reachable" && device?.osVersion !== "unknown" && device?.osVersion !== null && device?.osVersion !== ""
-  //     );
-
-  //     setupsDowns([reachableDevices, unreachableDevices]);
-  //   }
-  // }, [deviceList]);
 
   const searchByDeviceId = (val) => {
     if (!val) {
@@ -554,308 +502,8 @@ const InventoryManagementList = (props) => {
       );
     }
   };
-  const searchUnknownByDeviceId = (val) => {
-    if (!val) {
-      setDeviceList(deviceListSearch);
-    } else {
-      setDeviceList(
-        deviceListSearch?.filter((device) =>
-          device?.deviceId.includes(val)
-        )
-      );
-    }
-  };
   var consoleurl = "http://127.0.0.1:2222/ssh/host/";
 
-  const openConsoleTab = () => {
-    const newTab = window.open("", "_blank");
-    newTab.document.write(`
-    <html>
-      <head>
-      <style>
-      body {
-        margin: 0;
-        padding: 0;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        height: 100vh;
-        background-color: white;
-      }
-      .terminal-container {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        height: 100vh;
-        background-color: white;
-      }
-      .terminal-banner {
-        color: black;
-        font-weight: bold;
-        text-align: center;
-        background-color: white;
-        padding: 10px;
-      }
-      #terminal {
-        width: 80vw;
-        height: 60vh;
-        background-color: white;
-        border: 1px solid black;
-        color: black;
-      }
-      .xterm {
-        cursor: text;
-        position: relative;
-        user-select: none;
-        -ms-user-select: none;
-        -webkit-user-select: none;
-      }
-        
-        .xterm.focus,
-        .xterm:focus {
-            outline: none;
-        }
-        
-        .xterm .xterm-helpers {
-            position: absolute;
-            top: 0;
-            z-index: 5;
-        }
-        
-        .xterm .xterm-helper-textarea {
-            padding: 0;
-            border: 0;
-            margin: 0;
-            position: absolute;
-            opacity: 0;
-            left: -9999em;
-            top: 0;
-            width: 0;
-            height: 0;
-            z-index: -5;
-            white-space: nowrap;
-            overflow: hidden;
-            resize: none;
-        }
-        
-        .xterm .composition-view {
-            background: #000;
-            color: #FFF;
-            display: none;
-            position: absolute;
-            white-space: nowrap;
-            z-index: 1;
-        }
-        
-        .xterm .composition-view.active {
-            display: block;
-        }
-        
-        .xterm .xterm-viewport {
-            background-color: #000;
-            overflow-y: scroll;
-            cursor: default;
-            position: absolute;
-            right: 0;
-            left: 0;
-            top: 0;
-            bottom: 0;
-        }
-        
-        .xterm .xterm-screen {
-            position: relative;
-        }
-        
-        .xterm .xterm-screen canvas {
-            position: absolute;
-            left: 0;
-            top: 0;
-        }
-        
-        .xterm .xterm-scroll-area {
-            visibility: hidden;
-        }
-        
-        .xterm-char-measure-element {
-            display: inline-block;
-            visibility: hidden;
-            position: absolute;
-            top: 0;
-            left: -9999em;
-            line-height: normal;
-        }
-        
-        .xterm.enable-mouse-events {
-            /* When mouse events are enabled (eg. tmux), revert to the standard pointer cursor */
-            cursor: default;
-        }
-        
-        .xterm.xterm-cursor-pointer,
-        .xterm .xterm-cursor-pointer {
-            cursor: pointer;
-        }
-        
-        .xterm.column-select.focus {
-            /* Column selection mode */
-            cursor: crosshair;
-        }
-        
-        .xterm .xterm-accessibility,
-        .xterm .xterm-message {
-            position: absolute;
-            left: 0;
-            top: 0;
-            bottom: 0;
-            z-index: 10;
-            color: transparent;
-        }
-        
-        .xterm .live-region {
-            position: absolute;
-            left: -9999px;
-            width: 1px;
-            height: 1px;
-            overflow: hidden;
-        }
-        
-        .xterm-dim {
-            opacity: 0.5;
-        }
-        
-        .xterm-underline-1 { text-decoration: underline; }
-        .xterm-underline-2 { text-decoration: double underline; }
-        .xterm-underline-3 { text-decoration: wavy underline; }
-        .xterm-underline-4 { text-decoration: dotted underline; }
-        .xterm-underline-5 { text-decoration: dashed underline; }
-        
-        .xterm-strikethrough {
-            text-decoration: line-through;
-        }
-        
-        .xterm-screen .xterm-decoration-container .xterm-decoration {
-          z-index: 6;
-          position: absolute;
-        }
-        
-        .xterm-decoration-overview-ruler {
-            z-index: 7;
-            position: absolute;
-            top: 0;
-            right: 0;
-            pointer-events: none;
-        }
-        
-        .xterm-decoration-top {
-            z-index: 2;
-            position: relative;
-        }
-        .xterm .xterm-viewport::-webkit-scrollbar {
-          width: 6px;
-        }
-        
-        .xterm .xterm-viewport::-webkit-scrollbar-thumb {
-          background-color: #888;
-        }
-        
-        .xterm .xterm-viewport::-webkit-scrollbar-thumb:hover {
-          background-color: #555;
-        }
-        </style>
-        </head>
-        <body>
-        <div class="terminal-container">
-          <div class="terminal-banner">
-            <pre>
-██████╗ ███████╗███╗   ██╗███╗   ███╗███████╗
-██╔════╝ ██╔════╝████╗  ██║████╗ ████║██╔════╝
-██║  ███╗███████╗██╔██╗ ██║██╔████╔██║███████╗
-██║   ██║╚════██║██║╚██╗██║██║╚██╔╝██║╚════██║
-╚██████╔╝███████║██║ ╚████║██║ ╚═╝ ██║███████║
-╚═════╝ ╚══════╝╚═╝  ╚═══╝╚═╝     ╚═╝╚══════╝
-            </pre>
-          </div>
-          <div id="terminal"></div>
-        </div>
-        <script src="https://unpkg.com/xterm/lib/xterm.js"></script>
-        <script>
-          document.addEventListener('DOMContentLoaded', function() {
-            const term = new Terminal();
-            term.open(document.getElementById("terminal"));
-
-            let commandHistory = [];
-            let historyIndex = 0;
-
-            const handleKey = (event) => {
-              if (event.domEvent.key === "Enter") {
-                term.write('\\r\\n');
-            
-                const command = term._core.buffer.lines.get(term._core.buffer.ybase + term._core.buffer.y - 1).translateToString().trim();
-            
-                commandHistory.push(command);
-                historyIndex = commandHistory.length;
-            
-                if (command === "clear") {
-                  term.clear();
-                  term.prompt();
-                } else if (command === "pwd") {
-                  term.write('$ pwd\\r\\n');
-                  term.write(window.location.pathname + '\\r\\n');
-                  term.prompt();
-                } else if (command.startsWith("cd ")) {
-                  const directory = command.substring(3).trim();
-                  // Change the directory
-                  // ...
-                  term.prompt();
-                } else {
-                  // Execute the command
-                  window.opener.postMessage(command, '*');
-                  term.prompt();
-                }
-              } else if (event.domEvent.key === 'ArrowUp') {
-                if (historyIndex > 0) {
-                  historyIndex--;
-                  term.write('\x1b[G$ ' + commandHistory[historyIndex]);
-                }
-              } else if (event.domEvent.key === 'ArrowDown') {
-                if (historyIndex < commandHistory.length - 1) {
-                  historyIndex++;
-                  term.write('\x1b[G$ ' + commandHistory[historyIndex]);
-                } else if (historyIndex === commandHistory.length - 1) {
-                  historyIndex++;
-                  term.write('\x1b[G$ ');
-                }
-              } else {
-                term.write(event.key);
-              }
-            };
-            
-
-            term.prompt = () => {
-              term.write('\\r\\n$ ');
-
-              term.onKey(handleKey);
-            };
-
-            term.prompt();
-            term.focus();
-
-            window.addEventListener('message', (event) => {
-              const { data } = event;
-              term.write(data);
-            });
-          });
-
-          function sendCommand(command) {
-            window.opener.postMessage(command, '*');
-          }
-        </script>
-      </body>
-    </html>
-  `);
-
-    newTab.document.close();
-  };
 
   const updatePollingInterval = (e) => {
     dispatch(setDevicePollingInterval(pollingData?.devicePollingInterval));
@@ -944,7 +592,6 @@ const InventoryManagementList = (props) => {
     }
   }, [user]);
 
-  // Utility function to check if an object is empty
   function isEmpty(obj) {
     return obj == null || Object.keys(obj).length === 0;
   }
@@ -952,21 +599,32 @@ const InventoryManagementList = (props) => {
   const handleInputChange = (e) => {
     setUnknownSearchQuery(e.target.value);
   };
-
+  const handleknownInputChange = (e) => {
+    console.log("e.target.value", e.target.value)
+    setknownSearchQuery(e.target.value);
+  };
+  //knownSearchQuery
   const handleSearchClick = () => {
     fetchUnknownDevices();
   };
 
+  const handleKnownSearchClick = () => {
+    fetchDevices();
+  };
 
   const handleEnterKey = (e) => {
     if (e.keyCode === 13) {
       handleSearchClick();
     }
   };
-
+  const handleKnownEnterKey = (e) => {
+    console.log("handleKnownenterkey", e.keyCode)
+    if (e.keyCode === 13) {
+      handleKnownSearchClick();
+    }
+  };
   // Pagination Related things
-  const maxVisiblePages = 5; // Adjust the number of visible page numbers here
-
+  const maxVisiblePages = 5;
   const getPageNumbers = () => {
     const pageNumbers = [];
     let startPage = Math.max(1, UnknowncurrentPage - Math.floor(maxVisiblePages / 2));
@@ -1125,7 +783,9 @@ const InventoryManagementList = (props) => {
                             className="form-control search"
                             placeholder="Search..."
                             id="searchdevicelist"
-                            onChange={(e) => searchByDeviceId(e.target.value)}
+                            value={knownSearchQuery}
+                            onKeyDown={handleKnownEnterKey}
+                            onChange={handleknownInputChange}
                           />
                           <i className="ri-search-line search-icon"></i>
                         </div>
@@ -1754,7 +1414,7 @@ const InventoryManagementList = (props) => {
                               </tr>
                             </thead>
                             <tbody className="list form-check-all">
-                              {isLoading ? ( // Check if isLoading is true
+                              {isLoading ? (
                                 <tr>
                                   <td colSpan="4"><Loader /></td> {/* Render a loading message */}
                                 </tr>

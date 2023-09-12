@@ -45,23 +45,23 @@ export function Modals({
     <>
       {(() => {
         switch (modalProps.section) {
-          case "goldstone":
-            return (
-              <GoldstoneinterfaceCofig
-                showModal={showModal}
-                setShowModal={setShowModal}
-                goldstonemodalProps={goldstonemodalProps}
-                deviceID={deviceID}
-              />
-            );
-          case "ocnos":
-            return (
-              <Ocnosinterfaceconfig
-                showModal={showModal}
-                setShowModal={setShowModal}
-                ocnosInterfaceData = {goldstonemodalProps}
-              />
-            );
+          // case "goldstone":
+          //   return (
+          //     <GoldstoneinterfaceCofig
+          //       showModal={showModal}
+          //       setShowModal={setShowModal}
+          //       goldstonemodalProps={goldstonemodalProps}
+          //       deviceID={deviceID}
+          //     />
+          //   );
+          // case "ocnos":
+          //   return (
+          //     <Ocnosinterfaceconfig
+          //       showModal={showModal}
+          //       setShowModal={setShowModal}
+          //       ocnosInterfaceData = {goldstonemodalProps}
+          //     />
+          //   );
           case "sonic":
             return (
               <SonicInterfaceConfig
@@ -111,22 +111,22 @@ export function Modals({
                 </Modal.Body>
               </Modal>
             );
-          case "xConnect":
-            return (
-              <Modal show={showModal} onHide={closeModal}>
-                <Modal.Header closeButton>
-                  <Modal.Title>{modalProps.section}</Modal.Title>
-                </Modal.Header>
-                <Modal.Body>
-                  <FilterPopup
-                    sectionName={modalProps.section}
-                    mapData={mapData}
-                    setMapData={setMapData}
-                    configuringMap={(e) => configuringMap(e)}
-                  />
-                </Modal.Body>
-              </Modal>
-            );
+          // case "xConnect":
+          //   return (
+          //     <Modal show={showModal} onHide={closeModal}>
+          //       <Modal.Header closeButton>
+          //         <Modal.Title>{modalProps.section}</Modal.Title>
+          //       </Modal.Header>
+          //       <Modal.Body>
+          //         <FilterPopup
+          //           sectionName={modalProps.section}
+          //           mapData={mapData}
+          //           setMapData={setMapData}
+          //           configuringMap={(e) => configuringMap(e)}
+          //         />
+          //       </Modal.Body>
+          //     </Modal>
+          //   );
           default:
             return (
               <Modal show={showModal} onHide={closeModal}>
