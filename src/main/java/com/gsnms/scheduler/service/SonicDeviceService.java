@@ -531,11 +531,12 @@ public class SonicDeviceService {
         List<RuleEntity> ruleEntityList = new ArrayList<>();
         List<MapEntity> existingMapList = mapRepository.findByDeviceId(deviceId);
         List<String> existingMapIdList = existingMapList.stream().map(MapEntity::getMapId).collect(Collectors.toList());
-        List<RuleEntity> existingRuleList = ruleRepository.findByDeviceId(deviceId);
-        List<Long> existingRuleIdList = existingRuleList.stream().map(RuleEntity::getRuleId).collect(Collectors.toList());
 
         List<Long> cliRuleIdList = new ArrayList<>();
         for (String mapId : existingMapIdList) {
+            List<RuleEntity> existingRuleList = ruleRepository.findByDeviceIdAndMapId(deviceId, mapId);
+            List<Long> existingRuleIdList = existingRuleList.stream().map(RuleEntity::getRuleId).collect(Collectors.toList());
+
             String ruleListStr = restTemplate.getForObject("http://" + deviceId + ":9898/maps/" + mapId + "/rules", String.class);
             JSONArray ruleArray = new JSONObject(ruleListStr).getJSONArray("rules");
             // RuleResponseDTO.getListFromJSONArray(ruleArray);
@@ -547,21 +548,20 @@ public class SonicDeviceService {
                     ruleEntityList.add(ruleEntity);
                 }
             }
+            //Deleting the rules which are not present in CLI
+            List<Long> deletedRuleIdList = existingRuleIdList.stream()
+                    .filter(ruleId -> !cliRuleIdList.contains(ruleId))
+                    .collect(Collectors.toList());
+            if (!deletedRuleIdList.isEmpty()) {
+                List<RuleEntity> deletedRuleList = new ArrayList<>();
+                existingRuleList.forEach(ruleEntity -> {
+                    if (deletedRuleIdList.contains(ruleEntity.getRuleId()))
+                        deletedRuleList.add(ruleEntity);
+                });
+                ruleRepository.deleteAll(deletedRuleList);
+            }
         }
         ruleRepository.saveAll(ruleEntityList);
-
-        //Deleting the rules which are not present in CLI
-        List<Long> deletedRuleIdList = existingRuleIdList.stream()
-                .filter(mapId -> !cliRuleIdList.contains(mapId))
-                .collect(Collectors.toList());
-        if (!deletedRuleIdList.isEmpty()) {
-            List<RuleEntity> deletedRuleList = new ArrayList<>();
-            existingRuleList.forEach(ruleEntity -> {
-                if (deletedRuleIdList.contains(ruleEntity.getRuleId()))
-                    deletedRuleList.add(ruleEntity);
-            });
-            ruleRepository.deleteAll(deletedRuleList);
-        }
     }
 
     public void updateSonicPacketBrokerPortChannelInfo(String deviceId) {
