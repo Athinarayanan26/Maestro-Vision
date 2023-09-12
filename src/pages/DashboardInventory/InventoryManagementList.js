@@ -290,7 +290,6 @@ const InventoryManagementList = (props) => {
       );
       setUnknownDeviceList(response?.deviceListResponseDTO);
       setUnknownTotalCount(response?.totalSize);
-      // Rest of the code...
     } catch (error) {
       console.error("Error fetching device data:", error);
     }
@@ -965,7 +964,7 @@ const InventoryManagementList = (props) => {
     }
   };
 
-// Pagination Related things
+  // Pagination Related things
   const maxVisiblePages = 5; // Adjust the number of visible page numbers here
 
   const getPageNumbers = () => {

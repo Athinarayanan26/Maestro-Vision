@@ -1,261 +1,348 @@
-import moment from "moment";
-import { React, useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import Loader from "../../Components/Common/Loader";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { Row, Container, Card, Col, Pagination } from "react-bootstrap";
-import { getAlarmsData, getsyslogData } from "../../store/TopologyLogs/action";
-import Flatpickr from "react-flatpickr";
-import { AiOutlineClear } from "react-icons/ai";
+import {
+    Badge,
+    Card,
+    CardBody,
+    Col,
+    Row,
+    Container,
+    UncontrolledTooltip,
+} from "reactstrap";
 
+import List from "list.js";
+import { useNavigate } from "react-router-dom";
+import Table from 'react-bootstrap/Table';
+import { DOMAIN, PROTOCOL, PORT_8081 } from "../../helpers/url_helper";
+import axios from "axios";
+import Pagination from 'react-bootstrap/Pagination';
+import { postLogsData } from "../../store/TopologyLogs/action";
 const SyslogyLogs_logs = (props) => {
-    const dispatch = useDispatch();
-    const [loading, setLoading] = useState(true);
-    const tableHeaders = [
-        "DATE",
-        "SOURCE",
-        "PRIORITY",
-        "PROGRAM",
-
-        "FACILITY",
-        "MESSAGE",
-    ];
-    const deviceId = useParams().id;
-    const [devices, setDevices] = useState([]);
-    const [searchQuery, setSearchQuery] = useState("");
-    const [filteredLogs, setFilteredLogs] = useState([]);
-    const [searchByDate, setSearchByDate] = useState([]);
-    const [selectedDate, setSelectedDate] = useState(null);
-    const [startDate, setStartDate] = useState(null);
-    const [endDate, setEndDate] = useState(null);
+    const [modal_list, setmodal_list] = useState(false);
+    const [deviceType, setDeviceType] = useState("S");
+    const [deviceList, setDeviceList] = useState([]);
+    const [deviceListSearch, setDeviceListSearch] = useState([]);
     const [currentPage, setCurrentPage] = useState(1);
-    const [logsPerPage, setLogsPerPage] = useState(50);
+    const [totalCount, setTotalCount] = useState(0);
+    const [UnknowncurrentPage, setUnknownCurrentPage] = useState(1);
+    const [isLoading, setIsLoading] = useState(false);
 
-    const handleStartDateChange = (date) => {
-        setStartDate(date);
+    const deviceId = useParams().id;
+    const dispatch = useDispatch();
+    const tog_list = () => {
+        setmodal_list(!modal_list);
+    };
+    const tableRef = useRef(null);
+
+
+    const [modalINS, setModalINS] = useState(false);
+
+    const toggle = () => setModalINS(!modalINS);
+    // useEffect(() => {
+    //     dispatch(postLogsData({
+    //         deviceId: deviceId,
+    //         pageNo: currentPage,
+    //         pageSize: 10,
+    //         sortBy: "date",
+    //         sortOrder: "ASC"
+    //     }));
+    // }, [dispatch]);
+
+
+    const [modal_delete, setmodal_delete] = useState(false);
+
+    const handleChange = (event) => {
+        setDeviceType(event.target.value);
     };
 
-    const handleEndDateChange = (date) => {
-        setEndDate(date);
+
+    const fetchDevices = async (searchQuery = "") => {
+        setIsLoading(true);
+        try {
+            const requestBody = {
+                deviceId: deviceId,
+                pageNo: currentPage,
+                pageSize: 10,
+                sortBy: "date",
+                sortOrder: "ASC",
+                ...(searchQuery && { searchBy: searchQuery }),
+            };
+            setDeviceList([]);
+
+            const response = await axios.post(
+                `${PROTOCOL}://${DOMAIN}:${PORT_8081}/logs`,
+                requestBody
+            );
+            setDeviceList(response?.eventList);
+            setTotalCount(response?.totalSize);
+        } catch (error) {
+            console.error("Error fetching Logs data:", error);
+        }
+        setIsLoading(false);
     };
 
-    const filterLogs = () => {
-        if (!SysLogData || !Array.isArray(SysLogData)) {
-            setFilteredLogs([]);
-            return;
+    const handlePagination = (pageNumber) => {
+        setCurrentPage(pageNumber);
+    };
+
+    const handlePreviousPage = () => {
+        setCurrentPage((prevPage) => Math.max(prevPage - 1, 1));
+    };
+
+    const handleNextPage = (e) => {
+        setUnknownCurrentPage((prevPage) => Math.min(prevPage + 1, totalPages));
+    };
+
+    const totalPages = Math.ceil(totalCount / 10);
+
+    useEffect(() => {
+        fetchDevices();
+    }, [UnknowncurrentPage, currentPage]);
+
+    const deleteDevicesById = () => { };
+
+
+    const filteredDevicesList = useSelector(
+        (state) => state.DevicesListData.getDevicesData
+    );
+
+
+    useEffect(() => {
+        setDeviceList(filteredDevicesList);
+    }, [filteredDevicesList]);
+
+
+    const searchByDeviceId = (val) => {
+        if (!val) {
+            setDeviceList(deviceListSearch);
         } else {
-            const filtered = SysLogData.filter((log) => {
-                const logString = `${log.message}`.toLowerCase();
-                const query = searchQuery.toLowerCase();
-                const logDate = moment(log.date, "MMM D HH:mm:ss");
-                const matchesQuery = logString.includes(query);
-                const matchesDeviceId = log.sourceip === deviceId;
-
-                if (startDate === null && endDate === null) {
-                    return (searchQuery === "" || matchesQuery) && matchesDeviceId;
-                } else if (startDate !== null && endDate !== null) {
-                    const isAfterStartDate = logDate.isSameOrAfter(startDate);
-                    const isBeforeEndDate = logDate.isSameOrBefore(endDate);
-                    return (searchQuery === "" || matchesQuery) && matchesDeviceId && isAfterStartDate && isBeforeEndDate;
-                } else if (startDate !== null) {
-                    const isAfterStartDate = logDate.isSameOrAfter(startDate);
-                    return (searchQuery === "" || matchesQuery) && matchesDeviceId && isAfterStartDate;
-                } else {
-                    const isBeforeEndDate = logDate.isSameOrBefore(endDate);
-                    return (searchQuery === "" || matchesQuery) && matchesDeviceId && isBeforeEndDate;
-                }
-            });
-            setFilteredLogs(filtered);
+            fetchDevices(val);
         }
     };
 
-    useEffect(() => {
-        dispatch(getsyslogData());
-    }, []);
+    function isEmpty(obj) {
+        return obj == null || Object.keys(obj).length === 0;
+    }
 
-    const SysLogData = useSelector((state) => {
-        return state.TopologyLogsData?.getSysLogData?.eventList;
-    });
+    const maxVisiblePages = 5;
 
-    useEffect(() => {
-        if (SysLogData?.length > 0) {
-            setLoading(false);
-            filterLogs();
-        }
-    }, [SysLogData, searchQuery, startDate, endDate]);
 
-    const indexOfLastLog = currentPage * logsPerPage;
-    const indexOfFirstLog = indexOfLastLog - logsPerPage;
-    const currentLogs = filteredLogs.slice(indexOfFirstLog, indexOfLastLog);
 
-    const totalPages = Math.ceil(filteredLogs.length / logsPerPage);
+    const pageNumbers = [];
 
-    const handleNextPage = () => {
-        if (currentPage < totalPages) {
-            setCurrentPage((prev) => prev + 1);
+    for (let i = 1; i <= totalPages; i++) {
+        pageNumbers.push(i);
+    }
+
+    const renderPageNumbers = () => {
+        if (pageNumbers.length <= maxVisiblePages) {
+            return pageNumbers.map((page) => (
+                <Pagination.Item
+                    key={page}
+                    active={currentPage === page}
+                    onClick={() => handlePagination(page)}
+                >
+                    {page}
+                </Pagination.Item>
+            ));
+        } else {
+            const leftEllipsis = currentPage > maxVisiblePages / 2 + 1;
+            const rightEllipsis = currentPage < pageNumbers.length - maxVisiblePages / 2;
+
+            if (!leftEllipsis) {
+                const visiblePages = pageNumbers.slice(0, maxVisiblePages - 1);
+                return (
+                    <>
+                        {visiblePages.map((page) => (
+                            <Pagination.Item
+                                key={page}
+                                active={currentPage === page}
+                                onClick={() => handlePagination(page)}
+                            >
+                                {page}
+                            </Pagination.Item>
+                        ))}
+                        <Pagination.Ellipsis disabled />
+                        <Pagination.Item onClick={() => handlePagination(pageNumbers.length)}>
+                            {pageNumbers.length}
+                        </Pagination.Item>
+                    </>
+                );
+            } else if (!rightEllipsis) {
+                const visiblePages = pageNumbers.slice(-maxVisiblePages + 1);
+                return (
+                    <>
+                        <Pagination.Item onClick={() => handlePagination(1)}>1</Pagination.Item>
+                        <Pagination.Ellipsis disabled />
+                        {visiblePages.map((page) => (
+                            <Pagination.Item
+                                key={page}
+                                active={currentPage === page}
+                                onClick={() => handlePagination(page)}
+                            >
+                                {page}
+                            </Pagination.Item>
+                        ))}
+                    </>
+                );
+            } else {
+                const startPage = Math.max(1, currentPage - Math.floor(maxVisiblePages / 2));
+                const endPage = Math.min(pageNumbers.length, startPage + maxVisiblePages - 1);
+                return (
+                    <>
+                        <Pagination.Item onClick={() => handlePagination(1)}>1</Pagination.Item>
+                        <Pagination.Ellipsis disabled />
+                        {pageNumbers.slice(startPage - 1, endPage).map((page) => (
+                            <Pagination.Item
+                                key={page}
+                                active={currentPage === page}
+                                onClick={() => handlePagination(page)}
+                            >
+                                {page}
+                            </Pagination.Item>
+                        ))}
+                        <Pagination.Ellipsis disabled />
+                        <Pagination.Item onClick={() => handlePagination(pageNumbers.length)}>
+                            {pageNumbers.length}
+                        </Pagination.Item>
+                    </>
+                );
+            }
         }
     };
-
-    const handleLastPage = () => {
-        setCurrentPage(totalPages);
-    };
+    console.log(deviceListSearch)
 
     return (
-        <>
+        <div>
             <Container fluid className="mt-4">
-                <Row>
-                    <Col lg={12} className="mt-4">
-                        <div className="d-flex align-items-lg-center flex-lg-row flex-column">
-                            <div className="d-flex justify-content-sm-end">
-                                <div className="search-box ms-2 me-2">
-                                    <Flatpickr
-                                        className="form-control"
-                                        placeholder="Start Date"
-                                        options={{
-                                            dateFormat: "M j H:i:S",
-                                            enableTime: true,
-                                            time_24hr: true,
-                                            onClose: () => {
-                                                document.activeElement.blur();
-                                            },
-                                        }}
-                                        value={startDate}
-                                        onChange={(date) => setStartDate(date[0])}
-                                    />
-                                    {startDate && (
-                                        <AiOutlineClear
-                                            style={{
-                                                cursor: "pointer",
-                                                position: "absolute",
-                                                top: "50%",
-                                                right: "10px",
-                                                transform: "translateY(-50%)",
-                                                color: "gray",
-                                            }}
-                                            onClick={() => setStartDate(null)}
-                                        />
-                                    )}
-                                </div>
-
-                                <div className="search-box ms-2 me-2">
-                                    <Flatpickr
-                                        className="form-control"
-                                        placeholder="End Date"
-                                        options={{
-                                            dateFormat: "M j H:i:S",
-                                            enableTime: true,
-                                            time_24hr: true,
-                                        }}
-                                        value={endDate}
-                                        onChange={(date) => setEndDate(date[0])}
-                                    />
-                                    {endDate && (
-                                        <AiOutlineClear
-                                            style={{
-                                                cursor: "pointer",
-                                                position: "absolute",
-                                                top: "50%",
-                                                right: "10px",
-                                                transform: "translateY(-50%)",
-                                                color: "gray",
-                                            }}
-                                            onClick={() => setEndDate(null)}
-                                        />
-                                    )}
-                                </div>
-
-                                <div className="search-box ms-2 me-2">
-                                    <input
-                                        type="text"
-                                        className="form-control"
-                                        placeholder="Search by Keyword"
-                                        value={searchQuery}
-                                        onChange={(e) => setSearchQuery(e.target.value)}
-                                    />
-                                    {searchQuery && (
-                                        <AiOutlineClear
-                                            style={{
-                                                cursor: "pointer",
-                                                position: "absolute",
-                                                top: "50%",
-                                                right: "10px",
-                                                transform: "translateY(-50%)",
-                                                color: "gray",
-                                            }}
-                                            onClick={() => setSearchQuery("")}
-                                        />
-                                    )}
-                                </div>
+                <Row className="mb-4">
+                    <Col xs={12} className="mt-4">
+                        <div className="d-flex justify-content-between align-items-center w-100">
+                            <div className="mt-3 mt-lg-0">
+                                <form action="#">
+                                    <Row className="g-3 mb-0 align-items-center">
+                                        <div className="col-auto">
+                                            <Col className="col-sm">
+                                                <div className="d-flex justify-content-sm-end">
+                                                    <div className="search-box ms-2">
+                                                        <input
+                                                            type="text"
+                                                            className="form-control search"
+                                                            placeholder="Search..."
+                                                            id="searchdevicelist"
+                                                            onChange={(e) => searchByDeviceId(e.target.value)}
+                                                        />
+                                                        <i className="ri-search-line search-icon"></i>
+                                                    </div>
+                                                </div>
+                                                <UncontrolledTooltip
+                                                    placement="bottom"
+                                                    target="searchdevicelist"
+                                                >
+                                                    Search By Source or Message
+                                                </UncontrolledTooltip>
+                                            </Col>
+                                        </div>
+                                    </Row>
+                                </form>
                             </div>
                         </div>
-                        <div className="table-responsive table-card mb-1 mt-4">
-                            <table className="table table-bordered" id="syslogtable">
-                                <thead align="center" className="table-light">
-                                    <tr>
-                                        {tableHeaders.map((header) => (
-                                            <th key={header}>{header}</th>
-                                        ))}
-                                    </tr>
-                                </thead>
-                                {loading ? (
-                                    <td colSpan={8}>
-                                        <Loader />
-                                    </td>
-                                ) : (
+
+
+                        <div id="deviceList">
+                            <div className="table-responsive table-card mb-1 mt-4">
+                                <Table
+                                    className="table table-bordered"
+                                >
+                                    <thead className="table-light" align="center">
+                                        <tr>
+                                            <th align="center" >
+                                                DATE
+                                            </th>
+                                            <th align="center" >
+                                                SOURCE
+                                            </th>
+                                            <th align="center">
+                                                PRIORITY
+                                            </th>
+                                            <th align="center" >
+                                                PROGRAM
+                                            </th>
+                                            <th align="center">
+                                                FACILITY
+                                            </th>
+                                            <th align="center" >
+                                                Message
+                                            </th>
+                                        </tr>
+                                    </thead>
                                     <tbody className="list form-check-all">
-                                        {currentLogs.map((log, index) => (
-                                            <tr key={index} className="hover-effect">
-                                                <td align="center">{log?.date}</td>
-                                                <td align="center">{log?.source}</td>
-                                                <td align="center">{log?.priority}</td>
-                                                <td align="center">{log?.program}</td>
-                                                <td align="center">{log?.facility}</td>
-                                                <td align="center">{log?.message}</td>
+                                        {isLoading ? (
+                                            <tr>
+                                                <td colSpan="8" className="text-center">
+                                                    <Loader />
+                                                </td>
                                             </tr>
-                                        ))}
+                                        ) : (
+                                            deviceList?.map((item, index) => {
+
+                                                return (
+                                                    <tr key={index}>
+                                                        <td className="date">{item?.date}</td>
+                                                        <td className="source">
+                                                            {item.source}
+                                                        </td>
+                                                        <td className="priority">{item?.priority}</td>
+                                                        <td className="mac_address">
+                                                            {item.program}
+                                                        </td>
+                                                        <td className="model">
+                                                            {item?.facility}
+                                                        </td>
+                                                        <td className="message_">{item?.message}</td>
+                                                    </tr>
+                                                );
+                                                return null;
+                                            })
+                                        )}
                                     </tbody>
-                                )}
-                            </table>
+                                </Table>
+                                <div className="d-flex justify-content-end">
+                                    <Pagination>
+                                        <Pagination.Prev onClick={handlePreviousPage} disabled={currentPage === 1}>
+                                            Previous
+                                        </Pagination.Prev>
+                                        {renderPageNumbers()}
+                                        <Pagination.Next onClick={handleNextPage} disabled={currentPage === totalPages}>
+                                            Next
+                                        </Pagination.Next>
+                                    </Pagination>
+                                </div>
+                                <div className="noresult" style={{ display: "none" }}>
+                                    <div className="text-center">
+                                        <lord-icon
+                                            src="https://cdn.lordicon.com/msoeawqm.json"
+                                            trigger="loop"
+                                            colors="primary:#121331,secondary:#08a88a"
+                                            style={{ width: "75px", height: "75px" }}
+                                        ></lord-icon>
+                                        <h5 className="mt-2">Sorry! No Result Found</h5>
+                                        <p className="text-muted mb-0">
+                                            We've searched more than 150+ Orders We did not find any
+                                            orders for you search.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+
                         </div>
-                        <Pagination className="mt-3">
-                            <Pagination.First
-                                disabled={currentPage === 1}
-                                onClick={() => setCurrentPage(1)}
-                            />
-                            <Pagination.Prev
-                                disabled={currentPage === 1}
-                                onClick={() => setCurrentPage((prev) => prev - 1)}
-                            />
-                            {Array.from({ length: totalPages > 10 ? 10 : totalPages }).map(
-                                (_, index) => {
-                                    const pageNumber =
-                                        (currentPage - 5 > 0
-                                            ? currentPage - 5
-                                            : 1) + index;
-                                    return (
-                                        <Pagination.Item
-                                            key={pageNumber}
-                                            active={pageNumber === currentPage}
-                                            onClick={() => setCurrentPage(pageNumber)}
-                                        >
-                                            {pageNumber}
-                                        </Pagination.Item>
-                                    );
-                                }
-                            )}
-                            <Pagination.Next
-                                disabled={currentPage === totalPages}
-                                onClick={handleNextPage}
-                            />
-                            <Pagination.Last
-                                disabled={currentPage === totalPages}
-                                onClick={handleLastPage}
-                            />
-                        </Pagination>
+
                     </Col>
-                </Row>
+                </Row >
             </Container>
-        </>
+        </div >
     );
 };
 

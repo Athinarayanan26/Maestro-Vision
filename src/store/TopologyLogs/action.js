@@ -14,6 +14,9 @@ import {
   POST_ALARM_EVENTS_DEVICE_DATA,
   POST_ALARM_EVENTS_DEVICE_DATA_FAIL,
   POST_ALARM_EVENTS_DEVICE_DATA_SUCCESS,
+  POST_LOGS_DATA_ACTION_TYPE,
+  POST_LOGS_DATA_ACTION_TYPE_FAIL,
+  POST_LOGS_DATA_ACTION_TYPE_SUCCESS,
   POST_ALARM_EVENTS_LATEST5_DATA,
   POST_ALARM_EVENTS_LATEST5_DATA_FAIL,
   POST_ALARM_EVENTS_LATEST5_DATA_SUCCESS,
@@ -62,6 +65,24 @@ export const getsyslogData = () => {
   }
 }
 
+//DEVICE LOGS
+export const postLogsDataSuccess = (data) => ({
+
+  type: POST_LOGS_DATA_ACTION_TYPE_SUCCESS,
+  payload: data,
+});
+
+export const postLogsDataFail = (error) => ({
+  type: POST_LOGS_DATA_ACTION_TYPE_FAIL,
+  payload: error,
+});
+
+export const postLogsData = (pageNo) => {
+  return {
+    type: POST_LOGS_DATA_ACTION_TYPE,
+    payload: pageNo,
+  }
+};
 
 //DEVICE ALARMS 
 export const getAlarmsEventDataSuccess = (data) => ({
@@ -96,6 +117,8 @@ export const postalarmeventdata = (pageNo) => {
     payload: pageNo,
   }
 };
+
+
 export const postdevicealarmeventdatasuccess = (data) => ({
   type: POST_ALARM_EVENTS_DEVICE_DATA_SUCCESS,
   payload: data,

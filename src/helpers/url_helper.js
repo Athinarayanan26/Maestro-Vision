@@ -387,6 +387,8 @@ export const DELETE_PARTICULAR_DEVICE_ALL_DEVICE_ALARMS_EVENT_URL = `${PROTOCOL}
 
 export const POST_DEVICE_ALARMS_EVENT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`;
 
+export const POST_DEVICE_LOGS_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarms`;
+
 export const OCNOS_ISIS_DELETE = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/delete`;
 
 export const OCNOS_ISIS_UPDATE = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/update`;

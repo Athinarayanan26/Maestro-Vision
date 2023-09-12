@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Row, Col, Button } from 'react-bootstrap';
-import { Formik, Form, Field } from 'formik';
+import { Formik, Form, Field, ErrorMessage } from 'formik';
 import Select from 'react-select';
 import FloatingLabel from 'react-bootstrap/FloatingLabel';
 import * as Yup from 'yup'; // Import Yup for validation
@@ -9,8 +9,9 @@ import { useParams } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { DOMAIN, PORT_8081, PROTOCOL } from '../../../helpers/url_helper';
 import axios from 'axios';
+import { getInterfacesData, setMapData } from '../../../store/actions';
+import { FaArrowUp, FaArrowDown } from 'react-icons/fa';
 import { toast } from 'react-toastify';
-
 const GeneralTab = (props) => {
 
     const dispatch = useDispatch();
@@ -51,15 +52,48 @@ const GeneralTab = (props) => {
         return combinedList;
     });
 
-    const interfaceNamesArray = interfaceList ? interfaceList.map((interfaceItem) => interfaceItem?.name) : [];
+    const interfaceNamesArray = interfaceList
+        ? interfaceList.map((interfaceItem) => ({
+            name: interfaceItem?.name,
+            operationStatus: interfaceItem?.operationStatus,
+        }))
+        : [];
 
     useEffect(() => {
         dispatch(getInterfaceData(deviceIpAddress));
     }, [deviceIpAddress]);
 
-    const networkPortsOptions = interfaceNamesArray?.filter((name) => !createMapformData?.from?.includes(name)).map((name) => ({ value: name, label: name }));
+    const networkPortsOptions = interfaceNamesArray
+        .filter(({ name }) => !createMapformData?.from?.includes(name))
+        .map(({ name, operationStatus }) => ({
+            value: name,
+            label: (
+                <>
+                    {name}{' '}
+                    {operationStatus?.toLowerCase() === 'up' ? (
+                        <FaArrowUp style={{ color: 'green' }} />
+                    ) : operationStatus?.toLowerCase() === 'down' ? (
+                        <FaArrowDown style={{ color: 'red' }} />
+                    ) : null}
+                </>
+            ),
+        }));
 
-    const toolPortsOptions = interfaceNamesArray?.filter((name) => !createMapformData?.to?.includes(name)).map((name) => ({ value: name, label: name }));
+    const toolPortsOptions = interfaceNamesArray
+        .filter(({ name }) => !createMapformData?.to?.includes(name))
+        .map(({ name, operationStatus }) => ({
+            value: name,
+            label: (
+                <>
+                    {name}{' '}
+                    {operationStatus?.toLowerCase() === 'up' ? (
+                        <FaArrowUp style={{ color: 'green' }} />
+                    ) : operationStatus?.toLowerCase() === 'down' ? (
+                        <FaArrowDown style={{ color: 'red' }} />
+                    ) : null}
+                </>
+            ),
+        }));
 
 
     const handleFormInputChange = (event) => {

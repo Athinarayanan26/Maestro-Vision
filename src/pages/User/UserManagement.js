@@ -306,6 +306,7 @@ const UserManagement = (props) => {
   const currentUser = usersDataList.find((user) => user.username === sessionUsername);
 
   const isAdmin = currentUser && currentUser?.roles.includes("ROLE_ADMIN");
+  const Role = userUpdateData?.values?.roles?.replace("ROLE_", "")
   return (
     <React.Fragment>
       <Row className="mb-3 pb-1">
@@ -775,15 +776,15 @@ const UserManagement = (props) => {
               <select
                 className="form-control"
                 data-trigger
-                name="roles "
-                value={userUpdateData.values.roles}  // Use the actual field value from userUpdateData
+                name="role"
+                // value={userUpdateData.values.roles}
                 onChange={userUpdateData.handleChange}
                 onBlur={userUpdateData.handleBlur}
                 id="role"
               >
-                <option value="">Select Role</option>
-                <option value="ROLE_ADMIN">Admin</option>
-                <option value="ROLE_USER">User</option>
+                <option value="">{Role}</option>
+                <option value="admin">Admin</option>
+                <option value="user">User</option>
               </select>
             </div>
           </ModalBody>

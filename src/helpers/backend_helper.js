@@ -661,10 +661,15 @@ export const getAlarmsEventsDataHelper = (data) => {
 export const PostAlarmEventsHeper = (pageNo) => {
   return api.create(url.POST_DEVICE_ALARMS_EVENT_URL, pageNo.payload);
 };
-
+//POST_DEVICE_LOGS_URL
 export const PostDeviceAlarmEventsHeper = (pageNo) => {
   return api.create(url.POST_DEVICE_ALARMS_EVENT_URL, pageNo.payload);
 };
+
+export const PostDeviceLogsHeper = (pageNo) => {
+  return api.create(url.POST_DEVICE_LOGS_URL, pageNo.payload);
+};
+
 
 export const PostLatestAlarmEventsHeper = (pageNo) => {
   return api.create(url.POST_DEVICE_ALARMS_EVENT_URL, pageNo.payload);

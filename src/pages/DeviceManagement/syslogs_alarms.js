@@ -233,7 +233,7 @@ const SyslogyLogs_alarms = () => {
                                 <input
                                     type="text"
                                     className="form-control"
-                                    placeholder="Search by Keyword"
+                                    placeholder="Search..."
                                     value={searchQuery}
                                     onChange={(e) => {
                                         setSearchQuery(e.target.value);
