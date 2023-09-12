@@ -67,7 +67,7 @@ const SyslogyLogs_logs = (props) => {
                 pageSize: 10,
                 sortBy: "date",
                 sortOrder: "ASC",
-                ...(searchQuery && { searchBy: searchQuery }),
+                searchBy: searchQuery,
             };
             setDeviceList([]);
 
