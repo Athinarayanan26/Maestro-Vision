@@ -94,8 +94,6 @@ function* DeleteParticularAlarmsEventsSaga(pageNo) {
       yield put(deleteparticulardevicesalarmseventsfail(response.error));
     }
   } catch (error) {
-    console.log(error)
-    console.log("saga", pageNo);
     yield put(deleteparticulardevicesalarmseventsfail(error));
   }
 }

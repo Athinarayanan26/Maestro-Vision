@@ -3,7 +3,6 @@ import { useDispatch } from 'react-redux';
 import { rebootDevice } from '../../store/actions';
 
 const RebootModal = ({ rebootingDevice, onClose }) => {
-    console.log(rebootingDevice)
     const dispatch = useDispatch();
     const handleReboot = useCallback(() => {
         dispatch(

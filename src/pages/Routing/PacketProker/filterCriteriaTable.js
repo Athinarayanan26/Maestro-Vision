@@ -292,7 +292,6 @@ const FilterCriteriaTable = (props) => {
                                                     <button
                                                         className="btn btn-sm btn-success edit-item-btn"
                                                         onClick={() => {
-                                                            console.log(row[0]);
                                                             onEditRules(row[0]);
                                                         }}
                                                         data-bs-toggle="modal"

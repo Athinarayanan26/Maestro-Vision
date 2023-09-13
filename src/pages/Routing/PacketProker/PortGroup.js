@@ -15,7 +15,6 @@ export default function PortGroup({
 }) {
   const [groupName, setGroupName] = React.useState("");
   const [error, setError] = useState(false);
-  console.log(portChannelData, typeof portChannelData);
   const handleClose = (e) => {
     setPortGroup(false);
     setGroupName("");

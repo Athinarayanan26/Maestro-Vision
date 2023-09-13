@@ -167,7 +167,6 @@ export const deletealldevicesalarmseventssuccess = (data) => ({
   payload: data,
 });
 export const deleteparticulardevicesalarmsevents = (pageNo) => {
-  console.log('pageNo', pageNo)
   return {
     type: DELETE_PARTICULAR_DEVICES_ALARMS_EVENTS,
     payload: pageNo,

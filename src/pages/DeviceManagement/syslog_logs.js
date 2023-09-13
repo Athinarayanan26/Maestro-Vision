@@ -28,17 +28,6 @@ const SyslogyLogs_logs = (props) => {
     const [isLoading, setIsLoading] = useState(false);
     const deviceId = useParams().id;
     const dispatch = useDispatch();
-    // useEffect(() => {
-    //     dispatch(postLogsData({
-    //         deviceId: deviceId,
-    //         pageNo: currentPage,
-    //         pageSize: 10,
-    //         sortBy: "date",
-    //         sortOrder: "ASC"
-    //     }));
-    // }, [dispatch]);
-
-
     const fetchDevices = async (searchQuery = "") => {
         setIsLoading(true);
         try {
@@ -192,7 +181,6 @@ const SyslogyLogs_logs = (props) => {
             }
         }
     };
-    console.log(deviceListSearch)
 
     return (
         <div>

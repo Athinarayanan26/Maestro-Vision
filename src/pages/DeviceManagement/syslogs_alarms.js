@@ -34,29 +34,50 @@ const SyslogyLogs_alarms = () => {
     const [filteredLogs, setFilteredLogs] = useState([]);
     const [currentPage, setCurrentPage] = useState(1);
     const [totalCount, setTotalCount] = useState(0);
-    const [logsPerPage, setLogsPerPage] = useState(50);
+    const [logsPerPage, setLogsPerPage] = useState(10);
     const [sortOrder, setSortOrder] = useState("asc");
     const [sortColumn, setSortColumn] = useState(null);
+    const [totalSize, setTotalSize] = useState(0);
     const toggleSortOrder = () => {
         setSortOrder((prevSortOrder) => (prevSortOrder === "asc" ? "desc" : "asc"));
     };
-
     const AlarmsEventsData = useSelector((state) => {
-        return state.TopologyLogsData.postdevicealarmsdata?.alarmEventEntityList
+        return {
+            alarmEventEntityList: state.TopologyLogsData.postdevicealarmsdata?.alarmEventEntityList,
+            totalSize: state.TopologyLogsData.postdevicealarmsdata?.totalSize
+        };
     });
-    const filterLogs = () => {
-        if (!SysLogData || !Array.isArray(SysLogData)) {
-            setFilteredLogs([]);
-            return;
-        } else {
-            const filtered = SysLogData.filter((log) => {
-                const logString = `${log.name}`.toLowerCase();
-                const query = searchQuery.toLowerCase();
-                return logString.includes(query);
-            });
-            setFilteredLogs(filtered);
+    const SysLogData = AlarmsEventsData?.alarmEventEntityList;
+
+    useEffect(() => {
+        dispatch(
+            postdevicealarmeventdata({
+                pageNo: currentPage,
+                pageSize: logsPerPage,
+                deviceId: deviceId,
+                isLatest: false,
+            })
+        );
+        dispatch(postlatestalarmeventdata({
+            pageNo: currentPage,
+            pageSize: 1000,
+            isLatest: true
+        }));
+        setLoading(false);
+    }, [dispatch, currentPage, logsPerPage, deviceId, totalSize]);
+
+
+    useEffect(() => {
+        if (AlarmsEventsData?.totalSize) {
+            setTotalSize(AlarmsEventsData?.totalSize);
         }
-    };
+    }, [AlarmsEventsData, SysLogData]);
+
+    const totalPages = Math.ceil(totalSize / logsPerPage);
+    const startIndex = (currentPage - 1) * logsPerPage;
+    const endIndex = startIndex + logsPerPage;
+    const currentLogs = AlarmsEventsData?.alarmEventEntityList?.slice(startIndex, endIndex);
+
     const sortLogs = (column) => {
         const sortedLogs = [...filteredLogs];
         sortedLogs.sort((a, b) => {
@@ -75,34 +96,16 @@ const SyslogyLogs_alarms = () => {
         setFilteredLogs(sortedLogs);
     };
 
-
-
-    useEffect(() => {
-        dispatch(postdevicealarmeventdata({
-            pageNo: currentPage,
-            pageSize: 10,
-            deviceId: deviceId,
-            isLatest: false
-        }));
-        dispatch(postlatestalarmeventdata({
-            pageNo: currentPage,
-            pageSize: 1000,
-            isLatest: true
-        }));
-        setLoading(false)
-    }, [dispatch]);
-    const SysLogData = AlarmsEventsData;
-    useEffect(() => {
-
-    }, [SysLogData, searchQuery]);
-
-    useEffect(() => {
-        setCurrentPage(1);
-    }, [searchQuery]);
-
     const handlePagination = (pageNumber) => {
-        setCurrentPage(pageNumber);
+        if (pageNumber === "first") {
+            setCurrentPage(1);
+        } else if (pageNumber === "last") {
+            setCurrentPage(totalPages);
+        } else {
+            setCurrentPage(pageNumber);
+        }
     };
+
     const handlePreviousPage = () => {
         setCurrentPage((prevPage) => Math.max(prevPage - 1, 1));
     };
@@ -118,11 +121,10 @@ const SyslogyLogs_alarms = () => {
 
         axios.delete(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/alarm/events`, { data: requestBody })
             .then((response) => {
-                postdevicealarmeventdata({
-                    deviceId: deviceId,
-                });
+                PostAlarmEvents()
             })
             .catch((error) => {
+                PostAlarmEvents()
                 console.error("DELETE request failed:", error);
             });
     };
@@ -142,11 +144,7 @@ const SyslogyLogs_alarms = () => {
 
             });
     };
-    const totalPages = Math.ceil(totalCount / 10);
 
-    // const DeleteParticularAlarm = async (deviceId) => {
-    //     dispatch(postdevicealarmeventdata(deviceId));
-    // };
 
     const PostAlarmEvents = async () => {
         dispatch(postdevicealarmeventdata({
@@ -162,40 +160,6 @@ const SyslogyLogs_alarms = () => {
         }));
     };
 
-    const PostAlarmEventsPaginationPrevious = async (page) => {
-        const NewCurrentPage = currentPage - 1
-        const finalCurrentPage = NewCurrentPage >= 0 ? NewCurrentPage : 0;
-        setCurrentPage(finalCurrentPage)
-        dispatch(postdevicealarmeventdata({
-            pageNo: finalCurrentPage,
-            pageSize: 10,
-            deviceId: deviceId,
-            isLatest: false
-        }));
-        dispatch(postlatestalarmeventdata({
-            pageNo: currentPage,
-            pageSize: 1000,
-            isLatest: true
-        }));
-    };
-
-    const PostAlarmEventsPaginationNext = async (page) => {
-        const NewCurrentPage = currentPage + 1
-        setCurrentPage(NewCurrentPage)
-        dispatch(postdevicealarmeventdata({
-            pageNo: NewCurrentPage,
-            pageSize: 10,
-            deviceId: deviceId,
-            isLatest: false
-        }));
-        dispatch(postlatestalarmeventdata({
-            pageNo: currentPage,
-            pageSize: 1000,
-            isLatest: true
-        }));
-    };
-
-    const currentLogs = AlarmsEventsData?.filter(item => item.deviceId === deviceId);
     const { user } = useSelector(state => ({
         user: state.Profile.user,
         success: state.Profile.success,
@@ -393,21 +357,23 @@ const SyslogyLogs_alarms = () => {
                         </div>
                         <div className="d-flex justify-content-end">
                             <Pagination>
-                                <Pagination.Prev onClick={PostAlarmEventsPaginationPrevious} >Previous</Pagination.Prev>
+                                <Pagination.First onClick={() => handlePagination("first")} />
+                                <Pagination.Prev onClick={() => handlePagination(currentPage - 1)} disabled={currentPage === 1} />
+
                                 {Array.from({ length: totalPages }).map((_, index) => (
                                     <Pagination.Item
                                         key={index}
                                         active={currentPage === index + 1}
-                                        onClick={() => {
-                                            setCurrentPage(index + 1);
-                                            // postdevicealarmeventdata(); 
-                                        }}
+                                        onClick={() => handlePagination(index + 1)}
                                     >
                                         {index + 1}
                                     </Pagination.Item>
                                 ))}
-                                <Pagination.Next onClick={PostAlarmEventsPaginationNext} >Next</Pagination.Next>
+
+                                <Pagination.Next onClick={() => handlePagination(currentPage + 1)} disabled={currentPage === totalPages} />
+                                <Pagination.Last onClick={() => handlePagination("last")} />
                             </Pagination>
+
                         </div>
                     </Col>
                 </Row>

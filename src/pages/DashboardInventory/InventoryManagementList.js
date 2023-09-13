@@ -135,7 +135,6 @@ const InventoryManagementList = (props) => {
   const toggle = () => setModalINS(!modalINS);
 
   const handleRebootButton = (item) => {
-    console.log(item);
     setRebootingDeviceId(item)
     setrebootModalOpen(true);
   };
@@ -600,7 +599,6 @@ const InventoryManagementList = (props) => {
     setUnknownSearchQuery(e.target.value);
   };
   const handleknownInputChange = (e) => {
-    console.log("e.target.value", e.target.value)
     setknownSearchQuery(e.target.value);
   };
   //knownSearchQuery
@@ -618,7 +616,6 @@ const InventoryManagementList = (props) => {
     }
   };
   const handleKnownEnterKey = (e) => {
-    console.log("handleKnownenterkey", e.keyCode)
     if (e.keyCode === 13) {
       handleKnownSearchClick();
     }

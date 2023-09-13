@@ -102,7 +102,7 @@ export function Modals({
                   //   configuringMap(e, operation)
                   // }
                   deleteMapDataByMapId={(e) => deleteMapDataByMapId(e)}
-                  // currentmapid = {defaultMapId}
+                // currentmapid = {defaultMapId}
                 />
               </Tab>
               <Tab
@@ -119,7 +119,7 @@ export function Modals({
                     deleteRule(delmapid, ruleid)
                   }
                   editRule={(e) => editRule(e)}
-                  // currentmapid = {defaultMapId}
+                // currentmapid = {defaultMapId}
                 />
               </Tab>
             </Tabs>

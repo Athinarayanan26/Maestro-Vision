@@ -23,7 +23,6 @@ export function ErrorModal({
         },
         [setShowModal, showModal]
     );
-    console.log(modalProps)
     useEffect(() => {
         document.addEventListener("keydown", keyPress);
         return () => document.removeEventListener("keydown", keyPress);
