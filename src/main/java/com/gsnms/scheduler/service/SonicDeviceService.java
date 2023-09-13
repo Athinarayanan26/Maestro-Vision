@@ -72,13 +72,10 @@ public class SonicDeviceService {
             PlatformDTO platformDTO = new PlatformDTO();
             JSONArray lldpList = new JSONArray();
 
-            String interfaceStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":9898/interfaces",
-                    String.class);
-            String lldpStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":9898/lldp",
-                    String.class);
-            String platformStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":9898/platform", String.class);
-            String versionStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":9898/version",
-                    String.class);
+            String interfaceStr = getInterfaceData(device.getDeviceId());
+            String lldpStr = getLldpData(device.getDeviceId());
+            String platformStr = getPlatformData(device.getDeviceId());
+            String versionStr = getVersionData(device.getDeviceId());
 
             if (interfaceStr != null && !interfaceStr.isBlank()) {
                 //sonicInterfaceDTOList = convertStringToDTOList(interfaceStr);
@@ -145,7 +142,7 @@ public class SonicDeviceService {
             }
 
             Boolean isValueChanged = false;
-          //  device = deviceRepository.findByDeviceId(device.getDeviceId()).get();
+            //  device = deviceRepository.findByDeviceId(device.getDeviceId()).get();
             if (device.getInterfaces() != null) {
                 if (!device.getInterfaces().equals(sonicInterfaceDTOList)) {
                     isValueChanged = true;
@@ -198,6 +195,46 @@ public class SonicDeviceService {
             updateInterfaces(lldpList, device);
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
+        }
+    }
+
+    private String getInterfaceData(String deviceId) {
+        try {
+            return restTemplate.getForObject("http://" + deviceId + ":9898/interfaces",
+                    String.class);
+        } catch (Exception e) {
+            LOGGER.error("Error while getting interfaces for device: " + deviceId, e);
+            return null;
+        }
+    }
+
+    private String getLldpData(String deviceId) {
+        try {
+            return restTemplate.getForObject("http://" + deviceId + ":9898/lldp",
+                    String.class);
+        } catch (Exception e) {
+            LOGGER.error("Error while getting interfaces for device: " + deviceId, e);
+            return null;
+        }
+    }
+
+    private String getPlatformData(String deviceId) {
+        try {
+            return restTemplate.getForObject("http://" + deviceId + ":9898/platform",
+                    String.class);
+        } catch (Exception e) {
+            LOGGER.error("Error while getting interfaces for device: " + deviceId, e);
+            return null;
+        }
+    }
+
+    private String getVersionData(String deviceId) {
+        try {
+            return restTemplate.getForObject("http://" + deviceId + ":9898/version",
+                    String.class);
+        } catch (Exception e) {
+            LOGGER.error("Error while getting interfaces for device: " + deviceId, e);
+            return null;
         }
     }
 
@@ -330,12 +367,9 @@ public class SonicDeviceService {
             SonicSystemInfoDTO sonicSystemInfoDTO = new SonicSystemInfoDTO();
             PlatformDTO platformDTO = new PlatformDTO();
             SystemProcessDTO systemProcessDTO = new SystemProcessDTO();
-            String systemInfoStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":9898/system",
-                    String.class);
-            String platformStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":9898/platform",
-                    String.class);
-            String versionStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":9898/version",
-                    String.class);
+            String systemInfoStr = getSystemData(device.getDeviceId());
+            String platformStr = getPlatformData(device.getDeviceId());
+            String versionStr = getVersionData(device.getDeviceId());
             if (systemInfoStr != null && !systemInfoStr.isBlank()) {
                 sonicSystemInfoDTO = convertStringToSonicSystemInfoDTO(systemInfoStr);
             }
@@ -383,6 +417,16 @@ public class SonicDeviceService {
         } catch (Exception e) {
             e.printStackTrace();
             LOGGER.error(e.getMessage());
+        }
+    }
+
+    private String getSystemData(String deviceId) {
+        try {
+            return restTemplate.getForObject("http://" + deviceId + ":9898/system",
+                    String.class);
+        } catch (Exception e) {
+            LOGGER.error("Error while getting interfaces for device: " + deviceId, e);
+            return null;
         }
     }
 
