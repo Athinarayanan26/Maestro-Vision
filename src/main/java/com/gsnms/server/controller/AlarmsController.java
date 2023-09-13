@@ -1,12 +1,10 @@
 package com.gsnms.server.controller;
 
-import com.gsnms.server.dto.AlarmRequestDTO;
-import com.gsnms.server.dto.AlarmsResponseDTO;
-import com.gsnms.server.dto.AlertNotificationDTO;
-import com.gsnms.server.dto.UserAlertDTO;
+import com.gsnms.server.dto.*;
 import com.gsnms.server.entity.AlertNotificationEntity;
 import com.gsnms.server.entity.AllEventsEntity;
 import com.gsnms.server.service.alarms.AlarmsService;
+import net.juniper.netconf.Device;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,9 +19,9 @@ public class AlarmsController {
     @Autowired
     private AlarmsService alarmsService;
 
-    @GetMapping("/alarms")
-    public ResponseEntity<AlarmsResponseDTO> getAlarmsList() {
-        return alarmsService.getAlarmsList();
+    @PostMapping("/logs")
+    public ResponseEntity<AlarmsResponseDTO> getAlarmsList(@RequestBody PaginationDTO paginationDTO) {
+        return alarmsService.getAlarmsList(paginationDTO);
     }
 
     @GetMapping("/events")
