@@ -68,4 +68,14 @@ public class PacketBrokerController {
     public ResponseEntity<Object> getRuleStats(@RequestBody RuleStatsRequestDTO ruleStatsRequestDTO) {
         return packetBrokerService.getRuleStats(ruleStatsRequestDTO);
     }
+
+    @PostMapping("/clear/map-counters")
+    public ResponseEntity<Object> clearMapCounters(@RequestBody RulesReqDTO rulesReqDTO) {
+        return packetBrokerService.clearMapCounters(rulesReqDTO);
+    }
+
+    @PostMapping("/clear/rule-counters")
+    public ResponseEntity<Object> clearRuleCounters(@RequestBody RulesReqDTO rulesReqDTO) {
+        return packetBrokerService.clearRuleCounters(rulesReqDTO);
+    }
 }

@@ -888,4 +888,19 @@ public class DeviceServiceImpl implements DeviceService {
         interfaceStatisticsDTOList.sort(Comparator.comparing(InterfaceStatisticsDTO::extractNumericValue));
         return ResponseEntity.ok(new StatisticsDTO(interfaceStatisticsDTOList));
     }
+
+    @Override
+    public ResponseEntity<Object> clearInterfaceCounters(String deviceId) {
+        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceId);
+        if (devicesEntityOptional.isPresent()) {
+            String status = restTemplate.postForObject("http://" + deviceId + ":9898/clearcounters", "", String.class);
+
+            if (status != null && status.contains("errval")) {
+                return ResponseEntity.ok(new BaseResponseDTO(status, 400));
+            }
+            return ResponseEntity.ok(new BaseResponseDTO("Interface counters cleared successfully", 200));
+        } else {
+            return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+        }
+    }
 }
