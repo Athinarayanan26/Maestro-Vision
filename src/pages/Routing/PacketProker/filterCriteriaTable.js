@@ -120,9 +120,9 @@ const FilterCriteriaTable = (props) => {
         const apiUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/rule/id`;
 
         const requestData = {
-            mapId: mapID, // Replace with the actual value of mapID
-            ruleId: id.toString(), // Replace with the actual value of id
-            deviceId: deviceIpAddress, // Replace with the actual value of deviceIpAddress
+            mapId: mapID,
+            ruleId: id.toString(),
+            deviceId: deviceIpAddress,
         };
 
         axios.post(apiUrl, requestData)
@@ -147,6 +147,43 @@ const FilterCriteriaTable = (props) => {
         };
 
         dispatch(deleteRuleData(ruleDataForDelete));
+    };
+
+    const handleClearCounters = (ruleId) => {
+        const Url = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/clear/rule-counters`;
+
+        const requestBody = {
+            mapId: props?.mapId,
+            ruleId: ruleId?.toString(),
+            deviceId: deviceIpAddress,
+        };
+
+        axios.post(Url, requestBody)
+            .then((response) => {
+                console.log('Counters cleared successfully', response);
+                fetchRuleData()
+            })
+            .catch((error) => {
+                console.error('Error clearing counters:', error);
+            });
+    };
+
+    const handleClearAllCounters = () => {
+        const Url = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/clear/map-counters`;
+
+        const requestBody = {
+            mapId: props?.mapId,
+            deviceId: deviceIpAddress,
+        };
+
+        axios.post(Url, requestBody)
+            .then((response) => {
+                console.log('Counters cleared successfully', response);
+                fetchRuleData()
+            })
+            .catch((error) => {
+                console.error('Error clearing counters:', error);
+            });
     };
 
     const handleInputChange = (e) => {
@@ -211,18 +248,27 @@ const FilterCriteriaTable = (props) => {
 
     return (
         <>
-            <div className="search-box-container d-flex justify-content-start">
+            <div className="search-box-container d-flex align-items-center">
                 <input
                     type="text"
                     className="search-box"
-                    placeholder=" Search by Rule Id"
+                    placeholder="Search by Rule Id"
                     value={searchQuery}
                     onChange={handleInputChange}
                     onKeyDown={handleEnterKey}
                 />
-                <button class="btn btn-primary" onClick={handleSearchClick}>
-                    < i class="ri-search-line"></i></button>
+                <button className="btn btn-primary" onClick={handleSearchClick}>
+                    <i className="ri-search-line"></i>
+                </button>
+                <div style={{ marginLeft: 'auto' }}>
+                    <button className="btn btn-secondary" onClick={handleClearAllCounters}>
+                        Clear All Counter
+                    </button>
+                </div>
+
             </div>
+
+
             {configFilter && (
                 <>
                     <Table striped bordered hover responsive>
@@ -279,7 +325,7 @@ const FilterCriteriaTable = (props) => {
                                                             </React.Fragment>
                                                         ));
                                                     } catch (error) {
-                                                        return ''; // Return empty string or some fallback value when JSON parsing fails
+                                                        return '';
                                                     }
                                                 })()}
                                             </div>
@@ -298,6 +344,19 @@ const FilterCriteriaTable = (props) => {
                                                         data-bs-target="#showModal"
                                                     >
                                                         Edit
+                                                    </button>
+                                                </div>
+                                            )}
+                                        </>
+                                        <>
+                                            {isAdmin && (
+                                                <div className="clear_counnter" style={{ marginLeft: '10px', marginRight: '10px' }}>
+                                                    <button
+                                                        className="btn btn-sm btn-warning clear-item-btn"
+                                                        style={{ padding: '2px 4px', fontSize: '14px' }}
+                                                        onClick={() => handleClearCounters(row[0])}
+                                                    >
+                                                        Counter
                                                     </button>
                                                 </div>
                                             )}
