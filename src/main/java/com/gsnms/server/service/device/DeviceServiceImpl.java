@@ -114,6 +114,8 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public ResponseEntity<DevicePagingResponseDTO> fetchDevicesWithPagination(PaginationDTO paginationDTO, Boolean isValid) {
         List<DeviceListResponseDTO> deviceListResponseDTOList = new ArrayList<>();
+        List<String> validOsVerionList = Arrays.asList("sonic", "ocnos", "goldstone", "registered");
+        Integer reachableCount = 0, unReachableCount = 0;
         Sort sortBy = null;
         String sortField = paginationDTO.getSortBy() != null ? paginationDTO.getSortBy() : "deviceId";
         if (paginationDTO.getSortOrder() != null) {
@@ -125,14 +127,18 @@ public class DeviceServiceImpl implements DeviceService {
         } else
             sortBy = Sort.by(sortField).ascending();
         Pageable paging = PageRequest.of(paginationDTO.getPageNo() - 1, paginationDTO.getPageSize(), sortBy);
-        List<String> validOsVerionList = Arrays.asList("sonic", "ocnos", "goldstone", "registered");
         Page<DevicesEntity> devicesEntityList;
         if (paginationDTO.getDeviceId() != null)
             devicesEntityList = deviceRepository.findByDeviceIdContaining(paginationDTO.getDeviceId(), paging);
-        else if (isValid)
+        else if (isValid) {
             devicesEntityList = deviceRepository.findByOsVersionIn(validOsVerionList, paging);
-        else
+            reachableCount = devicesEntityList.stream().filter(devicesEntity -> devicesEntity.getStatus().equals("Reachable")).collect(Collectors.toList()).size();
+            unReachableCount = devicesEntityList.stream().filter(devicesEntity -> devicesEntity.getStatus().equals("Not Reachable")).collect(Collectors.toList()).size();
+        } else {
             devicesEntityList = deviceRepository.findByOsVersionNotIn(validOsVerionList, paging);
+            reachableCount = devicesEntityList.stream().filter(devicesEntity -> devicesEntity.getStatus().equals("Reachable")).collect(Collectors.toList()).size();
+            unReachableCount = devicesEntityList.stream().filter(devicesEntity -> devicesEntity.getStatus().equals("Not Reachable")).collect(Collectors.toList()).size();
+        }
 
         int totalSize = Math.toIntExact(devicesEntityList.getTotalElements());
 
@@ -142,7 +148,7 @@ public class DeviceServiceImpl implements DeviceService {
             deviceListResponseDTOList.add(new DeviceListResponseDTO(devicesEntity));
             //     }
         });
-        return ResponseEntity.ok(new DevicePagingResponseDTO(deviceListResponseDTOList, totalSize));
+        return ResponseEntity.ok(new DevicePagingResponseDTO(deviceListResponseDTOList, totalSize, reachableCount, unReachableCount));
     }
 
     @Override

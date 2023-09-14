@@ -14,4 +14,8 @@ public class DevicePagingResponseDTO {
     private List<DeviceListResponseDTO> deviceListResponseDTO;
 
     private Integer totalSize;
+
+    private Integer reachableCount;
+
+    private Integer unreachableCount;
 }
