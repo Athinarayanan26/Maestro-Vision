@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import ReactApexChart from 'react-apexcharts';
 import axios from 'axios';
 import { ENVIRONMENT_URL } from '../../../helpers/url_helper';
-
+import { useParams } from "react-router-dom";
 const HorizontalBarChart = (props) => {
     const deviceIpAddress = useParams().id;
     const [mode, setMode] = useState('select');
