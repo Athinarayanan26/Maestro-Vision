@@ -28,4 +28,8 @@ public interface PacketBrokerService {
     ResponseEntity<BaseResponseDTO> deletePortChannelAll(PortChannelDTO portChannelDTO);
 
     ResponseEntity<Object> getRuleStats(RuleStatsRequestDTO ruleStatsRequestDTO);
+
+    ResponseEntity<Object> clearMapCounters(RulesReqDTO rulesReqDTO);
+
+    ResponseEntity<Object> clearRuleCounters(RulesReqDTO rulesReqDTO);
 }

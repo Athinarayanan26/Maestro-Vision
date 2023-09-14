@@ -16,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -41,10 +42,31 @@ public class AlarmsServiceImpl implements AlarmsService {
     private static final Logger LOGGER = LoggerFactory.getLogger(AlarmsServiceImpl.class);
 
     @Override
-    public ResponseEntity<AlarmsResponseDTO> getAlarmsList() {
-        List<AlarmsEntity> alarmsEntityList = alarmsRepository.findAll();
-        List<AllEventsEntity> allEventsEntityList = eventsRepository.findAll();
-        return ResponseEntity.ok(new AlarmsResponseDTO(alarmsEntityList, allEventsEntityList));
+    public ResponseEntity<AlarmsResponseDTO> getAlarmsList(PaginationDTO paginationDTO) {
+        Page<AlarmsEntity> alarmsEntityList = null;
+        Page<AllEventsEntity> allEventsEntityList = null;
+        if (paginationDTO.getPageNo() != null && paginationDTO.getPageSize() != null) {
+            Sort sortBy = null;
+            String sortField = paginationDTO.getSortBy() != null ? paginationDTO.getSortBy() : "sourceIp";
+            if (paginationDTO.getSortOrder() != null) {
+                if (paginationDTO.getSortOrder().equals("ASC")) {
+                    sortBy = paginationDTO.getSortBy().equals(sortField) ? Sort.by(paginationDTO.getSortBy()).ascending() : Sort.by(paginationDTO.getSortBy()).ascending();
+                } else if (paginationDTO.getSortOrder().equals("DESC")) {
+                    sortBy = paginationDTO.getSortBy().equals(sortField) ? Sort.by(paginationDTO.getSortBy()).descending() : Sort.by(paginationDTO.getSortBy()).descending();
+                }
+            } else
+                sortBy = Sort.by(sortField).ascending();
+            Pageable paging = PageRequest.of(paginationDTO.getPageNo() - 1, paginationDTO.getPageSize(), sortBy);
+
+            if (paginationDTO.getSearchBy() != null) {
+                alarmsEntityList = alarmsRepository.findBySourceIpAndSourceContainingOrMessageContaining(paginationDTO.getDeviceId(), paginationDTO.getSearchBy(), paginationDTO.getSearchBy(), paging);
+                allEventsEntityList = eventsRepository.findBySourceIpAndSourceContainingOrMessageContaining(paginationDTO.getDeviceId(), paginationDTO.getSearchBy(), paginationDTO.getSearchBy(), paging);
+            } else {
+                alarmsEntityList = alarmsRepository.findBySourceIp(paginationDTO.getDeviceId(), paging);
+                allEventsEntityList = eventsRepository.findBySourceIp(paginationDTO.getDeviceId(), paging);
+            }
+        } 
+        return ResponseEntity.ok(new AlarmsResponseDTO(alarmsEntityList.getContent(), allEventsEntityList.getContent(), allEventsEntityList.getTotalElements()));
     }
 
     @Override
@@ -106,10 +128,10 @@ public class AlarmsServiceImpl implements AlarmsService {
             alertNotificationEntity = alertNotificationEntityOptional.get();
             alertNotificationEntity.setUpdatedDate(Instant.now());
         }
-        if(alertNotificationDTO.getTeamsUrl() != null) {
+        if (alertNotificationDTO.getTeamsUrl() != null) {
             alertNotificationEntity.setTeamsUrl(alertNotificationDTO.getTeamsUrl());
         }
-        if(alertNotificationDTO.getSlackUrl() != null) {
+        if (alertNotificationDTO.getSlackUrl() != null) {
             alertNotificationEntity.setSlackUrl(alertNotificationDTO.getSlackUrl());
         }
         alertNotificationEntity.setCreatedDate(Instant.now());
@@ -126,7 +148,7 @@ public class AlarmsServiceImpl implements AlarmsService {
     @Override
     public ResponseEntity<Object> saveAlertNotification(UserAlertDTO userAlertDTO) {
         UserAlertEntity userAlertEntity = new UserAlertEntity();
-        Optional<UserAlertEntity> userAlertEntityOptional = userAlertRepository.findByDeviceIdAndSeverity(userAlertDTO.getDeviceId(),userAlertDTO.getSeverity());
+        Optional<UserAlertEntity> userAlertEntityOptional = userAlertRepository.findByDeviceIdAndSeverity(userAlertDTO.getDeviceId(), userAlertDTO.getSeverity());
         if (userAlertEntityOptional.isPresent()) {
             userAlertEntity = userAlertEntityOptional.get();
             userAlertEntity.setUpdatedDate(Instant.now());

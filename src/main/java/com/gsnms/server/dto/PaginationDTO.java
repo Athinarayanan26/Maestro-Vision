@@ -18,4 +18,6 @@ public class PaginationDTO {
     private String sortOrder;
 
     private String deviceId;
+
+    private String searchBy;
 }
