@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.server.dto.*;
 import com.gsnms.server.entity.*;
+import com.gsnms.server.exception.BadRequestException;
 import com.gsnms.server.repository.*;
 import com.gsnms.server.service.common.CommonService;
 import com.gsnms.server.utils.AppUtils;
@@ -350,6 +351,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
 
     @Override
     public ResponseEntity<Object> getRuleStats(RuleStatsRequestDTO ruleStatsRequestDTO) {
+        checkDeviceIsPresent(ruleStatsRequestDTO.getDeviceId());
         List<RuleResponseListDTO> ruleStatsResponseDTOList = new ArrayList<>();
         List<RuleEntity> ruleEntityList = new ArrayList<>();
         if (ruleStatsRequestDTO.getRuleList() != null && !ruleStatsRequestDTO.getRuleList().isEmpty()) {
@@ -366,6 +368,13 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
             ruleStatsResponseDTOList.add(new RuleResponseListDTO(rule));
         });
         return ResponseEntity.ok(ruleStatsResponseDTOList);
+    }
+
+    private void checkDeviceIsPresent(String deviceId) {
+        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceId);
+        if (!devicesEntityOptional.isPresent()) {
+            throw new BadRequestException("Bad Request: Given device is not found");
+        }
     }
 
     @Override
