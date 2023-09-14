@@ -4,10 +4,9 @@ import axios from 'axios';
 import { ENVIRONMENT_URL } from '../../../helpers/url_helper';
 
 const HorizontalBarChart = (props) => {
+    const deviceIpAddress = useParams().id;
     const [mode, setMode] = useState('select');
-
     const [topN, setTopN] = useState(5);
-
     const [ruleIdsInput, setRuleIdsInput] = useState('');
     const [data, setData] = useState([]);
     const [error, setError] = useState(null);
@@ -28,6 +27,7 @@ const HorizontalBarChart = (props) => {
             const apiUrl = `${ENVIRONMENT_URL}/packet-broker/rule/stats`;
 
             const baseRequest = {
+                deviceId: deviceIpAddress,
                 mapId: props.MapId,
             };
 
@@ -35,10 +35,10 @@ const HorizontalBarChart = (props) => {
 
             if (mode === 'select') {
                 baseRequest.count = topN;
-                delete baseRequest.ruleList; // Remove ruleList if present from previous mode
+                delete baseRequest.ruleList;
             } else if (mode === 'search') {
                 baseRequest.ruleList = ruleIds;
-                delete baseRequest.count; // Remove count if present from previous mode
+                delete baseRequest.count;
             }
 
             try {
@@ -148,7 +148,7 @@ const HorizontalBarChart = (props) => {
             followCursor: false,
         },
     };
-    
+
 
     const chartSeries = getChartData();
 
