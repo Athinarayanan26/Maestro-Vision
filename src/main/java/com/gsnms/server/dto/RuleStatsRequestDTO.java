@@ -16,4 +16,6 @@ public class RuleStatsRequestDTO {
     private Integer count;
 
     private List<Long> ruleList;
+
+    private String deviceId;
 }

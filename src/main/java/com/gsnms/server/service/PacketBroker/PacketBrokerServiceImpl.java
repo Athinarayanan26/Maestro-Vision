@@ -353,9 +353,9 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         List<RuleResponseListDTO> ruleStatsResponseDTOList = new ArrayList<>();
         List<RuleEntity> ruleEntityList = new ArrayList<>();
         if (ruleStatsRequestDTO.getRuleList() != null && !ruleStatsRequestDTO.getRuleList().isEmpty()) {
-            ruleEntityList = ruleRepository.findByRuleIdIn(ruleStatsRequestDTO.getRuleList());
+            ruleEntityList = ruleRepository.findByDeviceIdAndRuleIdIn(ruleStatsRequestDTO.getDeviceId(), ruleStatsRequestDTO.getRuleList());
         } else {
-            ruleEntityList = ruleRepository.findByMapId(ruleStatsRequestDTO.getMapId());
+            ruleEntityList = ruleRepository.findByDeviceIdAndMapId(ruleStatsRequestDTO.getDeviceId(), ruleStatsRequestDTO.getMapId());
             ruleEntityList = ruleEntityList.stream()
                     .sorted(Comparator.comparingInt(RuleEntity::getCounters).reversed())
                     .limit(ruleStatsRequestDTO.getCount() != null ? ruleStatsRequestDTO.getCount() : 10)
