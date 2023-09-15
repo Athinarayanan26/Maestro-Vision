@@ -64,7 +64,6 @@ const GeneralTab = (props) => {
     const handleFormInputChange = (event) => {
         const { name, value } = event.target;
 
-        // Check if any of the mandatory fields are missing
         const hasMissingField = !createMapformData.mapId || !createMapformData.from || !createMapformData.to;
 
         if (hasMissingField) {
@@ -73,12 +72,6 @@ const GeneralTab = (props) => {
 
             if (!createMapformData.mapId) {
                 missingFields.push('Map ID');
-            }
-            if (!createMapformData.from) {
-                missingFields.push('Network Port');
-            }
-            if (!createMapformData.to) {
-                missingFields.push('Tool Port');
             }
             console.log(missingFields, hasMissingField)
             if (missingFields.length > 0) {

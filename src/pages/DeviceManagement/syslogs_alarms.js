@@ -31,16 +31,12 @@ const SyslogyLogs_alarms = () => {
     ];
     const deviceId = useParams().id;
     const [searchQuery, setSearchQuery] = useState("");
-    const [filteredLogs, setFilteredLogs] = useState([]);
     const [currentPage, setCurrentPage] = useState(1);
-    const [totalCount, setTotalCount] = useState(0);
     const [logsPerPage, setLogsPerPage] = useState(10);
-    const [sortOrder, setSortOrder] = useState("asc");
-    const [sortColumn, setSortColumn] = useState(null);
     const [totalSize, setTotalSize] = useState(0);
-    const toggleSortOrder = () => {
-        setSortOrder((prevSortOrder) => (prevSortOrder === "asc" ? "desc" : "asc"));
-    };
+    const pagesToShow = 5; // Number of pages to show
+    const pagesAroundCurrent = 2; // Number of pages around the current page
+
     const AlarmsEventsData = useSelector((state) => {
         return {
             alarmEventEntityList: state.TopologyLogsData.postdevicealarmsdata?.alarmEventEntityList,
@@ -78,24 +74,6 @@ const SyslogyLogs_alarms = () => {
     const endIndex = startIndex + logsPerPage;
     const currentLogs = AlarmsEventsData?.alarmEventEntityList?.slice(startIndex, endIndex);
 
-    const sortLogs = (column) => {
-        const sortedLogs = [...filteredLogs];
-        sortedLogs.sort((a, b) => {
-            const valueA = a[column]?.toString().toLowerCase() || "";
-            const valueB = b[column]?.toString().toLowerCase() || "";
-
-            if (sortOrder === "asc") {
-                return valueA.localeCompare(valueB);
-            } else {
-                return valueB.localeCompare(valueA);
-            }
-        });
-
-        setSortColumn(column);
-        setSortOrder((prevSortOrder) => (prevSortOrder === "asc" ? "desc" : "asc"));
-        setFilteredLogs(sortedLogs);
-    };
-
     const handlePagination = (pageNumber) => {
         if (pageNumber === "first") {
             setCurrentPage(1);
@@ -105,13 +83,14 @@ const SyslogyLogs_alarms = () => {
             setCurrentPage(pageNumber);
         }
     };
-
-    const handlePreviousPage = () => {
-        setCurrentPage((prevPage) => Math.max(prevPage - 1, 1));
+    const handleNext10Pages = () => {
+        const next10Pages = Math.min(currentPage + 10, totalPages);
+        setCurrentPage(next10Pages);
     };
 
-    const handleNextPage = () => {
-        setCurrentPage((prevPage) => Math.min(prevPage + 1, totalPages));
+    const handlePrev10Pages = () => {
+        const prev10Pages = Math.max(currentPage - 10, 1);
+        setCurrentPage(prev10Pages);
     };
 
     const DeleteAllAlarm = (deviceId, name) => {
@@ -162,8 +141,6 @@ const SyslogyLogs_alarms = () => {
 
     const { user } = useSelector(state => ({
         user: state.Profile.user,
-        success: state.Profile.success,
-        error: state.Profile.error
     }));
 
     useEffect(() => {
@@ -186,6 +163,9 @@ const SyslogyLogs_alarms = () => {
     const sessionUsername = sessionstoragedata?.username
     const currentUser = usersDataList.find((user) => user?.username === sessionUsername);
     const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
+    const startPage = Math.max(currentPage - pagesAroundCurrent, 1);
+    const endPage = Math.min(currentPage + pagesAroundCurrent, totalPages);
+
 
     return (
         <>
@@ -283,14 +263,8 @@ const SyslogyLogs_alarms = () => {
                                 <thead align="center" className="table-light">
                                     <tr>
                                         {tableHeaders.map((header) => (
-                                            <th key={header} onClick={() => sortLogs(header)}>
+                                            <th key={header}>
                                                 {header}
-                                                {header === sortColumn && (
-                                                    <span className="d-flex flex-column">
-                                                        <i className={`bi bi-caret-up-fill ${sortOrder === "asc" ? "text-primary" : ""}`}></i>
-                                                        <i className={`bi bi-caret-down-fill ${sortOrder === "desc" ? "text-primary" : ""}`}></i>
-                                                    </span>
-                                                )}
                                             </th>
                                         ))}
                                     </tr>
@@ -360,15 +334,19 @@ const SyslogyLogs_alarms = () => {
                                 <Pagination.First onClick={() => handlePagination("first")} />
                                 <Pagination.Prev onClick={() => handlePagination(currentPage - 1)} disabled={currentPage === 1} />
 
-                                {Array.from({ length: totalPages }).map((_, index) => (
+                                <Pagination.Item onClick={handlePrev10Pages}>-10</Pagination.Item>
+
+                                {Array.from({ length: endPage - startPage + 1 }).map((_, index) => (
                                     <Pagination.Item
-                                        key={index}
-                                        active={currentPage === index + 1}
-                                        onClick={() => handlePagination(index + 1)}
+                                        key={startPage + index}
+                                        active={currentPage === startPage + index}
+                                        onClick={() => handlePagination(startPage + index)}
                                     >
-                                        {index + 1}
+                                        {startPage + index}
                                     </Pagination.Item>
                                 ))}
+
+                                <Pagination.Item onClick={handleNext10Pages}>+10</Pagination.Item>
 
                                 <Pagination.Next onClick={() => handlePagination(currentPage + 1)} disabled={currentPage === totalPages} />
                                 <Pagination.Last onClick={() => handlePagination("last")} />
