@@ -176,8 +176,6 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         Optional.ofNullable(ruleRequestDTO.getIsMatchAll()).ifPresent(isMatchAll -> {
                     if (isMatchAll) {
                         map.put("match_all", "true");
-                    } else {
-                        map.put("match_all", "false");
                     }
                 }
         );

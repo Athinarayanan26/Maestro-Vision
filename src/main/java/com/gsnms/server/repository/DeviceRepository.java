@@ -21,4 +21,8 @@ public interface DeviceRepository extends ArangoRepository<DevicesEntity, String
     Page<DevicesEntity> findByOsVersionNotIn(List<String> validOsVerionList, Pageable paging);
 
     Page<DevicesEntity> findByDeviceIdContaining(String deviceId, Pageable paging);
+
+    long countByOsVersionInAndStatus(List<String> validOsVerionList, String reachable);
+
+    long countByOsVersionNotInAndStatus(List<String> validOsVerionList, String reachable);
 }

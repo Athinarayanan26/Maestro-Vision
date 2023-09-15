@@ -115,7 +115,7 @@ public class DeviceServiceImpl implements DeviceService {
     public ResponseEntity<DevicePagingResponseDTO> fetchDevicesWithPagination(PaginationDTO paginationDTO, Boolean isValid) {
         List<DeviceListResponseDTO> deviceListResponseDTOList = new ArrayList<>();
         List<String> validOsVerionList = Arrays.asList("sonic", "ocnos", "goldstone", "registered");
-        Integer reachableCount = 0, unReachableCount = 0;
+        Long reachableCount = 0L, unReachableCount = 0L;
         Sort sortBy = null;
         String sortField = paginationDTO.getSortBy() != null ? paginationDTO.getSortBy() : "deviceId";
         if (paginationDTO.getSortOrder() != null) {
@@ -132,12 +132,12 @@ public class DeviceServiceImpl implements DeviceService {
             devicesEntityList = deviceRepository.findByDeviceIdContaining(paginationDTO.getDeviceId(), paging);
         else if (isValid) {
             devicesEntityList = deviceRepository.findByOsVersionIn(validOsVerionList, paging);
-            reachableCount = devicesEntityList.stream().filter(devicesEntity -> devicesEntity.getStatus().equals("Reachable")).collect(Collectors.toList()).size();
-            unReachableCount = devicesEntityList.stream().filter(devicesEntity -> devicesEntity.getStatus().equals("Not Reachable")).collect(Collectors.toList()).size();
+            reachableCount = deviceRepository.countByOsVersionInAndStatus(validOsVerionList, "Reachable");
+            unReachableCount = deviceRepository.countByOsVersionInAndStatus(validOsVerionList, "Not Reachable");
         } else {
             devicesEntityList = deviceRepository.findByOsVersionNotIn(validOsVerionList, paging);
-            reachableCount = devicesEntityList.stream().filter(devicesEntity -> devicesEntity.getStatus().equals("Reachable")).collect(Collectors.toList()).size();
-            unReachableCount = devicesEntityList.stream().filter(devicesEntity -> devicesEntity.getStatus().equals("Not Reachable")).collect(Collectors.toList()).size();
+            reachableCount = deviceRepository.countByOsVersionNotInAndStatus(validOsVerionList, "Reachable");
+            unReachableCount = deviceRepository.countByOsVersionNotInAndStatus(validOsVerionList, "Not Reachable");
         }
 
         int totalSize = Math.toIntExact(devicesEntityList.getTotalElements());
