@@ -478,7 +478,6 @@ function FilterCriteriaForm(props) {
                                             />
                                         </div>
                                     </div>
-
                                 </div>
                             </Col>
                         </Row>

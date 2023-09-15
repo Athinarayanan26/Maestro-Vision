@@ -361,7 +361,6 @@ const FilterCriteriaTable = (props) => {
                                                 <div id='clear_stats123' className="clear_counnter" style={{ marginLeft: '10px', marginRight: '10px' }}>
                                                     <button
                                                         className="btn btn-sm btn-warning clear-item-btn"
-                                                        style={{ padding: '1px 16px', fontSize: '10px' }}
                                                         onClick={() => handleClearCounters(row[0])}
                                                     >
                                                         clr stats
