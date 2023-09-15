@@ -78,7 +78,6 @@ const GeneralTab = (props) => {
                 const errorMessage = `Please add Mandatory field${missingFields.length > 1 ? 's' : ''}: (${missingFields.join(', ')})`;
                 toast.error(`${errorMessage}`, {
                     autoClose: 3000,
-                    position: toast.POSITION.TOP_CENTER,
                 });
             }
         }
