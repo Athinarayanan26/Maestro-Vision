@@ -64,7 +64,7 @@ public class RuleEntity {
 
     private String outervlan;
 
-    private Boolean match_all;
+    private Boolean isMatchAll;
 
     public static RuleEntity getRuleEntity(String deviceId, String mapId, JSONObject ruleObj, Long ruleId) {
         RuleEntity ruleEntity = new RuleEntity();
@@ -90,7 +90,7 @@ public class RuleEntity {
         ruleEntity.setDst_l4port(ruleObj.has("dst_l4port") ? ruleObj.getString("dst_l4port") : null);
         ruleEntity.setInnervlan(ruleObj.has("innervlan") ? ruleObj.getString("innervlan") : null);
         ruleEntity.setOutervlan(ruleObj.has("outervlan") ? ruleObj.getString("outervlan") : null);
-        ruleEntity.setMatch_all(ruleObj.has("match_all") ? ruleObj.getBoolean("match_all") : null);
+        ruleEntity.setIsMatchAll(ruleObj.has("match_all") ? ruleObj.getString("match_all").equalsIgnoreCase("true") ? true : null : null);
         return ruleEntity;
     }
 }
