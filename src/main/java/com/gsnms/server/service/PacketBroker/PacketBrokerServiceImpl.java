@@ -127,6 +127,9 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         if (!status.contains("errval")) {
             MapEntity mapEntity = mapRepository.findByDeviceIdAndMapId(configureMapRequestDTO.getDeviceId(), configureMapRequestDTO.getMapId()).get();
             mapRepository.delete(mapEntity);
+
+            List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceIdAndMapId(configureMapRequestDTO.getDeviceId(), configureMapRequestDTO.getMapId());
+            ruleRepository.deleteAll(ruleEntityList);
             // Capturing alarms
             commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MAP_DELETE_DESC, AppUtils.MAP_DELETE_ALARM_TYPE, configureMapRequestDTO.getDeviceId(), status, "200");
             return ResponseEntity.ok(new BaseResponseDTO("Map is deleted successfully", 200));
