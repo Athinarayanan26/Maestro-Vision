@@ -64,23 +64,23 @@ const GeneralTab = (props) => {
     const handleFormInputChange = (event) => {
         const { name, value } = event.target;
 
-        const hasMissingField = !createMapformData.mapId || !createMapformData.from || !createMapformData.to;
+        // const hasMissingField = !createMapformData.mapId || !createMapformData.from || !createMapformData.to;
 
-        if (hasMissingField) {
-            setHasOtherFieldsModified(true);
-            const missingFields = [];
+        // if (hasMissingField) {
+        //     setHasOtherFieldsModified(true);
+        //     const missingFields = [];
 
-            if (!createMapformData.mapId) {
-                missingFields.push('Map ID');
-            }
-            console.log(missingFields, hasMissingField)
-            if (missingFields.length > 0) {
-                const errorMessage = `Please add Mandatory field${missingFields.length > 1 ? 's' : ''}: (${missingFields.join(', ')})`;
-                toast.error(`${errorMessage}`, {
-                    autoClose: 3000,
-                });
-            }
-        }
+        //     if (!createMapformData.mapId) {
+        //         missingFields.push('Map ID');
+        //     }
+        //     console.log(missingFields, hasMissingField)
+        //     if (missingFields.length > 0) {
+        //         const errorMessage = `Please add Mandatory field${missingFields.length > 1 ? 's' : ''}: (${missingFields.join(', ')})`;
+        //         toast.error(`${errorMessage}`, {
+        //             autoClose: 3000,
+        //         });
+        //     }
+        // }
 
         setCreateMapFormData((prevData) => ({
             ...prevData,
