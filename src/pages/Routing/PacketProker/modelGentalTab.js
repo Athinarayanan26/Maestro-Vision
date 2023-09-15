@@ -28,6 +28,7 @@ const GeneralTab = (props) => {
         description: '',
         isUpdate: false,
     });
+    const [hasOtherFieldsModified, setHasOtherFieldsModified] = useState(false);
     useEffect(() => {
         if (props?.EditMapData) {
             setCreateMapFormData((prevState) => ({
@@ -60,9 +61,35 @@ const GeneralTab = (props) => {
 
     const toolPortsOptions = interfaceNamesArray?.filter((name) => !createMapformData?.to?.includes(name)).map((name) => ({ value: name, label: name }));
 
-
     const handleFormInputChange = (event) => {
         const { name, value } = event.target;
+
+        // Check if any of the mandatory fields are missing
+        const hasMissingField = !createMapformData.mapId || !createMapformData.from || !createMapformData.to;
+
+        if (hasMissingField) {
+            setHasOtherFieldsModified(true);
+            const missingFields = [];
+
+            if (!createMapformData.mapId) {
+                missingFields.push('Map ID');
+            }
+            if (!createMapformData.from) {
+                missingFields.push('Network Port');
+            }
+            if (!createMapformData.to) {
+                missingFields.push('Tool Port');
+            }
+            console.log(missingFields, hasMissingField)
+            if (missingFields.length > 0) {
+                const errorMessage = `Please add Mandatory field${missingFields.length > 1 ? 's' : ''}: (${missingFields.join(', ')})`;
+                toast.error(`${errorMessage}`, {
+                    autoClose: 3000,
+                    position: toast.POSITION.TOP_CENTER,
+                });
+            }
+        }
+
         setCreateMapFormData((prevData) => ({
             ...prevData,
             [name]: value,
@@ -151,6 +178,7 @@ const GeneralTab = (props) => {
                                 <label>Map ID</label>
                                 <FloatingLabel>
                                     <Field
+                                        required
                                         type="text"
                                         className="form-control"
                                         name="mapId"

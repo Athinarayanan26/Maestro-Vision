@@ -95,6 +95,10 @@ const InventoryManagementList = (props) => {
   const [unknownSearchQuery, setUnknownSearchQuery] = useState('');
   const [knownSearchQuery, setknownSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [totalKnownUpCount, setTotalKnownUpCount] = useState(0);
+  const [totalKnownDownCount, setTotalKnownDownCount] = useState(0);
+  const [totalUNKnownUpCount, setTotalUNKnownUpCount] = useState(0);
+  const [totalUNKnownDownCount, setTotalUNKnownDownCount] = useState(0);
 
   const deviceId = useParams().id;
   const dispatch = useDispatch();
@@ -245,6 +249,8 @@ const InventoryManagementList = (props) => {
 
       setDeviceList(response?.deviceListResponseDTO);
       setTotalCount(response?.totalSize);
+      setTotalKnownUpCount(response?.reachableCount)
+      setTotalKnownDownCount(response?.unreachableCount)
     } catch (error) {
       console.error("Error fetching device data:", error);
     }
@@ -268,6 +274,8 @@ const InventoryManagementList = (props) => {
       );
       setUnknownDeviceList(response?.deviceListResponseDTO);
       setUnknownTotalCount(response?.totalSize);
+      setTotalUNKnownUpCount(response?.reachableCount)
+      setTotalUNKnownDownCount(response?.unreachableCount)
     } catch (error) {
       console.error("Error fetching device data:", error);
     }
@@ -743,9 +751,9 @@ const InventoryManagementList = (props) => {
                   Network Devices running Disaggregated Packet Broker {" "}
                   <RiInformationFill color="danger" size={24} onClick={toggle} /> {/* Increased icon size to 24 */}
                 </span>
-                Total Devices ({totalKnownOsDevices}){" "}
+                Total Devices ({totalCount}){" "}
                 <Badge color="success" id="reachabledevice">
-                  {knownupsDowns[0]?.length}{" "}
+                  {totalKnownUpCount}{" "}
                   <i className="ri-arrow-up-line"></i>
                 </Badge>
                 <UncontrolledTooltip
@@ -756,7 +764,7 @@ const InventoryManagementList = (props) => {
                 </UncontrolledTooltip>
                 &nbsp;
                 <Badge color="danger" id="unreachabledevices">
-                  {knownupsDowns[1]?.length}{" "}
+                  {totalKnownDownCount}{" "}
                   <i className="ri-arrow-down-line"></i>
                 </Badge>
                 <UncontrolledTooltip
@@ -1318,7 +1326,7 @@ const InventoryManagementList = (props) => {
                         <div className="fs-18 mb-1">
                           Total Devices({UnknowntotalCount}){" "}
                           <Badge color="success" id="reachabledevice">
-                            {unknownupsDowns[0]?.length}{" "}
+                            {totalUNKnownUpCount}{" "}
                             <i className="ri-arrow-up-line"></i>
                           </Badge>
                           {/* <UncontrolledTooltip
@@ -1329,7 +1337,7 @@ const InventoryManagementList = (props) => {
                           </UncontrolledTooltip> */}
                           &nbsp;
                           <Badge color="danger" id="unreachabledevices">
-                            {unknownupsDowns[1]?.length}{" "}
+                            {totalUNKnownDownCount}{" "}
                             <i className="ri-arrow-down-line"></i>
                           </Badge>
                           {/* <UncontrolledTooltip

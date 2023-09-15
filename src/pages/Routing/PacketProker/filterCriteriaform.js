@@ -5,7 +5,7 @@ import { Formik, Field } from "formik";
 import { setRuleData } from "../../../store/PacketProker/action";
 import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import * as Yup from 'yup'; // Import Yup for validation
+import * as Yup from 'yup';
 
 function FilterCriteriaForm(props) {
 
@@ -254,7 +254,6 @@ function FilterCriteriaForm(props) {
         }
 
         const cleanedRequestBody = removeEmptyFields(brokerRequestBody);
-        console.log("cleanedRequestBody", cleanedRequestBody)
 
         await dispatch(setRuleData(cleanedRequestBody));
 
@@ -819,9 +818,10 @@ function FilterCriteriaForm(props) {
                                                     disabled={isMatchAll}
                                                     onChange={(e) => {
                                                         const inputValue = e.target.value;
+                                                        const alphabeticValue = inputValue.replace(/[^a-zA-Z]/g, '');
                                                         setBrokerRequestBody({
                                                             ...brokerRequestBody,
-                                                            protocol: inputValue,
+                                                            protocol: alphabeticValue,
                                                         });
                                                     }}
                                                 />

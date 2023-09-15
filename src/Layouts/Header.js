@@ -195,10 +195,10 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
               <FullScreenDropdown />
 
               {/* Dark/Light Mode set */}
-              <LightDark
+              {/* <LightDark
                 layoutMode={layoutModeType}
                 onChangeLayoutMode={onChangeLayoutMode}
-              />
+              /> */}
 
               {/* NotificationDropdown */}
               <NotificationDropdown />
