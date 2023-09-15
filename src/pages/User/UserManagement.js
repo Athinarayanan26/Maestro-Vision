@@ -255,7 +255,6 @@ const UserManagement = (props) => {
         },
       ],
     };
-    // Existing List
 
     const existOptionsList = {
       valueNames: ["contact-name", "contact-message"],
@@ -263,12 +262,10 @@ const UserManagement = (props) => {
 
     new List("contact-existing-list", existOptionsList);
 
-    // Fuzzy Search list
     new List("fuzzysearch-list", {
       valueNames: ["name"],
     });
 
-    // pagination list
 
     new List("pagination-list", {
       valueNames: ["pagi-list"],

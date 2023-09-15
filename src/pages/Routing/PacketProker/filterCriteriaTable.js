@@ -6,7 +6,9 @@ import Table from 'react-bootstrap/Table';
 import axios from 'axios';
 import Pagination from 'react-bootstrap/Pagination';
 import { DOMAIN, ENVIRONMENT_URL, PORT_8081, PROTOCOL } from '../../../helpers/url_helper';
-
+import {
+    UncontrolledTooltip,
+} from "reactstrap";
 
 const FilterCriteriaTable = (props) => {
 
@@ -261,9 +263,15 @@ const FilterCriteriaTable = (props) => {
                     <i className="ri-search-line"></i>
                 </button>
                 <div style={{ marginLeft: 'auto' }}>
-                    <button className="btn btn-secondary" onClick={handleClearAllCounters}>
-                        Clear All Counter
+                    <button id='clear_all_stats' className="btn btn-secondary" onClick={handleClearAllCounters}>
+                        Clear All Stats
                     </button>
+                    <UncontrolledTooltip
+                        placement="bottom"
+                        target="clear_all_stats"
+                    >
+                        Clear All Stats For this Map
+                    </UncontrolledTooltip>
                 </div>
 
             </div>
@@ -350,14 +358,20 @@ const FilterCriteriaTable = (props) => {
                                         </>
                                         <>
                                             {isAdmin && (
-                                                <div className="clear_counnter" style={{ marginLeft: '10px', marginRight: '10px' }}>
+                                                <div id='clear_stats123' className="clear_counnter" style={{ marginLeft: '10px', marginRight: '10px' }}>
                                                     <button
                                                         className="btn btn-sm btn-warning clear-item-btn"
-                                                        style={{ padding: '2px 4px', fontSize: '14px' }}
+                                                        style={{ padding: '1px 16px', fontSize: '10px' }}
                                                         onClick={() => handleClearCounters(row[0])}
                                                     >
-                                                        Counter
+                                                        clr stats
                                                     </button>
+                                                    <UncontrolledTooltip
+                                                        placement="bottom"
+                                                        target="clear_stats123"
+                                                    >
+                                                        Clear Stats For this Rule
+                                                    </UncontrolledTooltip>
                                                 </div>
                                             )}
                                         </>

@@ -7,11 +7,8 @@ import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import * as Yup from 'yup'; // Import Yup for validation
 
-
-
-
 function FilterCriteriaForm(props) {
-    
+
     const deviceIpAddress = useParams().id;
     const dispatch = useDispatch();
     const [isRuleUpdated, setIsRuleUpdated] = useState(false);
@@ -82,11 +79,11 @@ function FilterCriteriaForm(props) {
                 protocol: "",
                 innervlan: "",
                 outervlan: "",
-                isUpdate:props?.getOneRule?.ruleId === undefined || props?.getOneRule?.ruleId !== brokerRequestBody?.ruleId  ? false : true
+                isUpdate: props?.getOneRule?.ruleId === undefined || props?.getOneRule?.ruleId !== brokerRequestBody?.ruleId ? false : true
             }));
         }
     }, [isMatchAll]);
-    
+
 
     useEffect(() => {
 
@@ -257,7 +254,7 @@ function FilterCriteriaForm(props) {
         }
 
         const cleanedRequestBody = removeEmptyFields(brokerRequestBody);
-        console.log("cleanedRequestBody",cleanedRequestBody)
+        console.log("cleanedRequestBody", cleanedRequestBody)
 
         await dispatch(setRuleData(cleanedRequestBody));
 
@@ -294,7 +291,7 @@ function FilterCriteriaForm(props) {
 
     // Utility function to remove empty or falsy fields from an object
     const removeEmptyFields = (obj) => {
-        const cleanedObj = { isUpdate: false  ,  isMatchAll: props?.getOneRule?.match_all === true ? isMatchAll : false, };
+        const cleanedObj = { isUpdate: false, isMatchAll: props?.getOneRule?.match_all === true ? isMatchAll : false, };
         for (const key in obj) {
             if (Object.prototype.hasOwnProperty.call(obj, key) && obj[key]) {
                 cleanedObj[key] = obj[key];
