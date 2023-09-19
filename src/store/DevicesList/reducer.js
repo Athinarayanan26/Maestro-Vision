@@ -12,6 +12,9 @@ import {
   GET_DEVICE_STATS_INFO_SUCCESS,
   GET_DEVICE_STATS_INFO_FAIL,
   GET_DEVICE_STATS_INFO,
+  DELETE_DEVICE_STATS_INFO_SUCCESS,
+  DELETE_DEVICE_STATS_INFO_FAIL,
+  DELETE_DEVICE_STATS_INFO,
   SET_DEVICE_HISTORICAL_INFO_SUCCESS,
   SET_DEVICE_HISTORICAL_INFO_FAIL,
   SET_DEVICE_HISTORICAL_INFO,
@@ -166,6 +169,19 @@ const DevicesListData = (state = INIT_STATE, action) => {
         ...state,
         devicestatsdata: action.payload,
       };
+
+    // delete device stats data
+    case DELETE_DEVICE_STATS_INFO_SUCCESS:
+      return {
+        ...state,
+        devicestatsdata: action.payload,
+      };
+
+    case DELETE_DEVICE_STATS_INFO_FAIL:
+      return {
+        ...state,
+        devicestatsdata: action.payload,
+      };  
 
     // Set device Historical Info
     case SET_DEVICE_HISTORICAL_INFO_SUCCESS:

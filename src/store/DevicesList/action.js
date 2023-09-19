@@ -14,6 +14,9 @@ import {
   GET_DEVICE_STATS_INFO_SUCCESS,
   GET_DEVICE_STATS_INFO_FAIL,
   GET_DEVICE_STATS_INFO,
+  DELETE_DEVICE_STATS_INFO_SUCCESS,
+  DELETE_DEVICE_STATS_INFO_FAIL,
+  DELETE_DEVICE_STATS_INFO,
   SET_DEVICE_HISTORICAL_INFO_SUCCESS,
   SET_DEVICE_HISTORICAL_INFO_FAIL,
   SET_DEVICE_HISTORICAL_INFO,
@@ -172,6 +175,25 @@ export const getDeviceStatsInfoFail = (error) => ({
 export const getDeviceStatsInfoAction = (deviceid) => {
   return {
     type: GET_DEVICE_STATS_INFO,
+    payload: deviceid,
+  };
+};
+
+// Delete Device Stats Info
+
+export const deleteDeviceStatsInfoSuccess = (data) => ({
+  type: DELETE_DEVICE_STATS_INFO_SUCCESS,
+  payload: data,
+});
+
+export const deleteDeviceStatsInfoFail = (error) => ({
+  type: DELETE_DEVICE_STATS_INFO_FAIL,
+  payload: error,
+});
+
+export const deleteDeviceStatsInfoAction = (deviceid) => {
+  return {
+    type: DELETE_DEVICE_STATS_INFO,
     payload: deviceid,
   };
 };

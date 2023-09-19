@@ -512,6 +512,11 @@ export const getDeviceStatsInfo = (deviceid) =>
     deviceId: deviceid,
   });
 
+export const deleteDeviceStatsInfo = (deviceid) =>
+api.create(url.DELETE_STATS_INFO_FILTER, {
+  deviceId: deviceid,
+});  
+
 export const updateDeviceSetting = (deviceInfo) =>
   api.put(url.UPDATE_DEVICE_SETTING, deviceInfo);
 

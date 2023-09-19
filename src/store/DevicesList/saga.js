@@ -8,6 +8,7 @@ import {
   GET_DEVICE_PROCESS_INFO,
   GET_DEVICE_SYSTEM_INFO,
   GET_DEVICE_STATS_INFO,
+  DELETE_DEVICE_STATS_INFO,
   SET_DEVICE_HISTORICAL_INFO,
   GET_DEVICE_CUSTUM_GRAPH_LIST,
   CREATE_CUSTUM_FIELD_BY_OID_INFO,
@@ -35,6 +36,8 @@ import {
   getDeviceSystemInfoFail,
   getDeviceStatsInfoSuccess,
   getDeviceStatsInfoFail,
+  deleteDeviceStatsInfoSuccess,
+  deleteDeviceStatsInfoFail,
   setDeviceHistoricalInfoSuccess,
   setDeviceHistoricalInfoFail,
   getDeviceCustumGraphListSuccess,
@@ -74,6 +77,7 @@ import {
   getDeviceProcessInfo,
   getDeviceSystemInfo,
   getDeviceStatsInfo,
+  deleteDeviceStatsInfo,
   setDeviceHistoricalInfo,
   getDeviceCustumGraphList,
   CreateCustumField,
@@ -165,6 +169,19 @@ function* getDeviceStats({ payload: deviceid }) {
   } catch (error) {
     yield put(getDeviceStatsInfoFail(error));
   }
+}
+
+function* deleteDeviceStats({ payload: deviceid }) {
+  try {
+    const response = yield call(deleteDeviceStatsInfo, deviceid);
+    yield put(deleteDeviceStatsInfoSuccess(response));
+  } catch (error) {
+    yield put(deleteDeviceStatsInfoFail(error));
+  }
+}
+
+export function* watchdeleteDeviceStats() {
+  yield takeEvery(DELETE_DEVICE_STATS_INFO, deleteDeviceStats);
 }
 
 export function* watchgetDeviceStats() {
@@ -389,6 +406,7 @@ function* getDevicesSaga() {
   yield all([fork(watchgetDeviceProcess)]);
   yield all([fork(watchgetDeviceSystem)]);
   yield all([fork(watchgetDeviceStats)]);
+  yield all([fork(watchdeleteDeviceStats)]);
   yield all([fork(watchsetDeviceHistoricalInfo)]);
   yield all([fork(watchgetDeviceCustumGraphList)]);
   yield all([fork(watchcreateCustumFieldByOID)]);

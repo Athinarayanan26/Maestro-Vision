@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
-import { getDeviceStatsInfoAction } from "../../store/DevicesList/action";
+import { getDeviceStatsInfoAction, deleteDeviceStatsInfoAction } from "../../store/DevicesList/action";
 
 import {
   Card,
@@ -23,6 +23,7 @@ const TrafficStats = (props) => {
   const MINUTE_MS = 15000;
   useEffect(() => {
     dispatch(getDeviceStatsInfoAction(deviceIpAddress));
+    dispatch(deleteDeviceStatsInfoAction(deviceIpAddress));
     let interval = setInterval(() => {
       dispatch(dispatch(getDeviceStatsInfoAction(deviceIpAddress)));
     }, MINUTE_MS);
@@ -149,6 +150,17 @@ const TrafficStats = (props) => {
               <CardHeader>
                 <h4 className="card-title mb-0">Interface Counter Stats</h4>
                 <div style={{ marginLeft: "auto" }}>
+                <button
+                      type="button"
+                      className="btn btn-danger btn-icon waves-effect waves-light layout-rightside-btn"
+                      style={{ width: "auto", minWidth: "100px", marginRight: "10px" }}
+                      id="clearstats"
+                      onClick={() =>
+                        dispatch(deleteDeviceStatsInfoAction(deviceIpAddress))
+                      }
+                  >
+                      Clear Stats
+                  </button>                  
                   <button
                     type="button"
                     className="btn btn-success btn-icon waves-effect waves-light layout-rightside-btn"
@@ -163,6 +175,9 @@ const TrafficStats = (props) => {
 
                   <UncontrolledTooltip placement="bottom" target="refreshstats">
                     Refresh Stats
+                  </UncontrolledTooltip>
+                  <UncontrolledTooltip placement="bottom" target="clearstats">
+                    Clear Traffic Stats
                   </UncontrolledTooltip>
                 </div>
               </CardHeader>
