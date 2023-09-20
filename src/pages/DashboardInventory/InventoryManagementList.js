@@ -867,11 +867,11 @@ const InventoryManagementList = (props) => {
                     )}
                   </>
                   {/* Hidden for demo purpose only */}
-                  {/* <div className="col-auto">
+                  <div className="col-auto">
                     <button
                       type="button"
                       className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
-                      onClick={props.rightClickBtn}
+                      onClick={() => fetchDevices()}
                       id="tooltipBottom"
                     >
                       <i className="ri-refresh-line"></i>
@@ -882,7 +882,7 @@ const InventoryManagementList = (props) => {
                     >
                       Refresh
                     </UncontrolledTooltip>
-                  </div> */}
+                  </div>
                 </Row>
               </form>
             </div>
@@ -1375,6 +1375,22 @@ const InventoryManagementList = (props) => {
                                   Search Device IP Address
                                 </UncontrolledTooltip>
                               </Col>
+                            </div>
+                            <div className="col-auto">
+                              <button
+                                type="button"
+                                className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
+                                onClick={() => fetchUnknownDevices()}
+                                id="tooltipBottom"
+                              >
+                                <i className="ri-refresh-line"></i>
+                              </button>
+                              <UncontrolledTooltip
+                                placement="bottom"
+                                target="tooltipBottom"
+                              >
+                                Refresh
+                              </UncontrolledTooltip>
                             </div>
                           </Row>
                         </form>
