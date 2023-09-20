@@ -35,6 +35,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { getUserData } from "../../store/user/action";
 import SyslogyLogs_logs from "./syslog_logs";
 import SyslogyLogs_alarms from "./syslogs_alarms";
+import Alarms_Config from "./AlarmConfig";
 import PocketBrockerMaplist from "../Routing/PacketProker/packetBrocker";
 import { PORT_8081, PROTOCOL, DOMAIN } from "../../helpers/url_helper";
 import Error_500 from "../Errors/ErrorModals/Error_500";
@@ -476,6 +477,27 @@ const DeviceComponents = (props) => {
                             Alarms
                           </NavLink>
                         </DropdownItem>
+                        <DropdownItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              display: "block",
+                              padding: "8px 20px",
+                              backgroundColor:
+                                arrowNavTab === "14"
+                                  ? "#0AB39C"
+                                  : "transparent",
+                              fontWeight:
+                                arrowNavTab === "14" ? "bold" : "normal",
+                            }}
+                            onClick={() => {
+                              arrowNavToggle("14");
+                            }}
+                          >
+                            Alarms Config
+                          </NavLink>
+                        </DropdownItem>
                       </DropdownMenu>
                     </UncontrolledDropdown>
                   </NavItem>
@@ -543,7 +565,7 @@ const DeviceComponents = (props) => {
                     {arrowNavTab == 13 ? <SyslogyLogs_alarms /> : ""}
                   </TabPane>
                   <TabPane tabId="14" id="arrow-contact">
-                    {arrowNavTab == 14 ? <Error_index /> : ""}
+                    {arrowNavTab == 14 ? <Alarms_Config /> : ""}
                   </TabPane>
                 </TabContent>
               </CardBody>
