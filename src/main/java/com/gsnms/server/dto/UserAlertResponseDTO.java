@@ -1,2 +1,17 @@
-package com.gsnms.server.dto;public class UserAlertResponseDTO {
+package com.gsnms.server.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class UserAlertResponseDTO {
+
+    private List<UserAlertDTO> userAlertDTOList;
+
+    private Long totalSize;
 }
