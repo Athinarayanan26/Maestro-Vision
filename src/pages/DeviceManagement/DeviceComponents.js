@@ -35,13 +35,14 @@ import { useSelector, useDispatch } from "react-redux";
 import { getUserData } from "../../store/user/action";
 import SyslogyLogs_logs from "./syslog_logs";
 import SyslogyLogs_alarms from "./syslogs_alarms";
-import Alarms_Config from "./AlarmConfig";
+import AlarmsCongifTab from "./Alarmsconfig/Alarm_Form_Table";
+
 import PocketBrockerMaplist from "../Routing/PacketProker/packetBrocker";
 import { PORT_8081, PROTOCOL, DOMAIN } from "../../helpers/url_helper";
 import Error_500 from "../Errors/ErrorModals/Error_500";
 import Error_index from "../Errors/ErrorModals/Error_index";
-const DeviceComponents = (props) => {
 
+const DeviceComponents = (props) => {
   const dispatch = useDispatch();
   const deviceId = useParams().id;
   const deviceName = useParams().osVersion;
@@ -565,7 +566,7 @@ const DeviceComponents = (props) => {
                     {arrowNavTab == 13 ? <SyslogyLogs_alarms /> : ""}
                   </TabPane>
                   <TabPane tabId="14" id="arrow-contact">
-                    {arrowNavTab == 14 ? <Alarms_Config /> : ""}
+                    {arrowNavTab == 14 ? <AlarmsCongifTab /> : ""}
                   </TabPane>
                 </TabContent>
               </CardBody>
