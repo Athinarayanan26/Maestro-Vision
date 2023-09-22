@@ -1,9 +1,9 @@
 package com.gsnms.scheduler.service.alaram;
 
 import com.gsnms.scheduler.entity.AlarmEventEntity;
-import com.gsnms.scheduler.entity.AlertNotificationEntity;
+import com.gsnms.scheduler.entity.UserAlertEntity;
 import com.gsnms.scheduler.repository.AlarmEventRepository;
-import com.gsnms.scheduler.repository.AlertNotificationRepository;
+import com.gsnms.scheduler.repository.UserAlertRepository;
 import lombok.SneakyThrows;
 import org.apache.http.HttpEntity;
 import org.apache.http.client.methods.CloseableHttpResponse;
@@ -20,9 +20,9 @@ import org.springframework.stereotype.Service;
 
 import java.io.IOException;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-
 
 @Service
 public class AlarmServiceImpl implements AlarmService {
@@ -31,7 +31,7 @@ public class AlarmServiceImpl implements AlarmService {
     private AlarmEventRepository alaramEventRepository;
 
     @Autowired
-    private AlertNotificationRepository alertNotificationRepository;
+    private UserAlertRepository userAlertRepository;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AlarmServiceImpl.class);
 
@@ -53,7 +53,7 @@ public class AlarmServiceImpl implements AlarmService {
             alarmEventEntity.setAlaramDesc(alaramdesc);
             alarmEventEntity.setValue(value);
             message = "<b>Device IP: </b>"+deviceId+"<b> Component: </b>"+name+"<b> Status:</b> on <b>Severity:</b> Warning <b>FirstEvent:</b> "+Instant.now()+" <b>LastEvent: </b>"+Instant.now()+"<b> Description: </b>"+alaramdesc+"<b> value:</b> "+value;
-            AlertNotificationForTeams(message);
+            AlertNotificationForTeamsAndSlack(deviceId, message);
         } else {
             alarmEventEntity = alarmEventEntityOptional.get();
             alarmEventEntity.setName(name);
@@ -69,7 +69,7 @@ public class AlarmServiceImpl implements AlarmService {
                 alarmEventEntity.setAlaramDesc(alaramdesc);
                 alarmEventEntity.setValue(value);
                 message = "<b>Device IP: </b>"+deviceId+"<b> Component: </b>"+name+"<b> Status:</b> on <b>Severity:</b> Warning <b>FirstEvent</b>: "+Instant.now()+"<b> LastEvent: </b>"+Instant.now()+"<b> Description: </b>"+alaramdesc+"<b> value:</b> "+value;;
-                AlertNotificationForTeams(message);
+                AlertNotificationForTeamsAndSlack(deviceId, message);
             }
         }
         alaramEventRepository.save(alarmEventEntity);
@@ -91,15 +91,16 @@ public class AlarmServiceImpl implements AlarmService {
             alarmEventEntity.setAlaramDesc(alaramdesc);
             alarmEventEntity.setValue(value);
             String message = "<b>Device IP: </b>"+deviceId+" Component: "+name+" Status: off Severity: Normal"+" FirstEvent: "+alarmEventEntity.getFirstEvent()+" LastEvent: "+Instant.now()+" Description: "+alaramdesc+"<b> value:</b> "+value;;
-            AlertNotificationForTeams(message);
+            AlertNotificationForTeamsAndSlack(deviceId, message);
             alaramEventRepository.save(alarmEventEntity);
         }
     }
-    private void AlertNotificationForTeams(String result) throws IOException {
-        List<AlertNotificationEntity> alertNotificationEntityList = (List<AlertNotificationEntity>) alertNotificationRepository.findAll();
+    private void AlertNotificationForTeamsAndSlack(String deviceId, String result) throws IOException {
+        List<String> mediaList = Arrays.asList("teams", "slack");
+        List<UserAlertEntity> alertNotificationEntityList = userAlertRepository.findByDeviceIdAndTypeIn(deviceId, mediaList);
         if(!alertNotificationEntityList.isEmpty()) {
-            for (AlertNotificationEntity alertNotificationEntity : alertNotificationEntityList) {
-                String webhookUrl = alertNotificationEntity.getUrl();
+            for (UserAlertEntity alertNotificationEntity : alertNotificationEntityList) {
+                String webhookUrl = alertNotificationEntity.getValue();
 
                 CloseableHttpClient httpClient = HttpClients.createDefault();
                 HttpPost httpPost = new HttpPost(webhookUrl);

@@ -9,11 +9,11 @@ import org.springframework.data.annotation.Id;
 
 import java.time.Instant;
 
-@Document(collection = "alert_notification")
+@Document(collection = "user_alert")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class AlertNotificationEntity {
+public class UserAlertEntity {
 
     @Id
     private String id;
@@ -21,7 +21,11 @@ public class AlertNotificationEntity {
     @ArangoId
     private String arangoId;
 
-    private String url;
+    private String deviceId;
+
+    private String value;
+
+    private String type;
 
     private Instant createdDate;
 

@@ -59,6 +59,9 @@ public class SonicDeviceService {
     private AlarmService alarmService;
 
     @Autowired
+    private UserAlertRepository userAlertRepository;
+
+    @Autowired
     private DeviceLicenseRepository deviceLicenseRepository;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SonicDeviceService.class);
@@ -373,22 +376,30 @@ public class SonicDeviceService {
             if (systemInfoStr != null && !systemInfoStr.isBlank()) {
                 sonicSystemInfoDTO = convertStringToSonicSystemInfoDTO(systemInfoStr);
             }
-            if (sonicSystemInfoDTO.getCpu_info().getTotal() != null) {
+            if (sonicSystemInfoDTO.getCpu_info() != null) {
+                Optional<UserAlertEntity> userAlertEntity = userAlertRepository.findByDeviceIdAndType(device.getDeviceId(), "cpu");
+                Integer value = userAlertEntity.map(alertEntity -> Integer.valueOf(alertEntity.getValue())).orElse(90);
+                Double used = Double.valueOf(sonicSystemInfoDTO.getCpu_info().getUsed());
                 Double total = Double.valueOf(sonicSystemInfoDTO.getCpu_info().getTotal());
-                if (total > 90) {
-                    alarmService.captureAlarmEventForWarning(device.getDeviceId(), "CPU", Constants.CPU_DESC, String.valueOf(total));
+                Double percentage = used / total * 100;
+                if (total > value) {
+                    alarmService.captureAlarmEventForWarning(device.getDeviceId(), "CPU", Constants.CPU_DESC, String.valueOf(percentage));
                 } else {
                     alarmService.captureAlarmForNormal(device.getDeviceId(), "CPU", Constants.CPU_DESC_NORMAL, String.valueOf(total));
                 }
             }
-            if (sonicSystemInfoDTO.getMemory_info().getTotal() != null && sonicSystemInfoDTO.getMemory_info().getUsed() != null) {
-                Long used = Long.valueOf(sonicSystemInfoDTO.getMemory_info().getUsed());
-                Long total = Long.valueOf(sonicSystemInfoDTO.getMemory_info().getTotal());
-                Long percentage = used / total * 100;
-                if (percentage > 90) {
-                    alarmService.captureAlarmEventForWarning(device.getDeviceId(), "MEMORY", Constants.MEMORY_DESC, String.valueOf(percentage));
-                } else {
-                    alarmService.captureAlarmForNormal(device.getDeviceId(), "MEMORY", Constants.MEMORY_DESC_NORMAL, String.valueOf(percentage));
+            if (sonicSystemInfoDTO.getMemory_info() != null) {
+                Optional<UserAlertEntity> userAlertEntity = userAlertRepository.findByDeviceIdAndType(device.getDeviceId(), "memory");
+                Integer value = userAlertEntity.map(alertEntity -> Integer.valueOf(alertEntity.getValue())).orElse(90);
+                if (sonicSystemInfoDTO.getMemory_info().getTotal() != null && sonicSystemInfoDTO.getMemory_info().getUsed() != null) {
+                    Long used = Long.valueOf(sonicSystemInfoDTO.getMemory_info().getUsed());
+                    Long total = Long.valueOf(sonicSystemInfoDTO.getMemory_info().getTotal());
+                    Long percentage = used / total * 100;
+                    if (percentage > value) {
+                        alarmService.captureAlarmEventForWarning(device.getDeviceId(), "MEMORY", Constants.MEMORY_DESC, String.valueOf(percentage));
+                    } else {
+                        alarmService.captureAlarmForNormal(device.getDeviceId(), "MEMORY", Constants.MEMORY_DESC_NORMAL, String.valueOf(percentage));
+                    }
                 }
             }
             if (platformStr != null && !platformStr.isBlank()) {
