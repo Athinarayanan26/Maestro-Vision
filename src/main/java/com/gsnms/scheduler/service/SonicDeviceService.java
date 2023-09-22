@@ -379,11 +379,11 @@ public class SonicDeviceService {
             if (sonicSystemInfoDTO.getCpu_info() != null) {
                 Optional<UserAlertEntity> userAlertEntity = userAlertRepository.findByDeviceIdAndType(device.getDeviceId(), "cpu");
                 Integer value = userAlertEntity.map(alertEntity -> Integer.valueOf(alertEntity.getValue())).orElse(90);
-                Double used = Double.valueOf(sonicSystemInfoDTO.getCpu_info().getUsed());
+            //    Double used = Double.valueOf(sonicSystemInfoDTO.getCpu_info().getUsed());
                 Double total = Double.valueOf(sonicSystemInfoDTO.getCpu_info().getTotal());
-                Double percentage = used / total * 100;
+            //    Double percentage = used / total * 100;
                 if (total > value) {
-                    alarmService.captureAlarmEventForWarning(device.getDeviceId(), "CPU", Constants.CPU_DESC, String.valueOf(percentage));
+                    alarmService.captureAlarmEventForWarning(device.getDeviceId(), "CPU", Constants.CPU_DESC, String.valueOf(total));
                 } else {
                     alarmService.captureAlarmForNormal(device.getDeviceId(), "CPU", Constants.CPU_DESC_NORMAL, String.valueOf(total));
                 }
