@@ -177,7 +177,7 @@ public class AlarmsServiceImpl implements AlarmsService {
             Pageable paging = PageRequest.of(paginationDTO.getPageNo() - 1, paginationDTO.getPageSize(), sortBy);
             Page<UserAlertEntity> userAlertEntityList = userAlertRepository.findByDeviceId(paginationDTO.getDeviceId(), paging);
             List<UserAlertDTO> userAlertDTOList = UserAlertDTO.getUserAlert(userAlertEntityList.getContent());
-            return ResponseEntity.ok(userAlertDTOList);
+            return ResponseEntity.ok(new UserAlertResponseDTO(userAlertDTOList, userAlertEntityList.getTotalElements()));
         } catch (Exception e) {
             LOGGER.error("Error while getting alert notification for teams", e);
             return ResponseEntity.ok(new BaseResponseDTO("Error while getting alert notification for teams", 500));
