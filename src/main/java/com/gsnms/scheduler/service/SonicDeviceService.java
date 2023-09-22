@@ -6,6 +6,7 @@ import com.gsnms.scheduler.dto.*;
 import com.gsnms.scheduler.entity.*;
 import com.gsnms.scheduler.repository.*;
 import com.gsnms.scheduler.service.alaram.AlarmService;
+import com.gsnms.scheduler.utils.CommonUtils;
 import com.gsnms.scheduler.utils.Constants;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -21,6 +22,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.stream.Collectors;
 
 @Service
@@ -59,6 +61,9 @@ public class SonicDeviceService {
     @Autowired
     private UserAlertRepository userAlertRepository;
 
+    @Autowired
+    private DeviceLicenseRepository deviceLicenseRepository;
+
     private static final Logger LOGGER = LoggerFactory.getLogger(SonicDeviceService.class);
 
     @Async
@@ -70,13 +75,10 @@ public class SonicDeviceService {
             PlatformDTO platformDTO = new PlatformDTO();
             JSONArray lldpList = new JSONArray();
 
-            String interfaceStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":9898/interfaces",
-                    String.class);
-            String lldpStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":9898/lldp",
-                    String.class);
-            String platformStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":9898/platform", String.class);
-            String versionStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":9898/version",
-                    String.class);
+            String interfaceStr = getInterfaceData(device.getDeviceId());
+            String lldpStr = getLldpData(device.getDeviceId());
+            String platformStr = getPlatformData(device.getDeviceId());
+            String versionStr = getVersionData(device.getDeviceId());
 
             if (interfaceStr != null && !interfaceStr.isBlank()) {
                 //sonicInterfaceDTOList = convertStringToDTOList(interfaceStr);
@@ -113,7 +115,7 @@ public class SonicDeviceService {
             if (!platformDTO.getFanInfo().isEmpty()) {
                 DevicesEntity finalDevice = device;
                 platformDTO.getFanInfo().forEach(fanDTO -> {
-                    String result = "Speed: " + fanDTO.getSpeed();
+                    String result = "Led Status: " + fanDTO.getLedStatus();
                     if (fanDTO.getLedStatus().equalsIgnoreCase("red")) {
                         alarmService.captureAlarmEventForWarning(finalDevice.getDeviceId(), fanDTO.getName(), Constants.FAN_DESC, result);
                     } else {
@@ -125,7 +127,7 @@ public class SonicDeviceService {
             if (!platformDTO.getPsuInfo().isEmpty()) {
                 DevicesEntity finalDevice = device;
                 platformDTO.getPsuInfo().forEach(psudto -> {
-                    String result = "Temp: " + psudto.getTemp();
+                    String result = "Led Status: " + psudto.getLedStatus();
                     if (psudto.getLedStatus().equalsIgnoreCase("red")) {
                         alarmService.captureAlarmEventForWarning(finalDevice.getDeviceId(), psudto.getName(), Constants.PSU_DESC, result);
                     } else {
@@ -136,12 +138,14 @@ public class SonicDeviceService {
 
             if (versionStr != null && !versionStr.isBlank()) {
                 JSONObject versionObj = new JSONObject(versionStr);
-                if (versionObj.has("syseeprom"))
-                    platformDTO.setSysVersionInfo(new SonicSystemVersionDTO(versionObj.getJSONObject("syseeprom")));
+                if (versionObj.has("syseeprom") && versionObj.has("version_detail")) {
+                    String buildVersion = versionObj.getJSONObject("version_detail").has("build_version") ? versionObj.getJSONObject("version_detail").get("build_version").toString() : null;
+                    platformDTO.setSysVersionInfo(new SonicSystemVersionDTO(versionObj.getJSONObject("syseeprom"), buildVersion));
+                }
             }
 
             Boolean isValueChanged = false;
-            device = deviceRepository.findByDeviceId(device.getDeviceId()).get();
+            //  device = deviceRepository.findByDeviceId(device.getDeviceId()).get();
             if (device.getInterfaces() != null) {
                 if (!device.getInterfaces().equals(sonicInterfaceDTOList)) {
                     isValueChanged = true;
@@ -183,14 +187,57 @@ public class SonicDeviceService {
             }
 
             if (isValueChanged) {
-                deviceRepository.save(device);
-                LOGGER.info("Updated device: " + device.getDeviceId());
+                Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(device.getDeviceId());
+                if (devicesEntityOptional.isPresent()) {
+                    deviceRepository.save(device);
+                    LOGGER.info("Updated device: " + device.getDeviceId());
+                }
             }
 
 //            if (!device.getLldp().equals(sonicLLDPResponseDTOList))
             updateInterfaces(lldpList, device);
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
+        }
+    }
+
+    private String getInterfaceData(String deviceId) {
+        try {
+            return restTemplate.getForObject("http://" + deviceId + ":9898/interfaces",
+                    String.class);
+        } catch (Exception e) {
+            LOGGER.error("Error while getting interfaces for device: " + deviceId, e);
+            return null;
+        }
+    }
+
+    private String getLldpData(String deviceId) {
+        try {
+            return restTemplate.getForObject("http://" + deviceId + ":9898/lldp",
+                    String.class);
+        } catch (Exception e) {
+            LOGGER.error("Error while getting interfaces for device: " + deviceId, e);
+            return null;
+        }
+    }
+
+    private String getPlatformData(String deviceId) {
+        try {
+            return restTemplate.getForObject("http://" + deviceId + ":9898/platform",
+                    String.class);
+        } catch (Exception e) {
+            LOGGER.error("Error while getting interfaces for device: " + deviceId, e);
+            return null;
+        }
+    }
+
+    private String getVersionData(String deviceId) {
+        try {
+            return restTemplate.getForObject("http://" + deviceId + ":9898/version",
+                    String.class);
+        } catch (Exception e) {
+            LOGGER.error("Error while getting interfaces for device: " + deviceId, e);
+            return null;
         }
     }
 
@@ -323,15 +370,14 @@ public class SonicDeviceService {
             SonicSystemInfoDTO sonicSystemInfoDTO = new SonicSystemInfoDTO();
             PlatformDTO platformDTO = new PlatformDTO();
             SystemProcessDTO systemProcessDTO = new SystemProcessDTO();
-            String systemInfoStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":9898/system",
-                    String.class);
-            String platformStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":9898/platform",
-                    String.class);
+            String systemInfoStr = getSystemData(device.getDeviceId());
+            String platformStr = getPlatformData(device.getDeviceId());
+            String versionStr = getVersionData(device.getDeviceId());
             if (systemInfoStr != null && !systemInfoStr.isBlank()) {
                 sonicSystemInfoDTO = convertStringToSonicSystemInfoDTO(systemInfoStr);
             }
             if (sonicSystemInfoDTO.getCpu_info() != null) {
-                Optional<UserAlertEntity> userAlertEntity = userAlertRepository.findByDeviceIdAndSeverity(device.getDeviceId(),"CPU");
+                Optional<UserAlertEntity> userAlertEntity = userAlertRepository.findByDeviceIdAndType(device.getDeviceId(), "cpu");
                 Integer value = userAlertEntity.map(alertEntity -> Integer.valueOf(alertEntity.getValue())).orElse(90);
                 Double used = Double.valueOf(sonicSystemInfoDTO.getCpu_info().getUsed());
                 Double total = Double.valueOf(sonicSystemInfoDTO.getCpu_info().getTotal());
@@ -339,24 +385,30 @@ public class SonicDeviceService {
                 if (total > value) {
                     alarmService.captureAlarmEventForWarning(device.getDeviceId(), "CPU", Constants.CPU_DESC, String.valueOf(percentage));
                 } else {
-                    alarmService.captureAlarmForNormal(device.getDeviceId(), "CPU", Constants.CPU_DESC_NORMAL, String.valueOf(percentage));
+                    alarmService.captureAlarmForNormal(device.getDeviceId(), "CPU", Constants.CPU_DESC_NORMAL, String.valueOf(total));
                 }
             }
             if (sonicSystemInfoDTO.getMemory_info() != null) {
-                Optional<UserAlertEntity> userAlertEntity = userAlertRepository.findByDeviceIdAndSeverity(device.getDeviceId(),"MEMORY");
+                Optional<UserAlertEntity> userAlertEntity = userAlertRepository.findByDeviceIdAndType(device.getDeviceId(), "memory");
                 Integer value = userAlertEntity.map(alertEntity -> Integer.valueOf(alertEntity.getValue())).orElse(90);
-                Long used = Long.valueOf(sonicSystemInfoDTO.getMemory_info().getUsed());
-                Long total = Long.valueOf(sonicSystemInfoDTO.getMemory_info().getTotal());
-                Long percentage = used / total * 100;
-                if (percentage > value) {
-                    alarmService.captureAlarmEventForWarning(device.getDeviceId(), "MEMORY", Constants.MEMORY_DESC, String.valueOf(percentage));
-                } else {
-                    alarmService.captureAlarmForNormal(device.getDeviceId(), "MEMORY", Constants.MEMORY_DESC_NORMAL, String.valueOf(percentage));
+                if (sonicSystemInfoDTO.getMemory_info().getTotal() != null && sonicSystemInfoDTO.getMemory_info().getUsed() != null) {
+                    Long used = Long.valueOf(sonicSystemInfoDTO.getMemory_info().getUsed());
+                    Long total = Long.valueOf(sonicSystemInfoDTO.getMemory_info().getTotal());
+                    Long percentage = used / total * 100;
+                    if (percentage > value) {
+                        alarmService.captureAlarmEventForWarning(device.getDeviceId(), "MEMORY", Constants.MEMORY_DESC, String.valueOf(percentage));
+                    } else {
+                        alarmService.captureAlarmForNormal(device.getDeviceId(), "MEMORY", Constants.MEMORY_DESC_NORMAL, String.valueOf(percentage));
+                    }
                 }
             }
             if (platformStr != null && !platformStr.isBlank()) {
                 JSONObject platformObj = new JSONObject(platformStr);
                 platformDTO = new PlatformDTO(platformObj);
+            }
+
+            if (versionStr != null && !versionStr.isBlank()) {
+                updateDeviceLicenseEntity(device.getDeviceId(), versionStr);
             }
             systemProcessDTO.setFanList(platformDTO.getFanInfo());
             systemProcessDTO.setPsuList(platformDTO.getPsuInfo());
@@ -379,6 +431,40 @@ public class SonicDeviceService {
         }
     }
 
+    private String getSystemData(String deviceId) {
+        try {
+            return restTemplate.getForObject("http://" + deviceId + ":9898/system",
+                    String.class);
+        } catch (Exception e) {
+            LOGGER.error("Error while getting interfaces for device: " + deviceId, e);
+            return null;
+        }
+    }
+
+    private void updateDeviceLicenseEntity(String deviceId, String versionStr) {
+        JSONObject versionObj = new JSONObject(versionStr);
+        if (versionObj.has("license_info")) {
+            JSONObject licenseInfoObj = versionObj.getJSONObject("license_info");
+            String licenseKey = licenseInfoObj.optString("license_key");
+            String supportEndDate = licenseInfoObj.optString("support_end_date");
+            boolean isValid = licenseInfoObj.optString("validity", "").equalsIgnoreCase("valid");
+            if (licenseKey != null && !licenseKey.isEmpty()) {
+                Optional<DeviceLicenseEntity> deviceLicenseEntityOptional = deviceLicenseRepository.findByDeviceId(deviceId);
+
+                DeviceLicenseEntity deviceLicenseEntity = deviceLicenseEntityOptional.orElse(new DeviceLicenseEntity());
+
+                if (!licenseKey.equals(deviceLicenseEntity.getLicenseKey())) {
+                    deviceLicenseEntity.setDeviceId(deviceId);
+                    deviceLicenseEntity.setLicenseKey(licenseKey);
+                    deviceLicenseEntity.setStatus(isValid ? "License key verified successfully" : "License key not verified");
+                    deviceLicenseEntity.setIsVerified(isValid);
+                    deviceLicenseEntity.setSupportEndDate(supportEndDate);
+                    deviceLicenseRepository.save(deviceLicenseEntity);
+                }
+            }
+        }
+    }
+
     public static SonicSystemInfoDTO convertStringToSonicSystemInfoDTO(String jsonString) {
         ObjectMapper mapper = new ObjectMapper();
         try {
@@ -396,7 +482,7 @@ public class SonicDeviceService {
             List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceId(deviceId);
             List<RuleEntity> ruleEntityUpdatedList = new ArrayList<>();
             ruleEntityList.forEach(ruleEntity -> {
-                String ruleInfoStr = restTemplate.getForObject("http://" + deviceId + ":9898/maps/" + ruleEntity.getMapId() + "/rules" + ruleEntity.getRuleId(),
+                String ruleInfoStr = restTemplate.getForObject("http://" + deviceId + ":9898/maps/" + ruleEntity.getMapId() + "/rules/" + ruleEntity.getRuleId(),
                         String.class);
                 JSONObject ruleInfoObj = new JSONObject(ruleInfoStr);
                 if (ruleInfoObj != null && ruleInfoObj.has("rules")) {
@@ -404,7 +490,9 @@ public class SonicDeviceService {
                     if (!ruleArray.isEmpty()) {
                         JSONObject ruleObj = ruleArray.getJSONObject(0);
                         RuleEntity existingRuleEntity = ruleRepository.findByDeviceIdAndRuleIdAndMapId(deviceId, Long.valueOf(ruleEntity.getRuleId()), ruleEntity.getMapId());
-                        existingRuleEntity.setCounters(ruleObj.has("counters") ? Integer.valueOf(ruleObj.get("counters").toString()) : 0);
+                        if (ruleObj.has("counters") && CommonUtils.isNumeric(ruleObj.get("counters").toString())) {
+                            existingRuleEntity.setCounters(Integer.valueOf(ruleObj.get("counters").toString()));
+                        }
                         ruleEntityUpdatedList.add(existingRuleEntity);
                     }
                 }
@@ -437,22 +525,42 @@ public class SonicDeviceService {
                 List<String> newMapIdList = mapIdList.stream()
                         .filter(mapId -> !existingMapIdList.contains(mapId))
                         .collect(Collectors.toList());
-                if (!newMapIdList.isEmpty()) {
-                    List<MapEntity> newMapList = new ArrayList<>();
-                    mapResponseDTOList.forEach(mapResponseDTO -> {
-                        if (newMapIdList.contains(mapResponseDTO.getMapId())) {
-                            MapEntity mapEntity = new MapEntity();
-                            mapEntity.setDeviceId(deviceId);
-                            mapEntity.setMapId(mapResponseDTO.getMapId());
-                            mapEntity.setFrom(mapResponseDTO.getFrom());
-                            mapEntity.setTo(mapResponseDTO.getTo());
-                            mapEntity.setPushVlan(mapResponseDTO.getPushVlan());
-                            mapEntity.setIsCLI(true);
-                            newMapList.add(mapEntity);
+                List<MapEntity> newMapList = new ArrayList<>();
+                mapResponseDTOList.forEach(mapResponseDTO -> {
+                    MapEntity mapEntity = new MapEntity();
+                    if (newMapIdList.contains(mapResponseDTO.getMapId())) {
+                        mapEntity.setDeviceId(deviceId);
+                        mapEntity.setMapId(mapResponseDTO.getMapId());
+                        mapEntity.setFrom(mapResponseDTO.getFrom());
+                        mapEntity.setTo(mapResponseDTO.getTo());
+                        mapEntity.setPushVlan(mapResponseDTO.getPushVlan());
+                        mapEntity.setIsCLI(true);
+                        newMapList.add(mapEntity);
+                    }
+                    if (existingMapIdList.contains(mapResponseDTO.getMapId())) {
+                        Boolean isUpdate = false;
+                        for (MapEntity existingMapEntity : existingMapList) {
+                            if (existingMapEntity.getMapId().equals(mapResponseDTO.getMapId())) {
+                                if (existingMapEntity.getFrom() != null && !existingMapEntity.getFrom().equals(mapResponseDTO.getFrom())) {
+                                    existingMapEntity.setFrom(mapResponseDTO.getFrom());
+                                    isUpdate = true;
+                                }
+                                if (existingMapEntity.getTo() != null && !existingMapEntity.getTo().equals(mapResponseDTO.getTo())) {
+                                    existingMapEntity.setTo(mapResponseDTO.getTo());
+                                    isUpdate = true;
+                                }
+                                if (existingMapEntity.getPushVlan() != null && !existingMapEntity.getPushVlan().equals(mapResponseDTO.getPushVlan())) {
+                                    existingMapEntity.setPushVlan(mapResponseDTO.getPushVlan());
+                                    isUpdate = true;
+                                }
+                                if (isUpdate)
+                                    newMapList.add(existingMapEntity);
+                            }
                         }
-                    });
+                    }
+                });
+                if (!newMapList.isEmpty())
                     mapRepository.saveAll(newMapList);
-                }
 
                 //Deleting the maps which are not present in CLI
                 if (!deletedMapIdList.isEmpty()) {
@@ -478,11 +586,12 @@ public class SonicDeviceService {
         List<RuleEntity> ruleEntityList = new ArrayList<>();
         List<MapEntity> existingMapList = mapRepository.findByDeviceId(deviceId);
         List<String> existingMapIdList = existingMapList.stream().map(MapEntity::getMapId).collect(Collectors.toList());
-        List<RuleEntity> existingRuleList = ruleRepository.findByDeviceId(deviceId);
-        List<Long> existingRuleIdList = existingRuleList.stream().map(RuleEntity::getRuleId).collect(Collectors.toList());
 
         List<Long> cliRuleIdList = new ArrayList<>();
         for (String mapId : existingMapIdList) {
+            List<RuleEntity> existingRuleList = ruleRepository.findByDeviceIdAndMapId(deviceId, mapId);
+            List<Long> existingRuleIdList = existingRuleList.stream().map(RuleEntity::getRuleId).collect(Collectors.toList());
+
             String ruleListStr = restTemplate.getForObject("http://" + deviceId + ":9898/maps/" + mapId + "/rules", String.class);
             JSONArray ruleArray = new JSONObject(ruleListStr).getJSONArray("rules");
             // RuleResponseDTO.getListFromJSONArray(ruleArray);
@@ -494,21 +603,20 @@ public class SonicDeviceService {
                     ruleEntityList.add(ruleEntity);
                 }
             }
+            //Deleting the rules which are not present in CLI
+            List<Long> deletedRuleIdList = existingRuleIdList.stream()
+                    .filter(ruleId -> !cliRuleIdList.contains(ruleId))
+                    .collect(Collectors.toList());
+            if (!deletedRuleIdList.isEmpty()) {
+                List<RuleEntity> deletedRuleList = new ArrayList<>();
+                existingRuleList.forEach(ruleEntity -> {
+                    if (deletedRuleIdList.contains(ruleEntity.getRuleId()))
+                        deletedRuleList.add(ruleEntity);
+                });
+                ruleRepository.deleteAll(deletedRuleList);
+            }
         }
         ruleRepository.saveAll(ruleEntityList);
-
-        //Deleting the rules which are not present in CLI
-        List<Long> deletedRuleIdList = existingRuleIdList.stream()
-                .filter(mapId -> !cliRuleIdList.contains(mapId))
-                .collect(Collectors.toList());
-        if (!deletedRuleIdList.isEmpty()) {
-            List<RuleEntity> deletedRuleList = new ArrayList<>();
-            existingRuleList.forEach(ruleEntity -> {
-                if (deletedRuleIdList.contains(ruleEntity.getRuleId()))
-                    deletedRuleList.add(ruleEntity);
-            });
-            ruleRepository.deleteAll(deletedRuleList);
-        }
     }
 
     public void updateSonicPacketBrokerPortChannelInfo(String deviceId) {

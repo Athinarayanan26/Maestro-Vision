@@ -39,8 +39,6 @@ public class DevicesEntity {
 
     private Object lldp;
 
-    private List<PIUResponseDTO> piuResult;
-
     private Object systemInfo;
 
     private Boolean isPIU;

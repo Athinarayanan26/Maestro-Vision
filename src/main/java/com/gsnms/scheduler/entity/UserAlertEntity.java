@@ -25,10 +25,9 @@ public class UserAlertEntity {
 
     private String value;
 
-    private String severity;
+    private String type;
 
     private Instant createdDate;
 
     private Instant updatedDate;
-
 }

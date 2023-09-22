@@ -32,8 +32,6 @@ public class DeviceProcessEntity {
 
     private Object deviceProcessInfo;
 
-    private List<TransponderResponseDTO> transponder;
-
     private Instant timestamp;
 
     private Set<CustomOidResponseDTO> customOidFieldList;
