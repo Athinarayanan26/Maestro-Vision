@@ -13,5 +13,5 @@ public interface UserAlertRepository extends ArangoRepository<UserAlertEntity, S
 
     Optional<UserAlertEntity> findByDeviceIdAndType(String deviceId, String type);
 
-    List<UserAlertEntity> findByTypeAndDeviceId(String deviceId, String type);
+    List<UserAlertEntity> findByDeviceIdAndTypeIn(String deviceId, List<String> mediaList);
 }
