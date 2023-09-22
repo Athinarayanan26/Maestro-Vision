@@ -19,13 +19,9 @@ public interface AlarmsService {
 
     ResponseEntity<Object> deleteAllAlarms();
 
-    ResponseEntity<Object> saveAlertNotificationForTeams(AlertNotificationDTO alertNotificationDTO);
+    ResponseEntity<Object> saveAlertNotificationForDevice(UserAlertDTO alertNotificationDTO);
 
-    ResponseEntity<Object> getAlertNotification();
-
-    ResponseEntity<Object> saveAlertNotification(UserAlertDTO userAlertDTO);
-
-    ResponseEntity<Object> getUserAlertNotification(UserAlertDTO userAlertDTO);
+    ResponseEntity<Object> getUserAlertNotification(PaginationDTO userAlertDTO);
 
     ResponseEntity<Object> deleteUserAlertNotification(UserAlertDTO userAlertDTO);
 }

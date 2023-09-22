@@ -13,23 +13,22 @@ import java.util.List;
 @NoArgsConstructor
 public class UserAlertDTO {
 
+    private String id;
+
     private String deviceId;
 
     private String value;
 
-    private String severity;
-
-    private String createdDate;
-
+    private String type;
 
     public static List<UserAlertDTO> getUserAlert(List<UserAlertEntity> userAlertEntityList){
         List<UserAlertDTO> userAlertDTOList = new ArrayList<>();
         userAlertEntityList.forEach(userAlertEntity-> {
             UserAlertDTO userAlertDTO = new UserAlertDTO();
+            userAlertDTO.setId(userAlertEntity.getId());
             userAlertDTO.setDeviceId(userAlertEntity.getDeviceId());
             userAlertDTO.setValue(userAlertEntity.getValue());
-            userAlertDTO.setSeverity(userAlertEntity.getSeverity());
-            userAlertDTO.setCreatedDate(userAlertEntity.getCreatedDate().toString());
+            userAlertDTO.setType(userAlertEntity.getType());
             userAlertDTOList.add(userAlertDTO);
         });
         return userAlertDTOList;

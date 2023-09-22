@@ -2,6 +2,7 @@ package com.gsnms.server.service.alarms;
 
 import com.gsnms.server.dto.*;
 import com.gsnms.server.entity.*;
+import com.gsnms.server.exception.BadRequestException;
 import com.gsnms.server.repository.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,7 +21,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-
 @Service
 public class AlarmsServiceImpl implements AlarmsService {
 
@@ -34,10 +34,10 @@ public class AlarmsServiceImpl implements AlarmsService {
     private AlarmEventRepository alarmEventRepository;
 
     @Autowired
-    private AlertNotificationRepository alertNotificationRepository;
+    private UserAlertRepository userAlertRepository;
 
     @Autowired
-    private UserAlertRepository userAlertRepository;
+    private DeviceRepository deviceRepository;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AlarmsServiceImpl.class);
 
@@ -121,61 +121,83 @@ public class AlarmsServiceImpl implements AlarmsService {
     }
 
     @Override
-    public ResponseEntity<Object> saveAlertNotificationForTeams(AlertNotificationDTO alertNotificationDTO) {
-        AlertNotificationEntity alertNotificationEntity = new AlertNotificationEntity();
-        Optional<AlertNotificationEntity> alertNotificationEntityOptional = alertNotificationRepository.findById(alertNotificationDTO.getId());
-        if (alertNotificationEntityOptional.isPresent()) {
-            alertNotificationEntity = alertNotificationEntityOptional.get();
-            alertNotificationEntity.setUpdatedDate(Instant.now());
+    public ResponseEntity<Object> saveAlertNotificationForDevice(UserAlertDTO userAlertDTO) {
+        checkDeviceAvailability(userAlertDTO.getDeviceId());
+
+        try {
+            UserAlertEntity userAlertEntity = new UserAlertEntity();
+            Optional<UserAlertEntity> userAlertEntityOptional = Optional.empty();
+            if (userAlertDTO.getId() != null) {
+                userAlertEntityOptional = userAlertRepository.findById(userAlertDTO.getId());
+                if (userAlertEntityOptional.isPresent()) {
+                    userAlertEntity = userAlertEntityOptional.get();
+                    userAlertEntity.setUpdatedDate(Instant.now());
+                }
+            } else
+                userAlertEntity.setCreatedDate(Instant.now());
+            if (userAlertDTO.getDeviceId() != null) {
+                userAlertEntity.setDeviceId(userAlertDTO.getDeviceId());
+            }
+            if (userAlertDTO.getType() != null) {
+                userAlertEntity.setType(userAlertDTO.getType());
+            }
+            if (userAlertDTO.getValue() != null) {
+                userAlertEntity.setValue(userAlertDTO.getValue());
+            }
+            userAlertRepository.save(userAlertEntity);
+            return ResponseEntity.ok(new BaseResponseDTO("Alert Notification Successfully Created", 200));
+        } catch (Exception e) {
+            LOGGER.error("Error while saving alert notification for teams", e);
+            return ResponseEntity.ok(new BaseResponseDTO("Error while saving alert notification for teams", 500));
         }
-        if (alertNotificationDTO.getTeamsUrl() != null) {
-            alertNotificationEntity.setTeamsUrl(alertNotificationDTO.getTeamsUrl());
+    }
+
+    private void checkDeviceAvailability(String deviceId) {
+        Optional<DevicesEntity> deviceEntityOptional = deviceRepository.findById(deviceId);
+        if (!deviceEntityOptional.isPresent()) {
+            throw new BadRequestException("Device not found");
         }
-        if (alertNotificationDTO.getSlackUrl() != null) {
-            alertNotificationEntity.setSlackUrl(alertNotificationDTO.getSlackUrl());
-        }
-        alertNotificationEntity.setCreatedDate(Instant.now());
-        alertNotificationRepository.save(alertNotificationEntity);
-        return ResponseEntity.ok(new BaseResponseDTO("Alert Notification Successfully Created", 200));
     }
 
     @Override
-    public ResponseEntity<Object> getAlertNotification() {
-        List<AlertNotificationEntity> alertNotificationEntity = (List<AlertNotificationEntity>) alertNotificationRepository.findAll();
-        return ResponseEntity.ok(alertNotificationEntity);
-    }
+    public ResponseEntity<Object> getUserAlertNotification(PaginationDTO paginationDTO) {
+        checkDeviceAvailability(paginationDTO.getDeviceId());
 
-    @Override
-    public ResponseEntity<Object> saveAlertNotification(UserAlertDTO userAlertDTO) {
-        UserAlertEntity userAlertEntity = new UserAlertEntity();
-        Optional<UserAlertEntity> userAlertEntityOptional = userAlertRepository.findByDeviceIdAndSeverity(userAlertDTO.getDeviceId(), userAlertDTO.getSeverity());
-        if (userAlertEntityOptional.isPresent()) {
-            userAlertEntity = userAlertEntityOptional.get();
-            userAlertEntity.setUpdatedDate(Instant.now());
+        try {
+            Sort sortBy = null;
+            String sortField = paginationDTO.getSortBy() != null ? paginationDTO.getSortBy() : "createdDate";
+            if (paginationDTO.getSortOrder() != null) {
+                if (paginationDTO.getSortOrder().equals("ASC")) {
+                    sortBy = paginationDTO.getSortBy().equals(sortField) ? Sort.by(paginationDTO.getSortBy()).ascending() : Sort.by(paginationDTO.getSortBy()).ascending();
+                } else if (paginationDTO.getSortOrder().equals("DESC")) {
+                    sortBy = paginationDTO.getSortBy().equals(sortField) ? Sort.by(paginationDTO.getSortBy()).descending() : Sort.by(paginationDTO.getSortBy()).descending();
+                }
+            } else
+                sortBy = Sort.by(sortField).ascending();
+            Pageable paging = PageRequest.of(paginationDTO.getPageNo() - 1, paginationDTO.getPageSize(), sortBy);
+            Page<UserAlertEntity> userAlertEntityList = userAlertRepository.findByDeviceId(paginationDTO.getDeviceId(), paging);
+            List<UserAlertDTO> userAlertDTOList = UserAlertDTO.getUserAlert(userAlertEntityList.getContent());
+            return ResponseEntity.ok(userAlertDTOList);
+        } catch (Exception e) {
+            LOGGER.error("Error while getting alert notification for teams", e);
+            return ResponseEntity.ok(new BaseResponseDTO("Error while getting alert notification for teams", 500));
         }
-        userAlertEntity.setDeviceId(userAlertDTO.getDeviceId());
-        userAlertEntity.setValue(userAlertDTO.getValue());
-        userAlertEntity.setSeverity(userAlertDTO.getSeverity());
-        userAlertEntity.setCreatedDate(Instant.now());
-        userAlertRepository.save(userAlertEntity);
-        return ResponseEntity.ok(new BaseResponseDTO("Alert Values Successfully Created", 200));
-    }
-
-    @Override
-    public ResponseEntity<Object> getUserAlertNotification(UserAlertDTO userAlertDTO) {
-        List<UserAlertEntity> userAlertEntityList = userAlertRepository.findByDeviceId(userAlertDTO.getDeviceId());
-        return ResponseEntity.ok(UserAlertDTO.getUserAlert(userAlertEntityList));
     }
 
     @Override
     public ResponseEntity<Object> deleteUserAlertNotification(UserAlertDTO userAlertDTO) {
-        if (userAlertDTO.getSeverity() != null) {
-            Optional<UserAlertEntity> userAlertEntityOptional = userAlertRepository.findByDeviceIdAndSeverity(userAlertDTO.getDeviceId(), userAlertDTO.getSeverity());
-            userAlertEntityOptional.ifPresent(userAlertEntity -> userAlertRepository.delete(userAlertEntity));
-            return ResponseEntity.ok(new BaseResponseDTO("Deleted Successfully", 200));
+        try {
+            if (userAlertDTO.getId() != null) {
+                Optional<UserAlertEntity> userAlertEntityOptional = userAlertRepository.findById(userAlertDTO.getId());
+                userAlertEntityOptional.ifPresent(userAlertEntity -> userAlertRepository.delete(userAlertEntity));
+            } else if (userAlertDTO.getDeviceId() != null) {
+                List<UserAlertEntity> userAlertEntityList = userAlertRepository.findByDeviceId(userAlertDTO.getDeviceId());
+                userAlertRepository.deleteAll(userAlertEntityList);
+            }
+        } catch (Exception e) {
+            LOGGER.error("Error while deleting alert notification for teams", e);
+            return ResponseEntity.ok(new BaseResponseDTO("Error while deleting alert notification for teams", 500));
         }
-        List<UserAlertEntity> userAlertEntityList = userAlertRepository.findByDeviceId(userAlertDTO.getDeviceId());
-        userAlertRepository.deleteAll(userAlertEntityList);
         return ResponseEntity.ok(new BaseResponseDTO("Deleted Successfully", 200));
     }
 }

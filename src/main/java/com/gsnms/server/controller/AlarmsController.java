@@ -1,10 +1,8 @@
 package com.gsnms.server.controller;
 
 import com.gsnms.server.dto.*;
-import com.gsnms.server.entity.AlertNotificationEntity;
 import com.gsnms.server.entity.AllEventsEntity;
 import com.gsnms.server.service.alarms.AlarmsService;
-import net.juniper.netconf.Device;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -46,26 +44,16 @@ public class AlarmsController {
     }
 
     @PostMapping("/alert")
-    public ResponseEntity<Object> saveAlertNotificationForTeams(@RequestBody AlertNotificationDTO alertNotificationDTO) {
-        return alarmsService.saveAlertNotificationForTeams(alertNotificationDTO);
+    public ResponseEntity<Object> saveAlertNotificationForDevice(@RequestBody UserAlertDTO userAlertDTO) {
+        return alarmsService.saveAlertNotificationForDevice(userAlertDTO);
     }
 
-    @GetMapping("/alert")
-    public ResponseEntity<Object> getAlertNotification() {
-        return alarmsService.getAlertNotification();
+    @PostMapping("/alert-list")
+    public ResponseEntity<Object> getUserAlertNotification(@RequestBody PaginationDTO paginationDTO) {
+        return alarmsService.getUserAlertNotification(paginationDTO);
     }
 
-    @PostMapping("/alert/notify")
-    public ResponseEntity<Object> saveAlertNotification(@RequestBody UserAlertDTO userAlertDTO) {
-        return alarmsService.saveAlertNotification(userAlertDTO);
-    }
-
-    @GetMapping("/alert/notify")
-    public ResponseEntity<Object> getUserAlertNotification(@RequestBody UserAlertDTO userAlertDTO) {
-        return alarmsService.getUserAlertNotification(userAlertDTO);
-    }
-
-    @DeleteMapping("/alert/notify")
+    @DeleteMapping("/alert")
     public ResponseEntity<Object> deleteUserAlertNotification(@RequestBody UserAlertDTO userAlertDTO) {
         return alarmsService.deleteUserAlertNotification(userAlertDTO);
     }

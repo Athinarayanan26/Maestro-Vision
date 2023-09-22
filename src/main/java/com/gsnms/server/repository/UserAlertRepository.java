@@ -2,6 +2,8 @@ package com.gsnms.server.repository;
 
 import com.arangodb.springframework.repository.ArangoRepository;
 import com.gsnms.server.entity.UserAlertEntity;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -12,5 +14,5 @@ public interface UserAlertRepository extends ArangoRepository<UserAlertEntity, S
 
     List<UserAlertEntity> findByDeviceId(String deviceId);
 
-    Optional<UserAlertEntity> findByDeviceIdAndSeverity(String deviceId, String severity);
+    Page<UserAlertEntity> findByDeviceId(String deviceId, Pageable paging);
 }
