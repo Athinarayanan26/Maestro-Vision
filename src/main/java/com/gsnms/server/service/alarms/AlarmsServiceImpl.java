@@ -153,7 +153,7 @@ public class AlarmsServiceImpl implements AlarmsService {
     }
 
     private void checkDeviceAvailability(String deviceId) {
-        Optional<DevicesEntity> deviceEntityOptional = deviceRepository.findById(deviceId);
+        Optional<DevicesEntity> deviceEntityOptional = deviceRepository.findByDeviceId(deviceId);
         if (!deviceEntityOptional.isPresent()) {
             throw new BadRequestException("Device not found");
         }
