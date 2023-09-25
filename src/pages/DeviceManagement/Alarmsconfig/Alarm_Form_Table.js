@@ -71,7 +71,14 @@ const AlarmsConfigTab = (props) => {
             setCurrentPage(newPage);
         }
     };
-
+    const reset = () => {
+        setIsNew(true);
+        setEditedData({
+            id: "",
+            type: "",
+            value: "",
+        });
+    };
     const handleFormSubmit = async (e) => {
         try {
             const payload = {
@@ -185,6 +192,17 @@ const AlarmsConfigTab = (props) => {
                                                         {isNew ? "Add Configuration" : "Update Configuration"}
                                                     </Button>
                                                 </td>
+                                                {!isNew && (
+                                                    <td>
+                                                        <Button
+                                                            variant="success"
+                                                            onClick={reset}
+                                                            style={{ height: '50px' }}
+                                                        >
+                                                            Reset
+                                                        </Button>
+                                                    </td>
+                                                )}
                                             </tr>
                                         </td>
                                     </tr>

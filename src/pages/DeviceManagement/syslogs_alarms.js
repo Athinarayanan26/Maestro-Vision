@@ -3,7 +3,7 @@ import { React, useEffect, useState } from "react";
 import Loader from "../../Components/Common/Loader";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { Row, Container, Col, Pagination } from "react-bootstrap";
+import { Row, Container, Col, Pagination, Breadcrumb } from "react-bootstrap";
 import { postdevicealarmeventdata } from "../../store/TopologyLogs/action";
 import { AiOutlineClear } from "react-icons/ai";
 import { TbHttpDelete } from "react-icons/tb";
@@ -17,6 +17,8 @@ import {
 } from "reactstrap";
 import { postlatestalarmeventdata } from "../../store/TopologyLogs/action";
 import { DOMAIN, PROTOCOL, PORT_8081, PORT_8082 } from "../../helpers/url_helper";
+import AlarmsConfigTab from "./Alarmsconfig/Alarm_Form_Table";
+import SyslogyLogs_logs from "../DeviceManagement/";
 const SyslogyLogs_alarms = () => {
     const dispatch = useDispatch();
     const [loading, setLoading] = useState(true);
@@ -34,8 +36,9 @@ const SyslogyLogs_alarms = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [logsPerPage, setLogsPerPage] = useState(10);
     const [totalSize, setTotalSize] = useState(0);
-    const pagesToShow = 5; // Number of pages to show
-    const pagesAroundCurrent = 2; // Number of pages around the current page
+    const [selectedComponent, setSelectedComponent] = useState("Alarms");
+    const pagesToShow = 5;
+    const pagesAroundCurrent = 2;
 
     const AlarmsEventsData = useSelector((state) => {
         return {
@@ -44,7 +47,9 @@ const SyslogyLogs_alarms = () => {
         };
     });
     const SysLogData = AlarmsEventsData?.alarmEventEntityList;
-
+    const handleComponentSelect = (component) => {
+        setSelectedComponent(component);
+    };
     useEffect(() => {
         dispatch(
             postdevicealarmeventdata({
@@ -165,69 +170,84 @@ const SyslogyLogs_alarms = () => {
     const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
     const startPage = Math.max(currentPage - pagesAroundCurrent, 1);
     const endPage = Math.min(currentPage + pagesAroundCurrent, totalPages);
-
-
     return (
         <>
             <Container fluid className="mt-4">
                 <Row>
                     <Col lg={12} className="mt-4">
-                        <div className="d-flex justify-content-between align-items-center w-100">
-                            <div className="search-box ms-2 me-2">
-                                <input
-                                    type="text"
-                                    className="form-control"
-                                    placeholder="Search..."
-                                    value={searchQuery}
-                                    onChange={(e) => {
-                                        setSearchQuery(e.target.value);
 
-                                        dispatch(postdevicealarmeventdata({
-                                            pageNo: currentPage,
-                                            pageSize: 10,
-                                            isLatest: false,
-                                            ...(e.target.value && { keyword: e.target.value }),
-                                        }));
-                                    }}
-                                />
-                                <i className="ri-search-line search-icon"></i>
+                        <div className="d-flex align-items-center w-100">
+                            {/* <div>
+                                <Breadcrumb>
+                                    <Breadcrumb.Item >
+                                        <div >Alarms</div>
+                                    </Breadcrumb.Item>
+                                    <Breadcrumb.Item class={`nav-link ${selectedComponent === "Alarms Config" ? "active" : ""}`}
 
-                                {searchQuery && (
-                                    <AiOutlineClear
-                                        style={{
-                                            cursor: "pointer",
-                                            position: "absolute",
-                                            top: "50%",
-                                            right: "10px",
-                                            transform: "translateY(-50%)",
-                                            color: "gray",
+                                        onClick={() => handleComponentSelect("Alarms Config")}>
+                                        <div >Alarms Config</div>
+                                    </Breadcrumb.Item>
+                                    <Breadcrumb.Item class={`nav-link ${selectedComponent === "Logs" ? "active" : ""}`}
+
+                                        onClick={() => handleComponentSelect("Logs")}>
+                                        <div >Logs</div>
+                                    </Breadcrumb.Item>
+                                </Breadcrumb>
+                            </div> */}
+                            <div className="d-flex flex-grow-1 justify-content-end align-items-center">
+                                <div className="search-box ms-2 me-2">
+                                    <input
+                                        type="text"
+                                        className="form-control"
+                                        placeholder="Search..."
+                                        value={searchQuery}
+                                        onChange={(e) => {
+                                            setSearchQuery(e.target.value);
+                                            dispatch(postdevicealarmeventdata({
+                                                pageNo: currentPage,
+                                                pageSize: 10,
+                                                isLatest: false,
+                                                ...(e.target.value && { keyword: e.target.value }),
+                                            }));
                                         }}
-                                        onClick={() => setSearchQuery("")}
                                     />
-                                )}
-                            </div>
-                            <div className="d-flex gap-2">
-                                <div className="d-flex">
-                                    <button
-                                        id="refresh-alarms"
-                                        className="btn btn-sm btn-success open-item-btn"
-                                        style={{ width: "auto", minWidth: "100px", marginRight: "10px" }}
-                                        onClick={() => PostAlarmEvents()}
-                                    >
-                                        < TfiReload style={{
-                                            color: "white",
-                                            width: 20,
-                                            height: 20,
-                                        }} />
-                                    </button>
-                                    <UncontrolledTooltip
-                                        placement="bottom"
-                                        target="refresh-alarms"
-                                    >
-                                        Refreash Alarms Data of This Devices
-                                    </UncontrolledTooltip>
+                                    <i className="ri-search-line search-icon"></i>
+
+                                    {searchQuery && (
+                                        <AiOutlineClear
+                                            style={{
+                                                cursor: "pointer",
+                                                position: "absolute",
+                                                top: "50%",
+                                                right: "10px",
+                                                transform: "translateY(-50%)",
+                                                color: "gray",
+                                            }}
+                                            onClick={() => setSearchQuery("")}
+                                        />
+                                    )}
                                 </div>
-                                <>
+                                <div className="d-flex gap-2">
+                                    <div className="d-flex">
+                                        <button
+                                            id="refresh-alarms"
+                                            className="btn btn-sm btn-success open-item-btn"
+                                            style={{ width: "auto", minWidth: "100px", marginRight: "10px" }}
+                                            onClick={() => PostAlarmEvents()}
+                                        >
+                                            < TfiReload style={{
+                                                color: "white",
+                                                width: 20,
+                                                height: 20,
+                                            }} />
+                                        </button>
+                                        <UncontrolledTooltip
+                                            placement="bottom"
+                                            target="refresh-alarms"
+                                        >
+                                            Refresh Alarms Data of This Devices
+                                        </UncontrolledTooltip>
+                                    </div>
                                     {isAdmin && (
                                         <div className="d-flex">
                                             <button
@@ -250,12 +270,7 @@ const SyslogyLogs_alarms = () => {
                                             </UncontrolledTooltip>
                                         </div>
                                     )}
-                                </>
-                            </div>
-                        </div>
-                        <div className="d-flex align-items-lg-center flex-lg-row flex-column">
-                            <div className="d-flex justify-content-sm-end">
-
+                                </div>
                             </div>
                         </div>
                         <div className="table-responsive table-card mb-1 mt-4">
@@ -355,7 +370,12 @@ const SyslogyLogs_alarms = () => {
                         </div>
                     </Col>
                 </Row>
+
             </Container>
+            {/* <div>
+                {selectedComponent === "Alarms Config" && <AlarmsConfigTab />}
+                {selectedComponent === "Logs" && <SyslogyLogs_logs />}
+            </div> */}
         </>
     );
 };

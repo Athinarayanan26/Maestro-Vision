@@ -41,7 +41,7 @@ import PocketBrockerMaplist from "../Routing/PacketProker/packetBrocker";
 import { PORT_8081, PROTOCOL, DOMAIN } from "../../helpers/url_helper";
 import Error_500 from "../Errors/ErrorModals/Error_500";
 import Error_index from "../Errors/ErrorModals/Error_index";
-
+import CheckPortStatus from "./Port_Status";
 const DeviceComponents = (props) => {
   const dispatch = useDispatch();
   const deviceId = useParams().id;
@@ -297,6 +297,26 @@ const DeviceComponents = (props) => {
                     </>
                   )}
                   {/* <NavItem>
+                    <select
+                      className="btn  custom-toggle"
+                      style={{
+                        backgroundColor: "#f3f6f9",
+                        color: "#333",
+                        outline: "none",
+                        border: "none",
+                      }}
+                    >
+                      <option onClick={() => {
+                        arrowNavToggle("14");
+                      }}>Alarm Configuration</option>
+                      <option onClick={() => arrowNavToggle("13")}>Alarms</option>
+                      <option onClick={() => arrowNavToggle("12")}>Logs</option>
+
+                    </select>
+                  </NavItem> */}
+
+
+                  {/* <NavItem>
                     <NavLink
                       style={{ cursor: "pointer" }}
                       className={classnames({
@@ -443,6 +463,27 @@ const DeviceComponents = (props) => {
                               display: "block",
                               padding: "8px 20px",
                               backgroundColor:
+                                arrowNavTab === "14"
+                                  ? "#0AB39C"
+                                  : "transparent",
+                              fontWeight:
+                                arrowNavTab === "14" ? "bold" : "normal",
+                            }}
+                            onClick={() => {
+                              arrowNavToggle("14");
+                            }}
+                          >
+                            Alarms Config
+                          </NavLink>
+                        </DropdownItem>
+                        <DropdownItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              display: "block",
+                              padding: "8px 20px",
+                              backgroundColor:
                                 arrowNavTab === "12"
                                   ? "#0AB39C"
                                   : "transparent",
@@ -478,30 +519,23 @@ const DeviceComponents = (props) => {
                             Alarms
                           </NavLink>
                         </DropdownItem>
-                        <DropdownItem>
-                          <NavLink
-                            style={{
-                              cursor: "pointer",
-                              color: "#333",
-                              display: "block",
-                              padding: "8px 20px",
-                              backgroundColor:
-                                arrowNavTab === "14"
-                                  ? "#0AB39C"
-                                  : "transparent",
-                              fontWeight:
-                                arrowNavTab === "14" ? "bold" : "normal",
-                            }}
-                            onClick={() => {
-                              arrowNavToggle("14");
-                            }}
-                          >
-                            Alarms Config
-                          </NavLink>
-                        </DropdownItem>
+
                       </DropdownMenu>
                     </UncontrolledDropdown>
                   </NavItem>
+                  {/* <NavItem>
+                    <NavLink
+                      style={{ cursor: "pointer" }}
+                      className={classnames({
+                        active: arrowNavTab === "15",
+                      })}
+                      onClick={() => {
+                        arrowNavToggle("15");
+                      }}
+                    >
+                      Port Status
+                    </NavLink>
+                  </NavItem> */}
                 </Nav>
 
                 <TabContent activeTab={arrowNavTab} className="text-muted">
@@ -567,6 +601,9 @@ const DeviceComponents = (props) => {
                   </TabPane>
                   <TabPane tabId="14" id="arrow-contact">
                     {arrowNavTab == 14 ? <AlarmsCongifTab /> : ""}
+                  </TabPane>
+                  <TabPane tabId="15" id="arrow-contact">
+                    {arrowNavTab == 15 ? <CheckPortStatus /> : ""}
                   </TabPane>
                 </TabContent>
               </CardBody>

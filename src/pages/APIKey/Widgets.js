@@ -1,7 +1,6 @@
 import React from "react";
 import { Card, CardBody, Col, Progress } from "reactstrap";
 import FeatherIcon from "feather-icons-react";
-// import CountUp from "react-countup";
 
 const Widgets = () => {
   return (

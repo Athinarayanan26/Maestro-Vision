@@ -3,7 +3,6 @@ import React, { useCallback, useState, useRef, useEffect } from "react";
 //redux
 import { useSelector, useDispatch } from "react-redux";
 
-import CountUp from "react-countup";
 import { Card, CardBody, Col } from "reactstrap";
 import { getInterfaceData } from "../../../store/Interfaces/action";
 import { getDemoData } from "../../../store/demo/action";
@@ -62,7 +61,7 @@ const InterfaceSetup = (props) => {
   const { demoData } = useSelector((state) => ({
     demoData: state.Demo.demoData,
   }));
-  
+
   useEffect(() => {
     dispatch(getInterfaceData());
     dispatch(getDemoData());
