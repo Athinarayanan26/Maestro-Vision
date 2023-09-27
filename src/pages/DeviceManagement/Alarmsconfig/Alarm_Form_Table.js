@@ -114,6 +114,24 @@ const AlarmsConfigTab = (props) => {
         setIsNew(false);
         setSelectedOption(item?.type);
     };
+    const handleDeleteClick = async (item) => {
+        try {
+            const payload = {
+                deviceId: deviceIpAddress,
+                id: item.id,
+                type: item.type,
+                value: item.value,
+            };
+
+            const response = await axios.delete("http://localhost:8081/alert", {
+                data: payload,
+            });
+            fetchData(currentPage);
+        } catch (error) {
+            console.error("API Error:", error);
+            fetchData(currentPage);
+        }
+    };
 
     const renderPaginationButtons = () => {
         return (
@@ -259,9 +277,7 @@ const AlarmsConfigTab = (props) => {
                                                                                         className="btn btn-sm btn-danger remove-item-btn"
                                                                                         data-bs-toggle="modal"
                                                                                         data-bs-target="#deleteRecordModal"
-                                                                                    // onClick={() =>
-                                                                                    //   deleteDevices(item.deviceId)
-                                                                                    // }
+                                                                                        onClick={() => handleDeleteClick(item)}
                                                                                     >
                                                                                         <RiDeleteBin5Fill
                                                                                             style={{
@@ -293,7 +309,7 @@ const AlarmsConfigTab = (props) => {
                         </Row>
                     </Container>
                 </div>
-            </div>
+            </div >
         </>
     );
 };
