@@ -25,8 +25,6 @@ import { Link } from "react-router-dom";
 import List from "list.js";
 import { ToastContainer, toast } from "react-toastify";
 import { FaEye, FaEyeSlash } from 'react-icons/fa';
-//Import Flatepicker
-import Flatpickr from "react-flatpickr";
 
 //redux
 import { useSelector, useDispatch } from "react-redux";

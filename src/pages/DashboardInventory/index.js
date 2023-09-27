@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { Col, Container, Row } from "reactstrap";
 import InventoryManagementList from "../DashboardInventory/InventoryManagementList";
 import BreadCrumb from "../../Components/Common/BreadCrumb";
-import Flatpickr from "react-flatpickr";
 
 const Inventory = (props) => {
   document.title = "DPB-NMS | Devices";

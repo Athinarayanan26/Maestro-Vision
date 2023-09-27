@@ -116,17 +116,23 @@ const SyslogyLogs_alarms_notification = (props) => {
     };
 
     const DeleteAllDeviceAllAlarmEvents = async () => {
-        dispatch(deletealldevicesalarmsevents())
-        dispatch(postalarmeventdata({
-            pageNo: currentPage,
-            pageSize: 10,
-            isLatest: false
-        }));
-        dispatch(postlatestalarmeventdata({
-            pageNo: currentPage,
-            pageSize: 1000,
-            isLatest: true
-        }));
+        dispatch(deletealldevicesalarmsevents());
+
+        setTimeout(() => {
+            dispatch(postlatestalarmeventdata({
+                pageNo: currentPage,
+                pageSize: 10,
+                isLatest: true
+            }));
+        }, 3000);
+
+        setTimeout(() => {
+            dispatch(postalarmeventdata({
+                pageNo: currentPage,
+                pageSize: 10,
+                isLatest: false
+            }));
+        }, 8000);
     };
 
     const { user } = useSelector(state => ({

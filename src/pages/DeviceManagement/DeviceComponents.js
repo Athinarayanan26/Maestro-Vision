@@ -42,6 +42,9 @@ import { PORT_8081, PROTOCOL, DOMAIN } from "../../helpers/url_helper";
 import Error_500 from "../Errors/ErrorModals/Error_500";
 import Error_index from "../Errors/ErrorModals/Error_index";
 import CheckPortStatus from "./Port_Status";
+import PortChecker from "../Experimental/PortScanner";
+import ReviewSlider from "../../Components/Common/ReviewSlider";
+import Widgets from "../../pages/APIKey/Widgets";
 const DeviceComponents = (props) => {
   const dispatch = useDispatch();
   const deviceId = useParams().id;
@@ -533,7 +536,7 @@ const DeviceComponents = (props) => {
                         arrowNavToggle("15");
                       }}
                     >
-                      Port Status
+                      Event Listener
                     </NavLink>
                   </NavItem> */}
                 </Nav>
@@ -603,7 +606,7 @@ const DeviceComponents = (props) => {
                     {arrowNavTab == 14 ? <AlarmsCongifTab /> : ""}
                   </TabPane>
                   <TabPane tabId="15" id="arrow-contact">
-                    {arrowNavTab == 15 ? <CheckPortStatus /> : ""}
+                    {arrowNavTab == 15 ? <Widgets /> : ""}
                   </TabPane>
                 </TabContent>
               </CardBody>

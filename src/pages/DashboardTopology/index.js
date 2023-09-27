@@ -2,7 +2,6 @@ import React, { useState } from "react";
 import { Col, Container, Row } from "reactstrap";
 import TopologyViewer from "../DashboardTopology/TopologyViwer";
 import TopologyLogs from "../DashboardTopology/TopologyLogs";
-// import Widget from "./Widgets";
 // import BestSellingProducts from "./BestSellingProducts";
 // import RecentActivity from "./RecentActivity";
 // import RecentOrders from "./RecentOrders";

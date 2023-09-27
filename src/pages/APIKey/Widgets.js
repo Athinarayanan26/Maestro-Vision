@@ -1,6 +1,5 @@
 import React from "react";
 import { Card, CardBody, Col, Progress } from "reactstrap";
-import FeatherIcon from "feather-icons-react";
 
 const Widgets = () => {
   return (
@@ -56,10 +55,6 @@ const Widgets = () => {
               <div>
                 <div className="avatar-sm flex-shrink-0">
                   <span className="avatar-title bg-soft-success rounded-circle fs-2">
-                    <FeatherIcon
-                      icon="check-circle"
-                      className="text-success"
-                    ></FeatherIcon>
                   </span>
                 </div>
               </div>
@@ -88,10 +83,6 @@ const Widgets = () => {
               <div>
                 <div className="avatar-sm flex-shrink-0">
                   <span className="avatar-title bg-soft-danger rounded-circle fs-2">
-                    <FeatherIcon
-                      icon="alert-octagon"
-                      className="text-danger"
-                    ></FeatherIcon>
                   </span>
                 </div>
               </div>

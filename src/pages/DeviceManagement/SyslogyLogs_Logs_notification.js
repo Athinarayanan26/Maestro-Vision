@@ -111,63 +111,6 @@ const SyslogyLogs_Logs_notification = (props) => {
 
                             <div className="d-flex justify-content-sm-end">
                                 <div className="search-box ms-2 me-2">
-                                    <Flatpickr
-                                        className="form-control"
-                                        placeholder="Start Date"
-                                        options={{
-                                            dateFormat: "M j H:i:S",
-                                            enableTime: true,
-                                            time_24hr: true,
-                                            onClose: () => {
-                                                document.activeElement.blur();
-                                            },
-                                        }}
-                                        value={startDate}
-                                        onChange={(date) => setStartDate(date[0])}
-                                    />
-                                    {startDate && (
-                                        <AiOutlineClear
-                                            style={{
-                                                cursor: "pointer",
-                                                position: "absolute",
-                                                top: "50%",
-                                                right: "10px",
-                                                transform: "translateY(-50%)",
-                                                color: "gray",
-                                            }}
-                                            onClick={() => setStartDate(null)}
-                                        />
-                                    )}
-                                </div>
-
-                                <div className="search-box ms-2 me-2">
-                                    <Flatpickr
-                                        className="form-control"
-                                        placeholder="End Date"
-                                        options={{
-                                            dateFormat: "M j H:i:S",
-                                            enableTime: true,
-                                            time_24hr: true,
-                                        }}
-                                        value={endDate}
-                                        onChange={(date) => setEndDate(date[0])}
-                                    />
-                                    {endDate && (
-                                        <AiOutlineClear
-                                            style={{
-                                                cursor: "pointer",
-                                                position: "absolute",
-                                                top: "50%",
-                                                right: "10px",
-                                                transform: "translateY(-50%)",
-                                                color: "gray",
-                                            }}
-                                            onClick={() => setEndDate(null)}
-                                        />
-                                    )}
-                                </div>
-
-                                <div className="search-box ms-2 me-2">
                                     <input
                                         type="text"
                                         className="form-control"

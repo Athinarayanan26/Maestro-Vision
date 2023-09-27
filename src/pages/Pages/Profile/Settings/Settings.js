@@ -17,7 +17,6 @@ import {
   TabPane,
 } from "reactstrap";
 import classnames from "classnames";
-import Flatpickr from "react-flatpickr";
 
 //import images
 import progileBg from "../../../../assets/images/profile-bg.jpg";
