@@ -216,7 +216,7 @@ public class SonicDeviceService {
             return restTemplate.getForObject("http://" + deviceId + ":9898/lldp",
                     String.class);
         } catch (Exception e) {
-            LOGGER.error("Error while getting interfaces for device: " + deviceId, e);
+            LOGGER.error("Error while getting lldp for device: " + deviceId, e);
             return null;
         }
     }
@@ -226,7 +226,7 @@ public class SonicDeviceService {
             return restTemplate.getForObject("http://" + deviceId + ":9898/platform",
                     String.class);
         } catch (Exception e) {
-            LOGGER.error("Error while getting interfaces for device: " + deviceId, e);
+            LOGGER.error("Error while getting platform for device: " + deviceId, e);
             return null;
         }
     }
@@ -236,7 +236,7 @@ public class SonicDeviceService {
             return restTemplate.getForObject("http://" + deviceId + ":9898/version",
                     String.class);
         } catch (Exception e) {
-            LOGGER.error("Error while getting interfaces for device: " + deviceId, e);
+            LOGGER.error("Error while getting version for device: " + deviceId, e);
             return null;
         }
     }
