@@ -18,9 +18,7 @@ db._create("xconnect_coordinates");
 db._create("packet_broker_coordinates");
 db._create("polling_interval_entity");
 db._create("port_channel");
-db._create("refresh_token");
 db._create("rule");
-db._create("users");
 db._create("roles");
 db._create("user_alert");
 db.users.save(
