@@ -85,6 +85,15 @@ public class DeviceServiceImpl implements DeviceService {
     @Autowired
     private AlarmEventRepository alarmEventRepository;
 
+    @Autowired
+    private AlarmsRepository alarmsRepository;
+
+    @Autowired
+    private EventsRepository eventsRepository;
+
+    @Autowired
+    private UserAlertRepository userAlertRepository;
+
     @Override
     public ResponseEntity<BaseResponseDTO> saveDevices(DeviceDTO deviceDTO) throws IOException {
         if (deviceDTO.getIpAddress() != null) {
@@ -907,6 +916,82 @@ public class DeviceServiceImpl implements DeviceService {
             return ResponseEntity.ok(new BaseResponseDTO("Interface counters cleared successfully", 200));
         } else {
             return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> updateDevicePort(String deviceId) {
+        try {
+            //Need to make the old ip address changes
+
+            Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceId);
+            if (devicesEntityOptional.isPresent()) {
+                //Need to stop the scheduler
+                DevicesEntity devicesEntity = devicesEntityOptional.get();
+                devicesEntity.setDeviceId(deviceId);
+                deviceRepository.save(devicesEntity);
+
+                List<AlarmEventEntity> alarmEventEntityList = alarmEventRepository.findByDeviceId(deviceId);
+                for (AlarmEventEntity alarmEventEntity : alarmEventEntityList) {
+                    alarmEventEntity.setDeviceId(deviceId);
+                }
+                alarmEventRepository.saveAll(alarmEventEntityList);
+                // mongo List<AlarmsEntity> alarmsEntity = alarmsRepository.findBySourceIp(deviceId);
+                //    List<AllEventsEntity> alarmsEntity = eventsRepository.findBySourceIp(deviceId);
+                Optional<DeviceLicenseEntity> deviceLicenseEntityOptional = deviceLicenseRepository.findByDeviceId(deviceId);
+                if (deviceLicenseEntityOptional.isPresent()) {
+                    DeviceLicenseEntity deviceLicenseEntity = deviceLicenseEntityOptional.get();
+                    deviceLicenseEntity.setDeviceId(deviceId);
+                    deviceLicenseRepository.save(deviceLicenseEntity);
+                }
+                List<DeviceProcessEntity> deviceProcessEntityList = deviceProcessInfoRepository.findByDeviceId(deviceId);
+                for (DeviceProcessEntity deviceProcessEntity : deviceProcessEntityList) {
+                    deviceProcessEntity.setDeviceId(deviceId);
+                }
+                deviceProcessInfoRepository.saveAll(deviceProcessEntityList);
+
+                List<EventEntity> eventEntityList = alarmRepository.findByDeviceId(deviceId);
+                for (EventEntity eventEntity : eventEntityList) {
+                    eventEntity.setDeviceId(deviceId);
+                }
+                alarmRepository.saveAll(eventEntityList);
+
+                List<MapEntity> mapEntityList = mapRepository.findByDeviceId(deviceId);
+                for (MapEntity mapEntity : mapEntityList) {
+                    mapEntity.setDeviceId(deviceId);
+                }
+                mapRepository.saveAll(mapEntityList);
+
+                List<PortChannelEntity> portChannelEntityList = portChannelRepository.findByDeviceId(deviceId);
+
+                for (PortChannelEntity portChannelEntity : portChannelEntityList) {
+                    portChannelEntity.setDeviceId(deviceId);
+                }
+                portChannelRepository.saveAll(portChannelEntityList);
+
+                List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceId(deviceId);
+
+                for (RuleEntity ruleEntity : ruleEntityList) {
+                    ruleEntity.setDeviceId(deviceId);
+                }
+                ruleRepository.saveAll(ruleEntityList);
+
+                List<UserAlertEntity> userAlertEntityList = userAlertRepository.findByDeviceId(deviceId);
+
+                for (UserAlertEntity userAlertEntity : userAlertEntityList) {
+                    userAlertEntity.setDeviceId(deviceId);
+                }
+                userAlertRepository.saveAll(userAlertEntityList);
+
+
+                return ResponseEntity.ok(new BaseResponseDTO("Device port updated successfully", 200));
+            } else {
+                return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+            }
+
+        } catch (Exception e) {
+            LOGGER.error("Error occurred while updating device port: {}", e.getMessage());
+            return ResponseEntity.ok(new BaseResponseDTO("Error occurred while updating device port", 400));
         }
     }
 }
