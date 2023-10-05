@@ -1,6 +1,5 @@
 // import React, { useCallback, useState, useRef, useEffect } from "react";
 // import GridTable from "./GritTable";
-// import { Grid, _ } from "gridjs-react";
 // import Select from 'react-select';
 
 // //redux
