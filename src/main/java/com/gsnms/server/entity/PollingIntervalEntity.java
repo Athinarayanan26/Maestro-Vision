@@ -24,4 +24,9 @@ public class PollingIntervalEntity {
     private Integer deviceProcessPollingInterval;
 
     private String syslogId;
+
+    public PollingIntervalEntity(int devicePollingInterval, int deviceProcessPollingInterval) {
+        this.devicePollingInterval = devicePollingInterval;
+        this.deviceProcessPollingInterval = deviceProcessPollingInterval;
+    }
 }

@@ -195,17 +195,6 @@ public class CommonUtils {
         return sb.toString();
     }
 
-    public static SystemVersionDTO convertStringToSystemVersionDTO(String jsonString) {
-        ObjectMapper mapper = new ObjectMapper();
-        try {
-            return mapper.readValue(jsonString, new TypeReference<SystemVersionDTO>() {
-            });
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
-        }
-    }
-
     @Async
     public void updateDeviceDetails(DeviceDTO deviceDTO) throws IOException {
         try {
@@ -352,18 +341,6 @@ public class CommonUtils {
                 .keyBasedAuthentication(false)
                 .strictHostKeyChecking(false)
                 .build();
-    }
-
-    public static String getStringFromNumericValue(String value) {
-        String result = "";
-        if (value != null && !value.isEmpty()) {
-            if (value.contains(".")) {
-                result = value.substring(0, value.indexOf("."));
-            } else {
-                result = value;
-            }
-        }
-        return result;
     }
 
     @Async
