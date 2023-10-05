@@ -512,7 +512,7 @@ const InventoryManagementList = (props) => {
       );
     }
   };
-  var consoleurl = "http://127.0.0.1:2222/ssh/host/";
+  var consoleurl = "http://" + window.location.hostname + ":2222/ssh/host/";
 
   const updatePollingInterval = (e) => {
     dispatch(setDevicePollingInterval(pollingData?.devicePollingInterval));
