@@ -8,7 +8,7 @@ import { isEmpty } from "lodash";
 
 const DynamicFilterModal = (props) => {
 
-    
+
 
 
     const { user } = useSelector(state => ({
@@ -37,7 +37,7 @@ const DynamicFilterModal = (props) => {
     const currentUser = usersDataList.find((user) => user.username === sessionUsername);
     const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
 
-    const [key, setKey] = useState( isAdmin === true ? 'general' : 'filterCriteria');
+    const [key, setKey] = useState(isAdmin === true ? 'general' : 'filterCriteria');
 
     return (
         <Modal
@@ -68,7 +68,7 @@ const DynamicFilterModal = (props) => {
                     {/* Conditionally render the "Filter Criteria" tab based on showFilterCriteria */}
                     {props.showFilterCriteria && (
                         <Tab eventKey="filterCriteria" title="Filter Criteria">
-                            <FilterCriteriaTab sectionName="filterCriteria" EditMapData={props.MapData}  isAdmin={isAdmin}/>
+                            <FilterCriteriaTab sectionName="filterCriteria" EditMapData={props.MapData} isAdmin={isAdmin} />
                         </Tab>
 
                     )}

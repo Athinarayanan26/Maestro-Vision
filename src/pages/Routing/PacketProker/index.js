@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { Col, Container, Row } from "reactstrap";
-import PacketProkerSetup from "../PacketProker/PacketProkerSetup";
 import BreadCrumb from "../../../Components/Common/BreadCrumb";
 
 const PacketBroker = (props) => {
@@ -13,19 +12,18 @@ const PacketBroker = (props) => {
 
   return (
     <React.Fragment>
-        <Container fluid>
-          <Row>
-            <Col>
-              <div className="h-100">
-                <Row>
-                  <Col xl={12}>
-                    <PacketProkerSetup />
-                  </Col>
-                </Row>
-              </div>
-            </Col>
-          </Row>
-        </Container>
+      <Container fluid>
+        <Row>
+          <Col>
+            <div className="h-100">
+              <Row>
+                <Col xl={12}>
+                </Col>
+              </Row>
+            </div>
+          </Col>
+        </Row>
+      </Container>
     </React.Fragment>
   );
 };
