@@ -17,7 +17,7 @@ import java.util.Collection;
 @NoArgsConstructor
 public class InterfacesEntity {
 
-    @Id // db document field: _key
+    @Id
     private String id;
 
     @ArangoId // db document field: _id

@@ -65,4 +65,6 @@ public interface DeviceService {
     ResponseEntity<StatisticsDTO> getInterfaceStatistics(DeviceInterfacesDTO deviceInterfaceDTO);
 
     ResponseEntity<Object> clearInterfaceCounters(String deviceId);
+
+    ResponseEntity<Object> updateDevicePort(String deviceId);
 }

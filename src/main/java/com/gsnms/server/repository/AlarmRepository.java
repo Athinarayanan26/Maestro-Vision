@@ -10,4 +10,6 @@ import java.util.List;
 public interface AlarmRepository extends ArangoRepository<EventEntity, String> {
 
     List<EventEntity> findByDeviceIdIn(List<String> deviceId);
+
+    List<EventEntity> findByDeviceId(String deviceId);
 }

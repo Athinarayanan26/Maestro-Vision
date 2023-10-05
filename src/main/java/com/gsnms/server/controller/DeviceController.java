@@ -165,4 +165,9 @@ public class DeviceController {
     public ResponseEntity<Object> clearInterfaceCounters(@RequestBody RebootDTO rebootDTO) {
         return deviceService.clearInterfaceCounters(rebootDTO.getDeviceId());
     }
+
+    @PutMapping("/port")
+    public ResponseEntity<Object> updateDevicePort(@RequestBody RebootDTO rebootDTO) {
+        return deviceService.updateDevicePort(rebootDTO.getDeviceId());
+    }
 }

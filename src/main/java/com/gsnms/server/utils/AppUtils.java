@@ -72,4 +72,13 @@ public class AppUtils {
 
     public static final String DELETE_DEVICE_ALARM_TYPE = "DEVICE_DELETED";
 
+    public static final String PORT = "http://localhost:8082";
+
+    public static final String STOP_DEVICE_SCHEDULER = PORT + "/scheduler/device/stop";
+
+    public static final String STOP_DEVICE_PROCESS_SCHEDULER = PORT + "/scheduler/process/stop";
+
+    public static final String START_DEVICE_PROCESS_SCHEDULER = PORT + "/scheduler/process/start?expression=";
+
+    public static final String START_DEVICE_SCHEDULER = PORT + "/scheduler/device/start?expression=";
 }

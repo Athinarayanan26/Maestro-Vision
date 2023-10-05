@@ -85,6 +85,15 @@ public class DeviceServiceImpl implements DeviceService {
     @Autowired
     private AlarmEventRepository alarmEventRepository;
 
+    @Autowired
+    private AlarmsRepository alarmsRepository;
+
+    @Autowired
+    private EventsRepository eventsRepository;
+
+    @Autowired
+    private UserAlertRepository userAlertRepository;
+
     @Override
     public ResponseEntity<BaseResponseDTO> saveDevices(DeviceDTO deviceDTO) throws IOException {
         if (deviceDTO.getIpAddress() != null) {
@@ -195,44 +204,80 @@ public class DeviceServiceImpl implements DeviceService {
     public ResponseEntity<BaseResponseDTO> deleteDeviceByDeviceId(DeviceListRequestDTO deviceListRequestDTO) {
         List<InterfacesEntity> interfacesEntityList = new ArrayList<>();
         List<InterfaceEdgeEntity> interfaceEdgeEntityList = new ArrayList<>();
+
+        // stop scheduler
+        Boolean isStopped = stopSchedulerService();
+
         List<DevicesEntity> devicesEntityList = deviceRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
-        List<IpDraftEntity> ipDraftEntityList = ipDraftRepository.findByIpAddressIn(deviceListRequestDTO.getDeviceId());
-        List<DeviceProcessEntity> deviceProcessEntityList = deviceProcessInfoRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
-        List<PacketBrokerCoordinatesEntity> packetBrokerCoordinatesEntityList = packetBrokerCoordinatesRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
-        List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
-        List<AlarmEventEntity> alarmEventEntityList = alarmEventRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
-        List<MapEntity> mapEntityList = mapRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
-        List<EventEntity> eventEntityList = alarmRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
-        List<PortChannelEntity> portChannelEntityList = portChannelRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
-        List<DeviceLicenseEntity> deviceLicenseEntityList = deviceLicenseRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
-
-        for (int i = 0; i < deviceListRequestDTO.getDeviceId().size(); i++) {
-            interfacesEntityList = interfacesRepository.findByFromLinkNameOrToLinkName(deviceListRequestDTO.getDeviceId().get(i), deviceListRequestDTO.getDeviceId().get(i));
-        }
-
-        for (int i = 0; i < interfacesEntityList.size(); i++) {
-            interfaceEdgeEntityList = interfaceEdgeRepository.findByFromOrTo(interfacesEntityList.get(i), interfacesEntityList.get(i));
-        }
-
         if (!devicesEntityList.isEmpty()) {
+            List<IpDraftEntity> ipDraftEntityList = ipDraftRepository.findByIpAddressIn(deviceListRequestDTO.getDeviceId());
+            List<DeviceProcessEntity> deviceProcessEntityList = deviceProcessInfoRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
+            List<EventEntity> eventEntityList = alarmRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
+            devicesEntityList.stream().filter(device -> device.getOsVersion().equalsIgnoreCase("sonic")).forEach(device -> {
+                List<PacketBrokerCoordinatesEntity> packetBrokerCoordinatesEntityList = packetBrokerCoordinatesRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
+                List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
+                List<PortChannelEntity> portChannelEntityList = portChannelRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
+                List<MapEntity> mapEntityList = mapRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
+                List<AlarmEventEntity> alarmEventEntityList = alarmEventRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
+                packetBrokerCoordinatesRepository.deleteAll(packetBrokerCoordinatesEntityList);
+                mapRepository.deleteAll(mapEntityList);
+                ruleRepository.deleteAll(ruleEntityList);
+                alarmEventRepository.deleteAll(alarmEventEntityList);
+                portChannelRepository.deleteAll(portChannelEntityList);
+
+            });
+
+            List<DeviceLicenseEntity> deviceLicenseEntityList = deviceLicenseRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
+
+            for (int i = 0; i < deviceListRequestDTO.getDeviceId().size(); i++) {
+                interfacesEntityList = interfacesRepository.findByFromLinkNameOrToLinkName(deviceListRequestDTO.getDeviceId().get(i), deviceListRequestDTO.getDeviceId().get(i));
+            }
+
+            for (int i = 0; i < interfacesEntityList.size(); i++) {
+                interfaceEdgeEntityList = interfaceEdgeRepository.findByFromOrTo(interfacesEntityList.get(i), interfacesEntityList.get(i));
+            }
+
             deviceRepository.deleteAll(devicesEntityList);
             ipDraftRepository.deleteAll(ipDraftEntityList);
             deviceProcessInfoRepository.deleteAll(deviceProcessEntityList);
-            packetBrokerCoordinatesRepository.deleteAll(packetBrokerCoordinatesEntityList);
-            ruleRepository.deleteAll(ruleEntityList);
             interfacesRepository.deleteAll(interfacesEntityList);
             interfaceEdgeRepository.deleteAll(interfaceEdgeEntityList);
-            alarmEventRepository.deleteAll(alarmEventEntityList);
-            mapRepository.deleteAll(mapEntityList);
             alarmRepository.deleteAll(eventEntityList);
-            portChannelRepository.deleteAll(portChannelEntityList);
             deviceLicenseRepository.deleteAll(deviceLicenseEntityList);
         }
 
         // capture Alarm
         commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DELETE_DEVICE_ALARM_DESC, AppUtils.DELETE_DEVICE_ALARM_TYPE, deviceListRequestDTO.getDeviceId().toString(), null, "200");
 
+        // update the scheduler to restart timings
+        if (Boolean.TRUE.equals(isStopped)) {
+            restartScheduler();
+        }
         return ResponseEntity.ok(new BaseResponseDTO("Given devices deleted successfully", 200));
+    }
+
+    private void restartScheduler() {
+        List<PollingIntervalEntity> pollingIntervalEntityList = (List<PollingIntervalEntity>) pollingIntervalRepository.findAll();
+        if (pollingIntervalEntityList.isEmpty()) {
+            PollingIntervalEntity pollingIntervalEntity = new PollingIntervalEntity(15, 30);
+            pollingIntervalRepository.save(pollingIntervalEntity);
+            restTemplate.postForObject(AppUtils.START_DEVICE_SCHEDULER + 15, "", String.class);
+            restTemplate.postForObject(AppUtils.START_DEVICE_PROCESS_SCHEDULER + 30, "", String.class);
+        } else {
+            restTemplate.postForObject(AppUtils.START_DEVICE_SCHEDULER + pollingIntervalEntityList.get(0).getDevicePollingInterval(), "", String.class);
+            restTemplate.postForObject(AppUtils.START_DEVICE_PROCESS_SCHEDULER + pollingIntervalEntityList.get(0).getDeviceProcessPollingInterval(), "", String.class);
+        }
+    }
+
+    private Boolean stopSchedulerService() {
+        try {
+            restTemplate.postForEntity(AppUtils.STOP_DEVICE_SCHEDULER, "", String.class);
+            restTemplate.postForObject(AppUtils.STOP_DEVICE_PROCESS_SCHEDULER, "", String.class);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+        return true;
     }
 
     @Override
@@ -907,6 +952,94 @@ public class DeviceServiceImpl implements DeviceService {
             return ResponseEntity.ok(new BaseResponseDTO("Interface counters cleared successfully", 200));
         } else {
             return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> updateDevicePort(String deviceId) {
+        try {
+            List<DevicesEntity> devicesEntityList = (List<DevicesEntity>) deviceRepository.findAll();
+            if (!devicesEntityList.isEmpty()) {
+                // Stopping the scheduler service
+                Boolean isStopped = stopSchedulerService();
+
+                DevicesEntity devicesEntity = devicesEntityList.get(0);
+                devicesEntity.setDeviceId(deviceId);
+                deviceRepository.save(devicesEntity);
+
+                List<AlarmEventEntity> alarmEventEntityList = alarmEventRepository.findByDeviceId(deviceId);
+                for (AlarmEventEntity alarmEventEntity : alarmEventEntityList) {
+                    alarmEventEntity.setDeviceId(deviceId);
+                }
+                alarmEventRepository.saveAll(alarmEventEntityList);
+                // mongo List<AlarmsEntity> alarmsEntity = alarmsRepository.findBySourceIp(deviceId);
+                //    List<AllEventsEntity> alarmsEntity = eventsRepository.findBySourceIp(deviceId);
+                Optional<DeviceLicenseEntity> deviceLicenseEntityOptional = deviceLicenseRepository.findByDeviceId(deviceId);
+                if (deviceLicenseEntityOptional.isPresent()) {
+                    DeviceLicenseEntity deviceLicenseEntity = deviceLicenseEntityOptional.get();
+                    deviceLicenseEntity.setDeviceId(deviceId);
+                    deviceLicenseRepository.save(deviceLicenseEntity);
+                }
+                List<DeviceProcessEntity> deviceProcessEntityList = deviceProcessInfoRepository.findByDeviceId(deviceId);
+                for (DeviceProcessEntity deviceProcessEntity : deviceProcessEntityList) {
+                    deviceProcessEntity.setDeviceId(deviceId);
+                }
+                deviceProcessInfoRepository.saveAll(deviceProcessEntityList);
+
+                List<EventEntity> eventEntityList = alarmRepository.findByDeviceId(deviceId);
+                for (EventEntity eventEntity : eventEntityList) {
+                    eventEntity.setDeviceId(deviceId);
+                }
+                alarmRepository.saveAll(eventEntityList);
+
+                List<MapEntity> mapEntityList = mapRepository.findByDeviceId(deviceId);
+                for (MapEntity mapEntity : mapEntityList) {
+                    mapEntity.setDeviceId(deviceId);
+                }
+                mapRepository.saveAll(mapEntityList);
+
+                // Need to check the usage in FE
+                Optional<PacketBrokerCoordinatesEntity> packetBrokerCoordinatesEntityList = packetBrokerCoordinatesRepository.findByDeviceId(deviceId);
+
+                if (packetBrokerCoordinatesEntityList.isPresent()) {
+                    PacketBrokerCoordinatesEntity packetBrokerCoordinatesEntity = packetBrokerCoordinatesEntityList.get();
+                    packetBrokerCoordinatesEntity.setDeviceId(deviceId);
+                    packetBrokerCoordinatesRepository.save(packetBrokerCoordinatesEntity);
+                }
+
+                List<PortChannelEntity> portChannelEntityList = portChannelRepository.findByDeviceId(deviceId);
+
+                for (PortChannelEntity portChannelEntity : portChannelEntityList) {
+                    portChannelEntity.setDeviceId(deviceId);
+                }
+                portChannelRepository.saveAll(portChannelEntityList);
+
+                List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceId(deviceId);
+
+                for (RuleEntity ruleEntity : ruleEntityList) {
+                    ruleEntity.setDeviceId(deviceId);
+                }
+                ruleRepository.saveAll(ruleEntityList);
+
+                List<UserAlertEntity> userAlertEntityList = userAlertRepository.findByDeviceId(deviceId);
+
+                for (UserAlertEntity userAlertEntity : userAlertEntityList) {
+                    userAlertEntity.setDeviceId(deviceId);
+                }
+                userAlertRepository.saveAll(userAlertEntityList);
+
+                // update the scheduler to restart timings
+                if (Boolean.TRUE.equals(isStopped)) {
+                    restartScheduler();
+                }
+
+                return ResponseEntity.ok(new BaseResponseDTO("Device port updated successfully", 200));
+            } else {
+                return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Device info is empty", 400));
+            }
+        } catch (Exception e) {
+            LOGGER.error("Error occurred while updating device port: {}", e.getMessage());
+            return ResponseEntity.ok(new BaseResponseDTO("Error occurred while updating device port", 400));
         }
     }
 }
