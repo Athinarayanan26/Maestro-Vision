@@ -11,7 +11,6 @@ import {
   Row,
   UncontrolledTooltip,
 } from "reactstrap";
-import TopologyViewer from "../DashboardTopology/TopologyViwer";
 import { Basic, Stacked } from "../Charts/BarCharts";
 import { getDashboardData } from "../../store/actions";
 import { useDispatch, useSelector } from "react-redux";
@@ -465,9 +464,7 @@ const HomeComponents = (props) => {
                     {/* <i class="ri-fullscreen-fill fs-4"></i> */}
                   </div>
                 </CardHeader>
-                <CardBody>
-                  <TopologyViewer />
-                </CardBody>
+
                 <UncontrolledTooltip
                   innerClassName="tooltip-style"
                   placement="bottom"

@@ -26,7 +26,6 @@ import NotificationDropdown from "../pages/DeviceManagement/syslogs_alarms"
 import SyslogyLogs_alarms from "../pages/DeviceManagement/syslogs_alarms";
 import SyslogyLogs_logs from "../pages/DeviceManagement/syslog_logs";
 import SyslogyLogs_alarms_notification from "../pages/DeviceManagement/Syslog_alarms_notification"
-import SyslogyLogs_Logs_notification from "../pages/DeviceManagement/SyslogyLogs_Logs_notification";
 const authProtectedRoutes = [
   { path: "/index", component: <Invenory /> },
   { path: "/devices", component: <Invenory /> },
@@ -39,7 +38,6 @@ const authProtectedRoutes = [
   { path: "/logs", component: <SyslogyLogs_logs /> },
   { path: "/alarms", component: <SyslogyLogs_alarms /> },
   { path: "/All_alarms", component: <SyslogyLogs_alarms_notification /> },
-  { path: "/All_Logs", component: <SyslogyLogs_Logs_notification /> },
   { path: "/profile", component: <UserProfile /> },
 
   {
