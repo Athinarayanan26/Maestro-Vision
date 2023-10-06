@@ -1033,9 +1033,15 @@ public class DeviceServiceImpl implements DeviceService {
                     restartScheduler();
                 }
 
-                return ResponseEntity.ok(new BaseResponseDTO("Device port updated successfully", 200));
+                return ResponseEntity.ok(new BaseResponseDTO("Device ip updated successfully", 200));
             } else {
-                return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Device info is empty", 400));
+                DevicesEntity devicesEntity = new DevicesEntity();
+                devicesEntity.setDeviceId(deviceId);
+                devicesEntity.setOsVersion("sonic");
+                devicesEntity.setStatus("Reachable");
+
+                deviceRepository.save(devicesEntity);
+                return ResponseEntity.ok(new BaseResponseDTO("Device added successfully" , 400));
             }
         } catch (Exception e) {
             LOGGER.error("Error occurred while updating device port: {}", e.getMessage());
