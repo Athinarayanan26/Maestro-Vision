@@ -962,10 +962,9 @@ public class DeviceServiceImpl implements DeviceService {
             List<DevicesEntity> devicesEntityList = (List<DevicesEntity>) deviceRepository.findAll();
             DevicePollingRequestDTO devicePollingRequestDTO = new DevicePollingRequestDTO();
             devicePollingRequestDTO.setSyslogId(deviceId);
-            updateDevicePolling(devicePollingRequestDTO);
             if (!devicesEntityList.isEmpty()) {
                 // Stopping the scheduler service
-                Boolean isStopped = stopSchedulerService();
+            //    Boolean isStopped = stopSchedulerService();
 
                 DevicesEntity devicesEntity = devicesEntityList.get(0);
                 devicesEntity.setDeviceId(deviceId);
@@ -1033,9 +1032,11 @@ public class DeviceServiceImpl implements DeviceService {
                 userAlertRepository.saveAll(userAlertEntityList);
 
                 // update the scheduler to restart timings
-                if (Boolean.TRUE.equals(isStopped)) {
-                    restartScheduler();
-                }
+//                if (Boolean.TRUE.equals(isStopped)) {
+//                    restartScheduler();
+//                }
+
+                updateDevicePolling(devicePollingRequestDTO);
 
                 return ResponseEntity.ok(new BaseResponseDTO("Device ip updated successfully", 200));
             } else {
@@ -1045,7 +1046,10 @@ public class DeviceServiceImpl implements DeviceService {
                 devicesEntity.setStatus("Reachable");
 
                 deviceRepository.save(devicesEntity);
-                return ResponseEntity.ok(new BaseResponseDTO("Device added successfully" , 400));
+
+                updateDevicePolling(devicePollingRequestDTO);
+
+                return ResponseEntity.ok(new BaseResponseDTO("Device added successfully", 400));
             }
         } catch (Exception e) {
             LOGGER.error("Error occurred while updating device port: {}", e.getMessage());
