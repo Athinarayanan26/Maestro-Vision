@@ -814,9 +814,9 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public ResponseEntity<Object> updateDevicePolling(DevicePollingRequestDTO devicePollingRequestDTO) {
         PollingIntervalEntity pollingIntervalEntity = new PollingIntervalEntity();
-        Optional<PollingIntervalEntity> pollingIntervalEntityOpt = pollingIntervalRepository.findById(devicePollingRequestDTO.getDevicePollingId());
-        if (pollingIntervalEntityOpt.isPresent()) {
-            pollingIntervalEntity = pollingIntervalEntityOpt.get();
+        List<PollingIntervalEntity> pollingIntervalEntityList = (List<PollingIntervalEntity>) pollingIntervalRepository.findAll();
+        if (!pollingIntervalEntityList.isEmpty()) {
+            pollingIntervalEntity = pollingIntervalEntityList.get(0);
         }
         if (devicePollingRequestDTO.getDevicePollingInterval() != null)
             pollingIntervalEntity.setDevicePollingInterval(devicePollingRequestDTO.getDevicePollingInterval());
