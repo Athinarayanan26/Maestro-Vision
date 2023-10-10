@@ -1049,7 +1049,7 @@ public class DeviceServiceImpl implements DeviceService {
 
                 updateDevicePolling(devicePollingRequestDTO);
 
-                return ResponseEntity.ok(new BaseResponseDTO("Device added successfully", 400));
+                return ResponseEntity.ok(new BaseResponseDTO("Device added successfully", 200));
             }
         } catch (Exception e) {
             LOGGER.error("Error occurred while updating device port: {}", e.getMessage());
