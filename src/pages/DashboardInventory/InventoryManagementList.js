@@ -1451,7 +1451,7 @@ const InventoryManagementList = (props) => {
                     <Col lg={6}>
                       <Card>
                         <CardBody>
-                          <div id="deviceList">
+                          <div id="#"> deviceList
                             <div className="table-responsive table-card p-2 mb-1">
                               <table
                                 className="table align-middle table-nowrap"
