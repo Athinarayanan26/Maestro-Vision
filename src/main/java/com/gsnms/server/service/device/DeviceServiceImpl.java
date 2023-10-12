@@ -357,7 +357,7 @@ public class DeviceServiceImpl implements DeviceService {
         if (deviceIfRequestDTO.getMtu() != null)
             map.put("mtu", deviceIfRequestDTO.getMtu());
         if (deviceIfRequestDTO.getSpeed() != null)
-            map.put("speed", deviceIfRequestDTO.getSpeed());
+            map.put("speed", deviceIfRequestDTO.getSpeed() + "G");
         if (deviceIfRequestDTO.getBreakoutMode() != null)
             map.put("brkout_mode", deviceIfRequestDTO.getBreakoutMode());
         if (deviceIfRequestDTO.getDescription() != null)
@@ -551,9 +551,13 @@ public class DeviceServiceImpl implements DeviceService {
                     .max(Comparator.comparing(DeviceProcessEntity::getTimestamp))
                     .orElse(null);
             if (latestDeviceProcessRecord != null) {
-                cpuInfoMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getCpuInfo().getUsed() == null ? 0.0 : Double.valueOf(latestDeviceProcessRecord.getCpuInfo().getUsed()));
-                uptimeMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getCpuInfo().getUptime() != null ? latestDeviceProcessRecord.getCpuInfo().getUptime() : "0");
-                memoryInfoMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getMemoryInfo().getUsed() == null ? 0 : Integer.valueOf(latestDeviceProcessRecord.getMemoryInfo().getUsed()));
+                if (latestDeviceProcessRecord.getCpuInfo() != null) {
+                    cpuInfoMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getCpuInfo().getUsed() != null ? Double.valueOf(latestDeviceProcessRecord.getCpuInfo().getUsed()) : 0.0);
+                    uptimeMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getCpuInfo().getUptime() != null ? latestDeviceProcessRecord.getCpuInfo().getUptime() : "0");
+                }
+
+                if (latestDeviceProcessRecord.getMemoryInfo() != null)
+                    memoryInfoMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getMemoryInfo().getUsed() == null ? 0 : Integer.valueOf(latestDeviceProcessRecord.getMemoryInfo().getUsed()));
                 if (latestDeviceProcessRecord.getTransponder() != null) {
                     for (TransponderResponseDTO transponderResponseDTO : latestDeviceProcessRecord.getTransponder()) {
                         transponderSnrMap.put(devicesEntity.getDeviceId() + " / " + transponderResponseDTO.getPiuName(), transponderResponseDTO.getCurrentSnr().isBlank() ? 0.0 : Double.valueOf(transponderResponseDTO.getCurrentSnr()));
@@ -933,7 +937,7 @@ public class DeviceServiceImpl implements DeviceService {
             for (HashMap interfaceNode : interfaceMapList) {
                 String name = interfaceNode.get("name").toString();
                 HashMap countersMap = (HashMap) interfaceNode.get("counters");
-                CountersDTO countersDTO = countersMap.isEmpty() ? new CountersDTO() : new CountersDTO(countersMap);
+                CountersDTO countersDTO = (countersMap != null && countersMap.isEmpty()) ? new CountersDTO() : new CountersDTO(countersMap);
                 interfaceStatisticsDTOList.add(new InterfaceStatisticsDTO(name, countersDTO));
             }
         }
