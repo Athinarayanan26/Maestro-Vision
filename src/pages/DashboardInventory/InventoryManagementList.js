@@ -750,108 +750,104 @@ const InventoryManagementList = (props) => {
 
   return (
     <React.Fragment>
-      <>
-        {process.env.REACT_APP_NMS == "DPB_MODE_NMS" ? (
-          <>
-            <Row className="mb-3 pb-1">
-              <Col xs={12}>
-                <div className="d-flex align-items-lg-center flex-lg-row flex-column">
-                  <div className="flex-grow-1">
-                    <div className="fs-18 mb-1">
-                      <span
-                        style={{
-                          position: "absolute",
-                          marginTop: "28px",
-                          fontSize: "14px", // Increased font size to 14px
-                          fontWeight: "bold", // Added font weight to make it bold
-                          color: "#777777",
-                        }}
-                      >
-                        Network Devices running Disaggregated Packet Broker{" "}
-                        <RiInformationFill
-                          color="danger"
-                          size={24}
-                          onClick={toggle}
-                        />{" "}
-                        {/* Increased icon size to 24 */}
-                      </span>
-                      Total Devices ({totalCount}){" "}
-                      <Badge color="success" id="reachabledevice">
-                        {totalKnownUpCount} <i className="ri-arrow-up-line"></i>
-                      </Badge>
-                      <UncontrolledTooltip
-                        placement="bottom"
-                        target="reachabledevice"
-                      >
-                        Reachable Devices
-                      </UncontrolledTooltip>
-                      &nbsp;
-                      <Badge color="danger" id="unreachabledevices">
-                        {totalKnownDownCount}{" "}
-                        <i className="ri-arrow-down-line"></i>
-                      </Badge>
-                      <UncontrolledTooltip
-                        placement="bottom"
-                        target="unreachabledevices"
-                      >
-                        Unreachable Devices
-                      </UncontrolledTooltip>{" "}
-                    </div>
-                  </div>
+      {/* <Row className="mb-3 pb-1">
+        <Col xs={12}>
+          <div className="d-flex align-items-lg-center flex-lg-row flex-column">
+            <div className="flex-grow-1">
+              <div className="fs-18 mb-1">
+                <span
+                  style={{
+                    position: "absolute",
+                    marginTop: "28px",
+                    fontSize: "14px", // Increased font size to 14px
+                    fontWeight: "bold", // Added font weight to make it bold
+                    color: "#777777",
+                  }}
+                >
+                  Network Devices running Disaggregated Packet Broker{" "}
+                  <RiInformationFill
+                    color="danger"
+                    size={24}
+                    onClick={toggle}
+                  />{" "}
+                  {/* Increased icon size to 24 
+                </span>
+                Total Devices ({totalCount})
+                <Badge color="success" id="reachabledevice">
+                  {totalKnownUpCount} <i className="ri-arrow-up-line"></i>
+                </Badge>
+                <UncontrolledTooltip
+                  placement="bottom"
+                  target="reachabledevice"
+                >
+                  Reachable Devices
+                </UncontrolledTooltip>
+                &nbsp;
+                <Badge color="danger" id="unreachabledevices">
+                  {totalKnownDownCount} <i className="ri-arrow-down-line"></i>
+                </Badge>
+                <UncontrolledTooltip
+                  placement="bottom"
+                  target="unreachabledevices"
+                >
+                  Unreachable Devices
+                </UncontrolledTooltip>{" "}
+              </div>
+            </div>
 
-                  <div className="mt-3 mt-lg-0">
-                    <form action="#">
-                      <Row className="g-3 mb-0 align-items-center">
-                        <div className="col-auto">
-                          <Col className="col-sm">
-                            <div className="d-flex justify-content-sm-end">
-                              <div className="search-box ms-2">
-                                <input
-                                  type="text"
-                                  className="form-control search"
-                                  placeholder="Search..."
-                                  id="searchdevicelist"
-                                  value={knownSearchQuery}
-                                  onKeyDown={handleKnownEnterKey}
-                                  onChange={handleknownInputChange}
-                                />
-                                <i className="ri-search-line search-icon"></i>
-                              </div>
-                            </div>
-                            <UncontrolledTooltip
-                              placement="bottom"
-                              target="searchdevicelist"
-                            >
-                              Search Device IP Address
-                            </UncontrolledTooltip>
-                          </Col>
+            <div className="mt-3 mt-lg-0">
+              <form action="#">
+                <Row className="g-3 mb-0 align-items-center">
+                  <div className="col-auto">
+                    <Col className="col-sm">
+                      <div className="d-flex justify-content-sm-end">
+                        <div className="search-box ms-2">
+                          <input
+                            type="text"
+                            className="form-control search"
+                            placeholder="Search..."
+                            id="searchdevicelist"
+                            value={knownSearchQuery}
+                            onKeyDown={handleKnownEnterKey}
+                            onChange={handleknownInputChange}
+                          />
+                          <i className="ri-search-line search-icon"></i>
                         </div>
-                        <>
-                          {isAdmin && (
-                            <div className="col-auto">
-                              <button
-                                type="button"
-                                className="btn btn-success"
-                                onClick={() => {
-                                  setShowBtn(true);
-                                  tog_list();
-                                }}
-                                id="addnewdevices"
-                              >
-                                <i className="ri-add-circle-line align-middle me-1"></i>
-                                Add Device
-                              </button>
+                      </div>
+                      <UncontrolledTooltip
+                        placement="bottom"
+                        target="searchdevicelist"
+                      >
+                        Search Device IP Address
+                      </UncontrolledTooltip>
+                    </Col>
+                  </div>
+                  <>
+                    {isAdmin && (
+                      <div className="col-auto">
+                        <button
+                          type="button"
+                          className="btn btn-success"
+                          onClick={() => {
+                            setShowBtn(true);
+                            tog_list();
+                          }}
+                          id="addnewdevices"
+                        >
+                          <i className="ri-add-circle-line align-middle me-1"></i>
+                          Add Device
+                        </button>
 
-                              <UncontrolledTooltip
-                                placement="bottom"
-                                target="addnewdevices"
-                              >
-                                Add New Devices
-                              </UncontrolledTooltip>
-                            </div>
-                          )}
-                        </>
-                        {/* <>
+                        <UncontrolledTooltip
+                          placement="bottom"
+                          target="addnewdevices"
+                        >
+                          Add New Devices
+                        </UncontrolledTooltip>
+                      </div>
+                    )}
+                  </>
+                  {/* <>
                     {isAdmin && (
                       <div
                         className="col-auto"
@@ -869,55 +865,50 @@ const InventoryManagementList = (props) => {
                         </UncontrolledTooltip>
                       </div>
                     )}
-                  </> */}
-                        <>
-                          {isAdmin && (
-                            <div className="col-auto">
-                              <button
-                                type="button"
-                                className="btn btn-danger btn-icon waves-effect waves-light layout-rightside-btn"
-                                onClick={props.rightClickBtn}
-                                id="deletedevices"
-                              >
-                                <i className="ri-delete-bin-line"></i>
-                              </button>
-                              <UncontrolledTooltip
-                                placement="bottom"
-                                target="deletedevices"
-                              >
-                                Delete Devices
-                              </UncontrolledTooltip>
-                            </div>
-                          )}
-                        </>
-                        {/* Hidden for demo purpose only */}
-                        <div className="col-auto">
-                          <button
-                            type="button"
-                            className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
-                            onClick={() => fetchDevices()}
-                            id="tooltipBottom"
-                          >
-                            <i className="ri-refresh-line"></i>
-                          </button>
-                          <UncontrolledTooltip
-                            placement="bottom"
-                            target="tooltipBottom"
-                          >
-                            Refresh
-                          </UncontrolledTooltip>
-                        </div>
-                      </Row>
-                    </form>
+                  </> 
+                  <>
+                    {isAdmin && (
+                      <div className="col-auto">
+                        <button
+                          type="button"
+                          className="btn btn-danger btn-icon waves-effect waves-light layout-rightside-btn"
+                          onClick={props.rightClickBtn}
+                          id="deletedevices"
+                        >
+                          <i className="ri-delete-bin-line"></i>
+                        </button>
+                        <UncontrolledTooltip
+                          placement="bottom"
+                          target="deletedevices"
+                        >
+                          Delete Devices
+                        </UncontrolledTooltip>
+                      </div>
+                    )}
+                  </>
+                  {/* Hidden for demo purpose only 
+                  <div className="col-auto">
+                    <button
+                      type="button"
+                      className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
+                      onClick={() => fetchDevices()}
+                      id="tooltipBottom"
+                    >
+                      <i className="ri-refresh-line"></i>
+                    </button>
+                    <UncontrolledTooltip
+                      placement="bottom"
+                      target="tooltipBottom"
+                    >
+                      Refresh
+                    </UncontrolledTooltip>
                   </div>
-                </div>
-              </Col>
-            </Row>
-          </>
-        ) : (
-          <></>
-        )}
-      </>
+                </Row>
+              </form>
+            </div>
+          </div>
+        </Col>
+      </Row> */}
       <Row>
         <Col lg={12}>
           <Card>
@@ -1283,7 +1274,7 @@ const InventoryManagementList = (props) => {
                                       )}
                                     </>
                                     <>
-                                      {isAdmin && (
+                                      {/* {isAdmin && (
                                         <div className="remove">
                                           <button
                                             className="btn btn-sm btn-danger remove-item-btn"
@@ -1302,7 +1293,7 @@ const InventoryManagementList = (props) => {
                                             />
                                           </button>
                                         </div>
-                                      )}
+                                      )} */}
                                     </>
                                   </div>
                                 </td>
@@ -1353,9 +1344,7 @@ const InventoryManagementList = (props) => {
         </Col>
       </Row>
 
-      {process.env.REACT_APP_NMS == "DPB_MODE_NMS" ? (
-        <>
-          <div className="accordion">
+      {/* <div className="accordion">
             <div className="accordion-item">
               <div className="accordion-header" onClick={toggleAccordion}>
                 <h5 className="accordion-header" id="panelsStayOpen-headingOne">
@@ -1393,7 +1382,7 @@ const InventoryManagementList = (props) => {
                             target="reachabledevice"
                           >
                             Reachable Devices
-                          </UncontrolledTooltip> */}
+                          </UncontrolledTooltip> 
                               &nbsp;
                               <Badge color="danger" id="unreachabledevices">
                                 {totalUNKnownDownCount}{" "}
@@ -1404,7 +1393,7 @@ const InventoryManagementList = (props) => {
                             target="unreachabledevices"
                           >
                             Unreachable Devices
-                          </UncontrolledTooltip>{" "} */}
+                          </UncontrolledTooltip>{" "} 
                             </div>
                           </div>
 
@@ -1499,7 +1488,7 @@ const InventoryManagementList = (props) => {
                                       <td colSpan="4">
                                         <Loader />
                                       </td>{" "}
-                                      {/* Render a loading message */}
+                                      {/* Render a loading message 
                                     </tr>
                                   ) : (
                                     unknownDeviceList?.map((item, index) => {
@@ -1737,11 +1726,7 @@ const InventoryManagementList = (props) => {
                 </div>
               )}
             </div>
-          </div>
-        </>
-      ) : (
-        <></>
-      )}
+          </div> */}
       {/* Add Modal */}
       <Modal
         isOpen={modal_list}
