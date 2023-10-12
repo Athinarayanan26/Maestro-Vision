@@ -30,26 +30,40 @@ const Peripherals = () => {
   const deviceIpAddress = useParams().id;
   const deviceOsVersion = useParams().osVersion;
   const [streamHour, setStreamHour] = useState("1");
-  const CompareOidList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldList?.map((item) => item.name));
-  const customOidFieldList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldResponse);
-  const OidList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldList);
-  const deviceprocessdata = useSelector((state) => state?.DevicesListData?.deviceprocessdata);
-  const devicesystemdata = useSelector((state) => state?.DevicesListData?.devicesystemdata);
+  const CompareOidList = useSelector(
+    (state) => state?.DevicesListData?.OidList?.customOidFieldList
+  );
+  const ComparedOidList =
+    CompareOidList != undefined ? CompareOidList.map((item) => item) : [];
+  //state?.DevicesListData?.OidList?.customOidFieldList?.map((item) => item.name)
+  const customOidFieldList = useSelector(
+    (state) => state?.DevicesListData?.OidList?.customOidFieldResponse
+  );
+  const OidList = useSelector(
+    (state) => state?.DevicesListData?.OidList?.customOidFieldList
+  );
+  const deviceprocessdata = useSelector(
+    (state) => state?.DevicesListData?.deviceprocessdata
+  );
+  const devicesystemdata = useSelector(
+    (state) => state?.DevicesListData?.devicesystemdata
+  );
 
   useEffect(() => {
     const fetchData = () => {
-        dispatch(getDeviceSystemInfoAction(deviceIpAddress));
-        dispatch(getOpticalMonitorData(deviceIpAddress, parseInt(streamHour)));
-        dispatch(getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour)));
+      dispatch(getDeviceSystemInfoAction(deviceIpAddress));
+      dispatch(getOpticalMonitorData(deviceIpAddress, parseInt(streamHour)));
+      dispatch(
+        getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour))
+      );
     };
 
     fetchData();
-    const intervalId = setInterval(fetchData, 5000); 
+    const intervalId = setInterval(fetchData, 5000);
     return () => {
-        clearInterval(intervalId);
+      clearInterval(intervalId);
     };
-}, [dispatch, deviceIpAddress, streamHour]);
-
+  }, [dispatch, deviceIpAddress, streamHour]);
 
   const infoLiveLabels = [];
 
@@ -57,9 +71,8 @@ const Peripherals = () => {
     ? deviceprocessdata.map((time) => time?.timestamp)
     : [];
 
-
   const convertedTimestamps = timestamps.map((timestamp) =>
-    moment(timestamp).format('HH:mm:ss')
+    moment(timestamp).format("HH:mm:ss")
   );
   infoLiveLabels.push(...convertedTimestamps);
 
@@ -67,7 +80,9 @@ const Peripherals = () => {
 
   const capitalizeAndSplit = (str) => {
     const words = str.split(/(?=[A-Z])/);
-    return words.map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+    return words
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
   };
 
   //let transformedPIUArray = [];
@@ -78,9 +93,9 @@ const Peripherals = () => {
     PsuSet.forEach((obj) => {
       const transformedObj = obj
         ? Object.entries(obj).map(([key, value]) => ({
-          label: capitalizeAndSplit(key),
-          value: value !== null ? String(value) : null,
-        }))
+            label: capitalizeAndSplit(key),
+            value: value !== null ? String(value) : null,
+          }))
         : [];
 
       transformedPIUArray.push(transformedObj);
@@ -95,9 +110,9 @@ const Peripherals = () => {
     FanSet.forEach((obj) => {
       const fanObj = obj
         ? Object.entries(obj).map(([key, value]) => ({
-          label: capitalizeAndSplit(key),
-          value: value !== null ? String(value) : null,
-        }))
+            label: capitalizeAndSplit(key),
+            value: value !== null ? String(value) : null,
+          }))
         : [];
 
       FanArray.push(fanObj);
@@ -111,40 +126,43 @@ const Peripherals = () => {
     ThermalSet.forEach((obj) => {
       const thermalObj = obj
         ? Object.entries(obj)?.map(([key, value]) => ({
-          label: capitalizeAndSplit(key),
-          value: value !== null ? String(value) : null,
-        }))
+            label: capitalizeAndSplit(key),
+            value: value !== null ? String(value) : null,
+          }))
         : [];
 
       ThermalArray.push(thermalObj);
     });
   }
 
-
   /********FAN GRAPH*********/
 
   const fanRPMAndNameArray = Array?.isArray(deviceprocessdata)
     ? deviceprocessdata?.map(({ fanList }) =>
-      fanList.map(({ description, rpm }) => ({
-        name: description || '',
-        rpm: rpm?.toString() || ''
-      }))
-    )
+        fanList.map(({ description, rpm }) => ({
+          name: description || "",
+          rpm: rpm?.toString() || "",
+        }))
+      )
     : [];
 
-  const fanDataByFanName = fanRPMAndNameArray?.flat()?.reduce((result, { name, rpm }) => {
-    if (result[name]) {
-      result[name].data?.push(rpm);
-    } else {
-      result[name] = { name, data: [rpm] };
-    }
-    return result;
-  }, {});
+  const fanDataByFanName = fanRPMAndNameArray
+    ?.flat()
+    ?.reduce((result, { name, rpm }) => {
+      if (result[name]) {
+        result[name].data?.push(rpm);
+      } else {
+        result[name] = { name, data: [rpm] };
+      }
+      return result;
+    }, {});
 
-  const fanLiveStreams = Object?.values(fanDataByFanName)?.map(({ name, data }) => ({
-    name,
-    data: data.map(String)
-  }));
+  const fanLiveStreams = Object?.values(fanDataByFanName)?.map(
+    ({ name, data }) => ({
+      name,
+      data: data.map(String),
+    })
+  );
 
   const filteredFanLiveStream = FilterJSON(fanLiveStreams);
 
@@ -152,11 +170,10 @@ const Peripherals = () => {
 
   const dataForFilter = Array?.isArray(deviceprocessdata)
     ? deviceprocessdata.map(({ memoryInfo }) => ({
-      name: 'usage',
-      data: [memoryInfo?.used !== null ? memoryInfo.used : '']
-    }))
+        name: "usage",
+        data: [memoryInfo?.used !== null ? memoryInfo.used : ""],
+      }))
     : [];
-
 
   const memoryLiveStream = FilterJSON(dataForFilter);
 
@@ -164,50 +181,52 @@ const Peripherals = () => {
 
   const cpuData = Array?.isArray(deviceprocessdata)
     ? deviceprocessdata.map(({ cpuInfo }) => ({
-      idle: cpuInfo?.idle || '',
-      total: cpuInfo?.total || ''
-    }))
+        idle: cpuInfo?.idle || "",
+        total: cpuInfo?.total || "",
+      }))
     : [];
   const dataForCpuFilter = cpuData?.map(({ total }) => ({
-    name: 'total',
-    data: [total !== null ? total : '']
+    name: "total",
+    data: [total !== null ? total : ""],
   }));
 
   const cpuLiveStream = FilterJSON(dataForCpuFilter);
 
   /********thermalSensorGraph*********/
 
-
   const ThermalData = Array?.isArray(deviceprocessdata)
     ? deviceprocessdata.flatMap(({ thermalSensorList }) => {
-      if (!thermalSensorList) {
-        return [];
-      }
-      return thermalSensorList.map(({ description = 'Unknown', temperature = 'N/A' }) => ({
-        description,
-        temperature: temperature.toString()
-      }));
-    })
+        if (!thermalSensorList) {
+          return [];
+        }
+        return thermalSensorList.map(
+          ({ description = "Unknown", temperature = "N/A" }) => ({
+            description,
+            temperature: temperature.toString(),
+          })
+        );
+      })
     : [];
 
+  const tempDataByThermalDescription = ThermalData?.reduce(
+    (result, { description, temperature }) => {
+      if (result[description]) {
+        result[description].data.push(temperature);
+      } else {
+        result[description] = { description, data: [temperature] };
+      }
+      return result;
+    },
+    {}
+  );
 
-
-
-  const tempDataByThermalDescription = ThermalData?.reduce((result, { description, temperature }) => {
-    if (result[description]) {
-      result[description].data.push(temperature);
-    } else {
-      result[description] = { description, data: [temperature] };
-    }
-    return result;
-  }, {});
-
-  const dataLength = tempDataByThermalDescription?.["CPU Core"]?.data?.length || 0;
+  const dataLength =
+    tempDataByThermalDescription?.["CPU Core"]?.data?.length || 0;
   const warningvalue = 45000;
   const errorValue = 55000;
   const shutdownValue = 60000;
 
-  if(deviceOsVersion !== "sonic") {
+  if (deviceOsVersion !== "sonic") {
     var warningarray = Array(dataLength)?.fill(warningvalue);
     var errorarray = Array(dataLength)?.fill(errorValue);
     var shutdownarray = Array(dataLength)?.fill(shutdownValue);
@@ -217,7 +236,6 @@ const Peripherals = () => {
       error: { description: "error", data: errorarray },
       shutdown: { description: "shutdown", data: shutdownarray },
     };
-
 
     // Merge tempDataByThermal into tempDataByThermalDescription
     Object.entries(tempDataByThermal).forEach(([key, value]) => {
@@ -229,18 +247,20 @@ const Peripherals = () => {
     });
   }
 
-  const thermalLiveStream = Object.values(tempDataByThermalDescription).map(({ description, data }) => ({
-    name: description,
-    data: data.map(String)
-  }));
+  const thermalLiveStream = Object.values(tempDataByThermalDescription).map(
+    ({ description, data }) => ({
+      name: description,
+      data: data.map(String),
+    })
+  );
 
   /********Transceiver List********/
 
   const transceiverList = devicesystemdata.transceiverList || [];
-  const transformedTransArray = transceiverList.map(obj => {
+  const transformedTransArray = transceiverList.map((obj) => {
     const transformedTransObj = Object.entries(obj).map(([key, value]) => ({
       label: capitalizeAndSplit(key),
-      value
+      value,
     }));
     return transformedTransObj;
   });
@@ -251,13 +271,11 @@ const Peripherals = () => {
     dispatch(getOpticalMonitorData(deviceIpAddress, event.target.value));
   };
 
-
   const handleRemoveOid = async (item) => {
     let DeletePayload = {
       deviceId: deviceIpAddress,
-      oid: item.oid
+      oid: item.oid,
     };
-
 
     try {
       await dispatch(deleteOidListData(DeletePayload));
@@ -268,7 +286,6 @@ const Peripherals = () => {
       //  setIsLoading(false);
     }
   };
-
 
   function transformObject(customOidFieldList) {
     const result = {};
@@ -299,7 +316,6 @@ const Peripherals = () => {
     });
   });
 
-
   let chartData = [];
   if (Array.isArray(customOidFieldList)) {
     customOidFieldList.forEach((obj) => {
@@ -321,7 +337,7 @@ const Peripherals = () => {
       }
       chartData[name].push(value);
     });
-  } else if (typeof OidList === 'undefined') {
+  } else if (typeof OidList === "undefined") {
     console.error("OidList is undefined.");
   } else {
     console.error("OidList is not an array.");
@@ -331,17 +347,17 @@ const Peripherals = () => {
 
   const formattedChartData = Object.entries(chartData)?.map(([name, data]) => ({
     name,
-    data
+    data,
   }));
 
-  const ComparedData = formattedChartData?.map((item) => item.name)
-  const filteredList = CompareOidList?.filter(item => ComparedData?.includes(item));
-
+  const ComparedData = formattedChartData?.map((item) => item.name);
+  const filteredList = ComparedOidList?.filter((item) =>
+    ComparedData?.includes(item)
+  );
   const formattedLabels = [];
   chartData?.map((chartData) =>
     formattedLabels.push(moment(chartData?.timestamp).format("HH:mm:ss"))
   );
-
 
   return (
     <>
@@ -619,8 +635,6 @@ const Peripherals = () => {
                   title="Speed(Rpm)"
                   dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success","black"]'
                 />
-
-
               </CardBody>
             </Card>
           </Col>
@@ -657,18 +671,33 @@ const Peripherals = () => {
                   <span className="card-title mb-0">
                     <strong>Custom Monitoring (using SNMP): </strong>
                     <i className="ri-information-line" id="customTooltip"></i>
-                    <UncontrolledTooltip placement="right" target="customTooltip">
+                    <UncontrolledTooltip
+                      placement="right"
+                      target="customTooltip"
+                    >
                       Custom Historical tracking using SNMP
                     </UncontrolledTooltip>
                   </span>
-                  <DynamicGraph style={{ float: 'right' }} />
+                  <DynamicGraph style={{ float: "right" }} />
                 </div>
               </CardHeader>
-              <CardBody className="card-list" style={{ height: '368px', overflowY: 'scroll', msScrollbarHighlightColor: 'red' }}>
+              <CardBody
+                className="card-list"
+                style={{
+                  height: "368px",
+                  overflowY: "scroll",
+                  msScrollbarHighlightColor: "red",
+                }}
+              >
                 <div className="col-12">
                   {OidList && OidList.length === 0 ? (
-                    <div className="empty-message-container" style={{ marginTop: "20%" }}>
-                      <p className="text-center">Custom Monitoring List is empty.</p>
+                    <div
+                      className="empty-message-container"
+                      style={{ marginTop: "20%" }}
+                    >
+                      <p className="text-center">
+                        Custom Monitoring List is empty.
+                      </p>
                     </div>
                   ) : (
                     OidList?.map((item, index) => (
@@ -681,9 +710,9 @@ const Peripherals = () => {
                           <i
                             className="ri-delete-back-2-line"
                             style={{
-                              float: 'right',
-                              fontSize: '24px',
-                              color: 'red'
+                              float: "right",
+                              fontSize: "24px",
+                              color: "red",
                             }}
                             onClick={() => handleRemoveOid(item)}
                           ></i>
@@ -693,7 +722,6 @@ const Peripherals = () => {
                     ))
                   )}
                 </div>
-
               </CardBody>
             </Card>
           </Col>
@@ -701,11 +729,17 @@ const Peripherals = () => {
         <Row>
           <div className="row">
             {formattedChartData?.map((item, index) => {
-              if (filteredList && Array.isArray(filteredList) && filteredList.includes(item?.name)) {
+              if (
+                filteredList &&
+                Array.isArray(filteredList) &&
+                filteredList.includes(item?.name)
+              ) {
                 return (
                   <div className="col-4" key={index}>
                     <Card className="mt-4">
-                      <CardHeader style={{ color: "#0ab39c" }}>{item?.name}</CardHeader>
+                      <CardHeader style={{ color: "#0ab39c" }}>
+                        {item?.name}
+                      </CardHeader>
                       <CardBody>
                         <MarketplaceChart
                           data={[item]}
