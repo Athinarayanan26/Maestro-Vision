@@ -750,7 +750,7 @@ const InventoryManagementList = (props) => {
 
   return (
     <React.Fragment>
-      {/* <Row className="mb-3 pb-1">
+      <Row className="mb-3 pb-1">
         <Col xs={12}>
           <div className="d-flex align-items-lg-center flex-lg-row flex-column">
             <div className="flex-grow-1">
@@ -770,7 +770,7 @@ const InventoryManagementList = (props) => {
                     size={24}
                     onClick={toggle}
                   />{" "}
-                  {/* Increased icon size to 24 
+                  {/* Increased icon size to 24 */}
                 </span>
                 Total Devices ({totalCount})
                 <Badge color="success" id="reachabledevice">
@@ -865,7 +865,7 @@ const InventoryManagementList = (props) => {
                         </UncontrolledTooltip>
                       </div>
                     )}
-                  </> 
+                    </> */}
                   <>
                     {isAdmin && (
                       <div className="col-auto">
@@ -886,7 +886,7 @@ const InventoryManagementList = (props) => {
                       </div>
                     )}
                   </>
-                  {/* Hidden for demo purpose only 
+                  {/* Hidden for demo purpose only  */}
                   <div className="col-auto">
                     <button
                       type="button"
@@ -908,7 +908,7 @@ const InventoryManagementList = (props) => {
             </div>
           </div>
         </Col>
-      </Row> */}
+      </Row>
       <Row>
         <Col lg={12}>
           <Card>
@@ -1274,7 +1274,7 @@ const InventoryManagementList = (props) => {
                                       )}
                                     </>
                                     <>
-                                      {/* {isAdmin && (
+                                      {isAdmin && (
                                         <div className="remove">
                                           <button
                                             className="btn btn-sm btn-danger remove-item-btn"
@@ -1293,7 +1293,7 @@ const InventoryManagementList = (props) => {
                                             />
                                           </button>
                                         </div>
-                                      )} */}
+                                      )}
                                     </>
                                   </div>
                                 </td>
@@ -1344,389 +1344,373 @@ const InventoryManagementList = (props) => {
         </Col>
       </Row>
 
-      {/* <div className="accordion">
-            <div className="accordion-item">
-              <div className="accordion-header" onClick={toggleAccordion}>
-                <h5 className="accordion-header" id="panelsStayOpen-headingOne">
-                  <button
-                    className={`accordion-button ${
-                      showUnknownTable ? "collapsed" : ""
-                    }`}
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#panelsStayOpen-collapseOne"
-                    aria-expanded={showUnknownTable ? "true" : "false"}
-                    aria-controls="panelsStayOpen-collapseOne"
-                    style={{ background: "#ffffff" }}
-                    id="unknowndevice123"
-                  >
-                    Unknown Devices
-                  </button>
-                </h5>
-              </div>
-              {showUnknownTable && (
-                <div className="accordion-panel">
-                  <Row>
-                    <Row className="mb-3 pb-1">
-                      <Col xs={6}>
-                        <div className="d-flex align-items-lg-center flex-lg-row flex-column">
-                          <div className="flex-grow-1">
-                            <div className="fs-18 mb-1">
-                              Total Devices({UnknowntotalCount}){" "}
-                              <Badge color="success" id="reachabledevice">
-                                {totalUNKnownUpCount}{" "}
-                                <i className="ri-arrow-up-line"></i>
-                              </Badge>
-                              {/* <UncontrolledTooltip
+      <div className="accordion">
+        <div className="accordion-item">
+          <div className="accordion-header" onClick={toggleAccordion}>
+            <h5 className="accordion-header" id="panelsStayOpen-headingOne">
+              <button
+                className={`accordion-button ${
+                  showUnknownTable ? "collapsed" : ""
+                }`}
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#panelsStayOpen-collapseOne"
+                aria-expanded={showUnknownTable ? "true" : "false"}
+                aria-controls="panelsStayOpen-collapseOne"
+                style={{ background: "#ffffff" }}
+                id="unknowndevice123"
+              >
+                Unknown Devices
+              </button>
+            </h5>
+          </div>
+          {showUnknownTable && (
+            <div className="accordion-panel">
+              <Row>
+                <Row className="mb-3 pb-1">
+                  <Col xs={6}>
+                    <div className="d-flex align-items-lg-center flex-lg-row flex-column">
+                      <div className="flex-grow-1">
+                        <div className="fs-18 mb-1">
+                          Total Devices({UnknowntotalCount}){" "}
+                          <Badge color="success" id="reachabledevice">
+                            {totalUNKnownUpCount}{" "}
+                            <i className="ri-arrow-up-line"></i>
+                          </Badge>
+                          <UncontrolledTooltip
                             placement="bottom"
                             target="reachabledevice"
                           >
                             Reachable Devices
-                          </UncontrolledTooltip> 
-                              &nbsp;
-                              <Badge color="danger" id="unreachabledevices">
-                                {totalUNKnownDownCount}{" "}
-                                <i className="ri-arrow-down-line"></i>
-                              </Badge>
-                              {/* <UncontrolledTooltip
+                          </UncontrolledTooltip>
+                          &nbsp;
+                          <Badge color="danger" id="unreachabledevices">
+                            {totalUNKnownDownCount}{" "}
+                            <i className="ri-arrow-down-line"></i>
+                          </Badge>
+                          <UncontrolledTooltip
                             placement="bottom"
                             target="unreachabledevices"
                           >
                             Unreachable Devices
-                          </UncontrolledTooltip>{" "} 
-                            </div>
-                          </div>
+                          </UncontrolledTooltip>{" "}
+                        </div>
+                      </div>
 
-                          <div className="mt-3 mt-lg-0">
-                            <form action="#">
-                              <Row className="g-3 mb-0 align-items-center">
-                                <div className="col-auto">
-                                  <Col className="col-sm">
-                                    <div className="d-flex justify-content-sm-end">
-                                      <div className="search-box ms-2">
-                                        <input
-                                          type="text"
-                                          className="form-control search"
-                                          placeholder="Search..."
-                                          id="searchdevicelist"
-                                          value={unknownSearchQuery}
-                                          onKeyDown={handleEnterKey}
-                                          onChange={handleInputChange}
-                                        />
-                                        <i className="ri-search-line search-icon"></i>
-                                      </div>
-                                    </div>
-                                    <UncontrolledTooltip
-                                      placement="bottom"
-                                      target="searchdevicelist"
-                                    >
-                                      Search Device IP Address
-                                    </UncontrolledTooltip>
-                                  </Col>
+                      <div className="mt-3 mt-lg-0">
+                        <form action="#">
+                          <Row className="g-3 mb-0 align-items-center">
+                            <div className="col-auto">
+                              <Col className="col-sm">
+                                <div className="d-flex justify-content-sm-end">
+                                  <div className="search-box ms-2">
+                                    <input
+                                      type="text"
+                                      className="form-control search"
+                                      placeholder="Search..."
+                                      id="searchdevicelist"
+                                      value={unknownSearchQuery}
+                                      onKeyDown={handleEnterKey}
+                                      onChange={handleInputChange}
+                                    />
+                                    <i className="ri-search-line search-icon"></i>
+                                  </div>
                                 </div>
-                                <div className="col-auto">
-                                  <button
-                                    type="button"
-                                    className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
-                                    onClick={() => fetchUnknownDevices()}
-                                    id="tooltipBottom"
-                                  >
-                                    <i className="ri-refresh-line"></i>
-                                  </button>
-                                  <UncontrolledTooltip
-                                    placement="bottom"
-                                    target="tooltipBottom"
-                                  >
-                                    Refresh
-                                  </UncontrolledTooltip>
-                                </div>
-                              </Row>
-                            </form>
+                                <UncontrolledTooltip
+                                  placement="bottom"
+                                  target="searchdevicelist"
+                                >
+                                  Search Device IP Address
+                                </UncontrolledTooltip>
+                              </Col>
+                            </div>
+                            <div className="col-auto">
+                              <button
+                                type="button"
+                                className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
+                                onClick={() => fetchUnknownDevices()}
+                                id="tooltipBottom"
+                              >
+                                <i className="ri-refresh-line"></i>
+                              </button>
+                              <UncontrolledTooltip
+                                placement="bottom"
+                                target="tooltipBottom"
+                              >
+                                Refresh
+                              </UncontrolledTooltip>
+                            </div>
+                          </Row>
+                        </form>
+                      </div>
+                    </div>
+                  </Col>
+                </Row>
+              </Row>
+
+              <Row>
+                <Col lg={6}>
+                  <Card>
+                    <CardBody>
+                      <div id="deviceList">
+                        <div className="table-responsive table-card p-2 mb-1">
+                          <table
+                            className="table align-middle table-nowrap"
+                            ref={tableRef}
+                          >
+                            <thead className="table-light">
+                              <tr>
+                                <th scope="col" style={{ width: "50px" }}>
+                                  <div className="form-check">
+                                    <input
+                                      className="form-check-input"
+                                      type="checkbox"
+                                      id="checkAll"
+                                      value="option"
+                                    />
+                                  </div>
+                                </th>
+                                <th className="sort" data-sort="device_ip">
+                                  Node IP
+                                </th>
+                                <th className="sort" data-sort="state">
+                                  State
+                                </th>
+                                {isAdmin && (
+                                  <th className="sort" data-sort="action">
+                                    Action
+                                  </th>
+                                )}
+                              </tr>
+                            </thead>
+                            <tbody className="list form-check-all">
+                              {isLoading ? (
+                                <tr>
+                                  <td colSpan="4">
+                                    <Loader />
+                                  </td>{" "}
+                                  {/* Render a loading message */}
+                                </tr>
+                              ) : (
+                                unknownDeviceList?.map((item, index) => {
+                                  if (
+                                    item.osVersion &&
+                                    item.osVersion.toString().toLowerCase() ===
+                                      "unknown"
+                                  ) {
+                                    return (
+                                      <tr key={index}>
+                                        <th scope="row">
+                                          <div className="form-check">
+                                            <input
+                                              className="form-check-input"
+                                              type="checkbox"
+                                              name="chk_child"
+                                              value={item.deviceId}
+                                              onChange={(event) => {
+                                                setCheckedDevices((dvs) => {
+                                                  return dvs.includes(
+                                                    event.target.value
+                                                  )
+                                                    ? dvs.filter((device) => {
+                                                        return (
+                                                          device !==
+                                                          event.target.value
+                                                        );
+                                                      })
+                                                    : [
+                                                        ...checkedDevices,
+                                                        event.target.value,
+                                                      ];
+                                                });
+                                                deleteDevicesById();
+                                              }}
+                                            />
+                                          </div>
+                                        </th>
+                                        <td
+                                          style={{ fontSize: "15px" }}
+                                          className="device_ip"
+                                        >
+                                          {item?.deviceId}
+                                        </td>
+                                        <td className="state">
+                                          {item?.status.toLowerCase() ===
+                                          "reachable" ? (
+                                            <>
+                                              <Badge
+                                                color="success"
+                                                id="reachable123"
+                                                style={{ fontSize: "14px" }}
+                                              >
+                                                Reachable{" "}
+                                                <i className="ri-arrow-up-line"></i>
+                                              </Badge>
+                                              <UncontrolledTooltip
+                                                placement="bottom"
+                                                target="reachable123"
+                                              >
+                                                Device is reachable
+                                              </UncontrolledTooltip>
+                                            </>
+                                          ) : (
+                                            <>
+                                              <Badge
+                                                color="danger"
+                                                id="unreachable123"
+                                                style={{ fontSize: "14px" }}
+                                              >
+                                                Unreachable{" "}
+                                                <i className="ri-arrow-down-line"></i>
+                                              </Badge>{" "}
+                                              <UncontrolledTooltip
+                                                placement="bottom"
+                                                target="unreachable123"
+                                              >
+                                                Device is unreachable
+                                              </UncontrolledTooltip>
+                                            </>
+                                          )}
+                                        </td>
+                                        {isAdmin && (
+                                          <td>
+                                            <div className="d-flex gap-2">
+                                              <div className="remove">
+                                                <button
+                                                  className="btn btn-sm btn-danger remove-item-btn"
+                                                  data-bs-toggle="modal"
+                                                  data-bs-target="#deleteRecordModal"
+                                                  onClick={() =>
+                                                    deleteDevices(item.deviceId)
+                                                  }
+                                                >
+                                                  <RiDeleteBin5Fill
+                                                    style={{
+                                                      color: "white",
+                                                      width: 20,
+                                                      height: 20,
+                                                    }}
+                                                  />
+                                                </button>
+                                              </div>
+                                            </div>
+                                          </td>
+                                        )}
+                                      </tr>
+                                    );
+                                  }
+                                  return null;
+                                })
+                              )}
+                            </tbody>
+                          </table>
+                          <div className="noresult" style={{ display: "none" }}>
+                            <div className="text-center">
+                              <lord-icon
+                                src="https://cdn.lordicon.com/msoeawqm.json"
+                                trigger="loop"
+                                colors="primary:#121331,secondary:#08a88a"
+                                style={{ width: "75px", height: "75px" }}
+                              ></lord-icon>
+                              <h5 className="mt-2">Sorry! No Result Found</h5>
+                              <p className="text-muted mb-0">
+                                We've searched more than 150+ Orders We did not
+                                find any orders for you search.
+                              </p>
+                            </div>
                           </div>
                         </div>
-                      </Col>
-                    </Row>
-                  </Row>
-                  <Row>
-                    <Col lg={6}>
-                      <Card>
-                        <CardBody>
-                          <div id="#"> deviceList
-                            <div className="table-responsive table-card p-2 mb-1">
-                              <table
-                                className="table align-middle table-nowrap"
-                                ref={tableRef}
-                              >
-                                <thead className="table-light">
-                                  <tr>
-                                    <th scope="col" style={{ width: "50px" }}>
-                                      <div className="form-check">
-                                        <input
-                                          className="form-check-input"
-                                          type="checkbox"
-                                          id="checkAll"
-                                          value="option"
-                                        />
-                                      </div>
-                                    </th>
-                                    <th className="sort" data-sort="device_ip">
-                                      Node IP
-                                    </th>
-                                    <th className="sort" data-sort="state">
-                                      State
-                                    </th>
-                                    {isAdmin && (
-                                      <th className="sort" data-sort="action">
-                                        Action
-                                      </th>
-                                    )}
-                                  </tr>
-                                </thead>
-                                <tbody className="list form-check-all">
-                                  {isLoading ? (
-                                    <tr>
-                                      <td colSpan="4">
-                                        <Loader />
-                                      </td>{" "}
-                                      {/* Render a loading message 
-                                    </tr>
-                                  ) : (
-                                    unknownDeviceList?.map((item, index) => {
-                                      if (
-                                        item.osVersion &&
-                                        item.osVersion
-                                          .toString()
-                                          .toLowerCase() === "unknown"
-                                      ) {
-                                        return (
-                                          <tr key={index}>
-                                            <th scope="row">
-                                              <div className="form-check">
-                                                <input
-                                                  className="form-check-input"
-                                                  type="checkbox"
-                                                  name="chk_child"
-                                                  value={item.deviceId}
-                                                  onChange={(event) => {
-                                                    setCheckedDevices((dvs) => {
-                                                      return dvs.includes(
-                                                        event.target.value
-                                                      )
-                                                        ? dvs.filter(
-                                                            (device) => {
-                                                              return (
-                                                                device !==
-                                                                event.target
-                                                                  .value
-                                                              );
-                                                            }
-                                                          )
-                                                        : [
-                                                            ...checkedDevices,
-                                                            event.target.value,
-                                                          ];
-                                                    });
-                                                    deleteDevicesById();
-                                                  }}
-                                                />
-                                              </div>
-                                            </th>
-                                            <td
-                                              style={{ fontSize: "15px" }}
-                                              className="device_ip"
-                                            >
-                                              {item?.deviceId}
-                                            </td>
-                                            <td className="state">
-                                              {item?.status.toLowerCase() ===
-                                              "reachable" ? (
-                                                <>
-                                                  <Badge
-                                                    color="success"
-                                                    id="reachable123"
-                                                    style={{ fontSize: "14px" }}
-                                                  >
-                                                    Reachable{" "}
-                                                    <i className="ri-arrow-up-line"></i>
-                                                  </Badge>
-                                                  <UncontrolledTooltip
-                                                    placement="bottom"
-                                                    target="reachable123"
-                                                  >
-                                                    Device is reachable
-                                                  </UncontrolledTooltip>
-                                                </>
-                                              ) : (
-                                                <>
-                                                  <Badge
-                                                    color="danger"
-                                                    id="unreachable123"
-                                                    style={{ fontSize: "14px" }}
-                                                  >
-                                                    Unreachable{" "}
-                                                    <i className="ri-arrow-down-line"></i>
-                                                  </Badge>{" "}
-                                                  <UncontrolledTooltip
-                                                    placement="bottom"
-                                                    target="unreachable123"
-                                                  >
-                                                    Device is unreachable
-                                                  </UncontrolledTooltip>
-                                                </>
-                                              )}
-                                            </td>
-                                            {isAdmin && (
-                                              <td>
-                                                <div className="d-flex gap-2">
-                                                  <div className="remove">
-                                                    <button
-                                                      className="btn btn-sm btn-danger remove-item-btn"
-                                                      data-bs-toggle="modal"
-                                                      data-bs-target="#deleteRecordModal"
-                                                      onClick={() =>
-                                                        deleteDevices(
-                                                          item.deviceId
-                                                        )
-                                                      }
-                                                    >
-                                                      <RiDeleteBin5Fill
-                                                        style={{
-                                                          color: "white",
-                                                          width: 20,
-                                                          height: 20,
-                                                        }}
-                                                      />
-                                                    </button>
-                                                  </div>
-                                                </div>
-                                              </td>
-                                            )}
-                                          </tr>
-                                        );
-                                      }
-                                      return null;
-                                    })
-                                  )}
-                                </tbody>
-                              </table>
-                              <div
-                                className="noresult"
-                                style={{ display: "none" }}
-                              >
-                                <div className="text-center">
-                                  <lord-icon
-                                    src="https://cdn.lordicon.com/msoeawqm.json"
-                                    trigger="loop"
-                                    colors="primary:#121331,secondary:#08a88a"
-                                    style={{ width: "75px", height: "75px" }}
-                                  ></lord-icon>
-                                  <h5 className="mt-2">
-                                    Sorry! No Result Found
-                                  </h5>
-                                  <p className="text-muted mb-0">
-                                    We've searched more than 150+ Orders We did
-                                    not find any orders for you search.
-                                  </p>
-                                </div>
-                              </div>
-                            </div>
-                            <div className="d-flex justify-content-end">
-                              <div className="pagination-container">
-                                <ul className="pagination">
-                                  <li className="page-item">
-                                    <button
-                                      className="page-link"
-                                      onClick={handleUnknownPreviousPage}
-                                      disabled={UnknowncurrentPage === 1}
-                                    >
-                                      Previous
-                                    </button>
-                                  </li>
+                        <div className="d-flex justify-content-end">
+                          <div className="pagination-container">
+                            <ul className="pagination">
+                              <li className="page-item">
+                                <button
+                                  className="page-link"
+                                  onClick={handleUnknownPreviousPage}
+                                  disabled={UnknowncurrentPage === 1}
+                                >
+                                  Previous
+                                </button>
+                              </li>
 
-                                  {UnknowncurrentPage > maxVisiblePages && (
-                                    <li className="page-item">
-                                      <button
-                                        className="page-link"
-                                        onClick={() =>
-                                          handleUnknownPagination(1)
-                                        }
-                                      >
-                                        1
-                                      </button>
-                                    </li>
-                                  )}
+                              {UnknowncurrentPage > maxVisiblePages && (
+                                <li className="page-item">
+                                  <button
+                                    className="page-link"
+                                    onClick={() => handleUnknownPagination(1)}
+                                  >
+                                    1
+                                  </button>
+                                </li>
+                              )}
 
-                                  {UnknowncurrentPage > maxVisiblePages + 1 && (
-                                    <li className="page-item disabled">
-                                      <span className="page-link">...</span>
-                                    </li>
-                                  )}
+                              {UnknowncurrentPage > maxVisiblePages + 1 && (
+                                <li className="page-item disabled">
+                                  <span className="page-link">...</span>
+                                </li>
+                              )}
 
-                                  {getPageNumbers().map((page) => (
-                                    <li
-                                      key={page}
-                                      className={`page-item ${
-                                        UnknowncurrentPage === page
-                                          ? "active"
-                                          : ""
-                                      }`}
-                                    >
-                                      <button
-                                        className="page-link"
-                                        onClick={() =>
-                                          handleUnknownPagination(page)
-                                        }
-                                      >
-                                        {page}
-                                      </button>
-                                    </li>
-                                  ))}
+                              {getPageNumbers().map((page) => (
+                                <li
+                                  key={page}
+                                  className={`page-item ${
+                                    UnknowncurrentPage === page ? "active" : ""
+                                  }`}
+                                >
+                                  <button
+                                    className="page-link"
+                                    onClick={() =>
+                                      handleUnknownPagination(page)
+                                    }
+                                  >
+                                    {page}
+                                  </button>
+                                </li>
+                              ))}
 
-                                  {UnknownTotalPages - UnknowncurrentPage >=
-                                    maxVisiblePages && (
-                                    <li className="page-item disabled">
-                                      <span className="page-link">...</span>
-                                    </li>
-                                  )}
+                              {UnknownTotalPages - UnknowncurrentPage >=
+                                maxVisiblePages && (
+                                <li className="page-item disabled">
+                                  <span className="page-link">...</span>
+                                </li>
+                              )}
 
-                                  {UnknownTotalPages !== UnknowncurrentPage && (
-                                    <li className="page-item">
-                                      <button
-                                        className="page-link"
-                                        onClick={() =>
-                                          handleUnknownPagination(
-                                            UnknownTotalPages
-                                          )
-                                        }
-                                      >
-                                        {UnknownTotalPages}
-                                      </button>
-                                    </li>
-                                  )}
+                              {UnknownTotalPages !== UnknowncurrentPage && (
+                                <li className="page-item">
+                                  <button
+                                    className="page-link"
+                                    onClick={() =>
+                                      handleUnknownPagination(UnknownTotalPages)
+                                    }
+                                  >
+                                    {UnknownTotalPages}
+                                  </button>
+                                </li>
+                              )}
 
-                                  <li className="page-item">
-                                    <button
-                                      className="page-link"
-                                      onClick={handleUnknownNextPage}
-                                      disabled={
-                                        UnknowncurrentPage === UnknownTotalPages
-                                      }
-                                    >
-                                      Next
-                                    </button>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
+                              <li className="page-item">
+                                <button
+                                  className="page-link"
+                                  onClick={handleUnknownNextPage}
+                                  disabled={
+                                    UnknowncurrentPage === UnknownTotalPages
+                                  }
+                                >
+                                  Next
+                                </button>
+                              </li>
+                            </ul>
                           </div>
-                        </CardBody>
-                      </Card>
-                    </Col>
-                  </Row>
-                </div>
-              )}
+                        </div>
+                      </div>
+                    </CardBody>
+                  </Card>
+                </Col>
+              </Row>
             </div>
-          </div> */}
+          )}
+        </div>
+      </div>
       {/* Add Modal */}
       <Modal
         isOpen={modal_list}

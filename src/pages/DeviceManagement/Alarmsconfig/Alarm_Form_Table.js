@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import Table from "react-bootstrap/Table";
 import axios from "axios";
+import { useDispatch, useSelector } from "react-redux";
 import {
   Container,
   Row,
@@ -172,6 +173,24 @@ const AlarmsConfigTab = (props) => {
       </Pagination>
     );
   };
+  // Admin config
+
+  const { usersDataList } = useSelector((state) => ({
+    usersDataList: state?.Users?.usersDataList,
+  }));
+
+  const { user } = useSelector((state) => ({
+    user: state?.Profile?.user,
+  }));
+
+  const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
+  const sessionUsername = sessionstoragedata?.username;
+
+  const currentUser = usersDataList?.find(
+    (user) => user?.username === sessionUsername
+  );
+
+  const isAdmin = sessionstoragedata?.roles?.includes("ROLE_ADMIN");
 
   return (
     <>
@@ -225,17 +244,19 @@ const AlarmsConfigTab = (props) => {
                             }}
                           />
                         </td>
-                        <td>
-                          <Button
-                            variant="primary"
-                            onClick={handleFormSubmit}
-                            style={{ height: "50px" }}
-                          >
-                            {isNew
-                              ? "Add Configuration"
-                              : "Update Configuration"}
-                          </Button>
-                        </td>
+                        {isAdmin && (
+                          <td>
+                            <Button
+                              variant="primary"
+                              onClick={handleFormSubmit}
+                              style={{ height: "50px" }}
+                            >
+                              {isNew
+                                ? "Add Configuration"
+                                : "Update Configuration"}
+                            </Button>
+                          </td>
+                        )}
                         {!isNew && (
                           <td>
                             <Button
@@ -286,39 +307,43 @@ const AlarmsConfigTab = (props) => {
                                   <td align="center">{item.type}</td>
                                   <td align="center">{item.value}</td>
                                   <td align="center">
-                                    <div className="d-flex gap-2">
-                                      <div className="edit">
-                                        <button
-                                          className="btn btn-sm btn-success edit-item-btn"
-                                          data-bs-toggle="modal"
-                                          data-bs-target="#showModal"
-                                          id="viewdeviceinfo343"
-                                          onClick={() => handleEditClick(item)}
-                                        >
-                                          Edit
-                                        </button>
-                                      </div>
-                                      <>
-                                        <div className="remove">
+                                    {isAdmin && (
+                                      <div className="d-flex gap-2">
+                                        <div className="edit">
                                           <button
-                                            className="btn btn-sm btn-danger remove-item-btn"
+                                            className="btn btn-sm btn-success edit-item-btn"
                                             data-bs-toggle="modal"
-                                            data-bs-target="#deleteRecordModal"
+                                            data-bs-target="#showModal"
+                                            id="viewdeviceinfo343"
                                             onClick={() =>
-                                              handleDeleteClick(item)
+                                              handleEditClick(item)
                                             }
                                           >
-                                            <RiDeleteBin5Fill
-                                              style={{
-                                                color: "white",
-                                                width: 20,
-                                                height: 20,
-                                              }}
-                                            />
+                                            Edit
                                           </button>
                                         </div>
-                                      </>
-                                    </div>
+                                        <>
+                                          <div className="remove">
+                                            <button
+                                              className="btn btn-sm btn-danger remove-item-btn"
+                                              data-bs-toggle="modal"
+                                              data-bs-target="#deleteRecordModal"
+                                              onClick={() =>
+                                                handleDeleteClick(item)
+                                              }
+                                            >
+                                              <RiDeleteBin5Fill
+                                                style={{
+                                                  color: "white",
+                                                  width: 20,
+                                                  height: 20,
+                                                }}
+                                              />
+                                            </button>
+                                          </div>
+                                        </>
+                                      </div>
+                                    )}
                                   </td>
                                 </tr>
                               ))}
