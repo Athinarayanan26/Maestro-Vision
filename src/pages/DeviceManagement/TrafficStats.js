@@ -1,7 +1,10 @@
 import React, { useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
-import { getDeviceStatsInfoAction, deleteDeviceStatsInfoAction } from "../../store/DevicesList/action";
+import {
+  getDeviceStatsInfoAction,
+  deleteDeviceStatsInfoAction,
+} from "../../store/DevicesList/action";
 
 import {
   Card,
@@ -11,11 +14,10 @@ import {
   Container,
   Row,
   Table,
-  UncontrolledTooltip
+  UncontrolledTooltip,
 } from "reactstrap";
-
+import Loader from "../../Components/Common/Loader";
 const TrafficStats = (props) => {
-
   document.title = "DPB-NMS | Traffic Status";
   const dispatch = useDispatch();
   const deviceName = useParams().osVersion;
@@ -23,7 +25,7 @@ const TrafficStats = (props) => {
   const MINUTE_MS = 15000;
   useEffect(() => {
     dispatch(getDeviceStatsInfoAction(deviceIpAddress));
-    dispatch(deleteDeviceStatsInfoAction(deviceIpAddress));
+    //dispatch(deleteDeviceStatsInfoAction(deviceIpAddress));
     let interval = setInterval(() => {
       dispatch(dispatch(getDeviceStatsInfoAction(deviceIpAddress)));
     }, MINUTE_MS);
@@ -65,21 +67,21 @@ const TrafficStats = (props) => {
                     devicestatsdata[keys][key][key2]["counter"]["packetIn"],
                   packetInError:
                     devicestatsdata[keys][key][key2]["counter"][
-                    "packetInError"
+                      "packetInError"
                     ],
                   packetInDiscard:
                     devicestatsdata[keys][key][key2]["counter"][
-                    "packetInDiscard"
+                      "packetInDiscard"
                     ],
                   packetOut:
                     devicestatsdata[keys][key][key2]["counter"]["packetOut"],
                   packetOutError:
                     devicestatsdata[keys][key][key2]["counter"][
-                    "packetOutError"
+                      "packetOutError"
                     ],
                   packetOutDiscard:
                     devicestatsdata[keys][key][key2]["counter"][
-                    "packetOutDiscard"
+                      "packetOutDiscard"
                     ],
                 });
               }
@@ -150,17 +152,21 @@ const TrafficStats = (props) => {
               <CardHeader>
                 <h4 className="card-title mb-0">Interface Counter Stats</h4>
                 <div style={{ marginLeft: "auto" }}>
-                <button
-                      type="button"
-                      className="btn btn-danger btn-icon waves-effect waves-light layout-rightside-btn"
-                      style={{ width: "auto", minWidth: "100px", marginRight: "10px" }}
-                      id="clearstats"
-                      onClick={() =>
-                        dispatch(deleteDeviceStatsInfoAction(deviceIpAddress))
-                      }
+                  <button
+                    type="button"
+                    className="btn btn-danger btn-icon waves-effect waves-light layout-rightside-btn"
+                    style={{
+                      width: "auto",
+                      minWidth: "100px",
+                      marginRight: "10px",
+                    }}
+                    id="clearstats"
+                    onClick={() =>
+                      dispatch(deleteDeviceStatsInfoAction(deviceIpAddress))
+                    }
                   >
-                      Clear Stats
-                  </button>                  
+                    Clear Stats
+                  </button>
                   <button
                     type="button"
                     className="btn btn-success btn-icon waves-effect waves-light layout-rightside-btn"
@@ -168,7 +174,7 @@ const TrafficStats = (props) => {
                     onClick={() =>
                       dispatch(getDeviceStatsInfoAction(deviceIpAddress))
                     }
-                  // style={{ backgroundColor: "white", borderColor: "white", color: "green" }}
+                    // style={{ backgroundColor: "white", borderColor: "white", color: "green" }}
                   >
                     <i className="ri-refresh-line"></i>
                   </button>
@@ -183,6 +189,13 @@ const TrafficStats = (props) => {
               </CardHeader>
               <CardBody>
                 <div className="table-responsive">
+                  {/* {interfaceStatisticsInfo.length <= 0 ? (
+                        <> </>
+                        ) : (
+                          <>
+                          </>
+                        )
+                        } */}
                   <Table className="table-striped table-nowrap align-middle mb-0">
                     <thead>
                       <tr>
@@ -196,33 +209,44 @@ const TrafficStats = (props) => {
                         <th scope="col">packetOutDiscard</th>
                       </tr>
                     </thead>
-                    <tbody>
+
+                    {interfaceStatisticsInfo.length <= 0 ? (
                       <>
-                        {interfaceStatisticsInfo.map((item, index) => (
-                          <tr key={index}>
-                            <td>{index}</td>
-                            <td className="fw-medium">
-                              <span className="badge fs-14 bg-success">
-                                {item.interfaceName}
-                              </span>
-                            </td>
-                            <td>{item.counter.packetIn}</td>
-                            <td>{item.counter.packetInError}</td>
-                            <td>{item.counter.packetInDiscard}</td>
-                            <td>{item.counter.packetOut}</td>
-                            <td>{item.counter.packetOutError}</td>
-                            <td>{item.counter.packetOutDiscard}</td>
-                          </tr>
-                        ))}
+                        <div className="col-12 text-center">
+                          <div className="col-12 text-center">
+                            <Loader />
+                          </div>
+                        </div>
                       </>
-                    </tbody>
+                    ) : (
+                      <>
+                        <tbody>
+                          {interfaceStatisticsInfo.map((item, index) => (
+                            <tr key={index}>
+                              <td>{index}</td>
+                              <td className="fw-medium">
+                                <span className="badge fs-14 bg-success">
+                                  {item.interfaceName}
+                                </span>
+                              </td>
+                              <td>{item.counter.packetIn}</td>
+                              <td>{item.counter.packetInError}</td>
+                              <td>{item.counter.packetInDiscard}</td>
+                              <td>{item.counter.packetOut}</td>
+                              <td>{item.counter.packetOutError}</td>
+                              <td>{item.counter.packetOutDiscard}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </>
+                    )}
                   </Table>
                 </div>
               </CardBody>
             </Card>
           </Col>
         </Row>
-      </Container >
+      </Container>
     </>
   );
 };

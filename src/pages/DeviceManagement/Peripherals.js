@@ -30,12 +30,11 @@ const Peripherals = () => {
   const deviceIpAddress = useParams().id;
   const deviceOsVersion = useParams().osVersion;
   const [streamHour, setStreamHour] = useState("1");
-  const CompareOidList = useSelector(
-    (state) => state?.DevicesListData?.OidList?.customOidFieldList
+  const CompareOidList = useSelector((state) =>
+    state?.DevicesListData?.OidList?.customOidFieldList?.map(
+      (item) => item.name
+    )
   );
-  const ComparedOidList =
-    CompareOidList != undefined ? CompareOidList.map((item) => item) : [];
-  //state?.DevicesListData?.OidList?.customOidFieldList?.map((item) => item.name)
   const customOidFieldList = useSelector(
     (state) => state?.DevicesListData?.OidList?.customOidFieldResponse
   );
@@ -351,9 +350,10 @@ const Peripherals = () => {
   }));
 
   const ComparedData = formattedChartData?.map((item) => item.name);
-  const filteredList = ComparedOidList?.filter((item) =>
+  const filteredList = CompareOidList?.filter((item) =>
     ComparedData?.includes(item)
   );
+
   const formattedLabels = [];
   chartData?.map((chartData) =>
     formattedLabels.push(moment(chartData?.timestamp).format("HH:mm:ss"))
