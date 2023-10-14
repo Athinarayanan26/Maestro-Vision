@@ -750,7 +750,7 @@ const InventoryManagementList = (props) => {
 
   return (
     <React.Fragment>
-      <Row className="mb-3 pb-1">
+      {/* <Row className="mb-3 pb-1">
         <Col xs={12}>
           <div className="d-flex align-items-lg-center flex-lg-row flex-column">
             <div className="flex-grow-1">
@@ -769,8 +769,7 @@ const InventoryManagementList = (props) => {
                     color="danger"
                     size={24}
                     onClick={toggle}
-                  />{" "}
-                  {/* Increased icon size to 24 */}
+                  />
                 </span>
                 Total Devices ({totalCount})
                 <Badge color="success" id="reachabledevice">
@@ -847,7 +846,8 @@ const InventoryManagementList = (props) => {
                       </div>
                     )}
                   </>
-                  {/* <>
+                  Hide for NMS & EMS
+                  <>
                     {isAdmin && (
                       <div
                         className="col-auto"
@@ -865,7 +865,7 @@ const InventoryManagementList = (props) => {
                         </UncontrolledTooltip>
                       </div>
                     )}
-                    </> */}
+                  </>
                   <>
                     {isAdmin && (
                       <div className="col-auto">
@@ -886,7 +886,6 @@ const InventoryManagementList = (props) => {
                       </div>
                     )}
                   </>
-                  {/* Hidden for demo purpose only  */}
                   <div className="col-auto">
                     <button
                       type="button"
@@ -908,7 +907,7 @@ const InventoryManagementList = (props) => {
             </div>
           </div>
         </Col>
-      </Row>
+      </Row> */}
       <Row>
         <Col lg={12}>
           <Card>
@@ -1343,8 +1342,8 @@ const InventoryManagementList = (props) => {
           </Card>
         </Col>
       </Row>
-
-      <div className="accordion">
+      {/* ***EMS***  */}
+      {/* <div className="accordion">
         <div className="accordion-item">
           <div className="accordion-header" onClick={toggleAccordion}>
             <h5 className="accordion-header" id="panelsStayOpen-headingOne">
@@ -1489,7 +1488,6 @@ const InventoryManagementList = (props) => {
                                   <td colSpan="4">
                                     <Loader />
                                   </td>{" "}
-                                  {/* Render a loading message */}
                                 </tr>
                               ) : (
                                 unknownDeviceList?.map((item, index) => {
@@ -1710,7 +1708,7 @@ const InventoryManagementList = (props) => {
             </div>
           )}
         </div>
-      </div>
+      </div> */}
       {/* Add Modal */}
       <Modal
         isOpen={modal_list}
