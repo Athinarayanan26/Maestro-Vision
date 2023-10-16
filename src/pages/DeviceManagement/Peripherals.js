@@ -51,12 +51,6 @@ const Peripherals = () => {
     (state) => state?.DevicesListData?.devicesystemdata
   );
 
-  // console.log(deviceprocessdata);
-  // console.log(CompareOidList);
-  // console.log(customOidFieldList);
-  // console.log(OidList);
-  // console.log(devicesystemdata);
-
   useEffect(() => {
     const fetchData = () => {
       dispatch(getDeviceSystemInfoAction(deviceIpAddress));
