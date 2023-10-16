@@ -76,7 +76,9 @@ const Peripherals = () => {
   const infoLiveLabels = [];
 
   const timestamps =
-    Array.isArray(deviceprocessdata) && deviceprocessdata != undefined
+    Array.isArray(deviceprocessdata) &&
+    deviceprocessdata != undefined &&
+    deviceprocessdata != null
       ? deviceprocessdata.map((time) => time?.timestamp)
       : [];
 
@@ -147,7 +149,9 @@ const Peripherals = () => {
   /********FAN GRAPH*********/
 
   const fanRPMAndNameArray =
-    Array?.isArray(deviceprocessdata) && deviceprocessdata != undefined
+    Array?.isArray(deviceprocessdata) &&
+    deviceprocessdata != undefined &&
+    deviceprocessdata != null
       ? deviceprocessdata?.map(({ fanList }) =>
           fanList.map(({ description, rpm }) => ({
             name: description || "",
@@ -178,11 +182,15 @@ const Peripherals = () => {
 
   /********Memory Graph*********/
   const maxmemoryinfo =
-    Array?.isArray(deviceprocessdata) && deviceprocessdata != undefined
+    Array?.isArray(deviceprocessdata) &&
+    deviceprocessdata != undefined &&
+    deviceprocessdata != null
       ? deviceprocessdata[0]
       : "";
   const dataForFilter =
-    Array?.isArray(deviceprocessdata) && deviceprocessdata != undefined
+    Array?.isArray(deviceprocessdata) &&
+    deviceprocessdata != undefined &&
+    deviceprocessdata != null
       ? deviceprocessdata.map(({ memoryInfo }) => ({
           name: "usage",
           data: [memoryInfo?.used !== null ? memoryInfo.used : ""],
@@ -193,7 +201,9 @@ const Peripherals = () => {
   /********CPU Graph*********/
 
   const cpuData =
-    Array?.isArray(deviceprocessdata) && deviceprocessdata != undefined
+    Array?.isArray(deviceprocessdata) &&
+    deviceprocessdata != undefined &&
+    deviceprocessdata != null
       ? deviceprocessdata.map(({ cpuInfo }) => ({
           idle: cpuInfo?.idle || "",
           total: cpuInfo?.total || "",
@@ -209,7 +219,9 @@ const Peripherals = () => {
   /********thermalSensorGraph*********/
 
   const ThermalData =
-    Array?.isArray(deviceprocessdata) && deviceprocessdata != undefined
+    Array?.isArray(deviceprocessdata) &&
+    deviceprocessdata != undefined &&
+    deviceprocessdata != null
       ? deviceprocessdata.flatMap(({ thermalSensorList }) => {
           if (!thermalSensorList) {
             return [];
@@ -332,7 +344,11 @@ const Peripherals = () => {
   });
 
   let chartData = [];
-  if (Array.isArray(customOidFieldList) && customOidFieldList != undefined) {
+  if (
+    Array.isArray(customOidFieldList) &&
+    customOidFieldList != undefined &&
+    customOidFieldList != null
+  ) {
     customOidFieldList.forEach((obj) => {
       const { name, value } = obj;
       if (!chartData[name]) {
@@ -344,7 +360,7 @@ const Peripherals = () => {
     console.error("customOidFieldList is not an array or is undefined.");
   }
 
-  if (Array.isArray(OidList) && OidList != undefined) {
+  if (Array.isArray(OidList) && OidList != undefined && OidList != null) {
     OidList.forEach((obj) => {
       const { name, value } = obj;
       if (!chartData[name]) {
@@ -367,7 +383,7 @@ const Peripherals = () => {
 
   const ComparedData = formattedChartData?.map((item) => item.name);
   const filteredList =
-    CompareOidList != undefined
+    CompareOidList != undefined && CompareOidList != null
       ? CompareOidList?.filter((item) => ComparedData?.includes(item))
       : [];
 
