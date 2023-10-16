@@ -11,7 +11,7 @@ FROM node:16-alpine
 RUN apk update && apk add bash
 WORKDIR /app
 ENV PATH /app/node_modules/.bin:$PATH
-RUN npm ci --audit=false --bin-links=false --fund=false
+#RUN npm ci --audit=false --bin-links=false --fund=false
 #COPY package.json ./
 #COPY node_modules ./
 COPY . ./
