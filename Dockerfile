@@ -40,5 +40,7 @@ RUN chmod +x env.sh
 # Expose the port your application listens on (if necessary)
 EXPOSE 3000
 
+RUN global add serve
+
 # Define the entry point
-CMD ["yarn", "start", "./env.sh"]
+CMD ["serve", "-s", "build"]

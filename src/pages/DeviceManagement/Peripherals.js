@@ -44,13 +44,13 @@ const Peripherals = () => {
   const OidList = useSelector(
     (state) => state?.DevicesListData?.OidList?.customOidFieldList
   );
-  const deviceprocessdata = useSelector(
-    (state) => state?.DevicesListData?.deviceprocessdata
-  );
+  // const deviceprocessdata = useSelector(
+  //   (state) => state?.DevicesListData?.deviceprocessdata
+  // );
   const devicesystemdata = useSelector(
     (state) => state?.DevicesListData?.devicesystemdata
   );
-
+  const deviceprocessdata = null;
   // console.log(deviceprocessdata);
   // console.log(CompareOidList);
   // console.log(customOidFieldList);
