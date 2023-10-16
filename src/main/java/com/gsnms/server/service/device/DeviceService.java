@@ -36,6 +36,8 @@ public interface DeviceService {
 
     ResponseEntity<Object> getSystemInfo(String deviceId);
 
+    ResponseEntity<OpticalMonitoringResponseDTO> getOpticalMonitoringInfo(DeviceIfRequestDTO deviceIfRequestDTO);
+
     ResponseEntity<BaseResponseDTO> updateDevice(DeviceDTO deviceDTO);
 
     ResponseEntity<BaseResponseDTO> updateCustomGraphList(DeviceInterfacesDTO deviceInterfaceDTO);

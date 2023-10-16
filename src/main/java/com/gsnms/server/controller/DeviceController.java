@@ -101,6 +101,11 @@ public class DeviceController {
         return deviceService.getSystemInfo(deviceIfRequestDTO.getDeviceId());
     }
 
+    @PostMapping("/optical-monitoring/info")
+    public ResponseEntity<OpticalMonitoringResponseDTO> getOpticalMonitoringInfo(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return deviceService.getOpticalMonitoringInfo(deviceIfRequestDTO);
+    }
+
     @PostMapping("/custom/graph")
     public ResponseEntity<BaseResponseDTO> updateCustomGraphList(@RequestBody DeviceInterfacesDTO deviceInterfaceDTO) {
         return deviceService.updateCustomGraphList(deviceInterfaceDTO);

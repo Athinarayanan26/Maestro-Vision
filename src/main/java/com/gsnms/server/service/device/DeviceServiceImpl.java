@@ -946,6 +946,36 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
+    public ResponseEntity<OpticalMonitoringResponseDTO> getOpticalMonitoringInfo(DeviceIfRequestDTO deviceIfRequestDTO) {
+        DevicesEntity devicesEntity = deviceRepository.findByDeviceId(deviceIfRequestDTO.getDeviceId()).get();
+
+        List<PIUResponseDTO> piuResponseDTOList = new ArrayList<>();
+        List<DeviceProcessEntity> deviceProcessEntityIterable;
+        List<OpticalTransponderResDTO> transponderResponseDTOList = new ArrayList<>();
+        List<CustomOidResponseDTO> customOidFieldList = new ArrayList<>();
+
+        Instant instant = Instant.now();
+        if (deviceIfRequestDTO.getFilterBy() != null) {
+            deviceProcessEntityIterable = (List<DeviceProcessEntity>) deviceProcessInfoRepository.findByDeviceIdAndTimestampBetween(deviceIfRequestDTO.getDeviceId(), instant, instant.minus(deviceIfRequestDTO.getFilterBy(), ChronoUnit.HOURS));
+        } else
+            deviceProcessEntityIterable = (List<DeviceProcessEntity>) deviceProcessInfoRepository.findByDeviceId(deviceIfRequestDTO.getDeviceId());
+
+        for (int i = 0; i < deviceProcessEntityIterable.size(); i++) {
+            if (deviceProcessEntityIterable.get(i).getTransponder() != null) {
+                for (int j = 0; j < deviceProcessEntityIterable.get(i).getTransponder().size(); j++)
+                    transponderResponseDTOList.add(new OpticalTransponderResDTO(deviceProcessEntityIterable.get(i), deviceProcessEntityIterable.get(i).getTransponder().get(j)));
+            }
+
+            if (deviceProcessEntityIterable.get(i).getTransponder() != null) {
+                for (int j = 0; j < deviceProcessEntityIterable.get(i).getCustomOidFieldList().size(); j++)
+                    customOidFieldList.add(new CustomOidResponseDTO(deviceProcessEntityIterable.get(i), deviceProcessEntityIterable.get(i).getCustomOidFieldList().get(j)));
+            }
+        }
+
+        return ResponseEntity.ok(new OpticalMonitoringResponseDTO(piuResponseDTOList, transponderResponseDTOList, customOidFieldList));
+    }
+
+    @Override
     public ResponseEntity<Object> clearInterfaceCounters(String deviceId) {
         Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceId);
         if (devicesEntityOptional.isPresent()) {

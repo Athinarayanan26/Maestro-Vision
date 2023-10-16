@@ -109,7 +109,7 @@ public class InterfaceResDTO {
     private List<String> convertSupportedSpeeds(String supportedSpeeds) {
         if (supportedSpeeds != null) {
             List<String> supportedSpeedList = new ArrayList<>();
-            Stream.of(supportedSpeeds.split(",")).collect(Collectors.toList()).forEach(supportedSpeed -> supportedSpeedList.add(supportedSpeed.concat(" Mbps")));
+            Stream.of(supportedSpeeds.split(",")).collect(Collectors.toList()).forEach(supportedSpeed -> supportedSpeedList.add(supportedSpeed));
             return supportedSpeedList;
         }
         return null;
