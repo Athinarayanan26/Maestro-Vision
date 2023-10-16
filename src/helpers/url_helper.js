@@ -1,5 +1,5 @@
 export const ENVIRONMENT_URL = process.env.REACT_APP_API_URL;
-export const DOMAIN = window.location.hostname;
+export const DOMAIN = process.env.REACT_APP_IP;
 export const PROTOCOL = "http";
 export const PORT_8081 = 8081;
 export const PORT_8082 = 8082;

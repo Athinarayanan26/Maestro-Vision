@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { MarketplaceChart } from "../Charts/MarketLineCharts";
+import {
+  MarketplaceChart,
+  MarketplaceChartMax,
+} from "../Charts/MarketLineCharts";
 import {
   deleteOidListData,
   getDeviceProcessInfoAction,
@@ -48,6 +51,12 @@ const Peripherals = () => {
     (state) => state?.DevicesListData?.devicesystemdata
   );
 
+  // console.log(deviceprocessdata);
+  // console.log(CompareOidList);
+  // console.log(customOidFieldList);
+  // console.log(OidList);
+  // console.log(devicesystemdata);
+
   useEffect(() => {
     const fetchData = () => {
       dispatch(getDeviceSystemInfoAction(deviceIpAddress));
@@ -66,9 +75,10 @@ const Peripherals = () => {
 
   const infoLiveLabels = [];
 
-  const timestamps = Array.isArray(deviceprocessdata)
-    ? deviceprocessdata.map((time) => time?.timestamp)
-    : [];
+  const timestamps =
+    Array.isArray(deviceprocessdata) && deviceprocessdata != undefined
+      ? deviceprocessdata.map((time) => time?.timestamp)
+      : [];
 
   const convertedTimestamps = timestamps.map((timestamp) =>
     moment(timestamp).format("HH:mm:ss")
@@ -136,14 +146,15 @@ const Peripherals = () => {
 
   /********FAN GRAPH*********/
 
-  const fanRPMAndNameArray = Array?.isArray(deviceprocessdata)
-    ? deviceprocessdata?.map(({ fanList }) =>
-        fanList.map(({ description, rpm }) => ({
-          name: description || "",
-          rpm: rpm?.toString() || "",
-        }))
-      )
-    : [];
+  const fanRPMAndNameArray =
+    Array?.isArray(deviceprocessdata) && deviceprocessdata != undefined
+      ? deviceprocessdata?.map(({ fanList }) =>
+          fanList.map(({ description, rpm }) => ({
+            name: description || "",
+            rpm: rpm?.toString() || "",
+          }))
+        )
+      : [];
 
   const fanDataByFanName = fanRPMAndNameArray
     ?.flat()
@@ -166,24 +177,28 @@ const Peripherals = () => {
   const filteredFanLiveStream = FilterJSON(fanLiveStreams);
 
   /********Memory Graph*********/
-
-  const dataForFilter = Array?.isArray(deviceprocessdata)
-    ? deviceprocessdata.map(({ memoryInfo }) => ({
-        name: "usage",
-        data: [memoryInfo?.used !== null ? memoryInfo.used : ""],
-      }))
-    : [];
+  const maxmemoryinfo =
+    Array?.isArray(deviceprocessdata) && deviceprocessdata != undefined
+      ? deviceprocessdata[0]
+      : "";
+  const dataForFilter =
+    Array?.isArray(deviceprocessdata) && deviceprocessdata != undefined
+      ? deviceprocessdata.map(({ memoryInfo }) => ({
+          name: "usage",
+          data: [memoryInfo?.used !== null ? memoryInfo.used : ""],
+        }))
+      : [];
 
   const memoryLiveStream = FilterJSON(dataForFilter);
-
   /********CPU Graph*********/
 
-  const cpuData = Array?.isArray(deviceprocessdata)
-    ? deviceprocessdata.map(({ cpuInfo }) => ({
-        idle: cpuInfo?.idle || "",
-        total: cpuInfo?.total || "",
-      }))
-    : [];
+  const cpuData =
+    Array?.isArray(deviceprocessdata) && deviceprocessdata != undefined
+      ? deviceprocessdata.map(({ cpuInfo }) => ({
+          idle: cpuInfo?.idle || "",
+          total: cpuInfo?.total || "",
+        }))
+      : [];
   const dataForCpuFilter = cpuData?.map(({ total }) => ({
     name: "total",
     data: [total !== null ? total : ""],
@@ -193,19 +208,20 @@ const Peripherals = () => {
 
   /********thermalSensorGraph*********/
 
-  const ThermalData = Array?.isArray(deviceprocessdata)
-    ? deviceprocessdata.flatMap(({ thermalSensorList }) => {
-        if (!thermalSensorList) {
-          return [];
-        }
-        return thermalSensorList.map(
-          ({ description = "Unknown", temperature = "N/A" }) => ({
-            description,
-            temperature: temperature.toString(),
-          })
-        );
-      })
-    : [];
+  const ThermalData =
+    Array?.isArray(deviceprocessdata) && deviceprocessdata != undefined
+      ? deviceprocessdata.flatMap(({ thermalSensorList }) => {
+          if (!thermalSensorList) {
+            return [];
+          }
+          return thermalSensorList.map(
+            ({ description = "Unknown", temperature = "N/A" }) => ({
+              description,
+              temperature: temperature.toString(),
+            })
+          );
+        })
+      : [];
 
   const tempDataByThermalDescription = ThermalData?.reduce(
     (result, { description, temperature }) => {
@@ -316,7 +332,7 @@ const Peripherals = () => {
   });
 
   let chartData = [];
-  if (Array.isArray(customOidFieldList)) {
+  if (Array.isArray(customOidFieldList) && customOidFieldList != undefined) {
     customOidFieldList.forEach((obj) => {
       const { name, value } = obj;
       if (!chartData[name]) {
@@ -328,7 +344,7 @@ const Peripherals = () => {
     console.error("customOidFieldList is not an array or is undefined.");
   }
 
-  if (Array.isArray(OidList)) {
+  if (Array.isArray(OidList) && OidList != undefined) {
     OidList.forEach((obj) => {
       const { name, value } = obj;
       if (!chartData[name]) {
@@ -350,9 +366,10 @@ const Peripherals = () => {
   }));
 
   const ComparedData = formattedChartData?.map((item) => item.name);
-  const filteredList = CompareOidList?.filter((item) =>
-    ComparedData?.includes(item)
-  );
+  const filteredList =
+    CompareOidList != undefined
+      ? CompareOidList?.filter((item) => ComparedData?.includes(item))
+      : [];
 
   const formattedLabels = [];
   chartData?.map((chartData) =>
@@ -609,9 +626,10 @@ const Peripherals = () => {
                 </h4>
               </CardHeader>
               <CardBody>
-                <MarketplaceChart
+                <MarketplaceChartMax
                   data={memoryLiveStream}
                   label={infoLiveLabels}
+                  max={maxmemoryinfo}
                   title="Memory Used (GB)"
                   dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
                 />

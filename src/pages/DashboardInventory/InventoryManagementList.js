@@ -750,7 +750,7 @@ const InventoryManagementList = (props) => {
 
   return (
     <React.Fragment>
-      {/* <Row className="mb-3 pb-1">
+      <Row className="mb-3 pb-1">
         <Col xs={12}>
           <div className="d-flex align-items-lg-center flex-lg-row flex-column">
             <div className="flex-grow-1">
@@ -846,7 +846,7 @@ const InventoryManagementList = (props) => {
                       </div>
                     )}
                   </>
-                  Hide for NMS & EMS
+                  {/* Hide for NMS & EMS */}
                   <>
                     {isAdmin && (
                       <div
@@ -907,7 +907,7 @@ const InventoryManagementList = (props) => {
             </div>
           </div>
         </Col>
-      </Row> */}
+      </Row>
       <Row>
         <Col lg={12}>
           <Card>
@@ -1203,12 +1203,26 @@ const InventoryManagementList = (props) => {
                                           id="console897"
                                         >
                                           <Link
+                                            onClick={() => {
+                                              document.cookie
+                                                .split(";")
+                                                .forEach((c) => {
+                                                  document.cookie = c
+                                                    .replace(/^ +/, "")
+                                                    .replace(
+                                                      /=.*/,
+                                                      "=;expires=" +
+                                                        new Date().toUTCString() +
+                                                        ";path=/"
+                                                    );
+                                                });
+                                            }}
                                             to={consoleurl + item?.deviceId}
                                             target="_blank"
                                           >
                                             <button
                                               className="btn btn-sm btn-warning open-item-btn"
-                                              // onClick={openConsoleTab}
+                                              //onClick={openConsoleTab}
                                             >
                                               <VscDebugConsole
                                                 style={{
@@ -1343,7 +1357,7 @@ const InventoryManagementList = (props) => {
         </Col>
       </Row>
       {/* ***EMS***  */}
-      {/* <div className="accordion">
+      <div className="accordion">
         <div className="accordion-item">
           <div className="accordion-header" onClick={toggleAccordion}>
             <h5 className="accordion-header" id="panelsStayOpen-headingOne">
@@ -1708,7 +1722,7 @@ const InventoryManagementList = (props) => {
             </div>
           )}
         </div>
-      </div> */}
+      </div>
       {/* Add Modal */}
       <Modal
         isOpen={modal_list}

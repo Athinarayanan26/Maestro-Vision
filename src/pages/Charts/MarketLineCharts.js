@@ -40,13 +40,76 @@ const MarketplaceChart = ({ data, label, title, dataColors }) => {
       },
       labels: {
         formatter: (value) => {
-          if (value !== null && typeof value !== 'undefined') {
+          if (value !== null && typeof value !== "undefined") {
             return value.toFixed(0);
           }
-          return '';
+          return "";
         },
       },
-      
+      max: 15,
+    },
+    noData: {
+      text: "Loading...",
+    },
+  };
+  return (
+    <React.Fragment>
+      <ReactApexChart
+        dir="ltr"
+        options={options}
+        series={data}
+        type="line"
+        height="350"
+        className="apex-charts"
+      />
+    </React.Fragment>
+  );
+};
+
+const MarketplaceChartMax = ({ data, label, title, max, dataColors }) => {
+  var MarketplaceChartColors = getChartColorsArray(dataColors);
+  var today = new Date();
+  var options = {
+    chart: {
+      height: 360,
+      type: "line",
+      zoom: {
+        enabled: false,
+      },
+      toolbar: {
+        show: false,
+      },
+    },
+    // markers: {
+    //     size: 4,
+    // },
+    dataLabels: {
+      enabled: false,
+    },
+    stroke: {
+      curve: "smooth",
+      width: 3,
+    },
+    colors: MarketplaceChartColors,
+
+    xaxis: {
+      categories: label,
+      tickAmount: 6,
+    },
+
+    yaxis: {
+      title: {
+        text: title,
+      },
+      labels: {
+        formatter: (value) => {
+          if (value !== null && typeof value !== "undefined") {
+            return value.toFixed(0);
+          }
+          return "";
+        },
+      },
+      max: parseInt(max != undefined ? max?.memoryInfo?.total : 0),
     },
     noData: {
       text: "Loading...",
@@ -190,4 +253,9 @@ const TopArtworkChart = ({ seriesData, chartsColor }) => {
   );
 };
 
-export { MarketplaceChart, PopularityChart, TopArtworkChart };
+export {
+  MarketplaceChart,
+  MarketplaceChartMax,
+  PopularityChart,
+  TopArtworkChart,
+};
