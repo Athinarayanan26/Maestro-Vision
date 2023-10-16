@@ -378,7 +378,7 @@ public class DeviceServiceImpl implements DeviceService {
                 if (deviceIfRequestDTO.getMtu() != null)
                     interfaceNode.put("mtu", deviceIfRequestDTO.getMtu());
                 if (deviceIfRequestDTO.getSpeed() != null)
-                    interfaceNode.put("speed", deviceIfRequestDTO.getSpeed() + " Mbps");
+                    interfaceNode.put("speed", deviceIfRequestDTO.getSpeed() + " G");
                 if (deviceIfRequestDTO.getBreakoutMode() != null)
                     interfaceNode.put("breakoutMode", deviceIfRequestDTO.getBreakoutMode());
             }
