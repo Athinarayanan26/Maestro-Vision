@@ -50,7 +50,7 @@ const Peripherals = () => {
   const devicesystemdata = useSelector(
     (state) => state?.DevicesListData?.devicesystemdata
   );
-  const deviceprocessdata = null;
+
   // console.log(deviceprocessdata);
   // console.log(CompareOidList);
   // console.log(customOidFieldList);
