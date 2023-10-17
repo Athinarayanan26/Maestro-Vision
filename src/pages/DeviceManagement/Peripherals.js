@@ -33,6 +33,7 @@ const Peripherals = () => {
   const deviceIpAddress = useParams().id;
   const deviceOsVersion = useParams().osVersion;
   const [streamHour, setStreamHour] = useState("1");
+  const [isFullScreenMode, setIsFullScreenMode] = useState(true);
   const CompareOidList = useSelector((state) =>
     state?.DevicesListData?.OidList?.customOidFieldList?.map(
       (item) => item.name
@@ -59,9 +60,8 @@ const Peripherals = () => {
         getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour))
       );
     };
-
     fetchData();
-    const intervalId = setInterval(fetchData, 5000);
+    const intervalId = setInterval(fetchData, 10000);
     return () => {
       clearInterval(intervalId);
     };
@@ -385,7 +385,48 @@ const Peripherals = () => {
   chartData?.map((chartData) =>
     formattedLabels.push(moment(chartData?.timestamp).format("HH:mm:ss"))
   );
+  const toggleFullscreen = () => {
+    let document = window.document;
+    document.body.classList.add("fullscreen-enable");
 
+    if (
+      !document.fullscreenElement &&
+      !document.mozFullScreenElement &&
+      !document.webkitFullscreenElement
+    ) {
+      // current working methods
+      setIsFullScreenMode(false);
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen();
+      } else if (document.documentElement.mozRequestFullScreen) {
+        document.documentElement.mozRequestFullScreen();
+      } else if (document.documentElement.webkitRequestFullscreen) {
+        document.documentElement.webkitRequestFullscreen();
+      }
+    } else {
+      setIsFullScreenMode(true);
+      if (document.cancelFullScreen) {
+        document.cancelFullScreen();
+      } else if (document.mozCancelFullScreen) {
+        document.mozCancelFullScreen();
+      } else if (document.webkitCancelFullScreen) {
+        document.webkitCancelFullScreen();
+      }
+    }
+
+    // handle fullscreen exit
+    const exitHandler = () => {
+      if (
+        !document.webkitIsFullScreen &&
+        !document.mozFullScreen &&
+        !document.msFullscreenElement
+      )
+        document.body.classList.remove("fullscreen-enable");
+    };
+    document.addEventListener("fullscreenchange", exitHandler);
+    document.addEventListener("webkitfullscreenchange", exitHandler);
+    document.addEventListener("mozfullscreenchange", exitHandler);
+  };
   return (
     <>
       <Container fluid>
@@ -394,6 +435,21 @@ const Peripherals = () => {
             <Card>
               <CardHeader>
                 <h4 className="card-title mb-0">PSU Information</h4>
+                <button
+                  onClick={toggleFullscreen}
+                  type="button"
+                  className="btn btn-icon btn-topbar btn-ghost-secondary rounded-circle"
+                  id="fullscreenmode"
+                >
+                  <i
+                    className={
+                      // isFullScreenMode
+                      //   ?
+                      "bx bx-fullscreen fs-22"
+                      // : "bx bx-exit-fullscreen fs-22"
+                    }
+                  ></i>
+                </button>
               </CardHeader>
               <CardBody>
                 <div className="table-responsive">

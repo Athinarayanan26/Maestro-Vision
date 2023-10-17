@@ -82,7 +82,9 @@ const DeviceComponents = (props) => {
 
   const fetchDevices = async () => {
     try {
-      const response = await fetch(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device`);
+      const response = await fetch(
+        `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device`
+      );
       if (!response.ok) {
         throw new Error("Failed to fetch device data");
       }
@@ -318,7 +320,6 @@ const DeviceComponents = (props) => {
                     </select>
                   </NavItem> */}
 
-
                   {/* <NavItem>
                     <NavLink
                       style={{ cursor: "pointer" }}
@@ -458,7 +459,7 @@ const DeviceComponents = (props) => {
                           width: "90%",
                         }}
                       >
-                        <DropdownItem>
+                        {/* <DropdownItem>
                           <NavLink
                             style={{
                               cursor: "pointer",
@@ -478,7 +479,7 @@ const DeviceComponents = (props) => {
                           >
                             Alarms Config
                           </NavLink>
-                        </DropdownItem>
+                        </DropdownItem> */}
                         <DropdownItem>
                           <NavLink
                             style={{
@@ -522,7 +523,6 @@ const DeviceComponents = (props) => {
                             Alarms
                           </NavLink>
                         </DropdownItem>
-
                       </DropdownMenu>
                     </UncontrolledDropdown>
                   </NavItem>
