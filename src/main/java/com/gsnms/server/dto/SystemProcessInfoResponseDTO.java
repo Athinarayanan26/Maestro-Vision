@@ -25,6 +25,8 @@ public class SystemProcessInfoResponseDTO {
 
     private Object transceiverList;
 
+    private Object customOidFieldList;
+
     private String timestamp;
 
     public SystemProcessInfoResponseDTO(DevicesEntity devicesEntity, DeviceProcessEntity deviceProcessEntity) {
@@ -32,6 +34,7 @@ public class SystemProcessInfoResponseDTO {
         this.memoryInfo = deviceProcessEntity.getMemoryInfo();
         this.cpuInfo = deviceProcessEntity.getCpuInfo();
         this.timestamp = deviceProcessEntity.getTimestamp().toString();
+        this.customOidFieldList = deviceProcessEntity.getCustomOidFieldList();
         if(deviceProcessEntity.getDeviceProcessInfo() != null) {
             ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
             if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {

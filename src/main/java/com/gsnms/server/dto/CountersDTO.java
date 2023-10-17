@@ -24,12 +24,12 @@ public class CountersDTO {
     private Long packetOutDiscard;
 
     public CountersDTO(HashMap countersMap) {
-        if (countersMap.get("inUnicastPkts") != null && countersMap.get("inBroadcastPkts") != null && countersMap.get("inMulticastPkts") != null) {
+        if (checkInputValue(countersMap.get("inUnicastPkts")) && checkInputValue(countersMap.get("inBroadcastPkts")) && checkInputValue(countersMap.get("inMulticastPkts"))) {
             this.packetIn = Long.valueOf(countersMap.get("inUnicastPkts").toString()) + Long.valueOf(countersMap.get("inBroadcastPkts").toString()) + Long.valueOf(countersMap.get("inMulticastPkts").toString());
         } else {
             this.packetIn = null;
         }
-        if (countersMap.get("outUnicastPkts") != null && countersMap.get("outBroadcastPkts") != null && countersMap.get("outMulticastPkts") != null)
+        if (checkInputValue(countersMap.get("outUnicastPkts")) && checkInputValue(countersMap.get("outBroadcastPkts")) && checkInputValue(countersMap.get("outMulticastPkts")))
             this.packetOut = Long.valueOf(countersMap.get("outUnicastPkts").toString()) + Long.valueOf(countersMap.get("outBroadcastPkts").toString()) + Long.valueOf(countersMap.get("outMulticastPkts").toString());
         else
             this.packetOut = null;
@@ -37,6 +37,10 @@ public class CountersDTO {
         this.packetInDiscard = countersMap.get("inDiscards") != null ? Long.valueOf(countersMap.get("inDiscards").toString()) : null;
         this.packetOutError = countersMap.get("outErrors") != null ? Long.valueOf(countersMap.get("outErrors").toString()) : null;
         this.packetOutDiscard = countersMap.get("outDiscards") != null ? Long.valueOf(countersMap.get("outDiscards").toString()) : null;
+    }
+
+    private Boolean checkInputValue(Object value) {
+        return value != null && !value.toString().equalsIgnoreCase("null");
     }
 }
 
