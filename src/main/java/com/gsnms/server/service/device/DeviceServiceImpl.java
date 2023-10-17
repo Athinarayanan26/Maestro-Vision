@@ -477,11 +477,11 @@ public class DeviceServiceImpl implements DeviceService {
     private ResponseEntity<Object> setPortChannelInfo(String memberPorts, DeviceIfRequestDTO deviceIfRequestDTO, DevicesEntity devicesEntity) {
         Map<String, String> map = new TreeMap<>();
         Optional.ofNullable(memberPorts).ifPresent(ethernetValue -> map.put("member_ports", memberPorts));
-        if (Optional.ofNullable(deviceIfRequestDTO.getAdminStatus()).isPresent()) {
-            map.put("admin_status", "down");
-        } else {
+//        if (Optional.ofNullable(deviceIfRequestDTO.getAdminStatus()).isPresent()) {
+//            map.put("admin_status", "down");
+//        } else {
             map.put("admin_status", "up");
-        }
+//        }
         String status = restTemplate.postForObject("http://" + deviceIfRequestDTO.getDeviceId() + ":9898/channelgroup/" + deviceIfRequestDTO.getLagValue(), map,
                 String.class);
         if (!status.contains("errval")) {
@@ -895,8 +895,8 @@ public class DeviceServiceImpl implements DeviceService {
         if (devicesEntity.isPresent()) {
             DevicesEntity devices = devicesEntity.get();
             if (devices.getOsVersion().equals("sonic")) {
-                Map<String, String> map = new HashMap<>();
-                Optional.ofNullable(rebootDTO.getConfigsave()).ifPresent(configsave -> map.put("configsave", "true"));
+                HashMap map = new HashMap<>();
+            //    map.put("configsave", "false");
                 String url = "http://" + rebootDTO.getDeviceId() + ":9898/reboot";
                 HttpHeaders headers = new HttpHeaders();
                 headers.setContentType(MediaType.APPLICATION_JSON);
@@ -984,10 +984,37 @@ public class DeviceServiceImpl implements DeviceService {
             if (status != null && status.contains("errval")) {
                 return ResponseEntity.ok(new BaseResponseDTO(status, 400));
             }
+            DevicesEntity devicesEntity = devicesEntityOptional.get();
+            List<HashMap> interfaceMapList = (List<HashMap>) devicesEntity.getInterfaces();
+            if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
+                for (HashMap interfaceNode : interfaceMapList) {
+                    interfaceNode.put("counters", getNewCountersMap());
+                }
+            }
+            devicesEntity.setInterfaces(interfaceMapList);
+            deviceRepository.save(devicesEntity);
             return ResponseEntity.ok(new BaseResponseDTO("Interface counters cleared successfully", 200));
         } else {
             return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
         }
+    }
+
+    private HashMap getNewCountersMap() {
+        HashMap counters = new HashMap();
+        counters.put("inOctets", 0);
+        counters.put("inUnicastPkts", 0);
+        counters.put("inBroadcastPkts", 0);
+        counters.put("inMulticastPkts", 0);
+        counters.put("inDiscards", 0);
+        counters.put("inErrors", 0);
+        counters.put("inUnknownProtos", 0);
+        counters.put("outOctets", 0);
+        counters.put("outUnicastPkts", 0);
+        counters.put("outBroadcastPkts", 0);
+        counters.put("outMulticastPkts", 0);
+        counters.put("outDiscards", 0);
+        counters.put("outErrors", 0);
+        return counters;
     }
 
     @Override
@@ -998,7 +1025,7 @@ public class DeviceServiceImpl implements DeviceService {
             devicePollingRequestDTO.setSyslogId(deviceId);
             if (!devicesEntityList.isEmpty()) {
                 // Stopping the scheduler service
-            //    Boolean isStopped = stopSchedulerService();
+                //    Boolean isStopped = stopSchedulerService();
 
                 DevicesEntity devicesEntity = devicesEntityList.get(0);
                 devicesEntity.setDeviceId(deviceId);

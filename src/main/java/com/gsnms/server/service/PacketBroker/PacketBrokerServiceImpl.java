@@ -387,6 +387,9 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
             if (status != null && status.contains("errval")) {
                 return ResponseEntity.ok(new BaseResponseDTO(status, 400));
             }
+            List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceIdAndMapId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId());
+            ruleEntityList.forEach(rule -> rule.setCounters(0));
+            ruleRepository.saveAll(ruleEntityList);
             return ResponseEntity.ok(new BaseResponseDTO("Map counters cleared successfully", 200));
         } else {
             return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
@@ -401,6 +404,11 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
 
             if (status != null && status.contains("errval")) {
                 return ResponseEntity.ok(new BaseResponseDTO(status, 400));
+            }
+            RuleEntity ruleEntityOptional = ruleRepository.findByDeviceIdAndMapIdAndRuleId(rulesReqDTO.getDeviceId(), rulesReqDTO.getMapId(), Long.valueOf(rulesReqDTO.getRuleId()));
+            if (ruleEntityOptional != null) {
+                ruleEntityOptional.setCounters(0);
+                ruleRepository.save(ruleEntityOptional);
             }
             return ResponseEntity.ok(new BaseResponseDTO("Rule counters cleared successfully", 200));
         } else {
