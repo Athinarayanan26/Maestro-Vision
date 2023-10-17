@@ -46,7 +46,6 @@ const MarketplaceChart = ({ data, label, title, dataColors }) => {
           return "";
         },
       },
-      max: 15,
     },
     noData: {
       text: "Loading...",
