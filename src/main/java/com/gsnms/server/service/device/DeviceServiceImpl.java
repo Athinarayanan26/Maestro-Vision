@@ -480,7 +480,7 @@ public class DeviceServiceImpl implements DeviceService {
 //        if (Optional.ofNullable(deviceIfRequestDTO.getAdminStatus()).isPresent()) {
 //            map.put("admin_status", "down");
 //        } else {
-            map.put("admin_status", "up");
+        map.put("admin_status", "up");
 //        }
         String status = restTemplate.postForObject("http://" + deviceIfRequestDTO.getDeviceId() + ":9898/channelgroup/" + deviceIfRequestDTO.getLagValue(), map,
                 String.class);
@@ -896,6 +896,8 @@ public class DeviceServiceImpl implements DeviceService {
             DevicesEntity devices = devicesEntity.get();
             if (devices.getOsVersion().equals("sonic")) {
                 HashMap map = new HashMap<>();
+                if (rebootDTO.getConfigsave() != null && rebootDTO.getConfigsave().equalsIgnoreCase("true"))
+                    map.put("configsave", "true");
             //    map.put("configsave", "false");
                 String url = "http://" + rebootDTO.getDeviceId() + ":9898/reboot";
                 HttpHeaders headers = new HttpHeaders();
