@@ -12,17 +12,23 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.snmp4j.CommunityTarget;
+import org.snmp4j.PDU;
+import org.snmp4j.Snmp;
+import org.snmp4j.TransportMapping;
+import org.snmp4j.event.ResponseEvent;
+import org.snmp4j.mp.SnmpConstants;
+import org.snmp4j.smi.*;
+import org.snmp4j.transport.DefaultUdpTransportMapping;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import java.io.IOException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.OptionalInt;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -63,6 +69,12 @@ public class SonicDeviceService {
 
     @Autowired
     private DeviceLicenseRepository deviceLicenseRepository;
+
+    private static String port = "161";
+
+    private static int snmpVersion = SnmpConstants.version2c;
+
+    private static String community = "public";
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SonicDeviceService.class);
 
@@ -369,6 +381,7 @@ public class SonicDeviceService {
 
             SonicSystemInfoDTO sonicSystemInfoDTO = new SonicSystemInfoDTO();
             PlatformDTO platformDTO = new PlatformDTO();
+            Set<CustomOidResponseDTO> customOidResponseDTOList = new HashSet<>();
             SystemProcessDTO systemProcessDTO = new SystemProcessDTO();
             String systemInfoStr = getSystemData(device.getDeviceId());
             String platformStr = getPlatformData(device.getDeviceId());
@@ -402,6 +415,19 @@ public class SonicDeviceService {
                     }
                 }
             }
+
+            if (device.getCustomOidFieldList() != null && !device.getCustomOidFieldList().isEmpty()) {
+                device.getCustomOidFieldList().forEach(customOidResponseDTO -> {
+                    String value = "";
+                    try {
+                        value = getOIDValue(device.getDeviceId(), customOidResponseDTO.getOid());
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                    }
+                    customOidResponseDTOList.add(new CustomOidResponseDTO(customOidResponseDTO.getName(), customOidResponseDTO.getOid(), value));
+                });
+            }
+
             if (platformStr != null && !platformStr.isBlank()) {
                 JSONObject platformObj = new JSONObject(platformStr);
                 platformDTO = new PlatformDTO(platformObj);
@@ -422,6 +448,7 @@ public class SonicDeviceService {
             deviceProcessEntity.setCpuInfo(sonicSystemInfoDTO.getCpu_info());
             deviceProcessEntity.setDeviceProcessInfo(systemProcessDTO);
             deviceProcessEntity.setTimestamp(instant);
+            deviceProcessEntity.setCustomOidFieldList(customOidResponseDTOList);
 
             deviceProcessInfoRepository.save(deviceProcessEntity);
             deviceProcessInfoRepository.deleteByTimestampBefore(instant.minus(24, ChronoUnit.HOURS));
@@ -679,5 +706,61 @@ public class SonicDeviceService {
             e.printStackTrace();
             LOGGER.error(e.getMessage());
         }
+    }
+
+    private static String getOIDValue(String address, String oid) throws IOException {
+        TransportMapping transport = new DefaultUdpTransportMapping();
+        transport.listen();
+        CommunityTarget comTarget = getCommunityTarget(address);
+        PDU pdu = getPDU(oid);
+        Snmp snmp = new Snmp(transport);
+        ResponseEvent response = snmp.send(pdu, comTarget);
+        snmp.close();
+        transport.close();
+        if (response != null) {
+            PDU responsePDU = response.getResponse();
+            if (responsePDU != null) {
+                int errorStatus = responsePDU.getErrorStatus();
+                int errorIndex = responsePDU.getErrorIndex();
+                String errorStatusText = responsePDU.getErrorStatusText();
+                if (errorStatus == PDU.noError) {
+                    String value = responsePDU.getVariableBindings().get(0).getVariable().toString();
+                    if (value != null && !value.contains("noSuch") && !value.isBlank())
+                        return value;
+                    else
+                        return "0";
+                } else {
+                    LOGGER.error("Error: Request Failed");
+                    LOGGER.error("Error Status = " + errorStatus);
+                    LOGGER.error("Error Index = " + errorIndex);
+                    LOGGER.error("Error Status Text = " + errorStatusText);
+                    return "0";
+                }
+            } else {
+                LOGGER.error("Error: Response PDU is null");
+            }
+        } else {
+            LOGGER.error("Error: Agent Timeout... ");
+        }
+        return "0";
+    }
+
+    private static CommunityTarget getCommunityTarget(String address) {
+        CommunityTarget comTarget = new CommunityTarget();
+        comTarget.setCommunity(new OctetString(community));
+        comTarget.setVersion(snmpVersion);
+        comTarget.setAddress(new UdpAddress(address + "/" + port));
+        comTarget.setRetries(2);
+        comTarget.setTimeout(1000);
+        return comTarget;
+    }
+
+    private static PDU getPDU(String oid) {
+        PDU pdu = new PDU();
+        pdu.setType(PDU.GET);
+        pdu.setMaxRepetitions(10);
+        pdu.setRequestID(new Integer32(1));
+        pdu.add(new VariableBinding(new OID(oid)));
+        return pdu;
     }
 }
