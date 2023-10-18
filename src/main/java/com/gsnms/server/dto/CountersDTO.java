@@ -33,14 +33,14 @@ public class CountersDTO {
             this.packetOut = Long.valueOf(countersMap.get("outUnicastPkts").toString()) + Long.valueOf(countersMap.get("outBroadcastPkts").toString()) + Long.valueOf(countersMap.get("outMulticastPkts").toString());
         else
             this.packetOut = null;
-        this.packetInError = countersMap.get("inErrors") != null ? Long.valueOf(countersMap.get("inErrors").toString()) : null;
-        this.packetInDiscard = countersMap.get("inDiscards") != null ? Long.valueOf(countersMap.get("inDiscards").toString()) : null;
-        this.packetOutError = countersMap.get("outErrors") != null ? Long.valueOf(countersMap.get("outErrors").toString()) : null;
-        this.packetOutDiscard = countersMap.get("outDiscards") != null ? Long.valueOf(countersMap.get("outDiscards").toString()) : null;
+        this.packetInError = checkInputValue(countersMap.get("inErrors")) ? Long.valueOf(countersMap.get("inErrors").toString()) : null;
+        this.packetInDiscard = checkInputValue(countersMap.get("inDiscards")) ? Long.valueOf(countersMap.get("inDiscards").toString()) : null;
+        this.packetOutError = checkInputValue(countersMap.get("outErrors")) ? Long.valueOf(countersMap.get("outErrors").toString()) : null;
+        this.packetOutDiscard = checkInputValue(countersMap.get("outDiscards")) ? Long.valueOf(countersMap.get("outDiscards").toString()) : null;
     }
 
     private Boolean checkInputValue(Object value) {
-        return value != null && !value.toString().equalsIgnoreCase("null");
+        return value != null && !value.toString().contains("null");
     }
 }
 
