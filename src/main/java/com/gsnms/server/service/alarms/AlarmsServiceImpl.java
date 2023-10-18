@@ -1,5 +1,6 @@
 package com.gsnms.server.service.alarms;
 
+import com.google.common.collect.Lists;
 import com.gsnms.server.dto.*;
 import com.gsnms.server.entity.*;
 import com.gsnms.server.exception.BadRequestException;
@@ -66,7 +67,7 @@ public class AlarmsServiceImpl implements AlarmsService {
                 allEventsEntityList = eventsRepository.findBySourceIp(paginationDTO.getDeviceId(), paging);
             }
         } 
-        return ResponseEntity.ok(new AlarmsResponseDTO(alarmsEntityList.getContent(), allEventsEntityList.getContent(), allEventsEntityList.getTotalElements()));
+        return ResponseEntity.ok(new AlarmsResponseDTO(Lists.reverse(alarmsEntityList.getContent()), Lists.reverse(allEventsEntityList.getContent()), allEventsEntityList.getTotalElements()));
     }
 
     @Override
