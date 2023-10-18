@@ -12,24 +12,19 @@ import { getInterfaceData } from "../../../store/Interfaces/action";
 import { isEmpty } from "lodash";
 import { useParams } from "react-router-dom";
 function SonicInterfaceConfig(props) {
-
   const deviceIpAddress = useParams().id;
   const dispatch = useDispatch();
 
   const [interfaceRequestBody, setInterfaceRequestBody] = useState({
     deviceId: deviceIpAddress,
     name: props.goldstonemodalProps?.name,
-    isUpdate: true
+    isUpdate: true,
   });
-
 
   // const [lagIDRequestBody, setlagIDRequestBody] = useState({
 
   // });
   // console.log("lagIDRequestBody")
-
-
-
 
   useEffect(() => {
     if (props.goldstonemodalProps) {
@@ -42,7 +37,7 @@ function SonicInterfaceConfig(props) {
         lagValue: props.goldstonemodalProps?.lagValue,
         breakoutMode: props.goldstonemodalProps?.breakoutMode,
         sourcePortLabel: props.goldstonemodalProps?.sourcePortLabel,
-        isUpdate: true
+        isUpdate: true,
       });
     }
 
@@ -58,12 +53,11 @@ function SonicInterfaceConfig(props) {
     // }
   }, [props.goldstonemodalProps]);
 
-  const interfacespeedlabel = props?.goldstonemodalProps?.speed
+  const interfacespeedlabel = props?.goldstonemodalProps?.speed;
   const interfacespeedvalue = props?.goldstonemodalProps?.speed;
 
   if (interfacespeedvalue) {
     const numericalValue = parseFloat(interfacespeedvalue);
-
   }
   // console.log(props.goldstonemodalProps)
   // const sonicspeedOptions = [
@@ -77,7 +71,6 @@ function SonicInterfaceConfig(props) {
   //   { value: "5000", label: "5000 Gbps" },
   //   { value: "10000", label: "10000 Gbps" },
   // ];
-
 
   // const supportedSpeedsArray = props?.goldstonemodalProps?.supportedSpeeds?.split(',');
 
@@ -95,30 +88,31 @@ function SonicInterfaceConfig(props) {
 
   const sonicspeedOptions = [
     { value: interfacespeedvalue, label: interfacespeedlabel },
-    ...(supportedSpeedsArray || []).map((speed) => {
-      const matches = speed.match(/\d+/);
-      const numericValue = matches ? parseInt(matches[0]) : NaN;
-      return {
-        value: isNaN(numericValue) ? null : numericValue.toString(),
-        label: (speed || '').trim(),
-      };
-    }).filter((option) => option?.value !== null),
+    ...(supportedSpeedsArray || [])
+      .map((speed) => {
+        const matches = speed.match(/\d+/);
+        const numericValue = matches ? parseInt(matches[0]) : NaN;
+        return {
+          value: isNaN(numericValue) ? null : numericValue.toString(),
+          label: (speed || "").trim(),
+        };
+      })
+      .filter((option) => option?.value !== null),
   ];
 
   sonicspeedOptions.sort((a, b) => parseInt(a?.value) - parseInt(b?.value));
 
-
-  const breakoutvalue = props?.goldstonemodalProps?.breakoutMode || "Port Breakout";
+  const breakoutvalue =
+    props?.goldstonemodalProps?.breakoutMode || "Port Breakout";
   const portSpeedOptions = [
     { value: breakoutvalue, label: breakoutvalue },
     { value: "2x50G", label: "2x50G" },
     //{ value: "2X20G", label: "2x20G" },
     { value: "4x25G", label: "4x25G" },
     { value: "4x10G", label: "4x10G" },
-    { value: "1x100G[40G]", label: "1x100G[40G]" },
+    { value: "1x100G", label: "1x100G" },
     //1x100G[40G]
   ];
-
 
   const handleFieldChange = (fieldName, fieldValue) => {
     setInterfaceRequestBody((prevRequestBody) => ({
@@ -126,7 +120,7 @@ function SonicInterfaceConfig(props) {
       [fieldName]: fieldValue,
     }));
   };
-  console.log(interfaceRequestBody)
+  console.log(interfaceRequestBody);
 
   const handleSubmit = async () => {
     const originalInterfaceBody = props.goldstonemodalProps;
@@ -137,12 +131,12 @@ function SonicInterfaceConfig(props) {
       "lagValue",
       "breakoutMode",
       "sourcePortLabel",
-      "speed"
+      "speed",
     ];
 
     const updatedFields = {};
 
-    fieldsToUpdate.forEach(field => {
+    fieldsToUpdate.forEach((field) => {
       if (interfaceRequestBody[field] !== originalInterfaceBody[field]) {
         updatedFields[field] = interfaceRequestBody[field];
       }
@@ -165,12 +159,10 @@ function SonicInterfaceConfig(props) {
 
     dispatch(updateInterfaceConfigData(cleanedRequestBody));
 
-    await new Promise(resolve => setTimeout(resolve, 3000)); // Delay for 3000 milliseconds
+    await new Promise((resolve) => setTimeout(resolve, 3000)); // Delay for 3000 milliseconds
     await dispatch(getInterfaceData(props?.deviceID));
     closeModal();
   };
-
-
 
   const closeModal = () => {
     setInterfaceRequestBody({});
@@ -187,13 +179,10 @@ function SonicInterfaceConfig(props) {
     return cleanedObj;
   };
 
-
-
-
-  const { user, success, error } = useSelector(state => ({
+  const { user, success, error } = useSelector((state) => ({
     user: state.Profile.user,
     success: state.Profile.success,
-    error: state.Profile.error
+    error: state.Profile.error,
   }));
 
   useEffect(() => {
@@ -205,16 +194,19 @@ function SonicInterfaceConfig(props) {
         sessionStorage.removeItem("authUser");
         sessionStorage.setItem("authUser", JSON.stringify(obj));
       }
-
     }
   }, [user]);
 
-  const { usersDataList } = useSelector((state) => ({ usersDataList: state?.Users?.usersDataList }));
+  const { usersDataList } = useSelector((state) => ({
+    usersDataList: state?.Users?.usersDataList,
+  }));
 
   const sessionstoragedata = JSON.parse(sessionStorage?.getItem("authUser"));
-  const sessionUsername = sessionstoragedata?.username
+  const sessionUsername = sessionstoragedata?.username;
 
-  const currentUser = usersDataList?.find((user) => user?.username === sessionUsername);
+  const currentUser = usersDataList?.find(
+    (user) => user?.username === sessionUsername
+  );
 
   const isAdmin = currentUser && currentUser?.roles?.includes("ROLE_ADMIN");
   return (
@@ -235,10 +227,8 @@ function SonicInterfaceConfig(props) {
               <span>{props.goldstonemodalProps?.name}</span>
             </label>{" "}
             <Modal.Body>
-              <Formik
-                onSubmit={handleSubmit}
-              >
-                {({ }) => (
+              <Formik onSubmit={handleSubmit}>
+                {({}) => (
                   <Form>
                     <Row className="d-flex justify-content-between">
                       <Col>
@@ -433,7 +423,7 @@ function SonicInterfaceConfig(props) {
                       </div>
                     </Row>
                     <Row>
-                      <Col >
+                      <Col>
                         <div className="mb-3">
                           <label htmlFor="portbreakout" className="form-label">
                             Port breakout:
@@ -446,7 +436,7 @@ function SonicInterfaceConfig(props) {
                             value={interfaceRequestBody?.breakoutMode}
                             onChange={(e) => {
                               const selectedBreakoutMode = e.target.value;
-                              setInterfaceRequestBody(prevRequestBody => ({
+                              setInterfaceRequestBody((prevRequestBody) => ({
                                 ...prevRequestBody,
                                 breakoutMode: selectedBreakoutMode,
                                 mode: selectedBreakoutMode,
@@ -460,12 +450,14 @@ function SonicInterfaceConfig(props) {
                               </option>
                             ))}
                           </Field>
-
                         </div>
                       </Col>
                       <Col>
                         <div className="mb-3">
-                          <label htmlFor="sourceportlabel" className="form-label">
+                          <label
+                            htmlFor="sourceportlabel"
+                            className="form-label"
+                          >
                             Source Port Label:
                           </label>
                           <Field
@@ -477,13 +469,15 @@ function SonicInterfaceConfig(props) {
                             placeholder="Source Port Label"
                             value={interfaceRequestBody?.sourcePortLabel}
                             onChange={(e) => {
-                              handleFieldChange("sourcePortLabel", e.target.value);
+                              handleFieldChange(
+                                "sourcePortLabel",
+                                e.target.value
+                              );
                             }}
                           />
                         </div>
                       </Col>
                     </Row>
-
                   </Form>
                 )}
               </Formik>
@@ -493,13 +487,16 @@ function SonicInterfaceConfig(props) {
             <button type="button" class="btn btn-light" onClick={closeModal}>
               Cancel
             </button>
-            <button type="button" class="btn btn-success" onClick={handleSubmit}>
+            <button
+              type="button"
+              class="btn btn-success"
+              onClick={handleSubmit}
+            >
               Save
             </button>
           </Modal.Footer>
-        </Modal >
-      )
-      }
+        </Modal>
+      )}
     </>
   );
 }

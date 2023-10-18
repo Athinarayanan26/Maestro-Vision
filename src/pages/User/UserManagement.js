@@ -24,7 +24,7 @@ import SimpleBar from "simplebar-react";
 import { Link } from "react-router-dom";
 import List from "list.js";
 import { ToastContainer, toast } from "react-toastify";
-import { FaEye, FaEyeSlash } from 'react-icons/fa';
+import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 //redux
 import { useSelector, useDispatch } from "react-redux";
@@ -48,10 +48,10 @@ const UserManagement = (props) => {
   const [userName, setUserName] = useState("");
   const [role, setRole] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const { user, success, error } = useSelector(state => ({
+  const { user, success, error } = useSelector((state) => ({
     user: state.Profile.user,
     success: state.Profile.success,
-    error: state.Profile.error
+    error: state.Profile.error,
   }));
 
   useEffect(() => {
@@ -66,7 +66,6 @@ const UserManagement = (props) => {
       setUserId(obj.id);
       setUserName(obj.username);
       setRole(obj.roles);
-
     }
   }, [user]);
   const [usersDataListSearch, setUsersDataListSearch] = useState([]);
@@ -94,7 +93,7 @@ const UserManagement = (props) => {
   const tog_update = () => {
     setmodal_update(!modal_update);
   };
-  useEffect(() => { }, [dispatch]);
+  useEffect(() => {}, [dispatch]);
 
   const userEdit = async (userId) => {
     await dispatch(getUserDataById(parseInt(userId)));
@@ -151,7 +150,6 @@ const UserManagement = (props) => {
     usersDataList?.filter((user) => user.roles === "ROLE_ADMIN"),
     usersDataList?.filter((user) => user.roles === "ROLE_USER"),
   ];
-
 
   const userUpdateData = useFormik({
     enableReinitialize: true,
@@ -214,7 +212,6 @@ const UserManagement = (props) => {
     },
   });
 
-
   const [updateFields, setUpdateFields] = useState({
     userId: editUserData !== undefined ? editUserData.userId : null,
     username: editUserData !== undefined ? editUserData.username : "",
@@ -264,7 +261,6 @@ const UserManagement = (props) => {
       valueNames: ["name"],
     });
 
-
     new List("pagination-list", {
       valueNames: ["pagi-list"],
       page: 3,
@@ -295,13 +291,15 @@ const UserManagement = (props) => {
   };
 
   const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
-  const sessionUserId = sessionstoragedata?.id
-  const sessionUsername = sessionstoragedata?.username
+  const sessionUserId = sessionstoragedata?.id;
+  const sessionUsername = sessionstoragedata?.username;
 
-  const currentUser = usersDataList.find((user) => user.username === sessionUsername);
+  const currentUser = usersDataList.find(
+    (user) => user.username === sessionUsername
+  );
 
   const isAdmin = currentUser && currentUser?.roles.includes("ROLE_ADMIN");
-  const Role = userUpdateData?.values?.roles?.replace("ROLE_", "")
+  const Role = userUpdateData?.values?.roles?.replace("ROLE_", "");
   return (
     <React.Fragment>
       <Row className="mb-3 pb-1">
@@ -330,7 +328,6 @@ const UserManagement = (props) => {
                   User
                 </UncontrolledTooltip>
               </h4>
-
             </div>
             <div className="mt-3 mt-lg-0">
               <form action="#">
@@ -362,7 +359,6 @@ const UserManagement = (props) => {
                   <>
                     {isAdmin && (
                       <div className="col-auto">
-
                         <button
                           type="button"
                           className="btn btn-success d-flex align-items-center gap-1"
@@ -372,14 +368,17 @@ const UserManagement = (props) => {
                           <i class="ri-user-add-fill"></i> Add
                         </button>
 
-                        <UncontrolledTooltip placement="bottom" target="addnewdevices">
+                        <UncontrolledTooltip
+                          placement="bottom"
+                          target="addnewdevices"
+                        >
                           Add New User
                         </UncontrolledTooltip>
                       </div>
                     )}
                   </>
                   <>
-                    {isAdmin && (
+                    {/* {isAdmin && (
                       <div className="col-auto">
                         <button
                           type="button"
@@ -396,7 +395,7 @@ const UserManagement = (props) => {
                           Delete All Users
                         </UncontrolledTooltip>
                       </div>
-                    )}
+                    )} */}
                   </>
                   <div className="col-auto">
                     <button
@@ -425,8 +424,7 @@ const UserManagement = (props) => {
           <Card>
             <CardBody>
               <div id="customerList">
-                <Row className="g-4 mb-3">
-                </Row>
+                <Row className="g-4 mb-3"></Row>
                 <div className="table-responsive table-card mt-3 mb-1">
                   <table
                     className="table align-middle table-nowrap"
@@ -501,10 +499,11 @@ const UserManagement = (props) => {
                             </td>
                             <td className="role">
                               <span
-                                className={`badge ${user?.roles === "ROLE_USER"
-                                  ? "badge-soft-danger"
-                                  : "badge-soft-success"
-                                  } text-uppercase`}
+                                className={`badge ${
+                                  user?.roles === "ROLE_USER"
+                                    ? "badge-soft-danger"
+                                    : "badge-soft-success"
+                                } text-uppercase`}
                                 key={user}
                                 style={{ fontSize: "12px" }}
                               >
@@ -532,7 +531,9 @@ const UserManagement = (props) => {
                                       className="btn btn-sm btn-danger remove-item-btn"
                                       data-bs-toggle="modal"
                                       data-bs-target="#deleteRecordModal"
-                                      disabled={user.username === currentUser.username}
+                                      disabled={
+                                        user.username === currentUser.username
+                                      }
                                     >
                                       Remove
                                     </button>
@@ -748,7 +749,7 @@ const UserManagement = (props) => {
               </label>
               <div className="input-group">
                 <input
-                  type={showPassword ? 'text' : 'password'}
+                  type={showPassword ? "text" : "password"}
                   id="newPassword"
                   className="form-control"
                   onChange={userUpdateData.handleChange}

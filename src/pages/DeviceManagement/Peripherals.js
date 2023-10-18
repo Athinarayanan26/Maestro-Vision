@@ -13,7 +13,7 @@ import {
 import { useParams } from "react-router-dom";
 import FilterJSON from "../../common/FilterJSON";
 import moment from "moment";
-
+import FullScreenDropdown from "../../Components/Common/FullScreenDropdown";
 import {
   Card,
   CardBody,
@@ -50,7 +50,6 @@ const Peripherals = () => {
   const devicesystemdata = useSelector(
     (state) => state?.DevicesListData?.devicesystemdata
   );
-
   useEffect(() => {
     const fetchData = () => {
       dispatch(getDeviceSystemInfoAction(deviceIpAddress));
@@ -60,24 +59,58 @@ const Peripherals = () => {
       );
     };
     fetchData();
-    const intervalId = setInterval(fetchData, 10000);
+    const intervalId = setInterval(fetchData, 30000);
     return () => {
       clearInterval(intervalId);
     };
   }, [dispatch, deviceIpAddress, streamHour]);
 
-  const infoLiveLabels = [];
+  // useEffect(() => {
+  //   const fetchData = () => {
+  //     dispatch(getDeviceSystemInfoAction(deviceIpAddress));
+  //   };
+  //   fetchData();
+  //   const intervalId = setInterval(fetchData, 30000);
+  //   return () => {
+  //     clearInterval(intervalId);
+  //   };
+  // }, [dispatch]);
 
+  // useEffect(() => {
+  //   const fetchData = () => {
+  //     dispatch(getOpticalMonitorData(deviceIpAddress, parseInt(streamHour)));
+  //   };
+  //   fetchData();
+  //   const intervalId = setInterval(fetchData, 30000);
+  //   return () => {
+  //     clearInterval(intervalId);
+  //   };
+  // }, [dispatch, deviceIpAddress]);
+
+  // useEffect(() => {
+  //   const fetchData = () => {
+  //     dispatch(
+  //       getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour))
+  //     );
+  //   };
+  //   fetchData();
+  //   const intervalId = setInterval(fetchData, 30000);
+  //   return () => {
+  //     clearInterval(intervalId);
+  //   };
+  // }, [dispatch, streamHour]);
+
+  const infoLiveLabels = [];
   const timestamps =
     Array.isArray(deviceprocessdata) &&
     deviceprocessdata != undefined &&
     deviceprocessdata != null
       ? deviceprocessdata.map((time) => time?.timestamp)
       : [];
-
   const convertedTimestamps = timestamps.map((timestamp) =>
     moment(timestamp).format("HH:mm:ss")
   );
+
   infoLiveLabels.push(...convertedTimestamps);
 
   /*****  PSU LIST  *******/
@@ -515,7 +548,7 @@ const Peripherals = () => {
       </Container>
       <Container fluid>
         <Row>
-          <Col
+          {/* <Col
             lg={12}
             className="align-self-end  text-right"
             style={{ textAlign: "right !important" }}
@@ -599,7 +632,7 @@ const Peripherals = () => {
                 24Hr
               </label>
             </div>
-          </Col>
+          </Col> */}
           <Col lg={4}>
             <Card>
               <CardHeader>
