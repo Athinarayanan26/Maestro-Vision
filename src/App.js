@@ -5,8 +5,8 @@ import "./assets/scss/themes.scss";
 
 //imoprt Route
 import Route from "./Routes";
-import ErrorBoundary from "../src/pages/Errors/ErrorBoundary"
-const route = <Route />
+import ErrorBoundary from "../src/pages/Errors/ErrorBoundary";
+const route = <Route />;
 function App() {
   return (
     <ErrorBoundary fallback={route}>

@@ -108,7 +108,7 @@ const MarketplaceChartMax = ({ data, label, title, max, dataColors }) => {
           return "";
         },
       },
-      max: parseInt(max != undefined ? max?.memoryInfo?.total : 0),
+      max: parseInt(max),
     },
     noData: {
       text: "Loading...",

@@ -50,45 +50,10 @@ const Peripherals = () => {
   const devicesystemdata = useSelector(
     (state) => state?.DevicesListData?.devicesystemdata
   );
-  useEffect(() => {
-    const fetchData = () => {
-      dispatch(getDeviceSystemInfoAction(deviceIpAddress));
-      dispatch(getOpticalMonitorData(deviceIpAddress, parseInt(streamHour)));
-      dispatch(
-        getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour))
-      );
-    };
-    fetchData();
-    const intervalId = setInterval(fetchData, 30000);
-    return () => {
-      clearInterval(intervalId);
-    };
-  }, [dispatch, deviceIpAddress, streamHour]);
-
   // useEffect(() => {
   //   const fetchData = () => {
   //     dispatch(getDeviceSystemInfoAction(deviceIpAddress));
-  //   };
-  //   fetchData();
-  //   const intervalId = setInterval(fetchData, 30000);
-  //   return () => {
-  //     clearInterval(intervalId);
-  //   };
-  // }, [dispatch]);
-
-  // useEffect(() => {
-  //   const fetchData = () => {
   //     dispatch(getOpticalMonitorData(deviceIpAddress, parseInt(streamHour)));
-  //   };
-  //   fetchData();
-  //   const intervalId = setInterval(fetchData, 30000);
-  //   return () => {
-  //     clearInterval(intervalId);
-  //   };
-  // }, [dispatch, deviceIpAddress]);
-
-  // useEffect(() => {
-  //   const fetchData = () => {
   //     dispatch(
   //       getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour))
   //     );
@@ -98,20 +63,44 @@ const Peripherals = () => {
   //   return () => {
   //     clearInterval(intervalId);
   //   };
-  // }, [dispatch, streamHour]);
+  // }, [dispatch, deviceIpAddress, streamHour]);
 
-  const infoLiveLabels = [];
-  const timestamps =
-    Array.isArray(deviceprocessdata) &&
-    deviceprocessdata != undefined &&
-    deviceprocessdata != null
-      ? deviceprocessdata.map((time) => time?.timestamp)
-      : [];
-  const convertedTimestamps = timestamps.map((timestamp) =>
-    moment(timestamp).format("HH:mm:ss")
-  );
+  useEffect(() => {
+    const fetchData = async () => {
+      await dispatch(getDeviceSystemInfoAction(deviceIpAddress));
+    };
+    fetchData();
+    const intervalId = setInterval(fetchData, 30000);
+    return () => {
+      clearInterval(intervalId);
+    };
+  }, [dispatch]);
 
-  infoLiveLabels.push(...convertedTimestamps);
+  useEffect(() => {
+    const fetchData = async () => {
+      await dispatch(
+        getOpticalMonitorData(deviceIpAddress, parseInt(streamHour))
+      );
+    };
+    fetchData();
+    const intervalId = setInterval(fetchData, 30000);
+    return () => {
+      clearInterval(intervalId);
+    };
+  }, [dispatch, deviceIpAddress]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      await dispatch(
+        getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour))
+      );
+    };
+    fetchData();
+    const intervalId = setInterval(fetchData, 30000);
+    return () => {
+      clearInterval(intervalId);
+    };
+  }, [dispatch, streamHour]);
 
   /*****  PSU LIST  *******/
 
@@ -171,95 +160,344 @@ const Peripherals = () => {
       ThermalArray.push(thermalObj);
     });
   }
+  // *********** All table *********//
+  const Capitalize = (str) => {
+    const split = str.charAt(0).toUpperCase() + str.slice(1);
+    const arrlist = split.split(/(?=[A-Z])/);
+    //console.log(arrlist);
+    let txt = ``;
+    arrlist.forEach(myFunction);
 
-  /********FAN GRAPH*********/
+    function myFunction(value, index, array) {
+      txt += value + `<br>`;
+    }
+    //console.log(txt);
+    return txt;
+  };
+  //console.log(devicesystemdata);
+  var psuinfo = "";
+  var transceiverinfo = "";
+  var fanstableinfo = "";
+  var thermalfaninfo = "";
+  if (devicesystemdata !== undefined) {
+    Object.keys(devicesystemdata).map((tbkey, index) => {
+      // Thermal table
+      if (tbkey == "thermalSensorList") {
+        Object.keys(devicesystemdata[tbkey]).map((trkey, index2) => {
+          if (index2 == 0) {
+            //console.log(devicesystemdata[tbkey][trkey]);
+            thermalfaninfo += `
+            <thead style="text-align:left">
+            <tr>`;
+            Object.keys(devicesystemdata[tbkey][trkey]).map((thkey, index) => {
+              thermalfaninfo += `<th>${Capitalize(thkey)}</th>`;
+            });
+            thermalfaninfo += `
+            </tr>
+            </thead>
+            <tbody>`;
 
-  const fanRPMAndNameArray =
-    Array?.isArray(deviceprocessdata) &&
-    deviceprocessdata != undefined &&
-    deviceprocessdata != null
-      ? deviceprocessdata?.map(({ fanList }) =>
-          fanList.map(({ description, rpm }) => ({
-            name: description || "",
-            rpm: rpm?.toString() || "",
-          }))
-        )
-      : [];
-
-  const fanDataByFanName = fanRPMAndNameArray
-    ?.flat()
-    ?.reduce((result, { name, rpm }) => {
-      if (result[name]) {
-        result[name].data?.push(rpm);
-      } else {
-        result[name] = { name, data: [rpm] };
+            thermalfaninfo += `<tr>`;
+            Object.values(devicesystemdata[tbkey][trkey]).map(
+              (thval, index) => {
+                thermalfaninfo += `<td>${thval}</td>`;
+              }
+            );
+            thermalfaninfo += `</tr>`;
+          } else {
+            thermalfaninfo += `<tr>`;
+            Object.values(devicesystemdata[tbkey][trkey]).map(
+              (thval, index) => {
+                thermalfaninfo += `<td>${thval}</td>`;
+              }
+            );
+            thermalfaninfo += `</tr>`;
+          }
+        });
+        thermalfaninfo += `</tbody>`;
       }
-      return result;
-    }, {});
+      // Transceiver Information
+      if (tbkey == "transceiverList") {
+        Object.keys(devicesystemdata[tbkey]).map((trkey, index2) => {
+          if (index2 == 0) {
+            //console.log(devicesystemdata[tbkey][trkey]);
+            transceiverinfo += `
+            <thead style="text-align:left">
+            <tr>`;
+            Object.keys(devicesystemdata[tbkey][trkey]).map((thkey, index) => {
+              transceiverinfo += `<th>${Capitalize(thkey)}</th>`;
+            });
+            transceiverinfo += `
+            </tr>
+            </thead>
+            <tbody>`;
 
-  const fanLiveStreams = Object?.values(fanDataByFanName)?.map(
-    ({ name, data }) => ({
-      name,
-      data: data.map(String),
-    })
-  );
+            transceiverinfo += `<tr>`;
+            Object.values(devicesystemdata[tbkey][trkey]).map(
+              (thval, index) => {
+                transceiverinfo += `<td>${thval}</td>`;
+              }
+            );
+            transceiverinfo += `</tr>`;
+          } else {
+            transceiverinfo += `<tr>`;
+            Object.values(devicesystemdata[tbkey][trkey]).map(
+              (thval, index) => {
+                transceiverinfo += `<td>${thval}</td>`;
+              }
+            );
+            transceiverinfo += `</tr>`;
+          }
+        });
+        transceiverinfo += `</tbody>`;
+      }
 
-  const filteredFanLiveStream = FilterJSON(fanLiveStreams);
+      // PSU List Information
+      if (tbkey == "psuList") {
+        Object.keys(devicesystemdata[tbkey]).map((trkey, index2) => {
+          if (index2 == 0) {
+            //console.log(devicesystemdata[tbkey][trkey]);
+            psuinfo += `
+                  <thead style="text-align:left">
+                  <tr>`;
+            Object.keys(devicesystemdata[tbkey][trkey]).map((thkey, index) => {
+              psuinfo += `<th>${Capitalize(thkey)}</th>`;
+            });
+            psuinfo += `
+                  </tr>
+                  </thead>
+                  <tbody>`;
 
-  /********Memory Graph*********/
-  const maxmemoryinfo =
-    Array?.isArray(deviceprocessdata) &&
-    deviceprocessdata != undefined &&
-    deviceprocessdata != null
-      ? deviceprocessdata[0]
-      : "";
-  const dataForFilter =
-    Array?.isArray(deviceprocessdata) &&
-    deviceprocessdata != undefined &&
-    deviceprocessdata != null
-      ? deviceprocessdata.map(({ memoryInfo }) => ({
-          name: "usage",
-          data: [memoryInfo?.used !== null ? memoryInfo.used : ""],
-        }))
-      : [];
+            psuinfo += `<tr>`;
+            Object.values(devicesystemdata[tbkey][trkey]).map(
+              (thval, index) => {
+                psuinfo += `<td>${thval}</td>`;
+              }
+            );
+            psuinfo += `</tr>`;
+          } else {
+            psuinfo += `<tr>`;
+            Object.values(devicesystemdata[tbkey][trkey]).map(
+              (thval, index) => {
+                psuinfo += `<td>${thval}</td>`;
+              }
+            );
+            psuinfo += `</tr>`;
+          }
+        });
+        psuinfo += `</tbody>`;
+      }
 
-  const memoryLiveStream = FilterJSON(dataForFilter);
-  /********CPU Graph*********/
+      // FAN List Information
+      if (tbkey == "fanList") {
+        Object.keys(devicesystemdata[tbkey]).map((trkey, index2) => {
+          if (index2 == 0) {
+            //console.log(devicesystemdata[tbkey][trkey]);
+            fanstableinfo += `
+                  <thead style="text-align:left">
+                  <tr>`;
+            Object.keys(devicesystemdata[tbkey][trkey]).map((thkey, index) => {
+              fanstableinfo += `<th>${Capitalize(thkey)}</th>`;
+            });
+            fanstableinfo += `
+                  </tr>
+                  </thead>
+                  <tbody>`;
 
-  const cpuData =
-    Array?.isArray(deviceprocessdata) &&
-    deviceprocessdata != undefined &&
-    deviceprocessdata != null
-      ? deviceprocessdata.map(({ cpuInfo }) => ({
-          idle: cpuInfo?.idle || "",
-          total: cpuInfo?.total || "",
-        }))
-      : [];
-  const dataForCpuFilter = cpuData?.map(({ total }) => ({
-    name: "total",
-    data: [total !== null ? total : ""],
-  }));
+            fanstableinfo += `<tr>`;
+            Object.values(devicesystemdata[tbkey][trkey]).map(
+              (thval, index) => {
+                fanstableinfo += `<td>${thval}</td>`;
+              }
+            );
+            fanstableinfo += `</tr>`;
+          } else {
+            fanstableinfo += `<tr>`;
+            Object.values(devicesystemdata[tbkey][trkey]).map(
+              (thval, index) => {
+                fanstableinfo += `<td>${thval}</td>`;
+              }
+            );
+            fanstableinfo += `</tr>`;
+          }
+        });
+        fanstableinfo += `</tbody>`;
+      }
+    });
+  }
+  // *********** start *********** //
+  const label_time = [];
+  const cpuinfo = [
+    {
+      name: "total",
+      data: [],
+    },
+  ];
+  const memoryinfo = [
+    {
+      name: "usage",
+      data: [],
+    },
+  ];
+  const faninfo = [];
+  const thermalinfo = [];
+  var maxramsize = "";
 
-  const cpuLiveStream = FilterJSON(dataForCpuFilter);
+  if (
+    deviceprocessdata !== undefined &&
+    deviceprocessdata !== null &&
+    deviceprocessdata.length >= 0
+  ) {
+    Object.keys(deviceprocessdata).map((innerkey1, index) => {
+      label_time.push(
+        moment(deviceprocessdata[innerkey1].timestamp).format("HH:mm:ss")
+      );
+      // CPU info
+      cpuinfo[0]?.data.push(
+        parseFloat(deviceprocessdata[innerkey1].cpuInfo.total).toFixed(2)
+      );
+      // Memory info
+      memoryinfo[0]?.data.push(deviceprocessdata[innerkey1].memoryInfo.used);
+      maxramsize = deviceprocessdata[innerkey1].memoryInfo.total;
+      // Thermal info
+      Object.keys(deviceprocessdata[innerkey1].thermalSensorList).map(
+        (thermalkey, index2) => {
+          if (index == 0) {
+            thermalinfo.push({
+              name: deviceprocessdata[innerkey1].thermalSensorList[thermalkey]
+                .name,
+              data: [
+                deviceprocessdata[innerkey1].thermalSensorList[thermalkey]
+                  .temperature,
+              ],
+            });
+          } else {
+            thermalinfo[index2].data.push(
+              deviceprocessdata[innerkey1].thermalSensorList[thermalkey]
+                .temperature
+            );
+          }
+        }
+      );
+      // Fan info
+      Object.keys(deviceprocessdata[innerkey1].fanList).map(
+        (fankey, index3) => {
+          if (index == 0) {
+            faninfo.push({
+              name: deviceprocessdata[innerkey1].fanList[fankey].name,
+              data: [deviceprocessdata[innerkey1].fanList[fankey].rpm],
+            });
+          } else {
+            faninfo[index3].data.push(
+              deviceprocessdata[innerkey1].fanList[fankey].rpm
+            );
+          }
+        }
+      );
+    });
+  }
+
+  // Pre_code start
+
+  // const infoLiveLabels = [];
+  // const timestamps =
+  //   Array.isArray(deviceprocessdata) &&
+  //   deviceprocessdata != undefined &&
+  //   deviceprocessdata != null
+  //     ? deviceprocessdata.map((time) => time?.timestamp)
+  //     : [];
+  // const convertedTimestamps = timestamps.map((timestamp) =>
+  //   moment(timestamp).format("HH:mm:ss")
+  // );
+
+  // infoLiveLabels.push(...convertedTimestamps);
+  // console.log("infoLiveLabels");
+  // console.log(infoLiveLabels);
+
+  // /********FAN GRAPH*********/
+
+  // const fanRPMAndNameArray = Array?.isArray(deviceprocessdata)
+  //   ? deviceprocessdata?.map(({ fanList }) =>
+  //       fanList.map(({ description, rpm }) => ({
+  //         name: description || "",
+  //         rpm: rpm?.toString() || "",
+  //       }))
+  //     )
+  //   : [];
+
+  // const fanDataByFanName = fanRPMAndNameArray
+  //   ?.flat()
+  //   ?.reduce((result, { name, rpm }) => {
+  //     if (result[name]) {
+  //       result[name].data?.push(rpm);
+  //     } else {
+  //       result[name] = { name, data: [rpm] };
+  //     }
+  //     return result;
+  //   }, {});
+
+  // const fanLiveStreams = Object?.values(fanDataByFanName)?.map(
+  //   ({ name, data }) => ({
+  //     name,
+  //     data: data.map(String),
+  //   })
+  // );
+
+  // const filteredFanLiveStream = FilterJSON(fanLiveStreams);
+  // console.log("main data");
+  // console.log(deviceprocessdata);
+  // console.log("filteredFanLiveStream");
+  // console.log(filteredFanLiveStream);
+
+  // /********Memory Graph*********/
+  // const maxmemoryinfo = Array?.isArray(deviceprocessdata)
+  //   ? deviceprocessdata[0]
+  //   : "";
+  // const dataForFilter = Array?.isArray(deviceprocessdata)
+  //   ? deviceprocessdata.map(({ memoryInfo }) => ({
+  //       name: "usage",
+  //       data: [memoryInfo?.used !== null ? memoryInfo.used : ""],
+  //     }))
+  //   : [];
+
+  // const memoryLiveStream = FilterJSON(dataForFilter);
+  // console.log("memoryLiveStream");
+  // console.log(maxmemoryinfo);
+  // console.log(memoryLiveStream);
+  // /********CPU Graph*********/
+
+  // const cpuData = Array?.isArray(deviceprocessdata)
+  //   ? deviceprocessdata.map(({ cpuInfo }) => ({
+  //       idle: cpuInfo?.idle || "",
+  //       total: cpuInfo?.total || "",
+  //     }))
+  //   : [];
+  // const dataForCpuFilter = cpuData?.map(({ total }) => ({
+  //   name: "total",
+  //   data: [total !== null ? total : ""],
+  // }));
+
+  // const cpuLiveStream = FilterJSON(dataForCpuFilter);
+  // console.log("cpuLiveStream");
+  // console.log(cpuLiveStream);
+
+  // ************ End *************
 
   /********thermalSensorGraph*********/
 
-  const ThermalData =
-    Array?.isArray(deviceprocessdata) &&
-    deviceprocessdata != undefined &&
-    deviceprocessdata != null
-      ? deviceprocessdata.flatMap(({ thermalSensorList }) => {
-          if (!thermalSensorList) {
-            return [];
-          }
-          return thermalSensorList.map(
-            ({ description = "Unknown", temperature = "N/A" }) => ({
-              description,
-              temperature: temperature.toString(),
-            })
-          );
-        })
-      : [];
+  const ThermalData = Array?.isArray(deviceprocessdata)
+    ? deviceprocessdata.flatMap(({ thermalSensorList }) => {
+        if (!thermalSensorList) {
+          return [];
+        }
+        return thermalSensorList.map(
+          ({ description = "Unknown", temperature = "N/A" }) => ({
+            description,
+            temperature: temperature.toString(),
+          })
+        );
+      })
+    : [];
 
   const tempDataByThermalDescription = ThermalData?.reduce(
     (result, { description, temperature }) => {
@@ -307,6 +545,7 @@ const Peripherals = () => {
     })
   );
 
+  // Pre_code end
   /********Transceiver List********/
 
   const transceiverList = devicesystemdata.transceiverList || [];
@@ -429,7 +668,11 @@ const Peripherals = () => {
               </CardHeader>
               <CardBody>
                 <div className="table-responsive">
-                  <Table className="table-striped table-nowrap align-middle mb-0">
+                  <Table
+                    className="table-striped table-nowrap align-middle mb-0"
+                    dangerouslySetInnerHTML={{ __html: psuinfo }}
+                  ></Table>
+                  {/* <Table className="table-striped table-nowrap align-middle mb-0">
                     <thead>
                       <tr>
                         {transformedPIUArray[0]?.map((obj, index) => (
@@ -446,7 +689,7 @@ const Peripherals = () => {
                         </tr>
                       ))}
                     </tbody>
-                  </Table>
+                  </Table> */}
                 </div>
               </CardBody>
             </Card>
@@ -458,7 +701,11 @@ const Peripherals = () => {
               </CardHeader>
               <CardBody>
                 <div className="table-responsive">
-                  <Table className="table-striped table-nowrap align-middle mb-0">
+                  <Table
+                    className="table-striped table-nowrap align-middle mb-0"
+                    dangerouslySetInnerHTML={{ __html: transceiverinfo }}
+                  ></Table>
+                  {/* <Table className="table-striped table-nowrap align-middle mb-0">
                     {transformedTransArray.length > 0 ? (
                       <>
                         <thead>
@@ -481,7 +728,7 @@ const Peripherals = () => {
                     ) : (
                       <caption>No Transceiver Information found</caption>
                     )}
-                  </Table>
+                  </Table> */}
                 </div>
               </CardBody>
             </Card>
@@ -493,7 +740,11 @@ const Peripherals = () => {
               </CardHeader>
               <CardBody>
                 <div className="table-responsive">
-                  <Table className="table-striped table-nowrap align-middle mb-0">
+                  <Table
+                    className="table-striped table-nowrap align-middle mb-0"
+                    dangerouslySetInnerHTML={{ __html: thermalfaninfo }}
+                  ></Table>
+                  {/* <Table className="table-striped table-nowrap align-middle mb-0">
                     <thead>
                       <tr>
                         {ThermalArray[0]?.map((obj, index) => (
@@ -510,7 +761,7 @@ const Peripherals = () => {
                         </tr>
                       ))}
                     </tbody>
-                  </Table>
+                  </Table> */}
                 </div>
               </CardBody>
             </Card>
@@ -522,7 +773,11 @@ const Peripherals = () => {
               </CardHeader>
               <CardBody>
                 <div className="table-responsive">
-                  <Table className="table-striped table-nowrap align-middle mb-0">
+                  <Table
+                    className="table-striped table-nowrap align-middle mb-0"
+                    dangerouslySetInnerHTML={{ __html: fanstableinfo }}
+                  ></Table>
+                  {/* <Table className="table-striped table-nowrap align-middle mb-0">
                     <thead>
                       <tr>
                         {FanArray[0]?.map((obj, index) => (
@@ -539,7 +794,7 @@ const Peripherals = () => {
                         </tr>
                       ))}
                     </tbody>
-                  </Table>
+                  </Table> */}
                 </div>
               </CardBody>
             </Card>
@@ -645,8 +900,8 @@ const Peripherals = () => {
               </CardHeader>
               <CardBody>
                 <MarketplaceChart
-                  data={cpuLiveStream}
-                  label={infoLiveLabels}
+                  data={cpuinfo}
+                  label={label_time}
                   title="CPU Total used (%)"
                   dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
                 />
@@ -669,9 +924,9 @@ const Peripherals = () => {
               </CardHeader>
               <CardBody>
                 <MarketplaceChartMax
-                  data={memoryLiveStream}
-                  label={infoLiveLabels}
-                  max={maxmemoryinfo}
+                  data={memoryinfo}
+                  label={label_time}
+                  max={maxramsize}
                   title="Memory Used (GB)"
                   dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
                 />
@@ -690,8 +945,8 @@ const Peripherals = () => {
               </CardHeader>
               <CardBody>
                 <MarketplaceChart
-                  data={filteredFanLiveStream}
-                  label={infoLiveLabels}
+                  data={faninfo}
+                  label={label_time}
                   title="Speed(Rpm)"
                   dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success","black"]'
                 />
@@ -715,8 +970,8 @@ const Peripherals = () => {
               <CardBody>
                 <div>
                   <MarketplaceChart
-                    data={thermalLiveStream}
-                    label={infoLiveLabels}
+                    data={thermalinfo}
+                    label={label_time}
                     title="Temperature"
                     dataColors='["#FF0000", "#00FF00", "#0000FF", "#FFFF00", "#FF00FF", "#00FFFF", "#FFA500", "#800080","#FF0000", "#00FF00", "#0000FF"]'
                   />
