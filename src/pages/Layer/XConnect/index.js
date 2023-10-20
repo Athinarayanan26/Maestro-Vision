@@ -3,7 +3,7 @@ import { Col, Container, Row } from "reactstrap";
 import BreadCrumb from "../../../Components/Common/BreadCrumb";
 
 const PacketProker = (props) => {
-  document.title = "DPB-EMS | Layer";
+  document.title = "DPB-NMS | Layer";
 
   const [rightColumn, setRightColumn] = useState(true);
   const toggleRightColumn = () => {
@@ -18,9 +18,7 @@ const PacketProker = (props) => {
             <Col>
               <div className="h-100">
                 <Row>
-                  <Col xl={12}>
-                    {/* <XConnectSetup /> */}
-                  </Col>
+                  <Col xl={12}>{/* <XConnectSetup /> */}</Col>
                 </Row>
               </div>
             </Col>

@@ -104,7 +104,7 @@ const Login = (props) => {
     }
   }, [dispatch, error]);
 
-  document.title = "DPB-EMS Login";
+  document.title = "DPB-NMS Login";
   return (
     <React.Fragment>
       <ParticlesAuth>
@@ -150,13 +150,13 @@ const Login = (props) => {
 
                       <div className="mb-3">
                         <Label htmlFor="email" className="form-label">
-                          Username
+                          Email
                         </Label>
                         <Input
                           name="email"
                           className="form-control"
-                          placeholder="Enter your Username"
-                          type="text"
+                          placeholder="Enter your Email"
+                          type="email"
                           onChange={validation.handleChange}
                           onBlur={validation.handleBlur}
                           value={validation.values.email || ""}

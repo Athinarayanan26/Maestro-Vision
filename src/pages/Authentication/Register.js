@@ -87,7 +87,7 @@ const Register = () => {
     }, 3000);
   }, [dispatch, success, error, history]);
 
-  document.title = "Basic SignUp | DPB-EMS - React Admin & Dashboard Template";
+  document.title = "Basic SignUp | DPB-NMS - React Admin & Dashboard Template";
 
   return (
     <React.Fragment>

@@ -37,6 +37,9 @@ axios.interceptors.response.use(
       case 404:
         message = "Sorry! the data you are looking for could not be found";
         break;
+      case undefined:
+        message = "Response return undefined";
+        break;
       default:
         message = error.message || error;
     }

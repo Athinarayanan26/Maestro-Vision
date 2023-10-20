@@ -78,7 +78,7 @@ const UserProfile = () => {
     },
   });
 
-  document.title = "DPB-EMS | Profile";
+  document.title = "DPB-NMS | Profile";
   return (
     <React.Fragment>
       <div className="page-content">

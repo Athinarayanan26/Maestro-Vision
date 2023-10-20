@@ -8,9 +8,7 @@ import {
   UncontrolledTooltip,
 } from "reactstrap";
 import { useSelector, useDispatch } from "react-redux";
-import {
-  getInterfaceData,
-} from "../../../store/Interfaces/action";
+import { getInterfaceData } from "../../../store/Interfaces/action";
 import { Modals } from "../../Layer/XConnect/Modal";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -21,7 +19,7 @@ import QSPF from "../../../assets/images/device/qspf.png";
 import { useParams } from "react-router-dom";
 import { SimplePie } from "../../Charts/PieCharts";
 const Interface = (props) => {
-  document.title = "DPB-EMS | Interface";
+  document.title = "DPB-NMS | Interface";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const deviceVersion = useParams().osVersion;
@@ -31,7 +29,7 @@ const Interface = (props) => {
   const [interfaceDataSearch, setInterfaceDataSearch] = useState([]);
   const [piuInterfaceData, setPiuInterfaceData] = useState([]);
   const [portChannelData, setportChannelData] = useState([]);
-  const [portchannelSearch, setPortchannelDataSearch] = useState([])
+  const [portchannelSearch, setPortchannelDataSearch] = useState([]);
   const [rightColumn, setRightColumn] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [deviceInfo, setDeviceInfo] = useState({});
@@ -77,7 +75,6 @@ const Interface = (props) => {
   //   }
   // });
 
-
   const speeds = interfaceDataSet?.interfaceList?.map((interfaces) =>
     interfaces?.speed?.toLowerCase()
   );
@@ -90,7 +87,6 @@ const Interface = (props) => {
   const toggleRightColumn = () => {
     setRightColumn(!rightColumn);
   };
-
 
   const chosenDeviceInfo = (event, deviceInfo) => {
     setInterfaceData([]);
@@ -108,7 +104,7 @@ const Interface = (props) => {
     setInterfaceDataSearch(interfaceDataSet?.interfaceList);
     setPiuInterfaceData(interfaceDataSet?.piuList);
     setportChannelData(interfaceDataSet?.portChannelDTOList);
-    setPortchannelDataSearch(interfaceDataSet?.portChannelDTOList)
+    setPortchannelDataSearch(interfaceDataSet?.portChannelDTOList);
   }, [interfaceDataSet, showModal]);
 
   const [interfaceNodes, ups, downs] = [
@@ -128,15 +124,21 @@ const Interface = (props) => {
     } else {
       val = val.toLowerCase();
       setInterfaceData(
-        interfaceDataSearch?.filter((device) => device.name.toLowerCase().includes(val))
+        interfaceDataSearch?.filter((device) =>
+          device.name.toLowerCase().includes(val)
+        )
       );
       setportChannelData(
-        portchannelSearch?.filter((device) => device.name.toLowerCase().includes(val))
+        portchannelSearch?.filter((device) =>
+          device.name.toLowerCase().includes(val)
+        )
       );
     }
   };
 
-  const NoInterface = !interfaceDataSet?.interfaceList || interfaceDataSet.interfaceList.length === 0;
+  const NoInterface =
+    !interfaceDataSet?.interfaceList ||
+    interfaceDataSet.interfaceList.length === 0;
 
   return (
     <React.Fragment>
@@ -319,44 +321,48 @@ const Interface = (props) => {
                     color: "#777777",
                   }}
                 >
-                  Interfaces in the device. click on interface
-                  to add/modify <br></br>configurations such as admin-state,
-                  MTU, speed,etc....
+                  Interfaces in the device. click on interface to add/modify{" "}
+                  <br></br>configurations such as admin-state, MTU,
+                  speed,etc....
                 </span>
                 <b>Interface</b>
               </h1>
             </div>
           )}
-          <div className="mb-12"><>
-            {!NoInterface && (
-              <Row>
-                <Col lg={6}>
-                  <Card className="border border-3 rounded-3">
-                    <CardHeader>
-                      <div className="d-flex justify-content-between">
-                        <span className="card-title mb-0">
-                          Interface OperationStatus{" "}
-                          <i class="ri-information-line" id="hardwareDistribution"></i>
-                        </span>
-                      </div>
-                    </CardHeader>
-                    <CardBody>
-                      <SimplePie
-                        dataColors='["--vz-success", "--vz-danger"]'
-                        label={["Up", "Down"]}
-                        value={[upCount, downCount]}
-                      />
-                    </CardBody>
-                    <UncontrolledTooltip
-                      placement="bottom"
-                      target="hardwareDistribution"
-                      innerClassName="tooltip-style"
-                    >
-                      Interface Status
-                    </UncontrolledTooltip>
-                  </Card>
-                </Col>
-                {/* <Col lg={4}>
+          <div className="mb-12">
+            <>
+              {!NoInterface && (
+                <Row>
+                  <Col lg={6}>
+                    <Card className="border border-3 rounded-3">
+                      <CardHeader>
+                        <div className="d-flex justify-content-between">
+                          <span className="card-title mb-0">
+                            Interface OperationStatus{" "}
+                            <i
+                              class="ri-information-line"
+                              id="hardwareDistribution"
+                            ></i>
+                          </span>
+                        </div>
+                      </CardHeader>
+                      <CardBody>
+                        <SimplePie
+                          dataColors='["--vz-success", "--vz-danger"]'
+                          label={["Up", "Down"]}
+                          value={[upCount, downCount]}
+                        />
+                      </CardBody>
+                      <UncontrolledTooltip
+                        placement="bottom"
+                        target="hardwareDistribution"
+                        innerClassName="tooltip-style"
+                      >
+                        Interface Status
+                      </UncontrolledTooltip>
+                    </Card>
+                  </Col>
+                  {/* <Col lg={4}>
           <Card className="border border-3 rounded-3">
             <CardHeader>
               <div className="d-flex justify-content-between">
@@ -383,44 +389,44 @@ const Interface = (props) => {
           </Card>
         </Col> */}
 
-                <Col lg={6}>
-                  <Card className="border border-3 rounded-3">
-                    <CardHeader>
-                      <div className="d-flex justify-content-between">
-                        <span className="card-title mb-0">
-                          Speed Distribution{" "}
-                          <i class="ri-information-line" id="speedDistribution"></i>
-                        </span>
-                      </div>
-                    </CardHeader>
-                    <CardBody>
-                      <SimplePie
-                        dataColors='["--vz-info", "--vz-success", "--vz-warning", "--vz-danger"]'
-                        label={Object?.keys(speedCounts)}
-                        value={Object?.values(speedCounts)}
-                      />
-                    </CardBody>
-                    <UncontrolledTooltip
-                      placement="bottom"
-                      target="speedDistribution"
-                      innerClassName="tooltip-style"
-                    >
-                      Distribution of hardware speeds
-                    </UncontrolledTooltip>
-                  </Card>
-                </Col>
-
-
-
-              </Row>
-            )}
-          </></div>
+                  <Col lg={6}>
+                    <Card className="border border-3 rounded-3">
+                      <CardHeader>
+                        <div className="d-flex justify-content-between">
+                          <span className="card-title mb-0">
+                            Speed Distribution{" "}
+                            <i
+                              class="ri-information-line"
+                              id="speedDistribution"
+                            ></i>
+                          </span>
+                        </div>
+                      </CardHeader>
+                      <CardBody>
+                        <SimplePie
+                          dataColors='["--vz-info", "--vz-success", "--vz-warning", "--vz-danger"]'
+                          label={Object?.keys(speedCounts)}
+                          value={Object?.values(speedCounts)}
+                        />
+                      </CardBody>
+                      <UncontrolledTooltip
+                        placement="bottom"
+                        target="speedDistribution"
+                        innerClassName="tooltip-style"
+                      >
+                        Distribution of hardware speeds
+                      </UncontrolledTooltip>
+                    </Card>
+                  </Col>
+                </Row>
+              )}
+            </>
+          </div>
           <div className="d-flex flex-wrap gap-3 justify-content-around px-2">
             {(interfaceData || []).map((interfaces) => {
               return (
                 <div
                   key={`${interfaces?.name}-${interfaces?.operationStatus}`}
-
                   // className=" interfaces-list"
                   onClick={() => {
                     dispatch(getInterfaceData(deviceIpAddress));
@@ -448,27 +454,28 @@ const Interface = (props) => {
                         <strong>{interfaces?.name}</strong>
                       </p>
                       <p
-                        className={`mb-0 ${interfaces?.speed?.toLowerCase().includes('mbps')
-                          ? 'mbps-color'
-                          : interfaces?.speed?.toLowerCase().includes('kbps')
-                            ? 'kbps-color'
-                            : interfaces?.speed?.toLowerCase().includes('gbps')
-                              ? 'gbps-color'
-                              : 'primary-color'
-                          }`}
+                        className={`mb-0 ${
+                          interfaces?.speed?.toLowerCase().includes("mbps")
+                            ? "mbps-color"
+                            : interfaces?.speed?.toLowerCase().includes("kbps")
+                            ? "kbps-color"
+                            : interfaces?.speed?.toLowerCase().includes("gbps")
+                            ? "gbps-color"
+                            : "primary-color"
+                        }`}
                         style={{
-                          color: interfaces?.speed?.toLowerCase().includes('mbps')
-                            ? '#0096FF'
-                            : interfaces?.speed?.toLowerCase().includes('kbps')
-                              ? '#3A98B9'
-                              : interfaces?.speed?.toLowerCase().includes('gbps')
-                                ? '#BA704F'
-                                : 'inherit',
+                          color: interfaces?.speed
+                            ?.toLowerCase()
+                            .includes("mbps")
+                            ? "#0096FF"
+                            : interfaces?.speed?.toLowerCase().includes("kbps")
+                            ? "#3A98B9"
+                            : interfaces?.speed?.toLowerCase().includes("gbps")
+                            ? "#BA704F"
+                            : "inherit",
                         }}
                       >
-                        <strong>
-                          {interfaces?.speed}
-                        </strong>
+                        <strong>{interfaces?.speed}</strong>
                       </p>
                       <p className="mb-0">&nbsp;</p>
                     </div>
@@ -484,8 +491,8 @@ const Interface = (props) => {
             modalProps={modalProps}
             goldstonemodalProps={goldstonemodalProps}
             deviceID={deviceID}
-          // configuringMap={configuringMap}
-          // configuringRule={configuringRule}
+            // configuringMap={configuringMap}
+            // configuringRule={configuringRule}
           />
         </>
         {/* ) : (
@@ -566,7 +573,6 @@ const Interface = (props) => {
         </>
 
         <>
-
           {/* {portChannelData && portChannelData.length !== 0 && (
             <div className="mb-5">
               <h1 style={{ paddingLeft: "15px", marginTop: "-80px" }}>
@@ -600,15 +606,22 @@ const Interface = (props) => {
                     //   })
                     // );
                     setGoldstoneModalProps(portchannel);
-                    setModalProps({ portchannel, section: 'portchannel' });
+                    setModalProps({ portchannel, section: "portchannel" });
                     setDeviceID(deviceIpAddress);
                     setShowModal(true);
                     setDeviceID(deviceIpAddress);
                   }}
                 >
                   <div className="d-flex align-items-center flex-column justify-content-between">
-
-                    <img src={portchannel?.adminStatus?.toLowerCase() === "up" ? PortUP : PortDOWN} width={70} height={70} />
+                    <img
+                      src={
+                        portchannel?.adminStatus?.toLowerCase() === "up"
+                          ? PortUP
+                          : PortDOWN
+                      }
+                      width={70}
+                      height={70}
+                    />
                     <div className="text-center">
                       <p className="mb-0">
                         <strong>{portchannel?.name}</strong>
@@ -629,8 +642,7 @@ const Interface = (props) => {
           />
         </>
       </div>
-
-    </React.Fragment >
+    </React.Fragment>
   );
 };
 

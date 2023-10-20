@@ -28,75 +28,70 @@ import DynamicGraph from "./dynamicgraph";
 import { getOpticalMonitorData } from "../../store/OpticalManagement/action";
 
 const Peripherals = () => {
-  document.title = "DPB-EMS | Peripherals";
+  document.title = "DPB-NMS | Peripherals";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const deviceOsVersion = useParams().osVersion;
   const [streamHour, setStreamHour] = useState("1");
-  const CompareOidList = useSelector((state) =>
-    state?.DevicesListData?.OidList?.customOidFieldList?.map(
-      (item) => item.name
-    )
-  );
+
   useEffect(() => {
     dispatch(getDeviceSystemInfoAction(deviceIpAddress));
     dispatch(getOpticalMonitorData(deviceIpAddress, parseInt(streamHour)));
     dispatch(getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour)));
   }, [dispatch, deviceIpAddress, streamHour]);
-  const customOidFieldList = useSelector(
-    (state) => state?.DevicesListData?.OidList?.customOidFieldResponse
-  );
-  const OidList = useSelector(
-    (state) => state?.DevicesListData?.OidList?.customOidFieldList
-  );
-  const deviceprocessdata = useSelector(
-    (state) => state?.DevicesListData?.deviceprocessdata
-  );
-  const devicesystemdata = useSelector(
-    (state) => state?.DevicesListData?.devicesystemdata
-  );
-  useEffect(() => {
-    const fetchData = () => {
-      dispatch(getDeviceSystemInfoAction(deviceIpAddress));
-      dispatch(getOpticalMonitorData(deviceIpAddress, parseInt(streamHour)));
-      dispatch(
-        getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour))
-      );
-    };
-    fetchData();
-    const intervalId = setInterval(fetchData, 30000);
-    return () => {
-      clearInterval(intervalId);
-    };
-  }, [dispatch, deviceIpAddress, streamHour]);
 
+  // const CompareOidList = useSelector((state) =>
+  //   state?.DevicesListData?.OidList?.customOidFieldList?.map(
+  //     (item) => item.name
+  //   )
+  // );
+  const CompareOidList = useSelector((state) => {
+    const oidlistdata32 = state.DevicesListData.OidList.customOidFieldList;
+    //const firstFiveLogs = alarmsData?.slice(0, 5);
+    return oidlistdata32;
+  });
+  // const customOidFieldList = useSelector(
+  //   (state) => state?.DevicesListData?.OidList?.customOidFieldResponse
+  // );
+  const customOidFieldList = useSelector((state) => {
+    const oidlistdata11 = state.DevicesListData.OidList.customOidFieldResponse;
+    //const firstFiveLogs = alarmsData?.slice(0, 5);
+    return oidlistdata11;
+  });
+  // const OidList = useSelector(
+  //   (state) => state?.DevicesListData?.OidList?.customOidFieldList
+  // );
+  const OidList = useSelector((state) => {
+    const oidlistdata = state.DevicesListData.OidList.customOidFieldList;
+    //const firstFiveLogs = alarmsData?.slice(0, 5);
+    return oidlistdata;
+  });
+  // const deviceprocessdata = useSelector(
+  //   (state) => state?.DevicesListData?.deviceprocessdata
+  // );
+  const deviceprocessdata = useSelector((state) => {
+    const alarmsData = state.DevicesListData.deviceprocessdata;
+    //const firstFiveLogs = alarmsData?.slice(0, 5);
+    return alarmsData;
+  });
+  // const AlarmsLogData = useSelector((state) => {
+  //   const alarmsData = state.TopologyLogsData.getAlarmsData;
+  //   const firstFiveLogs = alarmsData?.slice(0, 5);
+  //   return firstFiveLogs;
+  // });
+  // const devicesystemdata = useSelector(
+  //   (state) => state?.DevicesListData?.devicesystemdata
+  // );
+  const devicesystemdata = useSelector((state) => {
+    const alarmsDataqq = state.DevicesListData.devicesystemdata;
+    //const firstFiveLogs = alarmsData?.slice(0, 5);
+    return alarmsDataqq;
+  });
   // useEffect(() => {
-  //   const fetchData = async () => {
-  //     await dispatch(getDeviceSystemInfoAction(deviceIpAddress));
-  //   };
-  //   fetchData();
-  //   const intervalId = setInterval(fetchData, 30000);
-  //   return () => {
-  //     clearInterval(intervalId);
-  //   };
-  // }, [dispatch]);
-
-  // useEffect(() => {
-  //   const fetchData = async () => {
-  //     await dispatch(
-  //       getOpticalMonitorData(deviceIpAddress, parseInt(streamHour))
-  //     );
-  //   };
-  //   fetchData();
-  //   const intervalId = setInterval(fetchData, 30000);
-  //   return () => {
-  //     clearInterval(intervalId);
-  //   };
-  // }, [dispatch, deviceIpAddress]);
-
-  // useEffect(() => {
-  //   const fetchData = async () => {
-  //     await dispatch(
+  //   const fetchData = () => {
+  //     dispatch(getDeviceSystemInfoAction(deviceIpAddress));
+  //     dispatch(getOpticalMonitorData(deviceIpAddress, parseInt(streamHour)));
+  //     dispatch(
   //       getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour))
   //     );
   //   };
@@ -105,7 +100,44 @@ const Peripherals = () => {
   //   return () => {
   //     clearInterval(intervalId);
   //   };
-  // }, [dispatch, streamHour]);
+  // }, [dispatch, deviceIpAddress, streamHour]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      await dispatch(getDeviceSystemInfoAction(deviceIpAddress));
+    };
+    fetchData();
+    const intervalId = setInterval(fetchData, 30000);
+    return () => {
+      clearInterval(intervalId);
+    };
+  }, [dispatch]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      await dispatch(
+        getOpticalMonitorData(deviceIpAddress, parseInt(streamHour))
+      );
+    };
+    fetchData();
+    const intervalId = setInterval(fetchData, 30000);
+    return () => {
+      clearInterval(intervalId);
+    };
+  }, [dispatch, deviceIpAddress]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      await dispatch(
+        getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour))
+      );
+    };
+    fetchData();
+    const intervalId = setInterval(fetchData, 30000);
+    return () => {
+      clearInterval(intervalId);
+    };
+  }, [dispatch, streamHour]);
 
   /*****  PSU LIST  *******/
 
@@ -348,61 +380,74 @@ const Peripherals = () => {
   const thermalinfo = [];
   var maxramsize = "";
 
-  if (
-    deviceprocessdata !== undefined &&
-    deviceprocessdata !== null &&
-    deviceprocessdata.length >= 0
-  ) {
+  if (deviceprocessdata !== undefined && deviceprocessdata !== null) {
+    console.log(deviceprocessdata);
     Object.keys(deviceprocessdata).map((innerkey1, index) => {
-      label_time.push(
-        moment(deviceprocessdata[innerkey1].timestamp).format("h:mm:ss")
-      );
+      if (deviceprocessdata[innerkey1].timestamp !== null) {
+        label_time.push(
+          moment(deviceprocessdata[innerkey1].timestamp).format("h:mm:ss")
+        );
+      }
 
       // CPU info
-      cpuinfo[0]?.data.push(
-        parseFloat(deviceprocessdata[innerkey1].cpuInfo.total).toFixed(2)
-      );
+      if (deviceprocessdata[innerkey1].cpuInfo.total !== null) {
+        cpuinfo[0].data.push(
+          parseFloat(deviceprocessdata[innerkey1].cpuInfo.total).toFixed(2)
+        );
+      }
+
       // Memory info
-      memoryinfo[0]?.data.push(deviceprocessdata[innerkey1].memoryInfo.used);
-      maxramsize = deviceprocessdata[innerkey1].memoryInfo.total;
+      if (deviceprocessdata[innerkey1].memoryInfo.used !== null) {
+        memoryinfo[0].data.push(deviceprocessdata[innerkey1].memoryInfo.used);
+      }
+      if (deviceprocessdata[innerkey1].memoryInfo.total !== null) {
+        maxramsize = deviceprocessdata[innerkey1].memoryInfo.total;
+      }
       // Thermal info
-      Object.keys(deviceprocessdata[innerkey1].thermalSensorList).map(
-        (thermalkey, index2) => {
-          if (index == 0) {
-            thermalinfo.push({
-              name: deviceprocessdata[innerkey1].thermalSensorList[thermalkey]
-                .name,
-              data: [
+      if (deviceprocessdata[innerkey1].thermalSensorList !== null) {
+        Object.keys(deviceprocessdata[innerkey1].thermalSensorList).map(
+          (thermalkey, index2) => {
+            if (index == 0) {
+              thermalinfo.push({
+                name: deviceprocessdata[innerkey1].thermalSensorList[thermalkey]
+                  .name,
+                data: [
+                  deviceprocessdata[innerkey1].thermalSensorList[thermalkey]
+                    .temperature,
+                ],
+              });
+            } else {
+              thermalinfo[index2].data.push(
                 deviceprocessdata[innerkey1].thermalSensorList[thermalkey]
-                  .temperature,
-              ],
-            });
-          } else {
-            thermalinfo[index2].data.push(
-              deviceprocessdata[innerkey1].thermalSensorList[thermalkey]
-                .temperature
-            );
+                  .temperature
+              );
+            }
           }
-        }
-      );
+        );
+      }
       // Fan info
-      Object.keys(deviceprocessdata[innerkey1].fanList).map(
-        (fankey, index3) => {
-          if (index == 0) {
-            faninfo.push({
-              name: deviceprocessdata[innerkey1].fanList[fankey].name,
-              data: [deviceprocessdata[innerkey1].fanList[fankey].rpm],
-            });
-          } else {
-            faninfo[index3].data.push(
-              deviceprocessdata[innerkey1].fanList[fankey].rpm
-            );
+      if (
+        deviceprocessdata[innerkey1] !== null &&
+        deviceprocessdata[innerkey1].fanList !== null
+      ) {
+        Object.keys(deviceprocessdata[innerkey1].fanList).map(
+          (fankey, index3) => {
+            if (index == 0) {
+              faninfo.push({
+                name: deviceprocessdata[innerkey1].fanList[fankey].name,
+                data: [deviceprocessdata[innerkey1].fanList[fankey].rpm],
+              });
+            } else {
+              faninfo[index3].data.push(
+                deviceprocessdata[innerkey1].fanList[fankey].rpm
+              );
+            }
           }
-        }
-      );
+        );
+      }
     });
   }
-
+  //****************************************************** */
   // Pre_code start
 
   // const infoLiveLabels = [];
@@ -491,175 +536,175 @@ const Peripherals = () => {
 
   /********thermalSensorGraph*********/
 
-  const ThermalData = Array?.isArray(deviceprocessdata)
-    ? deviceprocessdata.flatMap(({ thermalSensorList }) => {
-        if (!thermalSensorList) {
-          return [];
-        }
-        return thermalSensorList.map(
-          ({ description = "Unknown", temperature = "N/A" }) => ({
-            description,
-            temperature: temperature.toString(),
-          })
-        );
-      })
-    : [];
+  // const ThermalData = Array?.isArray(deviceprocessdata)
+  //   ? deviceprocessdata.flatMap(({ thermalSensorList }) => {
+  //       if (!thermalSensorList) {
+  //         return [];
+  //       }
+  //       return thermalSensorList.map(
+  //         ({ description = "Unknown", temperature = "N/A" }) => ({
+  //           description,
+  //           temperature: temperature.toString(),
+  //         })
+  //       );
+  //     })
+  //   : [];
 
-  const tempDataByThermalDescription = ThermalData?.reduce(
-    (result, { description, temperature }) => {
-      if (result[description]) {
-        result[description].data.push(temperature);
-      } else {
-        result[description] = { description, data: [temperature] };
-      }
-      return result;
-    },
-    {}
-  );
+  // const tempDataByThermalDescription = ThermalData?.reduce(
+  //   (result, { description, temperature }) => {
+  //     if (result[description]) {
+  //       result[description].data.push(temperature);
+  //     } else {
+  //       result[description] = { description, data: [temperature] };
+  //     }
+  //     return result;
+  //   },
+  //   {}
+  // );
 
-  const dataLength =
-    tempDataByThermalDescription?.["CPU Core"]?.data?.length || 0;
-  const warningvalue = 45000;
-  const errorValue = 55000;
-  const shutdownValue = 60000;
+  // const dataLength =
+  //   tempDataByThermalDescription?.["CPU Core"]?.data?.length || 0;
+  // const warningvalue = 45000;
+  // const errorValue = 55000;
+  // const shutdownValue = 60000;
 
-  if (deviceOsVersion !== "sonic") {
-    var warningarray = Array(dataLength)?.fill(warningvalue);
-    var errorarray = Array(dataLength)?.fill(errorValue);
-    var shutdownarray = Array(dataLength)?.fill(shutdownValue);
+  // if (deviceOsVersion !== "sonic") {
+  //   var warningarray = Array(dataLength)?.fill(warningvalue);
+  //   var errorarray = Array(dataLength)?.fill(errorValue);
+  //   var shutdownarray = Array(dataLength)?.fill(shutdownValue);
 
-    const tempDataByThermal = {
-      warning: { description: "warning", data: warningarray },
-      error: { description: "error", data: errorarray },
-      shutdown: { description: "shutdown", data: shutdownarray },
-    };
+  //   const tempDataByThermal = {
+  //     warning: { description: "warning", data: warningarray },
+  //     error: { description: "error", data: errorarray },
+  //     shutdown: { description: "shutdown", data: shutdownarray },
+  //   };
 
-    // Merge tempDataByThermal into tempDataByThermalDescription
-    Object.entries(tempDataByThermal).forEach(([key, value]) => {
-      if (tempDataByThermalDescription[key]) {
-        tempDataByThermalDescription[key].data.push(...value.data);
-      } else {
-        tempDataByThermalDescription[key] = value;
-      }
-    });
-  }
+  //   // Merge tempDataByThermal into tempDataByThermalDescription
+  //   Object.entries(tempDataByThermal).forEach(([key, value]) => {
+  //     if (tempDataByThermalDescription[key]) {
+  //       tempDataByThermalDescription[key].data.push(...value.data);
+  //     } else {
+  //       tempDataByThermalDescription[key] = value;
+  //     }
+  //   });
+  // }
 
-  const thermalLiveStream = Object.values(tempDataByThermalDescription).map(
-    ({ description, data }) => ({
-      name: description,
-      data: data.map(String),
-    })
-  );
+  // const thermalLiveStream = Object.values(tempDataByThermalDescription).map(
+  //   ({ description, data }) => ({
+  //     name: description,
+  //     data: data.map(String),
+  //   })
+  // );
 
   // Pre_code end
   /********Transceiver List********/
 
-  const transceiverList = devicesystemdata.transceiverList || [];
-  const transformedTransArray = transceiverList.map((obj) => {
-    const transformedTransObj = Object.entries(obj).map(([key, value]) => ({
-      label: capitalizeAndSplit(key),
-      value,
-    }));
-    return transformedTransObj;
-  });
+  // const transceiverList = devicesystemdata.transceiverList || [];
+  // const transformedTransArray = transceiverList.map((obj) => {
+  //   const transformedTransObj = Object.entries(obj).map(([key, value]) => ({
+  //     label: capitalizeAndSplit(key),
+  //     value,
+  //   }));
+  //   return transformedTransObj;
+  // });
 
-  const selectStreamTime = (event) => {
-    setStreamHour(event.target.value);
-    dispatch(getDeviceProcessInfoAction(deviceIpAddress, event.target.value));
-    dispatch(getOpticalMonitorData(deviceIpAddress, event.target.value));
-  };
+  // const selectStreamTime = (event) => {
+  //   setStreamHour(event.target.value);
+  //   dispatch(getDeviceProcessInfoAction(deviceIpAddress, event.target.value));
+  //   dispatch(getOpticalMonitorData(deviceIpAddress, event.target.value));
+  // };
 
-  const handleRemoveOid = async (item) => {
-    let DeletePayload = {
-      deviceId: deviceIpAddress,
-      oid: item.oid,
-    };
+  // const handleRemoveOid = async (item) => {
+  //   let DeletePayload = {
+  //     deviceId: deviceIpAddress,
+  //     oid: item.oid,
+  //   };
 
-    try {
-      await dispatch(deleteOidListData(DeletePayload));
-      await dispatch(getOidList(deviceIpAddress));
-    } catch (error) {
-      // Handle error if needed
-    } finally {
-      //  setIsLoading(false);
-    }
-  };
+  //   try {
+  //     await dispatch(deleteOidListData(DeletePayload));
+  //     await dispatch(getOidList(deviceIpAddress));
+  //   } catch (error) {
+  //     // Handle error if needed
+  //   } finally {
+  //     //  setIsLoading(false);
+  //   }
+  // };
 
-  function transformObject(customOidFieldList) {
-    const result = {};
+  // function transformObject(customOidFieldList) {
+  //   const result = {};
 
-    customOidFieldList?.forEach((obj) => {
-      const { name, oid, value, timestamp } = obj;
+  //   customOidFieldList?.forEach((obj) => {
+  //     const { name, oid, value, timestamp } = obj;
 
-      if (!result[name]) {
-        result[name] = [];
-      }
+  //     if (!result[name]) {
+  //       result[name] = [];
+  //     }
 
-      result[name]?.push({ oid, value, timestamp });
-    });
+  //     result[name]?.push({ oid, value, timestamp });
+  //   });
 
-    return result;
-  }
+  //   return result;
+  // }
 
-  const transformedObject = transformObject(customOidFieldList);
+  // const transformedObject = transformObject(customOidFieldList);
 
-  const transponderCustomLiveStream = {};
+  // const transponderCustomLiveStream = {};
 
-  Object.entries(transformedObject)?.forEach(([name, values]) => {
-    values?.forEach((value, index) => {
-      if (!transponderCustomLiveStream[index]) {
-        transponderCustomLiveStream[index] = {};
-      }
-      transponderCustomLiveStream[index][name] = value;
-    });
-  });
+  // Object.entries(transformedObject)?.forEach(([name, values]) => {
+  //   values?.forEach((value, index) => {
+  //     if (!transponderCustomLiveStream[index]) {
+  //       transponderCustomLiveStream[index] = {};
+  //     }
+  //     transponderCustomLiveStream[index][name] = value;
+  //   });
+  // });
 
-  let chartData = [];
-  if (
-    Array.isArray(customOidFieldList) &&
-    customOidFieldList != undefined &&
-    customOidFieldList != null
-  ) {
-    customOidFieldList.forEach((obj) => {
-      const { name, value } = obj;
-      if (!chartData[name]) {
-        chartData[name] = [];
-      }
-      chartData[name].push(value);
-    });
-  } else {
-    console.error("customOidFieldList is not an array or is undefined.");
-  }
+  // let chartData = [];
+  // if (
+  //   Array.isArray(customOidFieldList) &&
+  //   customOidFieldList != undefined &&
+  //   customOidFieldList != null
+  // ) {
+  //   customOidFieldList.forEach((obj) => {
+  //     const { name, value } = obj;
+  //     if (!chartData[name]) {
+  //       chartData[name] = [];
+  //     }
+  //     chartData[name].push(value);
+  //   });
+  // } else {
+  //   console.error("customOidFieldList is not an array or is undefined.");
+  // }
 
-  if (Array.isArray(OidList) && OidList != undefined && OidList != null) {
-    OidList.forEach((obj) => {
-      const { name, value } = obj;
-      if (!chartData[name]) {
-        chartData[name] = [];
-      }
-      chartData[name].push(value);
-    });
-  } else if (typeof OidList === "undefined") {
-    console.error("OidList is undefined.");
-  } else {
-    console.error("OidList is not an array.");
-  }
+  // if (Array.isArray(OidList) && OidList != undefined && OidList != null) {
+  //   OidList.forEach((obj) => {
+  //     const { name, value } = obj;
+  //     if (!chartData[name]) {
+  //       chartData[name] = [];
+  //     }
+  //     chartData[name].push(value);
+  //   });
+  // } else if (typeof OidList === "undefined") {
+  //   console.error("OidList is undefined.");
+  // } else {
+  //   console.error("OidList is not an array.");
+  // }
 
   // Output the separated chartData
 
-  const formattedChartData = Object.entries(chartData)?.map(([name, data]) => ({
-    name,
-    data,
-  }));
+  // const formattedChartData = Object.entries(chartData)?.map(([name, data]) => ({
+  //   name,
+  //   data,
+  // }));
 
-  const ComparedData = formattedChartData?.map((item) => item.name);
-  const filteredList =
-    CompareOidList != undefined && CompareOidList != null
-      ? CompareOidList?.filter((item) => ComparedData?.includes(item))
-      : [];
+  // const ComparedData = formattedChartData?.map((item) => item.name);
+  // const filteredList =
+  //   CompareOidList != undefined && CompareOidList != null
+  //     ? CompareOidList?.filter((item) => ComparedData?.includes(item))
+  //     : [];
 
-  const formattedLabels = [];
-  chartData?.map((chartData) => formattedLabels.push(chartData?.timestamp));
+  // const formattedLabels = [];
+  // chartData?.map((chartData) => formattedLabels.push(chartData?.timestamp));
 
   return (
     <>
@@ -1045,7 +1090,7 @@ const Peripherals = () => {
             </Card>
           </Col>
         </Row>
-        <Row>
+        {/* <Row>
           <div className="row">
             {formattedChartData?.map((item, index) => {
               if (
@@ -1075,7 +1120,7 @@ const Peripherals = () => {
               }
             })}
           </div>
-        </Row>
+        </Row> */}
       </Container>
     </>
   );
