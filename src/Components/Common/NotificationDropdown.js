@@ -9,7 +9,6 @@ import {
 } from "reactstrap";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import moment from 'moment';
 import { useParams } from "react-router-dom";
 
 //SimpleBar

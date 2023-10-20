@@ -1,18 +1,20 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { rebootDevice } from '../../store/actions';
-
 const RebootModal = ({ rebootingDevice, onClose }) => {
     const dispatch = useDispatch();
+    const [configSave, setConfigSave] = useState(false);
+
     const handleReboot = useCallback(() => {
         dispatch(
             rebootDevice({
-                configsave: "false",
+                configsave: configSave ? "true" : "false", // Use the configSave state
                 deviceId: rebootingDevice
             })
         );
         onClose();
-    }, [dispatch, onClose, rebootingDevice]);
+    }, [dispatch, onClose, rebootingDevice, configSave]);
+
 
     const handleCancel = useCallback(() => {
         onClose();
@@ -36,13 +38,31 @@ const RebootModal = ({ rebootingDevice, onClose }) => {
                             </p>
                         </div>
                     </div>
+
                     <div className="modal-footer">
+                        {/* <div class="form-check">
+                            <input
+                                class="form-check-input"
+                                type="checkbox"
+                                value=""
+                                id="flexCheckChecked"
+                                checked={configSave}
+                                onChange={() => setConfigSave(!configSave)}
+                            />
+                            <label class="form-check-label" for="flexCheckChecked" style={{ paddingLeft: '10px' }}>
+                                Save Config
+                            </label>
+                        </div> */}
+
                         <button type="button" class="btn btn-success" onClick={handleReboot}>
                             Reboot
                         </button>
                         <button type="button" class="btn btn-light" data-dismiss="modal" onClick={handleCancel}>
                             Cancel
                         </button>
+
+
+
                     </div>
                 </div>
             </div>

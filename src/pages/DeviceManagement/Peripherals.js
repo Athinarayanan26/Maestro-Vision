@@ -12,7 +12,6 @@ import {
 } from "../../store/DevicesList/action";
 import { useParams } from "react-router-dom";
 import FilterJSON from "../../common/FilterJSON";
-import moment from "moment";
 import FullScreenDropdown from "../../Components/Common/FullScreenDropdown";
 import {
   Card,
@@ -119,9 +118,9 @@ const Peripherals = () => {
     PsuSet.forEach((obj) => {
       const transformedObj = obj
         ? Object.entries(obj).map(([key, value]) => ({
-            label: capitalizeAndSplit(key),
-            value: value !== null ? String(value) : null,
-          }))
+          label: capitalizeAndSplit(key),
+          value: value !== null ? String(value) : null,
+        }))
         : [];
 
       transformedPIUArray.push(transformedObj);
@@ -136,9 +135,9 @@ const Peripherals = () => {
     FanSet.forEach((obj) => {
       const fanObj = obj
         ? Object.entries(obj).map(([key, value]) => ({
-            label: capitalizeAndSplit(key),
-            value: value !== null ? String(value) : null,
-          }))
+          label: capitalizeAndSplit(key),
+          value: value !== null ? String(value) : null,
+        }))
         : [];
 
       FanArray.push(fanObj);
@@ -152,9 +151,9 @@ const Peripherals = () => {
     ThermalSet.forEach((obj) => {
       const thermalObj = obj
         ? Object.entries(obj)?.map(([key, value]) => ({
-            label: capitalizeAndSplit(key),
-            value: value !== null ? String(value) : null,
-          }))
+          label: capitalizeAndSplit(key),
+          value: value !== null ? String(value) : null,
+        }))
         : [];
 
       ThermalArray.push(thermalObj);
@@ -349,9 +348,8 @@ const Peripherals = () => {
     deviceprocessdata.length >= 0
   ) {
     Object.keys(deviceprocessdata).map((innerkey1, index) => {
-      label_time.push(
-        moment(deviceprocessdata[innerkey1].timestamp).format("HH:mm:ss")
-      );
+      label_time.push(deviceprocessdata[innerkey1].timestamp);
+
       // CPU info
       cpuinfo[0]?.data.push(
         parseFloat(deviceprocessdata[innerkey1].cpuInfo.total).toFixed(2)
@@ -487,16 +485,16 @@ const Peripherals = () => {
 
   const ThermalData = Array?.isArray(deviceprocessdata)
     ? deviceprocessdata.flatMap(({ thermalSensorList }) => {
-        if (!thermalSensorList) {
-          return [];
-        }
-        return thermalSensorList.map(
-          ({ description = "Unknown", temperature = "N/A" }) => ({
-            description,
-            temperature: temperature.toString(),
-          })
-        );
-      })
+      if (!thermalSensorList) {
+        return [];
+      }
+      return thermalSensorList.map(
+        ({ description = "Unknown", temperature = "N/A" }) => ({
+          description,
+          temperature: temperature.toString(),
+        })
+      );
+    })
     : [];
 
   const tempDataByThermalDescription = ThermalData?.reduce(
@@ -654,7 +652,7 @@ const Peripherals = () => {
 
   const formattedLabels = [];
   chartData?.map((chartData) =>
-    formattedLabels.push(moment(chartData?.timestamp).format("HH:mm:ss"))
+    formattedLabels.push(chartData?.timestamp)
   );
 
   return (
@@ -1046,8 +1044,8 @@ const Peripherals = () => {
             {formattedChartData?.map((item, index) => {
               if (
                 filteredList &&
-                Array.isArray(filteredList) &&
-                filteredList.includes(item?.name)
+                Array?.isArray(filteredList) &&
+                filteredList?.includes(item?.name)
               ) {
                 return (
                   <div className="col-4" key={index}>

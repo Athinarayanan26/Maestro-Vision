@@ -31,6 +31,7 @@ const Interface = (props) => {
   const [interfaceDataSearch, setInterfaceDataSearch] = useState([]);
   const [piuInterfaceData, setPiuInterfaceData] = useState([]);
   const [portChannelData, setportChannelData] = useState([]);
+  const [portchannelSearch, setPortchannelDataSearch] = useState([])
   const [rightColumn, setRightColumn] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [deviceInfo, setDeviceInfo] = useState({});
@@ -107,6 +108,7 @@ const Interface = (props) => {
     setInterfaceDataSearch(interfaceDataSet?.interfaceList);
     setPiuInterfaceData(interfaceDataSet?.piuList);
     setportChannelData(interfaceDataSet?.portChannelDTOList);
+    setPortchannelDataSearch(interfaceDataSet?.portChannelDTOList)
   }, [interfaceDataSet, showModal]);
 
   const [interfaceNodes, ups, downs] = [
@@ -122,12 +124,18 @@ const Interface = (props) => {
   const searchByDeviceId = (val) => {
     if (!val) {
       setInterfaceData(interfaceDataSearch);
+      setportChannelData(portchannelSearch);
     } else {
+      val = val.toLowerCase();
       setInterfaceData(
-        interfaceDataSearch?.filter((device) => device.name.includes(val))
+        interfaceDataSearch?.filter((device) => device.name.toLowerCase().includes(val))
+      );
+      setportChannelData(
+        portchannelSearch?.filter((device) => device.name.toLowerCase().includes(val))
       );
     }
   };
+
   const NoInterface = !interfaceDataSet?.interfaceList || interfaceDataSet.interfaceList.length === 0;
 
   return (

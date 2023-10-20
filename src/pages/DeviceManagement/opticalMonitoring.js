@@ -7,7 +7,6 @@ import {
   Row,
   UncontrolledTooltip
 } from "reactstrap";
-import moment from "moment";
 import Select from 'react-select';
 import DynamicGraph from "./dynamicgraph";
 import { useEffect, useState } from "react";
@@ -67,7 +66,7 @@ function OpticalMonitoring() {
 
   transponderList?.map((transponder) =>
 
-    formattedLabels.push(moment(transponder?.timestamp).format("HH:mm:ss"))
+    formattedLabels.push((transponder?.timestamp))
   );
 
 
@@ -80,7 +79,7 @@ function OpticalMonitoring() {
     });
   });
 
-  
+
 
   const transponderSnrLiveStream = FilterJSON(groupedData);
 
@@ -318,7 +317,7 @@ function OpticalMonitoring() {
         <Col lg={2}>
           <div
             class="btn-group text-right float-right"
-            role="group"          
+            role="group"
             aria-label="Basic radio toggle button group"
             onChange={selectStreamTime}
             style={{ textAlign: "right !important", height: "45px" }}
