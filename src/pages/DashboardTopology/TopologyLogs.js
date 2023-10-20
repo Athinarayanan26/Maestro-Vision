@@ -1,4 +1,3 @@
-import moment from "moment";
 import { React, useEffect, useState } from "react";
 import Loader from "../../Components/Common/Loader";
 import { useDispatch, useSelector } from "react-redux";
@@ -20,7 +19,7 @@ const TopologyLogs = (props) => {
   });
 
   useEffect(() => {
-    
+
     if (AlarmsLogData?.length > 0) {
       setLoading(false);
     }
@@ -50,12 +49,13 @@ const TopologyLogs = (props) => {
                     </td>
                   ) : (
                     <tbody className="list form-check-all">
-                    {Array.isArray(AlarmsLogData)
-                      ? AlarmsLogData.map((log, index) => (
+                      {Array.isArray(AlarmsLogData)
+                        ? AlarmsLogData.map((log, index) => (
                           <tr key={index} className="hover-effect">
                             <td align="center">
-                              {moment(log?.createdDate).format("MMM DD, YYYY @ hh:mm:ss A")}
+                              {log?.createdDate.replace('T', ' ')}
                             </td>
+
                             <td align="center">{log?.deviceId || "-"}</td>
                             <td align="center">{log?.alarmType}</td>
                             <td align="center">
@@ -63,9 +63,8 @@ const TopologyLogs = (props) => {
                             </td>
                           </tr>
                         ))
-                      : null}
-                  </tbody>
-                  
+                        : null}
+                    </tbody>
                   )}
                 </table>
               </div>

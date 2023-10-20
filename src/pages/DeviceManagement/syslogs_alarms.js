@@ -1,4 +1,3 @@
-import moment from "moment";
 import { React, useEffect, useState } from "react";
 import Loader from "../../Components/Common/Loader";
 import { useParams } from "react-router-dom";

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from "react";
+
 import {
   Card,
   CardBody,
@@ -39,12 +40,7 @@ import AlarmsCongifTab from "./Alarmsconfig/Alarm_Form_Table";
 
 import PocketBrockerMaplist from "../Routing/PacketProker/packetBrocker";
 import { PORT_8081, PROTOCOL, DOMAIN } from "../../helpers/url_helper";
-import Error_500 from "../Errors/ErrorModals/Error_500";
-import Error_index from "../Errors/ErrorModals/Error_index";
-import CheckPortStatus from "./Port_Status";
-import PortChecker from "../Experimental/PortScanner";
-import ReviewSlider from "../../Components/Common/ReviewSlider";
-import Widgets from "../../pages/APIKey/Widgets";
+
 const DeviceComponents = (props) => {
   const dispatch = useDispatch();
   const deviceId = useParams().id;
@@ -526,19 +522,7 @@ const DeviceComponents = (props) => {
                       </DropdownMenu>
                     </UncontrolledDropdown>
                   </NavItem>
-                  {/* <NavItem>
-                    <NavLink
-                      style={{ cursor: "pointer" }}
-                      className={classnames({
-                        active: arrowNavTab === "15",
-                      })}
-                      onClick={() => {
-                        arrowNavToggle("15");
-                      }}
-                    >
-                      Event Listener
-                    </NavLink>
-                  </NavItem> */}
+
                 </Nav>
 
                 <TabContent activeTab={arrowNavTab} className="text-muted">
@@ -605,9 +589,7 @@ const DeviceComponents = (props) => {
                   <TabPane tabId="14" id="arrow-contact">
                     {arrowNavTab == 14 ? <AlarmsCongifTab /> : ""}
                   </TabPane>
-                  <TabPane tabId="15" id="arrow-contact">
-                    {arrowNavTab == 15 ? <Widgets /> : ""}
-                  </TabPane>
+
                 </TabContent>
               </CardBody>
             </Card>
