@@ -36,7 +36,7 @@ const SyslogyLogs_logs = (props) => {
         pageNo: currentPage,
         pageSize: 10,
         sortBy: "date",
-        sortOrder: "ASC",
+        sortOrder: "DESC",
         searchBy: searchQuery,
       };
       setDeviceList([]);
