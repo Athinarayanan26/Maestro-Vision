@@ -27,7 +27,7 @@ import DynamicGraph from "./dynamicgraph";
 import { getOpticalMonitorData } from "../../store/OpticalManagement/action";
 
 const Peripherals = () => {
-  document.title = "DPB-NMS | Peripherals";
+  document.title = "DPB-EMS | Peripherals";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const deviceOsVersion = useParams().osVersion;
@@ -102,13 +102,11 @@ const Peripherals = () => {
   const infoLiveLabels = [];
   const timestamps =
     Array.isArray(deviceprocessdata) &&
-      deviceprocessdata != undefined &&
-      deviceprocessdata != null
+    deviceprocessdata != undefined &&
+    deviceprocessdata != null
       ? deviceprocessdata.map((time) => time?.timestamp)
       : [];
-  const convertedTimestamps = timestamps.map((timestamp) =>
-    (timestamp)
-  );
+  const convertedTimestamps = timestamps.map((timestamp) => timestamp);
 
   infoLiveLabels.push(...convertedTimestamps);
 
@@ -129,9 +127,9 @@ const Peripherals = () => {
     PsuSet.forEach((obj) => {
       const transformedObj = obj
         ? Object.entries(obj).map(([key, value]) => ({
-          label: capitalizeAndSplit(key),
-          value: value !== null ? String(value) : null,
-        }))
+            label: capitalizeAndSplit(key),
+            value: value !== null ? String(value) : null,
+          }))
         : [];
 
       transformedPIUArray.push(transformedObj);
@@ -146,9 +144,9 @@ const Peripherals = () => {
     FanSet.forEach((obj) => {
       const fanObj = obj
         ? Object.entries(obj).map(([key, value]) => ({
-          label: capitalizeAndSplit(key),
-          value: value !== null ? String(value) : null,
-        }))
+            label: capitalizeAndSplit(key),
+            value: value !== null ? String(value) : null,
+          }))
         : [];
 
       FanArray.push(fanObj);
@@ -162,9 +160,9 @@ const Peripherals = () => {
     ThermalSet.forEach((obj) => {
       const thermalObj = obj
         ? Object.entries(obj)?.map(([key, value]) => ({
-          label: capitalizeAndSplit(key),
-          value: value !== null ? String(value) : null,
-        }))
+            label: capitalizeAndSplit(key),
+            value: value !== null ? String(value) : null,
+          }))
         : [];
 
       ThermalArray.push(thermalObj);
@@ -175,11 +173,11 @@ const Peripherals = () => {
 
   const fanRPMAndNameArray = Array?.isArray(deviceprocessdata)
     ? deviceprocessdata?.map(({ fanList }) =>
-      fanList.map(({ description, rpm }) => ({
-        name: description || "",
-        rpm: rpm?.toString() || "",
-      }))
-    )
+        fanList.map(({ description, rpm }) => ({
+          name: description || "",
+          rpm: rpm?.toString() || "",
+        }))
+      )
     : [];
 
   const fanDataByFanName = fanRPMAndNameArray
@@ -210,9 +208,9 @@ const Peripherals = () => {
     : "";
   const dataForFilter = Array?.isArray(deviceprocessdata)
     ? deviceprocessdata.map(({ memoryInfo }) => ({
-      name: "usage",
-      data: [memoryInfo?.used !== null ? memoryInfo.used : ""],
-    }))
+        name: "usage",
+        data: [memoryInfo?.used !== null ? memoryInfo.used : ""],
+      }))
     : [];
 
   const memoryLiveStream = FilterJSON(dataForFilter);
@@ -222,9 +220,9 @@ const Peripherals = () => {
 
   const cpuData = Array?.isArray(deviceprocessdata)
     ? deviceprocessdata.map(({ cpuInfo }) => ({
-      idle: cpuInfo?.idle || "",
-      total: cpuInfo?.total || "",
-    }))
+        idle: cpuInfo?.idle || "",
+        total: cpuInfo?.total || "",
+      }))
     : [];
   const dataForCpuFilter = cpuData?.map(({ total }) => ({
     name: "total",
@@ -239,16 +237,16 @@ const Peripherals = () => {
 
   const ThermalData = Array?.isArray(deviceprocessdata)
     ? deviceprocessdata.flatMap(({ thermalSensorList }) => {
-      if (!thermalSensorList) {
-        return [];
-      }
-      return thermalSensorList.map(
-        ({ description = "Unknown", temperature = "N/A" }) => ({
-          description,
-          temperature: temperature.toString(),
-        })
-      );
-    })
+        if (!thermalSensorList) {
+          return [];
+        }
+        return thermalSensorList.map(
+          ({ description = "Unknown", temperature = "N/A" }) => ({
+            description,
+            temperature: temperature.toString(),
+          })
+        );
+      })
     : [];
 
   const tempDataByThermalDescription = ThermalData?.reduce(
@@ -404,9 +402,7 @@ const Peripherals = () => {
       : [];
 
   const formattedLabels = [];
-  chartData?.map((chartData) =>
-    formattedLabels.push(chartData?.timestamp)
-  );
+  chartData?.map((chartData) => formattedLabels.push(chartData?.timestamp));
 
   return (
     <>

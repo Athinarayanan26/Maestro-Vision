@@ -104,7 +104,7 @@ const Login = (props) => {
     }
   }, [dispatch, error]);
 
-  document.title = "DPB-NMS Login";
+  document.title = "DPB-EMS Login";
   return (
     <React.Fragment>
       <ParticlesAuth>
@@ -193,13 +193,13 @@ const Login = (props) => {
                             onBlur={validation.handleBlur}
                             invalid={
                               validation.touched.password &&
-                                validation.errors.password
+                              validation.errors.password
                                 ? true
                                 : false
                             }
                           />
                           {validation.touched.password &&
-                            validation.errors.password ? (
+                          validation.errors.password ? (
                             <FormFeedback type="invalid">
                               {validation.errors.password}
                             </FormFeedback>

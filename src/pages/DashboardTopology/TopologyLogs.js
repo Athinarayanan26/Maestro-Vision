@@ -5,7 +5,7 @@ import { Row, Container, Card, Col } from "react-bootstrap";
 import { getAlarmsData } from "../../store/TopologyLogs/action";
 
 const TopologyLogs = (props) => {
-  document.title = "DPB-NMS | Events";
+  document.title = "DPB-EMS | Events";
   const dispatch = useDispatch();
   const [loading, setLoading] = useState(true);
   const tableHeaders = ["Timestamp", "Device", "Event Type", "Description"];
@@ -19,7 +19,6 @@ const TopologyLogs = (props) => {
   });
 
   useEffect(() => {
-
     if (AlarmsLogData?.length > 0) {
       setLoading(false);
     }
@@ -51,18 +50,20 @@ const TopologyLogs = (props) => {
                     <tbody className="list form-check-all">
                       {Array.isArray(AlarmsLogData)
                         ? AlarmsLogData.map((log, index) => (
-                          <tr key={index} className="hover-effect">
-                            <td align="center">
-                              {log?.createdDate.replace('T', ' ')}
-                            </td>
+                            <tr key={index} className="hover-effect">
+                              <td align="center">
+                                {log?.createdDate.replace("T", " ")}
+                              </td>
 
-                            <td align="center">{log?.deviceId || "-"}</td>
-                            <td align="center">{log?.alarmType}</td>
-                            <td align="center">
-                              {log?.description === " null" ? "-" : log?.description}
-                            </td>
-                          </tr>
-                        ))
+                              <td align="center">{log?.deviceId || "-"}</td>
+                              <td align="center">{log?.alarmType}</td>
+                              <td align="center">
+                                {log?.description === " null"
+                                  ? "-"
+                                  : log?.description}
+                              </td>
+                            </tr>
+                          ))
                         : null}
                     </tbody>
                   )}

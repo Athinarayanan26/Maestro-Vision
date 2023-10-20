@@ -3,7 +3,11 @@ import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
 import { getDeviceSystemInfoAction } from "../../store/DevicesList/action";
 import { SimplePie } from "../Charts/PieCharts";
-import { updateDeviceSetting, getDeviceCredentials, verifyLicenseKeyAction } from "../../store/actions";
+import {
+  updateDeviceSetting,
+  getDeviceCredentials,
+  verifyLicenseKeyAction,
+} from "../../store/actions";
 
 import {
   Button,
@@ -18,7 +22,7 @@ import {
 } from "reactstrap";
 
 const DeviceOverview = (props) => {
-  document.title = "DPB-NMS | Overview";
+  document.title = "DPB-EMS | Overview";
   const sysInfo = {};
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
@@ -26,10 +30,10 @@ const DeviceOverview = (props) => {
   const piuInfo = [{ PRESENT: [], UNPLUGGED: [] }];
   const psuInfo = [{ RUNNING: [], UNPLUGGED: [] }];
 
-
   const transeiverInfo = [{ PRESENT: [], UNPLUGGED: [] }];
-  const devicesystemdata = useSelector((state) => state.DevicesListData.devicesystemdata);
-
+  const devicesystemdata = useSelector(
+    (state) => state.DevicesListData.devicesystemdata
+  );
 
   useEffect(() => {
     dispatch(getDeviceSystemInfoAction(deviceIpAddress));
@@ -43,12 +47,8 @@ const DeviceOverview = (props) => {
     (state) => state.DevicesListData.deviceCredentials
   );
 
-
   if (devicesystemdata != undefined) {
-
     for (const keys in devicesystemdata) {
-
-
       if (keys === "transceiverList") {
         Object.values(devicesystemdata[keys]).map((values, index) => {
           const presence = values?.presence;
@@ -84,27 +84,29 @@ const DeviceOverview = (props) => {
         });
       }
     }
-
-
   }
-
 
   const capitalizeAndSplit = (str) => {
     const words = str.split(/(?=[A-Z])/);
-    return words.map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
+    return words
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
   };
 
   let SystemInfoTableRow;
-  SystemInfoTableRow = devicesystemdata && devicesystemdata?.sysInfo
-    ? Object.entries(devicesystemdata?.sysInfo).map(([key, value]) => ({
-      label: capitalizeAndSplit(key),
-      value,
-    }))
-    : [];
+  SystemInfoTableRow =
+    devicesystemdata && devicesystemdata?.sysInfo
+      ? Object.entries(devicesystemdata?.sysInfo).map(([key, value]) => ({
+          label: capitalizeAndSplit(key),
+          value,
+        }))
+      : [];
 
   const columnSize = 3;
-  const groupedRows = Array?.from({ length: Math.ceil(SystemInfoTableRow?.length / columnSize) }, (_, index) =>
-    SystemInfoTableRow?.slice(index * columnSize, (index + 1) * columnSize)
+  const groupedRows = Array?.from(
+    { length: Math.ceil(SystemInfoTableRow?.length / columnSize) },
+    (_, index) =>
+      SystemInfoTableRow?.slice(index * columnSize, (index + 1) * columnSize)
   );
 
   return (
@@ -115,24 +117,43 @@ const DeviceOverview = (props) => {
             <Card className="border border-3 rounded-3">
               <CardBody>
                 <h5 className="mb-0">Software License:</h5>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "10px" }}>
-                  <h2 style={{ flex: 1, marginRight: "15px", fontSize: "16px" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    marginTop: "10px",
+                  }}
+                >
+                  <h2
+                    style={{ flex: 1, marginRight: "15px", fontSize: "16px" }}
+                  >
                     License Key : {deviceUserDetails?.licenseKey}
                   </h2>
-                  <div style={{ flex: 1, marginRight: "10px", fontSize: "16px" }}>
+                  <div
+                    style={{ flex: 1, marginRight: "10px", fontSize: "16px" }}
+                  >
                     Status :{" "}
                     {deviceUserDetails.isVerified ? (
-                      <span className="badge bg-success">{deviceUserDetails?.status}</span>
+                      <span className="badge bg-success">
+                        {deviceUserDetails?.status}
+                      </span>
                     ) : (
-                      <span className="badge bg-danger">{deviceUserDetails?.status}</span>
+                      <span className="badge bg-danger">
+                        {deviceUserDetails?.status}
+                      </span>
                     )}
                   </div>
-                  <div style={{ flex: 1, marginRight: "10px", fontSize: "16px" }}>
+                  <div
+                    style={{ flex: 1, marginRight: "10px", fontSize: "16px" }}
+                  >
                     Validity : Lifetime
                   </div>
-                  <div style={{ flex: 1, marginRight: "10px", fontSize: "16px" }}>
-                      Support End Date : {deviceUserDetails?.supportEndDate}
-                    </div>
+                  <div
+                    style={{ flex: 1, marginRight: "10px", fontSize: "16px" }}
+                  >
+                    Support End Date : {deviceUserDetails?.supportEndDate}
+                  </div>
                 </div>
               </CardBody>
             </Card>
@@ -154,7 +175,9 @@ const DeviceOverview = (props) => {
                       {groupedRows.length === 0 ? (
                         <tr>
                           <td colSpan={columnSize * 2} className="text-center">
-                            <span><h4>No device Information Found</h4></span>
+                            <span>
+                              <h4>No device Information Found</h4>
+                            </span>
                           </td>
                         </tr>
                       ) : (
@@ -168,25 +191,25 @@ const DeviceOverview = (props) => {
                                 <td>{row.value}</td>
                               </React.Fragment>
                             ))}
-                            {rowGroup.length < columnSize && (
-                              Array.from({ length: columnSize - rowGroup.length }, (_, emptyIndex) => (
-                                <React.Fragment key={`empty-${emptyIndex}`}>
-                                  <td></td>
-                                  <td></td>
-                                </React.Fragment>
-                              ))
-                            )}
+                            {rowGroup.length < columnSize &&
+                              Array.from(
+                                { length: columnSize - rowGroup.length },
+                                (_, emptyIndex) => (
+                                  <React.Fragment key={`empty-${emptyIndex}`}>
+                                    <td></td>
+                                    <td></td>
+                                  </React.Fragment>
+                                )
+                              )}
                           </tr>
                         ))
                       )}
                     </tbody>
-
                   </>
                 </Table>
               </CardBody>
             </Card>
           </Col>
-
 
           <Col lg={4}>
             <Card>
@@ -202,13 +225,11 @@ const DeviceOverview = (props) => {
               <CardBody>
                 <SimplePie
                   dataColors='["--vz-secondary","--vz-success"]'
-                  value={[
-                    transeiverInfo[0]["PRESENT"].length,
-                  ]}
+                  value={[transeiverInfo[0]["PRESENT"].length]}
                   label={[
                     "PRESENT (" +
-                    transeiverInfo[0]["PRESENT"].length +
-                    " Ports)"
+                      transeiverInfo[0]["PRESENT"].length +
+                      " Ports)",
                   ]}
                   title="PRESENT vs UNPLUGGED"
                 />
@@ -222,7 +243,10 @@ const DeviceOverview = (props) => {
                   <h4 className="card-title mb-0">
                     PIU Status{" "}
                     <i class="ri-information-line" id="piustatus43"></i>
-                    <UncontrolledTooltip placement="bottom" target="piustatus43">
+                    <UncontrolledTooltip
+                      placement="bottom"
+                      target="piustatus43"
+                    >
                       PIU Status Information
                     </UncontrolledTooltip>
                   </h4>
@@ -236,7 +260,9 @@ const DeviceOverview = (props) => {
                     ]}
                     label={[
                       "PRESENT (" + piuInfo[0]["PRESENT"].length + " Ports)",
-                      "UNPLUGGED (" + piuInfo[0]["UNPLUGGED"].length + " Ports)",
+                      "UNPLUGGED (" +
+                        piuInfo[0]["UNPLUGGED"].length +
+                        " Ports)",
                     ]}
                     title="PRESENT vs UNPLUGGED"
                   />
@@ -272,7 +298,7 @@ const DeviceOverview = (props) => {
             </Card>
           </Col>
         </Row>
-      </Container >
+      </Container>
     </>
   );
 };

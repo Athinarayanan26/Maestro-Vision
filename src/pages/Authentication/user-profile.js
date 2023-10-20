@@ -24,7 +24,11 @@ import { useSelector, useDispatch } from "react-redux";
 
 // import avatar from "../../assets/images/users/avatar-1.jpg";
 // // actions
-import { editProfile, resetProfileFlag, changePassword } from "../../store/actions";
+import {
+  editProfile,
+  resetProfileFlag,
+  changePassword,
+} from "../../store/actions";
 
 const UserProfile = () => {
   const dispatch = useDispatch();
@@ -32,19 +36,19 @@ const UserProfile = () => {
   const [email, setemail] = useState();
   const [id, setUserId] = useState("");
   const [username, setUserName] = useState();
-  const [roles, setrole ] = useState();
+  const [roles, setrole] = useState();
   const [newPassword, setnewpassword] = useState();
 
-  const { user, success, error } = useSelector(state => ({
+  const { user, success, error } = useSelector((state) => ({
     user: state.Profile.user,
     success: state.Profile.success,
-    error: state.Profile.error
+    error: state.Profile.error,
   }));
 
   useEffect(() => {
     if (sessionStorage.getItem("authUser")) {
       const obj = JSON.parse(sessionStorage.getItem("authUser"));
-  
+
       if (!isEmpty(user)) {
         obj.data.username = user.username;
         sessionStorage.removeItem("authUser");
@@ -60,9 +64,6 @@ const UserProfile = () => {
       }, 3000);
     }
   }, [dispatch, user]);
-  
-
-
 
   const validation = useFormik({
     // enableReinitialize : use this flag when initial values needs to be changed
@@ -74,10 +75,10 @@ const UserProfile = () => {
     },
     onSubmit: (values) => {
       dispatch(changePassword(values));
-    }
+    },
   });
 
-  document.title = "DPB-NMS | Profile";
+  document.title = "DPB-EMS | Profile";
   return (
     <React.Fragment>
       <div className="page-content">
@@ -85,7 +86,9 @@ const UserProfile = () => {
           <Row>
             <Col lg="12">
               {error && error ? <Alert color="danger">{error}</Alert> : null}
-              {success ? <Alert color="success">Username Updated To </Alert> : null}
+              {success ? (
+                <Alert color="success">Username Updated To </Alert>
+              ) : null}
 
               <Card>
                 <CardBody>
@@ -163,7 +166,7 @@ const UserProfile = () => {
                   return false;
                 }}
               >
-                <Input name="id" value={id} type="hidden"/>
+                <Input name="id" value={id} type="hidden" />
                 <div className="form-group">
                   <Label className="form-label">Change Password</Label>
                   <Input
@@ -173,7 +176,7 @@ const UserProfile = () => {
                     placeholder="Enter Your New Password"
                     type="text"
                     onChange={validation.handleChange}
-                onBlur={validation.handleBlur}
+                    onBlur={validation.handleBlur}
                   />
                 </div>
                 <div className="text-center mt-4">
@@ -184,7 +187,6 @@ const UserProfile = () => {
               </Form>
             </CardBody>
           </Card>
-
         </Container>
       </div>
     </React.Fragment>

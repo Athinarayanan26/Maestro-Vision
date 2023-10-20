@@ -5,38 +5,54 @@ import {
   Col,
   Container,
   Row,
-  UncontrolledTooltip
+  UncontrolledTooltip,
 } from "reactstrap";
-import Select from 'react-select';
+import Select from "react-select";
 import DynamicGraph from "./dynamicgraph";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import Tooltip from 'react-bootstrap/Tooltip';
+import Tooltip from "react-bootstrap/Tooltip";
 import FilterJSON from "../../common/FilterJSON";
 import { useDispatch, useSelector } from "react-redux";
 import { getDashboardData } from "../../store/actions";
 import OpticalMonitoringPiu from "./opticalManagementPiu";
-import OverlayTrigger from 'react-bootstrap/OverlayTrigger';
+import OverlayTrigger from "react-bootstrap/OverlayTrigger";
 import { MarketplaceChart } from "../Charts/MarketLineCharts";
 import { getOpticalMonitorData } from "../../store/OpticalManagement/action";
-import { setDeviceHistoricalInfo, getDeviceCustumGraphList, getOidList, deleteOidListData } from "../../store/DevicesList/action";
-
+import {
+  setDeviceHistoricalInfo,
+  getDeviceCustumGraphList,
+  getOidList,
+  deleteOidListData,
+} from "../../store/DevicesList/action";
 
 function OpticalMonitoring() {
-  document.title = "DPB-NMS | Optical Monitoring";
+  document.title = "DPB-EMS | Optical Monitoring";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const [streamHour, setStreamHour] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const List = useSelector((state) => state?.DevicesListData?.DeviceCustumList?.customGraphFieldList);
+  const List = useSelector(
+    (state) => state?.DevicesListData?.DeviceCustumList?.customGraphFieldList
+  );
   const [selectedFields, setSelectedFields] = useState([]); // Selected fields
-  const OidList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldList);
-  const transponderList = useSelector((state) => state?.OpticalMonitor_reducer?.opticalMonitorData?.transponderList);
+  const OidList = useSelector(
+    (state) => state?.DevicesListData?.OidList?.customOidFieldList
+  );
+  const transponderList = useSelector(
+    (state) =>
+      state?.OpticalMonitor_reducer?.opticalMonitorData?.transponderList
+  );
   const [chartDataValues, setChartDataValues] = useState([]);
-  const customOidFieldList = useSelector((state) => state?.OpticalMonitor_reducer?.opticalMonitorData?.customOidFieldList);
-  const CompareOidList = useSelector((state) => state?.DevicesListData?.OidList?.customOidFieldList?.map((item) => item.name));
-
-
+  const customOidFieldList = useSelector(
+    (state) =>
+      state?.OpticalMonitor_reducer?.opticalMonitorData?.customOidFieldList
+  );
+  const CompareOidList = useSelector((state) =>
+    state?.DevicesListData?.OidList?.customOidFieldList?.map(
+      (item) => item.name
+    )
+  );
 
   useEffect(() => {
     if (List) {
@@ -61,14 +77,11 @@ function OpticalMonitoring() {
     dispatch(getOpticalMonitorData(deviceIpAddress, event.target.value));
   };
 
-
   const formattedLabels = [];
 
   transponderList?.map((transponder) =>
-
-    formattedLabels.push((transponder?.timestamp))
+    formattedLabels.push(transponder?.timestamp)
   );
-
 
   const groupedData = [];
 
@@ -79,8 +92,6 @@ function OpticalMonitoring() {
     });
   });
 
-
-
   const transponderSnrLiveStream = FilterJSON(groupedData);
 
   let power = [];
@@ -88,9 +99,18 @@ function OpticalMonitoring() {
   let OutputPower = [];
 
   transponderList?.forEach((transponder) => {
-    power.push({ name: transponder?.piuName || "", data: transponder?.power || "" });
-    Temperature.push({ name: transponder?.piuName || "", data: transponder?.temp || "" });
-    OutputPower.push({ name: transponder?.piuName || "", data: transponder?.outputPower || "" });
+    power.push({
+      name: transponder?.piuName || "",
+      data: transponder?.power || "",
+    });
+    Temperature.push({
+      name: transponder?.piuName || "",
+      data: transponder?.temp || "",
+    });
+    OutputPower.push({
+      name: transponder?.piuName || "",
+      data: transponder?.outputPower || "",
+    });
   });
 
   const transponderPowerLiveStream = FilterJSON(power);
@@ -106,7 +126,7 @@ function OpticalMonitoring() {
       label: "Temperature",
       data: transponderTemperatureLiveStream,
     },
-    'output-power': {
+    "output-power": {
       label: "Output Power",
       data: transponderOutputPowerLiveStream,
     },
@@ -115,8 +135,6 @@ function OpticalMonitoring() {
   const handleFieldChange = (selectedOptions) => {
     const selectedValues = selectedOptions?.map((option) => option.value);
     setSelectedFields(selectedValues);
-
-
 
     const deletedFields = selectedFields?.filter(
       (field) => !selectedValues.includes(field)
@@ -136,10 +154,8 @@ function OpticalMonitoring() {
         deviceId: deviceIpAddress,
       };
       dispatch(setDeviceHistoricalInfo(removePayload));
-
     }
     dispatch(getDeviceCustumGraphList(deviceIpAddress));
-
   };
 
   const fieldOptions = Object.keys(data).map((field) => ({
@@ -150,9 +166,8 @@ function OpticalMonitoring() {
   const handleRemoveOid = async (item) => {
     let DeletePayload = {
       deviceId: deviceIpAddress,
-      oid: item.oid
+      oid: item.oid,
     };
-
 
     try {
       await dispatch(deleteOidListData(DeletePayload));
@@ -250,7 +265,6 @@ function OpticalMonitoring() {
     return result;
   }
 
-
   const transformedObject = transformObject(customOidFieldList);
 
   const transponderCustomLiveStream = {};
@@ -264,7 +278,6 @@ function OpticalMonitoring() {
       transponderCustomLiveStream[index][name] = value;
     });
   });
-
 
   let chartData = [];
 
@@ -281,26 +294,30 @@ function OpticalMonitoring() {
   // Output the separated chartData
   const formattedChartData = Object.entries(chartData)?.map(([name, data]) => ({
     name,
-    data
+    data,
   }));
 
   const nestedChartData = formattedChartData?.map((item) => ({
-    data: [item]
+    data: [item],
   }));
 
-  const ComparedData = formattedChartData?.map((item) => item.name)
-  const filteredList = CompareOidList?.filter(item => ComparedData?.includes(item));
+  const ComparedData = formattedChartData?.map((item) => item.name);
+  const filteredList = CompareOidList?.filter((item) =>
+    ComparedData?.includes(item)
+  );
 
   return (
     <Container fluid>
       <Row className="Row-margin">
         <OpticalMonitoringPiu />
       </Row>
-      <label className="mt-2" style={{ fontSize: "20px" }}>Historical monitoring</label>
+      <label className="mt-2" style={{ fontSize: "20px" }}>
+        Historical monitoring
+      </label>
       <Row className="mt-1">
         {" "}
-        <Col lg={8} >
-          <div className="dropdown-container" >
+        <Col lg={8}>
+          <div className="dropdown-container">
             <Select
               className="dropdown-select"
               options={fieldOptions}
@@ -397,12 +414,13 @@ function OpticalMonitoring() {
         </Col>
       </Row>
       <div>
-
         <div className="row">
           {selectedFields.map((field, index) => (
-            <div className='col-4' key={index}>
+            <div className="col-4" key={index}>
               <Card className="mt-4">
-                <CardHeader style={{ color: "#0ab39c" }}>{data[field].label}</CardHeader>
+                <CardHeader style={{ color: "#0ab39c" }}>
+                  {data[field].label}
+                </CardHeader>
                 <CardBody>
                   <MarketplaceChart
                     data={data[field].data}
@@ -411,7 +429,6 @@ function OpticalMonitoring() {
                     dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
                   />
                 </CardBody>
-
               </Card>
             </div>
           ))}
@@ -439,14 +456,9 @@ function OpticalMonitoring() {
             </CardBody>
           </Card>
         </Col>
-        <Col lg={4}>
-
-        </Col>
-
-
+        <Col lg={4}></Col>
       </Row>
       <Row>
-
         {/* <Col lg={6}>
 
           <Card>
@@ -514,7 +526,7 @@ function OpticalMonitoring() {
           })}
         </div> */}
       </Row>
-    </Container >
+    </Container>
   );
 }
 

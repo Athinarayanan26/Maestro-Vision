@@ -12,6 +12,7 @@ import {
 } from "../../store/DevicesList/action";
 import { useParams } from "react-router-dom";
 import FilterJSON from "../../common/FilterJSON";
+import * as moment from "moment";
 import FullScreenDropdown from "../../Components/Common/FullScreenDropdown";
 import {
   Card,
@@ -27,7 +28,7 @@ import DynamicGraph from "./dynamicgraph";
 import { getOpticalMonitorData } from "../../store/OpticalManagement/action";
 
 const Peripherals = () => {
-  document.title = "DPB-NMS | Peripherals";
+  document.title = "DPB-EMS | Peripherals";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const deviceOsVersion = useParams().osVersion;
@@ -37,6 +38,11 @@ const Peripherals = () => {
       (item) => item.name
     )
   );
+  useEffect(() => {
+    dispatch(getDeviceSystemInfoAction(deviceIpAddress));
+    dispatch(getOpticalMonitorData(deviceIpAddress, parseInt(streamHour)));
+    dispatch(getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour)));
+  }, [dispatch, deviceIpAddress, streamHour]);
   const customOidFieldList = useSelector(
     (state) => state?.DevicesListData?.OidList?.customOidFieldResponse
   );
@@ -49,48 +55,11 @@ const Peripherals = () => {
   const devicesystemdata = useSelector(
     (state) => state?.DevicesListData?.devicesystemdata
   );
-  // useEffect(() => {
-  //   const fetchData = () => {
-  //     dispatch(getDeviceSystemInfoAction(deviceIpAddress));
-  //     dispatch(getOpticalMonitorData(deviceIpAddress, parseInt(streamHour)));
-  //     dispatch(
-  //       getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour))
-  //     );
-  //   };
-  //   fetchData();
-  //   const intervalId = setInterval(fetchData, 30000);
-  //   return () => {
-  //     clearInterval(intervalId);
-  //   };
-  // }, [dispatch, deviceIpAddress, streamHour]);
-
   useEffect(() => {
-    const fetchData = async () => {
-      await dispatch(getDeviceSystemInfoAction(deviceIpAddress));
-    };
-    fetchData();
-    const intervalId = setInterval(fetchData, 30000);
-    return () => {
-      clearInterval(intervalId);
-    };
-  }, [dispatch]);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      await dispatch(
-        getOpticalMonitorData(deviceIpAddress, parseInt(streamHour))
-      );
-    };
-    fetchData();
-    const intervalId = setInterval(fetchData, 30000);
-    return () => {
-      clearInterval(intervalId);
-    };
-  }, [dispatch, deviceIpAddress]);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      await dispatch(
+    const fetchData = () => {
+      dispatch(getDeviceSystemInfoAction(deviceIpAddress));
+      dispatch(getOpticalMonitorData(deviceIpAddress, parseInt(streamHour)));
+      dispatch(
         getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour))
       );
     };
@@ -99,7 +68,44 @@ const Peripherals = () => {
     return () => {
       clearInterval(intervalId);
     };
-  }, [dispatch, streamHour]);
+  }, [dispatch, deviceIpAddress, streamHour]);
+
+  // useEffect(() => {
+  //   const fetchData = async () => {
+  //     await dispatch(getDeviceSystemInfoAction(deviceIpAddress));
+  //   };
+  //   fetchData();
+  //   const intervalId = setInterval(fetchData, 30000);
+  //   return () => {
+  //     clearInterval(intervalId);
+  //   };
+  // }, [dispatch]);
+
+  // useEffect(() => {
+  //   const fetchData = async () => {
+  //     await dispatch(
+  //       getOpticalMonitorData(deviceIpAddress, parseInt(streamHour))
+  //     );
+  //   };
+  //   fetchData();
+  //   const intervalId = setInterval(fetchData, 30000);
+  //   return () => {
+  //     clearInterval(intervalId);
+  //   };
+  // }, [dispatch, deviceIpAddress]);
+
+  // useEffect(() => {
+  //   const fetchData = async () => {
+  //     await dispatch(
+  //       getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour))
+  //     );
+  //   };
+  //   fetchData();
+  //   const intervalId = setInterval(fetchData, 30000);
+  //   return () => {
+  //     clearInterval(intervalId);
+  //   };
+  // }, [dispatch, streamHour]);
 
   /*****  PSU LIST  *******/
 
@@ -118,9 +124,9 @@ const Peripherals = () => {
     PsuSet.forEach((obj) => {
       const transformedObj = obj
         ? Object.entries(obj).map(([key, value]) => ({
-          label: capitalizeAndSplit(key),
-          value: value !== null ? String(value) : null,
-        }))
+            label: capitalizeAndSplit(key),
+            value: value !== null ? String(value) : null,
+          }))
         : [];
 
       transformedPIUArray.push(transformedObj);
@@ -135,9 +141,9 @@ const Peripherals = () => {
     FanSet.forEach((obj) => {
       const fanObj = obj
         ? Object.entries(obj).map(([key, value]) => ({
-          label: capitalizeAndSplit(key),
-          value: value !== null ? String(value) : null,
-        }))
+            label: capitalizeAndSplit(key),
+            value: value !== null ? String(value) : null,
+          }))
         : [];
 
       FanArray.push(fanObj);
@@ -151,9 +157,9 @@ const Peripherals = () => {
     ThermalSet.forEach((obj) => {
       const thermalObj = obj
         ? Object.entries(obj)?.map(([key, value]) => ({
-          label: capitalizeAndSplit(key),
-          value: value !== null ? String(value) : null,
-        }))
+            label: capitalizeAndSplit(key),
+            value: value !== null ? String(value) : null,
+          }))
         : [];
 
       ThermalArray.push(thermalObj);
@@ -348,7 +354,9 @@ const Peripherals = () => {
     deviceprocessdata.length >= 0
   ) {
     Object.keys(deviceprocessdata).map((innerkey1, index) => {
-      label_time.push(deviceprocessdata[innerkey1].timestamp);
+      label_time.push(
+        moment(deviceprocessdata[innerkey1].timestamp).format("h:mm:ss")
+      );
 
       // CPU info
       cpuinfo[0]?.data.push(
@@ -485,16 +493,16 @@ const Peripherals = () => {
 
   const ThermalData = Array?.isArray(deviceprocessdata)
     ? deviceprocessdata.flatMap(({ thermalSensorList }) => {
-      if (!thermalSensorList) {
-        return [];
-      }
-      return thermalSensorList.map(
-        ({ description = "Unknown", temperature = "N/A" }) => ({
-          description,
-          temperature: temperature.toString(),
-        })
-      );
-    })
+        if (!thermalSensorList) {
+          return [];
+        }
+        return thermalSensorList.map(
+          ({ description = "Unknown", temperature = "N/A" }) => ({
+            description,
+            temperature: temperature.toString(),
+          })
+        );
+      })
     : [];
 
   const tempDataByThermalDescription = ThermalData?.reduce(
@@ -651,9 +659,7 @@ const Peripherals = () => {
       : [];
 
   const formattedLabels = [];
-  chartData?.map((chartData) =>
-    formattedLabels.push(chartData?.timestamp)
-  );
+  chartData?.map((chartData) => formattedLabels.push(chartData?.timestamp));
 
   return (
     <>
