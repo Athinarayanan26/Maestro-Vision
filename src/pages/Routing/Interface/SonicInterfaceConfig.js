@@ -53,7 +53,7 @@ function SonicInterfaceConfig(props) {
     // }
   }, [props.goldstonemodalProps]);
 
-  const interfacespeedlabel = props?.goldstonemodalProps?.speed;
+  const interfacespeedlabel = `Existing Speed: ${props?.goldstonemodalProps?.speed}`;
   const interfacespeedvalue = props?.goldstonemodalProps?.speed;
 
   if (interfacespeedvalue) {
@@ -228,7 +228,7 @@ function SonicInterfaceConfig(props) {
             </label>{" "}
             <Modal.Body>
               <Formik onSubmit={handleSubmit}>
-                {({}) => (
+                {({ }) => (
                   <Form>
                     <Row className="d-flex justify-content-between">
                       <Col>
