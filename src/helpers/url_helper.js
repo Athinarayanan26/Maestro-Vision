@@ -253,6 +253,7 @@ export const GET_RULE_DATA_BY_ID = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-
 export const SET_RULE_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/rule`;
 export const UPDATE_RULE_DATA = "";
 export const DELETE_RULE_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/rule`;
+export const MAP_RULE_FILTER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/rule/stats`;
 // Port Channel
 
 export const GET_PORTCHANNEL_DATA = "http://172.27.1.106:8090/channelgroup";

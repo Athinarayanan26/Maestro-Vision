@@ -45,19 +45,19 @@ const Peripherals = () => {
   //     (item) => item.name
   //   )
   // );
-  const CompareOidList = useSelector((state) => {
-    const oidlistdata32 = state.DevicesListData.OidList.customOidFieldList;
-    //const firstFiveLogs = alarmsData?.slice(0, 5);
-    return oidlistdata32;
-  });
+  // const CompareOidList = useSelector((state) => {
+  //   const oidlistdata32 = state.DevicesListData.OidList.customOidFieldList;
+  //   //const firstFiveLogs = alarmsData?.slice(0, 5);
+  //   return oidlistdata32;
+  // });
   // const customOidFieldList = useSelector(
   //   (state) => state?.DevicesListData?.OidList?.customOidFieldResponse
   // );
-  const customOidFieldList = useSelector((state) => {
-    const oidlistdata11 = state.DevicesListData.OidList.customOidFieldResponse;
-    //const firstFiveLogs = alarmsData?.slice(0, 5);
-    return oidlistdata11;
-  });
+  // const customOidFieldList = useSelector((state) => {
+  //   const oidlistdata11 = state.DevicesListData.OidList.customOidFieldResponse;
+  //   //const firstFiveLogs = alarmsData?.slice(0, 5);
+  //   return oidlistdata11;
+  // });
   // const OidList = useSelector(
   //   (state) => state?.DevicesListData?.OidList?.customOidFieldList
   // );
@@ -87,48 +87,11 @@ const Peripherals = () => {
     //const firstFiveLogs = alarmsData?.slice(0, 5);
     return alarmsDataqq;
   });
-  // useEffect(() => {
-  //   const fetchData = () => {
-  //     dispatch(getDeviceSystemInfoAction(deviceIpAddress));
-  //     dispatch(getOpticalMonitorData(deviceIpAddress, parseInt(streamHour)));
-  //     dispatch(
-  //       getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour))
-  //     );
-  //   };
-  //   fetchData();
-  //   const intervalId = setInterval(fetchData, 30000);
-  //   return () => {
-  //     clearInterval(intervalId);
-  //   };
-  // }, [dispatch, deviceIpAddress, streamHour]);
-
   useEffect(() => {
-    const fetchData = async () => {
-      await dispatch(getDeviceSystemInfoAction(deviceIpAddress));
-    };
-    fetchData();
-    const intervalId = setInterval(fetchData, 30000);
-    return () => {
-      clearInterval(intervalId);
-    };
-  }, [dispatch]);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      await dispatch(
-        getOpticalMonitorData(deviceIpAddress, parseInt(streamHour))
-      );
-    };
-    fetchData();
-    const intervalId = setInterval(fetchData, 30000);
-    return () => {
-      clearInterval(intervalId);
-    };
-  }, [dispatch, deviceIpAddress]);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      await dispatch(
+    const fetchData = () => {
+      // dispatch(getDeviceSystemInfoAction(deviceIpAddress));
+      dispatch(getOpticalMonitorData(deviceIpAddress, parseInt(streamHour)));
+      dispatch(
         getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour))
       );
     };
@@ -137,66 +100,103 @@ const Peripherals = () => {
     return () => {
       clearInterval(intervalId);
     };
-  }, [dispatch, streamHour]);
+  }, [dispatch, deviceIpAddress, streamHour]);
+
+  // useEffect(() => {
+  //   const fetchData = async () => {
+  //     await dispatch(getDeviceSystemInfoAction(deviceIpAddress));
+  //   };
+  //   fetchData();
+  //   const intervalId = setInterval(fetchData, 30000);
+  //   return () => {
+  //     clearInterval(intervalId);
+  //   };
+  // }, [dispatch]);
+
+  // useEffect(() => {
+  //   const fetchData = async () => {
+  //     await dispatch(
+  //       getOpticalMonitorData(deviceIpAddress, parseInt(streamHour))
+  //     );
+  //   };
+  //   fetchData();
+  //   const intervalId = setInterval(fetchData, 30000);
+  //   return () => {
+  //     clearInterval(intervalId);
+  //   };
+  // }, [dispatch, deviceIpAddress]);
+
+  // useEffect(() => {
+  //   const fetchData = async () => {
+  //     await dispatch(
+  //       getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour))
+  //     );
+  //   };
+  //   fetchData();
+  //   const intervalId = setInterval(fetchData, 30000);
+  //   return () => {
+  //     clearInterval(intervalId);
+  //   };
+  // }, [dispatch, streamHour]);
 
   /*****  PSU LIST  *******/
 
-  const capitalizeAndSplit = (str) => {
-    const words = str.split(/(?=[A-Z])/);
-    return words
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(" ");
-  };
+  // const capitalizeAndSplit = (str) => {
+  //   const words = str.split(/(?=[A-Z])/);
+  //   return words
+  //     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+  //     .join(" ");
+  // };
 
-  //let transformedPIUArray = [];
-  let PsuSet = devicesystemdata["psuList"];
-  const transformedPIUArray = [];
+  // //let transformedPIUArray = [];
+  // let PsuSet = devicesystemdata["psuList"];
+  // const transformedPIUArray = [];
 
-  if (Array.isArray(PsuSet)) {
-    PsuSet.forEach((obj) => {
-      const transformedObj = obj
-        ? Object.entries(obj).map(([key, value]) => ({
-            label: capitalizeAndSplit(key),
-            value: value !== null ? String(value) : null,
-          }))
-        : [];
+  // if (Array.isArray(PsuSet)) {
+  //   PsuSet.forEach((obj) => {
+  //     const transformedObj = obj
+  //       ? Object.entries(obj).map(([key, value]) => ({
+  //           label: capitalizeAndSplit(key),
+  //           value: value !== null ? String(value) : null,
+  //         }))
+  //       : [];
 
-      transformedPIUArray.push(transformedObj);
-    });
-  }
+  //     transformedPIUArray.push(transformedObj);
+  //   });
+  // }
 
-  //let transformedPIUArray = [];
-  let FanSet = devicesystemdata["fanList"];
-  const FanArray = [];
+  // //let transformedPIUArray = [];
+  // let FanSet = devicesystemdata["fanList"];
+  // const FanArray = [];
 
-  if (Array.isArray(FanSet)) {
-    FanSet.forEach((obj) => {
-      const fanObj = obj
-        ? Object.entries(obj).map(([key, value]) => ({
-            label: capitalizeAndSplit(key),
-            value: value !== null ? String(value) : null,
-          }))
-        : [];
+  // if (Array.isArray(FanSet)) {
+  //   FanSet.forEach((obj) => {
+  //     const fanObj = obj
+  //       ? Object.entries(obj).map(([key, value]) => ({
+  //           label: capitalizeAndSplit(key),
+  //           value: value !== null ? String(value) : null,
+  //         }))
+  //       : [];
 
-      FanArray.push(fanObj);
-    });
-  }
+  //     FanArray.push(fanObj);
+  //   });
+  // }
 
-  let ThermalSet = devicesystemdata["thermalSensorList"];
-  const ThermalArray = [];
+  // let ThermalSet = devicesystemdata["thermalSensorList"];
+  // const ThermalArray = [];
 
-  if (Array.isArray(FanSet)) {
-    ThermalSet.forEach((obj) => {
-      const thermalObj = obj
-        ? Object.entries(obj)?.map(([key, value]) => ({
-            label: capitalizeAndSplit(key),
-            value: value !== null ? String(value) : null,
-          }))
-        : [];
+  // if (Array.isArray(FanSet)) {
+  //   ThermalSet.forEach((obj) => {
+  //     const thermalObj = obj
+  //       ? Object.entries(obj)?.map(([key, value]) => ({
+  //           label: capitalizeAndSplit(key),
+  //           value: value !== null ? String(value) : null,
+  //         }))
+  //       : [];
 
-      ThermalArray.push(thermalObj);
-    });
-  }
+  //     ThermalArray.push(thermalObj);
+  //   });
+  // }
   // *********** All table *********//
   const Capitalize = (str) => {
     const split = str.charAt(0).toUpperCase() + str.slice(1);
@@ -363,6 +363,27 @@ const Peripherals = () => {
     });
   }
   // *********** start *********** //
+  var oid_list = [];
+  var oid_timestamp = "";
+
+  const handleRemoveOid = async (item) => {
+    let DeletePayload = {
+      deviceId: deviceIpAddress,
+      oid: item.oid,
+    };
+    try {
+      await dispatch(deleteOidListData(DeletePayload));
+      await dispatch(getOidList(deviceIpAddress));
+      dispatch(
+        getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour))
+      );
+    } catch (error) {
+      // Handle error if needed
+    } finally {
+      //  setIsLoading(false);
+    }
+  };
+
   const label_time = [];
   const cpuinfo = [
     {
@@ -381,7 +402,6 @@ const Peripherals = () => {
   var maxramsize = "";
 
   if (deviceprocessdata !== undefined && deviceprocessdata !== null) {
-    console.log(deviceprocessdata);
     Object.keys(deviceprocessdata).map((innerkey1, index) => {
       if (deviceprocessdata[innerkey1].timestamp !== null) {
         label_time.push(
@@ -390,17 +410,17 @@ const Peripherals = () => {
       }
 
       // CPU info
-      if (deviceprocessdata[innerkey1].cpuInfo.total !== null) {
+      if (deviceprocessdata[innerkey1].cpuInfo !== null) {
         cpuinfo[0].data.push(
           parseFloat(deviceprocessdata[innerkey1].cpuInfo.total).toFixed(2)
         );
       }
 
       // Memory info
-      if (deviceprocessdata[innerkey1].memoryInfo.used !== null) {
+      if (deviceprocessdata[innerkey1].memoryInfo !== null) {
         memoryinfo[0].data.push(deviceprocessdata[innerkey1].memoryInfo.used);
       }
-      if (deviceprocessdata[innerkey1].memoryInfo.total !== null) {
+      if (deviceprocessdata[innerkey1].memoryInfo !== null) {
         maxramsize = deviceprocessdata[innerkey1].memoryInfo.total;
       }
       // Thermal info
@@ -445,8 +465,67 @@ const Peripherals = () => {
           }
         );
       }
+      // Oid lists
+      if (deviceprocessdata.length - 1 == index) {
+        oid_timestamp = moment(deviceprocessdata[index].timestamp).format(
+          "HH:mm:ss"
+        );
+        if (
+          deviceprocessdata[innerkey1] !== null &&
+          deviceprocessdata[innerkey1].customOidFieldList !== null &&
+          deviceprocessdata[innerkey1].customOidFieldList.length > 0
+        ) {
+          //console.log(deviceprocessdata[innerkey1].customOidFieldList);
+          oid_list = deviceprocessdata[innerkey1].customOidFieldList;
+          // Object.values(deviceprocessdata[innerkey1].customOidFieldList).map(
+          //   (thkey, index) => {
+          //     console.log(thkey);
+          //     oid_table +=
+          //       `<div key=${index} className="row">
+          //       <div className="col-8">
+          //         <h3>${thkey.name}</h3>
+          //         <p>OID: ${thkey.oid}</p>
+          //       </div>
+          //       <div className="col-4">
+          //         <i
+          //           className="ri-delete-back-2-line"
+          //           style={{
+          //             float: "right",
+          //             fontSize: "24px",
+          //             color: "red",
+          //           }}
+          //           onClick={()=>` +
+          //       handleRemoveOid(thkey) +
+          //       `}
+          //         ></i>
+          //       </div>
+          //       <hr style={{ color: "blue" }} />
+          //     </div>`;
+          //   }
+          // );
+          // oid_table = `<div key=${index} className="row">
+          //   <div className="col-8">
+          //     <h3>{item.name}</h3>
+          //     <p>OID: {item.oid}</p>
+          //   </div>
+          //   <div className="col-4">
+          //     <i
+          //       className="ri-delete-back-2-line"
+          //       style={{
+          //         float: "right",
+          //         fontSize: "24px",
+          //         color: "red",
+          //       }}
+          //       onClick={() => handleRemoveOid(item)}
+          //     ></i>
+          //   </div>
+          //   <hr style={{ color: "blue" }} />
+          // </div>`;
+        }
+      }
     });
   }
+
   //****************************************************** */
   // Pre_code start
 
@@ -690,7 +769,7 @@ const Peripherals = () => {
   //   console.error("OidList is not an array.");
   // }
 
-  // Output the separated chartData
+  // // Output the separated chartData
 
   // const formattedChartData = Object.entries(chartData)?.map(([name, data]) => ({
   //   name,
@@ -705,7 +784,7 @@ const Peripherals = () => {
 
   // const formattedLabels = [];
   // chartData?.map((chartData) => formattedLabels.push(chartData?.timestamp));
-
+  console.log("Peripheral page render....");
   return (
     <>
       <Container fluid>
@@ -937,7 +1016,7 @@ const Peripherals = () => {
               </label>
             </div>
           </Col> */}
-          <Col lg={4}>
+          <Col lg={6}>
             <Card>
               <CardHeader>
                 <h4 className="card-title mb-0">
@@ -957,7 +1036,7 @@ const Peripherals = () => {
               </CardBody>
             </Card>
           </Col>
-          <Col lg={4}>
+          <Col lg={6}>
             <Card>
               <CardHeader>
                 <h4 className="card-title mb-0">
@@ -982,7 +1061,7 @@ const Peripherals = () => {
               </CardBody>
             </Card>
           </Col>
-          <Col lg={4}>
+          <Col lg={6}>
             <Card>
               <CardHeader>
                 <h4 className="card-title mb-0">
@@ -1028,60 +1107,102 @@ const Peripherals = () => {
               </CardBody>
             </Card>
           </Col>
-          <Col lg={6}>
+          <Col lg={12}>
             <Card>
               <CardHeader>
-                <div className="d-flex justify-content-between">
-                  <span className="card-title mb-0">
-                    <strong>Custom Monitoring (using SNMP): </strong>
-                    <i className="ri-information-line" id="customTooltip"></i>
-                    <UncontrolledTooltip
-                      placement="right"
-                      target="customTooltip"
-                    >
-                      Custom Historical tracking using SNMP
-                    </UncontrolledTooltip>
-                  </span>
-                  <DynamicGraph style={{ float: "right" }} />
-                </div>
+                <h4 className="card-title mb-0">
+                  Custom Monitoring (using SNMP) &nbsp;
+                  <i className="ri-information-line" id="customTooltip"></i>
+                  <UncontrolledTooltip placement="right" target="customTooltip">
+                    Custom Historical tracking using SNMP
+                  </UncontrolledTooltip>
+                  <DynamicGraph />
+                </h4>
               </CardHeader>
               <CardBody
                 className="card-list"
-                style={{
-                  height: "368px",
-                  overflowY: "scroll",
-                  msScrollbarHighlightColor: "red",
-                }}
+                // style={{
+                //   height: "368px",
+                //   overflowY: "scroll",
+                //   msScrollbarHighlightColor: "red",
+                // }}
+                // dangerouslySetInnerHTML={{ __html: oid_table }}
               >
-                <div className="col-12">
-                  {OidList && OidList.length === 0 ? (
-                    <div
-                      className="empty-message-container"
-                      style={{ marginTop: "20%" }}
-                    >
-                      <p className="text-center">
-                        Custom Monitoring List is empty.
-                      </p>
+                {/* dangerouslySetInnerHTML={{ __html: oid_table }} */}
+
+                <div className="row">
+                  {oid_list && oid_list.length === 0 ? (
+                    <div className="col-12">
+                      <div
+                        className="empty-message-container"
+                        style={{ marginTop: "20px" }}
+                      >
+                        <p className="text-center">
+                          Custom Monitoring List is empty.
+                        </p>
+                      </div>
                     </div>
                   ) : (
-                    OidList?.map((item, index) => (
-                      <div key={index} className="row">
-                        <div className="col-8">
-                          <h3>{item.name}</h3>
-                          <p>OID: {item.oid}</p>
-                        </div>
-                        <div className="col-4">
-                          <i
-                            className="ri-delete-back-2-line"
-                            style={{
-                              float: "right",
-                              fontSize: "24px",
-                              color: "red",
-                            }}
-                            onClick={() => handleRemoveOid(item)}
-                          ></i>
-                        </div>
-                        <hr style={{ color: "blue" }} />
+                    oid_list?.map((item, index) => (
+                      <div className="col-4" key={index}>
+                        <Card>
+                          <CardHeader style={{ width: "100%" }}>
+                            <h2
+                              className="card-title mb-0"
+                              style={{ width: "100%" }}
+                            >
+                              {" "}
+                              {item.name}{" "}
+                              <span
+                                style={{
+                                  fontSize: "14px",
+                                  fontWeight: "normal",
+                                }}
+                              >
+                                OID: {item.oid}
+                              </span>
+                              <i
+                                className="ri-close-circle-line"
+                                style={{
+                                  float: "right",
+                                  fontSize: "18px",
+                                  color: "red",
+                                  right: "2px",
+                                }}
+                                onClick={() => handleRemoveOid(item)}
+                              ></i>
+                            </h2>
+                          </CardHeader>
+                          <CardBody>
+                            {" "}
+                            <MarketplaceChart
+                              data={[item]}
+                              label={oid_timestamp}
+                              title={item?.name}
+                              dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
+                            />
+                          </CardBody>
+                        </Card>
+                        {/* <div className="row">
+                          <h3>
+                            {item.name}{" "}
+                            <span
+                              style={{ fontSize: "14px", fontWeight: "normal" }}
+                            >
+                              OID: {item.oid}
+                            </span>
+                            <i
+                              className="ri-close-circle-line"
+                              style={{
+                                float: "right",
+                                fontSize: "24px",
+                                color: "red",
+                                right: "2px",
+                              }}
+                              onClick={() => handleRemoveOid(item)}
+                            ></i>
+                          </h3>
+                        </div> */}
                       </div>
                     ))
                   )}

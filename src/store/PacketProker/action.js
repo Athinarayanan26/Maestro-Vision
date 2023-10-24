@@ -94,6 +94,11 @@ import {
   GET_DPBSTAT_SUCCESS,
   GET_DPBSTAT_FAIL,
   GET_DPBSTAT,
+
+  // RULE STATS
+  GET_RULE_STATS_SUCCESS,
+  GET_RULE_STATS_FAIL,
+  GET_RULE_STATS,
 } from "./actionTypes";
 
 export const getMapConfigSuccess = (data) => ({
@@ -319,7 +324,7 @@ export const getPortchannelFail = (error) => ({
 export const getPortchannelData = () => ({
   type: GET_PORTCHANNEL_DATA,
 });
-//Post 
+//Post
 export const setPortchannelSuccess = (data) => ({
   type: SET_PORTCHANNEL_DATA_SUCCESS,
   payload: data,
@@ -331,9 +336,9 @@ export const setPortchannelFail = (error) => ({
 });
 
 export const setPortchannelData = (portdata) => ({
- // return {
+  // return {
   type: SET_PORTCHANNEL_DATA,
-  payload: {portdata}, 
+  payload: { portdata },
   //};
 });
 
@@ -370,7 +375,6 @@ export const deletePortchannelData = (portid) => ({
   // };
 });
 
-
 // DELETE ALL MEMBERS
 export const deletePortchannelAllMembersSuccess = (data) => ({
   type: DELETE_PORTCHANNEL_ALL_MEMBERS_SUCCESS,
@@ -389,7 +393,6 @@ export const deletePortchannelAllMembersData = (portid) => ({
   // };
 });
 
-
 // DELETE PARTICULAR MEMBERS
 export const deletePortchannelParticularMembersSuccess = (data) => ({
   type: DELETE_PORTCHANNEL_PARTICULAR_MEMBERS_SUCCESS,
@@ -401,7 +404,7 @@ export const deletePortchannelParticularMembersFail = (error) => ({
   payload: error,
 });
 
-export const deletePortchannelParticularMembersData = (portid,ports) => ({
+export const deletePortchannelParticularMembersData = (portid, ports) => ({
   // return{
   type: DELETE_PORTCHANNEL_PARTICULAR_MEMBERS,
   payload: portid,
@@ -435,4 +438,21 @@ export const getDPBSTATFail = (error) => ({
 
 export const getDPBSTATData = () => ({
   type: GET_DPBSTAT,
+});
+
+// RULE STATS
+
+export const getRuleStatSuccess = (data) => ({
+  type: GET_RULE_STATS_SUCCESS,
+  payload: data,
+});
+
+export const getRuleStatFail = (error) => ({
+  type: GET_RULE_STATS_FAIL,
+  payload: error,
+});
+
+export const getRuleStatData = (data) => ({
+  type: GET_RULE_STATS,
+  payload: data,
 });

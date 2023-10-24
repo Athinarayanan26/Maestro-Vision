@@ -445,16 +445,17 @@ export const putMapData = (mapdata) =>
 export const deleteMapData = (mapid) =>
   api.delete(url.DELETE_MAP_DATA, { data: mapid });
 // Rules
-export const getRuleData = (data) =>
-  api.create(url.GET_RULE_DATA, data);
+export const getRuleData = (data) => api.create(url.GET_RULE_DATA, data);
 export const getOneRuleData = (data) =>
   api.create(url.GET_RULE_DATA_BY_ID, data);
-export const setRuleData = (data) =>
-  api.create(url.SET_RULE_DATA, data);
+export const setRuleData = (data) => api.create(url.SET_RULE_DATA, data);
 export const putRuleData = (mapdata) =>
   api.put(url.SET_MAP_CONFIG_DATA, mapdata);
 export const deleteRuleData = (delData) =>
   api.delete(url.DELETE_RULE_DATA, { data: delData });
+export const getRuleStatisticsData = (data) =>
+  api.create(url.MAP_RULE_FILTER, data);
+
 // Portchannel
 export const getPortchannelData = () => api.get(url.GET_PORTCHANNEL_DATA);
 export const setPortchannelData = (portdata) =>
@@ -513,9 +514,9 @@ export const getDeviceStatsInfo = (deviceid) =>
   });
 
 export const deleteDeviceStatsInfo = (deviceid) =>
-api.create(url.DELETE_STATS_INFO_FILTER, {
-  deviceId: deviceid,
-});  
+  api.create(url.DELETE_STATS_INFO_FILTER, {
+    deviceId: deviceid,
+  });
 
 export const updateDeviceSetting = (deviceInfo) =>
   api.put(url.UPDATE_DEVICE_SETTING, deviceInfo);
@@ -635,13 +636,12 @@ export const getDeviceCredentials = (data) => {
   return api.create(url.GET_DEVICE_CREDENTIALS, data);
 };
 
-
-//VERIFY_LICENSE_KEY 
+//VERIFY_LICENSE_KEY
 export const verifyLicenseKey = (data) => {
   return api.create(url.VERIFY_LICENSE_KEY, data);
 };
 
-//REBOOT_DEVICE 
+//REBOOT_DEVICE
 export const rebootDevice = (data) => {
   return api.create(url.REBOOT_DEVICE, data);
 };
@@ -675,7 +675,6 @@ export const PostDeviceLogsHeper = (pageNo) => {
   return api.create(url.POST_DEVICE_LOGS_URL, pageNo.payload);
 };
 
-
 export const PostLatestAlarmEventsHeper = (pageNo) => {
   return api.create(url.POST_DEVICE_ALARMS_EVENT_URL, pageNo.payload);
 };
@@ -687,7 +686,10 @@ export const DeleteParticularAlarmsHelper = (pageNo) => {
   return api.delete(url.POST_DEVICE_ALARMS_EVENT_URL, pageNo.payload);
 };
 export const DeleteParticularDeviceAllAlarmsHelper = (pageNo) => {
-  return api.delete(url.DELETE_PARTICULAR_DEVICE_ALL_DEVICE_ALARMS_EVENT_URL, pageNo.payload);
+  return api.delete(
+    url.DELETE_PARTICULAR_DEVICE_ALL_DEVICE_ALARMS_EVENT_URL,
+    pageNo.payload
+  );
 };
 
 // export const getISISDataHelper = () => {

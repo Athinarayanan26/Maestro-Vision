@@ -50,11 +50,11 @@ const Basic = ({ dataColors, value, label }) => {
   );
 };
 
-const CustomDataLabel = ({ dataColors }) => {
+const CustomDataLabel = ({ data, label, dataColors }) => {
   var chartDatalabelsBarColors = getChartColorsArray(dataColors);
   const series = [
     {
-      data: [400, 430, 448, 470, 540, 580, 690, 1100, 1200, 1380],
+      data: data,
     },
   ];
   var options = {
@@ -80,7 +80,7 @@ const CustomDataLabel = ({ dataColors }) => {
       enabled: true,
       textAnchor: "start",
       style: {
-        colors: ["#fff"],
+        colors: ["#030303"],
       },
       formatter: function (val, opt) {
         return opt.w.globals.labels[opt.dataPointIndex] + ":  " + val;
@@ -92,21 +92,10 @@ const CustomDataLabel = ({ dataColors }) => {
     },
     stroke: {
       width: 1,
-      colors: ["#fff"],
+      colors: ["#030303"],
     },
     xaxis: {
-      categories: [
-        "South Korea",
-        "Canada",
-        "United Kingdom",
-        "Netherlands",
-        "Italy",
-        "France",
-        "Japan",
-        "United States",
-        "China",
-        "India",
-      ],
+      categories: label,
     },
     yaxis: {
       labels: {
@@ -114,7 +103,7 @@ const CustomDataLabel = ({ dataColors }) => {
       },
     },
     title: {
-      text: "Custom DataLabels",
+      //text: "Custom DataLabels",
       align: "center",
       floating: true,
       style: {
@@ -122,7 +111,7 @@ const CustomDataLabel = ({ dataColors }) => {
       },
     },
     subtitle: {
-      text: "Category Names as DataLabels inside bars",
+      //text: "Category Names as DataLabels inside bars",
       align: "center",
     },
     tooltip: {
@@ -147,7 +136,6 @@ const CustomDataLabel = ({ dataColors }) => {
         options={options}
         series={series}
         type="bar"
-        height={350}
       />
     </React.Fragment>
   );

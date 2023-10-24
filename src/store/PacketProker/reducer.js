@@ -75,7 +75,9 @@ import {
   //GET
   GET_DPBSTAT_SUCCESS,
   GET_DPBSTAT_FAIL,
-  
+  // RULE STATS
+  GET_RULE_STATS_SUCCESS,
+  GET_RULE_STATS_FAIL,
 } from "./actionTypes";
 
 const INIT_STATE = {
@@ -86,14 +88,15 @@ const INIT_STATE = {
   getOneRule_red: [],
   setRule_red: [],
   delRule_red: [],
-  setPortChannel:[],
-  getPortchannel:[],
-  deletePortchannel:[],
-  updateportchannel:[],
-  deleteAllPortchannelMembers:[],
-  deleteParticularPortchannelMembers:[],
+  setPortChannel: [],
+  getPortchannel: [],
+  deletePortchannel: [],
+  updateportchannel: [],
+  deleteAllPortchannelMembers: [],
+  deleteParticularPortchannelMembers: [],
   error: {},
   coOrdinateDataSet: [],
+  maprulestats: [],
 };
 
 const PacketProker_reducer = (state = INIT_STATE, action) => {
@@ -171,7 +174,7 @@ const PacketProker_reducer = (state = INIT_STATE, action) => {
         error: action.payload,
       };
 
-      // Get interface
+    // Get interface
     case GET_PACKET_BROKER_INTERFACES_DATA_SUCCESS:
       return {
         ...state,
@@ -196,8 +199,8 @@ const PacketProker_reducer = (state = INIT_STATE, action) => {
         ...state,
         error: action.payload,
       };
-      
-      //set PortChannel
+
+    //set PortChannel
     case SET_PORTCHANNEL_DATA_SUCCESS:
       return {
         ...state,
@@ -222,18 +225,18 @@ const PacketProker_reducer = (state = INIT_STATE, action) => {
         error: action.payload,
       };
 
-      //delete portchannel
+    //delete portchannel
     case DELETE_PORTCHANNEL_DATA_SUCCESS:
       return {
         ...state,
-        deletePortchannel: action.payload
+        deletePortchannel: action.payload,
       };
     case DELETE_PORTCHANNEL_DATA_FAIL:
       return {
         ...state,
         error: action.payload,
       };
-      //delete portchannel all members 
+    //delete portchannel all members
     case DELETE_PORTCHANNEL_ALL_MEMBERS_SUCCESS:
       return {
         ...state,
@@ -247,23 +250,35 @@ const PacketProker_reducer = (state = INIT_STATE, action) => {
     case DELETE_PORTCHANNEL_PARTICULAR_MEMBERS_SUCCESS:
       return {
         ...state,
-        deleteParticularPortchannelMembers:action.payload,
-      }
+        deleteParticularPortchannelMembers: action.payload,
+      };
     case DELETE_PORTCHANNEL_PARTICULAR_MEMBERS_FAIL:
       return {
         ...state,
         error: action.payload,
-      }
+      };
     //updating portchannel
     case UPDATE_PORTCHANNEL_DATA_SUCCESS:
       return {
         ...state,
-        updateportchannel: action.payload
+        updateportchannel: action.payload,
       };
     case UPDATE_PORTCHANNEL_DATA_FAIL:
       return {
         ...state,
-        error:action.payload,
+        error: action.payload,
+      };
+
+    // Map rule stats
+    case GET_RULE_STATS_SUCCESS:
+      return {
+        ...state,
+        maprulestats: action.payload,
+      };
+    case GET_RULE_STATS_FAIL:
+      return {
+        ...state,
+        error: action.payload,
       };
     default:
       return state;

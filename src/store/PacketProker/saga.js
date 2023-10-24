@@ -27,13 +27,11 @@ import {
 
   // GET
   GET_PACKET_BROKER_INTERFACES_DATA,
-  GET_PACKET_BROKER_INTERFACES_DATA_FAIL,
-  GET_PACKET_BROKER_INTERFACES_DATA_SUCCESS,
 
   // SET
   SET_PACKET_BROKER_INTERFACES_DATA,
-  SET_PACKET_BROKER_INTERFACES_DATA_FAIL,
-  SET_PACKET_BROKER_INTERFACES_DATA_SUCCESS,
+  // RULE STATS
+  GET_RULE_STATS,
 } from "./actionTypes";
 import {
   // Map configuration
@@ -88,6 +86,9 @@ import {
   // DPBSTAT
   getDPBSTATSuccess,
   getDPBSTATFail,
+  // RULE STATS
+  getRuleStatSuccess,
+  getRuleStatFail,
 } from "./action";
 
 import {
@@ -112,6 +113,7 @@ import {
   deletePortchannelParticularMembersData,
   getInterfacecountData,
   getDPBSTATData,
+  getRuleStatisticsData,
 } from "../../helpers/backend_helper";
 
 // Map configuration
@@ -413,6 +415,19 @@ function* onGetDPBSTAT() {
 export function* watchonGetDPBSTAT() {
   yield takeEvery(GET_DPBSTAT, onGetDPBSTAT);
 }
+// RULE STATS
+
+function* onGetRuleStats({ payload: data }) {
+  try {
+    const response = yield call(getRuleStatisticsData, data);
+    yield put(getRuleStatSuccess(response));
+  } catch (error) {
+    yield put(getRuleStatFail(error));
+  }
+}
+export function* watchonGetRuleStats() {
+  yield takeEvery(GET_RULE_STATS, onGetRuleStats);
+}
 
 function* getMapSaga() {
   yield all([fork(watchFetchMapData)]);
@@ -442,6 +457,8 @@ function* getMapSaga() {
   yield all([fork(watchonGetInterfaceCounter)]);
   // DPBSTAT
   yield all([fork(watchonGetDPBSTAT)]);
+  // Rule Stats
+  yield all([fork(watchonGetRuleStats)]);
 }
 
 export default getMapSaga;
