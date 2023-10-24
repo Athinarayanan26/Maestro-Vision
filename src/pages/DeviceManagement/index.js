@@ -9,7 +9,7 @@ import {
 } from "react-router-dom";
 
 const DeviceManagement = () => {
-  document.title = "DPB-NMS | Device Management";
+  document.title = "DPB-EMS | Device Management";
 
   const [rightColumn, setRightColumn] = useState(true);
   const toggleRightColumn = () => {

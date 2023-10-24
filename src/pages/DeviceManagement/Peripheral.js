@@ -27,7 +27,7 @@ import DynamicGraph from "./dynamicgraph";
 import { getOpticalMonitorData } from "../../store/OpticalManagement/action";
 
 const Peripherals = () => {
-  document.title = "DPB-NMS | Peripherals";
+  document.title = "DPB-EMS | Peripherals";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const deviceOsVersion = useParams().osVersion;

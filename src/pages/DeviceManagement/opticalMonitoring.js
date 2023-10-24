@@ -27,7 +27,7 @@ import {
 } from "../../store/DevicesList/action";
 
 function OpticalMonitoring() {
-  document.title = "DPB-NMS | Optical Monitoring";
+  document.title = "DPB-EMS | Optical Monitoring";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const [streamHour, setStreamHour] = useState("");
