@@ -790,7 +790,7 @@ public class DeviceServiceImpl implements DeviceService {
             DevicesEntity devicesEntity = devicesEntityOptional.get();
             List<DeviceProcessEntity> deviceProcessEntityIterable = (List<DeviceProcessEntity>) deviceProcessInfoRepository.findByDeviceId(deviceInterfaceDTO.getDeviceId());
             for (int i = 0; i < deviceProcessEntityIterable.size(); i++) {
-                if (deviceProcessEntityIterable.get(i).getTransponder() != null) {
+                if (deviceProcessEntityIterable.get(i).getCustomOidFieldList() != null) {
                     for (int j = 0; j < deviceProcessEntityIterable.get(i).getCustomOidFieldList().size(); j++)
                         customOidFieldList.add(new CustomOidResponseDTO(deviceProcessEntityIterable.get(i), deviceProcessEntityIterable.get(i).getCustomOidFieldList().get(j)));
                 }

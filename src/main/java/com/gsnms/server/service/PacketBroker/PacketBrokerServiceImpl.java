@@ -152,6 +152,13 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
 
     @Override
     public ResponseEntity<BaseResponseDTO> configureRule(RuleRequestDTO ruleRequestDTO) {
+        if (ruleRequestDTO.getIsUpdate() != null && Boolean.FALSE.equals(ruleRequestDTO.getIsUpdate())) {
+            ruleRepository.findByDeviceIdAndMapIdAndRuleId(ruleRequestDTO.getDeviceId(), ruleRequestDTO.getMapId(), Long.valueOf(ruleRequestDTO.getRuleId()))
+            Optional<RuleEntity> ruleEntityOptional = Optional.ofNullable(ruleRepository.findByDeviceIdAndMapIdAndRuleId(ruleRequestDTO.getDeviceId(), ruleRequestDTO.getMapId(), Long.valueOf(ruleRequestDTO.getRuleId())));
+            if (ruleEntityOptional.isPresent())
+                return ResponseEntity.ok(new BaseResponseDTO("Rule already exists", 400));
+        }
+
         Map<String, String> map = new HashMap<>();
 
         Optional.ofNullable(ruleRequestDTO.getAction()).ifPresent(action -> map.put("action", action));
@@ -357,7 +364,7 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
         List<RuleEntity> ruleEntityList = new ArrayList<>();
         if (ruleStatsRequestDTO.getRuleList() != null && !ruleStatsRequestDTO.getRuleList().isEmpty()) {
             ruleEntityList = ruleRepository.findByDeviceIdAndRuleIdIn(ruleStatsRequestDTO.getDeviceId(), ruleStatsRequestDTO.getRuleList());
-        } else {
+        } else if (ruleStatsRequestDTO.getDeviceId() != null && ruleStatsRequestDTO.getMapId() != null) {
             ruleEntityList = ruleRepository.findByDeviceIdAndMapId(ruleStatsRequestDTO.getDeviceId(), ruleStatsRequestDTO.getMapId());
             ruleEntityList = ruleEntityList.stream()
                     .sorted(Comparator.comparingInt(RuleEntity::getCounters).reversed())
