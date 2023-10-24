@@ -153,7 +153,6 @@ public class PacketBrokerServiceImpl implements PacketBrokerService {
     @Override
     public ResponseEntity<BaseResponseDTO> configureRule(RuleRequestDTO ruleRequestDTO) {
         if (ruleRequestDTO.getIsUpdate() != null && Boolean.FALSE.equals(ruleRequestDTO.getIsUpdate())) {
-            ruleRepository.findByDeviceIdAndMapIdAndRuleId(ruleRequestDTO.getDeviceId(), ruleRequestDTO.getMapId(), Long.valueOf(ruleRequestDTO.getRuleId()))
             Optional<RuleEntity> ruleEntityOptional = Optional.ofNullable(ruleRepository.findByDeviceIdAndMapIdAndRuleId(ruleRequestDTO.getDeviceId(), ruleRequestDTO.getMapId(), Long.valueOf(ruleRequestDTO.getRuleId())));
             if (ruleEntityOptional.isPresent())
                 return ResponseEntity.ok(new BaseResponseDTO("Rule already exists", 400));
