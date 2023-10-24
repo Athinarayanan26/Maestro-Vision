@@ -128,7 +128,6 @@ const PocketBrockerMaplist = () => {
   );
   const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
 
-  console.log("packet broker render ......");
   return (
     <>
       <ToastContainer autoClose={false} />

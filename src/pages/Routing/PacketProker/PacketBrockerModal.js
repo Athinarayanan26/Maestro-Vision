@@ -39,8 +39,6 @@ const DynamicFilterModal = (props) => {
   const [key, setKey] = useState(
     isAdmin === true ? "general" : "filterCriteria"
   );
-  console.log("Modal packet broker render ......");
-  console.log(props);
   return (
     <Modal
       show={props.showModal}

@@ -33,17 +33,18 @@ const HorizontalBarChart = (props) => {
       })
     );
   }, [dispatch]);
+  const handleModeChange = (event) => {
+    const newMode = event.target.value;
+    setStatus(newMode);
+    if (newMode === "select") {
+      //setRuleIdsInput("");
+    } else if (newMode === "search") {
+      //setTopN(5);
+    }
+  };
   var sortedruleidlist = [];
   const applystatgraph = (data) => {
-    const ruleidlist =
-      statid.trim() !== "" ? statid.split(",").map(Number) : [];
-
-    sortedruleidlist = ruleidlist.sort(function (a, b) {
-      return a - b;
-    });
-    setStatnumber(sortedruleidlist);
-    setStatId(statnumber);
-    if (status === "search") {
+    if (status === "select") {
       dispatch(
         getRuleStatData({
           deviceId: deviceIpAddress,
@@ -52,6 +53,11 @@ const HorizontalBarChart = (props) => {
         })
       );
     } else {
+      const ruleidlist =
+        statid.trim() !== "" ? statid.split(",").map(Number) : [];
+      sortedruleidlist = ruleidlist.sort(function (a, b) {
+        return a - b;
+      });
       dispatch(
         getRuleStatData({
           deviceId: deviceIpAddress,
@@ -63,8 +69,7 @@ const HorizontalBarChart = (props) => {
   };
   useEffect(() => {
     const fetchData = () => {
-      console.log("set intervel");
-      if (status === "search") {
+      if (status === "select") {
         dispatch(
           getRuleStatData({
             deviceId: deviceIpAddress,
@@ -73,11 +78,16 @@ const HorizontalBarChart = (props) => {
           })
         );
       } else {
+        const tempidlist =
+          statid.trim() !== "" ? statid.split(",").map(Number) : [];
+        sortedruleidlist = tempidlist.sort(function (a, b) {
+          return a - b;
+        });
         dispatch(
           getRuleStatData({
             deviceId: deviceIpAddress,
             mapId: props.MapId,
-            ruleList: sortedruleidlist,
+            ruleList: tempidlist,
           })
         );
       }
@@ -87,32 +97,17 @@ const HorizontalBarChart = (props) => {
     return () => {
       clearInterval(intervalId);
     };
-  }, [dispatch]);
-  const handleModeChange = (event) => {
-    const newMode = event.target.value;
-    setMode(newMode);
+  }, [status, statnumber, statid]);
 
-    if (newMode === "select") {
-      setRuleIdsInput("");
-    } else if (newMode === "search") {
-      setTopN(5);
-    }
-  };
-  console.log("new data");
-  console.log(maprulestats);
   const statData = [];
   const statLabel = [];
   if (maprulestats != undefined) {
     Object.values(maprulestats).map((values, index) => {
-      console.log(index);
-      console.log(values);
       statData.push(parseInt(values.counters));
       statLabel.push("Rule " + values.ruleId);
     });
   }
   // *************************************
-
-  console.log("Rules statistics render ......");
   return (
     <>
       <div className="row">
@@ -132,18 +127,19 @@ const HorizontalBarChart = (props) => {
               <input
                 type="radio"
                 value="select"
-                checked={mode === "select"}
+                checked={status === "select"}
                 onChange={handleModeChange}
               />
               <input
+                name="select"
                 type="number"
                 value={statnumber}
                 placeholder="Enter Count"
                 min="1"
                 style={{ maxWidth: "500px" }}
                 className="form-control"
-                onChange={(event) => setStatnumber(event.target.value)}
-                disabled={mode === "search"} // Disable if mode is 'search'
+                onInput={(event) => setStatnumber(event.target.value)}
+                disabled={status === "search"} // Disable if mode is 'search'
               />
             </label>
           </div>
@@ -154,17 +150,18 @@ const HorizontalBarChart = (props) => {
               <input
                 type="radio"
                 value="search"
-                checked={mode === "search"}
+                checked={status === "search"}
                 onChange={handleModeChange}
               />
               <input
+                name="search"
                 type="text"
                 value={statid}
                 style={{ maxWidth: "500px" }}
                 placeholder="Enter Rule id separate by ( , )"
                 className="form-control"
-                onChange={(event) => setStatId(event.target.value)}
-                disabled={mode === "select"} // Disable if mode is 'select'
+                onInput={(event) => setStatId(event.target.value)}
+                disabled={status === "select"} // Disable if mode is 'select'
               />
             </label>
           </div>
@@ -186,7 +183,7 @@ const HorizontalBarChart = (props) => {
       <div className="d-flex justify-content-center">
         {mode === "select" ? (
           <span className="radio-label" style={{ marginRight: "10px" }}>
-            <b>Top {isNaN(topN) ? "" : topN} Active Flows</b>
+            <b>Top {isNaN(statnumber) ? "" : statnumber} Active Flows</b>
           </span>
         ) : mode === "search" ? (
           <span className="radio-label" style={{ marginRight: "10px" }}>
