@@ -6,7 +6,7 @@ import {
   GET_INTERFACE_DATA,
   UPDATE_INTERFACE_CONFIG_DATA,
   GET_INTERFACE_CONFIG_DATA,
-  OCNOS_ISIS_GET_ACTION_TYPE
+  OCNOS_ISIS_GET_ACTION_TYPE,
 } from "./actionTypes";
 import {
   getInterfaceDataSuccess,
@@ -16,14 +16,14 @@ import {
   getInterfaceConfigDataFail,
   getInterfaceConfigDataSuccess,
   getISISDataSuccess,
-  getISISDataFail
+  getISISDataFail,
 } from "./action";
 
 import {
   getInterfacesData,
   updateInteterfacesData,
   getInterfaceConfigData,
-  getISISDataHelper
+  getISISDataHelper,
 } from "../../helpers/backend_helper";
 
 // INTERFACES LIST
@@ -84,9 +84,9 @@ export function* watchGetInterfaceConfigData() {
 
 function* GetISISData(deviceId) {
   try {
-    console.log(deviceId);
+    //console.log(deviceId);
     const response = yield call(getISISDataHelper, deviceId.payload);
-    console.log(response);
+    //console.log(response);
     yield put(getISISDataSuccess(response));
   } catch (error) {
     yield put(getISISDataFail(error));
@@ -101,7 +101,6 @@ function* getInterfaceSaga() {
   yield all([fork(watchInterfaceConfigData)]);
   yield all([fork(watchGetInterfaceConfigData)]);
   yield all([fork(watchISISData)]);
-
 }
 
 export default getInterfaceSaga;

@@ -412,7 +412,11 @@ const Peripherals = () => {
       // CPU info
       if (deviceprocessdata[innerkey1].cpuInfo !== null) {
         cpuinfo[0].data.push(
-          parseFloat(deviceprocessdata[innerkey1].cpuInfo.total).toFixed(2)
+          parseFloat(
+            deviceprocessdata[innerkey1].cpuInfo.total !== undefined
+              ? deviceprocessdata[innerkey1].cpuInfo.total
+              : 0.0
+          ).toFixed(2)
         );
       }
 
@@ -421,7 +425,10 @@ const Peripherals = () => {
         memoryinfo[0].data.push(deviceprocessdata[innerkey1].memoryInfo.used);
       }
       if (deviceprocessdata[innerkey1].memoryInfo !== null) {
-        maxramsize = deviceprocessdata[innerkey1].memoryInfo.total;
+        maxramsize =
+          deviceprocessdata[innerkey1].memoryInfo.total !== undefined
+            ? deviceprocessdata[innerkey1].memoryInfo.total
+            : 0;
       }
       // Thermal info
       if (deviceprocessdata[innerkey1].thermalSensorList !== null) {
@@ -784,7 +791,6 @@ const Peripherals = () => {
 
   // const formattedLabels = [];
   // chartData?.map((chartData) => formattedLabels.push(chartData?.timestamp));
-  console.log("Peripheral page render....");
   return (
     <>
       <Container fluid>

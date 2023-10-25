@@ -14,12 +14,10 @@ import {
 function* loginUser({ payload: { user, history } }) {
   try {
     if (process.env.REACT_APP_DEFAULTAUTH === "jwt") {
-      console.log(user);
       const response = yield call(postJwtLogin, {
         username: user.email,
         password: user.password,
       });
-      console.log(response);
       sessionStorage.setItem("authUser", JSON.stringify(response));
       if (response) {
         yield put(loginSuccess(response));

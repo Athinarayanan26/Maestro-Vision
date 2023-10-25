@@ -73,7 +73,6 @@ export function Modals({
               id="controlled-tab-example"
               activeKey={key}
               onSelect={(k) => {
-                console.log(k);
                 switch (k) {
                   case "filterCriteria":
                     setKey(k);
@@ -102,7 +101,7 @@ export function Modals({
                   //   configuringMap(e, operation)
                   // }
                   deleteMapDataByMapId={(e) => deleteMapDataByMapId(e)}
-                // currentmapid = {defaultMapId}
+                  // currentmapid = {defaultMapId}
                 />
               </Tab>
               <Tab
@@ -119,7 +118,7 @@ export function Modals({
                     deleteRule(delmapid, ruleid)
                   }
                   editRule={(e) => editRule(e)}
-                // currentmapid = {defaultMapId}
+                  // currentmapid = {defaultMapId}
                 />
               </Tab>
             </Tabs>

@@ -4,9 +4,6 @@ import moment from "moment";
 
 import getChartColorsArray from "../../Components/Common/ChartsDynamicColor";
 const MarketplaceChart = ({ data, label, title, dataColors }) => {
-  console.log(data);
-  console.log(label);
-  console.log(title);
   var MarketplaceChartColors = getChartColorsArray(dataColors);
   var today = new Date();
   var options = {

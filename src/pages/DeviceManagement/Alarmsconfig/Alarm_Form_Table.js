@@ -35,7 +35,6 @@ const AlarmsConfigTab = (props) => {
     type: "",
     value: "",
   });
-  console.log(isNew, selectedOption);
   useEffect(() => {
     fetchData(currentPage);
   }, [deviceIpAddress, currentPage]);
@@ -96,7 +95,6 @@ const AlarmsConfigTab = (props) => {
         type: isNew ? selectedOption : editedData.type,
         value: editedData.value,
       };
-      console.log(payload);
       if (isNew) {
         delete payload.id;
       }

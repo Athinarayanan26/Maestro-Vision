@@ -1,17 +1,15 @@
-import React from 'react'
+import React from "react";
 class ErrorBoundary extends React.Component {
-    state = { hasError: false }
-    static getDerivedStateFromError(error) {
-        return { hasError: true }
+  state = { hasError: false };
+  static getDerivedStateFromError(error) {
+    return { hasError: true };
+  }
+  componentDidCatch(error, info) {}
+  render() {
+    if (this.state.hasError) {
+      return this.props.fallback;
     }
-    componentDidCatch(error, info) {
-        console.log(error, info)
-    }
-    render() {
-        if (this.state.hasError) {
-            return this.props.fallback
-        }
-        return this.props.children
-    }
+    return this.props.children;
+  }
 }
-export default ErrorBoundary
+export default ErrorBoundary;

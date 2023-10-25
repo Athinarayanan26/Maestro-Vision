@@ -10,7 +10,7 @@ import { getDashboardData } from "../../helpers/backend_helper";
 // INTERFACES LIST
 
 function* fetchDashboardData() {
-  console.log("Inside SAGA.");
+  //console.log("Inside SAGA.");
   try {
     const response = yield call(getDashboardData);
     yield put(getDashboardDataSuccess(response));

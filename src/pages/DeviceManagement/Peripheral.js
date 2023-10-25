@@ -199,8 +199,6 @@ const Peripherals = () => {
   );
 
   const filteredFanLiveStream = FilterJSON(fanLiveStreams);
-  console.log("filteredFanLiveStream");
-  console.log(filteredFanLiveStream);
 
   /********Memory Graph*********/
   const maxmemoryinfo = Array?.isArray(deviceprocessdata)
@@ -214,8 +212,6 @@ const Peripherals = () => {
     : [];
 
   const memoryLiveStream = FilterJSON(dataForFilter);
-  console.log("memoryLiveStream");
-  console.log(memoryLiveStream);
   /********CPU Graph*********/
 
   const cpuData = Array?.isArray(deviceprocessdata)
@@ -230,8 +226,6 @@ const Peripherals = () => {
   }));
 
   const cpuLiveStream = FilterJSON(dataForCpuFilter);
-  console.log("cpuLiveStream");
-  console.log(cpuLiveStream);
 
   /********thermalSensorGraph*********/
 
