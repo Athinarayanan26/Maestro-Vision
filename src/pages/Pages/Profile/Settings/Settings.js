@@ -29,7 +29,7 @@ const Settings = () => {
   };
 
   document.title =
-    "Profile Settings | DPB-EMS - React Admin & Dashboard Template";
+    "Profile Settings | DPB-NMS - React Admin & Dashboard Template";
 
   return (
     <React.Fragment>

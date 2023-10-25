@@ -19,7 +19,7 @@ import QSPF from "../../../assets/images/device/qspf.png";
 import { useParams } from "react-router-dom";
 import { SimplePie } from "../../Charts/PieCharts";
 const Interface = (props) => {
-  document.title = "DPB-EMS | Interface";
+  document.title = "DPB-NMS | Interface";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const deviceVersion = useParams().osVersion;

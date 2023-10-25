@@ -20,7 +20,7 @@ import axios from "axios";
 import Pagination from "react-bootstrap/Pagination";
 import { postLogsData } from "../../store/TopologyLogs/action";
 const SyslogyLogs_logs = (props) => {
-  document.title = "DPB-EMS | Logs";
+  document.title = "DPB-NMS | Logs";
   const [deviceList, setDeviceList] = useState([]);
   const [deviceListSearch, setDeviceListSearch] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);

@@ -56,7 +56,7 @@ const ForgetPasswordPage = (props) => {
   }));
 
   document.title =
-    "Reset Password | DPB-EMS - React Admin & Dashboard Template";
+    "Reset Password | DPB-NMS - React Admin & Dashboard Template";
   return (
     <ParticlesAuth>
       <div className="auth-page-content">

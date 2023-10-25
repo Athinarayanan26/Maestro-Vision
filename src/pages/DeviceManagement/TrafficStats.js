@@ -18,7 +18,7 @@ import {
 } from "reactstrap";
 import Loader from "../../Components/Common/Loader";
 const TrafficStats = (props) => {
-  document.title = "DPB-EMS | Traffic Status";
+  document.title = "DPB-NMS | Traffic Status";
   const dispatch = useDispatch();
   const deviceName = useParams().osVersion;
   const deviceIpAddress = useParams().id;

@@ -4,7 +4,7 @@ import UserManagement from "../User/UserManagement";
 import BreadCrumb from "../../Components/Common/BreadCrumb";
 
 const User = (props) => {
-  document.title = "DPB-EMS | User Management";
+  document.title = "DPB-NMS | User Management";
   const [rightColumn, setRightColumn] = useState(true);
   const toggleRightColumn = () => {
     setRightColumn(!rightColumn);
