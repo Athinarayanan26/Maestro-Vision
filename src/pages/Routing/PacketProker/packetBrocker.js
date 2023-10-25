@@ -12,6 +12,7 @@ import {
 import DynamicFilterModal from "./PacketBrockerModal";
 
 const PocketBrockerMaplist = () => {
+  document.title = "DPB-EMS | Packet Brocker";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const [showModal, setShowModal] = useState(false);
