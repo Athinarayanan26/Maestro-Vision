@@ -751,7 +751,7 @@ const InventoryManagementList = (props) => {
   return (
     <React.Fragment>
       <Row className="mb-3 pb-1">
-        <Col xs={12}>
+        {/* <Col xs={12}>
           <div className="d-flex align-items-lg-center flex-lg-row flex-column">
             <div className="flex-grow-1">
               <div className="fs-18 mb-1">
@@ -846,7 +846,7 @@ const InventoryManagementList = (props) => {
                       </div>
                     )}
                   </>
-                  {/* Hide for NMS & EMS */}
+                   Hide for NMS & EMS 
                   <>
                     {isAdmin && (
                       <div
@@ -906,7 +906,7 @@ const InventoryManagementList = (props) => {
               </form>
             </div>
           </div>
-        </Col>
+        </Col> */}
       </Row>
       <Row>
         <Col lg={12}>
@@ -1286,7 +1286,7 @@ const InventoryManagementList = (props) => {
                                         </div>
                                       )}
                                     </>
-                                    <>
+                                    {/* <>
                                       {isAdmin && (
                                         <div className="remove">
                                           <button
@@ -1307,7 +1307,7 @@ const InventoryManagementList = (props) => {
                                           </button>
                                         </div>
                                       )}
-                                    </>
+                                    </> */}
                                   </div>
                                 </td>
                               </tr>
@@ -1357,7 +1357,7 @@ const InventoryManagementList = (props) => {
         </Col>
       </Row>
       {/* ***EMS***  */}
-      <div className="accordion">
+      {/* <div className="accordion">
         <div className="accordion-item">
           <div className="accordion-header" onClick={toggleAccordion}>
             <h5 className="accordion-header" id="panelsStayOpen-headingOne">
@@ -1722,7 +1722,7 @@ const InventoryManagementList = (props) => {
             </div>
           )}
         </div>
-      </div>
+      </div> */}
       {/* Add Modal */}
       <Modal
         isOpen={modal_list}
