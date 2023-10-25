@@ -410,7 +410,10 @@ const Peripherals = () => {
       }
 
       // CPU info
-      if (deviceprocessdata[innerkey1].cpuInfo !== null) {
+      if (
+        deviceprocessdata[innerkey1].cpuInfo !== null &&
+        deviceprocessdata[innerkey1].cpuInfo !== undefined
+      ) {
         cpuinfo[0].data.push(
           parseFloat(
             deviceprocessdata[innerkey1].cpuInfo.total !== undefined
@@ -421,7 +424,10 @@ const Peripherals = () => {
       }
 
       // Memory info
-      if (deviceprocessdata[innerkey1].memoryInfo !== null) {
+      if (
+        deviceprocessdata[innerkey1].memoryInfo !== null &&
+        deviceprocessdata[innerkey1].memoryInfo !== undefined
+      ) {
         memoryinfo[0].data.push(deviceprocessdata[innerkey1].memoryInfo.used);
       }
       if (deviceprocessdata[innerkey1].memoryInfo !== null) {
