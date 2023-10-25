@@ -12,6 +12,7 @@ import com.gsnms.server.security.services.RefreshTokenService;
 import com.gsnms.server.security.services.UserDetailsImpl;
 import com.gsnms.server.service.common.CommonService;
 import com.gsnms.server.utils.AppUtils;
+import org.apache.catalina.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -55,8 +56,19 @@ public class AuthController {
     @PostMapping("/signin")
     public ResponseEntity<?> authenticateUser(@RequestBody LoginRequest loginRequest) {
 
+        Boolean isValidUser = userRepository.existsByEmail(loginRequest.getUsername());
+
+        if (!isValidUser) {
+            // Capturing alarms
+            return ResponseEntity.badRequest().body(new MessageResponse("Error: Invalid username or password!"));
+        }
+
+        UsersEntity user = userRepository.findByEmail(loginRequest.getUsername());
+
+        String username = user.getUsername();
+
         Authentication authentication = authenticationManager
-                .authenticate(new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword()));
+                .authenticate(new UsernamePasswordAuthenticationToken(username, loginRequest.getPassword()));
 
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
@@ -70,7 +82,7 @@ public class AuthController {
         RefreshTokenEntity refreshToken = refreshTokenService.createRefreshToken(userDetails.getId());
 
         // Capturing alarms
-        commonService.captureAlarm(loginRequest.getUsername(), AppUtils.LOGIN_ALARM_DESC, AppUtils.LOGIN_ALARM_TYPE, null, null, "200");
+        commonService.captureAlarm(username, AppUtils.LOGIN_ALARM_DESC, AppUtils.LOGIN_ALARM_TYPE, null, null, "200");
 
         return ResponseEntity.ok(new JwtResponse(jwt, refreshToken.getToken(), userDetails.getId(),
                 userDetails.getUsername(), userDetails.getEmail(), roles));
