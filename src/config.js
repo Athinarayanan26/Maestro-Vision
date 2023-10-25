@@ -8,6 +8,6 @@ module.exports = {
     APP_ID: "",
   },
   api: {
-    API_URL: "http://10.200.10.10:8081",
+    API_URL: process.env.REACT_APP_API_URL,
   },
 };
