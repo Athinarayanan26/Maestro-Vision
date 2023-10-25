@@ -1,44 +1,44 @@
 #Developer mode
-# FROM node:18.16.0
-# WORKDIR /app
-# ENV PATH /app/node_modules/.bin:$PATH
-# COPY package.json ./
-# RUN yarn install --ignore-engines
-# RUN yarn add bootstrap@5.2.3
-# COPY . ./
-
-# COPY .env .
-
-# EXPOSE 3000:3000
-# ENTRYPOINT ["yarn","start"]
-## Production mode
-FROM node:18.16.0 AS builder
+FROM node:18.16.0
 WORKDIR /app
+ENV PATH /app/node_modules/.bin:$PATH
 COPY package.json ./
 RUN yarn install --ignore-engines
-COPY . .
-RUN yarn build
+RUN yarn add bootstrap@5.2.3
+COPY . ./
 
-# Stage 2: Create a smaller production-ready image
-FROM node:18.16.0-alpine
-WORKDIR /app
+COPY .env .
 
-# Copy only the necessary files from the builder stage
-COPY --from=builder /app/package.json /app/package.json
-COPY --from=builder /app/.env /app/.env
-COPY --from=builder /app/env.sh /app/env.sh
-COPY --from=builder /app/node_modules /app/node_modules
-COPY --from=builder /app/build /app/public
-COPY --from=builder /app/src /app/src
-COPY --from=builder /app/dist /app/dist
+EXPOSE 3000:3000
+ENTRYPOINT ["yarn","start"]
+## Production mode
+# FROM node:18.16.0 AS builder
+# WORKDIR /app
+# COPY package.json ./
+# RUN yarn install --ignore-engines
+# COPY . .
+# RUN yarn build
 
-# Make the shell script (`env.sh`) executable
-RUN chmod +x env.sh
+# # Stage 2: Create a smaller production-ready image
+# FROM node:18.16.0-alpine
+# WORKDIR /app
 
-# Expose the port your application listens on (if necessary)
-EXPOSE 3000
+# # Copy only the necessary files from the builder stage
+# COPY --from=builder /app/package.json /app/package.json
+# COPY --from=builder /app/.env /app/.env
+# COPY --from=builder /app/env.sh /app/env.sh
+# COPY --from=builder /app/node_modules /app/node_modules
+# COPY --from=builder /app/build /app/public
+# COPY --from=builder /app/src /app/src
+# COPY --from=builder /app/dist /app/dist
 
-RUN yarn global add serve
+# # Make the shell script (`env.sh`) executable
+# RUN chmod +x env.sh
 
-# Define the entry point
-CMD ["serve", "-s", "build"]
+# # Expose the port your application listens on (if necessary)
+# EXPOSE 3000
+
+# RUN yarn global add serve
+
+# # Define the entry point
+# CMD ["serve", "-s", "build"]
