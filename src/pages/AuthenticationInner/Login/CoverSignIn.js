@@ -4,7 +4,7 @@ import { Card, Col, Container, Input, Label, Row, Button } from "reactstrap";
 import AuthSlider from "../authCarousel";
 
 const CoverSignIn = () => {
-  document.title = "Cover SignIn | DPB-NMS - React Admin & Dashboard Template";
+  document.title = "Cover SignIn | DPB-EMS - React Admin & Dashboard Template";
   return (
     <React.Fragment>
       <div className="auth-page-wrapper auth-bg-cover py-5 d-flex justify-content-center align-items-center min-vh-100">

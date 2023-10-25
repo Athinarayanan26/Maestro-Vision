@@ -104,7 +104,7 @@ const Login = (props) => {
     }
   }, [dispatch, error]);
 
-  document.title = "DPB-NMS Login";
+  document.title = "DPB-EMS Login";
   return (
     <React.Fragment>
       <ParticlesAuth>

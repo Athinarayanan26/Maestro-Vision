@@ -4,7 +4,7 @@ import InventoryManagementList from "../DashboardInventory/InventoryManagementLi
 import BreadCrumb from "../../Components/Common/BreadCrumb";
 
 const Inventory = (props) => {
-  document.title = "DPB-NMS | Devices";
+  document.title = "DPB-EMS | Devices";
 
   const [rightColumn, setRightColumn] = useState(true);
   const toggleRightColumn = () => {

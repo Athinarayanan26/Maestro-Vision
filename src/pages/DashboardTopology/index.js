@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Col, Container, Row } from "reactstrap";
 
 const DashboardTopology = () => {
-  document.title = "DPB-NMS | Topology Viewer";
+  document.title = "DPB-EMS | Topology Viewer";
 
   const [rightColumn, setRightColumn] = useState(true);
   const toggleRightColumn = () => {
