@@ -120,7 +120,6 @@ function SonicInterfaceConfig(props) {
       [fieldName]: fieldValue,
     }));
   };
-  console.log(interfaceRequestBody);
 
   const handleSubmit = async () => {
     const originalInterfaceBody = props.goldstonemodalProps;
@@ -228,7 +227,7 @@ function SonicInterfaceConfig(props) {
             </label>{" "}
             <Modal.Body>
               <Formik onSubmit={handleSubmit}>
-                {({ }) => (
+                {({}) => (
                   <Form>
                     <Row className="d-flex justify-content-between">
                       <Col>

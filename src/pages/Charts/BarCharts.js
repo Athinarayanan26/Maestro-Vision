@@ -52,6 +52,7 @@ const Basic = ({ dataColors, value, label }) => {
 
 const CustomDataLabel = ({ data, label, dataColors }) => {
   var chartDatalabelsBarColors = getChartColorsArray(dataColors);
+
   const series = [
     {
       data: data,
