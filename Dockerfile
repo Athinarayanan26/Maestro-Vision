@@ -1,5 +1,5 @@
 #Developer mode
-FROM node:18.16.0
+FROM node:18.16.0-alpine
 WORKDIR /app
 ENV PATH /app/node_modules/.bin:$PATH
 COPY package.json ./
