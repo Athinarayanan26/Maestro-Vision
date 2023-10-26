@@ -5,7 +5,10 @@ import { Row, Container, Card, Col } from "react-bootstrap";
 import { getAlarmsData } from "../../store/TopologyLogs/action";
 
 const TopologyLogs = (props) => {
-  document.title = "DPB-EMS | Events";
+  document.title =
+    "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
+      ? "DPB-NMS"
+      : "DPB-EMS" + " | Events";
   const dispatch = useDispatch();
   const [loading, setLoading] = useState(true);
   const tableHeaders = ["Timestamp", "Device", "Event Type", "Description"];

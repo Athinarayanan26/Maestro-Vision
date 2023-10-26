@@ -21,7 +21,10 @@ import {
 import AlarmsConfigTab from "./Alarmsconfig/Alarm_Form_Table";
 import SyslogyLogs_logs from "../DeviceManagement/";
 const SyslogyLogs_alarms = () => {
-  document.title = "DPB-EMS | Alarms";
+  document.title =
+    "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
+      ? "DPB-NMS"
+      : "DPB-EMS" + " | Alarms";
   const dispatch = useDispatch();
   const [loading, setLoading] = useState(true);
   const tableHeaders = [

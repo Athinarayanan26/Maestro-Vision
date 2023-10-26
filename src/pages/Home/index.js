@@ -3,7 +3,10 @@ import { Col, Container, Row } from "reactstrap";
 import HomeComponents from "../Home/HomeComponents";
 
 const Home = () => {
-  document.title = "DPB-EMS | Topology Viewer";
+  document.title =
+    "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
+      ? "DPB-NMS"
+      : "DPB-EMS" + " | Topology Viewer";
 
   const [rightColumn, setRightColumn] = useState(true);
   const toggleRightColumn = () => {

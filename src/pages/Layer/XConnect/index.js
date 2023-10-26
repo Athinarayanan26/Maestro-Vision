@@ -3,7 +3,10 @@ import { Col, Container, Row } from "reactstrap";
 import BreadCrumb from "../../../Components/Common/BreadCrumb";
 
 const PacketProker = (props) => {
-  document.title = "DPB-EMS | Layer";
+  document.title =
+    "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
+      ? "DPB-NMS"
+      : "DPB-EMS" + " | Layer";
 
   const [rightColumn, setRightColumn] = useState(true);
   const toggleRightColumn = () => {

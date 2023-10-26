@@ -28,18 +28,34 @@ import DynamicGraph from "./dynamicgraph";
 import { getOpticalMonitorData } from "../../store/OpticalManagement/action";
 
 const Peripherals = () => {
-  document.title = "DPB-EMS | Peripherals";
+  document.title =
+    "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
+      ? "DPB-NMS"
+      : "DPB-EMS" + " | Peripherals";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const deviceOsVersion = useParams().osVersion;
   const [streamHour, setStreamHour] = useState("1");
 
+  // useEffect(() => {
+  //   dispatch(getDeviceSystemInfoAction(deviceIpAddress));
+  //   dispatch(getOpticalMonitorData(deviceIpAddress, parseInt(streamHour)));
+  //   dispatch(getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour)));
+  // }, [dispatch, deviceIpAddress, streamHour]);
   useEffect(() => {
-    dispatch(getDeviceSystemInfoAction(deviceIpAddress));
-    dispatch(getOpticalMonitorData(deviceIpAddress, parseInt(streamHour)));
-    dispatch(getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour)));
+    const fetchData = () => {
+      // dispatch(getDeviceSystemInfoAction(deviceIpAddress));
+      dispatch(getOpticalMonitorData(deviceIpAddress, parseInt(streamHour)));
+      dispatch(
+        getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour))
+      );
+    };
+    fetchData();
+    const intervalId = setInterval(fetchData, 30000);
+    return () => {
+      clearInterval(intervalId);
+    };
   }, [dispatch, deviceIpAddress, streamHour]);
-
   // const CompareOidList = useSelector((state) =>
   //   state?.DevicesListData?.OidList?.customOidFieldList?.map(
   //     (item) => item.name
@@ -87,20 +103,6 @@ const Peripherals = () => {
     //const firstFiveLogs = alarmsData?.slice(0, 5);
     return alarmsDataqq;
   });
-  useEffect(() => {
-    const fetchData = () => {
-      // dispatch(getDeviceSystemInfoAction(deviceIpAddress));
-      dispatch(getOpticalMonitorData(deviceIpAddress, parseInt(streamHour)));
-      dispatch(
-        getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour))
-      );
-    };
-    fetchData();
-    const intervalId = setInterval(fetchData, 30000);
-    return () => {
-      clearInterval(intervalId);
-    };
-  }, [dispatch, deviceIpAddress, streamHour]);
 
   // useEffect(() => {
   //   const fetchData = async () => {

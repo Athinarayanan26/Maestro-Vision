@@ -28,7 +28,10 @@ import { useDispatch, useSelector } from "react-redux";
 import { getAPIKey } from "../../store/actions";
 
 const APIKey = () => {
-  document.title = "API Key | DPB-EMS -  Admin & Dashboard Template";
+  document.title =
+    "API Key | " + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
+      ? "DPB-NMS"
+      : "DPB-EMS" + " -  Admin & Dashboard Template";
   const dispatch = useDispatch();
   const [show, setShow] = useState(false);
   const [deleteModal, setDeleteModal] = useState(false);

@@ -78,7 +78,10 @@ const UserProfile = () => {
     },
   });
 
-  document.title = "DPB-EMS | Profile";
+  document.title =
+    "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
+      ? "DPB-NMS"
+      : "DPB-EMS" + " | Profile";
   return (
     <React.Fragment>
       <div className="page-content">

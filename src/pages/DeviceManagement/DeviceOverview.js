@@ -22,7 +22,10 @@ import {
 } from "reactstrap";
 
 const DeviceOverview = (props) => {
-  document.title = "DPB-EMS | Overview";
+  document.title =
+    "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
+      ? "DPB-NMS"
+      : "DPB-EMS" + " | Overview";
   const sysInfo = {};
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;

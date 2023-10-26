@@ -42,7 +42,10 @@ import {
 } from "../../store/user/action";
 
 const UserManagement = (props) => {
-  document.title = "DPB-EMS | User Management";
+  document.title =
+    "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
+      ? "DPB-NMS"
+      : "DPB-EMS" + " | User Management";
   const dispatch = useDispatch();
   const [userId, setUserId] = useState("");
   const [userName, setUserName] = useState("");
