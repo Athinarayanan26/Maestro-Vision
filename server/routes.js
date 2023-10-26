@@ -195,7 +195,7 @@ exports.connect = function connect(req, res) {
 
 exports.notfound = function notfound(_req, res) {
   window.location.href = process.env.REACT_APP_API_URL + '/ssh/reauth';
-  //res.status(404).send("Sorry, can't find that!");
+  res.status(404).send("Sorry, can't find that!");
 };
 
 exports.handleErrors = function handleErrors(err, _req, res) {
