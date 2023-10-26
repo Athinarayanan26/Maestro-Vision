@@ -461,6 +461,13 @@ public class DeviceServiceImpl implements DeviceService {
             }
             memberPorts = deviceIfRequestDTO.getName();
 
+            List<SonicPortChannelInterfaceList> devicePortChannelList = devicesEntity.getPortChannelInterfaceList();
+            devicePortChannelList.removeIf(e -> {
+                if (e.getMemberPorts() != null && e.getMemberPorts().isEmpty())
+                    return e.getName().equals("PortChannel" + deviceIfRequestDTO.getLagValue());
+                else
+                    return false;
+            });
             SonicPortChannelInterfaceList sonicPortChannelInterface = new SonicPortChannelInterfaceList();
             sonicPortChannelInterface.setName("PortChannel" + deviceIfRequestDTO.getLagValue());
             sonicPortChannelInterface.setAdminStatus(deviceIfRequestDTO.getAdminStatus() != null ? deviceIfRequestDTO.getAdminStatus() ? "up" : "down" : null);
@@ -898,7 +905,7 @@ public class DeviceServiceImpl implements DeviceService {
                 HashMap map = new HashMap<>();
                 if (rebootDTO.getConfigsave() != null && rebootDTO.getConfigsave().equalsIgnoreCase("true"))
                     map.put("configsave", "true");
-            //    map.put("configsave", "false");
+                //    map.put("configsave", "false");
                 String url = "http://" + rebootDTO.getDeviceId() + ":9898/reboot";
                 HttpHeaders headers = new HttpHeaders();
                 headers.setContentType(MediaType.APPLICATION_JSON);
