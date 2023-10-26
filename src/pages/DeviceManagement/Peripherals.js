@@ -104,101 +104,6 @@ const Peripherals = () => {
     return alarmsDataqq;
   });
 
-  // useEffect(() => {
-  //   const fetchData = async () => {
-  //     await dispatch(getDeviceSystemInfoAction(deviceIpAddress));
-  //   };
-  //   fetchData();
-  //   const intervalId = setInterval(fetchData, 30000);
-  //   return () => {
-  //     clearInterval(intervalId);
-  //   };
-  // }, [dispatch]);
-
-  // useEffect(() => {
-  //   const fetchData = async () => {
-  //     await dispatch(
-  //       getOpticalMonitorData(deviceIpAddress, parseInt(streamHour))
-  //     );
-  //   };
-  //   fetchData();
-  //   const intervalId = setInterval(fetchData, 30000);
-  //   return () => {
-  //     clearInterval(intervalId);
-  //   };
-  // }, [dispatch, deviceIpAddress]);
-
-  // useEffect(() => {
-  //   const fetchData = async () => {
-  //     await dispatch(
-  //       getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour))
-  //     );
-  //   };
-  //   fetchData();
-  //   const intervalId = setInterval(fetchData, 30000);
-  //   return () => {
-  //     clearInterval(intervalId);
-  //   };
-  // }, [dispatch, streamHour]);
-
-  /*****  PSU LIST  *******/
-
-  // const capitalizeAndSplit = (str) => {
-  //   const words = str.split(/(?=[A-Z])/);
-  //   return words
-  //     .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-  //     .join(" ");
-  // };
-
-  // //let transformedPIUArray = [];
-  // let PsuSet = devicesystemdata["psuList"];
-  // const transformedPIUArray = [];
-
-  // if (Array.isArray(PsuSet)) {
-  //   PsuSet.forEach((obj) => {
-  //     const transformedObj = obj
-  //       ? Object.entries(obj).map(([key, value]) => ({
-  //           label: capitalizeAndSplit(key),
-  //           value: value !== null ? String(value) : null,
-  //         }))
-  //       : [];
-
-  //     transformedPIUArray.push(transformedObj);
-  //   });
-  // }
-
-  // //let transformedPIUArray = [];
-  // let FanSet = devicesystemdata["fanList"];
-  // const FanArray = [];
-
-  // if (Array.isArray(FanSet)) {
-  //   FanSet.forEach((obj) => {
-  //     const fanObj = obj
-  //       ? Object.entries(obj).map(([key, value]) => ({
-  //           label: capitalizeAndSplit(key),
-  //           value: value !== null ? String(value) : null,
-  //         }))
-  //       : [];
-
-  //     FanArray.push(fanObj);
-  //   });
-  // }
-
-  // let ThermalSet = devicesystemdata["thermalSensorList"];
-  // const ThermalArray = [];
-
-  // if (Array.isArray(FanSet)) {
-  //   ThermalSet.forEach((obj) => {
-  //     const thermalObj = obj
-  //       ? Object.entries(obj)?.map(([key, value]) => ({
-  //           label: capitalizeAndSplit(key),
-  //           value: value !== null ? String(value) : null,
-  //         }))
-  //       : [];
-
-  //     ThermalArray.push(thermalObj);
-  //   });
-  // }
   // *********** All table *********//
   const Capitalize = (str) => {
     const split = str.charAt(0).toUpperCase() + str.slice(1);
@@ -387,18 +292,10 @@ const Peripherals = () => {
   };
 
   const label_time = [];
-  const cpuinfo = [
-    {
-      name: "total",
-      data: [],
-    },
-  ];
-  const memoryinfo = [
-    {
-      name: "usage",
-      data: [],
-    },
-  ];
+  const cpuinfodata = [];
+
+  const memoryinfodata = [];
+
   const faninfo = [];
   const thermalinfo = [];
   var maxramsize = "";
@@ -417,7 +314,7 @@ const Peripherals = () => {
         deviceprocessdata[innerkey1].cpuInfo !== undefined &&
         deviceprocessdata[innerkey1].cpuInfo !== undefined
       ) {
-        cpuinfo[0].data.push(
+        cpuinfodata.push(
           parseFloat(
             deviceprocessdata[innerkey1].cpuInfo.total !== undefined
               ? deviceprocessdata[innerkey1].cpuInfo.total
@@ -431,7 +328,7 @@ const Peripherals = () => {
         deviceprocessdata[innerkey1].memoryInfo !== null &&
         deviceprocessdata[innerkey1].memoryInfo !== undefined
       ) {
-        memoryinfo[0].data.push(deviceprocessdata[innerkey1].memoryInfo.used);
+        memoryinfodata.push(deviceprocessdata[innerkey1].memoryInfo.used);
       }
       if (deviceprocessdata[innerkey1].memoryInfo !== null) {
         maxramsize =
@@ -541,7 +438,18 @@ const Peripherals = () => {
       }
     });
   }
-
+  const cpuinfo = [
+    {
+      name: "total",
+      data: cpuinfodata,
+    },
+  ];
+  const memoryinfo = [
+    {
+      name: "usage",
+      data: memoryinfodata,
+    },
+  ];
   return (
     <>
       <Container fluid>
