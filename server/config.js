@@ -6,7 +6,7 @@ const debugWebSSH2 = require('debug')('WebSSH2');
 const crypto = require('crypto');
 const util = require('util');
 const readconfig = require('read-config-ng');
-
+require('dotenv').config();
 const nodeRoot = path.dirname(require.main.filename);
 const configPath = path.join(nodeRoot, 'config.json');
 
@@ -14,13 +14,13 @@ let myConfig;
 // establish defaults
 const configDefault = {
   listen: {
-    ip: '0.0.0.0',
+    ip: process.env.REACT_APP_API_IP,
     port: 2222,
   },
   socketio: {
     serveClient: false,
     path: '/ssh/socket.io',
-    origins: ['localhost:2222'],
+    origins: [process.env.REACT_APP_API_URL],
   },
   express: {
     secret: crypto.randomBytes(20).toString('hex'),
