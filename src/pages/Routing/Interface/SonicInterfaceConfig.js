@@ -87,7 +87,7 @@ function SonicInterfaceConfig(props) {
   const supportedSpeedsArray = props.goldstonemodalProps?.supportedSpeeds || [];
 
   const sonicspeedOptions = [
-    { value: interfacespeedvalue, label: interfacespeedlabel },
+    { value: interfacespeedvalue, label: interfacespeedvalue },
     ...(supportedSpeedsArray || [])
       .map((speed) => {
         const matches = speed.match(/\d+/);

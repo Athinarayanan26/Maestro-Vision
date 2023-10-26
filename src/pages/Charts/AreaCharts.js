@@ -2,6 +2,7 @@ import React from "react";
 import ReactApexChart from "react-apexcharts";
 import { dataSeries, githubdata, seriesData } from "./series";
 import * as moment from "moment";
+import "moment-timezone";
 
 import getChartColorsArray from "../../Components/Common/ChartsDynamicColor";
 
@@ -945,8 +946,7 @@ const StackedAreaChart = ({ dataColors }) => {
         show: false,
       },
       events: {
-        selection: function (chart, e) {
-        },
+        selection: function (chart, e) {},
       },
     },
     colors: BasicAreaChartsColors,

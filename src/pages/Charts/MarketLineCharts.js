@@ -1,6 +1,7 @@
 import React from "react";
 import ReactApexChart from "react-apexcharts";
 import moment from "moment";
+import "moment-timezone";
 
 import getChartColorsArray from "../../Components/Common/ChartsDynamicColor";
 const MarketplaceChart = ({ data, label, title, dataColors }) => {

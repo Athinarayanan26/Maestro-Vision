@@ -18,6 +18,8 @@ import {
   PORT_8081,
   PORT_8082,
 } from "../../helpers/url_helper";
+import * as moment from "moment";
+import "moment-timezone";
 import AlarmsConfigTab from "./Alarmsconfig/Alarm_Form_Table";
 import SyslogyLogs_logs from "../DeviceManagement/";
 const SyslogyLogs_alarms = () => {
@@ -346,8 +348,16 @@ const SyslogyLogs_alarms = () => {
                               {log?.severity}
                             </span>
                           </td>
-                          <td align="center">{log?.firstEvent}</td>
-                          <td align="center">{log?.lastEvent}</td>
+                          <td align="center">
+                            {moment(log?.firstEvent).format(
+                              "DD-MM-YY hh:mm:ss a"
+                            )}
+                          </td>
+                          <td align="center">
+                            {moment(log?.lastEvent).format(
+                              "DD-MM-YY hh:mm:ss a"
+                            )}
+                          </td>
 
                           <td align="center">{log?.value}</td>
                           <>

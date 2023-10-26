@@ -3,6 +3,8 @@ import Loader from "../../Components/Common/Loader";
 import { useDispatch, useSelector } from "react-redux";
 import { Row, Container, Card, Col } from "react-bootstrap";
 import { getAlarmsData } from "../../store/TopologyLogs/action";
+import * as moment from "moment";
+import "moment-timezone";
 
 const TopologyLogs = (props) => {
   document.title =
@@ -27,6 +29,19 @@ const TopologyLogs = (props) => {
     }
   }, [AlarmsLogData]);
 
+  var logstabledata = ``;
+  if (AlarmsLogData !== undefined) {
+    Object.values(AlarmsLogData).map((data, index) => {
+      var createddata = moment(data.createdDate).format("DD-MM-YYYY h:mm:ss a");
+      logstabledata += `<tr className="hover-effect">
+      <td align="center">${createddata}</td>
+      <td align="center">${data.deviceId}</td>
+      <td align="center">${data.alarmType}</td>
+      <td align="center">${data.description}</td>
+      </tr>`;
+    });
+  }
+
   return (
     <>
       <Container fluid className="mt-4 ">
@@ -50,8 +65,11 @@ const TopologyLogs = (props) => {
                       <Loader />
                     </td>
                   ) : (
-                    <tbody className="list form-check-all">
-                      {Array.isArray(AlarmsLogData)
+                    <tbody
+                      className="list form-check-all"
+                      dangerouslySetInnerHTML={{ __html: logstabledata }}
+                    >
+                      {/* {Array.isArray(AlarmsLogData)
                         ? AlarmsLogData.map((log, index) => (
                             <tr key={index} className="hover-effect">
                               <td align="center">
@@ -67,7 +85,7 @@ const TopologyLogs = (props) => {
                               </td>
                             </tr>
                           ))
-                        : null}
+                        : null} */}
                     </tbody>
                   )}
                 </table>

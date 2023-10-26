@@ -522,6 +522,9 @@ const UserManagement = (props) => {
                                       className="btn btn-sm btn-success edit-item-btn"
                                       data-bs-toggle="modal"
                                       data-bs-target="#showModal"
+                                      disabled={
+                                        user.username === currentUser.username
+                                      }
                                     >
                                       Edit
                                     </button>
