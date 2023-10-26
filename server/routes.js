@@ -8,10 +8,10 @@ const nodeRoot = path.dirname(require.main.filename);
 const publicPath = path.join(nodeRoot, 'client', 'public');
 const { parseBool } = require('./util');
 const config = require('./config');
-require('dotenv').config();
+
 exports.reauth = function reauth(req, res) {
   let { referer } = req.headers;
-  if (!validator.isURL(referer, { host_whitelist: [process.env.REACT_APP_API_IP] })) {
+  if (!validator.isURL(referer, { host_whitelist: ['localhost'] })) {
     console.error(
       `WebSSH2 (${req.sessionID}) ERROR: Referrer '${referer}' for '/reauth' invalid. Setting to '/' which will probably fail.`
     );
@@ -150,7 +150,7 @@ exports.connect = function connect(req, res) {
   req.session.ssh = {
     host,
     port,
-    localAddress: process.env.REACT_APP_API_IP,
+    localAddress: config.ssh.localAddress,
     localPort: config.ssh.localPort,
     header: {
       name: header,
@@ -194,8 +194,7 @@ exports.connect = function connect(req, res) {
 };
 
 exports.notfound = function notfound(_req, res) {
-  window.location.href = process.env.REACT_APP_API_URL + '/ssh/reauth';
-  res.status(404).send("Sorry, can't find that!");
+  res.status(301).send(<script>window.location.href = "/ssh/reauth"; </script>);
 };
 
 exports.handleErrors = function handleErrors(err, _req, res) {

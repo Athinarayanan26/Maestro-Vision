@@ -12,7 +12,7 @@ const validator = require('validator');
 const dnsPromises = require('dns').promises;
 const util = require('util');
 const { webssh2debug, auditLog, logError } = require('./logging');
-require('dotenv').config();
+
 /**
  * parse conn errors
  * @param {object} socket Socket object
