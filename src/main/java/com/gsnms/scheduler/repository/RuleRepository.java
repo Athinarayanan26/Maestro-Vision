@@ -14,4 +14,6 @@ public interface RuleRepository extends ArangoRepository<RuleEntity, String> {
     RuleEntity findByDeviceIdAndRuleIdAndMapId(String deviceId, Long ruleId, String mapId);
 
     List<RuleEntity> findByDeviceIdAndMapId(String deviceId, String mapId);
+
+    List<RuleEntity> findByDeviceIdAndMapIdIn(String deviceId, List<String> mapEntityList);
 }

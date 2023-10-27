@@ -506,10 +506,11 @@ public class SonicDeviceService {
     @Async
     public void updateSonicDeviceRuleInfo(String deviceId) {
         try {
-            List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceId(deviceId);
+            List<MapEntity> mapEntityList = mapRepository.findByDeviceId(deviceId);
+            List<String> mapIdList = mapEntityList.stream().map(MapEntity::getMapId).collect(Collectors.toList());
+            List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceIdAndMapIdIn(deviceId, mapIdList);
             List<RuleEntity> ruleEntityUpdatedList = new ArrayList<>();
             ruleEntityList.forEach(ruleEntity -> {
-                if (mapRepository.existsByMapId(ruleEntity.getMapId())) {
                     String ruleInfoStr = restTemplate.getForObject("http://" + deviceId + ":9898/maps/" + ruleEntity.getMapId() + "/rules/" + ruleEntity.getRuleId(),
                             String.class);
                     JSONObject ruleInfoObj = new JSONObject(ruleInfoStr);
@@ -524,7 +525,6 @@ public class SonicDeviceService {
                             ruleEntityUpdatedList.add(existingRuleEntity);
                         }
                     }
-                }
             });
             ruleRepository.saveAll(ruleEntityUpdatedList);
             LOGGER.info("Rule Info Saved for Device: " + deviceId);
