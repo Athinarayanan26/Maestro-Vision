@@ -10,4 +10,6 @@ import java.util.List;
 public interface MapRepository extends ArangoRepository<MapEntity, String> {
 
     List<MapEntity> findByDeviceId(String deviceId);
+
+    boolean existsByMapId(String mapId);
 }

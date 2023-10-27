@@ -392,9 +392,9 @@ public class SonicDeviceService {
             if (sonicSystemInfoDTO.getCpu_info() != null) {
                 Optional<UserAlertEntity> userAlertEntity = userAlertRepository.findByDeviceIdAndType(device.getDeviceId(), "cpu");
                 Integer value = userAlertEntity.map(alertEntity -> Integer.valueOf(alertEntity.getValue())).orElse(90);
-            //    Double used = Double.valueOf(sonicSystemInfoDTO.getCpu_info().getUsed());
+                //    Double used = Double.valueOf(sonicSystemInfoDTO.getCpu_info().getUsed());
                 Double total = Double.valueOf(sonicSystemInfoDTO.getCpu_info().getTotal());
-            //    Double percentage = used / total * 100;
+                //    Double percentage = used / total * 100;
                 if (total > value) {
                     alarmService.captureAlarmEventForWarning(device.getDeviceId(), "CPU", Constants.CPU_DESC, String.valueOf(total));
                 } else {
@@ -509,18 +509,20 @@ public class SonicDeviceService {
             List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceId(deviceId);
             List<RuleEntity> ruleEntityUpdatedList = new ArrayList<>();
             ruleEntityList.forEach(ruleEntity -> {
-                String ruleInfoStr = restTemplate.getForObject("http://" + deviceId + ":9898/maps/" + ruleEntity.getMapId() + "/rules/" + ruleEntity.getRuleId(),
-                        String.class);
-                JSONObject ruleInfoObj = new JSONObject(ruleInfoStr);
-                if (ruleInfoObj != null && ruleInfoObj.has("rules")) {
-                    JSONArray ruleArray = ruleInfoObj.getJSONArray("rules");
-                    if (!ruleArray.isEmpty()) {
-                        JSONObject ruleObj = ruleArray.getJSONObject(0);
-                        RuleEntity existingRuleEntity = ruleRepository.findByDeviceIdAndRuleIdAndMapId(deviceId, Long.valueOf(ruleEntity.getRuleId()), ruleEntity.getMapId());
-                        if (ruleObj.has("counters") && CommonUtils.isNumeric(ruleObj.get("counters").toString())) {
-                            existingRuleEntity.setCounters(Integer.valueOf(ruleObj.get("counters").toString()));
+                if (mapRepository.existsByMapId(ruleEntity.getMapId())) {
+                    String ruleInfoStr = restTemplate.getForObject("http://" + deviceId + ":9898/maps/" + ruleEntity.getMapId() + "/rules/" + ruleEntity.getRuleId(),
+                            String.class);
+                    JSONObject ruleInfoObj = new JSONObject(ruleInfoStr);
+                    if (ruleInfoObj != null && ruleInfoObj.has("rules")) {
+                        JSONArray ruleArray = ruleInfoObj.getJSONArray("rules");
+                        if (!ruleArray.isEmpty()) {
+                            JSONObject ruleObj = ruleArray.getJSONObject(0);
+                            RuleEntity existingRuleEntity = ruleRepository.findByDeviceIdAndRuleIdAndMapId(deviceId, Long.valueOf(ruleEntity.getRuleId()), ruleEntity.getMapId());
+                            if (ruleObj.has("counters") && CommonUtils.isNumeric(ruleObj.get("counters").toString())) {
+                                existingRuleEntity.setCounters(Integer.valueOf(ruleObj.get("counters").toString()));
+                            }
+                            ruleEntityUpdatedList.add(existingRuleEntity);
                         }
-                        ruleEntityUpdatedList.add(existingRuleEntity);
                     }
                 }
             });
