@@ -120,7 +120,6 @@ const Peripherals = () => {
     //console.log(txt);
     return txt;
   };
-  console.log(devicesystemdata);
   var psuinfo = "";
   var transceiverinfo = "";
   var fanstableinfo = "";
