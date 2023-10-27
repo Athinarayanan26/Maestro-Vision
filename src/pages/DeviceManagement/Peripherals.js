@@ -3,7 +3,9 @@ import { useSelector, useDispatch } from "react-redux";
 import {
   MarketplaceChart,
   MarketplaceChartMax,
+  PopularityChart,
 } from "../Charts/MarketLineCharts";
+import { BasicColumn } from "../Charts/ColumnCharts";
 import {
   deleteOidListData,
   getDeviceProcessInfoAction,
@@ -12,7 +14,7 @@ import {
 } from "../../store/DevicesList/action";
 import { useParams } from "react-router-dom";
 import * as moment from "moment";
-import "moment-timezone";
+//import "moment-timezone";
 import FullScreenDropdown from "../../Components/Common/FullScreenDropdown";
 import {
   Card,
@@ -118,7 +120,7 @@ const Peripherals = () => {
     //console.log(txt);
     return txt;
   };
-  //console.log(devicesystemdata);
+  console.log(devicesystemdata);
   var psuinfo = "";
   var transceiverinfo = "";
   var fanstableinfo = "";
@@ -240,28 +242,30 @@ const Peripherals = () => {
             fanstableinfo += `
                   <thead style="text-align:left">
                   <tr>`;
-            Object.keys(devicesystemdata[tbkey][trkey]).map((thkey, index) => {
-              fanstableinfo += `<th>${Capitalize(thkey)}</th>`;
-            });
+            Object.keys(devicesystemdata[tbkey][trkey])
+              .reverse()
+              .map((thkey, index) => {
+                fanstableinfo += `<th>${Capitalize(thkey)}</th>`;
+              });
             fanstableinfo += `
                   </tr>
                   </thead>
                   <tbody>`;
 
             fanstableinfo += `<tr>`;
-            Object.values(devicesystemdata[tbkey][trkey]).map(
-              (thval, index) => {
+            Object.values(devicesystemdata[tbkey][trkey])
+              .reverse()
+              .map((thval, index) => {
                 fanstableinfo += `<td>${thval}</td>`;
-              }
-            );
+              });
             fanstableinfo += `</tr>`;
           } else {
             fanstableinfo += `<tr>`;
-            Object.values(devicesystemdata[tbkey][trkey]).map(
-              (thval, index) => {
+            Object.values(devicesystemdata[tbkey][trkey])
+              .reverse()
+              .map((thval, index) => {
                 fanstableinfo += `<td>${thval}</td>`;
-              }
-            );
+              });
             fanstableinfo += `</tr>`;
           }
         });
@@ -304,14 +308,13 @@ const Peripherals = () => {
     Object.keys(deviceprocessdata).map((innerkey1, index) => {
       if (deviceprocessdata[innerkey1].timestamp !== null) {
         label_time.push(
-          moment(deviceprocessdata[innerkey1].timestamp).format("h:mm:ss")
+          moment(deviceprocessdata[innerkey1].timestamp).format("hh:mm:ss a")
         );
       }
 
       // CPU info
       if (
         deviceprocessdata[innerkey1].cpuInfo !== null &&
-        deviceprocessdata[innerkey1].cpuInfo !== undefined &&
         deviceprocessdata[innerkey1].cpuInfo !== undefined
       ) {
         cpuinfodata.push(
@@ -330,14 +333,20 @@ const Peripherals = () => {
       ) {
         memoryinfodata.push(deviceprocessdata[innerkey1].memoryInfo.used);
       }
-      if (deviceprocessdata[innerkey1].memoryInfo !== null) {
+      if (
+        deviceprocessdata[innerkey1].memoryInfo !== null &&
+        deviceprocessdata[innerkey1].memoryInfo !== undefined
+      ) {
         maxramsize =
           deviceprocessdata[innerkey1].memoryInfo.total !== undefined
             ? deviceprocessdata[innerkey1].memoryInfo.total
             : 0;
       }
       // Thermal info
-      if (deviceprocessdata[innerkey1].thermalSensorList !== null) {
+      if (
+        deviceprocessdata[innerkey1].thermalSensorList !== null &&
+        deviceprocessdata[innerkey1].thermalSensorList !== undefined
+      ) {
         Object.keys(deviceprocessdata[innerkey1].thermalSensorList).map(
           (thermalkey, index2) => {
             if (index == 0) {
@@ -361,6 +370,7 @@ const Peripherals = () => {
       // Fan info
       if (
         deviceprocessdata[innerkey1] !== null &&
+        deviceprocessdata[innerkey1] !== undefined &&
         deviceprocessdata[innerkey1].fanList !== null
       ) {
         Object.keys(deviceprocessdata[innerkey1].fanList).map(
@@ -840,10 +850,15 @@ const Peripherals = () => {
                           </CardHeader>
                           <CardBody>
                             {" "}
-                            <MarketplaceChart
-                              data={[item]}
-                              label={oid_timestamp}
-                              title={item?.name}
+                            <BasicColumn
+                              data={[
+                                {
+                                  name: item?.name,
+                                  data: [item.value],
+                                },
+                              ]}
+                              label={item?.name}
+                              oid={item?.oid}
                               dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
                             />
                           </CardBody>

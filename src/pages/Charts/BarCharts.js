@@ -50,6 +50,52 @@ const Basic = ({ dataColors, value, label }) => {
   );
 };
 
+const BasicBar = ({ dataColors, value, label }) => {
+  var BasicColors = getChartColorsArray(dataColors);
+  const series = [
+    {
+      data: value,
+    },
+  ];
+
+  const options = {
+    chart: {
+      toolbar: {
+        show: !1,
+      },
+    },
+    plotOptions: {
+      bar: {
+        distributed: true,
+        horizontal: true,
+      },
+    },
+    dataLabels: {
+      enabled: !1,
+    },
+    colors: ["#33b2df", "#546E7A", "#d4526e", "#13d8aa", "#A5978B"],
+    grid: {
+      borderColor: "#C23829",
+    },
+    xaxis: {
+      categories: label,
+    },
+  };
+
+  return (
+    <React.Fragment>
+      <ReactApexChart
+        dir="ltr"
+        className="apex-charts"
+        options={options}
+        series={series}
+        type="bar"
+        height={200}
+      />
+    </React.Fragment>
+  );
+};
+
 const CustomDataLabel = ({ data, label, dataColors }) => {
   var chartDatalabelsBarColors = getChartColorsArray(dataColors);
 
@@ -903,6 +949,7 @@ const BarwithImages = () => {
 
 export {
   Basic,
+  BasicBar,
   CustomDataLabel,
   Stacked,
   Stacked2,

@@ -1,7 +1,7 @@
 import React from "react";
 import ReactApexChart from "react-apexcharts";
 import * as moment from "moment";
-import "moment-timezone";
+//import "moment-timezone";
 
 import getChartColorsArray from "../../Components/Common/ChartsDynamicColor";
 

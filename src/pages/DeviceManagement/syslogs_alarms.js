@@ -19,7 +19,7 @@ import {
   PORT_8082,
 } from "../../helpers/url_helper";
 import * as moment from "moment";
-import "moment-timezone";
+//import "moment-timezone";
 import AlarmsConfigTab from "./Alarmsconfig/Alarm_Form_Table";
 import SyslogyLogs_logs from "../DeviceManagement/";
 const SyslogyLogs_alarms = () => {

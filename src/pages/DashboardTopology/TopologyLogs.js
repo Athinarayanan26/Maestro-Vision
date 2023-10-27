@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { Row, Container, Card, Col } from "react-bootstrap";
 import { getAlarmsData } from "../../store/TopologyLogs/action";
 import * as moment from "moment";
-import "moment-timezone";
+//import "moment-timezone";
 
 const TopologyLogs = (props) => {
   document.title =
