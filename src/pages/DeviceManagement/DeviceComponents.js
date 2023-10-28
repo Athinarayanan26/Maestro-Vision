@@ -476,27 +476,34 @@ const DeviceComponents = (props) => {
                             Alarms Config
                           </NavLink>
                         </DropdownItem> */}
-                        <DropdownItem>
-                          <NavLink
-                            style={{
-                              cursor: "pointer",
-                              color: "#333",
-                              display: "block",
-                              padding: "8px 20px",
-                              backgroundColor:
-                                arrowNavTab === "12"
-                                  ? "#0AB39C"
-                                  : "transparent",
-                              fontWeight:
-                                arrowNavTab === "12" ? "bold" : "normal",
-                            }}
-                            onClick={() => {
-                              arrowNavToggle("12");
-                            }}
-                          >
-                            Logs
-                          </NavLink>
-                        </DropdownItem>
+                        {process.env.REACT_APP_NMS === "DPB_MODE_NMS" ? (
+                          <>
+                            <DropdownItem>
+                              <NavLink
+                                style={{
+                                  cursor: "pointer",
+                                  color: "#333",
+                                  display: "block",
+                                  padding: "8px 20px",
+                                  backgroundColor:
+                                    arrowNavTab === "12"
+                                      ? "#0AB39C"
+                                      : "transparent",
+                                  fontWeight:
+                                    arrowNavTab === "12" ? "bold" : "normal",
+                                }}
+                                onClick={() => {
+                                  arrowNavToggle("12");
+                                }}
+                              >
+                                Logs
+                              </NavLink>
+                            </DropdownItem>
+                          </>
+                        ) : (
+                          <></>
+                        )}
+
                         {/* <DropdownItem divider /> */}
                         <DropdownItem>
                           <NavLink
@@ -522,7 +529,6 @@ const DeviceComponents = (props) => {
                       </DropdownMenu>
                     </UncontrolledDropdown>
                   </NavItem>
-
                 </Nav>
 
                 <TabContent activeTab={arrowNavTab} className="text-muted">
@@ -589,7 +595,6 @@ const DeviceComponents = (props) => {
                   <TabPane tabId="14" id="arrow-contact">
                     {arrowNavTab == 14 ? <AlarmsCongifTab /> : ""}
                   </TabPane>
-
                 </TabContent>
               </CardBody>
             </Card>

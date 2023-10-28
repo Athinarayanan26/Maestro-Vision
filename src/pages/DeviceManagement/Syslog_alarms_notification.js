@@ -353,7 +353,6 @@ const SyslogyLogs_alarms_notification = (props) => {
                             {moment
                               .utc(log?.lastEvent)
                               .format("DD-MM-YY HH:MM:SS A")}
-                            }
                           </td>
                           <td align="center">{log?.value}</td>
                           <>
