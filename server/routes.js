@@ -11,11 +11,11 @@ const config = require('./config');
 require('dotenv').config();
 exports.reauth = function reauth(req, res) {
   let { referer } = req.headers;
-  if (!validator.isURL(referer, { host_whitelist: ['localhost'] })) {
+  if (!validator.isURL(referer, { host_whitelist: [process.env.REACT_APP_API_IP] })) {
     console.error(
       `WebSSH2 (${req.sessionID}) ERROR: Referrer '${referer}' for '/reauth' invalid. Setting to '/' which will probably fail.`
     );
-    referer = '/';
+    referer = '/ssh/reauth';
   }
   res
     .status(401)
