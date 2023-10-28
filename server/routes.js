@@ -193,12 +193,14 @@ exports.connect = function connect(req, res) {
   if (req.session.ssh.header.background) validator.escape(req.session.ssh.header.background);
 };
 
+// exports.notfound = function notfound(_req, res) {
+//   res
+//     .status(301)
+//     .send(`<script>window.location.href = process.env.REACT_APP_API_URL+"/ssh/reauth"</script>`);
+// };
 exports.notfound = function notfound(_req, res) {
-  res
-    .status(301)
-    .send(`<script>window.location.href = process.env.REACT_APP_API_URL+"/ssh/reauth"</script>`);
+  res.status(404).send('Close it and open again.');
 };
-
 exports.handleErrors = function handleErrors(err, _req, res) {
   console.error(err.stack);
   res.status(500).send('Something broke!');
