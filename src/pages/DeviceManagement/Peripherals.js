@@ -309,20 +309,6 @@ const Peripherals = () => {
         deviceprocessdata[innerkey1].timestamp !== null &&
         deviceprocessdata[innerkey1].timestamp !== undefined
       ) {
-        console.log(deviceprocessdata[innerkey1].timestamp);
-        console.log(
-          moment
-            .utc(deviceprocessdata[innerkey1].timestamp)
-            .format("HH:MM:SS A")
-        );
-        console.log(
-          moment.parseZone("2015-01-22T16:11:36.36-07:00").format("l LT")
-        );
-        console.log(
-          moment(deviceprocessdata[innerkey1].timestamp)
-            .utcOffset(0, true)
-            .format()
-        );
         label_time.push(
           moment
             .utc(deviceprocessdata[innerkey1].timestamp)
