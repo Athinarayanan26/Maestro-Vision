@@ -725,7 +725,7 @@ const Category = ({ dataColors }) => {
       type: "category",
       labels: {
         formatter: function (val) {
-          return moment.utc(val).format("MMM DD HH:mm");
+          return val;
         },
       },
     },

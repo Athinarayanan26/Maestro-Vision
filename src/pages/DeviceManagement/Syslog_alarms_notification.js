@@ -344,16 +344,8 @@ const SyslogyLogs_alarms_notification = (props) => {
                               {log?.severity}
                             </span>
                           </td>
-                          <td align="center">
-                            {moment
-                              .utc(log?.firstEvent)
-                              .format("DD-MM-YY HH:MM:SS A")}
-                          </td>
-                          <td align="center">
-                            {moment
-                              .utc(log?.lastEvent)
-                              .format("DD-MM-YY HH:MM:SS A")}
-                          </td>
+                          <td align="center">{log?.firstEvent}</td>
+                          <td align="center">{log?.lastEvent}</td>
                           <td align="center">{log?.value}</td>
                           <>
                             {isAdmin && (

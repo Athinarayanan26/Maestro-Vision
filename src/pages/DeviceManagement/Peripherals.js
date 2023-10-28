@@ -309,11 +309,10 @@ const Peripherals = () => {
         deviceprocessdata[innerkey1].timestamp !== null &&
         deviceprocessdata[innerkey1].timestamp !== undefined
       ) {
-        label_time.push(
-          moment
-            .utc(deviceprocessdata[innerkey1].timestamp)
-            .format("HH:MM:SS A")
-        );
+        var datestr = deviceprocessdata[innerkey1].timestamp;
+        datestr = datestr.split("T");
+        var datestr2 = datestr[1].split(".");
+        label_time.push(datestr2[0] ? datestr2[0] : "");
       }
 
       // CPU info
@@ -395,9 +394,7 @@ const Peripherals = () => {
       }
       // Oid lists
       if (deviceprocessdata.length - 1 == index) {
-        oid_timestamp = moment
-          .utc(deviceprocessdata[index].timestamp)
-          .format("HH:mm:ss");
+        oid_timestamp = deviceprocessdata[index].timestamp;
         if (
           deviceprocessdata[innerkey1] !== null &&
           deviceprocessdata[innerkey1].customOidFieldList !== null &&

@@ -32,9 +32,7 @@ const TopologyLogs = (props) => {
   var logstabledata = ``;
   if (AlarmsLogData !== undefined) {
     Object.values(AlarmsLogData).map((data, index) => {
-      var createddata = moment
-        .utc(data.createdDate)
-        .format("DD-MM-YYYY HH:MM:SS A");
+      var createddata = data.createdDate;
 
       //var createddata = moment(data.createdDate).format("DD-MM-YYYY h:mm:ss a");
       logstabledata += `<tr className="hover-effect">
