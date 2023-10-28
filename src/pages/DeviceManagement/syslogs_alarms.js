@@ -349,14 +349,14 @@ const SyslogyLogs_alarms = () => {
                             </span>
                           </td>
                           <td align="center">
-                            {moment(log?.firstEvent).format(
-                              "DD-MM-YY hh:mm:ss a"
-                            )}
+                            {moment
+                              .utc(log?.firstEvent)
+                              .format("DD-MM-YY HH:MM:SS A")}
                           </td>
                           <td align="center">
-                            {moment(log?.lastEvent).format(
-                              "DD-MM-YY hh:mm:ss a"
-                            )}
+                            {moment
+                              .utc(log?.lastEvent)
+                              .format("DD-MM-YY HH:MM:SS A")}
                           </td>
 
                           <td align="center">{log?.value}</td>

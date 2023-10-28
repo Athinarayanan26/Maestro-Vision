@@ -305,9 +305,28 @@ const Peripherals = () => {
 
   if (deviceprocessdata !== undefined && deviceprocessdata !== null) {
     Object.keys(deviceprocessdata).map((innerkey1, index) => {
-      if (deviceprocessdata[innerkey1].timestamp !== null) {
+      if (
+        deviceprocessdata[innerkey1].timestamp !== null &&
+        deviceprocessdata[innerkey1].timestamp !== undefined
+      ) {
+        console.log(deviceprocessdata[innerkey1].timestamp);
+        console.log(
+          moment
+            .utc(deviceprocessdata[innerkey1].timestamp)
+            .format("HH:MM:SS A")
+        );
+        console.log(
+          moment.parseZone("2015-01-22T16:11:36.36-07:00").format("l LT")
+        );
+        console.log(
+          moment(deviceprocessdata[innerkey1].timestamp)
+            .utcOffset(0, true)
+            .format()
+        );
         label_time.push(
-          moment(deviceprocessdata[innerkey1].timestamp).format("hh:mm:ss a")
+          moment
+            .utc(deviceprocessdata[innerkey1].timestamp)
+            .format("HH:MM:SS A")
         );
       }
 
@@ -370,7 +389,8 @@ const Peripherals = () => {
       if (
         deviceprocessdata[innerkey1] !== null &&
         deviceprocessdata[innerkey1] !== undefined &&
-        deviceprocessdata[innerkey1].fanList !== null
+        deviceprocessdata[innerkey1].fanList !== null &&
+        deviceprocessdata[innerkey1].fanList !== undefined
       ) {
         Object.keys(deviceprocessdata[innerkey1].fanList).map(
           (fankey, index3) => {
@@ -389,9 +409,9 @@ const Peripherals = () => {
       }
       // Oid lists
       if (deviceprocessdata.length - 1 == index) {
-        oid_timestamp = moment(deviceprocessdata[index].timestamp).format(
-          "HH:mm:ss"
-        );
+        oid_timestamp = moment
+          .utc(deviceprocessdata[index].timestamp)
+          .format("HH:mm:ss");
         if (
           deviceprocessdata[innerkey1] !== null &&
           deviceprocessdata[innerkey1].customOidFieldList !== null &&

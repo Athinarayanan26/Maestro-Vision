@@ -1078,7 +1078,7 @@ const IrregularAreaCharts = ({ dataColors }) => {
         rotate: -15,
         rotateAlways: true,
         formatter: function (val, timestamp) {
-          return moment(new Date(timestamp)).format("DD MMM YYYY");
+          return moment.utc(new Date(timestamp)).format("DD MMM YYYY");
         },
       },
     },

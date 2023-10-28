@@ -143,8 +143,8 @@ const DifferentColor = ({ dataColors }) => {
       enabled: true,
       formatter: function (val, opts) {
         var label = opts.w.globals.labels[opts.dataPointIndex];
-        var a = moment(val[0]);
-        var b = moment(val[1]);
+        var a = moment.utc(val[0]);
+        var b = moment.utc(val[1]);
         var diff = b.diff(a, "days");
         return label + ": " + diff + (diff > 1 ? " days" : " day");
       },
