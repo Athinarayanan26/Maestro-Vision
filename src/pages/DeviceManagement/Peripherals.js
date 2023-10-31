@@ -46,7 +46,7 @@ const Peripherals = () => {
   // }, [dispatch, deviceIpAddress, streamHour]);
   useEffect(() => {
     const fetchData = () => {
-      // dispatch(getDeviceSystemInfoAction(deviceIpAddress));
+      dispatch(getDeviceSystemInfoAction(deviceIpAddress));
       dispatch(getOpticalMonitorData(deviceIpAddress, parseInt(streamHour)));
       dispatch(
         getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour))
@@ -296,6 +296,7 @@ const Peripherals = () => {
 
   const label_time = [];
   const cpuinfodata = [];
+  const thermalinfodata = [];
 
   const memoryinfodata = [];
 
@@ -350,6 +351,8 @@ const Peripherals = () => {
         deviceprocessdata[innerkey1].thermalSensorList !== null &&
         deviceprocessdata[innerkey1].thermalSensorList !== undefined
       ) {
+        var thermalname = "";
+        var thermalnamedata = [];
         Object.keys(deviceprocessdata[innerkey1].thermalSensorList).map(
           (thermalkey, index2) => {
             if (index == 0) {
@@ -362,10 +365,12 @@ const Peripherals = () => {
                 ],
               });
             } else {
-              thermalinfo[index2].data.push(
-                deviceprocessdata[innerkey1].thermalSensorList[thermalkey]
-                  .temperature
-              );
+              if (thermalinfo[index2] !== undefined) {
+                thermalinfo[index2].data.push(
+                  deviceprocessdata[innerkey1].thermalSensorList[thermalkey]
+                    .temperature
+                );
+              }
             }
           }
         );
@@ -385,9 +390,11 @@ const Peripherals = () => {
                 data: [deviceprocessdata[innerkey1].fanList[fankey].rpm],
               });
             } else {
-              faninfo[index3].data.push(
-                deviceprocessdata[innerkey1].fanList[fankey].rpm
-              );
+              if (faninfo[index3] !== undefined) {
+                faninfo[index3].data.push(
+                  deviceprocessdata[innerkey1].fanList[fankey].rpm
+                );
+              }
             }
           }
         );
@@ -397,7 +404,9 @@ const Peripherals = () => {
         oid_timestamp = deviceprocessdata[index].timestamp;
         if (
           deviceprocessdata[innerkey1] !== null &&
+          deviceprocessdata[innerkey1] !== undefined &&
           deviceprocessdata[innerkey1].customOidFieldList !== null &&
+          deviceprocessdata[innerkey1].customOidFieldList !== undefined &&
           deviceprocessdata[innerkey1].customOidFieldList.length > 0
         ) {
           //console.log(deviceprocessdata[innerkey1].customOidFieldList);
@@ -462,6 +471,9 @@ const Peripherals = () => {
       data: memoryinfodata,
     },
   ];
+
+  console.log(thermalinfo);
+
   return (
     <>
       <Container fluid>
