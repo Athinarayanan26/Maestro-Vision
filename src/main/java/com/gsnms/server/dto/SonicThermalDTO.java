@@ -36,8 +36,6 @@ public class SonicThermalDTO {
 
     private String timestamp;
 
-    private String alarms;
-
     public static List<SonicThermalDTO> getThermalList(JSONArray thermalInfo) {
         List<SonicThermalDTO> sonicThermalDTOList = new ArrayList<>();
         for (int i = 0; i < thermalInfo.length(); i++) {
@@ -54,7 +52,6 @@ public class SonicThermalDTO {
             sonicThermalDTO.setCriticalLowThreshold(thermalObj.has("critical_low_threshold") ? thermalObj.getString("critical_low_threshold") : "");
             sonicThermalDTO.setIsReplaceable(thermalObj.has("is_replaceable") ? thermalObj.getString("is_replaceable") : "");
             sonicThermalDTO.setTimestamp(thermalObj.has("timestamp") ? thermalObj.getString("timestamp") : "");
-            sonicThermalDTO.setAlarms(thermalObj.has("alarms") ? thermalObj.getString("alarms") : "");
             sonicThermalDTOList.add(sonicThermalDTO);
         }
         return sonicThermalDTOList;
