@@ -76,6 +76,9 @@ public class SonicDeviceService {
 
     private static String community = "public";
 
+    @Autowired
+    private SnmpTrapRepository snmpTrapRepository;
+
     private static final Logger LOGGER = LoggerFactory.getLogger(SonicDeviceService.class);
 
     @Async
@@ -511,20 +514,20 @@ public class SonicDeviceService {
             List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceIdAndMapIdIn(deviceId, mapIdList);
             List<RuleEntity> ruleEntityUpdatedList = new ArrayList<>();
             ruleEntityList.forEach(ruleEntity -> {
-                    String ruleInfoStr = restTemplate.getForObject("http://" + deviceId + ":9898/maps/" + ruleEntity.getMapId() + "/rules/" + ruleEntity.getRuleId(),
-                            String.class);
-                    JSONObject ruleInfoObj = new JSONObject(ruleInfoStr);
-                    if (ruleInfoObj != null && ruleInfoObj.has("rules")) {
-                        JSONArray ruleArray = ruleInfoObj.getJSONArray("rules");
-                        if (!ruleArray.isEmpty()) {
-                            JSONObject ruleObj = ruleArray.getJSONObject(0);
-                            RuleEntity existingRuleEntity = ruleRepository.findByDeviceIdAndRuleIdAndMapId(deviceId, Long.valueOf(ruleEntity.getRuleId()), ruleEntity.getMapId());
-                            if (ruleObj.has("counters") && CommonUtils.isNumeric(ruleObj.get("counters").toString())) {
-                                existingRuleEntity.setCounters(Integer.valueOf(ruleObj.get("counters").toString()));
-                            }
-                            ruleEntityUpdatedList.add(existingRuleEntity);
+                String ruleInfoStr = restTemplate.getForObject("http://" + deviceId + ":9898/maps/" + ruleEntity.getMapId() + "/rules/" + ruleEntity.getRuleId(),
+                        String.class);
+                JSONObject ruleInfoObj = new JSONObject(ruleInfoStr);
+                if (ruleInfoObj != null && ruleInfoObj.has("rules")) {
+                    JSONArray ruleArray = ruleInfoObj.getJSONArray("rules");
+                    if (!ruleArray.isEmpty()) {
+                        JSONObject ruleObj = ruleArray.getJSONObject(0);
+                        RuleEntity existingRuleEntity = ruleRepository.findByDeviceIdAndRuleIdAndMapId(deviceId, Long.valueOf(ruleEntity.getRuleId()), ruleEntity.getMapId());
+                        if (ruleObj.has("counters") && CommonUtils.isNumeric(ruleObj.get("counters").toString())) {
+                            existingRuleEntity.setCounters(Integer.valueOf(ruleObj.get("counters").toString()));
                         }
+                        ruleEntityUpdatedList.add(existingRuleEntity);
                     }
+                }
             });
             ruleRepository.saveAll(ruleEntityUpdatedList);
             LOGGER.info("Rule Info Saved for Device: " + deviceId);
@@ -764,5 +767,86 @@ public class SonicDeviceService {
         pdu.setRequestID(new Integer32(1));
         pdu.add(new VariableBinding(new OID(oid)));
         return pdu;
+    }
+
+    @Async
+    public void updateSonicSNMPTrapInfo(String deviceId) {
+        try {
+            String snmpListStr = restTemplate.getForObject("http://" + deviceId + ":9898/snmptrap", String.class);
+            JSONArray snmpArray = new JSONArray(snmpListStr);
+            List<SnmpTrapEntity> existingSnmpTrapList = snmpTrapRepository.findByDeviceId(deviceId);
+            if (snmpArray != null && !snmpArray.isEmpty()) {
+                List<SnmpTrapDTO> snmpTrapDTOList = new ArrayList<>();
+                for (int i = 0; i < snmpArray.length(); i++) {
+                    snmpTrapDTOList.add(new SnmpTrapDTO(snmpArray.getJSONObject(i)));
+                }
+                List<String> versionList = snmpTrapDTOList.stream().map(SnmpTrapDTO::getVersion).collect(Collectors.toList());
+                List<String> existingVersionList = existingSnmpTrapList.stream().map(SnmpTrapEntity::getVersion).collect(Collectors.toList());
+
+                List<String> deletedVersionList = existingVersionList.stream()
+                        .filter(versionId -> !versionList.contains(versionId))
+                        .collect(Collectors.toList());
+                List<String> newVersionIdList = versionList.stream()
+                        .filter(versionId -> !existingVersionList.contains(versionId))
+                        .collect(Collectors.toList());
+                List<SnmpTrapEntity> newSNMPTrapEntityList = new ArrayList<>();
+                snmpTrapDTOList.forEach(snmpTrapDTO -> {
+                    SnmpTrapEntity snmpTrapEntity = new SnmpTrapEntity();
+                    if (newVersionIdList.contains(snmpTrapDTO.getVersion())) {
+                        snmpTrapEntity.setDeviceId(deviceId);
+                        snmpTrapEntity.setVersion(snmpTrapDTO.getVersion());
+                        snmpTrapEntity.setDestPort(snmpTrapDTO.getDestPort());
+                        snmpTrapEntity.setDestIpAddress(snmpTrapDTO.getDestIpAddress());
+                        snmpTrapEntity.setCommunity(snmpTrapDTO.getCommunity());
+                        snmpTrapEntity.setVrf(snmpTrapDTO.getVrf());
+                        snmpTrapEntity.setIsCli(true);
+                        newSNMPTrapEntityList.add(snmpTrapEntity);
+                    }
+                    if (existingVersionList.contains(snmpTrapDTO.getVersion())) {
+                        Boolean isUpdate = false;
+                        for (SnmpTrapEntity existingSnmpTrap : existingSnmpTrapList) {
+                            if (existingSnmpTrap.getVersion().equals(snmpTrapDTO.getVersion())) {
+                                if (existingSnmpTrap.getDestIpAddress() != null && !existingSnmpTrap.getDestIpAddress().equals(snmpTrapDTO.getDestIpAddress())) {
+                                    existingSnmpTrap.setDestIpAddress(snmpTrapDTO.getDestIpAddress());
+                                    isUpdate = true;
+                                }
+                                if (existingSnmpTrap.getVrf() != null && !existingSnmpTrap.getVrf().equals(snmpTrapDTO.getVrf())) {
+                                    existingSnmpTrap.setVrf(snmpTrapDTO.getVrf());
+                                    isUpdate = true;
+                                }
+                                if (existingSnmpTrap.getDestPort() != null && !existingSnmpTrap.getDestPort().equals(snmpTrapDTO.getDestPort())) {
+                                    existingSnmpTrap.setDestPort(snmpTrapDTO.getDestPort());
+                                    isUpdate = true;
+                                }
+                                if (existingSnmpTrap.getCommunity() != null && !existingSnmpTrap.getDestPort().equals(snmpTrapDTO.getDestPort())) {
+                                    existingSnmpTrap.setDestPort(snmpTrapDTO.getDestPort());
+                                    isUpdate = true;
+                                }
+                                if (isUpdate)
+                                    newSNMPTrapEntityList.add(existingSnmpTrap);
+                            }
+                        }
+                    }
+                });
+                if (!newSNMPTrapEntityList.isEmpty())
+                    snmpTrapRepository.saveAll(newSNMPTrapEntityList);
+
+                //Deleting the maps which are not present in CLI
+                if (!deletedVersionList.isEmpty()) {
+                    List<SnmpTrapEntity> deletedSNMPTrapList = new ArrayList<>();
+                    existingSnmpTrapList.forEach(snmpTrapEntity -> {
+                        if (deletedVersionList.contains(snmpTrapEntity.getVersion()))
+                            deletedSNMPTrapList.add(snmpTrapEntity);
+                    });
+                    snmpTrapRepository.deleteAll(deletedSNMPTrapList);
+                }
+            }
+            if (snmpArray.isEmpty()) {
+                snmpTrapRepository.deleteAll(existingSnmpTrapList);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            LOGGER.error(e.getMessage());
+        }
     }
 }
