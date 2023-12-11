@@ -1,0 +1,16 @@
+package com.gsnms.scheduler.repository;
+
+import com.arangodb.springframework.repository.ArangoRepository;
+import com.gsnms.scheduler.entity.SnmpTrapEntity;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public interface SnmpTrapRepository extends ArangoRepository<SnmpTrapEntity, String> {
+
+    Optional<SnmpTrapEntity> findByDeviceIdAndVersion(String deviceId, String version);
+
+    List<SnmpTrapEntity> findByDeviceId(String deviceId);
+}
