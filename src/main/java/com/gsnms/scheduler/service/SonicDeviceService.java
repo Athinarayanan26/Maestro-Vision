@@ -6,6 +6,7 @@ import com.gsnms.scheduler.dto.*;
 import com.gsnms.scheduler.entity.*;
 import com.gsnms.scheduler.repository.*;
 import com.gsnms.scheduler.service.alaram.AlarmService;
+import com.gsnms.scheduler.utils.AppUtils;
 import com.gsnms.scheduler.utils.CommonUtils;
 import com.gsnms.scheduler.utils.Constants;
 import org.json.JSONArray;
@@ -21,6 +22,7 @@ import org.snmp4j.mp.SnmpConstants;
 import org.snmp4j.smi.*;
 import org.snmp4j.transport.DefaultUdpTransportMapping;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.*;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
@@ -843,6 +845,33 @@ public class SonicDeviceService {
             }
             if (snmpArray.isEmpty()) {
                 snmpTrapRepository.deleteAll(existingSnmpTrapList);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            LOGGER.error(e.getMessage());
+        }
+    }
+
+    public void updateAdminUserDetail(String deviceId) {
+        try {
+            String userListStr = restTemplate.getForObject("http://" + deviceId + ":9898/user", String.class);
+            JSONArray userArray = new JSONArray(userListStr);
+            List<UserResponseDTO> userResponseDTOList = new ArrayList<>();
+            for (int i = 0; i < userArray.length(); i++) {
+                userResponseDTOList.add(new UserResponseDTO(userArray.getJSONObject(i)));
+            }
+            if (!userResponseDTOList.stream().anyMatch(user -> user.getUsername().equals(AppUtils.ADMIN))) {
+                String url = "http://" + deviceId + ":9898/user";
+
+                Map<String, String> map = new HashMap<>();
+
+                map.put(AppUtils.USERNAME, AppUtils.ADMIN);
+                map.put(AppUtils.PASSWORD, AppUtils.ADMIN);
+                map.put(AppUtils.ROLE, AppUtils.READ_WRITE);
+                HttpHeaders headers = new HttpHeaders();
+                headers.setContentType(MediaType.APPLICATION_JSON);
+                HttpEntity<String> entity = new HttpEntity<>(CommonUtils.toJsonString(map), headers);
+                restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
             }
         } catch (Exception e) {
             e.printStackTrace();
