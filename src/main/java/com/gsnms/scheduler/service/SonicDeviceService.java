@@ -575,20 +575,23 @@ public class SonicDeviceService {
                         Boolean isUpdate = false;
                         for (MapEntity existingMapEntity : existingMapList) {
                             if (existingMapEntity.getMapId().equals(mapResponseDTO.getMapId())) {
-                                if (existingMapEntity.getFrom() != null && !existingMapEntity.getFrom().equals(mapResponseDTO.getFrom())) {
-                                    existingMapEntity.setFrom(mapResponseDTO.getFrom());
-                                    isUpdate = true;
-                                }
-                                if (existingMapEntity.getTo() != null && !existingMapEntity.getTo().equals(mapResponseDTO.getTo())) {
-                                    existingMapEntity.setTo(mapResponseDTO.getTo());
-                                    isUpdate = true;
-                                }
-                                if (existingMapEntity.getPushVlan() != null && !existingMapEntity.getPushVlan().equals(mapResponseDTO.getPushVlan())) {
-                                    existingMapEntity.setPushVlan(mapResponseDTO.getPushVlan());
-                                    isUpdate = true;
-                                }
-                                if (isUpdate)
-                                    newMapList.add(existingMapEntity);
+//                                if (existingMapEntity.getFrom() != null && !existingMapEntity.getFrom().equals(mapResponseDTO.getFrom())) {
+//                                    existingMapEntity.setFrom(mapResponseDTO.getFrom());
+//                                    isUpdate = true;
+//                                }
+//                                if (existingMapEntity.getTo() != null && !existingMapEntity.getTo().equals(mapResponseDTO.getTo())) {
+//                                    existingMapEntity.setTo(mapResponseDTO.getTo());
+//                                    isUpdate = true;
+//                                }
+//                                if (existingMapEntity.getPushVlan() != null && !existingMapEntity.getPushVlan().equals(mapResponseDTO.getPushVlan())) {
+//                                    existingMapEntity.setPushVlan(mapResponseDTO.getPushVlan());
+//                                    isUpdate = true;
+//                                }
+//                                if (isUpdate)
+                                existingMapEntity.setFrom(mapResponseDTO.getFrom());
+                                existingMapEntity.setTo(mapResponseDTO.getTo());
+                                existingMapEntity.setPushVlan(mapResponseDTO.getPushVlan());
+                                newMapList.add(existingMapEntity);
                             }
                         }
                     }
@@ -635,6 +638,9 @@ public class SonicDeviceService {
                 if (!existingRuleIdList.contains(ruleId)) {
                     RuleEntity ruleEntity = RuleEntity.getRuleEntity(deviceId, mapId, ruleArray.getJSONObject(i), ruleId);
                     ruleEntityList.add(ruleEntity);
+                } else {
+                    RuleEntity ruleEntity = existingRuleList.stream().filter(rule -> rule.getRuleId().equals(ruleId)).findAny().orElse(null);
+                    ruleEntityList.add(RuleEntity.updateRuleEntity(ruleEntity, ruleArray.getJSONObject(i)));
                 }
             }
             //Deleting the rules which are not present in CLI
