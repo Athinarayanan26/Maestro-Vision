@@ -1,5 +1,7 @@
 package com.gsnms.scheduler.utils;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.scheduler.dto.DevicePingStatusDTO;
 
 import java.io.IOException;
@@ -69,4 +71,13 @@ public class CommonUtils {
         }
     }
 
+    public static String toJsonString(Map<String, String> map) {
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            return objectMapper.writeValueAsString(map);
+        } catch (JsonProcessingException e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
 }
