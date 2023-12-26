@@ -550,6 +550,8 @@ function FilterCriteriaForm(props) {
                             />
                           </FloatingLabel>
                         </td>
+                      </tr>
+                      <tr>
                         <td>
                           <FloatingLabel
                             controlId="floatingInput"
@@ -576,8 +578,6 @@ function FilterCriteriaForm(props) {
                             />
                           </FloatingLabel>
                         </td>
-                      </tr>
-                      <tr>
                         <td>
                           <FloatingLabel
                             controlId="floatingInput"
@@ -611,6 +611,8 @@ function FilterCriteriaForm(props) {
                             />
                           </FloatingLabel>
                         </td>
+                      </tr>
+                      <tr>
                         <td>
                           <FloatingLabel
                             controlId="floatingInput"
@@ -726,6 +728,8 @@ function FilterCriteriaForm(props) {
                             />
                           </FloatingLabel>
                         </td>
+                      </tr>
+                      <tr>
                         <td>
                           <FloatingLabel
                             controlId="floatingInput"
@@ -750,9 +754,6 @@ function FilterCriteriaForm(props) {
                             />
                           </FloatingLabel>
                         </td>
-                      </tr>
-                      <br />
-                      <tr>
                         <td>
                           <FloatingLabel
                             controlId="floatingInput"
@@ -803,6 +804,8 @@ function FilterCriteriaForm(props) {
                             />
                           </FloatingLabel>
                         </td>
+                      </tr>
+                      <tr>
                         <td>
                           <FloatingLabel
                             controlId="floatingInput"

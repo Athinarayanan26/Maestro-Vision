@@ -392,7 +392,7 @@ const FilterCriteriaTable = (props) => {
                         <div
                           id="clear_stats123"
                           className="clear_counnter"
-                          style={{ marginLeft: "10px", marginRight: "10px" }}
+                          style={{ marginLeft: "10px", marginRight: "0px" }}
                         >
                           <button
                             className="btn btn-sm btn-warning clear-item-btn"

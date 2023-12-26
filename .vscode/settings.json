@@ -16,5 +16,6 @@
     "terminal.integrated.tabs.location": "right",
     "workbench.colorCustomizations": {
         "tab.activeBorderTop": "#78fa2e8c", "tab.activeBackground": "#11ff001a",  "tab.activeBorder": "#6afb36"
-    }
+    },
+    "workbench.editor.tabActionLocation": "right"
 }
