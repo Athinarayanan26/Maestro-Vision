@@ -66,7 +66,7 @@ public class RuleResponseDTO {
             ruleResponseDTO.setEthertype(ruleArray.getJSONObject(i).has("ethertype") ? ruleArray.getJSONObject(i).getString("ethertype") : null);
             ruleResponseDTO.setIpsrc(ruleArray.getJSONObject(i).has("srcipv4") ? ruleArray.getJSONObject(i).getString("srcipv4") : null);
             ruleResponseDTO.setSrcipv6(ruleArray.getJSONObject(i).has("srcipv6") ? ruleArray.getJSONObject(i).getString("srcipv6") : null);
-            ruleResponseDTO.setSmask(ruleArray.getJSONObject(i).has("smask") ? ruleArray.getJSONObject(i).getString("smask") : null);
+            ruleResponseDTO.setSmask(ruleArray.getJSONObject(i).has("smaskv6") ? ruleArray.getJSONObject(i).getString("smaskv6") : null);
             ruleResponseDTO.setDstipv6(ruleArray.getJSONObject(i).has("dstipv6") ? ruleArray.getJSONObject(i).getString("dstipv6") : null);
             ruleResponseDTO.setDmask(ruleArray.getJSONObject(i).has("dmask") ? ruleArray.getJSONObject(i).getString("dmask") : null);
             ruleResponseDTO.setSrc_l4port(ruleArray.getJSONObject(i).has("src_l4port") ? ruleArray.getJSONObject(i).getString("src_l4port") : null);
