@@ -83,9 +83,9 @@ public class RuleEntity {
         ruleEntity.setEthertype(ruleObj.has("ethertype") ? ruleObj.getString("ethertype") : null);
         ruleEntity.setIpsrc(ruleObj.has("srcipv4") ? ruleObj.getString("srcipv4") : null);
         ruleEntity.setSrcipv6(ruleObj.has("srcipv6") ? ruleObj.getString("srcipv6") : null);
-        ruleEntity.setSmask(ruleObj.has("smask") ? ruleObj.getString("smask") : null);
+        ruleEntity.setSmask(ruleObj.has("smaskv6") ? ruleObj.getString("smaskv6") : null);
         ruleEntity.setDstipv6(ruleObj.has("dstipv6") ? ruleObj.getString("dstipv6") : null);
-        ruleEntity.setDmask(ruleObj.has("dmask") ? ruleObj.getString("dmask") : null);
+        ruleEntity.setDmask(ruleObj.has("dmaskv6") ? ruleObj.getString("dmaskv6") : null);
         ruleEntity.setSrc_l4port(ruleObj.has("src_l4port") ? ruleObj.getString("src_l4port") : null);
         ruleEntity.setDst_l4port(ruleObj.has("dst_l4port") ? ruleObj.getString("dst_l4port") : null);
         ruleEntity.setInnervlan(ruleObj.has("innervlan") ? ruleObj.getString("innervlan") : null);
@@ -107,9 +107,9 @@ public class RuleEntity {
         ruleEntity.setEthertype(ruleObj.has("ethertype") ? ruleObj.getString("ethertype") : null);
         ruleEntity.setIpsrc(ruleObj.has("srcipv4") ? ruleObj.getString("srcipv4") : null);
         ruleEntity.setSrcipv6(ruleObj.has("srcipv6") ? ruleObj.getString("srcipv6") : null);
-        ruleEntity.setSmask(ruleObj.has("smask") ? ruleObj.getString("smask") : null);
+        ruleEntity.setSmask(ruleObj.has("smaskv6") ? ruleObj.getString("smaskv6") : null);
         ruleEntity.setDstipv6(ruleObj.has("dstipv6") ? ruleObj.getString("dstipv6") : null);
-        ruleEntity.setDmask(ruleObj.has("dmask") ? ruleObj.getString("dmask") : null);
+        ruleEntity.setDmask(ruleObj.has("dmaskv6") ? ruleObj.getString("dmaskv6") : null);
         ruleEntity.setSrc_l4port(ruleObj.has("src_l4port") ? ruleObj.getString("src_l4port") : null);
         ruleEntity.setDst_l4port(ruleObj.has("dst_l4port") ? ruleObj.getString("dst_l4port") : null);
         ruleEntity.setInnervlan(ruleObj.has("innervlan") ? ruleObj.getString("innervlan") : null);
