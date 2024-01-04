@@ -14,6 +14,7 @@ import {
   ENVIRONMENT_URL,
   PORT_8081,
   PROTOCOL,
+  GET_RULE_DATA,
 } from "../../../helpers/url_helper";
 import { UncontrolledTooltip } from "reactstrap";
 
@@ -49,7 +50,7 @@ const FilterCriteriaTable = (props) => {
     };
 
     axios
-      .post(url, requestBody)
+      .post(GET_RULE_DATA, requestBody)
       .then((response) => {
         setgetRule_red(response?.ruleResponseListDTO);
         setTotalCount(response?.totalSize);
