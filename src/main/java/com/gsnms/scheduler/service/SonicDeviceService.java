@@ -212,7 +212,7 @@ public class SonicDeviceService {
             }
 
 //            if (!device.getLldp().equals(sonicLLDPResponseDTOList))
-            updateInterfaces(lldpList, device);
+//            updateInterfaces(lldpList, device);
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
@@ -220,8 +220,7 @@ public class SonicDeviceService {
 
     private String getInterfaceData(String deviceId) {
         try {
-            return restTemplate.getForObject("http://" + deviceId + ":9898/interfaces",
-                    String.class);
+            return restTemplate.getForObject("http://" + deviceId + ":9898/interfaces", String.class);
         } catch (Exception e) {
             LOGGER.error("Error while getting interfaces for device: " + deviceId, e);
             return null;
@@ -230,8 +229,7 @@ public class SonicDeviceService {
 
     private String getLldpData(String deviceId) {
         try {
-            return restTemplate.getForObject("http://" + deviceId + ":9898/lldp",
-                    String.class);
+            return restTemplate.getForObject("http://" + deviceId + ":9898/lldp", String.class);
         } catch (Exception e) {
             LOGGER.error("Error while getting lldp for device: " + deviceId, e);
             return null;
@@ -240,8 +238,7 @@ public class SonicDeviceService {
 
     private String getPlatformData(String deviceId) {
         try {
-            return restTemplate.getForObject("http://" + deviceId + ":9898/platform",
-                    String.class);
+            return restTemplate.getForObject("http://" + deviceId + ":9898/platform", String.class);
         } catch (Exception e) {
             LOGGER.error("Error while getting platform for device: " + deviceId, e);
             return null;
@@ -250,8 +247,7 @@ public class SonicDeviceService {
 
     private String getVersionData(String deviceId) {
         try {
-            return restTemplate.getForObject("http://" + deviceId + ":9898/version",
-                    String.class);
+            return restTemplate.getForObject("http://" + deviceId + ":9898/version", String.class);
         } catch (Exception e) {
             LOGGER.error("Error while getting version for device: " + deviceId, e);
             return null;
@@ -260,10 +256,8 @@ public class SonicDeviceService {
 
     private List<SonicInterfaceResponseDTO> convertJsonObjToDTOList(JSONObject interfaceObj) {
         JSONArray interfaceArray = new JSONArray();
-        if (interfaceObj.has("interfaces"))
-            interfaceArray = new JSONArray(interfaceObj.getJSONArray("interfaces"));
-        else
-            interfaceArray = new JSONArray(interfaceObj);
+        if (interfaceObj.has("interfaces")) interfaceArray = new JSONArray(interfaceObj.getJSONArray("interfaces"));
+        else interfaceArray = new JSONArray(interfaceObj);
         List<SonicInterfaceResponseDTO> sonicInterfaceResponseDTOList = new ArrayList<>();
         for (int i = 0; i < interfaceArray.length(); i++) {
             sonicInterfaceResponseDTOList.add(new SonicInterfaceResponseDTO(interfaceArray.getJSONObject(i)));
@@ -280,17 +274,6 @@ public class SonicDeviceService {
             sonicPortChannelInterfaceList.add(new SonicPortChannelInterfaceList(portChannelArray.getJSONObject(i)));
         }
         return sonicPortChannelInterfaceList;
-    }
-
-    public static List<SonicInterfaceResponseDTO> convertStringToDTOList(String jsonString) {
-        ObjectMapper mapper = new ObjectMapper();
-        try {
-            return mapper.readValue(jsonString, new TypeReference<List<SonicInterfaceResponseDTO>>() {
-            });
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
-        }
     }
 
     private void updateInterfaces(JSONArray interfaces, DevicesEntity device) {
@@ -356,7 +339,7 @@ public class SonicDeviceService {
         if (!existingInterfaces.isEmpty() && !interfacesList.isEmpty()) {
             //   Set<Interfaces> interfacesSet = new HashSet<>(interfacesList);
             existingInterfaces.removeAll(interfacesList);
-            if (existingInterfaces.size() > 0) {
+            if (!existingInterfaces.isEmpty()) {
                 existingInterfaces.forEach(existingInterface -> {
                     if (!existingInterface.getDirection().equalsIgnoreCase("from")) {
                         existingInterface.setStatus(Constants.INACTIVE);
@@ -364,7 +347,7 @@ public class SonicDeviceService {
                     }
                 });
             }
-            if (existingInterfaceEdges.size() > 0) {
+            if (!existingInterfaceEdges.isEmpty()) {
                 existingInterfaces.forEach(existingInterface -> {
                     existingInterfaceEdges.forEach(existingInterfaceEdge -> {
                         if (existingInterface.getArangoId().equals(existingInterfaceEdge.getTo().getArangoId())) {
@@ -456,7 +439,7 @@ public class SonicDeviceService {
             deviceProcessEntity.setCustomOidFieldList(customOidResponseDTOList);
 
             deviceProcessInfoRepository.save(deviceProcessEntity);
-            deviceProcessInfoRepository.deleteByTimestampBefore(instant.minus(24, ChronoUnit.HOURS));
+            deviceProcessInfoRepository.deleteByTimestampBefore(instant.minus(3, ChronoUnit.HOURS));
         } catch (Exception e) {
             e.printStackTrace();
             LOGGER.error(e.getMessage());
@@ -465,8 +448,7 @@ public class SonicDeviceService {
 
     private String getSystemData(String deviceId) {
         try {
-            return restTemplate.getForObject("http://" + deviceId + ":9898/system",
-                    String.class);
+            return restTemplate.getForObject("http://" + deviceId + ":9898/system", String.class);
         } catch (Exception e) {
             LOGGER.error("Error while getting interfaces for device: " + deviceId, e);
             return null;
@@ -516,8 +498,7 @@ public class SonicDeviceService {
             List<RuleEntity> ruleEntityList = ruleRepository.findByDeviceIdAndMapIdIn(deviceId, mapIdList);
             List<RuleEntity> ruleEntityUpdatedList = new ArrayList<>();
             ruleEntityList.forEach(ruleEntity -> {
-                String ruleInfoStr = restTemplate.getForObject("http://" + deviceId + ":9898/maps/" + ruleEntity.getMapId() + "/rules/" + ruleEntity.getRuleId(),
-                        String.class);
+                String ruleInfoStr = restTemplate.getForObject("http://" + deviceId + ":9898/maps/" + ruleEntity.getMapId() + "/rules/" + ruleEntity.getRuleId(), String.class);
                 JSONObject ruleInfoObj = new JSONObject(ruleInfoStr);
                 if (ruleInfoObj != null && ruleInfoObj.has("rules")) {
                     JSONArray ruleArray = ruleInfoObj.getJSONArray("rules");
@@ -553,12 +534,8 @@ public class SonicDeviceService {
                 List<String> mapIdList = mapResponseDTOList.stream().map(MapResponseDTO::getMapId).collect(Collectors.toList());
                 List<String> existingMapIdList = existingMapList.stream().map(MapEntity::getMapId).collect(Collectors.toList());
 
-                List<String> deletedMapIdList = existingMapIdList.stream()
-                        .filter(mapId -> !mapIdList.contains(mapId))
-                        .collect(Collectors.toList());
-                List<String> newMapIdList = mapIdList.stream()
-                        .filter(mapId -> !existingMapIdList.contains(mapId))
-                        .collect(Collectors.toList());
+                List<String> deletedMapIdList = existingMapIdList.stream().filter(mapId -> !mapIdList.contains(mapId)).collect(Collectors.toList());
+                List<String> newMapIdList = mapIdList.stream().filter(mapId -> !existingMapIdList.contains(mapId)).collect(Collectors.toList());
                 List<MapEntity> newMapList = new ArrayList<>();
                 mapResponseDTOList.forEach(mapResponseDTO -> {
                     MapEntity mapEntity = new MapEntity();
@@ -596,15 +573,13 @@ public class SonicDeviceService {
                         }
                     }
                 });
-                if (!newMapList.isEmpty())
-                    mapRepository.saveAll(newMapList);
+                if (!newMapList.isEmpty()) mapRepository.saveAll(newMapList);
 
                 //Deleting the maps which are not present in CLI
                 if (!deletedMapIdList.isEmpty()) {
                     List<MapEntity> deletedMapList = new ArrayList<>();
                     existingMapList.forEach(mapEntity -> {
-                        if (deletedMapIdList.contains(mapEntity.getMapId()))
-                            deletedMapList.add(mapEntity);
+                        if (deletedMapIdList.contains(mapEntity.getMapId())) deletedMapList.add(mapEntity);
                     });
                     mapRepository.deleteAll(deletedMapList);
                 }
@@ -644,14 +619,11 @@ public class SonicDeviceService {
                 }
             }
             //Deleting the rules which are not present in CLI
-            List<Long> deletedRuleIdList = existingRuleIdList.stream()
-                    .filter(ruleId -> !cliRuleIdList.contains(ruleId))
-                    .collect(Collectors.toList());
+            List<Long> deletedRuleIdList = existingRuleIdList.stream().filter(ruleId -> !cliRuleIdList.contains(ruleId)).collect(Collectors.toList());
             if (!deletedRuleIdList.isEmpty()) {
                 List<RuleEntity> deletedRuleList = new ArrayList<>();
                 existingRuleList.forEach(ruleEntity -> {
-                    if (deletedRuleIdList.contains(ruleEntity.getRuleId()))
-                        deletedRuleList.add(ruleEntity);
+                    if (deletedRuleIdList.contains(ruleEntity.getRuleId())) deletedRuleList.add(ruleEntity);
                 });
                 ruleRepository.deleteAll(deletedRuleList);
             }
@@ -683,12 +655,8 @@ public class SonicDeviceService {
                         }
                     }
 
-                    List<String> deletePortChannel = existingPortList.stream()
-                            .filter(portName -> !portIdList.contains(portName))
-                            .collect(Collectors.toList());
-                    List<String> newPortChannelList = portIdList.stream()
-                            .filter(portName -> !existingPortList.contains(portName))
-                            .collect(Collectors.toList());
+                    List<String> deletePortChannel = existingPortList.stream().filter(portName -> !portIdList.contains(portName)).collect(Collectors.toList());
+                    List<String> newPortChannelList = portIdList.stream().filter(portName -> !existingPortList.contains(portName)).collect(Collectors.toList());
                     for (PortChannelDTO portChannelDTO : portChannelDTOList) {
                         if (newPortChannelList.contains(portChannelDTO.getName())) {
                             PortChannelEntity portChannelEntity = new PortChannelEntity();
@@ -738,10 +706,8 @@ public class SonicDeviceService {
                 String errorStatusText = responsePDU.getErrorStatusText();
                 if (errorStatus == PDU.noError) {
                     String value = responsePDU.getVariableBindings().get(0).getVariable().toString();
-                    if (value != null && !value.contains("noSuch") && !value.isBlank())
-                        return value;
-                    else
-                        return "0";
+                    if (value != null && !value.contains("noSuch") && !value.isBlank()) return value;
+                    else return "0";
                 } else {
                     LOGGER.error("Error: Request Failed");
                     LOGGER.error("Error Status = " + errorStatus);
@@ -781,9 +747,9 @@ public class SonicDeviceService {
     public void updateSonicSNMPTrapInfo(String deviceId) {
         try {
             String snmpListStr = restTemplate.getForObject("http://" + deviceId + ":9898/snmptrap", String.class);
-            JSONArray snmpArray = new JSONArray(snmpListStr);
+            JSONArray snmpArray = snmpListStr != null && snmpListStr.contains("errval") ? new JSONArray(snmpListStr) : new JSONArray();
             List<SnmpTrapEntity> existingSnmpTrapList = snmpTrapRepository.findByDeviceId(deviceId);
-            if (snmpArray != null && !snmpArray.isEmpty()) {
+            if (!snmpArray.isEmpty()) {
                 List<SnmpTrapDTO> snmpTrapDTOList = new ArrayList<>();
                 for (int i = 0; i < snmpArray.length(); i++) {
                     snmpTrapDTOList.add(new SnmpTrapDTO(snmpArray.getJSONObject(i)));
@@ -791,12 +757,8 @@ public class SonicDeviceService {
                 List<String> versionList = snmpTrapDTOList.stream().map(SnmpTrapDTO::getVersion).collect(Collectors.toList());
                 List<String> existingVersionList = existingSnmpTrapList.stream().map(SnmpTrapEntity::getVersion).collect(Collectors.toList());
 
-                List<String> deletedVersionList = existingVersionList.stream()
-                        .filter(versionId -> !versionList.contains(versionId))
-                        .collect(Collectors.toList());
-                List<String> newVersionIdList = versionList.stream()
-                        .filter(versionId -> !existingVersionList.contains(versionId))
-                        .collect(Collectors.toList());
+                List<String> deletedVersionList = existingVersionList.stream().filter(versionId -> !versionList.contains(versionId)).collect(Collectors.toList());
+                List<String> newVersionIdList = versionList.stream().filter(versionId -> !existingVersionList.contains(versionId)).collect(Collectors.toList());
                 List<SnmpTrapEntity> newSNMPTrapEntityList = new ArrayList<>();
                 snmpTrapDTOList.forEach(snmpTrapDTO -> {
                     SnmpTrapEntity snmpTrapEntity = new SnmpTrapEntity();
@@ -830,14 +792,12 @@ public class SonicDeviceService {
                                     existingSnmpTrap.setDestPort(snmpTrapDTO.getDestPort());
                                     isUpdate = true;
                                 }
-                                if (isUpdate)
-                                    newSNMPTrapEntityList.add(existingSnmpTrap);
+                                if (isUpdate) newSNMPTrapEntityList.add(existingSnmpTrap);
                             }
                         }
                     }
                 });
-                if (!newSNMPTrapEntityList.isEmpty())
-                    snmpTrapRepository.saveAll(newSNMPTrapEntityList);
+                if (!newSNMPTrapEntityList.isEmpty()) snmpTrapRepository.saveAll(newSNMPTrapEntityList);
 
                 //Deleting the maps which are not present in CLI
                 if (!deletedVersionList.isEmpty()) {
@@ -861,23 +821,25 @@ public class SonicDeviceService {
     public void updateAdminUserDetail(String deviceId) {
         try {
             String userListStr = restTemplate.getForObject("http://" + deviceId + ":9898/user", String.class);
-            JSONArray userArray = new JSONArray(userListStr);
-            List<UserResponseDTO> userResponseDTOList = new ArrayList<>();
-            for (int i = 0; i < userArray.length(); i++) {
-                userResponseDTOList.add(new UserResponseDTO(userArray.getJSONObject(i)));
-            }
-            if (!userResponseDTOList.stream().anyMatch(user -> user.getUsername().equals(AppUtils.ADMIN))) {
-                String url = "http://" + deviceId + ":9898/user";
+            if (userListStr != null && !userListStr.contains("errval")) {
+                JSONArray userArray = new JSONArray(userListStr);
+                List<UserResponseDTO> userResponseDTOList = new ArrayList<>();
+                for (int i = 0; i < userArray.length(); i++) {
+                    userResponseDTOList.add(new UserResponseDTO(userArray.getJSONObject(i)));
+                }
+                if (!userResponseDTOList.stream().anyMatch(user -> user.getUsername().equals(AppUtils.ADMIN))) {
+                    String url = "http://" + deviceId + ":9898/user";
 
-                Map<String, String> map = new HashMap<>();
+                    Map<String, String> map = new HashMap<>();
 
-                map.put(AppUtils.USERNAME, AppUtils.ADMIN);
-                map.put(AppUtils.PASSWORD, AppUtils.ADMIN);
-                map.put(AppUtils.ROLE, AppUtils.READ_WRITE);
-                HttpHeaders headers = new HttpHeaders();
-                headers.setContentType(MediaType.APPLICATION_JSON);
-                HttpEntity<String> entity = new HttpEntity<>(CommonUtils.toJsonString(map), headers);
-                restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+                    map.put(AppUtils.USERNAME, AppUtils.ADMIN);
+                    map.put(AppUtils.PASSWORD, AppUtils.ADMIN);
+                    map.put(AppUtils.ROLE, AppUtils.READ_WRITE);
+                    HttpHeaders headers = new HttpHeaders();
+                    headers.setContentType(MediaType.APPLICATION_JSON);
+                    HttpEntity<String> entity = new HttpEntity<>(CommonUtils.toJsonString(map), headers);
+                    restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+                }
             }
         } catch (Exception e) {
             e.printStackTrace();
