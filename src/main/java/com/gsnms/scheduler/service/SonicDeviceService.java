@@ -212,7 +212,7 @@ public class SonicDeviceService {
             }
 
 //            if (!device.getLldp().equals(sonicLLDPResponseDTOList))
-            updateInterfaces(lldpList, device);
+//            updateInterfaces(lldpList, device);
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
