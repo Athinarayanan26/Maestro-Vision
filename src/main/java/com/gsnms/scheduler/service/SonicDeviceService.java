@@ -456,7 +456,8 @@ public class SonicDeviceService {
             deviceProcessEntity.setCustomOidFieldList(customOidResponseDTOList);
 
             deviceProcessInfoRepository.save(deviceProcessEntity);
-            deviceProcessInfoRepository.deleteByTimestampBefore(instant.minus(24, ChronoUnit.HOURS));
+            LOGGER.info("Instand time: " + instant.minus(3, ChronoUnit.HOURS));
+            deviceProcessInfoRepository.deleteByTimestampBefore(instant.minus(3, ChronoUnit.HOURS));
         } catch (Exception e) {
             e.printStackTrace();
             LOGGER.error(e.getMessage());
