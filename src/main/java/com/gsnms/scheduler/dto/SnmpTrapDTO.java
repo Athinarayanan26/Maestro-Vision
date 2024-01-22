@@ -24,9 +24,9 @@ public class SnmpTrapDTO {
     private String community;
 
     public SnmpTrapDTO(JSONObject jsonObject) {
-        this.destIpAddress = jsonObject.getString("DestIp");
-        this.destPort = jsonObject.getString("DestPort");
-        this.vrf = jsonObject.getString("vrf");
-        this.community = jsonObject.getString("Community");
+        this.destIpAddress = jsonObject.optString("DestIp", null);
+        this.destPort = jsonObject.optString("DestPort", null);
+        this.vrf = jsonObject.optString("vrf", null);
+        this.community = jsonObject.optString("Community", null);
     }
 }
