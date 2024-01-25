@@ -15,5 +15,6 @@ RUN mvn -f /usr/src/app/pom.xml clean package -DskipTests
 FROM openjdk:11
 COPY --from=build /usr/src/app/target/scheduler-0.0.1-SNAPSHOT.jar /usr/app/scheduler-0.0.1-SNAPSHOT.jar 
 EXPOSE 8082:8082
-CMD ["java","-jar","/usr/app/scheduler-0.0.1-SNAPSHOT.jar"]  
+#CMD ["java","-jar","/usr/app/scheduler-0.0.1-SNAPSHOT.jar"]  
+CMD ["java","-server", "-XX:+UnlockExperimentalVMOptions", "-XX:+UseCGroupMemoryLimitForHeap", "-jar","/usr/app/scheduler-0.0.1-SNAPSHOT.jar"]  
 
