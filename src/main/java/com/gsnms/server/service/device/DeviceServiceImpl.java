@@ -7,7 +7,6 @@ import com.gsnms.server.entity.*;
 import com.gsnms.server.repository.*;
 import com.gsnms.server.service.common.CommonService;
 import com.gsnms.server.utils.AppUtils;
-import com.gsnms.server.utils.CommonUtils;
 import com.gsnms.server.utils.ObjectToDtoConverter;
 import net.juniper.netconf.Device;
 import net.juniper.netconf.NetconfException;
@@ -31,6 +30,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+
 @Service
 public class DeviceServiceImpl implements DeviceService {
 
@@ -1128,5 +1128,33 @@ public class DeviceServiceImpl implements DeviceService {
             LOGGER.error("Error occurred while updating device port: {}", e.getMessage());
             return ResponseEntity.ok(new BaseResponseDTO("Error occurred while updating device port", 400));
         }
+    }
+
+    @Override
+    public ResponseEntity<BaseResponseDTO> configureSnmpCommunity(SNMPCommunityDTO snmpCommunityDTO) {
+        Map<String, String> mapRequest = new HashMap<>();
+        mapRequest.put("community_string", snmpCommunityDTO.getCommunity());
+        mapRequest.put("type", snmpCommunityDTO.getType());
+
+        String url = "http://" + snmpCommunityDTO.getDeviceId() + ":9898/snmpcommunity";
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        HttpEntity<String> entity = new HttpEntity<>(toJsonString(mapRequest), headers);
+        ResponseEntity<String> response;
+        response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+
+        String status = response.getBody();
+
+        if (!status.contains("errval") && !status.contains("exists")) {
+            saveSnmpCommunity(snmpCommunityDTO);
+
+            // Capturing alarms
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SNMP_COMMUNITY_CONFIG_DESC, AppUtils.SNMP_COMMUNITY_CONFIG_ALARM_TYPE, snmpCommunityDTO.getDeviceId(), status, "200");
+            return ResponseEntity.ok(new BaseResponseDTO("Map is configured successfully", 200));
+        }
+        return null;
+    }
+
+    private void saveSnmpCommunity(com.gsnms.server.dto.SNMPCommunityDTO snmpCommunityDTO) {
     }
 }

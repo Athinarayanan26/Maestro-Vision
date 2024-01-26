@@ -175,4 +175,9 @@ public class DeviceController {
     public ResponseEntity<Object> updateDevicePort(@RequestBody RebootDTO rebootDTO) {
         return deviceService.updateDevicePort(rebootDTO.getDeviceId());
     }
+
+    @PostMapping("/snmp-community")
+    public ResponseEntity<BaseResponseDTO> configureSnmpCommunity(@RequestBody SNMPCommunityDTO snmpCommunityDTO) {
+        return deviceService.configureSnmpCommunity(snmpCommunityDTO);
+    }
 }

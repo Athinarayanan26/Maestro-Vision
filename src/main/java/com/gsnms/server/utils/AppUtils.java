@@ -81,4 +81,8 @@ public class AppUtils {
     public static final String START_DEVICE_PROCESS_SCHEDULER = PORT + "/scheduler/process/start?expression=";
 
     public static final String START_DEVICE_SCHEDULER = PORT + "/scheduler/device/start?expression=";
+
+    public static final String SNMP_COMMUNITY_CONFIG_DESC = "SNMP Community configuration successfully.";
+
+    public static final String SNMP_COMMUNITY_CONFIG_ALARM_TYPE = "SNMP_COMMUNITY_CONFIG_SUCCESS";
 }

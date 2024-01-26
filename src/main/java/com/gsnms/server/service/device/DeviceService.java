@@ -69,4 +69,6 @@ public interface DeviceService {
     ResponseEntity<Object> clearInterfaceCounters(String deviceId);
 
     ResponseEntity<Object> updateDevicePort(String deviceId);
+
+    ResponseEntity<BaseResponseDTO> configureSnmpCommunity(SNMPCommunityDTO snmpCommunityDTO);
 }
