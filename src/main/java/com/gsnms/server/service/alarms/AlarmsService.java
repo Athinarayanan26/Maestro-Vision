@@ -1,17 +1,11 @@
 package com.gsnms.server.service.alarms;
 
 import com.gsnms.server.dto.*;
-import com.gsnms.server.entity.AllEventsEntity;
 import org.springframework.http.ResponseEntity;
 
 import java.io.IOException;
-import java.util.List;
 
 public interface AlarmsService {
-
-    ResponseEntity<AlarmsResponseDTO> getAlarmsList(PaginationDTO deviceId);
-
-    ResponseEntity<List<AllEventsEntity>> getEventsList();
 
     ResponseEntity<Object> getAlamEvent(AlarmRequestDTO alarmRequestDTO) throws IOException;
 

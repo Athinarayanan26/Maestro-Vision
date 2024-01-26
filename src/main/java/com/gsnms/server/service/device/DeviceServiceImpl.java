@@ -1,5 +1,7 @@
 package com.gsnms.server.service.device;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.server.dto.*;
 import com.gsnms.server.entity.*;
 import com.gsnms.server.repository.*;
@@ -29,9 +31,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-
-import static com.gsnms.server.service.PacketBroker.PacketBrokerServiceImpl.toJsonString;
-
 @Service
 public class DeviceServiceImpl implements DeviceService {
 
@@ -84,12 +83,6 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Autowired
     private AlarmEventRepository alarmEventRepository;
-
-    @Autowired
-    private AlarmsRepository alarmsRepository;
-
-    @Autowired
-    private EventsRepository eventsRepository;
 
     @Autowired
     private UserAlertRepository userAlertRepository;
@@ -872,7 +865,7 @@ public class DeviceServiceImpl implements DeviceService {
                 String url = "http://" + licenseDTO.getDeviceId() + ":9898/license";
                 HttpHeaders headers = new HttpHeaders();
                 headers.setContentType(MediaType.APPLICATION_JSON);
-                HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
+                HttpEntity<String> entity = new HttpEntity<>(CommonUtils.toJsonString(map), headers);
                 ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
                 String status = response.getBody();
                 DeviceLicenseEntity deviceLicenseEntity = new DeviceLicenseEntity();
@@ -918,6 +911,16 @@ public class DeviceServiceImpl implements DeviceService {
             }
         }
         return ResponseEntity.ok(new BaseResponseDTO("Reboot Successful", 200));
+    }
+
+    public static String toJsonString(Map<String, String> map) {
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            return objectMapper.writeValueAsString(map);
+        } catch (JsonProcessingException e) {
+            e.printStackTrace();
+            return null;
+        }
     }
 
     @Override

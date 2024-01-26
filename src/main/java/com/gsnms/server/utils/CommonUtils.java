@@ -1,5 +1,6 @@
 package com.gsnms.server.utils;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.server.dto.BaseResponseDTO;
@@ -43,8 +44,6 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
-
-import static com.gsnms.server.service.PacketBroker.PacketBrokerServiceImpl.toJsonString;
 
 @Service
 public class CommonUtils {
@@ -355,6 +354,16 @@ public class CommonUtils {
                 String url = "http://" + devicesEntity.getDeviceId() + ":9898/syslog_server";
                 restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
             }
+        }
+    }
+
+    public static String toJsonString(Map<String, String> map) {
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            return objectMapper.writeValueAsString(map);
+        } catch (JsonProcessingException e) {
+            e.printStackTrace();
+            return null;
         }
     }
 }

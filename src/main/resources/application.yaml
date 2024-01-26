@@ -3,18 +3,9 @@ arangodb:
     data:
       database: restconf-db
       hosts: 127.0.0.1:8529
-      password: ''
+      password: 123
       user: root
 spring:
-  data:
-    mongodb:
-      uri: mongodb://mongoadmin:bdung@10.200.10.200:27017/syslog?authSource=admin
-      database: syslog
-      retry:
-        max-attempts: '3'
-        enabled: 'true'
-        initial-interval: 1000ms
-        max-interval: 30000ms
   main:
     allow-circular-references: true
 gsnms:
@@ -24,9 +15,3 @@ gsnms:
     jwtSecret: gsnmsSecretKey
 server:
   port: 8081
-#  ssl:
-#    key-store-type: JKS
-#    key-store-provider: SUN
-#    key-store: keystore.jks
-#    key-alias: selfsigned
-#    key-store-password: 123456
