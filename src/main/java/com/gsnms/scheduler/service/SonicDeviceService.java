@@ -1,5 +1,6 @@
 package com.gsnms.scheduler.service;
 
+import com.arangodb.entity.UserEntity;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.scheduler.dto.*;
@@ -82,6 +83,9 @@ public class SonicDeviceService {
     private SnmpTrapRepository snmpTrapRepository;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SonicDeviceService.class);
+
+    @Autowired
+    private UsersRepository usersRepository;
 
     @Async
     public void updateSonicDevice(DevicesEntity device) {
@@ -828,18 +832,14 @@ public class SonicDeviceService {
                 for (int i = 0; i < userArray.length(); i++) {
                     userResponseDTOList.add(new UserResponseDTO(userArray.getJSONObject(i)));
                 }
-                if (!userResponseDTOList.stream().anyMatch(user -> user.getUsername().equals(AppUtils.ADMIN))) {
-                    String url = "http://" + deviceId + ":9898/user";
-
-                    Map<String, String> map = new HashMap<>();
-
-                    map.put(AppUtils.USERNAME, AppUtils.ADMIN);
-                    map.put(AppUtils.PASSWORD, AppUtils.ADMIN);
-                    map.put(AppUtils.ROLE, AppUtils.READ_WRITE);
-                    HttpHeaders headers = new HttpHeaders();
-                    headers.setContentType(MediaType.APPLICATION_JSON);
-                    HttpEntity<String> entity = new HttpEntity<>(CommonUtils.toJsonString(map), headers);
-                    restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+                if (!userResponseDTOList.isEmpty()) {
+                    List<UsersEntity> userEntityList = (List<UsersEntity>) usersRepository.findAll();
+                    for (UserResponseDTO userResponseDTO : userResponseDTOList) {
+                        if (!userEntityList.stream().anyMatch(user -> user.getUsername().equals(userResponseDTO.getUsername()))) {
+                            UsersEntity usersEntity = new UsersEntity(userResponseDTO);
+                            usersRepository.save(usersEntity);
+                        }
+                    }
                 }
             }
         } catch (Exception e) {

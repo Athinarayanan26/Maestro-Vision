@@ -65,7 +65,7 @@ public class DeviceServiceImpl implements DeviceService{
 //            }
 //        });
         deviceRepository.saveAll(deviceList);
-        LOGGER.info("Devices updated!" + deviceList);
+        LOGGER.info("Devices updated!");
     }
 
 }

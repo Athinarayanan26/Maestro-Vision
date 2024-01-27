@@ -15,7 +15,7 @@ public class UserResponseDTO {
     private String role;
 
     public UserResponseDTO(JSONObject user) {
-        this.username = user.getString("user");
-        this.role = user.getString("role");
+        this.username = user.optString("user_name", "");
+        this.role = user.optString("role", "");
     }
 }
