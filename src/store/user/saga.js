@@ -9,6 +9,7 @@ import {
   DELETE_USER_DATA_BY_ID,
   GET_USER_DATA_BY_ID,
   CHANGE_PASSWORD,
+  CLI_GET_USER_DATA,
 } from "./actionType";
 import {
   addUserSuccessful,
@@ -23,6 +24,8 @@ import {
   getUserDataByIdSuccess,
   changePasswordSuccess,
   changePasswordFail,
+  cligetuserSuccess,
+  cligetuserFail,
 } from "./action";
 
 //Include Both Helper File with needed methods
@@ -81,7 +84,6 @@ function* deleteUsersDataById({ payload: userId }) {
         position: toast.POSITION.TOP_RIGHT,
         //hideProgressBar: true,
       });
-
     }
   } catch (error) {
     yield put(deleteUserFail(error));
@@ -110,7 +112,14 @@ function* onChangePassword({ payload: userdata }) {
     yield put(changePasswordFail(error));
   }
 }
-
+function* onGetCliUser({ payload: data }) {
+  try {
+    const response = yield call(getcliuser, data);
+    yield put(cligetuserSuccess(response));
+  } catch (error) {
+    yield put(cligetuserFail(error));
+  }
+}
 export function* watchUser() {
   yield takeEvery(ADD_USER_DATA, AddUser);
 }
@@ -133,6 +142,9 @@ export function* watchUpdateUser() {
 export function* watchchangepassword() {
   yield takeEvery(CHANGE_PASSWORD, onChangePassword);
 }
+export function* watchonGetCliUser() {
+  yield takeEvery(CLI_GET_USER_DATA, onGetCliUser);
+}
 function* accountSaga() {
   yield all([fork(watchUser)]);
   yield all([fork(watchGetUser)]);
@@ -140,5 +152,6 @@ function* accountSaga() {
   yield all([fork(watchUpdateUser)]);
   yield all([fork(watchGetuserbyid)]);
   yield all([fork(watchchangepassword)]);
+  yield all([fork(watchonGetCliUser)]);
 }
 export default accountSaga;

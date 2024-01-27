@@ -40,6 +40,9 @@ import AlarmsCongifTab from "./Alarmsconfig/Alarm_Form_Table";
 
 import PocketBrockerMaplist from "../Routing/PacketProker/packetBrocker";
 import { PORT_8081, PROTOCOL, DOMAIN } from "../../helpers/url_helper";
+import SNMPCommunity from "./snmpcommunity";
+
+import UserMGNT from "./UserMGNT";
 
 const DeviceComponents = (props) => {
   const dispatch = useDispatch();
@@ -434,6 +437,19 @@ const DeviceComponents = (props) => {
                     </Dropdown>
                   </NavItem> */}
                   <NavItem>
+                    <NavLink
+                      style={{ cursor: "pointer" }}
+                      className={classnames({
+                        active: arrowNavTab === "19",
+                      })}
+                      onClick={() => {
+                        arrowNavToggle("19");
+                      }}
+                    >
+                      SNMP
+                    </NavLink>
+                  </NavItem>
+                  <NavItem>
                     <UncontrolledDropdown direction="down">
                       <DropdownToggle
                         caret
@@ -529,6 +545,20 @@ const DeviceComponents = (props) => {
                       </DropdownMenu>
                     </UncontrolledDropdown>
                   </NavItem>
+
+                  <NavItem>
+                    <NavLink
+                      style={{ cursor: "pointer" }}
+                      className={classnames({
+                        active: arrowNavTab === "17",
+                      })}
+                      onClick={() => {
+                        arrowNavToggle("17");
+                      }}
+                    >
+                      Users
+                    </NavLink>
+                  </NavItem>
                 </Nav>
 
                 <TabContent activeTab={arrowNavTab} className="text-muted">
@@ -594,6 +624,12 @@ const DeviceComponents = (props) => {
                   </TabPane>
                   <TabPane tabId="14" id="arrow-contact">
                     {arrowNavTab == 14 ? <AlarmsCongifTab /> : ""}
+                  </TabPane>
+                  <TabPane tabId="19" id="arrow-contact">
+                    {arrowNavTab == 19 ? <SNMPCommunity /> : ""}
+                  </TabPane>
+                  <TabPane tabId="17" id="arrow-contact">
+                    {arrowNavTab == 17 ? <UserMGNT /> : ""}
                   </TabPane>
                 </TabContent>
               </CardBody>

@@ -78,6 +78,14 @@ import {
   // RULE STATS
   GET_RULE_STATS_SUCCESS,
   GET_RULE_STATS_FAIL,
+
+  //SNMP COMM
+  GET_SNMP_COMM_SUCCESS,
+  GET_SNMP_COMM_FAIL,
+  CREATE_SNMP_COMM_SUCCESS,
+  CREATE_SNMP_COMM_FAIL,
+  DELETE_SNMP_COMM_SUCCESS,
+  DELETE_SNMP_COMM_FAIL,
 } from "./actionTypes";
 
 const INIT_STATE = {
@@ -97,6 +105,9 @@ const INIT_STATE = {
   error: {},
   coOrdinateDataSet: [],
   maprulestats: [],
+  getsnmpcomm: [],
+  createsnmpcomm: [],
+  deletesnmpcomm: [],
 };
 
 const PacketProker_reducer = (state = INIT_STATE, action) => {
@@ -280,6 +291,41 @@ const PacketProker_reducer = (state = INIT_STATE, action) => {
         ...state,
         error: action.payload,
       };
+    // SNMP COMM
+    case GET_SNMP_COMM_SUCCESS:
+      return {
+        ...state,
+        getsnmpcomm: action.payload,
+      };
+
+    case GET_SNMP_COMM_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    case CREATE_SNMP_COMM_SUCCESS:
+      return {
+        ...state,
+        createsnmpcomm: action.payload,
+      };
+
+    case CREATE_SNMP_COMM_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    case DELETE_SNMP_COMM_SUCCESS:
+      return {
+        ...state,
+        deletesnmpcomm: action.payload,
+      };
+
+    case DELETE_SNMP_COMM_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+
     default:
       return state;
   }

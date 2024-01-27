@@ -17,6 +17,18 @@ import {
   GET_USER_DATA_BY_ID_SUCCESS,
   GET_USER_DATA_BY_ID_FAIL,
   GET_USER_DATA_BY_ID,
+  CLI_GET_USER_DATA,
+  CLI_GET_USER_DATA_SUCCESS,
+  CLI_GET_USER_DATA_FAIL,
+  CLI_ADD_USER_DATA,
+  CLI_ADD_USER_DATA_SUCCESS,
+  CLI_ADD_USER_DATA_FAIL,
+  CLI_UPDATE_USER_DATA,
+  CLI_UPDATE_USER_DATA_SUCCESS,
+  CLI_UPDATE_USER_DATA_FAIL,
+  CLI_DELETE_USER_DATA,
+  CLI_DELETE_USER_DATA_SUCCESS,
+  CLI_DELETE_USER_DATA_FAIL,
 } from "./actionType";
 
 const INIT_STATE = {
@@ -25,6 +37,10 @@ const INIT_STATE = {
   deleteUserDataList: [],
   updateUserDataList: [],
   changePassword: [],
+  cligetuser: [],
+  cliadduser: [],
+  cliupdateuser: [],
+  clideleteuser: [],
   error: {},
 };
 
@@ -81,6 +97,18 @@ const Users = (state = INIT_STATE, action) => {
         changePassword: action.payload,
       };
     case CHANGE_PASSWORD_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    // cli user management
+    case CLI_GET_USER_DATA_SUCCESS:
+      return {
+        ...state,
+        cligetuser: action.payload,
+      };
+
+    case CLI_GET_USER_DATA_FAIL:
       return {
         ...state,
         error: action.payload,

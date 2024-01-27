@@ -99,6 +99,16 @@ import {
   GET_RULE_STATS_SUCCESS,
   GET_RULE_STATS_FAIL,
   GET_RULE_STATS,
+  //SNMP comm
+  GET_SNMP_COMM_SUCCESS,
+  GET_SNMP_COMM_FAIL,
+  GET_SNMP_COMM,
+  CREATE_SNMP_COMM_SUCCESS,
+  CREATE_SNMP_COMM_FAIL,
+  CREATE_SNMP_COMM,
+  DELETE_SNMP_COMM_SUCCESS,
+  DELETE_SNMP_COMM_FAIL,
+  DELETE_SNMP_COMM,
 } from "./actionTypes";
 
 export const getMapConfigSuccess = (data) => ({
@@ -455,4 +465,48 @@ export const getRuleStatFail = (error) => ({
 export const getRuleStatData = (data) => ({
   type: GET_RULE_STATS,
   payload: data,
+});
+
+// SNMP COMM
+
+export const getSNMPCOMMSuccess = (data) => ({
+  type: GET_SNMP_COMM_SUCCESS,
+  payload: data,
+});
+
+export const getSNMPCOMMFail = (error) => ({
+  type: GET_SNMP_COMM_FAIL,
+  payload: error,
+});
+
+export const getSNMPCOMMData = (data) => ({
+  type: GET_SNMP_COMM,
+  payload: data,
+});
+export const createSNMPCOMMSuccess = (data) => ({
+  type: CREATE_SNMP_COMM_SUCCESS,
+  payload: data,
+});
+
+export const createSNMPCOMMFail = (error) => ({
+  type: CREATE_SNMP_COMM_FAIL,
+  payload: error,
+});
+
+export const createSNMPCOMMData = (data) => ({
+  type: CREATE_SNMP_COMM,
+  payload: data,
+});
+
+export const deleteSNMPCOMMSuccess = (data) => ({
+  type: DELETE_SNMP_COMM_SUCCESS,
+  payload: data,
+});
+export const deleteSNMPCOMMFail = (error) => ({
+  type: DELETE_SNMP_COMM_FAIL,
+  payload: error,
+});
+export const deleteSNMPCOMM = (data) => ({
+  type: DELETE_SNMP_COMM,
+  payload: { data },
 });

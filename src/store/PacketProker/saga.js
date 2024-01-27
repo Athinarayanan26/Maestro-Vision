@@ -32,6 +32,9 @@ import {
   SET_PACKET_BROKER_INTERFACES_DATA,
   // RULE STATS
   GET_RULE_STATS,
+  GET_SNMP_COMM,
+  CREATE_SNMP_COMM,
+  DELETE_SNMP_COMM,
 } from "./actionTypes";
 import {
   // Map configuration
@@ -89,6 +92,13 @@ import {
   // RULE STATS
   getRuleStatSuccess,
   getRuleStatFail,
+  //snmp comm
+  getSNMPCOMMSuccess,
+  getSNMPCOMMFail,
+  createSNMPCOMMSuccess,
+  createSNMPCOMMFail,
+  deleteSNMPCOMMSuccess,
+  deleteSNMPCOMMFail,
 } from "./action";
 
 import {
@@ -114,6 +124,9 @@ import {
   getInterfacecountData,
   getDPBSTATData,
   getRuleStatisticsData,
+  getsnmpcommdata,
+  createsnmpcommdata,
+  deletesnmpcommdata,
 } from "../../helpers/backend_helper";
 
 // Map configuration
@@ -429,6 +442,43 @@ export function* watchonGetRuleStats() {
   yield takeEvery(GET_RULE_STATS, onGetRuleStats);
 }
 
+// snmp comm get
+function* onGetSNMPCOMM({ payload: data }) {
+  try {
+    const response = yield call(getsnmpcommdata, { deviceId: data });
+    yield put(getSNMPCOMMSuccess(response));
+  } catch (error) {
+    yield put(getSNMPCOMMFail(error));
+  }
+}
+export function* watchonGetSNMPCOMM() {
+  yield takeEvery(GET_SNMP_COMM, onGetSNMPCOMM);
+}
+// snmp trap create
+function* onCreateSNMPCOMM({ payload: data }) {
+  try {
+    const response = yield call(createsnmpcommdata, data);
+    yield put(createSNMPCOMMSuccess(response));
+  } catch (error) {
+    yield put(createSNMPCOMMFail(error));
+  }
+}
+export function* watchonCreateSNMPCOMM() {
+  yield takeEvery(CREATE_SNMP_COMM, onCreateSNMPCOMM);
+}
+// snmp trap delete
+function* onDeleteSNMPCOMM({ payload: data }) {
+  try {
+    const response = yield call(deletesnmpcommdata, data);
+    yield put(deleteSNMPCOMMSuccess(response));
+  } catch (error) {
+    yield put(deleteSNMPCOMMFail(error));
+  }
+}
+export function* watchonDeleteSNMPCOMM() {
+  yield takeEvery(DELETE_SNMP_COMM, onDeleteSNMPCOMM);
+}
+
 function* getMapSaga() {
   yield all([fork(watchFetchMapData)]);
   yield all([fork(watchSetMapConfigData)]);
@@ -459,6 +509,10 @@ function* getMapSaga() {
   yield all([fork(watchonGetDPBSTAT)]);
   // Rule Stats
   yield all([fork(watchonGetRuleStats)]);
+  // SNMP comm
+  yield all([fork(watchonGetSNMPCOMM)]);
+  yield all([fork(watchonCreateSNMPCOMM)]);
+  yield all([fork(watchonDeleteSNMPCOMM)]);
 }
 
 export default getMapSaga;

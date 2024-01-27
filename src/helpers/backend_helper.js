@@ -698,3 +698,18 @@ export const DeleteParticularDeviceAllAlarmsHelper = (pageNo) => {
 
 export const getISISDataHelper = (data) =>
   api.get(url.OCNOS_ISIS_GET_URL, { deviceId: data });
+
+// snmp community
+
+export const getsnmpcommdata = (data) => {
+  return api.create(url.GET_SNMP_COMM_URL, data);
+};
+
+export const createsnmpcommdata = (data) => {
+  return api.create(url.CREATE_SNMP_COMM_URL, data);
+};
+
+export const deletesnmpcommdata = (data) => {
+  console.log(data);
+  return api.delete(url.DELETE_SNMP_COMM_URL, data);
+};
