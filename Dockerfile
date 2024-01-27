@@ -16,7 +16,7 @@ FROM openjdk:11
 COPY --from=build /usr/src/app/target/server-0.0.1-SNAPSHOT.jar /usr/app/server-0.0.1-SNAPSHOT.jar 
 EXPOSE 8081:8081
 #CMD ["java","-jar","/usr/app/server-0.0.1-SNAPSHOT.jar"]
-CMD ["java", "-server", "-XX:+UnlockExperimentalVMOptions", "-XX:+UseCGroupMemoryLimitForHeap", "-jar","/usr/app/server-0.0.1-SNAPSHOT.jar"]
+CMD ["java","-Dcom.sun.management.jmxremote.port=9010","-Dcom.sun.management.jmxremote.ssl=false","-Dcom.sun.management.jmxremote.authenticate=false","-Xms1024m","-Xmx1024m","-jar","/usr/app/server-0.0.1-SNAPSHOT.jar"]
 
 
 
