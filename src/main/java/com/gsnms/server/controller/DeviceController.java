@@ -175,4 +175,19 @@ public class DeviceController {
     public ResponseEntity<Object> updateDevicePort(@RequestBody RebootDTO rebootDTO) {
         return deviceService.updateDevicePort(rebootDTO.getDeviceId());
     }
+
+    @PostMapping("/snmp-community")
+    public ResponseEntity<BaseResponseDTO> configureSnmpCommunity(@RequestBody SNMPCommunityDTO snmpCommunityDTO) {
+        return deviceService.configureSnmpCommunity(snmpCommunityDTO);
+    }
+
+    @DeleteMapping("/snmp-community")
+    public ResponseEntity<BaseResponseDTO> deleteSnmpCommunity(@RequestBody SNMPCommunityDTO snmpCommunityDTO) {
+        return deviceService.deleteSnmpCommunity(snmpCommunityDTO);
+    }
+
+    @PostMapping("/snmp-community-list")
+    public ResponseEntity<List<SNMPCommunityDTO>> getSnmpCommunityByDeviceId(@RequestBody SNMPCommunityDTO snmpCommunityDTO) {
+        return deviceService.getSnmpCommunityByDeviceId(snmpCommunityDTO);
+    }
 }

@@ -1,6 +1,7 @@
 package com.gsnms.server.controller;
 
 import com.gsnms.server.dto.BaseResponseDTO;
+import com.gsnms.server.dto.CreateUserRequestDTO;
 import com.gsnms.server.dto.UserRequestDTO;
 import com.gsnms.server.dto.UserResponseDTO;
 import com.gsnms.server.service.user.UserService;
@@ -36,6 +37,16 @@ public class UserController {
     @DeleteMapping("/{userId}")
     public ResponseEntity<Object> deleteUserById(@PathVariable String userId) {
         return userService.deleteUserById(userId);
+    }
+
+    @PostMapping("/create")
+    public ResponseEntity<Object> createUser(@RequestBody CreateUserRequestDTO createUserRequestDTO) {
+        return userService.createUser(createUserRequestDTO);
+    }
+
+    @PostMapping("/delete")
+    public ResponseEntity<Object> deleteUser(@RequestBody CreateUserRequestDTO createUserRequestDTO) {
+        return userService.deleteUser(createUserRequestDTO);
     }
 
 }

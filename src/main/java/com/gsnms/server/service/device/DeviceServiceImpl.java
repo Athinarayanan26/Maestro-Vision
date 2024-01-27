@@ -1,11 +1,13 @@
 package com.gsnms.server.service.device;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.server.dto.*;
 import com.gsnms.server.entity.*;
 import com.gsnms.server.repository.*;
+import com.gsnms.server.utils.*;
 import com.gsnms.server.service.common.CommonService;
 import com.gsnms.server.utils.AppUtils;
-import com.gsnms.server.utils.CommonUtils;
 import com.gsnms.server.utils.ObjectToDtoConverter;
 import net.juniper.netconf.Device;
 import net.juniper.netconf.NetconfException;
@@ -29,8 +31,6 @@ import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-
-import static com.gsnms.server.service.PacketBroker.PacketBrokerServiceImpl.toJsonString;
 
 @Service
 public class DeviceServiceImpl implements DeviceService {
@@ -86,13 +86,10 @@ public class DeviceServiceImpl implements DeviceService {
     private AlarmEventRepository alarmEventRepository;
 
     @Autowired
-    private AlarmsRepository alarmsRepository;
-
-    @Autowired
-    private EventsRepository eventsRepository;
-
-    @Autowired
     private UserAlertRepository userAlertRepository;
+
+    @Autowired
+    private SnmpCommunityRepository snmpCommunityRepository;
 
     @Override
     public ResponseEntity<BaseResponseDTO> saveDevices(DeviceDTO deviceDTO) throws IOException {
@@ -872,7 +869,7 @@ public class DeviceServiceImpl implements DeviceService {
                 String url = "http://" + licenseDTO.getDeviceId() + ":9898/license";
                 HttpHeaders headers = new HttpHeaders();
                 headers.setContentType(MediaType.APPLICATION_JSON);
-                HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
+                HttpEntity<String> entity = new HttpEntity<>(CommonUtils.toJsonString(map), headers);
                 ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
                 String status = response.getBody();
                 DeviceLicenseEntity deviceLicenseEntity = new DeviceLicenseEntity();
@@ -918,6 +915,16 @@ public class DeviceServiceImpl implements DeviceService {
             }
         }
         return ResponseEntity.ok(new BaseResponseDTO("Reboot Successful", 200));
+    }
+
+    public static String toJsonString(Map<String, String> map) {
+        try {
+            ObjectMapper objectMapper = new ObjectMapper();
+            return objectMapper.writeValueAsString(map);
+        } catch (JsonProcessingException e) {
+            e.printStackTrace();
+            return null;
+        }
     }
 
     @Override
@@ -1125,5 +1132,60 @@ public class DeviceServiceImpl implements DeviceService {
             LOGGER.error("Error occurred while updating device port: {}", e.getMessage());
             return ResponseEntity.ok(new BaseResponseDTO("Error occurred while updating device port", 400));
         }
+    }
+
+    @Override
+    public ResponseEntity<BaseResponseDTO> configureSnmpCommunity(SNMPCommunityDTO snmpCommunityDTO) {
+        Map<String, String> mapRequest = new HashMap<>();
+        mapRequest.put("community_string", snmpCommunityDTO.getCommunity());
+        mapRequest.put("type", snmpCommunityDTO.getType());
+
+        String url = "http://" + snmpCommunityDTO.getDeviceId() + ":9898/snmpcommunity";
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        HttpEntity<String> entity = new HttpEntity<>(toJsonString(mapRequest), headers);
+        ResponseEntity<String> response;
+        response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+
+        String status = response.getBody();
+
+        if (!status.contains("errval") && !status.contains("exists")) {
+            saveSnmpCommunity(snmpCommunityDTO);
+
+            // Capturing alarms
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SNMP_COMMUNITY_CONFIG_DESC, AppUtils.SNMP_COMMUNITY_CONFIG_ALARM_TYPE, snmpCommunityDTO.getDeviceId(), status, "200");
+            return ResponseEntity.ok(new BaseResponseDTO("Snmp Community is configured successfully", 200));
+        }
+        commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SNMP_COMMUNITY_CONFIG_FAIL_DESC, AppUtils.SNMP_COMMUNITY_CONFIG_FAIL_ALARM_TYPE, snmpCommunityDTO.getDeviceId(), status, "400");
+        return ResponseEntity.ok(new BaseResponseDTO("Snmp Community configuration failed: " + response.getBody(), 400));
+    }
+
+    @Override
+    public ResponseEntity<BaseResponseDTO> deleteSnmpCommunity(SNMPCommunityDTO snmpCommunityDTO) {
+        String url = "http://" + snmpCommunityDTO.getDeviceId() + ":9898/snmpcommunity/" + snmpCommunityDTO.getCommunity();
+        ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
+        String status = response.getBody();
+        if (!status.contains("errval")) {
+            snmpCommunityRepository.deleteByDeviceIdAndCommunity(snmpCommunityDTO.getDeviceId(), snmpCommunityDTO.getCommunity());
+            // Capturing alarms
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SNMP_COMMUNITY_DELETE_DESC, AppUtils.SNMP_COMMUNITY_ALARM_TYPE, snmpCommunityDTO.getDeviceId(), status, "200");
+            return ResponseEntity.ok(new BaseResponseDTO("Snmp Community is deleted successfully", 200));
+        }
+        // Capturing alarms
+        commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SNMP_COMMUNITY_DELETE_FAIL_DESC, AppUtils.SNMP_COMMUNITY_DELETE_FAIL_ALARM_TYPE, snmpCommunityDTO.getDeviceId(), status, "400");
+        return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+    }
+
+    @Override
+    public ResponseEntity<List<SNMPCommunityDTO>> getSnmpCommunityByDeviceId(SNMPCommunityDTO snmpCommunityDTO) {
+        List<SNMPCommunityDTO> snmpCommunityDTOList = new ArrayList<>();
+        List<SnmpCommunityEntity> snmpCommunityEntityList = snmpCommunityRepository.findByDeviceId(snmpCommunityDTO.getDeviceId());
+        snmpCommunityEntityList.forEach(snmpCommunityEntity -> snmpCommunityDTOList.add(new SNMPCommunityDTO(snmpCommunityEntity)));
+        return ResponseEntity.ok(snmpCommunityDTOList);
+    }
+
+    private void saveSnmpCommunity(SNMPCommunityDTO snmpCommunityDTO) {
+        SnmpCommunityEntity snmpCommunityEntity = new SnmpCommunityEntity(snmpCommunityDTO);
+        snmpCommunityRepository.save(snmpCommunityEntity);
     }
 }

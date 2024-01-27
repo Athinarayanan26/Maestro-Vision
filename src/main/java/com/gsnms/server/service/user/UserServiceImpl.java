@@ -1,26 +1,24 @@
 package com.gsnms.server.service.user;
 
-import com.gsnms.server.dto.BaseResponseDTO;
-import com.gsnms.server.dto.UserErrorResponseDTO;
-import com.gsnms.server.dto.UserRequestDTO;
-import com.gsnms.server.dto.UserResponseDTO;
+import com.gsnms.server.dto.*;
 import com.gsnms.server.entity.RoleEnum;
 import com.gsnms.server.entity.UsersEntity;
-import com.gsnms.server.exception.BadRequestException;
 import com.gsnms.server.repository.RoleRepository;
 import com.gsnms.server.repository.UsersRepository;
 import com.gsnms.server.service.common.CommonService;
 import com.gsnms.server.utils.AppUtils;
+import com.gsnms.server.utils.CommonUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
 
 import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -36,6 +34,12 @@ public class UserServiceImpl implements UserService {
 
     @Autowired
     private CommonService commonService;
+
+    @Autowired
+    private PasswordEncoder encoder;
+
+    @Autowired
+    private RestTemplate restTemplate;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(UserServiceImpl.class);
 
@@ -111,7 +115,7 @@ public class UserServiceImpl implements UserService {
                 List<UsersEntity> usersEntityList = userRepository.findByRoles(user.getRoles());
                 if (usersEntityList.size() == 1) {
                     return ResponseEntity.ok(new UserErrorResponseDTO("Cannot be Deleted", 200, "yes"));
-                  //  throw new BadRequestException("User cannot be deleted. Admin count: 1");
+                    //  throw new BadRequestException("User cannot be deleted. Admin count: 1");
                 }
             }
             userRepository.deleteById(userId);
@@ -129,4 +133,80 @@ public class UserServiceImpl implements UserService {
         return userRepository.findById(userId);
     }
 
+
+    @Override
+    public ResponseEntity<Object> createUser(CreateUserRequestDTO createUserRequestDTO) {
+        try {
+            if (createUserRequestDTO.getIsUpdate() != null && !createUserRequestDTO.getIsUpdate() && userRepository.existsByUsername(createUserRequestDTO.getUsername())) {
+                return ResponseEntity.badRequest().body(new MessageResponse("Error: Username is already taken!"));
+            }
+
+            String url = "http://" + createUserRequestDTO.getDeviceId() + ":9898/user";
+
+            Map<String, String> map = new HashMap<>();
+
+            map.put("username", createUserRequestDTO.getUsername());
+            map.put("password", createUserRequestDTO.getPassword());
+            map.put("role", createUserRequestDTO.getRole().equalsIgnoreCase("admin") ? "read-write" : "read-only");
+
+            ResponseEntity<String> response;
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            HttpEntity<String> entity = new HttpEntity<>(CommonUtils.toJsonString(map), headers);
+            if (createUserRequestDTO.getIsUpdate() != null && createUserRequestDTO.getIsUpdate()) {
+                response = restTemplate.exchange(url, HttpMethod.PUT, entity, String.class);
+            } else {
+                response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+            }
+
+            String status = response.getBody();
+            if (status != null && status.contains("errval")) {
+                return ResponseEntity.ok(new BaseResponseDTO(status, 400));
+            }
+
+            UsersEntity usersEntity;
+            if (createUserRequestDTO.getIsUpdate() != null && createUserRequestDTO.getIsUpdate()) {
+                usersEntity = UsersEntity.getUpdatedObject(userRepository.findByUsername(createUserRequestDTO.getUsername()).get(), createUserRequestDTO);
+            } else
+                usersEntity = new UsersEntity(createUserRequestDTO.getUsername(), encoder.encode(createUserRequestDTO.getPassword()), createUserRequestDTO.getRole());
+            userRepository.save(usersEntity);
+
+            // Capturing alarms
+            commonService.captureAlarm(createUserRequestDTO.getUsername(), AppUtils.SIGNUP_ALARM_DESC, AppUtils.REGISTER_ALARM_TYPE, null, null, "200");
+
+            return ResponseEntity.ok(new MessageResponse("User registered successfully!"));
+        } catch (Exception e) {
+            LOGGER.error("Error occurred:", e.getMessage());
+            return ResponseEntity.ok(new BaseResponseDTO("Error occurred while creating the user", 400));
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> deleteUser(CreateUserRequestDTO createUserRequestDTO) {
+        try {
+            if (!userRepository.existsByUsername(createUserRequestDTO.getUsername())) {
+                return ResponseEntity.badRequest().body(new MessageResponse("Error: Username not exists!"));
+            }
+
+            String url = "http://" + createUserRequestDTO.getDeviceId() + ":9898/user/" + createUserRequestDTO.getUsername();
+
+            ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
+            String status = response.getBody();
+
+            if (status != null && status.contains("errval")) {
+                return ResponseEntity.ok(new BaseResponseDTO(status, 400));
+            }
+
+            Optional<UsersEntity> usersEntityOptional = userRepository.findByUsername(createUserRequestDTO.getUsername());
+            userRepository.save(usersEntityOptional.get());
+
+            // Capturing alarms
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.USER_DELETED_ALARM_DESC, AppUtils.DELETED_ALARM_TYPE, null, null, "200");
+
+            return ResponseEntity.ok(new MessageResponse("User Deleted successfully!"));
+        } catch (Exception e) {
+            LOGGER.error("Error occurred:", e.getMessage());
+            return ResponseEntity.ok(new BaseResponseDTO("Error occurred while deleting the user", 400));
+        }
+    }
 }
