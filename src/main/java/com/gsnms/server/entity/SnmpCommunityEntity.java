@@ -2,6 +2,7 @@ package com.gsnms.server.entity;
 
 import com.arangodb.springframework.annotation.ArangoId;
 import com.arangodb.springframework.annotation.Document;
+import com.gsnms.server.dto.SNMPCommunityDTO;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -24,4 +25,10 @@ public class SnmpCommunityEntity {
     private String community;
 
     private String type;
+
+    public SnmpCommunityEntity(SNMPCommunityDTO snmpCommunityDTO) {
+        this.deviceId = snmpCommunityDTO.getDeviceId();
+        this.community = snmpCommunityDTO.getCommunity();
+        this.type = snmpCommunityDTO.getType();
+    }
 }

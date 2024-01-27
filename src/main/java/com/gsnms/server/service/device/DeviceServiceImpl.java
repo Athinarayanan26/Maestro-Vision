@@ -87,6 +87,9 @@ public class DeviceServiceImpl implements DeviceService {
     @Autowired
     private UserAlertRepository userAlertRepository;
 
+    @Autowired
+    private SnmpCommunityRepository snmpCommunityRepository;
+
     @Override
     public ResponseEntity<BaseResponseDTO> saveDevices(DeviceDTO deviceDTO) throws IOException {
         if (deviceDTO.getIpAddress() != null) {
@@ -1150,11 +1153,38 @@ public class DeviceServiceImpl implements DeviceService {
 
             // Capturing alarms
             commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SNMP_COMMUNITY_CONFIG_DESC, AppUtils.SNMP_COMMUNITY_CONFIG_ALARM_TYPE, snmpCommunityDTO.getDeviceId(), status, "200");
-            return ResponseEntity.ok(new BaseResponseDTO("Map is configured successfully", 200));
+            return ResponseEntity.ok(new BaseResponseDTO("Snmp Community is configured successfully", 200));
         }
-        return null;
+        commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SNMP_COMMUNITY_CONFIG_FAIL_DESC, AppUtils.SNMP_COMMUNITY_CONFIG_FAIL_ALARM_TYPE, snmpCommunityDTO.getDeviceId(), status, "400");
+        return ResponseEntity.ok(new BaseResponseDTO("Snmp Community configuration failed: " + response.getBody(), 400));
     }
 
-    private void saveSnmpCommunity(com.gsnms.server.dto.SNMPCommunityDTO snmpCommunityDTO) {
+    @Override
+    public ResponseEntity<BaseResponseDTO> deleteSnmpCommunity(SNMPCommunityDTO snmpCommunityDTO) {
+        String url = "http://" + snmpCommunityDTO.getDeviceId() + ":9898/snmpcommunity/" + snmpCommunityDTO.getCommunity();
+        ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
+        String status = response.getBody();
+        if (!status.contains("errval")) {
+            snmpCommunityRepository.deleteByDeviceIdAndCommunity(snmpCommunityDTO.getDeviceId(), snmpCommunityDTO.getCommunity());
+            // Capturing alarms
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SNMP_COMMUNITY_DELETE_DESC, AppUtils.SNMP_COMMUNITY_ALARM_TYPE, snmpCommunityDTO.getDeviceId(), status, "200");
+            return ResponseEntity.ok(new BaseResponseDTO("Snmp Community is deleted successfully", 200));
+        }
+        // Capturing alarms
+        commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SNMP_COMMUNITY_DELETE_FAIL_DESC, AppUtils.SNMP_COMMUNITY_DELETE_FAIL_ALARM_TYPE, snmpCommunityDTO.getDeviceId(), status, "400");
+        return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+    }
+
+    @Override
+    public ResponseEntity<List<SNMPCommunityDTO>> getSnmpCommunityByDeviceId(SNMPCommunityDTO snmpCommunityDTO) {
+        List<SNMPCommunityDTO> snmpCommunityDTOList = new ArrayList<>();
+        List<SnmpCommunityEntity> snmpCommunityEntityList = snmpCommunityRepository.findByDeviceId(snmpCommunityDTO.getDeviceId());
+        snmpCommunityEntityList.forEach(snmpCommunityEntity -> snmpCommunityDTOList.add(new SNMPCommunityDTO(snmpCommunityEntity)));
+        return ResponseEntity.ok(snmpCommunityDTOList);
+    }
+
+    private void saveSnmpCommunity(SNMPCommunityDTO snmpCommunityDTO) {
+        SnmpCommunityEntity snmpCommunityEntity = new SnmpCommunityEntity(snmpCommunityDTO);
+        snmpCommunityRepository.save(snmpCommunityEntity);
     }
 }
