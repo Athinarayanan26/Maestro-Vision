@@ -154,9 +154,9 @@ public class UserServiceImpl implements UserService {
             headers.setContentType(MediaType.APPLICATION_JSON);
             HttpEntity<String> entity = new HttpEntity<>(CommonUtils.toJsonString(map), headers);
             if (createUserRequestDTO.getIsUpdate() != null && createUserRequestDTO.getIsUpdate()) {
-                response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
-            } else {
                 response = restTemplate.exchange(url, HttpMethod.PUT, entity, String.class);
+            } else {
+                response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
             }
 
             String status = response.getBody();
