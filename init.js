@@ -21,6 +21,7 @@ db._create("port_channel");
 db._create("rule");
 db._create("roles");
 db._create("user_alert");
+db._create("snmp_community");
 db.users.save(
 {"_class":"com.gsnms.server.entity.UserEntity","email":"admin@ecinetworks.com","password":"$2a$10$HU6HCdDeKXP.McQS1fVj0OzGzekRsQs.LC3z.9LXlordmjt197dmG","roles":["ROLE_ADMIN"],"username":"admin@ecinetworks.com"}
 );
