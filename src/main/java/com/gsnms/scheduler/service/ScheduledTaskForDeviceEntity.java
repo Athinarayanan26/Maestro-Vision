@@ -51,7 +51,6 @@ public class ScheduledTaskForDeviceEntity {
                     if (device.getOsVersion().equalsIgnoreCase(Constants.SONIC)) {
                         sonicDeviceService.updateSonicDevice(device);
                         sonicDeviceService.updateSonicDeviceRuleInfo(device.getDeviceId());
-                        sonicDeviceService.updateAdminUserDetail(device.getDeviceId());
                     }
                 }
             });
