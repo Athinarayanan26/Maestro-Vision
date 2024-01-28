@@ -168,7 +168,7 @@ public class UserServiceImpl implements UserService {
             if (createUserRequestDTO.getIsUpdate() != null && createUserRequestDTO.getIsUpdate()) {
                 usersEntity = UsersEntity.getUpdatedObject(userRepository.findByUsername(createUserRequestDTO.getUsername()).get(), createUserRequestDTO);
             } else
-                usersEntity = new UsersEntity(createUserRequestDTO.getUsername(), encoder.encode(createUserRequestDTO.getPassword()), createUserRequestDTO.getRole());
+                usersEntity = new UsersEntity(createUserRequestDTO.getUsername(), createUserRequestDTO.getEmail(), encoder.encode(createUserRequestDTO.getPassword()), createUserRequestDTO.getPassword(), createUserRequestDTO.getRole());
             userRepository.save(usersEntity);
 
             // Capturing alarms
@@ -198,7 +198,7 @@ public class UserServiceImpl implements UserService {
             }
 
             Optional<UsersEntity> usersEntityOptional = userRepository.findByUsername(createUserRequestDTO.getUsername());
-            userRepository.save(usersEntityOptional.get());
+            userRepository.delete(usersEntityOptional.get());
 
             // Capturing alarms
             commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.USER_DELETED_ALARM_DESC, AppUtils.DELETED_ALARM_TYPE, null, null, "200");
