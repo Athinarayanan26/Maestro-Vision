@@ -198,7 +198,7 @@ public class UserServiceImpl implements UserService {
             }
 
             Optional<UsersEntity> usersEntityOptional = userRepository.findByUsername(createUserRequestDTO.getUsername());
-            userRepository.save(usersEntityOptional.get());
+            userRepository.delete(usersEntityOptional.get());
 
             // Capturing alarms
             commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.USER_DELETED_ALARM_DESC, AppUtils.DELETED_ALARM_TYPE, null, null, "200");
