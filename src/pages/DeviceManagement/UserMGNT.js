@@ -41,7 +41,12 @@ import {
   updateUserDataById,
   deleteUserData,
   getUserDataById,
+  cligetuser,
+  cliadduser,
+  cliupdateuser,
+  clideleteuser,
 } from "../../store/user/action";
+import { updatecliuser } from "../../helpers/backend_helper";
 
 const UserMGNT = (props) => {
   document.title = "DPB-EMS | User Management";
@@ -104,31 +109,37 @@ const UserMGNT = (props) => {
     setmodal_edit(!modal_edit);
   };
 
-  const deleteUser = async (userId) => {
-    await dispatch(deleteUserData(parseInt(userId)));
+  const deleteUser = (username) => {
+    dispatch(
+      clideleteuser({
+        deviceId: deviceIpAddress,
+        username: username,
+      })
+    );
     dispatch(getUserData());
     setTimeout(() => {
       dispatch(getUserData());
-    }, 3000);
+    }, 1000);
   };
   const userAddData = useFormik({
     // enableReinitialize : use this flag when initial values needs to be changed
     enableReinitialize: false,
     initialValues: {
-      deviceId: "",
+      deviceId: deviceIpAddress,
       username: "",
       email: "",
-      role: [],
+      role: "",
       password: "",
       phoneNumber: "",
     },
     onSubmit: async (values) => {
-      values.role = values.role.split();
-      await dispatch(addUserData(values));
-      await dispatch(getUserData());
+      //values.role = values.role.split();
+      dispatch(cliadduser(values));
+      dispatch(getUserData());
+      toast.success("User Created Successfully!");
       setTimeout(() => {
         dispatch(getUserData());
-      }, 3000);
+      }, 1000);
       setmodal_list(false);
     },
   });
@@ -158,12 +169,13 @@ const UserMGNT = (props) => {
   const userUpdateData = useFormik({
     enableReinitialize: true,
     initialValues: {
+      deviceIp: deviceIpAddress,
       username: editUserData !== undefined ? editUserData.username : "",
-      userId: editUserData !== undefined ? editUserData.userId : null,
       email: editUserData !== undefined ? editUserData.email : "",
       phoneNumber: editUserData !== undefined ? editUserData.phoneNumber : "",
       newPassword: null,
       roles: editUserData !== undefined ? editUserData.roles : "",
+      isUpdate: true,
     },
     onSubmit: async (values) => {
       setmodal_edit(!modal_edit);
@@ -182,11 +194,11 @@ const UserMGNT = (props) => {
 
       editedValues.userId = values.userId;
 
-      await dispatch(updateUserDataById(editedValues));
+      dispatch(updatecliuser(values));
       dispatch(getUserData());
       setTimeout(() => {
         dispatch(getUserData());
-      }, 3000);
+      }, 1000);
     },
   });
 
@@ -204,11 +216,13 @@ const UserMGNT = (props) => {
   const userEditData = useFormik({
     enableReinitialize: false,
     initialValues: {
+      deviceIp: deviceIpAddress,
       username: "",
-      userId: "",
       email: "",
       phoneNumber: "",
-      role: "",
+      newPassword: "",
+      roles: "",
+      isUpdate: true,
     },
     onSubmit: (values) => {
       setmodal_update(!modal_update);
@@ -534,7 +548,7 @@ const UserMGNT = (props) => {
                                 {isAdmin && (
                                   <div className="remove">
                                     <button
-                                      onClick={() => deleteUser(user.userId)}
+                                      onClick={() => deleteUser(user.username)}
                                       className="btn btn-sm btn-danger remove-item-btn"
                                       data-bs-toggle="modal"
                                       data-bs-target="#deleteRecordModal"
@@ -735,6 +749,22 @@ const UserMGNT = (props) => {
           action="#"
         >
           <ModalBody>
+            <div className="mb-3">
+              <label htmlFor="email" className="form-label">
+                User name
+              </label>
+              <input
+                type="text"
+                id="username"
+                name="username"
+                defaultValue={editUserData?.username}
+                onChange={userUpdateData.handleChange}
+                className="form-control"
+                onBlur={userUpdateData.handleBlur}
+                placeholder="Enter Username"
+                readOnly
+              />
+            </div>
             <div className="mb-3">
               <label htmlFor="email" className="form-label">
                 Email

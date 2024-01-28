@@ -699,6 +699,20 @@ export const DeleteParticularDeviceAllAlarmsHelper = (pageNo) => {
 export const getISISDataHelper = (data) =>
   api.get(url.OCNOS_ISIS_GET_URL, { deviceId: data });
 
+// cli user management
+export const getcliuser = (data) => {
+  return api.get(url.GET_CLI_USER, data);
+};
+export const updatecliuser = (data) => {
+  return api.put(url.UPDATE_CLI_USER, data);
+};
+export const addcliuser = (data) => {
+  return api.create(url.ADD_CLI_USER, data);
+};
+export const deletecliuser = (data) => {
+  return api.delete(url.DELETE_CLI_USER, data);
+};
+
 // snmp community
 
 export const getsnmpcommdata = (data) => {
@@ -710,6 +724,5 @@ export const createsnmpcommdata = (data) => {
 };
 
 export const deletesnmpcommdata = (data) => {
-  console.log(data);
   return api.delete(url.DELETE_SNMP_COMM_URL, data);
 };

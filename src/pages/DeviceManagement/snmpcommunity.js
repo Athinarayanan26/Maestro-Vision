@@ -18,8 +18,6 @@ import {
 } from "reactstrap";
 
 import {
-  getSNMPTRAPData,
-  putSNMPTRAPData,
   getSNMPCOMMData,
   createSNMPCOMMData,
   deleteSNMPCOMM,
@@ -49,7 +47,9 @@ const SNMPCommunity = (props) => {
   const getsnmpdatalist = useSelector(
     (state) => state?.PacketProker_reducer?.getsnmpcomm
   );
-  console.log(getsnmpdatalist);
+  const createsnmpcommloading = useSelector(
+    (state) => state?.PacketProker_reducer?.createsnmpcommloading
+  );
   // const getsnmpdatalist = [
   //   { community: "test1", type: "RW" },
   //   { community: "test2", type: "RW" },
@@ -68,13 +68,12 @@ const SNMPCommunity = (props) => {
     initialValues: {
       deviceId: deviceIpAddress,
       community: "",
-      type: "",
+      type: "RW",
     },
     onSubmit: async (values) => {
       dispatch(createSNMPCOMMData(values));
       toast.success("SNMP Updated Successfully!");
       dispatch(getSNMPCOMMData(deviceIpAddress));
-
       setmodal_list(false);
     },
   });

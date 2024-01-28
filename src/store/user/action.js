@@ -23,6 +23,15 @@ import {
   CLI_GET_USER_DATA_SUCCESS,
   CLI_GET_USER_DATA_FAIL,
   CLI_GET_USER_DATA,
+  CLI_ADD_USER_DATA_SUCCESS,
+  CLI_ADD_USER_DATA_FAIL,
+  CLI_ADD_USER_DATA,
+  CLI_UPDATE_USER_DATA_SUCCESS,
+  CLI_UPDATE_USER_DATA_FAIL,
+  CLI_UPDATE_USER_DATA,
+  CLI_DELETE_USER_DATA_SUCCESS,
+  CLI_DELETE_USER_DATA_FAIL,
+  CLI_DELETE_USER_DATA,
 } from "./actionType";
 
 // Get user
@@ -122,4 +131,42 @@ export const cligetuserFail = (error) => ({
 export const cligetuser = (data) => ({
   type: CLI_GET_USER_DATA,
   payload: data,
+});
+
+export const cliadduserSuccess = (data) => ({
+  type: CLI_ADD_USER_DATA_SUCCESS,
+  payload: data,
+});
+export const cliadduserFail = (error) => ({
+  type: CLI_ADD_USER_DATA_FAIL,
+  payload: error,
+});
+export const cliadduser = (data) => ({
+  type: CLI_ADD_USER_DATA,
+  payload: data,
+});
+
+export const cliupdateuserSuccess = (data) => ({
+  type: CLI_UPDATE_USER_DATA_SUCCESS,
+  payload: data,
+});
+export const cliupdateuserFail = (error) => ({
+  type: CLI_UPDATE_USER_DATA_FAIL,
+  payload: error,
+});
+export const cliupdateuser = (data) => ({
+  type: CLI_UPDATE_USER_DATA,
+  payload: data,
+});
+export const clideleteuserSuccess = (data) => ({
+  type: CLI_DELETE_USER_DATA_SUCCESS,
+  payload: data,
+});
+export const clideleteuserFail = (error) => ({
+  type: CLI_DELETE_USER_DATA_FAIL,
+  payload: error,
+});
+export const clideleteuser = (data) => ({
+  type: CLI_DELETE_USER_DATA,
+  payload: { data },
 });

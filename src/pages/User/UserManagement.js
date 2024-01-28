@@ -276,7 +276,7 @@ const UserManagement = (props) => {
     { label: "Email", key: "email" },
     { label: "Phone", key: "phoneNumber" },
     { label: "Role", key: "roles" },
-    { label: "Action", key: "action" },
+    // { label: "Action", key: "action" },
   ];
 
   const handleRefresh = () => {
@@ -359,7 +359,7 @@ const UserManagement = (props) => {
                       </UncontrolledTooltip>
                     </Col>
                   </div>
-                  <>
+                  {/* <>
                     {isAdmin && (
                       <div className="col-auto">
                         <button
@@ -379,7 +379,7 @@ const UserManagement = (props) => {
                         </UncontrolledTooltip>
                       </div>
                     )}
-                  </>
+                  </> */}
                   <>
                     {/* {isAdmin && (
                       <div className="col-auto">
@@ -513,7 +513,7 @@ const UserManagement = (props) => {
                                 {user?.roles.substring(5)}
                               </span>
                             </td>
-                            <td>
+                            {/* <td>
                               <div className="d-flex gap-2">
                                 {isAdmin && (
                                   <div className="edit">
@@ -546,7 +546,7 @@ const UserManagement = (props) => {
                                   </div>
                                 )}
                               </div>
-                            </td>
+                            </td> */}
                           </tr>
                         );
                       })}

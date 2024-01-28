@@ -10,6 +10,9 @@ import {
   GET_USER_DATA_BY_ID,
   CHANGE_PASSWORD,
   CLI_GET_USER_DATA,
+  CLI_ADD_USER_DATA,
+  CLI_UPDATE_USER_DATA,
+  CLI_DELETE_USER_DATA,
 } from "./actionType";
 import {
   addUserSuccessful,
@@ -26,6 +29,12 @@ import {
   changePasswordFail,
   cligetuserSuccess,
   cligetuserFail,
+  cliadduserSuccess,
+  cliadduserFail,
+  cliupdateuserSuccess,
+  cliupdateuserFail,
+  clideleteuserSuccess,
+  clideleteuserFail,
 } from "./action";
 
 //Include Both Helper File with needed methods
@@ -37,6 +46,10 @@ import {
   deleteUserById,
   getUserDataById,
   changePassword,
+  getcliuser,
+  updatecliuser,
+  addcliuser,
+  deletecliuser,
 } from "../../helpers/backend_helper";
 
 // Is user register successfull then direct plot user in redux.
@@ -120,6 +133,31 @@ function* onGetCliUser({ payload: data }) {
     yield put(cligetuserFail(error));
   }
 }
+function* onAddCliUser({ payload: data }) {
+  try {
+    const response = yield call(addcliuser, data);
+    yield put(cliadduserSuccess(response));
+  } catch (error) {
+    yield put(cliadduserFail(error));
+  }
+}
+function* onUpdateCliUser({ payload: data }) {
+  try {
+    const response = yield call(updatecliuser, data);
+    yield put(cliupdateuserSuccess(response));
+  } catch (error) {
+    yield put(cliupdateuserFail(error));
+  }
+}
+
+function* onDeleteCliUser({ payload: data }) {
+  try {
+    const response = yield call(deletecliuser, data);
+    yield put(clideleteuserSuccess(response));
+  } catch (error) {
+    yield put(clideleteuserFail(error));
+  }
+}
 export function* watchUser() {
   yield takeEvery(ADD_USER_DATA, AddUser);
 }
@@ -145,6 +183,15 @@ export function* watchchangepassword() {
 export function* watchonGetCliUser() {
   yield takeEvery(CLI_GET_USER_DATA, onGetCliUser);
 }
+export function* watchonAddCliUser() {
+  yield takeEvery(CLI_ADD_USER_DATA, onAddCliUser);
+}
+export function* watchonUpdateCliUser() {
+  yield takeEvery(CLI_UPDATE_USER_DATA, onUpdateCliUser);
+}
+export function* watchonDeleteCliUser() {
+  yield takeEvery(CLI_DELETE_USER_DATA, onDeleteCliUser);
+}
 function* accountSaga() {
   yield all([fork(watchUser)]);
   yield all([fork(watchGetUser)]);
@@ -153,5 +200,8 @@ function* accountSaga() {
   yield all([fork(watchGetuserbyid)]);
   yield all([fork(watchchangepassword)]);
   yield all([fork(watchonGetCliUser)]);
+  yield all([fork(watchonAddCliUser)]);
+  yield all([fork(watchonUpdateCliUser)]);
+  yield all([fork(watchonDeleteCliUser)]);
 }
 export default accountSaga;

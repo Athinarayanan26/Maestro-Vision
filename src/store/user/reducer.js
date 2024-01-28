@@ -113,6 +113,39 @@ const Users = (state = INIT_STATE, action) => {
         ...state,
         error: action.payload,
       };
+    case CLI_ADD_USER_DATA_SUCCESS:
+      return {
+        ...state,
+        cliadduser: action.payload,
+      };
+
+    case CLI_ADD_USER_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    case CLI_UPDATE_USER_DATA_SUCCESS:
+      return {
+        ...state,
+        cliupdateuser: action.payload,
+      };
+
+    case CLI_UPDATE_USER_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+
+    case CLI_DELETE_USER_DATA_SUCCESS:
+      return {
+        ...state,
+        clideleteuser: action.payload,
+      };
+    case CLI_DELETE_USER_DATA_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
     default:
       return state;
   }

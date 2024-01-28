@@ -306,6 +306,7 @@ const PacketProker_reducer = (state = INIT_STATE, action) => {
     case CREATE_SNMP_COMM_SUCCESS:
       return {
         ...state,
+        createsnmpcommloading: true,
         createsnmpcomm: action.payload,
       };
 
