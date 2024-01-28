@@ -46,9 +46,11 @@ public class UsersEntity {
         this.phoneNumber = phoneNumber;
     }
 
-    public UsersEntity(String username, String password, String role) {
+    public UsersEntity(String username, String email, String password, String phoneNumber, String role) {
         this.username = username;
         this.password = password;
+        this.email = email;
+        this.phoneNumber = phoneNumber;
         this.roles = Arrays.asList(role.equalsIgnoreCase("admin") ? RoleEnum.ROLE_ADMIN : RoleEnum.ROLE_USER);
     }
 
@@ -59,6 +61,10 @@ public class UsersEntity {
             usersEntity.setPassword(createUserRequestDTO.getPassword());
         if (createUserRequestDTO.getRole() != null)
             usersEntity.setRoles(Arrays.asList(createUserRequestDTO.getRole().equalsIgnoreCase("admin") ? RoleEnum.ROLE_ADMIN : RoleEnum.ROLE_USER));
+        if (createUserRequestDTO.getEmail() != null)
+            usersEntity.setEmail(createUserRequestDTO.getEmail());
+        if (createUserRequestDTO.getPhoneNumber() != null)
+            usersEntity.setPhoneNumber(createUserRequestDTO.getPhoneNumber());
         return usersEntity;
     }
 }

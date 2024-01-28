@@ -168,7 +168,7 @@ public class UserServiceImpl implements UserService {
             if (createUserRequestDTO.getIsUpdate() != null && createUserRequestDTO.getIsUpdate()) {
                 usersEntity = UsersEntity.getUpdatedObject(userRepository.findByUsername(createUserRequestDTO.getUsername()).get(), createUserRequestDTO);
             } else
-                usersEntity = new UsersEntity(createUserRequestDTO.getUsername(), encoder.encode(createUserRequestDTO.getPassword()), createUserRequestDTO.getRole());
+                usersEntity = new UsersEntity(createUserRequestDTO.getUsername(), createUserRequestDTO.getEmail(), encoder.encode(createUserRequestDTO.getPassword()), createUserRequestDTO.getPassword(), createUserRequestDTO.getRole());
             userRepository.save(usersEntity);
 
             // Capturing alarms
