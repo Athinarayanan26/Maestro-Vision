@@ -41,7 +41,7 @@ import AlarmsCongifTab from "./Alarmsconfig/Alarm_Form_Table";
 import PocketBrockerMaplist from "../Routing/PacketProker/packetBrocker";
 import { PORT_8081, PROTOCOL, DOMAIN } from "../../helpers/url_helper";
 import SNMPCommunity from "./snmpcommunity";
-
+import DeviceUserManagement from "./DeviceUSRMGMT";
 import UserMGNT from "./UserMGNT";
 
 const DeviceComponents = (props) => {
