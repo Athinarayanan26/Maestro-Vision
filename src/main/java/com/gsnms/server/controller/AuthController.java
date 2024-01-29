@@ -12,7 +12,8 @@ import com.gsnms.server.security.services.RefreshTokenService;
 import com.gsnms.server.security.services.UserDetailsImpl;
 import com.gsnms.server.service.common.CommonService;
 import com.gsnms.server.utils.AppUtils;
-import org.apache.catalina.User;
+import com.jcraft.jsch.JSch;
+import com.jcraft.jsch.Session;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -53,41 +54,6 @@ public class AuthController {
     @Autowired
     private CommonService commonService;
 
-    @PostMapping("/signin")
-    public ResponseEntity<?> authenticateUser(@RequestBody LoginRequest loginRequest) {
-
-        Boolean isValidUser = userRepository.existsByEmail(loginRequest.getUsername());
-
-        if (!isValidUser) {
-            // Capturing alarms
-            return ResponseEntity.badRequest().body(new MessageResponse("Error: Invalid username or password!"));
-        }
-
-        UsersEntity user = userRepository.findByEmail(loginRequest.getUsername());
-
-        String username = user.getUsername();
-
-        Authentication authentication = authenticationManager
-                .authenticate(new UsernamePasswordAuthenticationToken(username, loginRequest.getPassword()));
-
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-
-        UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
-
-        String jwt = jwtUtils.generateJwtToken(userDetails);
-
-        List<String> roles = userDetails.getAuthorities().stream().map(item -> item.getAuthority())
-                .collect(Collectors.toList());
-
-        RefreshTokenEntity refreshToken = refreshTokenService.createRefreshToken(userDetails.getId());
-
-        // Capturing alarms
-        commonService.captureAlarm(username, AppUtils.LOGIN_ALARM_DESC, AppUtils.LOGIN_ALARM_TYPE, null, null, "200");
-
-        return ResponseEntity.ok(new JwtResponse(jwt, refreshToken.getToken(), userDetails.getId(),
-                userDetails.getUsername(), userDetails.getEmail(), roles));
-    }
-
     @PostMapping("/signup")
     public ResponseEntity<?> registerUser(@RequestBody SignupRequest signUpRequest) {
         if (userRepository.existsByUsername(signUpRequest.getUsername())) {
@@ -99,8 +65,7 @@ public class AuthController {
         }
 
         // Create new user's account
-        UsersEntity user = new UsersEntity(signUpRequest.getUsername(), signUpRequest.getEmail(),
-                encoder.encode(signUpRequest.getPassword()), signUpRequest.getPhoneNumber());
+        UsersEntity user = new UsersEntity(signUpRequest.getUsername(), signUpRequest.getEmail(), signUpRequest.getPhoneNumber());
 
         Set<String> strRoles = signUpRequest.getRole();
         List<RoleEnum> roles = new ArrayList<>();
@@ -152,6 +117,30 @@ public class AuthController {
         String userId = userDetails.getId();
         refreshTokenService.deleteByUserId(userId);
         return ResponseEntity.ok(new MessageResponse("Log out successful!"));
+    }
+
+    @PostMapping("/signin")
+    public ResponseEntity<?> doSSH(@RequestBody CreateUserRequestDTO requestDTO) {
+        Session session = null;
+
+        try {
+            session = new JSch().getSession(requestDTO.getUsername(), "localhost", 22);
+            session.setPassword(requestDTO.getPassword());
+            session.setConfig("StrictHostKeyChecking", "no");
+            session.connect();
+            if (session != null) {
+                session.disconnect();
+            }
+
+            // Capturing alarms
+            commonService.captureAlarm(requestDTO.getUsername(), AppUtils.LOGIN_ALARM_DESC, AppUtils.LOGIN_ALARM_TYPE, null, null, "200");
+
+            UsersEntity usersEntity = userRepository.findByUsername(requestDTO.getUsername()).get();
+            return ResponseEntity.ok(new JwtResponse(jwtUtils.generateTokenFromUsername(requestDTO.getUsername()), usersEntity));
+        } catch (Exception e) {
+            // throw new RuntimeException(e);
+            return ResponseEntity.badRequest().body(new BaseResponseDTO("Invalid username and password", 400));
+        }
     }
 
 }

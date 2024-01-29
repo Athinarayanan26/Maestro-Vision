@@ -81,15 +81,6 @@ public class UserServiceImpl implements UserService {
                 userEntity.setEmail(userRequestDTO.getEmail());
             }
         }
-        if (userRequestDTO.getNewPassword() != null) {
-//            if (!bCryptPasswordEncoder.matches(userRequestDTO.getCurrentPassword(), userEntity.getPassword())) {
-//                return ResponseEntity.ok(new BaseResponseDTO("Given old password is incorrect", 400));
-//            } else if (bCryptPasswordEncoder.matches(userRequestDTO.getNewPassword(), userEntity.getPassword())) {
-//                return ResponseEntity.ok(new BaseResponseDTO("Given new and current passwords are same", 400));
-//            } else if (bCryptPasswordEncoder.matches(userRequestDTO.getCurrentPassword(), userEntity.getPassword())) {
-            userEntity.setPassword(bCryptPasswordEncoder.encode(userRequestDTO.getNewPassword()));
-            //  }
-        }
         if (userRequestDTO.getPhoneNumber() != null) {
             userEntity.setPhoneNumber(userRequestDTO.getPhoneNumber());
         }
@@ -168,7 +159,7 @@ public class UserServiceImpl implements UserService {
             if (createUserRequestDTO.getIsUpdate() != null && createUserRequestDTO.getIsUpdate()) {
                 usersEntity = UsersEntity.getUpdatedObject(userRepository.findByUsername(createUserRequestDTO.getUsername()).get(), createUserRequestDTO);
             } else
-                usersEntity = new UsersEntity(createUserRequestDTO.getUsername(), createUserRequestDTO.getEmail(), encoder.encode(createUserRequestDTO.getPassword()), createUserRequestDTO.getPassword(), createUserRequestDTO.getRole());
+                usersEntity = new UsersEntity(createUserRequestDTO.getUsername(), createUserRequestDTO.getEmail(), createUserRequestDTO.getPhoneNumber(), createUserRequestDTO.getRole());
             userRepository.save(usersEntity);
 
             // Capturing alarms

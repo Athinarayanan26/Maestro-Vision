@@ -1,6 +1,5 @@
 package com.gsnms.server.controller;
 
-import com.gsnms.server.dto.BaseResponseDTO;
 import com.gsnms.server.dto.CreateUserRequestDTO;
 import com.gsnms.server.dto.UserRequestDTO;
 import com.gsnms.server.dto.UserResponseDTO;

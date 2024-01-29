@@ -29,8 +29,6 @@ public class UsersEntity {
 
     private String username;
 
-    private String password;
-
     private String phoneNumber;
 
     private Date createdDate;
@@ -39,16 +37,14 @@ public class UsersEntity {
 
     private List<RoleEnum> roles;
 
-    public UsersEntity(String username, String email, String password, String phoneNumber) {
+    public UsersEntity(String username, String email, String phoneNumber) {
         this.username = username;
         this.email = email;
-        this.password = password;
         this.phoneNumber = phoneNumber;
     }
 
-    public UsersEntity(String username, String email, String password, String phoneNumber, String role) {
+    public UsersEntity(String username, String email, String phoneNumber, String role) {
         this.username = username;
-        this.password = password;
         this.email = email;
         this.phoneNumber = phoneNumber;
         this.roles = Arrays.asList(role.equalsIgnoreCase("admin") ? RoleEnum.ROLE_ADMIN : RoleEnum.ROLE_USER);
@@ -57,8 +53,6 @@ public class UsersEntity {
     public static UsersEntity getUpdatedObject(UsersEntity usersEntity, CreateUserRequestDTO createUserRequestDTO) {
 //        if (createUserRequestDTO.getUsername() != null)
 //            usersEntity.setUsername(createUserRequestDTO.getUsername());
-        if (createUserRequestDTO.getPassword() != null)
-            usersEntity.setPassword(createUserRequestDTO.getPassword());
         if (createUserRequestDTO.getRole() != null)
             usersEntity.setRoles(Arrays.asList(createUserRequestDTO.getRole().equalsIgnoreCase("admin") ? RoleEnum.ROLE_ADMIN : RoleEnum.ROLE_USER));
         if (createUserRequestDTO.getEmail() != null)

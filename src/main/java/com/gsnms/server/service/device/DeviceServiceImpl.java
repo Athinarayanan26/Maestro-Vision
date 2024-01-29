@@ -9,9 +9,6 @@ import com.gsnms.server.utils.*;
 import com.gsnms.server.service.common.CommonService;
 import com.gsnms.server.utils.AppUtils;
 import com.gsnms.server.utils.ObjectToDtoConverter;
-import net.juniper.netconf.Device;
-import net.juniper.netconf.NetconfException;
-import net.juniper.netconf.XML;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,11 +22,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
-import java.io.IOException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
-import java.util.function.Function;
 import java.util.stream.Collectors;
 
 @Service
@@ -92,32 +87,6 @@ public class DeviceServiceImpl implements DeviceService {
     private SnmpCommunityRepository snmpCommunityRepository;
 
     @Override
-    public ResponseEntity<BaseResponseDTO> saveDevices(DeviceDTO deviceDTO) throws IOException {
-        if (deviceDTO.getIpAddress() != null) {
-            Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceDTO.getIpAddress());
-            if (!devicesEntityOptional.isEmpty())
-                return ResponseEntity.ok(new BaseResponseDTO("Given device is already exist!", 400));
-        }
-
-        // Capturing device details
-        commonUtils.updateDeviceDetails(deviceDTO);
-
-        return ResponseEntity.ok(new BaseResponseDTO("Given device is added successfully", 200));
-    }
-
-    @Override
-    public ResponseEntity<List<DeviceListResponseDTO>> fetchDevices() {
-        List<DeviceListResponseDTO> deviceListResponseDTOList = new ArrayList<>();
-        Iterable<DevicesEntity> devicesEntityIterable = deviceRepository.findAll();
-        devicesEntityIterable.forEach(devicesEntity -> {
-            //     if (!devicesEntity.getStatus().equals("Not Reachable")) {
-            deviceListResponseDTOList.add(new DeviceListResponseDTO(devicesEntity));
-            //     }
-        });
-        return ResponseEntity.ok(deviceListResponseDTOList);
-    }
-
-    @Override
     public ResponseEntity<DevicePagingResponseDTO> fetchDevicesWithPagination(PaginationDTO paginationDTO, Boolean isValid) {
         List<DeviceListResponseDTO> deviceListResponseDTOList = new ArrayList<>();
         List<String> validOsVerionList = Arrays.asList("sonic", "ocnos", "goldstone", "registered");
@@ -155,19 +124,6 @@ public class DeviceServiceImpl implements DeviceService {
             //     }
         });
         return ResponseEntity.ok(new DevicePagingResponseDTO(deviceListResponseDTOList, totalSize, reachableCount, unReachableCount));
-    }
-
-    @Override
-    public ResponseEntity<List<InterfaceResponseDTO>> getInterfaces() {
-//        Iterable<InterfacesEntity> interfaceList = interfacesRepository.findByDirection("from");
-        Set<InterfaceResponseDTO> interfaceResponseDTOList = new HashSet<>();
-        List<DevicesEntity> devicesEntityList = (List<DevicesEntity>) deviceRepository.findAll();
-
-        devicesEntityList.forEach(devicesEntity -> {
-            //    if (devicesEntity.getStatus().equalsIgnoreCase("Reachable"))
-            interfaceResponseDTOList.add(new InterfaceResponseDTO(devicesEntity));
-        });
-        return ResponseEntity.ok(new ArrayList<>(interfaceResponseDTOList));
     }
 
     @Override
@@ -278,44 +234,6 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public ResponseEntity<List<InterfaceEdgesResponseDTO>> getInterfaceEdges() {
-        List<InterfaceEdgesResponseDTO> interfaceEdgesResponseDTOList = new ArrayList<>();
-        List<InterfaceEdgesResponseDTO> link2ResponseDTOList = new ArrayList<>();
-        Iterable<InterfaceEdgeEntity> interfaceEdgeIterable = interfaceEdgeRepository.findByStatus("Active");
-        interfaceEdgeIterable.forEach(interfaceEdge -> {
-            if (!interfaceEdge.getTo().getFromLinkName().equals("eth0"))
-                interfaceEdgesResponseDTOList.add(new InterfaceEdgesResponseDTO(interfaceEdge));
-        });
-
-        int k = 0;
-
-        for (int i = 0; i < interfaceEdgesResponseDTOList.size(); i++) {
-            SmoothDTO smoothDTO = new SmoothDTO(false, null, null);
-            interfaceEdgesResponseDTOList.get(i).setSmooth(smoothDTO);
-            interfaceEdgesResponseDTOList.get(i).setArrows("to");
-            for (int j = i + 1; j < interfaceEdgesResponseDTOList.size(); j++) {
-                if (interfaceEdgesResponseDTOList.get(i).getFrom().equals(interfaceEdgesResponseDTOList.get(j).getTo()) && interfaceEdgesResponseDTOList.get(i).getTo().equals(interfaceEdgesResponseDTOList.get(j).getFrom()) && interfaceEdgesResponseDTOList.get(i).getFromLinkName().equals(interfaceEdgesResponseDTOList.get(j).getToLinkName()) && interfaceEdgesResponseDTOList.get(i).getToLinkName().equals(interfaceEdgesResponseDTOList.get(j).getFromLinkName())) {
-                    interfaceEdgesResponseDTOList.get(i).setArrows("from, to");
-                    link2ResponseDTOList.add(interfaceEdgesResponseDTOList.get(j));
-                }
-                if (interfaceEdgesResponseDTOList.get(i).getFrom().equals(interfaceEdgesResponseDTOList.get(j).getFrom()) && interfaceEdgesResponseDTOList.get(i).getTo().equals(interfaceEdgesResponseDTOList.get(j).getTo())) {
-                    String roundness = k == 0 ? "0.1" : "0." + (k + 1);
-                    smoothDTO = new SmoothDTO(true, "curvedCW", roundness);
-                    interfaceEdgesResponseDTOList.get(i).setSmooth(smoothDTO);
-                    k++;
-                } else {
-                    smoothDTO = new SmoothDTO(false, null, null);
-                    interfaceEdgesResponseDTOList.get(i).setSmooth(smoothDTO);
-                    interfaceEdgesResponseDTOList.get(j).setSmooth(smoothDTO);
-                }
-            }
-        }
-        link2ResponseDTOList.forEach(response -> interfaceEdgesResponseDTOList.remove(response));
-
-        return ResponseEntity.ok(interfaceEdgesResponseDTOList);
-    }
-
-    @Override
     public ResponseEntity<Object> getInterfaceByDeviceId(InterfaceListRequestDTO interfaceListRequestDTO) {
         DevicesEntity devicesEntity = deviceRepository.findByDeviceId(interfaceListRequestDTO.getDeviceId()).get();
         JSONObject interfaceResultObj;
@@ -392,23 +310,6 @@ public class DeviceServiceImpl implements DeviceService {
             return portChannelGrouping(devicesEntity, devicesEntity.getPortChannelInterfaceList() != null ? devicesEntity.getPortChannelInterfaceList() : null, deviceIfRequestDTO);
         }
         return ResponseEntity.ok(new BaseResponseDTO("Device Updated Successfully", 200));
-    }
-
-    private String getSpeedFromGBPS(String speed) {
-        if (speed.equalsIgnoreCase("10"))
-            return "10000";
-        else if (speed.equalsIgnoreCase("100"))
-            return "100000";
-        else if (speed.equalsIgnoreCase("1000"))
-            return "1000000";
-        else if (speed.equalsIgnoreCase("2500"))
-            return "2500000";
-        else if (speed.equalsIgnoreCase("5000"))
-            return "5000000";
-        else if (speed.equalsIgnoreCase("10000"))
-            return "10000000";
-        else
-            return "";
     }
 
     private void updatePortChannelList(DevicesEntity devicesEntity, DeviceIfRequestDTO deviceIfRequestDTO) {
@@ -497,11 +398,6 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
     @Override
-    public ResponseEntity<Object> performNetconf(NetConfRequestDTO netConfRequestDTO) {
-        return ResponseEntity.ok(getConfiguration(netConfRequestDTO).toString());
-    }
-
-    @Override
     public ResponseEntity<List<AlarmResponseDTO>> fetchAlarms() {
         List<EventEntity> eventEntityList = new ArrayList<>();
         List<AlarmResponseDTO> alarmResponseDTOArrayList = new ArrayList<>();
@@ -514,123 +410,6 @@ public class DeviceServiceImpl implements DeviceService {
         eventEntityList.forEach(eventEntity -> alarmResponseDTOArrayList.add(new AlarmResponseDTO(eventEntity)));
         return ResponseEntity.ok(alarmResponseDTOArrayList);
     }
-
-    @Override
-    public ResponseEntity<DashboardResponseDTO> getDashboardInfo() {
-        List<String> reachableDevices = new ArrayList<>(), notReachableDevices = new ArrayList<>(), hardwareDistributionList = new ArrayList<>();
-        Integer reachableCount = 0, notReachableCount = 0, transponderCount = 0, transceiverCount = 0;
-        Map<String, Double> cpuInfoMap = new HashMap<>(), transponderSnrMap = new HashMap<>();
-        Map<String, Integer> memoryInfoMap = new HashMap<>(), pingDelayMap = new HashMap<>();
-        Map<String, String> uptimeMap = new HashMap<>();
-
-        List<DevicesEntity> devicesEntityList = (List<DevicesEntity>) deviceRepository.findAll();
-        Map<String, Long> osDistributionCount = devicesEntityList.stream()
-                .collect(Collectors.groupingBy(DevicesEntity::getOsVersion, Collectors.counting()));
-
-        for (DevicesEntity devicesEntity : devicesEntityList) {
-            Boolean reachable = devicesEntity.getStatus().equalsIgnoreCase("Reachable");
-            if (reachable) {
-                reachableCount++;
-                reachableDevices.add(devicesEntity.getDeviceId());
-            } else {
-                notReachableCount++;
-                notReachableDevices.add(devicesEntity.getDeviceId());
-            }
-            if (devicesEntity.getSystemInfo() != null) {
-                ObjectToDtoConverter objectToDtoConverter = new ObjectToDtoConverter();
-                if (devicesEntity.getOsVersion().equalsIgnoreCase("sonic")) {
-                    PlatformDTO platformDTO = objectToDtoConverter.convertObjectToPlatformDTODTO(devicesEntity.getSystemInfo());
-                    if (platformDTO.getSysVersionInfo() != null) {
-                        if (platformDTO.getSysVersionInfo().getVendorName() != null)
-                            hardwareDistributionList.add(platformDTO.getSysVersionInfo().getVendorName());
-                    }
-                    if (platformDTO.getTransceiverInfo() != null) {
-                        transceiverCount += platformDTO.getTransceiverInfo().size();
-                    }
-                }
-            }
-
-            List<DeviceProcessEntity> deviceProcessEntityList = deviceProcessInfoRepository.findByDeviceId(devicesEntity.getDeviceId());
-            DeviceProcessEntity latestDeviceProcessRecord = deviceProcessEntityList.stream()
-                    .max(Comparator.comparing(DeviceProcessEntity::getTimestamp))
-                    .orElse(null);
-            if (latestDeviceProcessRecord != null) {
-                if (latestDeviceProcessRecord.getCpuInfo() != null) {
-                    cpuInfoMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getCpuInfo().getUsed() != null ? Double.valueOf(latestDeviceProcessRecord.getCpuInfo().getUsed()) : 0.0);
-                    uptimeMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getCpuInfo().getUptime() != null ? latestDeviceProcessRecord.getCpuInfo().getUptime() : "0");
-                }
-
-                if (latestDeviceProcessRecord.getMemoryInfo() != null)
-                    memoryInfoMap.put(devicesEntity.getDeviceId(), latestDeviceProcessRecord.getMemoryInfo().getUsed() == null ? 0 : Integer.valueOf(latestDeviceProcessRecord.getMemoryInfo().getUsed()));
-                if (latestDeviceProcessRecord.getTransponder() != null) {
-                    for (TransponderResponseDTO transponderResponseDTO : latestDeviceProcessRecord.getTransponder()) {
-                        transponderSnrMap.put(devicesEntity.getDeviceId() + " / " + transponderResponseDTO.getPiuName(), transponderResponseDTO.getCurrentSnr().isBlank() ? 0.0 : Double.valueOf(transponderResponseDTO.getCurrentSnr()));
-                    }
-                }
-            }
-            if (devicesEntity.getPingTime() != null)
-                pingDelayMap.put(devicesEntity.getDeviceId(), devicesEntity.getPingTime().isBlank() ? 0 : Integer.valueOf(devicesEntity.getPingTime()));
-        }
-        DeviceStatusDTO deviceStatusDTO = new DeviceStatusDTO(reachableCount, notReachableCount, reachableDevices, notReachableDevices);
-        Map<String, Long> hardwareDistributionCount = hardwareDistributionList.stream()
-                .collect(Collectors.groupingBy(Function.identity(), Collectors.counting()));
-        cpuInfoMap = sortMapDouble(cpuInfoMap);
-        memoryInfoMap = sortMap(memoryInfoMap);
-        pingDelayMap = sortMap(pingDelayMap);
-        transponderSnrMap = transponderSnrMap.entrySet().stream()
-                .sorted(Map.Entry.comparingByValue())
-                .limit(5)
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue,
-                        (oldValue, newValue) -> oldValue, LinkedHashMap::new));
-
-        uptimeMap = uptimeMap.entrySet().stream()
-                .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
-                .limit(5)
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue,
-                        (oldValue, newValue) -> oldValue, LinkedHashMap::new));
-
-        return ResponseEntity.ok(new DashboardResponseDTO(devicesEntityList.size(), transponderCount, deviceStatusDTO, null, osDistributionCount, hardwareDistributionCount, getUptimeInfo(uptimeMap), cpuInfoMap, memoryInfoMap, pingDelayMap, transponderSnrMap, transceiverCount));
-    }
-
-    private Map<String, Double> sortMapDouble(Map<String, Double> cpuInfoMap) {
-        return cpuInfoMap.entrySet().stream()
-                .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
-                .limit(5)
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue,
-                        (oldValue, newValue) -> oldValue, LinkedHashMap::new));
-    }
-
-    private DashboardUptimeDTO getUptimeInfo(Map<String, String> uptimeMap) {
-        Map<String, String> days = new HashMap<>(), weeks = new HashMap<>(), months = new HashMap<>(), lessThanDay = new HashMap<>();
-        for (var entry : uptimeMap.entrySet()) {
-            if (!entry.getValue().isBlank()) {
-                Integer hours = 0;
-                if (entry.getValue().contains(":"))
-                    hours = Integer.valueOf(entry.getValue().split(":")[0]);
-                else if (!entry.getValue().contains(":") && !entry.getValue().contains(".") && !entry.getValue().contains("-") && !entry.getValue().contains("day") && !entry.getValue().contains("min"))
-                    hours = Integer.valueOf(entry.getValue());
-                if (hours >= 730) {
-                    months.put(entry.getKey(), entry.getValue());
-                } else if (hours >= 168) {
-                    weeks.put(entry.getKey(), entry.getValue());
-                } else if (hours >= 24) {
-                    days.put(entry.getKey(), entry.getValue());
-                } else if (hours < 24) {
-                    lessThanDay.put(entry.getKey(), entry.getValue());
-                }
-            }
-        }
-        return new DashboardUptimeDTO(lessThanDay, days, weeks, months);
-    }
-
-    private Map<String, Integer> sortMap(Map<String, Integer> unsortedMap) {
-        return unsortedMap.entrySet().stream()
-                .sorted(Map.Entry.comparingByValue(Comparator.reverseOrder()))
-                .limit(5)
-                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue,
-                        (oldValue, newValue) -> oldValue, LinkedHashMap::new));
-    }
-
 
     @Override
     public ResponseEntity<List<SystemProcessInfoResponseDTO>> getSystemProcessInfo(DeviceIfRequestDTO deviceIfRequestDTO) {
@@ -647,60 +426,6 @@ public class DeviceServiceImpl implements DeviceService {
             systemProcessInfoResponseDTOList.add(new SystemProcessInfoResponseDTO(devicesEntity, deviceProcessEntity));
         }
         return ResponseEntity.ok(systemProcessInfoResponseDTOList);
-    }
-
-    public StringBuilder getConfiguration(NetConfRequestDTO request) {
-        StringBuilder sb = new StringBuilder();
-        try {
-            String command = request.getCommand();
-            switch (command) {
-                case "EXECMD":
-                    sb.append(executeThroughNetConf(request));
-                    break;
-                default:
-                    break;
-            }
-        } catch (Exception ex) {
-            System.out.println("Error: " + ex.getMessage());
-            sb.append("Error: " + ex.getMessage());
-        }
-        return sb;
-    }
-
-    private String executeThroughNetConf(NetConfRequestDTO request) {
-        StringBuilder sb = new StringBuilder();
-        try {
-            Device device = connectDevice(request);
-            device.connect();
-
-            XML rpc_reply = device.executeRPC(request.getCommandText());
-
-            sb.append(rpc_reply);
-        } catch (Exception ex) {
-            System.out.println("Error: " + ex.getMessage());
-            sb.append(ex.getMessage());
-        }
-        return sb.toString();
-    }
-
-    private NetConfRequestDTO createNetconfRequest(DevicesEntity device, String cmdText) {
-        NetConfRequestDTO netConfRequestDTO = new NetConfRequestDTO();
-        netConfRequestDTO.setHost(device.getDeviceId());
-        netConfRequestDTO.setUser(device.getUsername());
-        netConfRequestDTO.setPassword(device.getPassword());
-        netConfRequestDTO.setCommand(AppUtils.EXECMD);
-        netConfRequestDTO.setCommandText(cmdText);
-        return netConfRequestDTO;
-    }
-
-    private Device connectDevice(NetConfRequestDTO request) throws NetconfException {
-        return Device.builder()
-                .hostName(request.getHost())
-                .userName(request.getUser())
-                .password(request.getPassword())
-                .keyBasedAuthentication(false)
-                .strictHostKeyChecking(false)
-                .build();
     }
 
     @Override
@@ -725,19 +450,6 @@ public class DeviceServiceImpl implements DeviceService {
             }
         }
         return ResponseEntity.ok(new SystemInfoResponseDTO(thermalList, fanList, sysInfo, piuList, psuList, portList));
-    }
-
-    @Override
-    public ResponseEntity<BaseResponseDTO> updateDevice(DeviceDTO deviceDTO) {
-        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceDTO.getId());
-        if (devicesEntityOptional.isPresent()) {
-            DevicesEntity devicesEntity = devicesEntityOptional.get();
-            devicesEntity.setUsername(deviceDTO.getUsername());
-            devicesEntity.setPassword(deviceDTO.getPassword());
-            deviceRepository.save(devicesEntity);
-            return ResponseEntity.ok(new BaseResponseDTO("Given device is updated successfully", 200));
-        }
-        return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
     }
 
     @Override

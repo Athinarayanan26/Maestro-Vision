@@ -5,6 +5,10 @@ import com.gsnms.server.service.device.DeviceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import com.jcraft.jsch.ChannelExec;
+import com.jcraft.jsch.JSch;
+import com.jcraft.jsch.JSchException;
+import com.jcraft.jsch.Session;
 
 import java.util.List;
 
@@ -16,21 +20,6 @@ public class DeviceController {
     @Autowired
     private DeviceService deviceService;
 
-    @PostMapping
-    public ResponseEntity<BaseResponseDTO> addDevices(@RequestBody DeviceDTO deviceDTO) throws Exception {
-        return deviceService.saveDevices(deviceDTO);
-    }
-
-    @PutMapping
-    public ResponseEntity<BaseResponseDTO> updateDevice(@RequestBody DeviceDTO deviceDTO) {
-        return deviceService.updateDevice(deviceDTO);
-    }
-
-    @GetMapping
-    public ResponseEntity<List<DeviceListResponseDTO>> listDevices() {
-        return deviceService.fetchDevices();
-    }
-
     @PostMapping("/list")
     public ResponseEntity<DevicePagingResponseDTO> listDevicesWithPagination(@RequestBody PaginationDTO paginationDTO) {
         return deviceService.fetchDevicesWithPagination(paginationDTO, true);
@@ -39,16 +28,6 @@ public class DeviceController {
     @PostMapping("/unknown/list")
     public ResponseEntity<DevicePagingResponseDTO> unknownListDevicesWithPagination(@RequestBody PaginationDTO paginationDTO) {
         return deviceService.fetchDevicesWithPagination(paginationDTO, false);
-    }
-
-    @GetMapping("/nodes")
-    public ResponseEntity<List<InterfaceResponseDTO>> getInterfaces() {
-        return deviceService.getInterfaces();
-    }
-
-    @GetMapping("/links")
-    public ResponseEntity<List<InterfaceEdgesResponseDTO>> getInterfaceEdges() {
-        return deviceService.getInterfaceEdges();
     }
 
     @PostMapping("/id")
@@ -71,19 +50,9 @@ public class DeviceController {
         return deviceService.setInterfaceByDevice(deviceIfRequestDTO);
     }
 
-    @PostMapping("/netconf")
-    public ResponseEntity<Object> performNetconf(@RequestBody NetConfRequestDTO netConfRequestDTO) {
-        return deviceService.performNetconf(netConfRequestDTO);
-    }
-
     @GetMapping("/alarms")
     public ResponseEntity<List<AlarmResponseDTO>> getAlarms() {
         return deviceService.fetchAlarms();
-    }
-
-    @GetMapping("/dashboard")
-    public ResponseEntity<DashboardResponseDTO> getDashboardInfo() {
-        return deviceService.getDashboardInfo();
     }
 
     @PostMapping("/process/info")
