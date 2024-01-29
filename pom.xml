@@ -47,11 +47,6 @@
 			<version>20230227</version>
 		</dependency>
 		<dependency>
-			<groupId>net.juniper.netconf</groupId>
-			<artifactId>netconf-java</artifactId>
-			<version>2.1.1.7</version>
-		</dependency>
-		<dependency>
 			<groupId>org.apache.httpcomponents</groupId>
 			<artifactId>httpclient</artifactId>
 			<version>4.5.14</version>

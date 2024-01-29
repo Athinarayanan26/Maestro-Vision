@@ -26,8 +26,6 @@ public class UsersEntity {
 
     private String username;
 
-    private String password;
-
     private String phoneNumber;
 
     private Date createdDate;
