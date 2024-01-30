@@ -26,10 +26,7 @@ const MyCartDropdown = () => {
     return firstFiveLogs;
   });
   useEffect(() => {
-
     dispatch(getAlarmsData());
-
-
   }, []);
 
 
@@ -40,7 +37,7 @@ const MyCartDropdown = () => {
       const description = lastLog.description;
       if (description && description.length >= 2) {
         const firstTwoLetters = description.substring(0, 2);
-        setFirstTwoLetters(firstTwoLetters);
+        // setFirstTwoLetters(firstTwoLetters);
       }
     }
   }, [AlarmsLogData]);
@@ -115,11 +112,11 @@ const MyCartDropdown = () => {
                     key={index}
                   >
                     <div className="d-flex align-items-center">
-                      <img
+                      {/* <img
                         src={`data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><text x="50" y="50" font-size="80  " text-anchor="middle" alignment-baseline="middle">${firstTwoLetters}</text></svg>`}
                         className="me-3 rounded-circle avatar-sm p-2 bg-light"
                         alt="user-pic"
-                      />
+                      /> */}
                       <div className="flex-1">
                         <h6 className="mt-0 mb-1 fs-12">
                           <Link className="text-reset">

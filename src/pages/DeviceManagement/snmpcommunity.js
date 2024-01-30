@@ -3,7 +3,7 @@ import Loader from "../../Components/Common/Loader";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { useFormik } from "formik";
-
+import { IoReloadCircleOutline } from "react-icons/io5";
 import { ToastContainer, toast } from "react-toastify";
 import {
   Card,
@@ -15,6 +15,7 @@ import {
   ModalBody,
   ModalFooter,
   ModalHeader,
+  Button
 } from "reactstrap";
 
 import {
@@ -50,10 +51,6 @@ const SNMPCommunity = (props) => {
   const createsnmpcommloading = useSelector(
     (state) => state?.PacketProker_reducer?.createsnmpcommloading
   );
-  // const getsnmpdatalist = [
-  //   { community: "test1", type: "RW" },
-  //   { community: "test2", type: "RW" },
-  // ];
 
   const deletesnmpdatalist = useSelector(
     (state) => state?.PacketProker_reducer?.deletesnmptrap
@@ -75,6 +72,9 @@ const SNMPCommunity = (props) => {
       toast.success("SNMP Updated Successfully!");
       dispatch(getSNMPCOMMData(deviceIpAddress));
       setmodal_list(false);
+      setTimeout(() => {
+        dispatch(getSNMPCOMMData(deviceIpAddress));
+      }, 1000);
     },
   });
 
@@ -89,8 +89,13 @@ const SNMPCommunity = (props) => {
 
     toast.success("SNMP Community Deleted Successfully!");
     dispatch(getSNMPCOMMData(deviceIpAddress));
+    setTimeout(() => {
+      dispatch(getSNMPCOMMData(deviceIpAddress));
+    }, 1000);
   };
-
+  const ReloadSNMPCommunity = () => {
+    dispatch(getSNMPCOMMData(deviceIpAddress));
+  };
   return (
     <>
       <Container fluid className="mt-4">
@@ -103,21 +108,43 @@ const SNMPCommunity = (props) => {
                   className="col-auto"
                   style={{ right: "10px", position: "absolute" }}
                 >
-                  <button
-                    type="button"
-                    className="btn btn-success d-flex align-items-center gap-1"
-                    onClick={() => tog_list()}
-                    id="addnewdevices"
-                  >
-                    Add
-                  </button>
+                  <Row className="cols-xxl-5 cols-lg-3 cols-1">
+                    <Col>
+                      <Button
+                        type="button"
+                        className="btn-success "
+                        onClick={() => tog_list()}
+                        id="addnewdevices"
+                      >
+                        Add
+                      </Button>
 
-                  <UncontrolledTooltip
-                    placement="bottom"
-                    target="addnewdevices"
-                  >
-                    Add SNMP Community
-                  </UncontrolledTooltip>
+                      <UncontrolledTooltip
+                        placement="bottom"
+                        target="addnewdevices"
+                      >
+                        Add SNMP Community
+                      </UncontrolledTooltip>
+                    </Col>
+                    <Col>
+                      <Button
+                        type="button"
+                        className="btn-primary "
+                        onClick={() => ReloadSNMPCommunity()}
+                        id="reloaddevices"
+                      >
+                        <IoReloadCircleOutline />
+                      </Button>
+
+                      <UncontrolledTooltip
+                        placement="bottom"
+                        target="reloaddevices"
+                      >
+                        Refetch SNMP Community List
+                      </UncontrolledTooltip>
+                    </Col>
+                  </Row>
+
                 </div>
               </CardHeader>
               <CardBody>
@@ -131,7 +158,7 @@ const SNMPCommunity = (props) => {
                       </tr>
                     </thead>
                     {getsnmpdatalist != undefined &&
-                    getsnmpdatalist.length != 0 ? (
+                      getsnmpdatalist.length != 0 ? (
                       <>
                         <tbody>
                           {getsnmpdatalist.map((data, index) => {

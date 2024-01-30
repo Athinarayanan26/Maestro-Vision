@@ -15,7 +15,28 @@
     "terminal.integrated.tabs.defaultColor": "terminal.ansiRed",
     "terminal.integrated.tabs.location": "right",
     "workbench.colorCustomizations": {
-        "tab.activeBorderTop": "#78fa2e8c", "tab.activeBackground": "#11ff001a",  "tab.activeBorder": "#6afb36"
+        "tab.activeBorderTop": "#78fa2e8c",
+        "tab.activeBackground": "#11ff001a",
+        "tab.activeBorder": "#fbed80",
+        "activityBar.activeBackground": "#fbed80",
+        "activityBar.background": "#fbed80",
+        "editorError.foreground": "#000000ff",
+        "editorGroup.border": "#fbed80",
+        "editorInfo.foreground": "#000000ff",
+        "editorWarning.foreground": "#000000ff",
+        "panel.border": "#fbed80",
+        "sash.hoverBorder": "#fbed80",
+        "sideBar.border": "#fbed80",
+        "statusBar.background": "#f9e64f",
+        "statusBar.border": "#f9e64f",
+        "statusBar.debuggingBackground": "#4f62f9",
+        "statusBar.debuggingBorder": "#4f62f9",
+        "statusBarItem.hoverBackground": "#f7df1e",
+        "statusBarItem.remoteBackground": "#f9e64f",
+        "titleBar.activeBackground": "#f9e64f",
+        "titleBar.border": "#f9e64f",
+        "titleBar.inactiveBackground": "#f9e64f99"
     },
-    "workbench.editor.tabActionLocation": "right"
+    "workbench.editor.tabActionLocation": "right",
+    "peacock.color": "#f9e64f"
 }
