@@ -1,10 +1,12 @@
 package com.gsnms.server.controller;
 
 import com.gsnms.server.dto.*;
+import com.gsnms.server.entity.DevicesEntity;
 import com.gsnms.server.entity.RefreshTokenEntity;
 import com.gsnms.server.entity.RoleEnum;
 import com.gsnms.server.entity.UsersEntity;
 import com.gsnms.server.exception.TokenRefreshException;
+import com.gsnms.server.repository.DeviceRepository;
 import com.gsnms.server.repository.RoleRepository;
 import com.gsnms.server.repository.UsersRepository;
 import com.gsnms.server.security.jwt.JwtUtils;
@@ -25,6 +27,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -53,6 +56,9 @@ public class AuthController {
 
     @Autowired
     private CommonService commonService;
+
+    @Autowired
+    private DeviceRepository deviceRepository;
 
     @PostMapping("/signup")
     public ResponseEntity<?> registerUser(@RequestBody SignupRequest signUpRequest) {
@@ -120,23 +126,32 @@ public class AuthController {
     }
 
     @PostMapping("/signin")
-    public ResponseEntity<?> doSSH(@RequestBody CreateUserRequestDTO requestDTO) {
-        Session session = null;
+    public ResponseEntity<?> signin(@RequestBody CreateUserRequestDTO requestDTO) {
 
         try {
-            session = new JSch().getSession(requestDTO.getUsername(), "localhost", 22);
-            session.setPassword(requestDTO.getPassword());
-            session.setConfig("StrictHostKeyChecking", "no");
-            session.connect();
-            if (session != null) {
-                session.disconnect();
-            }
+            List<DevicesEntity> devicesEntityList = (List<DevicesEntity>) deviceRepository.findAll();
+            if (!devicesEntityList.isEmpty()) {
+                Session session = null;
 
-            // Capturing alarms
-            commonService.captureAlarm(requestDTO.getUsername(), AppUtils.LOGIN_ALARM_DESC, AppUtils.LOGIN_ALARM_TYPE, null, null, "200");
+                String deviceId = devicesEntityList.get(0).getDeviceId();
+                session = new JSch().getSession(requestDTO.getUsername(), deviceId, 22);
+                session.setPassword(requestDTO.getPassword());
+                session.setConfig("StrictHostKeyChecking", "no");
+                session.connect();
+                if (session != null) {
+                    session.disconnect();
+                }
 
-            UsersEntity usersEntity = userRepository.findByUsername(requestDTO.getUsername()).get();
-            return ResponseEntity.ok(new JwtResponse(jwtUtils.generateTokenFromUsername(requestDTO.getUsername()), usersEntity));
+                // Capturing alarms
+                commonService.captureAlarm(requestDTO.getUsername(), AppUtils.LOGIN_ALARM_DESC, AppUtils.LOGIN_ALARM_TYPE, null, null, "200");
+
+                Optional<UsersEntity> usersEntity = userRepository.findByUsername(requestDTO.getUsername());
+                if (usersEntity.isPresent()) {
+                    return ResponseEntity.ok(new JwtResponse(jwtUtils.generateTokenFromUsername(requestDTO.getUsername()), usersEntity.get()));
+                } else
+                    return ResponseEntity.badRequest().body(new BaseResponseDTO("User not found", 400));
+            } else
+                return ResponseEntity.badRequest().body(new BaseResponseDTO("Device not found", 400));
         } catch (Exception e) {
             // throw new RuntimeException(e);
             return ResponseEntity.badRequest().body(new BaseResponseDTO("Invalid username and password", 400));
