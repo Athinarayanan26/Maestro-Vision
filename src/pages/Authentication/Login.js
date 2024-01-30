@@ -153,27 +153,17 @@ const Login = (props) => {
 
                       <div className="mb-3">
                         <Label htmlFor="email" className="form-label">
-                          Email
+                          User name
                         </Label>
                         <Input
                           name="email"
                           className="form-control"
                           placeholder="Enter your Email"
-                          type="email"
+                          type="text"
                           onChange={validation.handleChange}
                           onBlur={validation.handleBlur}
                           value={validation.values.email || ""}
-                          invalid={
-                            validation.touched.email && validation.errors.email
-                              ? true
-                              : false
-                          }
                         />
-                        {validation.touched.email && validation.errors.email ? (
-                          <FormFeedback type="invalid">
-                            {validation.errors.email}
-                          </FormFeedback>
-                        ) : null}
                       </div>
 
                       <div className="mb-3">
