@@ -53,7 +53,8 @@ public class ScheduledTaskForDeviceProcessEntity {
                         sonicDeviceService.updateSonicPacketBrokerInfo(device.getDeviceId());
                         sonicDeviceService.updateSonicPacketBrokerPortChannelInfo(device.getDeviceId());
                         sonicDeviceService.updateAdminUserDetail(device.getDeviceId());
-                    //    sonicDeviceService.updateSonicSNMPTrapInfo(device.getDeviceId());
+                        sonicDeviceService.updateSNMPCommunity(device.getDeviceId());
+                        //    sonicDeviceService.updateSonicSNMPTrapInfo(device.getDeviceId());
                     }
                 }
             });

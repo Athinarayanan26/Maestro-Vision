@@ -87,6 +87,9 @@ public class SonicDeviceService {
     @Autowired
     private UsersRepository usersRepository;
 
+    @Autowired
+    private SnmpCommunityRepository snmpCommunityRepository;
+
     @Async
     public void updateSonicDevice(DevicesEntity device) {
         try {
@@ -838,6 +841,33 @@ public class SonicDeviceService {
                         if (!userEntityList.stream().anyMatch(user -> user.getUsername().equals(userResponseDTO.getUsername()))) {
                             UsersEntity usersEntity = new UsersEntity(userResponseDTO);
                             usersRepository.save(usersEntity);
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            LOGGER.error(e.getMessage());
+        }
+    }
+
+    public void updateSNMPCommunity(String deviceId) {
+        try {
+            String snmpListStr = restTemplate.getForObject("http://" + deviceId + ":9898/snmpcommunity", String.class);
+            if (snmpListStr != null && !snmpListStr.contains("errval")) {
+                JSONArray snmpArray = new JSONArray(snmpListStr);
+                List<SnmpCommunityResponseDTO> snmpCommunityResponseDTOList = new ArrayList<>();
+                for (int i = 0; i < snmpArray.length(); i++) {
+                    snmpCommunityResponseDTOList.add(new SnmpCommunityResponseDTO(snmpArray.getJSONObject(i)));
+                }
+                if (!snmpCommunityResponseDTOList.isEmpty()) {
+                    List<SnmpCommunityEntity> snmpCommunityEntityList = snmpCommunityRepository.findByDeviceId(deviceId);
+                    for (SnmpCommunityResponseDTO snmpCommunityResponseDTO : snmpCommunityResponseDTOList) {
+                        if (!snmpCommunityEntityList.stream().anyMatch(snmpCommunityEntity -> snmpCommunityEntity.getCommunity().equals(snmpCommunityResponseDTO.getCommunity()))) {
+                            SnmpCommunityEntity snmpCommunityEntity = new SnmpCommunityEntity(deviceId, snmpCommunityResponseDTO.getCommunity(), snmpCommunityResponseDTO.getType());
+                            snmpCommunityRepository.save(snmpCommunityEntity);
+                        } else if (snmpCommunityEntityList.stream().noneMatch(snmpCommunityEntity -> snmpCommunityEntity.getCommunity().equals(snmpCommunityResponseDTO.getCommunity()))) {
+                            snmpCommunityRepository.deleteByCommunity(snmpCommunityResponseDTO.getCommunity());
                         }
                     }
                 }
