@@ -169,12 +169,12 @@ const UserMGNT = (props) => {
   const userUpdateData = useFormik({
     enableReinitialize: true,
     initialValues: {
-      deviceIp: deviceIpAddress,
+      deviceId: deviceIpAddress,
       username: editUserData !== undefined ? editUserData.username : "",
       email: editUserData !== undefined ? editUserData.email : "",
       phoneNumber: editUserData !== undefined ? editUserData.phoneNumber : "",
-      newPassword: null,
-      roles: editUserData !== undefined ? editUserData.roles : "",
+      password: null,
+      role: editUserData !== undefined ? editUserData.roles : "",
       isUpdate: true,
     },
     onSubmit: async (values) => {
@@ -220,7 +220,7 @@ const UserMGNT = (props) => {
       username: "",
       email: "",
       phoneNumber: "",
-      newPassword: "",
+      password: "",
       roles: "",
       isUpdate: true,
     },
@@ -803,7 +803,7 @@ const UserMGNT = (props) => {
               <div className="input-group">
                 <input
                   type={showPassword ? "text" : "password"}
-                  id="newPassword"
+                  id="password"
                   className="form-control"
                   onChange={userUpdateData.handleChange}
                   onBlur={userUpdateData.handleBlur}

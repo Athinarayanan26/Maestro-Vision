@@ -704,7 +704,7 @@ export const getcliuser = (data) => {
   return api.get(url.GET_CLI_USER, data);
 };
 export const updatecliuser = (data) => {
-  return api.put(url.UPDATE_CLI_USER, data);
+  return api.create(url.UPDATE_CLI_USER, data);
 };
 export const addcliuser = (data) => {
   return api.create(url.ADD_CLI_USER, data);
