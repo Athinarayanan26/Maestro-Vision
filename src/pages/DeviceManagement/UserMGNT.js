@@ -173,7 +173,7 @@ const UserMGNT = (props) => {
       username: editUserData !== undefined ? editUserData.username : "",
       email: editUserData !== undefined ? editUserData.email : "",
       phoneNumber: editUserData !== undefined ? editUserData.phoneNumber : "",
-      password: null,
+      newPassword: null,
       role: editUserData !== undefined ? editUserData.roles : "",
       isUpdate: true,
     },
@@ -220,8 +220,8 @@ const UserMGNT = (props) => {
       username: "",
       email: "",
       phoneNumber: "",
-      password: "",
-      roles: "",
+      newPassword: "",
+      role: "",
       isUpdate: true,
     },
     onSubmit: (values) => {
@@ -235,7 +235,7 @@ const UserMGNT = (props) => {
     username: editUserData !== undefined ? editUserData.username : "",
     email: editUserData !== undefined ? editUserData.email : "",
     phoneNumber: editUserData !== undefined ? editUserData.phoneNumber : "",
-    roles: editUserData !== undefined ? editUserData.roles : "",
+    role: editUserData !== undefined ? editUserData.roles : "",
   });
 
   useEffect(() => {
@@ -803,7 +803,7 @@ const UserMGNT = (props) => {
               <div className="input-group">
                 <input
                   type={showPassword ? "text" : "password"}
-                  id="password"
+                  id="newPassword"
                   className="form-control"
                   onChange={userUpdateData.handleChange}
                   onBlur={userUpdateData.handleBlur}
