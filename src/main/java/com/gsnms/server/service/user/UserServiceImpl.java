@@ -136,9 +136,16 @@ public class UserServiceImpl implements UserService {
 
             Map<String, String> map = new HashMap<>();
 
-            map.put("username", createUserRequestDTO.getUsername());
-            map.put("password", createUserRequestDTO.getPassword());
-            map.put("role", createUserRequestDTO.getRole().equalsIgnoreCase("admin") ? "read-write" : "read-only");
+            if (createUserRequestDTO.getUsername() != null)
+                map.put("username", createUserRequestDTO.getUsername());
+            if (createUserRequestDTO.getPassword() != null) {
+                if (createUserRequestDTO.getIsUpdate() != null && createUserRequestDTO.getIsUpdate())
+                    map.put("newpassword", createUserRequestDTO.getPassword());
+                else
+                    map.put("password", createUserRequestDTO.getPassword());
+            }
+            if (createUserRequestDTO.getRole() != null)
+                map.put("role", createUserRequestDTO.getRole().equalsIgnoreCase("ROLE_ADMIN") ? "read-write" : "read-only");
 
             ResponseEntity<String> response;
             HttpHeaders headers = new HttpHeaders();

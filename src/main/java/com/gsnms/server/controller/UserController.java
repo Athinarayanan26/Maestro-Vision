@@ -43,7 +43,7 @@ public class UserController {
         return userService.createUser(createUserRequestDTO);
     }
 
-    @PostMapping("/delete")
+    @DeleteMapping("/delete")
     public ResponseEntity<Object> deleteUser(@RequestBody CreateUserRequestDTO createUserRequestDTO) {
         return userService.deleteUser(createUserRequestDTO);
     }
