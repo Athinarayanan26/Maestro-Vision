@@ -22,4 +22,6 @@ public class CreateUserRequestDTO {
     private String phoneNumber;
 
     private Boolean isUpdate;
+
+    private String newPassword;
 }

@@ -138,12 +138,10 @@ public class UserServiceImpl implements UserService {
 
             if (createUserRequestDTO.getUsername() != null)
                 map.put("username", createUserRequestDTO.getUsername());
-            if (createUserRequestDTO.getPassword() != null) {
-                if (createUserRequestDTO.getIsUpdate() != null && createUserRequestDTO.getIsUpdate())
-                    map.put("newpassword", createUserRequestDTO.getPassword());
+                if (createUserRequestDTO.getIsUpdate() != null && createUserRequestDTO.getIsUpdate() && createUserRequestDTO.getNewPassword() != null)
+                    map.put("newpassword", createUserRequestDTO.getNewPassword());
                 else
                     map.put("password", createUserRequestDTO.getPassword());
-            }
             if (createUserRequestDTO.getRole() != null)
                 map.put("role", createUserRequestDTO.getRole().equalsIgnoreCase("ROLE_ADMIN") ? "read-write" : "read-only");
 
