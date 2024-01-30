@@ -154,7 +154,7 @@ public class AuthController {
                 return ResponseEntity.badRequest().body(new BaseResponseDTO("Device not found", 400));
         } catch (Exception e) {
             // throw new RuntimeException(e);
-            return ResponseEntity.badRequest().body(new BaseResponseDTO("Invalid username and password", 400));
+            return ResponseEntity.badRequest().body(new BaseResponseDTO("Invalid username and password, SSH connection failed!", 400));
         }
     }
 
