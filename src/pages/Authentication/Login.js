@@ -153,12 +153,12 @@ const Login = (props) => {
 
                       <div className="mb-3">
                         <Label htmlFor="email" className="form-label">
-                          User name
+                          Username
                         </Label>
                         <Input
                           name="email"
                           className="form-control"
-                          placeholder="Enter your Email"
+                          placeholder="Enter Username"
                           type="text"
                           onChange={validation.handleChange}
                           onBlur={validation.handleBlur}

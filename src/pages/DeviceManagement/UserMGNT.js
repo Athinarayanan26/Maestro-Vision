@@ -155,7 +155,7 @@ const UserMGNT = (props) => {
     deleteUserDataList: state.Users.deleteUserDataList,
     updateUserDataList: state.Users.updateUserDataList,
   }));
-
+  console.log(editUserData);
   useEffect(() => {
     setUsersDataListSearch(usersDataList);
     setUserDataList(usersDataList);
@@ -165,7 +165,11 @@ const UserMGNT = (props) => {
     usersDataList?.filter((user) => user.roles === "ROLE_ADMIN"),
     usersDataList?.filter((user) => user.roles === "ROLE_USER"),
   ];
-
+  var selectedOp = "";
+  if (editUserData != undefined && Object.values(editUserData).length > 0) {
+    selectedOp = editUserData.roles;
+  }
+  console.log(selectedOp);
   const userUpdateData = useFormik({
     enableReinitialize: true,
     initialValues: {
@@ -705,8 +709,8 @@ const UserMGNT = (props) => {
                 required
               >
                 <option value="">Select Role</option>
-                <option value="admin">Admin</option>
-                <option value="user">User</option>
+                <option value="ROLE_ADMIN">Admin</option>
+                <option value="ROLE_USER">User</option>
               </select>
             </div>
           </ModalBody>
@@ -831,9 +835,15 @@ const UserMGNT = (props) => {
                 onBlur={userUpdateData.handleBlur}
                 id="role"
               >
-                <option value="">{Role}</option>
-                <option value="admin">Admin</option>
-                <option value="user">User</option>
+                <option
+                  value="ROLE_ADMIN"
+                  selected={selectedOp == "ROLE_ADMIN"}
+                >
+                  Admin
+                </option>
+                <option value="ROLE_USER" selected={selectedOp == "ROLE_USER"}>
+                  User
+                </option>
               </select>
             </div>
           </ModalBody>

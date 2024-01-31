@@ -15,7 +15,7 @@ import {
   ModalBody,
   ModalFooter,
   ModalHeader,
-  Button
+  Button,
 } from "reactstrap";
 
 import {
@@ -33,33 +33,15 @@ const SNMPCommunity = (props) => {
   const tog_list = () => {
     setmodal_list(!modal_list);
   };
-  const [modal_edit, setmodal_edit] = useState(false);
-  const tog_edit = () => {
-    setmodal_edit(!modal_edit);
-  };
-  // version, destIpAddress, destPort, vrf, community
-  const [editversion, setEditversion] = useState("");
-  const [editdestIpAddress, setEditdestIpAddress] = useState("");
-  const [editdestPort, setEditdestPort] = useState("");
-  const [editvrf, setEditvrf] = useState("");
-  const [editcommunity, setEditcommunity] = useState("");
-
-  const editUserData = { username: "", email: ",", phoneNumber: "" };
   const getsnmpdatalist = useSelector(
     (state) => state?.PacketProker_reducer?.getsnmpcomm
   );
-  const createsnmpcommloading = useSelector(
-    (state) => state?.PacketProker_reducer?.createsnmpcommloading
-  );
 
-  const deletesnmpdatalist = useSelector(
-    (state) => state?.PacketProker_reducer?.deletesnmptrap
-  );
   useEffect(() => {
     dispatch(getSNMPCOMMData(deviceIpAddress));
   }, [dispatch, deviceIpAddress]);
 
-  const userAddData = useFormik({
+  const snmpAddData = useFormik({
     // enableReinitialize : use this flag when initial values needs to be changed
     enableReinitialize: false,
     initialValues: {
@@ -86,7 +68,6 @@ const SNMPCommunity = (props) => {
         community: community,
       })
     );
-
     toast.success("SNMP Community Deleted Successfully!");
     dispatch(getSNMPCOMMData(deviceIpAddress));
     setTimeout(() => {
@@ -144,7 +125,6 @@ const SNMPCommunity = (props) => {
                       </UncontrolledTooltip>
                     </Col>
                   </Row>
-
                 </div>
               </CardHeader>
               <CardBody>
@@ -158,7 +138,7 @@ const SNMPCommunity = (props) => {
                       </tr>
                     </thead>
                     {getsnmpdatalist != undefined &&
-                      getsnmpdatalist.length != 0 ? (
+                    getsnmpdatalist.length != 0 ? (
                       <>
                         <tbody>
                           {getsnmpdatalist.map((data, index) => {
@@ -168,21 +148,6 @@ const SNMPCommunity = (props) => {
                                 <td>{data.type}</td>
                                 <td>
                                   <div className="d-flex gap-2">
-                                    {/* <div className="edit">
-                                      <button
-                                        className="btn btn-sm btn-success edit-item-btn"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#showModal"
-                                        onClick={() => {
-                                          editSNMPconfig(
-                                            data.community,
-                                            data.type
-                                          );
-                                        }}
-                                      >
-                                        Edit
-                                      </button>
-                                    </div> */}
                                     <div className="remove">
                                       <button
                                         className="btn btn-sm btn-danger remove-item-btn"
@@ -236,7 +201,7 @@ const SNMPCommunity = (props) => {
             className="tablelist-form"
             onSubmit={(e) => {
               e.preventDefault();
-              userAddData.handleSubmit();
+              snmpAddData.handleSubmit();
               return false;
             }}
             action="#"
@@ -262,8 +227,8 @@ const SNMPCommunity = (props) => {
                   type="text"
                   id="community"
                   className="form-control"
-                  onChange={userAddData.handleChange}
-                  onBlur={userAddData.handleBlur}
+                  onChange={snmpAddData.handleChange}
+                  onBlur={snmpAddData.handleBlur}
                   placeholder="Enter community"
                 />
               </div>
@@ -276,8 +241,8 @@ const SNMPCommunity = (props) => {
                   className="form-select"
                   type="text"
                   id="type"
-                  onChange={userAddData.handleChange}
-                  onBlur={userAddData.handleBlur}
+                  onChange={snmpAddData.handleChange}
+                  onBlur={snmpAddData.handleBlur}
                   required
                 >
                   <option value="RW">RW</option>
@@ -302,7 +267,6 @@ const SNMPCommunity = (props) => {
             </ModalFooter>
           </form>
         </Modal>
-        {/* Edit Modal */}
       </Container>
     </>
   );

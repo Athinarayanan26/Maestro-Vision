@@ -472,8 +472,6 @@ const Peripherals = () => {
     },
   ];
 
-  console.log(thermalinfo);
-
   return (
     <>
       <Container fluid>
