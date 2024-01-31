@@ -47,14 +47,14 @@ public class UsersEntity {
         this.username = username;
         this.email = email;
         this.phoneNumber = phoneNumber;
-        this.roles = Arrays.asList(role.equalsIgnoreCase("admin") ? RoleEnum.ROLE_ADMIN : RoleEnum.ROLE_USER);
+        this.roles = Arrays.asList(role.equalsIgnoreCase("ROLE_ADMIN") ? RoleEnum.ROLE_ADMIN : RoleEnum.ROLE_USER);
     }
 
     public static UsersEntity getUpdatedObject(UsersEntity usersEntity, CreateUserRequestDTO createUserRequestDTO) {
 //        if (createUserRequestDTO.getUsername() != null)
 //            usersEntity.setUsername(createUserRequestDTO.getUsername());
         if (createUserRequestDTO.getRole() != null)
-            usersEntity.setRoles(Arrays.asList(createUserRequestDTO.getRole().equalsIgnoreCase("admin") ? RoleEnum.ROLE_ADMIN : RoleEnum.ROLE_USER));
+            usersEntity.setRoles(Arrays.asList(createUserRequestDTO.getRole().equalsIgnoreCase("ROLE_ADMIN") ? RoleEnum.ROLE_ADMIN : RoleEnum.ROLE_USER));
         if (createUserRequestDTO.getEmail() != null)
             usersEntity.setEmail(createUserRequestDTO.getEmail());
         if (createUserRequestDTO.getPhoneNumber() != null)
