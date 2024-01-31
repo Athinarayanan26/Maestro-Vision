@@ -155,7 +155,6 @@ const UserMGNT = (props) => {
     deleteUserDataList: state.Users.deleteUserDataList,
     updateUserDataList: state.Users.updateUserDataList,
   }));
-  console.log(editUserData);
   useEffect(() => {
     setUsersDataListSearch(usersDataList);
     setUserDataList(usersDataList);
@@ -534,21 +533,31 @@ const UserMGNT = (props) => {
                             </td>
                             <td>
                               <div className="d-flex gap-2">
-                                {/* {isAdmin && ( */}
-                                <div className="edit">
-                                  <button
-                                    onClick={() => userEdit(user?.userId)}
-                                    className="btn btn-sm btn-success edit-item-btn"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#showModal"
-                                    // disabled={
-                                    //   user.username === currentUser.username
-                                    // }
-                                  >
-                                    Edit
-                                  </button>
-                                </div>
-                                {/* )}*/}
+                                {isAdmin && (
+                                  <div className="edit">
+                                    <button
+                                      onClick={() => userEdit(user?.userId)}
+                                      className="btn btn-sm btn-success edit-item-btn"
+                                      data-bs-toggle="modal"
+                                      data-bs-target="#showModal"
+                                    >
+                                      Edit
+                                    </button>
+                                  </div>
+                                )}
+                                {!isAdmin &&
+                                  user.username === currentUser.username && (
+                                    <div className="edit">
+                                      <button
+                                        onClick={() => userEdit(user?.userId)}
+                                        className="btn btn-sm btn-success edit-item-btn"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#showModal"
+                                      >
+                                        Edit
+                                      </button>
+                                    </div>
+                                  )}
                                 {isAdmin && (
                                   <div className="remove">
                                     <button
@@ -766,7 +775,7 @@ const UserMGNT = (props) => {
                 className="form-control"
                 onBlur={userUpdateData.handleBlur}
                 placeholder="Enter Username"
-                readOnly
+                disabled={!isAdmin}
               />
             </div>
             <div className="mb-3">
@@ -834,6 +843,7 @@ const UserMGNT = (props) => {
                 onChange={userUpdateData.handleChange}
                 onBlur={userUpdateData.handleBlur}
                 id="role"
+                disabled={editUserData?.username === currentUser.username}
               >
                 <option
                   value="ROLE_ADMIN"

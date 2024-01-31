@@ -33,10 +33,17 @@ const SNMPCommunity = (props) => {
   const tog_list = () => {
     setmodal_list(!modal_list);
   };
+  const { user, success, error } = useSelector((state) => ({
+    user: state.Profile.user,
+    success: state.Profile.success,
+    error: state.Profile.error,
+  }));
   const getsnmpdatalist = useSelector(
     (state) => state?.PacketProker_reducer?.getsnmpcomm
   );
-
+  const { usersDataList } = useSelector((state) => ({
+    usersDataList: state.Users.usersDataList,
+  }));
   useEffect(() => {
     dispatch(getSNMPCOMMData(deviceIpAddress));
   }, [dispatch, deviceIpAddress]);
@@ -77,6 +84,14 @@ const SNMPCommunity = (props) => {
   const ReloadSNMPCommunity = () => {
     dispatch(getSNMPCOMMData(deviceIpAddress));
   };
+  const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
+  const sessionUserId = sessionstoragedata?.id;
+  const sessionUsername = sessionstoragedata?.username;
+
+  const currentUser = usersDataList.find(
+    (user) => user.username === sessionUsername
+  );
+  const isAdmin = currentUser && currentUser?.roles.includes("ROLE_ADMIN");
   return (
     <>
       <Container fluid className="mt-4">
@@ -96,6 +111,7 @@ const SNMPCommunity = (props) => {
                         className="btn-success "
                         onClick={() => tog_list()}
                         id="addnewdevices"
+                        disabled={!isAdmin}
                       >
                         Add
                       </Button>
@@ -147,18 +163,20 @@ const SNMPCommunity = (props) => {
                                 <td>{data.community}</td>
                                 <td>{data.type}</td>
                                 <td>
-                                  <div className="d-flex gap-2">
-                                    <div className="remove">
-                                      <button
-                                        className="btn btn-sm btn-danger remove-item-btn"
-                                        onClick={() =>
-                                          deleteSNMPconfig(data.community)
-                                        }
-                                      >
-                                        Delete
-                                      </button>
+                                  {isAdmin && (
+                                    <div className="d-flex gap-2">
+                                      <div className="remove">
+                                        <button
+                                          className="btn btn-sm btn-danger remove-item-btn"
+                                          onClick={() =>
+                                            deleteSNMPconfig(data.community)
+                                          }
+                                        >
+                                          Delete
+                                        </button>
+                                      </div>
                                     </div>
-                                  </div>
+                                  )}
                                 </td>
                               </tr>
                             );
