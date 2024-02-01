@@ -2,6 +2,7 @@ package com.gsnms.scheduler.entity;
 
 import com.arangodb.springframework.annotation.ArangoId;
 import com.arangodb.springframework.annotation.Document;
+import com.gsnms.scheduler.dto.SnmpCommunityResponseDTO;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -25,9 +26,9 @@ public class SnmpCommunityEntity {
 
     private String type;
 
-    public SnmpCommunityEntity(String deviceId, String community, String type) {
-        this.deviceId = deviceId;
-        this.community = community;
-        this.type = type;
+    public SnmpCommunityEntity(SnmpCommunityResponseDTO snmpCommunityResponseDTO) {
+        this.deviceId = snmpCommunityResponseDTO.getDeviceId();
+        this.community = snmpCommunityResponseDTO.getCommunity();
+        this.type = snmpCommunityResponseDTO.getType();
     }
 }

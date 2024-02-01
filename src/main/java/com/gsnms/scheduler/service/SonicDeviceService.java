@@ -1,6 +1,5 @@
 package com.gsnms.scheduler.service;
 
-import com.arangodb.entity.UserEntity;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.scheduler.dto.*;
@@ -23,7 +22,6 @@ import org.snmp4j.mp.SnmpConstants;
 import org.snmp4j.smi.*;
 import org.snmp4j.transport.DefaultUdpTransportMapping;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.*;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
@@ -95,12 +93,12 @@ public class SonicDeviceService {
         try {
             List<SonicInterfaceResponseDTO> sonicInterfaceDTOList = new ArrayList<>();
             List<SonicPortChannelInterfaceList> sonicPortChannelInterfaceListList = new ArrayList<>();
-        //    List<SonicLLDPResponseDTO> sonicLLDPResponseDTOList = new ArrayList<>();
+            //    List<SonicLLDPResponseDTO> sonicLLDPResponseDTOList = new ArrayList<>();
             PlatformDTO platformDTO = new PlatformDTO();
-        //   JSONArray lldpList = new JSONArray();
+            //   JSONArray lldpList = new JSONArray();
 
             String interfaceStr = getInterfaceData(device.getDeviceId());
-        //    String lldpStr = getLldpData(device.getDeviceId());
+            //    String lldpStr = getLldpData(device.getDeviceId());
             String platformStr = getPlatformData(device.getDeviceId());
             String versionStr = getVersionData(device.getDeviceId());
 
@@ -832,18 +830,34 @@ public class SonicDeviceService {
             if (userListStr != null && !userListStr.contains("errval")) {
                 JSONArray userArray = new JSONArray(userListStr);
                 List<UserResponseDTO> userResponseDTOList = new ArrayList<>();
+
                 for (int i = 0; i < userArray.length(); i++) {
                     userResponseDTOList.add(new UserResponseDTO(userArray.getJSONObject(i)));
                 }
-                if (!userResponseDTOList.isEmpty()) {
-                    List<UsersEntity> userEntityList = (List<UsersEntity>) usersRepository.findAll();
-                    for (UserResponseDTO userResponseDTO : userResponseDTOList) {
-                        if (!userEntityList.stream().anyMatch(user -> user.getUsername().equals(userResponseDTO.getUsername()))) {
-                            UsersEntity usersEntity = new UsersEntity(userResponseDTO);
-                            usersRepository.save(usersEntity);
-                        }
-                    }
-                }
+
+                List<UsersEntity> userEntityList = (List<UsersEntity>) usersRepository.findAll();
+
+                Map<String, UserResponseDTO> updateUserResponse = userResponseDTOList.stream().collect(Collectors.toMap(UserResponseDTO::getUsername, user -> user));
+
+                // Create new records
+                userResponseDTOList.stream().filter(dto -> userEntityList.stream().noneMatch(entity -> entity.getUsername().equals(dto.getUsername()))).map(UsersEntity::new).forEach(userEntityList::add);
+
+                List<UsersEntity> entitiesToDelete = userEntityList.stream()
+                        .filter(userEntity ->
+                                !updateUserResponse.containsKey(userEntity.getUsername()))
+                        .collect(Collectors.toList());
+
+                // Delete records not present in updates
+                userEntityList.removeIf(userEntity -> !updateUserResponse.containsKey(userEntity.getUsername()));
+
+                if (!userEntityList.isEmpty())
+                    // Save or update all users
+                    usersRepository.saveAll(userEntityList);
+
+                // Delete records not present in updates, except for the "admin" record
+                entitiesToDelete.removeIf(userEntity -> userEntity.getUsername().equalsIgnoreCase(AppUtils.ADMIN));
+                if (!entitiesToDelete.isEmpty())
+                    usersRepository.deleteAll(entitiesToDelete);
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -858,19 +872,29 @@ public class SonicDeviceService {
                 JSONArray snmpArray = new JSONArray(snmpListStr);
                 List<SnmpCommunityResponseDTO> snmpCommunityResponseDTOList = new ArrayList<>();
                 for (int i = 0; i < snmpArray.length(); i++) {
-                    snmpCommunityResponseDTOList.add(new SnmpCommunityResponseDTO(snmpArray.getJSONObject(i)));
+                    snmpCommunityResponseDTOList.add(new SnmpCommunityResponseDTO(snmpArray.getJSONObject(i), deviceId));
                 }
-                if (!snmpCommunityResponseDTOList.isEmpty()) {
-                    List<SnmpCommunityEntity> snmpCommunityEntityList = snmpCommunityRepository.findByDeviceId(deviceId);
-                    for (SnmpCommunityResponseDTO snmpCommunityResponseDTO : snmpCommunityResponseDTOList) {
-                        if (!snmpCommunityEntityList.stream().anyMatch(snmpCommunityEntity -> snmpCommunityEntity.getCommunity().equals(snmpCommunityResponseDTO.getCommunity()))) {
-                            SnmpCommunityEntity snmpCommunityEntity = new SnmpCommunityEntity(deviceId, snmpCommunityResponseDTO.getCommunity(), snmpCommunityResponseDTO.getType());
-                            snmpCommunityRepository.save(snmpCommunityEntity);
-                        } else if (snmpCommunityEntityList.stream().noneMatch(snmpCommunityEntity -> snmpCommunityEntity.getCommunity().equals(snmpCommunityResponseDTO.getCommunity()))) {
-                            snmpCommunityRepository.deleteByCommunity(snmpCommunityResponseDTO.getCommunity());
-                        }
-                    }
-                }
+                List<SnmpCommunityEntity> snmpCommunityEntityList = snmpCommunityRepository.findByDeviceId(deviceId);
+                Map<String, SnmpCommunityResponseDTO> updateSnmpResponse = snmpCommunityResponseDTOList.stream().collect(Collectors.toMap(SnmpCommunityResponseDTO::getCommunity, snmpCommunity -> snmpCommunity));
+
+                // Create new records
+                snmpCommunityResponseDTOList.stream().filter(dto -> snmpCommunityEntityList.stream().noneMatch(entity -> entity.getCommunity().equals(dto.getCommunity()))).map(SnmpCommunityEntity::new).forEach(snmpCommunityEntityList::add);
+
+                List<SnmpCommunityEntity> entitiesToDelete = snmpCommunityEntityList.stream()
+                        .filter(snmpCommunityEntity ->
+                                !updateSnmpResponse.containsKey(snmpCommunityEntity.getCommunity()))
+                        .collect(Collectors.toList());
+
+                // Delete records not present in updates
+                snmpCommunityEntityList.removeIf(snmpCommunityEntity -> !updateSnmpResponse.containsKey(snmpCommunityEntity.getCommunity()));
+
+                if (!snmpCommunityEntityList.isEmpty())
+                    // Save or update all snmp community
+                    snmpCommunityRepository.saveAll(snmpCommunityEntityList);
+
+                if (!entitiesToDelete.isEmpty())
+                    // delete snmp community
+                    snmpCommunityRepository.deleteAll(entitiesToDelete);
             }
         } catch (Exception e) {
             e.printStackTrace();

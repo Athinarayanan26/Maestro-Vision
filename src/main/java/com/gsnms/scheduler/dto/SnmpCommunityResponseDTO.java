@@ -16,8 +16,11 @@ public class SnmpCommunityResponseDTO {
 
     private String type;
 
-    public SnmpCommunityResponseDTO(JSONObject jsonObject) {
+    private String deviceId;
+
+    public SnmpCommunityResponseDTO(JSONObject jsonObject, String deviceId) {
         this.community = jsonObject.optString("community_string", null);
         this.type = jsonObject.optString("type", null);
+        this.deviceId = deviceId;
     }
 }
