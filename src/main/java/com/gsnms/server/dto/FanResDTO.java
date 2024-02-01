@@ -1,5 +1,6 @@
 package com.gsnms.server.dto;
 
+import com.gsnms.server.utils.CommonUtils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -28,7 +29,7 @@ public class FanResDTO {
             FanResDTO fanResDTO = new FanResDTO();
             fanResDTO.setName(fanListDTO.getName());
             fanResDTO.setDescription(fanListDTO.getFanName());
-            fanResDTO.setRpm(Long.valueOf(fanListDTO.getSpeed()));
+            fanResDTO.setRpm(fanListDTO.getSpeed() != null ? CommonUtils.convertStringToLong(fanListDTO.getSpeed()) : 0L);
             fanResDTO.setFanStatus(fanListDTO.getStatus());
             fanResDTO.setDirection(fanListDTO.getDirection());
             fanResDTOS.add(fanResDTO);

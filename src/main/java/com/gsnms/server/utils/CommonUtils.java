@@ -76,4 +76,13 @@ public class CommonUtils {
             return null;
         }
     }
+
+    public static Long convertStringToLong(String speed) {
+        try {
+            long speedLongValue = Long.parseLong(speed);
+            return speedLongValue;
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
 }
