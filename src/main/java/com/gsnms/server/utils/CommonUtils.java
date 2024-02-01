@@ -82,7 +82,7 @@ public class CommonUtils {
             long speedLongValue = Long.parseLong(speed);
             return speedLongValue;
         } catch (NumberFormatException e) {
-            return null;
+            return 0L;
         }
     }
 }
