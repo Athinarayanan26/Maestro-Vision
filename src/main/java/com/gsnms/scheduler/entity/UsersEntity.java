@@ -43,5 +43,6 @@ public class UsersEntity {
     public UsersEntity(UserResponseDTO userResponseDTO) {
         this.username = userResponseDTO.getUsername();
         this.roles = Arrays.asList(userResponseDTO.getRole().equalsIgnoreCase("read-write") ? RoleEnum.ROLE_ADMIN : RoleEnum.ROLE_USER);
+        this.deviceId = userResponseDTO.getDeviceId();
     }
 }
