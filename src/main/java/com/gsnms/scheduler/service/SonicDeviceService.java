@@ -845,7 +845,7 @@ public class SonicDeviceService {
                 List<UsersEntity> entitiesToDelete = userEntityList.stream()
                         .filter(userEntity ->
                                 !updateUserResponse.containsKey(userEntity.getUsername()))
-                        .filter(userEntity -> !userEntity.getIsCli())
+                        .filter(userEntity -> userEntity.getIsCli() != null && !userEntity.getIsCli())
                         .collect(Collectors.toList());
 
                 // Delete records not present in updates
