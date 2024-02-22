@@ -20,6 +20,16 @@ public class DeviceController {
     @Autowired
     private DeviceService deviceService;
 
+    @PostMapping
+    public ResponseEntity<BaseResponseDTO> addDevices(@RequestBody DeviceDTO deviceDTO) throws Exception {
+        return deviceService.saveDevices(deviceDTO);
+    }
+
+    @PutMapping
+    public ResponseEntity<BaseResponseDTO> updateDevice(@RequestBody DeviceDTO deviceDTO) {
+        return deviceService.updateDevice(deviceDTO);
+    }
+
     @PostMapping("/list")
     public ResponseEntity<DevicePagingResponseDTO> listDevicesWithPagination(@RequestBody PaginationDTO paginationDTO) {
         return deviceService.fetchDevicesWithPagination(paginationDTO, true);

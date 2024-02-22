@@ -22,6 +22,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import java.io.IOException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
@@ -85,6 +86,34 @@ public class DeviceServiceImpl implements DeviceService {
 
     @Autowired
     private SnmpCommunityRepository snmpCommunityRepository;
+
+    @Override
+    public ResponseEntity<BaseResponseDTO> saveDevices(DeviceDTO deviceDTO) throws IOException {
+        if (deviceDTO.getIpAddress() != null) {
+            Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceDTO.getIpAddress());
+            if (!devicesEntityOptional.isEmpty())
+                return ResponseEntity.ok(new BaseResponseDTO("Given device is already exist!", 400));
+        }
+
+        // Capturing device details
+        commonUtils.updateDeviceDetails(deviceDTO);
+
+        return ResponseEntity.ok(new BaseResponseDTO("Given device is added successfully", 200));
+    }
+
+    @Override
+    public ResponseEntity<BaseResponseDTO> updateDevice(DeviceDTO deviceDTO) {
+        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(deviceDTO.getId());
+        if (devicesEntityOptional.isPresent()) {
+            DevicesEntity devicesEntity = devicesEntityOptional.get();
+            devicesEntity.setUsername(deviceDTO.getUsername());
+            devicesEntity.setPassword(deviceDTO.getPassword());
+            deviceRepository.save(devicesEntity);
+            return ResponseEntity.ok(new BaseResponseDTO("Given device is updated successfully", 200));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+    }
+
 
     @Override
     public ResponseEntity<DevicePagingResponseDTO> fetchDevicesWithPagination(PaginationDTO paginationDTO, Boolean isValid) {

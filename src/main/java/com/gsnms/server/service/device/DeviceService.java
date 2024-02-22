@@ -3,9 +3,14 @@ package com.gsnms.server.service.device;
 import com.gsnms.server.dto.*;
 import org.springframework.http.ResponseEntity;
 
+import java.io.IOException;
 import java.util.List;
 
 public interface DeviceService {
+
+    ResponseEntity<BaseResponseDTO> saveDevices(DeviceDTO deviceDTO) throws IOException;
+
+    ResponseEntity<BaseResponseDTO> updateDevice(DeviceDTO deviceDTO);
 
     ResponseEntity<DevicePagingResponseDTO> fetchDevicesWithPagination(PaginationDTO paginationDTO, Boolean isValid);
 
