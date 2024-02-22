@@ -41,6 +41,8 @@ public class UsersEntity {
 
     private String deviceId;
 
+    private Boolean isCli;
+
     public UsersEntity(String username, String email, String phoneNumber) {
         this.username = username;
         this.email = email;
@@ -61,6 +63,7 @@ public class UsersEntity {
         this.password = password;
         this.phoneNumber = signUpRequest.getPhoneNumber();
         this.deviceId = signUpRequest.getDeviceId();
+        this.isCli = true;
     }
 
     public static UsersEntity getUpdatedObject(UsersEntity usersEntity, CreateUserRequestDTO createUserRequestDTO) {
