@@ -8,5 +8,5 @@ import java.util.List;
 
 @Repository
 public interface UsersRepository extends ArangoRepository<UsersEntity, String> {
-    List<UsersEntity> findByDeviceId(String deviceId);t
+    List<UsersEntity> findByDeviceId(String deviceId);
 }
