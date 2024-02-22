@@ -206,7 +206,6 @@ public class AuthController {
         Boolean isValidUser = userRepository.existsByEmail(loginRequest.getUsername());
 
         if (!isValidUser) {
-            // Capturing alarms
             return ResponseEntity.badRequest().body(new MessageResponse("Error: Invalid username or password!"));
         }
 
