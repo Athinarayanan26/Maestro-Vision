@@ -28,11 +28,17 @@ public class UsersEntity {
 
     private String phoneNumber;
 
+    private String password;
+
     private Date createdDate;
 
     private Date lastLoginInfo;
 
     private List<RoleEnum> roles;
+
+    private String deviceId;
+
+    private Boolean isCli;
 
     public UsersEntity(UserResponseDTO userResponseDTO) {
         this.username = userResponseDTO.getUsername();

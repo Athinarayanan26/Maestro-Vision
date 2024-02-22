@@ -845,13 +845,13 @@ public class SonicDeviceService {
                 List<UsersEntity> entitiesToDelete = userEntityList.stream()
                         .filter(userEntity ->
                                 !updateUserResponse.containsKey(userEntity.getUsername()))
+                        .filter(userEntity -> !userEntity.getIsCli())
                         .collect(Collectors.toList());
 
                 // Delete records not present in updates
                 userEntityList.removeIf(userEntity -> !updateUserResponse.containsKey(userEntity.getUsername()));
 
                 if (!userEntityList.isEmpty())
-                    // Save or update all users
                     usersRepository.saveAll(userEntityList);
 
                 // Delete records not present in updates, except for the "admin" record
