@@ -835,7 +835,7 @@ public class SonicDeviceService {
                     userResponseDTOList.add(new UserResponseDTO(userArray.getJSONObject(i)));
                 }
 
-                List<UsersEntity> userEntityList = (List<UsersEntity>) usersRepository.findAll();
+                List<UsersEntity> userEntityList = usersRepository.findByDeviceId(deviceId);
 
                 Map<String, UserResponseDTO> updateUserResponse = userResponseDTOList.stream().collect(Collectors.toMap(UserResponseDTO::getUsername, user -> user));
 
