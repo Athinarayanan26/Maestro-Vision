@@ -21,4 +21,6 @@ public interface UsersRepository extends ArangoRepository<UsersEntity, String> {
     List<UsersEntity> findByRoles(List<RoleEnum> roles);
 
     UsersEntity findByEmail(String username);
+
+    List<UsersEntity> findByDeviceId(String deviceId);
 }

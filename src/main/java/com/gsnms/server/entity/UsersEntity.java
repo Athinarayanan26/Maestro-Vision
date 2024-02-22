@@ -3,10 +3,10 @@ package com.gsnms.server.entity;
 import com.arangodb.springframework.annotation.ArangoId;
 import com.arangodb.springframework.annotation.Document;
 import com.gsnms.server.dto.CreateUserRequestDTO;
+import com.gsnms.server.dto.SignupRequest;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.apache.catalina.User;
 import org.springframework.data.annotation.Id;
 
 import java.util.Arrays;
@@ -29,6 +29,8 @@ public class UsersEntity {
 
     private String username;
 
+    private String password;
+
     private String phoneNumber;
 
     private Date createdDate;
@@ -37,17 +39,28 @@ public class UsersEntity {
 
     private List<RoleEnum> roles;
 
+    private String deviceId;
+
     public UsersEntity(String username, String email, String phoneNumber) {
         this.username = username;
         this.email = email;
         this.phoneNumber = phoneNumber;
     }
 
-    public UsersEntity(String username, String email, String phoneNumber, String role) {
+    public UsersEntity(String username, String email, String phoneNumber, String role, String deviceId) {
         this.username = username;
         this.email = email;
         this.phoneNumber = phoneNumber;
         this.roles = Arrays.asList(role.equalsIgnoreCase("ROLE_ADMIN") ? RoleEnum.ROLE_ADMIN : RoleEnum.ROLE_USER);
+        this.deviceId = deviceId;
+    }
+
+    public UsersEntity(SignupRequest signUpRequest, String password) {
+        this.username = signUpRequest.getUsername();
+        this.email = signUpRequest.getEmail();
+        this.password = password;
+        this.phoneNumber = signUpRequest.getPhoneNumber();
+        this.deviceId = signUpRequest.getDeviceId();
     }
 
     public static UsersEntity getUpdatedObject(UsersEntity usersEntity, CreateUserRequestDTO createUserRequestDTO) {

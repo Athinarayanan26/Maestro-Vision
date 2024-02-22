@@ -17,4 +17,6 @@ public class SignupRequest {
 
     private String phoneNumber;
 
+    private String deviceId;
+
 }

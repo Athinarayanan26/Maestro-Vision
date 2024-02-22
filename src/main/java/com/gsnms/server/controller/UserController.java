@@ -48,4 +48,9 @@ public class UserController {
         return userService.deleteUser(createUserRequestDTO);
     }
 
+    @PostMapping("/deviceId")
+    public ResponseEntity<Object> getUsersByDeviceId(@RequestBody CreateUserRequestDTO createUserRequestDTO) {
+        return userService.getUsersByDeviceId(createUserRequestDTO.getDeviceId());
+    }
+
 }

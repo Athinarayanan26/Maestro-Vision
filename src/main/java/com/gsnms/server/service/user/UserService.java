@@ -20,4 +20,6 @@ public interface UserService {
     ResponseEntity<Object> createUser(CreateUserRequestDTO createUserRequestDTO);
 
     ResponseEntity<Object> deleteUser(CreateUserRequestDTO createUserRequestDTO);
+
+    ResponseEntity<Object> getUsersByDeviceId(String deviceId);
 }

@@ -138,10 +138,10 @@ public class UserServiceImpl implements UserService {
 
             if (createUserRequestDTO.getUsername() != null)
                 map.put("username", createUserRequestDTO.getUsername());
-                if (createUserRequestDTO.getIsUpdate() != null && createUserRequestDTO.getIsUpdate() && createUserRequestDTO.getNewPassword() != null)
-                    map.put("newpassword", createUserRequestDTO.getNewPassword());
-                else
-                    map.put("password", createUserRequestDTO.getPassword());
+            if (createUserRequestDTO.getIsUpdate() != null && createUserRequestDTO.getIsUpdate() && createUserRequestDTO.getNewPassword() != null)
+                map.put("newpassword", createUserRequestDTO.getNewPassword());
+            else
+                map.put("password", createUserRequestDTO.getPassword());
             if (createUserRequestDTO.getRole() != null)
                 map.put("role", createUserRequestDTO.getRole().equalsIgnoreCase("ROLE_ADMIN") ? "read-write" : "read-only");
 
@@ -164,7 +164,7 @@ public class UserServiceImpl implements UserService {
             if (createUserRequestDTO.getIsUpdate() != null && createUserRequestDTO.getIsUpdate()) {
                 usersEntity = UsersEntity.getUpdatedObject(userRepository.findByUsername(createUserRequestDTO.getUsername()).get(), createUserRequestDTO);
             } else
-                usersEntity = new UsersEntity(createUserRequestDTO.getUsername(), createUserRequestDTO.getEmail(), createUserRequestDTO.getPhoneNumber(), createUserRequestDTO.getRole());
+                usersEntity = new UsersEntity(createUserRequestDTO.getUsername(), createUserRequestDTO.getEmail(), createUserRequestDTO.getPhoneNumber(), createUserRequestDTO.getRole(), createUserRequestDTO.getDeviceId());
             userRepository.save(usersEntity);
 
             // Capturing alarms
@@ -204,5 +204,16 @@ public class UserServiceImpl implements UserService {
             LOGGER.error("Error occurred:", e.getMessage());
             return ResponseEntity.ok(new BaseResponseDTO("Error occurred while deleting the user", 400));
         }
+    }
+
+    @Override
+    public ResponseEntity<Object> getUsersByDeviceId(String deviceId) {
+        List<UserResponseDTO> userResponseDTOList = new ArrayList<>();
+        List<UsersEntity> userEntityIterable = userRepository.findByDeviceId(deviceId);
+
+        userEntityIterable.forEach(userEntity -> {
+            userResponseDTOList.add(new UserResponseDTO(userEntity));
+        });
+        return ResponseEntity.ok(userResponseDTOList);
     }
 }

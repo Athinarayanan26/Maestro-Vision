@@ -60,6 +60,48 @@ public class AuthController {
     @Autowired
     private DeviceRepository deviceRepository;
 
+    @PostMapping("/signup-nms")
+    public ResponseEntity<?> registerNMSUser(@RequestBody SignupRequest signUpRequest) {
+        if (userRepository.existsByUsername(signUpRequest.getUsername())) {
+            return ResponseEntity.badRequest().body(new MessageResponse("Error: Username is already taken!"));
+        }
+
+        if (userRepository.existsByEmail(signUpRequest.getEmail())) {
+            return ResponseEntity.badRequest().body(new MessageResponse("Error: Email is already in use!"));
+        }
+
+        // Create new user's account
+        UsersEntity user = new UsersEntity(signUpRequest, encoder.encode(signUpRequest.getPassword()));
+
+        Set<String> strRoles = signUpRequest.getRole();
+        List<RoleEnum> roles = new ArrayList<>();
+
+        if (strRoles == null) {
+            RoleEnum userRole = RoleEnum.ROLE_USER;
+            roles.add(userRole);
+        } else {
+            strRoles.forEach(role -> {
+                switch (role) {
+                    case "admin":
+                        RoleEnum adminRole = RoleEnum.ROLE_ADMIN;
+                        roles.add(adminRole);
+                        break;
+                    default:
+                        RoleEnum userRole = RoleEnum.ROLE_USER;
+                        roles.add(userRole);
+                }
+            });
+        }
+
+        user.setRoles(roles);
+        userRepository.save(user);
+
+        // Capturing alarms
+        commonService.captureAlarm(signUpRequest.getUsername(), AppUtils.SIGNUP_ALARM_DESC, AppUtils.REGISTER_ALARM_TYPE, null, null, "200");
+
+        return ResponseEntity.ok(new MessageResponse("User registered successfully!"));
+    }
+
     @PostMapping("/signup")
     public ResponseEntity<?> registerUser(@RequestBody SignupRequest signUpRequest) {
         if (userRepository.existsByUsername(signUpRequest.getUsername())) {
@@ -156,6 +198,41 @@ public class AuthController {
             // throw new RuntimeException(e);
             return ResponseEntity.badRequest().body(new BaseResponseDTO("Invalid username and password, SSH connection failed!", 400));
         }
+    }
+
+    @PostMapping("/signin-nms")
+    public ResponseEntity<Object> authenticateNMSUser(@RequestBody LoginRequest loginRequest) {
+
+        Boolean isValidUser = userRepository.existsByEmail(loginRequest.getUsername());
+
+        if (!isValidUser) {
+            // Capturing alarms
+            return ResponseEntity.badRequest().body(new MessageResponse("Error: Invalid username or password!"));
+        }
+
+        UsersEntity user = userRepository.findByEmail(loginRequest.getUsername());
+
+        String username = user.getUsername();
+
+        Authentication authentication = authenticationManager
+                .authenticate(new UsernamePasswordAuthenticationToken(username, loginRequest.getPassword()));
+
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+
+        UserDetailsImpl userDetails = (UserDetailsImpl) authentication.getPrincipal();
+
+        String jwt = jwtUtils.generateJwtToken(userDetails);
+
+        List<String> roles = userDetails.getAuthorities().stream().map(item -> item.getAuthority())
+                .collect(Collectors.toList());
+
+        RefreshTokenEntity refreshToken = refreshTokenService.createRefreshToken(userDetails.getId());
+
+        // Capturing alarms
+        commonService.captureAlarm(username, AppUtils.LOGIN_ALARM_DESC, AppUtils.LOGIN_ALARM_TYPE, null, null, "200");
+
+        return ResponseEntity.ok(new JwtResponse(jwt, refreshToken.getToken(), userDetails.getId(),
+                userDetails.getUsername(), userDetails.getEmail(), roles));
     }
 
 }
