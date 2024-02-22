@@ -84,6 +84,9 @@ public class UserServiceImpl implements UserService {
         if (userRequestDTO.getPhoneNumber() != null) {
             userEntity.setPhoneNumber(userRequestDTO.getPhoneNumber());
         }
+        if (userRequestDTO.getNewPassword() != null) {
+            userEntity.setPassword(encoder.encode(userRequestDTO.getNewPassword()));
+        }
         if (userRequestDTO.getRole() != null && !userRequestDTO.getRole().isBlank()) {
             if (userEntity.getRoles().get(0).equals(RoleEnum.ROLE_ADMIN)) {
                 List<UsersEntity> usersEntityList = userRepository.findByRoles(userEntity.getRoles());
