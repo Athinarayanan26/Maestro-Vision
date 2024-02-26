@@ -49,7 +49,7 @@ import {
 import { updatecliuser } from "../../helpers/backend_helper";
 
 const UserMGNT = (props) => {
-  document.title = "DPB-EMS | User Management";
+  document.title = "DPB-NMS | User Management";
   const dispatch = useDispatch();
   const [userId, setUserId] = useState("");
   const [userName, setUserName] = useState("");
@@ -105,7 +105,7 @@ const UserMGNT = (props) => {
 
   const userEdit = async (userId) => {
     await dispatch(getUserDataById(parseInt(userId)));
-    dispatch(getUserData());
+    dispatch(cligetuser(deviceIpAddress));
     setmodal_edit(!modal_edit);
   };
 
@@ -116,9 +116,9 @@ const UserMGNT = (props) => {
         username: username,
       })
     );
-    dispatch(getUserData());
+    dispatch(cligetuser(deviceIpAddress));
     setTimeout(() => {
-      dispatch(getUserData());
+      dispatch(cligetuser(deviceIpAddress));
     }, 1000);
   };
   const userAddData = useFormik({
@@ -135,26 +135,29 @@ const UserMGNT = (props) => {
     onSubmit: async (values) => {
       //values.role = values.role.split();
       dispatch(cliadduser(values));
-      dispatch(getUserData());
+      dispatch(cligetuser(deviceIpAddress));
       toast.success("User Created Successfully!");
       setTimeout(() => {
-        dispatch(getUserData());
+        dispatch(cligetuser(deviceIpAddress));
       }, 1000);
       setmodal_list(false);
     },
   });
 
   const {
+    cligetuserData,
     usersDataList,
     editUserData,
     deleteUserDataList,
     updateUserDataList,
   } = useSelector((state) => ({
+    cligetuserData: state.Users.cligetuserData,
     usersDataList: state.Users.usersDataList,
     editUserData: state.Users.editUserData,
     deleteUserDataList: state.Users.deleteUserDataList,
     updateUserDataList: state.Users.updateUserDataList,
   }));
+  console.log(cligetuserData)
   useEffect(() => {
     setUsersDataListSearch(usersDataList);
     setUserDataList(usersDataList);
@@ -168,7 +171,6 @@ const UserMGNT = (props) => {
   if (editUserData != undefined && Object.values(editUserData).length > 0) {
     selectedOp = editUserData.roles;
   }
-  console.log(selectedOp);
   const userUpdateData = useFormik({
     enableReinitialize: true,
     initialValues: {
@@ -198,21 +200,21 @@ const UserMGNT = (props) => {
       editedValues.userId = values.userId;
 
       dispatch(updatecliuser(values));
-      dispatch(getUserData());
+      dispatch(cligetuser(deviceIpAddress));
       setTimeout(() => {
-        dispatch(getUserData());
+        dispatch(cligetuser(deviceIpAddress));
       }, 1000);
     },
   });
 
   const reloadData = () => {
-    dispatch(getUserData());
+    dispatch(cligetuser(deviceIpAddress));
   };
   const userOnEdit = (userid) => {
     setmodal_update(!modal_update);
     dispatch(getUserDataById(userid));
     setTimeout(() => {
-      dispatch(getUserData());
+      dispatch(cligetuser(deviceIpAddress));
     }, 3000);
   };
 
@@ -241,13 +243,11 @@ const UserMGNT = (props) => {
     role: editUserData !== undefined ? editUserData.roles : "",
   });
 
-  useEffect(() => {
-    dispatch(updateUserDataById());
-  }, [dispatch]);
 
   useEffect(() => {
-    dispatch(getUserData());
+    dispatch(cligetuser(deviceIpAddress));
   }, [dispatch]);
+
 
   useEffect(() => {
     const attroptions = {
@@ -298,7 +298,7 @@ const UserMGNT = (props) => {
   ];
 
   const handleRefresh = () => {
-    dispatch(getUserData());
+    dispatch(cligetuser(deviceIpAddress));
   };
 
   const searchByUsername = (val) => {
@@ -328,7 +328,7 @@ const UserMGNT = (props) => {
           <div className="d-flex align-items-lg-center flex-lg-row flex-column">
             <div className="flex-grow-1">
               <h4 className="fs-18 mb-1">
-                Total Users ({usersDataList?.length}){" "}
+                Total Users ({cligetuser?.length}){" "}
                 <Badge color="warning" id="reachabledevice">
                   <span>Admin</span> {" : "} {admins?.length}
                 </Badge>
@@ -475,7 +475,7 @@ const UserMGNT = (props) => {
                       </tr>
                     </thead>
                     <tbody className="list form-check-all">
-                      {(userDataList || []).map((user) => {
+                      {(cligetuserData || []).map((user) => {
                         return (
                           <tr key={user}>
                             <th scope="row" key={user}>

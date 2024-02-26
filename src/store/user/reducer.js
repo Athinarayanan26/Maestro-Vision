@@ -37,7 +37,7 @@ const INIT_STATE = {
   deleteUserDataList: [],
   updateUserDataList: [],
   changePassword: [],
-  cligetuser: [],
+  cligetuserData: [],
   cliadduser: [],
   cliupdateuser: [],
   clideleteuser: [],
@@ -105,7 +105,7 @@ const Users = (state = INIT_STATE, action) => {
     case CLI_GET_USER_DATA_SUCCESS:
       return {
         ...state,
-        cligetuser: action.payload,
+        cligetuserData: action.payload,
       };
 
     case CLI_GET_USER_DATA_FAIL:

@@ -4,11 +4,11 @@ export const PROTOCOL = "http";
 export const PORT_8081 = 8081;
 export const PORT_8082 = 8082;
 //REGISTER
-export const POST_FAKE_REGISTER = "/api/auth/signup";
+export const POST_FAKE_REGISTER = "/api/auth/signin-nms";
 
 //LOGIN
-export const POST_FAKE_LOGIN = "/api/auth/signin"; //api/auth/signin
-export const POST_FAKE_JWT_LOGIN = "/api/auth/signin"; //post-jwt-login
+export const POST_FAKE_LOGIN = "/api/auth/signin-nms"; //api/auth/signin
+export const POST_FAKE_JWT_LOGIN = "/api/auth/signin-nms"; //post-jwt-login
 export const POST_FAKE_PASSWORD_FORGET = "/auth/forgot-password";
 export const POST_FAKE_JWT_PASSWORD_FORGET = "/jwt-forget-pwd";
 export const SOCIAL_LOGIN = "/social-login";
@@ -297,10 +297,10 @@ export const DELETE_X_CONNECT_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/opera
 // User
 export const GET_USER_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user`;
 export const GET_USER_DATA_BY_ID = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user`;
-export const SET_USER_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/api/auth/signup`;
+export const SET_USER_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/api/auth/signup-nms`;
 export const PUT_USER_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user`;
 export const DELETE_USER_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user`;
-export const ADD_USER_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/api/auth/signup`;
+export const ADD_USER_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/api/auth/signup-nms`;
 export const CHANGE_PASSWORD = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user`;
 //Events
 
@@ -390,7 +390,7 @@ export const OCNOS_ISIS_POST = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/post`;
 export const OCNOS_ISIS_GET_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/isis/list`;
 // CLI USER MANAGEMENT
 
-export const GET_CLI_USER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user`;
+export const GET_CLI_USER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user/deviceId`;
 export const UPDATE_CLI_USER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user/create`;
 export const ADD_CLI_USER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user/create`;
 export const DELETE_CLI_USER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user/delete`;

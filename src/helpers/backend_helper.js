@@ -701,7 +701,7 @@ export const getISISDataHelper = (data) =>
 
 // cli user management
 export const getcliuser = (data) => {
-  return api.get(url.GET_CLI_USER, data);
+  return api.create(url.GET_CLI_USER, { deviceId: data });
 };
 export const updatecliuser = (data) => {
   return api.create(url.UPDATE_CLI_USER, data);

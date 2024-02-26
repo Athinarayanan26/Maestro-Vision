@@ -1393,7 +1393,7 @@ const InventoryManagementList = (props) => {
                 </h5>
               </div>
               {showUnknownTable && (
-                <div className="accordion-panel">
+                <div className="accordion-panel m-3">
                   <Row>
                     <Row className="mb-3 pb-1">
                       <Col xs={6}>

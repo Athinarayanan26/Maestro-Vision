@@ -45,7 +45,7 @@ const UserManagement = (props) => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
       ? "DPB-NMS"
-      : "DPB-EMS" + " | User Management";
+      : "DPB-NMS" + " | User Management";
   const dispatch = useDispatch();
   const [userId, setUserId] = useState("");
   const [userName, setUserName] = useState("");
@@ -77,6 +77,7 @@ const UserManagement = (props) => {
   const tog_list = () => {
     setmodal_list(!modal_list);
   };
+  console.log(userDataList)
   const [modal_edit, setmodal_edit] = useState(false);
   const tog_edit = () => {
     editUserData.userId = "";
@@ -359,7 +360,7 @@ const UserManagement = (props) => {
                       </UncontrolledTooltip>
                     </Col>
                   </div>
-                  {/* <>
+                  <>
                     {isAdmin && (
                       <div className="col-auto">
                         <button
@@ -379,7 +380,7 @@ const UserManagement = (props) => {
                         </UncontrolledTooltip>
                       </div>
                     )}
-                  </> */}
+                  </>
                   <>
                     {/* {isAdmin && (
                       <div className="col-auto">
@@ -513,7 +514,7 @@ const UserManagement = (props) => {
                                 {user?.roles.substring(5)}
                               </span>
                             </td>
-                            {/* <td>
+                             <td>
                               <div className="d-flex gap-2">
                                 {isAdmin && (
                                   <div className="edit">
@@ -546,7 +547,7 @@ const UserManagement = (props) => {
                                   </div>
                                 )}
                               </div>
-                            </td> */}
+                            </td>
                           </tr>
                         );
                       })}

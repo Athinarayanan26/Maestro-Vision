@@ -31,7 +31,7 @@ const APIKey = () => {
   document.title =
     "API Key | " + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
       ? "DPB-NMS"
-      : "DPB-EMS" + " -  Admin & Dashboard Template";
+      : "DPB-NMS" + " -  Admin & Dashboard Template";
   const dispatch = useDispatch();
   const [show, setShow] = useState(false);
   const [deleteModal, setDeleteModal] = useState(false);

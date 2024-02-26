@@ -25,7 +25,7 @@ import {
 } from "../../store/PacketProker/action";
 import { Row, Container, Col } from "react-bootstrap";
 const SNMPCommunity = (props) => {
-  document.title = "DPB-EMS | SNMP Community";
+  document.title = "DPB-NMS | SNMP Community";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const deviceOsVersion = useParams().osVersion;

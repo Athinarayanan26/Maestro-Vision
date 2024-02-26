@@ -12,7 +12,7 @@ const DeviceManagement = () => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
       ? "DPB-NMS"
-      : "DPB-EMS" + " | Device Management";
+      : "DPB-NMS" + " | Device Management";
 
   const [rightColumn, setRightColumn] = useState(true);
   const toggleRightColumn = () => {

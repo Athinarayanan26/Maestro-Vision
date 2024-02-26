@@ -19,7 +19,7 @@ const BasicSignIn = () => {
   document.title =
     "Basic SignIn | " + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
       ? "DPB-NMS"
-      : "DPB-EMS" + "  - React Admin & Dashboard Template";
+      : "DPB-NMS" + "  - React Admin & Dashboard Template";
   return (
     <React.Fragment>
       <ParticlesAuth>

@@ -30,7 +30,7 @@ function OpticalMonitoring() {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
       ? "DPB-NMS"
-      : "DPB-EMS" + " | Optical Monitoring";
+      : "DPB-NMS" + " | Optical Monitoring";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const [streamHour, setStreamHour] = useState("");

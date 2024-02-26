@@ -10,7 +10,7 @@ const TopologyLogs = (props) => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
       ? "DPB-NMS"
-      : "DPB-EMS" + " | Events";
+      : "DPB-NMS" + " | Events";
   const dispatch = useDispatch();
   const [loading, setLoading] = useState(true);
   const tableHeaders = ["Timestamp", "Device", "Event Type", "Description"];

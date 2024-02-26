@@ -21,7 +21,7 @@ const TrafficStats = (props) => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
       ? "DPB-NMS"
-      : "DPB-EMS" + " | Traffic Status";
+      : "DPB-NMS" + " | Traffic Status";
   const dispatch = useDispatch();
   const deviceName = useParams().osVersion;
   const deviceIpAddress = useParams().id;

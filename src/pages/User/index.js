@@ -7,7 +7,7 @@ const User = (props) => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
       ? "DPB-NMS"
-      : "DPB-EMS" + " | User Management";
+      : "DPB-NMS" + " | User Management";
   const [rightColumn, setRightColumn] = useState(true);
   const toggleRightColumn = () => {
     setRightColumn(!rightColumn);

@@ -23,7 +23,7 @@ const SyslogyLogs_logs = (props) => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
       ? "DPB-NMS"
-      : "DPB-EMS" + " | Logs";
+      : "DPB-NMS" + " | Logs";
   const [deviceList, setDeviceList] = useState([]);
   const [deviceListSearch, setDeviceListSearch] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);

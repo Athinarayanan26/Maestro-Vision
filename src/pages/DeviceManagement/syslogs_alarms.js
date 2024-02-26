@@ -26,7 +26,7 @@ const SyslogyLogs_alarms = () => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
       ? "DPB-NMS"
-      : "DPB-EMS" + " | Alarms";
+      : "DPB-NMS" + " | Alarms";
   const dispatch = useDispatch();
   const [loading, setLoading] = useState(true);
   const tableHeaders = [
