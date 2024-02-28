@@ -88,6 +88,9 @@ public class SonicDeviceService {
     @Autowired
     private SnmpCommunityRepository snmpCommunityRepository;
 
+    @Autowired
+    private RouteRepository routeRepository;
+
     @Async
     public void updateSonicDevice(DevicesEntity device) {
         try {
@@ -895,6 +898,52 @@ public class SonicDeviceService {
                 if (!entitiesToDelete.isEmpty())
                     // delete snmp community
                     snmpCommunityRepository.deleteAll(entitiesToDelete);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            LOGGER.error(e.getMessage());
+        }
+    }
+
+    @Async
+    public void updateSonicRoute(String deviceId) {
+        try {
+            String routeListStr = restTemplate.getForObject("http://" + deviceId + ":9898/set_route", String.class);
+            if (routeListStr != null && !routeListStr.contains("errval")) {
+                JSONArray routeArray = new JSONObject(routeListStr).getJSONArray("route_ip");
+                List<String> routeResponseList = new ArrayList<>();
+                for (int i = 0; i < routeArray.length(); i++) {
+                    routeResponseList.add(routeArray.getString(i));
+                }
+                List<RouteEntity> existingRouteEntityList = routeRepository.findByDeviceId(deviceId);
+                List<String> existingRouteList = existingRouteEntityList.stream().map(RouteEntity::getRouteIpAddress).collect(Collectors.toList());
+
+                List<String> deletedRouteList = existingRouteList.stream().filter(route -> !routeResponseList.contains(route)).collect(Collectors.toList());
+                List<String> newRouteList = routeResponseList.stream().filter(route -> !existingRouteList.contains(route)).collect(Collectors.toList());
+                List<RouteEntity> routeEntityList = new ArrayList<>();
+                routeResponseList.forEach(route -> {
+                    RouteEntity routeEntity = new RouteEntity();
+                    if (newRouteList.contains(route)) {
+                        routeEntity.setDeviceId(deviceId);
+                        routeEntity.setRouteIpAddress(route);
+                        routeEntityList.add(routeEntity);
+                    }
+                });
+                if (!routeEntityList.isEmpty()) routeRepository.saveAll(routeEntityList);
+
+                //Deleting the maps which are not present in CLI
+                if (!deletedRouteList.isEmpty()) {
+                    List<RouteEntity> newDeletedRouteList = new ArrayList<>();
+                    existingRouteEntityList.forEach(route -> {
+                        if (deletedRouteList.contains(route.getRouteIpAddress()))
+                            newDeletedRouteList.add(route);
+                    });
+                    routeRepository.deleteAll(newDeletedRouteList);
+                }
+
+                if (routeArray.isEmpty()) {
+                    routeRepository.deleteAll(existingRouteEntityList);
+                }
             }
         } catch (Exception e) {
             e.printStackTrace();
