@@ -188,7 +188,7 @@ public class DeviceServiceImpl implements DeviceService {
         List<InterfaceEdgeEntity> interfaceEdgeEntityList = new ArrayList<>();
 
         // stop scheduler
-        Boolean isStopped = stopSchedulerService();
+//        Boolean isStopped = stopSchedulerService();
 
         List<DevicesEntity> devicesEntityList = deviceRepository.findByDeviceIdIn(deviceListRequestDTO.getDeviceId());
         if (!devicesEntityList.isEmpty()) {
@@ -232,9 +232,9 @@ public class DeviceServiceImpl implements DeviceService {
         commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DELETE_DEVICE_ALARM_DESC, AppUtils.DELETE_DEVICE_ALARM_TYPE, deviceListRequestDTO.getDeviceId().toString(), null, "200");
 
         // update the scheduler to restart timings
-        if (Boolean.TRUE.equals(isStopped)) {
-            restartScheduler();
-        }
+//        if (Boolean.TRUE.equals(isStopped)) {
+//            restartScheduler();
+//        }
         return ResponseEntity.ok(new BaseResponseDTO("Given devices deleted successfully", 200));
     }
 
@@ -857,17 +857,6 @@ public class DeviceServiceImpl implements DeviceService {
                 updateDevicePolling(devicePollingRequestDTO);
 
                 return ResponseEntity.ok(new BaseResponseDTO("Device ip updated successfully", 200));
-            } else {
-                DevicesEntity devicesEntity = new DevicesEntity();
-                devicesEntity.setDeviceId(deviceId);
-                devicesEntity.setOsVersion("sonic");
-                devicesEntity.setStatus("Reachable");
-
-                deviceRepository.save(devicesEntity);
-
-                updateDevicePolling(devicePollingRequestDTO);
-
-                return ResponseEntity.ok(new BaseResponseDTO("Device added successfully", 200));
             }
         } catch (Exception e) {
             LOGGER.error("Error occurred while updating device port: {}", e.getMessage());
