@@ -856,8 +856,8 @@ public class DeviceServiceImpl implements DeviceService {
 
                 updateDevicePolling(devicePollingRequestDTO);
 
-                return ResponseEntity.ok(new BaseResponseDTO("Device ip updated successfully", 200));
             }
+            return ResponseEntity.ok(new BaseResponseDTO("Device ip updated successfully", 200));
         } catch (Exception e) {
             LOGGER.error("Error occurred while updating device port: {}", e.getMessage());
             return ResponseEntity.ok(new BaseResponseDTO("Error occurred while updating device port", 400));
