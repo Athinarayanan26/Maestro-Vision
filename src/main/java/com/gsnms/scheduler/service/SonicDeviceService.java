@@ -27,10 +27,12 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
+import java.awt.*;
 import java.io.IOException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
+import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
@@ -91,6 +93,9 @@ public class SonicDeviceService {
 
     @Autowired
     private RouteRepository routeRepository;
+
+    @Autowired
+    private ImageRepository imageRepository;
 
     @Async
     public void updateSonicDevice(DevicesEntity device) {
@@ -953,6 +958,22 @@ public class SonicDeviceService {
                 if (routeArray.isEmpty()) {
                     routeRepository.deleteAll(existingRouteEntityList);
                 }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            LOGGER.error(e.getMessage());
+        }
+    }
+
+    @Async
+    public void updateSonicImageInfo(String deviceId) {
+        try {
+            String imageStr = restTemplate.getForObject("http://" + deviceId + ":9898/boot_image_list", String.class);
+            JSONObject imageObj = new JSONObject(imageStr);
+            if (imageObj != null) {
+                Optional<ImageEntity> imageEntityOptional = imageRepository.findByDeviceId(deviceId);
+                ImageEntity imageEntity = ImageEntity.getImageObj(imageEntityOptional, imageObj, deviceId);
+                imageRepository.save(imageEntity);
             }
         } catch (Exception e) {
             e.printStackTrace();
