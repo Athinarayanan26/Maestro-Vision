@@ -22,6 +22,7 @@ import org.snmp4j.mp.SnmpConstants;
 import org.snmp4j.smi.*;
 import org.snmp4j.transport.DefaultUdpTransportMapping;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpMethod;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
@@ -638,6 +639,14 @@ public class SonicDeviceService {
             }
         }
         ruleRepository.saveAll(ruleEntityList);
+
+        //save config
+        saveConfig(deviceId);
+    }
+
+    public void saveConfig(String deviceId) {
+        String url = "http://" + deviceId + ":9898/saveconfig";
+        restTemplate.exchange(url, HttpMethod.POST, null, String.class);
     }
 
     public void updateSonicPacketBrokerPortChannelInfo(String deviceId) {
