@@ -158,15 +158,19 @@ const UserMGNT = (props) => {
     updateUserDataList: state.Users.updateUserDataList,
   }));
   console.log(cligetuserData)
+  console.log(usersDataList)
   useEffect(() => {
-    setUsersDataListSearch(usersDataList);
-    setUserDataList(usersDataList);
-  }, [usersDataList]);
+    setUsersDataListSearch(cligetuserData);
+    setUserDataList(cligetuserData);
+  }, [cligetuserData]);
 
   const [admins, users] = [
-    usersDataList?.filter((user) => user.roles === "ROLE_ADMIN"),
-    usersDataList?.filter((user) => user.roles === "ROLE_USER"),
+    cligetuserData?.filter((user) => user.roles === "ROLE_ADMIN"),
+    cligetuserData?.filter((user) => user.roles === "ROLE_USER"),
   ];
+  
+  console.log(admins)
+  console.log(users)
   var selectedOp = "";
   if (editUserData != undefined && Object.values(editUserData).length > 0) {
     selectedOp = editUserData.roles;
@@ -328,7 +332,7 @@ const UserMGNT = (props) => {
           <div className="d-flex align-items-lg-center flex-lg-row flex-column">
             <div className="flex-grow-1">
               <h4 className="fs-18 mb-1">
-                Total Users ({cligetuser?.length}){" "}
+                Total Users ({cligetuserData?.length}){" "}
                 <Badge color="warning" id="reachabledevice">
                   <span>Admin</span> {" : "} {admins?.length}
                 </Badge>
