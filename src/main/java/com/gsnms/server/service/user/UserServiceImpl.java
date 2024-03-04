@@ -46,13 +46,8 @@ public class UserServiceImpl implements UserService {
     @Override
     public ResponseEntity<List<UserResponseDTO>> getUsers() {
         List<UserResponseDTO> userResponseDTOList = new ArrayList<>();
-        Iterable<UsersEntity> userEntityIterable = userRepository.findAll();
-
-        if (((Collection<?>) userEntityIterable).size() > 0) {
-            userEntityIterable.forEach(userEntity -> {
-                userResponseDTOList.add(new UserResponseDTO(userEntity));
-            });
-        }
+        List<UsersEntity> userEntityIterable = userRepository.findAByIsCli(true);
+        userEntityIterable.forEach(userEntity -> userResponseDTOList.add(new UserResponseDTO(userEntity)));
         return ResponseEntity.ok(userResponseDTOList);
     }
 

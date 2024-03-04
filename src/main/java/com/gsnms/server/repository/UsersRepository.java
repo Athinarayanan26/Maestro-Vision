@@ -23,4 +23,6 @@ public interface UsersRepository extends ArangoRepository<UsersEntity, String> {
     UsersEntity findByEmail(String username);
 
     List<UsersEntity> findByDeviceId(String deviceId);
+
+    List<UsersEntity> findAByIsCli(Boolean isCli);
 }
