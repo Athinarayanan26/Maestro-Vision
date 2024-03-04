@@ -3,14 +3,8 @@ package com.gsnms.server.utils;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.server.dto.DeviceDTO;
-import com.gsnms.server.entity.DeviceLicenseEntity;
-import com.gsnms.server.entity.DevicesEntity;
-import com.gsnms.server.entity.IpDraftEntity;
-import com.gsnms.server.entity.PollingIntervalEntity;
-import com.gsnms.server.repository.DeviceLicenseRepository;
-import com.gsnms.server.repository.DeviceRepository;
-import com.gsnms.server.repository.IpDraftRepository;
-import com.gsnms.server.repository.PollingIntervalRepository;
+import com.gsnms.server.entity.*;
+import com.gsnms.server.repository.*;
 import com.gsnms.server.service.common.CommonService;
 import com.gsnms.server.service.device.DeviceService;
 import org.json.JSONObject;
@@ -67,6 +61,9 @@ public class CommonUtils {
 
     @Autowired
     private DeviceLicenseRepository deviceLicenseRepository;
+
+    @Autowired
+    private UsersRepository usersRepository;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(CommonUtils.class);
 
@@ -250,6 +247,12 @@ public class CommonUtils {
             Iterable<DevicesEntity> savedDevices = deviceRepository.saveAll(newDevices);
 
             savedDevices.forEach(device -> {
+                UsersEntity usersEntity = new UsersEntity();
+                usersEntity.setUsername("admin");
+                usersEntity.setRoles(Arrays.asList(RoleEnum.ROLE_ADMIN));
+                usersEntity.setDeviceId(device.getDeviceId());
+                usersRepository.save(usersEntity);
+
                 if (device.getOsVersion().equalsIgnoreCase("sonic")) {
                     String systemStr = restTemplate.getForObject("http://" + device.getDeviceId() + ":9898/version",
                             String.class);
