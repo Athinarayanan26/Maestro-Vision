@@ -157,8 +157,6 @@ const UserMGNT = (props) => {
     deleteUserDataList: state.Users.deleteUserDataList,
     updateUserDataList: state.Users.updateUserDataList,
   }));
-  console.log(cligetuserData)
-  console.log(usersDataList)
   useEffect(() => {
     setUsersDataListSearch(cligetuserData);
     setUserDataList(cligetuserData);
@@ -169,8 +167,6 @@ const UserMGNT = (props) => {
     cligetuserData?.filter((user) => user.roles === "ROLE_USER"),
   ];
   
-  console.log(admins)
-  console.log(users)
   var selectedOp = "";
   if (editUserData != undefined && Object.values(editUserData).length > 0) {
     selectedOp = editUserData.roles;
