@@ -63,9 +63,6 @@ public class SonicDeviceService {
     private PortChannelRepository portChannelRepository;
 
     @Autowired
-    private PacketBrokerRepository packetBrokerRepository;
-
-    @Autowired
     private AlarmService alarmService;
 
     @Autowired
@@ -664,19 +661,11 @@ public class SonicDeviceService {
                     portChannelDTOList.add(new PortChannelDTO(portChannelObj.getJSONObject(i)));
                 }
                 Optional<PortChannelEntity> existingPortChannelOptional = portChannelRepository.findByDeviceId(deviceId);
-                Optional<PacketBrokerCoordinatesEntity> packetBrokerCoordinatesEntityOptional = packetBrokerRepository.findByDeviceId(deviceId);
                 List<String> portIdList = portChannelDTOList.stream().map(PortChannelDTO::getName).collect(Collectors.toList());
                 List<PortChannelEntity> portChannelEntityList = new ArrayList<>();
                 if (!existingPortChannelOptional.isEmpty()) {
                     PortChannelEntity portChannel = existingPortChannelOptional.get();
                     List<String> existingPortList = portChannel.getPortChannelDTOList().stream().map(PortChannelDTO::getName).collect(Collectors.toList());
-
-                    if (packetBrokerCoordinatesEntityOptional.isPresent()) {
-                        PacketBrokerCoordinatesEntity packetBrokerCoordinatesEntity = packetBrokerCoordinatesEntityOptional.get();
-                        if (packetBrokerCoordinatesEntity.getPortChannelList() != null && !packetBrokerCoordinatesEntity.getPortChannelList().isEmpty()) {
-                            existingPortList.addAll(packetBrokerCoordinatesEntity.getPortChannelList());
-                        }
-                    }
 
                     List<String> deletePortChannel = existingPortList.stream().filter(portName -> !portIdList.contains(portName)).collect(Collectors.toList());
                     List<String> newPortChannelList = portIdList.stream().filter(portName -> !existingPortList.contains(portName)).collect(Collectors.toList());
