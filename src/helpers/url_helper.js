@@ -398,3 +398,8 @@ export const DELETE_CLI_USER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user/delete
 export const DELETE_SNMP_COMM_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/snmp-community`;
 export const CREATE_SNMP_COMM_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/snmp-community`;
 export const GET_SNMP_COMM_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/snmp-community-list`;
+
+// Image management
+export const GET_IMAGE_VERSION = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/image-list`;
+export const SET_IMAGE_VERSION = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/image`;
+export const SET_IMAGE_UPGRADE = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/upgrade`;

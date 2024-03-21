@@ -35,6 +35,9 @@ import {
   GET_SNMP_COMM,
   CREATE_SNMP_COMM,
   DELETE_SNMP_COMM,
+  GET_IMAGEVERSION,
+  SET_IMAGEUPGRADE,
+  SET_IMAGEVERSION,
 } from "./actionTypes";
 import {
   // Map configuration
@@ -99,6 +102,13 @@ import {
   createSNMPCOMMFail,
   deleteSNMPCOMMSuccess,
   deleteSNMPCOMMFail,
+  getImageVersioningSuccess,
+  getImageVersioningFail,
+  setImageVersioningSuccess,
+  setImageVersioningFail,
+  setImageUpgradeSuccess,
+  setImageUpgradeFail,
+  
 } from "./action";
 
 import {
@@ -127,6 +137,10 @@ import {
   getsnmpcommdata,
   createsnmpcommdata,
   deletesnmpcommdata,
+  getimageversion,
+  setimageversion,
+  setimageupgrade,
+  
 } from "../../helpers/backend_helper";
 
 // Map configuration
@@ -478,7 +492,45 @@ function* onDeleteSNMPCOMM({ payload: data }) {
 export function* watchonDeleteSNMPCOMM() {
   yield takeEvery(DELETE_SNMP_COMM, onDeleteSNMPCOMM);
 }
+// image version
 
+function* onGetImageVersion({ payload: data }) {
+  try {
+    const response = yield call(getimageversion, data);
+    yield put(getImageVersioningSuccess(response));
+  } catch (error) {
+    yield put(getImageVersioningFail(error));
+  }
+}
+export function* watchonGetImageVersion() {
+  yield takeEvery(GET_IMAGEVERSION, onGetImageVersion);
+}
+// set image version
+
+function* onSetImageVersion({ payload: data }) {
+  try {
+    const response = yield call(setimageversion, data);
+    yield put(setImageVersioningSuccess(response));
+  } catch (error) {
+    yield put(setImageVersioningFail(error));
+  }
+}
+export function* watchonSetImageVersion() {
+  yield takeEvery(SET_IMAGEVERSION, onSetImageVersion);
+}
+// set image upgrade
+
+function* onSetImageUpgrade({ payload: data }) {
+  try {
+    const response = yield call(setimageupgrade, data);
+    yield put(setImageUpgradeSuccess(response));
+  } catch (error) {
+    yield put(setImageUpgradeFail(error));
+  }
+}
+export function* watchonSetImageUpgrade() {
+  yield takeEvery(SET_IMAGEUPGRADE, onSetImageUpgrade);
+}
 function* getMapSaga() {
   yield all([fork(watchFetchMapData)]);
   yield all([fork(watchSetMapConfigData)]);
@@ -513,6 +565,10 @@ function* getMapSaga() {
   yield all([fork(watchonGetSNMPCOMM)]);
   yield all([fork(watchonCreateSNMPCOMM)]);
   yield all([fork(watchonDeleteSNMPCOMM)]);
+       // IMAGE VERSIONING AND UPGRADE
+       yield all([fork(watchonGetImageVersion)]);
+       yield all([fork(watchonSetImageVersion)]);
+       yield all([fork(watchonSetImageUpgrade)]);
 }
 
 export default getMapSaga;

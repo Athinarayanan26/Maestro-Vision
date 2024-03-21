@@ -43,6 +43,7 @@ import { PORT_8081, PROTOCOL, DOMAIN } from "../../helpers/url_helper";
 import SNMPCommunity from "./snmpcommunity";
 import DeviceUserManagement from "./DeviceUSRMGMT";
 import UserMGNT from "./UserMGNT";
+import Upgrade from "./Upgrade";
 
 const DeviceComponents = (props) => {
   const dispatch = useDispatch();
@@ -559,6 +560,19 @@ const DeviceComponents = (props) => {
                       Users
                     </NavLink>
                   </NavItem>
+                  <NavItem>
+                    <NavLink
+                      style={{ cursor: "pointer" }}
+                      className={classnames({
+                        active: arrowNavTab === "18",
+                      })}
+                      onClick={() => {
+                        arrowNavToggle("18");
+                      }}
+                    >
+                      Version
+                    </NavLink>
+                  </NavItem>
                 </Nav>
 
                 <TabContent activeTab={arrowNavTab} className="text-muted">
@@ -630,6 +644,9 @@ const DeviceComponents = (props) => {
                   </TabPane>
                   <TabPane tabId="17" id="arrow-contact">
                     {arrowNavTab == 17 ? <UserMGNT /> : ""}
+                  </TabPane>
+                  <TabPane tabId="18" id="arrow-contact">
+                    {arrowNavTab == 18 ? <Upgrade /> : ""}
                   </TabPane>
                 </TabContent>
               </CardBody>

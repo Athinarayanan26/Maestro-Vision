@@ -86,6 +86,13 @@ import {
   CREATE_SNMP_COMM_FAIL,
   DELETE_SNMP_COMM_SUCCESS,
   DELETE_SNMP_COMM_FAIL,
+      //IMAGE
+      GET_IMAGEVERSION_SUCCESS,
+      GET_IMAGEVERSION_FAIL,
+      SET_IMAGEVERSION_SUCCESS,
+      SET_IMAGEVERSION_FAIL,
+      SET_IMAGEUPGRADE_SUCCESS,
+      SET_IMAGEUPGRADE_FAIL,
 } from "./actionTypes";
 
 const INIT_STATE = {
@@ -108,6 +115,9 @@ const INIT_STATE = {
   getsnmpcomm: [],
   createsnmpcomm: [],
   deletesnmpcomm: [],
+  getimageversion: [],
+  setimageversion: [],
+  setimageupgrade: [],
 };
 
 const PacketProker_reducer = (state = INIT_STATE, action) => {
@@ -326,7 +336,46 @@ const PacketProker_reducer = (state = INIT_STATE, action) => {
         ...state,
         error: action.payload,
       };
+    // image verioning and upgrade
 
+    case GET_IMAGEVERSION_SUCCESS:
+      return {
+        ...state,
+        getimageversion: action.payload,
+      };
+
+    case GET_IMAGEVERSION_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    case SET_IMAGEVERSION_SUCCESS:
+      return {
+        ...state,
+        isLoadingsetimageversion:false,
+        setimageversion: action.payload,
+      };
+
+    case SET_IMAGEVERSION_FAIL:
+      return {
+        ...state,
+        isLoadingsetimageversion:true,
+        error: action.payload,
+      };
+
+    case SET_IMAGEUPGRADE_SUCCESS:
+      return {
+        ...state,
+        isLoadingsetimageupgrade:false,
+        setimageupgrade: action.payload,
+      };
+
+    case SET_IMAGEUPGRADE_FAIL:
+      return {
+        ...state,
+        isLoadingsetimageupgrade:true,
+        error: action.payload,
+      };
     default:
       return state;
   }

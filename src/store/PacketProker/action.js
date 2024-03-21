@@ -109,6 +109,16 @@ import {
   DELETE_SNMP_COMM_SUCCESS,
   DELETE_SNMP_COMM_FAIL,
   DELETE_SNMP_COMM,
+     // image versioning
+     GET_IMAGEVERSION_SUCCESS,
+     GET_IMAGEVERSION_FAIL,
+     GET_IMAGEVERSION,
+     SET_IMAGEVERSION_SUCCESS,
+     SET_IMAGEVERSION_FAIL,
+     SET_IMAGEVERSION,
+     SET_IMAGEUPGRADE_SUCCESS,
+     SET_IMAGEUPGRADE_FAIL,
+     SET_IMAGEUPGRADE,
 } from "./actionTypes";
 
 export const getMapConfigSuccess = (data) => ({
@@ -509,4 +519,47 @@ export const deleteSNMPCOMMFail = (error) => ({
 export const deleteSNMPCOMM = (data) => ({
   type: DELETE_SNMP_COMM,
   payload: { data },
+});
+
+// image versioning
+
+export const getImageVersioningSuccess = (data) => ({
+  type: GET_IMAGEVERSION_SUCCESS,
+  payload: data,
+});
+export const getImageVersioningFail = (error) => ({
+  type: GET_IMAGEVERSION_FAIL,
+  payload: error,
+});
+export const getImageVersioning = (data) => ({
+  type: GET_IMAGEVERSION,
+  payload: data,
+});
+
+export const setImageVersioningSuccess = (data) => ({
+  type: SET_IMAGEVERSION_SUCCESS,
+  payload: data,
+});
+export const setImageVersioningFail = (error) => ({
+  type: SET_IMAGEVERSION_FAIL,
+  payload: error,
+});
+export const setImageVersioning = (data) => ({
+  type: SET_IMAGEVERSION,
+  payload: data,
+});
+
+// Image upgrade
+
+export const setImageUpgradeSuccess = (data) => ({
+  type: SET_IMAGEUPGRADE_SUCCESS,
+  payload: data,
+});
+export const setImageUpgradeFail = (error) => ({
+  type: SET_IMAGEUPGRADE_FAIL,
+  payload: error,
+});
+export const setImageUpgrade = (data) => ({
+  type: SET_IMAGEUPGRADE,
+  payload: data,
 });

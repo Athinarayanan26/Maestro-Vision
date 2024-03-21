@@ -726,3 +726,15 @@ export const createsnmpcommdata = (data) => {
 export const deletesnmpcommdata = (data) => {
   return api.delete(url.DELETE_SNMP_COMM_URL, data);
 };
+
+
+// image versioning and upgrade
+export const getimageversion = (data) => {
+  return api.create(url.GET_IMAGE_VERSION, data);
+};
+export const setimageversion = (data) => {
+  return api.create(url.SET_IMAGE_VERSION, data);
+};
+export const setimageupgrade = (data) => {
+  return api.create(url.SET_IMAGE_UPGRADE, data);
+};
