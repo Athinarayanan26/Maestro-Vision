@@ -12,4 +12,6 @@ public interface PortChannelRepository extends ArangoRepository<PortChannelEntit
     List<PortChannelEntity> findByDeviceIdIn(List<String> deviceId);
 
     List<PortChannelEntity> findByDeviceId(String deviceId);
+
+    void deleteByDeviceId(String existingDeviceId);
 }

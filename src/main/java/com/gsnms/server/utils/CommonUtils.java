@@ -309,4 +309,12 @@ public class CommonUtils {
         });
     }
 
+    @Async
+    public void doSetMgmtIpAPICall(String url, HttpEntity<String> entity) {
+        try {
+            restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+        } catch (Exception e) {
+            LOGGER.error(e.getMessage());
+        }
+    }
 }

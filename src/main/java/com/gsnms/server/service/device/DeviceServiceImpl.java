@@ -87,6 +87,15 @@ public class DeviceServiceImpl implements DeviceService {
     @Autowired
     private SnmpCommunityRepository snmpCommunityRepository;
 
+    @Autowired
+    private SnmpTrapRepository snmpTrapRepository;
+
+    @Autowired
+    private ImageRepository imageRepository;
+
+    @Autowired
+    private RouteRepository routeRepository;
+
     @Override
     public ResponseEntity<BaseResponseDTO> saveDevices(DeviceDTO deviceDTO) throws IOException {
         if (deviceDTO.getIpAddress() != null) {
@@ -864,6 +873,69 @@ public class DeviceServiceImpl implements DeviceService {
         }
     }
 
+    public ResponseEntity<Object> updateDevicePort(String existingDeviceId, String newDeviceId) {
+        try {
+            Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(existingDeviceId);
+            if (devicesEntityOptional.isPresent()) {
+                // Stopping the scheduler service
+                //    Boolean isStopped = stopSchedulerService();
+
+                DevicesEntity devicesEntity = devicesEntityOptional.get();
+                devicesEntity.setDeviceId(newDeviceId);
+                deviceRepository.save(devicesEntity);
+
+                List<AlarmEventEntity> alarmEventEntityList = alarmEventRepository.findByDeviceId(existingDeviceId);
+                for (AlarmEventEntity alarmEventEntity : alarmEventEntityList) {
+                    alarmEventEntity.setDeviceId(newDeviceId);
+                }
+                alarmEventRepository.saveAll(alarmEventEntityList);
+
+                Optional<DeviceLicenseEntity> deviceLicenseEntityOptional = deviceLicenseRepository.findByDeviceId(existingDeviceId);
+                if (deviceLicenseEntityOptional.isPresent()) {
+                    DeviceLicenseEntity deviceLicenseEntity = deviceLicenseEntityOptional.get();
+                    deviceLicenseEntity.setDeviceId(newDeviceId);
+                    deviceLicenseRepository.save(deviceLicenseEntity);
+                }
+
+                List<DeviceProcessEntity> deviceProcessEntityList = deviceProcessInfoRepository.findByDeviceId(existingDeviceId);
+                for (DeviceProcessEntity deviceProcessEntity : deviceProcessEntityList) {
+                    deviceProcessEntity.setDeviceId(newDeviceId);
+                }
+                deviceProcessInfoRepository.saveAll(deviceProcessEntityList);
+
+                List<EventEntity> eventEntityList = alarmRepository.findByDeviceId(existingDeviceId);
+                for (EventEntity eventEntity : eventEntityList) {
+                    eventEntity.setDeviceId(newDeviceId);
+                }
+                alarmRepository.saveAll(eventEntityList);
+
+                imageRepository.deleteByDeviceId(existingDeviceId);
+                mapRepository.deleteByDeviceId(existingDeviceId);
+                ruleRepository.deleteByDeviceId(existingDeviceId);
+                routeRepository.deleteByDeviceId(existingDeviceId);
+                portChannelRepository.deleteByDeviceId(existingDeviceId);
+                snmpCommunityRepository.deleteByDeviceId(existingDeviceId);
+                snmpTrapRepository.deleteByDeviceId(existingDeviceId);
+
+                List<UserAlertEntity> userAlertEntityList = userAlertRepository.findByDeviceId(existingDeviceId);
+
+                for (UserAlertEntity userAlertEntity : userAlertEntityList) {
+                    userAlertEntity.setDeviceId(newDeviceId);
+                }
+                userAlertRepository.saveAll(userAlertEntityList);
+
+                // update the scheduler to restart timings
+//                if (Boolean.TRUE.equals(isStopped)) {
+//                    restartScheduler();
+//                }
+            }
+            return ResponseEntity.ok(new BaseResponseDTO("Device ip updated successfully", 200));
+        } catch (Exception e) {
+            LOGGER.error("Error occurred while updating device port: {}", e.getMessage());
+            return ResponseEntity.ok(new BaseResponseDTO("Error occurred while updating device port", 400));
+        }
+    }
+
     @Override
     public ResponseEntity<BaseResponseDTO> configureSnmpCommunity(SNMPCommunityDTO snmpCommunityDTO) {
         Map<String, String> mapRequest = new HashMap<>();
@@ -918,4 +990,289 @@ public class DeviceServiceImpl implements DeviceService {
         SnmpCommunityEntity snmpCommunityEntity = new SnmpCommunityEntity(snmpCommunityDTO);
         snmpCommunityRepository.save(snmpCommunityEntity);
     }
+
+    @Override
+    public ResponseEntity<Object> configSnmpTrap(SnmpTrapDTO snmpTrapDTO) {
+        try {
+            Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(snmpTrapDTO.getDeviceId());
+            if (devicesEntityOptional.isEmpty()) {
+                return ResponseEntity.ok(new BaseResponseDTO("Given Device Not Found", 400));
+            }
+            Map<String, String> map = new HashMap<>();
+
+            Optional.ofNullable(snmpTrapDTO.getDestIpAddress()).ifPresent(destIpAddress -> map.put("DestIp", destIpAddress));
+            Optional.ofNullable(snmpTrapDTO.getDestPort()).ifPresent(destPort -> map.put("DestPort", destPort));
+            Optional.ofNullable(snmpTrapDTO.getVrf()).ifPresent(vrf -> map.put("vrf", vrf));
+            Optional.ofNullable(snmpTrapDTO.getCommunity()).ifPresent(community -> map.put("Community", community));
+
+            String url = "http://" + snmpTrapDTO.getDeviceId() + ":9898/snmptrap/" + snmpTrapDTO.getVersion();
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            HttpEntity<String> entity = new HttpEntity<>(CommonUtils.toJsonString(map), headers);
+            ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+            String status = response.getBody() != null ? response.getBody() : "";
+
+            if (!status.contains("errval")) {
+                Optional<SnmpTrapEntity> snmpTrapEntityOptional = snmpTrapRepository.findByDeviceIdAndVersion(snmpTrapDTO.getDeviceId(), snmpTrapDTO.getVersion());
+                snmpTrapRepository.save(SnmpTrapEntity.getSnmpTrapObject(snmpTrapEntityOptional, snmpTrapDTO));
+
+                // Capturing alarms
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SNMP_TRAP_CONFIG_DESC, AppUtils.SNMP_TRAP_ALARM_TYPE, snmpTrapDTO.getDeviceId(), status, "200");
+                return ResponseEntity.ok(new BaseResponseDTO("Snmp Trap is configured successfully", 200));
+            }
+            // Capturing alarms
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SNMP_TRAP_FAIL_DESC, AppUtils.SNMP_TRAP_FAIL_ALARM_TYPE, snmpTrapDTO.getDeviceId(), status, "400");
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+
+        } catch (Exception e) {
+            LOGGER.error("Error occurred:", e.getMessage());
+            return ResponseEntity.ok(new BaseResponseDTO("Error occurred:" + e.getMessage(), 400));
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> deleteSnmpTrap(SnmpTrapDTO snmpTrapDTO) {
+        try {
+            String url = "http://" + snmpTrapDTO.getDeviceId() + ":9898/snmptrap/" + snmpTrapDTO.getVersion();
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
+            String status = response.getBody() != null ? response.getBody() : "";
+
+            if (!status.contains("errval")) {
+                Optional<SnmpTrapEntity> snmpTrapEntityOptional = snmpTrapRepository.findByDeviceIdAndVersion(snmpTrapDTO.getDeviceId(), snmpTrapDTO.getVersion());
+                if (snmpTrapEntityOptional.isPresent()) {
+                    snmpTrapRepository.deleteById(snmpTrapEntityOptional.get().getId());
+                }
+
+                // Capturing alarms
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SNMP_TRAP_DELETE_DESC, AppUtils.SNMP_TRAP_DELETE_ALARM_TYPE, snmpTrapDTO.getDeviceId(), status, "200");
+                return ResponseEntity.ok(new BaseResponseDTO("Snmp Trap is deleted successfully", 200));
+            }
+            // Capturing alarms
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.SNMP_TRAP_FAIL_DESC, AppUtils.SNMP_TRAP_DELETE_FAIL_ALARM_TYPE, snmpTrapDTO.getDeviceId(), status, "400");
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+        } catch (Exception e) {
+            LOGGER.error("Error occurred:", e.getMessage());
+            return ResponseEntity.ok(new BaseResponseDTO("Error occurred:" + e.getMessage(), 400));
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getSnmpTrap(SnmpTrapDTO snmpTrapDTO) {
+        try {
+            List<SnmpTrapEntity> snmpTrapEntityList = snmpTrapRepository.findByDeviceId(snmpTrapDTO.getDeviceId());
+            List<SnmpTrapDTO> snmpTrapDTOList = new ArrayList<>();
+            snmpTrapEntityList.forEach(snmpTrapEntity -> {
+                snmpTrapDTOList.add(new SnmpTrapDTO(snmpTrapEntity));
+            });
+            return ResponseEntity.ok(snmpTrapDTOList);
+        } catch (Exception e) {
+            LOGGER.error("Error occurred:", e.getMessage());
+            return ResponseEntity.ok(new BaseResponseDTO("Error occurred:", 400));
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> upgradeImage(ImageUpgradeRequestDTO imageUpgradeRequestDTO) {
+        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(imageUpgradeRequestDTO.getDeviceId());
+        if (devicesEntityOptional.isEmpty()) {
+            return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+        }
+        Map<String, String> map = new HashMap<>();
+
+        if (imageUpgradeRequestDTO.getCopiedImagePath() != null) {
+            Optional.ofNullable(imageUpgradeRequestDTO.getCopiedImagePath()).ifPresent(copiedImagePath -> map.put("copied_image_path", copiedImagePath));
+            Optional.ofNullable(imageUpgradeRequestDTO.getSkipMigration()).ifPresent(skipMigration -> map.put("skipmigration", skipMigration.toString()));
+        } else {
+            Optional.ofNullable(imageUpgradeRequestDTO.getUsername()).ifPresent(username -> map.put("username", username));
+            Optional.ofNullable(imageUpgradeRequestDTO.getPassword()).ifPresent(password -> map.put("password", password));
+            Optional.ofNullable(imageUpgradeRequestDTO.getPath()).ifPresent(path -> map.put("path", path));
+            Optional.ofNullable(imageUpgradeRequestDTO.getSkipMigration()).ifPresent(skipMigration -> map.put("skipmigration", skipMigration.toString()));
+        }
+
+        String url = "http://" + devicesEntityOptional.get().getDeviceId() + ":9898/software_image_upgrade";
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        HttpEntity<String> entity = new HttpEntity<>(CommonUtils.toJsonString(map), headers);
+        ResponseEntity<String> response;
+        response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+        String status = response.getBody();
+
+        if (status.contains("errval")) {
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Upgrade successful!", 200));
+    }
+
+    @Override
+    public ResponseEntity<Object> switchImage(ImageUpgradeRequestDTO imageUpgradeRequestDTO) {
+        Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(imageUpgradeRequestDTO.getDeviceId());
+        if (devicesEntityOptional.isEmpty()) {
+            return ResponseEntity.ok(new BaseResponseDTO("Bad Request: Given device is not found", 400));
+        }
+        Map<String, String> map = new TreeMap<>();
+        String deviceId = devicesEntityOptional.get().getDeviceId();
+
+        Optional.ofNullable(imageUpgradeRequestDTO.getImageVersion()).ifPresent(imageVersion -> map.put("image_version", imageVersion));
+        Optional.ofNullable(imageUpgradeRequestDTO.getReboot()).ifPresent(reboot -> map.put("reboot", reboot.toString()));
+
+        String url = "http://" + deviceId + ":9898/next_boot_image";
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        HttpEntity<String> entity = new HttpEntity<>(CommonUtils.toJsonString(map), headers);
+        ResponseEntity<String> response;
+        response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+        String data = response.getBody() != null ? response.getBody() : "";
+
+        if (data.contains("errval")) {
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+        }
+        url = "http://" + deviceId + ":9898/boot_image_list";
+        response = restTemplate.exchange(url, HttpMethod.GET, null, String.class);
+        data = response.getBody();
+
+        if (data != null) {
+            Optional<ImageEntity> imageEntityOptional = imageRepository.findByDeviceId(deviceId);
+            ImageEntity imageEntity = ImageEntity.getImageRecord(new JSONObject(data), imageEntityOptional);
+            imageRepository.save(imageEntity);
+        }
+        return ResponseEntity.ok(new BaseResponseDTO("Image switched successfully!", 200));
+    }
+
+    @Override
+    public ResponseEntity<Object> getImageList(String deviceId) {
+        Optional<ImageEntity> imageEntityOptional = imageRepository.findByDeviceId(deviceId);
+        return imageEntityOptional.<ResponseEntity<Object>>map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.ok(new BaseResponseDTO("Image record is not found!", 400)));
+    }
+
+    @Override
+    public ResponseEntity<Object> configRoute(RouteRequestDTO requestDTO) {
+        try {
+            Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(requestDTO.getDeviceId());
+            if (devicesEntityOptional.isEmpty()) {
+                return ResponseEntity.ok(new BaseResponseDTO("Given Device Not Found", 400));
+            }
+            Map<String, String> map = new HashMap<>();
+
+            Optional.ofNullable(requestDTO.getRouteIpAddress()).ifPresent(routeIpAddress -> map.put("route_ip_address", routeIpAddress));
+
+            String url = "http://" + requestDTO.getDeviceId() + ":9898/set_route";
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            HttpEntity<String> entity = new HttpEntity<>(CommonUtils.toJsonString(map), headers);
+            ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+            String status = response.getBody() != null ? response.getBody() : "";
+
+            if (!status.contains("errval")) {
+                Optional<RouteEntity> routeEntityOptional = routeRepository.findByDeviceIdAndRouteIpAddress(requestDTO.getDeviceId(), requestDTO.getRouteIpAddress());
+                routeRepository.save(RouteEntity.getRouteObject(routeEntityOptional, requestDTO));
+
+                // Capturing alarms
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.ROUTE_CONFIG_DESC, AppUtils.ROUTE_ALARM_TYPE, requestDTO.getDeviceId(), status, "200");
+                return ResponseEntity.ok(new BaseResponseDTO("Route is configured successfully", 200));
+            }
+            // Capturing alarms
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.ROUTE_CONFIG_FAIL_DESC, AppUtils.ROUTE_FAIL_ALARM_TYPE, requestDTO.getDeviceId(), status, "400");
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+        } catch (Exception e) {
+            LOGGER.error("Error occurred:", e.getMessage());
+            return ResponseEntity.ok(new BaseResponseDTO("Error occurred:" + e.getMessage(), 400));
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> configMgmtIp(RouteRequestDTO requestDTO) {
+        try {
+            Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(requestDTO.getDeviceId());
+            if (devicesEntityOptional.isEmpty()) {
+                return ResponseEntity.ok(new BaseResponseDTO("Given Device Not Found", 400));
+            }
+            Map<String, String> map = new HashMap<>();
+
+            Optional.ofNullable(requestDTO.getMgmtIpAddress()).ifPresent(mgmtIpAddress -> map.put("mgmt_ip_address", mgmtIpAddress + "/24"));
+            Optional.ofNullable(requestDTO.getMgmtGatewayIp()).ifPresent(mgmtGatewayIp -> map.put("mgmt_gateway_ip", mgmtGatewayIp));
+
+            String url = "http://" + requestDTO.getDeviceId() + ":9898/set_mgmt_ip";
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            HttpEntity<String> entity = new HttpEntity<>(CommonUtils.toJsonString(map), headers);
+            commonUtils.doSetMgmtIpAPICall(url, entity);
+
+            String status = "";
+
+            if (!status.contains("errval")) {
+                Optional<PollingIntervalEntity> pollingIntervalEntityOptional = pollingIntervalRepository.findByDeviceIdAndMgmtIpAddress(requestDTO.getDeviceId(), requestDTO.getMgmtIpAddress());
+                pollingIntervalRepository.save(PollingIntervalEntity.getPollingIntervalObject(pollingIntervalEntityOptional, requestDTO));
+
+                updateDevicePort(requestDTO.getDeviceId(), requestDTO.getMgmtIpAddress());
+                // Capturing alarms
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MGMT_IP_CONFIG_DESC, AppUtils.MGMT_IP_ALARM_TYPE, requestDTO.getDeviceId(), status, "200");
+                return ResponseEntity.ok(new BaseResponseDTO("Mgmt IP is configured successfully", 200));
+            }
+            // Capturing alarms
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MGMT_IP_CONFIG_FAIL_DESC, AppUtils.MGMT_IP_FAIL_ALARM_TYPE, requestDTO.getDeviceId(), status, "400");
+            return ResponseEntity.ok(new BaseResponseDTO("response.getBody()", 400));
+        } catch (Exception e) {
+            LOGGER.error("Error occurred:", e.getMessage());
+            return ResponseEntity.ok(new BaseResponseDTO("Error occurred:" + e.getMessage(), 400));
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getRouteList(RouteRequestDTO requestDTO) {
+        List<RouteEntity> routeEntityList = routeRepository.findByDeviceId(requestDTO.getDeviceId());
+        return ResponseEntity.ok(routeEntityList);
+    }
+
+    @Override
+    public ResponseEntity<Object> deleteRoute(RouteRequestDTO requestDTO) {
+        String url = "http://" + requestDTO.getDeviceId() + ":9898/set_route/" + requestDTO.getRouteIpAddress();
+        ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
+        String status = response.getBody() != null ? response.getBody() : "";
+        if (!status.contains("errval")) {
+            RouteEntity routeEntity = routeRepository.findByDeviceIdAndRouteIpAddress(requestDTO.getDeviceId(), requestDTO.getRouteIpAddress()).get();
+            routeRepository.delete(routeEntity);
+            // Capturing alarms
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.ROUTE_DELETE_DESC, AppUtils.ROUTE_DELETE_ALARM_TYPE, requestDTO.getDeviceId(), status, "200");
+            return ResponseEntity.ok(new BaseResponseDTO("Route is deleted successfully", 200));
+        }
+        // Capturing alarms
+        commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.ROUTE_DELETE_FAIL_DESC, AppUtils.ROUTE_DELETE_FAIL_ALARM_TYPE, requestDTO.getDeviceId(), status, "400");
+        return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+    }
+
+    @Override
+    public ResponseEntity<Object> deleteMgmtIp(RouteRequestDTO requestDTO) {
+        String url = "http://" + requestDTO.getDeviceId() + ":9898/set_mgmt_ip";
+        ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
+        String status = response.getBody() != null ? response.getBody() : "";
+        if (!status.contains("errval")) {
+            PollingIntervalEntity pollingIntervalEntity = pollingIntervalRepository.findByDeviceIdAndMgmtIpAddress(requestDTO.getDeviceId(), requestDTO.getMgmtIpAddress()).get();
+            pollingIntervalEntity.setMgmtIpAddress(null);
+            pollingIntervalEntity.setMgmtGatewayIp(null);
+            pollingIntervalRepository.save(pollingIntervalEntity);
+            // Capturing alarms
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MGMT_IP_DELETE_DESC, AppUtils.MGMT_IP_DELETE_ALARM_TYPE, requestDTO.getDeviceId(), status, "200");
+            return ResponseEntity.ok(new BaseResponseDTO("Mgmt is deleted successfully", 200));
+        }
+        // Capturing alarms
+        commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MGMT_IP_DELETE_FAIL_DESC, AppUtils.MGMT_IP_DELETE_FAIL_ALARM_TYPE, requestDTO.getDeviceId(), status, "400");
+        return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+    }
+
+    @Override
+    public ResponseEntity<Object> getDevicePollingByDeviceId(LicenseDTO licenseDTO) {
+        Optional<PollingIntervalEntity> pollingIntervalEntityOptional = pollingIntervalRepository.findByDeviceId(licenseDTO.getDeviceId());
+        if (pollingIntervalEntityOptional.isPresent())
+            return ResponseEntity.ok(pollingIntervalEntityOptional.get());
+        return ResponseEntity.ok(new BaseResponseDTO("Record is not found for given device id", 400));
+    }
+
 }

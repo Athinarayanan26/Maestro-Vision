@@ -12,4 +12,6 @@ public interface SnmpCommunityRepository extends ArangoRepository<SnmpCommunityE
     List<SnmpCommunityEntity> findByDeviceId(String deviceId);
 
     void deleteByDeviceIdAndCommunity(String deviceId, String community);
+
+    void deleteByDeviceId(String existingDeviceId);
 }

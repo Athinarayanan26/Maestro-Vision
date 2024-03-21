@@ -65,4 +65,28 @@ public interface DeviceService {
     ResponseEntity<BaseResponseDTO> deleteSnmpCommunity(SNMPCommunityDTO snmpCommunityDTO);
 
     ResponseEntity<List<SNMPCommunityDTO>> getSnmpCommunityByDeviceId(SNMPCommunityDTO snmpCommunityDTO);
+
+    ResponseEntity<Object> configSnmpTrap(SnmpTrapDTO snmpTrapDTO);
+
+    ResponseEntity<Object> deleteSnmpTrap(SnmpTrapDTO snmpTrapDTO);
+
+    ResponseEntity<Object> getSnmpTrap(SnmpTrapDTO snmpTrapDTO);
+
+    ResponseEntity<Object> upgradeImage(ImageUpgradeRequestDTO imageUpgradeRequestDTO);
+
+    ResponseEntity<Object> switchImage(ImageUpgradeRequestDTO imageUpgradeRequestDTO);
+
+    ResponseEntity<Object> getImageList(String deviceId);
+
+    ResponseEntity<Object> configRoute(RouteRequestDTO requestDTO);
+
+    ResponseEntity<Object> configMgmtIp(RouteRequestDTO requestDTO);
+
+    ResponseEntity<Object> getRouteList(RouteRequestDTO requestDTO);
+
+    ResponseEntity<Object> deleteRoute(RouteRequestDTO requestDTO);
+
+    ResponseEntity<Object> deleteMgmtIp(RouteRequestDTO requestDTO);
+
+    ResponseEntity<Object> getDevicePollingByDeviceId(LicenseDTO licenseDTO);
 }

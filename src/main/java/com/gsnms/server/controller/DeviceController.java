@@ -115,6 +115,11 @@ public class DeviceController {
         return deviceService.updateDevicePolling(devicePollingRequestDTO);
     }
 
+    @PostMapping("/device-polling")
+    public ResponseEntity<Object> getDevicePollingByDeviceId(@RequestBody LicenseDTO licenseDTO) {
+        return deviceService.getDevicePollingByDeviceId(licenseDTO);
+    }
+
     @PostMapping("/polling/list")
     public ResponseEntity<Object> getDevicePolling() {
         return deviceService.getDevicePolling();
@@ -168,5 +173,60 @@ public class DeviceController {
     @PostMapping("/snmp-community-list")
     public ResponseEntity<List<SNMPCommunityDTO>> getSnmpCommunityByDeviceId(@RequestBody SNMPCommunityDTO snmpCommunityDTO) {
         return deviceService.getSnmpCommunityByDeviceId(snmpCommunityDTO);
+    }
+
+    @PostMapping("/snmp-trap")
+    public ResponseEntity<Object> configSnmpTrap(@RequestBody SnmpTrapDTO snmpTrapDTO) {
+        return deviceService.configSnmpTrap(snmpTrapDTO);
+    }
+
+    @DeleteMapping("/snmp-trap")
+    public ResponseEntity<Object> deleteSnmpTrap(@RequestBody SnmpTrapDTO snmpTrapDTO) {
+        return deviceService.deleteSnmpTrap(snmpTrapDTO);
+    }
+
+    @PostMapping("/snmp-trap-list")
+    public ResponseEntity<Object> getSnmpTrap(@RequestBody SnmpTrapDTO snmpTrapDTO) {
+        return deviceService.getSnmpTrap(snmpTrapDTO);
+    }
+
+    @PostMapping("/upgrade")
+    public ResponseEntity<Object> upgradeImage(@RequestBody ImageUpgradeRequestDTO imageUpgradeRequestDTO) {
+        return deviceService.upgradeImage(imageUpgradeRequestDTO);
+    }
+
+    @PostMapping("/image")
+    public ResponseEntity<Object> switchImage(@RequestBody ImageUpgradeRequestDTO imageUpgradeRequestDTO) {
+        return deviceService.switchImage(imageUpgradeRequestDTO);
+    }
+
+    @PostMapping("/image-list")
+    public ResponseEntity<Object> getImageList(@RequestBody ImageUpgradeRequestDTO imageUpgradeRequestDTO) {
+        return deviceService.getImageList(imageUpgradeRequestDTO.getDeviceId());
+    }
+
+    @PostMapping("/route")
+    public ResponseEntity<Object> configRoute(@RequestBody RouteRequestDTO requestDTO) {
+        return deviceService.configRoute(requestDTO);
+    }
+
+    @PostMapping("/route-list")
+    public ResponseEntity<Object> getRouteList(@RequestBody RouteRequestDTO requestDTO) {
+        return deviceService.getRouteList(requestDTO);
+    }
+
+    @PostMapping("/set-mgmt-ip")
+    public ResponseEntity<Object> configMgmtIp(@RequestBody RouteRequestDTO requestDTO) {
+        return deviceService.configMgmtIp(requestDTO);
+    }
+
+    @DeleteMapping("/route")
+    public ResponseEntity<Object> deleteRoute(@RequestBody RouteRequestDTO requestDTO) {
+        return deviceService.deleteRoute(requestDTO);
+    }
+
+    @DeleteMapping("/mgmt-ip")
+    public ResponseEntity<Object> deleteMgmtIp(@RequestBody RouteRequestDTO requestDTO) {
+        return deviceService.deleteMgmtIp(requestDTO);
     }
 }

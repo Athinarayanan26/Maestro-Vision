@@ -98,4 +98,50 @@ public class AppUtils {
 
     public static final String SNMP_COMMUNITY_DELETE_FAIL_ALARM_TYPE = "SNMP_COMMUNITY_DELETE_FAIL";
 
+    public static final String SNMP_TRAP_CONFIG_DESC = " snmp trap configured successfully";
+
+    public static final String SNMP_TRAP_ALARM_TYPE = "SNMP_TRAP_CONFIG_SUCCESS";
+
+    public static final String SNMP_TRAP_FAIL_DESC = " snmp trap configuration failed";
+
+    public static final String SNMP_TRAP_FAIL_ALARM_TYPE = "SNMP_TRAP_CONFIG_FAIL";
+
+    public static final String SNMP_TRAP_DELETE_DESC = " snmp trap deleted successfully";
+
+    public static final String SNMP_TRAP_DELETE_ALARM_TYPE = "SNMP_TRAP_DELETE_SUCCESS";
+
+    public static final String SNMP_TRAP_DELETE_FAIL_ALARM_TYPE = "SNMP_TRAP_DELETE_FAIL";
+
+    public static final String ROUTE_CONFIG_DESC = " route configured successfully";
+
+    public static final String ROUTE_ALARM_TYPE = "ROUTE_CONFIG_SUCCESS";
+
+    public static final String ROUTE_CONFIG_FAIL_DESC = " route configuration failed";
+
+    public static final String ROUTE_FAIL_ALARM_TYPE = "ROUTE_TRAP_CONFIG_FAIL";
+
+    public static final String MGMT_IP_CONFIG_DESC = " management IP configured successfully";
+
+    public static final String MGMT_IP_ALARM_TYPE = "MGMT_IP_CONFIG_SUCCESS";
+
+    public static final String MGMT_IP_CONFIG_FAIL_DESC = " management IP configuration failed";
+
+    public static final String MGMT_IP_FAIL_ALARM_TYPE = "MGMT_IP_CONFIG_FAIL";
+
+    public static final String ROUTE_DELETE_DESC = " route deleted successfully.";
+
+    public static final String ROUTE_DELETE_FAIL_DESC = " route deleted failed.";
+
+    public static final String ROUTE_DELETE_FAIL_ALARM_TYPE = "ROUTE_DELETE_FAIL";
+
+    public static final String ROUTE_DELETE_ALARM_TYPE = "ROUTE_DELETE_SUCCESS";
+
+    public static final String MGMT_IP_DELETE_DESC = " management IP deleted successfully.";
+
+    public static final String MGMT_IP_DELETE_FAIL_DESC = " management IP deleted failed.";
+
+    public static final String MGMT_IP_DELETE_FAIL_ALARM_TYPE = "MGMT_IP_DELETE_FAIL";
+
+    public static final String MGMT_IP_DELETE_ALARM_TYPE = "MGMT_IP_DELETE_SUCCESS";
+
 }
