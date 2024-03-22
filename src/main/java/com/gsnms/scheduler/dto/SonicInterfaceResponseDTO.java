@@ -42,20 +42,23 @@ public class SonicInterfaceResponseDTO {
 
     private SonicCounterDTO counters;
 
+    private Boolean isLicensed;
+
     public SonicInterfaceResponseDTO(JSONObject jsonObject) {
-        this.name = jsonObject.has("name") ? jsonObject.getString("name") : null;
-        this.alias = jsonObject.has("alias") ? jsonObject.getString("alias") : null;
-        this.index = jsonObject.has("index") ? jsonObject.getString("index") : null;
-        this.lanes = jsonObject.has("lanes") ? jsonObject.getString("lanes") : null;
-        this.mtu = jsonObject.has("mtu") ? jsonObject.getString("mtu") : null;
-        this.speed = jsonObject.has("speed") ? jsonObject.getString("speed") : null;
-        this.autoneg = jsonObject.has("autoneg") ? jsonObject.getString("autoneg") : null;
-        this.description = jsonObject.has("description") ? jsonObject.getString("description") : null;
-        this.operationStatus = jsonObject.has("oper_status") ? jsonObject.getString("oper_status") : null;
-        this.adminStatus = jsonObject.has("admin_status") ? jsonObject.getString("admin_status") : null;
-        this.sourcePortLabel = jsonObject.has("source-port-label") ? jsonObject.getString("source-port-label") : null;
-        this.breakoutMode = jsonObject.has("brkout_mode") ? jsonObject.getString("brkout_mode") : null;
-        this.supportedSpeeds = jsonObject.has("supported_speeds") ? jsonObject.getString("supported_speeds") : null;
+        this.name = jsonObject.optString("name", null);
+        this.alias = jsonObject.optString("alias", null);
+        this.index = jsonObject.optString("index", null);
+        this.lanes = jsonObject.optString("lanes",null);
+        this.mtu = jsonObject.optString("mtu",null);
+        this.speed = jsonObject.optString("speed",null);
+        this.autoneg = jsonObject.optString("autoneg",null);
+        this.description = jsonObject.optString("description",null);
+        this.operationStatus = jsonObject.optString("oper_status",null);
+        this.adminStatus = jsonObject.optString("admin_status",null);
+        this.sourcePortLabel = jsonObject.optString("source-port-label",null);
+        this.breakoutMode = jsonObject.optString("brkout_mode",null);
+        this.supportedSpeeds = jsonObject.optString("supported_speeds",null);
         this.counters = jsonObject.has("counters") ? new SonicCounterDTO(jsonObject.getJSONObject("counters")) : null;
+        this.isLicensed = jsonObject.has("type") ? (jsonObject.getString("type").equalsIgnoreCase("licensed") ? true : false) : null;
     }
 }

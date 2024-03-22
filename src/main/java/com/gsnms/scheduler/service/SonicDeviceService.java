@@ -450,7 +450,6 @@ public class SonicDeviceService {
             deviceProcessEntity.setCustomOidFieldList(customOidResponseDTOList);
 
             deviceProcessInfoRepository.save(deviceProcessEntity);
-            LOGGER.info("Instand time: " + instant.minus(1, ChronoUnit.HOURS));
             deviceProcessInfoRepository.deleteByTimestampBefore(instant.minus(1, ChronoUnit.HOURS));
         } catch (Exception e) {
             e.printStackTrace();
@@ -912,7 +911,7 @@ public class SonicDeviceService {
     public void updateSonicRoute(String deviceId) {
         try {
             String routeListStr = restTemplate.getForObject("http://" + deviceId + ":9898/set_route", String.class);
-            if (routeListStr != null && !routeListStr.contains("errval")) {
+            if (routeListStr != null && !routeListStr.contains("errval") && new JSONObject(routeListStr).has("route_ip")) {
                 JSONArray routeArray = new JSONObject(routeListStr).getJSONArray("route_ip");
                 List<String> routeResponseList = new ArrayList<>();
                 for (int i = 0; i < routeArray.length(); i++) {
