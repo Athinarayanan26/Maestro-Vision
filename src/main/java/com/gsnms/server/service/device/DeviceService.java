@@ -89,4 +89,12 @@ public interface DeviceService {
     ResponseEntity<Object> deleteMgmtIp(RouteRequestDTO requestDTO);
 
     ResponseEntity<Object> getDevicePollingByDeviceId(LicenseDTO licenseDTO);
+
+    ResponseEntity<Object> configLicense(LicenseDTO licenseDTO);
+
+    ResponseEntity<Object> validateLicense(LicenseDTO licenseDTO);
+
+    ResponseEntity<Object> configLicenseAddOn(LicenseDTO licenseDTO);
+
+    ResponseEntity<Object> getLicenseList(LicenseDTO licenseDTO);
 }

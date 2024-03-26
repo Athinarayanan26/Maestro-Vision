@@ -1275,4 +1275,114 @@ public class DeviceServiceImpl implements DeviceService {
         return ResponseEntity.ok(new BaseResponseDTO("Record is not found for given device id", 400));
     }
 
+    @Override
+    public ResponseEntity<Object> configLicense(LicenseDTO licenseDTO) {
+        try {
+            Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(licenseDTO.getDeviceId());
+            if (devicesEntityOptional.isEmpty()) {
+                return ResponseEntity.ok(new BaseResponseDTO("Given Device Not Found", 400));
+            }
+            Map<String, String> map = new HashMap<>();
+
+            Optional.ofNullable(licenseDTO.getLicense()).ifPresent(license -> map.put("license", license));
+
+            String url = "http://" + licenseDTO.getDeviceId() + ":9898/license";
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            HttpEntity<String> entity = new HttpEntity<>(CommonUtils.toJsonString(map), headers);
+            ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+            String status = response.getBody() != null ? response.getBody() : "";
+
+            if (!status.contains("errval")) {
+                // Capturing alarms
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_LICENSE_VALIDATION_SUCCESS_DESC, AppUtils.DEVICE_LICENSE_VALIDATION_ALARM_TYPE, licenseDTO.getDeviceId(), status, "200");
+                return ResponseEntity.ok(new BaseResponseDTO("Device license is configured successfully", 200));
+            }
+            // Capturing alarms
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_LICENSE_VALIDATION_FAIL_DESC, AppUtils.DEVICE_LICENSE_VALIDATION_FAIL_ALARM_TYPE, licenseDTO.getDeviceId(), status, "400");
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+        } catch (Exception e) {
+            LOGGER.error("Error occurred:", e.getMessage());
+            return ResponseEntity.ok(new BaseResponseDTO("Error occurred:" + e.getMessage(), 400));
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> validateLicense(LicenseDTO licenseDTO) {
+
+        String url = "http://" + licenseDTO.getDeviceId() + ":9898/system";
+
+        ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.GET, null, String.class);
+        String status = response.getBody() != null ? response.getBody() : "";
+
+        if (status.contains("errval")) {
+            return ResponseEntity.ok(new LicenseValidateDTO("License Validation Failed!", 403, false));
+        }
+        return ResponseEntity.ok(new LicenseValidateDTO("License Validation Success", 200, true));
+    }
+
+    @Override
+    public ResponseEntity<Object> configLicenseAddOn(LicenseDTO licenseDTO) {
+        try {
+            Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(licenseDTO.getDeviceId());
+            if (devicesEntityOptional.isEmpty()) {
+                return ResponseEntity.ok(new BaseResponseDTO("Given Device Not Found", 400));
+            }
+            Map<String, String> map = new HashMap<>();
+
+            Optional.ofNullable(licenseDTO.getLicense()).ifPresent(license -> map.put("license-addon", license));
+
+            String url = "http://" + licenseDTO.getDeviceId() + ":9898/license_addon";
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            HttpEntity<String> entity = new HttpEntity<>(CommonUtils.toJsonString(map), headers);
+            ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+            String status = response.getBody() != null ? response.getBody() : "";
+
+            if (!status.contains("errval")) {
+                // Capturing alarms
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_LICENSE_VALIDATION_SUCCESS_DESC, AppUtils.DEVICE_LICENSE_VALIDATION_ALARM_TYPE, licenseDTO.getDeviceId(), status, "200");
+                return ResponseEntity.ok(new BaseResponseDTO("Device license is configured successfully", 200));
+            }
+            // Capturing alarms
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_LICENSE_VALIDATION_FAIL_DESC, AppUtils.DEVICE_LICENSE_VALIDATION_FAIL_ALARM_TYPE, licenseDTO.getDeviceId(), status, "400");
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+        } catch (Exception e) {
+            LOGGER.error("Error occurred:", e.getMessage());
+            return ResponseEntity.ok(new BaseResponseDTO("Error occurred:" + e.getMessage(), 400));
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getLicenseList(LicenseDTO licenseDTO) {
+        try {
+            Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(licenseDTO.getDeviceId());
+            if (devicesEntityOptional.isEmpty()) {
+                return ResponseEntity.ok(new BaseResponseDTO("Given Device Not Found", 400));
+            }
+
+            String versionStr = getVersionData(licenseDTO.getDeviceId());
+
+            if (versionStr != null && !versionStr.contains("errval")) {
+                JSONObject versionObj = new JSONObject(versionStr);
+                Map licenseMap = versionObj.has("license_info") ? versionObj.getJSONObject("license_info").toMap() : new HashMap();
+                return ResponseEntity.ok(licenseMap);
+            }
+            return ResponseEntity.ok(new BaseResponseDTO(versionStr, 400));
+        } catch (Exception e) {
+            LOGGER.error("Error occurred:", e.getMessage());
+            return ResponseEntity.ok(new BaseResponseDTO("Error occurred:" + e.getMessage(), 400));
+        }
+    }
+
+    private String getVersionData(String deviceId) {
+        try {
+            return restTemplate.getForObject("http://" + deviceId + ":9898/version", String.class);
+        } catch (Exception e) {
+            LOGGER.error("Error while getting version for device: " + deviceId, e);
+            return null;
+        }
+    }
 }

@@ -229,4 +229,24 @@ public class DeviceController {
     public ResponseEntity<Object> deleteMgmtIp(@RequestBody RouteRequestDTO requestDTO) {
         return deviceService.deleteMgmtIp(requestDTO);
     }
+
+    @PostMapping("/config-license")
+    public ResponseEntity<Object> configLicense(@RequestBody LicenseDTO licenseDTO) {
+        return deviceService.configLicense(licenseDTO);
+    }
+
+    @PostMapping("/validate-license")
+    public ResponseEntity<Object> validateLicense(@RequestBody LicenseDTO licenseDTO) {
+        return deviceService.validateLicense(licenseDTO);
+    }
+
+    @PostMapping("/license-addon")
+    public ResponseEntity<Object> configLicenseAddOn(@RequestBody LicenseDTO licenseDTO) {
+        return deviceService.configLicenseAddOn(licenseDTO);
+    }
+
+    @PostMapping("/license-list")
+    public ResponseEntity<Object> getLicenseList(@RequestBody LicenseDTO licenseDTO) {
+        return deviceService.getLicenseList(licenseDTO);
+    }
 }

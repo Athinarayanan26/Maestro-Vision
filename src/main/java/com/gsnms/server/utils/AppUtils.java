@@ -144,4 +144,12 @@ public class AppUtils {
 
     public static final String MGMT_IP_DELETE_ALARM_TYPE = "MGMT_IP_DELETE_SUCCESS";
 
+    public static final String DEVICE_LICENSE_VALIDATION_SUCCESS_DESC = " licence validated successfully.";
+
+    public static final String DEVICE_LICENSE_VALIDATION_FAIL_DESC = " licence validated failed.";
+
+    public static final String DEVICE_LICENSE_VALIDATION_ALARM_TYPE = "DEVICE_LICENSE_VALIDATION_SUCCESS";
+
+    public static final String DEVICE_LICENSE_VALIDATION_FAIL_ALARM_TYPE = "DEVICE_LICENSE_VALIDATION_FAIL";
+
 }
