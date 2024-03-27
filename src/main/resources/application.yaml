@@ -2,8 +2,8 @@ arangodb:
   spring:
     data:
       database: restconf-db
-      hosts: 10.200.10.229:8529
-      password: Admin@123
+      hosts: 127.0.0.1:8529
+      password: 123
       user: root
 server:
   port: 8082

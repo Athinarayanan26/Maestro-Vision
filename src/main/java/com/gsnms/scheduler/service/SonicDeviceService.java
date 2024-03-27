@@ -758,19 +758,33 @@ public class SonicDeviceService {
     public void updateSonicSNMPTrapInfo(String deviceId) {
         try {
             String snmpListStr = restTemplate.getForObject("http://" + deviceId + ":9898/snmptrap", String.class);
-            JSONArray snmpArray = snmpListStr != null && snmpListStr.contains("errval") ? new JSONArray(snmpListStr) : new JSONArray();
+            JSONArray snmpArray = (snmpListStr != null && !snmpListStr.contains("errval")) ? new JSONArray(snmpListStr) : new JSONArray();
             List<SnmpTrapEntity> existingSnmpTrapList = snmpTrapRepository.findByDeviceId(deviceId);
             if (!snmpArray.isEmpty()) {
+
                 List<SnmpTrapDTO> snmpTrapDTOList = new ArrayList<>();
-                for (int i = 0; i < snmpArray.length(); i++) {
-                    snmpTrapDTOList.add(new SnmpTrapDTO(snmpArray.getJSONObject(i)));
-                }
+                snmpArray.forEach(jsonObj -> {
+                    JSONObject trapObj = (JSONObject) jsonObj;
+                    String version = trapObj.keys().next(); // Get the version key
+                    JSONObject trapDetails = trapObj.getJSONObject(version);
+
+                    SnmpTrapDTO snmpTrapDTO = new SnmpTrapDTO();
+                    snmpTrapDTO.setVersion(version);
+                    snmpTrapDTO.setCommunity(trapDetails.getString("Community"));
+                    snmpTrapDTO.setDestIpAddress(trapDetails.getString("DestIp"));
+                    snmpTrapDTO.setDestPort(trapDetails.getString("DestPort"));
+                    snmpTrapDTO.setVrf(trapDetails.getString("vrf"));
+
+                    snmpTrapDTOList.add(snmpTrapDTO);
+                });
+
                 List<String> versionList = snmpTrapDTOList.stream().map(SnmpTrapDTO::getVersion).collect(Collectors.toList());
                 List<String> existingVersionList = existingSnmpTrapList.stream().map(SnmpTrapEntity::getVersion).collect(Collectors.toList());
 
                 List<String> deletedVersionList = existingVersionList.stream().filter(versionId -> !versionList.contains(versionId)).collect(Collectors.toList());
                 List<String> newVersionIdList = versionList.stream().filter(versionId -> !existingVersionList.contains(versionId)).collect(Collectors.toList());
                 List<SnmpTrapEntity> newSNMPTrapEntityList = new ArrayList<>();
+
                 snmpTrapDTOList.forEach(snmpTrapDTO -> {
                     SnmpTrapEntity snmpTrapEntity = new SnmpTrapEntity();
                     if (newVersionIdList.contains(snmpTrapDTO.getVersion())) {
@@ -787,20 +801,20 @@ public class SonicDeviceService {
                         Boolean isUpdate = false;
                         for (SnmpTrapEntity existingSnmpTrap : existingSnmpTrapList) {
                             if (existingSnmpTrap.getVersion().equals(snmpTrapDTO.getVersion())) {
-                                if (existingSnmpTrap.getDestIpAddress() != null && !existingSnmpTrap.getDestIpAddress().equals(snmpTrapDTO.getDestIpAddress())) {
+                                if (!existingSnmpTrap.getDestIpAddress().equals(snmpTrapDTO.getDestIpAddress())) {
                                     existingSnmpTrap.setDestIpAddress(snmpTrapDTO.getDestIpAddress());
                                     isUpdate = true;
                                 }
-                                if (existingSnmpTrap.getVrf() != null && !existingSnmpTrap.getVrf().equals(snmpTrapDTO.getVrf())) {
+                                if (!existingSnmpTrap.getVrf().equals(snmpTrapDTO.getVrf())) {
                                     existingSnmpTrap.setVrf(snmpTrapDTO.getVrf());
                                     isUpdate = true;
                                 }
-                                if (existingSnmpTrap.getDestPort() != null && !existingSnmpTrap.getDestPort().equals(snmpTrapDTO.getDestPort())) {
+                                if (!existingSnmpTrap.getDestPort().equals(snmpTrapDTO.getDestPort())) {
                                     existingSnmpTrap.setDestPort(snmpTrapDTO.getDestPort());
                                     isUpdate = true;
                                 }
-                                if (existingSnmpTrap.getCommunity() != null && !existingSnmpTrap.getDestPort().equals(snmpTrapDTO.getDestPort())) {
-                                    existingSnmpTrap.setDestPort(snmpTrapDTO.getDestPort());
+                                if (!existingSnmpTrap.getCommunity().equals(snmpTrapDTO.getCommunity())) {
+                                    existingSnmpTrap.setCommunity(snmpTrapDTO.getCommunity());
                                     isUpdate = true;
                                 }
                                 if (isUpdate) newSNMPTrapEntityList.add(existingSnmpTrap);
@@ -808,19 +822,20 @@ public class SonicDeviceService {
                         }
                     }
                 });
+
                 if (!newSNMPTrapEntityList.isEmpty()) snmpTrapRepository.saveAll(newSNMPTrapEntityList);
 
-                //Deleting the maps which are not present in CLI
+                // Deleting the traps which are not present in CLI
                 if (!deletedVersionList.isEmpty()) {
                     List<SnmpTrapEntity> deletedSNMPTrapList = new ArrayList<>();
                     existingSnmpTrapList.forEach(snmpTrapEntity -> {
-                        if (deletedVersionList.contains(snmpTrapEntity.getVersion()))
+                        if (deletedVersionList.contains(snmpTrapEntity.getVersion())) {
                             deletedSNMPTrapList.add(snmpTrapEntity);
+                        }
                     });
                     snmpTrapRepository.deleteAll(deletedSNMPTrapList);
                 }
-            }
-            if (snmpArray.isEmpty()) {
+            } else {
                 snmpTrapRepository.deleteAll(existingSnmpTrapList);
             }
         } catch (Exception e) {
