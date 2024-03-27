@@ -703,8 +703,9 @@ public class DeviceServiceImpl implements DeviceService {
             for (HashMap interfaceNode : interfaceMapList) {
                 String name = interfaceNode.get("name").toString();
                 HashMap countersMap = (HashMap) interfaceNode.get("counters");
+                Boolean isLicensed = (Boolean) interfaceNode.getOrDefault("isLicensed", false);
                 CountersDTO countersDTO = (countersMap != null && countersMap.isEmpty()) ? new CountersDTO() : new CountersDTO(countersMap);
-                interfaceStatisticsDTOList.add(new InterfaceStatisticsDTO(name, countersDTO));
+                interfaceStatisticsDTOList.add(new InterfaceStatisticsDTO(name, isLicensed, countersDTO));
             }
         }
         interfaceStatisticsDTOList.sort(Comparator.comparing(InterfaceStatisticsDTO::extractNumericValue));

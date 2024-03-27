@@ -11,6 +11,8 @@ public class InterfaceStatisticsDTO {
 
     private String interfaceName;
 
+    private Boolean isLicensed;
+
     private CountersDTO counter;
 
     public static int extractNumericValue(InterfaceStatisticsDTO interfaceStatisticsDTO) {
