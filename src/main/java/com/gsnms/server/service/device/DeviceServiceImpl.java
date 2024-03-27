@@ -1341,7 +1341,7 @@ public class DeviceServiceImpl implements DeviceService {
             ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
             String status = response.getBody() != null ? response.getBody() : "";
 
-            if (!status.contains("errval")) {
+            if (!status.contains("Failed")) {
                 // Capturing alarms
                 commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_LICENSE_VALIDATION_SUCCESS_DESC, AppUtils.DEVICE_LICENSE_VALIDATION_ALARM_TYPE, licenseDTO.getDeviceId(), status, "200");
                 return ResponseEntity.ok(new BaseResponseDTO("Device license is configured successfully", 200));
