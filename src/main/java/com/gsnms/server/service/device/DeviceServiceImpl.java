@@ -1103,7 +1103,7 @@ public class DeviceServiceImpl implements DeviceService {
         response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
         String status = response.getBody();
 
-        if (status.contains("errval")) {
+        if (status.contains("errval") || status.contains("upgrade unsuccesful") || status.contains("the image is not in the respective path upgrade unsuccesful")) {
             return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
         }
         return ResponseEntity.ok(new BaseResponseDTO("Upgrade successful!", 200));
@@ -1204,9 +1204,8 @@ public class DeviceServiceImpl implements DeviceService {
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
             HttpEntity<String> entity = new HttpEntity<>(CommonUtils.toJsonString(map), headers);
-            commonUtils.doSetMgmtIpAPICall(url, entity);
-
-            String status = "";
+            ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+            String status = response.getBody() != null ? response.getBody() : "";
 
             if (!status.contains("errval")) {
                 Optional<PollingIntervalEntity> pollingIntervalEntityOptional = pollingIntervalRepository.findByDeviceIdAndMgmtIpAddress(requestDTO.getDeviceId(), requestDTO.getMgmtIpAddress());
@@ -1219,7 +1218,7 @@ public class DeviceServiceImpl implements DeviceService {
             }
             // Capturing alarms
             commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.MGMT_IP_CONFIG_FAIL_DESC, AppUtils.MGMT_IP_FAIL_ALARM_TYPE, requestDTO.getDeviceId(), status, "400");
-            return ResponseEntity.ok(new BaseResponseDTO("response.getBody()", 400));
+            return ResponseEntity.ok(new BaseResponseDTO(status, 400));
         } catch (Exception e) {
             LOGGER.error("Error occurred:", e.getMessage());
             return ResponseEntity.ok(new BaseResponseDTO("Error occurred:" + e.getMessage(), 400));
@@ -1342,7 +1341,7 @@ public class DeviceServiceImpl implements DeviceService {
             ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
             String status = response.getBody() != null ? response.getBody() : "";
 
-            if (!status.contains("Failed")) {
+            if (!status.contains("Failed") && !status.contains("errval")) {
                 // Capturing alarms
                 commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_LICENSE_VALIDATION_SUCCESS_DESC, AppUtils.DEVICE_LICENSE_VALIDATION_ALARM_TYPE, licenseDTO.getDeviceId(), status, "200");
                 return ResponseEntity.ok(new BaseResponseDTO("Device license is configured successfully", 200));
