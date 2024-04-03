@@ -876,6 +876,7 @@ public class SonicDeviceService {
 
                 // Delete records not present in updates, except for the "admin" record
                 entitiesToDelete.removeIf(userEntity -> userEntity.getUsername().equalsIgnoreCase(AppUtils.ADMIN));
+                entitiesToDelete.removeIf(userEntity -> userEntity.getIsCli() != null && Boolean.TRUE.equals(userEntity.getIsCli()));
                 if (!entitiesToDelete.isEmpty())
                     usersRepository.deleteAll(entitiesToDelete);
             }

@@ -34,6 +34,8 @@ public class UsersEntity {
 
     private List<RoleEnum> roles;
 
+    private Boolean isCli;
+
     public UsersEntity(UserResponseDTO userResponseDTO) {
         this.username = userResponseDTO.getUsername();
         this.roles = Arrays.asList(userResponseDTO.getRole().equalsIgnoreCase("read-write") ? RoleEnum.ROLE_ADMIN : RoleEnum.ROLE_USER);
