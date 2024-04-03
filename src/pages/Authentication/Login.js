@@ -142,7 +142,7 @@ const Login = (props) => {
                       action="#"
                     >
                       <Col lg={12}>
-                        <div className="text-left mb-4 text-white-50">
+                        <div className="text-left mb-4 text-white-50 text-center">
                           <div>
                             <Link to="/" className="d-inline-block auth-logo">
                               <img src={logoLight} alt="" height="80" />

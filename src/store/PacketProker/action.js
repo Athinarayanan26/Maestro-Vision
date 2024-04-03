@@ -109,6 +109,20 @@ import {
   DELETE_SNMP_COMM_SUCCESS,
   DELETE_SNMP_COMM_FAIL,
   DELETE_SNMP_COMM,
+
+      //SNMP TRAP
+      GET_SNMP_TRAP_SUCCESS,
+      GET_SNMP_TRAP_FAIL,
+      GET_SNMP_TRAP,
+      PUT_SNMP_TRAP_SUCCESS,
+      PUT_SNMP_TRAP_FAIL,
+      PUT_SNMP_TRAP,
+      CREATE_SNMP_TRAP_SUCCESS,
+      CREATE_SNMP_TRAP_FAIL,
+      CREATE_SNMP_TRAP,
+      DELETE_SNMP_TRAP_SUCCESS,
+      DELETE_SNMP_TRAP_FAIL,
+      DELETE_SNMP_TRAP,
      // image versioning
      GET_IMAGEVERSION_SUCCESS,
      GET_IMAGEVERSION_FAIL,
@@ -119,6 +133,35 @@ import {
      SET_IMAGEUPGRADE_SUCCESS,
      SET_IMAGEUPGRADE_FAIL,
      SET_IMAGEUPGRADE,
+
+
+
+    //ROUTE
+    GET_ROUTE_IP_SUCCESS,
+    GET_ROUTE_IP_FAIL,
+    GET_ROUTE_IP,
+    PUT_ROUTE_IP_SUCCESS,
+    PUT_ROUTE_IP_FAIL,
+    PUT_ROUTE_IP,
+    CREATE_ROUTE_IP_SUCCESS,
+    CREATE_ROUTE_IP_FAIL,
+    CREATE_ROUTE_IP,
+    DELETE_ROUTE_IP_SUCCESS,
+    DELETE_ROUTE_IP_FAIL,
+    DELETE_ROUTE_IP,
+//MGMT IP
+GET_MGMT_IP_SUCCESS,
+GET_MGMT_IP_FAIL,
+GET_MGMT_IP,
+PUT_MGMT_IP_SUCCESS,
+PUT_MGMT_IP_FAIL,
+PUT_MGMT_IP,
+CREATE_MGMT_IP_SUCCESS,
+CREATE_MGMT_IP_FAIL,
+CREATE_MGMT_IP,
+DELETE_MGMT_IP_SUCCESS,
+DELETE_MGMT_IP_FAIL,
+DELETE_MGMT_IP,     
 } from "./actionTypes";
 
 export const getMapConfigSuccess = (data) => ({
@@ -521,6 +564,69 @@ export const deleteSNMPCOMM = (data) => ({
   payload: { data },
 });
 
+
+// SNMP TRAP
+
+export const getSNMPTRAPSuccess = (data) => ({
+  type: GET_SNMP_TRAP_SUCCESS,
+  payload: data,
+});
+
+export const getSNMPTRAPFail = (error) => ({
+  type: GET_SNMP_TRAP_FAIL,
+  payload: error,
+});
+
+export const getSNMPTRAPData = (data) => ({
+  type: GET_SNMP_TRAP,
+  payload: data,
+});
+// GET A SNMPTRAP CONFIG
+
+export const putSNMPTRAPSuccess = (data) => ({
+  type: PUT_SNMP_TRAP_SUCCESS,
+  payload: data,
+});
+
+export const putSNMPTRAPFail = (error) => ({
+  type: PUT_SNMP_TRAP_FAIL,
+  payload: error,
+});
+
+export const putSNMPTRAPData = (data) => ({
+  type: PUT_SNMP_TRAP,
+  payload: data,
+});
+
+export const createSNMPTRAPSuccess = (data) => ({
+  type: CREATE_SNMP_TRAP_SUCCESS,
+  payload: data,
+});
+
+export const createSNMPTRAPFail = (error) => ({
+  type: CREATE_SNMP_TRAP_FAIL,
+  payload: error,
+});
+
+export const createSNMPTRAPData = (data) => ({
+  type: CREATE_SNMP_TRAP,
+  payload: data,
+});
+
+export const deleteSNMPTRAPSuccess = (data) => ({
+  type: DELETE_SNMP_TRAP_SUCCESS,
+  payload: data,
+});
+export const deleteSNMPTRAPFail = (error) => ({
+  type: DELETE_SNMP_TRAP_FAIL,
+  payload: error,
+});
+export const deleteSNMPTRAP = (data) => ({
+  type: DELETE_SNMP_TRAP,
+  payload: data,
+});
+
+
 // image versioning
 
 export const getImageVersioningSuccess = (data) => ({
@@ -562,4 +668,127 @@ export const setImageUpgradeFail = (error) => ({
 export const setImageUpgrade = (data) => ({
   type: SET_IMAGEUPGRADE,
   payload: data,
+});
+
+
+// ROUTE IP
+
+export const getROUTEIPSuccess = (data) => ({
+  type: GET_ROUTE_IP_SUCCESS,
+  payload: data,
+});
+
+export const getROUTEIPFail = (error) => ({
+  type: GET_ROUTE_IP_FAIL,
+  payload: error,
+});
+
+export const getROUTEIPData = (data) => ({
+  type: GET_ROUTE_IP,
+  payload: data,
+});
+// GET A ROUTEIP CONFIG
+
+export const putROUTEIPSuccess = (data) => ({
+  type: PUT_ROUTE_IP_SUCCESS,
+  payload: data,
+});
+
+export const putROUTEIPFail = (error) => ({
+  type: PUT_ROUTE_IP_FAIL,
+  payload: error,
+});
+
+export const putROUTEIPData = (data) => ({
+  type: PUT_ROUTE_IP,
+  payload: data,
+});
+
+export const createROUTEIPSuccess = (data) => ({
+  type: CREATE_ROUTE_IP_SUCCESS,
+  payload: data,
+});
+
+export const createROUTEIPFail = (error) => ({
+  type: CREATE_ROUTE_IP_FAIL,
+  payload: error,
+});
+
+export const createROUTEIPData = (data) => ({
+  type: CREATE_ROUTE_IP,
+  payload: data,
+});
+
+export const deleteROUTEIPSuccess = (data) => ({
+  type: DELETE_ROUTE_IP_SUCCESS,
+  payload: data,
+});
+export const deleteROUTEIPFail = (error) => ({
+  type: DELETE_ROUTE_IP_FAIL,
+  payload: error,
+});
+export const deleteROUTEIP = (data) => ({
+  type: DELETE_ROUTE_IP,
+  payload: {data},
+});
+
+// MGMT IP 
+
+export const getMGMTIPSuccess = (data) => ({
+  type: GET_MGMT_IP_SUCCESS,
+  payload: data,
+});
+
+export const getMGMTIPFail = (error) => ({
+  type: GET_MGMT_IP_FAIL,
+  payload: error,
+});
+
+export const getMGMTIPData = (data) => ({
+  type: GET_MGMT_IP,
+  payload: data,
+});
+// GET A MGMTIP CONFIG
+
+export const putMGMTIPSuccess = (data) => ({
+  type: PUT_MGMT_IP_SUCCESS,
+  payload: data,
+});
+
+export const putMGMTIPFail = (error) => ({
+  type: PUT_MGMT_IP_FAIL,
+  payload: error,
+});
+
+export const putMGMTIPData = (data) => ({
+  type: PUT_MGMT_IP,
+  payload: data,
+});
+
+export const createMGMTIPSuccess = (data) => ({
+  type: CREATE_MGMT_IP_SUCCESS,
+  payload: data,
+});
+
+export const createMGMTIPFail = (error) => ({
+  type: CREATE_MGMT_IP_FAIL,
+  payload: error,
+});
+
+export const createMGMTIPData = (data) => ({
+  type: CREATE_MGMT_IP,
+  payload: data,
+});
+
+export const deleteMGMTIPSuccess = (data) => ({
+  type: DELETE_MGMT_IP_SUCCESS,
+  payload: data,
+});
+export const deleteMGMTIPFail = (error) => ({
+  type: DELETE_MGMT_IP_FAIL,
+  payload: error,
+});
+export const deleteMGMTIP = (data) => ({
+  type: DELETE_MGMT_IP,
+  payload: {data},
 });

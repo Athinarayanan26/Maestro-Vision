@@ -57,7 +57,14 @@ import {
   REGISTER_DEVICE_SUCCESS_ACTION_TYPE,
   SYSLOG_DEVICE_ACTION_TYPE,
   SYSLOG_DEVICE_FAIL_ACTION_TYPE,
-  SYSLOG_DEVICE_SUCCESS_ACTION_TYPE
+  SYSLOG_DEVICE_SUCCESS_ACTION_TYPE,
+  SET_LICENSE,
+  SET_LICENSE_FAIL,
+  SET_LICENSE_SUCCESS,
+  ADDON_LICENSE_SUCCESS,
+  ADDON_LICENSE_FAIL,
+  GET_LICENSE_LIST_FAIL,
+  GET_LICENSE_LIST_SUCCESS,
 } from "./actionTypes";
 
 const INIT_STATE = {
@@ -81,6 +88,9 @@ const INIT_STATE = {
   rebootDevice: {},
   registerDevice: [],
   syslogDeviceip: [],
+  setlicensedata:[],
+  getlicenselistdata:[],
+  addonlicensedata:[],
 };
 
 const DevicesListData = (state = INIT_STATE, action) => {
@@ -319,6 +329,19 @@ const DevicesListData = (state = INIT_STATE, action) => {
       };
 
 
+
+    // get device License key
+    case GET_LICENSE_LIST_SUCCESS:
+      return {
+        ...state,
+        getlicenselistdata: action.payload,
+      };
+
+    case GET_LICENSE_LIST_FAIL:
+      return {
+        ...state,
+        getlicenselistdata: action.payload,
+      };
     // Verify device License key
     case VERIFY_LICENSE_SUCCESS:
       return {
@@ -331,6 +354,30 @@ const DevicesListData = (state = INIT_STATE, action) => {
         ...state,
         LicenseKeyStatus: action.payload,
       };
+      // Set device License key
+      case SET_LICENSE_SUCCESS:
+        return {
+          ...state,
+          setlicensedata: action.payload,
+        };
+  
+      case SET_LICENSE_FAIL:
+        return {
+          ...state,
+          setlicensedata: action.payload,
+        };
+      // Add on License key
+      case ADDON_LICENSE_SUCCESS:
+        return {
+          ...state,
+          addonlicensedata: action.payload,
+        };
+  
+      case ADDON_LICENSE_FAIL:
+        return {
+          ...state,
+          addonlicensedata: action.payload,
+        };
 
     // Reboot Device
     case REBOOT_DEVICE_SUCCESS:

@@ -23,7 +23,10 @@ import {
   VERIFY_LICENSE,
   REBOOT_DEVICE,
   REGISTER_DEVICE_ACTION_TYPE,
-  SYSLOG_DEVICE_ACTION_TYPE
+  SYSLOG_DEVICE_ACTION_TYPE,
+  SET_LICENSE,
+  ADDON_LICENSE,
+  GET_LICENSE_LIST,
 } from "./actionTypes";
 import {
   getDevicesDataSuccess,
@@ -68,7 +71,14 @@ import {
   registerDeviceSuccessaction,
   registerDeviceFailaction,
   syslogDeviceSuccessaction,
-  syslogDeviceFailaction
+  syslogDeviceFailaction,
+  setLicenseKeyAction,
+  setLicenseKeySuccess,
+  setLicenseKeyFail,
+  addonLicenseKeyFail,
+  addonLicenseKeySuccess,
+  getLicenseListSuccess,
+  getLicenseListFail
 } from "./action";
 
 import {
@@ -92,7 +102,10 @@ import {
   verifyLicenseKey,
   rebootDevice,
   RegisterDeviceHelper,
-  SyslogDeviceMgmtIPHelper
+  SyslogDeviceMgmtIPHelper,
+  setLicenseKey,
+  addonLicenseKey,
+  getLicenseListhelper,
 } from "../../helpers/backend_helper";
 
 // TOPOLOGY VIEWER CONFIGURATION
@@ -333,6 +346,25 @@ export function* watchGetDeviceCredentials() {
 }
 
 
+
+// Get License
+
+
+function* getLicenseListfun({ payload: data }) {
+  try {
+    const response = yield call(getLicenseListhelper, data);
+    yield put(getLicenseListSuccess(response));
+  } catch (error) {
+    yield put(getLicenseListFail(error));
+  }
+}
+
+export function* watchGetLicenseListfun() {
+  yield takeEvery(GET_LICENSE_LIST, getLicenseListfun);
+}
+
+
+
 function* verifyDeviceLicenseKey({ payload: data }) {
   try {
     const response = yield call(verifyLicenseKey, data);
@@ -344,6 +376,33 @@ function* verifyDeviceLicenseKey({ payload: data }) {
 
 export function* watchverifyLicenseKey() {
   yield takeEvery(VERIFY_LICENSE, verifyDeviceLicenseKey);
+}
+// Set license key
+
+
+function* setDeviceLicenseKey({ payload: data }) {
+  try {
+    const response = yield call(setLicenseKey, data);
+    yield put(setLicenseKeySuccess(response));
+  } catch (error) {
+    yield put(setLicenseKeyFail(error));
+  }
+}
+export function* watchsetLicenseKey() {
+  yield takeEvery(SET_LICENSE, setDeviceLicenseKey);
+}
+
+// add on license key
+function* addonDeviceLicenseKey({ payload: data }) {
+  try {
+    const response = yield call(addonLicenseKey, data);
+    yield put(addonLicenseKeySuccess(response));
+  } catch (error) {
+    yield put(addonLicenseKeyFail(error));
+  }
+}
+export function* watchaddonLicenseKey() {
+  yield takeEvery(ADDON_LICENSE, addonDeviceLicenseKey);
 }
 
 

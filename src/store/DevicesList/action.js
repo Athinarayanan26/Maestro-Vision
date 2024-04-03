@@ -61,7 +61,16 @@ import {
   REGISTER_DEVICE_SUCCESS_ACTION_TYPE,
   SYSLOG_DEVICE_ACTION_TYPE,
   SYSLOG_DEVICE_FAIL_ACTION_TYPE,
-  SYSLOG_DEVICE_SUCCESS_ACTION_TYPE
+  SYSLOG_DEVICE_SUCCESS_ACTION_TYPE,
+  SET_LICENSE,
+  SET_LICENSE_SUCCESS,
+  SET_LICENSE_FAIL,
+  ADDON_LICENSE,
+  ADDON_LICENSE_SUCCESS,
+  ADDON_LICENSE_FAIL,
+  GET_LICENSE_LIST_SUCCESS,
+  GET_LICENSE_LIST_FAIL,
+  GET_LICENSE_LIST
 } from "./actionTypes";
 
 // GET
@@ -388,6 +397,21 @@ export const deleteOidListData = (data) => {
   };
 };
 
+// get License list 
+
+export const getLicenseListSuccess = (data) => ({
+  type: GET_LICENSE_LIST_SUCCESS,
+  payload: data,
+})
+export const getLicenseListFail = (error) => ({
+  type: GET_LICENSE_LIST_FAIL,
+  payload: error,
+})
+export const getLicenseListAction = (data) => ({
+  type: GET_LICENSE_LIST,
+  payload: data,
+})
+
 // Verifyu Device License Key
 
 export const verifyLicenseKeySuccess = (data) => ({
@@ -403,6 +427,44 @@ export const verifyLicenseKeyFail = (error) => ({
 export const verifyLicenseKeyAction = (data) => {
   return {
     type: VERIFY_LICENSE,
+    payload: data,
+  };
+};
+
+// Set Device License Key
+
+export const setLicenseKeySuccess = (data) => ({
+  type: SET_LICENSE_SUCCESS,
+  payload: data,
+});
+
+export const setLicenseKeyFail = (error) => ({
+  type: SET_LICENSE_FAIL,
+  payload: error,
+});
+
+export const setLicenseKeyAction = (data) => {
+  return {
+    type: SET_LICENSE,
+    payload: data,
+  };
+};
+
+// ADD ON LICENSE
+
+export const addonLicenseKeySuccess = (data) => ({
+  type: ADDON_LICENSE_SUCCESS,
+  payload: data,
+});
+
+export const addonLicenseKeyFail = (error) => ({
+  type: ADDON_LICENSE_FAIL,
+  payload: error,
+});
+
+export const addonLicenseKeyAction = (data) => {
+  return {
+    type: ADDON_LICENSE,
     payload: data,
   };
 };

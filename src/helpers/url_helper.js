@@ -350,7 +350,14 @@ export const GET_DEVICE_CREDENTIALS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/devi
 
 //Verify License key
 
-export const VERIFY_LICENSE_KEY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/license`;
+//export const VERIFY_LICENSE_KEY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/license`;
+//Verify License key
+export const GET_LICENSE_LIST_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/license-list`;
+export const VERIFY_LICENSE_KEY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/validate-license`;
+export const SET_LICENSE_KEY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/config-license`;
+export const ADDON_LICENSE_KEY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/license-addon`;
+
+
 
 // Reboot Device
 
@@ -394,6 +401,7 @@ export const GET_CLI_USER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user/deviceId`
 export const UPDATE_CLI_USER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user/create`;
 export const ADD_CLI_USER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user/create`;
 export const DELETE_CLI_USER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user/delete`;
+
 // SNMP Community
 export const DELETE_SNMP_COMM_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/snmp-community`;
 export const CREATE_SNMP_COMM_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/snmp-community`;
@@ -403,3 +411,15 @@ export const GET_SNMP_COMM_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/sn
 export const GET_IMAGE_VERSION = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/image-list`;
 export const SET_IMAGE_VERSION = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/image`;
 export const SET_IMAGE_UPGRADE = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/upgrade`;
+
+// ROUTE IP
+export const GET_ROUTE_IP_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/route-list`;
+export const PUT_ROUTE_IP_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/route-list`;
+export const DELETE_ROUTE_IP_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/route`;
+export const CREATE_ROUTE_IP_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/route`;
+
+// MGMT IP
+export const GET_MGMT_IP_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/device-polling`;
+export const PUT_MGMT_IP_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/mgmt-ip`;
+export const DELETE_MGMT_IP_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/mgmt-ip`;
+export const CREATE_MGMT_IP_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/set-mgmt-ip`;

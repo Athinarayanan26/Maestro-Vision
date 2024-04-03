@@ -18,6 +18,7 @@ import PortDOWN from "../../../assets/images/device/port-red.png";
 import QSPF from "../../../assets/images/device/qspf.png";
 import { useParams } from "react-router-dom";
 import { SimplePie } from "../../Charts/PieCharts";
+import { toast } from 'react-toastify';
 const Interface = (props) => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
@@ -38,6 +39,7 @@ const Interface = (props) => {
   const [deviceInfo, setDeviceInfo] = useState({});
   const [deviceID, setDeviceID] = useState(deviceIpAddress);
   const [showDeviceSelection, setShowDeviceSelection] = useState(true);
+
 
   //redux data
   const interfaceDataSet = useSelector(
@@ -299,7 +301,7 @@ const Interface = (props) => {
                         <b>{/* <h5>{piu?.name}</h5> */}</b>
                       </span>
                       <div className="d-flex align-items-center flex-column justify-content-between">
-                        <img src={QSPF} width={110} height={70} />
+                        <img src={QSPF} width={110} height={70}  style={{cursor:"pointer"}} />
                         <div className="text-center">
                           <h5>{piu?.name}</h5>
                           {/* <p className="mb-0">&nbsp;</p> */}
@@ -432,25 +434,34 @@ const Interface = (props) => {
                   key={`${interfaces?.name}-${interfaces?.operationStatus}`}
                   // className=" interfaces-list"
                   onClick={() => {
-                    dispatch(getInterfaceData(deviceIpAddress));
+                    
                     // dispatch(
                     //   getInterfaceConfigDatas({
                     //     deviceId: deviceIpAddress,
                     //     interfaceName: interfaces.name,
                     //   })
                     // );
-                    setGoldstoneModalProps(interfaces);
-                    setModalProps({ section: deviceVersion });
-                    setDeviceID(deviceIpAddress);
-                    setShowModal(true);
-                    setDeviceID(deviceIpAddress);
+                    if(interfaces?.isLicensed == true){                    
+                      dispatch(getInterfaceData(deviceIpAddress));
+                      setGoldstoneModalProps(interfaces);
+                      setModalProps({ section: deviceVersion });
+                      setDeviceID(deviceIpAddress);
+                      setShowModal(true);
+                      setDeviceID(deviceIpAddress)
+                    }else{
+                      toast.info("Non-licensed port. Required license", {
+                        autoClose: 1000 // Display for 3 seconds
+                    });
+                    }
+
+
                   }}
                 >
                   <div className="d-flex align-items-center flex-column justify-content-between">
                     {interfaces?.operationStatus?.toLowerCase() === "up" ? (
-                      <img src={PortUP} width={70} height={70} />
+                      <img src={PortUP} width={70} height={70} style={{cursor:"pointer",opacity:(interfaces?.isLicensed == true)? "1" : "0.2"}} />
                     ) : (
-                      <img src={PortDOWN} width={70} height={70} />
+                      <img src={PortDOWN} width={70} height={70} style={{cursor:"pointer",opacity:(interfaces?.isLicensed == true) ? "1" : "0.2"}}  />
                     )}
                     <div className="text-center">
                       <p className="mb-0">

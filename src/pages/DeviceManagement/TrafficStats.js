@@ -225,6 +225,7 @@ const TrafficStats = (props) => {
                       <>
                         <tbody>
                           {interfaceStatisticsInfo.map((item, index) => (
+                            item.isLicensed === true ? <>
                             <tr key={index}>
                               <td>{index}</td>
                               <td className="fw-medium">
@@ -239,6 +240,8 @@ const TrafficStats = (props) => {
                               <td>{item.counter.packetOutError}</td>
                               <td>{item.counter.packetOutDiscard}</td>
                             </tr>
+                            </>:<></>
+                            
                           ))}
                         </tbody>
                       </>

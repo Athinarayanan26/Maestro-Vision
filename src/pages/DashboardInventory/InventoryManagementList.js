@@ -766,7 +766,7 @@ const InventoryManagementList = (props) => {
                         color: "#777777",
                       }}
                     >
-                      Network Devices running Disaggregated Packet Broker{" "}
+                      Network Devices running Packet Maestro{" "}
                       <RiInformationFill
                         color="danger"
                         size={24}

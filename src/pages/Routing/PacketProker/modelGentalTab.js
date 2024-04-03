@@ -21,7 +21,6 @@ const GeneralTab = (props) => {
     const [selectedToOptions, setSelectedToOptions] = useState(toArrWithLabels);
     const deviceIpAddress = useParams().id;
     const isAdmin = props?.isAdmin
-
     const [createMapformData, setCreateMapFormData] = useState({
         deviceId: deviceIpAddress,
         mapId: '',
@@ -50,13 +49,13 @@ const GeneralTab = (props) => {
         ];
         return combinedList;
     });
-
-    const interfaceNamesArray = interfaceList ? interfaceList.map((interfaceItem) => interfaceItem?.name) : [];
-
+    var interfaceNamesArray = interfaceList ? interfaceList.map((interfaceItem) => interfaceItem?.isLicensed == true ? interfaceItem?.name : null) : [];
+    interfaceNamesArray = interfaceNamesArray.filter(function (el) {
+        return el != null;
+      });
     useEffect(() => {
         dispatch(getInterfaceData(deviceIpAddress));
     }, [deviceIpAddress]);
-
     const networkPortsOptions = interfaceNamesArray?.filter((name) => !createMapformData?.from?.includes(name)).map((name) => ({ value: name, label: name }));
 
     const toolPortsOptions = interfaceNamesArray?.filter((name) => !createMapformData?.to?.includes(name)).map((name) => ({ value: name, label: name }));
@@ -114,33 +113,37 @@ const GeneralTab = (props) => {
 
     const handleCreateMap = async (event) => {
         const apiUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/map`;
-
-        try {
-            const response = await axios.post(apiUrl, createMapformData);
-            if (response.statusCode === 200) {
-                setTimeout(() => {
-                    props.onCloseModal();
-                }, 700);
-                toast.success(response.message, {
-                    autoClose: 3000 // Display for 3 seconds
-                });
-            } else {
-                toast.error("An error occurred while configuring the map.", {
-                    autoClose: 3000 // Display for 3 seconds
-                });
-            }
-            setCreateMapFormData({
-                mapId: '',
-                from: '',
-                to: '',
-                description: '',
-                isUpdate: false
+if(createMapformData.from == undefined || createMapformData.to == undefined || createMapformData.from == "" || createMapformData.to == "" || createMapformData.mapId ==""){
+return;
+}else{
+    try {
+        const response = await axios.post(apiUrl, createMapformData);
+        if (response.statusCode === 200) {
+            setTimeout(() => {
+                props.onCloseModal();
+            }, 700);
+            toast.success(response.message, {
+                autoClose: 3000 // Display for 3 seconds
             });
-
-
-        } catch (error) {
-            toast.error("An error occurred while configuring the map.");
+        } else {
+            toast.error("An error occurred while configuring the map.", {
+                autoClose: 3000 // Display for 3 seconds
+            });
         }
+        setCreateMapFormData({
+            mapId: '',
+            from: '',
+            to: '',
+            description: '',
+            isUpdate: false
+        });
+
+
+    } catch (error) {
+        toast.error("An error occurred while configuring the map.");
+    }
+}
+
 
     };
 
@@ -192,6 +195,7 @@ const GeneralTab = (props) => {
                                         options={toolPortsOptions}
                                         value={selectedFromOptions}
                                         onChange={handleNetworkPortsChange}
+                                        required
                                     />
                                 </FloatingLabel>
                             </div>
@@ -203,7 +207,9 @@ const GeneralTab = (props) => {
                                         placeholder="Select tool ports"
                                         options={networkPortsOptions}
                                         value={selectedToOptions}
-                                        onChange={handleToolPortsChange} />
+                                        onChange={handleToolPortsChange}
+                                        required
+                                        />
                                 </FloatingLabel>
                             </div>
                         </Row>

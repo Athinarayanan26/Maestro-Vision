@@ -1,13 +1,19 @@
 import React, {  useCallback,useState, useEffect } from "react";
 import {
+  Table,
+  Card,
+  CardBody,
+  CardHeader,
   Col,
   Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
   Row,
+  UncontrolledTooltip,
 } from "reactstrap";
 import { Spinner } from "reactstrap";
+import { IoReloadCircleOutline } from "react-icons/io5";
 import { rebootDevice } from '../../store/actions';
 import { useParams } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
@@ -22,10 +28,29 @@ import RebootModal from "../DashboardInventory/sonicRebootModal";
 import {
   getImageVersioning,
   setImageVersioning,
-  setImageUpgrade
+  setImageUpgrade,
+  getMGMTIPData,
+  createMGMTIPData,
+  deleteMGMTIP,
+  createROUTEIPData,
+  deleteROUTEIP,
+  getROUTEIPData,
 } from "../../store/PacketProker/action";
+import {
+  deleteDevicesData,
+  getDevicesData,
+  setDevicePollingInterval,
+  setDeviceProcessInterval,
+  setDevicePolling,
+  getDevicePolling,
+  registerDeviceaction,
+  syslogDeviceaction,
+  verifyLicenseKeyAction,
+  getLicenseListAction,
+  addonLicenseKeyAction,
+} from "../../store/DevicesList/action";
 const Upgrade = (props) => {
-  document.title = "DPB-EMS | Version Management";
+  document.title = "DPB-NMS | Version Management";
   const isLoadingsetimageversion = useSelector(
     (state) => state?.PacketProker_reducer?.isLoadingsetimageversion
   );
@@ -38,6 +63,7 @@ const Upgrade = (props) => {
   const[showloading,setshowloading]=useState("none")
   const [selversion, setSelversion] = useState("");
   const deviceIpAddress = useParams().id;
+  const deviceosVersion = useParams().osVersion;
   const [switchImage, setSwitchImage] = useState(true);
   const [upgradeImage, setUpgradeImage] = useState(true);
   const [rebootModalOpen, setrebootModalOpen] = useState(false);
@@ -52,8 +78,9 @@ const handleReboot = useCallback(() => {
         rebootDevice({
             configsave: configSave ? "true" : "false", // Use the configSave state
             deviceId: deviceIpAddress
-        })
+        })        
     );
+    navigate(process.env.PUBLIC_URL + "/logout");
 }, [dispatch,deviceIpAddress, configSave]);
 
 
@@ -75,17 +102,30 @@ const handleReboot = useCallback(() => {
   useEffect(() => {
     dispatch(
       getImageVersioning({
-        deviceId: deviceIpAddress,
-      })
-    );
+        deviceId: deviceIpAddress
+      }))
+      dispatch(getLicenseListAction({
+        deviceId: deviceIpAddress
+      }))
+      dispatch(addonLicenseKeyAction({
+        deviceId: deviceIpAddress
+      }))
+      
   }, [dispatch]);
 
-
+  const [imageLocation, setimageLocation] = useState(false);
   const [modal_list, setmodal_list] = useState(false);
   const tog_list = async () => {
     setmodal_list(!modal_list);
+    setimageLocation(false)
+  };
+
+  const [modal_list_ulp, setmodal_list_ulp] = useState(false);
+  const tog_list_ulp = async () => {
+    //setmodal_list_ulp(!modal_list_ulp);
   };
   const [modal_list_upgrade, setmodal_list_upgrade] = useState(false);
+  const [modal_list_upgrade2, setmodal_list_upgrade2] = useState(false);
   const tog_list_upgrade = async () => {
     setmodal_list_upgrade(!modal_list_upgrade);
   };
@@ -96,12 +136,18 @@ const handleReboot = useCallback(() => {
     currentVer = getimageversion.currentVersion;
     latestVer = getimageversion.nextVersion;
     listofversion += `<option value="#">Select Image</option>`;
-    if (getimageversion.availableVersion.length != 0) {
-      getimageversion.availableVersion.map((verlist) => {
-        listofversion += `<option value="${verlist}">${verlist}</option>`;
-      });
+    if(getimageversion.availableVersion != undefined){
+      if (getimageversion.availableVersion.length != 0) {
+        getimageversion.availableVersion.map((verlist) => {
+          listofversion += `<option value="${verlist}">${verlist}</option>`;
+        });
+      }
     }
+  
   }
+
+
+  
 
   const [modal_edit, setmodal_edit] = useState(false);
 
@@ -113,8 +159,12 @@ const handleReboot = useCallback(() => {
 
   const handleversion = async (event) => {
     if(event.target.value != "#"){
-    setSelversion(event.target.value);
-    setmodal_edit(!modal_edit);
+      if(currentVer === event.target.value){
+        toast.info("Selected and Current versions are same.");
+      }else{
+        setSelversion(event.target.value);
+        setmodal_edit(!modal_edit);
+      }
     }
   };
   const handleSwitch = () => {
@@ -192,7 +242,44 @@ const handleReboot = useCallback(() => {
       },
       body: JSON.stringify(values)
     };
-    setshowloading("block")
+    fetch(process.env.REACT_APP_API_URL+"/device/upgrade", options)
+      .then(response =>{
+        response.json()
+      })
+      .then(data =>{
+      if(data.statusCode == 200){    
+        setshowloading("none")    
+        toast.success("Image upgrade successfully.")
+        setmodal_list_upgrade(true)
+      }else{        
+        setshowloading("none")    
+        toast.error("Image upgrade unsuccessfull.")
+      }
+    })
+      .catch(error => {toast.error("Image upgrade failed.");setshowloading("none")});
+        },
+      });
+
+
+      
+  const userAddData_ulp = useFormik({
+    // enableReinitialize : use this flag when initial values needs to be changed
+    enableReinitialize: false,
+    initialValues: {
+      deviceId: deviceIpAddress,
+      copiedImagePath: "",
+      //configmigration: "yes",
+      skipMigration: true,
+    },
+    onSubmit: async (values) => {
+    const options = {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(values)
+    };
+    //setshowloading("block")
     fetch(process.env.REACT_APP_API_URL+"/device/upgrade", options)
       .then(response =>response.json())
       .then(data =>{
@@ -200,45 +287,429 @@ const handleReboot = useCallback(() => {
         setshowloading("none")    
         toast.success("Image upgrade successfully.")
         setmodal_list_upgrade(true)
-      }})
+      }else{
+        setshowloading("none")    
+        toast.error("Image upgrade unsuccessfull.")
+      }
+    
+    })
       .catch(error => {toast.error("Image upgrade failed.");setshowloading("none")});
         },
       });
+
 
   const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
   const sessionUserId = sessionstoragedata?.id;
   const sessionUsername = sessionstoragedata?.username;
 
+  // Management ip
+
+  const { usersDataList } = useSelector((state) => ({
+    usersDataList: state.Users.usersDataList,
+  }));
+  const getmgmtip = useSelector(
+    (state) => state?.PacketProker_reducer?.getmgmtip
+  );
+  useEffect(() => {
+    dispatch(getMGMTIPData(deviceIpAddress));
+  }, [dispatch, deviceIpAddress]);
+  const [modal_list_mgmt, setmodal_list_mgmt] = useState(false);
+  const tog_list_mgmt = () => {
+    setmodal_list_mgmt(!modal_list_mgmt);
+  };
+  const currentUser = usersDataList.find(
+    (user) => user.username === sessionUsername
+  );
+  const isAdmin = currentUser && currentUser?.roles.includes("ROLE_ADMIN");
+  const mgmtIPAddData = useFormik({
+    // enableReinitialize : use this flag when initial values needs to be changed
+    enableReinitialize: false,
+    initialValues: {
+      deviceId: deviceIpAddress,      
+      mgmtIpAddress: "",
+      mgmtGatewayIp:""
+    },
+    onSubmit: async (values) => {
+      // dispatch(createMGMTIPData(values));
+      // toast.success("Management IP created successfully!");
+      // dispatch(getMGMTIPData(deviceIpAddress));
+      // setmodal_list_mgmt(false);
+      // navigate(process.env.PUBLIC_URL + "/logout");
+
+
+
+
+      const options = {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(values)
+      };
+      fetch(process.env.REACT_APP_API_URL+"/device/set-mgmt-ip", options)
+      .then(response => response.json())
+      .then(data =>{
+      if(data.statusCode == 200){
+        //history(`/device/${currentDevice}/${currentOsVersion}`);
+        setmodal_list_mgmt(false);
+        navigate(process.env.PUBLIC_URL + "/logout");
+      }else{ 
+        setmodal_list_mgmt(true);    
+        toast.error("Management IP config failed")        
+      }
+      })
+      .catch(error => toast.error("Management IP config failed")); 
+
+
+    },
+  });
+  
+
+  // License settings
+
+  const [modal_list_licens, setmodal_list_licens] = useState(false);
+  const tog_list_licens = () => {
+    setmodal_list_licens(!modal_list_licens);
+  };
+  const deviceCredentials = useSelector(
+    (state) => state.DevicesListData.deviceCredentials
+  );
+  const getlicensedata = useSelector(
+    (state) => state.DevicesListData.getlicenselistdata
+  );
+  var listofaddon = "";
+  var listofaddonrange = "";
+  if (getlicensedata != undefined) {
+  Object.keys(getlicensedata).map(keys => {    
+  if(keys.search("license_addon") !== -1){
+    listofaddon += `    
+    <p style="max-width:75%;line-height:20px">${getlicensedata[keys]}</p>`
+  }else if(keys.search("license_addon_ports_") !== -1){
+    const licount = keys.split("license_addon_ports_")[1]
+    listofaddon += `
+    <p>Addon${licount} License support:</p>
+    <p>${getlicensedata[keys]}</p>`
+  }
+})
+
+  }
+
+  // Route IP 
+
+  const [modal_list_route, setmodal_list_route] = useState(false);
+  const tog_list_route = () => {
+    setmodal_list_route(!modal_list_route);
+  };
+
+
+  const getrouteip = useSelector(
+    (state) => state?.PacketProker_reducer?.getrouteip
+  );
+  useEffect(() => {
+    dispatch(getROUTEIPData(deviceIpAddress));
+  }, [dispatch, deviceIpAddress]);
+
+
+  
+  const addRouteIP = useFormik({
+    // enableReinitialize : use this flag when initial values needs to be changed
+    enableReinitialize: false,
+    initialValues: {
+      deviceId: deviceIpAddress,
+      routeIpAddress: "",
+    },
+    onSubmit: async (values) => {
+      dispatch(createROUTEIPData(values));
+      toast.success("Route added successfully!");
+      dispatch(getROUTEIPData(deviceIpAddress));
+      setmodal_list_route(false);
+      setTimeout(() => {
+        dispatch(getROUTEIPData(deviceIpAddress));
+      }, 1000);
+    },
+  });
+
+  // Delete SNMP TRAP config
+  const deleteRouteHandler = (routeIpAddress) => {
+
+    dispatch(
+      deleteROUTEIP({
+        deviceId: deviceIpAddress,
+        routeIpAddress: routeIpAddress,
+      })
+    );
+    toast.success("Route Deleted Successfully!");
+    dispatch(getROUTEIPData(deviceIpAddress));
+  };
+  const ReloadSNMPCommunity = () => {
+    dispatch(getROUTEIPData(deviceIpAddress));
+  };
+
+  // License Management
+
+
+  // Add License
+  const history = useNavigate();
+  const [modal_list1, setmodal_list1] = useState(false);
+
+  const [currentDevice,setCurrentDevice] = useState("")
+  const [currentOsVersion,setCurrentOsVersion] = useState("")
+
+  const tog_list1 = () => {
+    //setmodal_list1(!modal_list1);
+  };
+  const addDeviceLicense = useFormik({
+    // enableReinitialize : use this flag when initial values needs to be changed
+    enableReinitialize: false,
+    initialValues: {
+      deviceId: deviceIpAddress,      
+      license: "",
+    },
+    onSubmit: async (values) => {
+          // Set license key
+          values.deviceId = deviceIpAddress
+          const options = {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(values)
+          };
+          fetch(process.env.REACT_APP_API_URL+"/device/config-license", options)
+          .then(response => response.json())
+          .then(data =>{
+          if(data.statusCode == 200){
+            //history(`/device/${currentDevice}/${currentOsVersion}`);
+              toast.success("License added successfully.")
+              setmodal_list1(false);
+              dispatch(getLicenseListAction({
+                deviceId: deviceIpAddress
+              }))
+          }else{ 
+            setmodal_list1(true);    
+            toast.error("Config license failed.")        
+          }
+          })
+          .catch(error => toast.error("Config license failed."));      
+      
+    },
+  });
+
+  // path change
+
+  const handleImageLocation = () => {
+    setimageLocation(!imageLocation)
+    console.log(imageLocation)
+  }
+
+  const addLicenseKey = (device,osversion) => {
+    setCurrentDevice(device)
+    setCurrentOsVersion(osversion)
+  }
+
+
+  const verifyDeviceLicense = (deviceID, osVersion) =>{
+    setCurrentDevice(deviceID)
+    setCurrentOsVersion(osVersion)
+      const options = {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          deviceId: deviceID
+        })
+      };
+      fetch(process.env.REACT_APP_API_URL+"/device/validate-license", options)
+        .then(response => response.json())
+        .then(data =>{
+        if(data.isLicensed == true){
+            history(`/device/${deviceID}/${osVersion}`);
+        }else{ 
+          setmodal_list1(!modal_list1);
+        }
+        })
+        .catch(error => toast.error("License validation error."));
+  }
+
+
+  // Addon License 
+
+  
+  // Add License
+  const [modal_addon, setmodal_addon] = useState(false);
+
+  const tog_addon = () => {
+    //setmodal_list1(!modal_list1);
+  };
+  const addAddonLicense = useFormik({
+    // enableReinitialize : use this flag when initial values needs to be changed
+    enableReinitialize: false,
+    initialValues: {
+      deviceId: deviceIpAddress,      
+      license: "",
+    },
+    onSubmit: async (values) => {
+          // Set license key
+          values.deviceId = deviceIpAddress
+          const options = {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(values)
+          };
+          fetch(process.env.REACT_APP_API_URL+"/device/license-addon", options)
+          .then(response => response.json())
+          .then(data =>{
+          if(data.statusCode == 200){
+              setmodal_addon(false);
+              toast.success("Add-on license added successfully!");
+              
+      dispatch(addonLicenseKeyAction({
+        deviceId: deviceIpAddress
+      }))
+          }else{ 
+            setmodal_addon(true);    
+            toast.error(data.message)        
+          }
+          })
+          .catch(error => toast.error("License validation failed."));      
+      
+    },
+  });
+
+
+
 
   return (
     <React.Fragment>
       <Row className="mb-3">
-        <Col lg={8} className="p-5">
+        <Col lg={12} className="pt-2">
           <div style={{width: "100%",position: "fixed",inset: "0px",height: "100%",top: "0",zIndex: 9999,background: "rgb(0 0 0 / 80%)",color: "white",paddingTop: "20%",textAlign: "center",display:showloading}}>  <Loader /> Uploading Images</div>
-          <h4 className="text-center p-2">Image Versioning</h4>
           
-          <div className="d-flex align-items-lg-center flex-lg-row flex-column">
-            <div className="mt-3 mt-lg-0" style={{ margin: "auto" }}>
+          <Card>
+              <CardHeader>
+                <h4 className="card-title mb-0">
+                  Settings &nbsp;
+                  <i class="ri-information-line" id="tranceivee43"></i>
+                  <UncontrolledTooltip placement="bottom" target="tranceivee43">
+                    change image version and upgrade new image 
+                  </UncontrolledTooltip>
+                </h4>
+              </CardHeader>
+              <CardBody>
               <table>
-                <tr>
-                  <td>Current Version</td>
+              <tr style={{lineHeight:"40px"}}>
+                <td style={{minWidth:"200px"}}>Management IP</td>
+                  <td  style={{minWidth:"40px"}}>:</td>
+                  <td style={{display:"-webkit-inline-box"}}><p style={{fontSize:"18px"}}>{deviceIpAddress}</p>
+              &nbsp;<Button
+                        type="button"
+                        className="btn-success  btn-sm btn"
+                        
+                        onClick={() => tog_list_mgmt()}
+                        id="addnewdevices"
+                        disabled={!isAdmin}
+                      >
+                        Update Management IP
+                      </Button>
+
+                      <UncontrolledTooltip
+                        placement="bottom"
+                        target="addnewdevices"
+                      >
+                        Update device management ip
+                      </UncontrolledTooltip>
+                  </td>
+                </tr>
+                <tr style={{lineHeight:"40px"}}>
+                <td style={{minWidth:"200px"}}>Software License</td>
+                <td  style={{minWidth:"40px"}}>:</td>
+                  <td>
+                  <h2
+                    style={{marginRight: "15px", fontSize: "16px",maxWidth:"70%" }}
+                  >
+                    {(getlicensedata?.statusCode != 400 && getlicensedata.length != 0) ?<>{getlicensedata?.license_key}<br></br><b>Basic License support : {getlicensedata?.base_license_ports}</b></>:<><button onClick={()=>setmodal_list1(true)} type="button"
+                        className="btn-success btn-sm  btn">Add License</button></>}                   
+                  
+                  
+                  </h2>
+                  </td>
+                </tr>
+                {/*<tr style={{lineHeight:"40px",marginRight: "15px", fontSize: "16px",maxWidth:"70%" }} dangerouslySetInnerHTML={{ __html: listofaddon }} >
+                
+                </tr> 
+                <tr style={{lineHeight:"40px",marginRight: "15px", fontSize: "16px",maxWidth:"70%" }} dangerouslySetInnerHTML={{ __html: listofaddonrange }} >
+                
+                </tr> */}
+                <tr style={{lineHeight:"40px",marginRight: "15px", fontSize: "16px",maxWidth:"70%" }}>
+                <td style={{minWidth:"200px",fontSize:"13px"}}><p>AddOn License</p></td>
+                <td  style={{minWidth:"40px"}}>:</td>
+                  <td  dangerouslySetInnerHTML={{ __html: listofaddon }}></td>
+                </tr>
+                {/* <tr style={{lineHeight:"40px"}}>
+                <td style={{minWidth:"200px"}}>Addon License 2</td>
+                <td  style={{minWidth:"40px"}}>:</td>
+                  <td>
+                  <h2
+                    style={{marginRight: "15px", fontSize: "16px",maxWidth:"70%" }}
+                  >
+                    {getlicensedata?.licenseAddon2}
+                        </h2>
+                        </td>
+
+                </tr>
+                <tr style={{lineHeight:"40px"}}>
+                <td style={{minWidth:"200px"}}>Addon License 3</td>
+                <td  style={{minWidth:"40px"}}>:</td>
+                  <td>
+                  <h2
+                    style={{marginRight: "15px", fontSize: "16px",maxWidth:"70%" }}
+                  >
+                    {getlicensedata?.licenseAddon3}
+                        </h2>
+                        </td>
+
+                </tr>
+                <tr style={{lineHeight:"40px"}}>
+                <td style={{minWidth:"200px"}}>Addon License 4</td>
+                <td  style={{minWidth:"40px"}}>:</td>
+                  <td>
+                  <h2
+                    style={{marginRight: "15px", fontSize: "16px",maxWidth:"70%" }}
+                  >
+                    {getlicensedata?.licenseAddon4}
+                        </h2>
+                        </td>
+
+                </tr> */}
+                <tr style={{lineHeight:"40px"}}>
+                  <td></td>
                   <td>:</td>
+                  <td><button  onClick={()=>setmodal_addon(true)}   type="button"
+                        className="btn-success btn-sm  btn">Add new add-on license</button></td>
+                </tr>
+                <tr style={{lineHeight:"40px"}}>
+                <td style={{minWidth:"200px"}}>Current Version</td>
+                <td  style={{minWidth:"40px"}}>:</td>
                   <td>
                     <b>{currentVer}</b>
                   </td>
                 </tr>
-                <tr>
-                  <td>Next Version</td>
-                  <td>:</td>
+                <tr style={{lineHeight:"40px"}}>
+                <td style={{minWidth:"200px"}}>Next Version</td>
+                <td  style={{minWidth:"40px"}}>:</td>
                   <td>
                     <b>{latestVer}</b>
                   </td>
                 </tr>
-                <tr>
-                  <td>Available Version</td>
-                  <td>:</td>
+                <tr style={{lineHeight:"40px"}}>
+                <td style={{minWidth:"200px"}}>Available Version</td>
+                <td  style={{minWidth:"40px"}}>:</td>
                   <td>
                     <select
+                      style={{maxWidth:"500px"}}
                       className="form-select"
                       data-trigger
                       name="available_version"
@@ -248,69 +719,29 @@ const handleReboot = useCallback(() => {
                     ></select>
                   </td>
                 </tr>
-              </table>
-            </div>
-          </div>
-        </Col>
-        <Col lg={4} className="p-5 mr-1" style={{ background: "#f1f1f1" }}>
-          <div className="text-center ">
-            <h4 className="p-2">Image Upgrade</h4>
-            <button
+                <tr style={{lineHeight:"40px"}}>
+                <td style={{minWidth:"200px"}}>Upgrade Image</td>
+                <td  style={{minWidth:"40px"}}>:</td>
+                  <td>
+                  <button
               type="button"
-              className="btn btn-success d-flex align-items-center gap-1"
+              className="btn btn-sm btn-success align-items-center gap-1"
               style={{ margin: "auto" }}
               onClick={() => tog_list()}
               id="upgradeimages"
             >
-              Upgrade image version
+              Upgrade Image
             </button>
-            <div
-              style={{
-                position: "absolute",
-                background: "rgb(0 0 0 / 40%)",
-                width: "100%",
-                height: "100%",
-                top: "0px",
-                left: "0px",
-                margin: "auto",
-                textAlign: "center",
-                paddingTop: "143px",
-                color: "white",
-                display: loader,
-              }}
-            >
-              <Spinner color="success mt-1"> Loading... </Spinner>
-              <p>Please wait...</p>
-            </div>{" "}
-            <div
-              style={{
-                position: "absolute",
-                background: "rgb(0 0 0 / 80%)",
-                width: "100%",
-                height: "100%",
-                top: "0px",
-                left: "0px",
-                margin: "auto",
-                textAlign: "center",
-                paddingTop: "70px",
-                color: "white",
-                display: reboot,
-              }}
-            >
-              <p>Restart required to activate new image.</p>
-              <button
-                type="button"
-                className="btn btn-success d-flex align-items-center gap-1"
-                style={{ margin: "auto" }}
-                onClick={() => {
-                  setReboot("none");
-                }}
-              >
-                Reboot now
-              </button>
-            </div>
-          </div>
+                  </td>
+                </tr>
+                
+            
+              </table>
+              </CardBody>
+            </Card>
+          
         </Col>
+
       </Row>
       <ToastContainer/>
 
@@ -328,10 +759,106 @@ const handleReboot = useCallback(() => {
           className="bg-light p-3"
           toggle={() => {
             tog_list();
+
           }}
         >
           Image Upgrade
         </ModalHeader>
+        {imageLocation == false ? <>
+          <form
+          className="tablelist-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            userAddData_ulp.handleSubmit();
+            return false;
+          }}
+          action="#"
+        >
+          <ModalBody>
+            <div
+              className="mt-3 mt-lg-0"
+              style={{ margin: "auto", display: "table" }}
+            >
+              <table>
+              <tr>
+                  <td>Image Path</td>
+                  <td>:</td>
+                  <td width="500px" style={{display:"flex"}}>
+                    <select
+                      className="form-select"
+                      data-trigger
+                      name="locationtype"
+                      style={{maxWidth:"100px"}}
+                      onChange={()=>handleImageLocation()}
+                      required
+                    >
+                      <option value="true" selected>
+                        Local
+                      </option>
+                      <option value="false">Server</option>
+                    </select>
+                    <input
+                      type="text"
+                      id="copiedImagePath"
+                      className="form-control"
+                      onChange={userAddData_ulp.handleChange}
+                      onBlur={userAddData_ulp.handleBlur}
+                      placeholder="Enter local image path"
+                      required
+                      width="400px"
+                    />
+                    
+                  </td>
+                </tr>
+                <tr>
+                  <td>Restore Config</td>
+                  <td>:</td>
+                  <td>
+                    <select
+                      className="form-select"
+                      data-trigger
+                      name="skipMigration"
+                      onChange={userAddData_ulp.handleChange}
+                      onBlur={userAddData_ulp.handleBlur}
+                      required
+                    >
+                      <option value="true" selected>
+                        Yes
+                      </option>
+                      <option value="false">No</option>
+                    </select>
+                  </td>
+                </tr>
+              </table>
+            </div>
+          </ModalBody>
+          <ModalFooter>
+            <div className="hstack gap-2 justify-content-end">
+            
+              <button
+                type="button"
+                className="btn btn-light"
+                onClick={() => {
+                  setmodal_list(false)
+                  setimageLocation(false)
+                }}
+              >
+                Close
+              </button>
+              <button
+                type="submit"
+                className="btn btn-success"
+                id="add-btn"
+              >
+                Upgrade
+              </button>
+              {/* <button type="button" className="btn btn-success" id="edit-btn">
+                Upgrade
+              </button> */}
+            </div>
+          </ModalFooter>
+        </form>
+        </> : <>
         <form
           className="tablelist-form"
           onSubmit={(e) => {
@@ -350,19 +877,33 @@ const handleReboot = useCallback(() => {
                 <tr>
                   <td>Image Path</td>
                   <td>:</td>
-                  <td width="500px">
+                  <td width="500px" style={{display:"flex"}}>
+                    <select
+                      className="form-select"
+                      data-trigger
+                      name="locationtype"
+                      style={{maxWidth:"100px"}}
+                      onChange={()=>handleImageLocation()}
+                      required
+                    >
+                      <option value="true" selected>
+                        Local
+                      </option>
+                      <option value="false">IP</option>
+                    </select>
                     <input
                       type="text"
                       id="path"
                       className="form-control"
                       onChange={userAddData.handleChange}
                       onBlur={userAddData.handleBlur}
-                      placeholder="Enter Image path"
+                      placeholder="example  :  < IP:Image-location >"
                       required
-                      width="600px"
-                    />
+                      width="400px"/>
+                    
                   </td>
                 </tr>
+                
                 <tr>
                   <td>User Name</td>
                   <td>:</td>
@@ -393,27 +934,8 @@ const handleReboot = useCallback(() => {
                     />
                   </td>
                 </tr>
-                {/* <tr>
-                  <td>Configuration Migration</td>
-                  <td>:</td>
-                  <td>
-                    <select
-                      className="form-select"
-                      data-trigger
-                      name="configmigration"
-                      onChange={userAddData.handleChange}
-                      onBlur={userAddData.handleBlur}
-                      required
-                    >
-                      <option value="yes" selected>
-                        Yes
-                      </option>
-                      <option value="no">No</option>
-                    </select>
-                  </td>
-                </tr> */}
                 <tr>
-                  <td>Skip platform check</td>
+                  <td>Restore Config</td>
                   <td>:</td>
                   <td>
                     <select
@@ -436,10 +958,23 @@ const handleReboot = useCallback(() => {
           </ModalBody>
           <ModalFooter>
             <div className="hstack gap-2 justify-content-end">
+            {/* <button
+                type="button"
+                className="btn btn-link"
+                onClick={() => {
+                  setmodal_list(false)
+                  setmodal_list_ulp(true)
+                }}
+              >
+                Choose image from local path
+              </button> */}
               <button
                 type="button"
                 className="btn btn-light"
-                onClick={() => setmodal_list(false)}
+                onClick={() => {
+                  setmodal_list(false)
+                  setimageLocation(false)
+                }}
               >
                 Close
               </button>
@@ -447,16 +982,20 @@ const handleReboot = useCallback(() => {
                 type="submit"
                 className="btn btn-success"
                 id="add-btn"
-                onClick={() => tog_list()}
               >
                 Upgrade
               </button>
+              
               {/* <button type="button" className="btn btn-success" id="edit-btn">
                 Upgrade
               </button> */}
             </div>
           </ModalFooter>
         </form>
+        </>}
+       
+  
+        
       </Modal>
 
 
@@ -477,7 +1016,7 @@ const handleReboot = useCallback(() => {
         >
           <ModalBody>
             <div className="mb-3">
-              <h4>Are you sure want to be switch?</h4>
+              <h4>Are you sure you want to switch this image?</h4>
               <p>{selversion}</p>
             </div>
           </ModalBody>
@@ -627,6 +1166,422 @@ const handleReboot = useCallback(() => {
           </ModalFooter>
         </form>
       </Modal>
+
+
+{/* Management list */}
+
+
+
+      <Modal
+          isOpen={modal_list_mgmt}
+          toggle={() => {
+            tog_list_mgmt();
+          }}
+          centered
+        >
+          <ModalHeader
+            className="bg-light p-3"
+            toggle={() => {
+              tog_list_mgmt();
+            }}
+          >
+            Add Management IP
+          </ModalHeader>
+          <form
+            className="tablelist-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              mgmtIPAddData.handleSubmit();
+              return false;
+            }}
+            action="#"
+          >
+            <ModalBody>
+              <div className="mb-3" id="modal-id" style={{ display: "none" }}>
+                <label htmlFor="id-field" className="form-label">
+                  deviceId
+                </label>
+                <input
+                  type="text"
+                  id="deviceId"
+                  className="form-control"
+                  placeholder="ID"
+                  readOnly
+                />
+              </div>
+              <div>
+                <label htmlFor="role" className="form-label">
+                Management IP
+                </label>
+                <input
+                  type="text"
+                  id="mgmtIpAddress"
+                  className="form-control"
+                  onChange={mgmtIPAddData.handleChange}
+                  onBlur={mgmtIPAddData.handleBlur}
+                  placeholder="Enter Management IP"
+                  required
+                />
+              </div>
+              <div className="mb-3 mt-3">
+                <label htmlFor="phoneNumber" className="form-label">
+                mgmtGatewayIp
+                </label>
+                <input
+                  type="text"
+                  id="mgmtGatewayIp"
+                  className="form-control"
+                  onChange={mgmtIPAddData.handleChange}
+                  onBlur={mgmtIPAddData.handleBlur}
+                  placeholder="Enter Management IP"
+                  required
+                />
+              </div>
+            </ModalBody>
+            <ModalFooter>
+              <div className="hstack gap-2 justify-content-end">
+                <button
+                  type="button"
+                  className="btn btn-light"
+                  onClick={() => setmodal_list_mgmt(false)}
+                >
+                  Close
+                </button>
+                <button type="submit" className="btn btn-success" id="add-btn">
+                  Add
+                </button>
+                {/*<button type="button" className="btn btn-success" id="edit-btn">Update</button>*/}
+              </div>
+            </ModalFooter>
+          </form>
+        </Modal>
+
+{/* route ip */}
+
+        <Modal
+          isOpen={modal_list_route}
+          toggle={() => {
+            tog_list_route();
+          }}
+          centered
+        >
+          <ModalHeader
+            className="bg-light p-3"
+            toggle={() => {
+              tog_list_route();
+            }}
+          >
+            Add Route IP
+          </ModalHeader>
+          <form
+            className="tablelist-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              addRouteIP.handleSubmit();
+              return false;
+            }}
+            action="#"
+          >
+            <ModalBody>
+              <div className="mb-3" id="modal-id" style={{ display: "none" }}>
+                <label htmlFor="id-field" className="form-label">
+                  deviceId
+                </label>
+                <input
+                  type="text"
+                  id="deviceId"
+                  className="form-control"
+                  placeholder="ID"
+                  readOnly
+                />
+              </div>
+              <div>
+                <label htmlFor="role" className="form-label">
+                  Route IP Address
+                </label>
+                <input
+                  type="text"
+                  id="routeIpAddress"
+                  className="form-control"
+                  onChange={addRouteIP.handleChange}
+                  onBlur={addRouteIP.handleBlur}
+                  placeholder="Enter Route IP"
+                  required
+                />
+              </div>
+            </ModalBody>
+            <ModalFooter>
+              <div className="hstack gap-2 justify-content-end">
+                <button
+                  type="button"
+                  className="btn btn-light"
+                  onClick={() => setmodal_list_route(false)}
+                >
+                  Close
+                </button>
+                <button type="submit" className="btn btn-success" id="add-btn">
+                  Add
+                </button>
+                {/*<button type="button" className="btn btn-success" id="edit-btn">Update</button>*/}
+              </div>
+            </ModalFooter>
+          </form>
+        </Modal>
+              {/* Licese module */}
+
+      <Modal
+          isOpen={modal_list1}
+          toggle={() => {
+            tog_list1();
+          }}
+          centered
+        >
+          <ModalHeader
+            className="bg-light p-3"
+            toggle={() => {
+              tog_list1();
+            }}
+          >
+            Add Device License
+          </ModalHeader>
+          <form
+            className="tablelist-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              addDeviceLicense.handleSubmit();
+              return false;
+            }}
+            action="#"
+          >
+            <ModalBody>
+              <div className="mb-3" id="modal-id">
+                <label htmlFor="id-field" className="form-label">
+                  deviceId
+                </label>
+                <input
+                  type="text"
+                  id="deviceId"
+                  className="form-control"
+                  placeholder="ID"
+                  value={deviceIpAddress}
+                  readOnly
+                />
+              </div>
+              <div>
+                <label htmlFor="role" className="form-label">
+                License
+                </label>
+                <input
+                  type="text"
+                  id="license"
+                  className="form-control"
+                  onChange={addDeviceLicense.handleChange}
+                  onBlur={addDeviceLicense.handleBlur}
+                  placeholder="Enter License"
+                  required
+                />
+              </div>
+            </ModalBody>
+            <ModalFooter>
+              <div className="hstack gap-2 justify-content-end">
+                <button
+                  type="button"
+                  className="btn btn-light"
+                  onClick={() => setmodal_list1(false)}
+                >
+                  Close
+                </button>
+                <button type="submit" className="btn btn-success" id="add-btn">
+                  Validate License
+                </button>
+             </div>
+            </ModalFooter>
+          </form>
+        </Modal>
+
+              {/* Add on Licese module */}
+
+              <Modal
+          isOpen={modal_addon}
+          toggle={() => {
+            tog_addon();
+          }}
+          centered
+        >
+          <ModalHeader
+            className="bg-light p-3"
+            toggle={() => setmodal_addon(false)}
+          >
+            Add Add-On License
+          </ModalHeader>
+          <form
+            className="tablelist-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              addAddonLicense.handleSubmit();
+              return false;
+            }}
+            action="#"
+          >
+            <ModalBody>
+              <div className="mb-3" id="modal-id">
+                <label htmlFor="id-field" className="form-label">
+                  deviceId
+                </label>
+                <input
+                  type="text"
+                  id="deviceId"
+                  className="form-control"
+                  placeholder="ID"
+                  value={deviceIpAddress}
+                  readOnly
+                />
+              </div>
+              <div>
+                <label htmlFor="role" className="form-label">
+                Add-on License
+                </label>
+                <input
+                  type="text"
+                  id="license"
+                  className="form-control"
+                  onChange={addAddonLicense.handleChange}
+                  onBlur={addAddonLicense.handleBlur}
+                  placeholder="Enter Add-on License"
+                  required
+                />
+              </div>
+            </ModalBody>
+            <ModalFooter>
+              <div className="hstack gap-2 justify-content-end">
+                <button
+                  type="button"
+                  className="btn btn-light"
+                  onClick={() => setmodal_addon(false)}
+                >
+                  Close
+                </button>
+                <button type="submit" className="btn btn-success" id="add-btn">
+                  Add addon License
+                </button>
+             </div>
+            </ModalFooter>
+          </form>
+        </Modal>
+{/* upgrade from local path */}
+
+
+
+      {/* Add Modal */}
+      <Modal
+        size="lg"
+        isOpen={modal_list_ulp}
+        toggle={() => {
+          tog_list_ulp();
+        }}
+        centered
+        id="imgUpgrade_ulp"
+      >
+        <ModalHeader
+          className="bg-light p-3"
+          toggle={() => {
+            tog_list_ulp();
+          }}
+        >
+          Upgrade image from local path
+        </ModalHeader>
+
+        <form
+          className="tablelist-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            userAddData_ulp.handleSubmit();
+            return false;
+          }}
+          action="#"
+        >
+          <ModalBody>
+            <div
+              className="mt-3 mt-lg-0"
+              style={{ margin: "auto", display: "table" }}
+            >
+              <table>
+                <tr>
+                  <td>Local Path</td>
+                  <td>:</td>
+                  <td width="500px">
+                    <input
+                      type="text"
+                      id="copiedImagePath"
+                      className="form-control"
+                      onChange={userAddData_ulp.handleChange}
+                      onBlur={userAddData_ulp.handleBlur}
+                      placeholder="Enter local image path"
+                      required
+                      width="400px"
+                    />
+                  </td>
+                </tr>
+                <tr>
+                  <td>Restore Config</td>
+                  <td>:</td>
+                  <td>
+                    <select
+                      className="form-select"
+                      data-trigger
+                      name="skipMigration"
+                      onChange={userAddData_ulp.handleChange}
+                      onBlur={userAddData_ulp.handleBlur}
+                      required
+                    >
+                      <option value="true" selected>
+                        Yes
+                      </option>
+                      <option value="false">No</option>
+                    </select>
+                  </td>
+                </tr>
+              </table>
+            </div>
+          </ModalBody>
+          <ModalFooter>
+            <div className="hstack gap-2 justify-content-end">
+            <button
+                type="button"
+                className="btn btn-link"
+                onClick={() => {
+                  
+                  setmodal_list_ulp(false)
+                  setmodal_list(true)
+                }}
+              >
+                Choose image from external path
+              </button>
+              <button
+                type="button"
+                className="btn btn-light"
+                onClick={() => setmodal_list_ulp(false)}
+              >
+                Close
+              </button>
+              <button
+                type="submit"
+                className="btn btn-success"
+                id="add-btn"
+                onClick={() => tog_list_ulp()}
+              >
+                Upgrade
+              </button>
+              {/* <button type="button" className="btn btn-success" id="edit-btn">
+                Upgrade
+              </button> */}
+            </div>
+          </ModalFooter>
+        </form>
+      </Modal>
+
+
+
     </React.Fragment>
   );
 };

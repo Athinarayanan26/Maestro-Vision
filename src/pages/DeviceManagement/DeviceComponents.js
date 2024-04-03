@@ -43,7 +43,14 @@ import { PORT_8081, PROTOCOL, DOMAIN } from "../../helpers/url_helper";
 import SNMPCommunity from "./snmpcommunity";
 import DeviceUserManagement from "./DeviceUSRMGMT";
 import UserMGNT from "./UserMGNT";
+import SNMPTrap from "./snmptrap";
 import Upgrade from "./Upgrade";
+import RouteEMS from "./RouteEMS";
+import MgmtIP from "./MgmtIP";
+import SoftwareLicense from "./SoftwareLicense";
+
+
+
 
 const DeviceComponents = (props) => {
   const dispatch = useDispatch();
@@ -60,7 +67,7 @@ const DeviceComponents = (props) => {
   const [role, setRole] = useState("");
 
   useEffect(() => {
-    fetchDevices();
+    // fetchDevices();
   }, []);
 
   const arrowNavToggle = (tab) => {
@@ -80,21 +87,20 @@ const DeviceComponents = (props) => {
     setDropdownOpen(!dropdownOpen);
   };
 
-  const fetchDevices = async () => {
-    try {
-      const response = await fetch(
-        `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device`
-      );
-      if (!response.ok) {
-        throw new Error("Failed to fetch device data");
-      }
-      const items = await response.json();
-      setDevices(items);
-    } catch (error) {
-      console.error("Error fetching device data:", error);
-      // Handle the error state or display an error message to the user
-    }
-  };
+  // const fetchDevices = async () => {
+  //   try {
+  //     console.log(PROTOCOL,DOMAIN,PORT_8081)
+  //     const response = await fetch(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/list`,{method: 'POST',headers: { 'Content-Type': 'application/json' }});
+  //     if (!response.ok) {
+  //       throw new Error("Failed to fetch device data");
+  //     }
+  //     const items = await response.json();
+  //     setDevices(items);
+  //   } catch (error) {
+  //     console.error("Error fetching device data:", error);
+  //     // Handle the error state or display an error message to the user
+  //   }
+  // };
 
   const { user, success, error } = useSelector((state) => ({
     user: state.Profile.user,
@@ -450,6 +456,61 @@ const DeviceComponents = (props) => {
                       SNMP
                     </NavLink>
                   </NavItem>
+                  {/* <NavItem>
+                    <NavLink
+                      style={{ cursor: "pointer" }}
+                      className={classnames({
+                        active: arrowNavTab === "16",
+                      })}
+                      onClick={() => {
+                        arrowNavToggle("16");
+                      }}
+                    >
+                      SNMP Trap
+                    </NavLink>
+                  </NavItem> */}
+              
+                  <NavItem>
+                    <NavLink
+                      style={{ cursor: "pointer" }}
+                      className={classnames({
+                        active: arrowNavTab === "17",
+                      })}
+                      onClick={() => {
+                        arrowNavToggle("17");
+                      }}
+                    >
+                      Users
+                    </NavLink>
+                  </NavItem>
+                  
+                  {/* <NavItem>
+                    <NavLink
+                      style={{ cursor: "pointer" }}
+                      className={classnames({
+                        active: arrowNavTab === "20",
+                      })}
+                      onClick={() => {
+                        arrowNavToggle("20");
+                      }}
+                    >
+                      Route
+                    </NavLink>
+                  </NavItem> */}
+                  
+                  {/* <NavItem>
+                    <NavLink
+                      style={{ cursor: "pointer" }}
+                      className={classnames({
+                        active: arrowNavTab === "21",
+                      })}
+                      onClick={() => {
+                        arrowNavToggle("21");
+                      }}
+                    >
+                      Add IP
+                    </NavLink>
+                  </NavItem> */}
                   <NavItem>
                     <UncontrolledDropdown direction="down">
                       <DropdownToggle
@@ -546,20 +607,20 @@ const DeviceComponents = (props) => {
                       </DropdownMenu>
                     </UncontrolledDropdown>
                   </NavItem>
-
-                  <NavItem>
+                  {/* <NavItem>
                     <NavLink
                       style={{ cursor: "pointer" }}
                       className={classnames({
-                        active: arrowNavTab === "17",
+                        active: arrowNavTab === "22",
                       })}
                       onClick={() => {
-                        arrowNavToggle("17");
+                        arrowNavToggle("22");
                       }}
                     >
-                      Users
-                    </NavLink>
-                  </NavItem>
+                    License
+                    </NavLink> 
+                    </NavItem>*/}
+                    
                   <NavItem>
                     <NavLink
                       style={{ cursor: "pointer" }}
@@ -570,7 +631,7 @@ const DeviceComponents = (props) => {
                         arrowNavToggle("18");
                       }}
                     >
-                      Version
+                      Settings
                     </NavLink>
                   </NavItem>
                 </Nav>
@@ -642,11 +703,23 @@ const DeviceComponents = (props) => {
                   <TabPane tabId="19" id="arrow-contact">
                     {arrowNavTab == 19 ? <SNMPCommunity /> : ""}
                   </TabPane>
+                  <TabPane tabId="16" id="arrow-contact">
+                    {arrowNavTab == 16 ? <SNMPTrap /> : ""}
+                  </TabPane>
                   <TabPane tabId="17" id="arrow-contact">
                     {arrowNavTab == 17 ? <UserMGNT /> : ""}
                   </TabPane>
                   <TabPane tabId="18" id="arrow-contact">
                     {arrowNavTab == 18 ? <Upgrade /> : ""}
+                  </TabPane>
+                  <TabPane tabId="20" id="arrow-contact">
+                    {arrowNavTab == 20 ? <RouteEMS /> : ""}
+                  </TabPane>
+                  <TabPane tabId="21" id="arrow-contact">
+                    {arrowNavTab == 21 ? <MgmtIP /> : ""}
+                  </TabPane>
+                  <TabPane tabId="22" id="arrow-contact">
+                    {arrowNavTab == 22 ? <SoftwareLicense /> : ""}
                   </TabPane>
                 </TabContent>
               </CardBody>

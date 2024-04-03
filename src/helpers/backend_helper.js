@@ -640,6 +640,13 @@ export const getDeviceCredentials = (data) => {
 export const verifyLicenseKey = (data) => {
   return api.create(url.VERIFY_LICENSE_KEY, data);
 };
+export const setLicenseKey = (data) => {
+  return api.create(url.SET_LICENSE_KEY, data);
+};
+export const addonLicenseKey = (data) => {
+  return api.create(url.ADDON_LICENSE_KEY, data);
+};
+
 
 //REBOOT_DEVICE
 export const rebootDevice = (data) => {
@@ -737,4 +744,44 @@ export const setimageversion = (data) => {
 };
 export const setimageupgrade = (data) => {
   return api.create(url.SET_IMAGE_UPGRADE, data);
+};
+
+
+// Route ip
+
+export const getrouteipdata = (data) => {
+  return api.create(url.GET_ROUTE_IP_URL, data);
+};
+export const putrouteipdata = (data) => {
+  return api.create(url.PUT_ROUTE_IP_URL, data);
+};
+export const createrouteipdata = (data) => {
+  return api.create(url.CREATE_ROUTE_IP_URL, data);
+};
+
+export const deleterouteipdata = (data) => {
+  return api.delete(url.DELETE_ROUTE_IP_URL, data);
+};
+
+// Mgmt ip
+
+export const getmgmtipdata = (data) => {
+  return api.create(url.GET_MGMT_IP_URL, data);
+};
+export const putmgmtipdata = (data) => {
+  return api.create(url.PUT_MGMT_IP_URL, data);
+};
+export const createmgmtipdata = (data) => {
+  return api.create(url.CREATE_MGMT_IP_URL, data);
+};
+
+export const deletemgmtipdata = (data) => {
+  return api.delete(url.DELETE_MGMT_IP_URL, data);
+};
+
+
+
+// Get license list
+export const getLicenseListhelper = (data) => {
+  return api.create(url.GET_LICENSE_LIST_URL, data);
 };

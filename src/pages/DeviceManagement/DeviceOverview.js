@@ -129,7 +129,7 @@ const DeviceOverview = (props) => {
                   }}
                 >
                   <h2
-                    style={{ flex: 1, marginRight: "15px", fontSize: "16px" }}
+                    style={{ flex: 1, marginRight: "15px", fontSize: "16px",maxWidth:"50%" }}
                   >
                     License Key : {deviceUserDetails?.licenseKey}
                   </h2>
