@@ -37,4 +37,6 @@ public class SonicInterfaceResponseDTO {
 
     private CounterDTO counters;
 
+    private Boolean isLicensed;
+
 }
