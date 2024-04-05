@@ -1103,7 +1103,7 @@ public class DeviceServiceImpl implements DeviceService {
         response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
         String status = response.getBody();
 
-        if (status.contains("errval") || status.contains("upgrade unsuccesful") || status.contains("the image is not in the respective path upgrade unsuccesful")) {
+        if (status.contains("errval")) {
             return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
         }
         return ResponseEntity.ok(new BaseResponseDTO("Upgrade successful!", 200));
@@ -1344,7 +1344,7 @@ public class DeviceServiceImpl implements DeviceService {
             ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
             String status = response.getBody() != null ? response.getBody() : "";
 
-            if (!status.contains("Failed") && !status.contains("errval")) {
+            if (!status.contains("errval")) {
                 // Capturing alarms
                 commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_LICENSE_VALIDATION_SUCCESS_DESC, AppUtils.DEVICE_LICENSE_VALIDATION_ALARM_TYPE, licenseDTO.getDeviceId(), status, "200");
                 return ResponseEntity.ok(new BaseResponseDTO("Device license is configured successfully", 200));
@@ -1429,7 +1429,7 @@ public class DeviceServiceImpl implements DeviceService {
 
             ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
             String status = response.getBody() != null ? response.getBody() : "";
-            if (!status.contains("Failed") && !status.contains("errval")) {
+            if (!status.contains("errval")) {
                 // Capturing alarms
                 commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_LICENSE_ADDON_DELETE_SUCCESS_DESC, AppUtils.DEVICE_LICENSE_ADDON_DELETE_ALARM_TYPE, licenseDTO.getDeviceId(), status, "200");
                 return ResponseEntity.ok(new BaseResponseDTO("Device license addon is deleted successfully", 200));
