@@ -97,4 +97,8 @@ public interface DeviceService {
     ResponseEntity<Object> configLicenseAddOn(LicenseDTO licenseDTO);
 
     ResponseEntity<Object> getLicenseList(LicenseDTO licenseDTO);
+
+    ResponseEntity<Object> deleteLicense(LicenseDTO licenseDTO);
+
+    ResponseEntity<Object> deleteLicenseAddon(LicenseDTO licenseDTO);
 }

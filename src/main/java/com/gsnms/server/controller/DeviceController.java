@@ -5,10 +5,6 @@ import com.gsnms.server.service.device.DeviceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import com.jcraft.jsch.ChannelExec;
-import com.jcraft.jsch.JSch;
-import com.jcraft.jsch.JSchException;
-import com.jcraft.jsch.Session;
 
 import java.util.List;
 
@@ -235,6 +231,16 @@ public class DeviceController {
         return deviceService.configLicense(licenseDTO);
     }
 
+    @PostMapping("/license-list")
+    public ResponseEntity<Object> getLicenseList(@RequestBody LicenseDTO licenseDTO) {
+        return deviceService.getLicenseList(licenseDTO);
+    }
+
+    @DeleteMapping("/license")
+    public ResponseEntity<Object> deleteLicense(@RequestBody LicenseDTO licenseDTO) {
+        return deviceService.deleteLicense(licenseDTO);
+    }
+
     @PostMapping("/validate-license")
     public ResponseEntity<Object> validateLicense(@RequestBody LicenseDTO licenseDTO) {
         return deviceService.validateLicense(licenseDTO);
@@ -245,8 +251,8 @@ public class DeviceController {
         return deviceService.configLicenseAddOn(licenseDTO);
     }
 
-    @PostMapping("/license-list")
-    public ResponseEntity<Object> getLicenseList(@RequestBody LicenseDTO licenseDTO) {
-        return deviceService.getLicenseList(licenseDTO);
+    @DeleteMapping("/license-addon")
+    public ResponseEntity<Object> deleteLicenseAddon(@RequestBody LicenseDTO licenseDTO) {
+        return deviceService.deleteLicenseAddon(licenseDTO);
     }
 }

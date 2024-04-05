@@ -317,4 +317,15 @@ public class CommonUtils {
             LOGGER.error(e.getMessage());
         }
     }
+
+    @Async
+    public void rebootDevice(String deviceId) {
+        HashMap map = new HashMap<>();
+        map.put("configsave", "true");
+        String url = "http://" + deviceId + ":9898/reboot";
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
+        restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+    }
 }

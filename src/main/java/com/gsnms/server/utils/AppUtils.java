@@ -152,4 +152,20 @@ public class AppUtils {
 
     public static final String DEVICE_LICENSE_VALIDATION_FAIL_ALARM_TYPE = "DEVICE_LICENSE_VALIDATION_FAIL";
 
+    public static final String DEVICE_LICENSE_DELETE_SUCCESS_DESC = " licence deleted successfully.";
+
+    public static final String DEVICE_LICENSE_DELETE_FAIL_DESC = " licence deleted failed.";
+
+    public static final String DEVICE_LICENSE_DELETE_ALARM_TYPE = "DEVICE_LICENSE_DELETE_SUCCESS";
+
+    public static final String DEVICE_LICENSE_DELETE_FAIL_ALARM_TYPE = "DEVICE_LICENSE_DELETE_FAIL";
+
+    public static final String DEVICE_LICENSE_ADDON_DELETE_SUCCESS_DESC = " licence addon deleted successfully.";
+
+    public static final String DEVICE_LICENSE_ADDON_DELETE_FAIL_DESC = " licence addon deleted failed.";
+
+    public static final String DEVICE_LICENSE_ADDON_DELETE_ALARM_TYPE = "DEVICE_LICENSE_ADDON_DELETE_SUCCESS";
+
+    public static final String DEVICE_LICENSE_ADDON_DELETE_FAIL_ALARM_TYPE = "DEVICE_LICENSE_ADDON_DELETE_FAIL";
+
 }

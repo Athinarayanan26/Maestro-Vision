@@ -13,4 +13,6 @@ public class LicenseDTO {
 
     private String license;
 
+    private Boolean isUpdate;
+
 }

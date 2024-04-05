@@ -1291,8 +1291,11 @@ public class DeviceServiceImpl implements DeviceService {
             HttpHeaders headers = new HttpHeaders();
             headers.setContentType(MediaType.APPLICATION_JSON);
             HttpEntity<String> entity = new HttpEntity<>(CommonUtils.toJsonString(map), headers);
-            ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
-            String status = response.getBody() != null ? response.getBody() : "";
+            ResponseEntity<String> response = null;
+            if (licenseDTO.getIsUpdate() != null && Boolean.TRUE.equals(licenseDTO.getIsUpdate()))
+                response = restTemplate.exchange(url, HttpMethod.PUT, entity, String.class);
+            else
+                response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);            String status = response.getBody() != null ? response.getBody() : "";
 
             if (!status.contains("errval")) {
                 // Capturing alarms
@@ -1383,6 +1386,60 @@ public class DeviceServiceImpl implements DeviceService {
         } catch (Exception e) {
             LOGGER.error("Error while getting version for device: " + deviceId, e);
             return null;
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> deleteLicense(LicenseDTO licenseDTO) {
+        try {
+            Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(licenseDTO.getDeviceId());
+            if (devicesEntityOptional.isEmpty()) {
+                return ResponseEntity.ok(new BaseResponseDTO("Given Device Not Found", 400));
+            }
+            String url = "http://" + licenseDTO.getDeviceId() + ":9898/license";
+
+            ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
+            String status = response.getBody() != null ? response.getBody() : "";
+
+            if (!status.contains("errval")) {
+
+                commonUtils.rebootDevice(licenseDTO.getDeviceId());
+                // Capturing alarms
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_LICENSE_DELETE_SUCCESS_DESC, AppUtils.DEVICE_LICENSE_DELETE_ALARM_TYPE, licenseDTO.getDeviceId(), status, "200");
+                return ResponseEntity.ok(new BaseResponseDTO("Device license is deleted successfully", 200));
+            }
+            // Capturing alarms
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_LICENSE_DELETE_FAIL_DESC, AppUtils.DEVICE_LICENSE_DELETE_FAIL_ALARM_TYPE, licenseDTO.getDeviceId(), status, "400");
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+        } catch (Exception e) {
+            LOGGER.error("Error occurred:", e.getMessage());
+            return ResponseEntity.ok(new BaseResponseDTO("Error occurred:" + e.getMessage(), 400));
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> deleteLicenseAddon(LicenseDTO licenseDTO) {
+        try {
+            Optional<DevicesEntity> devicesEntityOptional = deviceRepository.findByDeviceId(licenseDTO.getDeviceId());
+            if (devicesEntityOptional.isEmpty()) {
+                return ResponseEntity.ok(new BaseResponseDTO("Given Device Not Found", 400));
+            }
+
+            String url = "http://" + licenseDTO.getDeviceId() + ":9898/license_addon/" + licenseDTO.getLicense();
+
+            ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
+            String status = response.getBody() != null ? response.getBody() : "";
+            if (!status.contains("Failed") && !status.contains("errval")) {
+                // Capturing alarms
+                commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_LICENSE_ADDON_DELETE_SUCCESS_DESC, AppUtils.DEVICE_LICENSE_ADDON_DELETE_ALARM_TYPE, licenseDTO.getDeviceId(), status, "200");
+                return ResponseEntity.ok(new BaseResponseDTO("Device license addon is deleted successfully", 200));
+            }
+            // Capturing alarms
+            commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_LICENSE_ADDON_DELETE_FAIL_DESC, AppUtils.DEVICE_LICENSE_ADDON_DELETE_FAIL_ALARM_TYPE, licenseDTO.getDeviceId(), status, "400");
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+        } catch (Exception e) {
+            LOGGER.error("Error occurred:", e.getMessage());
+            return ResponseEntity.ok(new BaseResponseDTO("Error occurred:" + e.getMessage(), 400));
         }
     }
 }
