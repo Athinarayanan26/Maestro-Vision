@@ -65,6 +65,12 @@ import {
   SET_LICENSE,
   SET_LICENSE_SUCCESS,
   SET_LICENSE_FAIL,
+  DELETE_LICENSE,
+  DELETE_LICENSE_SUCCESS,
+  DELETE_LICENSE_FAIL,
+  DELETE_ADDONLICENSE,
+  DELETE_ADDONLICENSE_SUCCESS,
+  DELETE_ADDONLICENSE_FAIL,
   ADDON_LICENSE,
   ADDON_LICENSE_SUCCESS,
   ADDON_LICENSE_FAIL,
@@ -446,6 +452,42 @@ export const setLicenseKeyFail = (error) => ({
 export const setLicenseKeyAction = (data) => {
   return {
     type: SET_LICENSE,
+    payload: data,
+  };
+};
+// Delete Device License Key
+
+export const deleteLicenseKeySuccess = (data) => ({
+  type: DELETE_LICENSE_SUCCESS,
+  payload: data,
+});
+
+export const deleteLicenseKeyFail = (error) => ({
+  type: DELETE_LICENSE_FAIL,
+  payload: error,
+});
+
+export const deleteLicenseKeyAction = (data) => {
+  return {
+    type: DELETE_LICENSE,
+    payload: data,
+  };
+};
+// Delete Device AddonLicense Key
+
+export const deleteAddonLicenseKeySuccess = (data) => ({
+  type: DELETE_ADDONLICENSE_SUCCESS,
+  payload: data,
+});
+
+export const deleteAddonLicenseKeyFail = (error) => ({
+  type: DELETE_ADDONLICENSE_FAIL,
+  payload: error,
+});
+
+export const deleteAddonLicenseKeyAction = (data) => {
+  return {
+    type: DELETE_ADDONLICENSE,
     payload: data,
   };
 };

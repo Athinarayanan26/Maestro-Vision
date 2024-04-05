@@ -44,8 +44,8 @@ import {
 const UserManagement = (props) => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "DPB-NMS"
-      : "DPB-NMS" + " | User Management";
+      ? "PB-NMS"
+      : "PB-NMS" + " | User Management";
   const dispatch = useDispatch();
   const [userId, setUserId] = useState("");
   const [userName, setUserName] = useState("");

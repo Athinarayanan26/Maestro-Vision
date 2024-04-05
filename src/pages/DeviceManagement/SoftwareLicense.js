@@ -25,7 +25,7 @@ import {
 } from "../../store/PacketProker/action";
 import { Row, Container, Col } from "react-bootstrap";
 const SoftwareLicense = (props) => {
-  document.title = "DPB-NMS | Add Management IP";
+  document.title = "PB-NMS | Add Management IP";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const deviceOsVersion = useParams().osVersion;

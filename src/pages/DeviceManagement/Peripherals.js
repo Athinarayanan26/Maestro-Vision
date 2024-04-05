@@ -32,8 +32,8 @@ import { getOpticalMonitorData } from "../../store/OpticalManagement/action";
 const Peripherals = () => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "DPB-NMS"
-      : "DPB-NMS" + " | Peripherals";
+      ? "PB-NMS"
+      : "PB-NMS" + " | Peripherals";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const deviceOsVersion = useParams().osVersion;

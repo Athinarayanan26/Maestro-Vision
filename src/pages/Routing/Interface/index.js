@@ -22,8 +22,8 @@ import { toast } from 'react-toastify';
 const Interface = (props) => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "DPB-NMS"
-      : "DPB-NMS" + " | Interface";
+      ? "PB-NMS"
+      : "DPB-EMS" + " | Interface";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const deviceVersion = useParams().osVersion;

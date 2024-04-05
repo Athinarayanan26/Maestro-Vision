@@ -89,8 +89,8 @@ const Register = () => {
 
   document.title =
     "Basic SignUp | " + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "DPB-NMS"
-      : "DPB-NMS" + " - React Admin & Dashboard Template";
+      ? "PB-NMS"
+      : "PB-NMS" + " - React Admin & Dashboard Template";
 
   return (
     <React.Fragment>

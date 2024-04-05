@@ -61,6 +61,13 @@ import {
   SET_LICENSE,
   SET_LICENSE_FAIL,
   SET_LICENSE_SUCCESS,
+  
+  DELETE_LICENSE,
+  DELETE_LICENSE_FAIL,
+  DELETE_LICENSE_SUCCESS,
+  DELETE_ADDONLICENSE,
+  DELETE_ADDONLICENSE_FAIL,
+  DELETE_ADDONLICENSE_SUCCESS,
   ADDON_LICENSE_SUCCESS,
   ADDON_LICENSE_FAIL,
   GET_LICENSE_LIST_FAIL,
@@ -89,6 +96,9 @@ const INIT_STATE = {
   registerDevice: [],
   syslogDeviceip: [],
   setlicensedata:[],
+  
+  deletelicensedata:[],
+  deleteaddonlicensedata:[],
   getlicenselistdata:[],
   addonlicensedata:[],
 };
@@ -366,6 +376,31 @@ const DevicesListData = (state = INIT_STATE, action) => {
           ...state,
           setlicensedata: action.payload,
         };
+               // delete device License key
+       case DELETE_LICENSE_SUCCESS:
+        return {
+          ...state,
+          deletelicensedata: action.payload,
+        };
+
+      case DELETE_LICENSE_FAIL:
+        return {
+          ...state,
+          deletelicensedata: action.payload,
+        };   
+
+       // delete device AddonLicense key
+       case DELETE_ADDONLICENSE_SUCCESS:
+        return {
+          ...state,
+          deleteaddonlicensedata: action.payload,
+        };
+
+      case DELETE_ADDONLICENSE_FAIL:
+        return {
+          ...state,
+          deleteaddonlicensedata: action.payload,
+        };   
       // Add on License key
       case ADDON_LICENSE_SUCCESS:
         return {

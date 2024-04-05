@@ -4,8 +4,8 @@ import { Col, Container, Row } from "reactstrap";
 const DashboardTopology = () => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "DPB-NMS"
-      : "DPB-NMS" + " | Topology Viewer";
+      ? "PB-NMS"
+      : "PB-NMS" + " | Topology Viewer";
 
   const [rightColumn, setRightColumn] = useState(true);
   const toggleRightColumn = () => {

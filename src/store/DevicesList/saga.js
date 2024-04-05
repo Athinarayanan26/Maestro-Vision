@@ -25,6 +25,9 @@ import {
   REGISTER_DEVICE_ACTION_TYPE,
   SYSLOG_DEVICE_ACTION_TYPE,
   SET_LICENSE,
+  
+  DELETE_LICENSE,
+  DELETE_ADDONLICENSE,
   ADDON_LICENSE,
   GET_LICENSE_LIST,
 } from "./actionTypes";
@@ -75,6 +78,11 @@ import {
   setLicenseKeyAction,
   setLicenseKeySuccess,
   setLicenseKeyFail,
+  
+  deleteLicenseKeySuccess,
+  deleteLicenseKeyFail,
+  deleteAddonLicenseKeySuccess,
+  deleteAddonLicenseKeyFail,
   addonLicenseKeyFail,
   addonLicenseKeySuccess,
   getLicenseListSuccess,
@@ -104,6 +112,8 @@ import {
   RegisterDeviceHelper,
   SyslogDeviceMgmtIPHelper,
   setLicenseKey,
+  deleteLicenseKey,
+  deleteAddonLicenseKey,
   addonLicenseKey,
   getLicenseListhelper,
 } from "../../helpers/backend_helper";
@@ -353,6 +363,7 @@ export function* watchGetDeviceCredentials() {
 function* getLicenseListfun({ payload: data }) {
   try {
     const response = yield call(getLicenseListhelper, data);
+    console.log(response)
     yield put(getLicenseListSuccess(response));
   } catch (error) {
     yield put(getLicenseListFail(error));
@@ -391,7 +402,34 @@ function* setDeviceLicenseKey({ payload: data }) {
 export function* watchsetLicenseKey() {
   yield takeEvery(SET_LICENSE, setDeviceLicenseKey);
 }
+// Delete license key
 
+
+function* deleteDeviceLicenseKey({ payload: data }) {
+  try {
+    const response = yield call(deleteLicenseKey, data);
+    yield put(deleteLicenseKeySuccess(response));
+  } catch (error) {
+    yield put(deleteLicenseKeyFail(error));
+  }
+}
+export function* watchdeleteLicenseKey() {
+  yield takeEvery(DELETE_LICENSE, deleteDeviceLicenseKey);
+}
+// Delete addonlicense key
+
+
+function* deleteDeviceAddonLicenseKey({ payload: data }) {
+  try {
+    const response = yield call(deleteAddonLicenseKey, data);
+    yield put(deleteAddonLicenseKeySuccess(response));
+  } catch (error) {
+    yield put(deleteAddonLicenseKeyFail(error));
+  }
+}
+export function* watchdeleteAddonLicenseKey() {
+  yield takeEvery(DELETE_ADDONLICENSE, deleteDeviceAddonLicenseKey);
+}
 // add on license key
 function* addonDeviceLicenseKey({ payload: data }) {
   try {
@@ -477,7 +515,12 @@ function* getDevicesSaga() {
   yield all([fork(watchSetDevicePolling)]);
   yield all([fork(watchGetDevicePolling)]);
   yield all([fork(watchGetDeviceCredentials)]);
+  yield all([fork(watchGetLicenseListfun)]);
   yield all([fork(watchverifyLicenseKey)]);
+  yield all([fork(watchsetLicenseKey)]);
+  yield all([fork(watchdeleteLicenseKey)]);
+  yield all([fork(watchdeleteAddonLicenseKey)]);
+  yield all([fork(watchaddonLicenseKey)]);
   yield all([fork(watchDeviceReboot)]);
   yield all([fork(watchDeviceRegisterDevice)]);
   yield all([fork(watchSyslogDevice)]);

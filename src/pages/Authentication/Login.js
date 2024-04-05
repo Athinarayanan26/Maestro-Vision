@@ -106,8 +106,8 @@ const Login = (props) => {
 
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "DPB-NMS"
-      : "DPB-NMS" + " Login";
+      ? "PB-NMS"
+      : "PB-NMS" + " Login";
   return (
     <React.Fragment>
       <ParticlesAuth>

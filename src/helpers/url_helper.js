@@ -355,7 +355,12 @@ export const GET_DEVICE_CREDENTIALS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/devi
 export const GET_LICENSE_LIST_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/license-list`;
 export const VERIFY_LICENSE_KEY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/validate-license`;
 export const SET_LICENSE_KEY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/config-license`;
+export const DELETE_LICENSE_KEY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/license`;
+export const DELETE_ADDONLICENSE_KEY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/license-addon`;
+export const PUT_LICENSE_KEY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/config-license`;
+export const DEL_LICENSE_KEY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/config-license`;
 export const ADDON_LICENSE_KEY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/license-addon`;
+export const DEL_ADDON_LICENSE_KEY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/license-addon`;
 
 
 

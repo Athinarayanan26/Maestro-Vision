@@ -643,6 +643,12 @@ export const verifyLicenseKey = (data) => {
 export const setLicenseKey = (data) => {
   return api.create(url.SET_LICENSE_KEY, data);
 };
+export const deleteLicenseKey = (data) => {
+  return api.delete(url.DELETE_LICENSE_KEY, data);
+};
+export const deleteAddonLicenseKey = (data) => {
+  return api.delete(url.DELETE_ADDONLICENSE_KEY, data);
+};
 export const addonLicenseKey = (data) => {
   return api.create(url.ADDON_LICENSE_KEY, data);
 };

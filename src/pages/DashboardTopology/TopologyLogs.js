@@ -9,8 +9,8 @@ import * as moment from "moment";
 const TopologyLogs = (props) => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "DPB-NMS"
-      : "DPB-NMS" + " | Events";
+      ? "PB-NMS"
+      : "PB-NMS" + " | Events";
   const dispatch = useDispatch();
   const [loading, setLoading] = useState(true);
   const tableHeaders = ["Timestamp", "Device", "Event Type", "Description"];

@@ -20,6 +20,7 @@ import { ToastContainer, toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import Button from 'react-bootstrap/Button';
 import Loader from "../../Components/Common/Loader";
+import {Helmet} from "react-helmet";
 //redux
 import { useSelector, useDispatch } from "react-redux";
 
@@ -50,7 +51,7 @@ import {
   addonLicenseKeyAction,
 } from "../../store/DevicesList/action";
 const Upgrade = (props) => {
-  document.title = "DPB-NMS | Version Management";
+  document.title = "PB-NMS | Version Management";
   const isLoadingsetimageversion = useSelector(
     (state) => state?.PacketProker_reducer?.isLoadingsetimageversion
   );
@@ -136,14 +137,11 @@ const handleReboot = useCallback(() => {
     currentVer = getimageversion.currentVersion;
     latestVer = getimageversion.nextVersion;
     listofversion += `<option value="#">Select Image</option>`;
-    if(getimageversion.availableVersion != undefined){
       if (getimageversion.availableVersion.length != 0) {
         getimageversion.availableVersion.map((verlist) => {
           listofversion += `<option value="${verlist}">${verlist}</option>`;
         });
       }
-    }
-  
   }
 
 
@@ -179,20 +177,23 @@ const handleReboot = useCallback(() => {
       })
     };
     fetch(process.env.REACT_APP_API_URL+"/device/image", options)
-      .then(response => response.json())
+    .then(response =>{      
+      return response.json()
+    })
       .then(data =>{
         if(data.statusCode == 200){
           setmodal_edit(!modal_edit);
-        toast.success("Image switched successfully.");
+        toast.success(data.message);
         dispatch(
           getImageVersioning({
             deviceId: deviceIpAddress,
           })
         )
       }else{ 
-        toast.error("Image switching failed.")}
+        toast.error(JSON.parse(data.message).errval)
+      }
       })
-      .catch(error => toast.error("Image switching failed."));
+      .catch(error => toast.error("Something went wrong."));
   };
 
 
@@ -211,16 +212,18 @@ const handleReboot = useCallback(() => {
       })
     };
     fetch(process.env.REACT_APP_API_URL+"/device/image", options)
-      .then(response => response.json())
+    .then(response =>{      
+      return response.json()
+    })
       .then(data =>{
         if(data.statusCode == 200){
-        toast.success("Image switched successfully.");
+        toast.success(data.message);
         navigate(process.env.PUBLIC_URL + "/logout");
         handleReboot() 
       }else{ 
-        toast.error("Image switching failed.")}
+        toast.error(JSON.parse(data.message).errval)}
       })
-      .catch(error => toast.error("Image switching failed."));
+      .catch(error => toast.error("Something went wrong."));
   };
 
   const userAddData = useFormik({
@@ -232,31 +235,35 @@ const handleReboot = useCallback(() => {
       username: "",
       password: "",
       //configmigration: "yes",
-      skipMigration: true,
+      skipMigration: false,
     },
     onSubmit: async (values) => {
     const options = {
       method: 'POST',
+      // headers: {
+      //   'Content-Type': 'application/json',
+      // },
       headers: {
-        'Content-Type': 'application/json',
-      },
+        "Content-type": "application/json; charset=UTF-8"
+    },
       body: JSON.stringify(values)
     };
-    fetch(process.env.REACT_APP_API_URL+"/device/upgrade", options)
-      .then(response =>{
-        response.json()
+    setshowloading("block")  
+     fetch(process.env.REACT_APP_API_URL+"/device/upgrade", options)
+      .then(response =>{      
+        return response.json()
       })
       .then(data =>{
-      if(data.statusCode == 200){    
+      if(data != undefined && data.statusCode == 200){    
         setshowloading("none")    
-        toast.success("Image upgrade successfully.")
+        toast.success(data.message)
         setmodal_list_upgrade(true)
       }else{        
         setshowloading("none")    
-        toast.error("Image upgrade unsuccessfull.")
+        toast.error(JSON.parse(data.message).errval)
       }
     })
-      .catch(error => {toast.error("Image upgrade failed.");setshowloading("none")});
+      .catch(error => {toast.error("Something went wrong");setshowloading("none");});
         },
       });
 
@@ -269,7 +276,7 @@ const handleReboot = useCallback(() => {
       deviceId: deviceIpAddress,
       copiedImagePath: "",
       //configmigration: "yes",
-      skipMigration: true,
+      skipMigration: false,
     },
     onSubmit: async (values) => {
     const options = {
@@ -279,21 +286,25 @@ const handleReboot = useCallback(() => {
       },
       body: JSON.stringify(values)
     };
-    //setshowloading("block")
+    setshowloading("block")
     fetch(process.env.REACT_APP_API_URL+"/device/upgrade", options)
-      .then(response =>response.json())
+    .then(response =>{      
+      return response.json()
+    })
       .then(data =>{
       if(data.statusCode == 200){    
         setshowloading("none")    
-        toast.success("Image upgrade successfully.")
+        toast.success(data.message)
         setmodal_list_upgrade(true)
       }else{
         setshowloading("none")    
-        toast.error("Image upgrade unsuccessfull.")
-      }
-    
+        toast.error(JSON.parse(data.message).errval)
+      }    
     })
-      .catch(error => {toast.error("Image upgrade failed.");setshowloading("none")});
+      .catch(error => {
+        toast.error("Image upgrade failed.");
+        setshowloading("none");
+      });
         },
       });
 
@@ -347,18 +358,21 @@ const handleReboot = useCallback(() => {
         body: JSON.stringify(values)
       };
       fetch(process.env.REACT_APP_API_URL+"/device/set-mgmt-ip", options)
-      .then(response => response.json())
+      .then(response =>{      
+        return response.json()
+      })
       .then(data =>{
       if(data.statusCode == 200){
         //history(`/device/${currentDevice}/${currentOsVersion}`);
         setmodal_list_mgmt(false);
+        toast.success(data.message)
         navigate(process.env.PUBLIC_URL + "/logout");
       }else{ 
         setmodal_list_mgmt(true);    
-        toast.error("Management IP config failed")        
+        toast.error(JSON.parse(data.message).errval)        
       }
       })
-      .catch(error => toast.error("Management IP config failed")); 
+      .catch(error => toast.error("Something went wrong.")); 
 
 
     },
@@ -377,18 +391,18 @@ const handleReboot = useCallback(() => {
   const getlicensedata = useSelector(
     (state) => state.DevicesListData.getlicenselistdata
   );
+
   var listofaddon = "";
   var listofaddonrange = "";
   if (getlicensedata != undefined) {
   Object.keys(getlicensedata).map(keys => {    
   if(keys.search("license_addon") !== -1){
     listofaddon += `    
-    <p style="max-width:75%;line-height:20px">${getlicensedata[keys]}</p>`
-  }else if(keys.search("license_addon_ports_") !== -1){
-    const licount = keys.split("license_addon_ports_")[1]
+    <h2 style="margin-right: 15px; font-size: 16px; max-width: 70%;">${getlicensedata[keys]}</h2>`
+  }else if(keys.search("addon_license_ports_") !== -1){
+    const licount = keys.split("addon_license_ports_")[1]
     listofaddon += `
-    <p>Addon${licount} License support:</p>
-    <p>${getlicensedata[keys]}</p>`
+    <h2 style="margin-right: 15px; font-size: 16px; max-width: 70%;">Addon${licount} License support : <b>${getlicensedata[keys]}</b> &nbsp;<button type="button" onclick="deleteAddOnLicense(${getlicensedata[keys]})"  class="btn-danger btn-sm  btn">Delete</button></h2>`
   }
 })
 
@@ -476,21 +490,23 @@ const handleReboot = useCallback(() => {
             body: JSON.stringify(values)
           };
           fetch(process.env.REACT_APP_API_URL+"/device/config-license", options)
-          .then(response => response.json())
+          .then(response =>{      
+            return response.json()
+          })
           .then(data =>{
           if(data.statusCode == 200){
             //history(`/device/${currentDevice}/${currentOsVersion}`);
-              toast.success("License added successfully.")
+              toast.success(data.message)
               setmodal_list1(false);
               dispatch(getLicenseListAction({
                 deviceId: deviceIpAddress
               }))
           }else{ 
             setmodal_list1(true);    
-            toast.error("Config license failed.")        
+            toast.error(JSON.parse(data.message).errval)        
           }
           })
-          .catch(error => toast.error("Config license failed."));      
+          .catch(error => toast.error("Something went wrong."));      
       
     },
   });
@@ -499,7 +515,6 @@ const handleReboot = useCallback(() => {
 
   const handleImageLocation = () => {
     setimageLocation(!imageLocation)
-    console.log(imageLocation)
   }
 
   const addLicenseKey = (device,osversion) => {
@@ -521,7 +536,9 @@ const handleReboot = useCallback(() => {
         })
       };
       fetch(process.env.REACT_APP_API_URL+"/device/validate-license", options)
-        .then(response => response.json())
+      .then(response =>{      
+        return response.json()
+      })
         .then(data =>{
         if(data.isLicensed == true){
             history(`/device/${deviceID}/${osVersion}`);
@@ -560,27 +577,141 @@ const handleReboot = useCallback(() => {
             body: JSON.stringify(values)
           };
           fetch(process.env.REACT_APP_API_URL+"/device/license-addon", options)
-          .then(response => response.json())
+          .then(response =>{      
+            return response.json()
+          })
           .then(data =>{
           if(data.statusCode == 200){
               setmodal_addon(false);
-              toast.success("Add-on license added successfully!");
-              
-      dispatch(addonLicenseKeyAction({
-        deviceId: deviceIpAddress
-      }))
+              toast.success(data.message); 
+              dispatch(getLicenseListAction({
+                deviceId: deviceIpAddress
+              }))
           }else{ 
             setmodal_addon(true);    
-            toast.error(data.message)        
+            toast.error(JSON.parse(data.message).errval)        
           }
           })
-          .catch(error => toast.error("License validation failed."));      
+          .catch(error => toast.error("Something went wrong."));      
       
     },
   });
 
+  // Update license
 
+  
 
+  // Add License
+  const [modal_updatelicense, setmodal_updatelicense] = useState(false);
+
+  const tog_updatelicense = () => {
+    //setmodal_updatelicense(!modal_updatelicense);
+  };
+  const updateDeviceLicense = useFormik({
+    // enableReinitialize : use this flag when initial values needs to be changed
+    enableReinitialize: false,
+    initialValues: {
+      deviceId: deviceIpAddress,      
+      license: "",
+      isUpdate:true,
+    },
+    onSubmit: async (values) => {
+          // Set license key
+          values.deviceId = deviceIpAddress
+          const options = {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(values)
+          };
+          fetch(process.env.REACT_APP_API_URL+"/device/config-license", options)
+          .then(response =>{      
+            return response.json()
+          })
+          .then(data =>{
+          if(data.statusCode == 200){
+            //history(`/device/${currentDevice}/${currentOsVersion}`);
+              toast.success(data.message)
+              setmodal_updatelicense(false);
+              dispatch(getLicenseListAction({
+                deviceId: deviceIpAddress
+              }))
+          }else{ 
+            setmodal_updatelicense(true);    
+            toast.error(JSON.parse(data.message).errval)        
+          }
+          })
+          .catch(error => toast.error("Something went wrong."));      
+
+    },
+  });
+
+  // Delete license
+
+  const deleteDeviceLicense = () => {
+  
+          const options = {
+            method: 'DELETE',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              "deviceId": deviceIpAddress
+          })
+          };
+          fetch(process.env.REACT_APP_API_URL+"/device/license", options)
+          .then(response =>{      
+            return response.json()
+          })
+          .then(data =>{
+          if(data.statusCode == 200){
+              toast.success(data.message)
+              dispatch(getLicenseListAction({
+                deviceId: deviceIpAddress
+              }))
+          }else{   
+            toast.error(JSON.parse(data.message).errval)        
+          }
+          })
+          .catch(error => toast.error("Something went wrong."));      
+      
+   
+  };
+
+// delete add-on license
+
+  const deleteAddOnLicense = (addonlicense) => {
+  
+    const options = {
+      method: 'DELETE',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        "deviceId": deviceIpAddress,
+        "license":addonlicense
+    })
+    };
+    fetch(process.env.REACT_APP_API_URL+"/device/license-addon", options)
+    .then(response =>{      
+      return response.json()
+    })
+    .then(data =>{
+    if(data.statusCode == 200){
+        toast.success(data.message)
+        dispatch(getLicenseListAction({
+          deviceId: deviceIpAddress
+        }))
+    }else{   
+      toast.error(JSON.parse(data.message).errval)        
+    }
+    })
+    .catch(error => toast.error("Something went wrong."));     
+    dispatch(addonLicenseKeyAction({
+      deviceId: deviceIpAddress
+    })) 
+};
 
   return (
     <React.Fragment>
@@ -626,15 +757,12 @@ const handleReboot = useCallback(() => {
                 <tr style={{lineHeight:"40px"}}>
                 <td style={{minWidth:"200px"}}>Software License</td>
                 <td  style={{minWidth:"40px"}}>:</td>
-                  <td>
-                  <h2
-                    style={{marginRight: "15px", fontSize: "16px",maxWidth:"70%" }}
-                  >
-                    {(getlicensedata?.statusCode != 400 && getlicensedata.length != 0) ?<>{getlicensedata?.license_key}<br></br><b>Basic License support : {getlicensedata?.base_license_ports}</b></>:<><button onClick={()=>setmodal_list1(true)} type="button"
+                  <td style={{marginBottom:"0px",lineHeight:"26px"}}><p style={{marginBottom:"0px",lineHeight:"26px",maxWidth:"75%"}}>
+                    {(getlicensedata?.statusCode != 400) ?<>Basic License support : <b>{getlicensedata?.base_license_ports}</b>&nbsp;<button onClick={()=>setmodal_updatelicense(true)} type="button"
+                        className="btn-info btn-sm  btn">Update</button>&nbsp;<button onClick={()=>deleteDeviceLicense()} type="button"
+                        className="btn-danger btn-sm  btn">Delete</button><br></br><b>{getlicensedata?.license_key}</b></>:<><button onClick={()=>setmodal_list1(true)} type="button"
                         className="btn-success btn-sm  btn">Add License</button></>}                   
-                  
-                  
-                  </h2>
+                  </p>
                   </td>
                 </tr>
                 {/*<tr style={{lineHeight:"40px",marginRight: "15px", fontSize: "16px",maxWidth:"70%" }} dangerouslySetInnerHTML={{ __html: listofaddon }} >
@@ -643,47 +771,26 @@ const handleReboot = useCallback(() => {
                 <tr style={{lineHeight:"40px",marginRight: "15px", fontSize: "16px",maxWidth:"70%" }} dangerouslySetInnerHTML={{ __html: listofaddonrange }} >
                 
                 </tr> */}
-                <tr style={{lineHeight:"40px",marginRight: "15px", fontSize: "16px",maxWidth:"70%" }}>
-                <td style={{minWidth:"200px",fontSize:"13px"}}><p>AddOn License</p></td>
+                {/* <tr style={{lineHeight:"40px",marginRight: "15px", fontSize: "16px",maxWidth:"70%" }}>
+                <td style={{minWidth:"200px"}}>AddOn License</td>
                 <td  style={{minWidth:"40px"}}>:</td>
                   <td  dangerouslySetInnerHTML={{ __html: listofaddon }}></td>
-                </tr>
-                {/* <tr style={{lineHeight:"40px"}}>
-                <td style={{minWidth:"200px"}}>Addon License 2</td>
-                <td  style={{minWidth:"40px"}}>:</td>
-                  <td>
-                  <h2
-                    style={{marginRight: "15px", fontSize: "16px",maxWidth:"70%" }}
-                  >
-                    {getlicensedata?.licenseAddon2}
-                        </h2>
-                        </td>
-
-                </tr>
-                <tr style={{lineHeight:"40px"}}>
-                <td style={{minWidth:"200px"}}>Addon License 3</td>
-                <td  style={{minWidth:"40px"}}>:</td>
-                  <td>
-                  <h2
-                    style={{marginRight: "15px", fontSize: "16px",maxWidth:"70%" }}
-                  >
-                    {getlicensedata?.licenseAddon3}
-                        </h2>
-                        </td>
-
-                </tr>
-                <tr style={{lineHeight:"40px"}}>
-                <td style={{minWidth:"200px"}}>Addon License 4</td>
-                <td  style={{minWidth:"40px"}}>:</td>
-                  <td>
-                  <h2
-                    style={{marginRight: "15px", fontSize: "16px",maxWidth:"70%" }}
-                  >
-                    {getlicensedata?.licenseAddon4}
-                        </h2>
-                        </td>
-
                 </tr> */}
+                <tr style={{lineHeight:"40px",marginRight: "15px",maxWidth:"70%" }}>
+                  <td>AddOn License</td>
+                  <td>:</td>
+                  <td>
+                  {Object.keys(getlicensedata).map((keys, index) => (
+                           
+                  keys.search("license_addon") !== -1 ? <>
+                  <p key={index} style={{marginBottom:"0px",lineHeight:"26px"}}>Addon {keys.split("license_addon")[1]} License support : <b>{getlicensedata["addon_license_ports_"+keys.split("license_addon")[1]]}</b> <button type="button" onClick={()=>deleteAddOnLicense(getlicensedata["license_addon"+keys.split("license_addon")[1]])}  class="btn-danger btn-sm  btn">Delete</button></p>
+                    <p key={index} style={{marginBottom:"0px",lineHeight:"26px",maxWidth:"75%"}}><b>{getlicensedata[keys]}</b></p>
+                  </>:<> </>   
+                  ))}
+                </td>
+                
+
+                </tr>
                 <tr style={{lineHeight:"40px"}}>
                   <td></td>
                   <td>:</td>
@@ -889,7 +996,7 @@ const handleReboot = useCallback(() => {
                       <option value="true" selected>
                         Local
                       </option>
-                      <option value="false">IP</option>
+                      <option value="false">Server</option>
                     </select>
                     <input
                       type="text"
@@ -946,10 +1053,10 @@ const handleReboot = useCallback(() => {
                       onBlur={userAddData.handleBlur}
                       required
                     >
-                      <option value="true" selected>
+                      <option value="false" selected>
                         Yes
                       </option>
-                      <option value="false">No</option>
+                      <option value="true">No</option>
                     </select>
                   </td>
                 </tr>
@@ -1399,6 +1506,79 @@ const handleReboot = useCallback(() => {
           </form>
         </Modal>
 
+
+{/* update license */}
+
+              <Modal
+          isOpen={modal_updatelicense}
+          toggle={() => {
+            tog_updatelicense();
+          }}
+          centered
+        >
+          <ModalHeader
+            className="bg-light p-3"
+            toggle={() => {
+              tog_updatelicense();
+            }}
+          >
+            Update Device License
+          </ModalHeader>
+          <form
+            className="tablelist-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              updateDeviceLicense.handleSubmit();
+              return false;
+            }}
+            action="#"
+          >
+            <ModalBody>
+              <div className="mb-3" id="modal-id">
+                <label htmlFor="id-field" className="form-label">
+                  deviceId
+                </label>
+                <input
+                  type="text"
+                  id="deviceId"
+                  className="form-control"
+                  placeholder="ID"
+                  value={deviceIpAddress}
+                  readOnly
+                />
+              </div>
+              <div>
+                <label htmlFor="role" className="form-label">
+                License
+                </label>
+                <input
+                  type="text"
+                  id="license"
+                  className="form-control"
+                  onChange={updateDeviceLicense.handleChange}
+                  onBlur={updateDeviceLicense.handleBlur}
+                  placeholder="Enter License"
+                  required
+                />
+              </div>
+            </ModalBody>
+            <ModalFooter>
+              <div className="hstack gap-2 justify-content-end">
+                <button
+                  type="button"
+                  className="btn btn-light"
+                  onClick={() => setmodal_updatelicense(false)}
+                >
+                  Close
+                </button>
+                <button type="submit" className="btn btn-success" id="add-btn">
+                  Update License
+                </button>
+             </div>
+            </ModalFooter>
+          </form>
+        </Modal>
+
               {/* Add on Licese module */}
 
               <Modal
@@ -1534,10 +1714,10 @@ const handleReboot = useCallback(() => {
                       onBlur={userAddData_ulp.handleBlur}
                       required
                     >
-                      <option value="true" selected>
+                      <option value="false" selected>
                         Yes
                       </option>
-                      <option value="false">No</option>
+                      <option value="true">No</option>
                     </select>
                   </td>
                 </tr>
