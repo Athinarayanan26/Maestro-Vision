@@ -36,7 +36,6 @@ function Ocnosinterfaceconfig(props) {
       .post(apiUrl, requestBody)
       .then((response) => {
         // Handle the success response
-        //console.log('Response:', response);
       })
       .catch((error) => {
         // Handle errors

@@ -24,7 +24,6 @@ function SonicInterfaceConfig(props) {
   // const [lagIDRequestBody, setlagIDRequestBody] = useState({
 
   // });
-  // console.log("lagIDRequestBody")
 
   useEffect(() => {
     if (props.goldstonemodalProps) {
@@ -59,7 +58,6 @@ function SonicInterfaceConfig(props) {
   if (interfacespeedvalue) {
     const numericalValue = parseFloat(interfacespeedvalue);
   }
-  // console.log(props.goldstonemodalProps)
   // const sonicspeedOptions = [
 
   //   { value: interfacespeedvalue, label: interfacespeedlabel },

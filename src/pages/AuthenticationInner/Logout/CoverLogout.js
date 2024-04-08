@@ -7,8 +7,8 @@ import AuthSlider from "../authCarousel";
 const CoverLogout = () => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PB-NMS"
-      : "PB-NMS" + " | Log Out";
+      ? "PM-NMS"
+      : "PM-NMS" + " | Log Out";
   return (
     <React.Fragment>
       <div className="auth-page-wrapper auth-bg-cover py-5 d-flex justify-content-center align-items-center min-vh-100">

@@ -20,7 +20,6 @@ import { ToastContainer, toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import Button from 'react-bootstrap/Button';
 import Loader from "../../Components/Common/Loader";
-import {Helmet} from "react-helmet";
 //redux
 import { useSelector, useDispatch } from "react-redux";
 
@@ -51,7 +50,7 @@ import {
   addonLicenseKeyAction,
 } from "../../store/DevicesList/action";
 const Upgrade = (props) => {
-  document.title = "PB-NMS | Version Management";
+  document.title = "PM-NMS | Version Management";
   const isLoadingsetimageversion = useSelector(
     (state) => state?.PacketProker_reducer?.isLoadingsetimageversion
   );

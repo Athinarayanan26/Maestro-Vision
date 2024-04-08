@@ -17,11 +17,9 @@ import {
 function* registerUser({ payload: { user } }) {
   try {
     if (process.env.REACT_APP_DEFAULTAUTH === "jwt") {
-      //console.log("** Flag jwt register 2");
       const response = yield call(postJwtRegister, "/post-jwt-register", user);
       yield put(registerUserSuccessful(response));
     } else if (process.env.REACT_APP_API_URL) {
-      //console.log("** Flag jwt register 3");
       const response = yield call(postFakeRegister, user);
       if (response.message === "success") {
         yield put(registerUserSuccessful(response));

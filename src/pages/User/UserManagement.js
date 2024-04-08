@@ -44,8 +44,8 @@ import {
 const UserManagement = (props) => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PB-NMS"
-      : "PB-NMS" + " | User Management";
+      ? "PM-NMS"
+      : "PM-NMS" + " | User Management";
   const dispatch = useDispatch();
   const [userId, setUserId] = useState("");
   const [userName, setUserName] = useState("");
@@ -77,7 +77,6 @@ const UserManagement = (props) => {
   const tog_list = () => {
     setmodal_list(!modal_list);
   };
-  console.log(userDataList)
   const [modal_edit, setmodal_edit] = useState(false);
   const tog_edit = () => {
     editUserData.userId = "";

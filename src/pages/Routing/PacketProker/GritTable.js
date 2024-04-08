@@ -13,7 +13,6 @@ const GridTable = ({ mapid, tabledata }) => {
     dispatch(getRuleData(1001));
   }, [dispatch]);
   const deleteRules = (deleteid) => {
-    //console.log(mapid.map_name,deleteid)
     dispatch(deleteRuleData(mapid.map_name, deleteid));
     dispatch(getRuleData(1001));
   };

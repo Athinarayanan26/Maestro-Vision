@@ -17,7 +17,6 @@ const FilterCriteriaTab = (props) => {
   const resetEditRuleFormData = () => {
     setEditRuleFormData(null);
   };
-  //console.log("Fileter criteria render ......");
   return (
     <>
       <div className="row">

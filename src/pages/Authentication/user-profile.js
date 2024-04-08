@@ -80,8 +80,8 @@ const UserProfile = () => {
 
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PB-NMS"
-      : "PB-NMS" + " | Profile";
+      ? "PM-NMS"
+      : "PM-NMS" + " | Profile";
   return (
     <React.Fragment>
       <div className="page-content">

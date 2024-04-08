@@ -61,7 +61,6 @@ function PortchannelConfig(props) {
       );
 
       // Handle the response if needed
-      //console.log('Response:', response);
 
       // Check response status code and display toast accordingly
       if (response.statusCode === 200) {

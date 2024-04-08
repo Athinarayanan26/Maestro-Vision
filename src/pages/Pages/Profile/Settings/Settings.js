@@ -30,8 +30,8 @@ const Settings = () => {
 
   document.title =
     "Profile Settings | " + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PB-NMS"
-      : "PB-NMS" + " - React Admin & Dashboard Template";
+      ? "PM-NMS"
+      : "PM-NMS" + " - React Admin & Dashboard Template";
 
   return (
     <React.Fragment>

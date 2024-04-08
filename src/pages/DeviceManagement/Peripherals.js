@@ -32,8 +32,8 @@ import { getOpticalMonitorData } from "../../store/OpticalManagement/action";
 const Peripherals = () => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PB-NMS"
-      : "PB-NMS" + " | Peripherals";
+      ? "PM-NMS"
+      : "PM-NMS" + " | Peripherals";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const deviceOsVersion = useParams().osVersion;
@@ -110,14 +110,12 @@ const Peripherals = () => {
   const Capitalize = (str) => {
     const split = str.charAt(0).toUpperCase() + str.slice(1);
     const arrlist = split.split(/(?=[A-Z])/);
-    //console.log(arrlist);
     let txt = ``;
     arrlist.forEach(myFunction);
 
     function myFunction(value, index, array) {
       txt += value + `<br>`;
     }
-    //console.log(txt);
     return txt;
   };
   var psuinfo = "";
@@ -130,7 +128,6 @@ const Peripherals = () => {
       if (tbkey == "thermalSensorList") {
         Object.keys(devicesystemdata[tbkey]).map((trkey, index2) => {
           if (index2 == 0) {
-            //console.log(devicesystemdata[tbkey][trkey]);
             thermalfaninfo += `
             <thead style="text-align:left">
             <tr>`;
@@ -165,7 +162,6 @@ const Peripherals = () => {
       if (tbkey == "transceiverList") {
         Object.keys(devicesystemdata[tbkey]).map((trkey, index2) => {
           if (index2 == 0) {
-            //console.log(devicesystemdata[tbkey][trkey]);
             transceiverinfo += `
             <thead style="text-align:left">
             <tr>`;
@@ -201,7 +197,6 @@ const Peripherals = () => {
       if (tbkey == "psuList") {
         Object.keys(devicesystemdata[tbkey]).map((trkey, index2) => {
           if (index2 == 0) {
-            //console.log(devicesystemdata[tbkey][trkey]);
             psuinfo += `
                   <thead style="text-align:left">
                   <tr>`;
@@ -237,7 +232,6 @@ const Peripherals = () => {
       if (tbkey == "fanList") {
         Object.keys(devicesystemdata[tbkey]).map((trkey, index2) => {
           if (index2 == 0) {
-            //console.log(devicesystemdata[tbkey][trkey]);
             fanstableinfo += `
                   <thead style="text-align:left">
                   <tr>`;
@@ -409,7 +403,6 @@ const Peripherals = () => {
           deviceprocessdata[innerkey1].customOidFieldList !== undefined &&
           deviceprocessdata[innerkey1].customOidFieldList.length > 0
         ) {
-          //console.log(deviceprocessdata[innerkey1].customOidFieldList);
           oid_list = deviceprocessdata[innerkey1].customOidFieldList;
           // Object.values(deviceprocessdata[innerkey1].customOidFieldList).map(
           //   (thkey, index) => {

@@ -24,8 +24,8 @@ import {
 const DeviceOverview = (props) => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PB-NMS"
-      : "PB-NMS" + " | Overview";
+      ? "PM-NMS"
+      : "PM-NMS" + " | Overview";
   const sysInfo = {};
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;

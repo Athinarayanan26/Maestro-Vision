@@ -6,8 +6,8 @@ import AuthSlider from "../authCarousel";
 const CoverSignIn = () => {
   document.title =
     "Cover SignIn | " + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PB-NMS"
-      : "PB-NMS" + " - React Admin & Dashboard Template";
+      ? "PM-NMS"
+      : "PM-NMS" + " - React Admin & Dashboard Template";
   return (
     <React.Fragment>
       <div className="auth-page-wrapper auth-bg-cover py-5 d-flex justify-content-center align-items-center min-vh-100">

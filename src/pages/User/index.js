@@ -6,8 +6,8 @@ import BreadCrumb from "../../Components/Common/BreadCrumb";
 const User = (props) => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PB-NMS"
-      : "PB-NMS" + " | User Management";
+      ? "PM-NMS"
+      : "PM-NMS" + " | User Management";
   const [rightColumn, setRightColumn] = useState(true);
   const toggleRightColumn = () => {
     setRightColumn(!rightColumn);

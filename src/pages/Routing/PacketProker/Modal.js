@@ -29,7 +29,6 @@ export function Modals({
 }) {
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
-  //console.log(showModal);
   const modalRef = useRef();
 
   const closeModal = (e) => {
@@ -38,12 +37,10 @@ export function Modals({
     setShowModal(false);
     // }
   };
-  //console.log("inside modal:" + defaultMapId)
   const keyPress = useCallback(
     (e) => {
       if (e.key === "Escape" && showModal) {
         setShowModal(false);
-        //console.log("I pressed");
       }
     },
     [setShowModal, showModal]

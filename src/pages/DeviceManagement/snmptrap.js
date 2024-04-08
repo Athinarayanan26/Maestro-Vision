@@ -25,7 +25,7 @@ import {
 import { Row, Container, Col, Pagination, Breadcrumb } from "react-bootstrap";
 
 const SNMPTrap = (props) => {
-  document.title = "PB-NMS | SNMP Trap";
+  document.title = "PM-NMS | SNMP Trap";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const deviceOsVersion = useParams().osVersion;

@@ -22,8 +22,8 @@ import { postLogsData } from "../../store/TopologyLogs/action";
 const SyslogyLogs_logs = (props) => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PB-NMS"
-      : "PB-NMS" + " | Logs";
+      ? "PM-NMS"
+      : "PM-NMS" + " | Logs";
   const [deviceList, setDeviceList] = useState([]);
   const [deviceListSearch, setDeviceListSearch] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);

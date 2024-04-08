@@ -49,7 +49,7 @@ import {
 import { updatecliuser } from "../../helpers/backend_helper";
 
 const UserMGNT = (props) => {
-  document.title = "PB-NMS | User Management";
+  document.title = "PM-NMS | User Management";
   const dispatch = useDispatch();
   const [userId, setUserId] = useState("");
   const [userName, setUserName] = useState("");

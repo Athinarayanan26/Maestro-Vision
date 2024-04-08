@@ -60,7 +60,6 @@ const MapRulesconfig = (mappedData) => {
     };
     dispatch(getMapData());
     dispatch(setMapData(1012, data));
-    console.log("successs");
   };
   return (
     <Fragment>

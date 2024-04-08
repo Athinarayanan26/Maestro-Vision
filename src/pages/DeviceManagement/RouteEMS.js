@@ -26,7 +26,7 @@ import {
 } from "../../store/PacketProker/action";
 import { Row, Container, Col } from "react-bootstrap";
 const RouteEMS = (props) => {
-  document.title = "PB-NMS | Route Management";
+  document.title = "PM-NMS | Route Management";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const deviceOsVersion = useParams().osVersion;

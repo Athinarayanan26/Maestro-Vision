@@ -29,8 +29,8 @@ import {
 function OpticalMonitoring() {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PB-NMS"
-      : "PB-NMS" + " | Optical Monitoring";
+      ? "PM-NMS"
+      : "PM-NMS" + " | Optical Monitoring";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const [streamHour, setStreamHour] = useState("");

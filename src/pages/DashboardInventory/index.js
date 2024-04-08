@@ -6,8 +6,8 @@ import BreadCrumb from "../../Components/Common/BreadCrumb";
 const Inventory = (props) => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PB-NMS"
-      : "PB-NMS" + " | Devices";
+      ? "PM-NMS"
+      : "PM-NMS" + " | Devices";
 
   const [rightColumn, setRightColumn] = useState(true);
   const toggleRightColumn = () => {

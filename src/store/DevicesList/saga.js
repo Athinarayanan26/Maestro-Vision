@@ -363,7 +363,6 @@ export function* watchGetDeviceCredentials() {
 function* getLicenseListfun({ payload: data }) {
   try {
     const response = yield call(getLicenseListhelper, data);
-    console.log(response)
     yield put(getLicenseListSuccess(response));
   } catch (error) {
     yield put(getLicenseListFail(error));

@@ -25,8 +25,8 @@ import SyslogyLogs_logs from "../DeviceManagement/";
 const SyslogyLogs_alarms = () => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PB-NMS"
-      : "PB-NMS" + " | Alarms";
+      ? "PM-NMS"
+      : "PM-NMS" + " | Alarms";
   const dispatch = useDispatch();
   const [loading, setLoading] = useState(true);
   const tableHeaders = [

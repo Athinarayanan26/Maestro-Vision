@@ -18,8 +18,8 @@ import logoLight from "../../../assets/images/logo-light.png";
 const BasicSignIn = () => {
   document.title =
     "Basic SignIn | " + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
-      ? "PB-NMS"
-      : "PB-NMS" + "  - React Admin & Dashboard Template";
+      ? "PM-NMS"
+      : "PM-NMS" + "  - React Admin & Dashboard Template";
   return (
     <React.Fragment>
       <ParticlesAuth>
