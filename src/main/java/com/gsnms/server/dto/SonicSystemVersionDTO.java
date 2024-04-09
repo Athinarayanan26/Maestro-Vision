@@ -39,4 +39,6 @@ public class SonicSystemVersionDTO {
     private String crc32;
 
     private String buildVersion;
+
+    private String uptime;
 }
