@@ -14,7 +14,7 @@ import {
   Spinner,
 } from "reactstrap";
 import ParticlesAuth from "../AuthenticationInner/ParticlesAuth";
-
+import { ToastContainer, toast } from "react-toastify";
 //redux
 import { useSelector, useDispatch } from "react-redux";
 
@@ -95,7 +95,9 @@ const Login = (props) => {
       dispatch(socialLogin(postData, props.router.navigate, type));
     }
   };
-
+  if(loading == true && error == true){
+    toast.error("Invalid Username or Password.");
+  }
   useEffect(() => {
     if (error) {
       setTimeout(() => {
@@ -163,6 +165,7 @@ const Login = (props) => {
                           onChange={validation.handleChange}
                           onBlur={validation.handleBlur}
                           value={validation.values.email || ""}
+                          required
                         />
                       </div>
 
@@ -248,6 +251,7 @@ const Login = (props) => {
           {/* </Container> */}
         </div>
       </ParticlesAuth>
+      <ToastContainer/>
     </React.Fragment>
   );
 };

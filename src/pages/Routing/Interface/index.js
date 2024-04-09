@@ -449,7 +449,7 @@ const Interface = (props) => {
                       setShowModal(true);
                       setDeviceID(deviceIpAddress)
                     }else{
-                      toast.info("Non-licensed port. Required license", {
+                      toast.warning("License Required.", {
                         autoClose: 1000 // Display for 3 seconds
                     });
                     }

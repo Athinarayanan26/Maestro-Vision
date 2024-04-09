@@ -292,6 +292,9 @@ const handleReboot = useCallback(() => {
     })
       .then(data =>{
       if(data.statusCode == 200){    
+        getImageVersioning({
+          deviceId: deviceIpAddress
+        })
         setshowloading("none")    
         toast.success(data.message)
         setmodal_list_upgrade(true)
@@ -716,7 +719,7 @@ const handleReboot = useCallback(() => {
     <React.Fragment>
       <Row className="mb-3">
         <Col lg={12} className="pt-2">
-          <div style={{width: "100%",position: "fixed",inset: "0px",height: "100%",top: "0",zIndex: 9999,background: "rgb(0 0 0 / 80%)",color: "white",paddingTop: "20%",textAlign: "center",display:showloading}}>  <Loader /> Uploading Images</div>
+          <div style={{width: "100%",position: "fixed",inset: "0px",height: "100%",top: "0",zIndex: 9999,background: "rgb(0 0 0 / 80%)",color: "white",paddingTop: "20%",textAlign: "center",display:showloading}}>  <Loader /> Upgrading Image</div>
           
           <Card>
               <CardHeader>
@@ -758,8 +761,10 @@ const handleReboot = useCallback(() => {
                 <td  style={{minWidth:"40px"}}>:</td>
                   <td style={{marginBottom:"0px",lineHeight:"26px"}}><p style={{marginBottom:"0px",lineHeight:"26px",maxWidth:"75%"}}>
                     {(getlicensedata?.statusCode != 400) ?<>Basic License support : <b>{getlicensedata?.base_license_ports}</b>&nbsp;<button onClick={()=>setmodal_updatelicense(true)} type="button"
-                        className="btn-info btn-sm  btn">Update</button>&nbsp;<button onClick={()=>deleteDeviceLicense()} type="button"
-                        className="btn-danger btn-sm  btn">Delete</button><br></br><b>{getlicensedata?.license_key}</b></>:<><button onClick={()=>setmodal_list1(true)} type="button"
+                        className="btn-info btn-sm  btn">Update</button>&nbsp;
+                        {/* <button onClick={()=>deleteDeviceLicense()} type="button"
+                        className="btn-danger btn-sm  btn">Delete</button><br></br> */}
+                        <b>{getlicensedata?.license_key}</b></>:<><button onClick={()=>setmodal_list1(true)} type="button"
                         className="btn-success btn-sm  btn">Add License</button></>}                   
                   </p>
                   </td>
@@ -1023,6 +1028,7 @@ const handleReboot = useCallback(() => {
                       placeholder="Enter Username"
                       required
                     />
+                    <i style={{fontSize:"12px",fontWeight:"lighter"}}>***Please enter the Username for the server</i>
                   </td>
                 </tr>
                 <tr>
@@ -1038,6 +1044,8 @@ const handleReboot = useCallback(() => {
                       placeholder="Enter Password"
                       required
                     />
+                    <i style={{fontSize:"12px",fontWeight:"lighter"}}>***Please enter the Password for the server</i>
+
                   </td>
                 </tr>
                 <tr>
@@ -1122,8 +1130,10 @@ const handleReboot = useCallback(() => {
         >
           <ModalBody>
             <div className="mb-3">
-              <h4>Are you sure you want to switch this image?</h4>
+              <h4>Are you sure you want to switch to this image?</h4>
               <p>{selversion}</p>
+              <p><i>**Switch : "Next" boot-up image shall be set with this new image.</i></p>
+              <p><i>**Switch & Reboot: Device will be installed with this new image</i></p>
             </div>
           </ModalBody>
           <ModalFooter>
@@ -1444,9 +1454,7 @@ const handleReboot = useCallback(() => {
         >
           <ModalHeader
             className="bg-light p-3"
-            toggle={() => {
-              tog_list1();
-            }}
+            toggle={() => {setmodal_list1(false)}}
           >
             Add Device License
           </ModalHeader>
@@ -1460,7 +1468,7 @@ const handleReboot = useCallback(() => {
             action="#"
           >
             <ModalBody>
-              <div className="mb-3" id="modal-id">
+              <div className="mb-3" id="modal-id" style={{ display: "none" }}>
                 <label htmlFor="id-field" className="form-label">
                   deviceId
                 </label>
@@ -1498,7 +1506,7 @@ const handleReboot = useCallback(() => {
                   Close
                 </button>
                 <button type="submit" className="btn btn-success" id="add-btn">
-                  Validate License
+                  Add License
                 </button>
              </div>
             </ModalFooter>
@@ -1533,7 +1541,7 @@ const handleReboot = useCallback(() => {
             action="#"
           >
             <ModalBody>
-              <div className="mb-3" id="modal-id">
+              <div className="mb-3" id="modal-id" style={{ display: "none" }}>
                 <label htmlFor="id-field" className="form-label">
                   deviceId
                 </label>
@@ -1603,7 +1611,7 @@ const handleReboot = useCallback(() => {
             action="#"
           >
             <ModalBody>
-              <div className="mb-3" id="modal-id">
+              <div className="mb-3" id="modal-id"  style={{ display: "none" }}>
                 <label htmlFor="id-field" className="form-label">
                   deviceId
                 </label>
