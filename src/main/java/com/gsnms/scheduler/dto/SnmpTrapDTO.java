@@ -1,6 +1,5 @@
 package com.gsnms.scheduler.dto;
 
-import com.gsnms.scheduler.entity.SnmpTrapEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

@@ -167,8 +167,9 @@ public class SonicDeviceService {
             if (versionStr != null && !versionStr.isBlank()) {
                 JSONObject versionObj = new JSONObject(versionStr);
                 if (versionObj.has("syseeprom") && versionObj.has("version_detail")) {
+                    String uptime = versionObj.optString("uptime", "");
                     String buildVersion = versionObj.getJSONObject("version_detail").has("build_version") ? versionObj.getJSONObject("version_detail").get("build_version").toString() : null;
-                    platformDTO.setSysVersionInfo(new SonicSystemVersionDTO(versionObj.getJSONObject("syseeprom"), buildVersion));
+                    platformDTO.setSysVersionInfo(new SonicSystemVersionDTO(versionObj.getJSONObject("syseeprom"), buildVersion, uptime));
                 }
             }
 
@@ -432,9 +433,6 @@ public class SonicDeviceService {
                 platformDTO = new PlatformDTO(platformObj);
             }
 
-            if (versionStr != null && !versionStr.isBlank()) {
-                updateDeviceLicenseEntity(device.getDeviceId(), versionStr);
-            }
             systemProcessDTO.setFanList(platformDTO.getFanInfo());
             systemProcessDTO.setPsuList(platformDTO.getPsuInfo());
             systemProcessDTO.setThermalList(platformDTO.getThermalInfo());
@@ -463,30 +461,6 @@ public class SonicDeviceService {
         } catch (Exception e) {
             LOGGER.error("Error while getting interfaces for device: " + deviceId, e);
             return null;
-        }
-    }
-
-    private void updateDeviceLicenseEntity(String deviceId, String versionStr) {
-        JSONObject versionObj = new JSONObject(versionStr);
-        if (versionObj.has("license_info")) {
-            JSONObject licenseInfoObj = versionObj.getJSONObject("license_info");
-            String licenseKey = licenseInfoObj.optString("license_key");
-            String supportEndDate = licenseInfoObj.optString("support_end_date");
-            boolean isValid = licenseInfoObj.optString("validity", "").equalsIgnoreCase("valid");
-            if (licenseKey != null && !licenseKey.isEmpty()) {
-                Optional<DeviceLicenseEntity> deviceLicenseEntityOptional = deviceLicenseRepository.findByDeviceId(deviceId);
-
-                DeviceLicenseEntity deviceLicenseEntity = deviceLicenseEntityOptional.orElse(new DeviceLicenseEntity());
-
-                if (!licenseKey.equals(deviceLicenseEntity.getLicenseKey())) {
-                    deviceLicenseEntity.setDeviceId(deviceId);
-                    deviceLicenseEntity.setLicenseKey(licenseKey);
-                    deviceLicenseEntity.setStatus(isValid ? "License key verified successfully" : "License key not verified");
-                    deviceLicenseEntity.setIsVerified(isValid);
-                    deviceLicenseEntity.setSupportEndDate(supportEndDate);
-                    deviceLicenseRepository.save(deviceLicenseEntity);
-                }
-            }
         }
     }
 
