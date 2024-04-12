@@ -1525,9 +1525,7 @@ const handleReboot = useCallback(() => {
         >
           <ModalHeader
             className="bg-light p-3"
-            toggle={() => {
-              tog_updatelicense();
-            }}
+            toggle={() => {setmodal_updatelicense(false)}}
           >
             Update Device License
           </ModalHeader>

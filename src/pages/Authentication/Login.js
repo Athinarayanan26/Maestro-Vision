@@ -96,7 +96,7 @@ const Login = (props) => {
     }
   };
   if(loading == true && error == true){
-    toast.error("Invalid Username or Password.");
+    toast.error("Invalid username and password, SSH connection failed!.");
   }
   useEffect(() => {
     if (error) {

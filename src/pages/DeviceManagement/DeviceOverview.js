@@ -135,13 +135,13 @@ const DeviceOverview = (props) => {
                         lineHeight:"30px"
                       }}
                     >
-                      <h2
-                        style={{ flex: 1, marginRight: "15px", fontSize: "16px",maxWidth:"100%" }}
-                      >
-                        License Key : {getlicensedata?.license_key}
-                      </h2>
                       <div
-                        style={{ flex: 1, marginRight: "10px", fontSize: "16px" }}
+                    style={{ flex: 1, marginRight: "15px",maxWidth:"100%" }}
+                  >
+                    License Key : {getlicensedata?.license_key}
+                  </div>
+                      <div
+                        style={{ flex: 1, marginRight: "10px"}}
                       >
                         Status :{" "}
                         {getlicensedata.validity == "valid" ? (
@@ -155,12 +155,12 @@ const DeviceOverview = (props) => {
                         )}
                       </div>
                       <div
-                        style={{ flex: 1, marginRight: "10px", fontSize: "16px" }}
+                        style={{ flex: 1, marginRight: "10px"}}
                       >
                         Validity : {getlicensedata?.life_time}
                       </div>
                       <div
-                        style={{ flex: 1, marginRight: "10px", fontSize: "16px" }}
+                        style={{ flex: 1, marginRight: "10px"}}
                       >
                         Support End Date : {getlicensedata?.support_end_date}
                       </div>
