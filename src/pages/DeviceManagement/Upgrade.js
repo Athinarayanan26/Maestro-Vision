@@ -714,7 +714,29 @@ const handleReboot = useCallback(() => {
       deviceId: deviceIpAddress
     })) 
 };
-
+// Save config
+const saveConfig = () => {
+  const options = {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body:JSON.stringify({})
+  };
+  fetch("http://"+deviceIpAddress+":9898/saveconfig", options)
+  .then(response =>{      
+    console.log(response)
+    return response
+  })
+  .then(data =>{
+  if(data.status  == 200){
+      toast.success("Configuration saved successfully")
+  }else{   
+    toast.error("Configuration Failed.")        
+  }
+  })
+  .catch(error => toast.error("Something went wrong."));  
+}
   return (
     <React.Fragment>
       <Row className="mb-3">
@@ -730,6 +752,15 @@ const handleReboot = useCallback(() => {
                     change image version and upgrade new image 
                   </UncontrolledTooltip>
                 </h4>
+                
+                <Button
+                        type="button"
+                        className="btn-success  btn-sm btn float-right"
+                        style={{position:"absolute",right:"10px"}}
+                        onClick={()=>saveConfig()}
+                      >
+                        Save Config
+                      </Button>
               </CardHeader>
               <CardBody>
               <table>
