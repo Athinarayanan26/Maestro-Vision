@@ -136,7 +136,7 @@ const handleReboot = useCallback(() => {
     currentVer = getimageversion.currentVersion;
     latestVer = getimageversion.nextVersion;
     listofversion += `<option value="#">Select Image</option>`;
-      if (getimageversion.availableVersion.length != 0) {
+      if (getimageversion.availableVersion != undefined && getimageversion.availableVersion.length != 0) {
         getimageversion.availableVersion.map((verlist) => {
           listofversion += `<option value="${verlist}">${verlist}</option>`;
         });
