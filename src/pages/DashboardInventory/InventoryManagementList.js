@@ -1370,7 +1370,7 @@ const InventoryManagementList = (props) => {
         </Col>
       </Row>
       {/* ***EMS***  */}
-      {process.env.REACT_APP_NMS == "DPB_MODE_NMS" ? (
+      {process.env.REACT_APP_NMS == "" ? (
         <>
           <div className="accordion">
             <div className="accordion-item">

@@ -726,6 +726,7 @@ export const deletecliuser = (data) => {
   return api.delete(url.DELETE_CLI_USER, data);
 };
 
+
 // snmp community
 
 export const getsnmpcommdata = (data) => {
@@ -740,6 +741,22 @@ export const deletesnmpcommdata = (data) => {
   return api.delete(url.DELETE_SNMP_COMM_URL, data);
 };
 
+// snmp trap getsnmptrapdata
+
+export const getsnmptrapdata = (data) => {
+  return api.create(url.GET_SNMP_TRAP_URL, data);
+};
+export const putsnmptrapdata = (data) => {
+  return api.create(url.PUT_SNMP_TRAP_URL, data);
+};
+export const createsnmptrapdata = (data) => {
+  return api.create(url.CREATE_SNMP_TRAP_URL, data);
+};
+
+export const deletesnmptrapdata = (data) => {
+  return api.delete(url.DELETE_SNMP_TRAP_URL, data);
+};
+
 
 // image versioning and upgrade
 export const getimageversion = (data) => {
@@ -751,7 +768,6 @@ export const setimageversion = (data) => {
 export const setimageupgrade = (data) => {
   return api.create(url.SET_IMAGE_UPGRADE, data);
 };
-
 
 // Route ip
 

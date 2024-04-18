@@ -80,7 +80,7 @@ const handleReboot = useCallback(() => {
             deviceId: deviceIpAddress
         })        
     );
-    navigate(process.env.PUBLIC_URL + "/logout");
+    navigate(process.env.PUBLIC_URL + "/devices");
 }, [dispatch,deviceIpAddress, configSave]);
 
 
@@ -217,7 +217,7 @@ const handleReboot = useCallback(() => {
       .then(data =>{
         if(data.statusCode == 200){
         toast.success(data.message);
-        navigate(process.env.PUBLIC_URL + "/logout");
+        navigate(process.env.PUBLIC_URL + "/devices");
         handleReboot() 
       }else{ 
         toast.error(JSON.parse(data.message).errval)}
@@ -347,7 +347,7 @@ const handleReboot = useCallback(() => {
       // toast.success("Management IP created successfully!");
       // dispatch(getMGMTIPData(deviceIpAddress));
       // setmodal_list_mgmt(false);
-      // navigate(process.env.PUBLIC_URL + "/logout");
+      // navigate(process.env.PUBLIC_URL + "/devices");
 
 
 
@@ -368,7 +368,7 @@ const handleReboot = useCallback(() => {
         //history(`/device/${currentDevice}/${currentOsVersion}`);
         setmodal_list_mgmt(false);
         toast.success(data.message)
-        navigate(process.env.PUBLIC_URL + "/logout");
+        navigate(process.env.PUBLIC_URL + "/devices");
       }else{ 
         setmodal_list_mgmt(true);    
         toast.error(JSON.parse(data.message).errval)        

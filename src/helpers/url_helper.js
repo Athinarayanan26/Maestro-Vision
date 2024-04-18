@@ -412,6 +412,13 @@ export const DELETE_SNMP_COMM_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device
 export const CREATE_SNMP_COMM_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/snmp-community`;
 export const GET_SNMP_COMM_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/snmp-community-list`;
 
+// SNMP TRAP GET_SNMP_TRAP_URL
+export const GET_SNMP_TRAP_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/snmp-trap-list`;
+export const PUT_SNMP_TRAP_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/snmp-trap`;
+export const DELETE_SNMP_TRAP_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/snmp-trap`;
+export const CREATE_SNMP_TRAP_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/snmp-trap`;
+
+
 // Image management
 export const GET_IMAGE_VERSION = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/image-list`;
 export const SET_IMAGE_VERSION = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/image`;

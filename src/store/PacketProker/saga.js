@@ -35,9 +35,21 @@ import {
   GET_SNMP_COMM,
   CREATE_SNMP_COMM,
   DELETE_SNMP_COMM,
+  GET_SNMP_TRAP,
+  PUT_SNMP_TRAP,
+  CREATE_SNMP_TRAP,
+  DELETE_SNMP_TRAP,
   GET_IMAGEVERSION,
   SET_IMAGEUPGRADE,
   SET_IMAGEVERSION,
+  GET_ROUTE_IP,
+  PUT_ROUTE_IP,
+  CREATE_ROUTE_IP,
+  DELETE_ROUTE_IP,
+   GET_MGMT_IP,
+  PUT_MGMT_IP,
+  CREATE_MGMT_IP,
+  DELETE_MGMT_IP,
 } from "./actionTypes";
 import {
   // Map configuration
@@ -102,13 +114,39 @@ import {
   createSNMPCOMMFail,
   deleteSNMPCOMMSuccess,
   deleteSNMPCOMMFail,
-  getImageVersioningSuccess,
-  getImageVersioningFail,
-  setImageVersioningSuccess,
-  setImageVersioningFail,
-  setImageUpgradeSuccess,
-  setImageUpgradeFail,
-  
+    //SNMP TRAP
+    getSNMPTRAPSuccess,
+    getSNMPTRAPFail,
+    putSNMPTRAPSuccess,
+    putSNMPTRAPFail,
+    createSNMPTRAPSuccess,
+    createSNMPTRAPFail,
+    deleteSNMPTRAPSuccess,
+    deleteSNMPTRAPFail,
+    getImageVersioningSuccess,
+    getImageVersioningFail,
+    setImageVersioningSuccess,
+    setImageVersioningFail,
+    setImageUpgradeSuccess,
+    setImageUpgradeFail,
+    // ROUTE IP
+    getROUTEIPSuccess,
+    getROUTEIPFail,
+    putROUTEIPSuccess,
+    putROUTEIPFail,
+    createROUTEIPSuccess,
+    createROUTEIPFail,
+    deleteROUTEIPSuccess,
+    deleteROUTEIPFail,
+    // MGMT IP
+    getMGMTIPSuccess,
+    getMGMTIPFail,
+    putMGMTIPSuccess,
+    putMGMTIPFail,
+    createMGMTIPSuccess,
+    createMGMTIPFail,
+    deleteMGMTIPSuccess,
+    deleteMGMTIPFail,
 } from "./action";
 
 import {
@@ -137,10 +175,21 @@ import {
   getsnmpcommdata,
   createsnmpcommdata,
   deletesnmpcommdata,
+  getsnmptrapdata,
+  putsnmptrapdata,
+  createsnmptrapdata,
+  deletesnmptrapdata,
   getimageversion,
   setimageversion,
   setimageupgrade,
-  
+  getrouteipdata,
+  putrouteipdata,
+  createrouteipdata,
+  deleterouteipdata,
+  getmgmtipdata,
+  putmgmtipdata,
+  createmgmtipdata,
+  deletemgmtipdata,
 } from "../../helpers/backend_helper";
 
 // Map configuration
@@ -492,6 +541,55 @@ function* onDeleteSNMPCOMM({ payload: data }) {
 export function* watchonDeleteSNMPCOMM() {
   yield takeEvery(DELETE_SNMP_COMM, onDeleteSNMPCOMM);
 }
+// snmp trap get
+function* onGetSNMPTRAP({ payload: data }) {
+  try {
+    const response = yield call(getsnmptrapdata, { deviceId: data });
+    yield put(getSNMPTRAPSuccess(response));
+  } catch (error) {
+    yield put(getSNMPTRAPFail(error));
+  }
+}
+export function* watchonGetSNMPTRAP() {
+  yield takeEvery(GET_SNMP_TRAP, onGetSNMPTRAP);
+}
+// a snmp trap get
+function* onPutSNMPTRAP({ payload: data }) {
+  try {
+    const response = yield call(putsnmptrapdata, data);
+    yield put(putSNMPTRAPSuccess(response));
+  } catch (error) {
+    yield put(putSNMPTRAPFail(error));
+  }
+}
+export function* watchonPutSNMPTRAP() {
+  yield takeEvery(PUT_SNMP_TRAP, onPutSNMPTRAP);
+}
+// snmp trap create
+function* onCreateSNMPTRAP({ payload: data }) {
+  try {
+    const response = yield call(createsnmptrapdata, data);
+    yield put(createSNMPTRAPSuccess(response));
+  } catch (error) {
+    yield put(createSNMPTRAPFail(error));
+  }
+}
+export function* watchonCreateSNMPTRAP() {
+  yield takeEvery(CREATE_SNMP_TRAP, onCreateSNMPTRAP);
+}
+// snmp trap delete
+function* onDeleteSNMPTRAP({ payload: data }) {
+
+  try {
+    const response = yield call(deletesnmptrapdata, data);
+    yield put(deleteSNMPTRAPSuccess(response));
+  } catch (error) {
+    yield put(deleteSNMPTRAPFail(error));
+  }
+}
+export function* watchonDeleteSNMPTRAP() {
+  yield takeEvery(DELETE_SNMP_TRAP, onDeleteSNMPTRAP);
+}
 // image version
 
 function* onGetImageVersion({ payload: data }) {
@@ -531,6 +629,103 @@ function* onSetImageUpgrade({ payload: data }) {
 export function* watchonSetImageUpgrade() {
   yield takeEvery(SET_IMAGEUPGRADE, onSetImageUpgrade);
 }
+// route ip
+function* onGetROUTEIP({ payload: data }) {
+  try {
+    const response = yield call(getrouteipdata, { deviceId: data });
+    yield put(getROUTEIPSuccess(response));
+  } catch (error) {
+    yield put(getROUTEIPFail(error));
+  }
+}
+export function* watchonGetROUTEIP() {
+  yield takeEvery(GET_ROUTE_IP, onGetROUTEIP);
+}
+// a snmp trap get
+function* onPutROUTEIP({ payload: data }) {
+  try {
+    const response = yield call(putrouteipdata, data);
+    yield put(putROUTEIPSuccess(response));
+  } catch (error) {
+    yield put(putROUTEIPFail(error));
+  }
+}
+export function* watchonPutROUTEIP() {
+  yield takeEvery(PUT_ROUTE_IP, onPutROUTEIP);
+}
+// snmp trap create
+function* onCreateROUTEIP({ payload: data }) {
+  try {
+    const response = yield call(createrouteipdata, data);
+    yield put(createROUTEIPSuccess(response));
+  } catch (error) {
+    yield put(createROUTEIPFail(error));
+  }
+}
+export function* watchonCreateROUTEIP() {
+  yield takeEvery(CREATE_ROUTE_IP, onCreateROUTEIP);
+}
+// snmp trap delete
+function* onDeleteROUTEIP({ payload: data }) {  
+  try {
+    const response = yield call(deleterouteipdata, data);
+    yield put(deleteROUTEIPSuccess(response));
+  } catch (error) {
+    yield put(deleteROUTEIPFail(error));
+  }
+}
+export function* watchonDeleteROUTEIP() {
+  yield takeEvery(DELETE_ROUTE_IP, onDeleteROUTEIP);
+}
+// MGMT IP
+function* onGetMGMTIP({ payload: data }) {
+  try {
+    const response = yield call(getmgmtipdata, { deviceId: data });
+    yield put(getMGMTIPSuccess(response));
+  } catch (error) {
+    yield put(getMGMTIPFail(error));
+  }
+}
+export function* watchonGetMGMTIP() {
+  yield takeEvery(GET_MGMT_IP, onGetMGMTIP);
+}
+// snmp trap create
+function* onCreateMGMTIP({ payload: data }) {
+  try {
+    const response = yield call(createmgmtipdata, data);
+    yield put(createMGMTIPSuccess(response));
+  } catch (error) {
+    yield put(createMGMTIPFail(error));
+  }
+}
+export function* watchonCreateMGMTIP() {
+  yield takeEvery(CREATE_MGMT_IP, onCreateMGMTIP);
+}
+// snmp trap delete
+function* onDeleteMGMTIP({ payload: data }) {
+  try {
+    const response = yield call(deletemgmtipdata, data);
+    yield put(deleteMGMTIPSuccess(response));
+  } catch (error) {
+    yield put(deleteMGMTIPFail(error));
+  }
+}
+export function* watchonDeleteMGMTIP() {
+  yield takeEvery(DELETE_MGMT_IP, onDeleteMGMTIP);
+}
+function* onPutMGMTIP({ payload: data }) {
+  try {
+    const response = yield call(putmgmtipdata, data);
+    yield put(putMGMTIPSuccess(response));
+  } catch (error) {
+    yield put(putMGMTIPFail(error));
+  }
+}
+export function* watchonPutMGMTIP() {
+  yield takeEvery(PUT_MGMT_IP, onPutMGMTIP);
+}
+
+
 function* getMapSaga() {
   yield all([fork(watchFetchMapData)]);
   yield all([fork(watchSetMapConfigData)]);
@@ -565,10 +760,26 @@ function* getMapSaga() {
   yield all([fork(watchonGetSNMPCOMM)]);
   yield all([fork(watchonCreateSNMPCOMM)]);
   yield all([fork(watchonDeleteSNMPCOMM)]);
-       // IMAGE VERSIONING AND UPGRADE
-       yield all([fork(watchonGetImageVersion)]);
-       yield all([fork(watchonSetImageVersion)]);
-       yield all([fork(watchonSetImageUpgrade)]);
+    // SNMP TRAP
+    yield all([fork(watchonGetSNMPTRAP)]);
+    yield all([fork(watchonPutSNMPTRAP)]);
+    yield all([fork(watchonCreateSNMPTRAP)]);
+    yield all([fork(watchonDeleteSNMPTRAP)]);
+     // IMAGE VERSIONING AND UPGRADE
+    yield all([fork(watchonGetImageVersion)]);
+    yield all([fork(watchonSetImageVersion)]);
+    yield all([fork(watchonSetImageUpgrade)]);
+        // ROUTE IP
+        yield all([fork(watchonGetROUTEIP)]);
+        yield all([fork(watchonPutROUTEIP)]);
+        yield all([fork(watchonCreateROUTEIP)]);
+        yield all([fork(watchonDeleteROUTEIP)]);
+   
+        // MGMT IP
+        yield all([fork(watchonGetMGMTIP)]);
+        yield all([fork(watchonPutMGMTIP)]);
+        yield all([fork(watchonCreateMGMTIP)]);
+        yield all([fork(watchonDeleteMGMTIP)]);     
 }
 
 export default getMapSaga;
