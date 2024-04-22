@@ -826,7 +826,7 @@ public class SonicDeviceService {
                 List<UserResponseDTO> userResponseDTOList = new ArrayList<>();
 
                 for (int i = 0; i < userArray.length(); i++) {
-                    userResponseDTOList.add(new UserResponseDTO(userArray.getJSONObject(i)));
+                    userResponseDTOList.add(new UserResponseDTO(userArray.getJSONObject(i), deviceId));
                 }
 
                 List<UsersEntity> userEntityList = (List<UsersEntity>) usersRepository.findAll();
