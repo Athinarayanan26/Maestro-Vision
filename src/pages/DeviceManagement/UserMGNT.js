@@ -134,6 +134,7 @@ const UserMGNT = (props) => {
     },
     onSubmit: async (values) => {
       //values.role = values.role.split();
+   
       dispatch(cliadduser(values));
       dispatch(cligetuser(deviceIpAddress));
       toast.success("User Created Successfully!");
@@ -157,14 +158,28 @@ const UserMGNT = (props) => {
     deleteUserDataList: state.Users.deleteUserDataList,
     updateUserDataList: state.Users.updateUserDataList,
   }));
+  
+  function uniqueByName(data,key){
+    return[
+      ... new Map(
+        data.map(x => [key(x),x])
+      ).values()
+    ]
+  }
+  var uniquUser
+  if(cligetuserData != undefined){
+
+    uniquUser =  uniqueByName(cligetuserData,it=>it.username)
+  }
+  console.log(uniquUser)
   useEffect(() => {
     setUsersDataListSearch(cligetuserData);
     setUserDataList(cligetuserData);
   }, [cligetuserData]);
 
   const [admins, users] = [
-    cligetuserData?.filter((user) => user.roles === "ROLE_ADMIN"),
-    cligetuserData?.filter((user) => user.roles === "ROLE_USER"),
+    uniquUser?.filter((user) => user.roles === "ROLE_ADMIN"),
+    uniquUser?.filter((user) => user.roles === "ROLE_USER"),
   ];
   
   var selectedOp = "";
@@ -328,7 +343,7 @@ const UserMGNT = (props) => {
           <div className="d-flex align-items-lg-center flex-lg-row flex-column">
             <div className="flex-grow-1">
               <h4 className="fs-18 mb-1">
-                Total Users ({cligetuserData?.length}){" "}
+                Total Users ({uniquUser?.length}){" "}
                 <Badge color="warning" id="reachabledevice">
                   <span>Admin</span> {" : "} {admins?.length}
                 </Badge>
@@ -475,7 +490,7 @@ const UserMGNT = (props) => {
                       </tr>
                     </thead>
                     <tbody className="list form-check-all">
-                      {(cligetuserData || []).map((user) => {
+                      {(uniquUser || []).map((user) => {
                         return (
                           <tr key={user}>
                             <th scope="row" key={user}>

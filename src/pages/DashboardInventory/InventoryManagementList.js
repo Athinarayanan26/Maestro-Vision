@@ -26,6 +26,7 @@ import register_unknown_device from "../../assets/images/docs/register_unknown_d
 import single_device_delete from "../../assets/images/docs/Single_Device_Delete_Button.png";
 import multiple_device_delete from "../../assets/images/docs/selected_devices_delete_button.png";
 
+import { ToastContainer, toast } from "react-toastify";
 import Tab from "react-bootstrap/Tab";
 import Tabs from "react-bootstrap/Tabs";
 import { verifyLicenseKeyAction } from "../../store/actions";
@@ -135,7 +136,7 @@ const InventoryManagementList = (props) => {
   const [rebootModalOpen, setrebootModalOpen] = useState(false);
   const [rebootingDeviceId, setRebootingDeviceId] = useState(null);
   const [modalINS, setModalINS] = useState(false);
-
+  const [validIp,setValidIp] = useState(false)
   const toggle = () => setModalINS(!modalINS);
 
   const handleRebootButton = (item) => {
@@ -187,47 +188,70 @@ const InventoryManagementList = (props) => {
     ? JSON.parse(sessionStorage.getItem("authUser")).token
     : null;
 
+
   const handleSubmit = (event) => {
     setShowBtn(false);
     event.preventDefault();
     let formData;
-    if (event.target.elements["device-type-field"].value === "S") {
-      formData = {
-        ipAddress: event.target.elements["ip-address-field"].value,
-        username: event.target.elements["username"].value,
-        password: event.target.elements["password"].value,
-        licenseKey: event.target.elements["License Key"].value,
-      };
-    } else if (event.target.elements["device-type-field"].value === "M") {
-      formData = {
-        startIp: event.target.elements["start-ip-field"].value,
-        endIp: event.target.elements["end-ip-field"].value,
-        username: event.target.elements["username"].value,
-        password: event.target.elements["password"].value,
-        licenseKey: event.target.elements["License Key"].value,
-      };
-    }
 
-    setIsLoading(true);
-    setDeviceList([]);
-    fetch(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(formData),
-    }).then(() => {
-      setmodal_list(false);
-      setTimeout(() => {
-        setIsLoading(true);
-        fetchDevices();
-        fetchUnknownDevices();
-        setIsLoading(false);
-      }, 3000);
-    });
+      setShowBtn(false);
+      setValidIp(true)
+
+      if (event.target.elements["device-type-field"].value === "S") {
+        if(/^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(event.target.elements["ip-address-field"].value)){
+          formData = {
+            ipAddress: event.target.elements["ip-address-field"].value,
+            username: event.target.elements["username"].value,
+            password: event.target.elements["password"].value,
+            licenseKey: event.target.elements["License Key"].value,
+          };
+          setShowBtn(false)
+        }else{
+          setShowBtn(true)
+          toast.error("Enter valid IP Address")
+          return;
+        }
+
+      } else if (event.target.elements["device-type-field"].value === "M") {
+        if(/^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(event.target.elements["start-ip-field"].value) && /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(event.target.elements["end-ip-field"].value)){
+          formData = {
+          startIp: event.target.elements["start-ip-field"].value,
+          endIp: event.target.elements["end-ip-field"].value,
+          username: event.target.elements["username"].value,
+          password: event.target.elements["password"].value,
+          licenseKey: event.target.elements["License Key"].value,
+        };
+        setShowBtn(false)
+      }else{
+        setShowBtn(true)
+        toast.error("Enter valid Start or End IP Address")
+        return;
+      }
+      }
+  
+      setIsLoading(true);
+      setDeviceList([]);
+      fetch(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(formData),
+      }).then(() => {
+        setmodal_list(false);
+        setTimeout(() => {
+          setIsLoading(true);
+          fetchDevices();
+          fetchUnknownDevices();
+          setIsLoading(false);
+        }, 3000);
+      });
+
+
+  
   };
-
+ 
   const fetchDevices = async () => {
     setIsLoading(true);
     try {
@@ -1759,7 +1783,7 @@ const InventoryManagementList = (props) => {
       ) : (
         <></>
       )}
-
+  <ToastContainer />
       {/* Add Modal */}
       <Modal
         isOpen={modal_list}
@@ -1780,11 +1804,6 @@ const InventoryManagementList = (props) => {
         <form
           className="tablelist-form"
           onSubmit={(event) => handleSubmit(event)}
-          // onSubmit={(e) => {
-          //   e.preventDefault()
-          //   deviceManagementForm.handleSubmit()
-          // return false;
-          // }}
         >
           <ModalBody>
             <div className="mb-3">
@@ -1823,6 +1842,7 @@ const InventoryManagementList = (props) => {
                   name="ipAddress"
                   className="form-control"
                   placeholder="Enter IP Address"
+                  required
                 />
               </div>
             )}
@@ -1843,6 +1863,7 @@ const InventoryManagementList = (props) => {
                     id="start-ip-field"
                     className="form-control"
                     placeholder="Enter Start IP Address"
+                    required
                   />
                 </div>
                 <div className="mb-3">
@@ -1860,6 +1881,7 @@ const InventoryManagementList = (props) => {
                     id="end-ip-field"
                     className="form-control"
                     placeholder="Enter End IP Address"
+                    required
                   />
                 </div>
               </>
