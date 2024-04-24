@@ -126,9 +126,7 @@ return;
                 autoClose: 3000 // Display for 3 seconds
             });
         } else {
-            toast.error("An error occurred while configuring the map.", {
-                autoClose: 3000 // Display for 3 seconds
-            });
+            toast.error(JSON.parse(response.message).errval);
         }
         setCreateMapFormData({
             mapId: '',
@@ -140,7 +138,7 @@ return;
 
 
     } catch (error) {
-        toast.error("An error occurred while configuring the map.");
+        toast.error("Something went wrong.");
     }
 }
 

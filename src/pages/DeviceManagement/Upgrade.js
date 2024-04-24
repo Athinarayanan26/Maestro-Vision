@@ -964,10 +964,10 @@ const saveConfig = () => {
                       onBlur={userAddData_ulp.handleBlur}
                       required
                     >
-                      <option value="true" selected>
+                      <option value="false" selected>
                         Yes
                       </option>
-                      <option value="false">No</option>
+                      <option value="true">No</option>
                     </select>
                   </td>
                 </tr>
