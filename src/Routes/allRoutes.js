@@ -26,6 +26,7 @@ import NotificationDropdown from "../pages/DeviceManagement/syslogs_alarms";
 import SyslogyLogs_alarms from "../pages/DeviceManagement/syslogs_alarms";
 import SyslogyLogs_logs from "../pages/DeviceManagement/syslog_logs";
 import SyslogyLogs_alarms_notification from "../pages/DeviceManagement/Syslog_alarms_notification";
+import PBIndex from "../pages/Routing/AdvancedPacketBroker";
 const authProtectedRoutes = [
   { path: "/index", exact: true, component: <Invenory /> },
   { path: "/devices", exact: true, component: <Invenory /> },
@@ -38,6 +39,7 @@ const authProtectedRoutes = [
   { path: "/logs", component: <SyslogyLogs_logs /> },
   { path: "/alarms", component: <SyslogyLogs_alarms /> },
   { path: "/All_alarms", component: <SyslogyLogs_alarms_notification /> },
+  { path: "/packetbroker", component: <PBIndex /> },
   { path: "/profile", component: <UserProfile /> },
 
   {

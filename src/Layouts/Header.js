@@ -120,12 +120,12 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
                       <li class="menu-title">
                         <span data-key="t-menu">Menu</span>
                       </li>
-                      {/* <li class="nav-item">
-                        <Link class="nav-link menu-link" to="/dashboard">
+                      <li class="nav-item">
+                        <Link class="nav-link menu-link" to="/packetbroker">
                           <i class="ri-calendar-event-fill"></i>
-                          <span data-key="t-apps">Dashboard</span>
+                          <span data-key="t-apps">PacketBroker</span>
                         </Link>
-                      </li> */}
+                      </li>
                       <li class="nav-item">
                         <Link class="nav-link menu-link" to="/devices">
                           <i class="ri-calendar-event-fill"></i>
