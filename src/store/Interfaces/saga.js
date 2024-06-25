@@ -51,12 +51,12 @@ function* updateInterfaceConfigData(interfaceConfigData) {
     if (response.statusCode == 200)
       toast.success("Successfully applied interface configuration");
     else
-      toast.error("Failed to update interface config data", {
+      toast.error(JSON.parse(response.message).errval, {
         position: toast.POSITION.TOP_RIGHT,
       });
   } catch (error) {
     yield put(updateInterfaceConfigDataFail(error));
-    toast.error("Failed to update interface config data", {
+    toast.error("Something went wrong", {
       position: toast.POSITION.TOP_RIGHT,
     });
   }
