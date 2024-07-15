@@ -26,11 +26,14 @@ public class IpDraftEntity {
 
     private String endIp;
 
+    private String osVersionName;
+
     public static IpDraftEntity mapFromDeviceDTO(DeviceDTO deviceDTO) {
         IpDraftEntity ipDraft = new IpDraftEntity();
         ipDraft.setIpAddress(deviceDTO.getIpAddress());
         ipDraft.setStartIp(deviceDTO.getStartIp());
         ipDraft.setEndIp(deviceDTO.getEndIp());
+        ipDraft.setOsVersionName(deviceDTO.getOsVersionName());
         return ipDraft;
     }
 

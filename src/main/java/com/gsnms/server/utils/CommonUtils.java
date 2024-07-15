@@ -230,16 +230,24 @@ public class CommonUtils {
             List<String> existingDeviceIps = deviceRepository.findByDeviceIdIn(inputDeviceIps).stream().map(DevicesEntity::getDeviceId).collect(Collectors.toList());
             List<String> newDeviceIps = inputDeviceIps.stream().filter(ip -> !existingDeviceIps.contains(ip)).collect(Collectors.toList());
             List<DevicesEntity> newDevices = new ArrayList<>();
-//            Map<String, String> osVersionsMap = getOSVersions(newDeviceIps);
+//          Map<String, String> osVersionsMap = getOSVersions(newDeviceIps);
             if (deviceDTO.getStartIp() != null) {
                 ipDraftRepository.save(IpDraftEntity.mapFromDeviceDTO(deviceDTO));
             }
             newDeviceIps.forEach(newDeviceIp -> {
                 DevicesEntity device = new DevicesEntity();
                 device.setDeviceId(newDeviceIp);
+                //condition.., device ip
                 device.setUsername(deviceDTO.getUsername());
                 device.setPassword(deviceDTO.getPassword());
-                device.setOsVersion("sonic");
+                if (deviceDTO.getOsVersionName().equalsIgnoreCase("sonic")) {
+                    device.setOsVersion("sonic");
+                    device.setStatus("Reachable");
+                } else if (deviceDTO.getOsVersionName().equalsIgnoreCase("advancePB")) {
+                    device.setOsVersion("advancePB");
+                    device.setStatus("Reachable");
+                }
+                //device.setOsVersion(deviceDTO.getOsVersionName());
                 device.setStatus("Reachable");
                 newDevices.add(device);
             });

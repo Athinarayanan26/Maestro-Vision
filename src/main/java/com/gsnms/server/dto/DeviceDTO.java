@@ -23,6 +23,8 @@ public class DeviceDTO {
 
     private String licenseKey;
 
+    private String osVersionName;
+
     public static List<DeviceDTO> mapFromIpDrafts(List<IpDraftEntity> ipDrafts) {
         return ipDrafts.stream().map(DeviceDTO::mapFromIpDraft).collect(Collectors.toList());
     }
@@ -33,6 +35,7 @@ public class DeviceDTO {
         deviceDTO.setIpAddress(ipDraft.getIpAddress());
         deviceDTO.setStartIp(ipDraft.getStartIp());
         deviceDTO.setEndIp(ipDraft.getEndIp());
+        deviceDTO.setOsVersionName(ipDraft.getOsVersionName());
         return deviceDTO;
     }
 

@@ -255,4 +255,10 @@ public class DeviceController {
     public ResponseEntity<Object> deleteLicenseAddon(@RequestBody LicenseDTO licenseDTO) {
         return deviceService.deleteLicenseAddon(licenseDTO);
     }
+
+//    @GetMapping("/system/info")//APB system Info
+//    public ResponseEntity<Object> getAPBSystemInfo(DeviceSystemInfoDTO deviceSystemInfoDTO) {
+//        return deviceService.getAPBSystemInfo(deviceSystemInfoDTO);
+//    }
+
 }

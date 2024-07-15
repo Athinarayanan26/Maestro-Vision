@@ -3,6 +3,7 @@ package com.gsnms.server.service.device;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.server.dto.*;
+import com.gsnms.server.dto.DeviceSystemInfoDTO;
 import com.gsnms.server.entity.*;
 import com.gsnms.server.repository.*;
 import com.gsnms.server.utils.*;
@@ -127,7 +128,7 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public ResponseEntity<DevicePagingResponseDTO> fetchDevicesWithPagination(PaginationDTO paginationDTO, Boolean isValid) {
         List<DeviceListResponseDTO> deviceListResponseDTOList = new ArrayList<>();
-        List<String> validOsVerionList = Arrays.asList("sonic", "ocnos", "goldstone", "registered");
+        List<String> validOsVerionList = Arrays.asList("sonic", "ocnos", "goldstone", "registered","advancePB");
         Long reachableCount = 0L, unReachableCount = 0L;
         Sort sortBy = null;
         String sortField = paginationDTO.getSortBy() != null ? paginationDTO.getSortBy() : "deviceId";
@@ -486,6 +487,13 @@ public class DeviceServiceImpl implements DeviceService {
                     portList = platformDTO.getTransceiverInfo();
                 sysInfo = platformDTO.getSysVersionInfo() != null ? platformDTO.getSysVersionInfo() : null;
             }
+            else if (devicesEntity.getOsVersion().equalsIgnoreCase("advancePB") ){
+
+//                DeviceSystemInfoDTO deviceSystemInfoDTO = objectToDtoConverter.convertObjectToDeviceSystemInfoDTO(devicesEntity.getSystemInfo());
+//                return ResponseEntity.ok(new DeviceSystemInfoResponseDTO(sysInfo));
+                return ResponseEntity.ok(devicesEntity.getSystemInfo());
+            }
+
         }
         return ResponseEntity.ok(new SystemInfoResponseDTO(thermalList, fanList, sysInfo, piuList, psuList, portList));
     }
@@ -1441,5 +1449,10 @@ public class DeviceServiceImpl implements DeviceService {
             LOGGER.error("Error occurred:", e.getMessage());
             return ResponseEntity.ok(new BaseResponseDTO("Error occurred:" + e.getMessage(), 400));
         }
+    }
+
+    @Override
+    public ResponseEntity<Object> getAPBSystemInfo(DeviceSystemInfoDTO deviceSystemInfoDTO) {
+        return null;
     }
 }
