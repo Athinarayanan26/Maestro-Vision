@@ -28,6 +28,9 @@ public class ScheduledTaskForDeviceEntity {
     @Autowired
     private SonicDeviceService sonicDeviceService;
 
+    @Autowired
+    private AdvancePacketBrokerService advancePacketBrokerService;
+
     public void enableScheduling() {
         String cronExpression = cronConfig.getCronExpression();
         if (scheduledFuture != null) {
@@ -45,13 +48,19 @@ public class ScheduledTaskForDeviceEntity {
     private void executeTask() {
         Iterable<DevicesEntity> deviceList = deviceRepository.findAll();
 
+
         if (((Collection<?>) deviceList).size() > 0) {
             deviceList.forEach(device -> {
                 if (device.getDeviceId() != null && device.getStatus().equalsIgnoreCase("Reachable")) {
                     if (device.getOsVersion().equalsIgnoreCase(Constants.SONIC)) {
                         sonicDeviceService.updateSonicDevice(device);
                         sonicDeviceService.updateSonicDeviceRuleInfo(device.getDeviceId());
+                        //advancePacketBrokerService.updateAdvancePBSystemInfo(device);
+                    }  else {
+
+                        advancePacketBrokerService.updateAdvancePBSystemInfo(device);
                     }
+
                 }
             });
         }

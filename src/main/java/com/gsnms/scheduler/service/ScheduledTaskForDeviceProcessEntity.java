@@ -1,6 +1,8 @@
 package com.gsnms.scheduler.service;
 
+import com.gsnms.scheduler.entity.AdvancePBDeviceEntity;
 import com.gsnms.scheduler.entity.DevicesEntity;
+import com.gsnms.scheduler.repository.AdvancePBDeviceRepository;
 import com.gsnms.scheduler.repository.DeviceRepository;
 import com.gsnms.scheduler.utils.Constants;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +28,12 @@ public class ScheduledTaskForDeviceProcessEntity {
     private DeviceRepository deviceRepository;
 
     @Autowired
+    private AdvancePBDeviceRepository advancePBDeviceRepository;
+
+    @Autowired
+    private AdvancePacketBrokerService advancePacketBrokerService;
+
+    @Autowired
     private SonicDeviceService sonicDeviceService;
 
     public void enableScheduling() {
@@ -44,6 +52,8 @@ public class ScheduledTaskForDeviceProcessEntity {
 
     private void executeTask() {
         Iterable<DevicesEntity> deviceList = deviceRepository.findAll();
+        Iterable<AdvancePBDeviceEntity> advanceList = advancePBDeviceRepository.findAll();
+
 
         if (((Collection<?>) deviceList).size() > 0) {
             deviceList.forEach(device -> {
@@ -61,5 +71,16 @@ public class ScheduledTaskForDeviceProcessEntity {
                 }
             });
         }
+
+//        if (((Collection<?>) advanceList).size() > 0) {
+//            advanceList.forEach(device -> {
+////                if (device.getDeviceId() != null && device.getStatus().equalsIgnoreCase("Reachable")) {
+////                    if (device.getOsVersion().equalsIgnoreCase(Constants.SONIC)) {
+////
+////                    }
+////                    }
+//                advancePacketBrokerService.updateAdvancePBSystemInfo(device.getDeviceId());
+//            });
+//        }
     }
 }
