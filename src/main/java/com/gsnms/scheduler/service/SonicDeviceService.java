@@ -516,6 +516,8 @@ public class SonicDeviceService {
 
         MapRuleEntity mapRuleEntity = new MapRuleEntity();
 
+        mapRuleRepositroy.deleteAll();
+
 
 
                 if(((Collection<?>)mapEntity).size() >0){
@@ -552,13 +554,14 @@ public class SonicDeviceService {
                                     mapRuleEntity.setInnervlan(rule.getInnervlan());
                                     mapRuleEntity.setOutervlan(rule.getOutervlan());
                                     mapRuleEntity.setIsMatchAll(rule.getIsMatchAll());
-                                    mapRuleRepositroy.save(mapRuleEntity);
+                                   mapRuleRepositroy.save(mapRuleEntity);
                                 }
                             });
 
                         }
                     });
                 }
+        //mapRuleRepositroy.save(mapRuleEntity);
 
 
     }
