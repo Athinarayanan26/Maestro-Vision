@@ -1,6 +1,8 @@
 package com.gsnms.scheduler.service;
 
 import com.gsnms.scheduler.entity.DevicesEntity;
+import com.gsnms.scheduler.entity.advancePacketBroker.AdvancePBDeviceEntity;
+import com.gsnms.scheduler.repository.AdvancePBDeviceRepository;
 import com.gsnms.scheduler.repository.DeviceRepository;
 import com.gsnms.scheduler.utils.Constants;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +28,9 @@ public class ScheduledTaskForDeviceEntity {
     private DeviceRepository deviceRepository;
 
     @Autowired
+    private AdvancePBDeviceRepository advancePBDeviceRepository;
+
+    @Autowired
     private SonicDeviceService sonicDeviceService;
 
     @Autowired
@@ -47,6 +52,7 @@ public class ScheduledTaskForDeviceEntity {
 
     private void executeTask() {
         Iterable<DevicesEntity> deviceList = deviceRepository.findAll();
+        Iterable<AdvancePBDeviceEntity> advanceDeviceList = advancePBDeviceRepository.findAll();
 
 
         if (((Collection<?>) deviceList).size() > 0) {
@@ -55,10 +61,16 @@ public class ScheduledTaskForDeviceEntity {
                     if (device.getOsVersion().equalsIgnoreCase(Constants.SONIC)) {
                         sonicDeviceService.updateSonicDevice(device);
                         sonicDeviceService.updateSonicDeviceRuleInfo(device.getDeviceId());
-                        //advancePacketBrokerService.updateAdvancePBSystemInfo(device);
-                    }  else {
-
-                        advancePacketBrokerService.updateAdvancePBSystemInfo(device);
+                        //sonicDeviceService.updateSonicMapRule(device.getDeviceId());
+                    }
+                }
+            });
+        }
+        if (((Collection<?>) advanceDeviceList).size() > 0) {
+            advanceDeviceList.forEach(device -> {
+                if (device.getDeviceId() != null && device.getStatus().equalsIgnoreCase("Reachable")) {
+                    if (device.getOsVersion().equalsIgnoreCase(Constants.ADVANCEPB)) {
+                       advancePacketBrokerService.updateAdvancePBSystemInfo(device);
                     }
 
                 }

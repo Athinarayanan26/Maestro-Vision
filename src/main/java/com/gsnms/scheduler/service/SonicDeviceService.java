@@ -27,7 +27,6 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
-import java.awt.*;
 import java.io.IOException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -70,6 +69,9 @@ public class SonicDeviceService {
 
     @Autowired
     private DeviceLicenseRepository deviceLicenseRepository;
+
+    @Autowired
+    private MapRuleRepositroy mapRuleRepositroy;
 
     private static String port = "161";
 
@@ -498,11 +500,67 @@ public class SonicDeviceService {
                 }
             });
             ruleRepository.saveAll(ruleEntityUpdatedList);
+            //call to update MapRule Collections
+            updateSonicMapRule(deviceId);
             LOGGER.info("Rule Info Saved for Device: " + deviceId);
         } catch (Exception e) {
             e.printStackTrace();
             LOGGER.error(e.getMessage());
         }
+    }
+
+    void updateSonicMapRule(String deviceId) {
+
+        Iterable<MapEntity> mapEntity = mapRepository.findByDeviceId(deviceId);
+        Iterable<RuleEntity> ruleEntity = ruleRepository.findByDeviceId(deviceId);
+
+        MapRuleEntity mapRuleEntity = new MapRuleEntity();
+
+
+
+                if(((Collection<?>)mapEntity).size() >0){
+                    mapEntity.forEach(map ->{
+                        if(map.getMapId()!=null){
+
+                            ruleEntity.forEach(rule ->{
+                                if(rule.getMapId().equals(map.getMapId())){
+                                    mapRuleEntity.setDeviceId(deviceId);
+                                    mapRuleEntity.setMapId(map.getMapId());
+                                    mapRuleEntity.setFrom(map.getFrom());
+                                    mapRuleEntity.setTo(map.getTo());
+                                    mapRuleEntity.setPushVlan(map.getPushVlan());
+                                    mapRuleEntity.setDescription(map.getDescription());
+                                    mapRuleEntity.setIsCLI(map.getIsCLI());
+                                    mapRuleEntity.setRuleId(rule.getRuleId());
+                                    mapRuleEntity.setAction(rule.getAction());
+                                    mapRuleEntity.setIpdst(rule.getIpdst());
+                                    mapRuleEntity.setTtl(rule.getTtl());
+                                    mapRuleEntity.setProtocol(rule.getProtocol());
+                                    mapRuleEntity.setCounters(rule.getCounters());
+                                    mapRuleEntity.setPriority(rule.getPriority());
+                                    mapRuleEntity.setStats(rule.getStats());
+                                    mapRuleEntity.setSrcmac(rule.getSrcmac());
+                                    mapRuleEntity.setDestmac(rule.getDestmac());
+                                    mapRuleEntity.setEthertype(rule.getEthertype());
+                                    mapRuleEntity.setIpsrc(rule.getIpsrc());
+                                    mapRuleEntity.setSrcipv6(rule.getSrcipv6());
+                                    mapRuleEntity.setSmask(rule.getSmask());
+                                    mapRuleEntity.setDstipv6(rule.getDstipv6());
+                                    mapRuleEntity.setDmask(rule.getDmask());
+                                    mapRuleEntity.setSrc_l4port(rule.getSrc_l4port());
+                                    mapRuleEntity.setDst_l4port(rule.getDst_l4port());
+                                    mapRuleEntity.setInnervlan(rule.getInnervlan());
+                                    mapRuleEntity.setOutervlan(rule.getOutervlan());
+                                    mapRuleEntity.setIsMatchAll(rule.getIsMatchAll());
+                                    mapRuleRepositroy.save(mapRuleEntity);
+                                }
+                            });
+
+                        }
+                    });
+                }
+
+
     }
 
     @Async

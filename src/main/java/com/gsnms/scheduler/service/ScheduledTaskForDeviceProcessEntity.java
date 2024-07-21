@@ -1,6 +1,6 @@
 package com.gsnms.scheduler.service;
 
-import com.gsnms.scheduler.entity.AdvancePBDeviceEntity;
+import com.gsnms.scheduler.entity.advancePacketBroker.AdvancePBDeviceEntity;
 import com.gsnms.scheduler.entity.DevicesEntity;
 import com.gsnms.scheduler.repository.AdvancePBDeviceRepository;
 import com.gsnms.scheduler.repository.DeviceRepository;

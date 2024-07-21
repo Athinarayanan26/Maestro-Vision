@@ -2,6 +2,9 @@ package com.gsnms.scheduler.service;
 
 import com.gsnms.scheduler.dto.advancePacketBroker.AdvanceSystemInfoDTO;
 import com.gsnms.scheduler.entity.DevicesEntity;
+import com.gsnms.scheduler.entity.advancePacketBroker.AdvancePBDeviceEntity;
+import com.gsnms.scheduler.entity.advancePacketBroker.AdvanceSystemInfoEntity;
+import com.gsnms.scheduler.repository.AdvancePBDeviceRepository;
 import com.gsnms.scheduler.repository.DeviceRepository;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -22,14 +25,18 @@ public class AdvancePacketBrokerService {
 
     @Autowired
     //private DeviceRepository deviceRepository;
-    private DeviceRepository deviceRepository;
+    private AdvancePBDeviceRepository advancePBDeviceRepository;
 
 
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AdvancePacketBrokerService.class);
 
-    public void updateAdvancePBSystemInfo(DevicesEntity device) {
+    public void updateAdvancePBSystemInfo(AdvancePBDeviceEntity device) {
+        AdvanceSystemInfoEntity advanceSystemInfoEntity = new AdvanceSystemInfoEntity();
         try {
+            if(advanceSystemInfoEntity.getBase_mac_address()== null){
+                getUserLogin(device.getDeviceId());
+           }
             //AdvanceSystemInfoDTO advanceSystemInfoDTO =getSystemInfo(device);
             AdvanceSystemInfoDTO advanceSystemInfoDTO = new AdvanceSystemInfoDTO();
 
@@ -52,7 +59,7 @@ public class AdvancePacketBrokerService {
 //                device.setSystemInfo(advanceSystemInfoDTO);
 //            }
             device.setSystemInfo(advanceSystemInfoDTO);
-            deviceRepository.save(device);
+            advancePBDeviceRepository.save(device);
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
@@ -70,7 +77,7 @@ public class AdvancePacketBrokerService {
     }
     private String getSystemInfo(String device) {
         try {
-            getUserLogin(device);
+            //getUserLogin(device);
                 return restTemplate.getForObject("https://" + device + ":2020/rest/v1/system/info", String.class);
 
 

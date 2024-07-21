@@ -39,4 +39,5 @@ public class Constants {
     public static final String MEMORY_DESC_NORMAL = "Memory usage increase above threshold value";
 
     public static final String MEMORY_DESC = "Memory usage back to normal state";
+    public static final String ADVANCEPB = "advancePB";
 }

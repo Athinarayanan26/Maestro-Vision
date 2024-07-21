@@ -1,24 +1,15 @@
-package com.gsnms.scheduler.entity;
+package com.gsnms.scheduler.entity.advancePacketBroker;
 
-import com.arangodb.springframework.annotation.ArangoId;
 import com.arangodb.springframework.annotation.Document;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.springframework.data.annotation.Id;
 
-@Document(collection = "apbdevices")
+@Document
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class AdvancePBDeviceEntity {
-    @Id
-    private String id;
-
-    @ArangoId
-    private String arangoId;
-
-    private String deviceId;
+public class AdvanceSystemInfoEntity {
 
     private String base_mac_address;
     private String board_2_version;
