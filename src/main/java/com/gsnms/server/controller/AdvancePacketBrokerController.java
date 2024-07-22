@@ -1,0 +1,37 @@
+package com.gsnms.server.controller;
+
+import com.gsnms.server.dto.AlarmResponseDTO;
+import com.gsnms.server.dto.BaseResponseDTO;
+import com.gsnms.server.dto.DeviceDTO;
+import com.gsnms.server.dto.DeviceIfRequestDTO;
+import com.gsnms.server.dto.advancePacketBroker.AdvanceDeviceDTO;
+import com.gsnms.server.service.advancePacketBroker.AdvancePackerBrokerService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@CrossOrigin(origins = "*")
+@RestController
+@RequestMapping("/advance")
+public class AdvancePacketBrokerController {
+    @Autowired
+    AdvancePackerBrokerService advancePackerBrokerService;
+    @PostMapping
+    public ResponseEntity<BaseResponseDTO> addDevices(@RequestBody AdvanceDeviceDTO advanceDeviceDTO) throws Exception {
+        return advancePackerBrokerService.saveAdvanceDevices(advanceDeviceDTO);
+    }
+
+    @PostMapping("/system/info")
+    public ResponseEntity<Object> getSystemInfo(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advancePackerBrokerService.getSystemInfo(deviceIfRequestDTO.getDeviceId());
+    }
+
+    @GetMapping("/alarms")
+    public ResponseEntity<List<AlarmResponseDTO>> getAlarms() {
+        return advancePackerBrokerService.getAlarms();
+    }
+
+
+}

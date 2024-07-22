@@ -1,7 +1,7 @@
 package com.gsnms.server.service.device;
 
 import com.gsnms.server.dto.*;
-import com.gsnms.server.dto.DeviceSystemInfoDTO;
+import com.gsnms.server.dto.advancePacketBroker.DeviceSystemInfoDTO;
 import org.springframework.http.ResponseEntity;
 
 import java.io.IOException;

@@ -1,5 +1,6 @@
 package com.gsnms.server.dto;
 
+import com.gsnms.server.entity.AdvanceEventEntity;
 import com.gsnms.server.entity.EventEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -19,6 +20,12 @@ public class AlarmResponseDTO {
     private String description;
 
     public AlarmResponseDTO(EventEntity eventEntity) {
+        this.deviceId = eventEntity.getDeviceId();
+        this.alarmType = eventEntity.getAlarmType();
+        this.createdDate = eventEntity.getCreatedDate().toString();
+        this.description = eventEntity.getDescription();
+    }
+    public AlarmResponseDTO(AdvanceEventEntity eventEntity) {
         this.deviceId = eventEntity.getDeviceId();
         this.alarmType = eventEntity.getAlarmType();
         this.createdDate = eventEntity.getCreatedDate().toString();

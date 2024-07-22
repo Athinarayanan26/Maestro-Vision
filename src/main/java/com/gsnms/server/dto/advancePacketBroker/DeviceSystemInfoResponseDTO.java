@@ -1,4 +1,4 @@
-package com.gsnms.server.dto;
+package com.gsnms.server.dto.advancePacketBroker;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

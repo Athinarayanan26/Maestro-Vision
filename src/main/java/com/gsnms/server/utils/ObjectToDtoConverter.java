@@ -1,7 +1,7 @@
 package com.gsnms.server.utils;
 
 import com.gsnms.server.dto.*;
-import com.gsnms.server.dto.DeviceSystemInfoDTO;
+import com.gsnms.server.dto.advancePacketBroker.DeviceSystemInfoDTO;
 import org.modelmapper.ModelMapper;
 
 import java.lang.reflect.Type;

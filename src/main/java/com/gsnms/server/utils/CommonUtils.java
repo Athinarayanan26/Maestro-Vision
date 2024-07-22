@@ -35,37 +35,26 @@ import java.util.stream.Collectors;
 @Service
 public class CommonUtils {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(CommonUtils.class);
     private static String port = "161";
-
     private static int snmpVersion = SnmpConstants.version2c;
-
     private static String community = "public";
-
     @Autowired
     private DeviceRepository deviceRepository;
-
     @Autowired
     private CommonService commonService;
-
     @Autowired
     private IpDraftRepository ipDraftRepository;
-
     @Autowired
     private RestTemplate restTemplate;
-
     @Autowired
     private PollingIntervalRepository pollingIntervalRepository;
-
     @Autowired
     private DeviceService deviceService;
-
     @Autowired
     private DeviceLicenseRepository deviceLicenseRepository;
-
     @Autowired
     private UsersRepository usersRepository;
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(CommonUtils.class);
 
     public static List<String> getIpAddressList(String singleIp, String startIp, String endIp) throws IOException {
         if (singleIp != null && !singleIp.equals("")) {
@@ -184,21 +173,6 @@ public class CommonUtils {
         return pdu;
     }
 
-    @Async
-    public void updateSysLogsWithDevice(String syslogId, List<DevicesEntity> devicesEntityList) {
-        Map<String, String> map = new HashMap<>();
-        map.put("server_ip", syslogId);
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-        HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
-        for (DevicesEntity devicesEntity : devicesEntityList) {
-            if (devicesEntity.getDeviceId() != null) {
-                String url = "http://" + devicesEntity.getDeviceId() + ":9898/syslog_server";
-                restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
-            }
-        }
-    }
-
     public static String toJsonString(Map<String, String> map) {
         try {
             ObjectMapper objectMapper = new ObjectMapper();
@@ -215,6 +189,21 @@ public class CommonUtils {
             return speedLongValue;
         } catch (NumberFormatException e) {
             return 0L;
+        }
+    }
+
+    @Async
+    public void updateSysLogsWithDevice(String syslogId, List<DevicesEntity> devicesEntityList) {
+        Map<String, String> map = new HashMap<>();
+        map.put("server_ip", syslogId);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        HttpEntity<String> entity = new HttpEntity<>(toJsonString(map), headers);
+        for (DevicesEntity devicesEntity : devicesEntityList) {
+            if (devicesEntity.getDeviceId() != null) {
+                String url = "http://" + devicesEntity.getDeviceId() + ":9898/syslog_server";
+                restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+            }
         }
     }
 
@@ -240,14 +229,7 @@ public class CommonUtils {
                 //condition.., device ip
                 device.setUsername(deviceDTO.getUsername());
                 device.setPassword(deviceDTO.getPassword());
-                if (deviceDTO.getOsVersionName().equalsIgnoreCase("sonic")) {
-                    device.setOsVersion("sonic");
-                    device.setStatus("Reachable");
-                } else if (deviceDTO.getOsVersionName().equalsIgnoreCase("advancePB")) {
-                    device.setOsVersion("advancePB");
-                    device.setStatus("Reachable");
-                }
-                //device.setOsVersion(deviceDTO.getOsVersionName());
+                device.setOsVersion("sonic");
                 device.setStatus("Reachable");
                 newDevices.add(device);
             });

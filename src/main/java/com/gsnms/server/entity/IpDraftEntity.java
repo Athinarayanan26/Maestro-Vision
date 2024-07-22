@@ -3,6 +3,7 @@ package com.gsnms.server.entity;
 import com.arangodb.springframework.annotation.ArangoId;
 import com.arangodb.springframework.annotation.Document;
 import com.gsnms.server.dto.DeviceDTO;
+import com.gsnms.server.dto.advancePacketBroker.AdvanceDeviceDTO;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -33,7 +34,14 @@ public class IpDraftEntity {
         ipDraft.setIpAddress(deviceDTO.getIpAddress());
         ipDraft.setStartIp(deviceDTO.getStartIp());
         ipDraft.setEndIp(deviceDTO.getEndIp());
-        ipDraft.setOsVersionName(deviceDTO.getOsVersionName());
+        return ipDraft;
+    }
+    public static IpDraftEntity mapFromDeviceDTO(AdvanceDeviceDTO advanceDeviceDTO) {
+        IpDraftEntity ipDraft = new IpDraftEntity();
+        ipDraft.setIpAddress(advanceDeviceDTO.getIpAddress());
+        ipDraft.setStartIp(advanceDeviceDTO.getStartIp());
+        ipDraft.setEndIp(advanceDeviceDTO.getEndIp());
+        ipDraft.setOsVersionName(advanceDeviceDTO.getOsVersionName());
         return ipDraft;
     }
 
