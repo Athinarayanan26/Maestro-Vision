@@ -31,59 +31,41 @@ import java.io.IOException;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
-import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
 public class SonicDeviceService {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(SonicDeviceService.class);
+    private static String port = "161";
+    private static int snmpVersion = SnmpConstants.version2c;
+    private static String community = "public";
     @Autowired
     private DeviceRepository deviceRepository;
-
     @Autowired
     private InterfacesRepository interfacesRepository;
-
     @Autowired
     private InterfaceEdgeRepository interfaceEdgeRepository;
-
     @Autowired
     private RestTemplate restTemplate;
-
     @Autowired
     private DeviceProcessInfoRepository deviceProcessInfoRepository;
-
     @Autowired
     private RuleRepository ruleRepository;
-
     @Autowired
     private MapRepository mapRepository;
-
     @Autowired
     private PortChannelRepository portChannelRepository;
-
     @Autowired
     private AlarmService alarmService;
-
     @Autowired
     private UserAlertRepository userAlertRepository;
-
     @Autowired
     private DeviceLicenseRepository deviceLicenseRepository;
-
     @Autowired
     private MapRuleRepositroy mapRuleRepositroy;
-
-    private static String port = "161";
-
-    private static int snmpVersion = SnmpConstants.version2c;
-
-    private static String community = "public";
-
     @Autowired
     private SnmpTrapRepository snmpTrapRepository;
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(SonicDeviceService.class);
-
     @Autowired
     private UsersRepository usersRepository;
 
@@ -95,6 +77,71 @@ public class SonicDeviceService {
 
     @Autowired
     private ImageRepository imageRepository;
+
+    public static SonicSystemInfoDTO convertStringToSonicSystemInfoDTO(String jsonString) {
+        ObjectMapper mapper = new ObjectMapper();
+        try {
+            return mapper.readValue(jsonString, new TypeReference<>() {
+            });
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    private static String getOIDValue(String address, String oid) throws IOException {
+        TransportMapping transport = new DefaultUdpTransportMapping();
+        transport.listen();
+        CommunityTarget comTarget = getCommunityTarget(address);
+        PDU pdu = getPDU(oid);
+        Snmp snmp = new Snmp(transport);
+        ResponseEvent response = snmp.send(pdu, comTarget);
+        snmp.close();
+        transport.close();
+        if (response != null) {
+            PDU responsePDU = response.getResponse();
+            if (responsePDU != null) {
+                int errorStatus = responsePDU.getErrorStatus();
+                int errorIndex = responsePDU.getErrorIndex();
+                String errorStatusText = responsePDU.getErrorStatusText();
+                if (errorStatus == PDU.noError) {
+                    String value = responsePDU.getVariableBindings().get(0).getVariable().toString();
+                    if (value != null && !value.contains("noSuch") && !value.isBlank()) return value;
+                    else return "0";
+                } else {
+                    LOGGER.error("Error: Request Failed");
+                    LOGGER.error("Error Status = " + errorStatus);
+                    LOGGER.error("Error Index = " + errorIndex);
+                    LOGGER.error("Error Status Text = " + errorStatusText);
+                    return "0";
+                }
+            } else {
+                LOGGER.error("Error: Response PDU is null");
+            }
+        } else {
+            LOGGER.error("Error: Agent Timeout... ");
+        }
+        return "0";
+    }
+
+    private static CommunityTarget getCommunityTarget(String address) {
+        CommunityTarget comTarget = new CommunityTarget();
+        comTarget.setCommunity(new OctetString(community));
+        comTarget.setVersion(snmpVersion);
+        comTarget.setAddress(new UdpAddress(address + "/" + port));
+        comTarget.setRetries(2);
+        comTarget.setTimeout(1000);
+        return comTarget;
+    }
+
+    private static PDU getPDU(String oid) {
+        PDU pdu = new PDU();
+        pdu.setType(PDU.GET);
+        pdu.setMaxRepetitions(10);
+        pdu.setRequestID(new Integer32(1));
+        pdu.add(new VariableBinding(new OID(oid)));
+        return pdu;
+    }
 
     @Async
     public void updateSonicDevice(DevicesEntity device) {
@@ -466,17 +513,6 @@ public class SonicDeviceService {
         }
     }
 
-    public static SonicSystemInfoDTO convertStringToSonicSystemInfoDTO(String jsonString) {
-        ObjectMapper mapper = new ObjectMapper();
-        try {
-            return mapper.readValue(jsonString, new TypeReference<>() {
-            });
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
-        }
-    }
-
     @Async
     public void updateSonicDeviceRuleInfo(String deviceId) {
         try {
@@ -513,55 +549,72 @@ public class SonicDeviceService {
 
         Iterable<MapEntity> mapEntity = mapRepository.findByDeviceId(deviceId);
         Iterable<RuleEntity> ruleEntity = ruleRepository.findByDeviceId(deviceId);
-
-        MapRuleEntity mapRuleEntity = new MapRuleEntity();
+        RuleEntity rules = new RuleEntity();
+        String ruleMapId = rules.getMapId();
 
         mapRuleRepositroy.deleteAll();
 
 
+        if (((Collection<?>) mapEntity).size() > 0) {
+            mapEntity.forEach(map -> {
+                MapRuleEntity mapRuleEntity = new MapRuleEntity();
 
-                if(((Collection<?>)mapEntity).size() >0){
-                    mapEntity.forEach(map ->{
-                        if(map.getMapId()!=null){
+                if (map.getMapId().equals(ruleMapId)) {
 
-                            ruleEntity.forEach(rule ->{
-                                if(rule.getMapId().equals(map.getMapId())){
-                                    mapRuleEntity.setDeviceId(deviceId);
-                                    mapRuleEntity.setMapId(map.getMapId());
-                                    mapRuleEntity.setFrom(map.getFrom());
-                                    mapRuleEntity.setTo(map.getTo());
-                                    mapRuleEntity.setPushVlan(map.getPushVlan());
-                                    mapRuleEntity.setDescription(map.getDescription());
-                                    mapRuleEntity.setIsCLI(map.getIsCLI());
-                                    mapRuleEntity.setRuleId(rule.getRuleId());
-                                    mapRuleEntity.setAction(rule.getAction());
-                                    mapRuleEntity.setIpdst(rule.getIpdst());
-                                    mapRuleEntity.setTtl(rule.getTtl());
-                                    mapRuleEntity.setProtocol(rule.getProtocol());
-                                    mapRuleEntity.setCounters(rule.getCounters());
-                                    mapRuleEntity.setPriority(rule.getPriority());
-                                    mapRuleEntity.setStats(rule.getStats());
-                                    mapRuleEntity.setSrcmac(rule.getSrcmac());
-                                    mapRuleEntity.setDestmac(rule.getDestmac());
-                                    mapRuleEntity.setEthertype(rule.getEthertype());
-                                    mapRuleEntity.setIpsrc(rule.getIpsrc());
-                                    mapRuleEntity.setSrcipv6(rule.getSrcipv6());
-                                    mapRuleEntity.setSmask(rule.getSmask());
-                                    mapRuleEntity.setDstipv6(rule.getDstipv6());
-                                    mapRuleEntity.setDmask(rule.getDmask());
-                                    mapRuleEntity.setSrc_l4port(rule.getSrc_l4port());
-                                    mapRuleEntity.setDst_l4port(rule.getDst_l4port());
-                                    mapRuleEntity.setInnervlan(rule.getInnervlan());
-                                    mapRuleEntity.setOutervlan(rule.getOutervlan());
-                                    mapRuleEntity.setIsMatchAll(rule.getIsMatchAll());
-                                   mapRuleRepositroy.save(mapRuleEntity);
-                                }
-                            });
+                    System.out.println("Inside IF loop------------" + map.getMapId());
 
-                        }
-                    });
+                    if (((Collection<?>) ruleEntity).size() > 0) {
+                        ruleEntity.forEach(rule -> {
+
+                            mapRuleEntity.setDeviceId(deviceId);
+                            mapRuleEntity.setMapId(map.getMapId());
+                            mapRuleEntity.setFrom(map.getFrom());
+                            mapRuleEntity.setTo(map.getTo());
+                            mapRuleEntity.setPushVlan(map.getPushVlan());
+                            mapRuleEntity.setDescription(map.getDescription());
+                            mapRuleEntity.setIsCLI(map.getIsCLI());
+                            mapRuleEntity.setRuleId(rule.getRuleId());
+                            mapRuleEntity.setAction(rule.getAction());
+                            mapRuleEntity.setIpdst(rule.getIpdst());
+                            mapRuleEntity.setTtl(rule.getTtl());
+                            mapRuleEntity.setProtocol(rule.getProtocol());
+                            mapRuleEntity.setCounters(rule.getCounters());
+                            mapRuleEntity.setPriority(rule.getPriority());
+                            mapRuleEntity.setStats(rule.getStats());
+                            mapRuleEntity.setSrcmac(rule.getSrcmac());
+                            mapRuleEntity.setDestmac(rule.getDestmac());
+                            mapRuleEntity.setEthertype(rule.getEthertype());
+                            mapRuleEntity.setIpsrc(rule.getIpsrc());
+                            mapRuleEntity.setSrcipv6(rule.getSrcipv6());
+                            mapRuleEntity.setSmask(rule.getSmask());
+                            mapRuleEntity.setDstipv6(rule.getDstipv6());
+                            mapRuleEntity.setDmask(rule.getDmask());
+                            mapRuleEntity.setSrc_l4port(rule.getSrc_l4port());
+                            mapRuleEntity.setDst_l4port(rule.getDst_l4port());
+                            mapRuleEntity.setInnervlan(rule.getInnervlan());
+                            mapRuleEntity.setOutervlan(rule.getOutervlan());
+                            mapRuleEntity.setIsMatchAll(rule.getIsMatchAll());
+                            mapRuleRepositroy.save(mapRuleEntity);
+                        });
+                    }
+
+
+                } else {
+
+                    mapRuleEntity.setDeviceId(deviceId);
+                    mapRuleEntity.setMapId(map.getMapId());
+                    mapRuleEntity.setFrom(map.getFrom());
+                    mapRuleEntity.setTo(map.getTo());
+                    mapRuleEntity.setPushVlan(map.getPushVlan());
+                    mapRuleEntity.setDescription(map.getDescription());
+                    mapRuleEntity.setIsCLI(map.getIsCLI());
+                    mapRuleRepositroy.save(mapRuleEntity);
                 }
-        //mapRuleRepositroy.save(mapRuleEntity);
+                //mapRuleRepositroy.save(mapRuleEntity);
+
+
+            });
+        }
 
 
     }
@@ -733,60 +786,6 @@ public class SonicDeviceService {
             e.printStackTrace();
             LOGGER.error(e.getMessage());
         }
-    }
-
-    private static String getOIDValue(String address, String oid) throws IOException {
-        TransportMapping transport = new DefaultUdpTransportMapping();
-        transport.listen();
-        CommunityTarget comTarget = getCommunityTarget(address);
-        PDU pdu = getPDU(oid);
-        Snmp snmp = new Snmp(transport);
-        ResponseEvent response = snmp.send(pdu, comTarget);
-        snmp.close();
-        transport.close();
-        if (response != null) {
-            PDU responsePDU = response.getResponse();
-            if (responsePDU != null) {
-                int errorStatus = responsePDU.getErrorStatus();
-                int errorIndex = responsePDU.getErrorIndex();
-                String errorStatusText = responsePDU.getErrorStatusText();
-                if (errorStatus == PDU.noError) {
-                    String value = responsePDU.getVariableBindings().get(0).getVariable().toString();
-                    if (value != null && !value.contains("noSuch") && !value.isBlank()) return value;
-                    else return "0";
-                } else {
-                    LOGGER.error("Error: Request Failed");
-                    LOGGER.error("Error Status = " + errorStatus);
-                    LOGGER.error("Error Index = " + errorIndex);
-                    LOGGER.error("Error Status Text = " + errorStatusText);
-                    return "0";
-                }
-            } else {
-                LOGGER.error("Error: Response PDU is null");
-            }
-        } else {
-            LOGGER.error("Error: Agent Timeout... ");
-        }
-        return "0";
-    }
-
-    private static CommunityTarget getCommunityTarget(String address) {
-        CommunityTarget comTarget = new CommunityTarget();
-        comTarget.setCommunity(new OctetString(community));
-        comTarget.setVersion(snmpVersion);
-        comTarget.setAddress(new UdpAddress(address + "/" + port));
-        comTarget.setRetries(2);
-        comTarget.setTimeout(1000);
-        return comTarget;
-    }
-
-    private static PDU getPDU(String oid) {
-        PDU pdu = new PDU();
-        pdu.setType(PDU.GET);
-        pdu.setMaxRepetitions(10);
-        pdu.setRequestID(new Integer32(1));
-        pdu.add(new VariableBinding(new OID(oid)));
-        return pdu;
     }
 
     @Async

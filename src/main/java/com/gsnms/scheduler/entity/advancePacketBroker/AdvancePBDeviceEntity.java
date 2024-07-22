@@ -32,4 +32,6 @@ public class AdvancePBDeviceEntity {
 
     private Object systemInfo;
 
+    private Object Interface;
+
 }
