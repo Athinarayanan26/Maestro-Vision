@@ -36,9 +36,7 @@ export function ExistingPortchannel({ data, isConnectable, targetPosition = Posi
         onMouseLeave={() => setIsHovered(false)}
       >
         <div className="row">
-          <div className="col d-flex flex-column justify-content-around">
-            <FaServer />
-          </div>
+         
           <div className="col d-flex align-items-center">
             <span htmlFor="text">{data.label}</span>
           </div>
