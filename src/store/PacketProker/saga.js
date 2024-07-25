@@ -23,6 +23,8 @@ import {
   DELETE_PORTCHANNEL_PARTICULAR_MEMBERS,
   GET_INTERFACE_COUNT,
   GET_DPBSTAT,
+    //Get Map Data By Posting Device ID
+    GET_MAP_DATABY_DEVICEID,
   // Packet Broker Interfaces
 
   // GET
@@ -147,6 +149,10 @@ import {
     createMGMTIPFail,
     deleteMGMTIPSuccess,
     deleteMGMTIPFail,
+  //Get Map Data By Posting Device ID
+  getMapByDeviceIDData,
+  getMapByDeviceIDSuccess,
+  getMapByDeviceIDFail,
 } from "./action";
 
 import {
@@ -190,6 +196,8 @@ import {
   putmgmtipdata,
   createmgmtipdata,
   deletemgmtipdata,
+  getMapDataByDeviceID,
+
 } from "../../helpers/backend_helper";
 
 // Map configuration
@@ -252,7 +260,20 @@ export function* watchSetPacketBrokerInterfaceData() {
     createPacketBrokerInterfaceData
   );
 }
-
+//GET MAPS BY DEVICE ID
+function* onSetMapByDeviceID({ payload: { data } }) {
+  try {
+    const response = yield call(getMapDataByDeviceID, data);
+    yield put(getMapByDeviceIDSuccess(response));
+    //toast.success("Successfully Fetched Map Data For this Device");
+  } catch (error) {
+    yield put(getMapByDeviceIDFail(error));
+    // toast.error("Failed to Fetch Maps for this Device");
+  }
+}
+export function* watchonGetMapDataByDeviceID() {
+  yield takeEvery(GET_MAP_DATABY_DEVICEID, onSetMapByDeviceID);
+}
 // Map
 function* onGetMap() {
   try {
@@ -262,6 +283,7 @@ function* onGetMap() {
     yield put(getMapFail(error));
   }
 }
+
 function* onSetMap({ payload: { data } }) {
   try {
     const response = yield call(setMapData, data);
@@ -298,6 +320,7 @@ function* onDeleteMap({ payload: data }) {
 export function* watchonGetMap() {
   yield takeEvery(GET_MAP_DATA, onGetMap);
 }
+
 export function* watchonSetMap() {
   yield takeEvery(SET_MAP_DATA, onSetMap);
 }
@@ -733,6 +756,7 @@ function* getMapSaga() {
   yield all([fork(watchFetchPacketBrokerInterfaceData)]);
   yield all([fork(watchSetPacketBrokerInterfaceData)]);
   // Map
+  yield all([fork(watchonGetMapDataByDeviceID)]);
   yield all([fork(watchonGetMap)]);
   yield all([fork(watchonSetMap)]);
   yield all([fork(watchonPutMap)]);

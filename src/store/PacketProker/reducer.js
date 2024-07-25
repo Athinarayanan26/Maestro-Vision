@@ -86,40 +86,43 @@ import {
   CREATE_SNMP_COMM_FAIL,
   DELETE_SNMP_COMM_SUCCESS,
   DELETE_SNMP_COMM_FAIL,
-      //SNMP TRAP
-      GET_SNMP_TRAP_SUCCESS,
-      GET_SNMP_TRAP_FAIL,
-      PUT_SNMP_TRAP_SUCCESS,
-      PUT_SNMP_TRAP_FAIL,
-      CREATE_SNMP_TRAP_SUCCESS,
-      CREATE_SNMP_TRAP_FAIL,
-      DELETE_SNMP_TRAP_SUCCESS,
-      DELETE_SNMP_TRAP_FAIL,
-      //IMAGE
-      GET_IMAGEVERSION_SUCCESS,
-      GET_IMAGEVERSION_FAIL,
-      SET_IMAGEVERSION_SUCCESS,
-      SET_IMAGEVERSION_FAIL,
-      SET_IMAGEUPGRADE_SUCCESS,
-      SET_IMAGEUPGRADE_FAIL,
-              //Route ip
-              GET_ROUTE_IP_SUCCESS,
-              GET_ROUTE_IP_FAIL,
-              PUT_ROUTE_IP_SUCCESS,
-              PUT_ROUTE_IP_FAIL,
-              CREATE_ROUTE_IP_SUCCESS,
-              CREATE_ROUTE_IP_FAIL,
-              DELETE_ROUTE_IP_SUCCESS,
-              DELETE_ROUTE_IP_FAIL,
-                  //mgmt ip
-          GET_MGMT_IP_SUCCESS,
-          GET_MGMT_IP_FAIL,
-          PUT_MGMT_IP_SUCCESS,
-          PUT_MGMT_IP_FAIL,
-          CREATE_MGMT_IP_SUCCESS,
-          CREATE_MGMT_IP_FAIL,
-          DELETE_MGMT_IP_SUCCESS,
-          DELETE_MGMT_IP_FAIL,
+  //SNMP TRAP
+  GET_SNMP_TRAP_SUCCESS,
+  GET_SNMP_TRAP_FAIL,
+  PUT_SNMP_TRAP_SUCCESS,
+  PUT_SNMP_TRAP_FAIL,
+  CREATE_SNMP_TRAP_SUCCESS,
+  CREATE_SNMP_TRAP_FAIL,
+  DELETE_SNMP_TRAP_SUCCESS,
+  DELETE_SNMP_TRAP_FAIL,
+  //IMAGE
+  GET_IMAGEVERSION_SUCCESS,
+  GET_IMAGEVERSION_FAIL,
+  SET_IMAGEVERSION_SUCCESS,
+  SET_IMAGEVERSION_FAIL,
+  SET_IMAGEUPGRADE_SUCCESS,
+  SET_IMAGEUPGRADE_FAIL,
+  //Route ip
+  GET_ROUTE_IP_SUCCESS,
+  GET_ROUTE_IP_FAIL,
+  PUT_ROUTE_IP_SUCCESS,
+  PUT_ROUTE_IP_FAIL,
+  CREATE_ROUTE_IP_SUCCESS,
+  CREATE_ROUTE_IP_FAIL,
+  DELETE_ROUTE_IP_SUCCESS,
+  DELETE_ROUTE_IP_FAIL,
+  //mgmt ip
+  GET_MGMT_IP_SUCCESS,
+  GET_MGMT_IP_FAIL,
+  PUT_MGMT_IP_SUCCESS,
+  PUT_MGMT_IP_FAIL,
+  CREATE_MGMT_IP_SUCCESS,
+  CREATE_MGMT_IP_FAIL,
+  DELETE_MGMT_IP_SUCCESS,
+  DELETE_MGMT_IP_FAIL,
+  //Get Map Data By Posting Device ID
+  GET_MAP_DATA_BY_DEVICEID_SUCCESS,
+  GET_MAP_DATA_BY_DEVICEID_FAIL,
 } from "./actionTypes";
 
 const INIT_STATE = {
@@ -142,20 +145,21 @@ const INIT_STATE = {
   getsnmpcomm: [],
   createsnmpcomm: [],
   deletesnmpcomm: [],
-  
+
   getsnmptrap: [],
   putsnmptrap: [],
   createsnmptrap: [],
   deletesnmptrap: [],
   getimageversion: [],
   setimageversion: [],
-  setimageupgrade: [],  
+  setimageupgrade: [],
   getmgmtip: [],
   putmgmtip: [],
   createmgmtip: [],
   deletemgmtip: [],
-  isLoadingsetimageversion:null,
-  isLoadingsetimageupgrade:null,
+  isLoadingsetimageversion: null,
+  isLoadingsetimageupgrade: null,
+  mapList: [],
 };
 
 const PacketProker_reducer = (state = INIT_STATE, action) => {
@@ -374,52 +378,52 @@ const PacketProker_reducer = (state = INIT_STATE, action) => {
         ...state,
         error: action.payload,
       };
-        // SNMP TRAP
-        case GET_SNMP_TRAP_SUCCESS:
-          return {
-            ...state,
-            getsnmptrap: action.payload,
-          };
-    
-        case GET_SNMP_TRAP_FAIL:
-          return {
-            ...state,
-            error: action.payload,
-          };
-        case PUT_SNMP_TRAP_SUCCESS:
-          return {
-            ...state,
-            putsnmptrap: action.payload,
-          };
-    
-        case PUT_SNMP_TRAP_FAIL:
-          return {
-            ...state,
-            error: action.payload,
-          };
-        case CREATE_SNMP_TRAP_SUCCESS:
-          return {
-            ...state,
-            createsnmptrap: action.payload,
-          };
-    
-        case CREATE_SNMP_TRAP_FAIL:
-          return {
-            ...state,
-            error: action.payload,
-          };
-        case DELETE_SNMP_TRAP_SUCCESS:
-          return {
-            ...state,
-            deletesnmptrap: action.payload,
-          };
-    
-        case DELETE_SNMP_TRAP_FAIL:
-          return {
-            ...state,
-            error: action.payload,
-          };
-      
+    // SNMP TRAP
+    case GET_SNMP_TRAP_SUCCESS:
+      return {
+        ...state,
+        getsnmptrap: action.payload,
+      };
+
+    case GET_SNMP_TRAP_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    case PUT_SNMP_TRAP_SUCCESS:
+      return {
+        ...state,
+        putsnmptrap: action.payload,
+      };
+
+    case PUT_SNMP_TRAP_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    case CREATE_SNMP_TRAP_SUCCESS:
+      return {
+        ...state,
+        createsnmptrap: action.payload,
+      };
+
+    case CREATE_SNMP_TRAP_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    case DELETE_SNMP_TRAP_SUCCESS:
+      return {
+        ...state,
+        deletesnmptrap: action.payload,
+      };
+
+    case DELETE_SNMP_TRAP_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+
     // image verioning and upgrade
 
     case GET_IMAGEVERSION_SUCCESS:
@@ -436,120 +440,132 @@ const PacketProker_reducer = (state = INIT_STATE, action) => {
     case SET_IMAGEVERSION_SUCCESS:
       return {
         ...state,
-        isLoadingsetimageversion:false,
+        isLoadingsetimageversion: false,
         setimageversion: action.payload,
       };
 
     case SET_IMAGEVERSION_FAIL:
       return {
         ...state,
-        isLoadingsetimageversion:true,
+        isLoadingsetimageversion: true,
         error: action.payload,
       };
 
     case SET_IMAGEUPGRADE_SUCCESS:
       return {
         ...state,
-        isLoadingsetimageupgrade:false,
+        isLoadingsetimageupgrade: false,
         setimageupgrade: action.payload,
       };
 
     case SET_IMAGEUPGRADE_FAIL:
       return {
         ...state,
-        isLoadingsetimageupgrade:true,
+        isLoadingsetimageupgrade: true,
         error: action.payload,
       };
-       // ROUTE IP
-       case GET_ROUTE_IP_SUCCESS:
-        return {
-          ...state,
-          getrouteip: action.payload,
-        };
-  
-      case GET_ROUTE_IP_FAIL:
-        return {
-          ...state,
-          error: action.payload,
-        };
-      case PUT_ROUTE_IP_SUCCESS:
-        return {
-          ...state,
-          putrouteip: action.payload,
-        };
-  
-      case PUT_ROUTE_IP_FAIL:
-        return {
-          ...state,
-          error: action.payload,
-        };
-      case CREATE_ROUTE_IP_SUCCESS:
-        return {
-          ...state,
-          createrouteip: action.payload,
-        };
-  
-      case CREATE_ROUTE_IP_FAIL:
-        return {
-          ...state,
-          error: action.payload,
-        };
-      case DELETE_ROUTE_IP_SUCCESS:
-        return {
-          ...state,
-          deleterouteip: action.payload,
-        };
-  
-      case DELETE_ROUTE_IP_FAIL:
-        return {
-          ...state,
-          error: action.payload,
-        };
-  // MGMT IP
-      case GET_MGMT_IP_SUCCESS:
-        return {
-          ...state,
-          getmgmtip: action.payload,
-        };
-  
-      case GET_MGMT_IP_FAIL:
-        return {
-          ...state,
-          error: action.payload,
-        };
-      case PUT_MGMT_IP_SUCCESS:
-        return {
-          ...state,
-          putmgmtip: action.payload,
-        };
-  
-      case PUT_MGMT_IP_FAIL:
-        return {
-          ...state,
-          error: action.payload,
-        };
-      case CREATE_MGMT_IP_SUCCESS:
-        return {
-          ...state,
-          createmgmtip: action.payload,
-        };
-  
-      case CREATE_MGMT_IP_FAIL:
-        return {
-          ...state,
-          error: action.payload,
-        };
-      case DELETE_MGMT_IP_SUCCESS:
-        return {
-          ...state,
-          deletemgmtip: action.payload,
-        };
-  
-      case DELETE_MGMT_IP_FAIL:
-        return {
-          ...state,
-          error: action.payload,
-        };  
+    // ROUTE IP
+    case GET_ROUTE_IP_SUCCESS:
+      return {
+        ...state,
+        getrouteip: action.payload,
+      };
+
+    case GET_ROUTE_IP_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    case PUT_ROUTE_IP_SUCCESS:
+      return {
+        ...state,
+        putrouteip: action.payload,
+      };
+
+    case PUT_ROUTE_IP_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    case CREATE_ROUTE_IP_SUCCESS:
+      return {
+        ...state,
+        createrouteip: action.payload,
+      };
+
+    case CREATE_ROUTE_IP_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    case DELETE_ROUTE_IP_SUCCESS:
+      return {
+        ...state,
+        deleterouteip: action.payload,
+      };
+
+    case DELETE_ROUTE_IP_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    // MGMT IP
+    case GET_MGMT_IP_SUCCESS:
+      return {
+        ...state,
+        getmgmtip: action.payload,
+      };
+
+    case GET_MGMT_IP_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    case PUT_MGMT_IP_SUCCESS:
+      return {
+        ...state,
+        putmgmtip: action.payload,
+      };
+
+    case PUT_MGMT_IP_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    case CREATE_MGMT_IP_SUCCESS:
+      return {
+        ...state,
+        createmgmtip: action.payload,
+      };
+
+    case CREATE_MGMT_IP_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    case DELETE_MGMT_IP_SUCCESS:
+      return {
+        ...state,
+        deletemgmtip: action.payload,
+      };
+
+    case DELETE_MGMT_IP_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+    //Get Map Data By Posting Device ID
+    case GET_MAP_DATA_BY_DEVICEID_SUCCESS:
+      return {
+        ...state,
+        mapList: action.payload,
+      };
+    case GET_MAP_DATA_BY_DEVICEID_FAIL:
+      return {
+        ...state,
+        error: action.payload,
+      };
+
     default:
       return state;
   }

@@ -807,3 +807,9 @@ export const deletemgmtipdata = (data) => {
 export const getLicenseListhelper = (data) => {
   return api.create(url.GET_LICENSE_LIST_URL, data);
 };
+
+//Get Map Data By Posting Device ID
+
+export const getMapDataByDeviceID = (deviceID) => {
+  return api.create(url.GET_MAP_DATAS_BY_DEVICEID, deviceID);
+};

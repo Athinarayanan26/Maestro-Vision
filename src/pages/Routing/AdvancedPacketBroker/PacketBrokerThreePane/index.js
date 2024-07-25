@@ -1,0 +1,122 @@
+import React, { useState, useMemo, useEffect } from 'react';
+import { useSelector } from 'react-redux';
+import { Input } from 'reactstrap';
+import { Card } from 'reactstrap';
+import { isEmpty } from 'lodash';
+import InterfaceIndex from './InterfacePane/index';
+import CanvasIndex from './CanvasPane/index';
+import ConfigPane from './ConfigPane/index';
+import { Button } from 'reactstrap';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
+import { useAdvancedPacketBroker } from './Context/Context';
+const AdvancedPacketBroker = () => {
+    const { deviceId , setIsAdmin } = useAdvancedPacketBroker();
+    const mapList = useSelector((state) => state.PacketProker_reducer?.mapList);
+    const mapInfo = useMemo(() => {
+        if (!Array.isArray(mapList)) {
+            console.error('mapList is not an array:', mapList);
+            return [];
+        }
+        return mapList.map(map => ({
+            mapId: map.mapId,
+            from: map.from,
+            to: map.to
+        }));
+    }, [mapList]);
+    const mapCount = mapList?.length || 0;
+    const fromCount = mapList?.reduce((acc, map) => acc + (map.from ? map.from.split(',').length : 0), 0) || 0;
+    const toCount = mapList?.reduce((acc, map) => acc + (map.to ? map.to.split(',').length : 0), 0) || 0;
+    const [isSmallScreen, setIsSmallScreen] = useState(window.innerWidth < 768);
+    useEffect(() => {
+        const handleResize = () => {
+            setIsSmallScreen(window.innerWidth < 768);
+        };
+
+        window.addEventListener('resize', handleResize);
+        return () => {
+            window.removeEventListener('resize', handleResize);
+        };
+    }, []);
+    const { user } = useSelector((state) => ({
+        user: state.Profile.user,
+        success: state.Profile.success,
+        error: state.Profile.error,
+    }));
+
+    useEffect(() => {
+        if (sessionStorage.getItem("authUser")) {
+            const obj = JSON.parse(sessionStorage.getItem("authUser"));
+
+            if (!isEmpty(user)) {
+                obj.data.username = user.username;
+                sessionStorage.removeItem("authUser");
+                sessionStorage.setItem("authUser", JSON.stringify(obj));
+            }
+        }
+    }, [user]);
+    const { usersDataList } = useSelector((state) => ({
+        usersDataList: state.Users.usersDataList,
+    }));
+
+    const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
+    const sessionUsername = sessionstoragedata.username;
+    const currentUser = usersDataList.find(
+        (user) => user.username === sessionUsername
+    );
+    const Admin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
+
+    return (
+        <React.Fragment>
+            <div className='page-content gap-1 ' style={{ marginTop: '-10px' }}>
+                <div className="hstack bg-light mb-2  rounded">
+                    <div className='text-center' style={{ width: '10vw', userSelect: 'none' }}>
+                        <div className="text-muted fs-6">Device :</div> <strong>{deviceId}</strong>
+                    </div>
+                    <div className=" p-1" style={{ flex: 1, userSelect: 'none' }}>
+
+                        <div className="hstack gap-1">
+                            <Input className="form-control me-auto" type="text"
+                                placeholder="Add your item here..." />
+                            <Button color="primary"><i className="ri-search-line"></i></Button>
+                            <div className="vr"></div>
+                            <Button color="secondary" outline><i className="ri-refresh-line"></i></Button>
+                        </div>
+
+
+                    </div>
+                    <div style={{ width: '25vw', userSelect: 'none' }}>
+                        <div className='hstack gap-2 p-1' >
+                            {/* <Button color="light" className="btn-icon"> <i className="bx-expand" /> </Button>
+                            <Button color="light" className="btn-icon" > <i className="ri-layout-column-fill" /> </Button>
+                            <Button color="light" className="btn-icon"> <i className="ri-screenshot-2-fill" /> </Button> */}
+                        </div>
+                    </div>
+                </div>
+                <div className='gap-1' style={{ display: 'flex', marginBottom: '5px', marginTop: '-10px', flexDirection: isSmallScreen ? 'column' : 'row' }}>
+                    {Admin && (
+                        <div style={{ width: isSmallScreen ? '100%' : '9vw', userSelect: 'none' }}>
+                            <Card className='h-100' style={{ minWidth: isSmallScreen ? '100%' : '9vw' }}>
+                                <InterfaceIndex />
+                            </Card>
+                        </div>
+                    )}
+                    <div style={{ flex: 1, userSelect: 'none' }}>
+                        <Card className='h-100'>
+                            <CanvasIndex />
+                        </Card>
+                    </div>
+                    <div style={{ width: isSmallScreen ? '100%' : '25vw', marginTop: isSmallScreen ? '10px' : '0', userSelect: 'none' }}>
+                        <Card className='h-100' style={{ minWidth: isSmallScreen ? '100%' : '25vw' }}>
+                            <ConfigPane />
+                        </Card>
+                    </div>
+                </div>
+                {isSmallScreen && <div style={{ marginTop: '10px' }}></div>}
+            </div>
+        </React.Fragment>
+
+    );
+};
+
+export default AdvancedPacketBroker;

@@ -260,3 +260,17 @@ input:-webkit-autofill:active {
   box-shadow: 0 5px 10px rgba(30, 32, 37, 0.12);
 }
 // Horizontal menu theme
+// Horizontal menu theme
+.react-flow__node .card{
+  z-index: 0;
+  //transform: translate(0px, 0px);
+  pointer-events: all;
+  visibility: visible;
+  margin: -13px;
+  min-height: 60px !important;
+  position: revert-layer;
+
+}
+.react-flow__node .card span strong{
+  font-size: 19px !important;
+}

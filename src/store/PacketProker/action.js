@@ -162,6 +162,9 @@ CREATE_MGMT_IP,
 DELETE_MGMT_IP_SUCCESS,
 DELETE_MGMT_IP_FAIL,
 DELETE_MGMT_IP,     
+GET_MAP_DATA_BY_DEVICEID_SUCCESS,
+GET_MAP_DATA_BY_DEVICEID_FAIL,
+GET_MAP_DATABY_DEVICEID,
 } from "./actionTypes";
 
 export const getMapConfigSuccess = (data) => ({
@@ -791,4 +794,21 @@ export const deleteMGMTIPFail = (error) => ({
 export const deleteMGMTIP = (data) => ({
   type: DELETE_MGMT_IP,
   payload: {data},
+});
+
+//GET MAP DATA BY DEVICE ID
+//POST
+export const getMapByDeviceIDSuccess = (data) => ({
+  type: GET_MAP_DATA_BY_DEVICEID_SUCCESS,
+  payload: data,
+});
+
+export const getMapByDeviceIDFail = (error) => ({
+  type: GET_MAP_DATA_BY_DEVICEID_FAIL,
+  payload: error,
+});
+
+export const getMapByDeviceIDData = (data) => ({
+  type: GET_MAP_DATABY_DEVICEID,
+  payload: { data },
 });

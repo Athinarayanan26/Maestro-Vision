@@ -9,6 +9,7 @@ import User from "../pages/User";
 import XConnect from "../pages/Layer/XConnect";
 import Home from "../pages/Home";
 import DeviceManagement from "../pages/DeviceManagement";
+import PacketBrokerIndex from "../pages/Routing/AdvancedPacketBroker/PacketBrokerIndex";
 
 //AuthenticationInner pages
 import BasicSignIn from "../pages/AuthenticationInner/Login/BasicSignIn";
@@ -26,7 +27,6 @@ import NotificationDropdown from "../pages/DeviceManagement/syslogs_alarms";
 import SyslogyLogs_alarms from "../pages/DeviceManagement/syslogs_alarms";
 import SyslogyLogs_logs from "../pages/DeviceManagement/syslog_logs";
 import SyslogyLogs_alarms_notification from "../pages/DeviceManagement/Syslog_alarms_notification";
-import PBIndex from "../pages/Routing/AdvancedPacketBroker";
 const authProtectedRoutes = [
   { path: "/index", exact: true, component: <Invenory /> },
   { path: "/devices", exact: true, component: <Invenory /> },
@@ -39,15 +39,15 @@ const authProtectedRoutes = [
   { path: "/logs", component: <SyslogyLogs_logs /> },
   { path: "/alarms", component: <SyslogyLogs_alarms /> },
   { path: "/All_alarms", component: <SyslogyLogs_alarms_notification /> },
-  { path: "/packetbroker", component: <PBIndex /> },
+  { path: "/packetbroker", component: <PacketBrokerIndex /> },
   { path: "/profile", component: <UserProfile /> },
 
   {
     path: "/",
     exact: true,
-    component: <Navigate to="/devices" />,
+    component: <Navigate to="/packetbroker" />,
   },
-  { path: "*", component: <Navigate to="/devices" /> },
+  { path: "*", component: <Navigate to="/packetbroker" /> },
 ];
 
 const publicRoutes = [

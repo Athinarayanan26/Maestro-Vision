@@ -435,3 +435,5 @@ export const GET_MGMT_IP_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/devi
 export const PUT_MGMT_IP_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/mgmt-ip`;
 export const DELETE_MGMT_IP_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/mgmt-ip`;
 export const CREATE_MGMT_IP_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/set-mgmt-ip`;
+
+export const GET_MAP_DATAS_BY_DEVICEID = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/map/list`;
