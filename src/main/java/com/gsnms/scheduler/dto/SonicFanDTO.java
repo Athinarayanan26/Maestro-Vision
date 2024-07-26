@@ -45,7 +45,7 @@ public class SonicFanDTO {
     public static List<SonicFanDTO> getFanList(JSONArray fanInfo) {
         List<SonicFanDTO> sonicFanDTOList = new ArrayList<>();
         for (int i = 0; i < fanInfo.length(); i++) {
-            JSONObject fanObj = fanInfo.getJSONObject(i);
+                JSONObject fanObj = fanInfo.getJSONObject(i);
             SonicFanDTO sonicFanDTO = new SonicFanDTO();
             sonicFanDTO.setDirection(fanObj.has("direction") ? fanObj.getString("direction") : "");
             sonicFanDTO.setDrawerName(fanObj.has("drawer_name") ? fanObj.getString("drawer_name") : "");

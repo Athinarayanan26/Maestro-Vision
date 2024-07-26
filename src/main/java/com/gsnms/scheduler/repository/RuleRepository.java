@@ -16,4 +16,8 @@ public interface RuleRepository extends ArangoRepository<RuleEntity, String> {
     List<RuleEntity> findByDeviceIdAndMapId(String deviceId, String mapId);
 
     List<RuleEntity> findByDeviceIdAndMapIdIn(String deviceId, List<String> mapEntityList);
+
+    boolean existsByDeviceIdAndMapId(String deviceId, String mapId);
+
+    //RuleEntity findByDeviceIdAndMapId(String deviceId, String mapId);
 }

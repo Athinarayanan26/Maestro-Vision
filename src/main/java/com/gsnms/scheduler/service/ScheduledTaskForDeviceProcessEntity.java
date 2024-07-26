@@ -52,7 +52,7 @@ public class ScheduledTaskForDeviceProcessEntity {
 
     private void executeTask() {
         Iterable<DevicesEntity> deviceList = deviceRepository.findAll();
-        Iterable<AdvancePBDeviceEntity> advanceList = advancePBDeviceRepository.findAll();
+       // Iterable<AdvancePBDeviceEntity> advanceList = advancePBDeviceRepository.findAll();
 
 
         if (((Collection<?>) deviceList).size() > 0) {

@@ -62,8 +62,7 @@ public class SonicDeviceService {
     private UserAlertRepository userAlertRepository;
     @Autowired
     private DeviceLicenseRepository deviceLicenseRepository;
-    @Autowired
-    private MapRuleRepositroy mapRuleRepositroy;
+
     @Autowired
     private SnmpTrapRepository snmpTrapRepository;
     @Autowired
@@ -441,9 +440,10 @@ public class SonicDeviceService {
             if (sonicSystemInfoDTO.getCpu_info() != null) {
                 Optional<UserAlertEntity> userAlertEntity = userAlertRepository.findByDeviceIdAndType(device.getDeviceId(), "cpu");
                 Integer value = userAlertEntity.map(alertEntity -> Integer.valueOf(alertEntity.getValue())).orElse(90);
-                //    Double used = Double.valueOf(sonicSystemInfoDTO.getCpu_info().getUsed());
+                //    String used = String.valueOf(sonicSystemInfoDTO.getCpu_info().getUsed());
                 Double total = Double.valueOf(sonicSystemInfoDTO.getCpu_info().getTotal());
-                //    Double percentage = used / total * 100;
+                //String total = String.valueOf(sonicSystemInfoDTO.getCpu_info().getTotal());
+                //    String percentage = used / total * 100;
                 if (total > value) {
                     alarmService.captureAlarmEventForWarning(device.getDeviceId(), "CPU", Constants.CPU_DESC, String.valueOf(total));
                 } else {
@@ -536,88 +536,13 @@ public class SonicDeviceService {
                 }
             });
             ruleRepository.saveAll(ruleEntityUpdatedList);
-            //call to update MapRule Collections
-            updateSonicMapRule(deviceId);
-            LOGGER.info("Rule Info Saved for Device: " + deviceId);
+              LOGGER.info("Rule Info Saved for Device: " + deviceId);
         } catch (Exception e) {
             e.printStackTrace();
             LOGGER.error(e.getMessage());
         }
     }
 
-    void updateSonicMapRule(String deviceId) {
-
-        Iterable<MapEntity> mapEntity = mapRepository.findByDeviceId(deviceId);
-        Iterable<RuleEntity> ruleEntity = ruleRepository.findByDeviceId(deviceId);
-        RuleEntity rules = new RuleEntity();
-        String ruleMapId = rules.getMapId();
-
-        mapRuleRepositroy.deleteAll();
-
-
-        if (((Collection<?>) mapEntity).size() > 0) {
-            mapEntity.forEach(map -> {
-                MapRuleEntity mapRuleEntity = new MapRuleEntity();
-
-                if (map.getMapId().equals(ruleMapId)) {
-
-                    System.out.println("Inside IF loop------------" + map.getMapId());
-
-                    if (((Collection<?>) ruleEntity).size() > 0) {
-                        ruleEntity.forEach(rule -> {
-
-                            mapRuleEntity.setDeviceId(deviceId);
-                            mapRuleEntity.setMapId(map.getMapId());
-                            mapRuleEntity.setFrom(map.getFrom());
-                            mapRuleEntity.setTo(map.getTo());
-                            mapRuleEntity.setPushVlan(map.getPushVlan());
-                            mapRuleEntity.setDescription(map.getDescription());
-                            mapRuleEntity.setIsCLI(map.getIsCLI());
-                            mapRuleEntity.setRuleId(rule.getRuleId());
-                            mapRuleEntity.setAction(rule.getAction());
-                            mapRuleEntity.setIpdst(rule.getIpdst());
-                            mapRuleEntity.setTtl(rule.getTtl());
-                            mapRuleEntity.setProtocol(rule.getProtocol());
-                            mapRuleEntity.setCounters(rule.getCounters());
-                            mapRuleEntity.setPriority(rule.getPriority());
-                            mapRuleEntity.setStats(rule.getStats());
-                            mapRuleEntity.setSrcmac(rule.getSrcmac());
-                            mapRuleEntity.setDestmac(rule.getDestmac());
-                            mapRuleEntity.setEthertype(rule.getEthertype());
-                            mapRuleEntity.setIpsrc(rule.getIpsrc());
-                            mapRuleEntity.setSrcipv6(rule.getSrcipv6());
-                            mapRuleEntity.setSmask(rule.getSmask());
-                            mapRuleEntity.setDstipv6(rule.getDstipv6());
-                            mapRuleEntity.setDmask(rule.getDmask());
-                            mapRuleEntity.setSrc_l4port(rule.getSrc_l4port());
-                            mapRuleEntity.setDst_l4port(rule.getDst_l4port());
-                            mapRuleEntity.setInnervlan(rule.getInnervlan());
-                            mapRuleEntity.setOutervlan(rule.getOutervlan());
-                            mapRuleEntity.setIsMatchAll(rule.getIsMatchAll());
-                            mapRuleRepositroy.save(mapRuleEntity);
-                        });
-                    }
-
-
-                } else {
-
-                    mapRuleEntity.setDeviceId(deviceId);
-                    mapRuleEntity.setMapId(map.getMapId());
-                    mapRuleEntity.setFrom(map.getFrom());
-                    mapRuleEntity.setTo(map.getTo());
-                    mapRuleEntity.setPushVlan(map.getPushVlan());
-                    mapRuleEntity.setDescription(map.getDescription());
-                    mapRuleEntity.setIsCLI(map.getIsCLI());
-                    mapRuleRepositroy.save(mapRuleEntity);
-                }
-                //mapRuleRepositroy.save(mapRuleEntity);
-
-
-            });
-        }
-
-
-    }
 
     @Async
     public void updateSonicPacketBrokerInfo(String deviceId) {
