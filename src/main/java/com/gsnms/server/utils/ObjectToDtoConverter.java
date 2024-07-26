@@ -1,7 +1,7 @@
 package com.gsnms.server.utils;
 
 import com.gsnms.server.dto.*;
-import com.gsnms.server.dto.advancePacketBroker.DeviceSystemInfoDTO;
+import com.gsnms.server.dto.advancePacketBroker.AdvanceSystemInfoDTO;
 import org.modelmapper.ModelMapper;
 
 import java.lang.reflect.Type;
@@ -27,7 +27,7 @@ public class ObjectToDtoConverter {
         return modelMapper.map(myObject, PlatformDTO.class);
     }
 
-    public DeviceSystemInfoDTO convertObjectToDeviceSystemInfoDTO(Object myObject) {
-        return modelMapper.map(myObject, DeviceSystemInfoDTO.class);
+    public AdvanceSystemInfoDTO convertObjectToDeviceSystemInfoDTO(Object myObject) {
+        return modelMapper.map(myObject, AdvanceSystemInfoDTO.class);
     }
 }

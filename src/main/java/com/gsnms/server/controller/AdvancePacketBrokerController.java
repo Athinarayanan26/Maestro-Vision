@@ -28,6 +28,11 @@ public class AdvancePacketBrokerController {
         return advancePackerBrokerService.getSystemInfo(deviceIfRequestDTO.getDeviceId());
     }
 
+    @PostMapping("/system/status")
+    public ResponseEntity<Object> getSystemStatus(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advancePackerBrokerService.getSystemStatus(deviceIfRequestDTO.getDeviceId());
+    }
+
     @GetMapping("/alarms")
     public ResponseEntity<List<AlarmResponseDTO>> getAlarms() {
         return advancePackerBrokerService.getAlarms();

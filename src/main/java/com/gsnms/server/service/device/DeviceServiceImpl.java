@@ -3,7 +3,7 @@ package com.gsnms.server.service.device;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.server.dto.*;
-import com.gsnms.server.dto.advancePacketBroker.DeviceSystemInfoDTO;
+import com.gsnms.server.dto.advancePacketBroker.AdvanceSystemInfoDTO;
 import com.gsnms.server.entity.*;
 import com.gsnms.server.repository.*;
 import com.gsnms.server.utils.*;
@@ -1451,8 +1451,4 @@ public class DeviceServiceImpl implements DeviceService {
         }
     }
 
-    @Override
-    public ResponseEntity<Object> getAPBSystemInfo(DeviceSystemInfoDTO deviceSystemInfoDTO) {
-        return null;
     }
-}

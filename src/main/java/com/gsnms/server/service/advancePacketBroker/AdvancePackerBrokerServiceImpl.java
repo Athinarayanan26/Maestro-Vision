@@ -83,4 +83,16 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         return ResponseEntity.ok(alarmResponseDTOArrayList);
     }
 
+    @Override
+    public ResponseEntity<Object> getSystemStatus(String deviceId) {
+        AdvanceDeviceEntity advanceDeviceEntity = advanceDeviceRepository.findByDeviceId(deviceId).get();
+
+        if (advanceDeviceEntity.getSystemStatus() != null && advanceDeviceEntity.getOsVersion().equalsIgnoreCase("advancePB")){
+            advanceDeviceEntity.getSystemStatus();
+
+        }
+        return ResponseEntity.ok(advanceDeviceEntity.getSystemStatus());
+
+    }
+
 }

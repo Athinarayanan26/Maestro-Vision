@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class DeviceSystemInfoDTO {
+public class AdvanceSystemInfoDTO {
     private String deviceId;
     private String baseMacAddress;
     private String boardVersion;

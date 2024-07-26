@@ -33,7 +33,11 @@ public class AdvanceDeviceEntity {
 
     private Object systemInfo;
 
-    private Object license;
+  //  private Object license;
 
-    private Object systemLog;
+   // private Object systemLog;
+
+    private Object systemStatus;
+
+    private Object Interface;
 }
