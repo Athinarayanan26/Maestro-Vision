@@ -1,10 +1,7 @@
 package com.gsnms.scheduler.service;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.gsnms.scheduler.dto.advancePacketBroker.AdvanceSystemInfoDTO;
-import com.gsnms.scheduler.dto.advancePacketBroker.AdvanceSystemStatusDTO;
-import com.gsnms.scheduler.dto.advancePacketBroker.InterfaceBaseDTO;
-import com.gsnms.scheduler.dto.advancePacketBroker.InterfaceConfigIGDTO;
+import com.gsnms.scheduler.dto.advancePacketBroker.*;
 import com.gsnms.scheduler.entity.DevicesEntity;
 import com.gsnms.scheduler.entity.advancePacketBroker.AdvancePBDeviceEntity;
 import com.gsnms.scheduler.entity.advancePacketBroker.AdvanceSystemInfoEntity;
@@ -49,12 +46,13 @@ public class AdvancePacketBrokerService {
             AdvanceSystemInfoDTO advanceSystemInfoDTO = new AdvanceSystemInfoDTO();
             AdvanceSystemStatusDTO advanceSystemStatusDTO = new AdvanceSystemStatusDTO();
             InterfaceConfigIGDTO advanceInterfaceIGDTO = new InterfaceConfigIGDTO();
+            InterfaceConfigDTO advanceInterfaceDTO = new InterfaceConfigDTO();
 
 
             String systemInfo = getSystemInfo(device.getDeviceId());
-            InterfaceBaseDTO advanceInterfaceDTO = new InterfaceBaseDTO();
+            //InterfaceBaseDTO advanceInterfaceDTO = new InterfaceBaseDTO();
 
-            String interfaceConfig = getInterface(device.getDeviceId());
+            List<String> interfaceConfigs = getInterface(device.getDeviceId());
 
             // String systemStatus  = getSystemStatus(device.getDeviceId());
             //json
@@ -65,26 +63,17 @@ public class AdvancePacketBrokerService {
                 advanceSystemInfoDTO = new AdvanceSystemInfoDTO(systemInfoObj);
             }
 
+            if (interfaceConfigs != null) {
+                JSONObject interfaceObjIG = new JSONObject();
+                for (String config : interfaceConfigs) {
+                    JSONObject interfaceObj = new JSONObject(config);
+                    System.out.println("===============config data==========" + config);
+                    advanceInterfaceDTO = new InterfaceConfigDTO(interfaceObj);
+                        device.setInterface(advanceInterfaceDTO);
+                    System.out.println("===============interfaceObjIG==========" + advanceInterfaceDTO);
+                }
+                }
 
-            if (interfaceConfig != null && !interfaceConfig.isBlank()) {
-                //JSONObject interfaceObj = new JSONObject(interfaceBase);
-                //advanceInterfaceDTO = new InterfaceBaseDTO(interfaceObj);
-                JSONObject interfaceObjIG = new JSONObject(interfaceConfig);
-                System.out.println("===============interfaceObjIG==========" +interfaceObjIG);
-                advanceInterfaceIGDTO = new InterfaceConfigIGDTO(interfaceObjIG);
-
-//                JSONObject configJson = interfaceObj.optJSONObject("config");
-//                JSONObject phyInfoJson = interfaceObj.optJSONObject("phyInfo");
-//                JSONObject statJson = interfaceObj.optJSONObject("stat");
-//                JSONObject statusJson = interfaceObj.optJSONObject("status");
-//
-//                InterfaceBaseDTO config = configJson != null ? new InterfaceBaseDTO(configJson) : null;
-//                InterfaceBaseDTO phyInfo = phyInfoJson != null ? new InterfaceBaseDTO(phyInfoJson) : null;
-//                InterfaceBaseDTO stat = statJson != null ? new InterfaceBaseDTO(statJson) : null;
-//                InterfaceBaseDTO status = statusJson != null ? new InterfaceBaseDTO(statusJson) : null;
-
-                // advanceInterfaceDTO = new InterfaceBaseDTO(config, phyInfo, stat, status);
-            }
 
             String systemStatus = getSystemStatus(device.getDeviceId());
             if (systemStatus != null && !systemStatus.isBlank()) {
@@ -111,7 +100,7 @@ public class AdvancePacketBrokerService {
 //                device.setSystemInfo(advanceSystemInfoDTO);
 //            }
             device.setSystemInfo(advanceSystemInfoDTO);
-            device.setInterface(advanceInterfaceIGDTO);
+//            device.setInterface(advanceInterfaceIGDTO);
             device.setSystemStatus(advanceSystemStatusDTO);
             advancePBDeviceRepository.save(device);
         } catch (Exception e) {
@@ -154,24 +143,30 @@ public class AdvancePacketBrokerService {
         //return "Success systeminfo";
     }
 
-    private String getInterface(String device) {
-        //Ig list
+    public List<String> getInterface(String device) {
         List<String> interfaceConfigs = new ArrayList<>();
         try {
-//            for(int i=0; i<=64; i++) {
-                //ig list u have add  https://10.200.10.11:2020/rest/v1/interfaces/config/IG1
-              //  String interfaceConfig = restTemplate.getForObject("https://" + device + ":2020/rest/v1/interface/config/IG" + i, String.class);
-               return restTemplate.getForObject("https://10.200.10.11:2020/rest/v1/interfaces/config/IG1", String.class);
-
-//interfaceConfigs.add(interfaceConfig);
-           // }
-            //return the list...
+            for (int i = 1; i <= 64; i++) {
+                String ig = "IG" + i;
+                String url = "https://" + device + ":2020/rest/v1/interfaces/config/" + ig;
+                try {
+                    String interfaceConfig = restTemplate.getForObject(url, String.class);
+                    if (interfaceConfig != null && !interfaceConfig.isEmpty()) {
+                        interfaceConfigs.add(interfaceConfig);
+                    } else {
+                        LOGGER.warn("Received empty or null response for " + ig);
+                    }
+                } catch (Exception e) {
+                    LOGGER.error("Error while getting Interfaces config for device: " + device + ", interface: " + ig, e);
+                }
+            }
         } catch (Exception e) {
             LOGGER.error("Error while getting Interfaces config for device: " + device, e);
-            return null;
         }
-        //return interfaceConfigs.toString();
+        LOGGER.info("Total interfaces fetched: " + interfaceConfigs.size());
+        return interfaceConfigs;
     }
+
 
     private String getUserLogin(String device) {
         try {
