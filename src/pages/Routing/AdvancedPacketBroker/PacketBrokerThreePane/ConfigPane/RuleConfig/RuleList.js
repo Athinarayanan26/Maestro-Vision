@@ -42,7 +42,6 @@ const RuleList = (props) => {
     axios
       .post(GET_RULE_DATA, requestBody)
       .then((response) => {
-        console.log('response', response);
         setgetRule_red(response?.ruleResponseListDTO);
         setTotalCount(response?.totalSize);
       })
@@ -144,7 +143,6 @@ const RuleList = (props) => {
       .then((response) => {
         mapID = null;
         setOnegetRule_red(response);
-        console.log('getOneRule_red', getOneRule_red);
         setEditRuleData(response);
         props.onEditRule(id);
       })
@@ -175,7 +173,6 @@ const RuleList = (props) => {
     axios
       .post(Url, requestBody)
       .then((response) => {
-        //console.log('Counters cleared successfully', response);
         fetchRuleData();
       })
       .catch((error) => {
@@ -194,7 +191,6 @@ const RuleList = (props) => {
     axios
       .post(Url, requestBody)
       .then((response) => {
-        //console.log("Counters cleared successfully", response);
         fetchRuleData();
       })
       .catch((error) => {

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Row, Col, Input, ListGroup, ListGroupItem, Button, Collapse } from "reactstrap";
+import { Row, Col, Input, Button, Collapse, Form, FormGroup, Label } from "reactstrap";
 import axios from "axios";
 import InterfaceList from "./InterfaceList/index";
 import { useAdvancedPacketBroker } from "../Context/Context";
@@ -66,13 +66,16 @@ const SecondColumnIndex = () => {
                                     onChange={handleSearch}
                                 />
                                 <div className="mt-1" style={{ flex: 1, overflowY: 'auto' }}>
-                                    <ListGroup>
+                                    <Form>
                                         {deviceList?.map((device) => (
-                                            <ListGroupItem key={device.id} onClick={() => handleDeviceClick(device.deviceId)}>
-                                                {device.deviceId}
-                                        </ListGroupItem>
+                                            <FormGroup check key={device.id}>
+                                                <Label check>
+                                                    <Input type="radio" name="deviceRadio" onChange={() => handleDeviceClick(device.deviceId)} />
+                                                    {device.deviceId}
+                                                </Label>
+                                            </FormGroup>
                                         ))}
-                                    </ListGroup>
+                                    </Form>
                                 </div>
                             </div>
                         </Collapse>

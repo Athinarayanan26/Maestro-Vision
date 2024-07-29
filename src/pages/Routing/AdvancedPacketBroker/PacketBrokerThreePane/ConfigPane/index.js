@@ -18,8 +18,7 @@ const ConfigPane = () => {
     return (
         <div>
             <SimpleBar style={{ maxHeight: "100vh" }}>
-                <CardBody className='p-2'>
-                   
+                <CardBody className='p-0'>
                     <Row>
                         <Col>
                             {showMapConfig || EditMap ? (

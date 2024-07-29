@@ -3,7 +3,6 @@ import ReactApexChart from "react-apexcharts";
 import axios from "axios";
 import { useAdvancedPacketBroker } from "../../Context/Context";
 import { getRuleStatData } from "../../../../../../store/actions";
-
 import { useSelector, useDispatch } from "react-redux";
 import { CustomDataLabel } from "../../../../../Charts/BarCharts";
 import { UncontrolledTooltip } from "reactstrap";

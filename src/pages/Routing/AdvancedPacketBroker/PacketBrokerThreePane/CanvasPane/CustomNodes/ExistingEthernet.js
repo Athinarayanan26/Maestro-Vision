@@ -8,6 +8,7 @@ import { FaServer } from "react-icons/fa";
 import { CgArrowLongRightL } from "react-icons/cg";
 import { useAdvancedPacketBroker } from '../../Context/Context';
 import { ReactComponent as InterfaceSVG } from '../../../../../../assets/images/packetbroker/interfaces.svg';
+import { ReactComponent as SFPSVG } from '../../../../../../assets/images/packetbroker/sfp.svg';
 export function ExistingEthernet({ data, isConnectable, targetPosition = Position.Left, sourcePosition = Position.Right }) {
   const { setEditMap, EditMap } = useAdvancedPacketBroker();
   const interfaceData = useSelector((state) => state?.Interface_reducer?.interfaceData?.interfaceList);
@@ -38,7 +39,7 @@ export function ExistingEthernet({ data, isConnectable, targetPosition = Positio
 
           <div className="col d-flex align-items-center" >
             <span htmlFor="text"><strong>{data.label}</strong> ({matchingInterface?.alias || 'N/A'})</span>
-            <InterfaceSVG style={{ height: '70px', width: '90px', marginLeft:"-10px",marginRight:"-30px" }} />
+            <InterfaceSVG className='existingethernet' />
 
           </div>
           <div className="col d-flex align-items-center flex-column justify-content-between" style={{ padding: '0 2px' }}>
@@ -48,7 +49,7 @@ export function ExistingEthernet({ data, isConnectable, targetPosition = Positio
               <i className='ri-arrow-up-s-fill fs-1 text-success' />
             ) : null}
              <CgArrowLongRightL />
-            {matchingInterface?.speed || 'N/A'}
+             <p className='interfacespeedclass'>{matchingInterface?.speed || 'N/A'}</p>
           </div>
          
         </div>

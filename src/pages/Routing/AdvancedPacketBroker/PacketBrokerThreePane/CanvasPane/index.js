@@ -23,6 +23,7 @@ import ExistingStraightEdge from "./CustomEdge/ExistingstraightEdge";
 import AnnotationNode from "./CustomNodes/Annotation";
 import './styles/reactflow.css';
 import dagre from 'dagre';
+import ConnectionLine from './CustomConnectionLine/connectionLine';
 let id = 0;
 const getFId = () => `f${id++}`;
 const getEID = () => `e${id++}`;
@@ -30,7 +31,7 @@ const getId = () => `dndnode_${id++}`;
 
 
 const DeviceManagentSetupFlow = (props) => {
-  const { setAllNodes, setAllEdges, setDroppedNode, deletenode, setDeleteNode, EditMap , deviceId , collapseConfigPane , collapseInterface} = useAdvancedPacketBroker();
+  const { setAllNodes, setAllEdges, setDroppedNode, deletenode, setDeleteNode, EditMap , deviceId , collapseConfigPane} = useAdvancedPacketBroker();
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
   const devicestatsdata = useSelector(
     (state) => state.DevicesListData.devicestatsdata?.interfaceStatistics
@@ -50,12 +51,13 @@ const DeviceManagentSetupFlow = (props) => {
     existingStraightEdge: ExistingStraightEdge,
   }), []);
   const reactFlowWrapper = useRef(null);
-  const nodeHeight = collapseConfigPane ? 15 : 5;
-  const nodeWidth = collapseConfigPane ? 320 : 520;
-  const edgeLength = 150; // Set edge length
+  const nodeHeight = collapseConfigPane ? 15 : 15;
+  const nodeWidth = collapseConfigPane ? 460 : 460;
+  const edgeLength = 80; // Set edge length
   const { screenToFlowPosition, fitView } = useReactFlow();
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
+  const [hoveredNodeId, setHoveredNodeId] = useState(null);
   const [hoveredEdgeId, setHoveredEdgeId] = useState(null);
   const [panOnScroll, setPanOnScroll] = useState(true);
   const [panOnDrag, setpanOnDrag] = useState(false);
@@ -150,9 +152,9 @@ const DeviceManagentSetupFlow = (props) => {
       }
 
       if (sourceNodeIncomers.some(node => node.type === 'newFilter' || node.type === 'existingFilter') ||
-        sourceNodeOutgoers.some(node => node.type === 'newFilter' || node.type === 'existingFilter') ||
-        targetNodeIncomers.some(node => node.type === 'newFilter' || node.type === 'existingFilter') ||
-        targetNodeOutgoers.some(node => node.type === 'newFilter' || node.type === 'existingFilter')) {
+      sourceNodeOutgoers.some(node => node.type === 'newFilter' || node.type === 'existingFilter') ||
+      targetNodeIncomers.some(node => node.type === 'newFilter' || node.type === 'existingFilter') ||
+      targetNodeOutgoers.some(node => node.type === 'newFilter' || node.type === 'existingFilter')) {
         return;
       }
 
@@ -200,7 +202,6 @@ const DeviceManagentSetupFlow = (props) => {
   );
   const createMapNodesAndEdges = useMemo(() => {
     return (mapData, allExistingNodes, allExistingEdges) => {
-      console.log('mapData', mapData);
       const fromPorts = mapData?.from?.split(',');
       const toPorts = mapData?.to ? mapData?.to?.split(',') : [];
 
@@ -521,16 +522,27 @@ const DeviceManagentSetupFlow = (props) => {
     (s) => s ? `x: ${s.transform[0].toFixed(2)}, y: ${s.transform[1].toFixed(2)}` : ''
   );
 
+  // // Add this useEffect hook
+  // useEffect(() => {
+  //   const handleResize = () => {
+  //     fitView({ duration: 200 });
+  //   };
   const [networkPortCount, setNetworkPortCount] = useState(0);
   const [dynamicFilterCount, setDynamicFilterCount] = useState(0);
   const [toolPortCount, setToolPortCount] = useState(0);
 
+  //   window.addEventListener('resize', handleResize);
   useEffect(() => {
     if (mapList && mapList.length > 0) {
       let networkPorts = new Set();
       let dynamicFilters = new Set();
       let toolPorts = new Set();
 
+  //   // Clean up the event listener on component unmount
+  //   return () => {
+  //     window.removeEventListener('resize', handleResize);
+  //   };
+  // }, [fitView]);
       mapList.forEach((map) => {
         // Count network ports (from)
         if (map.from) {
@@ -551,6 +563,22 @@ const DeviceManagentSetupFlow = (props) => {
       setToolPortCount(toolPorts.size);
     }
   }, [mapList]);
+  const handleNodeMouseEnter = useCallback((event, node) => {
+    setHoveredNodeId(node.id);
+    setNodes((nds) => nds.map((n) => {
+      if (n.id === node.id) {
+        return { ...n, style: { ...n.style, zIndex: 1000 } };
+      }
+      return n;
+    }));
+  }, [setNodes]);
+
+  const handleNodeMouseLeave = useCallback(() => {
+    setHoveredNodeId(null);
+    setNodes((nds) => nds.map((n) => {
+      return { ...n, style: { ...n.style, zIndex: 1 } };
+    }));
+  }, [setNodes]);
 
   return (
     <Row>
@@ -563,6 +591,8 @@ const DeviceManagentSetupFlow = (props) => {
           edges={edges}
           onEdgeMouseEnter={handleEdgeMouseEnter}
           onEdgeMouseLeave={handleEdgeMouseLeave}
+          onNodeMouseEnter={handleNodeMouseEnter}
+          onNodeMouseLeave={handleNodeMouseLeave}
           onReconnect={onEdgeUpdate}
           onConnect={onConnect}
           zoomOnScroll={false}
@@ -581,6 +611,7 @@ const DeviceManagentSetupFlow = (props) => {
             event.preventDefault();
             event.dataTransfer.dropEffect = 'move';
           }}
+          connectionLineComponent={ConnectionLine}
           connectionMode={ConnectionMode.Loose}
           fitView
         >
@@ -593,7 +624,7 @@ const DeviceManagentSetupFlow = (props) => {
           <Panel position="top-right">
             <strong>Tool Port: {toolPortCount}</strong>
           </Panel>
-          <Background variant="dots" gap={20} size={1} />
+           <Background variant="none" gap={20} size={1} style={{background:'#acacac'}}/>
           {/* <MiniMap /> */}
         </ReactFlow>
       </div>

@@ -11,7 +11,6 @@ import { useDispatch, useSelector } from 'react-redux';
 function NewFilter({ data, isConnectable }) {
   const {edges} = useReactFlow();
   const { setEditMap, EditMap, allNodes, allEdges, setDeleteNode, deviceId } = useAdvancedPacketBroker();
-  console.log('edges',edges);
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList);
   const MapIds = mapList?.map((map) => map?.mapId);
   const dispatch = useDispatch();

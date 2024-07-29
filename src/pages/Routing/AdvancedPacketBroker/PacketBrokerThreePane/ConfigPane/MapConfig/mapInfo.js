@@ -12,7 +12,7 @@ import { UncontrolledTooltip } from "reactstrap";
 import '../../CanvasPane/styles/reactflow.css';
 
 const MapInfo = ({ onEditClick }) => {
-    const { setEditMap, deviceId, isAdmin, setEditRuleData ,setShowMapConfig , setCardHeaderTab , setShowRuleConfig } = useAdvancedPacketBroker();
+    const { setEditMap, deviceId, isAdmin, setEditRuleData, setShowMapConfig, setCardHeaderTab, setShowRuleConfig , setCollapseConfigPane , collapseConfigPane } = useAdvancedPacketBroker();
     const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
     const [searchTerm, setSearchTerm] = useState('');
     const [currentPage, setCurrentPage] = useState(1);
@@ -24,22 +24,23 @@ const MapInfo = ({ onEditClick }) => {
     const [openCollapse, setOpenCollapse] = useState({});
 
     useEffect(() => {
-        
+
         const fetchMapRuleData = async () => {
             try {
                 const response = await axios.post(
                     `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/maprule`,
                     { deviceId: deviceId },
-                    { 
-                        headers: { 
+                    {
+                        headers: {
                             'Content-Type': 'application/json',
                             'Access-Control-Allow-Origin': '*'
-                        } 
+                        }
                     }
                 );
                 setSearchedMapRuleData(response);
             } catch (error) {
                 console.error("Error fetching map rule data:", error);
+
             }
         };
 
@@ -106,9 +107,9 @@ const MapInfo = ({ onEditClick }) => {
                     rule.dst_l4port
                 ])
             ];
-            const isMatch = searchableFields.some(field => 
+            const isMatch = searchableFields.some(field =>
                 field && String(field).toLowerCase().includes(searchTerm.toLowerCase())
-            ) || Object.keys(map).some(key => 
+            ) || Object.keys(map).some(key =>
                 key.toLowerCase().includes(searchTerm.toLowerCase())
             );
             if (isMatch) {
@@ -129,10 +130,12 @@ const MapInfo = ({ onEditClick }) => {
     };
 
     const getTotalRulePages = (rules) => {
-        const itemsPerPage = 5; // Define how many rules per page
+        const itemsPerPage = 5; 
         return Math.ceil(rules.length / itemsPerPage);
     };
-
+const handleClose = () => {
+    setCollapseConfigPane(!collapseConfigPane)
+}
     const highlightText = (text, highlight) => {
         if (!highlight.trim()) {
             return <span>{text}</span>;
@@ -158,9 +161,9 @@ const MapInfo = ({ onEditClick }) => {
         const startIndex = (currentPage - 1) * itemsPerPage;
         const endIndex = startIndex + itemsPerPage;
 
-        const filteredRules = map.ruleList.filter(rule => 
-            Object.entries(rule).some(([key, value]) => 
-                (key.toLowerCase().includes(searchTerm.toLowerCase()) || 
+        const filteredRules = map.ruleList.filter(rule =>
+            Object.entries(rule).some(([key, value]) =>
+            (key.toLowerCase().includes(searchTerm.toLowerCase()) ||
                 (value && String(value).toLowerCase().includes(searchTerm.toLowerCase())))
             )
         );
@@ -274,12 +277,24 @@ const MapInfo = ({ onEditClick }) => {
     };
 
     return (
-        <div>
-            <CardBody className='p-2 h-100'>
+        <div >
+            <CardBody className='p-0 h-100'>
+                <Row style={{ display: 'flex' }}>
+                    <Col>
+                        <div className='modeSwitcher'>
+                            123
+                        </div>
+                    </Col>
+                    <Col>
+                        <div className='modeSwitcher' onClick={handleClose}> 
+                            close
+                        </div>
+                    </Col>
+                </Row>
                 <Row style={{ display: 'flex' }}>
                     <Col>
                         <h5>
-                            Total Maps: {uniqueMapsWithRules.length}
+                            Total Map : {uniqueMapsWithRules.length}
                         </h5>
                         {isAdmin && (
                             <span style={{ float: 'right', right: '2px', position: 'absolute', top: '-6px' }}> <Button color="success" size="sm" onClick={() => handleCreateMap()}>New Map</Button></span>

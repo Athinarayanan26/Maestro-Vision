@@ -285,30 +285,30 @@ svg.react-flow__connectionline {
 } */
 
 .react-flow__handle-left {
-    top: 45%;
+    top: 52%;
     left: -9%;
     position: absolute;
     min-width: 5px;
     min-height: 5px;
-    width: 15px;
-    height: 35px;
-    background: #bbb;
-  border: none;
-  border-radius: 5px;
+    width: 11px;
+    height: 37px;
+    background: #4b98da;
+    border: none;
+    border-radius: 0px;
     transform: translate(-50%, -50%);
 }
 
 .react-flow__handle-right {
-    top: 45%;
+    top: 52%;
     right: -9%;
     position: absolute;
     min-width: 5px;
     min-height: 5px;
-    width: 15px;
-    height: 35px;
-    background: #bbb;
-  border: none;
-  border-radius: 5px;
+    width: 10px;
+    height: 37px;
+    background: #4b98da;
+    border: none;
+    border-radius: 0px;
     transform: translate(50%, -50%);
 }
 
@@ -674,31 +674,31 @@ svg.react-flow__connectionline {
   .react-flow__node-annotation .arrow {
     position: absolute;
     font-size: 24px;
-  }
+}
 
-  .react-flow__panel.left {
-    padding: 3px;
-    background-color: rgb(243, 242, 242);
-    font-weight: bolder;
-    border-radius: 5px;
-    color: blue;
-    margin-left: 50px;
-  }
-  
-  .react-flow__panel.center {
-    padding: 3px;
-    background-color: rgb(243, 242, 242);
-    font-weight: bolder;
-    border-radius: 5px;
-    color: blue;
-    margin-left: -20px;
-  }
-  
-  .react-flow__panel.right {
-    padding: 3px;
-    background-color: rgb(243, 242, 242);
-    font-weight: bolder;
-    border-radius: 5px;
-    color: blue;
-    margin-right: 100px;
-  }
+.react-flow__panel.left {
+  padding: 3px;
+  background-color: rgb(243, 242, 242);
+  font-weight: bolder;
+  border-radius: 5px;
+  color: blue;
+  margin-left: 50px;
+}
+
+.react-flow__panel.center {
+  padding: 3px;
+  background-color: rgb(243, 242, 242);
+  font-weight: bolder;
+  border-radius: 5px;
+  color: blue;
+  margin-left: -20px;
+}
+
+.react-flow__panel.right {
+  padding: 3px;
+  background-color: rgb(243, 242, 242);
+  font-weight: bolder;
+  border-radius: 5px;
+  color: blue;
+  margin-right: 100px;
+}

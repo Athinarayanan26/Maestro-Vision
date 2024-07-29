@@ -47,7 +47,9 @@ export default function ExistingbezierEdge({
           }}
           className="nodrag nopan"
         >
-          <CounterDataPopover counters={counters} />
+          <div >
+            <CounterDataPopover counters={counters} />
+          </div>
 
         </div>
       </EdgeLabelRenderer>

@@ -260,7 +260,6 @@ input:-webkit-autofill:active {
   box-shadow: 0 5px 10px rgba(30, 32, 37, 0.12);
 }
 // Horizontal menu theme
-// Horizontal menu theme
 .react-flow__node .card{
   z-index: 0;
   //transform: translate(0px, 0px);
@@ -269,8 +268,249 @@ input:-webkit-autofill:active {
   margin: -13px;
   min-height: 60px !important;
   position: revert-layer;
-
+  background-image: linear-gradient(#dfdbdb, #fffff9, #dfdbdb);
+  //border-style: outset;
+  //border-color: green;
+  border: 2px outset #d0d0d0 !important;
+  box-shadow: rgba(0, 0, 0, 0.18) 0px 2px 4px !important;
+  max-width: 220px !important;
+  min-width: 220px !important;
+}
+.react-flow__node .card .row {
+  height: 50px !important;
+  margin-top: -16px !important;
+}
+.react-flow__node .card .row div:nth-child(2) svg{
+  margin-top: 30px !important;
+  position: absolute !important;
+}
+.trafficonhover{
+  position: absolute;
+  background-color: antiquewhite;
+  border-radius: 4px;
+  box-shadow: rgba(0, 0, 0, 0.2) 0px 2px 4px;
+  padding: 8px;
+  margin-top: 8px;
+  z-index: 9999;
 }
 .react-flow__node .card span strong{
-  font-size: 19px !important;
+  font-size: 16px !important;
+  font-weight: 500;
+}
+.panelcontroller .card{
+  border-radius: 0px !important;
+}
+.interfacepanellist{
+  background-image: linear-gradient(#dfdbdb, #fffff9, #dfdbdb);
+  border: 2px outset #d0d0d0 !important;
+  box-shadow: rgba(0, 0, 0, 0.18) 0px 2px 4px !important;
+  width: 114px;
+}
+.interfacespeedclass{
+margin-top:-8px !important;
+}
+.deletefilterconfig{
+  font-size: 1.2em;
+  cursor: pointer;
+  position: absolute;
+  background: none;
+  color: red;
+  top: -10px;
+  right: -12px;
+  z-index: 9999;
+  border-radius: 50%;
+  border: none;
+}
+.mapconfig3dotmenu{
+  font-size: 1.2em;
+  cursor: pointer;
+  position: absolute;
+  background: none;
+  color: rgb(24, 24, 24);
+  top: -10px;
+  right: -12px;
+  z-index: 9999;
+  border-radius: 50%;
+  border: none;
+  padding:50x;
+}
+.editmapconfiguration{
+  font-size: 1.2em;
+  cursor: pointer;
+  position: absolute;
+  background: none;
+  color: #5959b3;
+  top: -12px;
+  left: -14px;
+  z-index: 9999;
+  border-radius: 50%;
+  border: none;
+}
+
+.rightbarpacketbroker{
+  width: 100%;
+  /* margin-top: 15px; */
+  user-select: none;
+  position: fixed;
+  z-index: 999999;
+  background: oklch(0 0 0 / 0.7);
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+.rightbarpacketbroker .editpanell{
+  width: 80%;
+  margin: auto;
+  margin-top: 2%;
+  height: 90% !important;
+  overflow: scroll;
+}
+.mapconfigpanel{
+    position:fixed;
+    width: 100%;
+    margin:auto;
+    user-select: none;
+    top:0;
+    bottom:0;
+    left:0;
+    right:0;
+    z-index: 1003;
+    background-color: rgba(0, 0, 0, 0.6);
+}
+.mapconfigpanel .mapconfigpanelinner{
+  width: 80%;
+  top: 2%;
+  margin: auto !important;
+  height: 94% !important;
+  overflow: scroll;
+}
+.existingethernet{
+  height: 70px;
+  width: 90px;
+  margin-left: -25px;
+  margin-right: -30px;
+  opacity: 0.7;
+}
+.filterImagesvg{
+  height: 65px;
+  width: 55px;
+  padding: 0px;
+  margin-bottom: -15px;
+  margin-top: -11px;
+  margin-right: 15px;
+}
+.interfacelistpanel{
+  background: gainsboro;
+}
+.toolheadingconfig{
+  font-weight: 100 !important;
+  font-size: small;
+  color: #4b98da;
+}
+.headerpanelmap{
+  width: 69%;
+  margin: auto;
+}
+.filtermapbtn{
+  background-image: linear-gradient(#58c4f5, #fffff9, #58c4f5);
+  border: 2px outset #dbdbdb !important;
+  box-shadow: rgba(0, 0, 0, 0.18) 0px 2px 4px !important;
+  width: 114px;
+  border-radius: 4px !important;
+}
+.configpannel{
+  background:'#707070 !important'
+}
+.trafficstatpopup{
+    color: yellow;
+    cursor: pointer;
+    font-size: 18px;
+}
+.filterconnector{
+  height: 27px;
+  width: 27px;
+  /* padding: 0px; */
+  margin-bottom: -15px;
+  margin-top: -15px;
+  /* margin-right: -24px; */
+  padding-right: 0px;
+  margin-left: 8px;
+}
+// popupconfig
+
+.modeSwitcher{
+  padding: 8px;
+  text-decoration: none;
+  color: white;
+  display: block;
+  background: linear-gradient(center top, #8694cc, #303c4e);
+  background-image: linear-gradient(#979797, #b5b5b5, #dfdbdb);
+  border: 0px outset #fbfbfb !important;
+}
+.scrollbar
+{
+	margin-left: 30px;
+	float: left;
+	height: 300px;
+	width: 65px;
+	background: #F5F5F5;
+	overflow-y: scroll;
+	margin-bottom: 25px;
+}
+/*
+ *  STYLE 4
+ */
+
+ #style-4::-webkit-scrollbar-track
+ {
+   -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.3);
+   background-color: #F5F5F5;
+ }
+ 
+ #style-4::-webkit-scrollbar
+ {
+   width: 10px;
+   background-color: #F5F5F5;
+ }
+ 
+ #style-4::-webkit-scrollbar-thumb
+ {
+   background-color: #000000;
+   border: 2px solid #555555;
+ }
+ 
+ 
+.nav__submenu {
+  display: none;
+  position: fixed;
+  background-color: rgb(253, 253, 253);
+  width: 112px;
+  text-decoration: none;
+  list-style-type: none;
+  border: 2px outset #dbdbdb !important;
+  right: -6px;
+  top: 10px;
+  z-index: 1020 !important;
+  color: #0c0c0c;
+  text-align: left;
+  box-shadow: rgba(0, 0, 0, 0.18) 0px 2px 4px !important;
+  padding: 3px 5px;
+}
+.nav__submenu-item, .nav__menu-item{
+  text-decoration: none !important;
+  list-style-type: none;
+}
+.nav__menu-item:hover {
+  .nav__submenu {
+    display: block;
+    list-style-type: none;
+  }
+}
+.nav__submenu-item:hover{
+  background-color: rgb(230, 230, 230);
+}
+.optionIcon{
+  font-size: 24px;
+  color: #635f5f;
 }

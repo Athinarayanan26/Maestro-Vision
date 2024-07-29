@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Col, Card, CardBody, Nav, NavItem, NavLink, TabContent, TabPane, Button, Badge } from 'reactstrap';
+import { Col,Row, Card, CardBody, Nav, NavItem, NavLink, TabContent, TabPane, Button, Badge } from 'reactstrap';
 import classnames from 'classnames';
 import SimpleBar from 'simplebar-react';
 import { useAdvancedPacketBroker } from '../../Context/Context';
@@ -8,7 +8,7 @@ import RuleList from '../RuleConfig/RuleList';
 import RuleStats from '../RuleConfig/RuleStatistics';
 import RuleConfig from '../RuleConfig/RuleConfig';
 const MapTab = ({ onCloseMapConfig }) => {
-    const { EditMap, setEditMap , showRuleConfig , setShowRuleConfig , cardHeaderTab , setCardHeaderTab} = useAdvancedPacketBroker();
+    const { EditMap, setEditMap , showRuleConfig , setShowRuleConfig , cardHeaderTab , setCardHeaderTab , setCollapseConfigPane , collapseConfigPane } = useAdvancedPacketBroker();
     const [editingRuleId, setEditingRuleId] = useState(null);
 
     const cardHeaderToggle = (tab) => {
@@ -31,6 +31,13 @@ const MapTab = ({ onCloseMapConfig }) => {
         setShowRuleConfig(false);
        // setEditMap(null);
     };
+
+    const handleClose = () => {
+        setCollapseConfigPane(!collapseConfigPane)
+        setEditMap(null);
+        setCardHeaderTab("1");
+
+    }
     return (
         <div>
             <SimpleBar style={{ maxHeight: "100vh" }}>
@@ -64,6 +71,11 @@ const MapTab = ({ onCloseMapConfig }) => {
                                 {/* <i className='ri-bar-chart-horizontal-fill' /> */}Stats
                                 </NavLink>
                             </NavItem>
+                            <NavItem>
+                                <NavLink  onClick={handleClose}>
+                                    close
+                                </NavLink>
+                            </NavItem>
                         </Nav>
                     </div>
                 </div>
@@ -81,6 +93,15 @@ const MapTab = ({ onCloseMapConfig }) => {
                     </TabContent>
                 </CardBody>
             </SimpleBar>
+            {/* <Row>
+                <Col><Mapconfig /></Col>
+                <Col>{showRuleConfig ? <RuleConfig ruleId={editingRuleId} /> : <RuleList onEditRule={handleEditRule} onAddRule={handleAddRule} />}</Col>
+                <Col><RuleStats /></Col>
+            </Row>
+                             */}
+                            
+                       
+                            
         </div>
     );
 };

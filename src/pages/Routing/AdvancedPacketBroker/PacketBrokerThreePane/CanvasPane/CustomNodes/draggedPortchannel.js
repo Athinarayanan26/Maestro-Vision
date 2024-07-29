@@ -35,7 +35,7 @@ function DraggedPortchannel({ data, targetPosition = Position.Left, sourcePositi
     <>
 
       <Handle type="target" position={targetPosition} isConnectable={isConnectable} style={{ opacity: 2 }} />
-      <Handle type="source" position={sourcePosition} isConnectable={isConnectable} style={{ opacity: 2, right: "2%" }} />
+      <Handle type="source" position={sourcePosition} isConnectable={isConnectable} style={{ opacity: 2}} />
       <Card className={`border border h-100 w-100 rounded-2 p-2`}>
         <Button
           className=" d-flex justify-content-center align-items-center position-absolute top-10 start-5 translate-middle "
@@ -62,7 +62,7 @@ function DraggedPortchannel({ data, targetPosition = Position.Left, sourcePositi
               <i className='ri-arrow-up-s-fill fs-1 text-success' />
             ) : null}
             <CgArrowLongRightL />
-            {matchingInterface?.speed || 'N/A'}
+            <p className='interfacespeedclass'>{matchingInterface?.speed || 'N/A'}</p>
           </div>
 
         </div>

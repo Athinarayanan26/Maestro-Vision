@@ -32,11 +32,10 @@ export function ExistingPortchannel({ data, isConnectable, targetPosition = Posi
         style={{ opacity: 0 , right: "8%" }}
       />
       <Card
-        className={`border ${isSelected ? 'border-success' : 'border'} w-100 rounded-2 p-2`} onMouseEnter={() => setIsHovered(true)}
+        className={`border ${isSelected ? 'border-success' : 'border-dark'} w-100 rounded-2 p-2`} onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
         <div className="row">
-         
           <div className="col d-flex align-items-center">
             <span htmlFor="text">{data.label}</span>
           </div>

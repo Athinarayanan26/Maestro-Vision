@@ -46,7 +46,9 @@ export default function ExistingstraightEdge({
           }}
           className="nodrag nopan"
         >
-          <CounterDataPopover counters={counters} />
+          <div style={{ zIndex: 1000 }}>
+            <CounterDataPopover counters={counters} />
+          </div>
         </div>
       </EdgeLabelRenderer>
     </>

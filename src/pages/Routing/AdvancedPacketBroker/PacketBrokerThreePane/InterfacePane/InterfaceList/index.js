@@ -1,14 +1,18 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useSelector, useDispatch, shallowEqual } from "react-redux";
 import SimpleBar from "simplebar-react";
-import { getInterfaceData } from "../../../../../../store/actions";
+import { getInterfaceData } from "../../../../../../store/Interfaces/action";
 import { useAdvancedPacketBroker } from "../../Context/Context";
 import { ReactComponent as InterfaceSVG } from "../../../../../../assets/images/packetbroker/interfaces.svg";
 import { ReactComponent as FilterSVG } from "../../../../../../assets/images/packetbroker/filter.svg";
-const InterfaceList = React.memo(function InterfaceList({ searchTerm, deviceId }) {
-    const { allNodes ,setDeviceId} = useAdvancedPacketBroker();
+import { ReactComponent as SFPSVG } from "../../../../../../assets/images/packetbroker/sfp.svg";
+import { ReactComponent as Blue } from '../../../../../../assets/images/packetbroker/blue.svg';
+import Port from '../../../../../../assets/images/packetbroker/ethernet.png';
+const InterfaceList = React.memo(function InterfaceList({ searchTerm }) {
+    const { allNodes, deviceId } = useAdvancedPacketBroker();
     const [selectedItem, setSelectedItem] = useState(null);
     const dispatch = useDispatch();
+    const deviceID = useMemo(() => deviceId, []);
 
     const { interfaceData, portChannelData } = useSelector((state) => ({
         interfaceData: state.Interface_reducer.interfaceData?.interfaceList,
@@ -18,7 +22,7 @@ const InterfaceList = React.memo(function InterfaceList({ searchTerm, deviceId }
     const nodeLabels = useMemo(() => {
         const labels = [];
         if (!Array.isArray(allNodes)) {
-            return labels;
+            return labels; // Return empty array if allNodes is not iterable
         }
         const stack = [...allNodes];
         while (stack.length) {
@@ -44,8 +48,8 @@ const InterfaceList = React.memo(function InterfaceList({ searchTerm, deviceId }
     }, []);
 
     useEffect(() => {
-        dispatch(getInterfaceData(deviceId));
-    }, [deviceId, dispatch]);
+        dispatch(getInterfaceData(deviceID));
+    }, [deviceID, dispatch]);
 
 
     const handleSelect = useCallback((item) => {
@@ -60,7 +64,6 @@ const InterfaceList = React.memo(function InterfaceList({ searchTerm, deviceId }
             iface?.name?.toLowerCase().includes(searchTerm?.toLowerCase()) 
         );
     }, [interfaceData, portChannelData, searchTerm]);
-
     const renderInterface = useCallback((iface) => {
         const { name, isLicensed } = iface;
         const isSmallScreen = window.innerWidth < 768;
@@ -72,10 +75,10 @@ const InterfaceList = React.memo(function InterfaceList({ searchTerm, deviceId }
                     : name
             : name;
         const className = name.toLowerCase().startsWith('port')
-            ? `bg-white border p-1 px-2 rounded`
+            ? `interfacepanellist bg-white border p-1 px-2 rounded`
             : isLicensed
-                ? `bg-white border p-1 px-2 rounded ${selectedItem === name ? 'border-primary' : ''}`
-                : `bg-light border p-1 px-2 rounded`;
+                ? `interfacepanellist bg-white border p-1 px-2 rounded ${selectedItem === name ? 'border-primary' : ''}`
+                : `interfacepanellist bg-light border p-1 px-2 rounded`;
         const draggable = name.toLowerCase().startsWith('port') || isLicensed;
         return (
             <div
@@ -84,11 +87,12 @@ const InterfaceList = React.memo(function InterfaceList({ searchTerm, deviceId }
                 draggable={draggable}
                 onClick={draggable ? () => handleSelect(name) : undefined}
                 onDragStart={draggable ? (event) => onDragStart(event, { name }) : undefined}
+                
             >
                 <div className="row">
-                    <div className="col d-flex justify-content-center">
+                    {/* <div className="col d-flex justify-content-center">
                         <InterfaceSVG style={{ height: '40px', width: '40px' }} />
-                    </div>
+                    </div> */}
                     <div className="col d-flex align-items-center justify-content-center">
                         <span className="text-center" htmlFor="text">{displayName}</span>
                     </div>
@@ -104,12 +108,12 @@ const InterfaceList = React.memo(function InterfaceList({ searchTerm, deviceId }
                     <div
                         draggable
                         onDragStart={(event) => onDragStart(event, { name: "newFilter" })}
-                        className="bg-white border p-1 rounded border"
+                        className="bg-white border text-center p-1 rounded border filtermapbtn"
                     >
                             
-                                <span className="text-center">Filter</span>
+                                <span className="text-center" >Filter</span>
                             
-                            <FilterSVG style={{ height: "40px", width: "40px", padding: "0", marginBottom: "-15", marginTop: "-15px" }} />
+                            <Blue className="filterconnector" />
                        
                     </div>
                 </div>
