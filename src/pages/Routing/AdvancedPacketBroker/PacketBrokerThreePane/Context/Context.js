@@ -22,6 +22,8 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
   const [showRuleConfig, setShowRuleConfig] = useState(false);
   const [cardHeaderTab, setCardHeaderTab] = useState("1");
   const [selectedDevice, setSelectedDevice] = useState(null);
+  const [collapseConfigPane, setCollapseConfigPane] = useState(false);
+  const [collapseInterface, setCollapseInterface] = useState(false);
   const contextValue = {
     MapId,
     setMapId,
@@ -61,6 +63,10 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
     setShowRuleConfig,
     cardHeaderTab,
     setCardHeaderTab,
+    collapseConfigPane,
+    setCollapseConfigPane,
+    collapseInterface,
+    setCollapseInterface,
   };
   const { user } = useSelector((state) => ({
     user: state.Profile.user,

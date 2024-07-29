@@ -1,14 +1,13 @@
 import React, { useState, useEffect } from "react";
-import { Row, Col, Input, ListGroup, ListGroupItem, Button } from "reactstrap";
+import { Row, Col, Input, ListGroup, ListGroupItem, Button, Collapse } from "reactstrap";
 import axios from "axios";
 import InterfaceList from "./InterfaceList/index";
 import { useAdvancedPacketBroker } from "../Context/Context";
 import { DOMAIN , PORT_8081, PROTOCOL } from "../../../../../helpers/url_helper";
 
 const SecondColumnIndex = () => {
-    const { selectedDevice, setSelectedDevice , deviceId ,setDeviceId} = useAdvancedPacketBroker();
+    const { selectedDevice, setSelectedDevice , deviceId ,setDeviceId , collapseInterface , setCollapseInterface , collapseConfigPane ,setCollapseConfigPane} = useAdvancedPacketBroker();
     const [searchTerm, setSearchTerm] = useState("");
-    const [devices, setDevices] = useState([]);
     const [deviceList, setDeviceList] = useState([]);
     const [showInterfaceList, setShowInterfaceList] = useState(false);
     
@@ -32,20 +31,7 @@ const SecondColumnIndex = () => {
                     requestBody
                 );
 
-                const deviceListResponse = response.deviceListResponseDTO.map(device => ({
-                    id: device.id,
-                    deviceId: device.deviceId,
-                    osVersion: device.osVersion,
-                    status: device.status,
-                    productName: device.systemInfo.productName,
-                    serialNumber: device.systemInfo.serialNumber,
-                    manufacturer: device.systemInfo.manufacturer,
-                    vendorName: device.systemInfo.vendorName,
-                    uptime: device.systemInfo.uptime
-                }));
-
-                setDeviceList(deviceListResponse);
-                setDevices(response.deviceListResponseDTO || []);
+                setDeviceList(response.deviceListResponseDTO || []);
             } catch (error) {
                 console.error("Error fetching device data:", error);
             }
@@ -55,7 +41,6 @@ const SecondColumnIndex = () => {
     }, []);
 
     const handleDeviceClick = (deviceId) => {
-        console.log("deviceId", deviceId);
         setSelectedDevice(deviceId);
         setDeviceId(deviceId);
         setShowInterfaceList(true);
@@ -68,36 +53,37 @@ const SecondColumnIndex = () => {
 
     return (
         <React.Fragment>
-            <div className="p-2" style={{ height: '100vh' }}>
+            <div className="p-2" style={{ height: '100vh', display: 'flex', flexDirection: 'column' }}>
                 <Row className="justify-content-evenly">
                     <Col lg={12}>
-                        {!showInterfaceList ? (
-                            <div>
+                        <Collapse isOpen={!showInterfaceList}>
+                            <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
                                 <Input
                                     className="form-control me-auto"
                                     type="text"
-                                    placeholder="Search..."
+                                    placeholder="Search Device "
                                     value={searchTerm}
                                     onChange={handleSearch}
                                 />
-                                <div className="mt-1">
+                                <div className="mt-1" style={{ flex: 1, overflowY: 'auto' }}>
                                     <ListGroup>
                                         {deviceList?.map((device) => (
                                             <ListGroupItem key={device.id} onClick={() => handleDeviceClick(device.deviceId)}>
                                                 {device.deviceId}
-                                            </ListGroupItem>
+                                        </ListGroupItem>
                                         ))}
                                     </ListGroup>
                                 </div>
                             </div>
-                        ) : (
+                        </Collapse>
+                        <Collapse isOpen={showInterfaceList}>
                             <div>
-                                <Button color="secondary" onClick={handleBackClick}>Back to Device List</Button>
+                                <Button color="secondary" style={{ border:"none" , borderRadius:"50%"}} onClick={handleBackClick}><i className="ri-arrow-left-s-line"></i></Button>
                                 <div className="mt-1">
                                     <InterfaceList searchTerm={searchTerm} deviceId={selectedDevice} />
                                 </div>
                             </div>
-                        )}
+                        </Collapse>
                     </Col>
                 </Row>
             </div>

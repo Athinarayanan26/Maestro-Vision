@@ -40,7 +40,6 @@ const MapInfo = ({ onEditClick }) => {
                 setSearchedMapRuleData(response);
             } catch (error) {
                 console.error("Error fetching map rule data:", error);
-                toast.error("Failed to fetch map rule data");
             }
         };
 

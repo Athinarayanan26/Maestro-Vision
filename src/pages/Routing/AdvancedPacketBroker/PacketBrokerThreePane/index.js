@@ -9,9 +9,11 @@ import ConfigPane from './ConfigPane/index';
 import { Button } from 'reactstrap';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
+import { TbLayoutSidebarRightCollapseFilled } from "react-icons/tb";
+import { TbLayoutSidebarLeftCollapseFilled } from "react-icons/tb";
 import { useAdvancedPacketBroker } from './Context/Context';
 const AdvancedPacketBroker = () => {
-    const { deviceId , setIsAdmin } = useAdvancedPacketBroker();
+    const { deviceId, setIsAdmin ,collapseConfigPane ,collapseInterface , setCollapseConfigPane , setCollapseInterface} = useAdvancedPacketBroker();
     const mapList = useSelector((state) => state.PacketProker_reducer?.mapList);
     const mapInfo = useMemo(() => {
         if (!Array.isArray(mapList)) {
@@ -86,10 +88,8 @@ const AdvancedPacketBroker = () => {
 
                     </div>
                     <div style={{ width: '25vw', userSelect: 'none' }}>
-                        <div className='hstack gap-2 p-1' >
-                            {/* <Button color="light" className="btn-icon"> <i className="bx-expand" /> </Button>
-                            <Button color="light" className="btn-icon" > <i className="ri-layout-column-fill" /> </Button>
-                            <Button color="light" className="btn-icon"> <i className="ri-screenshot-2-fill" /> </Button> */}
+                        <div className='text-end gap-2 p-1' >
+                            <Button outline className="btn-icon"  onClick={() => setCollapseConfigPane(!collapseConfigPane)}> {collapseConfigPane ? <TbLayoutSidebarRightCollapseFilled /> : <TbLayoutSidebarLeftCollapseFilled />} </Button>
                         </div>
                     </div>
                 </div>
@@ -106,11 +106,17 @@ const AdvancedPacketBroker = () => {
                             <CanvasIndex />
                         </Card>
                     </div>
-                    <div style={{ width: isSmallScreen ? '100%' : '25vw', marginTop: isSmallScreen ? '10px' : '0', userSelect: 'none' }}>
-                        <Card className='h-100' style={{ minWidth: isSmallScreen ? '100%' : '25vw' }}>
+                    {collapseConfigPane ? (
+                        <div style={{ width: isSmallScreen ? '100%' : '25vw', marginTop: isSmallScreen ? '10px' : '0', userSelect: 'none' }}>
+                            <Card className='h-100' style={{ minWidth: isSmallScreen ? '100%' : '25vw' }}>
+                                <ConfigPane />
+                            </Card>
+                        </div>
+                    ) : (
+                        <div style={{ display: 'none' }}>
                             <ConfigPane />
-                        </Card>
-                    </div>
+                        </div>
+                    )}
                 </div>
                 {isSmallScreen && <div style={{ marginTop: '10px' }}></div>}
             </div>

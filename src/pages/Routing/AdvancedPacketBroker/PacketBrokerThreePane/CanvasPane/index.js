@@ -30,7 +30,7 @@ const getId = () => `dndnode_${id++}`;
 
 
 const DeviceManagentSetupFlow = (props) => {
-  const { setAllNodes, setAllEdges, setDroppedNode, deletenode, setDeleteNode, EditMap , deviceId} = useAdvancedPacketBroker();
+  const { setAllNodes, setAllEdges, setDroppedNode, deletenode, setDeleteNode, EditMap , deviceId , collapseConfigPane , collapseInterface} = useAdvancedPacketBroker();
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
   const devicestatsdata = useSelector(
     (state) => state.DevicesListData.devicestatsdata?.interfaceStatistics
@@ -50,8 +50,8 @@ const DeviceManagentSetupFlow = (props) => {
     existingStraightEdge: ExistingStraightEdge,
   }), []);
   const reactFlowWrapper = useRef(null);
-  const nodeHeight = 15;
-  const nodeWidth = 320;
+  const nodeHeight = collapseConfigPane ? 15 : 5;
+  const nodeWidth = collapseConfigPane ? 320 : 520;
   const edgeLength = 150; // Set edge length
   const { screenToFlowPosition, fitView } = useReactFlow();
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
@@ -594,7 +594,7 @@ const DeviceManagentSetupFlow = (props) => {
             <strong>Tool Port: {toolPortCount}</strong>
           </Panel>
           <Background variant="dots" gap={20} size={1} />
-          <MiniMap />
+          {/* <MiniMap /> */}
         </ReactFlow>
       </div>
     </Row>

@@ -4,7 +4,6 @@ import { Form, Row, Col, FloatingLabel, Table, Button } from "react-bootstrap";
 import { Formik, Field } from "formik";
 import { setRuleData } from "../../../../../../store/actions";
 import { useAdvancedPacketBroker } from "../../Context/Context";
-import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import * as Yup from "yup";
 
@@ -20,7 +19,6 @@ function RuleConfig(props) {
     action: "permit",
     stats: "disabled",
   });
-
 
   const isMatchAll = brokerRequestBody?.isMatchAll || false;
 
