@@ -30,8 +30,7 @@ public class AdvancePacketBrokerService {
     //private DeviceRepository deviceRepository;
     private AdvancePBDeviceRepository advancePBDeviceRepository;
 
-    @JsonProperty("IG")
-    private InterfaceConfigIGDTO interfaceConfigIGDTO;
+
 
 
     private static final Logger LOGGER = LoggerFactory.getLogger(AdvancePacketBrokerService.class);
@@ -42,66 +41,40 @@ public class AdvancePacketBrokerService {
             if(advanceSystemInfoEntity.getBase_mac_address()== null){
                 getUserLogin(device.getDeviceId());
            }
-            //AdvanceSystemInfoDTO advanceSystemInfoDTO =getSystemInfo(device);
             AdvanceSystemInfoDTO advanceSystemInfoDTO = new AdvanceSystemInfoDTO();
             AdvanceSystemStatusDTO advanceSystemStatusDTO = new AdvanceSystemStatusDTO();
-            InterfaceConfigIGDTO advanceInterfaceIGDTO = new InterfaceConfigIGDTO();
             InterfaceConfigDTO advanceInterfaceDTO = new InterfaceConfigDTO();
 
 
             String systemInfo = getSystemInfo(device.getDeviceId());
-            //InterfaceBaseDTO advanceInterfaceDTO = new InterfaceBaseDTO();
 
             List<String> interfaceConfigs = getInterface(device.getDeviceId());
             System.out.println("===========interface configs==========" + interfaceConfigs);
 
-            // String systemStatus  = getSystemStatus(device.getDeviceId());
-            //json
-            //dto save
             if (systemInfo != null && !systemInfo.isBlank()) {
-                //sonicInterfaceDTOList = convertStringToDTOList(interfaceStr);
                 JSONObject systemInfoObj = new JSONObject(systemInfo);
                 advanceSystemInfoDTO = new AdvanceSystemInfoDTO(systemInfoObj);
             }
 
             List<InterfaceConfigDTO> interfaceConfigsList = new ArrayList<>();
             if (interfaceConfigs != null) {
-                //JSONObject interfaceObjIG = new JSONObject();
-                for (String config : interfaceConfigs) {
+                 for (String config : interfaceConfigs) {
                     JSONObject interfaceObj = new JSONObject(config);
-                    //System.out.println("===============config data==========" + config);
                     advanceInterfaceDTO = new InterfaceConfigDTO(interfaceObj);
                     interfaceConfigsList.add(advanceInterfaceDTO);
-//                        device.setInterface(interfaceConfigsList);
-                    System.out.println("==========interfaceObjIG==========" + advanceInterfaceDTO);
+                  //  System.out.println("==========interfaceObjIG==========" + advanceInterfaceDTO);
                 }
                 }
 
 
             String systemStatus = getSystemStatus(device.getDeviceId());
             if (systemStatus != null && !systemStatus.isBlank()) {
-                //sonicInterfaceDTOList = convertStringToDTOList(interfaceStr);
                 JSONObject systemStatusObj = new JSONObject(systemStatus);
                 System.out.println("SystemStatusObj===================" +systemStatusObj);
                 advanceSystemStatusDTO = new AdvanceSystemStatusDTO(systemStatusObj);
             }
 
 
-
-//            if (systemStatus != null && !systemStatus.isBlank()){
-//                JSONObject systemStatusObj = new JSONObject(systemStatus);
-//                advanceSystemStatusDTO = new AdvanceSystemStatusDTO(systemStatusObj);
-//            }
-            Boolean isValueChanged=false;
-//            if (device.getSystemInfo() != null) {
-//                if (!device.getSystemInfo().equals(advanceSystemInfoDTO)) {
-//                    isValueChanged = true;
-//                    device.setSystemInfo(advanceSystemInfoDTO);
-//                }
-//            } else if (advanceSystemInfoDTO != null) {
-//                isValueChanged = true;
-//                device.setSystemInfo(advanceSystemInfoDTO);
-//            }
             device.setSystemInfo(advanceSystemInfoDTO);
 //            device.setInterface(advanceInterfaceIGDTO);
             device.setInterface(interfaceConfigsList);
@@ -125,15 +98,7 @@ public class AdvancePacketBrokerService {
         }
     }
 
-    private List<AdvanceSystemInfoDTO> convertJsonObjToDTOList(JSONObject systemInfoObj) {
-        JSONArray systemInfoArray = new JSONArray();
-        systemInfoArray = new JSONArray(systemInfoObj);
-        List<AdvanceSystemInfoDTO> advanceSystemInfoDTOS = new ArrayList<>();
-        for (int i = 0; i < systemInfoArray.length(); i++) {
-            advanceSystemInfoDTOS.add(new AdvanceSystemInfoDTO(systemInfoArray.getJSONObject(i)));
-        }
-        return advanceSystemInfoDTOS;
-    }
+
     private String getSystemInfo(String device) {
         try {
             //getUserLogin(device);
@@ -144,7 +109,7 @@ public class AdvancePacketBrokerService {
             LOGGER.error("Error while getting systemInfo for device: " + device, e);
             return null;
         }
-        //return "Success systeminfo";
+
     }
 
     public List<String> getInterface(String device) {
