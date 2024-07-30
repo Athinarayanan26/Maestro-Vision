@@ -17,13 +17,13 @@ import java.util.stream.IntStream;
 public class InterfaceTcpIpStackConfigDTO {
     private String macAddr;
     private List<String> serverIpList;
-    private boolean tcpIpStackOn;
+    private String tcpIpStackOn;
 
     public InterfaceTcpIpStackConfigDTO(JSONObject jsonObject) {
         if (jsonObject != null) {
             this.macAddr = jsonObject.optString("mac_addr", "");
             this.serverIpList = jsonArrayToStringList(jsonObject.optJSONArray("server_ip_list"));
-            this.tcpIpStackOn = jsonObject.optBoolean("tcpip_stack_on", false);
+            this.tcpIpStackOn = jsonObject.optString("tcpip_stack_on", "");
         }
     }
 

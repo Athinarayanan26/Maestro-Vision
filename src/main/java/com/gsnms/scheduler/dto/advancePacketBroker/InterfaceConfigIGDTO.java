@@ -39,10 +39,10 @@ public class InterfaceConfigIGDTO {
     private String vidTrafIdentificationEnable;
 
 
-    public InterfaceConfigIGDTO(JSONObject jsonObject) {
-        System.out.println("=========================json object============" + jsonObject);
-        this.ig = jsonObject.optString("ig", "");
-        System.out.println("===============IG value==========" + jsonObject.optString("IG64", ""));
+//    public InterfaceConfigIGDTO(JSONObject jsonObject) {
+//        System.out.println("=========================json object============" + jsonObject);
+//        this.ig = jsonObject.optString("ig", "");
+//        System.out.println("===============IG value==========" + jsonObject.optString("IG64", ""));
 
 //        this.alias = jsonObject.optString("alias", "");
 //        this.deduplicationEnable = jsonObject.optString("deduplication_enable", "");
@@ -55,7 +55,7 @@ public class InterfaceConfigIGDTO {
 //        this.tcpReassConfig = new InterfaceTcpReassConfigDTO(jsonObject.optJSONObject("tcp_reass_config"));
 //        this.tcpIpStackConfig = new InterfaceTcpIpStackConfigDTO(jsonObject.optJSONObject("tcpip_stack_config"));
 //        this.vidTrafIdentificationEnable = jsonObject.optString("vid_traf_identification_enable", "");
-    }
+    //}
 
     public static InterfaceConfigIGDTO getIgList(JSONObject jsonObject) {
         InterfaceConfigIGDTO interfaceIg = new InterfaceConfigIGDTO();

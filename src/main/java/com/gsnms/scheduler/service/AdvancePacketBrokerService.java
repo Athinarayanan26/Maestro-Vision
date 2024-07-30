@@ -53,6 +53,7 @@ public class AdvancePacketBrokerService {
             //InterfaceBaseDTO advanceInterfaceDTO = new InterfaceBaseDTO();
 
             List<String> interfaceConfigs = getInterface(device.getDeviceId());
+            System.out.println("===========interface configs==========" + interfaceConfigs);
 
             // String systemStatus  = getSystemStatus(device.getDeviceId());
             //json
@@ -63,14 +64,16 @@ public class AdvancePacketBrokerService {
                 advanceSystemInfoDTO = new AdvanceSystemInfoDTO(systemInfoObj);
             }
 
+            List<InterfaceConfigDTO> interfaceConfigsList = new ArrayList<>();
             if (interfaceConfigs != null) {
-                JSONObject interfaceObjIG = new JSONObject();
+                //JSONObject interfaceObjIG = new JSONObject();
                 for (String config : interfaceConfigs) {
                     JSONObject interfaceObj = new JSONObject(config);
-                    System.out.println("===============config data==========" + config);
+                    //System.out.println("===============config data==========" + config);
                     advanceInterfaceDTO = new InterfaceConfigDTO(interfaceObj);
-                        device.setInterface(advanceInterfaceDTO);
-                    System.out.println("===============interfaceObjIG==========" + advanceInterfaceDTO);
+                    interfaceConfigsList.add(advanceInterfaceDTO);
+//                        device.setInterface(interfaceConfigsList);
+                    System.out.println("==========interfaceObjIG==========" + advanceInterfaceDTO);
                 }
                 }
 
@@ -101,6 +104,7 @@ public class AdvancePacketBrokerService {
 //            }
             device.setSystemInfo(advanceSystemInfoDTO);
 //            device.setInterface(advanceInterfaceIGDTO);
+            device.setInterface(interfaceConfigsList);
             device.setSystemStatus(advanceSystemStatusDTO);
             advancePBDeviceRepository.save(device);
         } catch (Exception e) {
@@ -149,16 +153,16 @@ public class AdvancePacketBrokerService {
             for (int i = 1; i <= 64; i++) {
                 String ig = "IG" + i;
                 String url = "https://" + device + ":2020/rest/v1/interfaces/config/" + ig;
-                try {
+                //try {
                     String interfaceConfig = restTemplate.getForObject(url, String.class);
                     if (interfaceConfig != null && !interfaceConfig.isEmpty()) {
                         interfaceConfigs.add(interfaceConfig);
                     } else {
                         LOGGER.warn("Received empty or null response for " + ig);
                     }
-                } catch (Exception e) {
-                    LOGGER.error("Error while getting Interfaces config for device: " + device + ", interface: " + ig, e);
-                }
+                //} catch (Exception e) {
+                  //  LOGGER.error("Error while getting Interfaces config for device: " + device + ", interface: " + ig, e);
+                //}
             }
         } catch (Exception e) {
             LOGGER.error("Error while getting Interfaces config for device: " + device, e);
