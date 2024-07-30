@@ -4,10 +4,13 @@ import com.arangodb.springframework.annotation.ArangoId;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import org.springframework.data.annotation.Id;
 
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 @Data
 @AllArgsConstructor
@@ -30,7 +33,7 @@ public class InterfaceConfigDTO {
     private String ignoreL5Node;
 
     private String interfaceType;
-    private List<Object> portList;
+    private List<String> portList;
     private InterfaceIngressConfigDTO ingressConfig;
     private InterfaceIpReassConfigDTO ipReassConfig;
     private InterfaceTcpEncapConfigDTO tcpEncapConfig;
@@ -54,7 +57,7 @@ public class InterfaceConfigDTO {
             this.ingressConfig = new InterfaceIngressConfigDTO(jsonObject.optJSONObject("ingress_config"));
             this.interfaceType = jsonObject.optString("interface_type", "");
             this.ipReassConfig = new InterfaceIpReassConfigDTO(jsonObject.optJSONObject("ip_reass_config"));
-            this.portList = jsonObject.optJSONArray("port_list").toList();
+            this.portList = jsonArrayToStringList(jsonObject.optJSONArray("port_list"));
             this.tcpEncapConfig = new InterfaceTcpEncapConfigDTO(jsonObject.optJSONObject("tcp_encap_config"));
             this.tcpReassConfig = new InterfaceTcpReassConfigDTO(jsonObject.optJSONObject("tcp_reass_config"));
             this.tcpIpStackConfig = new InterfaceTcpIpStackConfigDTO(jsonObject.optJSONObject("tcpip_stack_config"));
@@ -62,6 +65,12 @@ public class InterfaceConfigDTO {
            // return interfaceIg;
 
         }
+    }
+
+    private List<String> jsonArrayToStringList(JSONArray jsonArray) {
+        return jsonArray != null ? IntStream.range(0, jsonArray.length())
+                .mapToObj(jsonArray::optString)
+                .collect(Collectors.toList()) : null;
     }
     // private List<InterfaceConfigIGDTO> IGs;
   //  private String igKey;
