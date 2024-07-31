@@ -17,8 +17,6 @@ public class InterfaceStatusDTO {
     private String serviceLinkStatus;
     private String speed;
 
-
-
     // Constructor
     public InterfaceStatusDTO(JSONObject statusObj, String key) {
              this.ig = key;
@@ -28,13 +26,6 @@ public class InterfaceStatusDTO {
             this.mtu = statusObj.optString("mtu", "");
             this.serviceLinkStatus = statusObj.optString("service_link_status", "");
             this.speed = statusObj.optString("speed", "");
-
-
-
-
-    }
-
-    public InterfaceStatusDTO() {
 
     }
 }

@@ -39,7 +39,7 @@ public class InterfaceConfigDTO {
     private InterfaceTcpEncapConfigDTO tcpEncapConfig;
     private InterfaceTcpReassConfigDTO tcpReassConfig;
     private InterfaceTcpIpStackConfigDTO tcpIpStackConfig;
-    private String vidTrafIdentificationEnable;
+    private int vidTrafIdentificationEnable;
 
 
 
@@ -61,8 +61,7 @@ public class InterfaceConfigDTO {
             this.tcpEncapConfig = new InterfaceTcpEncapConfigDTO(jsonObject.optJSONObject("tcp_encap_config"));
             this.tcpReassConfig = new InterfaceTcpReassConfigDTO(jsonObject.optJSONObject("tcp_reass_config"));
             this.tcpIpStackConfig = new InterfaceTcpIpStackConfigDTO(jsonObject.optJSONObject("tcpip_stack_config"));
-            this.vidTrafIdentificationEnable = jsonObject.optString("vid_traf_identification_enable", "");
-
+            this.vidTrafIdentificationEnable = jsonObject.optInt("vid_traf_identification_enable", 0);
         }
     }
 

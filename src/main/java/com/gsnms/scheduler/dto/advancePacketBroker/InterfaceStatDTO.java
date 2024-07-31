@@ -17,7 +17,7 @@ import java.util.stream.IntStream;
 @NoArgsConstructor
 
 public class InterfaceStatDTO {
-    private List<JSONObject> deduplicationStat;
+    private List<String> deduplicationStat;
     private int dropPackets;
     private int inBps;
     private int inOctets;
@@ -37,7 +37,7 @@ public class InterfaceStatDTO {
     private int txErrorPackets;
 
     public InterfaceStatDTO(JSONObject jsonObject) {
-        //this.deduplicationStat = jsonArrayToList(jsonObject.optJSONArray("deduplication_stat"));
+        this.deduplicationStat = jsonArrayToStringList(jsonObject.optJSONArray("deduplication_stat"));
         this.dropPackets = jsonObject.optInt("drop_packets", 0);
         this.inBps = jsonObject.optInt("in_bps", 0);
         this.inOctets = jsonObject.optInt("in_octets", 0);
@@ -57,9 +57,18 @@ public class InterfaceStatDTO {
         this.txErrorPackets = jsonObject.optInt("tx_error_packets", 0);
     }
 
+    public InterfaceStatDTO(JSONObject statObj, String key) {
+    }
+
     private List<JSONObject> jsonArrayToList(JSONArray jsonArray) {
         return jsonArray != null ? IntStream.range(0, jsonArray.length())
                 .mapToObj(jsonArray::optJSONObject)
+                .collect(Collectors.toList()) : null;
+    }
+
+    private List<String> jsonArrayToStringList(JSONArray jsonArray) {
+        return jsonArray != null ? IntStream.range(0, jsonArray.length())
+                .mapToObj(jsonArray::optString)
                 .collect(Collectors.toList()) : null;
     }
 }

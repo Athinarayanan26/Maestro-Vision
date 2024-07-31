@@ -1,9 +1,6 @@
 package com.gsnms.scheduler.service;
 
-import com.gsnms.scheduler.dto.advancePacketBroker.AdvanceSystemInfoDTO;
-import com.gsnms.scheduler.dto.advancePacketBroker.AdvanceSystemStatusDTO;
-import com.gsnms.scheduler.dto.advancePacketBroker.InterfaceConfigDTO;
-import com.gsnms.scheduler.dto.advancePacketBroker.InterfaceStatusDTO;
+import com.gsnms.scheduler.dto.advancePacketBroker.*;
 import com.gsnms.scheduler.entity.advancePacketBroker.AdvancePBDeviceEntity;
 import com.gsnms.scheduler.entity.advancePacketBroker.AdvanceSystemInfoEntity;
 import com.gsnms.scheduler.repository.AdvancePBDeviceRepository;
@@ -37,7 +34,8 @@ public class AdvancePacketBrokerService {
             AdvanceSystemInfoDTO advanceSystemInfoDTO = new AdvanceSystemInfoDTO();
             AdvanceSystemStatusDTO advanceSystemStatusDTO = new AdvanceSystemStatusDTO();
             InterfaceConfigDTO advanceInterfaceDTO = new InterfaceConfigDTO();
-            InterfaceStatusDTO interfaceStatusDTO = new InterfaceStatusDTO();
+            InterfaceStatusDTO interfaceStatusDTO;
+            InterfaceStatDTO interfaceStatDTO;
 
             String systemInfo = getSystemInfo(device.getDeviceId());
             if (systemInfo != null && !systemInfo.isBlank()) {
@@ -77,11 +75,24 @@ public class AdvancePacketBrokerService {
                 }
             }
 
+            String interfaceStat = getInterfaceStat(device.getDeviceId());
+            List<InterfaceStatDTO> interfaceStatList = new ArrayList<>();
+            if (interfaceStat != null) {
+                JSONObject interfaceStatObj = new JSONObject(interfaceStat);
+                for (String key : interfaceStatObj.keySet()) {
+                    JSONObject statObj = interfaceStatObj.getJSONObject(key);
+                    interfaceStatDTO = new InterfaceStatDTO(statObj, key);
+                    interfaceStatList.add(interfaceStatDTO);
+
+                }
+            }
+
 
             device.setSystemInfo(advanceSystemInfoDTO);
             device.setSystemStatus(advanceSystemStatusDTO);
             device.setInterfaceConfig(interfaceConfigsList);
             device.setInterfaceStatus(interfaceStatusList);
+            device.setInterfaceStat(interfaceStat);
             advancePBDeviceRepository.save(device);
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
@@ -112,6 +123,18 @@ public class AdvancePacketBrokerService {
         }
 //        LOGGER.info("Total interfacesStatus fetched: " + interfaceAllStatus.size());
 
+    }
+
+    private String getInterfaceStat(String deviceId) {
+
+        List<String> interfaceAllStatus = new ArrayList<>();
+        try {
+            return restTemplate.getForObject("https://" + deviceId + ":2020/rest/v1/interfaces/stat", String.class);
+        } catch (Exception e) {
+
+            LOGGER.error("Error while getting Interfaces config for device: " + deviceId, e);
+            return null;
+        }
     }
 
     private String getSystemStatus(String deviceId) {
