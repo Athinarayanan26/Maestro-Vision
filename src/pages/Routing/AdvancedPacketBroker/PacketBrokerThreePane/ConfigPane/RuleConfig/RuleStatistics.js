@@ -4,7 +4,8 @@ import axios from "axios";
 import { useAdvancedPacketBroker } from "../../Context/Context";
 import { getRuleStatData } from "../../../../../../store/actions";
 import { useSelector, useDispatch } from "react-redux";
-import { CustomDataLabel } from "../../../../../Charts/BarCharts";
+import { CustomDataLabel} from "../../../../../Charts/BarCharts";
+import { ColumnWithLable ,BasicColumn, StackedColumn, BasicColumn2 } from "../../../../../Charts/ColumnCharts";
 import { UncontrolledTooltip } from "reactstrap";
 const HorizontalBarChart = (props) => {
   const { EditMap, deviceId } = useAdvancedPacketBroker();
@@ -151,7 +152,7 @@ const HorizontalBarChart = (props) => {
                 onInput={(event) => setStatnumber(event.target.value)}
                 disabled={status === "search"} // Disable if mode is 'search'
               />
-            </label>&nbsp;
+            </label>&nbsp;&nbsp;&nbsp;
             <label className="radio-label">
               <input
               id="ruleidsepbycomma"
@@ -217,23 +218,25 @@ const HorizontalBarChart = (props) => {
       </div>
       <div className="d-flex justify-content-center">
         {mode === "select" ? (
-          <span className="radio-label" style={{ marginRight: "10px" }}>
+          <span className="radio-label" style={{ marginRight: "10px",width:'600px' }}>
             <p style={{fontSize:'14px'}}>Top {isNaN(statnumber) ? "" : statnumber} Active Flows</p>
           </span>
         ) : mode === "search" ? (
-          <span className="radio-label" style={{ marginRight: "10px" }}>
+          <span className="radio-label" style={{ marginRight: "10px",width:'600px' }}>
             <b>Stats of Specified Rules</b>
           </span>
         ) : null}
       </div>
       {/* <div className='col'>
         <div className="input-section">{renderInput()}</div></div> */}
-      <div className="chart-container">
-        <CustomDataLabel
+      <div className="chart-container" style={{width:'100%'}}>
+        {/* <CustomDataLabel
           data={statData}
           label={statLabel}
           dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
-        />
+        /> */}
+        <BasicColumn2 data={statData}
+          label={statLabel} dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'/>
       </div>
     </>
   );

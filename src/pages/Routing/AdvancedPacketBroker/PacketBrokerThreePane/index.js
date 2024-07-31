@@ -13,7 +13,7 @@ import { TbLayoutSidebarLeftCollapseFilled } from "react-icons/tb";
 import 'react-toastify/dist/ReactToastify.css';
 import { useAdvancedPacketBroker } from './Context/Context';
 const AdvancedPacketBroker = () => {
-    const { deviceId, setIsAdmin, EditMap ,collapseConfigPane ,setCollapseConfigPane } = useAdvancedPacketBroker();
+    const { deviceId, setIsAdmin, EditMap, collapseConfigPane, setCollapseConfigPane } = useAdvancedPacketBroker();
     const mapList = useSelector((state) => state.PacketProker_reducer?.mapList);
     const mapInfo = useMemo(() => {
         if (!Array.isArray(mapList)) {
@@ -75,55 +75,59 @@ const AdvancedPacketBroker = () => {
                         <div className="text-muted fs-6">IP : {deviceId}</div>
                     </div>
                     <div className=" p-1 px-2" style={{ flex: 1, userSelect: 'none' }}>
-                    <div className="hstack gap-1">
-                            <Input className="form-control me-auto" type="text"
-                                placeholder="Add your item here..." />
-                            <Button color="primary"><i className="ri-search-line"></i></Button>
-                            <div className="vr"></div>
-                            <Button color="secondary" outline><i className="ri-refresh-line"></i></Button>
+                        <div className="d-flex justify-content-between headerpanelmap">
+                            <div className="text-left d-none d-md-block" style={{ flex: 1 }}>
+                                <strong className='toolheadingconfig'>Network Ports : {fromCount}</strong>
+                            </div>
+                            <div className="text-center d-none d-md-block" style={{ flex: 1 }}>
+                                <strong className='toolheadingconfig'>Dynamic Filter : {mapCount}</strong>
+                            </div>
+                            <div className="text-right d-none d-md-block" style={{ flex: 1, textAlign: 'right' }}>
+                                <strong className='toolheadingconfig' style={{ flex: 1, textAlign: 'right' }}>Tool Ports : {toCount}</strong>
+                            </div>
                         </div>
-                         {/* <h5>
+                        {/* <h5>
                             Total Maps: {mapCount}
                         </h5> */}
 
                     </div>
 
-                    <div style={{userSelect: 'none' }}>
+                    <div style={{ userSelect: 'none' }}>
                         <div className='text-end gap-2 p-1' >
-                            <Button outline className="btn-icon"  onClick={() => setCollapseConfigPane(!collapseConfigPane)}> {collapseConfigPane ? <TbLayoutSidebarRightCollapseFilled /> : <TbLayoutSidebarLeftCollapseFilled />} </Button>
+                            <Button outline className="btn-icon" onClick={() => setCollapseConfigPane(!collapseConfigPane)}> {collapseConfigPane ? <TbLayoutSidebarRightCollapseFilled /> : <TbLayoutSidebarLeftCollapseFilled />} </Button>
                         </div>
                     </div>
                 </div>
-                    <div className='gap-1 panelcontroller' style={{ display: 'flex', marginBottom: '5px', marginTop: '-10px', flexDirection: isSmallScreen ? 'column' : 'row' }}>
-                        {Admin && (
-                            <div style={{ width: isSmallScreen ? '100%' : '10vw', userSelect: 'none' }}>
-                                <Card className='h-100 interfacelistpanel'>
-                                    <InterfaceIndex />
-                                </Card>
-                            </div>
-                        )}
-                        <div style={{ flex: 1, userSelect: 'none' }}>
-                            <Card className='h-100'>
-                                <CanvasIndex />
+                <div className='gap-1 panelcontroller' style={{ display: 'flex', marginBottom: '5px', marginTop: '-10px', flexDirection: isSmallScreen ? 'column' : 'row' }}>
+                    {Admin && (
+                        <div style={{ width: isSmallScreen ? '100%' : '10vw', userSelect: 'none' }}>
+                            <Card className='h-100 interfacelistpanel'>
+                                <InterfaceIndex />
                             </Card>
-                        </div> 
-     
-                        { collapseConfigPane ? (<>
-                             <i class="ri-close-circle-line"></i>
-                   <div className='mapconfigpanel'>
-                   
-                   <Card className='h-100 mapconfigpanelinner' id="style-4">
-                   
-                       <ConfigPane />
-                   </Card>
-               </div></>
+                        </div>
+                    )}
+                    <div style={{ flex: 1, userSelect: 'none' }}>
+                        <Card className='h-100'>
+                            <CanvasIndex />
+                        </Card>
+                    </div>
+
+                    {collapseConfigPane ? (<>
+                        {/* <i class="ri-close-circle-line"></i> */}
+                        <div className=''>
+                            {/* mapconfigpanel */}
+                            <Card className='h-100 '>
+                                {/* mapconfigpanelinner */}
+                                <ConfigPane />
+                            </Card>
+                        </div></>
                     ) : (
-                        <div style={{ display: 'none' }}>
+                        <div style={{ display: 'block', width: '25vw' }}>
                             <ConfigPane />
                         </div>
                     )}
-                    </div>
-                    {isSmallScreen && <div style={{ marginTop: '10px' }}></div>}
+                </div>
+                {isSmallScreen && <div style={{ marginTop: '10px' }}></div>}
             </div>
         </React.Fragment>
 

@@ -41,12 +41,13 @@ const MapTab = ({ onCloseMapConfig }) => {
     return (
         <div>
             <SimpleBar style={{ maxHeight: "100vh" }}>
-                <div className="card-header align-items-center d-flex">
+                <div className="card-header align-items-center d-flex w-100 h-10">
                     <div className="flex-shrink-0 ms-2 ">
                         <Nav tabs className="nav justify-content-end nav-tabs-custom rounded card-header-tabs border-bottom-0">
                             <NavItem>
                                 <NavLink style={{ cursor: "pointer" }} >
-                                    <span onClick={onCloseMapConfig}><i className="ri-arrow-go-back-line"/></span>
+                                    <span onClick={onCloseMapConfig}><i class="ri-search-line"></i></span> 
+                                    {/* <i className="ri-arrow-go-back-line"/> */}
                                 </NavLink>
                             </NavItem>
                             <NavItem>
@@ -54,29 +55,34 @@ const MapTab = ({ onCloseMapConfig }) => {
                                     Map
                                 </NavLink>
                             </NavItem>
-                            <NavItem>
-                                <NavLink style={{ cursor: "pointer" }} className={classnames({ active: cardHeaderTab === "2" })} onClick={() => { cardHeaderToggle("2"); }}>
-                                    {showRuleConfig ? (
-                                        <div>
-                                                <Button size="sm" className='btn-danger' onClick={handleCloseEdit}>close</Button>
-                                        </div>
-                                    ) : (
-                                        // <i className='ri-table-2' />
-                                        'Rule'
-                                    )}
-                                </NavLink>
-                            </NavItem>
+                            {EditMap?.mapId && (
+                                <NavItem>
+                                    <NavLink style={{ cursor: "pointer" }} className={classnames({ active: cardHeaderTab === "2" })} onClick={() => { cardHeaderToggle("2"); }}>
+                                        {showRuleConfig ? (
+                                            <div>
+                                                    <Button size="sm" className='btn-danger' onClick={handleCloseEdit}>close</Button>
+                                            </div>
+                                        ) : (
+                                            // <i className='ri-table-2' />
+                                            'Filter Criteria'
+                                        )}
+                                    </NavLink>
+                                </NavItem>
+                            )}
                             <NavItem>
                                 <NavLink style={{ cursor: "pointer" }} className={classnames({ active: cardHeaderTab === "3" })} onClick={() => { cardHeaderToggle("3"); }}>
                                 {/* <i className='ri-bar-chart-horizontal-fill' /> */}Stats
                                 </NavLink>
                             </NavItem>
-                            <NavItem>
+                            {/* <NavItem>
                                 <NavLink  onClick={handleClose}>
                                     close
                                 </NavLink>
-                            </NavItem>
+                            </NavItem> */}
                         </Nav>
+                        <div className='closemapconfig' onClick={handleClose}> 
+                        <i class="ri-close-fill"></i>
+                        </div>
                     </div>
                 </div>
                 <CardBody className='p-2'>

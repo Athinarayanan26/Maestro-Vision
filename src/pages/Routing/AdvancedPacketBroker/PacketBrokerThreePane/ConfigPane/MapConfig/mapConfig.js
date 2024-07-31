@@ -311,7 +311,7 @@ const Mapconfig = (props) => {
                         </Row>
                     </Row>
                     {isAdmin && (
-                        <Row>
+                        <Row style={{float:'right',marginRight:'10px'}}>
                             <Col>
                                 <div className="hstack d-flex flex-row gap-2 mt-2 w-100">
                                     <Button className="w-100" variant="primary" onClick={handleCreateMap}>

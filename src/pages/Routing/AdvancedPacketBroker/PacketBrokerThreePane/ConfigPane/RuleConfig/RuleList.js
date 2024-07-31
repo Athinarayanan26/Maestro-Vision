@@ -263,7 +263,7 @@ const RuleList = (props) => {
         <div className="p-1" style={{display:'flex'}}>
           <Input
             type="text"
-            style={{width:'150px',borderRadius:'0px !important',height:'40px'}}
+            style={{width:'120px',borderRadius:'0px !important',height:'30px',borderRadius:'0px'}}
             className="search-box"
             placeholder="Search by Rule Id"
             value={searchQuery}
@@ -271,10 +271,10 @@ const RuleList = (props) => {
             onKeyDown={handleEnterKey} />
             &nbsp;
             {isAdmin && (<>
-          <Button id="search_map_id" color="primary" style={{padding:'0px',width:'60px',height:'40px'}} onClick={handleSearchClick}><FaSearch /></Button>&nbsp;
-          <Button id="clear_all_stats_rules"  style={{padding:'0px',width:'60px',height:'40px'}}
+          <Button id="search_map_id" color="primary" style={{padding:'0px',width:'40px',height:'30px',borderRadius:'0px'}} onClick={handleSearchClick}><FaSearch /></Button>&nbsp;
+          <Button id="clear_all_stats_rules"  style={{padding:'0px',width:'40px',height:'30px',borderRadius:'0px'}}
             color="danger" onClick={handleClearAllCounters} outline><FaEraser/></Button>&nbsp;
-          <Button id="add_new_map" color="success" style={{padding:'0px',width:'60px',height:'40px'}} onClick={() => { setEditRuleData({}); props.onAddRule(); }}><FaPlus/></Button>
+          <Button id="add_new_map" color="success" style={{padding:'0px',width:'40px',height:'30px',borderRadius:'0px'}} onClick={() => { setEditRuleData({}); props.onAddRule(); }}><FaPlus/></Button>
           <UncontrolledTooltip placement="bottom" target="search_map_id">
             Search rule by id 
           </UncontrolledTooltip>
@@ -303,7 +303,7 @@ const RuleList = (props) => {
 
       {configFilter && (
         <>
-          <Table striped bordered hover responsive>
+          <Table striped bordered hover responsive style={{fontSize:'12px'}}>
             <thead>
               <tr>
                 <th
@@ -373,10 +373,10 @@ const RuleList = (props) => {
                     </div>
                   </td>
                   {isAdmin && (
-                  <td className="vstack gap-2 p-2">                   
+                  <td className="vstack gap-2 p-2" style={{display: '-webkit-box'}}>                   
                         <div className="edit" id='editrule001'>
                           <button
-                            className="btn btn-sm btn-success edit-item-btn"
+                            className="btn btn-sm btn-success edit-item-btn iconsetup"
                             onClick={() => {
                               onEditRules(row[0]);
                             }}
@@ -396,7 +396,7 @@ const RuleList = (props) => {
                           id="clear_stats123"
                         >
                           <button
-                            className="btn btn-sm btn-warning clear-item-btn"
+                            className="btn btn-sm btn-warning clear-item-btn iconsetup"
                             onClick={() => handleClearCounters(row[0])}
                           >
                             <FaEraser />
@@ -413,7 +413,7 @@ const RuleList = (props) => {
                           id='deleterule001'
                         >
                           <button
-                            className="btn btn-sm btn-danger remove-item-btn"
+                            className="btn btn-sm btn-danger remove-item-btn iconsetup"
                             onClick={() => deleteRule(row[0])}
                             data-bs-toggle="modal"
                             data-bs-target="#deleteRecordModal"

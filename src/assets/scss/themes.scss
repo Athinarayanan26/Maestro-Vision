@@ -384,6 +384,7 @@ margin-top:-8px !important;
   margin: auto !important;
   height: 94% !important;
   overflow: scroll;
+  padding:10px;
 }
 .existingethernet{
   height: 70px;
@@ -406,11 +407,13 @@ margin-top:-8px !important;
 .toolheadingconfig{
   font-weight: 100 !important;
   font-size: small;
-  color: #4b98da;
+  color: #878a99 !important;
 }
 .headerpanelmap{
-  width: 69%;
-  margin: auto;
+  // width: 69%;
+  // margin: auto;
+  width: 580px;
+  margin-left: 11%;
 }
 .filtermapbtn{
   background-image: linear-gradient(#58c4f5, #fffff9, #58c4f5);
@@ -426,6 +429,7 @@ margin-top:-8px !important;
     color: yellow;
     cursor: pointer;
     font-size: 18px;
+    z-index: 1064;
 }
 .filterconnector{
   height: 27px;
@@ -448,37 +452,7 @@ margin-top:-8px !important;
   background-image: linear-gradient(#979797, #b5b5b5, #dfdbdb);
   border: 0px outset #fbfbfb !important;
 }
-.scrollbar
-{
-	margin-left: 30px;
-	float: left;
-	height: 300px;
-	width: 65px;
-	background: #F5F5F5;
-	overflow-y: scroll;
-	margin-bottom: 25px;
-}
-/*
- *  STYLE 4
- */
 
- #style-4::-webkit-scrollbar-track
- {
-   -webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.3);
-   background-color: #F5F5F5;
- }
- 
- #style-4::-webkit-scrollbar
- {
-   width: 10px;
-   background-color: #F5F5F5;
- }
- 
- #style-4::-webkit-scrollbar-thumb
- {
-   background-color: #000000;
-   border: 2px solid #555555;
- }
  
  
 .nav__submenu {
@@ -513,4 +487,67 @@ margin-top:-8px !important;
 .optionIcon{
   font-size: 24px;
   color: #635f5f;
+}
+.react-flow__node .card input{
+  margin-top:13px;
+}
+.mapcreatecancelbtn{
+   padding: 1px 4px;
+   border:none;
+   background-color: rgb(230, 230, 230);
+   border-radius: 0px;
+   color: red;
+}
+.mapcreatecancelbtn:hover{
+   padding: 1px 4px;
+   border:none;
+   background-color: rgb(230, 230, 230);
+   border-radius: 0px;
+   color: red;
+}
+.mapcreatebtn{
+   padding: 1px 4px;
+   border:none;
+   background-color: rgb(230, 230, 230);
+   border-radius: 0px;
+   color: green;
+}
+.ml-1{
+  margin-left:10px;
+}
+.ml-2{
+  margin-left:20px;
+}
+.mapcreatebtn:hover{
+   padding: 1px 4px;
+   border:none;
+   background-color: rgb(230, 230, 230);
+   border-radius: 0px;
+   color: green;
+}
+.searchiconinterface{
+  position: absolute;
+    left: 19px;
+    top: 4px;
+    color: #8f8f8f;
+}
+.searchinterfaceinput{
+  background: rgb(247, 247, 247);
+  height: 30px;
+  padding: 5px 5px 5px 24px;
+  border-radius: 0px;
+}
+.closemapconfig{
+  position: absolute;
+  right: 13px;
+  font-size: 20px;
+  cursor: pointer;
+  z-index: 1023;
+  top: -7px;
+}
+.iconsetup{
+  width: 24px;
+  height: 24px;
+  text-align: center;
+  padding: 2px;
 }

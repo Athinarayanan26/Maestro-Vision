@@ -54,10 +54,6 @@ function ExistingFilter({ data, isConnectable }) {
   const isSelected = EditMap?.mapId === data?.mapData?.mapId;
   useEffect(() => {
     if (incomerNode !== ExistingFromNode || outgoerNode !== ExistingToNode) {
-        console.log('incomerNode', incomerNode);
-        console.log('ExistingFromNode', ExistingFromNode);
-        console.log('outgoerNode', outgoerNode);
-        console.log('ExistingToNode', ExistingToNode);
       handleUpdateFilter();
     }
   }, [ExistingFromNode, ExistingToNode, incomerNode, outgoerNode]);
@@ -165,16 +161,16 @@ function ExistingFilter({ data, isConnectable }) {
               <li
                 className="nav__menu-item "
               >
-                <a><i class="ri-more-2-fill optionIcon"></i></a>
+                <a><i className="ri-more-2-fill optionIcon"></i></a>
                 <ul className="nav__submenu">
                   <li className="nav__submenu-item " onClick={handleEditClick}>
-                    <a><i class="ri-pencil-fill"></i> Edit</a>
+                    <a><i className="ri-pencil-fill"></i> Edit</a>
                   </li>
                   <li className="nav__submenu-item " onClick={handleStats}>
-                    <a><i class="ri-line-chart-fill"></i> Stats</a>
+                    <a><i className="ri-line-chart-fill"></i> Stats</a>
                   </li>
                   <li className="nav__submenu-item " onClick={handleDeleteFilter}>
-                    <a><i class="ri-delete-bin-5-fill"></i> Delete</a>
+                    <a><i className="ri-delete-bin-5-fill"></i> Delete</a>
                   </li>
                 </ul>
               </li>

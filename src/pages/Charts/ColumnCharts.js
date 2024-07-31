@@ -66,6 +66,75 @@ const BasicColumn = ({ data, label, oid, dataColors }) => {
   );
 };
 
+
+const BasicColumn2 = ({data,label,dataColors }) => {
+  var chartColumnColors = getChartColorsArray(dataColors);
+  console.log(data,label)
+  const series = [{
+    name: 'Counts : ',
+    data: data
+  }];
+
+  var options = {
+    chart: {
+      height: 150,
+      width: 250,
+      type: "bar",
+      toolbar: {
+        show: false,
+      },
+    },
+    plotOptions: {
+      bar: {
+        horizontal: false,
+        columnWidth: "20px",
+        endingShape: "rounded",
+      },
+    },
+    dataLabels: {
+      enabled: false,
+    },
+    stroke: {
+      show: true,
+      width: 2,
+      colors: ["transparent"],
+    },
+    colors: chartColumnColors,
+    xaxis: {
+      categories: label,
+    },
+    yaxis: {
+      title: {
+        text: "Traffic",
+      },
+    },
+    grid: {
+      borderColor: "#f1f1f1",
+    },
+    fill: {
+      opacity: 1,
+    },
+    tooltip: {
+      y: {
+        formatter: function (val) {
+          return val;
+        },
+      },
+    },
+  };
+
+  return (
+    <ReactApexChart
+      dir="ltr"
+      className="apex-charts"
+      series={series}
+      options={options}
+      type="bar"
+      height={350}
+    />
+  );
+};
+
 const ColumnWithLable = ({ dataColors }) => {
   var chartColumnDatatalabelColors = getChartColorsArray(dataColors);
   const series = [
@@ -1378,6 +1447,7 @@ const ColumnGroupLabels = ({ dataColors }) => {
 
 export {
   BasicColumn,
+  BasicColumn2,
   ColumnWithLable,
   StackedColumn,
   StackedColumn2,
