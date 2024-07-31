@@ -1,88 +1,116 @@
 package com.gsnms.scheduler.service;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.gsnms.scheduler.dto.advancePacketBroker.*;
-import com.gsnms.scheduler.entity.DevicesEntity;
+import com.gsnms.scheduler.dto.advancePacketBroker.AdvanceSystemInfoDTO;
+import com.gsnms.scheduler.dto.advancePacketBroker.AdvanceSystemStatusDTO;
+import com.gsnms.scheduler.dto.advancePacketBroker.InterfaceConfigDTO;
+import com.gsnms.scheduler.dto.advancePacketBroker.InterfaceStatusDTO;
 import com.gsnms.scheduler.entity.advancePacketBroker.AdvancePBDeviceEntity;
 import com.gsnms.scheduler.entity.advancePacketBroker.AdvanceSystemInfoEntity;
 import com.gsnms.scheduler.repository.AdvancePBDeviceRepository;
-import com.gsnms.scheduler.repository.DeviceRepository;
-import org.json.JSONArray;
 import org.json.JSONObject;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
 @Service
 public class AdvancePacketBrokerService {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(AdvancePacketBrokerService.class);
     @Autowired
     private RestTemplate restTemplate;
-
     @Autowired
     //private DeviceRepository deviceRepository;
     private AdvancePBDeviceRepository advancePBDeviceRepository;
 
-
-
-
-    private static final Logger LOGGER = LoggerFactory.getLogger(AdvancePacketBrokerService.class);
-
     public void updateAdvancePBSystemInfo(AdvancePBDeviceEntity device) {
         AdvanceSystemInfoEntity advanceSystemInfoEntity = new AdvanceSystemInfoEntity();
         try {
-            if(advanceSystemInfoEntity.getBase_mac_address()== null){
+            if (advanceSystemInfoEntity.getBase_mac_address() == null) {
                 getUserLogin(device.getDeviceId());
-           }
+            }
+
             AdvanceSystemInfoDTO advanceSystemInfoDTO = new AdvanceSystemInfoDTO();
             AdvanceSystemStatusDTO advanceSystemStatusDTO = new AdvanceSystemStatusDTO();
             InterfaceConfigDTO advanceInterfaceDTO = new InterfaceConfigDTO();
-
+            InterfaceStatusDTO interfaceStatusDTO = new InterfaceStatusDTO();
 
             String systemInfo = getSystemInfo(device.getDeviceId());
-
-            List<String> interfaceConfigs = getInterface(device.getDeviceId());
-            System.out.println("===========interface configs==========" + interfaceConfigs);
-
             if (systemInfo != null && !systemInfo.isBlank()) {
                 JSONObject systemInfoObj = new JSONObject(systemInfo);
                 advanceSystemInfoDTO = new AdvanceSystemInfoDTO(systemInfoObj);
             }
 
+            List<String> interfaceConfigs = getInterface(device.getDeviceId());
+            //System.out.println("===========interface configs==========" + interfaceConfigs);
             List<InterfaceConfigDTO> interfaceConfigsList = new ArrayList<>();
             if (interfaceConfigs != null) {
-                 for (String config : interfaceConfigs) {
+                for (String config : interfaceConfigs) {
                     JSONObject interfaceObj = new JSONObject(config);
                     advanceInterfaceDTO = new InterfaceConfigDTO(interfaceObj);
                     interfaceConfigsList.add(advanceInterfaceDTO);
-                  //  System.out.println("==========interfaceObjIG==========" + advanceInterfaceDTO);
+                    //  System.out.println("==========interfaceObjIG==========" + advanceInterfaceDTO);
                 }
-                }
-
+            }
 
             String systemStatus = getSystemStatus(device.getDeviceId());
             if (systemStatus != null && !systemStatus.isBlank()) {
                 JSONObject systemStatusObj = new JSONObject(systemStatus);
-                System.out.println("SystemStatusObj===================" +systemStatusObj);
+                // System.out.println("SystemStatusObj===================" +systemStatusObj);
                 advanceSystemStatusDTO = new AdvanceSystemStatusDTO(systemStatusObj);
+            }
+
+            String interfaceStatus = getInterfaceStatus(device.getDeviceId());
+            List<InterfaceStatusDTO> interfaceStatusList = new ArrayList<>();
+            if (interfaceStatus != null) {
+                 JSONObject interfaceStatusObj = new JSONObject(interfaceStatus);
+                for (String key : interfaceStatusObj.keySet()) {
+                    JSONObject statusObj = interfaceStatusObj.getJSONObject(key);
+                    //System.out.println("SystemStatusObj key set===================" +interfaceStatusObj.keySet());
+                    interfaceStatusDTO = new InterfaceStatusDTO(statusObj, key);
+                    interfaceStatusList.add(interfaceStatusDTO);
+
+                }
             }
 
 
             device.setSystemInfo(advanceSystemInfoDTO);
-//            device.setInterface(advanceInterfaceIGDTO);
-            device.setInterface(interfaceConfigsList);
             device.setSystemStatus(advanceSystemStatusDTO);
+            device.setInterfaceConfig(interfaceConfigsList);
+            device.setInterfaceStatus(interfaceStatusList);
             advancePBDeviceRepository.save(device);
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
+
+    }
+
+    private String getInterfaceStatus(String deviceId) {
+
+        List<String> interfaceAllStatus = new ArrayList<>();
+        try {
+//            for (int i = 1; i <= 64; i++) {
+//                String ig = "IG" + i;
+            return restTemplate.getForObject("https://" + deviceId + ":2020/rest/v1/interfaces/status", String.class);
+
+
+//                if (interfaceStatus != null && !interfaceStatus.isEmpty()) {
+//                    interfaceAllStatus.add(interfaceStatus);
+//                } else {
+//                    LOGGER.warn("Received empty or null response for " + ig);
+//                }
+
+//            }
+        } catch (Exception e) {
+
+            LOGGER.error("Error while getting Interfaces config for device: " + deviceId, e);
+            return null;
+        }
+//        LOGGER.info("Total interfacesStatus fetched: " + interfaceAllStatus.size());
 
     }
 
@@ -102,7 +130,7 @@ public class AdvancePacketBrokerService {
     private String getSystemInfo(String device) {
         try {
             //getUserLogin(device);
-                return restTemplate.getForObject("https://" + device + ":2020/rest/v1/system/info", String.class);
+            return restTemplate.getForObject("https://" + device + ":2020/rest/v1/system/info", String.class);
 
 
         } catch (Exception e) {
@@ -118,16 +146,14 @@ public class AdvancePacketBrokerService {
             for (int i = 1; i <= 64; i++) {
                 String ig = "IG" + i;
                 String url = "https://" + device + ":2020/rest/v1/interfaces/config/" + ig;
-                //try {
-                    String interfaceConfig = restTemplate.getForObject(url, String.class);
-                    if (interfaceConfig != null && !interfaceConfig.isEmpty()) {
-                        interfaceConfigs.add(interfaceConfig);
-                    } else {
-                        LOGGER.warn("Received empty or null response for " + ig);
-                    }
-                //} catch (Exception e) {
-                  //  LOGGER.error("Error while getting Interfaces config for device: " + device + ", interface: " + ig, e);
-                //}
+
+                String interfaceConfig = restTemplate.getForObject(url, String.class);
+                if (interfaceConfig != null && !interfaceConfig.isEmpty()) {
+                    interfaceConfigs.add(interfaceConfig);
+                } else {
+                    LOGGER.warn("Received empty or null response for " + ig);
+                }
+
             }
         } catch (Exception e) {
             LOGGER.error("Error while getting Interfaces config for device: " + device, e);
@@ -139,13 +165,17 @@ public class AdvancePacketBrokerService {
 
     private String getUserLogin(String device) {
         try {
-           return restTemplate.postForObject("https://" + device + ":2020/rest/v1/login?username=admin&password=passok",null, String.class);
-        //return "Success Login";
+            return restTemplate.postForObject("https://" + device + ":2020/rest/v1/login?username=admin&password=passok", null, String.class);
+            //return "Success Login";
         } catch (Exception e) {
             LOGGER.error("Error while getting Login into device: " + device, e);
 
         }
 
         return device;
+    }
+
+    public void updateAdvanceRuleInfo(String deviceId) {
+
     }
 }

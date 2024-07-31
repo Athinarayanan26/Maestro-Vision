@@ -62,7 +62,6 @@ public class InterfaceConfigDTO {
             this.tcpReassConfig = new InterfaceTcpReassConfigDTO(jsonObject.optJSONObject("tcp_reass_config"));
             this.tcpIpStackConfig = new InterfaceTcpIpStackConfigDTO(jsonObject.optJSONObject("tcpip_stack_config"));
             this.vidTrafIdentificationEnable = jsonObject.optString("vid_traf_identification_enable", "");
-           // return interfaceIg;
 
         }
     }
@@ -72,8 +71,6 @@ public class InterfaceConfigDTO {
                 .mapToObj(jsonArray::optString)
                 .collect(Collectors.toList()) : null;
     }
-    // private List<InterfaceConfigIGDTO> IGs;
-  //  private String igKey;
 
     public static InterfaceConfigDTO getInterfaceConfigDTO(JSONObject jsonObject) {
        System.out.println("===========json object==========" + jsonObject);
