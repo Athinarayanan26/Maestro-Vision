@@ -95,4 +95,40 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
     }
 
+    @Override
+    public ResponseEntity<Object> getInterfaceConfig(String deviceId) {
+        AdvanceDeviceEntity advanceDeviceEntity = advanceDeviceRepository.findByDeviceId(deviceId).get();
+
+        if (advanceDeviceEntity.getInterfaceConfig() != null && advanceDeviceEntity.getOsVersion().equalsIgnoreCase("advancePB")){
+            advanceDeviceEntity.getInterfaceConfig();
+
+        }
+        return ResponseEntity.ok(advanceDeviceEntity.getInterfaceConfig());
+
+    }
+
+    @Override
+    public ResponseEntity<Object> getInterfaceStat(String deviceId) {
+        AdvanceDeviceEntity advanceDeviceEntity = advanceDeviceRepository.findByDeviceId(deviceId).get();
+
+        if (advanceDeviceEntity.getInterfaceStat() != null && advanceDeviceEntity.getOsVersion().equalsIgnoreCase("advancePB")){
+            advanceDeviceEntity.getInterfaceStat();
+
+        }
+        return ResponseEntity.ok(advanceDeviceEntity.getInterfaceStat());
+
+    }
+
+    @Override
+    public ResponseEntity<Object> getInterfaceStatus(String deviceId) {
+        AdvanceDeviceEntity advanceDeviceEntity = advanceDeviceRepository.findByDeviceId(deviceId).get();
+
+        if (advanceDeviceEntity.getInterfaceStatus() != null && advanceDeviceEntity.getOsVersion().equalsIgnoreCase("advancePB")){
+            advanceDeviceEntity.getInterfaceStatus();
+
+        }
+        return ResponseEntity.ok(advanceDeviceEntity.getInterfaceStatus());
+
+    }
+
 }

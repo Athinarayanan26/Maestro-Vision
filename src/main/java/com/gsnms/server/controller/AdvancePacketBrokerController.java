@@ -33,6 +33,21 @@ public class AdvancePacketBrokerController {
         return advancePackerBrokerService.getSystemStatus(deviceIfRequestDTO.getDeviceId());
     }
 
+    @PostMapping("/interface/config")
+    public ResponseEntity<Object> getInterfaceConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advancePackerBrokerService.getInterfaceConfig(deviceIfRequestDTO.getDeviceId());
+    }
+
+    @PostMapping("/interface/stat")
+    public ResponseEntity<Object> getInterfaceStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advancePackerBrokerService.getInterfaceStat(deviceIfRequestDTO.getDeviceId());
+    }
+
+    @PostMapping("/interface/status")
+    public ResponseEntity<Object> getInterfaceStatus(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advancePackerBrokerService.getInterfaceStatus(deviceIfRequestDTO.getDeviceId());
+    }
+
     @GetMapping("/alarms")
     public ResponseEntity<List<AlarmResponseDTO>> getAlarms() {
         return advancePackerBrokerService.getAlarms();

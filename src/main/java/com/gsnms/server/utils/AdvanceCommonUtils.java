@@ -126,9 +126,9 @@ public class AdvanceCommonUtils {
                 usersEntity.setDeviceId(device.getDeviceId());
                 usersRepository.save(usersEntity);
 
-                if (device.getOsVersion().equalsIgnoreCase("advancePB")) {
-
-                   // getUserLogin(device.getDeviceId());
+//                if (device.getOsVersion().equalsIgnoreCase("advancePB")) {
+//
+//                   getUserLogin(device.getDeviceId());
                    // String licenseStr = restTemplate.getForObject("https://" + device.getDeviceId() + ":2020/rest/v1/license", String.class);
               // String licenseStr = String.valueOf(restTemplate.exchange(URI.create(systemInfoUrl), HttpMethod.GET, requestEntity, String.class));
 //
@@ -145,7 +145,7 @@ public class AdvanceCommonUtils {
 //                        //                       device.setSoftwareVersion(softwareVersion);
 //                        device.setSystemLog(sysLog);
 //                    }
-                }
+//                }
 
                 // Capturing alarms
                 commonService.captureAlarm(SecurityContextHolder.getContext().getAuthentication().getName(), AppUtils.DEVICE_ALARM_DESC, AppUtils.DEVICE_ALARM_TYPE, device.getDeviceId(), device.getStatus(), device.getStatus().equalsIgnoreCase("Reachable") ? "200" : "400", device.getStatus());

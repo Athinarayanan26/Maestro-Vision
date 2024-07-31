@@ -16,4 +16,10 @@ public interface AdvancePackerBrokerService {
     ResponseEntity<List<AlarmResponseDTO>> getAlarms();
 
     ResponseEntity<Object> getSystemStatus(String deviceId);
+
+    ResponseEntity<Object> getInterfaceConfig(String deviceId);
+
+    ResponseEntity<Object> getInterfaceStat(String deviceId);
+
+    ResponseEntity<Object> getInterfaceStatus(String deviceId);
 }
