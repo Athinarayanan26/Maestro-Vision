@@ -1,12 +1,10 @@
 package com.gsnms.scheduler.dto.advancePacketBroker;
 
-import com.arangodb.springframework.annotation.ArangoId;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import org.springframework.data.annotation.Id;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -17,7 +15,8 @@ import java.util.stream.IntStream;
 @NoArgsConstructor
 
 public class InterfaceStatDTO {
-    private List<String> deduplicationStat;
+    private String IG;
+    private InterfaceStatdeduplicationDTO deduplicationStat;
     private int dropPackets;
     private int inBps;
     private int inOctets;
@@ -27,17 +26,40 @@ public class InterfaceStatDTO {
     private int outOctets;
     private int outPackets;
     private int outPps;
-    private JSONObject packetTypeBps;
-    private JSONObject packetTypeOctets;
-    private JSONObject packetTypePackets;
-    private JSONObject packetTypePps;
+    private InterfacePacketTypeDTO packetTypeBps;
+    private InterfacePacketTypeDTO packetTypeOctets;
+    private InterfacePacketTypeDTO packetTypePackets;
+    private InterfacePacketTypeDTO packetTypePps;
     private int ruleNotHitPackets;
     private int rxBrokenPackets;
     private int rxMissPackets;
     private int txErrorPackets;
 
     public InterfaceStatDTO(JSONObject jsonObject) {
-        this.deduplicationStat = jsonArrayToStringList(jsonObject.optJSONArray("deduplication_stat"));
+    }
+
+    public InterfaceStatDTO(JSONObject jsonObject, String key) {
+      //  InterfaceStatDTO interfaceStatDTO = new InterfaceStatDTO();
+
+        JSONObject duplicationObj = jsonObject.getJSONObject("deduplication_stat");
+        this.deduplicationStat = InterfaceStatdeduplicationDTO.getStat(duplicationObj);
+
+        JSONObject bpsObj = jsonObject.getJSONObject("packet_type_bps");
+        this.packetTypeBps = InterfacePacketTypeDTO.getBps(bpsObj);
+
+
+        JSONObject octetsObj = jsonObject.getJSONObject("packet_type_octets");
+        this.packetTypeOctets = InterfacePacketTypeDTO.getOctets(octetsObj);
+
+        JSONObject packetsObj = jsonObject.getJSONObject("packet_type_packets");
+        this.packetTypePackets = InterfacePacketTypeDTO.getPackets(packetsObj);
+
+        JSONObject ppsObj = jsonObject.getJSONObject("packet_type_pps");
+        this.packetTypePps = InterfacePacketTypeDTO.getPps(ppsObj);
+
+
+        this.IG = key;
+        //this.deduplicationStat = jsonObject.optJSONObject("deduplication_stat");
         this.dropPackets = jsonObject.optInt("drop_packets", 0);
         this.inBps = jsonObject.optInt("in_bps", 0);
         this.inOctets = jsonObject.optInt("in_octets", 0);
@@ -47,17 +69,15 @@ public class InterfaceStatDTO {
         this.outOctets = jsonObject.optInt("out_octets", 0);
         this.outPackets = jsonObject.optInt("out_packets", 0);
         this.outPps = jsonObject.optInt("out_pps", 0);
-        this.packetTypeBps = jsonObject.optJSONObject("packet_type_bps");
-        this.packetTypeOctets = jsonObject.optJSONObject("packet_type_octets");
-        this.packetTypePackets = jsonObject.optJSONObject("packet_type_packets");
-        this.packetTypePps = jsonObject.optJSONObject("packet_type_pps");
+//        this.packetTypeBps = jsonObject.optJSONObject("packet_type_bps");
+//        this.packetTypeOctets = jsonObject.optJSONObject("packet_type_octets");
+//        this.packetTypePackets = jsonObject.optJSONObject("packet_type_packets");
+//        this.packetTypePps = jsonObject.optJSONObject("packet_type_pps");
         this.ruleNotHitPackets = jsonObject.optInt("rule_not_hit_packets", 0);
         this.rxBrokenPackets = jsonObject.optInt("rx_broken_packets", 0);
         this.rxMissPackets = jsonObject.optInt("rx_miss_packets", 0);
         this.txErrorPackets = jsonObject.optInt("tx_error_packets", 0);
-    }
 
-    public InterfaceStatDTO(JSONObject statObj, String key) {
     }
 
     private List<JSONObject> jsonArrayToList(JSONArray jsonArray) {

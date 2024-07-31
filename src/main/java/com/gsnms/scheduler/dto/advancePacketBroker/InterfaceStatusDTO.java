@@ -28,4 +28,8 @@ public class InterfaceStatusDTO {
             this.speed = statusObj.optString("speed", "");
 
     }
+
+    public InterfaceStatusDTO() {
+
+    }
 }
