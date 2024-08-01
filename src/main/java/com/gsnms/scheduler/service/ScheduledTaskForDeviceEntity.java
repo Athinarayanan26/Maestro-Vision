@@ -69,8 +69,8 @@ public class ScheduledTaskForDeviceEntity {
         if (((Collection<?>) advanceDeviceList).size() > 0) {
             advanceDeviceList.forEach(device -> {
                 if (device.getDeviceId() != null && device.getStatus().equalsIgnoreCase("Reachable")) {
-                    if (device.getOsVersion().equalsIgnoreCase(Constants.ADVANCEPB)) {
-                       advancePacketBrokerService.updateAdvancePBSystemInfo(device);
+                    if (device.getOsVersion().equalsIgnoreCase(Constants.OCTEONTX)) {
+                       advancePacketBrokerService.updateAdvanceDevice(device);
                         advancePacketBrokerService.updateAdvanceRuleInfo(device.getDeviceId());
                     }
 

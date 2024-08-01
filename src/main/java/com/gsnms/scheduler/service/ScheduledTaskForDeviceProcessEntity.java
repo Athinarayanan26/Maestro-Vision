@@ -52,7 +52,7 @@ public class ScheduledTaskForDeviceProcessEntity {
 
     private void executeTask() {
         Iterable<DevicesEntity> deviceList = deviceRepository.findAll();
-       // Iterable<AdvancePBDeviceEntity> advanceList = advancePBDeviceRepository.findAll();
+        Iterable<AdvancePBDeviceEntity> advanceList = advancePBDeviceRepository.findAll();
 
 
         if (((Collection<?>) deviceList).size() > 0) {
@@ -72,15 +72,16 @@ public class ScheduledTaskForDeviceProcessEntity {
             });
         }
 
-//        if (((Collection<?>) advanceList).size() > 0) {
-//            advanceList.forEach(device -> {
-////                if (device.getDeviceId() != null && device.getStatus().equalsIgnoreCase("Reachable")) {
-////                    if (device.getOsVersion().equalsIgnoreCase(Constants.SONIC)) {
-////
-////                    }
-////                    }
-//                advancePacketBrokerService.updateAdvancePBSystemInfo(device.getDeviceId());
-//            });
-//        }
+        if (((Collection<?>) advanceList).size() > 0) {
+            advanceList.forEach(device -> {
+                if (device.getDeviceId() != null && device.getStatus().equalsIgnoreCase("Reachable")) {
+                    if (device.getOsVersion().equalsIgnoreCase(Constants.OCTEONTX)) {
+                        advancePacketBrokerService.updateDeviceStatistic(device.getDeviceId());
+
+                    }
+                    }
+
+            });
+        }
     }
 }
