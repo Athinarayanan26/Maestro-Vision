@@ -1,10 +1,8 @@
 package com.gsnms.server.controller;
 
-import com.gsnms.server.dto.AlarmResponseDTO;
-import com.gsnms.server.dto.BaseResponseDTO;
-import com.gsnms.server.dto.DeviceDTO;
-import com.gsnms.server.dto.DeviceIfRequestDTO;
+import com.gsnms.server.dto.*;
 import com.gsnms.server.dto.advancePacketBroker.AdvanceDeviceDTO;
+import com.gsnms.server.dto.advancePacketBroker.AdvanceDevicePagingResponseDTO;
 import com.gsnms.server.service.advancePacketBroker.AdvancePackerBrokerService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +19,11 @@ public class AdvancePacketBrokerController {
     @PostMapping
     public ResponseEntity<BaseResponseDTO> addDevices(@RequestBody AdvanceDeviceDTO advanceDeviceDTO) throws Exception {
         return advancePackerBrokerService.saveAdvanceDevices(advanceDeviceDTO);
+    }
+
+    @PostMapping("/list")
+    public ResponseEntity<AdvanceDevicePagingResponseDTO> listDevicesWithPagination(@RequestBody PaginationDTO paginationDTO) {
+        return advancePackerBrokerService.fetchDevicesWithPagination(paginationDTO, true);
     }
 
     @PostMapping("/system/info")

@@ -1,28 +1,25 @@
 package com.gsnms.server.service.advancePacketBroker;
 
-import com.gsnms.server.dto.AlarmResponseDTO;
-import com.gsnms.server.dto.BaseResponseDTO;
+import com.gsnms.server.dto.*;
 import com.gsnms.server.dto.advancePacketBroker.AdvanceDeviceDTO;
+import com.gsnms.server.dto.advancePacketBroker.AdvanceDevicePagingResponseDTO;
+import com.gsnms.server.dto.advancePacketBroker.AdvanceDevicesListResponseDTO;
 import com.gsnms.server.entity.AdvanceDeviceEntity;
 import com.gsnms.server.entity.AdvanceEventEntity;
-import com.gsnms.server.entity.DevicesEntity;
-import com.gsnms.server.entity.EventEntity;
 import com.gsnms.server.repository.AdvanceAlarmRepository;
 import com.gsnms.server.repository.AdvanceDeviceRepository;
-import com.gsnms.server.repository.DeviceRepository;
 import com.gsnms.server.utils.AdvanceCommonUtils;
-import com.gsnms.server.utils.CommonUtils;
-import com.gsnms.server.utils.ObjectToDtoConverter;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -60,7 +57,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     public ResponseEntity<Object> getSystemInfo(String deviceId) {
         AdvanceDeviceEntity advanceDeviceEntity = advanceDeviceRepository.findByDeviceId(deviceId).get();
 
-       if (advanceDeviceEntity.getSystemInfo() != null && advanceDeviceEntity.getOsVersion().equalsIgnoreCase("advancePB")){
+       if (advanceDeviceEntity.getSystemInfo() != null && advanceDeviceEntity.getOsVersion().equalsIgnoreCase("OCTEONTX")){
            advanceDeviceEntity.getSystemInfo();
 
        }
@@ -87,7 +84,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     public ResponseEntity<Object> getSystemStatus(String deviceId) {
         AdvanceDeviceEntity advanceDeviceEntity = advanceDeviceRepository.findByDeviceId(deviceId).get();
 
-        if (advanceDeviceEntity.getSystemStatus() != null && advanceDeviceEntity.getOsVersion().equalsIgnoreCase("advancePB")){
+        if (advanceDeviceEntity.getSystemStatus() != null && advanceDeviceEntity.getOsVersion().equalsIgnoreCase("OCTEONTX")){
             advanceDeviceEntity.getSystemStatus();
 
         }
@@ -99,7 +96,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     public ResponseEntity<Object> getInterfaceConfig(String deviceId) {
         AdvanceDeviceEntity advanceDeviceEntity = advanceDeviceRepository.findByDeviceId(deviceId).get();
 
-        if (advanceDeviceEntity.getInterfaceConfig() != null && advanceDeviceEntity.getOsVersion().equalsIgnoreCase("advancePB")){
+        if (advanceDeviceEntity.getInterfaceConfig() != null && advanceDeviceEntity.getOsVersion().equalsIgnoreCase("OCTEONTX")){
             advanceDeviceEntity.getInterfaceConfig();
 
         }
@@ -111,7 +108,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     public ResponseEntity<Object> getInterfaceStat(String deviceId) {
         AdvanceDeviceEntity advanceDeviceEntity = advanceDeviceRepository.findByDeviceId(deviceId).get();
 
-        if (advanceDeviceEntity.getInterfaceStat() != null && advanceDeviceEntity.getOsVersion().equalsIgnoreCase("advancePB")){
+        if (advanceDeviceEntity.getInterfaceStat() != null && advanceDeviceEntity.getOsVersion().equalsIgnoreCase("OCTEONTX")){
             advanceDeviceEntity.getInterfaceStat();
 
         }
@@ -123,11 +120,53 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     public ResponseEntity<Object> getInterfaceStatus(String deviceId) {
         AdvanceDeviceEntity advanceDeviceEntity = advanceDeviceRepository.findByDeviceId(deviceId).get();
 
-        if (advanceDeviceEntity.getInterfaceStatus() != null && advanceDeviceEntity.getOsVersion().equalsIgnoreCase("advancePB")){
+        if (advanceDeviceEntity.getInterfaceStatus() != null && advanceDeviceEntity.getOsVersion().equalsIgnoreCase("OCTEONTX")){
             advanceDeviceEntity.getInterfaceStatus();
 
         }
         return ResponseEntity.ok(advanceDeviceEntity.getInterfaceStatus());
+
+    }
+
+    @Override
+    public ResponseEntity<AdvanceDevicePagingResponseDTO> fetchDevicesWithPagination(PaginationDTO paginationDTO, boolean isValid) {
+        List<AdvanceDevicesListResponseDTO> deviceListResponseDTOList = new ArrayList<>();
+        List<String> validOsVerionList = Arrays.asList("sonic", "ocnos", "goldstone", "registered","OCTEONTX");
+        Long reachableCount = 0L, unReachableCount = 0L;
+        Sort sortBy = null;
+        String sortField = paginationDTO.getSortBy() != null ? paginationDTO.getSortBy() : "deviceId";
+        if (paginationDTO.getSortOrder() != null) {
+            if (paginationDTO.getSortOrder().equals("ASC")) {
+                sortBy = paginationDTO.getSortBy().equals(sortField) ? Sort.by(paginationDTO.getSortBy()).ascending() : Sort.by(paginationDTO.getSortBy()).ascending();
+            } else if (paginationDTO.getSortOrder().equals("DESC")) {
+                sortBy = paginationDTO.getSortBy().equals(sortField) ? Sort.by(paginationDTO.getSortBy()).descending() : Sort.by(paginationDTO.getSortBy()).descending();
+            }
+        } else
+            sortBy = Sort.by(sortField).ascending();
+        Pageable paging = PageRequest.of(paginationDTO.getPageNo() - 1, paginationDTO.getPageSize(), sortBy);
+        Page<AdvanceDeviceEntity> devicesEntityList;
+
+        if (paginationDTO.getDeviceId() != null)
+            devicesEntityList = advanceDeviceRepository.findByDeviceIdContaining(paginationDTO.getDeviceId(), paging);
+        else if (isValid) {
+            devicesEntityList = advanceDeviceRepository.findByOsVersionIn(validOsVerionList, paging);
+            reachableCount = advanceDeviceRepository.countByOsVersionInAndStatus(validOsVerionList, "Reachable");
+            unReachableCount = advanceDeviceRepository.countByOsVersionInAndStatus(validOsVerionList, "Not Reachable");
+        } else {
+            devicesEntityList = advanceDeviceRepository.findByOsVersionNotIn(validOsVerionList, paging);
+            reachableCount = advanceDeviceRepository.countByOsVersionNotInAndStatus(validOsVerionList, "Reachable");
+            unReachableCount = advanceDeviceRepository.countByOsVersionNotInAndStatus(validOsVerionList, "Not Reachable");
+        }
+
+        int totalSize = Math.toIntExact(devicesEntityList.getTotalElements());
+
+//        Iterable<DevicesEntity> devicesEntityIterable = deviceRepository.findAll();
+        devicesEntityList.forEach(devicesEntity -> {
+            //     if (!devicesEntity.getStatus().equals("Not Reachable")) {
+            deviceListResponseDTOList.add(new AdvanceDevicesListResponseDTO(devicesEntity));
+            //     }
+        });
+        return ResponseEntity.ok(new AdvanceDevicePagingResponseDTO(deviceListResponseDTOList, totalSize, reachableCount, unReachableCount));
 
     }
 

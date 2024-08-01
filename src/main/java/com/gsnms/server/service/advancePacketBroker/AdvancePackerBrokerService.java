@@ -2,7 +2,9 @@ package com.gsnms.server.service.advancePacketBroker;
 
 import com.gsnms.server.dto.AlarmResponseDTO;
 import com.gsnms.server.dto.BaseResponseDTO;
+import com.gsnms.server.dto.PaginationDTO;
 import com.gsnms.server.dto.advancePacketBroker.AdvanceDeviceDTO;
+import com.gsnms.server.dto.advancePacketBroker.AdvanceDevicePagingResponseDTO;
 import org.springframework.http.ResponseEntity;
 
 import java.io.IOException;
@@ -22,4 +24,6 @@ public interface AdvancePackerBrokerService {
     ResponseEntity<Object> getInterfaceStat(String deviceId);
 
     ResponseEntity<Object> getInterfaceStatus(String deviceId);
+
+    ResponseEntity<AdvanceDevicePagingResponseDTO> fetchDevicesWithPagination(PaginationDTO paginationDTO, boolean b);
 }

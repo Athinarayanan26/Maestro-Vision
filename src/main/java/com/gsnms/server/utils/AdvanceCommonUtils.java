@@ -112,7 +112,7 @@ public class AdvanceCommonUtils {
                 //condition.., device ip
                 device.setUsername(advanceDeviceDTO.getUsername());
                 device.setPassword(advanceDeviceDTO.getPassword());
-                device.setOsVersion("advancePB");
+                device.setOsVersion("OCTEONTX");
                 device.setStatus("Reachable");
                 newDevices.add(device);
             });

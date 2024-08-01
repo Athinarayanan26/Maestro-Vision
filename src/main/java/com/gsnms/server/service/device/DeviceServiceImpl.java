@@ -128,7 +128,7 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public ResponseEntity<DevicePagingResponseDTO> fetchDevicesWithPagination(PaginationDTO paginationDTO, Boolean isValid) {
         List<DeviceListResponseDTO> deviceListResponseDTOList = new ArrayList<>();
-        List<String> validOsVerionList = Arrays.asList("sonic", "ocnos", "goldstone", "registered","advancePB");
+        List<String> validOsVerionList = Arrays.asList("sonic", "ocnos", "goldstone", "registered","OCTEONTX");
         Long reachableCount = 0L, unReachableCount = 0L;
         Sort sortBy = null;
         String sortField = paginationDTO.getSortBy() != null ? paginationDTO.getSortBy() : "deviceId";
@@ -487,12 +487,12 @@ public class DeviceServiceImpl implements DeviceService {
                     portList = platformDTO.getTransceiverInfo();
                 sysInfo = platformDTO.getSysVersionInfo() != null ? platformDTO.getSysVersionInfo() : null;
             }
-            else if (devicesEntity.getOsVersion().equalsIgnoreCase("advancePB") ){
+          //  else if (devicesEntity.getOsVersion().equalsIgnoreCase("advancePB") ){
 
 //                DeviceSystemInfoDTO deviceSystemInfoDTO = objectToDtoConverter.convertObjectToDeviceSystemInfoDTO(devicesEntity.getSystemInfo());
 //                return ResponseEntity.ok(new DeviceSystemInfoResponseDTO(sysInfo));
-                return ResponseEntity.ok(devicesEntity.getSystemInfo());
-            }
+//                return ResponseEntity.ok(devicesEntity.getSystemInfo());
+//            }
 
         }
         return ResponseEntity.ok(new SystemInfoResponseDTO(thermalList, fanList, sysInfo, piuList, psuList, portList));
