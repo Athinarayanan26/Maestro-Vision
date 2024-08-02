@@ -132,11 +132,13 @@ public class DeviceServiceImpl implements DeviceService {
         Long reachableCount = 0L, unReachableCount = 0L;
         Sort sortBy = null;
         String sortField = paginationDTO.getSortBy() != null ? paginationDTO.getSortBy() : "deviceId";
-        if (paginationDTO.getSortOrder() != null) {
+        if (paginationDTO.getSortOrder() != null && paginationDTO.getSortBy() != null && !paginationDTO.getSortBy().isEmpty()) {
             if (paginationDTO.getSortOrder().equals("ASC")) {
-                sortBy = paginationDTO.getSortBy().equals(sortField) ? Sort.by(paginationDTO.getSortBy()).ascending() : Sort.by(paginationDTO.getSortBy()).ascending();
+                sortBy = Sort.by(paginationDTO.getSortBy()).ascending();
             } else if (paginationDTO.getSortOrder().equals("DESC")) {
-                sortBy = paginationDTO.getSortBy().equals(sortField) ? Sort.by(paginationDTO.getSortBy()).descending() : Sort.by(paginationDTO.getSortBy()).descending();
+                sortBy = Sort.by(paginationDTO.getSortBy()).descending();
+            } else {
+                sortBy = Sort.by(paginationDTO.getSortBy()).ascending();
             }
         } else
             sortBy = Sort.by(sortField).ascending();
