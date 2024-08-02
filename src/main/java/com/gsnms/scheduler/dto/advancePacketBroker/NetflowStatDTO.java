@@ -33,20 +33,6 @@ public class NetflowStatDTO {
     private int collectedPktCnt;
     private int reserved;
 
-
-    //	public static NetflowStatDTO getStat(JSONObject jsonObject) {
-//		NetflowStatDTO netflowstat = new NetflowStatDTO();
-//
-//		netflowstat.netflowSessionCreate = jsonObject.optInt("netflow_session_create", 0);
-//		netflowstat.netflowSessionDelete = jsonObject.optInt("netflow_session_delete", 0);
-//		netflowstat.netflowDataSubmitTimer = jsonObject.optInt("netflow_data_submit_timer", 0);
-//		netflowstat.netflowDataDeleteTimer = jsonObject.optInt("netflow_data_delete_timer", 0);
-//		netflowstat.netflowDataSubmitTimerFail = jsonObject.optInt("netflow_data_submit_timer_fail", 0);
-//		netflowstat.netflowSendTempaltePkts = jsonObject.optInt("netflow_send_tempalte_pkts", 0);
-//		netflowstat.netflowSendDataPkts = jsonObject.optInt("netflow_send_data_pkts", 0);
-//		netflowstat.packageSequence = jsonObject.optInt("package_sequence", 0);
-//		return netflowstat;
-//	}
     public NetflowStatDTO(JSONObject jsonObject) {
 
         this.netflowSessionCreate = jsonObject.optInt("netflow_session_create", 0);

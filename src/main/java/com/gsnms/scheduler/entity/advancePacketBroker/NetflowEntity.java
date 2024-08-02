@@ -30,4 +30,6 @@ public class NetflowEntity {
 
     private Object netflowStat;
 
+    private Object netflowConfig;
+
 }

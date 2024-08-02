@@ -117,4 +117,40 @@ public class DeviceGetCallConnection {
             return null;
         }
     }
+
+    public String getNetflowConfig(String device) {
+        try {
+
+            return restTemplate.getForObject("https://" + device + ":2020/rest/v1/netflow/config", String.class);
+
+
+        } catch (Exception e) {
+            LOGGER.error("Error while getting systemInfo for device: " + device, e);
+            return null;
+        }
+    }
+
+    public String getSflowStat(String device) {
+        try {
+
+            return restTemplate.getForObject("https://" + device + ":2020/rest/v1/sflow/config", String.class);
+
+
+        } catch (Exception e) {
+            LOGGER.error("Error while getting systemInfo for device: " + device, e);
+            return null;
+        }
+    }
+
+    public String getSflowConfig(String device) {
+        try {
+
+            return restTemplate.getForObject("https://" + device + ":2020/rest/v1/sflow/config", String.class);
+
+
+        } catch (Exception e) {
+            LOGGER.error("Error while getting systemInfo for device: " + device, e);
+            return null;
+        }
+    }
 }

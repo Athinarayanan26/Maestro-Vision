@@ -4,6 +4,7 @@ import com.gsnms.scheduler.dto.advancePacketBroker.*;
 import com.gsnms.scheduler.entity.advancePacketBroker.AdvancePBDeviceEntity;
 import com.gsnms.scheduler.entity.advancePacketBroker.AdvanceSystemInfoEntity;
 import com.gsnms.scheduler.entity.advancePacketBroker.NetflowEntity;
+import com.gsnms.scheduler.entity.advancePacketBroker.SflowEntity;
 import com.gsnms.scheduler.repository.AdvancePBDeviceRepository;
 import com.gsnms.scheduler.repository.NetFlowRepository;
 import com.gsnms.scheduler.service.connection.DeviceGetCallConnection;
@@ -31,6 +32,9 @@ public class AdvancePacketBrokerService {
 
     @Autowired
     private NetFlowRepository netFlowRepository;
+
+    @Autowired
+    private SFlowRepository sFlowRepository;
 
     public void updateAdvanceDevice(AdvancePBDeviceEntity device) {
         AdvanceSystemInfoEntity advanceSystemInfoEntity = new AdvanceSystemInfoEntity();
@@ -118,21 +122,39 @@ public class AdvancePacketBrokerService {
 
     public void updateDeviceStatistic(String deviceId) {
         NetflowEntity netflow = new NetflowEntity();
+        SflowEntity Sflow = new SflowEntity();
+
         NetflowStatDTO netflowStatDTO = new NetflowStatDTO();
+        NetflowConfigDTO netflowConfigDTO = new NetflowConfigDTO();
+        SflowStatDTO SflowStatDTO = new SflowStatDTO();
+        SflowConfigDTO SflowConfigDTO = new SflowConfigDTO();
 
         String netflowStat = deviceGetCall.getNetflowStat(deviceId);
+        String netflowConfig = deviceGetCall.getNetflowConfig(deviceId);
+        String SflowStat = deviceGetCall.getSflowStat(deviceId);
+        String SflowConfig = deviceGetCall.getSflowConfig(deviceId);
+
+
         JSONObject netflowStatObj = new JSONObject(netflowStat);
         netflowStatDTO = new NetflowStatDTO(netflowStatObj);
-
-
+        JSONObject netflowConfigObj = new JSONObject(netflowConfig);
+        netflowConfigDTO = new NetflowConfigDTO(netflowConfigObj);
+        JSONObject SflowStatObj = new JSONObject(SflowStat);
+        SflowStatDTO = new SflowStatDTO(SflowStatObj);
+        JSONObject SflowConfigObj = new JSONObject(SflowConfig);
+        SflowConfigDTO = new SflowConfigDTO(SflowConfigObj);
 
         
         netflow.setNetflowStat(netflowStatDTO);
+        netflow.setNetflowConfig(netflowConfigDTO);
+        Sflow.setSflowStat(SflowStatDTO);
+        Sflow.setSflowConfig(SflowConfigDTO);
+
         netflow.setDeviceId(deviceId);
         netflow.setStatus("Reachable");
         netflow.setOsVersion("OCTEONTX");
 
         netFlowRepository.save(netflow);
-
+        //sFlowRepository.save(Sflow);
     }
 }
