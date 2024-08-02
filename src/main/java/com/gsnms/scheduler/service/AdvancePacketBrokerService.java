@@ -7,6 +7,7 @@ import com.gsnms.scheduler.entity.advancePacketBroker.NetflowEntity;
 import com.gsnms.scheduler.entity.advancePacketBroker.SflowEntity;
 import com.gsnms.scheduler.repository.AdvancePBDeviceRepository;
 import com.gsnms.scheduler.repository.NetFlowRepository;
+import com.gsnms.scheduler.repository.SFlowRepository;
 import com.gsnms.scheduler.service.connection.DeviceGetCallConnection;
 import org.json.JSONObject;
 import org.slf4j.Logger;
