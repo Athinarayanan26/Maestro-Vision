@@ -16,7 +16,7 @@ public class AdvanceMemoryDTO {
     private String usage;
     private String used;
 
-    private Object swap;
+    private AdvanceSwapDTO swap;
 
 
     public static AdvanceMemoryDTO getMemList(JSONObject mem) {

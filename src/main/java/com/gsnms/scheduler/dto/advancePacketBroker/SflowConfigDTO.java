@@ -1,12 +1,12 @@
 package com.gsnms.scheduler.dto.advancePacketBroker;
 
-import com.arangodb.springframework.annotation.ArangoId;
+import com.gsnms.scheduler.service.connection.DeviceGetCallConnection;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.json.JSONObject;
 import org.json.JSONArray;
-import org.springframework.data.annotation.Id;
+import org.json.JSONObject;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -18,12 +18,9 @@ import java.util.stream.IntStream;
 
 
 public class SflowConfigDTO {
+//    @Autowired
+//    private DeviceGetCallConnection deviceGetCall;
 
-    @Id
-    private String id;
-
-    @ArangoId
-    private String arangoId;
 
     private int version;
     private int sflowEnable;
@@ -34,26 +31,37 @@ public class SflowConfigDTO {
     private int dstPort;
     private String smac;
     private String dmac;
-    private List<String> interfaceId;
+    private SflowInterfaceDTO sflowInterface;
 
-    public SflowConfigDTO(JSONObject sflowConfigObj) {
-    }
+    private List<String> cObj;
 
-    public SflowConfigDTO SflowConfigDTO (JSONObject jsonObject) {
-        SflowConfigDTO sflowconfig = new SflowConfigDTO();
-        sflowconfig.version = jsonObject.optInt("version", 0);
-        sflowconfig.sflowEnable = jsonObject.optInt("sflow_enable", 0);
-        sflowconfig.sflowFlowDropEnable = jsonObject.optInt("sflow_flow_drop_enable", 0);
-        sflowconfig.srcIp = jsonObject.optString("src_ip", "");
-        sflowconfig.dstIp = jsonObject.optString("dst_ip", "");
-        sflowconfig.srcPort = jsonObject.optInt("src_port", 0);
-        sflowconfig.dstPort = jsonObject.optInt("dst_port", 0);
-        sflowconfig.smac = jsonObject.optString("smac", "");
-        sflowconfig.dmac = jsonObject.optString("dmac", "");
-        sflowconfig.interfaceId = jsonArrayToStringList(jsonObject.optJSONArray("interface_id"));
-        return sflowconfig;
+//    private SflowObjectsDTO sflowObj;
+
+    public SflowConfigDTO(JSONObject jsonObject) {
 
     }
+
+    public SflowConfigDTO(JSONObject jsonObject, String deviceId) {
+        DeviceGetCallConnection deviceGetCall = new DeviceGetCallConnection();
+        this.version = jsonObject.optInt("version", 0);
+        this.sflowEnable = jsonObject.optInt("sflow_enable", 0);
+        this.sflowFlowDropEnable = jsonObject.optInt("sflow_flow_drop_enable", 0);
+        this.srcIp = jsonObject.optString("src_ip", "");
+        this.dstIp = jsonObject.optString("dst_ip", "");
+        this.srcPort = jsonObject.optInt("src_port", 0);
+        this.dstPort = jsonObject.optInt("dst_port", 0);
+        this.smac = jsonObject.optString("smac", "");
+        this.dmac = jsonObject.optString("dmac", "");
+
+//        JSONObject sflowIntfaceObj = jsonObject.getJSONObject("interface_id");
+//        this.sflowInterface = SflowInterfaceDTO.getInterfaceList(sflowIntfaceObj);
+
+      //  List<String> cObj = this.deviceGetCall.getSflowCObj(deviceId);
+        this.cObj = deviceGetCall.getSflowCObj(deviceId);
+        System.out.println("------------------printing C1------------------" + cObj);
+
+    }
+
 
     private List<String> jsonArrayToStringList(JSONArray jsonArray) {
         return jsonArray != null ? IntStream.range(0, jsonArray.length())

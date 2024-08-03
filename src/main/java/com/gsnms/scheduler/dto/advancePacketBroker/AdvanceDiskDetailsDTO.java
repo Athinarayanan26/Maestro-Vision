@@ -29,6 +29,7 @@ public class AdvanceDiskDetailsDTO {
         advanceDiskDetailsDTO.usage = devMmcblk.optString("usage", "");
         advanceDiskDetailsDTO.used = devMmcblk.optString("used", "");
 
+
 //        advanceDiskDetailsDTO.setFree(memObj.has("free") ? memObj.getString("free") : "");
 //        advanceDiskDetailsDTO.setTotal(memObj.has("total") ? memObj.getString("total") : "");
 //        advanceDiskDetailsDTO.setUsage(memObj.has("usage") ? memObj.getString("usage") : "");

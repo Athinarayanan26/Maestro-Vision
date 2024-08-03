@@ -24,9 +24,9 @@ public class SflowDTO {
     private SflowStatDTO stat;
 
     public SflowDTO (JSONObject sflowObj) {
-        getJSONObject configObj = sflowObj.getJSONObject("config");
-        this.config = SflowStatDTO.getConfig(configObj);
-        getJSONObject statObj = sflowObj.getJSONObject("stat");
-        this.stat = SflowStatDTO.getStat(statObj);
+//        getJSONObject configObj = sflowObj.getJSONObject("config");
+//        this.config = SflowStatDTO.getConfig(configObj);
+//        getJSONObject statObj = sflowObj.getJSONObject("stat");
+//        this.stat = SflowStatDTO.getStat(statObj);
     }
 }

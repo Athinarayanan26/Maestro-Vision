@@ -68,7 +68,11 @@ public class AdvanceCpuDTO {
     }
 
     public static AdvanceCpuDTO getCpu(JSONObject cpuJson) {
-        return new AdvanceCpuDTO(cpuJson);
+        AdvanceCpuDTO advanceCpuDTO = new AdvanceCpuDTO();
+
+        advanceCpuDTO._0 =cpuJson.optString("0", "");
+
+        return advanceCpuDTO;
     }
 
 }

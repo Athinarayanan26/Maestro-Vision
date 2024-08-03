@@ -29,19 +29,17 @@ public class SflowStatDTO {
     private int sflowCountersSampleSend;
     private int sflowFlowSampleSend;
 
-    public SflowStatDTO(JSONObject sflowStatObj) {
+    public SflowStatDTO(JSONObject jsonObject) {
+        this.packageSequence = jsonObject.optInt("package_sequence", 0);
+        this.packageSequenceCounter = jsonObject.optInt("package_sequence_counter", 0);
+        this.packageSequenceFlow = jsonObject.optInt("package_sequence_flow", 0);
+        this.sflowAppendQueueFailed = jsonObject.optInt("sflow_append_queue_failed", 0);
+        this.sflowBufferCreate = jsonObject.optInt("sflow_buffer_create", 0);
+        this.sflowBufferDeleye = jsonObject.optInt("sflow_buffer_deleye", 0);
+        this.sflowCountersSampleSend = jsonObject.optInt("sflow_counters_sample_send", 0);
+        this.sflowFlowSampleSend = jsonObject.optInt("sflow_flow_sample_send", 0);
+
     }
 
-    public SflowStatDTO SflowStatDTO (JSONObject jsonObject) {
-        SflowStatDTO sflowstat = new SflowStatDTO();
-        sflowstat.packageSequence = jsonObject.optInt("package_sequence", 0);
-        sflowstat.packageSequenceCounter = jsonObject.optInt("package_sequence_counter", 0);
-        sflowstat.packageSequenceFlow = jsonObject.optInt("package_sequence_flow", 0);
-        sflowstat.sflowAppendQueueFailed = jsonObject.optInt("sflow_append_queue_failed", 0);
-        sflowstat.sflowBufferCreate = jsonObject.optInt("sflow_buffer_create", 0);
-        sflowstat.sflowBufferDeleye = jsonObject.optInt("sflow_buffer_deleye", 0);
-        sflowstat.sflowCountersSampleSend = jsonObject.optInt("sflow_counters_sample_send", 0);
-        sflowstat.sflowFlowSampleSend = jsonObject.optInt("sflow_flow_sample_send", 0);
-        return sflowstat;
-    }
+
 }

@@ -153,4 +153,26 @@ public class DeviceGetCallConnection {
             return null;
         }
     }
+
+    public List<String> getSflowCObj(String device) {
+        List<String> cObjs = new ArrayList<>();
+        try {
+            for (int i = 1; i <= 2; i++) {
+                String c = "C" + i;
+                String url = "https://" + device + ":2020/rest/v1/sflow/config/" + c;
+
+                String cObject = restTemplate.getForObject(url, String.class);
+                if (cObject != null && ! cObject.isEmpty()) {
+                    cObjs.add(cObject);
+                } else {
+                    LOGGER.warn("Received empty or null response for " + c);
+                }
+
+            }
+        } catch (Exception e) {
+            LOGGER.error("Error while getting Interfaces config for device: " + device, e);
+        }
+        LOGGER.info("Total interfaces fetched: " + cObjs.size());
+        return cObjs;
+    }
 }

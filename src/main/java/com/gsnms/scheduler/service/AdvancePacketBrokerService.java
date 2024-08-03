@@ -13,11 +13,13 @@ import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class AdvancePacketBrokerService {
@@ -37,6 +39,7 @@ public class AdvancePacketBrokerService {
     @Autowired
     private SFlowRepository sFlowRepository;
 
+    @Async
     public void updateAdvanceDevice(AdvancePBDeviceEntity device) {
         AdvanceSystemInfoEntity advanceSystemInfoEntity = new AdvanceSystemInfoEntity();
         try {
@@ -78,7 +81,7 @@ public class AdvancePacketBrokerService {
             String interfaceStatus = deviceGetCall.getInterfaceStatus(device.getDeviceId());
             List<InterfaceStatusDTO> interfaceStatusList = new ArrayList<>();
             if (interfaceStatus != null) {
-                 JSONObject interfaceStatusObj = new JSONObject(interfaceStatus);
+                JSONObject interfaceStatusObj = new JSONObject(interfaceStatus);
                 for (String key : interfaceStatusObj.keySet()) {
                     JSONObject statusObj = interfaceStatusObj.getJSONObject(key);
                     //System.out.println("SystemStatusObj key set===================" +interfaceStatusObj.keySet());
@@ -114,48 +117,62 @@ public class AdvancePacketBrokerService {
     }
 
 
-
-
     public void updateAdvanceRuleInfo(String deviceId) {
 
     }
 
-
+    @Async
     public void updateDeviceStatistic(String deviceId) {
-        NetflowEntity netflow = new NetflowEntity();
-        SflowEntity Sflow = new SflowEntity();
+        try {
+            // Fetch the existing NetflowEntity from the repository by deviceId
+            Optional<NetflowEntity> existingNetflowOpt = netFlowRepository.findByDeviceId(deviceId);
+            Optional<SflowEntity> existingSflowOpt = sFlowRepository.findByDeviceId(deviceId);
 
-        NetflowStatDTO netflowStatDTO = new NetflowStatDTO();
-        NetflowConfigDTO netflowConfigDTO = new NetflowConfigDTO();
-        SflowStatDTO SflowStatDTO = new SflowStatDTO();
-        SflowConfigDTO SflowConfigDTO = new SflowConfigDTO();
+            NetflowEntity netflow;
+            if (existingNetflowOpt.isPresent()) {
+                netflow = existingNetflowOpt.get();
+            } else {
+                netflow = new NetflowEntity();
+                netflow.setDeviceId(deviceId);
+            }
 
-        String netflowStat = deviceGetCall.getNetflowStat(deviceId);
-        String netflowConfig = deviceGetCall.getNetflowConfig(deviceId);
-        String SflowStat = deviceGetCall.getSflowStat(deviceId);
-        String SflowConfig = deviceGetCall.getSflowConfig(deviceId);
+            SflowEntity sflow = new SflowEntity();
+            if (existingSflowOpt.isPresent()) {
+                sflow = existingSflowOpt.get();
+            } else {
+                sflow = new SflowEntity();
+                sflow.setDeviceId(deviceId);
+            }
+
+            // Fetch and update NetflowStatDTO
+            String netflowStat = deviceGetCall.getNetflowStat(deviceId);
+            JSONObject netflowStatObj = new JSONObject(netflowStat);
+            NetflowStatDTO netflowStatDTO = new NetflowStatDTO(netflowStatObj);
+            netflow.setNetflowStat(netflowStatDTO);
+
+            String netflowConfig = deviceGetCall.getNetflowConfig(deviceId);
+            JSONObject netflowConfigObj = new JSONObject(netflowConfig);
+            NetflowConfigDTO netflowConfigDTO = new NetflowConfigDTO(netflowConfigObj);
+            netflow.setNetflowConfig(netflowConfigDTO);
+
+            String SflowStat = deviceGetCall.getSflowStat(deviceId);
+            JSONObject SflowStatObj = new JSONObject(SflowStat);
+            SflowStatDTO sflowStatDTO = new SflowStatDTO(SflowStatObj);
+            sflow.setSflowStat(sflowStatDTO);
+
+            String SflowConfig = deviceGetCall.getSflowConfig(deviceId);
+            JSONObject SflowConfigObj = new JSONObject(SflowConfig);
+            SflowConfigDTO sflowConfigDTO = new SflowConfigDTO(SflowConfigObj, deviceId);
+            sflow.setSflowConfig(sflowConfigDTO);
 
 
-        JSONObject netflowStatObj = new JSONObject(netflowStat);
-        netflowStatDTO = new NetflowStatDTO(netflowStatObj);
-        JSONObject netflowConfigObj = new JSONObject(netflowConfig);
-        netflowConfigDTO = new NetflowConfigDTO(netflowConfigObj);
-        JSONObject SflowStatObj = new JSONObject(SflowStat);
-        SflowStatDTO = new SflowStatDTO(SflowStatObj);
-        JSONObject SflowConfigObj = new JSONObject(SflowConfig);
-        SflowConfigDTO = new SflowConfigDTO(SflowConfigObj);
+            // Save the updated entity back to the repository
+            netFlowRepository.save(netflow);
+            sFlowRepository.save(sflow);
 
-        
-        netflow.setNetflowStat(netflowStatDTO);
-        netflow.setNetflowConfig(netflowConfigDTO);
-        Sflow.setSflowStat(SflowStatDTO);
-        Sflow.setSflowConfig(SflowConfigDTO);
 
-        netflow.setDeviceId(deviceId);
-        netflow.setStatus("Reachable");
-        netflow.setOsVersion("OCTEONTX");
-
-        netFlowRepository.save(netflow);
-        //sFlowRepository.save(Sflow);
+        } catch (Exception e) {
+            LOGGER.error(e.getMessage(), e);
+        }
     }
 }

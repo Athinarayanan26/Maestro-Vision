@@ -7,7 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 
-@Document(collection = "netflow")
+@Document(collection = "sflow")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -29,8 +29,8 @@ public class SflowEntity {
 
     private String status;
 
-    private Object SflowStat;
+    private Object sflowStat;
 
-    private Object SflowConfig;
+    private Object sflowConfig;
 
 }
