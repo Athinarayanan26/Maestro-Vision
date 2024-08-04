@@ -126,8 +126,6 @@ public class AdvancePacketBrokerService {
         try {
             // Fetch the existing NetflowEntity from the repository by deviceId
             Optional<NetflowEntity> existingNetflowOpt = netFlowRepository.findByDeviceId(deviceId);
-            Optional<SflowEntity> existingSflowOpt = sFlowRepository.findByDeviceId(deviceId);
-
             NetflowEntity netflow;
             if (existingNetflowOpt.isPresent()) {
                 netflow = existingNetflowOpt.get();
@@ -136,7 +134,8 @@ public class AdvancePacketBrokerService {
                 netflow.setDeviceId(deviceId);
             }
 
-            SflowEntity sflow = new SflowEntity();
+            Optional<SflowEntity> existingSflowOpt = sFlowRepository.findByDeviceId(deviceId);
+            SflowEntity sflow;
             if (existingSflowOpt.isPresent()) {
                 sflow = existingSflowOpt.get();
             } else {
@@ -155,14 +154,18 @@ public class AdvancePacketBrokerService {
             NetflowConfigDTO netflowConfigDTO = new NetflowConfigDTO(netflowConfigObj);
             netflow.setNetflowConfig(netflowConfigDTO);
 
-            String SflowStat = deviceGetCall.getSflowStat(deviceId);
-            JSONObject SflowStatObj = new JSONObject(SflowStat);
-            SflowStatDTO sflowStatDTO = new SflowStatDTO(SflowStatObj, deviceId);
+             String SflowStat = deviceGetCall.getSflowStat(deviceId);
+             JSONObject SflowStatObj = new JSONObject(SflowStat);
+             SflowStatDTO sflowStatDTO = new SflowStatDTO(SflowStatObj);
             sflow.setSflowStat(sflowStatDTO);
 
-            String SflowConfig = deviceGetCall.getSflowConfig(deviceId);
-            JSONObject SflowConfigObj = new JSONObject(SflowConfig);
-            SflowConfigDTO sflowConfigDTO = new SflowConfigDTO(SflowConfigObj, deviceId);
+            String sflowConfig = deviceGetCall.getSflowConfig(deviceId);
+            JSONObject SflowConfigObj = new JSONObject(sflowConfig);
+            //FOR FUTURE USE DONT DELETE
+//            String sflowConfigCObj = deviceGetCall.getSflowCObj(deviceId); //FOR FUTURE USE DONT DELETE
+//            JSONObject sflowConfigCObjects = new JSONObject(sflowConfigCObj);
+//            SflowConfigDTO sflowConfigDTO = new SflowConfigDTO(SflowConfigObj, sflowConfigCObjects, deviceId);
+            SflowConfigDTO sflowConfigDTO = new SflowConfigDTO(SflowConfigObj);
             sflow.setSflowConfig(sflowConfigDTO);
 
 
@@ -175,4 +178,6 @@ public class AdvancePacketBrokerService {
             LOGGER.error(e.getMessage(), e);
         }
     }
+
+
 }

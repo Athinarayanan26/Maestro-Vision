@@ -14,7 +14,7 @@ import org.springframework.data.annotation.Id;
 
 public class SflowEntity {
     @Id
-    private String id;
+    private Long id;
 
     @ArangoId
     private String arangoId;
