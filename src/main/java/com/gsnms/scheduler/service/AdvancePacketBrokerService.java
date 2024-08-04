@@ -157,7 +157,7 @@ public class AdvancePacketBrokerService {
 
             String SflowStat = deviceGetCall.getSflowStat(deviceId);
             JSONObject SflowStatObj = new JSONObject(SflowStat);
-            SflowStatDTO sflowStatDTO = new SflowStatDTO(SflowStatObj);
+            SflowStatDTO sflowStatDTO = new SflowStatDTO(SflowStatObj, deviceId);
             sflow.setSflowStat(sflowStatDTO);
 
             String SflowConfig = deviceGetCall.getSflowConfig(deviceId);

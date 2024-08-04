@@ -133,13 +133,35 @@ public class DeviceGetCallConnection {
     public String getSflowStat(String device) {
         try {
 
-            return restTemplate.getForObject("https://" + device + ":2020/rest/v1/sflow/config", String.class);
+            return restTemplate.getForObject("https://" + device + ":2020/rest/v1/sflow/stat", String.class);
 
 
         } catch (Exception e) {
             LOGGER.error("Error while getting systemInfo for device: " + device, e);
             return null;
         }
+    }
+
+    public List<String> getSflowStatCObj(String device) {
+        List<String> cObjs = new ArrayList<>();
+        try {
+            for (int i = 1; i <= 2; i++) {
+                String c = "C" + i;
+                String url = "https://" + device + ":2020/rest/v1/sflow/stat/" + c;
+
+                String cObject = restTemplate.getForObject(url, String.class);
+                if (cObject != null && ! cObject.isEmpty()) {
+                    cObjs.add(cObject);
+                } else {
+                    LOGGER.warn("Received empty or null response for " + c);
+                }
+
+            }
+        } catch (Exception e) {
+            LOGGER.error("Error while getting Interfaces config for device: " + device, e);
+        }
+        LOGGER.info("Total interfaces fetched: " + cObjs.size());
+        return cObjs;
     }
 
     public String getSflowConfig(String device) {
