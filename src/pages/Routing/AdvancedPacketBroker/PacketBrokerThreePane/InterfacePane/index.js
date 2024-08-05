@@ -1,181 +1,37 @@
-// import React, { useState, useEffect } from "react";
-// import { Row, Col, Input, Button, Collapse, Form, FormGroup, Label } from "reactstrap";
-// import axios from "axios";
-// import InterfaceList from "./InterfaceList/index";
-// import { useAdvancedPacketBroker } from "../Context/Context";
-// import { DOMAIN , PORT_8081, PROTOCOL } from "../../../../../helpers/url_helper";
-
-// const SecondColumnIndex = () => {
-    // const { selectedDevice, setSelectedDevice , deviceId ,setDeviceId , collapseInterface , setCollapseInterface , collapseConfigPane ,setCollapseConfigPane} = useAdvancedPacketBroker();
-    // const [searchTerm, setSearchTerm] = useState("");
-    // const [deviceList, setDeviceList] = useState([]);
-    // const [showInterfaceList, setShowInterfaceList] = useState(false);
-    
-//     const handleSearch = (event) => {
-//         setSearchTerm(event.target.value);
-//     };
-
-    // useEffect(() => {
-    //     const fetchDevices = async () => {
-    //         try {
-    //             const requestBody = {
-    //                 pageNo: 1,
-    //                 pageSize: 10,
-    //                 sortBy: "deviceId",
-    //                 sortOrder: "ASC",
-    //                 deviceId: null,
-    //             };
-
-    //             const response = await axios.post(
-    //                 `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/list`,
-    //                 requestBody
-    //             );
-
-    //             setDeviceList(response.deviceListResponseDTO || []);
-    //         } catch (error) {
-    //             console.error("Error fetching device data:", error);
-    //         }
-    //     };
-
-    //     fetchDevices();
-    // }, []);
-
-//     const handleDeviceClick = (deviceId) => {
-//         setSelectedDevice(deviceId);
-//         setDeviceId(deviceId);
-//         setShowInterfaceList(true);
-//     };
-
-//     const handleBackClick = () => {
-//         setShowInterfaceList(false);
-//         setSelectedDevice(null);
-//     };
-
-//     return (
-//         <React.Fragment>
-//             <div className="p-2" style={{ height: '100vh', display: 'flex', flexDirection: 'column' }}>
-//                 <Row className="justify-content-evenly">
-//                     <Col lg={12}>
-//                         <Collapse isOpen={!showInterfaceList}>
-//                             <div style={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
-//                                 <Input
-//                                     className="form-control me-auto"
-//                                     type="text"
-//                                     placeholder="Search Device "
-//                                     value={searchTerm}
-//                                     onChange={handleSearch}
-//                                 />
-//                                 <div className="mt-1" style={{ flex: 1, overflowY: 'auto' }}>
-//                                     <Form>
-//                                         {deviceList?.map((device) => (
-//                                             <FormGroup check key={device.id}>
-//                                                 <Label check>
-//                                                     <Input type="radio" name="deviceRadio" onChange={() => handleDeviceClick(device.deviceId)} />
-//                                                     {device.deviceId}
-//                                                 </Label>
-//                                             </FormGroup>
-//                                         ))}
-//                                     </Form>
-//                                 </div>
-//                             </div>
-//                         </Collapse>
-//                         <Collapse isOpen={showInterfaceList}>
-//                             <div>
-//                                 <Button color="secondary" style={{ border:"none" , borderRadius:"50%"}} onClick={handleBackClick}><i className="ri-arrow-left-s-line"></i></Button>
-//                                 <div className="mt-1">
-//                                     <InterfaceList searchTerm={searchTerm} deviceId={selectedDevice} />
-//                                 </div>
-//                             </div>
-//                         </Collapse>
-//                     </Col>
-//                 </Row>
-//             </div>
-//         </React.Fragment>
-//     );
-// };
-
-// export default SecondColumnIndex;
-
-import React, { useState, useEffect } from "react";
-import { Row, Col, Input, Button, Collapse, Form, FormGroup, Label } from "reactstrap";
+import React, { useState, useEffect, useCallback } from "react";
+import { Row, Col, Input, Button, Form, FormGroup, Label } from "reactstrap";
 import axios from "axios";
 import InterfaceList from "./InterfaceList/index";
 import { useAdvancedPacketBroker } from "../Context/Context";
 import { DOMAIN , PORT_8081, PROTOCOL } from "../../../../../helpers/url_helper";
-import Box from '@mui/material/Box';
-import { styled, alpha } from '@mui/material/styles';
-import { RichTreeView } from '@mui/x-tree-view/RichTreeView';
-import { TreeItem, treeItemClasses } from '@mui/x-tree-view/TreeItem';
 
-const MUI_X_PRODUCTS = [
-  {
-    id: 'grid',
-    label: '10.200.100.184',
-    children: [
-      { id: 'grid-community', label: 'Portchannel1' },
-      { id: 'grid-pro', label: 'Portchannel2' },
-      { id: 'grid-premium', label: 'Portchannel3' },
-    ],
-  },
-  {
-    id: 'pickers',
-    label: '172.127.1.106',
-    children: [
-      { id: 'pickers-community', label: 'Interface' },
-      { id: 'pickers-pro', label: 'Interface' },
-    ],
-  },
-  {
-    id: 'charts',
-    label: '172.127.1.107',
-    children: [{ id: 'charts-community', label: 'Interface' }],
-  },
-  {
-    id: 'tree-view',
-    label: '172.127.1.108',
-    children: [{ id: 'tree-view-community', label: 'Interface' }],
-  },
-];
-
-const CustomTreeItem = styled(TreeItem)(({ theme }) => ({
-  color:
-    theme.palette.mode === 'light'
-      ? theme.palette.grey[800]
-      : theme.palette.grey[200],
-  [`& .${treeItemClasses.content}`]: {
-    borderRadius: theme.spacing(0.5),
-    padding: theme.spacing(0.5, 1),
-    margin: theme.spacing(0.2, 0),
-    [`& .${treeItemClasses.label}`]: {
-      fontSize: '0.7rem',
-      fontWeight: 600,
-    },
-  },
-  [`& .${treeItemClasses.iconContainer}`]: {
-    borderRadius: '50%',
-    backgroundColor:
-      theme.palette.mode === 'light'
-        ? alpha(theme.palette.primary.main, 0.25)
-        : theme.palette.primary.dark,
-    color: theme.palette.mode === 'dark' && theme.palette.primary.contrastText,
-    padding: theme.spacing(0, 0),
-  },
-  [`& .${treeItemClasses.groupTransition}`]: {
-    marginLeft: 0,
-    paddingLeft: 0,
-  },
-}));
-
-export default function CustomStyling() {
+const SecondColumnIndex = () => {
     const { selectedDevice, setSelectedDevice , deviceId ,setDeviceId , collapseInterface , setCollapseInterface , collapseConfigPane ,setCollapseConfigPane} = useAdvancedPacketBroker();
     const [searchTerm, setSearchTerm] = useState("");
     const [deviceList, setDeviceList] = useState([]);
+    const [filteredDeviceList, setFilteredDeviceList] = useState([]);
     const [showInterfaceList, setShowInterfaceList] = useState(false);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    
+    const handleSearch = (event) => {
+        const searchValue = event.target.value;
+        setSearchTerm(searchValue);
+        if (searchValue) {
+            const filteredDevices = deviceList.filter(device => 
+                device.deviceId.toLowerCase().includes(searchValue.toLowerCase())
+            );
+            setFilteredDeviceList(filteredDevices);
+        } else {
+            setFilteredDeviceList(deviceList);
+        }
+    };
+
     useEffect(() => {
-        const fetchDevices = async () => {
+        const fetchDevices = async (page = 1) => {
             try {
                 const requestBody = {
-                    pageNo: 1,
+                    pageNo: page,
                     pageSize: 10,
                     sortBy: "deviceId",
                     sortOrder: "ASC",
@@ -187,23 +43,107 @@ export default function CustomStyling() {
                     requestBody
                 );
 
-                setDeviceList(response.deviceListResponseDTO || []);
+                const devices = response?.deviceListResponseDTO || [];
+                setDeviceList(devices);
+                setFilteredDeviceList(devices);
+                setTotalPages(Math.ceil(response?.totalSize / 10));
             } catch (error) {
                 console.error("Error fetching device data:", error);
             }
         };
 
-        fetchDevices();
-    }, []);
+        fetchDevices(currentPage);
+    }, [currentPage]);
 
-    console.log('deviceList',deviceList);
-  return (
-        <Box sx={{  height: '100vh', display: 'flex', flexDirection: 'column' }}>
-            <RichTreeView
-        defaultExpandedItems={['grid']}
-        slots={{ item: CustomTreeItem }}
-        items={MUI_X_PRODUCTS}
-        />
-      </Box>
-  );
-}
+    const handleDeviceClick = useCallback((deviceId) => {
+        setSelectedDevice(deviceId);
+        setDeviceId(deviceId);
+        setShowInterfaceList(true);
+    }, [setSelectedDevice, setDeviceId]);
+
+    const handleBackClick = useCallback(() => {
+        setShowInterfaceList(false);
+        setSelectedDevice(null);
+    }, [setSelectedDevice]);
+
+    const handlePageChange = (newPage) => {
+        if (newPage > 0 && newPage <= totalPages) {
+            setCurrentPage(newPage);
+        }
+    };
+
+    return (
+        <React.Fragment>
+            <div className="p-2" style={{ height: '100vh', display: 'flex', flexDirection: 'column' }}>
+                <Row className="justify-content-evenly">
+                    <Col lg={12}>
+                        <div style={{ display: showInterfaceList ? 'none' : 'flex', flexDirection: 'column', height: '100%' }}>
+                            <div className="hstack gap-1">  
+                            <Button color="secondary" size="sm" onClick={() => setShowInterfaceList(true)}><i className="ri-arrow-right-s-line"></i></Button>
+                            <Input
+                                className="form-control me-auto"
+                                type="text"
+                                style={{ height:"30px" }}
+                                placeholder="Search "
+                                value={searchTerm}
+                                onChange={handleSearch}
+                            />
+                            </div>
+                            <div className="mt-1" style={{ flex: 1, overflowY: 'auto' }}>
+                                <Form>
+                                    {filteredDeviceList?.map((device) => (
+                                        <FormGroup check key={device.id}>
+                                            <Label check>
+                                                <Input type="radio" name="deviceRadio" onChange={() => handleDeviceClick(device.deviceId)} />
+                                                {device.deviceId}
+                                            </Label>
+                                        </FormGroup>
+                                    ))}
+                                </Form>
+                            </div>
+                            <div>
+                                <div className="hstack gap-1">
+                                    <Button 
+                                        color="secondary" 
+                                        size="sm"
+                                        onClick={() => handlePageChange(currentPage - 1)} 
+                                        disabled={currentPage === 1}
+                                    >
+                                        <i className="ri-arrow-left-s-line"></i>
+                                    </Button>
+                                    <Button 
+                                        color="secondary" 
+                                        size="sm"
+                                        onClick={() => handlePageChange(currentPage + 1)} 
+                                        disabled={currentPage === totalPages}
+                                    >
+                                        <i className="ri-arrow-right-s-line"></i>
+                                    </Button>
+                                    <Input
+                                        type="number"
+                                        value={currentPage}
+                                        onChange={(e) => handlePageChange(Number(e.target.value))}
+                                        min={1}
+                                        size="sm"
+                                        max={totalPages}
+                                        style={{ width: '40px' , textAlign:"center" , height:"30px" }}
+                                    />
+                                </div>
+                                <span style={{ marginLeft: '20px' }} >
+                                    Page {currentPage} of {totalPages}
+                                </span>
+                            </div>
+                        </div>
+                        <div style={{ display: showInterfaceList ? 'block' : 'none' }}>
+                            <div className="mt-1">
+                                <InterfaceList searchTerm={searchTerm} deviceId={selectedDevice} handleBackClick={handleBackClick} />
+                            </div>
+                        </div>
+                    </Col>
+                </Row>
+            </div>
+        </React.Fragment>
+    );
+};
+
+export default SecondColumnIndex;

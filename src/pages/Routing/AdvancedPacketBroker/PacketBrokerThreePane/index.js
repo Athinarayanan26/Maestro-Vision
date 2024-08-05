@@ -9,7 +9,7 @@ import { ToastContainer } from 'react-toastify';
 import { TbLayoutSidebarRightCollapseFilled, TbLayoutSidebarLeftCollapseFilled } from "react-icons/tb";
 import 'react-toastify/dist/ReactToastify.css';
 import { useAdvancedPacketBroker } from './Context/Context';
-
+import MapSearch from "./MapSearch/index";
 const AdvancedPacketBroker = () => {
     const { deviceId, setIsAdmin, EditMap, collapseConfigPane, setCollapseConfigPane } = useAdvancedPacketBroker();
     const [isSmallScreen, setIsSmallScreen] = useState(window.innerWidth < 768);
@@ -75,16 +75,8 @@ const AdvancedPacketBroker = () => {
                         <div className="text-muted fs-6">IP : {deviceId}</div>
                     </div>
                     <div className=" p-1 px-2" style={{ flex: 1, userSelect: 'none' }}>
-                        <div className="d-flex justify-content-between headerpanelmap">
-                            <div className="text-left d-none d-md-block" style={{ flex: 1 }}>
-                                <strong className='toolheadingconfig'>Network Ports : {fromCount}</strong>
-                            </div>
-                            <div className="text-center d-none d-md-block" style={{ flex: 1 }}>
-                                <strong className='toolheadingconfig'>Dynamic Filter : {mapCount}</strong>
-                            </div>
-                            <div className="text-right d-none d-md-block" style={{ flex: 1, textAlign: 'right' }}>
-                                <strong className='toolheadingconfig' style={{ flex: 1, textAlign: 'right' }}>Tool Ports : {toCount}</strong>
-                            </div>
+                        <div className="d-flex w-100">
+                            <MapSearch />
                         </div>
                     </div>
                 </div>

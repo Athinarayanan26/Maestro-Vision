@@ -8,9 +8,12 @@ import { ReactComponent as FilterSVG } from "../../../../../../assets/images/pac
 import { ReactComponent as SFPSVG } from "../../../../../../assets/images/packetbroker/sfp.svg";
 import { ReactComponent as Blue } from '../../../../../../assets/images/packetbroker/blue.svg';
 import Port from '../../../../../../assets/images/packetbroker/ethernet.png';
-const InterfaceList = React.memo(function InterfaceList({ searchTerm }) {
+import { Input, Button } from "reactstrap";
+
+const InterfaceList = React.memo(function InterfaceList({ searchTerm, handleBackClick }) {
     const { allNodes, deviceId } = useAdvancedPacketBroker();
     const [selectedItem, setSelectedItem] = useState(null);
+    const [search, setSearch] = useState(searchTerm);
     const dispatch = useDispatch();
     const deviceID = useMemo(() => deviceId, []);
 
@@ -61,9 +64,9 @@ const InterfaceList = React.memo(function InterfaceList({ searchTerm }) {
         const unlicensedInterfaces = interfaceData?.filter(iface => !iface.isLicensed) || [];
         const portChannels = portChannelData || [];
         return [...licensedInterfaces, ...portChannels, ...unlicensedInterfaces].filter(iface =>
-            iface?.name?.toLowerCase().includes(searchTerm?.toLowerCase()) 
+            iface?.name?.toLowerCase().includes(search?.toLowerCase())
         );
-    }, [interfaceData, portChannelData, searchTerm]);
+    }, [interfaceData, portChannelData, search]);
     const renderInterface = useCallback((iface) => {
         const { name, isLicensed } = iface;
         const isSmallScreen = window.innerWidth < 768;
@@ -87,7 +90,7 @@ const InterfaceList = React.memo(function InterfaceList({ searchTerm }) {
                 draggable={draggable}
                 onClick={draggable ? () => handleSelect(name) : undefined}
                 onDragStart={draggable ? (event) => onDragStart(event, { name }) : undefined}
-                
+
             >
                 <div className="row">
                     {/* <div className="col d-flex justify-content-center">
@@ -103,25 +106,37 @@ const InterfaceList = React.memo(function InterfaceList({ searchTerm }) {
 
     return useMemo(() => (
         <SimpleBar style={{ height: '94vh' }}>
-            <div className="vstack gap-1">
-                <div >
+            <div className="vstack ">
+                <div className="hstack ">
+                    <div className="p-2">
+                        <Input
+                            type="text"
+                            placeholder="Search Interfaces..."
+                            value={search}
+                            onChange={(e) => setSearch(e.target.value)}
+                        />
+                    </div>
+                    <div>
+                        <button color="secondary" style={{ border: "none" }} onClick={handleBackClick}>
+                            <i className="ri-arrow-left-s-line"></i>
+                        </button>
+                    </div>
+                </div>
+                <div>
                     <div
                         draggable
                         onDragStart={(event) => onDragStart(event, { name: "newFilter" })}
                         className="bg-white border text-center p-1 rounded border filtermapbtn"
                     >
-                            
-                                <span className="text-center" >Filter</span>
-                            
-                            <Blue className="filterconnector" />
-                       
+                        <span className="text-center" >Filter</span>
+                        <Blue className="filterconnector" />
                     </div>
                 </div>
                 <hr className="p-0 m-0" />
                 {filteredInterfaces.map(renderInterface)}
             </div>
         </SimpleBar>
-    ), [filteredInterfaces, renderInterface]);
+    ), [filteredInterfaces, renderInterface, search]);
 });
 
 export default InterfaceList;
