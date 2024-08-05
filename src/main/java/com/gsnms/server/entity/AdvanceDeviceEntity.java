@@ -47,7 +47,5 @@ public class AdvanceDeviceEntity {
     private Object interfaceStatus;
 
     // private object netflow
-    private Object netflowConfig;
 
-    private Object netflowStat;
 }

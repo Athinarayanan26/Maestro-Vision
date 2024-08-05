@@ -8,8 +8,10 @@ import com.gsnms.server.dto.advancePacketBroker.AdvanceDevicePagingResponseDTO;
 import com.gsnms.server.dto.advancePacketBroker.AdvanceDevicesListResponseDTO;
 import com.gsnms.server.entity.AdvanceDeviceEntity;
 import com.gsnms.server.entity.AdvanceEventEntity;
+import com.gsnms.server.entity.NetflowEntity;
 import com.gsnms.server.repository.AdvanceAlarmRepository;
 import com.gsnms.server.repository.AdvanceDeviceRepository;
+import com.gsnms.server.repository.NetflowRepository;
 import com.gsnms.server.utils.AdvanceCommonUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -36,6 +38,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
     @Autowired
     private AdvanceDeviceRepository advanceDeviceRepository;
+
+    @Autowired
+    private NetflowRepository netflowRepository;
 
     @Autowired
     private AdvanceAlarmRepository alarmRepository;
@@ -133,25 +138,25 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
     @Override
     public ResponseEntity<Object> getNetflowConfig(String deviceId) {
-        AdvanceDeviceEntity advanceDeviceEntity = advanceDeviceRepository.findByDeviceId(deviceId).get();
+        NetflowEntity netflowEntity = netflowRepository.findByDeviceId(deviceId).get();
 
-        if (advanceDeviceEntity.getInterfaceStatus() != null && advanceDeviceEntity.getOsVersion().equalsIgnoreCase("OCTEONTX")) {
-            advanceDeviceEntity.getNetflowConfig();
+        if (netflowEntity.getNetflowConfig() != null) {
+            netflowEntity.getNetflowConfig();
 
         }
-        return ResponseEntity.ok(advanceDeviceEntity.getNetflowConfig());
+        return ResponseEntity.ok(netflowEntity.getNetflowConfig());
 
     }
 
     @Override
     public ResponseEntity<Object> getNetflowStat(String deviceId) {
-        AdvanceDeviceEntity advanceDeviceEntity = advanceDeviceRepository.findByDeviceId(deviceId).get();
+        NetflowEntity netflowEntity = netflowRepository.findByDeviceId(deviceId).get();
 
-        if (advanceDeviceEntity.getInterfaceStatus() != null && advanceDeviceEntity.getOsVersion().equalsIgnoreCase("OCTEONTX")) {
-            advanceDeviceEntity.getNetflowStat();
+        if (netflowEntity.getNetflowStat() != null) {
+            netflowEntity.getNetflowStat();
 
         }
-        return ResponseEntity.ok(advanceDeviceEntity.getNetflowStat());
+        return ResponseEntity.ok(netflowEntity.getNetflowStat());
 
     }
 
