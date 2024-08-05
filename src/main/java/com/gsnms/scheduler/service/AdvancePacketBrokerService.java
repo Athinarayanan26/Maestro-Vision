@@ -16,10 +16,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.HashMap;
+import java.util.Iterator;
 
 @Service
 public class AdvancePacketBrokerService {
@@ -134,14 +139,14 @@ public class AdvancePacketBrokerService {
                 netflow.setDeviceId(deviceId);
             }
 
-            Optional<SflowEntity> existingSflowOpt = sFlowRepository.findByDeviceId(deviceId);
-            SflowEntity sflow;
-            if (existingSflowOpt.isPresent()) {
-                sflow = existingSflowOpt.get();
-            } else {
-                sflow = new SflowEntity();
-                sflow.setDeviceId(deviceId);
-            }
+//            Optional<SflowEntity> existingSflowOpt = sFlowRepository.findByDeviceId(deviceId);
+//            SflowEntity sflow;
+//            if (existingSflowOpt.isPresent()) {
+//                sflow = existingSflowOpt.get();
+//            } else {
+//                sflow = new SflowEntity();
+//                sflow.setDeviceId(deviceId);
+//            }
 
             // Fetch and update NetflowStatDTO
             String netflowStat = deviceGetCall.getNetflowStat(deviceId);
@@ -154,29 +159,89 @@ public class AdvancePacketBrokerService {
             NetflowConfigDTO netflowConfigDTO = new NetflowConfigDTO(netflowConfigObj);
             netflow.setNetflowConfig(netflowConfigDTO);
 
-             String SflowStat = deviceGetCall.getSflowStat(deviceId);
-             JSONObject SflowStatObj = new JSONObject(SflowStat);
-             SflowStatDTO sflowStatDTO = new SflowStatDTO(SflowStatObj);
-            sflow.setSflowStat(sflowStatDTO);
+//             String SflowStat = deviceGetCall.getSflowStat(deviceId);
+//             JSONObject SflowStatObj = new JSONObject(SflowStat);
+//             SflowStatDTO sflowStatDTO = new SflowStatDTO(SflowStatObj);
+//            sflow.setSflowStat(sflowStatDTO);
 
             String sflowConfig = deviceGetCall.getSflowConfig(deviceId);
-            JSONObject SflowConfigObj = new JSONObject(sflowConfig);
+            JSONObject sflowConfigCObjects = new JSONObject(sflowConfig);
+//            for (Map.Entry<String, sflowConfig> entry: columnFilterMap.entrySet()) {
+//                String key = entry.getKey();
+//                ColumnFilter value = entry.getValue();
+//                System.out.println(key);
+//                System.out.println(value);
+//            }
+            //Map<String,Object> jsonconfig = new Map<String, Object>(sflowConfigCObjects) ;
+            Map<String, Object> sflowConfigMap = jsonObjectToMap(sflowConfigCObjects);
+            getSflowDynamicConfig(sflowConfigMap);
+
+
+
+            //JSONObject SflowConfigObj = new JSONObject(sflowConfig);
             //FOR FUTURE USE DONT DELETE
 //            String sflowConfigCObj = deviceGetCall.getSflowCObj(deviceId); //FOR FUTURE USE DONT DELETE
 //            JSONObject sflowConfigCObjects = new JSONObject(sflowConfigCObj);
 //            SflowConfigDTO sflowConfigDTO = new SflowConfigDTO(SflowConfigObj, sflowConfigCObjects, deviceId);
-            SflowConfigDTO sflowConfigDTO = new SflowConfigDTO(SflowConfigObj);
-            sflow.setSflowConfig(sflowConfigDTO);
+           // SflowConfigDTO sflowConfigDTO = new SflowConfigDTO(SflowConfigObj);
+            //sflow.setSflowConfig(sflowConfigDTO);
 
 
             // Save the updated entity back to the repository
             netFlowRepository.save(netflow);
-            sFlowRepository.save(sflow);
+            //sFlowRepository.save(sflow);
 
 
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
+    }
+
+    private Map<String, Object> jsonObjectToMap(JSONObject jsonObject) {
+        Map<String, Object> map = new HashMap<>();
+        Iterator<String> keys = jsonObject.keys();
+
+        while (keys.hasNext()) {
+            String key = keys.next();
+            Object value = jsonObject.get(key);
+            map.put(key, value);
+        }
+
+        return map;
+    }
+
+    private void getSflowDynamicConfig(Map<String, Object> jsonData) {
+        SflowEntity sflow = new SflowEntity();
+
+//         Set static fields
+        sflow.setDmac((String) jsonData.get("dmac"));
+        sflow.setDstIp((String) jsonData.get("dst_ip"));
+        sflow.setDstPort((Integer) jsonData.get("dst_port"));
+        sflow.setSflowEnable((Integer) jsonData.get("sflow_enable"));
+        sflow.setSflowFlowDropEnable((Integer) jsonData.get("sflow_flow_drop_enable"));
+        sflow.setSmac((String) jsonData.get("smac"));
+        sflow.setSrcIp((String) jsonData.get("src_ip"));
+        sflow.setSrcPort((Integer) jsonData.get("src_port"));
+        sflow.setVersion((Integer) jsonData.get("version"));
+
+        // Set dynamic fields
+        jsonData.forEach((key, value) -> {
+//            if (key.startsWith("C") || key.startsWith("X")) {
+//                sflow.setDynamicField(key, (String) value);
+//            }
+            List<String> keys = new ArrayList<>();
+            //System.out.println(key + ": " + value);
+            if(value.toString().startsWith("/")){
+                keys.add(key);
+                System.out.println(key + ": " + value);
+                sflow.setDynamicField(key, (String) value);
+            }
+
+
+        });
+
+        // Save the entity
+       // sFlowRepository.save(sflow);
     }
 
 

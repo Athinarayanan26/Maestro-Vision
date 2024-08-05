@@ -43,6 +43,16 @@ public class SflowConfigDTO {
         this.smac = jsonObject.optString("smac", "");
         this.dmac = jsonObject.optString("dmac", "");
 
+        JSONObject interfaceObj = jsonObject.getJSONObject("interface_id");
+        this.sflowInterface = SflowInterfaceDTO.getInterfaceList(interfaceObj);
+
+
+
+        //c1 ..., rest template
+        //extract the key and store it...
+        //check interface_id
+        //
+
     }
 
 

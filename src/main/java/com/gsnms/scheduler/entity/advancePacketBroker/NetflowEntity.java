@@ -32,4 +32,6 @@ public class NetflowEntity {
 
     private Object netflowConfig;
 
+    //list of object
+
 }
