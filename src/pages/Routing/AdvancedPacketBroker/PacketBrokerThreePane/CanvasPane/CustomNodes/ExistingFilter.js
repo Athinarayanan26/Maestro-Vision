@@ -24,7 +24,7 @@ import {
 function ExistingFilter({ data, isConnectable }) {
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
   const currentMap = mapList.find(map => map.mapId === data.mapData.mapId);
-  const { setEditMap, EditMap, deviceId, allNodes, allEdges, isAdmin, setCollapseConfigPane, collapseConfigPane, setCardHeaderTab } = useAdvancedPacketBroker();
+  const { setEditMap, EditMap, deviceId, allNodes, allEdges, isAdmin, setCollapseConfigPane, collapseConfigPane, setCardHeaderTab  } = useAdvancedPacketBroker();
   const dispatch = useDispatch();
   const nodeId = useNodeId();
   //Dropdown Toggle
@@ -40,13 +40,15 @@ function ExistingFilter({ data, isConnectable }) {
     setIsProfileDropdown(!isProfileDropdown);
   };
   const handleEditClick = useCallback((event) => {
-    setCollapseConfigPane(!collapseConfigPane)
+    setCardHeaderTab('1');
+
+    //setCollapseConfigPane(!collapseConfigPane)
     event.stopPropagation();
     setEditMap(data?.mapData);
   }, [data, setEditMap]);
 
   const handleStats = useCallback((event) => {
-    setCollapseConfigPane(!collapseConfigPane)
+    //setCollapseConfigPane(!collapseConfigPane)
     setEditMap(data?.mapData);
     setCardHeaderTab('3');
     event.stopPropagation();
@@ -59,7 +61,7 @@ function ExistingFilter({ data, isConnectable }) {
   }, [ExistingFromNode, ExistingToNode, incomerNode, outgoerNode]);
   const handleUpdateFilter = useCallback(async (event) => {
 
-    if (incomerNode && outgoerNode) {
+    if (incomerNode && outgoerNode && isAdmin) {
       const createMapformData = {
         deviceId: deviceId,
         from: incomerNode,
@@ -79,11 +81,12 @@ function ExistingFilter({ data, isConnectable }) {
           dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
         } else {
           setLoading(false);
-          toast.error(`Failed to update map ${data?.mapData?.mapId}`, { autoClose: 3000 });
+          const errorMessage = JSON.parse(response.message).errval;
+          toast.error(`Failed to update map ${data?.mapData?.mapId}: ${errorMessage}`, { autoClose: 3000 });
         }
       } catch (error) {
         setLoading(false);
-        toast.error(`Failed to update map ${data?.mapData?.mapId}`, { autoClose: 3000 });
+        toast.error(`Failed to update map ${data?.mapData?.mapId} ${error.message}`, { autoClose: 3000 });
       }
     }
   }, [nodeId, allNodes, allEdges, dispatch, deviceId]);
@@ -145,7 +148,7 @@ function ExistingFilter({ data, isConnectable }) {
         isConnectable={isConnectable}
         style={{ opacity: 5 }}
       />
-      <Card className={`border ${isSelected ? 'border-success' : 'border'} rounded-2 p-4`} >  {/*  onClick={handleEditClick}  */}
+     <Card className={`border ${isSelected ? 'border-success' : 'border'} rounded-2 p-4`}  onClick={handleEditClick}>  {/*  onClick={handleEditClick}  */}
         <div className="row ">
           <div className="col d-flex align-items-center justify-content-center">
            { loading && <Spinner color="primary" />}
@@ -161,16 +164,16 @@ function ExistingFilter({ data, isConnectable }) {
               <li
                 className="nav__menu-item "
               >
-                <a><i className="ri-more-2-fill optionIcon"></i></a>
+                <a><i class="ri-more-2-fill optionIcon"></i></a>
                 <ul className="nav__submenu">
                   <li className="nav__submenu-item " onClick={handleEditClick}>
-                    <a><i className="ri-pencil-fill"></i> Edit</a>
+                    <a><i class="ri-pencil-fill"></i> Edit</a>
                   </li>
                   <li className="nav__submenu-item " onClick={handleStats}>
-                    <a><i className="ri-line-chart-fill"></i> Stats</a>
+                    <a><i class="ri-line-chart-fill"></i> Stats</a>
                   </li>
                   <li className="nav__submenu-item " onClick={handleDeleteFilter}>
-                    <a><i className="ri-delete-bin-5-fill"></i> Delete</a>
+                    <a><i class="ri-delete-bin-5-fill"></i> Delete</a>
                   </li>
                 </ul>
               </li>
@@ -184,7 +187,7 @@ function ExistingFilter({ data, isConnectable }) {
             className='editmapconfiguration'
             onClick={handleEditClick} >
             <i
-              className="ri-edit-fill"
+              className={`${isAdmin ? 'ri-pencil-fill' : 'ri-eye-fill'}`}
             />
           </button>
         )}

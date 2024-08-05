@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import { Row, Col, Button } from 'react-bootstrap';
 import { Formik, Form, Field } from 'formik';
 import Select from 'react-select';
@@ -29,9 +29,11 @@ const Mapconfig = (props) => {
         to: '',
         description: ''
     });
-    const fetchData = async () => {
+
+    const fetchData = useCallback(async () => {
         dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
-    };
+    }, [dispatch, deviceId]);
+
     useEffect(() => {
         if (EditMap) {
             setCreateMapFormData((prevState) => ({
@@ -51,45 +53,49 @@ const Mapconfig = (props) => {
             setSelectedFromOptions(fromArrWithLabels);
             setSelectedToOptions(toArrWithLabels);
         }
-    }, [EditMap]);
+    }, [EditMap, deviceId]);
 
-    let interfaceList = useSelector((state) => {
-        const interfaceData = state?.Interface_reducer?.interfaceData;
+    const interfaceData = useSelector((state) => state?.Interface_reducer?.interfaceData);
+
+    const interfaceNamesArray = useMemo(() => {
         const combinedList = [
             ...(interfaceData?.interfaceList || []),
             ...(interfaceData?.portChannelDTOList || [])
         ];
-        return combinedList;
-    });
-    var interfaceNamesArray = interfaceList ? interfaceList.map((interfaceItem) => {
-        if (interfaceItem?.isLicensed || interfaceItem?.portChannelDTOList) {
-            const name = interfaceItem?.name;
-            const speed = interfaceItem?.speed;
-            const operationStatus = interfaceItem?.operationStatus;
-            return name ? { name, speed, operationStatus } : null;
-        }
-        return null;
-    }) : [];
-    interfaceNamesArray = interfaceNamesArray.filter(function (el) {
-        return el != null;
-    });
+        return combinedList
+            .filter((interfaceItem) => interfaceItem?.isLicensed || interfaceItem?.portChannelDTOList)
+            .map((interfaceItem) => {
+                const { name, speed, operationStatus } = interfaceItem;
+                return name ? { name, speed, operationStatus } : null;
+            })
+            .filter(el => el != null);
+    }, [interfaceData]);
 
     useEffect(() => {
         dispatch(getInterfaceData(deviceId));
-    }, [deviceId]);
+    }, [dispatch, deviceId]);
 
-    const networkPortsOptions = interfaceNamesArray?.filter((item) => !createMapformData?.from?.includes(item.name)).map((item) => ({
-        value: item.name,
-        label: `${item.name} (${item.speed})`,
-        color: item.operationStatus === 'up' ? 'green' : 'red'
-    }));
-    const toolPortsOptions = interfaceNamesArray?.filter((item) => !createMapformData?.to?.includes(item.name)).map((item) => ({
-        value: item.name,
-        label: `${item.name} (${item.speed})`,
-        color: item.operationStatus === 'up' ? 'green' : 'red'
-    }));
+    const networkPortsOptions = useMemo(() => 
+        interfaceNamesArray
+            ?.filter((item) => !createMapformData?.from?.includes(item.name))
+            .map((item) => ({
+                value: item.name,
+                label: `${item.name} (${item.speed})`,
+                color: item.operationStatus === 'up' ? 'green' : 'red'
+            }))
+    , [interfaceNamesArray, createMapformData?.from]);
 
-    const handleFormInputChange = (event) => {
+    const toolPortsOptions = useMemo(() => 
+        interfaceNamesArray
+            ?.filter((item) => !createMapformData?.to?.includes(item.name))
+            .map((item) => ({
+                value: item.name,
+                label: `${item.name} (${item.speed})`,
+                color: item.operationStatus === 'up' ? 'green' : 'red'
+            }))
+    , [interfaceNamesArray, createMapformData?.to]);
+
+    const handleFormInputChange = useCallback((event) => {
         const { name, value } = event.target;
 
         const hasMissingField = !createMapformData.mapId || !createMapformData.from || !createMapformData.to;
@@ -110,7 +116,6 @@ const Mapconfig = (props) => {
                 missingFields.push('Tool Port');
                 setInputFieldColors((prevColors) => ({ ...prevColors, to: 'red' }));
             }
-
         }
 
         setCreateMapFormData((prevData) => ({
@@ -130,9 +135,9 @@ const Mapconfig = (props) => {
                 setInputFieldColors((prevColors) => ({ ...prevColors, to: 'red' }));
             }
         }
-    };
+    }, [createMapformData.from, createMapformData.mapId, createMapformData.to]);
 
-    const handleNetworkPortsChange = (selectedOptions) => {
+    const handleNetworkPortsChange = useCallback((selectedOptions) => {
         setSelectedFromOptions(selectedOptions)
         const selectedValues = selectedOptions?.map((option) => option.value).join(',');
         setCreateMapFormData((prevData) => ({
@@ -143,9 +148,9 @@ const Mapconfig = (props) => {
         if (selectedValues) {
             setInputFieldColors((prevColors) => ({ ...prevColors, from: '' }));
         }
-    };
+    }, []);
 
-    const handleToolPortsChange = (selectedOptions) => {
+    const handleToolPortsChange = useCallback((selectedOptions) => {
         setSelectedToOptions(selectedOptions)
         const selectedValues = selectedOptions.map((option) => option.value).join(',');
         setCreateMapFormData((prevData) => ({
@@ -156,9 +161,9 @@ const Mapconfig = (props) => {
         if (selectedValues) {
             setInputFieldColors((prevColors) => ({ ...prevColors, to: '' }));
         }
-    };
+    }, []);
 
-    const handleCreateMap = async (event) => {
+    const handleCreateMap = useCallback(async (event) => {
         const apiUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/map`;
         if (createMapformData.from == undefined || createMapformData.to == undefined || createMapformData.from == "" || createMapformData.to == "" || createMapformData.mapId == "") {
             return;
@@ -184,9 +189,7 @@ const Mapconfig = (props) => {
                 toast.error("Something went wrong.");
             }
         }
-    };
-
-
+    }, [createMapformData, fetchData]);
 
     const validationSchema = Yup.object().shape({
         mapId: Yup.string().nullable().required('Map ID is required'),
@@ -320,11 +323,9 @@ const Mapconfig = (props) => {
                                     <Button className="w-100" variant="danger" outline onClick={handleCreateMap}>
                                         {EditMap && (EditMap.from || EditMap.to || EditMap.description) ? 'Delete' : 'Cancel'}
                                     </Button>
-
                                 </div>
                             </Col>
                         </Row>
-
                     )}
                 </Form>
             )}
@@ -333,3 +334,4 @@ const Mapconfig = (props) => {
 };
 
 export default Mapconfig;
+            

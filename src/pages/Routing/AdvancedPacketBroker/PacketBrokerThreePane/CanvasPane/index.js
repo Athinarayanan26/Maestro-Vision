@@ -21,6 +21,7 @@ import ExistingPortchannel from "./CustomNodes/ExistingPortchannel";
 import ExistingBezierEdge from "./CustomEdge/ExistingbezierEdge";
 import ExistingStraightEdge from "./CustomEdge/ExistingstraightEdge";
 import AnnotationNode from "./CustomNodes/Annotation";
+import NodeInspector from "./utils/sidebar";
 import './styles/reactflow.css';
 import dagre from 'dagre';
 import ConnectionLine from './CustomConnectionLine/connectionLine';
@@ -31,7 +32,7 @@ const getId = () => `dndnode_${id++}`;
 
 
 const DeviceManagentSetupFlow = (props) => {
-  const { setAllNodes, setAllEdges, setDroppedNode, deletenode, setDeleteNode, EditMap , deviceId , collapseConfigPane} = useAdvancedPacketBroker();
+  const { setAllNodes, setAllEdges, setDroppedNode, deletenode, setDeleteNode, EditMap, deviceId, collapseConfigPane } = useAdvancedPacketBroker();
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
   const devicestatsdata = useSelector(
     (state) => state.DevicesListData.devicestatsdata?.interfaceStatistics
@@ -51,9 +52,9 @@ const DeviceManagentSetupFlow = (props) => {
     existingStraightEdge: ExistingStraightEdge,
   }), []);
   const reactFlowWrapper = useRef(null);
-  const nodeHeight = collapseConfigPane ? 15 : 15;
-  const nodeWidth = collapseConfigPane ? 460 : 460;
-  const edgeLength = 80; // Set edge length
+  const nodeHeight = collapseConfigPane ? 10 : 20; //15 : 15
+  const nodeWidth = collapseConfigPane ? 260 : 260; //460 : 460;
+  const edgeLength = 60; // Set edge length 80
   const { screenToFlowPosition, fitView } = useReactFlow();
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
@@ -152,9 +153,9 @@ const DeviceManagentSetupFlow = (props) => {
       }
 
       if (sourceNodeIncomers.some(node => node.type === 'newFilter' || node.type === 'existingFilter') ||
-      sourceNodeOutgoers.some(node => node.type === 'newFilter' || node.type === 'existingFilter') ||
-      targetNodeIncomers.some(node => node.type === 'newFilter' || node.type === 'existingFilter') ||
-      targetNodeOutgoers.some(node => node.type === 'newFilter' || node.type === 'existingFilter')) {
+        sourceNodeOutgoers.some(node => node.type === 'newFilter' || node.type === 'existingFilter') ||
+        targetNodeIncomers.some(node => node.type === 'newFilter' || node.type === 'existingFilter') ||
+        targetNodeOutgoers.some(node => node.type === 'newFilter' || node.type === 'existingFilter')) {
         return;
       }
 
@@ -412,7 +413,7 @@ const DeviceManagentSetupFlow = (props) => {
       const { nodes: layoutedNodes } = getLayoutedElements(Initialnodes);
       // setNodes(layoutedNodes);
     }
-  }, [mapList, createMapNodesAndEdges, getLayoutedElements, setNodes, setEdges,deviceId]);
+  }, [mapList, createMapNodesAndEdges, getLayoutedElements, setNodes, setEdges, deviceId]);
 
   const onDrop = useCallback(
     (event) => {
@@ -538,11 +539,11 @@ const DeviceManagentSetupFlow = (props) => {
       let dynamicFilters = new Set();
       let toolPorts = new Set();
 
-  //   // Clean up the event listener on component unmount
-  //   return () => {
-  //     window.removeEventListener('resize', handleResize);
-  //   };
-  // }, [fitView]);
+      //   // Clean up the event listener on component unmount
+      //   return () => {
+      //     window.removeEventListener('resize', handleResize);
+      //   };
+      // }, [fitView]);
       mapList.forEach((map) => {
         // Count network ports (from)
         if (map.from) {
@@ -615,7 +616,9 @@ const DeviceManagentSetupFlow = (props) => {
           connectionMode={ConnectionMode.Loose}
           fitView
         >
-          <Panel position="top-left" className="position-absolute top-0 start-10">
+            {/* <NodeInspector nodes={nodes} setNodes={setNodes}/> */}
+ 
+          {/* <Panel position="top-left" className="position-absolute top-0 start-10">
             <strong>Network Port: {networkPortCount}</strong>
           </Panel>
           <Panel position="top-center">
@@ -623,8 +626,8 @@ const DeviceManagentSetupFlow = (props) => {
           </Panel>
           <Panel position="top-right">
             <strong>Tool Port: {toolPortCount}</strong>
-          </Panel>
-           <Background variant="none" gap={20} size={1} style={{background:'#acacac'}}/>
+          </Panel> */}
+          <Background variant="none" gap={20} size={1} style={{ background: '#acacac' }} />
           {/* <MiniMap /> */}
         </ReactFlow>
       </div>

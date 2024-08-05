@@ -12,7 +12,7 @@ import { PROTOCOL, ENVIRONMENT_URL, PORT_8081, DOMAIN, GET_RULE_DATA } from "../
 import { UncontrolledTooltip } from "reactstrap";
 
 const RuleList = (props) => {
-  const { EditMap , deviceId , setEditRuleData,isAdmin } = useAdvancedPacketBroker();
+  const { EditMap , deviceId , setEditRuleData,isAdmin , cardHeaderTab } = useAdvancedPacketBroker();
   const dispatch = useDispatch();
   const [getRule_red, setgetRule_red] = useState();
   const [getOneRule_red, setOnegetRule_red] = useState();
@@ -128,27 +128,30 @@ const RuleList = (props) => {
   }
 
   const onEditRules = async (id) => {
-    setOnegetRule_red();
-    let mapID = EditMap?.mapId;
-    const apiUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/rule/id`;
-
-    const requestData = {
-      mapId: mapID,
-      ruleId: id.toString(),
-      deviceId: deviceId,
-    };
-
-    axios
-      .post(apiUrl, requestData)
-      .then((response) => {
-        mapID = null;
-        setOnegetRule_red(response);
-        setEditRuleData(response);
-        props.onEditRule(id);
-      })
-      .catch((error) => {
-        console.error("API error:", error);
-      });
+    if ( cardHeaderTab === "2" ) {
+      setOnegetRule_red();
+      let mapID = EditMap?.mapId;
+      const apiUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/rule/id`;
+  
+      const requestData = {
+        mapId: mapID,
+        ruleId: id.toString(),
+        deviceId: deviceId,
+      };
+  
+      axios
+        .post(apiUrl, requestData)
+        .then((response) => {
+          mapID = null;
+          setOnegetRule_red(response);
+          setEditRuleData(response);
+          props.onEditRule(id);
+        })
+        .catch((error) => {
+          console.error("API error:", error);
+        }); 
+    }
+    
   };
 
   const deleteRule = (ruleid) => {

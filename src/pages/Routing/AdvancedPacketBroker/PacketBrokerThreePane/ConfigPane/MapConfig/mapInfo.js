@@ -189,17 +189,20 @@ const MapInfo = ({ onEditClick }) => {
                                                 <FaPencilAlt style={{ color: 'green', cursor: 'pointer', marginLeft: '10px' }} onClick={() => handleEdit(map.mapId)} />
                                                 <FaRegTrashAlt style={{ color: 'red', cursor: 'pointer', marginLeft: '10px' }} onClick={() => handleDeleteFilter(map?.mapId)} />
                                             </span> :
-                                            <FaEye style={{ color: 'green', cursor: 'pointer', marginLeft: '10px', float: 'right' }} />
+                                            <FaEye style={{ color: 'green', cursor: 'pointer', marginLeft: '10px', float: 'right' }} onClick={() => handleEdit(map.mapId)}/>
                                         }
                                         {map.ruleList.length > 0 && (
                                             <ul className='p-0'>
                                                 {map.ruleList.map((rule, ruleIndex) => (
                                                     <li key={`${ruleIndex}-rule`}>
                                                         <span className="text-primary"><strong>{highlightText(rule.ruleId || 'N/A', searchTerm)}</strong></span> , action: {highlightText(rule.action || 'N/A', searchTerm)} , stats: {highlightText(rule.stats || 'N/A', searchTerm)}
+                                                        {isAdmin ?
                                                         <span style={{ float: 'right' }}>
                                                             <FaPencilAlt style={{ color: 'green', cursor: 'pointer', marginLeft: '10px' }} onClick={() => handleEditRule(rule.ruleId, map.mapId)} />
                                                             <FaRegTrashAlt style={{ color: 'red', cursor: 'pointer', marginLeft: '10px' }} onClick={() => handleDeleteRule(rule.ruleId, map.mapId)} />
-                                                        </span>
+                                                        </span> :
+                                                            <FaEye style={{ color: 'green', cursor: 'pointer', marginLeft: '10px' }} onClick={() => handleEditRule(rule.ruleId, map.mapId)}/>
+                                                        }
                                                         {searchTerm && (
                                                             <ul style={{ listStyleType: 'square' }} id='qualifiers'>
                                                                 {Object.entries(rule).map(([key, value]) => {

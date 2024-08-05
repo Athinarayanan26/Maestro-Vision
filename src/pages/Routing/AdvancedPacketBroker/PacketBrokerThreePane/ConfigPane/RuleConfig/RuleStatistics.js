@@ -5,10 +5,10 @@ import { useAdvancedPacketBroker } from "../../Context/Context";
 import { getRuleStatData } from "../../../../../../store/actions";
 import { useSelector, useDispatch } from "react-redux";
 import { CustomDataLabel} from "../../../../../Charts/BarCharts";
-import { ColumnWithLable ,BasicColumn, StackedColumn, BasicColumn2 } from "../../../../../Charts/ColumnCharts";
+import {ColumnWithLable,BasicColumn,StackedColumn,BasicColumn2} from "../../../../../Charts/ColumnCharts";
 import { UncontrolledTooltip } from "reactstrap";
 const HorizontalBarChart = (props) => {
-  const { EditMap, deviceId } = useAdvancedPacketBroker();
+  const { EditMap, deviceId , cardHeaderTab} = useAdvancedPacketBroker();
   const dispatch = useDispatch();
   const [mode, setMode] = useState("select");
   const [topN, setTopN] = useState(5);
@@ -26,15 +26,17 @@ const HorizontalBarChart = (props) => {
     (state) => state.PacketProker_reducer.maprulestats
   );
   useEffect(() => {
-    
-    dispatch(
-      getRuleStatData({
-        deviceId: deviceId,
-        mapId: EditMap?.mapId,
-        count: statnumber,
-      })
-    );
-  }, [dispatch]);
+    if ( cardHeaderTab === "3" ) {
+      dispatch(
+        getRuleStatData({
+          deviceId: deviceId,
+          mapId: EditMap?.mapId,
+          count: statnumber,
+        })
+      );
+    }
+  
+  }, [dispatch, cardHeaderTab]);
   const handleModeChange = (event) => {
     const newMode = event.target.value;
     setStatus(newMode);
@@ -70,39 +72,40 @@ const HorizontalBarChart = (props) => {
     }
   };
   useEffect(() => {
-    const fetchData = () => {
-      if (status === "select") {
-        dispatch(
-          getRuleStatData({
-            deviceId: deviceId,
-            mapId: EditMap?.mapId,
-            count: statnumber,
-          })
-        );
-      } else {
-        const tempidlist =
-          statid.trim() !== "" ? statid.split(",").map(Number) : [];
-        sortedruleidlist = tempidlist.sort(function (a, b) {
-          return a - b;
-        });
-        dispatch(
-          getRuleStatData({
-            deviceId: deviceId,
-            mapId: EditMap?.mapId,
-            ruleList: tempidlist,
-          })
-        );
-      }
-    };
-    fetchData();
-    if (EditMap?.mapId) {
-      const intervalId = setInterval(fetchData, 30000); 
-      return () => {
-        clearInterval(intervalId);
+    if ( cardHeaderTab === "3" ) {
+      const fetchData = () => {
+        if (status === "select") {
+          dispatch(
+            getRuleStatData({
+              deviceId: deviceId,
+              mapId: EditMap?.mapId,
+              count: statnumber,
+            })
+          );
+        } else {
+          const tempidlist =
+            statid.trim() !== "" ? statid.split(",").map(Number) : [];
+          sortedruleidlist = tempidlist.sort(function (a, b) {
+            return a - b;
+          });
+          dispatch(
+            getRuleStatData({
+              deviceId: deviceId,
+              mapId: EditMap?.mapId,
+              ruleList: tempidlist,
+            })
+          );
+        }
       };
+      fetchData();
+      if (EditMap?.mapId) {
+        const intervalId = setInterval(fetchData, 30000); 
+        return () => {
+          clearInterval(intervalId);
+        };
+      }
     }
-   
-  }, [status, statnumber, statid]);
+  }, [status, statnumber, statid, deviceId, EditMap?.mapId]);
 
   const statData = [];
   const statLabel = [];

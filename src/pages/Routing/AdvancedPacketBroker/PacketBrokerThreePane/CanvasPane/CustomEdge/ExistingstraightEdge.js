@@ -36,6 +36,7 @@ export default function ExistingstraightEdge({
   return (
     <>
       <BaseEdge path={edgePath} markerEnd={markerEnd} style={style} />
+      {data?.data?.label && data.data.label.toLowerCase().startsWith('eth') && (
       <EdgeLabelRenderer>
         <div
           style={{
@@ -43,6 +44,7 @@ export default function ExistingstraightEdge({
             transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
             fontSize: 12,
             pointerEvents: 'all',
+            zIndex:1099,
           }}
           className="nodrag nopan"
         >
@@ -51,6 +53,7 @@ export default function ExistingstraightEdge({
           </div>
         </div>
       </EdgeLabelRenderer>
+      )}
     </>
   );
 }

@@ -80,9 +80,9 @@ const MapTab = ({ onCloseMapConfig }) => {
                                 </NavLink>
                             </NavItem> */}
                         </Nav>
-                        <div className='closemapconfig' onClick={handleClose}> 
+                        {/* <div className='closemapconfig' onClick={handleClose}> 
                         <i class="ri-close-fill"></i>
-                        </div>
+                        </div> */}
                     </div>
                 </div>
                 <CardBody className='p-2'>

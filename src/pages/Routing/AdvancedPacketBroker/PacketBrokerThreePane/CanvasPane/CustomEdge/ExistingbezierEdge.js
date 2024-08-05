@@ -27,7 +27,6 @@ export default function ExistingbezierEdge({
     targetX,
     targetY,
     targetPosition,
-    
   });
   const counters = data?.counter;
   const onEdgeClick = () => {
@@ -37,22 +36,24 @@ export default function ExistingbezierEdge({
   return (
     <>
       <BaseEdge path={edgePath} markerEnd={markerEnd} style={style} />
-      <EdgeLabelRenderer>
-        <div
-          style={{
-            position: 'absolute',
-            transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
-            fontSize: 12,
-            pointerEvents: 'all',
-          }}
-          className="nodrag nopan"
-        >
-          <div >
-            <CounterDataPopover counters={counters} />
+      {data?.data?.label && data.data.label.toLowerCase().startsWith('eth') && (
+        <EdgeLabelRenderer>
+          <div
+            style={{
+              position: 'absolute',
+              transform: `translate(-50%, -50%) translate(${labelX}px,${labelY}px)`,
+              fontSize: 12,
+              pointerEvents: 'all',
+              zIndex:1099,
+            }}
+            className="nodrag nopan"
+          >
+            <div>
+              <CounterDataPopover counters={counters} />
+            </div>
           </div>
-
-        </div>
-      </EdgeLabelRenderer>
+        </EdgeLabelRenderer>
+      )}
     </>
   );
 }

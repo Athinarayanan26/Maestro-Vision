@@ -1,20 +1,23 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useSelector } from 'react-redux';
-import { Input } from 'reactstrap';
-import { Card } from 'reactstrap';
+import { Input, Card, Button } from 'reactstrap';
 import { isEmpty } from 'lodash';
 import InterfaceIndex from './InterfacePane/index';
 import CanvasIndex from './CanvasPane/index';
 import ConfigPane from './ConfigPane/index';
-import { Button } from 'reactstrap';
 import { ToastContainer } from 'react-toastify';
-import { TbLayoutSidebarRightCollapseFilled } from "react-icons/tb";
-import { TbLayoutSidebarLeftCollapseFilled } from "react-icons/tb";
+import { TbLayoutSidebarRightCollapseFilled, TbLayoutSidebarLeftCollapseFilled } from "react-icons/tb";
 import 'react-toastify/dist/ReactToastify.css';
 import { useAdvancedPacketBroker } from './Context/Context';
+
 const AdvancedPacketBroker = () => {
     const { deviceId, setIsAdmin, EditMap, collapseConfigPane, setCollapseConfigPane } = useAdvancedPacketBroker();
-    const mapList = useSelector((state) => state.PacketProker_reducer?.mapList);
+    const [isSmallScreen, setIsSmallScreen] = useState(window.innerWidth < 768);
+    
+    const mapList = useSelector(state => state.PacketProker_reducer?.mapList);
+    const user = useSelector(state => state.Profile.user);
+    const usersDataList = useSelector(state => state.Users.usersDataList);
+
     const mapInfo = useMemo(() => {
         if (!Array.isArray(mapList)) {
             console.error('mapList is not an array:', mapList);
@@ -26,10 +29,14 @@ const AdvancedPacketBroker = () => {
             to: map.to
         }));
     }, [mapList]);
-    const mapCount = mapList?.length || 0;
-    const fromCount = mapList?.reduce((acc, map) => acc + (map.from ? map.from.split(',').length : 0), 0) || 0;
-    const toCount = mapList?.reduce((acc, map) => acc + (map.to ? map.to.split(',').length : 0), 0) || 0;
-    const [isSmallScreen, setIsSmallScreen] = useState(window.innerWidth < 768);
+
+    const { mapCount, fromCount, toCount } = useMemo(() => {
+        const mapCount = mapList?.length || 0;
+        const fromCount = mapList?.reduce((acc, map) => acc + (map.from ? map.from.split(',').length : 0), 0) || 0;
+        const toCount = mapList?.reduce((acc, map) => acc + (map.to ? map.to.split(',').length : 0), 0) || 0;
+        return { mapCount, fromCount, toCount };
+    }, [mapList]);
+
     useEffect(() => {
         const handleResize = () => {
             setIsSmallScreen(window.innerWidth < 768);
@@ -40,11 +47,6 @@ const AdvancedPacketBroker = () => {
             window.removeEventListener('resize', handleResize);
         };
     }, []);
-    const { user } = useSelector((state) => ({
-        user: state.Profile.user,
-        success: state.Profile.success,
-        error: state.Profile.error,
-    }));
 
     useEffect(() => {
         if (sessionStorage.getItem("authUser")) {
@@ -57,9 +59,6 @@ const AdvancedPacketBroker = () => {
             }
         }
     }, [user]);
-    const { usersDataList } = useSelector((state) => ({
-        usersDataList: state.Users.usersDataList,
-    }));
 
     const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
     const sessionUsername = sessionstoragedata.username;
@@ -67,6 +66,7 @@ const AdvancedPacketBroker = () => {
         (user) => user.username === sessionUsername
     );
     const Admin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
+
     return (
         <React.Fragment>
             <div className='page-content gap-1 ' style={{ marginTop: '-10px' }}>
@@ -86,16 +86,6 @@ const AdvancedPacketBroker = () => {
                                 <strong className='toolheadingconfig' style={{ flex: 1, textAlign: 'right' }}>Tool Ports : {toCount}</strong>
                             </div>
                         </div>
-                        {/* <h5>
-                            Total Maps: {mapCount}
-                        </h5> */}
-
-                    </div>
-
-                    <div style={{ userSelect: 'none' }}>
-                        <div className='text-end gap-2 p-1' >
-                            <Button outline className="btn-icon" onClick={() => setCollapseConfigPane(!collapseConfigPane)}> {collapseConfigPane ? <TbLayoutSidebarRightCollapseFilled /> : <TbLayoutSidebarLeftCollapseFilled />} </Button>
-                        </div>
                     </div>
                 </div>
                 <div className='gap-1 panelcontroller' style={{ display: 'flex', marginBottom: '5px', marginTop: '-10px', flexDirection: isSmallScreen ? 'column' : 'row' }}>
@@ -112,15 +102,12 @@ const AdvancedPacketBroker = () => {
                         </Card>
                     </div>
 
-                    {collapseConfigPane ? (<>
-                        {/* <i class="ri-close-circle-line"></i> */}
+                    {collapseConfigPane ? (
                         <div className=''>
-                            {/* mapconfigpanel */}
                             <Card className='h-100 '>
-                                {/* mapconfigpanelinner */}
                                 <ConfigPane />
                             </Card>
-                        </div></>
+                        </div>
                     ) : (
                         <div style={{ display: 'block', width: '25vw' }}>
                             <ConfigPane />
@@ -130,7 +117,6 @@ const AdvancedPacketBroker = () => {
                 {isSmallScreen && <div style={{ marginTop: '10px' }}></div>}
             </div>
         </React.Fragment>
-
     );
 };
 

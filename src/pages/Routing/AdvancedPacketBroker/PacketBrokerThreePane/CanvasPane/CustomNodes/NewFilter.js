@@ -1,4 +1,4 @@
-import React, { useCallback, memo, useState } from "react";
+import React, { useCallback, memo, useState, useEffect } from "react";
 import { Handle, Position, useNodeId, getIncomers, getOutgoers, NodeToolbar, useReactFlow } from "@xyflow/react";
 import { Card, Button, Input, FormFeedback } from "reactstrap";
 import { useAdvancedPacketBroker } from "../../Context/Context";
@@ -10,18 +10,26 @@ import { useDispatch, useSelector } from 'react-redux';
 
 function NewFilter({ data, isConnectable }) {
   const {edges} = useReactFlow();
-  const { setEditMap, EditMap, allNodes, allEdges, setDeleteNode, deviceId } = useAdvancedPacketBroker();
+  const { setEditMap, EditMap, allNodes, allEdges, setDeleteNode, deviceId , isAdmin } = useAdvancedPacketBroker();
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList);
   const MapIds = mapList?.map((map) => map?.mapId);
   const dispatch = useDispatch();
   const [mapIdInput, setMapIdInput] = useState('');
   const [isDuplicateId, setIsDuplicateId] = useState(false);
+  const [hasConnections, setHasConnections] = useState(false);
   const handleEditClick = useCallback((event) => {
     event.stopPropagation();
     setEditMap(data?.mapData);
   }, [data, setEditMap]);
   const isSelected = EditMap?.mapId === data?.mapData?.mapId;
   const nodeId = useNodeId();
+
+  useEffect(() => {
+    const incomers = getIncomers({ id: nodeId }, allNodes, allEdges);
+    const outgoers = getOutgoers({ id: nodeId }, allNodes, allEdges);
+    setHasConnections(incomers.length > 0 && outgoers.length > 0);
+  }, [nodeId, allNodes, allEdges]);
+
   const handleCreateFilter = useCallback(async (event) => {
     event.stopPropagation();
     if (!Number.isInteger(parseInt(mapIdInput))) {
@@ -78,21 +86,21 @@ function NewFilter({ data, isConnectable }) {
     <>
       <NodeToolbar isVisible>
         <Button
-          color="danger"
+          className="mapcreatecancelbtn"
           outline
-          style={{ padding: '1px 4px' }}
           onClick={handleDelete}
         >
-          <i className="ri-delete-bin-6-line" style={{ fontSize: '1em' }} />
+          <i className="ri-close-fill" style={{ fontSize: '1em' }} />
         </Button>&nbsp;
-        <Button
-          color="primary"
-          outline
-          style={{ padding: '1px 4px' }}
-          onClick={handleCreateFilter}
-        >
-          create <i className="ri-filter-2-fill" style={{ fontSize: '1em' }} />
-        </Button>
+        {mapIdInput && !isDuplicateId && hasConnections && (
+          <Button
+            outline
+            className="mapcreatebtn"
+            onClick={handleCreateFilter}
+          >
+            <i className="ri-check-line" style={{ fontSize: '1em' }} />
+          </Button>
+        )}
       </NodeToolbar>
       <Handle
         type="target"

@@ -2,11 +2,11 @@ import React, { memo, useState, useEffect } from 'react';
 import '../styles/reactflow.css';
 import { Handle, Position, useNodeId, getIncomers, getOutgoers, NodeToolbar } from '@xyflow/react';
 import { Card, Button } from 'reactstrap';
-import { FaRegTrashAlt } from "react-icons/fa";
 import { useAdvancedPacketBroker } from '../../Context/Context';
 import { useSelector } from 'react-redux';
 import { CgArrowLongRightL } from "react-icons/cg";
-import { ReactComponent as InterfaceSVG } from '../../../../../../assets/images/packetbroker/interfaces.svg';
+import { ReactComponent as SFPSVG } from '../../../../../../assets/images/packetbroker/sfp.svg';
+
 function DraggedPortchannel({ data, targetPosition = Position.Left, sourcePosition = Position.Right, nodes, edges }) {
   const { allEdges, allNodes, setDeleteNode, EditMap } = useAdvancedPacketBroker();
   const portChannelData = useSelector((state) => state?.Interface_reducer?.interfaceData?.portChannelDTOList);
@@ -36,29 +36,32 @@ function DraggedPortchannel({ data, targetPosition = Position.Left, sourcePositi
 
       <Handle type="target" position={targetPosition} isConnectable={isConnectable} style={{ opacity: 2 }} />
       <Handle type="source" position={sourcePosition} isConnectable={isConnectable} style={{ opacity: 2}} />
-      <Card className={`border border h-100 w-100 rounded-2 p-2`}>
-        <Button
-          className=" d-flex justify-content-center align-items-center position-absolute top-10 start-5 translate-middle "
-          style={{  color: 'red', cursor: 'pointer'}}
-          onClick={handleDelete}
-
-        >
-          <i
-            className="ri-delete-bin-6-line"
-          />
-
-        </Button>
+      <Card className={`border border h-100 w-100 rounded-2 p-2`} 
+       onMouseEnter={() => setIsHovered(true)}
+       onMouseLeave={() => setIsHovered(false)}
+      >
+      <button
+          className='deletefilterconfig'
+           onClick={handleDelete}><i
+              className="ri-delete-bin-6-line"
+            />
+          </button>
         <div className="row">
 
           <div className="col d-flex align-items-center" >
-            <span htmlFor="text"><strong>{data.label}</strong> ({matchingInterface?.alias || 'N/A'})</span>
-            <InterfaceSVG style={{ height: '70px', width: '90px', marginLeft: "-10px", marginRight: "-30px" }} />
+            <span htmlFor="text">
+              <strong>
+                {data.label.slice(0, -1)}<br />
+                {data.label.slice(-1)}
+              </strong>
+            </span>
+            <SFPSVG className='existingethernet' />
 
           </div>
           <div className="col d-flex align-items-center flex-column justify-content-between" style={{ padding: '0 2px' }}>
-            {matchingInterface?.operationStatus === 'down' ? (
+            {matchingInterface?.adminStatus === 'down' ? (
               <i className='ri-arrow-down-s-fill fs-1 text-danger' />
-            ) : matchingInterface?.operationStatus === 'up' ? (
+            ) : matchingInterface?.adminStatus === 'up' ? (
               <i className='ri-arrow-up-s-fill fs-1 text-success' />
             ) : null}
             <CgArrowLongRightL />

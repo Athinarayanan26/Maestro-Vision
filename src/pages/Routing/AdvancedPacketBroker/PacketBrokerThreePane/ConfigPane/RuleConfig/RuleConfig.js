@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { Form, Row, Col, FloatingLabel, Table, Button } from "react-bootstrap";
 import { Formik, Field } from "formik";
@@ -343,6 +343,14 @@ function RuleConfig(props) {
     setIsRuleUpdated(false);
   };
 
+  // Memoize the selector
+  const memoizedGetRule_red = useMemo(() => {
+    return (state) => state?.PacketProker_reducer?.getRule_red.map((Rule) => Rule.ruleId);
+  }, []);
+
+  // Use the memoized selector
+  const getRule_redMemoized = useSelector(memoizedGetRule_red);
+
   return (
     <>
       <Formik onSubmit={handleSubmit}>
@@ -371,7 +379,7 @@ function RuleConfig(props) {
                   <Form.Control
                     type="number"
                     name="ruleId"
-                    placeholder="Rule Id"
+                    placeholder="Rule ID"
                     size="sm"
                     className="form-control"
                     value={brokerRequestBody?.ruleId}

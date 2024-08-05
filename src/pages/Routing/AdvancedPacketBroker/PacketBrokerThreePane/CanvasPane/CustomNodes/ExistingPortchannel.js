@@ -8,6 +8,7 @@ import { CgArrowLongRightL } from "react-icons/cg";
 import { useStore } from '@xyflow/react';
 import { Card } from 'reactstrap';
 import { useAdvancedPacketBroker } from '../../Context/Context';
+import { ReactComponent as SFPSVG } from '../../../../../../assets/images/packetbroker/sfp.svg';
 export function ExistingPortchannel({ data, isConnectable, targetPosition = Position.Left, sourcePosition = Position.Right }) {
   const { EditMap } = useAdvancedPacketBroker();
   const [isHovered, setIsHovered] = useState(false);
@@ -32,19 +33,27 @@ export function ExistingPortchannel({ data, isConnectable, targetPosition = Posi
         style={{ opacity: 0 , right: "8%" }}
       />
       <Card
-        className={`border ${isSelected ? 'border-success' : 'border-dark'} w-100 rounded-2 p-2`} onMouseEnter={() => setIsHovered(true)}
+        className={`border border h-100 w-100 rounded-2 p-2`} 
+         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
       >
         <div className="row">
-          <div className="col d-flex align-items-center">
-            <span htmlFor="text">{data.label}</span>
+        <div className="col d-flex align-items-center" >
+            <span htmlFor="text"><strong>
+                {data.label.slice(0, -1)}<br />
+                {data.label.slice(-1)}
+              </strong></span>
+            <SFPSVG className='existingethernet' />
+
           </div>
-          <div className="col d-flex align-items-center flex-column justify-content-between">
-            <BsCheckCircle color={matchingInterface?.adminStatus === 'up' ? 'green' : 'red'} />
-          </div>
-          <div className="col d-flex flex-column align-items-center">
+          <div className="col d-flex align-items-center flex-column justify-content-between" style={{ padding: '0 2px' }}>
+            {matchingInterface?.adminStatus === 'down' ? (
+              <i className='ri-arrow-down-s-fill fs-1 text-danger' />
+            ) : matchingInterface?.adminStatus === 'up' ? (
+              <i className='ri-arrow-up-s-fill fs-1 text-success' />
+            ) : null}
             <CgArrowLongRightL />
-            {matchingInterface?.speed || 'N/A'}
+            <p className='interfacespeedclass'>{matchingInterface?.speed || 'N/A'}</p>
           </div>
         </div>
         {isHovered && matchingInterface?.memberPorts && (

@@ -1,4 +1,4 @@
-import React, { createContext, useState, useContext, useEffect } from 'react';
+import React, { createContext, useState, useContext, useEffect, useMemo } from 'react';
 import { isEmpty } from 'lodash';
 import { useSelector } from 'react-redux';
 const AdvancedPacketBrokerContext = createContext();
@@ -21,10 +21,11 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
   const [showMapConfig, setShowMapConfig] = useState(false);
   const [showRuleConfig, setShowRuleConfig] = useState(false);
   const [cardHeaderTab, setCardHeaderTab] = useState("1");
-  const [selectedDevice, setSelectedDevice] = useState(null);
+  const [selectedDevice, setSelectedDevice] = useState(process.env.REACT_APP_DEVICE_IP);
   const [collapseConfigPane, setCollapseConfigPane] = useState(false);
   const [collapseInterface, setCollapseInterface] = useState(false);
-  const contextValue = {
+  const [isLoading, setIsLoading] = useState(false);
+  const contextValue = useMemo(() => ({
     MapId,
     setMapId,
     isAdmin,
@@ -67,12 +68,15 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
     setCollapseConfigPane,
     collapseInterface,
     setCollapseInterface,
-  };
+    isLoading,
+    setIsLoading,
+  }), [MapId, isAdmin, selectedDevice, draggedNodeData, selectedInterface, allNodes, allEdges, selectedMap, droppedNode, EditMap, deletenode, MapData, deviceId, mapCreateMap, newMapData, editRuleData, showMapConfig, showRuleConfig, cardHeaderTab, collapseConfigPane, collapseInterface, isLoading]);
+
   const { user } = useSelector((state) => ({
     user: state.Profile.user,
     success: state.Profile.success,
     error: state.Profile.error,
-  }));
+  }), (prev, next) => JSON.stringify(prev) === JSON.stringify(next));
 
   useEffect(() => {
     if (sessionStorage.getItem("authUser")) {
@@ -87,7 +91,7 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
   }, [user]);
   const { usersDataList } = useSelector((state) => ({
     usersDataList: state.Users.usersDataList,
-  }));
+  }), (prev, next) => JSON.stringify(prev) === JSON.stringify(next));
 
   const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
   const sessionUsername = sessionstoragedata.username;
@@ -95,8 +99,8 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
     (user) => user.username === sessionUsername
   );
   const Admin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
-  // const Admin = false
-  useEffect(() => {
+ // const Admin = false
+ useEffect(() => {
     setIsAdmin(Admin);
   }, [Admin]);
   return (
