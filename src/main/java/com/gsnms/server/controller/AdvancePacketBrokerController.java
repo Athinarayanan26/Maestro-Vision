@@ -51,6 +51,16 @@ public class AdvancePacketBrokerController {
         return advancePackerBrokerService.getInterfaceStatus(deviceIfRequestDTO.getDeviceId());
     }
 
+    @PostMapping("/netflow/config")
+    public ResponseEntity<Object> getNetflowConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advancePackerBrokerService.getNetflowConfig(deviceIfRequestDTO.getDeviceId());
+    }
+
+    @PostMapping("/netflow/stat")
+    public ResponseEntity<Object> getNetflowStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advancePackerBrokerService.getNetflowStat(deviceIfRequestDTO.getDeviceId());
+    }
+
     @GetMapping("/alarms")
     public ResponseEntity<List<AlarmResponseDTO>> getAlarms() {
         return advancePackerBrokerService.getAlarms();

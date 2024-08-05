@@ -132,6 +132,30 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     }
 
     @Override
+    public ResponseEntity<Object> getNetflowConfig(String deviceId) {
+        AdvanceDeviceEntity advanceDeviceEntity = advanceDeviceRepository.findByDeviceId(deviceId).get();
+
+        if (advanceDeviceEntity.getInterfaceStatus() != null && advanceDeviceEntity.getOsVersion().equalsIgnoreCase("OCTEONTX")) {
+            advanceDeviceEntity.getNetflowConfig();
+
+        }
+        return ResponseEntity.ok(advanceDeviceEntity.getNetflowConfig());
+
+    }
+
+    @Override
+    public ResponseEntity<Object> getNetflowStat(String deviceId) {
+        AdvanceDeviceEntity advanceDeviceEntity = advanceDeviceRepository.findByDeviceId(deviceId).get();
+
+        if (advanceDeviceEntity.getInterfaceStatus() != null && advanceDeviceEntity.getOsVersion().equalsIgnoreCase("OCTEONTX")) {
+            advanceDeviceEntity.getNetflowStat();
+
+        }
+        return ResponseEntity.ok(advanceDeviceEntity.getNetflowStat());
+
+    }
+
+    @Override
     public ResponseEntity<AdvanceDevicePagingResponseDTO> fetchDevicesWithPagination(PaginationDTO paginationDTO, boolean isValid) {
         List<AdvanceDevicesListResponseDTO> deviceListResponseDTOList = new ArrayList<>();
         List<String> validOsVerionList = Arrays.asList("sonic", "ocnos", "goldstone", "registered", "OCTEONTX");
