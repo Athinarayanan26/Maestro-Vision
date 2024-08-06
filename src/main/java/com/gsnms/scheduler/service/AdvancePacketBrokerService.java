@@ -1,13 +1,8 @@
 package com.gsnms.scheduler.service;
 
 import com.gsnms.scheduler.dto.advancePacketBroker.*;
-import com.gsnms.scheduler.entity.advancePacketBroker.AdvancePBDeviceEntity;
-import com.gsnms.scheduler.entity.advancePacketBroker.AdvanceSystemInfoEntity;
-import com.gsnms.scheduler.entity.advancePacketBroker.NetflowEntity;
-import com.gsnms.scheduler.entity.advancePacketBroker.SflowEntity;
-import com.gsnms.scheduler.repository.AdvancePBDeviceRepository;
-import com.gsnms.scheduler.repository.NetFlowRepository;
-import com.gsnms.scheduler.repository.SFlowRepository;
+import com.gsnms.scheduler.entity.advancePacketBroker.*;
+import com.gsnms.scheduler.repository.*;
 import com.gsnms.scheduler.service.connection.DeviceGetCallConnection;
 import org.json.JSONObject;
 import org.slf4j.Logger;
@@ -16,15 +11,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
+
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.HashMap;
-import java.util.Iterator;
+
 
 @Service
 public class AdvancePacketBrokerService {
@@ -43,6 +35,12 @@ public class AdvancePacketBrokerService {
 
     @Autowired
     private SFlowRepository sFlowRepository;
+
+    @Autowired
+    private FlowRegexRepository flowRegexRepository;
+
+    @Autowired
+    private ElagRepository elagRepository;
 
     @Async
     public void updateAdvanceDevice(AdvancePBDeviceEntity device) {
@@ -108,7 +106,6 @@ public class AdvancePacketBrokerService {
                 }
             }
 
-
             device.setSystemInfo(advanceSystemInfoDTO);
             device.setSystemStatus(advanceSystemStatusDTO);
             device.setInterfaceConfig(interfaceConfigsList);
@@ -127,7 +124,7 @@ public class AdvancePacketBrokerService {
     }
 
     @Async
-    public void updateDeviceStatistic(String deviceId) {
+    public void updateNetflow(String deviceId) {
         try {
             // Fetch the existing NetflowEntity from the repository by deviceId
             Optional<NetflowEntity> existingNetflowOpt = netFlowRepository.findByDeviceId(deviceId);
@@ -139,6 +136,42 @@ public class AdvancePacketBrokerService {
                 netflow.setDeviceId(deviceId);
             }
 
+            //Netflow
+            JSONObject netflowConfigNode = deviceGetCall.invokeREST(deviceId, "netflow/config");
+            netflow.setConfig(netflowConfigNode.toMap());
+            JSONObject netflowStatNode = deviceGetCall.invokeREST(deviceId, "netflow/stat");
+            netflow.setStat(netflowStatNode.toMap());
+            netFlowRepository.save(netflow);
+        } catch (Exception e) {
+            LOGGER.error(e.getMessage(), e);
+        }
+    }
+
+    public void updateFlowRegex(String deviceId) {
+        //FlowRegex
+        try {
+            Optional<FlowRegexEntity> existingFlowRegexOpt = flowRegexRepository.findByDeviceId(deviceId);
+            FlowRegexEntity flowRegex;
+            if (existingFlowRegexOpt.isPresent()) {
+                flowRegex = existingFlowRegexOpt.get();
+            } else {
+                flowRegex = new FlowRegexEntity();
+                flowRegex.setDeviceId(deviceId);
+            }
+
+            JSONObject flowRegexConfigNode = deviceGetCall.invokeREST(deviceId, "flow_regex/config");
+            flowRegex.setConfig(flowRegexConfigNode.toMap());
+            JSONObject flowRegexStatNode = deviceGetCall.invokeREST(deviceId, "flow_regex/stat");
+            flowRegex.setStat(flowRegexStatNode.toMap());
+            flowRegexRepository.save(flowRegex);
+        } catch (Exception e) {
+            LOGGER.error(e.getMessage(), e);
+        }
+    }
+
+    public void updateSflow(String deviceId) {
+        // Sflow
+        try {
             Optional<SflowEntity> existingSflowOpt = sFlowRepository.findByDeviceId(deviceId);
             SflowEntity sflow;
             if (existingSflowOpt.isPresent()) {
@@ -148,23 +181,10 @@ public class AdvancePacketBrokerService {
                 sflow.setDeviceId(deviceId);
             }
 
-            // Fetch and update NetflowStatDTO
-            String netflowStat = deviceGetCall.getNetflowStat(deviceId);
-            JSONObject netflowStatObj = new JSONObject(netflowStat);
-            netflow.netflowStat.get(netflowStatObj);
+            JSONObject sflowConfigObj = deviceGetCall.invokeREST(deviceId, "sflow/config");
+            JSONObject sflowConfigNode = sflowConfigObj;
 
-            String netflowConfig = deviceGetCall.getNetflowConfig(deviceId);
-            JSONObject netflowConfigObj = new JSONObject(netflowConfig);
-            netflow.netflowConfig.get(netflowConfigObj);
-
-
-            String sflowConfig = deviceGetCall.invokeREST(deviceId, "sflow/config");
-            JSONObject sflowConfigObj = new JSONObject(sflowConfig);
-            JSONObject sflowConfigNode = new JSONObject(sflowConfig);
-            System.out.println("config print" + sflowConfigNode);
             String substring = "/sflow/config/";
-
-
             // Initialize a list to store extracted values
             List<String> extractedValues = new ArrayList<>();
 
@@ -181,35 +201,70 @@ public class AdvancePacketBrokerService {
                     if (index != -1) {
                         String extractedValue = value.substring(index + substring.length());
                         extractedValues.add(extractedValue);
-                        String sflowConfigIntf = deviceGetCall.invokeREST (deviceId, "sflow/config/"+ extractedValue);
-                        JSONObject sflowIntfNode = new JSONObject(sflowConfigIntf);
-                        merge(sflowConfigNode, sflowIntfNode);
+                        JSONObject sflowConfigIntf = deviceGetCall.invokeREST(deviceId, "sflow/config/" + extractedValue);
+                        merge(sflowConfigNode, sflowConfigIntf);
                     }
                 }
             }
-            System.out.println("config print2222222" + sflowConfigNode);
-            sflow.setSflowConfig(sflowConfigNode);
-            System.out.println("sflow print" + sflow);
-
-            // Print the result
-            System.out.println("Extracted values:");
-            for (String value : extractedValues) {
-                System.out.println(value);
-            }
-
-
-            String sflowStat = deviceGetCall.invokeREST (deviceId, "sflow/stat");
-            JSONObject sflowStatNode = new JSONObject(sflowStat);
-            sflow.setSflowStat (sflowStatNode);
+            sflow.setConfig(sflowConfigNode.toMap());
+            JSONObject sflowStatNode = deviceGetCall.invokeREST(deviceId, "sflow/stat");
+            sflow.setStat(sflowStatNode.toMap());
 
             // Save the updated entity back to the repository
-            netFlowRepository.save(netflow);
             sFlowRepository.save(sflow);
-
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
     }
+
+    public void updateElag(String deviceId) {
+        // Elag
+        try {
+            Optional<ElagEntity> existingElagOpt = elagRepository.findByDeviceId(deviceId);
+            ElagEntity elag;
+            if (existingElagOpt.isPresent()) {
+                elag = existingElagOpt.get();
+            } else {
+                elag = new ElagEntity();
+                elag.setDeviceId(deviceId);
+            }
+
+            JSONObject elagConfigObj = deviceGetCall.invokeREST(deviceId, "elag/config");
+            JSONObject elagConfigNode = elagConfigObj;
+
+            String substring = "/elag/config/";
+            // Initialize a list to store extracted values
+            List<String> extractedValues = new ArrayList<>();
+
+            // Iterate over the keys of the JSONObject
+            for (String key : elagConfigObj.keySet()) {
+                // Get the value associated with the key
+                if (elagConfigObj.get(key) instanceof String) {
+                    String value = elagConfigObj.getString(key);
+
+                    // Find the start index of the substring in the value
+                    int index = value.indexOf(substring);
+
+                    // Extract the part after the substring
+                    if (index != -1) {
+                        String extractedValue = value.substring(index + substring.length());
+                        extractedValues.add(extractedValue);
+                        JSONObject elagConfigIntf = deviceGetCall.invokeREST(deviceId, "elag/config/" + extractedValue);
+                        merge(elagConfigNode, elagConfigIntf);
+                    }
+                }
+            }
+            elag.setConfig(elagConfigNode.toMap());
+            JSONObject elagStatNode = deviceGetCall.invokeREST(deviceId, "elag/stat");
+            elag.setStat(elagStatNode.toMap());
+
+            // Save the updated entity back to the repository
+            elagRepository.save(elag);
+        } catch (Exception e) {
+            LOGGER.error(e.getMessage(), e);
+        }
+    }
+
 
     private static void merge(JSONObject mainObject, JSONObject updateObject) {
         for (String key : updateObject.keySet()) {

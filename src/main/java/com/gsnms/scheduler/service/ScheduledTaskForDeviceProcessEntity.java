@@ -76,8 +76,11 @@ public class ScheduledTaskForDeviceProcessEntity {
             advanceList.forEach(device -> {
                 if (device.getDeviceId() != null && device.getStatus().equalsIgnoreCase("Reachable")) {
                     if (device.getOsVersion().equalsIgnoreCase(Constants.OCTEONTX)) {
-                        advancePacketBrokerService.updateDeviceStatistic(device.getDeviceId());
-
+                        //advancePacketBrokerService.updateDeviceStatistic(device.getDeviceId());
+                        advancePacketBrokerService.updateNetflow(device.getDeviceId());
+                        advancePacketBrokerService.updateFlowRegex(device.getDeviceId());
+                        advancePacketBrokerService.updateSflow(device.getDeviceId());
+                        advancePacketBrokerService.updateElag(device.getDeviceId());
                     }
                     }
 

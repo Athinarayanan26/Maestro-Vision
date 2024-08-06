@@ -71,7 +71,7 @@ public class ScheduledTaskForDeviceEntity {
                 if (device.getDeviceId() != null && device.getStatus().equalsIgnoreCase("Reachable")) {
                     if (device.getOsVersion().equalsIgnoreCase(Constants.OCTEONTX)) {
                        advancePacketBrokerService.updateAdvanceDevice(device);
-                        advancePacketBrokerService.updateAdvanceRuleInfo(device.getDeviceId());
+                       advancePacketBrokerService.updateAdvanceRuleInfo(device.getDeviceId());
                     }
 
                 }

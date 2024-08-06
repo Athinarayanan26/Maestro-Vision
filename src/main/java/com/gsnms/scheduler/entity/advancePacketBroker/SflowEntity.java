@@ -20,8 +20,8 @@ import java.util.Map;
 
 @Document(collection = "sflow")
 @Data
-//@AllArgsConstructor
-//@NoArgsConstructor
+@AllArgsConstructor
+@NoArgsConstructor
 
 public class SflowEntity {
     @Id
@@ -40,7 +40,7 @@ public class SflowEntity {
 
     private String status;
 
-    private Object sflowStat;
+    private Object config;
 
-    private Object sflowConfig;
+    private Object stat;
 }
