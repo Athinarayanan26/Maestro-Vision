@@ -1,13 +1,13 @@
-package com.gsnms.server.repository;
+package com.gsnms.server.repository.advance;
 
 
 import com.arangodb.springframework.repository.ArangoRepository;
-import com.gsnms.server.entity.AdvanceDeviceEntity;
-import com.gsnms.server.entity.NetflowEntity;
+import com.gsnms.server.entity.advance.NetflowEntity;
+import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
-import java.util.concurrent.Future;
 
+@Repository
 public interface NetflowRepository extends ArangoRepository<NetflowEntity, String> {
 
 //    Future<Object> findByDeviceId(String deviceId);

@@ -1,6 +1,6 @@
 package com.gsnms.server.dto;
 
-import com.gsnms.server.entity.AdvanceEventEntity;
+import com.gsnms.server.entity.advance.AdvanceEventEntity;
 import com.gsnms.server.entity.EventEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;

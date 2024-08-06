@@ -1,9 +1,7 @@
-package com.gsnms.server.repository;
+package com.gsnms.server.repository.advance;
 
 import com.arangodb.springframework.repository.ArangoRepository;
-import com.gsnms.server.entity.AdvanceDeviceEntity;
-import com.gsnms.server.entity.DevicesEntity;
-import org.json.JSONArray;
+import com.gsnms.server.entity.advance.AdvanceDeviceEntity;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;

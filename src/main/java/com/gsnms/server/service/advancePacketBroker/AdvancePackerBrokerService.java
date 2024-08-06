@@ -30,4 +30,8 @@ public interface AdvancePackerBrokerService {
     ResponseEntity<Object> getNetflowStat(String deviceId);
 
     ResponseEntity<AdvanceDevicePagingResponseDTO> fetchDevicesWithPagination(PaginationDTO paginationDTO, boolean b);
+
+    ResponseEntity<Object> getSflowConfig(String deviceId);
+
+    ResponseEntity<Object> getSflowStat(String deviceId);
 }

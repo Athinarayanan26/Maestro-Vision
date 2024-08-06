@@ -61,6 +61,16 @@ public class AdvancePacketBrokerController {
         return advancePackerBrokerService.getNetflowStat(deviceIfRequestDTO.getDeviceId());
     }
 
+    @PostMapping("/sflow/config")
+    public ResponseEntity<Object> getSflowConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advancePackerBrokerService.getSflowConfig(deviceIfRequestDTO.getDeviceId());
+    }
+
+    @PostMapping("/sflow/stat")
+    public ResponseEntity<Object> getSflowStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advancePackerBrokerService.getSflowStat(deviceIfRequestDTO.getDeviceId());
+    }
+
     @GetMapping("/alarms")
     public ResponseEntity<List<AlarmResponseDTO>> getAlarms() {
         return advancePackerBrokerService.getAlarms();

@@ -6,12 +6,14 @@ import com.gsnms.server.dto.PaginationDTO;
 import com.gsnms.server.dto.advancePacketBroker.AdvanceDeviceDTO;
 import com.gsnms.server.dto.advancePacketBroker.AdvanceDevicePagingResponseDTO;
 import com.gsnms.server.dto.advancePacketBroker.AdvanceDevicesListResponseDTO;
-import com.gsnms.server.entity.AdvanceDeviceEntity;
-import com.gsnms.server.entity.AdvanceEventEntity;
-import com.gsnms.server.entity.NetflowEntity;
-import com.gsnms.server.repository.AdvanceAlarmRepository;
-import com.gsnms.server.repository.AdvanceDeviceRepository;
-import com.gsnms.server.repository.NetflowRepository;
+import com.gsnms.server.entity.advance.AdvanceDeviceEntity;
+import com.gsnms.server.entity.advance.AdvanceEventEntity;
+import com.gsnms.server.entity.advance.NetflowEntity;
+import com.gsnms.server.entity.advance.SflowEntity;
+import com.gsnms.server.repository.advance.AdvanceAlarmRepository;
+import com.gsnms.server.repository.advance.AdvanceDeviceRepository;
+import com.gsnms.server.repository.advance.NetflowRepository;
+import com.gsnms.server.repository.advance.SflowRepository;
 import com.gsnms.server.utils.AdvanceCommonUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -41,6 +43,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
     @Autowired
     private NetflowRepository netflowRepository;
+
+    @Autowired
+    private SflowRepository sflowRepository;
 
     @Autowired
     private AdvanceAlarmRepository alarmRepository;
@@ -203,6 +208,28 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         });
         return ResponseEntity.ok(new AdvanceDevicePagingResponseDTO(deviceListResponseDTOList, totalSize, reachableCount, unReachableCount));
 
+    }
+
+    @Override
+    public ResponseEntity<Object> getSflowConfig(String deviceId) {
+        SflowEntity sflow = sflowRepository.findByDeviceId(deviceId).get();
+
+        if (sflow.getSflowConfig() != null) {
+            sflow.getSflowConfig();
+
+        }
+        return ResponseEntity.ok(sflow.getSflowConfig());
+    }
+
+    @Override
+    public ResponseEntity<Object> getSflowStat(String deviceId) {
+        SflowEntity sflow = sflowRepository.findByDeviceId(deviceId).get();
+
+        if (sflow.getSflowStat() != null) {
+            sflow.getSflowStat();
+
+        }
+        return ResponseEntity.ok(sflow.getSflowStat());
     }
 
 }

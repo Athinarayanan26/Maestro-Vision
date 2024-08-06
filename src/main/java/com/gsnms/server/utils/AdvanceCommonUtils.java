@@ -3,23 +3,21 @@ package com.gsnms.server.utils;
 import com.gsnms.server.ServerApplication;
 import com.gsnms.server.dto.advancePacketBroker.AdvanceDeviceDTO;
 import com.gsnms.server.entity.*;
-import com.gsnms.server.repository.AdvanceDeviceRepository;
+import com.gsnms.server.entity.advance.AdvanceDeviceEntity;
+import com.gsnms.server.repository.advance.AdvanceDeviceRepository;
 import com.gsnms.server.repository.IpDraftRepository;
 import com.gsnms.server.repository.UsersRepository;
 import com.gsnms.server.service.common.CommonService;
-import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.*;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import java.io.IOException;
 import java.net.InetAddress;
-import java.net.URI;
 import java.util.*;
 import java.util.stream.Collectors;
 

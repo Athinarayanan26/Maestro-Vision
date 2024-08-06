@@ -1,4 +1,4 @@
-package com.gsnms.server.entity;
+package com.gsnms.server.entity.advance;
 
 import com.arangodb.springframework.annotation.ArangoId;
 import com.arangodb.springframework.annotation.Document;

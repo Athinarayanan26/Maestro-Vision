@@ -1,8 +1,7 @@
 package com.gsnms.server.dto.advancePacketBroker;
 
 import com.arangodb.springframework.annotation.ArangoId;
-import com.gsnms.server.entity.AdvanceDeviceEntity;
-import com.gsnms.server.entity.DevicesEntity;
+import com.gsnms.server.entity.advance.AdvanceDeviceEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
