@@ -78,7 +78,8 @@ public class NetflowStatDTO {
     private int collectedPktCnt;
     private int reserved;
 
-    public NetflowStatDTO (JSONObject netflowStatObj) {
+    public void get (JSONObject netflowStatObj) {
+        System.out.println("in " + netflowStatObj);
         this.netflowSessionCreate = netflowStatObj.optInt("netflow_session_create", 0);
         this.netflowSessionDelete = netflowStatObj.optInt("netflow_session_delete", 0);
         this.netflowDataSubmitTimer = netflowStatObj.optInt("netflow_data_submit_timer", 0);
@@ -90,5 +91,6 @@ public class NetflowStatDTO {
         this.collectedBytesCnt = netflowStatObj.optInt("collected_bytes_cnt", 0);
         this.collectedPktCnt = netflowStatObj.optInt("collected_pkt_cnt", 0);
         this.reserved = netflowStatObj.optInt("reserved", 0);
+        System.out.println("out " + netflowStatObj);
     }
 }

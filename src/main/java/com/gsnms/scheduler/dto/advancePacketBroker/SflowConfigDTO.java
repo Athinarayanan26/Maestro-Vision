@@ -2,22 +2,16 @@ package com.gsnms.scheduler.dto.advancePacketBroker;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;
-import lombok.NoArgsConstructor;
-import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 @Data
 @AllArgsConstructor
-@NoArgsConstructor
 
 
 public class SflowConfigDTO {
-
-
     private int version;
     private int sflowEnable;
     private int sflowFlowDropEnable;
@@ -27,12 +21,17 @@ public class SflowConfigDTO {
     private int dstPort;
     private String smac;
     private String dmac;
-    private SflowInterfaceDTO sflowInterface;
 
-    private SflowObjectsDTO C1;
+    // Array to store extracted values
+    private List<String> IntfList;
+    private int IntfCount;
 
+    public SflowConfigDTO() {
+        List<String> IntfList = new ArrayList<>();
+        IntfCount = 0;
+    }
 
-    public SflowConfigDTO(JSONObject jsonObject) {
+    public void get(JSONObject jsonObject) {
         this.version = jsonObject.optInt("version", 0);
         this.sflowEnable = jsonObject.optInt("sflow_enable", 0);
         this.sflowFlowDropEnable = jsonObject.optInt("sflow_flow_drop_enable", 0);
@@ -43,36 +42,35 @@ public class SflowConfigDTO {
         this.smac = jsonObject.optString("smac", "");
         this.dmac = jsonObject.optString("dmac", "");
 
-        JSONObject interfaceObj = jsonObject.getJSONObject("interface_id");
-        this.sflowInterface = SflowInterfaceDTO.getInterfaceList(interfaceObj);
-
-
-
-        //c1 ..., rest template
-        //extract the key and store it...
-        //check interface_id
-        //
-
+        parseIntflist(jsonObject);
     }
 
+    private void parseIntflist(JSONObject jsonObject) {
 
-    public SflowConfigDTO(JSONObject sflowConfigObj, JSONObject sflowConfigCObjects, String deviceId) {
-        this.version = sflowConfigObj.optInt("version", 0);
-        this.sflowEnable = sflowConfigObj.optInt("sflow_enable", 0);
-        this.sflowFlowDropEnable = sflowConfigObj.optInt("sflow_flow_drop_enable", 0);
-        this.srcIp = sflowConfigObj.optString("src_ip", "");
-        this.dstIp = sflowConfigObj.optString("dst_ip", "");
-        this.srcPort = sflowConfigObj.optInt("src_port", 0);
-        this.dstPort = sflowConfigObj.optInt("dst_port", 0);
-        this.smac = sflowConfigObj.optString("smac", "");
-        this.dmac = sflowConfigObj.optString("dmac", "");
-
-        JSONObject cValueJObj = sflowConfigCObjects.getJSONObject("C1");
-        this.C1 = SflowObjectsDTO.getCList(cValueJObj);
+        String substring = "/sflow/config/";
 
 
+        // Iterate over the keys of the JSONObject
+        for (String key : jsonObject.keySet()) {
+            // Get the value associated with the key
+            String value = jsonObject.getString(key);
+
+            // Find the start index of the substring in the value
+            int index = value.indexOf(substring);
+
+            // Extract the part after the substring
+            if (index != -1) {
+                String extractedValue = value.substring(index + substring.length());
+                IntfList.add(extractedValue);
+            }
+        }
     }
 
+    public int getIntfCount() {
+        return IntfList.size();
+    }
 
-
+    public List<String> getIntfList() {
+        return IntfList;
+    }
 }

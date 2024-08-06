@@ -2,15 +2,16 @@ package com.gsnms.scheduler.entity.advancePacketBroker;
 
 import com.arangodb.springframework.annotation.ArangoId;
 import com.arangodb.springframework.annotation.Document;
-import lombok.AllArgsConstructor;
+import com.gsnms.scheduler.dto.advancePacketBroker.NetflowConfigDTO;
+import com.gsnms.scheduler.dto.advancePacketBroker.NetflowStatDTO;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 
 @Document(collection = "netflow")
 @Data
-@AllArgsConstructor
-@NoArgsConstructor
+//@AllArgsConstructor
+//@NoArgsConstructor
+
 public class NetflowEntity {
     @Id
     private String id;
@@ -28,10 +29,13 @@ public class NetflowEntity {
 
     private String status;
 
-    private Object netflowStat;
+    public NetflowStatDTO netflowStat;
 
-    private Object netflowConfig;
+    public NetflowConfigDTO netflowConfig;
 
-    //list of object
+    public NetflowEntity () {
+        netflowStat = new NetflowStatDTO ();
+        netflowConfig = new NetflowConfigDTO();
+    }
 
 }

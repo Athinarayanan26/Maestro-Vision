@@ -164,10 +164,22 @@ public class DeviceGetCallConnection {
         return cObjs;
     }
 
-    public String getSflowConfig(String device) {
+    public String invokeREST (String device, String node) {
         try {
 
-            return restTemplate.getForObject("https://" + device + ":2020/rest/v1/sflow/config", String.class);
+            return restTemplate.getForObject("https://" + device + ":2020/rest/v1/" + node, String.class);
+
+
+        } catch (Exception e) {
+            LOGGER.error("Error while getting" + node + " for device: " + device, e);
+            return null;
+        }
+    }
+
+    public String getSflowConfigInterface (String device, String index) {
+        try {
+
+            return restTemplate.getForObject("https://" + device + ":2020/rest/v1/sflow/config/" + index, String.class);
 
 
         } catch (Exception e) {

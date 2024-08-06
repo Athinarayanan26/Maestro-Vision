@@ -109,7 +109,7 @@ public class NetflowConfigDTO {
     private int netflowDelayTimeout;
     private int netflowTemplateTimeout;
 
-    public NetflowConfigDTO (JSONObject netflowConfigObj) {
+    public void get (JSONObject netflowConfigObj) {
         this.version = netflowConfigObj.optInt("version", 0);
         this.netflowEnable = netflowConfigObj.optInt("netflow_enable", 0);
         this.netflowPacketEnable = netflowConfigObj.optInt("netflow_packet_enable", 0);
