@@ -7,6 +7,7 @@ import { DOMAIN, PORT_8081, PROTOCOL } from "../../../../../../helpers/url_helpe
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import { useDispatch, useSelector } from 'react-redux';
+import '../../styles/reactflow.css';
 
 function NewFilter({ data, isConnectable }) {
   const {edges} = useReactFlow();

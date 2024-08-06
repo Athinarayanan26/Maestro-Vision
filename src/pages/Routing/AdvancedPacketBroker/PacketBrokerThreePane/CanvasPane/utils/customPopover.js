@@ -32,7 +32,7 @@ function CounterDataPopover({ counters }) {
     <div onMouseEnter={handleMouseOver} onMouseLeave={handleMouseOut}>
       <TbMobiledata className='trafficstatpopup' />
       {show && (
-        <div className='trafficonhover' style={{ zIndex: 1000 }}>
+        <div className='trafficonhover'>
           <ul style={{ listStyleType: 'none', padding: 0 }}>
             {countersArray.map(({ key, value }, index) => (
                 <li key={index} style={{ fontSize: '12px', color: '#333' ,  }}>

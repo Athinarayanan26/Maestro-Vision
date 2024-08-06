@@ -20,9 +20,10 @@ import ExistingEthernet from "./CustomNodes/ExistingEthernet";
 import ExistingPortchannel from "./CustomNodes/ExistingPortchannel";
 import ExistingBezierEdge from "./CustomEdge/ExistingbezierEdge";
 import ExistingStraightEdge from "./CustomEdge/ExistingstraightEdge";
+import NewBezierEdge from "./CustomEdge/NewEdge";
 import AnnotationNode from "./CustomNodes/Annotation";
 import NodeInspector from "./utils/sidebar";
-import './styles/reactflow.css';
+import '../styles/reactflow.css';
 import dagre from 'dagre';
 import ConnectionLine from './CustomConnectionLine/connectionLine';
 let id = 0;
@@ -50,6 +51,7 @@ const DeviceManagentSetupFlow = (props) => {
   const edgeTypes = useMemo(() => ({
     existingBezierEdge: ExistingBezierEdge,
     existingStraightEdge: ExistingStraightEdge,
+    newBezierEdge: NewBezierEdge,
   }), []);
   const reactFlowWrapper = useRef(null);
   const nodeHeight = collapseConfigPane ? 10 : 20; //15 : 15
@@ -160,43 +162,43 @@ const DeviceManagentSetupFlow = (props) => {
       }
 
       if (sourceNode.type === 'existingEthernet' && targetNode.type === 'newFilter') {
-        setEdges((eds) => addEdge(params, eds));
+        setEdges((eds) => addEdge({ ...params, type: 'newBezierEdge' }, eds));
       }
 
       if (sourceNode.type === 'existingEthernet' && targetNode.type === 'existingFilter') {
-        setEdges((eds) => addEdge(params, eds));
+        setEdges((eds) => addEdge({ ...params, type: 'newBezierEdge' }, eds));
       }
 
       if (sourceNode.type === 'draggedPortchannel' && targetNode.type === 'newFilter') {
-        setEdges((eds) => addEdge(params, eds));
+        setEdges((eds) => addEdge({ ...params, type: 'newBezierEdge' }, eds));
       }
 
       if (sourceNode.type === 'draggedPortchannel' && targetNode.type === 'existingFilter') {
-        setEdges((eds) => addEdge(params, eds));
+        setEdges((eds) => addEdge({ ...params, type: 'newBezierEdge' }, eds));
       }
 
       if (sourceNode.type === 'draggedEthernet' && targetNode.type === 'newFilter') {
-        setEdges((eds) => addEdge(params, eds));
+        setEdges((eds) => addEdge({ ...params, type: 'newBezierEdge' }, eds));
       }
 
       if (sourceNode.type === 'draggedEthernet' && targetNode.type === 'existingFilter') {
-        setEdges((eds) => addEdge(params, eds));
+        setEdges((eds) => addEdge({ ...params, type: 'newBezierEdge' }, eds));
       }
 
       if (sourceNode.type === 'existingPortchannel' && targetNode.type === 'newFilter') {
-        setEdges((eds) => addEdge(params, eds));
+        setEdges((eds) => addEdge({ ...params, type: 'newBezierEdge' }, eds));
       }
 
       if (sourceNode.type === 'existingPortchannel' && targetNode.type === 'existingFilter') {
-        setEdges((eds) => addEdge(params, eds));
+        setEdges((eds) => addEdge({ ...params, type: 'newBezierEdge' }, eds));
       }
 
       if (sourceNode.type === 'existingFilter' && validTargetTypes.includes(targetNode.type)) {
-        setEdges((eds) => addEdge(params, eds));
+        setEdges((eds) => addEdge({ ...params, type: 'newBezierEdge' }, eds));
       }
 
       if (sourceNode.type === 'newFilter' && validTargetTypes.includes(targetNode.type)) {
-        setEdges((eds) => addEdge(params, eds));
+        setEdges((eds) => addEdge({ ...params, type: 'newBezierEdge' }, eds));
       }
     },
     [nodes, setEdges],
@@ -618,7 +620,7 @@ const DeviceManagentSetupFlow = (props) => {
         >
             {/* <NodeInspector nodes={nodes} setNodes={setNodes}/> */}
  
-          {/* <Panel position="top-left" className="position-absolute top-0 start-10">
+          <Panel position="top-left" className="position-absolute top-0 start-10">
             <strong>Network Port: {networkPortCount}</strong>
           </Panel>
           <Panel position="top-center">
@@ -626,7 +628,7 @@ const DeviceManagentSetupFlow = (props) => {
           </Panel>
           <Panel position="top-right">
             <strong>Tool Port: {toolPortCount}</strong>
-          </Panel> */}
+          </Panel>
           <Background variant="none" gap={20} size={1} style={{ background: '#acacac' }} />
           {/* <MiniMap /> */}
         </ReactFlow>

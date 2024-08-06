@@ -1,6 +1,6 @@
 import React, { memo } from 'react';
 import { useSelector } from 'react-redux';
-import '../styles/reactflow.css';
+import '../../styles/reactflow.css';
 import { Handle, Position, useNodeId } from '@xyflow/react';
 import { Card } from 'reactstrap';
 import { useStore } from '@xyflow/react';

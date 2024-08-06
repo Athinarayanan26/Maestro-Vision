@@ -1,5 +1,5 @@
 import React, { memo, useState } from 'react';
-import '../styles/reactflow.css';
+import '../../styles/reactflow.css';
 import { Handle, Position, useNodeId } from '@xyflow/react';
 import { useSelector } from 'react-redux';
 import { FaServer } from "react-icons/fa";

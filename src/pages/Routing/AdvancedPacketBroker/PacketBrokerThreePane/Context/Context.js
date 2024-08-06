@@ -25,11 +25,15 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
   const [collapseConfigPane, setCollapseConfigPane] = useState(false);
   const [collapseInterface, setCollapseInterface] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [Rulepopover, setRulepopover] = useState(false);
+  const [removeInterfaceDuplicates, setRemoveInterfaceDuplicates] = useState(false);
   const contextValue = useMemo(() => ({
     MapId,
     setMapId,
     isAdmin,
     setIsAdmin,
+    Rulepopover,
+    setRulepopover,
     selectedDevice,
     setSelectedDevice,
     draggedNodeData,
@@ -70,7 +74,9 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
     setCollapseInterface,
     isLoading,
     setIsLoading,
-  }), [MapId, isAdmin, selectedDevice, draggedNodeData, selectedInterface, allNodes, allEdges, selectedMap, droppedNode, EditMap, deletenode, MapData, deviceId, mapCreateMap, newMapData, editRuleData, showMapConfig, showRuleConfig, cardHeaderTab, collapseConfigPane, collapseInterface, isLoading]);
+    removeInterfaceDuplicates,
+    setRemoveInterfaceDuplicates,
+  }), [MapId, isAdmin, selectedDevice, draggedNodeData, selectedInterface, allNodes, allEdges, selectedMap, droppedNode, EditMap, deletenode, MapData, deviceId, mapCreateMap, newMapData, editRuleData, showMapConfig, showRuleConfig, cardHeaderTab, collapseConfigPane, collapseInterface, isLoading, removeInterfaceDuplicates]);
 
   const { user } = useSelector((state) => ({
     user: state.Profile.user,

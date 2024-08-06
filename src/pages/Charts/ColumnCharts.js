@@ -69,7 +69,6 @@ const BasicColumn = ({ data, label, oid, dataColors }) => {
 
 const BasicColumn2 = ({data,label,dataColors }) => {
   var chartColumnColors = getChartColorsArray(dataColors);
-  console.log(data,label)
   const series = [{
     name: 'Counts : ',
     data: data

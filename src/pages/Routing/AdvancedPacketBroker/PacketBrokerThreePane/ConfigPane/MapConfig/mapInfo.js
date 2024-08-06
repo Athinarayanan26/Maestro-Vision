@@ -8,7 +8,7 @@ import { toast } from 'react-toastify';
 import axios from 'axios';
 import { FaPencilAlt, FaRegTrashAlt, FaEye } from "react-icons/fa";
 import { UncontrolledTooltip } from "reactstrap";
-import '../../CanvasPane/styles/reactflow.css';
+import '../../styles/reactflow.css';
 
 const MapInfo = ({ onEditClick }) => {
     const { setEditMap, deviceId, isAdmin, setEditRuleData, setShowMapConfig, setCardHeaderTab, setShowRuleConfig } = useAdvancedPacketBroker();

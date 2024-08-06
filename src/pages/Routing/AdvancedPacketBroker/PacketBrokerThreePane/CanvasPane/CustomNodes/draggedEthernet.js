@@ -1,5 +1,5 @@
 import React, { memo, useState, useEffect } from 'react';
-import '../styles/reactflow.css';
+import '../../styles/reactflow.css';
 import { Handle, Position, useNodeId, NodeToolbar } from '@xyflow/react';
 import { getIncomers, getOutgoers } from '@xyflow/react';
 import { Card, Button } from 'reactstrap';

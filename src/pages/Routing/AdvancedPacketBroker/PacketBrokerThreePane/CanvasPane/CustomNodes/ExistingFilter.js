@@ -1,7 +1,7 @@
 import React, { useCallback, memo, useState, useEffect } from "react";
 import { Handle, Position, getIncomers, getOutgoers, useNodeId } from "@xyflow/react";
-import { Card, Spinner } from "reactstrap";
-
+import { Card, Spinner, Button } from "reactstrap";
+import SimpleBar from "simplebar-react";
 import { useAdvancedPacketBroker } from "../../Context/Context";
 import { toast } from 'react-toastify';
 import axios from "axios";
@@ -20,18 +20,20 @@ import {
   DropdownMenu,
   DropdownToggle,
 } from "reactstrap";
+import '../../styles/rulePopover.css';
 
 function ExistingFilter({ data, isConnectable }) {
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
   const currentMap = mapList.find(map => map.mapId === data.mapData.mapId);
-  const { setEditMap, EditMap, deviceId, allNodes, allEdges, isAdmin, setCollapseConfigPane, collapseConfigPane, setCardHeaderTab  } = useAdvancedPacketBroker();
+  const { setEditMap, EditMap, deviceId, allNodes, allEdges, isAdmin, setCollapseConfigPane, collapseConfigPane, setCardHeaderTab, setRulepopover, Rulepopover } = useAdvancedPacketBroker();
   const dispatch = useDispatch();
   const nodeId = useNodeId();
   //Dropdown Toggle
   const [isProfileDropdown, setIsProfileDropdown] = useState(false);
   const [ExistingFromNode, setExistingFromNode] = useState(currentMap?.from);
   const [ExistingToNode, setExistingToNode] = useState(currentMap?.to);
-  const [loading , setLoading] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [popoverOpen, setPopoverOpen] = useState(false);
   const incomers = getIncomers({ id: nodeId }, allNodes, allEdges);
   const outgoers = getOutgoers({ id: nodeId }, allNodes, allEdges);
   const incomerNode = incomers.map((incomer) => incomer.data.label).join(',');
@@ -41,6 +43,7 @@ function ExistingFilter({ data, isConnectable }) {
   };
   const handleEditClick = useCallback((event) => {
     setCardHeaderTab('1');
+    setPopoverOpen(!popoverOpen);
 
     //setCollapseConfigPane(!collapseConfigPane)
     event.stopPropagation();
@@ -134,6 +137,24 @@ function ExistingFilter({ data, isConnectable }) {
       toast.error("An error occurred while deleting the map");
     }
   }, [data, deviceId, dispatch]);
+
+  useEffect(() => {
+    if (data?.mapData?.mapId === EditMap?.mapId) {
+      setPopoverOpen(true);
+    } else {
+      setPopoverOpen(false);
+    }
+  }, [data?.mapData?.mapId, EditMap?.mapId]);
+
+  const handleClosePopover = () => {
+    setPopoverOpen(false);
+  };
+const ruleList = [{id:1,name:'rule1'},{id:2,name:'rule2'},{id:3,name:'rule3'},{id:4,name:'rule4'},{id:5,name:'rule5'} , {id:6,name:'rule6'},{id:7,name:'rule7'},{id:8,name:'rule8'},{id:9,name:'rule9'},{id:10,name:'rule10'}]
+  const handleRuleClick = (ruleId) => {
+    console.log(`Rule ${ruleId} clicked`);
+    // Add your logic here for handling rule click
+  };
+
   return (
     <>
       <Handle
@@ -148,10 +169,10 @@ function ExistingFilter({ data, isConnectable }) {
         isConnectable={isConnectable}
         style={{ opacity: 5 }}
       />
-     <Card className={`border ${isSelected ? 'border-success' : 'border'} rounded-2 p-4`}  onClick={handleEditClick}>  {/*  onClick={handleEditClick}  */}
+      <Card className={`border ${isSelected ? 'border-success' : 'border'} rounded-2 p-4`} id={`Popover-${nodeId}`} onClick={handleEditClick}>  {/*  onClick={handleEditClick}  */}
         <div className="row ">
           <div className="col d-flex align-items-center justify-content-center">
-           { loading && <Spinner color="primary" />}
+            {loading && <Spinner color="primary" />}
 
             <Blue className="filterImagesvg" />
             <strong><span htmlFor="text">map {data.label}</span></strong>
@@ -159,30 +180,30 @@ function ExistingFilter({ data, isConnectable }) {
         </div>
         {isAdmin && (
           <div>
-          <nav className="nav deletefilterconfig">
-            <ul className="nav__menu">
-              <li
-                className="nav__menu-item "
-              >
-                <a><i class="ri-more-2-fill optionIcon"></i></a>
-                <ul className="nav__submenu">
-                  <li className="nav__submenu-item " onClick={handleEditClick}>
-                    <a><i class="ri-pencil-fill"></i> Edit</a>
-                  </li>
-                  <li className="nav__submenu-item " onClick={handleStats}>
-                    <a><i class="ri-line-chart-fill"></i> Stats</a>
-                  </li>
-                  <li className="nav__submenu-item " onClick={handleDeleteFilter}>
-                    <a><i class="ri-delete-bin-5-fill"></i> Delete</a>
-                  </li>
-                </ul>
-              </li>
-            </ul>
-          </nav>
+            <nav className="nav deletefilterconfig">
+              <ul className="nav__menu">
+                <li
+                  className="nav__menu-item "
+                >
+                  <a><i class="ri-more-2-fill optionIcon"></i></a>
+                  <ul className="nav__submenu">
+                    <li className="nav__submenu-item " onClick={handleEditClick}>
+                      <a><i class="ri-pencil-fill"></i> Edit</a>
+                    </li>
+                    <li className="nav__submenu-item " onClick={handleStats}>
+                      <a><i class="ri-line-chart-fill"></i> Stats</a>
+                    </li>
+                    <li className="nav__submenu-item " onClick={handleDeleteFilter}>
+                      <a><i class="ri-delete-bin-5-fill"></i> Delete</a>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </nav>
           </div>
         )}
+        
         {isAdmin && (
-
           <button
             className='editmapconfiguration'
             onClick={handleEditClick} >
@@ -191,9 +212,23 @@ function ExistingFilter({ data, isConnectable }) {
             />
           </button>
         )}
-
-        <input type="radio" className="form-check-input position-absolute top-0 start-10 translate-middle text-danger" checked={isSelected} onClick={() => setCollapseConfigPane(!collapseConfigPane)} onChange={() => { }} style={{ opacity: 0 }} />
+        <input type="checkbox" className="form-check-input position-absolute top-0 start-10 translate-middle text-danger" checked={isSelected} onClick={() => setCollapseConfigPane(!collapseConfigPane)} onChange={() => { }} style={{ opacity: 0 }} />
+        <input type="checkbox" className="form-check-input position-absolute bottom-0 start-0 translate-middle text-danger" checked={popoverOpen} onClick={() => setPopoverOpen(!popoverOpen)} onChange={(e) => { if (!e.target.checked) setPopoverOpen(false); }}  />
       </Card>
+      {popoverOpen && (
+        <div className="rulepopover-container">
+        <div className="rulepopover">
+          <div className="arrow"></div>
+          <div className="ruleBoxContainer">
+                {ruleList.map((rule) => (
+                  <div key={rule.id} className="rule-box" onClick={() => handleRuleClick(rule.id)}>
+                    <div>{rule.id}</div>
+                  </div>
+                ))}
+          </div>
+        </div>
+        </div>
+      )}
     </>
   );
 }

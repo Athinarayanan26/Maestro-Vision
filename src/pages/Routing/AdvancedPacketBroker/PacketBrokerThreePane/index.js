@@ -74,24 +74,27 @@ const AdvancedPacketBroker = () => {
                     <div className='text-center' style={{ width: '10vw', userSelect: 'none' }}>
                         <div className="text-muted fs-6">IP : {deviceId}</div>
                     </div>
-                    <div className=" p-1 px-2" style={{ flex: 1, userSelect: 'none' }}>
-                        <div className="d-flex w-100">
+                    <div className=" p-1 " style={{ flex: 1, userSelect: 'none' }}>
+                        <div>
                             <MapSearch />
                         </div>
+                    </div>
+                    <div className='text-center'  style={{ display: 'block', width: '25vw' }}>
+                       
                     </div>
                 </div>
                 <div className='gap-1 panelcontroller' style={{ display: 'flex', marginBottom: '5px', marginTop: '-10px', flexDirection: isSmallScreen ? 'column' : 'row' }}>
                     {Admin && (
                         <div style={{ width: isSmallScreen ? '100%' : '10vw', userSelect: 'none' }}>
-                            <Card className='h-100 interfacelistpanel'>
+                            <div className='h-100 interfacelistpanel'>
                                 <InterfaceIndex />
-                            </Card>
+                            </div>
                         </div>
                     )}
-                    <div style={{ flex: 1, userSelect: 'none' }}>
-                        <Card className='h-100'>
+                    <div style={{ flex: 1, userSelect: 'none' , marginBottom:'0px' }}>
+                        <div className='h-100'>
                             <CanvasIndex />
-                        </Card>
+                        </div>
                     </div>
 
                     {collapseConfigPane ? (

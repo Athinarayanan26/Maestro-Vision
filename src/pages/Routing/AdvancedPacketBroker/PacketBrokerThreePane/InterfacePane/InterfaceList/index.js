@@ -11,7 +11,7 @@ import Port from '../../../../../../assets/images/packetbroker/ethernet.png';
 import { Input, Button } from "reactstrap";
 
 const InterfaceList = React.memo(function InterfaceList({ searchTerm, handleBackClick }) {
-    const { allNodes, deviceId } = useAdvancedPacketBroker();
+    const { allNodes, deviceId , removeInterfaceDuplicates} = useAdvancedPacketBroker();
     const [selectedItem, setSelectedItem] = useState(null);
     const [search, setSearch] = useState(searchTerm);
     const dispatch = useDispatch();
@@ -25,7 +25,7 @@ const InterfaceList = React.memo(function InterfaceList({ searchTerm, handleBack
     const nodeLabels = useMemo(() => {
         const labels = [];
         if (!Array.isArray(allNodes)) {
-            return labels; // Return empty array if allNodes is not iterable
+            return labels; 
         }
         const stack = [...allNodes];
         while (stack.length) {
@@ -63,10 +63,15 @@ const InterfaceList = React.memo(function InterfaceList({ searchTerm, handleBack
         const licensedInterfaces = interfaceData?.filter(iface => iface.isLicensed) || [];
         const unlicensedInterfaces = interfaceData?.filter(iface => !iface.isLicensed) || [];
         const portChannels = portChannelData || [];
-        return [...licensedInterfaces, ...portChannels, ...unlicensedInterfaces].filter(iface =>
+        let interfaces = [...licensedInterfaces, ...portChannels, ...unlicensedInterfaces].filter(iface =>
             iface?.name?.toLowerCase().includes(search?.toLowerCase())
         );
-    }, [interfaceData, portChannelData, search]);
+        if (removeInterfaceDuplicates) {
+            interfaces = interfaces.filter(iface => !nodeLabels.includes(iface.name));
+        }
+        return interfaces;
+    }, [interfaceData, portChannelData, search, removeInterfaceDuplicates, nodeLabels]);
+
     const renderInterface = useCallback((iface) => {
         const { name, isLicensed } = iface;
         const isSmallScreen = window.innerWidth < 768;
@@ -83,6 +88,7 @@ const InterfaceList = React.memo(function InterfaceList({ searchTerm, handleBack
                 ? `interfacepanellist bg-white border p-1 px-2 rounded ${selectedItem === name ? 'border-primary' : ''}`
                 : `interfacepanellist bg-light border p-1 px-2 rounded`;
         const draggable = name.toLowerCase().startsWith('port') || isLicensed;
+        const cursorStyle = draggable ? 'move' : 'not-allowed';
         return (
             <div
                 key={name}
@@ -90,7 +96,7 @@ const InterfaceList = React.memo(function InterfaceList({ searchTerm, handleBack
                 draggable={draggable}
                 onClick={draggable ? () => handleSelect(name) : undefined}
                 onDragStart={draggable ? (event) => onDragStart(event, { name }) : undefined}
-
+                style={{ cursor: cursorStyle }}
             >
                 <div className="row">
                     {/* <div className="col d-flex justify-content-center">
