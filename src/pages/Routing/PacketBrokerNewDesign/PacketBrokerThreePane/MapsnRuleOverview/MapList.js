@@ -192,7 +192,7 @@ const MapsnRuleList = ({ onEditClick }) => {
                                                                         <FaEye style={{ color: 'green', cursor: 'pointer', marginLeft: '10px' }} onClick={() => handleEditRule(rule.ruleId, map.mapId)} />
                                                                     }
                                                                     {searchTerm && (
-                                                                        <ul style={{ listStyleType: 'square' }} id='qualifiers'>
+                                                                        <ul style={{ listStyleType: 'square' }} id={`qualifiers-${map.mapId}-${rule.ruleId}`}>
                                                                             {Object.entries(rule).map(([key, value]) => {
                                                                                 if (!['ruleId', 'srcmac', 'destmac', 'ethertype', 'innervlan', 'outervlan', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'protocol'].includes(key) &&
                                                                                     value &&

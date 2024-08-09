@@ -67,9 +67,9 @@ const AdvancedPacketBroker = () => {
                         <div className="text-muted fs-6">IP : {deviceId}</div>
                     </div>
                     <div className=" p-1 px-2" style={{ flex: 1, userSelect: 'none' }}>
-                        <div className="d-flex justify-content-between headerpanelmap">
+                        
                            <MapSearch/>
-                        </div>
+                        
                     </div>
                     <div className='hstack gap-2 justify-content-center align-items-center' style={{width: '25vw'}}>
                         <span className='text-start'><strong>Total Map : {mapCount}</strong></span>

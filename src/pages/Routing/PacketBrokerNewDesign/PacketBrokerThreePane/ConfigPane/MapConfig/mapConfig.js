@@ -331,7 +331,7 @@ const Mapconfig = ( ) => {
                                         >
                                             {EditMap && (EditMap.from || EditMap.to || EditMap.description) ? 'Update' : 'Create'}
                                         </Button>
-                                        <Button className="w-100" variant="danger" outline onClick={handleCreateMap}>
+                                        <Button className="w-100" variant="danger" onClick={handleCreateMap}>
                                             {EditMap && (EditMap.from || EditMap.to || EditMap.description) ? 'Delete' : 'Cancel'}
                                         </Button>
                                     </div>

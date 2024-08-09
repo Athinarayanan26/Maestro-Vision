@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { Input, Button } from "reactstrap";
+import { Input, Button, Pagination, PaginationItem, PaginationLink } from "reactstrap";
 import { useAdvancedPacketBroker } from "../Context/Context";
 import "../styles/MapSearch.css";
 import { sampleData2 } from "../ConfigPane/MapConfig/sample-data";
@@ -11,6 +11,8 @@ const MapSearch = () => {
     const [selectedBadges, setSelectedBadges] = useState([]);
     const { setCollapseConfigPane, setCollapseInterface } = useAdvancedPacketBroker();
     const dropdownRef = useRef(null);
+    const [currentPage, setCurrentPage] = useState(1);
+    const itemsPerPage = 5;
 
     const handleRefresh = () => {
         setCollapseConfigPane(false);
@@ -25,6 +27,7 @@ const MapSearch = () => {
         );
         setSearchResults(filteredResults);
         setDropdownOpen(true);
+        setCurrentPage(1);
     }
 
     const toggleDropdown = () => setDropdownOpen(prevState => !prevState);
@@ -50,6 +53,12 @@ const MapSearch = () => {
         };
     }, []);
 
+    const indexOfLastItem = currentPage * itemsPerPage;
+    const indexOfFirstItem = indexOfLastItem - itemsPerPage;
+    const currentItems = searchResults.slice(indexOfFirstItem, indexOfLastItem);
+
+    const paginate = (pageNumber) => setCurrentPage(pageNumber);
+
     return (
         <React.Fragment>
             <div className="hstack gap-1" ref={dropdownRef}>
@@ -67,7 +76,7 @@ const MapSearch = () => {
                 <Button color="secondary" outline onClick={handleRefresh}><i className="ri-refresh-line"></i></Button>
             </div>
             {dropdownOpen && (
-                <div className="custom-dropdown">
+                <div className="custom-dropdown" style={{ height: '400px', overflowY: 'auto' }}>
                     <div className="badge-container">
                         {['Type1', 'Type2', 'Type3'].map(badge => (
                             <span
@@ -80,7 +89,7 @@ const MapSearch = () => {
                         ))}
                     </div>
                     <div className="divider"></div>
-                    {searchResults.map(device => (
+                    {currentItems.map(device => (
                         <div key={device.deviceId}>
                             <strong>{device.deviceName} ({device.deviceIp})</strong>
                             <ul>
@@ -99,6 +108,15 @@ const MapSearch = () => {
                             </ul>
                         </div>
                     ))}
+                    <Pagination>
+                        {[...Array(Math.ceil(searchResults.length / itemsPerPage))].map((_, index) => (
+                            <PaginationItem key={index} active={index + 1 === currentPage}>
+                                <PaginationLink onClick={() => paginate(index + 1)}>
+                                    {index + 1}
+                                </PaginationLink>
+                            </PaginationItem>
+                        ))}
+                    </Pagination>
                 </div>
             )}
         </React.Fragment>

@@ -104,14 +104,6 @@ const InterfaceList = React.memo(function InterfaceList() {
         event.dataTransfer.effectAllowed = 'move';
     }, []);
 
-    useEffect(() => {
-        deviceList.forEach(device => {
-            if (expandedDevices[device.deviceId]) {
-                dispatch(getInterfaceData(device.deviceId));
-            }
-        });
-    }, [expandedDevices, deviceList, dispatch]);
-
     const handleSearch = useCallback((event) => {
         setSearchTerm(event.target.value);
     }, []);
@@ -135,7 +127,8 @@ const InterfaceList = React.memo(function InterfaceList() {
     const handleDeviceSelect = useCallback((deviceId) => {
         setSelectedDevice(deviceId);
         setDeviceId(deviceId);
-    }, [setSelectedDevice, setDeviceId]);
+        dispatch(getInterfaceData(deviceId));
+    }, [ ]);
 
     const filteredInterfaces = useMemo(() => {
         const licensedInterfaces = interfaceData?.filter(iface => iface.isLicensed) || [];
@@ -151,7 +144,7 @@ const InterfaceList = React.memo(function InterfaceList() {
     }, [interfaceData, portChannelData, removeInterfaceDuplicates, nodeLabels, searchTerm]);
 
     const renderInterface = useCallback((iface) => {
-        const { name, isLicensed } = iface;
+        const { name, isLicensed , speed , operationStatus } = iface;
         const isSmallScreen = window.innerWidth < 768;
         const displayName = isSmallScreen
             ? name.toLowerCase().includes('ethernet')
@@ -170,10 +163,10 @@ const InterfaceList = React.memo(function InterfaceList() {
         return (
             <div
                 key={name}
-                className={`${className} border p-1 px-2 rounded mb-1`}
+                className={`${className} border p-0 rounded m-1`}
                 draggable={draggable}
                 onDragStart={draggable ? (event) => onDragStart(event, { name }) : undefined}
-                style={{ cursor: cursorStyle, marginLeft: '20px' }}
+                style={{ cursor: cursorStyle }}
             >
                 <span>{displayName}</span>
             </div>
@@ -218,7 +211,9 @@ const InterfaceList = React.memo(function InterfaceList() {
                             />
                         )}
                     </div>
-                        <div style={{height:'70vh'}}>
+
+                        <div className=" border"style={{height:'70vh'}}>
+                            <SimpleBar className="p-1" style={{ height: '67vh' }}>
                             {deviceList.map(device => (
                                 <div key={device.id}>
                                     <FormGroup check>
@@ -239,7 +234,7 @@ const InterfaceList = React.memo(function InterfaceList() {
                                     </FormGroup>
                                     {expandedDevices[device.deviceId] && selectedDevice === device.deviceId && (
                                        
-                                            <div className=" card border">
+                                            <div className="border">
                                                  <SimpleBar style={{ height: '50vh' }}>
                                                 {filteredInterfaces.map(renderInterface)}
                                                 </SimpleBar>
@@ -248,13 +243,14 @@ const InterfaceList = React.memo(function InterfaceList() {
                                     )}
                                 </div>
                             ))}
+                            </SimpleBar>
                         </div>
                     
                     
-                        <div className="vstack">
+                        <div className="vstack gap-1 ms-1 d-flex align-items-center border p-1">
                             <span >Page {currentPage} of {totalPages}</span>
-                            <div className="gap-1">
-                                <Button size="sm" onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1}>Prev</Button>
+                            <div>
+                                <Button className="me-1" size="sm" onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1}>Prev</Button>
                                 <Button size="sm" onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage === totalPages}>Next</Button>
                             </div>
                             <form onSubmit={handlePageInputSubmit} className="d-flex">
@@ -263,7 +259,7 @@ const InterfaceList = React.memo(function InterfaceList() {
                                     value={pageInput}
                                     onChange={handlePageInputChange}
                                     placeholder=""
-                                    style={{ width: '40px' }}
+                                    style={{ width: '40px' , height:'25px' }}
                                     min="1"
                                     max={totalPages}
                                 />
