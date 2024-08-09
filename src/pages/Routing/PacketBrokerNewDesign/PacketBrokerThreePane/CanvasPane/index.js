@@ -8,7 +8,7 @@ import React, {
 import { useDispatch, useSelector } from "react-redux";
 import { useAdvancedPacketBroker } from "../Context/Context";
 import { ReactFlow, useReactFlow, useNodesState, useEdgesState, ReactFlowProvider, ConnectionMode, Background, Panel, MiniMap, useStore, getIncomers, getOutgoers, getConnectedEdges, addEdge, applyEdgeChanges, applyNodeChanges } from "@xyflow/react"
-import { Row, Col, CardBody , Card} from "reactstrap";
+import { Row, Col, CardBody, Card } from "reactstrap";
 import { getMapByDeviceIDData } from "../../../../../store/actions";
 import { getDeviceStatsInfoAction } from "../../../../../store/actions";
 import { Initialnodes } from "./utils/initial-elements";
@@ -491,14 +491,14 @@ const DeviceManagentSetupFlow = (props) => {
   useEffect(() => {
     clearGraphData();
     if (deviceId) {
-    const fetchData = async () => {
-      dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
-      dispatch(getDeviceStatsInfoAction(deviceId));
+      const fetchData = async () => {
+        dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
+        dispatch(getDeviceStatsInfoAction(deviceId));
 
-    };
-    fetchData();
+      };
+      fetchData();
 
-  }
+    }
   }, [dispatch, deviceId]);
   useEffect(() => {
     if (deletenode) {
@@ -588,7 +588,7 @@ const DeviceManagentSetupFlow = (props) => {
 
   return (
     <Row>
-      <div style={{ height: '100vh' , width: '100%'}} ref={reactFlowWrapper}>
+      <div style={{ height: '100vh', width: '100%' }} ref={reactFlowWrapper}>
         <ReactFlow
           minZoom={0.7}
           maxZoom={0.7}
@@ -620,6 +620,15 @@ const DeviceManagentSetupFlow = (props) => {
           connectionMode={ConnectionMode.Loose}
           fitView
         >
+          <Panel position="top-left" className="position-absolute top-0 start-10">
+            <strong>Network Port: {networkPortCount}</strong>
+          </Panel>
+          <Panel position="top-center">
+            <strong>Dynamic Filter: {dynamicFilterCount}</strong>
+          </Panel>
+          <Panel position="top-right">
+            <strong>Tool Port: {toolPortCount}</strong>
+          </Panel>
           <Background variant="dots" gap={20} size={1} style={{ background: '#fffdfd' }} />
         </ReactFlow>
       </div>
@@ -632,7 +641,7 @@ export default function PacketBrokerSetup(props) {
       <Card>
         <CardBody className='p-1'>
           <div className="card border shadow-none mb-lg-0">
-              <DeviceManagentSetupFlow props={props} />
+            <DeviceManagentSetupFlow props={props} />
           </div>
         </CardBody>
       </Card>

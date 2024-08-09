@@ -8,6 +8,7 @@ import { useAdvancedPacketBroker } from './Context/Context';
 import InterfaceList from './InterfacePane/index';
 import MapsnRuleOverview from './MapsnRuleOverview/index';
 import MapConfiguration from './ConfigPane/MapConfig/mapTab';
+import MapSearch from './MapSearch/index';
 import './Error/errorHandler';
 const AdvancedPacketBroker = () => {
     const { deviceId ,IndexTab , setIndexTab } = useAdvancedPacketBroker();
@@ -67,15 +68,7 @@ const AdvancedPacketBroker = () => {
                     </div>
                     <div className=" p-1 px-2" style={{ flex: 1, userSelect: 'none' }}>
                         <div className="d-flex justify-content-between headerpanelmap">
-                            <div className="text-left d-none d-md-block" style={{ flex: 1 }}>
-                                <strong className='toolheadingconfig'>Network Ports : {fromCount}</strong>
-                            </div>
-                            <div className="text-center d-none d-md-block" style={{ flex: 1 }}>
-                                <strong className='toolheadingconfig'>Dynamic Filter : {mapCount}</strong>
-                            </div>
-                            <div className="text-right d-none d-md-block" style={{ flex: 1, textAlign: 'right' }}>
-                                <strong className='toolheadingconfig' style={{ flex: 1, textAlign: 'right' }}>Tool Ports : {toCount}</strong>
-                            </div>
+                           <MapSearch/>
                         </div>
                     </div>
                     <div className='hstack gap-2 justify-content-center align-items-center' style={{width: '25vw'}}>

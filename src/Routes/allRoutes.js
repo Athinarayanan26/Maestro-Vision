@@ -9,7 +9,6 @@ import User from "../pages/User";
 import XConnect from "../pages/Layer/XConnect";
 import Home from "../pages/Home";
 import DeviceManagement from "../pages/DeviceManagement";
-import PacketBrokerIndex from "../pages/Routing/AdvancedPacketBroker/PacketBrokerIndex";
 
 //AuthenticationInner pages
 import BasicSignIn from "../pages/AuthenticationInner/Login/BasicSignIn";
@@ -40,9 +39,8 @@ const authProtectedRoutes = [
   { path: "/logs", component: <SyslogyLogs_logs /> },
   { path: "/alarms", component: <SyslogyLogs_alarms /> },
   { path: "/All_alarms", component: <SyslogyLogs_alarms_notification /> },
-  { path: "/dashboard", component: <PacketBrokerIndex /> },
+  { path: "/dashboard", component: <PacketBrokerNewDesign /> },
   { path: "/profile", component: <UserProfile /> },
-  { path: "/packetbroker", component: <PacketBrokerNewDesign /> },
   {
     path: "/",
     exact: true,

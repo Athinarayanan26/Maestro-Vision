@@ -121,9 +121,9 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
                         <span data-key="t-menu">Menu</span>
                       </li>
                       <li class="nav-item">
-                        <Link class="nav-link menu-link" to="/packetbroker">
+                        <Link class="nav-link menu-link" to="/dashboard">
                           <i class="ri-calendar-event-fill"></i>
-                          <span data-key="t-apps">PacketBroker</span>
+                          <span data-key="t-apps">Dashboard</span>
                         </Link>
                       </li>
                       <li class="nav-item">

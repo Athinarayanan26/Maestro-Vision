@@ -18,7 +18,6 @@ const MapSearch = () => {
     }
 
     const handleSearch = () => {
-        // Filter search results based on the search term and selected badges
         const filteredResults = sampleData2.filter(device =>
             (device.deviceName.toLowerCase().includes(search.toLowerCase()) ||
             device.deviceIp.includes(search)) &&
