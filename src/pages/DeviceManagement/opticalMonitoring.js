@@ -336,7 +336,7 @@ function OpticalMonitoring() {
         </Col>
         <Col lg={2}>
           <div
-            class="btn-group text-right float-right"
+            className="btn-group text-right float-right"
             role="group"
             aria-label="Basic radio toggle button group"
             onChange={selectStreamTime}
@@ -344,73 +344,73 @@ function OpticalMonitoring() {
           >
             <input
               type="radio"
-              class="btn-check"
+              className="btn-check"
               name="streamHour"
               id="btnradio_1"
               value="1"
               checked={streamHour === "1"}
             />
-            <label class="btn btn-sm btn-outline-success" for="btnradio_1">
+            <label className="btn btn-sm btn-outline-success" for="btnradio_1">
               1Hr
             </label>
 
             <input
               type="radio"
-              class="btn-check"
+              className="btn-check"
               name="streamHour"
               id="btnradio_2"
               value="2"
               checked={streamHour === "2"}
             />
-            <label class="btn btn-sm btn-outline-success" for="btnradio_2">
+            <label className="btn btn-sm btn-outline-success" for="btnradio_2">
               2Hr
             </label>
 
             <input
               type="radio"
-              class="btn-check"
+              className="btn-check"
               name="streamHour"
               id="btnradio_3"
               value="4"
               checked={streamHour === "4"}
             />
-            <label class="btn btn-sm btn-outline-success" for="btnradio_3">
+            <label className="btn btn-sm btn-outline-success" for="btnradio_3">
               4Hr
             </label>
 
             <input
               type="radio"
-              class="btn-check"
+              className="btn-check"
               name="streamHour"
               id="btnradio_4"
               value="6"
               checked={streamHour === "6"}
             />
-            <label class="btn btn-sm btn-outline-success" for="btnradio_4">
+            <label className="btn btn-sm btn-outline-success" for="btnradio_4">
               6Hr
             </label>
 
             <input
               type="radio"
-              class="btn-check"
+              className="btn-check"
               name="streamHour"
               id="btnradio_5"
               value="12"
               checked={streamHour === "12"}
             />
-            <label class="btn btn-sm btn-outline-success" for="btnradio_5">
+            <label className="btn btn-sm btn-outline-success" for="btnradio_5">
               12Hr
             </label>
 
             <input
               type="radio"
-              class="btn-check"
+              className="btn-check"
               name="streamHour"
               id="btnradio_6"
               value="24"
               checked={streamHour === "24"}
             />
-            <label class="btn btn-sm btn-outline-success" for="btnradio_6">
+            <label className="btn btn-sm btn-outline-success" for="btnradio_6">
               24Hr
             </label>
           </div>
@@ -445,7 +445,7 @@ function OpticalMonitoring() {
                 <span className="card-title mb-0 ">
                   <strong>Transponder SNR </strong>
 
-                  <i class="ri-information-line"></i>
+                  <i className="ri-information-line"></i>
                 </span>
               </div>{" "}
             </CardHeader>

@@ -185,16 +185,16 @@ const ruleList = [{id:1,name:'rule1'},{id:2,name:'rule2'},{id:3,name:'rule3'},{i
                 <li
                   className="nav__menu-item "
                 >
-                  <a><i class="ri-more-2-fill optionIcon"></i></a>
+                  <a><i className="ri-more-2-fill optionIcon"></i></a>
                   <ul className="nav__submenu">
                     <li className="nav__submenu-item " onClick={handleEditClick}>
-                      <a><i class="ri-pencil-fill"></i> Edit</a>
+                      <a><i className="ri-pencil-fill"></i> Edit</a>
                     </li>
                     <li className="nav__submenu-item " onClick={handleStats}>
-                      <a><i class="ri-line-chart-fill"></i> Stats</a>
+                      <a><i className="ri-line-chart-fill"></i> Stats</a>
                     </li>
                     <li className="nav__submenu-item " onClick={handleDeleteFilter}>
-                      <a><i class="ri-delete-bin-5-fill"></i> Delete</a>
+                      <a><i className="ri-delete-bin-5-fill"></i> Delete</a>
                     </li>
                   </ul>
                 </li>
@@ -212,13 +212,13 @@ const ruleList = [{id:1,name:'rule1'},{id:2,name:'rule2'},{id:3,name:'rule3'},{i
             />
           </button>
         )}
-        <input type="checkbox" className="form-check-input position-absolute top-0 start-10 translate-middle text-danger" checked={isSelected} onClick={() => setCollapseConfigPane(!collapseConfigPane)} onChange={() => { }} style={{ opacity: 0 }} />
-        <input type="checkbox" className="form-check-input position-absolute bottom-0 start-0 translate-middle text-danger" checked={popoverOpen} onClick={() => setPopoverOpen(!popoverOpen)} onChange={(e) => { if (!e.target.checked) setPopoverOpen(false); }}  />
+        <input type="checkbox" className="form-check-input position-absolute top-0 start-10 translate-middle text-danger " checked={isSelected} onClick={() => setCollapseConfigPane(!collapseConfigPane)} onChange={() => { }} style={{ opacity: 0 }} />
+        <input type="checkbox" className="form-check-input position-absolute bottom-0 start-0 " checked={popoverOpen} onClick={() => setPopoverOpen(!popoverOpen)} onChange={(e) => { if (!e.target.checked) setPopoverOpen(false); }}  />
       </Card>
       {popoverOpen && (
         <div className="rulepopover-container">
         <div className="rulepopover">
-          <div className="arrow"></div>
+          <div className="rulePopoverArrow"></div>
           <div className="ruleBoxContainer">
                 {ruleList.map((rule) => (
                   <div key={rule.id} className="rule-box" onClick={() => handleRuleClick(rule.id)}>

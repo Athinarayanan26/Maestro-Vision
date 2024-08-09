@@ -202,12 +202,12 @@ const SyslogyLogs_alarms = () => {
                                     <Breadcrumb.Item >
                                         <div >Alarms</div>
                                     </Breadcrumb.Item>
-                                    <Breadcrumb.Item class={`nav-link ${selectedComponent === "Alarms Config" ? "active" : ""}`}
+                                    <Breadcrumb.Item className={`nav-link ${selectedComponent === "Alarms Config" ? "active" : ""}`}
 
                                         onClick={() => handleComponentSelect("Alarms Config")}>
                                         <div >Alarms Config</div>
                                     </Breadcrumb.Item>
-                                    <Breadcrumb.Item class={`nav-link ${selectedComponent === "Logs" ? "active" : ""}`}
+                                    <Breadcrumb.Item className={`nav-link ${selectedComponent === "Logs" ? "active" : ""}`}
 
                                         onClick={() => handleComponentSelect("Logs")}>
                                         <div >Logs</div>

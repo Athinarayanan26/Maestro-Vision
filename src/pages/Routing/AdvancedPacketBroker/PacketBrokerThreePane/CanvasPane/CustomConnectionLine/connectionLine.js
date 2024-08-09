@@ -13,13 +13,16 @@ const ConnectionLine = ({ fromX, fromY, toX, toY }) => {
         className="animated"
         d={`M${fromX},${fromY} C ${fromX},${(fromY + toY) / 2} ${toX},${(fromY + toY) / 2} ${toX},${toY}`}
       />
-      <circle
+      <polyline
         cx={toX}
         cy={toY}
-        fill="#f1e6e6"
+        fill="#0c0202"
+         strokeLinecap="round"
+        strokeLinejoin="round"
         r={4}
         stroke={'#000'}
         strokeWidth={2}
+        points="-5,-4 0,0 -5,4 -5,-4"
       />
     </g>
   );

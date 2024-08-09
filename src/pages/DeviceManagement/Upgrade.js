@@ -404,7 +404,7 @@ const handleReboot = useCallback(() => {
   }else if(keys.search("addon_license_ports_") !== -1){
     const licount = keys.split("addon_license_ports_")[1]
     listofaddon += `
-    <h2 style="margin-right: 15px; font-size: 16px; max-width: 70%;">Addon${licount} License support : <b>${getlicensedata[keys]}</b> &nbsp;<button type="button" onclick="deleteAddOnLicense(${getlicensedata[keys]})"  class="btn-danger btn-sm  btn">Delete</button></h2>`
+    <h2 style="margin-right: 15px; font-size: 16px; max-width: 70%;">Addon${licount} License support : <b>${getlicensedata[keys]}</b> &nbsp;<button type="button" onclick="deleteAddOnLicense(${getlicensedata[keys]})"  className="btn-danger btn-sm  btn">Delete</button></h2>`
   }
 })
 
@@ -747,7 +747,7 @@ const saveConfig = () => {
               <CardHeader>
                 <h4 className="card-title mb-0">
                   Settings &nbsp;
-                  <i class="ri-information-line" id="tranceivee43"></i>
+                  <i className="ri-information-line" id="tranceivee43"></i>
                   <UncontrolledTooltip placement="bottom" target="tranceivee43">
                     change image version and upgrade new image 
                   </UncontrolledTooltip>
@@ -818,7 +818,7 @@ const saveConfig = () => {
                   {Object.keys(getlicensedata).map((keys, index) => (
                            
                   keys.search("license_addon") !== -1 ? <>
-                  <p key={index} style={{marginBottom:"0px",lineHeight:"26px"}}>Addon {keys.split("license_addon")[1]} License support : <b>{getlicensedata["addon_license_ports_"+keys.split("license_addon")[1]]}</b> <button type="button" onClick={()=>deleteAddOnLicense(getlicensedata["license_addon"+keys.split("license_addon")[1]])}  class="btn-danger btn-sm  btn">Delete</button></p>
+                  <p key={index} style={{marginBottom:"0px",lineHeight:"26px"}}>Addon {keys.split("license_addon")[1]} License support : <b>{getlicensedata["addon_license_ports_"+keys.split("license_addon")[1]]}</b> <button type="button" onClick={()=>deleteAddOnLicense(getlicensedata["license_addon"+keys.split("license_addon")[1]])}  className="btn-danger btn-sm  btn">Delete</button></p>
                     <p key={index} style={{marginBottom:"0px",lineHeight:"26px",maxWidth:"75%"}}><b>{getlicensedata[keys]}</b></p>
                   </>:<> </>   
                   ))}

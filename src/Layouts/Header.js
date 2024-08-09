@@ -127,20 +127,20 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
                         </Link>
                       </li>
                       <li class="nav-item">
-                        <Link class="nav-link menu-link" to="/devices">
-                          <i class="ri-calendar-event-fill"></i>
+                        <Link className="nav-link menu-link" to="/devices">
+                          <i className="ri-calendar-event-fill"></i>
                           <span data-key="t-apps">Devices</span>
                         </Link>
                       </li>
-                      <li class="nav-item">
-                        <Link class="nav-link menu-link" to="/events">
-                          <i class="ri-calendar-event-fill"></i>
+                      <li className="nav-item">
+                        <Link className="nav-link menu-link" to="/events">
+                          <i className="ri-calendar-event-fill"></i>
                           <span data-key="t-apps">Events</span>
                         </Link>
                       </li>
-                      <li class="nav-item">
-                        <Link class="nav-link menu-link" to="/user">
-                          <i class="ri-account-circle-line"></i>
+                      <li className="nav-item">
+                        <Link className="nav-link menu-link" to="/user">
+                          <i className="ri-account-circle-line"></i>
                           <span data-key="t-apps">Users</span>
                         </Link>
                       </li>

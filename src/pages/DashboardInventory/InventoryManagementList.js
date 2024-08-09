@@ -880,7 +880,7 @@ const InventoryManagementList = (props) => {
                             onClick={() => handleDeviceSettingModal()}
                           >
                             <i
-                              class="ri-settings-3-line fs-3 bg-warning rounded p-2"
+                              className="ri-settings-3-line fs-3 bg-warning rounded p-2"
                               id="deviceSetting"
                             ></i>
                             <UncontrolledTooltip
@@ -2013,7 +2013,7 @@ const InventoryManagementList = (props) => {
               <h4 className="fs-4 mb-3 text-dark">
                 Fast Poll: 0{" "}
                 <i
-                  class="ri-pencil-line bg-warning p-1 rounded"
+                  className="ri-pencil-line bg-warning p-1 rounded"
                   id="pollingInterval"
                   onClick={() => setPollingInterval(false)}
                 ></i>
@@ -2046,11 +2046,11 @@ const InventoryManagementList = (props) => {
                 <button
                   type="button"
                   id="updatePollingInterval"
-                  class="btn btn-secondary bg-light"
+                  className="btn btn-secondary bg-light"
                   onClick={() => updatePollingInterval()}
                 >
                   <span>
-                    <i class="ri-save-2-line fs-4 text-dark"></i>
+                    <i className="ri-save-2-line fs-4 text-dark"></i>
                   </span>
                 </button>
                 <UncontrolledTooltip
@@ -2066,7 +2066,7 @@ const InventoryManagementList = (props) => {
               <h4 className="fs-4 mb-3 text-dark">
                 System Poll interval: 0{" "}
                 <i
-                  class="ri-pencil-line bg-warning p-1 rounded"
+                  className="ri-pencil-line bg-warning p-1 rounded"
                   id="processInterval"
                   onClick={() => setProcessInterval(false)}
                 ></i>
@@ -2106,7 +2106,7 @@ const InventoryManagementList = (props) => {
                   onClick={() => updateProcessInterval()}
                 >
                   <span>
-                    <i class="ri-save-2-line fs-4 text-dark"></i>
+                    <i className="ri-save-2-line fs-4 text-dark"></i>
                   </span>
                 </Button>
                 <UncontrolledTooltip
@@ -2148,7 +2148,7 @@ const InventoryManagementList = (props) => {
                   onClick={() => updateProcessInterval()}
                 >
                   <span>
-                    <i class="ri-save-2-line fs-4 text-dark"></i>
+                    <i className="ri-save-2-line fs-4 text-dark"></i>
                   </span>
                 </Button>
                 <UncontrolledTooltip

@@ -481,12 +481,12 @@ function SonicInterfaceConfig(props) {
             </Modal.Body>
           </Modal.Body>
           <Modal.Footer>
-            <button type="button" class="btn btn-light" onClick={closeModal}>
+            <button type="button" className="btn btn-light" onClick={closeModal}>
               Cancel
             </button>
             <button
               type="button"
-              class="btn btn-success"
+              className="btn btn-success"
               onClick={handleSubmit}
             >
               Save

@@ -401,7 +401,7 @@ const UserMGNT = (props) => {
                           onClick={() => tog_list()}
                           id="addnewdevices"
                         >
-                          <i class="ri-user-add-fill"></i> Add
+                          <i className="ri-user-add-fill"></i> Add
                         </button>
 
                         <UncontrolledTooltip

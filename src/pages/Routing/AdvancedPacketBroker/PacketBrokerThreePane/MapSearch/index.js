@@ -8,6 +8,7 @@ const MapSearch = () => {
     const [search, setSearch] = useState("");
     const [dropdownOpen, setDropdownOpen] = useState(false);
     const [searchResults, setSearchResults] = useState(sampleData2);
+    const [selectedBadges, setSelectedBadges] = useState([]);
     const { setCollapseConfigPane, setCollapseInterface } = useAdvancedPacketBroker();
     const dropdownRef = useRef(null);
 
@@ -17,10 +18,11 @@ const MapSearch = () => {
     }
 
     const handleSearch = () => {
-        // Filter search results based on the search term
+        // Filter search results based on the search term and selected badges
         const filteredResults = sampleData2.filter(device =>
-            device.deviceName.toLowerCase().includes(search.toLowerCase()) ||
-            device.deviceIp.includes(search)
+            (device.deviceName.toLowerCase().includes(search.toLowerCase()) ||
+            device.deviceIp.includes(search)) &&
+            (selectedBadges.length === 0 || selectedBadges.includes(device.deviceType))
         );
         setSearchResults(filteredResults);
         setDropdownOpen(true);
@@ -32,6 +34,14 @@ const MapSearch = () => {
         if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
             setDropdownOpen(false);
         }
+    }
+
+    const toggleBadge = (badge) => {
+        setSelectedBadges(prevBadges =>
+            prevBadges.includes(badge)
+                ? prevBadges.filter(b => b !== badge)
+                : [...prevBadges, badge]
+        );
     }
 
     useEffect(() => {
@@ -58,12 +68,37 @@ const MapSearch = () => {
                 <Button color="secondary" outline onClick={handleRefresh}><i className="ri-refresh-line"></i></Button>
             </div>
             {dropdownOpen && (
-                    <div className="custom-dropdown">
-                    {searchResults.map(result => (
-                        <li key={result.deviceId} className="dropdown-item">
-                            <strong>{result.deviceName}</strong>
-                            <p>{result.deviceIp}</p>
-                        </li>
+                <div className="custom-dropdown">
+                    <div className="badge-container">
+                        {['Type1', 'Type2', 'Type3'].map(badge => (
+                            <span
+                                key={badge}
+                                className={`badge ${selectedBadges.includes(badge) ? 'selected' : ''}`}
+                                onClick={() => toggleBadge(badge)}
+                            >
+                                {badge}
+                            </span>
+                        ))}
+                    </div>
+                    <div className="divider"></div>
+                    {searchResults.map(device => (
+                        <div key={device.deviceId}>
+                            <strong>{device.deviceName} ({device.deviceIp})</strong>
+                            <ul>
+                                {device.mapList.map(map => (
+                                    <li key={map.mapId} className="dropdown-item">
+                                        <strong>{map.mapId} {'>'} {map.from} {'>'} {map.to}</strong>
+                                        <ul>
+                                            {map.ruleList.map(rule => (
+                                                <li key={rule.ruleId} className="dropdown-item">
+                                                    <strong>{rule.ruleId}</strong>
+                                                </li>
+                                            ))}
+                                        </ul>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
                     ))}
                 </div>
             )}

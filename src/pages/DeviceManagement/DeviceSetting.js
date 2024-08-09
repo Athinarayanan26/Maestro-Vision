@@ -147,7 +147,7 @@ export default function DeviceSetting(props) {
 
 
         <div className="d-flex justify-content-center">
-          <Button class="btn btn-success" type="submit">
+          <Button className="btn btn-success" type="submit">
             Update
           </Button>
         </div>

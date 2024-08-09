@@ -99,11 +99,11 @@ const HomeComponents = (props) => {
                   <CardBody>
                     <div className="text-light fs-2 fw-bold gap-1 d-flex align-items-center">
                       <span>{dashboardData?.deviceCount}</span>
-                      <i class="ri-device-line fs-3"></i>
+                      <i className="ri-device-line fs-3"></i>
                     </div>
                     <h4 className="card-title mb-0 text-light fs-4 gap-1">
                       Devices{" "}
-                      <i class="ri-information-fill fs-5" id="deviceCount"></i>
+                      <i className="ri-information-fill fs-5" id="deviceCount"></i>
                     </h4>
                   </CardBody>
                   <UncontrolledTooltip
@@ -123,12 +123,12 @@ const HomeComponents = (props) => {
                   <CardBody>
                     <div className="text-light fs-2 fw-bold gap-1 d-flex align-items-center">
                       <span>{dashboardData?.transponderCount}</span>
-                      <i class="ri-device-line fs-3"></i>
+                      <i className="ri-device-line fs-3"></i>
                     </div>
                     <h4 className="card-title mb-0 text-light fs-4 gap-1">
                       Transponders{" "}
                       <i
-                        class="ri-information-fill fs-5"
+                        className="ri-information-fill fs-5"
                         id="transponderCount"
                       ></i>
                     </h4>
@@ -150,12 +150,12 @@ const HomeComponents = (props) => {
                   <CardBody>
                     <div className="text-light fs-2 fw-bold gap-1 d-flex align-items-center">
                       <span>{dashboardData?.transceiverCount}</span>
-                      <i class="ri-device-line fs-3"></i>
+                      <i className="ri-device-line fs-3"></i>
                     </div>
                     <h4 className="card-title mb-0 text-light fs-4 gap-1">
                       Transceivers{" "}
                       <i
-                        class="ri-information-fill fs-5"
+                        className="ri-information-fill fs-5"
                         id="transceiverCount"
                       ></i>
                     </h4>
@@ -176,7 +176,7 @@ const HomeComponents = (props) => {
                   <div className="d-flex justify-content-between">
                     <span className="card-title mb-0">
                       Device Status{" "}
-                      <i class="ri-information-line" id="deviceStatus"></i>
+                      <i className="ri-information-line" id="deviceStatus"></i>
                     </span>
                     {/* <button
                       onClick={toggleFullscreen}
@@ -221,9 +221,9 @@ const HomeComponents = (props) => {
                   <div className="d-flex justify-content-between">
                     <span className="card-title mb-0">
                       Transponder Status{" "}
-                      <i class="ri-information-line" id="transponderStatus"></i>
+                      <i className="ri-information-line" id="transponderStatus"></i>
                     </span>
-                    {/* <i class="ri-fullscreen-fill fs-4"></i> */}
+                    {/* <i className="ri-fullscreen-fill fs-4"></i> */}
                   </div>{" "}
                 </CardHeader>
                 <CardBody>
@@ -256,9 +256,9 @@ const HomeComponents = (props) => {
                   <div className="d-flex justify-content-between">
                     <span className="card-title mb-0">
                       Transponder SNR(low to high){" "}
-                      <i class="ri-information-line" id="transponderSnr"></i>
+                      <i className="ri-information-line" id="transponderSnr"></i>
                     </span>
-                    {/* <i class="ri-fullscreen-fill fs-4"></i> */}
+                    {/* <i className="ri-fullscreen-fill fs-4"></i> */}
                   </div>{" "}
                 </CardHeader>
                 <CardBody>
@@ -284,9 +284,9 @@ const HomeComponents = (props) => {
                   <div className="d-flex justify-content-between">
                     <span className="card-title mb-0">
                       Top 5 device by CPU utilization{" "}
-                      <i class="ri-information-line" id="cpuUtilization"></i>
+                      <i className="ri-information-line" id="cpuUtilization"></i>
                     </span>
-                    {/* <i class="ri-fullscreen-fill fs-4"></i> */}
+                    {/* <i className="ri-fullscreen-fill fs-4"></i> */}
                   </div>{" "}
                 </CardHeader>
                 <CardBody>
@@ -312,9 +312,9 @@ const HomeComponents = (props) => {
                   <div className="d-flex justify-content-between">
                     <span className="card-title mb-0">
                       Top 5 device by Memory utilization{" "}
-                      <i class="ri-information-line" id="memoryUtilization"></i>
+                      <i className="ri-information-line" id="memoryUtilization"></i>
                     </span>
-                    {/* <i class="ri-fullscreen-fill fs-4"></i> */}
+                    {/* <i className="ri-fullscreen-fill fs-4"></i> */}
                   </div>{" "}
                 </CardHeader>
                 <CardBody>
@@ -339,9 +339,9 @@ const HomeComponents = (props) => {
                 <CardHeader className="border-1 border-m3 rounded-3">
                   <div className="d-flex justify-content-between">
                     <span className="card-title mb-0">
-                      Uptime <i class="ri-information-line" id="uptime"></i>
+                      Uptime <i className="ri-information-line" id="uptime"></i>
                     </span>
-                    {/* <i class="ri-fullscreen-fill fs-4"></i> */}
+                    {/* <i className="ri-fullscreen-fill fs-4"></i> */}
                   </div>
                 </CardHeader>
                 <CardBody className="bg-light rounded-3">
@@ -372,9 +372,9 @@ const HomeComponents = (props) => {
                   <div className="d-flex justify-content-between">
                     <span className="card-title mb-0">
                       OS Distribution{" "}
-                      <i class="ri-information-line" id="osDistribution"></i>
+                      <i className="ri-information-line" id="osDistribution"></i>
                     </span>
-                    {/* <i class="ri-fullscreen-fill fs-4"></i> */}
+                    {/* <i className="ri-fullscreen-fill fs-4"></i> */}
                   </div>{" "}
                 </CardHeader>
                 <CardBody>
@@ -401,11 +401,11 @@ const HomeComponents = (props) => {
                     <span className="card-title mb-0">
                       Hardware Distribution{" "}
                       <i
-                        class="ri-information-line"
+                        className="ri-information-line"
                         id="hardwareDistribution"
                       ></i>
                     </span>
-                    {/* <i class="ri-fullscreen-fill fs-4"></i> */}
+                    {/* <i className="ri-fullscreen-fill fs-4"></i> */}
                   </div>{" "}
                 </CardHeader>
                 <CardBody>
@@ -431,9 +431,9 @@ const HomeComponents = (props) => {
                   <div className="d-flex justify-content-between">
                     <span className="card-title mb-0">
                       Top 5 device by Ping Delay{" "}
-                      <i class="ri-information-line" id="pingDelay"></i>
+                      <i className="ri-information-line" id="pingDelay"></i>
                     </span>
-                    {/* <i class="ri-fullscreen-fill fs-4"></i> */}
+                    {/* <i className="ri-fullscreen-fill fs-4"></i> */}
                   </div>{" "}
                 </CardHeader>
                 <CardBody>
@@ -459,9 +459,9 @@ const HomeComponents = (props) => {
                   <div className="d-flex justify-content-between">
                     <span className="card-title mb-0">
                       Topology Viewer{" "}
-                      <i class="ri-information-line" id="topologyViewer"></i>
+                      <i className="ri-information-line" id="topologyViewer"></i>
                     </span>
-                    {/* <i class="ri-fullscreen-fill fs-4"></i> */}
+                    {/* <i className="ri-fullscreen-fill fs-4"></i> */}
                   </div>
                 </CardHeader>
 

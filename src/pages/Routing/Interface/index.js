@@ -345,7 +345,7 @@ const Interface = (props) => {
                           <span className="card-title mb-0">
                             Interface OperationStatus{" "}
                             <i
-                              class="ri-information-line"
+                              className="ri-information-line"
                               id="hardwareDistribution"
                             ></i>
                           </span>
@@ -373,7 +373,7 @@ const Interface = (props) => {
               <div className="d-flex justify-content-between">
                 <span className="card-title mb-0">
                   Speed Bandwidth Distribution{" "}
-                  <i class="ri-information-line" id="speedDistribution"></i>
+                  <i className="ri-information-line" id="speedDistribution"></i>
                 </span>
               </div>
             </CardHeader>
@@ -401,7 +401,7 @@ const Interface = (props) => {
                           <span className="card-title mb-0">
                             Speed Distribution{" "}
                             <i
-                              class="ri-information-line"
+                              className="ri-information-line"
                               id="speedDistribution"
                             ></i>
                           </span>

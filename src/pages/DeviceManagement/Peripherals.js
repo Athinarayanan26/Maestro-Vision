@@ -617,7 +617,7 @@ const Peripherals = () => {
             style={{ textAlign: "right !important" }}
           >
             <div
-              class="btn-group text-right float-right"
+              className="btn-group text-right float-right"
               role="group"
               aria-label="Basic radio toggle button group"
               onChange={selectStreamTime}
@@ -625,73 +625,73 @@ const Peripherals = () => {
             >
               <input
                 type="radio"
-                class="btn-check"
+                className="btn-check"
                 name="streamHour"
                 id="btnradio_1"
                 value="1"
                 checked={streamHour === "1"}
               />
-              <label class="btn btn-sm btn-outline-success" for="btnradio_1">
+              <label className="btn btn-sm btn-outline-success" for="btnradio_1">
                 1Hr
               </label>
 
               <input
                 type="radio"
-                class="btn-check"
+                className="btn-check"
                 name="streamHour"
                 id="btnradio_2"
                 value="2"
                 checked={streamHour === "2"}
               />
-              <label class="btn btn-sm btn-outline-success" for="btnradio_2">
+              <label className="btn btn-sm btn-outline-success" for="btnradio_2">
                 2Hr
               </label>
 
               <input
                 type="radio"
-                class="btn-check"
+                className="btn-check"
                 name="streamHour"
                 id="btnradio_3"
                 value="4"
                 checked={streamHour === "4"}
               />
-              <label class="btn btn-sm btn-outline-success" for="btnradio_3">
+              <label className="btn btn-sm btn-outline-success" for="btnradio_3">
                 4Hr
               </label>
 
               <input
                 type="radio"
-                class="btn-check"
+                className="btn-check"
                 name="streamHour"
                 id="btnradio_4"
                 value="6"
                 checked={streamHour === "6"}
               />
-              <label class="btn btn-sm btn-outline-success" for="btnradio_4">
+              <label className="btn btn-sm btn-outline-success" for="btnradio_4">
                 6Hr
               </label>
 
               <input
                 type="radio"
-                class="btn-check"
+                className="btn-check"
                 name="streamHour"
                 id="btnradio_5"
                 value="12"
                 checked={streamHour === "12"}
               />
-              <label class="btn btn-sm btn-outline-success" for="btnradio_5">
+              <label className="btn btn-sm btn-outline-success" for="btnradio_5">
                 12Hr
               </label>
 
               <input
                 type="radio"
-                class="btn-check"
+                className="btn-check"
                 name="streamHour"
                 id="btnradio_6"
                 value="24"
                 checked={streamHour === "24"}
               />
-              <label class="btn btn-sm btn-outline-success" for="btnradio_6">
+              <label className="btn btn-sm btn-outline-success" for="btnradio_6">
                 24Hr
               </label>
             </div>
@@ -700,7 +700,7 @@ const Peripherals = () => {
             <Card>
               <CardHeader>
                 <h4 className="card-title mb-0">
-                  CPU Usage <i class="ri-information-line" id="cpuUsage23"></i>
+                  CPU Usage <i className="ri-information-line" id="cpuUsage23"></i>
                   <UncontrolledTooltip placement="bottom" target="cpuUsage23">
                     CPU Usage Information
                   </UncontrolledTooltip>
@@ -721,7 +721,7 @@ const Peripherals = () => {
               <CardHeader>
                 <h4 className="card-title mb-0">
                   Memory Usage{" "}
-                  <i class="ri-information-line" id="memoryUsage23"></i>
+                  <i className="ri-information-line" id="memoryUsage23"></i>
                   <UncontrolledTooltip
                     placement="bottom"
                     target="memoryUsage23"
@@ -745,7 +745,7 @@ const Peripherals = () => {
             <Card>
               <CardHeader>
                 <h4 className="card-title mb-0">
-                  FAN Usage <i class="ri-information-line" id="fanUsage23"></i>
+                  FAN Usage <i className="ri-information-line" id="fanUsage23"></i>
                   <UncontrolledTooltip placement="bottom" target="fanUsage23">
                     FAN Usage information
                   </UncontrolledTooltip>
@@ -766,7 +766,7 @@ const Peripherals = () => {
               <CardHeader>
                 <h4 className="card-title mb-0">
                   Thermal{" "}
-                  <i class="ri-information-line" id="thermalUsage23"></i>
+                  <i className="ri-information-line" id="thermalUsage23"></i>
                   <UncontrolledTooltip
                     placement="bottom"
                     target="thermalUsage23"

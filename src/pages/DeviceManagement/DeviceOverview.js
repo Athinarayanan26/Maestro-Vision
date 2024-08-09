@@ -226,7 +226,7 @@ const DeviceOverview = (props) => {
                   <CardHeader>
                     <h4 className="card-title mb-0">
                       Transceiver (QSFP)
-                      <i class="ri-information-line" id="tranceivee43"></i>
+                      <i className="ri-information-line" id="tranceivee43"></i>
                       <UncontrolledTooltip placement="bottom" target="tranceivee43">
                         Transceiver (QSFP) Information
                       </UncontrolledTooltip>
@@ -252,7 +252,7 @@ const DeviceOverview = (props) => {
                     <CardHeader>
                       <h4 className="card-title mb-0">
                         PIU Status{" "}
-                        <i class="ri-information-line" id="piustatus43"></i>
+                        <i className="ri-information-line" id="piustatus43"></i>
                         <UncontrolledTooltip
                           placement="bottom"
                           target="piustatus43"
@@ -285,7 +285,7 @@ const DeviceOverview = (props) => {
                   <CardHeader>
                     <h4 className="card-title mb-0">
                       PSU Status
-                      <i class="ri-information-line" id="psustatus43"></i>
+                      <i className="ri-information-line" id="psustatus43"></i>
                       <UncontrolledTooltip placement="bottom" target="psustatus43">
                         PSU Status Information
                       </UncontrolledTooltip>

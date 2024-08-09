@@ -218,7 +218,7 @@ const DeviceUserManagement = (props) => {
     return (
 
         <>
-            <div class="accordion-body">
+            <div className="accordion-body">
                 <div className='row'>
                     <div className='col-10'></div>
                     <div className='col-2 d-flex justify-content-end mt-2 mb-4'>

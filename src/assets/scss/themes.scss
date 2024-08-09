@@ -293,6 +293,14 @@ input:-webkit-autofill:active {
   margin-top: 8px;
   z-index: 9999;
 }
+.trafficonhoverNew{
+  position: absolute;
+  border-radius: 4px;
+  background-image: linear-gradient(#dfdbdb, #fffff9, #dfdbdb);
+  border: 2px outset #d0d0d0 !important;
+  box-shadow: rgba(0, 0, 0, 0.18) 0px 2px 4px !important;
+  z-index: 9999;
+}
 .react-flow__node .card span strong{
   font-size: 16px !important;
   font-weight: 500;
@@ -334,7 +342,7 @@ margin-top:-8px !important;
   border: none;
   padding:50x;
 }
-.editmapconfiguration{
+.deletefilterconfiguration{
   font-size: 1.2em;
   cursor: pointer;
   position: absolute;
@@ -342,6 +350,19 @@ margin-top:-8px !important;
   color: #5959b3;
   top: -12px;
   left: -14px;
+  z-index: 9999;
+  border-radius: 50%;
+  border: none;
+}
+
+.editmapconfiguration{
+  font-size: 1.2em;
+  cursor: pointer;
+  position: absolute;
+  background: none;
+  color: #5959b3;
+  top: -12px;
+  right: -14px;
   z-index: 9999;
   border-radius: 50%;
   border: none;
@@ -429,6 +450,7 @@ margin-top:-8px !important;
     color: yellow;
     cursor: pointer;
     font-size: 18px;
+    z-index: 1064;
 }
 .filterconnector{
   height: 27px;
@@ -533,7 +555,7 @@ margin-top:-8px !important;
 .searchinterfaceinput{
   background: rgb(247, 247, 247);
   height: 30px;
-  padding: 5px 5px 5px 24px;
+  padding: 5px 5px 5px 4px;
   border-radius: 0px;
 }
 .closemapconfig{

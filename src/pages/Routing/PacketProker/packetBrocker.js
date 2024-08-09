@@ -158,7 +158,7 @@ const PocketBrockerMaplist = () => {
                 }}
               >
                 <i
-                  class="ri-pin-distance-fill"
+                  className="ri-pin-distance-fill"
                   style={{ marginRight: "0.5em" }}
                 ></i>
                 Create Map

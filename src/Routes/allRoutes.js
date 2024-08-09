@@ -27,6 +27,7 @@ import NotificationDropdown from "../pages/DeviceManagement/syslogs_alarms";
 import SyslogyLogs_alarms from "../pages/DeviceManagement/syslogs_alarms";
 import SyslogyLogs_logs from "../pages/DeviceManagement/syslog_logs";
 import SyslogyLogs_alarms_notification from "../pages/DeviceManagement/Syslog_alarms_notification";
+import PacketBrokerNewDesign from "../pages/Routing/PacketBrokerNewDesign/PacketBrokerIndex";
 const authProtectedRoutes = [
   { path: "/index", exact: true, component: <Invenory /> },
   { path: "/devices", exact: true, component: <Invenory /> },
@@ -39,15 +40,15 @@ const authProtectedRoutes = [
   { path: "/logs", component: <SyslogyLogs_logs /> },
   { path: "/alarms", component: <SyslogyLogs_alarms /> },
   { path: "/All_alarms", component: <SyslogyLogs_alarms_notification /> },
-  { path: "/packetbroker", component: <PacketBrokerIndex /> },
+  { path: "/dashboard", component: <PacketBrokerIndex /> },
   { path: "/profile", component: <UserProfile /> },
-
+  { path: "/packetbroker", component: <PacketBrokerNewDesign /> },
   {
     path: "/",
     exact: true,
-    component: <Navigate to="/packetbroker" />,
+    component: <Navigate to="/dashboard" />,
   },
-  { path: "*", component: <Navigate to="/packetbroker" /> },
+  { path: "*", component: <Navigate to="/dashboard" /> },
 ];
 
 const publicRoutes = [

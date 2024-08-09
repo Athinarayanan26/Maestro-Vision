@@ -46,7 +46,7 @@ const MapTab = ({ onCloseMapConfig }) => {
                         <Nav tabs className="nav justify-content-end nav-tabs-custom rounded card-header-tabs border-bottom-0">
                             <NavItem>
                                 <NavLink style={{ cursor: "pointer" }} >
-                                    <span onClick={onCloseMapConfig}><i class="ri-search-line"></i></span> 
+                                    <span onClick={onCloseMapConfig}><i className="ri-search-line"></i></span> 
                                     {/* <i className="ri-arrow-go-back-line"/> */}
                                 </NavLink>
                             </NavItem>
@@ -81,7 +81,7 @@ const MapTab = ({ onCloseMapConfig }) => {
                             </NavItem> */}
                         </Nav>
                         {/* <div className='closemapconfig' onClick={handleClose}> 
-                        <i class="ri-close-fill"></i>
+                        <i className="ri-close-fill"></i>
                         </div> */}
                     </div>
                 </div>

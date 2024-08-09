@@ -40,24 +40,24 @@ const RebootModal = ({ rebootingDevice, onClose }) => {
                     </div>
 
                     <div className="modal-footer">
-                        {/* <div class="form-check">
+                        {/* <div className="form-check">
                             <input
-                                class="form-check-input"
+                                className="form-check-input"
                                 type="checkbox"
                                 value=""
                                 id="flexCheckChecked"
                                 checked={configSave}
                                 onChange={() => setConfigSave(!configSave)}
                             />
-                            <label class="form-check-label" for="flexCheckChecked" style={{ paddingLeft: '10px' }}>
+                            <label className="form-check-label" for="flexCheckChecked" style={{ paddingLeft: '10px' }}>
                                 Save Config
                             </label>
                         </div> */}
 
-                        <button type="button" class="btn btn-success" onClick={handleReboot}>
+                        <button type="button" className="btn btn-success" onClick={handleReboot}>
                             Reboot
                         </button>
-                        <button type="button" class="btn btn-light" data-dismiss="modal" onClick={handleCancel}>
+                        <button type="button" className="btn btn-light" data-dismiss="modal" onClick={handleCancel}>
                             Cancel
                         </button>
 

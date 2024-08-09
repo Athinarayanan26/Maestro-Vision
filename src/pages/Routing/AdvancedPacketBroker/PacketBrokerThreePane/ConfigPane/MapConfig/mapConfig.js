@@ -57,10 +57,12 @@ const Mapconfig = (props) => {
 
     const interfaceData = useSelector((state) => state?.Interface_reducer?.interfaceData);
 
+    const memoizedInterfaceData = useMemo(() => interfaceData, [interfaceData]);
+
     const interfaceNamesArray = useMemo(() => {
         const combinedList = [
-            ...(interfaceData?.interfaceList || []),
-            ...(interfaceData?.portChannelDTOList || [])
+            ...(memoizedInterfaceData?.interfaceList || []),
+            ...(memoizedInterfaceData?.portChannelDTOList || [])
         ];
         return combinedList
             .filter((interfaceItem) => interfaceItem?.isLicensed || interfaceItem?.portChannelDTOList)
@@ -69,7 +71,7 @@ const Mapconfig = (props) => {
                 return name ? { name, speed, operationStatus } : null;
             })
             .filter(el => el != null);
-    }, [interfaceData]);
+    }, [memoizedInterfaceData]);
 
     useEffect(() => {
         dispatch(getInterfaceData(deviceId));
@@ -334,4 +336,3 @@ const Mapconfig = (props) => {
 };
 
 export default Mapconfig;
-            

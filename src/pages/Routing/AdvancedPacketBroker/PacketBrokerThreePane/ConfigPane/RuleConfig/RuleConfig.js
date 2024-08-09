@@ -377,7 +377,7 @@ function RuleConfig(props) {
                 <Form.Group className="mb-3">
                   <Form.Label className="fw-bold">Rule ID*</Form.Label>
                   <Form.Control
-                    type="number"
+                    type="text"
                     name="ruleId"
                     placeholder="Rule ID"
                     size="sm"
@@ -386,11 +386,14 @@ function RuleConfig(props) {
                     readOnly={isRuleUpdated}
                     disabled={!isAdmin}
                     onChange={(e) => {
+                      // This line of code removes any non-digit characters from the input value
+                      const newValue = e.target.value.replace(/\D/g, '');
                       setBrokerRequestBody({
                         ...brokerRequestBody,
-                        ruleId: e.target.value,
+                        ruleId: newValue,
                       });
                     }}
+                    onWheel={(e) => e.preventDefault()}
                   />
                 </Form.Group>
               </Col>
@@ -508,11 +511,11 @@ function RuleConfig(props) {
                   </tr>
                 </thead>
                 <tbody>
-                  <tr rowSpan={3}>
+                  <tr>
                     <td>L2</td>
                     <td colSpan={4}>
-                      <tr>
-                        <td>
+                      <Row>
+                        <Col>
                           <FloatingLabel
                             controlId="floatingInput"
                             label="SMAC"
@@ -537,8 +540,8 @@ function RuleConfig(props) {
                               }}
                             />
                           </FloatingLabel>
-                        </td>
-                        <td>
+                        </Col>
+                        <Col>
                           <FloatingLabel
                             controlId="floatingInput"
                             label="DMAC"
@@ -563,10 +566,10 @@ function RuleConfig(props) {
                               }}
                             />
                           </FloatingLabel>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>
+                        </Col>
+                      </Row>
+                      <Row>
+                        <Col>
                           <FloatingLabel
                             controlId="floatingInput"
                             label="Ether Type"
@@ -591,8 +594,8 @@ function RuleConfig(props) {
                               }}
                             />
                           </FloatingLabel>
-                        </td>
-                        <td>
+                        </Col>
+                        <Col>
                           <FloatingLabel
                             controlId="floatingInput"
                             label="Inner Vlan"
@@ -624,10 +627,10 @@ function RuleConfig(props) {
                               }}
                             />
                           </FloatingLabel>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>
+                        </Col>
+                      </Row>
+                      <Row>
+                        <Col>
                           <FloatingLabel
                             controlId="floatingInput"
                             label="Outer Vlan"
@@ -659,16 +662,16 @@ function RuleConfig(props) {
                               }}
                             />
                           </FloatingLabel>
-                        </td>
-                      </tr>
+                        </Col>
+                      </Row>
                     </td>
                   </tr>
 
-                  <tr rowSpan={6}>
+                  <tr>
                     <td>L3</td>
                     <td colSpan={6}>
-                      <tr>
-                        <td>
+                      <Row>
+                        <Col>
                           <FloatingLabel
                             controlId="floatingInput"
                             label="DIP"
@@ -691,8 +694,8 @@ function RuleConfig(props) {
                               }}
                             />
                           </FloatingLabel>
-                        </td>
-                        <td>
+                        </Col>
+                        <Col>
                           <FloatingLabel
                             controlId="floatingInput"
                             label="SIP"
@@ -715,8 +718,11 @@ function RuleConfig(props) {
                               }}
                             />
                           </FloatingLabel>
-                        </td>
-                        <td>
+                        </Col>
+                       
+                      </Row>
+                      <Row>
+                      <Col>
                           <FloatingLabel
                             controlId="floatingInput"
                             label="SIP V6"
@@ -741,10 +747,8 @@ function RuleConfig(props) {
                               }}
                             />
                           </FloatingLabel>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>
+                        </Col>
+                        <Col>
                           <FloatingLabel
                             controlId="floatingInput"
                             label="SMASK"
@@ -767,8 +771,11 @@ function RuleConfig(props) {
                               }}
                             />
                           </FloatingLabel>
-                        </td>
-                        <td>
+                        </Col>
+                      </Row>
+                      <Row>
+                        
+                        <Col>
                           <FloatingLabel
                             controlId="floatingInput"
                             label="DIP V6"
@@ -793,8 +800,8 @@ function RuleConfig(props) {
                               }}
                             />
                           </FloatingLabel>
-                        </td>
-                        <td>
+                        </Col>
+                        <Col>
                           <FloatingLabel
                             controlId="floatingInput"
                             label="DMASK"
@@ -817,10 +824,10 @@ function RuleConfig(props) {
                               }}
                             />
                           </FloatingLabel>
-                        </td>
-                      </tr>
-                      <tr>
-                        <td>
+                        </Col>
+                      </Row>
+                      <Row>
+                        <Col>
                           <FloatingLabel
                             controlId="floatingInput"
                             label="TTL"
@@ -851,92 +858,95 @@ function RuleConfig(props) {
                               }}
                             />
                           </FloatingLabel>
-                        </td>
-                      </tr>
+                        </Col>
+                      </Row>
                     </td>
                   </tr>
                   <tr>
                     <td>L4</td>
-                    <td>
-                      <FloatingLabel
-                        controlId="floatingInput"
-                        label="S Port"
-                        className="mb-3"
-                      >
-                        <Field
-                          type="number"
-                          name="src_l4port"
-                          id="src_l4port"
-                          size="sm"
-                          className="form-control"
-                          style={{ height: "50px" }}
-                          value={
-                            isMatchAll ? "" : brokerRequestBody?.src_l4port
-                          }
-                          disabled={isMatchAll || !isAdmin}
-                          onChange={(e) => {
-                            setBrokerRequestBody({
-                              ...brokerRequestBody,
-                              src_l4port: e.target.value,
-                            });
-                          }}
-                        />
-                      </FloatingLabel>
-                    </td>
-                    <td>
-                      <FloatingLabel
-                        controlId="floatingInput"
-                        label="D Port"
-                        className="mb-3"
-                      >
-                        <Field
-                          type="number"
-                          name="dst_l4port"
-                          id="dst_l4port"
-                          size="sm"
-                          className="form-control"
-                          style={{ height: "50px" }}
-                          value={
-                            isMatchAll ? "" : brokerRequestBody?.dst_l4port
-                          }
-                          disabled={isMatchAll || !isAdmin}
-                          onChange={(e) => {
-                            setBrokerRequestBody({
-                              ...brokerRequestBody,
-                              dst_l4port: e.target.value,
-                            });
-                          }}
-                        />
-                      </FloatingLabel>
-                    </td>
-                    <td>
-                      <FloatingLabel
-                        controlId="floatingInput"
-                        label="Protocol"
-                        className="mb-3"
-                      >
-                        <Field
-                          type="text"
-                          name="protocol"
-                          id="protocol"
-                          size="sm"
-                          className="form-control"
-                          style={{ height: "50px" }}
-                          value={isMatchAll ? "" : brokerRequestBody?.protocol}
-                          disabled={isMatchAll || !isAdmin}
-                          onChange={(e) => {
-                            const inputValue = e.target.value;
-                            const alphabeticValue = inputValue.replace(
-                              /[^a-zA-Z]/g,
-                              ""
-                            );
-                            setBrokerRequestBody({
-                              ...brokerRequestBody,
-                              protocol: inputValue,
-                            });
-                          }}
-                        />
-                      </FloatingLabel>
+                    <td colSpan={3}>
+                      <Row>
+                       
+                          <FloatingLabel
+                            controlId="floatingInput"
+                            label="S Port"
+                            className="mb-3"
+                          >
+                            <Field
+                              type="number"
+                              name="src_l4port"
+                              id="src_l4port"
+                              size="sm"
+                              className="form-control"
+                              style={{ height: "50px" }}
+                              value={
+                                isMatchAll ? "" : brokerRequestBody?.src_l4port
+                              }
+                              disabled={isMatchAll || !isAdmin}
+                              onChange={(e) => {
+                                setBrokerRequestBody({
+                                  ...brokerRequestBody,
+                                  src_l4port: e.target.value,
+                                });
+                              }}
+                            />
+                          </FloatingLabel>
+                        
+                          <FloatingLabel
+                            controlId="floatingInput"
+                            label="D Port"
+                            className="mb-3"
+                          >
+                            <Field
+                              type="number"
+                              name="dst_l4port"
+                              id="dst_l4port"
+                              size="sm"
+                              className="form-control"
+                              style={{ height: "50px" }}
+                              value={
+                                isMatchAll ? "" : brokerRequestBody?.dst_l4port
+                              }
+                              disabled={isMatchAll || !isAdmin}
+                              onChange={(e) => {
+                                setBrokerRequestBody({
+                                  ...brokerRequestBody,
+                                  dst_l4port: e.target.value,
+                                });
+                              }}
+                            />
+                          </FloatingLabel>
+                        
+                        
+                          <FloatingLabel
+                            controlId="floatingInput"
+                            label="Protocol"
+                            className="mb-3"
+                          >
+                            <Field
+                              type="text"
+                              name="protocol"
+                              id="protocol"
+                              size="sm"
+                              className="form-control"
+                              style={{ height: "50px" }}
+                              value={isMatchAll ? "" : brokerRequestBody?.protocol}
+                              disabled={isMatchAll || !isAdmin}
+                              onChange={(e) => {
+                                const inputValue = e.target.value;
+                                const alphabeticValue = inputValue.replace(
+                                  /[^a-zA-Z]/g,
+                                  ""
+                                );
+                                setBrokerRequestBody({
+                                  ...brokerRequestBody,
+                                  protocol: inputValue,
+                                });
+                              }}
+                            />
+                          </FloatingLabel>
+                        
+                      </Row>
                     </td>
                   </tr>
                 </tbody>

@@ -157,7 +157,7 @@ const DeviceComponents = (props) => {
               id="backButton"
             >
               {" "}
-              <i class="ri-arrow-left-circle-line fs-1"></i>
+              <i className="ri-arrow-left-circle-line fs-1"></i>
             </span>
             <UncontrolledTooltip placement="bottom" target="backButton">
               Back to Devices{" "}
@@ -171,7 +171,7 @@ const DeviceComponents = (props) => {
                 onClick={() => handleDeviceSettingModal()}
               >
                 <i
-                  class="ri-settings-3-line fs-3 bg-warning rounded p-2"
+                  className="ri-settings-3-line fs-3 bg-warning rounded p-2"
                   id="deviceSetting"
                 ></i>
                 <UncontrolledTooltip placement="bottom" target="deviceSetting">

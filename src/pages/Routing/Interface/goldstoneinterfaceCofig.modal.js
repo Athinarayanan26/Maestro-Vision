@@ -851,7 +851,7 @@ function GoldstoneinterfaceCofig(props) {
                                                             >
                                                                 Auto Negotiate :
                                                             </label>
-                                                            <div class="form-check form-switch">
+                                                            <div className="form-check form-switch">
                                                                 <Field
                                                                     type="checkbox"
                                                                     className="form-check-input"
@@ -937,10 +937,10 @@ function GoldstoneinterfaceCofig(props) {
                         </Modal.Body>
                     </Modal.Body>
                     <Modal.Footer>
-                        <button type="button" class="btn btn-light" onClick={closeModal}>
+                        <button type="button" className="btn btn-light" onClick={closeModal}>
                             Cancel
                         </button>
-                        <button type="button" class="btn btn-success" onClick={handleSubmit}>
+                        <button type="button" className="btn btn-success" onClick={handleSubmit}>
                             Save
                         </button>
                     </Modal.Footer>

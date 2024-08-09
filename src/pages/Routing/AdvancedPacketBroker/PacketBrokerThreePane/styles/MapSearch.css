@@ -55,3 +55,10 @@
     color: #6b6b6b; /* Slightly darker color */
     margin: 0; /* Removed margin */
 }
+
+.divider {
+    height: 1px;
+    background-color: #e0e0e0;
+    margin: 10px 0;
+}
+
