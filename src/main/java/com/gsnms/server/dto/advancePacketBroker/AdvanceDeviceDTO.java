@@ -2,9 +2,12 @@ package com.gsnms.server.dto.advancePacketBroker;
 
 import com.gsnms.server.dto.DeviceDTO;
 import com.gsnms.server.entity.IpDraftEntity;
+import lombok.AllArgsConstructor;
 import lombok.Data;
 
 @Data
+@AllArgsConstructor
+
 public class AdvanceDeviceDTO {
     private String id;
 

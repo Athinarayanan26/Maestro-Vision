@@ -20,15 +20,7 @@ public class NetflowEntity {
 
     private String deviceId;
 
-    private String osVersion;
-
-    private String username;
-
-    private String password;
-
-    private String status;
-
-    private Object netflowConfig;
+       private Object netflowConfig;
 
     private Object netflowStat;
 }

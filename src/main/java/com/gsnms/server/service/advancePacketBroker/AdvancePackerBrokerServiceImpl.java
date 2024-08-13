@@ -141,29 +141,6 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
     }
 
-    @Override
-    public ResponseEntity<Object> getNetflowConfig(String deviceId) {
-        NetflowEntity netflowEntity = netflowRepository.findByDeviceId(deviceId).get();
-
-        if (netflowEntity.getNetflowConfig() != null) {
-            netflowEntity.getNetflowConfig();
-
-        }
-        return ResponseEntity.ok(netflowEntity.getNetflowConfig());
-
-    }
-
-    @Override
-    public ResponseEntity<Object> getNetflowStat(String deviceId) {
-        NetflowEntity netflowEntity = netflowRepository.findByDeviceId(deviceId).get();
-
-        if (netflowEntity.getNetflowStat() != null) {
-            netflowEntity.getNetflowStat();
-
-        }
-        return ResponseEntity.ok(netflowEntity.getNetflowStat());
-
-    }
 
     @Override
     public ResponseEntity<AdvanceDevicePagingResponseDTO> fetchDevicesWithPagination(PaginationDTO paginationDTO, boolean isValid) {
@@ -210,26 +187,11 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
     }
 
-    @Override
-    public ResponseEntity<Object> getSflowConfig(String deviceId) {
-        SflowEntity sflow = sflowRepository.findByDeviceId(deviceId).get();
 
-        if (sflow.getSflowConfig() != null) {
-            sflow.getSflowConfig();
-
-        }
-        return ResponseEntity.ok(sflow.getSflowConfig());
-    }
 
     @Override
-    public ResponseEntity<Object> getSflowStat(String deviceId) {
-        SflowEntity sflow = sflowRepository.findByDeviceId(deviceId).get();
-
-        if (sflow.getSflowStat() != null) {
-            sflow.getSflowStat();
-
-        }
-        return ResponseEntity.ok(sflow.getSflowStat());
+    public ResponseEntity<Object> setSflowConfig(String deviceId) {
+        return null;
     }
 
 }
