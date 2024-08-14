@@ -29,11 +29,7 @@ public class NetflowEntity {
 
     private String status;
 
-    public Object stat;
+    private Object stat;
 
-    public Object config;
-
-    public void set () {
-
-    }
+    private Object config;
 }

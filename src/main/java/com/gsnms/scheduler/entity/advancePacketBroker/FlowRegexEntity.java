@@ -29,7 +29,7 @@ public class FlowRegexEntity {
 
     private String status;
 
-    public Object config;
+    private Object config;
 
-    public Object stat;
+    private Object stat;
 }

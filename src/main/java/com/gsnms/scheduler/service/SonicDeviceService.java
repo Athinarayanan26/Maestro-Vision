@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.scheduler.dto.*;
 import com.gsnms.scheduler.entity.*;
 import com.gsnms.scheduler.repository.*;
+import com.gsnms.scheduler.repository.advancePacketBroker.InterfacesRepository;
 import com.gsnms.scheduler.service.alaram.AlarmService;
 import com.gsnms.scheduler.utils.AppUtils;
 import com.gsnms.scheduler.utils.CommonUtils;

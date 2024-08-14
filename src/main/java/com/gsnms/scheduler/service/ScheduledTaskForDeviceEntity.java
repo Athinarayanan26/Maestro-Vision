@@ -16,6 +16,8 @@ import java.util.concurrent.ScheduledFuture;
 @Component
 public class ScheduledTaskForDeviceEntity {
 
+    boolean login;
+
     @Autowired
     private CronConfig cronConfig;
 
@@ -70,8 +72,9 @@ public class ScheduledTaskForDeviceEntity {
             advanceDeviceList.forEach(device -> {
                 if (device.getDeviceId() != null && device.getStatus().equalsIgnoreCase("Reachable")) {
                     if (device.getOsVersion().equalsIgnoreCase(Constants.OCTEONTX)) {
-                       advancePacketBrokerService.updateAdvanceDevice(device);
-                       advancePacketBrokerService.updateAdvanceRuleInfo(device.getDeviceId());
+                            advancePacketBrokerService.updateDeviceStatistic(device.getDeviceId());
+//                       advancePacketBrokerService.updateAdvanceDevice(device);
+//                       advancePacketBrokerService.updateAdvanceRuleInfo(device.getDeviceId());
                     }
 
                 }

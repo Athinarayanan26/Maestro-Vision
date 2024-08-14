@@ -76,14 +76,26 @@ public class ScheduledTaskForDeviceProcessEntity {
             advanceList.forEach(device -> {
                 if (device.getDeviceId() != null && device.getStatus().equalsIgnoreCase("Reachable")) {
                     if (device.getOsVersion().equalsIgnoreCase(Constants.OCTEONTX)) {
-                        //advancePacketBrokerService.updateDeviceStatistic(device.getDeviceId());
                         advancePacketBrokerService.updateNetflow(device.getDeviceId());
                         advancePacketBrokerService.updateFlowRegex(device.getDeviceId());
                         advancePacketBrokerService.updateSflow(device.getDeviceId());
                         advancePacketBrokerService.updateElag(device.getDeviceId());
+                        advancePacketBrokerService.updateTcpReass(device.getDeviceId());
+                        advancePacketBrokerService.updateHttp(device.getDeviceId());
+                        advancePacketBrokerService.updateGtpv2(device.getDeviceId());
+                        advancePacketBrokerService.updateSip(device.getDeviceId());
+                        advancePacketBrokerService.updateIpReass(device.getDeviceId());
+                        advancePacketBrokerService.updateTcpipStack(device.getDeviceId());
+                        advancePacketBrokerService.updateSysDebug(device.getDeviceId());
+                        advancePacketBrokerService.updateGre(device.getDeviceId());
+                        advancePacketBrokerService.updateLicense(device.getDeviceId());
+                        advancePacketBrokerService.updateIngressGroup(device.getDeviceId());
+                        advancePacketBrokerService.updateSystem(device.getDeviceId());
+                        advancePacketBrokerService.updateInterfaces(device.getDeviceId());
+                        advancePacketBrokerService.updateAcl(device.getDeviceId());
+                        advancePacketBrokerService.updateSnmp(device.getDeviceId());
                     }
-                    }
-
+                }
             });
         }
     }

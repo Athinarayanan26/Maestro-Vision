@@ -1,9 +1,7 @@
-package com.gsnms.scheduler.repository;
-
+package com.gsnms.scheduler.repository.advancePacketBroker;
 
 import com.arangodb.springframework.repository.ArangoRepository;
 import com.gsnms.scheduler.entity.advancePacketBroker.ElagEntity;
-import com.gsnms.scheduler.entity.advancePacketBroker.SflowEntity;
 
 import java.util.Optional;
 
