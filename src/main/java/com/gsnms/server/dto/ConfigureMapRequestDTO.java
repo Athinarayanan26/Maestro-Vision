@@ -23,4 +23,5 @@ public class ConfigureMapRequestDTO {
 
     private Boolean isUpdate;
 
+
 }

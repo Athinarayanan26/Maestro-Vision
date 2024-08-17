@@ -156,7 +156,7 @@ public class AdvanceCommonUtils {
 
     }
 
-    private String getUserLogin(String device) {
+    public String getUserLogin(String device) {
         try {
             serverApplication.disableSSLVerification();
             return restTemplate.postForObject("https://" + device + ":2020/rest/v1/login?username=admin&password=passok",null, String.class);

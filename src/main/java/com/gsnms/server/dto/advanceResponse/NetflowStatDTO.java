@@ -58,6 +58,7 @@ import org.json.JSONObject;
 
 
 public class NetflowStatDTO {
+
     private int netflowSessionCreate;
     private int netflowSessionDelete;
     private int netflowDataSubmitTimer;
