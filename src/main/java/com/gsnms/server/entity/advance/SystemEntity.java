@@ -20,6 +20,15 @@ public class SystemEntity {
 
     private String deviceId;
 
+    private String previousOsVersion;
+
+    private String osVersion;
+
+    private String username;
+
+    private String status;
+
+
     private Object info;
 
     private Object slot;

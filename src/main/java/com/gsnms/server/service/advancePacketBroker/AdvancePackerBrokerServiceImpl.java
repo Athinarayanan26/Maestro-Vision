@@ -51,6 +51,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     private ServerApplication serverApplication;
     @Autowired
     private MapRequestUtils mapRequestUtils;
+    @Autowired
+    private SystemRepository systemRepository;
 
 
     public static String toJsonString(Map<String, Object> map) {
@@ -215,7 +217,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 //        Iterable<DevicesEntity> devicesEntityIterable = deviceRepository.findAll();
         devicesEntityList.forEach(devicesEntity -> {
             //     if (!devicesEntity.getStatus().equals("Not Reachable")) {
-            deviceListResponseDTOList.add(new AdvanceDevicesListResponseDTO(devicesEntity));
+            deviceListResponseDTOList.add(new AdvanceDevicesListResponseDTO(devicesEntity, systemRepository));
             //     }
         });
         return ResponseEntity.ok(new AdvanceDevicePagingResponseDTO(deviceListResponseDTOList, totalSize, reachableCount, unReachableCount));

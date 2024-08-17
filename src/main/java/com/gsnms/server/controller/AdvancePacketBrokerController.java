@@ -44,17 +44,17 @@ public class AdvancePacketBrokerController {
 
     @PostMapping("/interface/config")
     public ResponseEntity<Object> getInterfaceConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceService.getInterfaceConfig(deviceIfRequestDTO.getDeviceId());
+        return advanceResponseService.getInterfaceConfig(deviceIfRequestDTO.getDeviceId());
     }
 
     @PostMapping("/interface/stat")
     public ResponseEntity<Object> getInterfaceStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceService.getInterfaceStat(deviceIfRequestDTO.getDeviceId());
+        return advanceResponseService.getInterfaceStat(deviceIfRequestDTO.getDeviceId());
     }
 
     @PostMapping("/interface/status")
     public ResponseEntity<Object> getInterfaceStatus(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceService.getInterfaceStatus(deviceIfRequestDTO.getDeviceId());
+        return advanceResponseService.getInterfaceStatus(deviceIfRequestDTO.getDeviceId());
     }
     @GetMapping("/alarms")
     public ResponseEntity<List<AlarmResponseDTO>> getAlarms() {
@@ -63,7 +63,7 @@ public class AdvancePacketBrokerController {
 
 
     @PostMapping("/netflow/config")
-    public ResponseEntity<NetflowConfigDTO> getNflowConfig(@RequestBody DeviceIfRequestDTO deviceBaseDTO) {
+    public ResponseEntity<Object> getNflowConfig(@RequestBody DeviceIfRequestDTO deviceBaseDTO) {
         return advanceResponseService.getNetflowConfig(deviceBaseDTO.getDeviceId());
     }
 

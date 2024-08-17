@@ -20,7 +20,7 @@ public class NetflowEntity {
 
     private String deviceId;
 
-       private Object netflowConfig;
+       private Object config;
 
-    private Object netflowStat;
+    private Object stat;
 }

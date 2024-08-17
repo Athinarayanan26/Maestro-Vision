@@ -4,7 +4,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.json.JSONObject;
 
 import java.util.Map;
 
@@ -16,18 +15,26 @@ public class SystemStatusDTO {
     private String display_type;
 
     @JsonProperty(value = "Disk")
-    private String disk;
+    private SystemDiskDTO disk;
 
     @JsonProperty(value = "Memory")
-    private String mem;
+    private SystemMemDTO mem;
 
     @JsonProperty(value = "CPU")
     private SystemCpuDTO cpu;
 
     public SystemStatusDTO(Map<String, Object> systemMap) {
-        boolean cpuObj = systemMap.containsKey("cpu");
-        if(cpuObj) {
-            this.cpu = SystemCpuDTO.getCpu((JSONObject) systemMap.get("cpu"));
-        }
+      Map<String, Object> sysCpuObj = (Map<String, Object>) systemMap.get("cpu");
+        this.cpu = SystemCpuDTO.getCpu(sysCpuObj);
+
+        Map<String, Object> sysDiskObj = (Map<String, Object>) systemMap.get("disk");
+        this.disk = SystemDiskDTO.getDisk(sysDiskObj);
+
+        Map<String, Object> sysMemObj = (Map<String, Object>) systemMap.get("mem");
+        this.mem = SystemMemDTO.getMem(sysMemObj);
+
+        this.display_type = systemMap.containsKey("display_type") ? (String) systemMap.get("display_type") : "";
+
+
     }
 }

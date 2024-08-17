@@ -28,7 +28,7 @@ public class SflowEntity {
 
     private String status;
 
-    private Object sflowConfig;
+    private Object config;
 
-    private Object sflowStat;
+    private Object stat;
 }

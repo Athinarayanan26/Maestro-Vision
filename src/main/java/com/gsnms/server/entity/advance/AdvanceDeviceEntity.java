@@ -31,7 +31,10 @@ public class AdvanceDeviceEntity {
 
     private String status;
 
-    private Object systemInfo;
+
+    private SystemEntity systemInfo;
+
+//    private Object systemInfo;
 
     //  private Object license;
 
