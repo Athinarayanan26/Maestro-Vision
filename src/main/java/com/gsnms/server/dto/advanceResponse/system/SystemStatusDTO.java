@@ -1,4 +1,4 @@
-package com.gsnms.server.dto.advanceResponse;
+package com.gsnms.server.dto.advanceResponse.system;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;

@@ -1,4 +1,4 @@
-package com.gsnms.server.dto.advanceResponse;
+package com.gsnms.server.dto.advanceResponse.system;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -15,7 +15,7 @@ public class SystemDiskListDTO {
     private String used;
 
     public SystemDiskListDTO(Map<String, Object> sysDiskObj) {
-        this.total = sysDiskObj.containsKey("total") ? (String) sysDiskObj.get("total") : "";
+        this.total = sysDiskObj.containsKey("total") ? (String) sysDiskObj.get("total") : "0";
         this.free = sysDiskObj.containsKey("free") ? (String) sysDiskObj.get("free") : "";
         this.usage = sysDiskObj.containsKey("usage") ? (String) sysDiskObj.get("usage") : "";
         this.used = sysDiskObj.containsKey("used") ? (String) sysDiskObj.get("used") : "";

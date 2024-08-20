@@ -1,23 +1,20 @@
-package com.gsnms.server.dto.advanceResponse;
+package com.gsnms.server.dto.advanceResponse.interfaces;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import org.json.JSONObject;
 
 import java.util.HashMap;
 import java.util.Map;
 
-@Data
-//@AllArgsConstructor
-@NoArgsConstructor
-public class SflowStatDTO {
-    @JsonProperty(value = "Interface Id")
-    private Map<String, SflowStatListDTO> interfaceId = new HashMap<>();
+public class InterfaceStatusDTO {
+
+    @JsonProperty(value = "Interface Id") //this is for Dynamic interface name list
+    private Map<String, InterfaceStatusListDTO> interfaceId = new HashMap<>();
 
 
-    public SflowStatDTO(Map<String, Object> sflowMap) {
-        for (Map.Entry<String, Object> entry : sflowMap.entrySet()) {
+    public InterfaceStatusDTO(Map<String, Object> dynamicMap) {
+
+        for (Map.Entry<String, Object> entry : dynamicMap.entrySet()) {
             String key = entry.getKey();
             Object value = entry.getValue();
             if (value instanceof Map) {
@@ -25,7 +22,7 @@ public class SflowStatDTO {
                     @SuppressWarnings("unchecked")
                     Map<String, Object> dynamicValue = (Map<String, Object>) value;
 
-                    SflowStatListDTO interfaceDTO = new SflowStatListDTO(dynamicValue);
+                    InterfaceStatusListDTO interfaceDTO = new InterfaceStatusListDTO(dynamicValue);
                     this.interfaceId.put(key, interfaceDTO);
                 } catch (ClassCastException e) {
                     // Handle the exception or log it if the cast fails
@@ -38,5 +35,6 @@ public class SflowStatDTO {
             }
 
         }
+
     }
 }

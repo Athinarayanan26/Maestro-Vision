@@ -1,9 +1,15 @@
 package com.gsnms.server.service.advancePacketBroker;
 
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.gsnms.server.dto.advanceResponse.*;
+import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
+import com.gsnms.server.dto.advanceResponse.flows.NetflowStatDTO;
+import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
+import com.gsnms.server.dto.advanceResponse.flows.SflowStatDTO;
+import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigDTO;
+import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceStatDTO;
+import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceStatusDTO;
+import com.gsnms.server.dto.advanceResponse.system.SystemInfoDTO;
+import com.gsnms.server.dto.advanceResponse.system.SystemStatusDTO;
 import com.gsnms.server.entity.advance.InterfaceEntity;
 import com.gsnms.server.entity.advance.NetflowEntity;
 import com.gsnms.server.entity.advance.SflowEntity;
@@ -59,10 +65,12 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     public ResponseEntity<Object> getNetflowStat(String deviceId) {
         try {
             NetflowEntity netflowEntity = netflowRepository.findByDeviceId(deviceId).get();
-            Object netflowObj = netflowEntity.getStat();
-            ObjectMapper objectMapper = new ObjectMapper();
-            NetflowStatDTO netflowStatDTO = objectMapper.convertValue(netflowObj, NetflowStatDTO.class);
-            return ResponseEntity.ok(netflowStatDTO);
+            Map<String, Object> netflowMap = (Map<String, Object>) netflowEntity.getStat();
+            //Object netflowObj = netflowEntity.getNetflowConfig();
+            //ObjectMapper objectMapper = new ObjectMapper();
+            // NetflowConfigDTO netflowConfigDTO = objectMapper.convertValue(netflowObj, NetflowConfigDTO.class);
+            NetflowStatDTO netflowDTO = new NetflowStatDTO(netflowMap);
+            return ResponseEntity.ok(netflowDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting netflowStat to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage()); // Return error response
@@ -134,8 +142,8 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     @Override
     public ResponseEntity<Object> getInterfaceConfig(String deviceId) {
         try {
-            InterfaceEntity sflowEntity = interfaceRepository.findByDeviceId(deviceId).get();
-            Map<String, Object> dynamicMap = (Map<String, Object>) sflowEntity.getStat();
+            InterfaceEntity interfaceEntity = interfaceRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> dynamicMap = (Map<String, Object>) interfaceEntity.getConfig();
 //            System.out.println("==================sflowMAP========= " + sflowMap);
             InterfaceConfigDTO interfaceConfigDTO = new InterfaceConfigDTO(dynamicMap);
             return ResponseEntity.ok(interfaceConfigDTO);
@@ -149,12 +157,34 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
 
     @Override
     public ResponseEntity<Object> getInterfaceStat(String deviceId) {
-        return null;
+        try {
+            InterfaceEntity interfaceEntity = interfaceRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> dynamicMap = (Map<String, Object>) interfaceEntity.getStat();
+//            System.out.println("==================sflowMAP========= " + sflowMap);
+            InterfaceStatDTO interfaceDTO = new InterfaceStatDTO(dynamicMap);
+            return ResponseEntity.ok(interfaceDTO);
+//            System.out.println("==================sflowMAP========= " + sflowMap);
+
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
     }
 
     @Override
     public ResponseEntity<Object> getInterfaceStatus(String deviceId) {
-        return null;
+        try {
+            InterfaceEntity interfaceEntity = interfaceRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> dynamicMap = (Map<String, Object>) interfaceEntity.getInterfacestatus();
+//            System.out.println("==================sflowMAP========= " + sflowMap);
+            InterfaceStatusDTO interfaceDTO = new InterfaceStatusDTO(dynamicMap);
+            return ResponseEntity.ok(interfaceDTO);
+//            System.out.println("==================sflowMAP========= " + sflowMap);
+
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
     }
 
 }

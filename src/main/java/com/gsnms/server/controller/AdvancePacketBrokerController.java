@@ -1,9 +1,7 @@
 package com.gsnms.server.controller;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.gsnms.server.dto.*;
 import com.gsnms.server.dto.advancePacketBroker.*;
-import com.gsnms.server.dto.advanceResponse.NetflowConfigDTO;
 import com.gsnms.server.service.advancePacketBroker.AdvancePackerBrokerService;
 import com.gsnms.server.service.advancePacketBroker.AdvanceResponseService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,7 +9,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.concurrent.ExecutionException;
 
 @CrossOrigin(origins = "*")
 @RestController
@@ -42,7 +39,7 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getSystemStatus(deviceIfRequestDTO.getDeviceId());
     }
 
-    @PostMapping("/interface/config")
+    @PostMapping("/interface/config") //done
     public ResponseEntity<Object> getInterfaceConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getInterfaceConfig(deviceIfRequestDTO.getDeviceId());
     }

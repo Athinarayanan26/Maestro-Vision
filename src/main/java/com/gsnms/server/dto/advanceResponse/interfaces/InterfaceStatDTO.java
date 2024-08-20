@@ -1,22 +1,20 @@
-package com.gsnms.server.dto.advanceResponse;
+package com.gsnms.server.dto.advanceResponse.interfaces;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
-import lombok.NoArgsConstructor;
 
 import java.util.HashMap;
 import java.util.Map;
 
-//@Data
+@Data
 //@AllArgsConstructor
 //@NoArgsConstructor
-public class InterfaceConfigDTO {
 
+public class InterfaceStatDTO {
     @JsonProperty(value = "Interface Id") //this is for Dynamic interface name list
-    private Map<String, InterfaceConfigListDTO> interfaceId = new HashMap<>();
+    private Map<String, InterfaceStatListDTO> interfaceId = new HashMap<>();
 
-
-    public InterfaceConfigDTO(Map<String, Object> dynamicMap) {
+    public InterfaceStatDTO(Map<String, Object> dynamicMap) {
         for (Map.Entry<String, Object> entry : dynamicMap.entrySet()) {
             String key = entry.getKey();
             Object value = entry.getValue();
@@ -25,7 +23,7 @@ public class InterfaceConfigDTO {
                     @SuppressWarnings("unchecked")
                     Map<String, Object> dynamicValue = (Map<String, Object>) value;
 
-                    InterfaceConfigListDTO interfaceDTO = new InterfaceConfigListDTO(dynamicValue);
+                    InterfaceStatListDTO interfaceDTO = new InterfaceStatListDTO(dynamicValue);
                     this.interfaceId.put(key, interfaceDTO);
                 } catch (ClassCastException e) {
                     // Handle the exception or log it if the cast fails

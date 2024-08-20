@@ -1,7 +1,5 @@
 package com.gsnms.server.service.advancePacketBroker;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.gsnms.server.dto.advanceResponse.NetflowConfigDTO;
 import org.springframework.http.ResponseEntity;
 
 public interface AdvanceResponseService {
