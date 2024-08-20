@@ -94,6 +94,13 @@ public class ScheduledTaskForDeviceProcessEntity {
                         advancePacketBrokerService.updateInterfaces(device.getDeviceId());
                         advancePacketBrokerService.updateAcl(device.getDeviceId());
                         advancePacketBrokerService.updateSnmp(device.getDeviceId());
+                        advancePacketBrokerService.updateTcpEncap(device.getDeviceId());
+                        advancePacketBrokerService.updateActions(device.getDeviceId());
+                        advancePacketBrokerService.updateHwDpdk(device.getDeviceId());
+                        advancePacketBrokerService.updateDns(device.getDeviceId());
+                        advancePacketBrokerService.updateRule2Action(device.getDeviceId());
+                        advancePacketBrokerService.updateSfTm(device.getDeviceId());
+                        advancePacketBrokerService.updateFlow(device.getDeviceId());
                     }
                 }
             });

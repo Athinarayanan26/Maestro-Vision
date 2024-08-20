@@ -18,7 +18,6 @@ public class DeviceGetCallConnection {
     public String getUserLogin(String device) {
         try {
             return restTemplate.postForObject("https://" + device + ":2020/rest/v1/login?username=admin&password=passok", null, String.class);
-            //return "Success Login";
         } catch (Exception e) {
             LOGGER.error("Error while getting Login into device: " + device, e);
 
