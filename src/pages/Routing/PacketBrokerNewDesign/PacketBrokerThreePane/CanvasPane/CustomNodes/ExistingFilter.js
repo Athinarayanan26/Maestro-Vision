@@ -1,31 +1,18 @@
 import React, { useCallback, memo, useState, useEffect } from "react";
 import { Handle, Position, getIncomers, getOutgoers, useNodeId } from "@xyflow/react";
-import { Card, Spinner, Button } from "reactstrap";
-import SimpleBar from "simplebar-react";
+import { Card, Spinner } from "reactstrap";
 import { useAdvancedPacketBroker } from "../../Context/Context";
 import { toast } from 'react-toastify';
 import axios from "axios";
 import { useDispatch, useSelector } from 'react-redux';
 import { DOMAIN, PROTOCOL, PORT_8081 } from "../../../../../../helpers/url_helper";
-import { deleteMapData, getMapByDeviceIDData } from "../../../../../../store/actions";
-import { ReactComponent as FilterSVG } from '../../../../../../assets/images/packetbroker/filter.svg';
-import { ReactComponent as RoutersSVG } from '../../../../../../assets/images/packetbroker/routers.svg';
-import { ReactComponent as Connector } from '../../../../../../assets/images/packetbroker/connector.svg';
-import { ReactComponent as Green } from '../../../../../../assets/images/packetbroker/green.svg';
+import { getMapByDeviceIDData } from "../../../../../../store/actions";
 import { ReactComponent as Blue } from '../../../../../../assets/images/packetbroker/blue.svg';
-import { ReactComponent as Black } from '../../../../../../assets/images/packetbroker/black.svg';
-import {
-  Dropdown,
-  DropdownItem,
-  DropdownMenu,
-  DropdownToggle,
-} from "reactstrap";
 import '../../styles/rulePopover.css';
-
 function ExistingFilter({ data, isConnectable }) {
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
   const currentMap = mapList.find(map => map.mapId === data.mapData.mapId);
-  const { setEditMap, EditMap, deviceId, allNodes, allEdges, isAdmin, setConfTab, ConfTab , RuleIdList,    setRuleIdList, setIndexTab } = useAdvancedPacketBroker();
+  const { setEditMap, EditMap, deviceId, allNodes, allEdges, isAdmin, setCollapseConfigPane, setConfTab, collapseConfigPane, RuleIdList, setConfigModal, se } = useAdvancedPacketBroker();
   const dispatch = useDispatch();
   const nodeId = useNodeId();
   const [ExistingFromNode, setExistingFromNode] = useState(currentMap?.from);
@@ -37,18 +24,28 @@ function ExistingFilter({ data, isConnectable }) {
   const incomerNode = incomers.map((incomer) => incomer.data.label).join(',');
   const outgoerNode = outgoers.map((outgoer) => outgoer.data.label).join(',');
 
+  const HandleSelectNode = useCallback((event) => {
+    event.stopPropagation();
+    setEditMap(data?.mapData);
+  }, [data, setEditMap]);
+
   const handleEditClick = useCallback((event) => {
-    setRuleIdList([]);
-    setConfTab('1');
     event.stopPropagation();
     setEditMap(data?.mapData);
-  }, [data, setEditMap]);
-  const handleEditConfig = useCallback((event) => {
     setConfTab('1');
-    setIndexTab('2');
-    event.stopPropagation();
+    setConfigModal(true);
+  }, [data, setEditMap, setConfigModal]);
+
+  const handleStats = useCallback((event) => {
+    setCollapseConfigPane(!collapseConfigPane)
     setEditMap(data?.mapData);
-  }, [data, setEditMap]);
+    setConfTab('4');
+    setConfigModal(true);
+    event.stopPropagation();
+  }, [setConfTab, setCollapseConfigPane]);
+
+
+
   const isSelected = EditMap?.mapId === data?.mapData?.mapId;
   useEffect(() => {
     if (incomerNode !== ExistingFromNode || outgoerNode !== ExistingToNode) {
@@ -127,8 +124,8 @@ function ExistingFilter({ data, isConnectable }) {
   }, [data?.mapData?.mapId, EditMap?.mapId]);
 
   const handleRuleClick = (ruleId) => {
-    console.log(`Rule ${ruleId} clicked`);
-    // Add your logic here for handling rule click
+    setConfTab('3');
+    setConfigModal(true);
   };
 
   return (
@@ -137,59 +134,58 @@ function ExistingFilter({ data, isConnectable }) {
         type="target"
         position={Position.Left}
         isConnectable={isConnectable}
-        style={{ opacity: 5 }}
+        style={{ opacity: 5, top: '0px', left: '-3%' }}
       />
+      <div id={`Popover-${nodeId}`} onClick={HandleSelectNode}>  {/*  onClick={handleEditClick}  */}
+        <div className="row ">
+          <div className="col text-center align-items-center justify-content-center tp40">
+            {loading && <Spinner color="primary" />}
+
+            <Blue className="filterImagesvg" />
+            <strong><span htmlFor="text">{data.label}</span></strong>
+          </div>
+        </div>
+        {isAdmin && (
+          <nav className="nav deletefilterconfig">
+            <ul className="nav__menu">
+              <li
+                className="nav__menu-item "
+              >
+                <a><i class="ri-more-2-fill optionIcon"></i></a>
+                <ul className="nav__submenu">
+                  <li className="nav__submenu-item " onClick={handleEditClick}>
+                    <a><i class="ri-pencil-fill"></i> Edit</a>
+                  </li>
+                  <li className="nav__submenu-item " onClick={handleStats}>
+                    <a><i class="ri-line-chart-fill"></i> Stats</a>
+                  </li>
+                  <li className="nav__submenu-item " onClick={handleDeleteFilter}>
+                    <a><i class="ri-delete-bin-5-fill"></i> Delete</a>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+          </nav>
+        )}
+      </div>
+      {popoverOpen && RuleIdList.length > 0 && (
+        <div className="row card-body border" >
+          {Object.entries(data.mapData)
+            .filter(([key]) => !['id', 'arangoId', 'deviceId'].includes(key))
+            .map(([key, value]) => (
+              <div key={key} className="col-12 data-item mb-2">
+                <div> <strong>{key} :</strong> {JSON.stringify(value)}</div>
+              </div>
+            ))
+          }
+        </div>
+      )}
       <Handle
         type="source"
         position={Position.Right}
         isConnectable={isConnectable}
-        style={{ opacity: 5 }}
+        style={{ opacity: 5, top: '0px', right: '8%' }}
       />
-      <Card className={`border ${isSelected ? 'border-success' : 'border'} rounded-2 p-4`} id={`Popover-${nodeId}`} onClick={handleEditClick}>  {/*  onClick={handleEditClick}  */}
-        <div className="row ">
-          <div className="col d-flex align-items-center justify-content-center">
-            {loading && <Spinner color="primary" />}
-
-            <Blue className="filterImagesvg" />
-            <strong><span htmlFor="text">map {data.label}</span></strong>
-          </div>
-        </div>
-
-        {isAdmin && (
-          <button
-            className='deletefilterconfiguration'
-            onClick={handleDeleteFilter} >
-            <i
-              className='ri-delete-bin-5-fill'
-            />
-          </button>
-        )}
-        {isAdmin && (
-          <button
-            className="editmapconfiguration"
-            onClick={handleEditConfig} >
-            <i
-              className='ri-pencil-fill'
-            />
-          </button>
-        )}
-        <input type="checkbox" className="form-check-input position-absolute top-0 start-10 translate-middle text-danger " checked={isSelected} onChange={() => { }} style={{ opacity: 0 }} />
-        <input type="checkbox" className="form-check-input position-absolute bottom-0 start-0 " checked={popoverOpen} onClick={() => setPopoverOpen(!popoverOpen)} onChange={(e) => { if (!e.target.checked) setPopoverOpen(false); }} />
-      </Card>
-      {popoverOpen && (
-        <div className="rulepopover-container">
-          <div className="rulepopover">
-            <div className="rulePopoverArrow"></div>
-            <div className="ruleBoxContainer">
-              {RuleIdList.map((rule) => (
-                <div key={rule} className="rule-box" onClick={() => handleRuleClick(rule)}>
-                  <div>{rule}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 }

@@ -51,7 +51,7 @@ function NewFilter({ data, isConnectable }) {
         from: incomerNode,
         to: outgoerNode,
         mapId: mapIdInput,
-        description: `Map created from Advanced Packet Broker`,
+        description: "",
         isUpdate: false
       };
 
@@ -106,29 +106,29 @@ function NewFilter({ data, isConnectable }) {
         type="target"
         position={Position.Left}
         isConnectable={isConnectable}
-        style={{ opacity: 5, height: '50%' }}
+        style={{ opacity: 5, height: '100%' , backgroundColor: '#e0d9d9', borderRadius: '10px'  , top: '50%' , width: '5%', left: '-4%'}}
       />
       <Handle
         type="source"
         position={Position.Right}
         isConnectable={isConnectable}
-        style={{ opacity: 5, height: '50%' }}
+        style={{ opacity: 5, height: '100%', backgroundColor: '#e0d9d9' , borderRadius: '10px' ,  top: '50%' , width: '5%', right: '-4%'}}
       />
-      <Card className={`border border-dark rounded-2 p-4`} onClick={handleEditClick} >
-        <div className="row ">
-          <div className="col align-items-center justify-content-center">
+          <div  onClick={handleEditClick}  >
             <Input
+            id="MapID"
+            autoComplete="off"
               type="number"
               value={mapIdInput}
               onChange={handleMapIdInputChange}
               placeholder="Enter Map ID"
               invalid={isDuplicateId}
             />
+            <input type="radio"  id="select-map-id" className="form-check-input position-absolute top-0 start-10 translate-middle text-danger" checked={isSelected} onChange={() => { }} style={{ opacity: 0 }} />
+
             {isDuplicateId && <FormFeedback>Map ID already exists!</FormFeedback>}
           </div>
-        </div>
-        <input type="radio" className="form-check-input position-absolute top-0 start-10 translate-middle text-danger" checked={isSelected} onChange={() => { }} style={{ opacity: 0 }} />
-      </Card>
+        
     </>
   );
 }

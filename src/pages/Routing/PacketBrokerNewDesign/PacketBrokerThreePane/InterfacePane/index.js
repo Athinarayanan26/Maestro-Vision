@@ -7,6 +7,7 @@ import { useAdvancedPacketBroker } from "../../../PacketBrokerNewDesign/PacketBr
 import { ReactComponent as Blue } from '../../../../../assets/images/packetbroker/blue.svg';
 import { Input, Card, CardBody, FormGroup, Label, Input as ReactstrapInput, Button } from "reactstrap";
 import { DOMAIN, PROTOCOL , PORT_8081 } from "../../../../../helpers/url_helper";
+import { ReactComponent as Por } from '../../../../../assets/images/packetbroker/por.svg';
 
 const InterfaceList = React.memo(function InterfaceList() {
     const {selectedDevice, setSelectedDevice, setDeviceId, allNodes, deviceId, removeInterfaceDuplicates } = useAdvancedPacketBroker();
@@ -163,12 +164,16 @@ const InterfaceList = React.memo(function InterfaceList() {
         return (
             <div
                 key={name}
-                className={`${className} border p-0 rounded m-1`}
+                className={className}
                 draggable={draggable}
                 onDragStart={draggable ? (event) => onDragStart(event, { name }) : undefined}
-                style={{ cursor: cursorStyle }}
+                style={{ cursor: cursorStyle, width: 'auto' }}
             >
-                <span>{displayName}</span>
+                <div className="row">
+                    <div className="col d-flex p-2 ml-1">
+                      <Por />&nbsp;&nbsp;<span className="text-center pl-1" htmlFor="text" style={{textDecoration:'underline '}} >{displayName}</span>
+                    </div>
+                </div>
             </div>
         );
     }, [onDragStart]);
@@ -178,19 +183,8 @@ const InterfaceList = React.memo(function InterfaceList() {
             <CardBody className='p-1 '>
                 <div className="vstack gap-1" style={{ height: '100vh' }}>
                     <div>
-                        <div
-                            draggable
-                            style={{ cursor: 'move' }}
-                            onDragStart={(event) => onDragStart(event, { name: "newFilter" })}
-                            className="bg-white border text-center p-1 rounded border filtermapbtn"
-                        >
-                            <span className="text-center">Filter</span>
-                            <Blue className="filterconnector" />
-                        </div>
-                    </div>
-                    <div>
                         <i className="searchiconinterface"></i>
-                        {!selectedDevice ? (
+                        {!selectedDevice || !expandedDevices[selectedDevice] ? (
                             <form onSubmit={handleDeviceSearchSubmit} className="d-flex">
                                 <Input
                                     className=" searchinterfaceinput"

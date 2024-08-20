@@ -6,16 +6,10 @@ import { BasicColumn2 } from "../../../../../Charts/ColumnCharts";
 import { UncontrolledTooltip } from "reactstrap";
 import { Row, Col } from "reactstrap";
 
-const HorizontalBarChart = ( ) => {
-  const { EditMap, deviceId, cardHeaderTab } = useAdvancedPacketBroker();
+const HorizontalBarChart = () => {
+  const { EditMap, deviceId, ConfTab } = useAdvancedPacketBroker();
   const dispatch = useDispatch();
   const [mode, setMode] = useState("select");
-  const [topN, setTopN] = useState(5);
-  const [ruleIdsInput, setRuleIdsInput] = useState("");
-  const [data, setData] = useState([]);
-  const [error, setError] = useState(null);
-
-  // set rule id
   const [status, setStatus] = useState("select");
   const [statnumber, setStatnumber] = useState(5);
   const [statid, setStatId] = useState("");
@@ -25,7 +19,7 @@ const HorizontalBarChart = ( ) => {
   );
 
   useEffect(() => {
-    if (cardHeaderTab === "3") {
+    if (ConfTab === "4") {
       dispatch(
         getRuleStatData({
           deviceId: deviceId,
@@ -34,7 +28,7 @@ const HorizontalBarChart = ( ) => {
         })
       );
     }
-  }, [dispatch, cardHeaderTab]);
+  }, [dispatch, ConfTab]);
 
   const handleModeChange = (event) => {
     const newMode = event.target.value;
@@ -62,6 +56,7 @@ const HorizontalBarChart = ( ) => {
       sortedruleidlist = ruleidlist.sort(function (a, b) {
         return a - b;
       });
+
       dispatch(
         getRuleStatData({
           deviceId: deviceId,
@@ -73,7 +68,7 @@ const HorizontalBarChart = ( ) => {
   };
 
   useEffect(() => {
-    if (cardHeaderTab === "3") {
+    if (ConfTab === "4") {
       const fetchData = () => {
         if (status === "select") {
           dispatch(
@@ -121,8 +116,9 @@ const HorizontalBarChart = ( ) => {
     <React.Fragment>
       <Row>
         <Col md={3} className="d-flex justify-content-center">
-          <label className="radio-label w-100">
+          <label htmlFor="numberoftoprules" className="radio-label w-100">
             <input
+              autoComplete="off"
               id="numberoftoprules"
               type="radio"
               value="select"
@@ -133,7 +129,8 @@ const HorizontalBarChart = ( ) => {
               Enter number of top rules
             </UncontrolledTooltip>
             <input
-              name="select"
+              id="toprules"
+              autoComplete="off"
               type="number"
               onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
               value={statnumber}
@@ -157,8 +154,9 @@ const HorizontalBarChart = ( ) => {
           ) : null}
         </Col>
         <Col md={6} className="d-flex justify-content-center">
-          <label className="radio-label w-100 d-flex align-items-center">
+          <label htmlFor="ruleidsepbycomma" className="radio-label w-100 d-flex align-items-center">
             <input
+              autoComplete="off"
               id="ruleidsepbycomma"
               type="radio"
               value="search"
@@ -169,7 +167,8 @@ const HorizontalBarChart = ( ) => {
               Enter Rule id separate by ( , )
             </UncontrolledTooltip>
             <input
-              name="search"
+              id="search"
+              autoComplete="off"
               type="text"
               value={statid}
               placeholder="Enter Rule id separate by ( , )"

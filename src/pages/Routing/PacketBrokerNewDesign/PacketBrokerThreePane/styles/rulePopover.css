@@ -1,12 +1,11 @@
 
-.rulepopover-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-}
+
 
 .rulepopover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
     position: absolute;
     z-index: 1070;
     display: block;

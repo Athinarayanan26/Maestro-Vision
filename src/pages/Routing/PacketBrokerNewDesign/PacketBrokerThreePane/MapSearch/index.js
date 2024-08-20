@@ -91,11 +91,11 @@ const MapSearch = () => {
                     <div className="divider"></div>
                     {currentItems.map(device => (
                         <div key={device.deviceId}>
-                            <strong>{device.deviceName} ({device.deviceIp})</strong>
+                            <strong>{device.deviceIp} ({device.deviceName})</strong>
                             <ul>
                                 {device.mapList.map(map => (
                                     <li key={map.mapId} className="dropdown-item">
-                                        <strong>{map.mapId} {'>'} {map.from} {'>'} {map.to}</strong>
+                                        <strong>{map.mapId}</strong>
                                         <ul>
                                             {map.ruleList.map(rule => (
                                                 <li key={rule.ruleId} className="dropdown-item">

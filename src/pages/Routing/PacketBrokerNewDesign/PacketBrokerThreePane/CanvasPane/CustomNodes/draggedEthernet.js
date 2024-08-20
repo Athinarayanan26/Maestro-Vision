@@ -1,14 +1,19 @@
 import React, { memo, useState, useEffect } from 'react';
 import '../../styles/reactflow.css';
-import { Handle, Position, useNodeId, NodeToolbar } from '@xyflow/react';
-import { getIncomers, getOutgoers } from '@xyflow/react';
-import { Card, Button } from 'reactstrap';
+import { Handle, Position, useNodeId, useConnection , getIncomers, getOutgoers } from '@xyflow/react';
+import { Card } from 'reactstrap';
 import { useAdvancedPacketBroker } from '../../Context/Context';
 import { useSelector } from 'react-redux';
-import { CgArrowLongRightL } from "react-icons/cg";
-import { ReactComponent as InterfaceSVG } from '../../../../../../assets/images/packetbroker/interfaces.svg';
-import { ReactComponent as SFPSVG } from '../../../../../../assets/images/packetbroker/sfp.svg';
+import { ReactComponent as InterfaceSVG } from '../../../../../../assets/images/packetbroker/port.svg';
 function DraggedEthernet({ data, targetPosition = Position.Left, sourcePosition = Position.Right, onDeleteNode }) {
+  const connection = useConnection();
+  console.group();
+  console.log('From Node:', connection.fromNode);
+  console.log('In Progress:', connection.inProgress);
+  console.log('Is Valid:', connection.isValid);
+  console.log('To Node:', connection.toNode);
+  console.groupEnd();
+
   const interfaceData = useSelector((state) => state?.Interface_reducer?.interfaceData?.interfaceList);
   const { allEdges, allNodes, setDeleteNode , isAdmin} = useAdvancedPacketBroker();
   const nodeId = useNodeId();
@@ -23,7 +28,6 @@ function DraggedEthernet({ data, targetPosition = Position.Left, sourcePosition 
       }
       const incomers = getIncomers({ id: nodeId }, allNodes, allEdges);
       const outgoers = getOutgoers({ id: nodeId }, allNodes, allEdges);
-      // setIsConnectable(incomers.length < 1 && outgoers.length < 1);
     };
 
     checkConnections();
@@ -37,9 +41,9 @@ function DraggedEthernet({ data, targetPosition = Position.Left, sourcePosition 
   return (
     <>
 
-      <Handle type="target" position={targetPosition} isConnectable={isConnectable} style={{ opacity: 2 }} />
-      <Handle type="source" position={sourcePosition} isConnectable={isConnectable} style={{ opacity: 2}} />
-      <Card className={`border border h-100 w-100 rounded-2 p-2`}>
+      <Handle type="target" position={targetPosition} isConnectable={isConnectable} style={{ opacity: 2,marginTop:'56px' }} />
+      <Handle type="source" position={sourcePosition} isConnectable={isConnectable} style={{ opacity: 2,marginTop:'56px'}} />
+      <Card className={`h-100 w-100 rounded-2 p-2`}>
       {isAdmin && (
           <button
           className='deletefilterconfig'
@@ -49,18 +53,23 @@ function DraggedEthernet({ data, targetPosition = Position.Left, sourcePosition 
           </button>
         )}
         <div className="row">
-          <div className="col d-flex align-items-center" >
-            <span htmlFor="text"><strong>{data.label}</strong> ({matchingInterface?.alias || 'N/A'})</span>
-            <SFPSVG className='existingethernet' />
+        <div className="col d-flex align-items-center" >
+            <span htmlFor="text"><strong>{data.label}</strong></span> 
+            {/* ({matchingInterface?.alias || 'N/A'}) */}
+            
+                        {matchingInterface?.operationStatus.toLowerCase() === 'up' ?  <InterfaceSVG className='existingethernet' /> : <InterfaceSVG className='existingethernet' />}
+
           </div>
-          <div className="col d-flex align-items-center flex-column justify-content-between" style={{ padding: '0 2px' }}>
-            {matchingInterface?.operationStatus === 'down' ? (
+          <div className="col d-flex align-items-center flex-column justify-content-between" style={{ padding: '57px 0px 0px 0px' }}>
+            {/* {matchingInterface?.operationStatus === 'down' ? (
               <i className='ri-arrow-down-s-fill fs-1 text-danger' />
             ) : matchingInterface?.operationStatus === 'up' ? (
               <i className='ri-arrow-up-s-fill fs-1 text-success' />
-            ) : null}
-            <CgArrowLongRightL />
-            <p className='interfacespeedclass'>{matchingInterface?.speed || 'N/A'}</p>
+            ) : null} */}
+            {/* <CgArrowLongRightL /> */}
+            <div className="">
+                    <p className='interfacespeedclass'>{matchingInterface?.speed || 'N/A'} {matchingInterface?.operationStatus.toLowerCase() === 'up' ?  <span className='dotgreen'/> : <span className='dotorange'/>}</p>
+          </div>
           </div>
         </div>
       </Card>

@@ -8,7 +8,7 @@ import React, {
 import { useDispatch, useSelector } from "react-redux";
 import { useAdvancedPacketBroker } from "../Context/Context";
 import { ReactFlow, useReactFlow, useNodesState, useEdgesState, ReactFlowProvider, ConnectionMode, Background, Panel, MiniMap, useStore, getIncomers, getOutgoers, getConnectedEdges, addEdge, applyEdgeChanges, applyNodeChanges } from "@xyflow/react"
-import { Row, Col, CardBody, Card } from "reactstrap";
+import { Row, Col, CardBody , Card} from "reactstrap";
 import { getMapByDeviceIDData } from "../../../../../store/actions";
 import { getDeviceStatsInfoAction } from "../../../../../store/actions";
 import { Initialnodes } from "./utils/initial-elements";
@@ -31,6 +31,21 @@ const getFId = () => `f${id++}`;
 const getEID = () => `e${id++}`;
 const getId = () => `dndnode_${id++}`;
 
+const nodeTypes = {
+  draggedPortchannel: DraggedPortchannel,
+  draggedEthernet: DraggedEthernet,
+  existingEthernet: ExistingEthernet,
+  existingFilter: ExistingFilter,
+  newFilter: NewFilter,
+  existingPortchannel: ExistingPortchannel,
+  annotation: AnnotationNode,
+};
+
+const edgeTypes = {
+  existingBezierEdge: ExistingBezierEdge,
+  existingStraightEdge: ExistingStraightEdge,
+  newBezierEdge: NewBezierEdge,
+};
 
 const DeviceManagentSetupFlow = (props) => {
   const { setAllNodes, setAllEdges, setDroppedNode, deletenode, setDeleteNode, EditMap, deviceId } = useAdvancedPacketBroker();
@@ -39,22 +54,8 @@ const DeviceManagentSetupFlow = (props) => {
     (state) => state.DevicesListData.devicestatsdata?.interfaceStatistics
 
   );
-  const nodeTypes = useMemo(() => ({
-    draggedPortchannel: DraggedPortchannel,
-    draggedEthernet: DraggedEthernet,
-    existingEthernet: ExistingEthernet,
-    existingFilter: ExistingFilter,
-    newFilter: NewFilter,
-    existingPortchannel: ExistingPortchannel,
-    annotation: AnnotationNode,
-  }), []);
-  const edgeTypes = useMemo(() => ({
-    existingBezierEdge: ExistingBezierEdge,
-    existingStraightEdge: ExistingStraightEdge,
-    newBezierEdge: NewBezierEdge,
-  }), []);
   const reactFlowWrapper = useRef(null);
-  const nodeHeight = 55; //15 : 15
+  const nodeHeight = 75; //15 : 15
   const nodeWidth = 370; //460 : 460;
   const edgeLength = 100; // Set edge length 80
   const { screenToFlowPosition, fitView } = useReactFlow();
@@ -136,6 +137,35 @@ const DeviceManagentSetupFlow = (props) => {
           targetNode.type === 'draggedEthernet' ||
           targetNode.type === 'existingPortchannel' ||
           targetNode.type === 'draggedPortchannel')) {
+        const newFilterNode = {
+          id: getFId(),
+          type: 'newFilter',
+          position: {
+            x: (sourceNode.position.x + targetNode.position.x) / 2,
+            y: (sourceNode.position.y + targetNode.position.y) / 2,
+          },
+          data: { label: 'New Filter' },
+        };
+
+        setNodes((nds) => [...nds, newFilterNode]);
+
+        const newEdges = [
+          {
+            id: `e${params.source}-${newFilterNode.id}`,
+            source: params.source,
+            target: newFilterNode.id,
+            type: 'newBezierEdge',
+          },
+          {
+            id: `e${newFilterNode.id}-${params.target}`,
+            source: newFilterNode.id,
+            target: params.target,
+            type: 'newBezierEdge',
+          },
+        ];
+
+        setEdges((eds) => [...eds, ...newEdges]);
+
         return;
       }
 
@@ -152,6 +182,34 @@ const DeviceManagentSetupFlow = (props) => {
           targetNode.type === 'draggedEthernet' ||
           targetNode.type === 'existingPortchannel' ||
           targetNode.type === 'draggedPortchannel')) {
+        const newFilterNode = {
+          id: getFId(),
+          type: 'newFilter',
+          position: {
+            x: (sourceNode.position.x + targetNode.position.x) / 2,
+            y: (sourceNode.position.y + targetNode.position.y) / 2,
+          },
+          data: { label: 'New Filter' },
+        };
+
+        setNodes((nds) => [...nds, newFilterNode]);
+
+        const newEdges = [
+          {
+            id: `e${params.source}-${newFilterNode.id}`,
+            source: params.source,
+            target: newFilterNode.id,
+            type: 'newBezierEdge',
+          },
+          {
+            id: `e${newFilterNode.id}-${params.target}`,
+            source: newFilterNode.id,
+            target: params.target,
+            type: 'newBezierEdge',
+          },
+        ];
+        setEdges((eds) => [...eds, ...newEdges]);
+
         return;
       }
 
@@ -202,7 +260,7 @@ const DeviceManagentSetupFlow = (props) => {
         setEdges((eds) => addEdge({ ...params, type: 'newBezierEdge' }, eds));
       }
     },
-    [nodes, setEdges],
+    [nodes, setEdges, setNodes],
   );
   const createMapNodesAndEdges = useMemo(() => {
     return (mapData, allExistingNodes, allExistingEdges) => {
@@ -318,106 +376,8 @@ const DeviceManagentSetupFlow = (props) => {
         edges: [...allExistingEdges, ...edgesFromTo, ...edgesMapToF],
       };
     };
-  }, [getLayoutedElements, setNodes, setEdges, devicestatsdata]); // Include devicestatsdata in the dependency array
+  }, [getLayoutedElements, setNodes, setEdges, devicestatsdata]); 
 
-  const createMapNodesAndEdgesWithDuplication = useMemo(() => {
-    return (mapData) => {
-      const fromPorts = mapData?.from?.split(',');
-      const toPorts = mapData?.to ? mapData?.to?.split(',') : [];
-      const fromNodes = fromPorts.map((port) => ({
-        id: getEID(),
-        type: port.toLowerCase().includes('portchannel') ? 'existingPortchannel' : 'existingEthernet',
-        data: {
-          label: port.trim(),
-          mapData: mapData,
-          modeofcreation: 'Map',
-        },
-        position: { x: 0, y: 0 },
-        deletable: false,
-        selectable: false,
-        draggable: false,
-        connectable: true,
-      }));
-
-      const toNodes = toPorts?.map((port) => ({
-        id: getEID(),
-        type: port.toLowerCase().includes('portchannel') ? 'existingPortchannel' : 'existingEthernet',
-        data: {
-          label: port.trim(),
-          mapData: mapData,
-          modeofcreation: 'Map',
-          type_ref: port.toLowerCase(),
-        },
-        position: { x: 0, y: 0 },
-        deletable: false,
-        selectable: true,
-        draggable: false,
-        connectable: true,
-      }));
-
-      const mapIdNode = {
-        id: getFId(),
-        type: 'existingFilter',
-        position: { x: 0, y: 0 },
-        data: {
-          label: `${mapData.mapId}`,
-          mapData: mapData,
-          modeofcreation: 'Map',
-        },
-        selected: false,
-        deletable: false,
-        selectable: true,
-        draggable: false,
-        connectable: true,
-      };
-
-      const edgesFromTo = fromNodes?.map((fromNode) => ({
-        id: getFId(),
-        source: fromNode.id,
-        target: mapIdNode.id,
-        type: fromNodes.length > 1 ? 'existingBezierEdge' : 'existingStraightEdge',
-        style: {
-          strokeWidth: 2,
-          stroke: '#d6d7f3',
-        },
-        label: mapData.mapId,
-        animated: true,
-        markerEnd: {
-          type: 'arrowclosed',
-          color: '#d6d7f3',
-        },
-      }));
-
-      const edgesMapToF = toNodes?.map((toNode) => ({
-        id: getFId(),
-        source: mapIdNode.id,
-        target: toNode.id,
-        type: toNodes.length > 1 ? 'existingBezierEdge' : 'existingStraightEdge',
-        style: {
-          strokeWidth: 2,
-          stroke: '#d6d7f3',
-        },
-        data: {
-          mapData: mapData,
-        },
-        label: mapData.mapId,
-        animated: true,
-        markerEnd: {
-          type: 'arrowclosed',
-          color: '#d6d7f3',
-        },
-      }));
-
-      setNodes((prevNodes) => [
-        ...prevNodes,
-        ...fromNodes,
-        ...toNodes,
-        mapIdNode,
-      ]);
-
-      setEdges((prevEdges) => [...prevEdges, ...edgesFromTo, ...edgesMapToF]);
-    };
-  }, []);
   useEffect(() => {
     if (mapList && mapList.length > 0) {
       let allNodes = [];
@@ -477,11 +437,6 @@ const DeviceManagentSetupFlow = (props) => {
     setAllEdges(edges);
   }, [nodes, edges, setAllNodes, setAllEdges]);
 
-  const applyDagreLayout = useCallback(() => {
-    const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(nodes, edges);
-    setNodes(layoutedNodes);
-    setEdges(layoutedEdges);
-  }, [nodes, edges, getLayoutedElements, setNodes, setEdges]);
 
   const onDeleteNode = useCallback((nodeId) => {
     setNodes((nds) => nds.filter(node => node.id !== nodeId));
@@ -490,15 +445,13 @@ const DeviceManagentSetupFlow = (props) => {
 
   useEffect(() => {
     clearGraphData();
-    if (deviceId) {
-      const fetchData = async () => {
-        dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
-        dispatch(getDeviceStatsInfoAction(deviceId));
+    const fetchData = async () => {
+      dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
+      dispatch(getDeviceStatsInfoAction(deviceId));
 
-      };
-      fetchData();
+    };
+    fetchData();
 
-    }
   }, [dispatch, deviceId]);
   useEffect(() => {
     if (deletenode) {
@@ -538,7 +491,7 @@ const DeviceManagentSetupFlow = (props) => {
       ...newConnection,
       style: {
         ...newConnection.style,
-        zIndex: hoveredEdgeId === newConnection.id ? 1000 : 1, // Elevate z-index for hovered edge
+        zIndex: hoveredEdgeId === newConnection.id ? 1000 : 1, 
       },
     };
   }, [hoveredEdgeId]);
@@ -546,29 +499,8 @@ const DeviceManagentSetupFlow = (props) => {
     (s) => s ? `x: ${s.transform[0].toFixed(2)}, y: ${s.transform[1].toFixed(2)}` : ''
   );
 
-  const [networkPortCount, setNetworkPortCount] = useState(0);
-  const [dynamicFilterCount, setDynamicFilterCount] = useState(0);
-  const [toolPortCount, setToolPortCount] = useState(0);
-  useEffect(() => {
-    if (mapList && mapList.length > 0) {
-      let networkPorts = new Set();
-      let dynamicFilters = new Set();
-      let toolPorts = new Set();
-      mapList.forEach((map) => {
-        if (map.from) {
-          map.from.split(',').forEach(port => networkPorts.add(port.trim()));
-        }
-        dynamicFilters.add(map.mapId);
-        if (map.to) {
-          map.to.split(',').forEach(port => toolPorts.add(port.trim()));
-        }
-      });
 
-      setNetworkPortCount(networkPorts.size);
-      setDynamicFilterCount(dynamicFilters.size);
-      setToolPortCount(toolPorts.size);
-    }
-  }, [mapList]);
+
   const handleNodeMouseEnter = useCallback((event, node) => {
     setHoveredNodeId(node.id);
     setNodes((nds) => nds.map((n) => {
@@ -588,7 +520,7 @@ const DeviceManagentSetupFlow = (props) => {
 
   return (
     <Row>
-      <div style={{ height: '100vh', width: '100%' }} ref={reactFlowWrapper}>
+      <div style={{ height: '100vh' , width: '100%'}} ref={reactFlowWrapper}>
         <ReactFlow
           minZoom={0.7}
           maxZoom={0.7}
@@ -620,15 +552,6 @@ const DeviceManagentSetupFlow = (props) => {
           connectionMode={ConnectionMode.Loose}
           fitView
         >
-          <Panel position="top-left" className="position-absolute top-0 start-10">
-            <strong>Network Port: {networkPortCount}</strong>
-          </Panel>
-          <Panel position="top-center">
-            <strong>Dynamic Filter: {dynamicFilterCount}</strong>
-          </Panel>
-          <Panel position="top-right">
-            <strong>Tool Port: {toolPortCount}</strong>
-          </Panel>
           <Background variant="dots" gap={20} size={1} style={{ background: '#fffdfd' }} />
         </ReactFlow>
       </div>
@@ -641,7 +564,7 @@ export default function PacketBrokerSetup(props) {
       <Card>
         <CardBody className='p-1'>
           <div className="card border shadow-none mb-lg-0">
-            <DeviceManagentSetupFlow props={props} />
+              <DeviceManagentSetupFlow props={props} />
           </div>
         </CardBody>
       </Card>

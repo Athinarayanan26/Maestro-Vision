@@ -1,11 +1,10 @@
-import React, { createContext, useState, useContext, useEffect, useMemo, useCallback } from 'react';
+import React, { createContext, useState, useContext, useEffect, useMemo } from 'react';
 import { isEmpty } from 'lodash';
-import { useSelector, shallowEqual } from 'react-redux';
-
+import { useSelector } from 'react-redux';
 const AdvancedPacketBrokerContext = createContext();
-
 export const AdvancedPacketBrokerProvider = ({ children }) => {
   const [IndexTab, setIndexTab] = useState("1");
+  const [DashboardOverviewTab, setDashboardOverviewTab] = useState('mapsnRuleList');
   const [draggedNodeData, setDraggedNodeData] = useState(null);
   const [selectedInterface, setSelectedInterface] = useState(null);
   const [allNodes, setAllNodes] = useState([]);
@@ -36,7 +35,7 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
   const [RuleIdList, setRuleIdList] = useState([]);
   const [Mapselected, setMapselected] = useState(null);
   const [RuleSelected, setRuleSelected] = useState(null);
-
+  const [ConfigModal, setConfigModal] = useState(false);
   const contextValue = useMemo(() => ({
     MapId,
     setMapId,
@@ -99,16 +98,21 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
     ConfTab,
     setConfTab,
     IndexTab,
-    setIndexTab
-  }), [MapId, isAdmin, selectedDevice, draggedNodeData, selectedInterface, allNodes, allEdges, selectedMap, droppedNode, EditMap, deletenode, MapData, deviceId, mapCreateMap, newMapData, editRuleData, showMapConfig, showRuleConfig, cardHeaderTab, collapseConfigPane, collapseInterface, isLoading, removeInterfaceDuplicates, MapIdList, Mapselected, RuleSelected, showStatsConfig, RuleIdList, ConfTab, IndexTab]);
-
-  const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || [], shallowEqual);
-  const ruleList = useSelector((state) => state.PacketProker_reducer?.ruleList || [], shallowEqual);
-  const user = useSelector((state) => state.Profile.user, shallowEqual);
-  const usersDataList = useSelector((state) => state.Users.usersDataList, shallowEqual);
-
-  const ExistingMapIds = useMemo(() => mapList.map((map) => map?.mapId), [mapList]);
-  const ExistingRuleIds = useMemo(() => ruleList.map((rule) => rule?.ruleId), [ruleList]);
+    setIndexTab,
+    ConfigModal,
+    setConfigModal,
+    DashboardOverviewTab,
+    setDashboardOverviewTab
+  }), [MapId, isAdmin, selectedDevice, draggedNodeData, selectedInterface, allNodes, allEdges, selectedMap, droppedNode, EditMap, deletenode, MapData, deviceId, mapCreateMap, newMapData, editRuleData, showMapConfig, showRuleConfig, cardHeaderTab, collapseConfigPane, collapseInterface, isLoading, removeInterfaceDuplicates, MapIdList, Mapselected, RuleSelected, showStatsConfig, RuleIdList, ConfTab, IndexTab, ConfigModal, DashboardOverviewTab ]);
+  const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
+  const ExistingMapIds = mapList?.map((map) => map?.mapId)
+  const ruleList = useSelector((state) => state.PacketProker_reducer?.ruleList || []);
+  const ExistingRuleIds = ruleList?.map((rule) => rule?.ruleId)
+  const { user } = useSelector((state) => ({
+    user: state.Profile.user,
+    success: state.Profile.success,
+    error: state.Profile.error,
+  }), (prev, next) => JSON.stringify(prev) === JSON.stringify(next));
 
   useEffect(() => {
     if (sessionStorage.getItem("authUser")) {
@@ -121,26 +125,21 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
       }
     }
   }, [user]);
+  const { usersDataList } = useSelector((state) => ({
+    usersDataList: state.Users.usersDataList,
+  }), (prev, next) => JSON.stringify(prev) === JSON.stringify(next));
 
   const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
   const sessionUsername = sessionstoragedata.username;
-  
-  const currentUser = useMemo(() => 
-    usersDataList.find((user) => user.username === sessionUsername),
-    [usersDataList, sessionUsername]
+  const currentUser = usersDataList.find(
+    (user) => user.username === sessionUsername
   );
-
-  const Admin = useMemo(() => 
-    currentUser && currentUser.roles.includes("ROLE_ADMIN"),
-    [currentUser]
-  );
-
+  const Admin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
   useEffect(() => {
     setIsAdmin(Admin);
     setMapIdList(ExistingMapIds);
     setRuleIdList(ExistingRuleIds);
-  }, [Admin, ExistingMapIds, ExistingRuleIds]);
-
+  }, [Admin]);
   return (
     <AdvancedPacketBrokerContext.Provider value={contextValue}>
       {children}

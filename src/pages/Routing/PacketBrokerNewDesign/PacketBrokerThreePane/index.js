@@ -1,17 +1,18 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useSelector } from 'react-redux';
-import { Input, Button, TabContent, TabPane, Card, CardBody} from 'reactstrap';
+import {  Button, TabContent, TabPane, Card, CardBody , Modal , ModalBody} from 'reactstrap';
 import { isEmpty } from 'lodash';
+import { Link } from 'react-router-dom';
 import CanvasIndex from './CanvasPane/index';
 import 'react-toastify/dist/ReactToastify.css';
 import { useAdvancedPacketBroker } from './Context/Context';
 import InterfaceList from './InterfacePane/index';
-import MapsnRuleOverview from './MapsnRuleOverview/index';
+import DashboardOverview from './DashboardOverview/index';
 import MapConfiguration from './ConfigPane/MapConfig/mapTab';
 import MapSearch from './MapSearch/index';
 import './Error/errorHandler';
 const AdvancedPacketBroker = () => {
-    const { deviceId ,IndexTab , setIndexTab } = useAdvancedPacketBroker();
+    const { deviceId, IndexTab, setIndexTab, ConfigModal, setConfigModal,setConfTab } = useAdvancedPacketBroker();
     const [isSmallScreen, setIsSmallScreen] = useState(window.innerWidth < 768);
     const IndexToggle = (tab) => {
         if (IndexTab !== tab) {
@@ -73,13 +74,13 @@ const AdvancedPacketBroker = () => {
                     </div>
                     <div className='hstack gap-2 justify-content-center align-items-center' style={{width: '25vw'}}>
                         <span className='text-start'><strong>Total Map : {mapCount}</strong></span>
-                        <Button
+                        {/* <Button
                             color="primary"
                             size="sm"
                             onClick={() => IndexToggle(IndexTab === "1" ? "2" : "1")}
                         >
                             {IndexTab === "1" ? "Config" : "Maps"}
-                        </Button>
+                        </Button> */}
                     </div>
                 </div>
 
@@ -101,7 +102,7 @@ const AdvancedPacketBroker = () => {
                                             <CanvasIndex />
                                         </div>
                                         <div style={{ width: '25vw'}}>
-                                            <MapsnRuleOverview />
+                                            <DashboardOverview />
                                         </div>
                                     </div>
                                
@@ -118,7 +119,30 @@ const AdvancedPacketBroker = () => {
                         </TabContent>
                     </div>
                 </div>
-                
+                <Modal
+                    size="xl"
+                    isOpen={ConfigModal}
+                    toggle={() => {
+                        setConfigModal(!ConfigModal);
+                    }}
+                >
+                    <ModalBody>
+                    <Link to='#'
+                            color="light"
+                            onClick={() => {
+                                setConfigModal(false);
+                                setConfTab("1");
+                            }}
+                            className="btn btn-link link-success fw-medium"
+                        ><i className="ri-close-line me-1 align-middle" />
+                            Close
+                        </Link>
+                        <div className="card border shadow-none mb-lg-0">
+                            <MapConfiguration />
+                        </div>
+                    </ModalBody>
+                   
+                </Modal>
                 {isSmallScreen && <div style={{ marginTop: '10px' }}></div>}
             </div>
         </React.Fragment>

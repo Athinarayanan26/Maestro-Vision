@@ -4,9 +4,8 @@ import { useAdvancedPacketBroker } from '../Context/Context';
 import '../styles/reactflow.css';
 import MapsnRuleList from './MapList';
 import MapRuleStatics from './MapStatics';
-const MapsnRuleOverview = ( ) => {
-    const { EditMap } = useAdvancedPacketBroker();
-    const [tab, setTab] = useState('mapsnRuleList');
+const DashboardOverview = ( ) => {
+    const { EditMap, DashboardOverviewTab , setDashboardOverviewTab } = useAdvancedPacketBroker();
 
     return (
         <React.Fragment>
@@ -18,8 +17,8 @@ const MapsnRuleOverview = ( ) => {
                             <NavItem>
                                 <NavLink
                                     href="#"
-                                    onClick={() => setTab('mapsnRuleList')}
-                                    active={tab === 'mapsnRuleList'}
+                                    onClick={() => setDashboardOverviewTab('overview')}
+                                    active={DashboardOverviewTab === 'overview'}
                                 >
                                     Overview
                                 </NavLink>
@@ -28,15 +27,16 @@ const MapsnRuleOverview = ( ) => {
                                 <NavItem>
                                     <NavLink
                                         href="#"
-                                        onClick={() => setTab('mapRuleStatics')}
-                                        active={tab === 'mapRuleStatics'}
+                                        onClick={() => setDashboardOverviewTab('mapRuleStatics')}
+
+                                        active={DashboardOverviewTab === 'mapRuleStatics'}
                                     >
                                         Statistics
                                     </NavLink>
                                 </NavItem>
                             )}
                         </Nav>
-                        <TabContent activeTab={tab}>
+                        <TabContent activeTab={DashboardOverviewTab}>
                             <TabPane tabId="mapsnRuleList">
                                 <Row>
                                     <MapsnRuleList />
@@ -57,4 +57,4 @@ const MapsnRuleOverview = ( ) => {
     );
 };
 
-export default MapsnRuleOverview;
+export default DashboardOverview;

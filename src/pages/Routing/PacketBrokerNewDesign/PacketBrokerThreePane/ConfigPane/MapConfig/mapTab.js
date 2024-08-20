@@ -6,7 +6,7 @@ import Mapconfig from './mapConfig';
 import RuleList from '../RuleConfig/RuleList';
 import RuleStats from '../RuleConfig/RuleStatistics';
 import RuleConfig from '../RuleConfig/RuleConfig';
-import MapsnRuleList from '../../MapsnRuleOverview/MapList';
+import MapsnRuleList from '../../DashboardOverview/MapList';
 const MapConfiguration = ( ) => {
     const { EditMap, ConfTab, setConfTab } = useAdvancedPacketBroker();
     const [editingRuleId, setEditingRuleId] = useState(null);
