@@ -327,11 +327,7 @@ input:-webkit-autofill:active {
 .interfacespeedclass{
   text-align: center;
   width: 87px;
-  padding-top: 22px;
-  /* position: absolute; */
-  // background: red;
-  /* width: 100%; */
-  margin-left: 16px;
+  padding-top: 20px;
 }
 .tp40{
   top:-40px;
@@ -340,7 +336,7 @@ input:-webkit-autofill:active {
   font-size: 1.2em;
   cursor: pointer;
   position: absolute;
-  background: none;
+
   color: red;
   top: -10px;
   right: -12px;
@@ -537,7 +533,6 @@ input:-webkit-autofill:active {
 .optionIcon{
   font-size: 24px;
   color: #635f5f;
-  margin-top: -32px;
   position: absolute;
   margin-left: -21px;
 }
@@ -588,6 +583,12 @@ input:-webkit-autofill:active {
   background: rgb(247, 247, 247);
   height: 30px;
   padding: 5px 5px 5px 24px;
+  border-radius: 0px;
+}
+.searchdeviceinput{
+  background: rgb(247, 247, 247);
+  height: 30px;
+  padding: 5px 5px 5px 5px;
   border-radius: 0px;
 }
 .closemapconfig{
