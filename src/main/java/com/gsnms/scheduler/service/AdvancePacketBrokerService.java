@@ -621,6 +621,7 @@ public class AdvancePacketBrokerService {
             JSONObject snmpConfigNode = deviceGetCall.invokeREST(deviceId, "snmp/config");
             snmp.setConfig(snmpConfigNode.toMap());
 
+            // snmp config for future use
 //            JSONObject snmpTrapsObj = deviceGetCall.invokeREST(deviceId, "snmp/traps");
 //            String trapsSubstring = "/snmp/traps/";
 //            JSONObject snmpTrapsNode = new JSONObject();
@@ -641,26 +642,26 @@ public class AdvancePacketBrokerService {
 //            System.out.println("============set traps==============" + snmpTrapsNode);
 //            snmp.setTraps(extractedTrapValues);
 
-            JSONObject snmpTrapsObj = deviceGetCall.invokeREST(deviceId, "snmp/traps");
-            System.out.println("=======snmp traps obj========="+snmpTrapsObj);
-            String trapsSubstring = "/snmp/traps/";
-            JSONObject snmpTrapsNode = snmpTrapsObj;
-            for (String keys : snmpTrapsObj.keySet()) {
-                if (snmpTrapsObj.get(keys) instanceof String) {
-                    String Trapvalue = snmpTrapsObj.getString(keys);
-                    System.out.println("=======trap value======="+Trapvalue);
-                    int indexs = Trapvalue.indexOf(trapsSubstring);
-                    if (indexs != -1) {
-                        //String extractedTrapValue = Trapvalue.substring(indexs + trapsSubstring.length());
-                        JSONObject snmpTraps = deviceGetCall.invokeREST(deviceId, Trapvalue);
-                        System.out.println("============snmp traps==============" + snmpTraps);
-                        merge(snmpTrapsNode, snmpTraps);
-                        System.out.println("============trap node==============" + snmpTraps);
-                    }
-                }
-            }
-            System.out.println("============set traps==============" + snmpTrapsNode);
-            snmp.setTraps(snmpTrapsNode.toMap());
+//            JSONObject snmpTrapsObj = deviceGetCall.invokeREST(deviceId, "snmp/traps");
+//            System.out.println("=======snmp traps obj========="+snmpTrapsObj);
+//            String trapsSubstring = "/snmp/traps/";
+//            JSONObject snmpTrapsNode = snmpTrapsObj;
+//            for (String keys : snmpTrapsObj.keySet()) {
+//                if (snmpTrapsObj.get(keys) instanceof String) {
+//                    String Trapvalue = snmpTrapsObj.getString(keys);
+//                    System.out.println("=======trap value======="+Trapvalue);
+//                    int indexs = Trapvalue.indexOf(trapsSubstring);
+//                    if (indexs != -1) {
+//                        //String extractedTrapValue = Trapvalue.substring(indexs + trapsSubstring.length());
+//                        JSONObject snmpTraps = deviceGetCall.invokeREST(deviceId, Trapvalue);
+//                        System.out.println("============snmp traps==============" + snmpTraps);
+//                        merge(snmpTrapsNode, snmpTraps);
+//                        System.out.println("============trap node==============" + snmpTraps);
+//                    }
+//                }
+//            }
+//            System.out.println("============set traps==============" + snmpTrapsNode);
+//            snmp.setTraps(snmpTrapsNode.toMap());
             snmpRepository.save(snmp);
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
