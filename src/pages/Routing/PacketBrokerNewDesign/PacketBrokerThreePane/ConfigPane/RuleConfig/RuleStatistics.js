@@ -17,7 +17,7 @@ const HorizontalBarChart = () => {
   const maprulestats = useSelector(
     (state) => state.PacketProker_reducer.maprulestats
   );
-
+console.log('conf tab',ConfTab);
   useEffect(() => {
     if (ConfTab === "4") {
       dispatch(

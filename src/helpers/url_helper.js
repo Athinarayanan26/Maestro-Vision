@@ -1,6 +1,7 @@
 export const ENVIRONMENT_URL = process.env.REACT_APP_API_URL;
 export const DOMAIN = process.env.REACT_APP_IP;
 export const PROTOCOL = "http";
+export const LOCALHOST = "localhost";
 export const PORT_8081 = 8081;
 export const PORT_8082 = 8082;
 //REGISTER
@@ -437,3 +438,6 @@ export const DELETE_MGMT_IP_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/m
 export const CREATE_MGMT_IP_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/set-mgmt-ip`;
 
 export const GET_MAP_DATAS_BY_DEVICEID = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/map/list`;
+
+//MAP RULE SEARCH
+export const GET_MAP_RULE_SEARCHED_DATA = `${PROTOCOL}://${LOCALHOST}:${PORT_8081}/device/maprule`;

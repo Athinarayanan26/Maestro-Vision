@@ -1,6 +1,6 @@
 import React, { useCallback, memo, useState, useEffect } from "react";
-import { Handle, Position, useNodeId, getIncomers, getOutgoers, NodeToolbar, useReactFlow } from "@xyflow/react";
-import { Card, Button, Input, FormFeedback } from "reactstrap";
+import { Handle, Position, useNodeId, getIncomers, getOutgoers, NodeToolbar } from "@xyflow/react";
+import { Button, Input, FormFeedback } from "reactstrap";
 import { useAdvancedPacketBroker } from "../../Context/Context";
 import { getMapByDeviceIDData } from "../../../../../../store/actions";
 import { DOMAIN, PORT_8081, PROTOCOL } from "../../../../../../helpers/url_helper";
@@ -106,14 +106,13 @@ function NewFilter({ data, isConnectable }) {
         type="target"
         position={Position.Left}
         isConnectable={isConnectable}
-        style={{ opacity: 5, height: '100%' , backgroundColor: '#e0d9d9', borderRadius: '10px'  , top: '50%' , width: '5%', left: '-4%'}}
       />
       <Handle
         type="source"
         position={Position.Right}
         isConnectable={isConnectable}
-        style={{ opacity: 5, height: '100%', backgroundColor: '#e0d9d9' , borderRadius: '10px' ,  top: '50%' , width: '5%', right: '-4%'}}
       />
+      
           <div  onClick={handleEditClick}  >
             <Input
             id="MapID"
@@ -124,7 +123,7 @@ function NewFilter({ data, isConnectable }) {
               placeholder="Enter Map ID"
               invalid={isDuplicateId}
             />
-            <input type="radio"  id="select-map-id" className="form-check-input position-absolute top-0 start-10 translate-middle text-danger" checked={isSelected} onChange={() => { }} style={{ opacity: 0 }} />
+            {/* <input type="radio"  id="select-map-id" className="form-check-input position-absolute top-0 start-10 translate-middle text-danger" checked={isSelected} onChange={() => { }} style={{ opacity: 0 }} /> */}
 
             {isDuplicateId && <FormFeedback>Map ID already exists!</FormFeedback>}
           </div>

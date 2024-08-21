@@ -9,6 +9,7 @@ import { DOMAIN, PROTOCOL, PORT_8081 } from "../../../../../../helpers/url_helpe
 import { getMapByDeviceIDData } from "../../../../../../store/actions";
 import { ReactComponent as Blue } from '../../../../../../assets/images/packetbroker/blue.svg';
 import '../../styles/rulePopover.css';
+
 function ExistingFilter({ data, isConnectable }) {
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
   const currentMap = mapList.find(map => map.mapId === data.mapData.mapId);
@@ -19,6 +20,7 @@ function ExistingFilter({ data, isConnectable }) {
   const [ExistingToNode, setExistingToNode] = useState(currentMap?.to);
   const [loading, setLoading] = useState(false);
   const [popoverOpen, setPopoverOpen] = useState(false);
+  const [showTooltip, setShowTooltip] = useState(false);
   const incomers = getIncomers({ id: nodeId }, allNodes, allEdges);
   const outgoers = getOutgoers({ id: nodeId }, allNodes, allEdges);
   const incomerNode = incomers.map((incomer) => incomer.data.label).join(',');
@@ -53,7 +55,6 @@ function ExistingFilter({ data, isConnectable }) {
     }
   }, [ExistingFromNode, ExistingToNode, incomerNode, outgoerNode]);
   const handleUpdateFilter = useCallback(async (event) => {
-
     if (incomerNode && outgoerNode && isAdmin) {
       const createMapformData = {
         deviceId: deviceId,
@@ -123,10 +124,6 @@ function ExistingFilter({ data, isConnectable }) {
     }
   }, [data?.mapData?.mapId, EditMap?.mapId]);
 
-  const handleRuleClick = (ruleId) => {
-    setConfTab('3');
-    setConfigModal(true);
-  };
 
   return (
     <>
@@ -134,58 +131,87 @@ function ExistingFilter({ data, isConnectable }) {
         type="target"
         position={Position.Left}
         isConnectable={isConnectable}
-        style={{ opacity: 5, top: '0px', left: '-3%' }}
       />
-      <div id={`Popover-${nodeId}`} onClick={HandleSelectNode}>  {/*  onClick={handleEditClick}  */}
-        <div className="row ">
-          <div className="col text-center align-items-center justify-content-center tp40">
-            {loading && <Spinner color="primary" />}
+      <Handle
+        type="source"
+        position={Position.Right}
+        isConnectable={isConnectable}
+      />
+      <div>
+        <div className="col text-center align-items-center justify-content-center tp40" id={`Popover-${nodeId}`}
+          onClick={HandleSelectNode}
+          onMouseEnter={() => setShowTooltip(true)}
+          onMouseLeave={() => setShowTooltip(false)}>
+          {loading && <Spinner color="primary" />}
 
-            <Blue className="filterImagesvg" />
-            <strong><span htmlFor="text">{data.label}</span></strong>
-          </div>
-        </div>
-        {isAdmin && (
+          <Blue className="filterImagesvg" />
+          <strong><span htmlFor="text">{data.label}</span></strong>
+          {isAdmin && (
           <nav className="nav deletefilterconfig">
             <ul className="nav__menu">
-              <li
-                className="nav__menu-item "
-              >
-                <a><i class="ri-more-2-fill optionIcon"></i></a>
+              <li className="nav__menu-item ">
+                <a><i className="ri-more-2-fill optionIcon"></i></a>
                 <ul className="nav__submenu">
                   <li className="nav__submenu-item " onClick={handleEditClick}>
-                    <a><i class="ri-pencil-fill"></i> Edit</a>
+                    <a><i className="ri-pencil-fill"></i> Edit</a>
                   </li>
                   <li className="nav__submenu-item " onClick={handleStats}>
-                    <a><i class="ri-line-chart-fill"></i> Stats</a>
+                    <a><i className="ri-line-chart-fill"></i> Stats</a>
                   </li>
                   <li className="nav__submenu-item " onClick={handleDeleteFilter}>
-                    <a><i class="ri-delete-bin-5-fill"></i> Delete</a>
+                    <a><i className="ri-delete-bin-5-fill"></i> Delete</a>
                   </li>
                 </ul>
               </li>
             </ul>
           </nav>
         )}
-      </div>
-      {popoverOpen && RuleIdList.length > 0 && (
-        <div className="row card-body border" >
-          {Object.entries(data.mapData)
-            .filter(([key]) => !['id', 'arangoId', 'deviceId'].includes(key))
-            .map(([key, value]) => (
-              <div key={key} className="col-12 data-item mb-2">
-                <div> <strong>{key} :</strong> {JSON.stringify(value)}</div>
-              </div>
-            ))
-          }
         </div>
-      )}
-      <Handle
-        type="source"
-        position={Position.Right}
-        isConnectable={isConnectable}
-        style={{ opacity: 5, top: '0px', right: '8%' }}
-      />
+
+
+
+        {showTooltip && (
+          <div style={{
+            position: 'absolute',
+            zIndex: 1080,
+            backgroundColor: '#dfdbdb',
+            borderRadius: '0.5rem',
+            padding: '0.5rem',
+            left: '-50%',
+            boxShadow: '0 2px 10px rgba(0,0,0,0.1)',
+            width: 'max-content',
+            maxWidth: '400px'  
+          }}>
+            <div style={{
+              position: 'absolute',
+              top: '-10px',
+              left: '50%',
+              marginLeft: '-10px',
+              borderWidth: '0 10px 10px',
+              borderStyle: 'solid',
+              borderColor: 'transparent transparent #d5cece'
+            }}></div>
+            <div style={{
+              maxHeight: '150px',
+              overflowY: 'auto'
+            }}>
+              {Object.entries(data.mapData)
+                .filter(([key]) => !['id', 'arangoId', 'deviceId', 'isCLI', 'pushVlan'].includes(key))
+                .map(([key, value]) => (
+                  <div key={key} style={{
+                    marginBottom: '0.5rem',
+                    fontSize: '0.9rem',
+                    wordBreak: 'break-all' 
+                  }}>
+                    <strong>{key}:</strong> {JSON.stringify(value)}
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+        )}
+      </div>
+
     </>
   );
 }

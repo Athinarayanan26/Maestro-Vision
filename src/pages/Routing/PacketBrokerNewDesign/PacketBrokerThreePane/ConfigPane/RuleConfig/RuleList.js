@@ -8,7 +8,7 @@ import axios from "axios";
 import { FaEdit, FaRegEdit, FaEraser, FaSearch, FaPlus, FaTrashAlt } from "react-icons/fa";
 import Pagination from "react-bootstrap/Pagination";
 import { useAdvancedPacketBroker } from "../../Context/Context";
-import { PROTOCOL, PORT_8081, DOMAIN, GET_RULE_DATA } from "../../../../../../helpers/url_helper";
+import { PROTOCOL, PORT_8081, DOMAIN, GET_RULE_DATA , GET_RULE_DATA_BY_ID} from "../../../../../../helpers/url_helper";
 import { UncontrolledTooltip } from "reactstrap";
 
 const RuleList = (props) => {
@@ -130,7 +130,7 @@ const RuleList = (props) => {
   const onEditRules = async (id) => {
     if (ConfTab === "3") {
       let mapID = EditMap?.mapId;
-      const apiUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/rule/id`;
+      const apiUrl = GET_RULE_DATA_BY_ID;
 
       const requestData = {
         mapId: mapID,
@@ -263,6 +263,8 @@ const RuleList = (props) => {
       <div className=" gap-2">
         <div className="p-1" style={{ display: 'flex' }}>
           <Input
+          id='search-rule-id'
+          autoComplete="off"
             type="text"
             className="search-box"
             placeholder="Search by Rule Id"

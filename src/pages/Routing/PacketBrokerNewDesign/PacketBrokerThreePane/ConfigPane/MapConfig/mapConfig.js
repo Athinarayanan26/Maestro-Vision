@@ -73,9 +73,7 @@ const Mapconfig = ( ) => {
     }, [memoizedInterfaceData]);
 
     useEffect(() => {
-        if (deviceId) {
-            dispatch(getInterfaceData(deviceId));
-        }
+        dispatch(getInterfaceData(deviceId));
     }, [dispatch, deviceId]);
 
     const networkPortsOptions = useMemo(() =>
@@ -221,9 +219,10 @@ const Mapconfig = ( ) => {
                         <Row>
                             <Col md="12">
                                 <div>
-                                    <label>Map ID &nbsp;{!EditMap && (MapIdList.includes(createMapformData.mapId) && (<span className="text-danger">This Map already exists.</span>))}</label>
+                                    <label htmlFor="mapId">Map ID &nbsp;{!EditMap && (MapIdList.includes(createMapformData.mapId) && (<span className="text-danger">This Map already exists.</span>))}</label>
                                     <FloatingLabel>
                                         <Field
+                                            id="mapId"
                                             required
                                             type="number"
                                             onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
@@ -245,9 +244,10 @@ const Mapconfig = ( ) => {
                            
                             <Col md="6">
                                 <div>
-                                    <label>Network Port{inputFieldErrors.from && <span className="text-danger">({inputFieldErrors.from})</span>}</label>
+                                    <label htmlFor="networkPort">Network Port{inputFieldErrors.from && <span className="text-danger">({inputFieldErrors.from})</span>}</label>
                                     <FloatingLabel>
                                         <Select
+                                            id="networkPort"
                                             isMulti
                                             placeholder="Select network ports"
                                             options={toolPortsOptions}
@@ -271,9 +271,10 @@ const Mapconfig = ( ) => {
                             </Col>
                             <Col md="6">
                                 <div>
-                                    <label>Tool Port</label>
+                                    <label htmlFor="toolPort">Tool Port</label>
                                     <FloatingLabel>
                                         <Select
+                                            id="toolPort"
                                             isMulti
                                             placeholder="Select tool ports"
                                             options={networkPortsOptions}
@@ -301,11 +302,12 @@ const Mapconfig = ( ) => {
                         <Row>
                             <Col md="12">
                                 <div className="mt-2">
-                                    <FloatingLabel controlId="floatingInput" label="Description">
+                                    <FloatingLabel controlId="description" label="Description">
                                         <Field
                                             as="textarea"
                                             placeholder="description"
                                             name="description"
+                                            id="description"
                                             className={`form-control ${inputFieldErrors.description ? 'is-invalid' : ''}`}
                                             value={createMapformData.description}
                                             onChange={handleFormInputChange}
@@ -331,7 +333,7 @@ const Mapconfig = ( ) => {
                                         >
                                             {EditMap && (EditMap.from || EditMap.to || EditMap.description) ? 'Update' : 'Create'}
                                         </Button>
-                                        <Button className="w-100" variant="danger" onClick={handleCreateMap}>
+                                        <Button className="w-100" variant="danger" outline onClick={handleCreateMap}>
                                             {EditMap && (EditMap.from || EditMap.to || EditMap.description) ? 'Delete' : 'Cancel'}
                                         </Button>
                                     </div>

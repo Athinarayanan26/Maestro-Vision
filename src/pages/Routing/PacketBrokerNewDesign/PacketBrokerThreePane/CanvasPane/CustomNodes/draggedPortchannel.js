@@ -1,12 +1,9 @@
 import React, { memo, useState, useEffect } from 'react';
 import '../../styles/reactflow.css';
-import { Handle, Position, useNodeId, getIncomers, getOutgoers, NodeToolbar } from '@xyflow/react';
-import { Card, Button } from 'reactstrap';
+import { Handle, Position, useNodeId, getIncomers, getOutgoers } from '@xyflow/react';
 import { useAdvancedPacketBroker } from '../../Context/Context';
 import { useSelector } from 'react-redux';
-import { CgArrowLongRightL } from "react-icons/cg";
-import { ReactComponent as SFPSVG } from '../../../../../../assets/images/packetbroker/sfp.svg';
-
+import { ReactComponent as InterfaceSVG } from '../../../../../../assets/images/packetbroker/port.svg';
 function DraggedPortchannel({ data, targetPosition = Position.Left, sourcePosition = Position.Right, nodes, edges }) {
   const { allEdges, allNodes, setDeleteNode, EditMap } = useAdvancedPacketBroker();
   const portChannelData = useSelector((state) => state?.Interface_reducer?.interfaceData?.portChannelDTOList);
@@ -33,53 +30,44 @@ function DraggedPortchannel({ data, targetPosition = Position.Left, sourcePositi
   };
   return (
     <>
-
-      <Handle type="target" position={targetPosition} isConnectable={isConnectable} style={{ opacity: 2 }} />
-      <Handle type="source" position={sourcePosition} isConnectable={isConnectable} style={{ opacity: 2}} />
-      <Card className={`border border h-100 w-100 rounded-2 p-2`} 
-       onMouseEnter={() => setIsHovered(true)}
-       onMouseLeave={() => setIsHovered(false)}
-      >
+      <Handle type="target" position={targetPosition} isConnectable={isConnectable} />
       <button
-          className='deletefilterconfig'
-           onClick={handleDelete}><i
-              className="ri-delete-bin-6-line"
-            />
-          </button>
-        <div className="row">
-
-          <div className="col d-flex align-items-center" >
+        className='deletefilterconfig'
+        onClick={handleDelete}><i
+          className="ri-delete-bin-6-line"
+        />
+      </button>
+      <div
+        style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}
+        onMouseEnter={() => setIsHovered(true)}
+        onMouseLeave={() => setIsHovered(false)} >
+        <div style={{ marginBottom: '5px' }} >
+          <InterfaceSVG />
+        </div>
+        <div >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: '-25px' }}>
+          ({matchingInterface?.speed || 'N/A'} {matchingInterface?.adminStatus.toLowerCase() === 'up' ? <span style={{ display: 'inline-block', width: '10px', height: '10px', borderRadius: '50%', backgroundColor: 'green', marginLeft: '5px' }} /> : <span style={{ display: 'inline-block', width: '10px', height: '10px', borderRadius: '50%', backgroundColor: 'orange', marginLeft: '5px' }} />})
+          </div>
+          <div style={{ marginBottom: '5px', textAlign: 'center' }}>
             <span htmlFor="text">
               <strong>
-                {data.label.slice(0, -1)}<br />
-                {data.label.slice(-1)}
-              </strong>
-            </span>
-            <SFPSVG className='existingethernet' />
-
+              {data.label}
+            </strong>
+          </span>
           </div>
-          <div className="col d-flex align-items-center flex-column justify-content-between" style={{ padding: '0 2px' }}>
-            {matchingInterface?.adminStatus === 'down' ? (
-              <i className='ri-arrow-down-s-fill fs-1 text-danger' />
-            ) : matchingInterface?.adminStatus === 'up' ? (
-              <i className='ri-arrow-up-s-fill fs-1 text-success' />
-            ) : null}
-            <CgArrowLongRightL />
-            <p className='interfacespeedclass'>{matchingInterface?.speed || 'N/A'}</p>
-          </div>
-
         </div>
-        {isHovered && matchingInterface?.memberPorts && (
-          <div className="mt-2">
-            <strong>Member Ports:</strong>
-            <ul className="list-unstyled">
-              {matchingInterface.memberPorts.map((port, index) => (
-                <li key={index}>{port}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-      </Card>
+      </div>
+      <Handle type="source" position={sourcePosition} isConnectable={isConnectable} />
+      {isHovered && matchingInterface?.memberPorts && (
+        <div className="mt-1">
+          <strong>Member Ports:</strong>
+          <ul className="list-unstyled">
+            {matchingInterface.memberPorts.map((port, index) => (
+              <li key={index}>{port}</li>
+            ))}
+          </ul>
+        </div>
+      )}
     </>
   );
 }

@@ -137,6 +137,7 @@ const DeviceManagentSetupFlow = (props) => {
           targetNode.type === 'draggedEthernet' ||
           targetNode.type === 'existingPortchannel' ||
           targetNode.type === 'draggedPortchannel')) {
+        // Create a new filter node
         const newFilterNode = {
           id: getFId(),
           type: 'newFilter',
@@ -208,6 +209,8 @@ const DeviceManagentSetupFlow = (props) => {
             type: 'newBezierEdge',
           },
         ];
+
+        // Add the new edges
         setEdges((eds) => [...eds, ...newEdges]);
 
         return;

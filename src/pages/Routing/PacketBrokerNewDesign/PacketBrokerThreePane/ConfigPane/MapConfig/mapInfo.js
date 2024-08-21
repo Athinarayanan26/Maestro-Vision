@@ -2,7 +2,7 @@ import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { CardBody, Row, Col, Input, Button, ListGroup, ListGroupItem, Pagination, PaginationItem, PaginationLink } from 'reactstrap';
 import { useSelector, useDispatch } from 'react-redux';
 import { useAdvancedPacketBroker } from '../../Context/Context';
-import { DOMAIN, PORT_8081, PROTOCOL } from '../../../../../../helpers/url_helper';
+import { DOMAIN, PORT_8081, PROTOCOL, LOCALHOST , GET_MAP_RULE_SEARCHED_DATA , GET_RULE_DATA_BY_ID } from '../../../../../../helpers/url_helper';
 import { getMapByDeviceIDData, deleteRuleData } from '../../../../../../store/actions';
 import { toast } from 'react-toastify';
 import axios from 'axios';
@@ -24,14 +24,9 @@ const MapInfo = ({ onEditClick, handleCloseClick }) => {
         const fetchMapRuleData = async () => {
             try {
                 const response = await axios.post(
-                    `${PROTOCOL}://localhost:${PORT_8081}/device/maprule`,
+                    GET_MAP_RULE_SEARCHED_DATA,
                     { deviceId: deviceId },
-                    {
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'Access-Control-Allow-Origin': '*'
-                        }
-                    }
+                    
                 );
                 setMapsCount(response?.map((map) => map?.mapId).length);
                 setSearchedMapRuleData(response);
@@ -54,9 +49,6 @@ const MapInfo = ({ onEditClick, handleCloseClick }) => {
                 `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/map`,
                 {
                     data: requestBody,
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
                 }
             );
 
@@ -118,14 +110,12 @@ const MapInfo = ({ onEditClick, handleCloseClick }) => {
         setCardHeaderTab("2");
         setShowMapConfig(true);
         setShowRuleConfig(true);
-        const apiUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/rule/id`;
-
+        const apiUrl = GET_RULE_DATA_BY_ID;
         const requestData = {
             mapId: mapId,
             ruleId: ruleId?.toString(),
             deviceId: deviceId,
         };
-
         try {
             const response = await axios.post(apiUrl, requestData);
             setEditRuleData(response);
@@ -175,6 +165,8 @@ const MapInfo = ({ onEditClick, handleCloseClick }) => {
                     <div className="hstack gap-2">
                         <strong>Total Map:{mapsCount}</strong>
                         <Input
+                        id='search-map-rule'
+                        autoComplete="off"
                             type="text"
                             placeholder="Search by Map, Rule, qualifiers"
                             value={searchTerm}

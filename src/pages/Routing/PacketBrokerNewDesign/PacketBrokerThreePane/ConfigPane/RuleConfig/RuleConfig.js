@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { Form, Row, Col, FloatingLabel, Table, Button } from "react-bootstrap";
 import { Formik, Field } from "formik";
@@ -147,19 +147,15 @@ function RuleConfig( ) {
   });
 
   // Function to check if Rule ID exists in getRule_red array
-  const isRuleIdAlreadyExists = useCallback((ruleId, getRuleRedArray) => {
+  function isRuleIdAlreadyExists(ruleId, getRuleRedArray) {
     return getRuleRedArray.includes(ruleId);
-  }, []);
+  }
 
-  // Memoize the selector
-  const memoizedGetRule_red = useMemo(() => {
-    return (state) => state?.PacketProker_reducer?.getRule_red.map((Rule) => Rule.ruleId);
-  }, []);
-
-  // Use the memoized selector
-  const getRule_red = useSelector(memoizedGetRule_red);
+  const getRule_red = useSelector((state) =>
+    state?.PacketProker_reducer?.getRule_red.map((Rule) => Rule.ruleId)
+  );
   const RuleIdValidation = brokerRequestBody?.ruleId;
-  const isRuleIdValid = useMemo(() => getRule_red.includes(RuleIdValidation), [getRule_red, RuleIdValidation]);
+  const isRuleIdValid = getRule_red.includes(RuleIdValidation);
 
   const handleSubmit = async (event) => {
     const mandatoryFields = ["ruleId", "action", "stats"];
@@ -298,7 +294,7 @@ function RuleConfig( ) {
   };
 
   // Utility function to remove empty or falsy fields from an object
-  const removeEmptyFields = useCallback((obj) => {
+  const removeEmptyFields = (obj) => {
     const cleanedObj = {
       isUpdate: false,
       isMatchAll: editRuleData?.match_all === true ? isMatchAll : false,
@@ -309,16 +305,16 @@ function RuleConfig( ) {
       }
     }
     return cleanedObj;
-  }, [editRuleData?.match_all, isMatchAll]);
+  };
 
-  const handleInputChange = useCallback((fieldName, value) => {
-    setBrokerRequestBody(prevState => ({
-      ...prevState,
+  const handleInputChange = (fieldName, value) => {
+    setBrokerRequestBody({
+      ...brokerRequestBody,
       [fieldName]: value,
-    }));
-  }, []);
+    });
+  };
 
-  const handleReset = useCallback(() => {
+  const handleReset = () => {
     // Reset the value to an initial state (e.g., empty string)
     setBrokerRequestBody({
       action: "permit",
@@ -345,11 +341,17 @@ function RuleConfig( ) {
       isUpdate: editRuleData ? false : true,
     });
     setIsRuleUpdated(false);
-  }, [deviceId, EditMap?.mapId, editRuleData]);
+  };
 
-  const isSubmitDisabled = useMemo(() => {
-    return !brokerRequestBody.ruleId || !brokerRequestBody.stats || !brokerRequestBody.action || brokerRequestBody.isMatchAll === undefined;
-  }, [brokerRequestBody.ruleId, brokerRequestBody.stats, brokerRequestBody.action, brokerRequestBody.isMatchAll]);
+  // Memoize the selector
+  const memoizedGetRule_red = useMemo(() => {
+    return (state) => state?.PacketProker_reducer?.getRule_red.map((Rule) => Rule.ruleId);
+  }, []);
+
+  // Use the memoized selector
+  const getRule_redMemoized = useSelector(memoizedGetRule_red);
+
+  const isSubmitDisabled = !brokerRequestBody.ruleId || !brokerRequestBody.stats || !brokerRequestBody.action || brokerRequestBody.isMatchAll === undefined;
 
   return (
     <>
