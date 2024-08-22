@@ -14,11 +14,6 @@ import './Error/errorHandler';
 const AdvancedPacketBroker = () => {
     const { deviceId, IndexTab, setIndexTab, ConfigModal, setConfigModal,setConfTab } = useAdvancedPacketBroker();
     const [isSmallScreen, setIsSmallScreen] = useState(window.innerWidth < 768);
-    const IndexToggle = (tab) => {
-        if (IndexTab !== tab) {
-            setIndexTab(tab);
-        }
-    };
     const mapList = useSelector(state => state.PacketProker_reducer?.mapList);
     const user = useSelector(state => state.Profile.user);
     const usersDataList = useSelector(state => state.Users.usersDataList);

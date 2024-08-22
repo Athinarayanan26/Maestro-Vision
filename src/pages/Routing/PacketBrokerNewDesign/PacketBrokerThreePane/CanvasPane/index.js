@@ -7,8 +7,8 @@ import React, {
 } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useAdvancedPacketBroker } from "../Context/Context";
-import { ReactFlow, useReactFlow, useNodesState, useEdgesState, ReactFlowProvider, ConnectionMode, Background, Panel, MiniMap, useStore, getIncomers, getOutgoers, getConnectedEdges, addEdge, applyEdgeChanges, applyNodeChanges } from "@xyflow/react"
-import { Row, Col, CardBody , Card} from "reactstrap";
+import { ReactFlow, useReactFlow, useNodesState, useEdgesState, ReactFlowProvider, ConnectionMode, Background, Panel, useStore, getIncomers, getOutgoers, addEdge, applyEdgeChanges, applyNodeChanges } from "@xyflow/react"
+import { Row, CardBody, Card } from "reactstrap";
 import { getMapByDeviceIDData } from "../../../../../store/actions";
 import { getDeviceStatsInfoAction } from "../../../../../store/actions";
 import { Initialnodes } from "./utils/initial-elements";
@@ -63,9 +63,12 @@ const DeviceManagentSetupFlow = (props) => {
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const [hoveredNodeId, setHoveredNodeId] = useState(null);
   const [hoveredEdgeId, setHoveredEdgeId] = useState(null);
-  const [panOnScroll, setPanOnScroll] = useState(true);
-  const [panOnDrag, setpanOnDrag] = useState(false);
-  const [panOnScrollMode, setPanOnScrollMode] = useState('vertical');
+  const [networkPortCount, setNetworkPortCount] = useState(0);
+  const [dynamicFilterCount, setDynamicFilterCount] = useState(0);
+  const [toolPortCount, setToolPortCount] = useState(0);
+  const panOnScrollMode = 'vertical';
+  const panOnDrag = false;
+  const panOnScroll = true;
   const dispatch = useDispatch();
   const onError = (code, message) => {
     console.error(`Error ${code}: ${message}`);
@@ -379,7 +382,7 @@ const DeviceManagentSetupFlow = (props) => {
         edges: [...allExistingEdges, ...edgesFromTo, ...edgesMapToF],
       };
     };
-  }, [getLayoutedElements, setNodes, setEdges, devicestatsdata]); 
+  }, [getLayoutedElements, setNodes, setEdges, devicestatsdata]);
 
   useEffect(() => {
     if (mapList && mapList.length > 0) {
@@ -448,13 +451,13 @@ const DeviceManagentSetupFlow = (props) => {
 
   useEffect(() => {
     clearGraphData();
-    const fetchData = async () => {
-      dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
-      dispatch(getDeviceStatsInfoAction(deviceId));
-
-    };
-    fetchData();
-
+    if (deviceId) {
+      const fetchData = async () => {
+        dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
+        dispatch(getDeviceStatsInfoAction(deviceId));
+      };
+      fetchData();
+    }
   }, [dispatch, deviceId]);
   useEffect(() => {
     if (deletenode) {
@@ -494,7 +497,7 @@ const DeviceManagentSetupFlow = (props) => {
       ...newConnection,
       style: {
         ...newConnection.style,
-        zIndex: hoveredEdgeId === newConnection.id ? 1000 : 1, 
+        zIndex: hoveredEdgeId === newConnection.id ? 1000 : 1,
       },
     };
   }, [hoveredEdgeId]);
@@ -521,9 +524,35 @@ const DeviceManagentSetupFlow = (props) => {
     }));
   }, [setNodes]);
 
+
+  useEffect(() => {
+    if (!deviceId) {
+      setNetworkPortCount(0);
+      setDynamicFilterCount(0);
+      setToolPortCount(0);
+    } else if (mapList && mapList.length > 0) {
+      let networkPorts = 0;
+      let dynamicFilters = 0;
+      let toolPorts = 0;
+
+      mapList.forEach((map) => {
+        const fromPorts = map.from?.split(',') || [];
+        const toPorts = map.to?.split(',') || [];
+
+        networkPorts += fromPorts.length;
+        toolPorts += toPorts.length;
+        dynamicFilters++;
+      });
+
+      setNetworkPortCount(networkPorts);
+      setDynamicFilterCount(dynamicFilters);
+      setToolPortCount(toolPorts);
+    }
+  }, [mapList, deviceId]);
+
   return (
     <Row>
-      <div style={{ height: '100vh' , width: '100%'}} ref={reactFlowWrapper}>
+      <div style={{ height: '100vh', width: '100%' }} ref={reactFlowWrapper}>
         <ReactFlow
           minZoom={0.7}
           maxZoom={0.7}
@@ -555,6 +584,10 @@ const DeviceManagentSetupFlow = (props) => {
           connectionMode={ConnectionMode.Loose}
           fitView
         >
+
+          <Panel position="top-right">Tool port ({toolPortCount})</Panel>
+          <Panel position="top-center">Dynamic Filter ({dynamicFilterCount})</Panel>
+          <Panel position="top-left">Network port ({networkPortCount})</Panel>
           <Background variant="dots" gap={20} size={1} style={{ background: '#fffdfd' }} />
         </ReactFlow>
       </div>
@@ -567,7 +600,7 @@ export default function PacketBrokerSetup(props) {
       <Card>
         <CardBody className='p-1'>
           <div className="card border shadow-none mb-lg-0">
-              <DeviceManagentSetupFlow props={props} />
+            <DeviceManagentSetupFlow props={props} />
           </div>
         </CardBody>
       </Card>

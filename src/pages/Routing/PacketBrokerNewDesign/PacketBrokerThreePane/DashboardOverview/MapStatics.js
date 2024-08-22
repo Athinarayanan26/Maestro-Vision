@@ -7,7 +7,7 @@ import { UncontrolledTooltip } from "reactstrap";
 import { Row, Col } from "reactstrap";
 
 const MapRuleStatics = (props) => {
-  const { EditMap, deviceId ,  DashboardOverviewTab  } = useAdvancedPacketBroker();
+  const { EditMap, deviceId, DashboardOverviewTab } = useAdvancedPacketBroker();
   const dispatch = useDispatch();
   const [mode, setMode] = useState("select");
 
@@ -21,41 +21,39 @@ const MapRuleStatics = (props) => {
   );
 
   useEffect(() => { 
-    if(DashboardOverviewTab === 'mapRuleStatics'){
-    const fetchData = () => {
-      if (status === "select") {
-        dispatch(
-          getRuleStatData({
-            deviceId: deviceId,
-            mapId: EditMap?.mapId,
-            count: statnumber,
-          })
-        );
-      } else {
-        const ruleidlist =
-          statid.trim() !== "" ? statid.split(",").map(Number) : [];
-        const sortedruleidlist = ruleidlist.sort(function (a, b) {
-          return a - b;
-        });
-        dispatch(
-          getRuleStatData({
-            deviceId: deviceId,
-            mapId: EditMap?.mapId,
-            ruleList: sortedruleidlist,
-          })
-        );
-      }
-    };
-
-    fetchData();
-    if (EditMap?.mapId) {
-      const intervalId = setInterval(fetchData, 30000);
-      return () => {
-        clearInterval(intervalId);
+    if (DashboardOverviewTab === 'mapRuleStatics' && deviceId) {
+      const fetchData = () => {
+        if (status === "select") {
+          dispatch(
+            getRuleStatData({
+              deviceId: deviceId,
+              mapId: EditMap?.mapId,
+              count: statnumber,
+            })
+          );
+        } else {
+          const ruleidlist =
+            statid.trim() !== "" ? statid.split(",").map(Number) : [];
+          const sortedruleidlist = ruleidlist.sort((a, b) => a - b);
+          dispatch(
+            getRuleStatData({
+              deviceId: deviceId,
+              mapId: EditMap?.mapId,
+              ruleList: sortedruleidlist,
+            })
+          );
+        }
       };
+
+      fetchData();
+      if (EditMap?.mapId) {
+        const intervalId = setInterval(fetchData, 30000);
+        return () => {
+          clearInterval(intervalId);
+        };
+      }
     }
-  }
-  }, [status, statnumber, statid, deviceId, EditMap?.mapId, DashboardOverviewTab]);
+  }, [status, statnumber, statid, deviceId, EditMap?.mapId, DashboardOverviewTab, dispatch]);
 
   const handleModeChange = (event) => {
     const newMode = event.target.value;
@@ -67,7 +65,9 @@ const MapRuleStatics = (props) => {
     }
   };
 
-  const applystatgraph = (data) => {
+  const applystatgraph = () => {
+    if (!deviceId) return;
+    
     if (status === "select") {
       dispatch(
         getRuleStatData({
@@ -79,9 +79,7 @@ const MapRuleStatics = (props) => {
     } else {
       const ruleidlist =
         statid.trim() !== "" ? statid.split(",").map(Number) : [];
-      const sortedruleidlist = ruleidlist.sort(function (a, b) {
-        return a - b;
-      });
+      const sortedruleidlist = ruleidlist.sort((a, b) => a - b);
       dispatch(
         getRuleStatData({
           deviceId: deviceId,
@@ -94,8 +92,8 @@ const MapRuleStatics = (props) => {
 
   const statData = [];
   const statLabel = [];
-  if (maprulestats != undefined) {
-    Object.values(maprulestats).map((values, index) => {
+  if (maprulestats !== undefined) {
+    Object.values(maprulestats).forEach((values) => {
       statData.push(parseInt(values.counters));
       statLabel.push("Rule " + values.ruleId);
     });
@@ -153,6 +151,7 @@ const MapRuleStatics = (props) => {
             <button
               className="btn btn-success create-map-btn"
               onClick={applystatgraph}
+              disabled={!deviceId}
             >
               <i className="ri-refresh-line"></i>
             </button>

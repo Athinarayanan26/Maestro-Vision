@@ -5,12 +5,12 @@ import axios from "axios";
 import { getInterfaceData } from "../../../../../store/Interfaces/action";
 import { useAdvancedPacketBroker } from "../../../PacketBrokerNewDesign/PacketBrokerThreePane/Context/Context";
 import { ReactComponent as Blue } from '../../../../../assets/images/packetbroker/blue.svg';
-import { Input, Card, CardBody, FormGroup, Label, Button } from "reactstrap";
-import { DOMAIN, PROTOCOL, PORT_8081 } from "../../../../../helpers/url_helper";
+import { Input, Card, CardBody, FormGroup, Label, Input as ReactstrapInput, Button } from "reactstrap";
+import { DOMAIN, PROTOCOL , PORT_8081 } from "../../../../../helpers/url_helper";
 import { ReactComponent as Por } from '../../../../../assets/images/packetbroker/por.svg';
 
 const InterfaceList = React.memo(function InterfaceList() {
-    const { selectedDevice, setSelectedDevice, setDeviceId, allNodes, deviceId, removeInterfaceDuplicates } = useAdvancedPacketBroker();
+    const {selectedDevice, setSelectedDevice, setDeviceId, allNodes, deviceId, removeInterfaceDuplicates } = useAdvancedPacketBroker();
     const [searchTerm, setSearchTerm] = useState("");
     const [deviceSearchTerm, setDeviceSearchTerm] = useState("");
     const [deviceList, setDeviceList] = useState([]);
@@ -20,7 +20,7 @@ const InterfaceList = React.memo(function InterfaceList() {
     const [pageInput, setPageInput] = useState("");
     const [reachableCount, setReachableCount] = useState(0);
     const [unreachableCount, setUnreachableCount] = useState(0);
-
+    
     const dispatch = useDispatch();
 
     const { interfaceData, portChannelData } = useSelector((state) => ({
@@ -119,19 +119,19 @@ const InterfaceList = React.memo(function InterfaceList() {
     }, [deviceSearchTerm]);
 
     const toggleDeviceExpansion = useCallback((deviceId) => {
-        setExpandedDevices(prevState => {
-            const newState = { ...prevState, [deviceId]: !prevState[deviceId] };
-            if (newState[deviceId]) {
-                setSelectedDevice(deviceId);
-                setDeviceId(deviceId);
-                dispatch(getInterfaceData(deviceId));
-            } else {
-                setSelectedDevice(null);
-                setDeviceId(null);
-            }
-            return newState;
-        });
-    }, [setSelectedDevice, setDeviceId, dispatch]);
+        setExpandedDevices(prevState => ({
+            ...prevState,
+            [deviceId]: !prevState[deviceId]
+        }));
+    }, []);
+
+    const handleDeviceSelect = useCallback((deviceId) => {
+        setSelectedDevice(deviceId);
+        setDeviceId(deviceId);
+        if (deviceId) {
+            dispatch(getInterfaceData(deviceId));
+        }
+    }, [dispatch, setSelectedDevice, setDeviceId]);
 
     const filteredInterfaces = useMemo(() => {
         const licensedInterfaces = interfaceData?.filter(iface => iface.isLicensed) || [];
@@ -147,7 +147,7 @@ const InterfaceList = React.memo(function InterfaceList() {
     }, [interfaceData, portChannelData, removeInterfaceDuplicates, nodeLabels, searchTerm]);
 
     const renderInterface = useCallback((iface) => {
-        const { name, isLicensed, speed, operationStatus } = iface;
+        const { name, isLicensed , speed , operationStatus } = iface;
         const isSmallScreen = window.innerWidth < 768;
         const displayName = isSmallScreen
             ? name.toLowerCase().includes('ethernet')
@@ -173,7 +173,7 @@ const InterfaceList = React.memo(function InterfaceList() {
             >
                 <div className="row">
                     <div className="col d-flex p-2 ml-1">
-                        <Por />&nbsp;&nbsp;<span className="text-center pl-1" htmlFor="text" style={{ textDecoration: 'underline ' }} >{displayName}</span>
+                      <Por />&nbsp;&nbsp;<span className="text-center pl-1" htmlFor="text" style={{textDecoration:'underline '}} >{displayName}</span>
                     </div>
                 </div>
             </div>
@@ -208,58 +208,62 @@ const InterfaceList = React.memo(function InterfaceList() {
                         )}
                     </div>
 
-                    <div className=" border" style={{ height: '77vh' }}>
-                        <SimpleBar className="p-1" style={{ height: '70vh' }}>
+                        <div className=" border"style={{height:'77vh'}}>
+                            <SimpleBar className="p-1" style={{ height: '70vh' }}>
                             {deviceList.map(device => (
                                 <div key={device.id}>
-                                    <FormGroup>
-                                        <Label style={{ cursor: 'pointer', fontWeight: selectedDevice === device.deviceId ? 'bold' : 'normal' }}>
-                                            <span onClick={() => toggleDeviceExpansion(device.deviceId)}>
-                                                {expandedDevices[device.deviceId] ? '▼' : '▶'} {device.deviceId}
-                                            </span>
+                                    
+                                        <Label check style={{ cursor: 'pointer', marginBottom: '5px', fontWeight: selectedDevice === device.deviceId ? 'bold' : 'normal', display: 'flex', alignItems: 'center' }}>
+                                            {selectedDevice === device.deviceId ? (
+                                                <span onClick={() => toggleDeviceExpansion(device.deviceId)} style={{ display: 'flex', alignItems: 'center' }}>
+                                                    {expandedDevices[device.deviceId] ? '▼' : '▶'}&nbsp;{device.deviceId}
+                                                </span>
+                                            ) : (
+                                                <span onClick={() => handleDeviceSelect(device.deviceId)} style={{ display: 'flex', alignItems: 'center' }}>
+                                                    {device.deviceId}
+                                                </span>
+                                            )}
                                         </Label>
-                                    </FormGroup>
+                                   
                                     {expandedDevices[device.deviceId] && selectedDevice === device.deviceId && (
-
-                                        <div className="border">
-                                            <SimpleBar style={{ height: '60vh' }}>
+                                       
+                                            <div className="border">
+                                                 <SimpleBar style={{ height: '60vh' }}>
                                                 {filteredInterfaces.map(renderInterface)}
-                                            </SimpleBar>
-                                        </div>
-
+                                                </SimpleBar>
+                                            </div>
+                                      
                                     )}
                                 </div>
                             ))}
-                        </SimpleBar>
-                    </div>
-
-
-                    <div className="vstack gap-1 d-flex align-items-center border p-1 ">
-                        <span >{currentPage} of {totalPages}</span>
-                        <div>
-                            <Button className="me-1" size="sm" onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1}>◀</Button>
-                            <Button size="sm" onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage === totalPages}>▶</Button>
+                            </SimpleBar>
                         </div>
-                       
+                    
+                    
+                        <div className="vstack gap-1 d-flex align-items-center border p-1 ">
+                            <span >{currentPage} of {totalPages}</span>
+                            <div>
+                                <Button className="me-1" size="sm" onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1}>◀</Button>
+                                <Button size="sm" onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage === totalPages}>▶</Button>
+                            </div>
                             <form onSubmit={handlePageInputSubmit} className="d-flex">
                                 <Input
                                     type="number"
                                     value={pageInput}
                                     onChange={handlePageInputChange}
                                     placeholder=""
-                                    style={{ width: '40px', height: '25px' }}
+                                    style={{ width: '40px' , height:'25px' }}
                                     min="1"
-                                    disabled={totalPages === 1}
                                     max={totalPages}
                                 />
-                                <Button size="sm" type="submit" className="ml-1" disabled={totalPages === 1}>Go</Button>
+                                <Button size="sm" type="submit" className="ml-1">Go</Button>
                             </form>
-                       
-                    </div>
+                        </div>
+                    
                 </div>
             </CardBody>
         </Card>
-    ), [filteredInterfaces, renderInterface, searchTerm, deviceSearchTerm, onDragStart, handleSearch, handleDeviceSearch, handleDeviceSearchSubmit, deviceList, expandedDevices, toggleDeviceExpansion, selectedDevice, currentPage, totalPages, pageInput]);
+    ), [filteredInterfaces, renderInterface, searchTerm, deviceSearchTerm, onDragStart, handleSearch, handleDeviceSearch, handleDeviceSearchSubmit, deviceList, expandedDevices, toggleDeviceExpansion, selectedDevice, handleDeviceSelect, currentPage, totalPages, pageInput]);
 });
 
 export default InterfaceList;

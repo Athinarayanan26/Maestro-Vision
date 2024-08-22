@@ -1,64 +1,15 @@
 .custom-dropdown {
     position: absolute;
-    list-style: none;
     width: 62%; /* Full width */
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); /* Softer shadow */
     box-sizing: border-box;
     background-color: #fff;
-    border: none; /* No border */
     border-radius: 8px; /* Smaller border radius */
     padding: 8px 0; /* Padding adjusted */
     margin-top: 5px; /* Margin adjusted */
-    max-height: 300px; /* Increased max height */
-    overflow-y: auto;
     z-index: 100;
 }
 
-/* Custom scrollbar styles */
-.custom-dropdown::-webkit-scrollbar {
-    width: 8px;
-}
 
-.custom-dropdown::-webkit-scrollbar-track {
-    background: #f1f1f1;
-    border-radius: 8px;
-}
 
-.custom-dropdown::-webkit-scrollbar-thumb {
-    background: #888;
-    border-radius: 8px;
-}
-
-.custom-dropdown::-webkit-scrollbar-thumb:hover {
-    background: #555;
-}
-
-.custom-dropdown .dropdown-item {
-    padding: 12px 16px; /* More padding */
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start; /* Align items to the start */
-}
-
-.custom-dropdown .dropdown-item:hover {
-    background-color: #f7f7f8; /* Lighter hover background */
-}
-
-.custom-dropdown .dropdown-item strong {
-    font-size: 16px; /* Larger font size */
-    color: #2e2e2e; /* Darker color */
-}
-
-.custom-dropdown .dropdown-item p {
-    font-size: 13px; /* Slightly larger font size */
-    color: #6b6b6b; /* Slightly darker color */
-    margin: 0; /* Removed margin */
-}
-
-.divider {
-    height: 1px;
-    background-color: #e0e0e0;
-    margin: 10px 0;
-}
 

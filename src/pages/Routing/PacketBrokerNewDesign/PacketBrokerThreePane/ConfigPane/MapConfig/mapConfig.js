@@ -73,7 +73,9 @@ const Mapconfig = ( ) => {
     }, [memoizedInterfaceData]);
 
     useEffect(() => {
+        if (deviceId) {
         dispatch(getInterfaceData(deviceId));
+        }
     }, [dispatch, deviceId]);
 
     const networkPortsOptions = useMemo(() =>

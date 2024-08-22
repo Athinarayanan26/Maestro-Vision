@@ -9,6 +9,7 @@ import axios from 'axios';
 import SimpleBar from 'simplebar-react';
 import { FaPencilAlt, FaRegTrashAlt, FaEye } from "react-icons/fa";
 import '../styles/reactflow.css';
+
 const MapsnRuleList = () => {
     const { setEditMap, deviceId, isAdmin, setEditRuleData, setConfTab, setConfigModal } = useAdvancedPacketBroker();
     const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
@@ -17,22 +18,23 @@ const MapsnRuleList = () => {
     const [searchedMapRuleData, setSearchedMapRuleData] = useState([]);
     const dispatch = useDispatch();
 
-    useEffect(() => {
-        const fetchMapRuleData = async () => {
-            try {
-                const response = await axios.post(
-                    GET_MAP_RULE_SEARCHED_DATA,
-                    { deviceId: deviceId },
-                );
-                setMapsCount(response?.map((map) => map?.mapId).length);
-                setSearchedMapRuleData(response);
-            } catch (error) {
-                console.error("Error fetching map rule data:", error);
-            }
-        };
-
-        fetchMapRuleData();
+    const fetchMapRuleData = useCallback(async () => {
+        if (!deviceId) return;
+        try {
+            const response = await axios.post(
+                GET_MAP_RULE_SEARCHED_DATA,
+                { deviceId: deviceId },
+            );
+            setMapsCount(response?.map((map) => map?.mapId).length);
+            setSearchedMapRuleData(response);
+        } catch (error) {
+            console.error("Error fetching map rule data:", error);
+        }
     }, [deviceId]);
+
+    useEffect(() => {
+        fetchMapRuleData();
+    }, [fetchMapRuleData]);
 
     const handleDeleteFilter = useCallback(async (mapId) => {
         const requestBody = {
