@@ -6,11 +6,11 @@ import { getInterfaceData } from "../../../../../store/Interfaces/action";
 import { useAdvancedPacketBroker } from "../../../PacketBrokerNewDesign/PacketBrokerThreePane/Context/Context";
 import { ReactComponent as Blue } from '../../../../../assets/images/packetbroker/blue.svg';
 import { Input, Card, CardBody, FormGroup, Label, Input as ReactstrapInput, Button } from "reactstrap";
-import { DOMAIN, PROTOCOL , PORT_8081 } from "../../../../../helpers/url_helper";
+import { DOMAIN, PROTOCOL, PORT_8081 } from "../../../../../helpers/url_helper";
 import { ReactComponent as Por } from '../../../../../assets/images/packetbroker/por.svg';
 
 const InterfaceList = React.memo(function InterfaceList() {
-    const {selectedDevice, setSelectedDevice, setDeviceId, allNodes, deviceId, removeInterfaceDuplicates } = useAdvancedPacketBroker();
+    const { selectedDevice, setSelectedDevice, setDeviceId, allNodes, deviceId, removeInterfaceDuplicates } = useAdvancedPacketBroker();
     const [searchTerm, setSearchTerm] = useState("");
     const [deviceSearchTerm, setDeviceSearchTerm] = useState("");
     const [deviceList, setDeviceList] = useState([]);
@@ -20,7 +20,7 @@ const InterfaceList = React.memo(function InterfaceList() {
     const [pageInput, setPageInput] = useState("");
     const [reachableCount, setReachableCount] = useState(0);
     const [unreachableCount, setUnreachableCount] = useState(0);
-    
+
     const dispatch = useDispatch();
 
     const { interfaceData, portChannelData } = useSelector((state) => ({
@@ -32,7 +32,7 @@ const InterfaceList = React.memo(function InterfaceList() {
         try {
             const requestBody = {
                 pageNo: page,
-                pageSize: 10,
+                pageSize: 20,
                 sortBy: "deviceId",
                 sortOrder: "ASC",
                 deviceId: deviceSearchId,
@@ -147,7 +147,7 @@ const InterfaceList = React.memo(function InterfaceList() {
     }, [interfaceData, portChannelData, removeInterfaceDuplicates, nodeLabels, searchTerm]);
 
     const renderInterface = useCallback((iface) => {
-        const { name, isLicensed , speed , operationStatus } = iface;
+        const { name, isLicensed, speed, operationStatus } = iface;
         const isSmallScreen = window.innerWidth < 768;
         const displayName = isSmallScreen
             ? name.toLowerCase().includes('ethernet')
@@ -173,7 +173,7 @@ const InterfaceList = React.memo(function InterfaceList() {
             >
                 <div className="row">
                     <div className="col d-flex p-2 ml-1">
-                      <Por />&nbsp;&nbsp;<span className="text-center pl-1" htmlFor="text" style={{textDecoration:'underline '}} >{displayName}</span>
+                        <Por />&nbsp;&nbsp;<span className="text-center pl-1" htmlFor="text" style={{ textDecoration: 'underline ' }} >{displayName}</span>
                     </div>
                 </div>
             </div>
@@ -208,58 +208,57 @@ const InterfaceList = React.memo(function InterfaceList() {
                         )}
                     </div>
 
-                        <div className=" border"style={{height:'77vh'}}>
-                            <SimpleBar className="p-1" style={{ height: '70vh' }}>
+                    <div className=" border" style={{ height: '90vh' }}>
+                        <SimpleBar className="p-1" style={{ height: '88vh' }}>
                             {deviceList.map(device => (
                                 <div key={device.id}>
-                                    
-                                        <Label check style={{ cursor: 'pointer', marginBottom: '5px', fontWeight: selectedDevice === device.deviceId ? 'bold' : 'normal', display: 'flex', alignItems: 'center' }}>
-                                            {selectedDevice === device.deviceId ? (
-                                                <span onClick={() => toggleDeviceExpansion(device.deviceId)} style={{ display: 'flex', alignItems: 'center' }}>
-                                                    {expandedDevices[device.deviceId] ? '▼' : '▶'}&nbsp;{device.deviceId}
-                                                </span>
-                                            ) : (
-                                                <span onClick={() => handleDeviceSelect(device.deviceId)} style={{ display: 'flex', alignItems: 'center' }}>
-                                                    {device.deviceId}
-                                                </span>
-                                            )}
-                                        </Label>
-                                   
+
+                                    <Label check style={{ cursor: 'pointer', marginBottom: '5px', fontWeight: selectedDevice === device.deviceId ? 'bold' : 'normal', display: 'flex', alignItems: 'center' }}>
+                                        {selectedDevice === device.deviceId ? (
+                                            <span onClick={() => toggleDeviceExpansion(device.deviceId)} style={{ display: 'flex', alignItems: 'center' }}>
+                                                {expandedDevices[device.deviceId] ? '▼' : '▶'}&nbsp;{device.deviceId}
+                                            </span>
+                                        ) : (
+                                            <span onClick={() => handleDeviceSelect(device.deviceId)} style={{ display: 'flex', alignItems: 'center' }}>
+                                                {device.deviceId}
+                                            </span>
+                                        )}
+                                    </Label>
+
                                     {expandedDevices[device.deviceId] && selectedDevice === device.deviceId && (
-                                       
-                                            <div className="border">
-                                                 <SimpleBar style={{ height: '60vh' }}>
+
+                                        <div className="border">
+                                            <SimpleBar style={{ height: '80vh' }}>
                                                 {filteredInterfaces.map(renderInterface)}
-                                                </SimpleBar>
-                                            </div>
-                                      
+                                            </SimpleBar>
+                                        </div>
+
                                     )}
                                 </div>
                             ))}
-                            </SimpleBar>
-                        </div>
-                    
-                    
-                        <div className="vstack gap-1 d-flex align-items-center border p-1 ">
-                            <span >{currentPage} of {totalPages}</span>
-                            <div>
-                                <Button className="me-1" size="sm" onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1}>◀</Button>
-                                <Button size="sm" onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage === totalPages}>▶</Button>
-                            </div>
-                            <form onSubmit={handlePageInputSubmit} className="d-flex">
-                                <Input
-                                    type="number"
-                                    value={pageInput}
-                                    onChange={handlePageInputChange}
-                                    placeholder=""
-                                    style={{ width: '40px' , height:'25px' }}
-                                    min="1"
-                                    max={totalPages}
-                                />
-                                <Button size="sm" type="submit" className="ml-1">Go</Button>
-                            </form>
-                        </div>
-                    
+                        </SimpleBar>
+                    </div>
+
+
+                    <div className="hstack d-flex pe-1 ps-1">
+                        <span >{currentPage}/{totalPages}</span>&nbsp;
+                        <Button className="me-1 " size="sm" style={{ width: '12px', height: '16px', padding: '0px' }} onClick={() => handlePageChange(currentPage - 1)} disabled={currentPage === 1}>◀</Button>
+                        <Button size="sm" style={{ width: '12px', height: '16px', padding: '0px' }} onClick={() => handlePageChange(currentPage + 1)} disabled={currentPage === totalPages}>▶</Button> &nbsp;&nbsp;
+                        <form onSubmit={handlePageInputSubmit} className="d-flex">
+                            <Input
+                                type="number"
+                                value={pageInput}
+                                onChange={handlePageInputChange}
+                                placeholder=""
+                                style={{ width: '20px', height: '16px', padding: '0px' }}
+                                min="1"
+                                disabled={totalPages === 1}
+                                max={totalPages}
+                            />
+                            <Button size="sm" style={{ width: '20px', height: '18px', padding: '0px' }} disabled={totalPages === 1} type="submit" className="ml-1">Go</Button>
+                        </form>
+                    </div>
+
                 </div>
             </CardBody>
         </Card>
