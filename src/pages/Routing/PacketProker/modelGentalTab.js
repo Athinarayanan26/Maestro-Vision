@@ -49,14 +49,18 @@ const GeneralTab = (props) => {
         ];
         return combinedList;
     });
-    var interfaceNamesArray = interfaceList ? interfaceList.map((interfaceItem) => interfaceItem?.isLicensed == true ? interfaceItem?.name : null) : [];
+    var interfaceNamesArray = interfaceList ? interfaceList.map((interfaceItem) => interfaceItem?.isLicensed == true  ? interfaceItem?.name : null) : [];
     interfaceNamesArray = interfaceNamesArray.filter(function (el) {
         return el != null;
       });
+      var interfaceNamesArraytool = interfaceList ? interfaceList.map((interfaceItem) => (interfaceItem?.isLicensed == true || interfaceItem?.memberPorts) ? interfaceItem?.name : null) : [];
+      interfaceNamesArraytool = interfaceNamesArraytool.filter(function (el) {
+          return el != null;
+        });
     useEffect(() => {
         dispatch(getInterfaceData(deviceIpAddress));
     }, [deviceIpAddress]);
-    const networkPortsOptions = interfaceNamesArray?.filter((name) => !createMapformData?.from?.includes(name)).map((name) => ({ value: name, label: name }));
+    const networkPortsOptions = interfaceNamesArraytool?.filter((name) => !createMapformData?.from?.includes(name)).map((name) => ({ value: name, label: name }));
 
     const toolPortsOptions = interfaceNamesArray?.filter((name) => !createMapformData?.to?.includes(name)).map((name) => ({ value: name, label: name }));
 
