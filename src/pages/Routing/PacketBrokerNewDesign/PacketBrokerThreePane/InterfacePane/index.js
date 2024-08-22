@@ -12,12 +12,12 @@ import { ReactComponent as Por } from '../../../../../assets/images/packetbroker
 const InterfaceList = React.memo(function InterfaceList() {
     const { selectedDevice, setSelectedDevice, setDeviceId, allNodes, deviceId, removeInterfaceDuplicates } = useAdvancedPacketBroker();
     const [searchTerm, setSearchTerm] = useState("");
-    const [deviceSearchTerm, setDeviceSearchTerm] = useState("");
+    const [deviceSearchTerm, setDeviceSearchTerm] = useState(null);
     const [deviceList, setDeviceList] = useState([]);
     const [expandedDevices, setExpandedDevices] = useState({});
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
-    const [pageInput, setPageInput] = useState("");
+    const [pageInput, setPageInput] = useState(null);
     const [reachableCount, setReachableCount] = useState(0);
     const [unreachableCount, setUnreachableCount] = useState(0);
 
@@ -74,7 +74,7 @@ const InterfaceList = React.memo(function InterfaceList() {
         if (!isNaN(newPage) && newPage >= 1 && newPage <= totalPages) {
             handlePageChange(newPage);
         }
-        setPageInput("");
+        setPageInput(null);
     };
 
     const nodeLabels = useMemo(() => {
