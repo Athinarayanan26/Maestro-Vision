@@ -20,4 +20,6 @@ public interface AdvanceResponseService {
     ResponseEntity<Object> getInterfaceStat(String deviceId);
 
     ResponseEntity<Object> getInterfaceStatus(String deviceId);
+
+    ResponseEntity<Object> getInterfacePhysicalInfo(String deviceId);
 }

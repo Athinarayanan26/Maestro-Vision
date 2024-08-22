@@ -61,6 +61,10 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> getInterfaceStatus(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getInterfaceStatus(deviceIfRequestDTO.getDeviceId());
     }
+    @PostMapping("/interface/phy")
+    public ResponseEntity<Object> getInterfacePhysicalInfo(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advanceResponseService.getInterfacePhysicalInfo(deviceIfRequestDTO.getDeviceId());
+    }
     @GetMapping("/alarms")
     public ResponseEntity<List<AlarmResponseDTO>> getAlarms() {
         return advanceService.getAlarms();

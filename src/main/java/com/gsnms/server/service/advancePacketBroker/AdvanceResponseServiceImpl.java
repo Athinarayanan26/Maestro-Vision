@@ -6,6 +6,7 @@ import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.NetflowStatDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowStatDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigDTO;
+import com.gsnms.server.dto.advanceResponse.interfaces.InterfacePhyInfoDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceStatDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceStatusDTO;
 import com.gsnms.server.dto.advanceResponse.system.SystemInfoDTO;
@@ -185,6 +186,22 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             LOGGER.error("Error converting sflowStat to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
+    }
+
+    @Override
+    public ResponseEntity<Object> getInterfacePhysicalInfo(String deviceId) {
+        try{
+        InterfaceEntity interfaceEntity = interfaceRepository.findByDeviceId(deviceId).get();
+        Map<String, Object> dynamicMap = (Map<String, Object>) interfaceEntity.getPhyinfo();
+//            System.out.println("==================sflowMAP========= " + sflowMap);
+        InterfacePhyInfoDTO interfaceDTO = new InterfacePhyInfoDTO(dynamicMap);
+        return ResponseEntity.ok(interfaceDTO);
+//            System.out.println("==================sflowMAP========= " + sflowMap);
+
+    } catch (Exception e) {
+        LOGGER.error("Error converting sflowStat to JSON", e);
+        return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+    }
     }
 
 }
