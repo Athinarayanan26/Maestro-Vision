@@ -1,6 +1,8 @@
 package com.gsnms.server.dto.advanceResponse.flows;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.gsnms.server.utils.AdvanceCommonUtils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -11,45 +13,48 @@ import java.util.Map;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class SflowStatListDTO {
 
+    private String interfaceId;
+    private String deviceId;
+    private Boolean isUpdate;
+
     @JsonProperty(value = "Package Sequence")
-    private String package_sequence;
+    private Object package_sequence;
 
     @JsonProperty(value = "Package Sequence Counter")
-    private String package_sequence_counter;
+    private Object package_sequence_counter;
 
     @JsonProperty(value = "Package Sequence Flow")
-    private String package_sequence_flow;
+    private Object package_sequence_flow;
 
     @JsonProperty(value = "Sflow Append Queue Failed")
-    private String sflow_append_queue_failed;
+    private Object sflow_append_queue_failed;
 
     @JsonProperty(value = "Sflow Buffer Create")
-    private String sflow_buffer_create;
+    private Object sflow_buffer_create;
 
     @JsonProperty(value = "Sflow Buffer Delete")
-    private String sflow_buffer_delete;
+    private Object sflow_buffer_delete;
 
     @JsonProperty(value = "Sflow Counters Sample Send")
-    private String sflow_counters_sample_send;
+    private Object sflow_counters_sample_send;
 
     @JsonProperty(value = "Sflow Flow Sample Send")
-    private String sflow_flow_sample_send;
+    private Object sflow_flow_sample_send;
 
 
     public SflowStatListDTO(Map<String, Object> dynamicValue) {
-        this.package_sequence = getStringFromMap(dynamicValue, "package_sequence");
-        this.package_sequence_counter = getStringFromMap(dynamicValue, "package_sequence_counter");
-        this.package_sequence_flow = getStringFromMap(dynamicValue, "package_sequence_flow");
-        this.sflow_append_queue_failed = getStringFromMap(dynamicValue, "sflow_append_queue_failed");
-        this.sflow_buffer_create = getStringFromMap(dynamicValue, "sflow_buffer_create");
-        this.sflow_buffer_delete = getStringFromMap(dynamicValue, "sflow_buffer_delete");
-        this.sflow_counters_sample_send = getStringFromMap(dynamicValue, "sflow_counters_sample_send");
-        this.sflow_flow_sample_send = getStringFromMap(dynamicValue, "sflow_flow_sample_send");
 
+        this.package_sequence = dynamicValue.getOrDefault("package_sequence", "0");
+        this.package_sequence_counter = dynamicValue.getOrDefault("package_sequence_counter", "0");
+        this.package_sequence_flow = dynamicValue.getOrDefault("package_sequence_flow", "0");
+        this.sflow_append_queue_failed = dynamicValue.getOrDefault("sflow_append_queue_failed", "0");
+        this.sflow_buffer_create = dynamicValue.getOrDefault("sflow_buffer_create", "0");
+        this.sflow_buffer_delete = dynamicValue.getOrDefault("sflow_buffer_delete", "0");
+        this.sflow_counters_sample_send = dynamicValue.getOrDefault("sflow_counters_sample_send", "0");
+        this.sflow_flow_sample_send = dynamicValue.getOrDefault("sflow_flow_sample_send", "0");
     }
-    private String getStringFromMap(Map<String, Object> map, String key) {
-        return map.containsKey(key) ? String.valueOf(map.get(key)) : "";
-    }
+
 }

@@ -85,6 +85,18 @@ public class AdvanceCommonUtils {
         return sb.toString();
     }
 
+    public String convertToString(Object value) {
+        if (value instanceof String) {
+            return (String) value;
+        } else if (value instanceof Long || value instanceof Integer) {
+            return String.valueOf(value);
+        } else if (value != null) {
+            return value.toString();
+        } else {
+            return "";
+        }
+    }
+
 
     public void updateAdvanceDeviceDetails(AdvanceDeviceDTO advanceDeviceDTO) {
         try {

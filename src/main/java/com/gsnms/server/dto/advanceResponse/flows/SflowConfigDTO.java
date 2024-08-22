@@ -1,17 +1,27 @@
 package com.gsnms.server.dto.advanceResponse.flows;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.gsnms.server.utils.AdvanceCommonUtils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.HashMap;
 import java.util.Map;
 
 @Data
 @AllArgsConstructor
-
+@NoArgsConstructor
 
 public class SflowConfigDTO {
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String deviceId;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean isUpdate;
+
     @JsonProperty(value = "Interface Id")
     private Map<String, SflowConfigInterfaceDTO> interfaceId = new HashMap<>();
 
@@ -19,22 +29,22 @@ public class SflowConfigDTO {
     private String version;
 
     @JsonProperty(value = "Sflow Enable")
-    private String sflow_enable;
+    private Object sflow_enable;
 
     @JsonProperty(value = "Sflow Flow Drop Enable")
-    private String sflow_flow_drop_enable;
+    private Object sflow_flow_drop_enable;
 
     @JsonProperty(value = "Source IP")
     private String src_ip;
 
-    @JsonProperty(value = "Destination IP")
+    @JsonProperty(value = "Dst IP")
     private String dst_ip;
 
-    @JsonProperty(value = "Source Port")
-    private String src_port;
+    @JsonProperty(value = "Src Port")
+    private Object src_port;
 
     @JsonProperty(value = "Destination Port")
-    private String dst_port;
+    private Object dst_port;
 
     @JsonProperty(value = "Source MAC")
     private String smac;
@@ -42,24 +52,18 @@ public class SflowConfigDTO {
     @JsonProperty(value = "Destination MAC")
     private String dmac;
 
+    public SflowConfigDTO(Map<String, Object> sflowMap) { //default value done
+        AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
 
-    public SflowConfigDTO(Map<String, Object> sflowMap) {
-        this.version = sflowMap.containsKey("version") ? convertToString(sflowMap.get("version")) : "";
-        this.sflow_enable = sflowMap.containsKey("sflow_enable") ? convertToString(sflowMap.get("sflow_enable")) : "";
-        this.sflow_flow_drop_enable = sflowMap.containsKey("sflow_flow_drop_enable") ? convertToString(sflowMap.get("sflow_flow_drop_enable")) : "";
-        this.src_ip = sflowMap.containsKey("src_ip") ? convertToString(sflowMap.get("src_ip")) : "";
-        this.dst_ip = sflowMap.containsKey("dst_ip") ? convertToString(sflowMap.get("dst_ip")) : "";
-        this.src_port = sflowMap.containsKey("src_port") ? convertToString(sflowMap.get("src_port")) : "";
-        this.dst_port = sflowMap.containsKey("dst_port") ? convertToString(sflowMap.get("dst_port")) : "";
-        this.smac = sflowMap.containsKey("smac") ? convertToString(sflowMap.get("smac")) : "";
-        this.dmac = sflowMap.containsKey("dmac") ? convertToString(sflowMap.get("dmac")) : "";
-
-//        Set<String> keys = sflowMap.keySet();
-//        System.out.println("Key of sflowSET: " + keys);
-//
-//
-//        Set<String> interfaceKeys = interfaceId.keySet();
-//        System.out.println("Key of sflowSET interface: " + interfaceKeys);
+        this.version = sflowMap.containsKey("version") ? advanceCommonUtils.convertToString(sflowMap.get("version")) : "";
+        this.sflow_enable = sflowMap.getOrDefault("sflow_enable", "0");
+        this.sflow_flow_drop_enable = sflowMap.getOrDefault("sflow_flow_drop_enable", "0");
+        this.src_ip = sflowMap.containsKey("src_ip") ? advanceCommonUtils.convertToString(sflowMap.get("src_ip")) : "";
+        this.dst_ip = sflowMap.containsKey("dst_ip") ? advanceCommonUtils.convertToString(sflowMap.get("dst_ip")) : "";
+        this.src_port = sflowMap.getOrDefault("src_port", "6343");
+        this.dst_port = sflowMap.getOrDefault("dst_port", "6343");
+        this.smac = sflowMap.containsKey("smac") ? advanceCommonUtils.convertToString(sflowMap.get("smac")) : "";
+        this.dmac = sflowMap.containsKey("dmac") ? advanceCommonUtils.convertToString(sflowMap.get("dmac")) : "";
 
         for (Map.Entry<String, Object> entry : sflowMap.entrySet()) {
             String key = entry.getKey();
@@ -67,7 +71,7 @@ public class SflowConfigDTO {
 
             if (!"version".equals(key) && !"sflow_enable".equals(key) && !"sflow_flow_drop_enable".equals(key) &&
                     !"src_ip".equals(key) && !"dst_ip".equals(key) && !"src_port".equals(key) && !"dst_port".equals(key) &&
-                    !"smac".equals(key) && !"dmac".equals(key)) {
+                    !"smac".equals(key) && !"dmac".equals(key) && !"deviceId".equals(key) && !"isUpdate".equals(key)) {
 
                 if (value instanceof Map) {
                     @SuppressWarnings("unchecked")
@@ -78,34 +82,8 @@ public class SflowConfigDTO {
                 }
             }
         }
-
-
     }
 
-
-    private String convertToString(Object value) {
-        if (value instanceof String) {
-            return (String) value;
-        } else if (value instanceof Long) {
-            return String.valueOf(value);
-        } else if (value != null) {
-            return value.toString();
-        } else {
-            return "";
-        }
-    }
-
-//    public Map<String, SflowConfigInterfaceDTO> getInterfaceId() {
-//        return interfaceId;
-//    }
-//
-//    public void setInterfaceId(Map<String, SflowConfigInterfaceDTO> ports) {
-//        this.interfaceId = ports;
-//    }
-//
-//    @JsonAnySetter
-//    public void setInterfaceId(String key, SflowConfigInterfaceDTO value) {
-//        this.interfaceId.put(key, value);
-//    }
 
 }
+

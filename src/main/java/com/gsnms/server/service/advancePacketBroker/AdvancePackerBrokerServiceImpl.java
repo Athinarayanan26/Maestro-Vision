@@ -5,11 +5,20 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.server.ServerApplication;
 import com.gsnms.server.dto.AlarmResponseDTO;
 import com.gsnms.server.dto.BaseResponseDTO;
+import com.gsnms.server.dto.DeviceListResponseDTO;
 import com.gsnms.server.dto.PaginationDTO;
-import com.gsnms.server.dto.advancePacketBroker.*;
+import com.gsnms.server.dto.advancePacketBroker.AdvanceDeviceDTO;
+import com.gsnms.server.dto.advancePacketBroker.AdvanceDevicePagingResponseDTO;
+import com.gsnms.server.dto.advancePacketBroker.AdvanceDevicesListResponseDTO;
+import com.gsnms.server.dto.advancePacketBroker.ConfigSflowStatInterface;
+import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
+import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
+import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
+import com.gsnms.server.entity.AllDevicesEntity;
+import com.gsnms.server.entity.DevicesEntity;
 import com.gsnms.server.entity.advance.AdvanceDeviceEntity;
 import com.gsnms.server.entity.advance.AdvanceEventEntity;
-import com.gsnms.server.entity.advance.SystemEntity;
+import com.gsnms.server.repository.DeviceRepository;
 import com.gsnms.server.repository.advance.*;
 import com.gsnms.server.utils.AdvanceCommonUtils;
 import com.gsnms.server.utils.MapRequestUtils;
@@ -27,7 +36,6 @@ import org.springframework.web.client.RestTemplate;
 
 import java.io.IOException;
 import java.util.*;
-import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
 
 import static org.springframework.data.domain.Sort.by;
@@ -41,6 +49,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     private RestTemplate restTemplate;
     @Autowired
     private AdvanceDeviceRepository advanceDeviceRepository;
+    @Autowired
+    private DeviceRepository deviceRepository;
     @Autowired
     private NetflowRepository netflowRepository;
     @Autowired
@@ -66,28 +76,6 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         }
     }
 
-    private static Map<String, Object> getInterfaceConfig(ConfigureSflowConfigInterfaceDTO sflowConfigDTO) {
-        Map<String, Object> mapRequest = new HashMap<>();
-        mapRequest.put("sflow_counters_enable", sflowConfigDTO.getSflow_counters_enable());
-        mapRequest.put("sflow_counters_expanded_enable", sflowConfigDTO.getSflow_counters_expanded_enable());
-        mapRequest.put("sflow_counters_interval", sflowConfigDTO.getSflow_counters_interval());
-        mapRequest.put("sflow_flow_enable", sflowConfigDTO.getSflow_flow_enable());  // Add the src_ip to the mapRequest
-
-        mapRequest.put("sflow_flow_expanded_enable", sflowConfigDTO.getSflow_flow_expanded_enable());
-        mapRequest.put("sflow_if_counters_enable", sflowConfigDTO.getSflow_if_counters_enable());
-//        mapRequest.put("sflow_sample_direction", sflowConfigDTO.getSflow_sample_direction());
-//        mapRequest.put("sflow_sample_mode", sflowConfigDTO.getSflow_sample_mode());  // Add the src_ip to the mapRequest
-
-        mapRequest.put("sflow_sample_rate_max", sflowConfigDTO.getSflow_sample_rate_max());
-        mapRequest.put("sflow_sample_rate_threshold", sflowConfigDTO.getSflow_sample_rate_threshold());
-        mapRequest.put("sflow_sampled_ethernet_enable", sflowConfigDTO.getSflow_sampled_ethernet_enable());
-        mapRequest.put("sflow_sampled_ipv4_enable", sflowConfigDTO.getSflow_sampled_ipv4_enable());  // Add the src_ip to the mapRequest
-
-        mapRequest.put("sflow_sampled_ipv6_enable", sflowConfigDTO.getSflow_sampled_ipv6_enable());
-        mapRequest.put("sflow_sampled_raw_packet_enable", sflowConfigDTO.getSflow_sampled_raw_packet_enable());
-        mapRequest.put("sflow_sampled_record_bytes", sflowConfigDTO.getSflow_sampled_record_bytes());
-        return mapRequest;
-    }
 
     @Override
     public ResponseEntity<BaseResponseDTO> saveAdvanceDevices(AdvanceDeviceDTO advanceDeviceDTO) throws IOException {
@@ -104,18 +92,6 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
     }
 
-//    @Override
-//    public ResponseEntity<Object> getSystemInfo(String deviceId) throws ExecutionException, InterruptedException {
-//        SystemEntity systemEntity = (SystemEntity) systemRepository.findByDeviceId(deviceId).get();
-//
-//        if (systemEntity.getInfo() != null && systemEntity.getOsVersion().equalsIgnoreCase("OCTEONTX")) {
-//            systemEntity.getInfo();
-//
-//        }
-//        return ResponseEntity.ok(systemEntity.getInfo());
-//
-//
-//    }
 
     @Override
     public ResponseEntity<List<AlarmResponseDTO>> getAlarms() {
@@ -132,56 +108,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     }
 
     @Override
-    public ResponseEntity<Object> getSystemStatus(String deviceId) {
-        AdvanceDeviceEntity advanceDeviceEntity = advanceDeviceRepository.findByDeviceId(deviceId).get();
-
-        if (advanceDeviceEntity.getSystemStatus() != null && advanceDeviceEntity.getOsVersion().equalsIgnoreCase("OCTEONTX")) {
-            advanceDeviceEntity.getSystemStatus();
-
-        }
-        return ResponseEntity.ok(advanceDeviceEntity.getSystemStatus());
-
-    }
-
-    @Override
-    public ResponseEntity<Object> getInterfaceConfig(String deviceId) {
-        AdvanceDeviceEntity advanceDeviceEntity = advanceDeviceRepository.findByDeviceId(deviceId).get();
-
-        if (advanceDeviceEntity.getInterfaceConfig() != null && advanceDeviceEntity.getOsVersion().equalsIgnoreCase("OCTEONTX")) {
-            advanceDeviceEntity.getInterfaceConfig();
-
-        }
-        return ResponseEntity.ok(advanceDeviceEntity.getInterfaceConfig());
-
-    }
-
-    @Override
-    public ResponseEntity<Object> getInterfaceStat(String deviceId) {
-        AdvanceDeviceEntity advanceDeviceEntity = advanceDeviceRepository.findByDeviceId(deviceId).get();
-
-        if (advanceDeviceEntity.getInterfaceStat() != null && advanceDeviceEntity.getOsVersion().equalsIgnoreCase("OCTEONTX")) {
-            advanceDeviceEntity.getInterfaceStat();
-
-        }
-        return ResponseEntity.ok(advanceDeviceEntity.getInterfaceStat());
-
-    }
-
-    @Override
-    public ResponseEntity<Object> getInterfaceStatus(String deviceId) {
-        AdvanceDeviceEntity advanceDeviceEntity = advanceDeviceRepository.findByDeviceId(deviceId).get();
-
-        if (advanceDeviceEntity.getInterfaceStatus() != null && advanceDeviceEntity.getOsVersion().equalsIgnoreCase("OCTEONTX")) {
-            advanceDeviceEntity.getInterfaceStatus();
-
-        }
-        return ResponseEntity.ok(advanceDeviceEntity.getInterfaceStatus());
-
-    }
-
-    @Override
     public ResponseEntity<AdvanceDevicePagingResponseDTO> fetchDevicesWithPagination(PaginationDTO paginationDTO, boolean isValid) {
         List<AdvanceDevicesListResponseDTO> deviceListResponseDTOList = new ArrayList<>();
+        List<DeviceListResponseDTO> deviceListResponseDTO = new ArrayList<>();
         List<String> validOsVerionList = Arrays.asList("sonic", "ocnos", "goldstone", "registered", "OCTEONTX");
         Long reachableCount = 0L, unReachableCount = 0L;
         Sort sortBy = null;
@@ -220,12 +149,97 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             deviceListResponseDTOList.add(new AdvanceDevicesListResponseDTO(devicesEntity, systemRepository));
             //     }
         });
-        return ResponseEntity.ok(new AdvanceDevicePagingResponseDTO(deviceListResponseDTOList, totalSize, reachableCount, unReachableCount));
+        return ResponseEntity.ok(new AdvanceDevicePagingResponseDTO(deviceListResponseDTOList, deviceListResponseDTO,  totalSize, reachableCount, unReachableCount));
 
     }
 
     @Override
-    public ResponseEntity<Object> setSflowConfig(ConfigureSflowConfigDTO configureSflowConfigDTO) {
+    public ResponseEntity<AdvanceDevicePagingResponseDTO> fetchAllDevicesWithPagination(PaginationDTO paginationDTO, boolean isValid) {
+        List<AdvanceDevicesListResponseDTO> newDeviceListResponseDTO = new ArrayList<>();
+        List<DeviceListResponseDTO> deviceListResponseDTO = new ArrayList<>();
+
+        Long octReachableCount = 0L, octUnReachableCount = 0L;
+        Long sonicReachableCount = 0L, sonicUnReachableCount = 0L;
+        List<String> validOsVerionList = Arrays.asList("sonic", "ocnos", "goldstone", "registered", "OCTEONTX");
+
+        Sort sortBy = null;
+        String sortField = paginationDTO.getSortBy() != null ? paginationDTO.getSortBy() : "deviceId";
+        if (paginationDTO.getSortOrder() != null && paginationDTO.getSortBy() != null && !paginationDTO.getSortBy().isEmpty()) {
+            if (paginationDTO.getSortOrder().equals("ASC")) {
+                sortBy = by(paginationDTO.getSortBy()).ascending();
+            } else if (paginationDTO.getSortOrder().equals("DESC")) {
+                sortBy = by(paginationDTO.getSortBy()).descending();
+            } else {
+                sortBy = by(paginationDTO.getSortBy()).ascending();
+            }
+        } else
+            sortBy = by(sortField).ascending();
+        assert sortBy != null;
+        Pageable paging = PageRequest.of(paginationDTO.getPageNo() - 1, paginationDTO.getPageSize(), sortBy);
+        Page<AdvanceDeviceEntity> newDevicesEntityList = null;
+        Page<DevicesEntity> devicesEntityList = null;
+
+        if (paginationDTO.getDeviceId() != null) {
+            devicesEntityList = deviceRepository.findByDeviceIdContaining(paginationDTO.getDeviceId(), paging);
+        } else if (isValid) {
+            devicesEntityList = deviceRepository.findByOsVersionIn(validOsVerionList, paging);
+            sonicReachableCount = deviceRepository.countByOsVersionInAndStatus(validOsVerionList, "Reachable");
+            sonicUnReachableCount = deviceRepository.countByOsVersionInAndStatus(validOsVerionList, "Not Reachable");
+        } else {
+            devicesEntityList = deviceRepository.findByOsVersionNotIn(validOsVerionList, paging);
+            sonicReachableCount = deviceRepository.countByOsVersionNotInAndStatus(validOsVerionList, "Reachable");
+            sonicUnReachableCount = deviceRepository.countByOsVersionNotInAndStatus(validOsVerionList, "Not Reachable");
+        }
+
+        if (paginationDTO.getDeviceId() != null) {
+            newDevicesEntityList = advanceDeviceRepository.findByDeviceIdContaining(paginationDTO.getDeviceId(), paging);
+        } else if (isValid) {
+            newDevicesEntityList = advanceDeviceRepository.findByOsVersionIn(validOsVerionList, paging);
+            octUnReachableCount = advanceDeviceRepository.countByOsVersionInAndStatus(validOsVerionList, "Reachable");
+            octReachableCount = advanceDeviceRepository.countByOsVersionInAndStatus(validOsVerionList, "Not Reachable");
+        } else {
+            newDevicesEntityList = advanceDeviceRepository.findByOsVersionNotIn(validOsVerionList, paging);
+            octUnReachableCount = advanceDeviceRepository.countByOsVersionNotInAndStatus(validOsVerionList, "Reachable");
+            octReachableCount = advanceDeviceRepository.countByOsVersionNotInAndStatus(validOsVerionList, "Not Reachable");
+        }
+        int newtotalSize = Math.toIntExact(newDevicesEntityList.getTotalElements());
+        int sonicTotalSize = Math.toIntExact(devicesEntityList.getTotalElements());
+        int totalSize = newtotalSize + sonicTotalSize;
+
+        Long reachableCount = octReachableCount + sonicReachableCount;
+        Long unReachableCount = octUnReachableCount + sonicUnReachableCount;
+
+        newDevicesEntityList.forEach(devicesEntity -> {
+            //     if (!devicesEntity.getStatus().equals("Not Reachable")) {
+            newDeviceListResponseDTO.add(new AdvanceDevicesListResponseDTO(devicesEntity, systemRepository));
+            //     }
+        });
+
+        devicesEntityList.forEach(devicesEntity -> {
+            //     if (!devicesEntity.getStatus().equals("Not Reachable")) {
+            deviceListResponseDTO.add(new DeviceListResponseDTO(devicesEntity));
+            //     }
+        });
+        return ResponseEntity.ok(new AdvanceDevicePagingResponseDTO(newDeviceListResponseDTO, deviceListResponseDTO, totalSize, reachableCount, unReachableCount));
+
+    }
+
+    private Page<DevicesEntity> getVariablesDevicePagination(PaginationDTO paginationDTO, Pageable paging, boolean isValid) {
+        Page<DevicesEntity> newDevicesEntityList = null;
+
+        return newDevicesEntityList;
+    }
+
+    private Page<AdvanceDeviceEntity> getVariablesPagination(PaginationDTO paginationDTO, Pageable paging, boolean isValid) {
+        Page<AdvanceDeviceEntity> newDevicesEntityList = null;
+        Long reachableCount = 0L, unReachableCount = 0L;
+        List<String> validOsVerionList = Arrays.asList("sonic", "ocnos", "goldstone", "registered", "OCTEONTX");
+
+        return newDevicesEntityList;
+    }
+
+    @Override
+    public ResponseEntity<Object> setSflowConfig(SflowConfigDTO configureSflowConfigDTO) {
         ResponseEntity<String> response;
         try {
             Map<String, Object> mapRequest = mapRequestUtils.getConfig(configureSflowConfigDTO);
@@ -257,7 +271,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     }
 
     @Override
-    public ResponseEntity<Object> setSflowConfigInterface(ConfigureSflowConfigInterfaceDTO sflowConfigDTO) {
+    public ResponseEntity<Object> setSflowConfigInterface(SflowConfigInterfaceDTO sflowConfigDTO) {
         ResponseEntity<String> response;
         try {
             Map<String, Object> mapRequest = mapRequestUtils.getInterfaceConfig(sflowConfigDTO);
@@ -289,9 +303,10 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     }
 
     @Override
-    public ResponseEntity<Object> setNetflowConfig(ConfigureNetflowConfigDTO netflowConfigDTO) {
+    public ResponseEntity<Object> setNetflowConfig(NetflowConfigDTO netflowConfigDTO) {
         ResponseEntity<String> response;
         try {
+
             Map<String, Object> mapRequest = mapRequestUtils.getNetflowConfig(netflowConfigDTO);
 
             String url = "https://" + netflowConfigDTO.getDeviceId() + ":2020/rest/v1/netflow/config";

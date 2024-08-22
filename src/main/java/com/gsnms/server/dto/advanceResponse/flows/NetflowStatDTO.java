@@ -16,51 +16,63 @@ import java.util.Map;
 public class NetflowStatDTO {
 
     @JsonProperty(value = "Netflow Send Template Pkts")
-    private String netflow_send_tempalte_pkts;
+    private Object netflow_send_tempalte_pkts;
 
     @JsonProperty(value = "Netflow Send Data Pkts")
-    private String netflow_send_data_pkts;
+    private Object netflow_send_data_pkts;
 
     @JsonProperty(value = "Netflow Data Delete Timer")
-    private String netflow_data_delete_timer;
+    private Object netflow_data_delete_timer;
 
     @JsonProperty(value = "Package Sequence")
-    private String package_sequence;
+    private Object package_sequence;
 
     @JsonProperty(value = "Reserved")
-    private String reserved;
+    private Object reserved;
 
     @JsonProperty(value = "Collected Pkt Cnt")
-    private String collected_pkt_cnt;
+    private Object collected_pkt_cnt;
 
     @JsonProperty(value = "Netflow Data Submit Timer Fail")
-    private String netflow_data_submit_timer_fail;
+    private Object netflow_data_submit_timer_fail;
 
     @JsonProperty(value = "Collected Bytes Cnt")
-    private String collected_bytes_cnt;
+    private Object collected_bytes_cnt;
 
     @JsonProperty(value = "Netflow Session Create")
-    private String netflow_session_create;
+    private Object netflow_session_create;
 
     @JsonProperty(value = "Netflow Session Delete")
-    private String netflow_session_delete;
+    private Object netflow_session_delete;
 
     @JsonProperty(value = "Netflow Data Submit Timer")
-    private String netflow_data_submit_timer;
+    private Object netflow_data_submit_timer;
 
 
-    public NetflowStatDTO(Map<String, Object> netflowMap) {
-        this.netflow_send_tempalte_pkts = netflowMap.containsKey("netflow_send_tempalte_pkts") ? String.valueOf(netflowMap.get("netflow_send_tempalte_pkts")) : "0";
-        this.netflow_send_data_pkts = netflowMap.containsKey("netflow_send_data_pkts") ? String.valueOf(netflowMap.get("netflow_send_data_pkts")) : "0";
-        this.netflow_data_delete_timer = netflowMap.containsKey("netflow_data_delete_timer") ? String.valueOf(netflowMap.get("netflow_data_delete_timer")) : "0";
-        this.package_sequence = netflowMap.containsKey("package_sequence") ? String.valueOf(netflowMap.get("package_sequence")) : "0";
-        this.reserved = netflowMap.containsKey("reserved") ? String.valueOf(netflowMap.get("reserved")) : "0";
-        this.collected_pkt_cnt = netflowMap.containsKey("collected_pkt_cnt") ? String.valueOf(netflowMap.get("collected_pkt_cnt")) : "0";
-        this.netflow_data_submit_timer_fail = netflowMap.containsKey("netflow_data_submit_timer_fail") ? String.valueOf(netflowMap.get("netflow_data_submit_timer_fail")) : "0";
-        this.collected_bytes_cnt = netflowMap.containsKey("collected_bytes_cnt") ? String.valueOf(netflowMap.get("collected_bytes_cnt")) : "0";
-        this.netflow_session_create = netflowMap.containsKey("netflow_session_create") ? String.valueOf(netflowMap.get("netflow_session_create")) : "0";
-        this.netflow_session_delete = netflowMap.containsKey("netflow_session_delete") ? String.valueOf(netflowMap.get("netflow_session_delete")) : "0";
-        this.netflow_data_submit_timer = netflowMap.containsKey("netflow_data_submit_timer") ? String.valueOf(netflowMap.get("netflow_data_submit_timer")) : "0";
+    public NetflowStatDTO(Map<String, Object> netflowMap) {   //DEFAULT VALUES CHECKED
+//        this.netflow_send_tempalte_pkts = netflowMap.containsKey("netflow_send_tempalte_pkts") ? Object.valueOf(netflowMap.get("netflow_send_tempalte_pkts")) : "";
+//        this.netflow_send_data_pkts = netflowMap.containsKey("netflow_send_data_pkts") ? Object.valueOf(netflowMap.get("netflow_send_data_pkts")) : "";
+//        this.netflow_data_delete_timer = netflowMap.containsKey("netflow_data_delete_timer") ? Object.valueOf(netflowMap.get("netflow_data_delete_timer")) : "";
+//        this.package_sequence = netflowMap.containsKey("package_sequence") ? Object.valueOf(netflowMap.get("package_sequence")) : "";
+//        this.reserved = netflowMap.containsKey("reserved") ? Object.valueOf(netflowMap.get("reserved")) : "";
+//        this.collected_pkt_cnt = netflowMap.containsKey("collected_pkt_cnt") ? Object.valueOf(netflowMap.get("collected_pkt_cnt")) : "";
+//        this.netflow_data_submit_timer_fail = netflowMap.containsKey("netflow_data_submit_timer_fail") ? Object.valueOf(netflowMap.get("netflow_data_submit_timer_fail")) : "";
+//        this.collected_bytes_cnt = netflowMap.containsKey("collected_bytes_cnt") ? Object.valueOf(netflowMap.get("collected_bytes_cnt")) : "";
+//        this.netflow_session_create = netflowMap.containsKey("netflow_session_create") ? Object.valueOf(netflowMap.get("netflow_session_create")) : "";
+//        this.netflow_session_delete = netflowMap.containsKey("netflow_session_delete") ? Object.valueOf(netflowMap.get("netflow_session_delete")) : "";
+//        this.netflow_data_submit_timer = netflowMap.containsKey("netflow_data_submit_timer") ? Object.valueOf(netflowMap.get("netflow_data_submit_timer")) : "";
+
+        this.netflow_send_tempalte_pkts = netflowMap.getOrDefault("netflow_send_tempalte_pkts", "0");
+        this.netflow_send_data_pkts = netflowMap.getOrDefault("netflow_send_data_pkts", "0");
+        this.netflow_data_delete_timer = netflowMap.getOrDefault("netflow_data_delete_timer", "0");
+        this.package_sequence = netflowMap.getOrDefault("package_sequence", "0");
+        this.reserved = netflowMap.getOrDefault("reserved", "0");
+        this.collected_pkt_cnt = netflowMap.getOrDefault("collected_pkt_cnt", "0");
+        this.netflow_data_submit_timer_fail = netflowMap.getOrDefault("netflow_data_submit_timer_fail", "0");
+        this.collected_bytes_cnt = netflowMap.getOrDefault("collected_bytes_cnt", "0");
+        this.netflow_session_create = netflowMap.getOrDefault("netflow_session_create", "0");
+        this.netflow_session_delete = netflowMap.getOrDefault("netflow_session_delete", "0");
+        this.netflow_data_submit_timer = netflowMap.getOrDefault("netflow_data_submit_timer", "0");
     }
     
 

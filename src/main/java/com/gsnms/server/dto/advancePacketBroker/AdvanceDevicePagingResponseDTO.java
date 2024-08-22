@@ -13,6 +13,8 @@ import java.util.List;
 public class AdvanceDevicePagingResponseDTO {
     private List<AdvanceDevicesListResponseDTO> deviceListResponseDTO;
 
+    private List<DeviceListResponseDTO> deviceResponseDTO;
+
     private Integer totalSize;
 
     private Long reachableCount;

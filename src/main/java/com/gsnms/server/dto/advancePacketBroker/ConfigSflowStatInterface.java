@@ -8,9 +8,9 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ConfigSflowStatInterface {
+
     private String interfaceId;
     private String deviceId;
-
     private Boolean isUpdate;
 
     private Long package_sequence;

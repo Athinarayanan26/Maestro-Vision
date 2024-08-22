@@ -1,9 +1,12 @@
 package com.gsnms.server.dto.advanceResponse.flows;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.gsnms.server.utils.AdvanceCommonUtils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.Map;
 
@@ -11,66 +14,89 @@ import java.util.Map;
 @AllArgsConstructor
 @NoArgsConstructor
 
-
 public class NetflowConfigDTO {
+
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String deviceId;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean isUpdate;
+
+
     @JsonProperty(value = "Version")
-    private String Version;
+    private Object version;
+
     @JsonProperty(value = "Netflow Enable")
-    private String NetflowEnable;
+    private Object netflow_enable;
+
     @JsonProperty(value = "Netflow Packet Enable")
-    private String NetflowPacketEnable;
+    private Object netflow_packet_enable;
+
     @JsonProperty(value = "Ingress Interface")
-    private String IngressInterface;
+    private String ingress_interface;
+
     @JsonProperty(value = "Netflow Sample Mode")
-    private String NetflowSampleMode;
+    private String netflow_sample_mode;
+
     @JsonProperty(value = "Netflow Sample Rate Interval")
-    private String NetflowSampleRateInterval;
+    private Object netflow_sample_rate_interval;
+
     @JsonProperty(value = "Repot Data Cnt")
-    private String RepotDataCnt;
+    private Object repot_data_cnt;
+
     @JsonProperty(value = "Repot Data Minutes")
-    private String RepotDataMinutes;
+    private Object repot_data_minutes;
+
     @JsonProperty(value = "Source Ip")
-    private Object SrcIp;
+    private Object src_ip;
+
     @JsonProperty(value = "Destination Ip List")
-    private Object DstIpList;
+    private Object dst_ip_list;
+
     @JsonProperty(value = "Source Port")
-    private String SrcPort;
+    private Object src_port;
+
     @JsonProperty(value = "Destination Port")
-    private String DstPort;
+    private Object dst_port;
+
     @JsonProperty(value = "Source Mac")
-    private Object Smac;
+    private Object smac;
+
     @JsonProperty(value = "Mode")
-    private String Mode;
+    private Object mode;
+
     @JsonProperty(value = "Destination Mac List")
-    private Object DmacList;
+    private Object dmac_list;
+
     @JsonProperty(value = "Netflow Data Timeout")
-    private String NetflowDataTimeout;
+    private Object netflow_data_timeout;
+
     @JsonProperty(value = "Netflow Delay Timeout")
-    private String NetflowDelayTimeout;
+    private Object netflow_delay_timeout;
+
     @JsonProperty(value = "Netflow Template Timeout")
-    private String NetflowTemplateTimeout;
+    private Object netflow_template_timeout;
 
+    // Constructor to handle Map input, allowing for different types
     public NetflowConfigDTO(Map<String, Object> netflowMap) {
-        this.Version = netflowMap.containsKey("version") ? String.valueOf(netflowMap.get("version")) : "0";
-        this.NetflowEnable = netflowMap.containsKey("netflowEnable") ? String.valueOf(netflowMap.get("netflowEnable")) : "0";
-        this.NetflowPacketEnable = netflowMap.containsKey("netflowPacketEnable") ? String.valueOf(netflowMap.get("netflowPacketEnable")) : "0";
-        this.IngressInterface = netflowMap.containsKey("ingressInterface") ? String.valueOf(netflowMap.get("ingressInterface")) : "0";
-        this.NetflowSampleMode = netflowMap.containsKey("netflowSampleMode") ? String.valueOf(netflowMap.get("netflowSampleMode")) : "0";
-        this.NetflowSampleRateInterval = netflowMap.containsKey("netflowSampleRateInterval") ? String.valueOf(netflowMap.get("netflowSampleRateInterval")) : "0";
-        this.RepotDataCnt = netflowMap.containsKey("repotDataCnt") ? String.valueOf(netflowMap.get("repotDataCnt")) : "0";
-        this.RepotDataMinutes = netflowMap.containsKey("repotDataMinutes") ? String.valueOf(netflowMap.get("repotDataMinutes")) : "0";
-        this.SrcIp = netflowMap.containsKey("srcIp") ? String.valueOf(netflowMap.get("srcIp")) : "0";
-        this.DstIpList = netflowMap.containsKey("dstIpList") ? String.valueOf(netflowMap.get("dstIpList")) : "0";
-        this.SrcPort = netflowMap.containsKey("srcPort") ? String.valueOf(netflowMap.get("srcPort")) : "0";
-        this.DstPort = netflowMap.containsKey("dstPort") ? String.valueOf(netflowMap.get("dstPort")) : "0";
-        this.Smac = netflowMap.containsKey("smac") ? String.valueOf(netflowMap.get("smac")) : "0";
-        this.Mode = netflowMap.containsKey("mode") ? String.valueOf(netflowMap.get("mode")) : "0";
-        this.DmacList = netflowMap.containsKey("dmacList") ? String.valueOf(netflowMap.get("dmacList")) : "0";
-        this.NetflowDataTimeout = netflowMap.containsKey("netflowDataTimeout") ? String.valueOf(netflowMap.get("netflowDataTimeout")) : "0";
-        this.NetflowDelayTimeout = netflowMap.containsKey("netflowDelayTimeout") ? String.valueOf(netflowMap.get("netflowDelayTimeout")) : "0";
-        this.NetflowTemplateTimeout = netflowMap.containsKey("netflowTemplateTimeout") ? String.valueOf(netflowMap.get("netflowTemplateTimeout")) : "0";
-
+        AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
+        this.version = netflowMap.getOrDefault("version", "");
+        this.netflow_enable = netflowMap.getOrDefault("netflow_enable", "0");
+        this.netflow_packet_enable = netflowMap.getOrDefault("netflow_packet_enable", "0");
+        this.ingress_interface = netflowMap.containsKey("ingress_interface") ?advanceCommonUtils.convertToString(netflowMap.get("ingress_interface")) : "X1";
+        this.netflow_sample_mode = netflowMap.containsKey("netflow_sample_mode") ? advanceCommonUtils.convertToString(netflowMap.get("netflow_sample_mode")) : "None";
+        this.netflow_sample_rate_interval = netflowMap.getOrDefault("netflow_sample_rate_interval", "0");
+        this.repot_data_cnt = netflowMap.getOrDefault("repot_data_cnt", "16384");
+        this.repot_data_minutes = netflowMap.getOrDefault("repot_data_minutes", "1");
+        this.src_ip = netflowMap.getOrDefault("src_ip", "");
+        this.dst_ip_list = netflowMap.getOrDefault("dst_ip_list", "");
+        this.src_port = netflowMap.getOrDefault("src_port", "");
+        this.dst_port = netflowMap.getOrDefault("dst_port", "");
+        this.smac = netflowMap.getOrDefault("smac", "");
+        this.mode = netflowMap.getOrDefault("mode", "");
+        this.dmac_list = netflowMap.getOrDefault("dmac_list", "");
+        this.netflow_data_timeout = netflowMap.getOrDefault("netflow_data_timeout", "");
+        this.netflow_delay_timeout = netflowMap.getOrDefault("netflow_delay_timeout", "");
+        this.netflow_template_timeout = netflowMap.getOrDefault("netflow_template_timeout", "");
     }
-
-
 }

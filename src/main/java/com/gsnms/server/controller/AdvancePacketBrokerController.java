@@ -2,6 +2,9 @@ package com.gsnms.server.controller;
 
 import com.gsnms.server.dto.*;
 import com.gsnms.server.dto.advancePacketBroker.*;
+import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
+import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
+import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
 import com.gsnms.server.service.advancePacketBroker.AdvancePackerBrokerService;
 import com.gsnms.server.service.advancePacketBroker.AdvanceResponseService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +30,11 @@ public class AdvancePacketBrokerController {
     @PostMapping("/list")
     public ResponseEntity<AdvanceDevicePagingResponseDTO> listDevicesWithPagination(@RequestBody PaginationDTO paginationDTO) {
         return advanceService.fetchDevicesWithPagination(paginationDTO, true);
+    }
+
+    @PostMapping("/all/list")
+    public ResponseEntity<AdvanceDevicePagingResponseDTO> listOfAllDevicesWithPagination(@RequestBody PaginationDTO paginationDTO) {
+        return advanceService.fetchAllDevicesWithPagination(paginationDTO, true);
     }
 
     @PostMapping("/system/info")  //changed to map
@@ -64,6 +72,11 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getNetflowConfig(deviceBaseDTO.getDeviceId());
     }
 
+    @PostMapping("/setnetflow/config")
+    public ResponseEntity<Object> setNetflowConfig(@RequestBody NetflowConfigDTO netflowConfigDTO) {
+        return advanceService.setNetflowConfig(netflowConfigDTO);
+    }
+
     @PostMapping("/netflow/stat")
     public ResponseEntity<Object> getNflowStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getNetflowStat(deviceIfRequestDTO.getDeviceId());
@@ -74,24 +87,19 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getSflowConfig(deviceIfRequestDTO.getDeviceId());
     }
 
-    @PostMapping("/sflow/stat")
-    public ResponseEntity<Object> getSflowStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getSflowStat(deviceIfRequestDTO.getDeviceId());
-    }
-
     @PostMapping("/setsflow/config")
-    public ResponseEntity<Object> setSflowConfig(@RequestBody ConfigureSflowConfigDTO configureSflowConfigDTO) {
+    public ResponseEntity<Object> setSflowConfig(@RequestBody SflowConfigDTO configureSflowConfigDTO) {
         return advanceService.setSflowConfig(configureSflowConfigDTO);
     }
 
     @PostMapping("/setsflow/configInterface")
-    public ResponseEntity<Object> setSflowConfigInterface(@RequestBody ConfigureSflowConfigInterfaceDTO sflowConfigDTO) {
+    public ResponseEntity<Object> setSflowConfigInterface(@RequestBody SflowConfigInterfaceDTO sflowConfigDTO) {
         return advanceService.setSflowConfigInterface(sflowConfigDTO);
     }
 
-    @PostMapping("/setnetflow/config")
-    public ResponseEntity<Object> setNetflowConfig(@RequestBody ConfigureNetflowConfigDTO netflowConfigDTO) {
-        return advanceService.setNetflowConfig(netflowConfigDTO);
+    @PostMapping("/sflow/stat")
+    public ResponseEntity<Object> getSflowStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advanceResponseService.getSflowStat(deviceIfRequestDTO.getDeviceId());
     }
 
     @PostMapping("/setsflow/statInterface") //THIS is NOT WORKING from POSTMAN... if its not worked remove the complete method.

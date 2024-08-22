@@ -2,8 +2,8 @@ package com.gsnms.server.service.advancePacketBroker;
 
 
 import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
-import com.gsnms.server.dto.advanceResponse.flows.NetflowStatDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
+import com.gsnms.server.dto.advanceResponse.flows.NetflowStatDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowStatDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceStatDTO;

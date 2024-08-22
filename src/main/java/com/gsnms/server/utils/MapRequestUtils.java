@@ -1,9 +1,9 @@
 package com.gsnms.server.utils;
 
-import com.gsnms.server.dto.advancePacketBroker.ConfigSflowStatInterface;
-import com.gsnms.server.dto.advancePacketBroker.ConfigureNetflowConfigDTO;
-import com.gsnms.server.dto.advancePacketBroker.ConfigureSflowConfigDTO;
-import com.gsnms.server.dto.advancePacketBroker.ConfigureSflowConfigInterfaceDTO;
+import com.gsnms.server.dto.advancePacketBroker.*;
+import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
+import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
+import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
@@ -12,7 +12,7 @@ import java.util.Map;
 @Service
 public class MapRequestUtils {
 
-    public static Map<String, Object> getInterfaceConfig(ConfigureSflowConfigInterfaceDTO sflowConfigDTO) {
+    public static Map<String, Object> getInterfaceConfig(SflowConfigInterfaceDTO sflowConfigDTO) {
         Map<String, Object> mapRequest = new HashMap<>();
         mapRequest.put("sflow_counters_enable", sflowConfigDTO.getSflow_counters_enable());
         mapRequest.put("sflow_counters_expanded_enable", sflowConfigDTO.getSflow_counters_expanded_enable());
@@ -35,9 +35,9 @@ public class MapRequestUtils {
         return mapRequest;
     }
 
-    public Map<String, Object> getConfig(ConfigureSflowConfigDTO configureSflowConfigDTO) {
+    public Map<String, Object> getConfig(SflowConfigDTO configureSflowConfigDTO) {
         Map<String, Object> mapRequest = new HashMap<>();
-        mapRequest.put("src_ip", configureSflowConfigDTO.getSrcIp());  // Add the src_ip to the mapRequest
+        mapRequest.put("src_ip", configureSflowConfigDTO.getSrc_ip());  // Add the src_ip to the mapRequest
         mapRequest.put("dmac", configureSflowConfigDTO.getDmac());  // Add the src_ip to the mapRequest
         mapRequest.put("dst_ip", configureSflowConfigDTO.getDst_ip());
         mapRequest.put("dst_port", configureSflowConfigDTO.getDst_port());
@@ -61,7 +61,7 @@ public class MapRequestUtils {
         return mapRequest;
     }
 
-    public Map<String, Object> getNetflowConfig(ConfigureNetflowConfigDTO netflowConfigDTO) {
+    public Map<String, Object> getNetflowConfig(NetflowConfigDTO netflowConfigDTO) {
         Map<String, Object> mapRequest = new HashMap<>();
         mapRequest.put("dst_port", netflowConfigDTO.getDst_port());  // Add the src_ip to the mapRequest
         mapRequest.put("mode", netflowConfigDTO.getMode());  // Add the src_ip to the mapRequest
