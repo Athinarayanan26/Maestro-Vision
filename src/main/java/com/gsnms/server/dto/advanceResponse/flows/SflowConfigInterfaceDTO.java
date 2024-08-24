@@ -75,7 +75,31 @@ public class SflowConfigInterfaceDTO {
         this.sflow_flow_expanded_enable = dynamicObj.getOrDefault("sflow_flow_expanded_enable", "0");
         this.sflow_if_counters_enable = dynamicObj.getOrDefault("sflow_if_counters_enable", "0");
         this.sflow_sample_direction = dynamicObj.containsKey("sflow_sample_direction") ?advanceCommonUtils.convertToString(dynamicObj.get("sflow_sample_direction")) : "Sample_node";
+
+        if (sflow_sample_direction instanceof String) {
+            String direction = (String) sflow_sample_direction;
+            if (isValidDirection(direction)) {
+                this.sflow_sample_direction = direction;
+            } else {
+                this.sflow_sample_direction = ""; // or any other default value
+            }
+        } else {
+            this.sflow_sample_direction = ""; // Default value if not a string or invalid
+        }
         this.sflow_sample_mode = dynamicObj.containsKey("sflow_sample_mode") ?advanceCommonUtils.convertToString(dynamicObj.get("sflow_sample_mode")) : "random_sampling";
+
+
+        if (sflow_sample_mode instanceof String) {
+            String mode = (String) sflow_sample_mode;
+            if (isValidMode(mode)) {
+                this.sflow_sample_mode = mode;
+            } else {
+                this.sflow_sample_mode = ""; // or any other default value
+            }
+        } else {
+            this.sflow_sample_mode = ""; // Default value if not a string or invalid
+        }
+
         this.sflow_sample_rate_max = dynamicObj.getOrDefault("sflow_sample_rate_max", "100000");
         this.sflow_sample_rate_threshold = dynamicObj.getOrDefault("sflow_sample_rate_threshold", "1000");
         this.sflow_sampled_ethernet_enable = dynamicObj.getOrDefault("sflow_sampled_ethernet_enable", "0");
@@ -83,6 +107,14 @@ public class SflowConfigInterfaceDTO {
         this.sflow_sampled_ipv6_enable = dynamicObj.getOrDefault("sflow_sampled_ipv6_enable", "0");
         this.sflow_sampled_raw_packet_enable = dynamicObj.getOrDefault("sflow_sampled_raw_packet_enable", "0");
         this.sflow_sampled_record_bytes = dynamicObj.getOrDefault("sflow_sampled_record_bytes", "0");
+    }
+
+    private boolean isValidDirection(String direction) {
+        return "sample_none".equals(direction) || "sample_rx".equals(direction) || "sample_rx_tx".equals(direction) || "sample_tx".equals(direction);
+    }
+
+    private boolean isValidMode(String mode) {
+        return "random_sampling".equals(mode) || "fixed_sampling".equals(mode);
     }
 
 

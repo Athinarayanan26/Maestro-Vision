@@ -22,4 +22,12 @@ public interface AdvanceResponseService {
     ResponseEntity<Object> getInterfaceStatus(String deviceId);
 
     ResponseEntity<Object> getInterfacePhysicalInfo(String deviceId);
+
+    ResponseEntity<Object> getSystemFrestMem(String deviceId);
+
+    ResponseEntity<Object> getSystemMode(String deviceId);
+
+    ResponseEntity<Object> getSystemSlot(String deviceId);
+
+    ResponseEntity<Object> getSystemSfcfg(String deviceId);
 }

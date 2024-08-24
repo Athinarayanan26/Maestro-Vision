@@ -47,6 +47,26 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getSystemStatus(deviceIfRequestDTO.getDeviceId());
     }
 
+    @PostMapping("/system/sfrestmem")
+    public ResponseEntity<Object> getSystemFrestMem(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advanceResponseService.getSystemFrestMem(deviceIfRequestDTO.getDeviceId());
+    }
+
+    @PostMapping("/system/mode")
+    public ResponseEntity<Object> getSystemMode(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advanceResponseService.getSystemMode(deviceIfRequestDTO.getDeviceId());
+    }
+
+    @PostMapping("/system/slot")
+    public ResponseEntity<Object> getSystemSlot(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advanceResponseService.getSystemSlot(deviceIfRequestDTO.getDeviceId());
+    }
+
+    @PostMapping("/system/sfcfg")
+    public ResponseEntity<Object> getSystemSfcfg(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advanceResponseService.getSystemSfcfg(deviceIfRequestDTO.getDeviceId());
+    }
+
     @PostMapping("/interface/config") //done
     public ResponseEntity<Object> getInterfaceConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getInterfaceConfig(deviceIfRequestDTO.getDeviceId());
