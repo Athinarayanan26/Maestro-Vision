@@ -30,4 +30,66 @@ public interface AdvanceResponseService {
     ResponseEntity<Object> getSystemSlot(String deviceId);
 
     ResponseEntity<Object> getSystemSfcfg(String deviceId);
+
+    ResponseEntity<Object> getTcpReassConfig(String deviceId);
+
+    ResponseEntity<Object> getTcpReassStat(String deviceId);
+
+    ResponseEntity<Object> getFlowConfig(String deviceId);
+
+    ResponseEntity<Object> getTcpIpConfig(String deviceId);
+
+    ResponseEntity<Object> getTcpIpCommon(String deviceId);
+
+    ResponseEntity<Object> getTcpIpGlobalCfg(String deviceId);
+
+    ResponseEntity<Object> getGtpvConfig(String deviceId);
+
+    ResponseEntity<Object> getGtpvStat(String deviceId);
+
+    ResponseEntity<Object> getElagConfig(String deviceId);
+
+    ResponseEntity<Object> getElagStat(String deviceId);
+
+    ResponseEntity<Object> getFlowRegexConfig(String deviceId);
+
+    ResponseEntity<Object> getFlowRegexStat(String deviceId);
+
+    ResponseEntity<Object> getHttpConfig(String deviceId);
+
+    ResponseEntity<Object> getHttpStat(String deviceId);
+
+    ResponseEntity<Object> getHwdpdkStat(String deviceId);
+
+    ResponseEntity<Object> getSystemDebug(String deviceId);
+
+    ResponseEntity<Object> getSipConfig(String deviceId);
+
+    ResponseEntity<Object> getSipStat(String deviceId);
+
+    ResponseEntity<Object> getIpReassStat(String deviceId);
+
+    ResponseEntity<Object> getGreConfig(String deviceId);
+
+    ResponseEntity<Object> getAllLicense(String deviceId);
+
+    ResponseEntity<Object> getAclConfig(String deviceId);
+
+    ResponseEntity<Object> getAclStat(String deviceId);
+
+    ResponseEntity<Object> getAclCommon(String deviceId);
+
+    ResponseEntity<Object> getAclRuntime(String deviceId);
+
+    ResponseEntity<Object> getAclSync(String deviceId);
+
+    ResponseEntity<Object> getSnmpConfig(String deviceId);
+
+    ResponseEntity<Object> getSnmpCommunity(String deviceId);
+
+    ResponseEntity<Object> getSnmpInform(String deviceId);
+
+    ResponseEntity<Object> getSnmpTrap(String deviceId);
+
+    ResponseEntity<Object> getSnmpUsm(String deviceId);
 }

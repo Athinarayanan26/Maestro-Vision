@@ -15,7 +15,8 @@ import java.util.Map;
 @AllArgsConstructor
 @NoArgsConstructor
 
-public class SflowConfigDTO {
+public class
+SflowConfigDTO {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String deviceId;

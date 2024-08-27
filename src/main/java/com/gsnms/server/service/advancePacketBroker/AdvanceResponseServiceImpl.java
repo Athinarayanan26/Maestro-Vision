@@ -10,14 +10,8 @@ import com.gsnms.server.dto.advanceResponse.interfaces.InterfacePhyInfoDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceStatDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceStatusDTO;
 import com.gsnms.server.dto.advanceResponse.system.*;
-import com.gsnms.server.entity.advance.InterfaceEntity;
-import com.gsnms.server.entity.advance.NetflowEntity;
-import com.gsnms.server.entity.advance.SflowEntity;
-import com.gsnms.server.entity.advance.SystemEntity;
-import com.gsnms.server.repository.advance.InterfaceRepository;
-import com.gsnms.server.repository.advance.NetflowRepository;
-import com.gsnms.server.repository.advance.SflowRepository;
-import com.gsnms.server.repository.advance.SystemRepository;
+import com.gsnms.server.entity.advance.*;
+import com.gsnms.server.repository.advance.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,18 +34,62 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     SystemRepository systemRepository;
 
     @Autowired
+    TcpReassRepository tcpReassRepository;
+
+    @Autowired
+    FlowRepository flowRepository;
+
+    @Autowired
+    TcpipStackRepository tcpipStackRepository;
+
+    @Autowired
+    Gtpv2Repository gtpv2Repository;
+
+    @Autowired
+    ElagRepository elagRepository;
+
+    @Autowired
     InterfaceRepository interfaceRepository;
 
+    @Autowired
+    FlowRegexRepository flowRegexRepository;
+
+    @Autowired
+    HttpRepository httpRepository;
+
+    @Autowired
+    HwDpdkRepository hwDpdkRepository;
+
+    @Autowired
+    SysDebugRepository sysDebugRepository;
+
+    @Autowired
+    SipRepository sipRepository;
+
+    @Autowired
+    IpReassRepository ipReassRepository;
+
+    @Autowired
+    GreRepository greRepository;
+
+    @Autowired
+    LicenseRepository licenseRepository;
+
+    @Autowired
+    AclRepository aclRepository;
+
+    @Autowired
+    SnmpRepository snmpRepository;
 
     @Override
     public ResponseEntity<Object> getNetflowConfig(String deviceId) {
         try {
             NetflowEntity netflowEntity = netflowRepository.findByDeviceId(deviceId).get();
-            Map<String, Object> netflowMap = (Map<String, Object>) netflowEntity.getConfig();
+            Map<String, Object> mapDataObj = (Map<String, Object>) netflowEntity.getConfig();
             //Object netflowObj = netflowEntity.getNetflowConfig();
             //ObjectMapper objectMapper = new ObjectMapper();
             // NetflowConfigDTO netflowConfigDTO = objectMapper.convertValue(netflowObj, NetflowConfigDTO.class);
-            NetflowConfigDTO netflowConfigDTO = new NetflowConfigDTO(netflowMap);
+            NetflowConfigDTO netflowConfigDTO = new NetflowConfigDTO(mapDataObj);
             return ResponseEntity.ok(netflowConfigDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting netflowConfig to JSON", e);
@@ -248,6 +286,424 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             SystemEntity system = systemRepository.findByDeviceId(deviceId).get();
             Map<String, Object> stringObjectMap = (Map<String, Object>) system.getSfcfg();
             SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(stringObjectMap);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+
+
+
+
+
+
+
+
+
+    @Override
+    public ResponseEntity<Object> getTcpReassConfig(String deviceId) {
+        try {
+            TcpReassEntity tcpReassEntity = tcpReassRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) tcpReassEntity.getConfig();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getTcpReassStat(String deviceId) {
+        try {
+            TcpReassEntity tcpReassEntity = tcpReassRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) tcpReassEntity.getStat();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getFlowConfig(String deviceId) {
+        try {
+            FlowEntity flowEntity = flowRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) flowEntity.getConfig();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getTcpIpConfig(String deviceId) {
+        try {
+            TcpipStackEntity entity = tcpipStackRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getTcpIpCommon(String deviceId) {
+        try {
+            TcpipStackEntity entity = tcpipStackRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getCommon();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getTcpIpGlobalCfg(String deviceId) {
+        try {
+            TcpipStackEntity entity = tcpipStackRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getGlobalcfg();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getGtpvConfig(String deviceId) {
+        try {
+            Gtpv2Entity entity = gtpv2Repository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getGtpvStat(String deviceId) {
+        try {
+            Gtpv2Entity entity = gtpv2Repository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getStat();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getElagConfig(String deviceId) {
+        try {
+            ElagEntity entity = elagRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getElagStat(String deviceId) {
+        try {
+            ElagEntity entity = elagRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getStat();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getFlowRegexConfig(String deviceId) {
+        try {
+            FlowRegexEntity entity = flowRegexRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getFlowRegexStat(String deviceId) {
+        try {
+            FlowRegexEntity entity = flowRegexRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getStat();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getHttpConfig(String deviceId) {
+        try {
+            HttpEntity entity = httpRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getHttpStat(String deviceId) {
+        try {
+            HttpEntity entity = httpRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getStat();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getHwdpdkStat(String deviceId) {
+        try {
+            HwDpdkEntity entity = hwDpdkRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getStat();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getSystemDebug(String deviceId) {
+        try {
+            SysDebugEntity entity = sysDebugRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getMemcheck();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getSipConfig(String deviceId) {
+        try {
+            SipEntity entity = sipRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getSipStat(String deviceId) {
+        try {
+            SipEntity entity = sipRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getStat();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getIpReassStat(String deviceId) {
+        try {
+            IpReassEntity entity = ipReassRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getStat();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getGreConfig(String deviceId) {
+        try {
+            GreEntity entity = greRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getAllLicense(String deviceId) {
+        try {
+//            String methodName = "getList";
+//            LicenseEntity entity = new LicenseEntity();
+//            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO();
+//            getFunction(entity,deviceId,methodName,systemDTO );
+            LicenseEntity entity = licenseRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getList();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+
+
+    @Override
+    public ResponseEntity<Object> getAclConfig(String deviceId) {
+        try {
+            AclEntity entity = aclRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getAclStat(String deviceId) {
+        try {
+            AclEntity entity = aclRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getStat();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getAclCommon(String deviceId) {
+        try {
+            AclEntity entity = aclRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getCommon();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getAclRuntime(String deviceId) { //need to check this
+        try {
+            AclEntity entity = aclRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getStat();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getAclSync(String deviceId) {
+        try {
+            AclEntity entity = aclRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getSync();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getSnmpConfig(String deviceId) {
+        try {
+            SnmpEntity entity = snmpRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getSnmpCommunity(String deviceId) {
+        try {
+            SnmpEntity entity = snmpRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getCommunity();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getSnmpInform(String deviceId) {
+        try {
+            SnmpEntity entity = snmpRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getInforms();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getSnmpTrap(String deviceId) {
+        try {
+            SnmpEntity entity = snmpRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getTraps();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getSnmpUsm(String deviceId) {
+        try {
+            SnmpEntity entity = snmpRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getUsmuser();
+            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);

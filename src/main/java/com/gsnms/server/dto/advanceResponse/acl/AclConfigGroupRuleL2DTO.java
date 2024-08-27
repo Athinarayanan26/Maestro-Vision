@@ -1,0 +1,46 @@
+package com.gsnms.server.dto.advanceResponse.acl;
+
+import java.util.Map;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.gsnms.server.utils.AdvanceCommonUtils;
+
+public class AclConfigGroupRuleL2DTO {
+
+    @JsonProperty(value = "Dmac")
+    private String dmac;
+
+    @JsonProperty(value = "Smac")
+    private String smac;
+
+    @JsonProperty(value = "Ether Type")
+    private String ether_type;
+
+    @JsonProperty(value = "Vlan L1")
+    private Object vlan_l1;
+
+    @JsonProperty(value = "Vlan L2")
+    private Object vlan_l2;
+
+    @JsonProperty(value = "Vlan L3")
+    private Object vlan_l3;
+
+    @JsonProperty(value = "Vlan L4")
+    private Object vlan_l4;
+
+    // Constructor to set the values using getOrDefault
+    public AclConfigGroupRuleL2DTO(Map<String, Object> listRuleTypeObj) {
+        AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
+        this.dmac = listRuleTypeObj.containsKey("dmac") ? advanceCommonUtils.convertToString(listRuleTypeObj.get("dmac")) : "";
+
+        this.smac = listRuleTypeObj.containsKey("smac") ? advanceCommonUtils.convertToString(listRuleTypeObj.get("smac")) : "";
+
+        this.ether_type = listRuleTypeObj.containsKey("ether_type") ? advanceCommonUtils.convertToString(listRuleTypeObj.get("ether_type")) : "";
+
+        this.vlan_l1 = listRuleTypeObj.getOrDefault("vlan_l1", "");
+        this.vlan_l2 = listRuleTypeObj.getOrDefault("vlan_l2", "");
+        this.vlan_l3 = listRuleTypeObj.getOrDefault("vlan_l3", "");
+        this.vlan_l4 = listRuleTypeObj.getOrDefault("vlan_l4", "");
+    }
+
+}
