@@ -102,7 +102,7 @@ public interface DeviceService {
 
     ResponseEntity<Object> deleteLicenseAddon(LicenseDTO licenseDTO);
 
-    ResponseEntity<Object> getMapRuleList(String deviceId);
+//    ResponseEntity<Object> getMapRuleList(String deviceId);
 
     ResponseEntity<Object> getMapRulePageList(PaginationDTO deviceId);
 

@@ -692,80 +692,34 @@ public class DeviceServiceImpl implements DeviceService {
         return ResponseEntity.ok(mapEntityList);
     }
 
-    @Override
-    public ResponseEntity<Object> getMapRuleList(String deviceId) {
-        List<MapEntity> mapEntityList = mapRepository.findByDeviceId(deviceId);
-        List<MapRuleResponseListDTO> mapRuleResponseList = new ArrayList<>();
-
-        for (MapEntity mapEntity : mapEntityList) {
-            MapRuleResponseListDTO mapRuleDTO = new MapRuleResponseListDTO();
-            mapRuleDTO.setDeviceId(mapEntity.getDeviceId());
-            mapRuleDTO.setFrom(mapEntity.getFrom());
-            mapRuleDTO.setTo(mapEntity.getTo());
-            mapRuleDTO.setPushVlan(mapEntity.getPushVlan());
-            mapRuleDTO.setDescription(mapEntity.getDescription());
-            mapRuleDTO.setIsCLI(mapEntity.getIsCLI());
-            mapRuleDTO.setMapId(mapEntity.getMapId());
-
-            List<RuleEntity> ruleEntities = ruleRepository.findByDeviceIdAndMapId(deviceId, mapEntity.getMapId());
-            List<RuleResponseDTO> ruleDTOList = new ArrayList<>();
-
-            for (RuleEntity ruleEntity : ruleEntities) {
-                RuleResponseDTO ruleDTO = new RuleResponseDTO();
-                ruleDTO.setRuleId(String.valueOf(ruleEntity.getRuleId()));
-                ruleDTO.setAction(ruleEntity.getAction());
-                ruleDTO.setIpdst(ruleEntity.getIpdst());
-                ruleDTO.setTtl(ruleEntity.getTtl());
-                ruleDTO.setProtocol(ruleEntity.getProtocol());
-                ruleDTO.setCounters(String.valueOf(ruleEntity.getCounters()));
-                ruleDTO.setPriority(ruleEntity.getPriority());
-                ruleDTO.setStats(ruleEntity.getStats());
-                ruleDTO.setSrcmac(ruleEntity.getSrcmac());
-                ruleDTO.setDestmac(ruleEntity.getDestmac());
-                ruleDTO.setEthertype(ruleEntity.getEthertype());
-                ruleDTO.setIpsrc(ruleEntity.getIpsrc());
-                ruleDTO.setSrcipv6(ruleEntity.getSrcipv6());
-                ruleDTO.setSmask(ruleEntity.getSmask());
-                ruleDTO.setDstipv6(ruleEntity.getDstipv6());
-                ruleDTO.setDmask(ruleEntity.getDmask());
-                ruleDTO.setSrc_l4port(ruleEntity.getSrc_l4port());
-                ruleDTO.setDst_l4port(ruleEntity.getDst_l4port());
-//                ruleDTO.setInnervlan(rule.getInnervlan());
-//                ruleDTO.setOutervlan(rule.getOutervlan());
-//                ruleDTO.setIsMatchAll(rule.getIsMatchAll());
-
-                ruleDTOList.add(ruleDTO);
-            }
-
-            mapRuleDTO.setRuleList(ruleDTOList);
-            mapRuleResponseList.add(mapRuleDTO);
-        }
-
-        return ResponseEntity.ok(mapRuleResponseList);
-    }
 
     @Override
     public ResponseEntity<Object> getMapRulePageList(PaginationDTO paginationDTO) {
         Pageable paging = PageRequest.of(paginationDTO.getPageNo() - 1, paginationDTO.getPageSize());
         List<String> deviceIds = deviceRepository.findAllDeviceIds();
         List<MapRuleResponseListDTO> mapRuleResponseList = new ArrayList<>();
+        Map<String, Object> response = new HashMap<>();
+        Page<MapEntity> mapEntityPage = null;
+        int totalItems = 0;  // Accumulator for total items
+        int totalPages = 0;
 
         for (String deviceId : deviceIds) {
             System.out.println("Processing deviceId: " + deviceId);
 
-            Page<MapEntity> mapEntityPage = mapRepository.findByDeviceIdContaining(deviceId, paging);
+            mapEntityPage = mapRepository.findByDeviceId(deviceId, paging);
             List<MapEntity> mapEntityList = mapEntityPage.getContent();
-
+            totalItems += mapEntityPage.getTotalElements();
+            totalPages += mapEntityPage.getTotalPages();
 
             for (MapEntity mapEntity : mapEntityList) {
-                MapRuleResponseListDTO mapRuleDTO = new MapRuleResponseListDTO();
-                mapRuleDTO.setDeviceId(mapEntity.getDeviceId());
-                mapRuleDTO.setFrom(mapEntity.getFrom());
-                mapRuleDTO.setTo(mapEntity.getTo());
-                mapRuleDTO.setPushVlan(mapEntity.getPushVlan());
-                mapRuleDTO.setDescription(mapEntity.getDescription());
-                mapRuleDTO.setIsCLI(mapEntity.getIsCLI());
-                mapRuleDTO.setMapId(mapEntity.getMapId());
+                MapRuleResponseListDTO mapDTO = new MapRuleResponseListDTO();
+                mapDTO.setDeviceId(mapEntity.getDeviceId());
+                mapDTO.setFrom(mapEntity.getFrom());
+                mapDTO.setTo(mapEntity.getTo());
+                mapDTO.setPushVlan(mapEntity.getPushVlan());
+                mapDTO.setDescription(mapEntity.getDescription());
+                mapDTO.setIsCLI(mapEntity.getIsCLI());
+                mapDTO.setMapId(mapEntity.getMapId());
 
                 Page<RuleEntity> ruleEntityPage = ruleRepository.findByDeviceIdAndMapId(deviceId, mapEntity.getMapId(), paging);
                 List<RuleEntity> ruleEntities = ruleEntityPage.getContent();
@@ -795,21 +749,17 @@ public class DeviceServiceImpl implements DeviceService {
                     ruleDTOList.add(ruleDTO);
                 }
 
-                mapRuleDTO.setRuleList(ruleDTOList);
-                mapRuleResponseList.add(mapRuleDTO);
+                if (!ruleDTOList.isEmpty()) {
+                    mapDTO.setRuleList(ruleDTOList);
+                    mapRuleResponseList.add(mapDTO);
+                }
             }
-
-
-            // Create a response including pagination details
-            Map<String, Object> response = new HashMap<>();
-            response.put("rules", mapRuleResponseList);
-//        response.put("currentPage", mapEntityPage.getNumber());
-            response.put("totalItems", mapEntityPage.getTotalElements());
-            response.put("totalPages", mapEntityPage.getTotalPages());
         } //for loop device id
-
-        return ResponseEntity.ok(mapRuleResponseList);
-
+        response.put("devices", mapRuleResponseList);
+//        response.put("currentPage", mapEntityPage.getNumber());
+        response.put("totalItems", mapRuleResponseList.size());
+        response.put("totalPages", totalPages);
+        return ResponseEntity.ok(response);
     }
 
     @Override
