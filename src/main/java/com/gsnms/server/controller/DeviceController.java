@@ -146,6 +146,16 @@ public class DeviceController {
         return deviceService.getMapList(configureMapRequestDTO.getDeviceId());
     }
 
+    @PostMapping("/maprule")
+    public ResponseEntity<Object> getMapRuleList(@RequestBody ConfigureMapRequestDTO configureMapRequestDTO) {
+        return deviceService.getMapRuleList(configureMapRequestDTO.getDeviceId());
+    }
+
+    @PostMapping("/maprulepage")
+    public ResponseEntity<Object> getMapRulePageList(@RequestBody PaginationDTO configureMapRequestDTO) {
+        return deviceService.getMapRulePageList(configureMapRequestDTO);
+    }
+
     @PostMapping("/clear/interface-counters")
     public ResponseEntity<Object> clearInterfaceCounters(@RequestBody RebootDTO rebootDTO) {
         return deviceService.clearInterfaceCounters(rebootDTO.getDeviceId());

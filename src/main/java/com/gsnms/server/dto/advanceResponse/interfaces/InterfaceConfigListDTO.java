@@ -1,6 +1,7 @@
 package com.gsnms.server.dto.advanceResponse.interfaces;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.gsnms.server.utils.AdvanceCommonUtils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 
@@ -12,6 +13,9 @@ public class InterfaceConfigListDTO {
 
     @JsonProperty(value = "Alias")
     private String alias;
+
+    @JsonProperty(value = "Admin Status")
+    private Object admin_status;
 
     @JsonProperty(value = "Deduplication Enable")
     private String deduplication_enable;
@@ -44,7 +48,23 @@ public class InterfaceConfigListDTO {
     private String vid_traf_identification_enable;
 
     public InterfaceConfigListDTO(Map<String, Object> dynamicValue) {
-        this.alias = getStringFromMap(dynamicValue, "alias");
+        AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
+        this.alias = dynamicValue.containsKey("alias") ?advanceCommonUtils.convertToString(dynamicValue.get("alias")) : "";
+
+//        this.admin_status = getStringFromMap(dynamicValue, "admin_status");
+
+        Object value = dynamicValue.getOrDefault("admin_status", "1");
+        if (value instanceof Number) {
+            int syncTime = ((Number) value).intValue();
+            if (syncTime >= 0 && syncTime <= 1) { //realm value is 0 to 2^16-1
+                this.admin_status = syncTime;
+            } else {
+                this.admin_status = 0; // Default value if out of range
+            }
+        } else {
+            this.admin_status = 0; // Default value if not a number
+        }
+
         this.deduplication_enable = getStringFromMap(dynamicValue, "deduplication_enable");
         this.ignore_l5_node = getStringFromMap(dynamicValue, "ignore_l5_node");
         this.interface_type = getStringFromMap(dynamicValue, "interface_type");

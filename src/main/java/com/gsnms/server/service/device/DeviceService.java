@@ -1,7 +1,6 @@
 package com.gsnms.server.service.device;
 
 import com.gsnms.server.dto.*;
-import com.gsnms.server.dto.advancePacketBroker.AdvanceSystemInfoDTO;
 import org.springframework.http.ResponseEntity;
 
 import java.io.IOException;
@@ -102,6 +101,10 @@ public interface DeviceService {
     ResponseEntity<Object> deleteLicense(LicenseDTO licenseDTO);
 
     ResponseEntity<Object> deleteLicenseAddon(LicenseDTO licenseDTO);
+
+    ResponseEntity<Object> getMapRuleList(String deviceId);
+
+    ResponseEntity<Object> getMapRulePageList(PaginationDTO deviceId);
 
     //ResponseEntity<Object> getAPBSystemInfo(AdvanceSystemInfoDTO deviceSystemInfoDTO);
 }
