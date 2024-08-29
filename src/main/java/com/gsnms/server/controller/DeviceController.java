@@ -152,8 +152,8 @@ public class DeviceController {
 //    }
 
     @PostMapping("/maprulepage")
-    public ResponseEntity<Object> getMapRulePageList(@RequestBody PaginationDTO configureMapRequestDTO) {
-        return deviceService.getMapRulePageList(configureMapRequestDTO);
+    public ResponseEntity<Object> getMapRulePageList(@RequestBody PaginationDTO paginationDTO) {
+        return deviceService.getMapRulePageList(paginationDTO);
     }
 
     @PostMapping("/clear/interface-counters")

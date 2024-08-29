@@ -23,4 +23,6 @@ public interface MapRepository extends ArangoRepository<MapEntity, String> {
     void deleteByDeviceId(String existingDeviceId);
 
     Page<MapEntity> findByDeviceIdContaining(String deviceId, Pageable paging);
+
+    Page<MapEntity> findByDeviceIdAndMapId(String deviceId, String mapId, Pageable paging);
 }

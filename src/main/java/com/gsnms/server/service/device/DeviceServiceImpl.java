@@ -693,74 +693,214 @@ public class DeviceServiceImpl implements DeviceService {
     }
 
 
+    //    @Override
     @Override
     public ResponseEntity<Object> getMapRulePageList(PaginationDTO paginationDTO) {
         Pageable paging = PageRequest.of(paginationDTO.getPageNo() - 1, paginationDTO.getPageSize());
-        List<String> deviceIds = deviceRepository.findAllDeviceIds();
         List<MapRuleResponseListDTO> mapRuleResponseList = new ArrayList<>();
         Map<String, Object> response = new HashMap<>();
-        Page<MapEntity> mapEntityPage = null;
-        int totalItems = 0;  // Accumulator for total items
-        int totalPages = 0;
+        int totalItems = 0;
+        if (!Objects.equals(paginationDTO.getDeviceId(), "null") && !Objects.equals(paginationDTO.getMapId(), "null")) {
 
-        for (String deviceId : deviceIds) {
-            System.out.println("Processing deviceId: " + deviceId);
-
-            mapEntityPage = mapRepository.findByDeviceId(deviceId, paging);
+            Page<MapEntity> mapEntityPage = mapRepository.findByDeviceIdAndMapId(paginationDTO.getDeviceId(), paginationDTO.getMapId(), paging);
+//            List<MapEntity> mapEntityList = mapEntityOptional.map(Collections::singletonList).orElse(Collections.emptyList());
             List<MapEntity> mapEntityList = mapEntityPage.getContent();
-            totalItems += mapEntityPage.getTotalElements();
-            totalPages += mapEntityPage.getTotalPages();
-
-            for (MapEntity mapEntity : mapEntityList) {
-                MapRuleResponseListDTO mapDTO = new MapRuleResponseListDTO();
-                mapDTO.setDeviceId(mapEntity.getDeviceId());
-                mapDTO.setFrom(mapEntity.getFrom());
-                mapDTO.setTo(mapEntity.getTo());
-                mapDTO.setPushVlan(mapEntity.getPushVlan());
-                mapDTO.setDescription(mapEntity.getDescription());
-                mapDTO.setIsCLI(mapEntity.getIsCLI());
-                mapDTO.setMapId(mapEntity.getMapId());
-
-                Page<RuleEntity> ruleEntityPage = ruleRepository.findByDeviceIdAndMapId(deviceId, mapEntity.getMapId(), paging);
-                List<RuleEntity> ruleEntities = ruleEntityPage.getContent();
-                List<RuleResponseDTO> ruleDTOList = new ArrayList<>();
-
-                for (RuleEntity ruleEntity : ruleEntities) {
-                    RuleResponseDTO ruleDTO = new RuleResponseDTO();
-                    ruleDTO.setRuleId(String.valueOf(ruleEntity.getRuleId()));
-                    ruleDTO.setAction(ruleEntity.getAction());
-                    ruleDTO.setIpdst(ruleEntity.getIpdst());
-                    ruleDTO.setTtl(ruleEntity.getTtl());
-                    ruleDTO.setProtocol(ruleEntity.getProtocol());
-                    ruleDTO.setCounters(String.valueOf(ruleEntity.getCounters()));
-                    ruleDTO.setPriority(ruleEntity.getPriority());
-                    ruleDTO.setStats(ruleEntity.getStats());
-                    ruleDTO.setSrcmac(ruleEntity.getSrcmac());
-                    ruleDTO.setDestmac(ruleEntity.getDestmac());
-                    ruleDTO.setEthertype(ruleEntity.getEthertype());
-                    ruleDTO.setIpsrc(ruleEntity.getIpsrc());
-                    ruleDTO.setSrcipv6(ruleEntity.getSrcipv6());
-                    ruleDTO.setSmask(ruleEntity.getSmask());
-                    ruleDTO.setDstipv6(ruleEntity.getDstipv6());
-                    ruleDTO.setDmask(ruleEntity.getDmask());
-                    ruleDTO.setSrc_l4port(ruleEntity.getSrc_l4port());
-                    ruleDTO.setDst_l4port(ruleEntity.getDst_l4port());
-
-                    ruleDTOList.add(ruleDTO);
-                }
-
-                if (!ruleDTOList.isEmpty()) {
-                    mapDTO.setRuleList(ruleDTOList);
-                    mapRuleResponseList.add(mapDTO);
-                }
+                    totalItems += mapEntityPage.getTotalElements();
+            mapRuleResponseList = processMapEntities(mapEntityList, paginationDTO.getDeviceId(), paginationDTO.getMapId(), mapRuleResponseList);
+        } else {
+            // Process for all deviceIds
+            List<String> deviceIds = deviceRepository.findAllDeviceIds();
+            for (String deviceId : deviceIds) {
+                Page<MapEntity> mapEntityPage = mapRepository.findByDeviceId(deviceId, paging);
+                List<MapEntity> mapEntityList = mapEntityPage.getContent();
+                totalItems += mapEntityPage.getTotalElements();
+                mapRuleResponseList = processMapEntities(mapEntityList, deviceId, null, mapRuleResponseList);
             }
-        } //for loop device id
+        }
+        response.put("totalItems", totalItems);
         response.put("devices", mapRuleResponseList);
-//        response.put("currentPage", mapEntityPage.getNumber());
-        response.put("totalItems", mapRuleResponseList.size());
-        response.put("totalPages", totalPages);
+        response.put("totalPages", calculateTotalPages(mapRuleResponseList.size(), paginationDTO.getPageSize()));
         return ResponseEntity.ok(response);
     }
+
+    private List<MapRuleResponseListDTO> processMapEntities(List<MapEntity> mapEntityList, String deviceId, String mapId, List<MapRuleResponseListDTO> mapRuleResponseList) {
+        for (MapEntity mapEntity : mapEntityList) {
+            MapRuleResponseListDTO mapRuleDTO = new MapRuleResponseListDTO();
+            mapRuleDTO.setDeviceId(mapEntity.getDeviceId());
+            mapRuleDTO.setFrom(mapEntity.getFrom());
+            mapRuleDTO.setTo(mapEntity.getTo());
+            mapRuleDTO.setPushVlan(mapEntity.getPushVlan());
+            mapRuleDTO.setDescription(mapEntity.getDescription());
+            mapRuleDTO.setIsCLI(mapEntity.getIsCLI());
+            mapRuleDTO.setMapId(mapEntity.getMapId());
+
+            List<RuleResponseDTO> ruleDTOList = getRuleDTOs(deviceId, mapEntity.getMapId(), mapId);
+            if (!ruleDTOList.isEmpty()) {
+                mapRuleDTO.setRuleList(ruleDTOList);
+                mapRuleResponseList.add(mapRuleDTO);
+            }
+        }
+        return mapRuleResponseList;
+    }
+
+    private List<RuleResponseDTO> getRuleDTOs(String deviceId, String mapEntityMapId, String paginationMapId) {
+        List<RuleResponseDTO> ruleDTOList = new ArrayList<>();
+        List<RuleEntity> ruleEntities;
+
+        if (paginationMapId != null) {
+            ruleEntities = ruleRepository.findByDeviceIdAndMapId(deviceId, paginationMapId);
+        } else {
+            ruleEntities = ruleRepository.findByDeviceIdAndMapId(deviceId, mapEntityMapId);
+        }
+
+        for (RuleEntity ruleEntity : ruleEntities) {
+            RuleResponseDTO ruleDTO = new RuleResponseDTO();
+            ruleDTO.setRuleId(String.valueOf(ruleEntity.getRuleId()));
+            ruleDTO.setAction(ruleEntity.getAction());
+            ruleDTO.setIpdst(ruleEntity.getIpdst());
+            ruleDTO.setTtl(ruleEntity.getTtl());
+            ruleDTO.setProtocol(ruleEntity.getProtocol());
+            ruleDTO.setCounters(String.valueOf(ruleEntity.getCounters()));
+            ruleDTO.setPriority(ruleEntity.getPriority());
+            ruleDTO.setStats(ruleEntity.getStats());
+            ruleDTO.setSrcmac(ruleEntity.getSrcmac());
+            ruleDTO.setDestmac(ruleEntity.getDestmac());
+            ruleDTO.setEthertype(ruleEntity.getEthertype());
+            ruleDTO.setIpsrc(ruleEntity.getIpsrc());
+            ruleDTO.setSrcipv6(ruleEntity.getSrcipv6());
+            ruleDTO.setSmask(ruleEntity.getSmask());
+            ruleDTO.setDstipv6(ruleEntity.getDstipv6());
+            ruleDTO.setDmask(ruleEntity.getDmask());
+            ruleDTO.setSrc_l4port(ruleEntity.getSrc_l4port());
+            ruleDTO.setDst_l4port(ruleEntity.getDst_l4port());
+
+            ruleDTOList.add(ruleDTO);
+        }
+
+        return ruleDTOList;
+    }
+
+    private int calculateTotalPages(int totalItems, int pageSize) {
+        return (int) Math.ceil((double) totalItems / pageSize);
+    }
+
+//    public ResponseEntity<Object> getMapRulePageList(PaginationDTO paginationDTO) {
+//        Pageable paging = PageRequest.of(paginationDTO.getPageNo() - 1, paginationDTO.getPageSize());
+//        List<String> deviceIds = deviceRepository.findAllDeviceIds();
+//        List<MapRuleResponseListDTO> mapRuleResponseList = new ArrayList<>();
+//        Map<String, Object> response = new HashMap<>();
+//        Page<MapEntity> mapEntityPage = null;
+//        int totalItems = 0;  // Accumulator for total items
+//        int totalPages = 0;
+//
+//        if(paginationDTO.getDeviceId()!=null){
+//            List<MapEntity> mapEntityList = mapRepository.findByDeviceId(paginationDTO.getDeviceId());
+//            for (MapEntity mapEntity : mapEntityList) {
+//                MapRuleResponseListDTO mapRuleDTO = new MapRuleResponseListDTO();
+//                mapRuleDTO.setDeviceId(mapEntity.getDeviceId());
+//                mapRuleDTO.setFrom(mapEntity.getFrom());
+//                mapRuleDTO.setTo(mapEntity.getTo());
+//                mapRuleDTO.setPushVlan(mapEntity.getPushVlan());
+//                mapRuleDTO.setDescription(mapEntity.getDescription());
+//                mapRuleDTO.setIsCLI(mapEntity.getIsCLI());
+//                mapRuleDTO.setMapId(mapEntity.getMapId());
+//
+//                List<RuleEntity> ruleEntities = ruleRepository.findByDeviceIdAndMapId(paginationDTO.getDeviceId(), paginationDTO.getMapId());
+//                List<RuleResponseDTO> ruleDTOList = new ArrayList<>();
+//
+//                for (RuleEntity ruleEntity : ruleEntities) {
+//                    RuleResponseDTO ruleDTO = new RuleResponseDTO();
+//                    ruleDTO.setRuleId(String.valueOf(ruleEntity.getRuleId()));
+//                    ruleDTO.setAction(ruleEntity.getAction());
+//                    ruleDTO.setIpdst(ruleEntity.getIpdst());
+//                    ruleDTO.setTtl(ruleEntity.getTtl());
+//                    ruleDTO.setProtocol(ruleEntity.getProtocol());
+//                    ruleDTO.setCounters(String.valueOf(ruleEntity.getCounters()));
+//                    ruleDTO.setPriority(ruleEntity.getPriority());
+//                    ruleDTO.setStats(ruleEntity.getStats());
+//                    ruleDTO.setSrcmac(ruleEntity.getSrcmac());
+//                    ruleDTO.setDestmac(ruleEntity.getDestmac());
+//                    ruleDTO.setEthertype(ruleEntity.getEthertype());
+//                    ruleDTO.setIpsrc(ruleEntity.getIpsrc());
+//                    ruleDTO.setSrcipv6(ruleEntity.getSrcipv6());
+//                    ruleDTO.setSmask(ruleEntity.getSmask());
+//                    ruleDTO.setDstipv6(ruleEntity.getDstipv6());
+//                    ruleDTO.setDmask(ruleEntity.getDmask());
+//                    ruleDTO.setSrc_l4port(ruleEntity.getSrc_l4port());
+//                    ruleDTO.setDst_l4port(ruleEntity.getDst_l4port());
+////                ruleDTO.setInnervlan(rule.getInnervlan());
+////                ruleDTO.setOutervlan(rule.getOutervlan());
+////                ruleDTO.setIsMatchAll(rule.getIsMatchAll());
+//
+//                    ruleDTOList.add(ruleDTO);
+//                }
+//
+//                mapRuleDTO.setRuleList(ruleDTOList);
+//                mapRuleResponseList.add(mapRuleDTO);
+//            }
+//
+//
+//
+//        }else {
+//            for (String deviceId : deviceIds) {
+//                System.out.println("Processing deviceId: " + deviceId);
+//
+//                mapEntityPage = mapRepository.findByDeviceId(deviceId, paging);
+//                List<MapEntity> mapEntityList = mapEntityPage.getContent();
+//                totalItems += mapEntityPage.getTotalElements();
+//                totalPages += mapEntityPage.getTotalPages();
+//
+//                for (MapEntity mapEntity : mapEntityList) {
+//                    MapRuleResponseListDTO mapDTO = new MapRuleResponseListDTO();
+//                    mapDTO.setDeviceId(mapEntity.getDeviceId());
+//                    mapDTO.setFrom(mapEntity.getFrom());
+//                    mapDTO.setTo(mapEntity.getTo());
+//                    mapDTO.setPushVlan(mapEntity.getPushVlan());
+//                    mapDTO.setDescription(mapEntity.getDescription());
+//                    mapDTO.setIsCLI(mapEntity.getIsCLI());
+//                    mapDTO.setMapId(mapEntity.getMapId());
+//
+//                    Page<RuleEntity> ruleEntityPage = ruleRepository.findByDeviceIdAndMapId(deviceId, mapEntity.getMapId(), paging);
+//                    List<RuleEntity> ruleEntities = ruleEntityPage.getContent();
+//                    List<RuleResponseDTO> ruleDTOList = new ArrayList<>();
+//
+//                    for (RuleEntity ruleEntity : ruleEntities) {
+//                        RuleResponseDTO ruleDTO = new RuleResponseDTO();
+//                        ruleDTO.setRuleId(String.valueOf(ruleEntity.getRuleId()));
+//                        ruleDTO.setAction(ruleEntity.getAction());
+//                        ruleDTO.setIpdst(ruleEntity.getIpdst());
+//                        ruleDTO.setTtl(ruleEntity.getTtl());
+//                        ruleDTO.setProtocol(ruleEntity.getProtocol());
+//                        ruleDTO.setCounters(String.valueOf(ruleEntity.getCounters()));
+//                        ruleDTO.setPriority(ruleEntity.getPriority());
+//                        ruleDTO.setStats(ruleEntity.getStats());
+//                        ruleDTO.setSrcmac(ruleEntity.getSrcmac());
+//                        ruleDTO.setDestmac(ruleEntity.getDestmac());
+//                        ruleDTO.setEthertype(ruleEntity.getEthertype());
+//                        ruleDTO.setIpsrc(ruleEntity.getIpsrc());
+//                        ruleDTO.setSrcipv6(ruleEntity.getSrcipv6());
+//                        ruleDTO.setSmask(ruleEntity.getSmask());
+//                        ruleDTO.setDstipv6(ruleEntity.getDstipv6());
+//                        ruleDTO.setDmask(ruleEntity.getDmask());
+//                        ruleDTO.setSrc_l4port(ruleEntity.getSrc_l4port());
+//                        ruleDTO.setDst_l4port(ruleEntity.getDst_l4port());
+//
+//                        ruleDTOList.add(ruleDTO);
+//                    }
+//
+//                    if (!ruleDTOList.isEmpty()) {
+//                        mapDTO.setRuleList(ruleDTOList);
+//                        mapRuleResponseList.add(mapDTO);
+//                    }
+//                }
+//            } //for loop device id
+//        }//closing else part
+//        response.put("devices", mapRuleResponseList);
+////        response.put("currentPage", mapEntityPage.getNumber());
+//        response.put("totalItems", mapRuleResponseList.size());
+//        response.put("totalPages", totalPages);
+//        return ResponseEntity.ok(response);
+//    }
 
     @Override
     public ResponseEntity<StatisticsDTO> getInterfaceStatistics(DeviceInterfacesDTO deviceInterfaceDTO) {

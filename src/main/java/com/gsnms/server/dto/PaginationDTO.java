@@ -19,5 +19,7 @@ public class PaginationDTO {
 
     private String deviceId;
 
+    private String mapId;
+
     private String searchBy;
 }
