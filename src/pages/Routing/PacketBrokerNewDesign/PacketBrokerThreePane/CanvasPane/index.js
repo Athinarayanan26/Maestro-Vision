@@ -73,6 +73,7 @@ const DeviceManagentSetupFlow = (props) => {
   const onError = (code, message) => {
     console.error(`Error ${code}: ${message}`);
   };
+  console.log('SearchedMapData');
 
   const [searchTerm, setSearchTerm] = useState('');
 

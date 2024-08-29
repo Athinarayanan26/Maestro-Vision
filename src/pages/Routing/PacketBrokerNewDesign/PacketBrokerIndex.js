@@ -1,9 +1,14 @@
-import React from "react";
+import React, { useEffect } from "react";
 import AdvancedPacketBroker from "./PacketBrokerThreePane";
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import { AdvancedPacketBrokerProvider } from "./PacketBrokerThreePane/Context/Context";
+
 const PacketBrokerNewDesign = () => {
+    useEffect(() => {
+        console.log('PacketBrokerNewDesign component has been rendered');
+    });
+
     return (
         <React.Fragment>
             <ToastContainer />
@@ -11,7 +16,6 @@ const PacketBrokerNewDesign = () => {
                 <AdvancedPacketBroker />
             </AdvancedPacketBrokerProvider>
         </React.Fragment>
-
     );
 };
 

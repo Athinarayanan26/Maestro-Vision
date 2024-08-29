@@ -1,6 +1,6 @@
 import React, { createContext, useState, useContext, useEffect, useMemo, useCallback } from 'react';
 import { isEmpty } from 'lodash';
-import { useSelector } from 'react-redux';
+import { useSelector, shallowEqual } from 'react-redux';
 
 const AdvancedPacketBrokerContext = createContext();
 
@@ -20,14 +20,14 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
   const [mapCreateMap, setCreateMap] = useState(null);
   const [newMapData, setNewMapData] = useState({});
   const [editRuleData, setEditRuleData] = useState(null);
-  const [deviceId, setDeviceId] = useState(process.env.REACT_APP_DEVICE_IP);
+  const [deviceId, setDeviceId] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [showMapConfig, setShowMapConfig] = useState(false);
   const [showRuleConfig, setShowRuleConfig] = useState(false);
   const [showStatsConfig, setShowStatsConfig] = useState(false);
   const [cardHeaderTab, setCardHeaderTab] = useState("1");
   const [ConfTab, setConfTab] = useState("1");
-  const [selectedDevice, setSelectedDevice] = useState(process.env.REACT_APP_DEVICE_IP);
+  const [selectedDevice, setSelectedDevice] = useState(null);
   const [collapseConfigPane, setCollapseConfigPane] = useState(false);
   const [collapseInterface, setCollapseInterface] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -38,6 +38,7 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
   const [Mapselected, setMapselected] = useState(null);
   const [RuleSelected, setRuleSelected] = useState(null);
   const [ConfigModal, setConfigModal] = useState(false);
+  const [SearchedMapData, setSearchedMapData] = useState([]);
 
   const contextValue = useMemo(() => ({
     MapId,
@@ -105,11 +106,13 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
     ConfigModal,
     setConfigModal,
     DashboardOverviewTab,
-    setDashboardOverviewTab
-  }), [MapId, isAdmin, selectedDevice, draggedNodeData, selectedInterface, allNodes, allEdges, selectedMap, droppedNode, EditMap, deletenode, MapData, deviceId, mapCreateMap, newMapData, editRuleData, showMapConfig, showRuleConfig, cardHeaderTab, collapseConfigPane, collapseInterface, isLoading, removeInterfaceDuplicates, MapIdList, Mapselected, RuleSelected, showStatsConfig, RuleIdList, ConfTab, IndexTab, ConfigModal, DashboardOverviewTab ]);
+    setDashboardOverviewTab,
+    SearchedMapData,
+    setSearchedMapData,
+  }), [MapId, isAdmin, selectedDevice, draggedNodeData, selectedInterface, allNodes, allEdges, selectedMap, droppedNode, EditMap, deletenode, MapData, deviceId, mapCreateMap, newMapData, editRuleData, showMapConfig, showRuleConfig, cardHeaderTab, collapseConfigPane, collapseInterface, isLoading, removeInterfaceDuplicates, MapIdList, Mapselected, RuleSelected, showStatsConfig, RuleIdList, ConfTab, IndexTab, ConfigModal, DashboardOverviewTab, SearchedMapData]);
 
-  const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
-  const ruleList = useSelector((state) => state.PacketProker_reducer?.ruleList || []);
+  const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || [], shallowEqual);
+  const ruleList = useSelector((state) => state.PacketProker_reducer?.ruleList || [], shallowEqual);
 
   const memoizedExistingMapIds = useMemo(() => mapList.map((map) => map?.mapId), [mapList]);
   const memoizedExistingRuleIds = useMemo(() => ruleList.map((rule) => rule?.ruleId), [ruleList]);
@@ -120,7 +123,7 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
     error: state.Profile.error,
   }), []);
 
-  const { user } = useSelector(memoizedUserSelector, (prev, next) => JSON.stringify(prev) === JSON.stringify(next));
+  const { user } = useSelector(memoizedUserSelector, shallowEqual);
 
   useEffect(() => {
     if (sessionStorage.getItem("authUser")) {
@@ -138,7 +141,7 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
     usersDataList: state.Users.usersDataList,
   }), []);
 
-  const { usersDataList } = useSelector(memoizedUsersDataListSelector, (prev, next) => JSON.stringify(prev) === JSON.stringify(next));
+  const { usersDataList } = useSelector(memoizedUsersDataListSelector, shallowEqual);
 
   const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
   const sessionUsername = sessionstoragedata.username;

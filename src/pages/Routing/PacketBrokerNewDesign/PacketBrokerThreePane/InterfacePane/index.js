@@ -4,7 +4,6 @@ import SimpleBar from "simplebar-react";
 import axios from "axios";
 import { getInterfaceData } from "../../../../../store/Interfaces/action";
 import { useAdvancedPacketBroker } from "../../../PacketBrokerNewDesign/PacketBrokerThreePane/Context/Context";
-import { ReactComponent as Blue } from '../../../../../assets/images/packetbroker/blue.svg';
 import { Input, Card, CardBody, FormGroup, Label, Input as ReactstrapInput, Button } from "reactstrap";
 import { DOMAIN, PROTOCOL, PORT_8081 } from "../../../../../helpers/url_helper";
 import { ReactComponent as Por } from '../../../../../assets/images/packetbroker/por.svg';
@@ -12,12 +11,12 @@ import { ReactComponent as Por } from '../../../../../assets/images/packetbroker
 const InterfaceList = React.memo(function InterfaceList() {
     const { selectedDevice, setSelectedDevice, setDeviceId, allNodes, deviceId, removeInterfaceDuplicates } = useAdvancedPacketBroker();
     const [searchTerm, setSearchTerm] = useState("");
-    const [deviceSearchTerm, setDeviceSearchTerm] = useState(null);
+    const [deviceSearchTerm, setDeviceSearchTerm] = useState("");
     const [deviceList, setDeviceList] = useState([]);
     const [expandedDevices, setExpandedDevices] = useState({});
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
-    const [pageInput, setPageInput] = useState(null);
+    const [pageInput, setPageInput] = useState("");
     const [reachableCount, setReachableCount] = useState(0);
     const [unreachableCount, setUnreachableCount] = useState(0);
 
@@ -28,14 +27,14 @@ const InterfaceList = React.memo(function InterfaceList() {
         portChannelData: state.Interface_reducer.interfaceData?.portChannelDTOList,
     }), shallowEqual);
 
-    const fetchDevices = async (page = 1, deviceSearchId = null) => {
+    const fetchDevices = async (page = 1, deviceSearchId = "") => {
         try {
             const requestBody = {
                 pageNo: page,
                 pageSize: 20,
                 sortBy: "deviceId",
                 sortOrder: "ASC",
-                deviceId: deviceSearchId,
+                deviceId: deviceSearchId || null,
             };
 
             const response = await axios.post(
@@ -74,7 +73,7 @@ const InterfaceList = React.memo(function InterfaceList() {
         if (!isNaN(newPage) && newPage >= 1 && newPage <= totalPages) {
             handlePageChange(newPage);
         }
-        setPageInput(null);
+        setPageInput("");
     };
 
     const nodeLabels = useMemo(() => {

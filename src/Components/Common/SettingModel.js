@@ -160,7 +160,7 @@ const SettingModel = () => {
                     onClick={() => handleDeviceSettingModal()}
                 >
                     <i
-                        class="ri-settings-3-line fs-3  rounded p-2"
+                        className="ri-settings-3-line fs-3  rounded p-2"
                         id="deviceSetting"
                     ></i>
                     <UncontrolledTooltip
@@ -208,11 +208,11 @@ const SettingModel = () => {
                                 <button
                                     type="button"
                                     id="updatePollingInterval"
-                                    class="btn btn-secondary bg-light"
+                                    className="btn btn-secondary bg-light"
                                     onClick={() => updatePollingInterval()}
                                 >
                                     <span>
-                                        <i class="ri-save-2-line fs-4 text-dark"></i>
+                                        <i className="ri-save-2-line fs-4 text-dark"></i>
                                     </span>
                                 </button>
                                 <UncontrolledTooltip
@@ -255,7 +255,7 @@ const SettingModel = () => {
                                     onClick={() => updateProcessInterval()}
                                 >
                                     <span>
-                                        <i class="ri-save-2-line fs-4 text-dark"></i>
+                                        <i className="ri-save-2-line fs-4 text-dark"></i>
                                     </span>
                                 </Button>
                                 <UncontrolledTooltip
@@ -297,7 +297,7 @@ const SettingModel = () => {
                                     onClick={() => updateProcessInterval()}
                                 >
                                     <span>
-                                        <i class="ri-save-2-line fs-4 text-dark"></i>
+                                        <i className="ri-save-2-line fs-4 text-dark"></i>
                                     </span>
                                 </Button>
                                 <UncontrolledTooltip

@@ -107,26 +107,26 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
 
               {/* Menu part */}
               <div
-                class="app-menu navbar-menu"
+                className="app-menu navbar-menu"
                 style={{
                   width: "auto !important",
                   position: "relative !important",
                 }}
               >
                 <div id="scrollbar">
-                  <div class="container-fluid">
+                  <div className="container-fluid">
                     <div id="two-column-menu"></div>
-                    <ul class="navbar-nav" id="navbar-nav">
-                      <li class="menu-title">
+                    <ul className="navbar-nav" id="navbar-nav">
+                      <li className="menu-title">
                         <span data-key="t-menu">Menu</span>
                       </li>
-                      <li class="nav-item">
-                        <Link class="nav-link menu-link" to="/dashboard">
-                          <i class="ri-calendar-event-fill"></i>
+                      <li className="nav-item">
+                        <Link className="nav-link menu-link" to="/dashboard">
+                          <i className="ri-calendar-event-fill"></i>
                           <span data-key="t-apps">Dashboard</span>
                         </Link>
                       </li>
-                      <li class="nav-item">
+                      <li className="nav-item">
                         <Link className="nav-link menu-link" to="/devices">
                           <i className="ri-calendar-event-fill"></i>
                           <span data-key="t-apps">Devices</span>
