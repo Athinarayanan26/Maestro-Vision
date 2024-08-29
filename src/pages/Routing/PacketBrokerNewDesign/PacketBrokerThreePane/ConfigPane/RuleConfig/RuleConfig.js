@@ -921,7 +921,9 @@ function RuleConfig( ) {
                               size="sm"
                               className="form-control"
                               style={{ height: "30px" }}
-                              value={isMatchAll ? "" : brokerRequestBody?.protocol}
+                              value={
+                                isMatchAll ? "" : brokerRequestBody?.protocol
+                              }
                               disabled={isMatchAll || !isAdmin}
                               onChange={(e) => {
                                 const inputValue = e.target.value;
