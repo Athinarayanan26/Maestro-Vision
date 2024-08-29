@@ -165,7 +165,33 @@ const Mapconfig = ( ) => {
             setInputFieldErrors((prevErrors) => ({ ...prevErrors, to: '' }));
         }
     }, []);
+  const handleDeleteMap = useCallback(async (event) => {
+    const requestBody = {
+      mapId: EditMap?.mapId,
+      deviceId: deviceId    
+    };
 
+    try {
+      const response = await axios.delete(
+        `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/map`,
+        {
+          data: requestBody,
+          headers: {
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      if (response?.statusCode === 200) {
+        toast.success(response.message);
+        dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
+        setEditMap(null);
+      } else {
+        toast.error(response.message);
+      }
+    } catch (error) {
+      toast.error("An error occurred while deleting the map");
+    }
+  }, [EditMap, deviceId, dispatch]);
     const handleCreateMap = useCallback(async (event) => {
         const apiUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/map`;
         if (createMapformData.from == undefined || createMapformData.to == undefined || createMapformData.from == "" || createMapformData.to == "" || createMapformData.mapId == "") {
@@ -335,7 +361,7 @@ const Mapconfig = ( ) => {
                                         >
                                             {EditMap && (EditMap.from || EditMap.to || EditMap.description) ? 'Update' : 'Create'}
                                         </Button>
-                                        <Button className="w-100" variant="danger" outline onClick={handleCreateMap}>
+                                        <Button className="w-100" variant="danger" outline onClick={handleDeleteMap}>
                                             {EditMap && (EditMap.from || EditMap.to || EditMap.description) ? 'Delete' : 'Cancel'}
                                         </Button>
                                     </div>

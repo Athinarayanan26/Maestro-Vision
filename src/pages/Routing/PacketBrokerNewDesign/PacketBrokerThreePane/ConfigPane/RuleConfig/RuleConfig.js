@@ -293,26 +293,29 @@ function RuleConfig( ) {
     setIsRuleUpdated(false);
   };
 
-  // Utility function to remove empty or falsy fields from an object
-  const removeEmptyFields = (obj) => {
-    const cleanedObj = {
-      isUpdate: false,
-      isMatchAll: editRuleData?.match_all === true ? isMatchAll : false,
-    };
-    for (const key in obj) {
-      if (Object.prototype.hasOwnProperty.call(obj, key) && obj[key]) {
-        cleanedObj[key] = obj[key];
+  const removeEmptyFields = useMemo(() => {
+    return (obj) => {
+      const cleanedObj = {
+        isUpdate: false,
+        isMatchAll: editRuleData?.match_all === true ? isMatchAll : false,
+      };
+      for (const key in obj) {
+        if (Object.prototype.hasOwnProperty.call(obj, key) && obj[key]) {
+          cleanedObj[key] = obj[key];
+        }
       }
-    }
-    return cleanedObj;
-  };
+      return cleanedObj;
+    };
+  }, [editRuleData?.match_all, isMatchAll]);
 
-  const handleInputChange = (fieldName, value) => {
-    setBrokerRequestBody({
-      ...brokerRequestBody,
-      [fieldName]: value,
-    });
-  };
+  const handleInputChange = useMemo(() => {
+    return (fieldName, value) => {
+      setBrokerRequestBody((prevState) => ({
+        ...prevState,
+        [fieldName]: value,
+      }));
+    };
+  }, []);
 
   const handleReset = () => {
     // Reset the value to an initial state (e.g., empty string)
@@ -343,15 +346,9 @@ function RuleConfig( ) {
     setIsRuleUpdated(false);
   };
 
-  // Memoize the selector
-  const memoizedGetRule_red = useMemo(() => {
-    return (state) => state?.PacketProker_reducer?.getRule_red.map((Rule) => Rule.ruleId);
-  }, []);
-
-  // Use the memoized selector
-  const getRule_redMemoized = useSelector(memoizedGetRule_red);
-
-  const isSubmitDisabled = !brokerRequestBody.ruleId || !brokerRequestBody.stats || !brokerRequestBody.action || brokerRequestBody.isMatchAll === undefined;
+  const isSubmitDisabled = useMemo(() => {
+    return !brokerRequestBody.ruleId || !brokerRequestBody.stats || !brokerRequestBody.action || brokerRequestBody.isMatchAll === undefined;
+  }, [brokerRequestBody.ruleId, brokerRequestBody.stats, brokerRequestBody.action, brokerRequestBody.isMatchAll]);
 
   return (
     <>
@@ -529,7 +526,7 @@ function RuleConfig( ) {
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="SMAC"
+                            label="Src MAC"
                           >
                             <Field
                               type="text"
@@ -554,7 +551,7 @@ function RuleConfig( ) {
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="DMAC"
+                            label="Dst MAC"
                           >
                             <Field
                               type="text"
@@ -579,7 +576,7 @@ function RuleConfig( ) {
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="Ether Type"
+                            label="Ethertype"
                           >
                             <Field
                               type="text"
@@ -604,7 +601,7 @@ function RuleConfig( ) {
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="Inner Vlan"
+                            label="Inner VLAN"
                           >
                             <Field
                               type="number"
@@ -637,7 +634,7 @@ function RuleConfig( ) {
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="Outer Vlan"
+                            label="Outer VLAN"
                           >
                             <Field
                               type="number"
@@ -672,12 +669,12 @@ function RuleConfig( ) {
                   </tr>
                   <tr>
                     <td>L3</td>
-                    <td colSpan={6}>
+                    <td colSpan={4}>
                       <Row>
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="DIP"
+                            label="Dst IP"
                           >
                             <Field
                               type="text"
@@ -700,7 +697,7 @@ function RuleConfig( ) {
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="SIP"
+                            label="Src IP"
                           >
                             <Field
                               type="text"
@@ -723,7 +720,7 @@ function RuleConfig( ) {
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="SIP V6"
+                            label="Src IPv6"
                           >
                             <Field
                               type="text"
@@ -771,7 +768,7 @@ function RuleConfig( ) {
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="DIP V6"
+                            label="Dst IPv6"
                           >
                             <Field
                               type="text"
@@ -855,12 +852,12 @@ function RuleConfig( ) {
                   </tr>
                   <tr>
                     <td>L4</td>
-                    <td colSpan={3}>
+                    <td colSpan={4}>
                       <Row>
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="S Port"
+                            label="Src Port"
                           >
                             <Field
                               type="number"
@@ -886,7 +883,7 @@ function RuleConfig( ) {
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="D Port"
+                            label="Dst Port"
                           >
                             <Field
                               type="number"

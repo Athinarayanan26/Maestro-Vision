@@ -1,8 +1,7 @@
-import React, { useState, useRef, useEffect, useCallback, useMemo } from "react";
+import React, { useState, useRef, useCallback, useMemo, useEffect } from "react";
 import { Input, Button, Modal, ModalHeader, ModalBody } from "reactstrap";
 import { useAdvancedPacketBroker } from "../Context/Context";
-import { useSelector } from "react-redux";
-import { useDispatch } from "react-redux";
+import { useSelector, useDispatch } from "react-redux";
 import "../styles/MapSearch.css";
 import { getInterfaceData } from "../../../../../store/Interfaces/action";
 import { getMapByDeviceIDData } from "../../../../../store/actions";
@@ -12,27 +11,44 @@ import axios from "axios";
 const MapSearch = () => {
     const dispatch = useDispatch();
     const [search, setSearch] = useState("");
-    const [dropdownOpen, setDropdownOpen] = useState(false);
     const [searchResults, setSearchResults] = useState([]);
     const [openItems, setOpenItems] = useState({});
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const itemsPerPage = 5;
-    const dropdownRef = useRef(null);
-    const [modal_scroll, setmodal_scroll] = useState(false);
-    const { setCollapseConfigPane, setCollapseInterface, setSearchedMapData, setEditMap, setConfTab, setConfigModal, setEditRuleData, setDeviceId } = useAdvancedPacketBroker();
+    const { setEditMap, setConfTab, setConfigModal, setEditRuleData, setDeviceId, setglobalSearchModal, globalSearchModal } = useAdvancedPacketBroker();
+
     const mapList = useSelector(state => state.PacketProker_reducer?.mapList);
-    const { interfaceData } = useSelector((state) => ({
-        interfaceData: state.Interface_reducer.interfaceData?.interfaceList,
-    }));
-    const handleRefresh = useCallback(() => {
-        setCollapseConfigPane(false);
-        setCollapseInterface(false);
-    }, [setCollapseConfigPane, setCollapseInterface]);
+    
+    const interfaceDataSelector = useMemo(() => {
+        return state => state.Interface_reducer.interfaceData?.interfaceList;
+    }, []);
+
+    const interfaceData = useSelector(interfaceDataSelector);
+
+    const fetchData = useCallback(async (page) => {
+        try {
+            const response = await axios.post('http://localhost:8081/device/maprulepage', {
+                pageNo: page,
+                pageSize: itemsPerPage,
+                search: search
+            });
+            setSearchResults(response.devices);
+            setTotalPages(Math.ceil(response.totalItems / itemsPerPage));
+            setCurrentPage(page);
+        } catch (error) {
+            console.error("Error fetching data:", error);
+        }
+    }, [itemsPerPage, search]);
 
     const handleSearch = useCallback(() => {
         fetchData(1);
-    }, []);
+        setglobalSearchModal(true);
+    }, [fetchData, setglobalSearchModal]);
+
+    useEffect(() => {
+        fetchData(1);
+    }, [fetchData]);
 
     const toggleItem = useCallback((index) => {
         setOpenItems(prevState => ({
@@ -42,33 +58,13 @@ const MapSearch = () => {
     }, []);
 
     const handleMapSelect = useCallback((mapData) => {
-        console.log('mapData', mapData);
         dispatch(getInterfaceData(mapData?.deviceId));
         dispatch(getMapByDeviceIDData({ deviceId: mapData?.deviceId }));
         setEditMap(mapData);
         setDeviceId(mapData?.deviceId);
         setConfTab('1');
         setConfigModal(true);
-    }, [setSearchedMapData, setDeviceId]);
-
-    const fetchData = useCallback(async (page) => {
-        try {
-            const response = await axios.post('http://localhost:8081/device/maprulepage', {
-                pageNo: page,
-                pageSize: itemsPerPage,
-            });
-            setSearchResults(response.devices);
-            setTotalPages(Math.ceil(response.totalItems / itemsPerPage));
-            setCurrentPage(page);
-            //  setDropdownOpen(true);
-        } catch (error) {
-            console.error("Error fetching data:", error);
-        }
-    }, [itemsPerPage]);
-
-    useEffect(() => {
-        fetchData(1);
-    }, [fetchData]);
+    }, [dispatch, setEditMap, setDeviceId, setConfTab, setConfigModal]);
 
     const highlightText = useCallback((text, highlight) => {
         if (!highlight.trim()) {
@@ -89,15 +85,17 @@ const MapSearch = () => {
         );
     }, []);
 
-    const handleNextPage = () => {
+    const handleNextPage = useCallback(() => {
         if (currentPage < totalPages) {
             fetchData(currentPage + 1);
         }
-    };
-    function tog_scroll() {
-        setmodal_scroll(!modal_scroll);
-    }
-    const onEditRules = async (data) => {
+    }, [currentPage, totalPages, fetchData]);
+
+    const toggleGlobalSearchModal = useCallback(() => {
+        setglobalSearchModal(!globalSearchModal);
+    }, [globalSearchModal, setglobalSearchModal]);
+
+    const onEditRules = useCallback(async (data) => {
         const apiUrl = GET_RULE_DATA_BY_ID;
         const requestData = {
             mapId: data?.mapId,
@@ -105,27 +103,27 @@ const MapSearch = () => {
             deviceId: data?.deviceId,
         };
 
-        axios
-            .post(apiUrl, requestData)
-            .then((response) => {
-                setEditRuleData(response);
-
-            })
-            .catch((error) => {
-                console.error("API error:", error);
-            });
+        try {
+            const response = await axios.post(apiUrl, requestData);
+            setEditRuleData(response);
+        } catch (error) {
+            console.error("API error:", error);
+        }
         setConfigModal(true);
-        setDeviceId(data?.deviceId);
         setConfTab("2");
-    };
+    }, [setEditRuleData, setConfigModal, setConfTab]);
+
     const handleRuleEdit = useCallback((ruleId) => {
+        setEditMap(ruleId?.mapData);
+        setDeviceId(ruleId?.deviceId);
         dispatch(getInterfaceData(ruleId?.deviceId));
         onEditRules({
             ruleId: ruleId?.ruleId,
             deviceId: ruleId?.deviceId,
             mapId: ruleId?.mapId
         });
-    }, [dispatch, interfaceData, mapList]);
+    }, [dispatch, onEditRules, setEditMap]);
+
     const renderSearchResults = useMemo(() => {
         return searchResults?.map((device, index) => (
             <div key={`device-${device?.deviceId}-${index}`} className="dropdown-item">
@@ -133,7 +131,6 @@ const MapSearch = () => {
                     <h6>IP: {highlightText(device?.deviceId, search)}</h6>
                     <div className="d-flex justify-content-between align-items-start">
                         <div>
-
                             <div key={`map-${device?.deviceId}-${device?.mapId}-${index}`} className="mb-2">
                                 <p>
                                     Map ID: {highlightText(device?.mapId, search)}
@@ -150,7 +147,7 @@ const MapSearch = () => {
                                             Rule ID: {highlightText(rule?.ruleId, search)}
                                             <button
                                                 className="ms-2 btn btn-sm btn-outline-secondary"
-                                                onClick={() => handleRuleEdit({ ruledata: rule, mapdata: device, deviceId: device?.deviceId })}
+                                                onClick={() => handleRuleEdit({ ruleId: rule?.ruleId, mapId: device?.mapId, deviceId: device?.deviceId , mapData : device})}
                                             >
                                                 Edit
                                             </button>
@@ -158,12 +155,7 @@ const MapSearch = () => {
                                     ))}
                                 </ul>
                             </div>
-
                         </div>
-                        {/* <div>
-                            <h6>Matching Found:</h6>
-                            <p>{highlightText(device || 'N/A', search)}</p>
-                        </div> */}
                     </div>
                 </div>
                 <hr />
@@ -173,7 +165,7 @@ const MapSearch = () => {
 
     return (
         <React.Fragment>
-            <div className="hstack gap-1" ref={dropdownRef}>
+            <div className="hstack gap-1">
                 <Input
                     className="form-control me-auto d-flex"
                     type="text"
@@ -181,37 +173,20 @@ const MapSearch = () => {
                     id="search-allDevice__maps"
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
-                    onClick={() => setDropdownOpen(true)}
                 />
-                <Button color="primary" onClick={() => { handleSearch(); tog_scroll() }} id="searchTooltip">
+                <Button color="primary" onClick={handleSearch} id="searchTooltip">
                     <i className="ri-search-line"></i>
-                </Button>
-                <div className="vr"></div>
-                <Button color="secondary" outline onClick={handleRefresh} id="refreshTooltip">
-                    <i className="ri-refresh-line"></i>
                 </Button>
             </div>
 
             <Modal
-                isOpen={modal_scroll}
-                toggle={() => {
-                    tog_scroll();
-                }}
+                isOpen={globalSearchModal}
+                toggle={toggleGlobalSearchModal}
                 scrollable={true}
                 id="exampleModalScrollable"
             >
-                <ModalHeader className="modal-title" id="exampleModalScrollableTitle" toggle={() => {
-                    tog_scroll();
-                }}>
-                    <Input
-                        className="form-control me-auto d-flex"
-                        type="text"
-                        placeholder="Search Device ID, Map ID, or Rule ID..."
-                        id="search-allDevice__maps"
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        onClick={() => setDropdownOpen(true)}
-                    />
+                <ModalHeader className="modal-title" id="exampleModalScrollableTitle" toggle={toggleGlobalSearchModal}>
+                    Search Results
                 </ModalHeader>
                 <ModalBody>
                     {renderSearchResults}
@@ -224,8 +199,6 @@ const MapSearch = () => {
                     )}
                 </ModalBody>
             </Modal>
-
-
         </React.Fragment>
     );
 };
