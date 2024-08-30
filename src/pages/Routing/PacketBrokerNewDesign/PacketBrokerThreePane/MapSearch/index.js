@@ -210,11 +210,11 @@ const MapSearch = () => {
                                             </div>
                                             {device.ruleList && device.ruleList.map((rule, ruleIndex) => (
                                                 <div key={`rule-${rule.ruleId}-${ruleIndex}`} className="mt-2 border-top pt-2">
-                                                    <div className="row">
-                                                        <div className="col-3">
-                                                            <span>Rule ID: {highlightText(rule.ruleId, modalSearch)}</span>
-                                                            <Button color="primary" className="rounded-pill bg-gradient btn-border mt-2" onClick={() => handleRuleEdit({ ruleId: rule?.ruleId, mapId: device?.mapId, deviceId: device?.deviceId, mapData: device })}>
-                                                                edit
+                                                    <div className="row ">
+                                                        <div className="col-3 gap-2">
+                                                            <span className="fs-14 me-3">Rule ID: {highlightText(rule.ruleId, modalSearch)}</span>
+                                                            <Button color="primary" size="sm" className="rounded-pill bg-gradient btn-border mt-2" onClick={() => handleRuleEdit({ ruleId: rule?.ruleId, mapId: device?.mapId, deviceId: device?.deviceId, mapData: device })}>
+                                                                <i className="ri-pencil-line"></i>
                                                             </Button>
                                                         </div>
                                                         <div className="col-9">
