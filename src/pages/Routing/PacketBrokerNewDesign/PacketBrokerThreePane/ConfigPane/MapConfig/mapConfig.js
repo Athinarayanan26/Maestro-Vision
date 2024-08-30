@@ -272,10 +272,10 @@ const Mapconfig = ( ) => {
                            
                             <Col md="6">
                                 <div>
-                                    <label htmlFor="networkPort">Network Port{inputFieldErrors.from && <span className="text-danger">({inputFieldErrors.from})</span>}</label>
+                                    <label htmlFor="networkPorts">Network Port{inputFieldErrors.from && <span className="text-danger">({inputFieldErrors.from})</span>}</label>
                                     <FloatingLabel>
                                         <Select
-                                            id="networkPort"
+                                            id="networkPorts"
                                             isMulti
                                             placeholder="Select network ports"
                                             options={toolPortsOptions}
@@ -299,10 +299,10 @@ const Mapconfig = ( ) => {
                             </Col>
                             <Col md="6">
                                 <div>
-                                    <label htmlFor="toolPort">Tool Port</label>
+                                    <label htmlFor="toolPorts">Tool Port</label>
                                     <FloatingLabel>
                                         <Select
-                                            id="toolPort"
+                                            id="toolPorts"
                                             isMulti
                                             placeholder="Select tool ports"
                                             options={networkPortsOptions}
@@ -361,7 +361,7 @@ const Mapconfig = ( ) => {
                                         >
                                             {EditMap && (EditMap.from || EditMap.to || EditMap.description) ? 'Update' : 'Create'}
                                         </Button>
-                                        <Button className="w-100" variant="danger" outline onClick={handleDeleteMap}>
+                                        <Button className="w-100" variant="danger" onClick={handleDeleteMap}>
                                             {EditMap && (EditMap.from || EditMap.to || EditMap.description) ? 'Delete' : 'Cancel'}
                                         </Button>
                                     </div>

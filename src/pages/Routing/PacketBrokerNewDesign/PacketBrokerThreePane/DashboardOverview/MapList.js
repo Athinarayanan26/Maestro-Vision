@@ -149,7 +149,7 @@ const MapsnRuleList = () => {
                     <Col>
                         <Input
                             autoComplete="off"
-                            id='searchbymaprulesconfig'
+                            id='searchByMapRulesConfig'
                             type="text"
                             placeholder="Search by Map, Rule, qualifiers"
                             value={searchTerm}
@@ -186,7 +186,7 @@ const MapsnRuleList = () => {
                                                                     <FaEye style={{ color: 'green', cursor: 'pointer', marginLeft: '10px' }} onClick={() => handleEditRule(rule.ruleId, map.mapId)} />
                                                                 }
                                                                 {searchTerm && (
-                                                                    <ul style={{ listStyleType: 'square' }} id={`qualifiers-${map.mapId}-${rule.ruleId}`}>
+                                                                    <ul style={{ listStyleType: 'square' }} id={`qualifiers-${map.mapId}-${rule.ruleId}-${ruleIndex}`}>
                                                                         {Object.entries(rule).map(([key, value]) => {
                                                                             if (!['ruleId', 'srcmac', 'destmac', 'ethertype', 'innervlan', 'outervlan', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'protocol'].includes(key) &&
                                                                                 value &&
@@ -207,7 +207,7 @@ const MapsnRuleList = () => {
                                                                                     case 'srcmac': displayKey = 'Source Mac'; break;
                                                                                 }
                                                                                 return (
-                                                                                    <li key={key}>
+                                                                                    <li key={`${map.mapId}-${rule.ruleId}-${key}`}>
                                                                                         {displayKey}: {highlightText(rule[key] || 'N/A', searchTerm)}
                                                                                     </li>
                                                                                 );
@@ -226,7 +226,7 @@ const MapsnRuleList = () => {
                                                                                     case 'dmask': displayKey = 'Destination Mask'; break;
                                                                                 }
                                                                                 return (
-                                                                                    <li key={key}>
+                                                                                    <li key={`${map.mapId}-${rule.ruleId}-${key}`}>
                                                                                         {displayKey}: {highlightText(rule[key] || 'N/A', searchTerm)}
                                                                                     </li>
                                                                                 );
@@ -241,7 +241,7 @@ const MapsnRuleList = () => {
                                                                                     case 'dst_l4port': displayKey = 'Destination L4 Port'; break;
                                                                                 }
                                                                                 return (
-                                                                                    <li key={key}>
+                                                                                    <li key={`${map.mapId}-${rule.ruleId}-${key}`}>
                                                                                         {displayKey}: {highlightText(rule[key] || 'N/A', searchTerm)}
                                                                                     </li>
                                                                                 );

@@ -207,7 +207,7 @@ const InterfaceList = React.memo(function InterfaceList() {
                         )}
                     </div>
 
-                    <div className=" border" style={{ height: '90vh' }}>
+                    <div style={{ height: '90vh' }}>
                         <SimpleBar className="p-1" style={{ height: '88vh' }}>
                             {deviceList.map(device => (
                                 <div key={device.id}>

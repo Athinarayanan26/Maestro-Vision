@@ -11,29 +11,33 @@ import DashboardOverview from './DashboardOverview/index';
 import MapConfiguration from './ConfigPane/MapConfig/mapTab';
 import MapSearch from './MapSearch/index';
 import './Error/errorHandler';
+
 const AdvancedPacketBroker = () => {
     const { deviceId, IndexTab, setIndexTab, ConfigModal, setConfigModal,setConfTab } = useAdvancedPacketBroker();
     const [isSmallScreen, setIsSmallScreen] = useState(window.innerWidth < 768);
-    const mapList = useSelector(state => state.PacketProker_reducer?.mapList);
     const user = useSelector(state => state.Profile.user);
     const usersDataList = useSelector(state => state.Users.usersDataList);
-    const { mapCount, fromCount, toCount } = useMemo(() => {
-        const mapCount = mapList?.length || 0;
-        const fromCount = mapList?.reduce((acc, map) => acc + (map.from ? map.from.split(',').length : 0), 0) || 0;
-        const toCount = mapList?.reduce((acc, map) => acc + (map.to ? map.to.split(',').length : 0), 0) || 0;
-        return { mapCount, fromCount, toCount };
-    }, [mapList]);
+
+    const handleResize = useCallback(() => {
+        setIsSmallScreen(window.innerWidth < 768);
+    }, []);
 
     useEffect(() => {
-        const handleResize = () => {
-            setIsSmallScreen(window.innerWidth < 768);
+        const observerCallback = (entries) => {
+            window.requestAnimationFrame(() => {
+                if (!Array.isArray(entries) || !entries.length) {
+                    return;
+                }
+                handleResize();
+            });
         };
+        const resizeObserver = new ResizeObserver(observerCallback);
+        resizeObserver.observe(document.body);
 
-        window.addEventListener('resize', handleResize);
         return () => {
-            window.removeEventListener('resize', handleResize);
+            resizeObserver.disconnect();
         };
-    }, []);
+    }, [handleResize]);
 
     useEffect(() => {
         if (sessionStorage.getItem("authUser")) {
@@ -66,7 +70,7 @@ const AdvancedPacketBroker = () => {
                            <MapSearch/>
                     </div>
                     <div className='hstack gap-2 justify-content-center align-items-center' style={{width: '25vw'}}>
-                        <span className='text-start'><strong>Total Map : {mapCount}</strong></span>
+                        {/* <span className='text-start'><strong>Total Map : {mapCount}</strong></span> */}
                         {/* <Button
                             color="primary"
                             size="sm"

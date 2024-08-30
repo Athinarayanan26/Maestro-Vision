@@ -1,49 +1,13 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import {
     Button,
-    Badge,
-    Card,
-    CardBody,
-    CardHeader,
-    Col,
-    Container,
-    ListGroup,
-    ListGroupItem,
     Modal,
     ModalBody,
     ModalFooter,
     ModalHeader,
-    Row,
-    FormGroup,
-    Label,
-    Input,
-    UncontrolledTooltip,
-    Accordion,
-    AccordionItem,
     Tooltip,
+    UncontrolledTooltip
 } from "reactstrap";
-
-
-import Tab from "react-bootstrap/Tab";
-import Tabs from "react-bootstrap/Tabs";
-
-import { AiTwotoneStar } from "react-icons/ai";
-import { VscDebugConsole } from "react-icons/vsc";
-import {
-    RiDeleteBin5Fill,
-    RiRestartFill,
-    RiRestartLine,
-    RiInformationLine,
-    RiInformationFill,
-} from "react-icons/ri";
-import { IoSave } from "react-icons/io";
-import * as Yup from "yup";
-import { useFormik } from "formik";
-import BreadCrumb from "../../Components/Common/BreadCrumb";
-import SimpleBar from "simplebar-react";
-import { Link, useParams } from "react-router-dom";
-import List from "list.js";
-import { isEmpty } from "lodash";
 //redux
 import { useSelector, useDispatch } from "react-redux";
 
@@ -63,31 +27,13 @@ import { InputGroup, Form } from "react-bootstrap";
 const SettingModel = () => {
     const dispatch = useDispatch();
     const [modal_list, setmodal_list] = useState(false);
-    const [pollingInterval, setPollingInterval] = useState(false);
-    const [pollingIntervalVal, setPollingIntervalVal] = useState(0);
-    const [processInterval, setProcessInterval] = useState(true);
-    const [processIntervalVal, setProcessIntervalVal] = useState(0);
-    const [showBtn, setShowBtn] = useState(true);
-    const [deviceType, setDeviceType] = useState("S");
-    const [deviceList, setDeviceList] = useState([]);
-    const [deviceListSearch, setDeviceListSearch] = useState([]);
     const [deviceSettingModal, setDeviceSettingModal] = useState(false);
     const [pollingData, setPollingData] = useState([]);
     const [syslogMgmtIP, setSyslogMgmtIP] = useState("");
-    const history = useNavigate();
-    const tog_list = () => {
-        setmodal_list(!modal_list);
-    };
-
-
 
     useEffect(() => {
-
         dispatch(getDevicePolling());
     }, []);
-
-
-
 
     const pollingValue = useSelector(
         (state) => state.DevicesListData.devicePolling
@@ -105,11 +51,6 @@ const SettingModel = () => {
             setPollingData(pollingValue[0]);
         }
     }, [pollingValue]);
-
-
-
-
-
 
     const updatePollingInterval = (e) => {
         dispatch(setDevicePollingInterval(pollingData?.devicePollingInterval));
@@ -141,20 +82,9 @@ const SettingModel = () => {
         setDeviceSettingModal(true);
     };
 
-    const handleSyslogChange = (event) => {
-        setSyslogMgmtIP(event.target.value);
-    };
-
-    const SyslogMgmtIP = () => {
-        dispatch(syslogDeviceaction(syslogMgmtIP));
-    };
-
-
-
     return (
         <React.Fragment>
             <>
-
                 <div
                     className="col-auto"
                     onClick={() => handleDeviceSettingModal()}
@@ -170,7 +100,6 @@ const SettingModel = () => {
                         Device Setting
                     </UncontrolledTooltip>
                 </div>
-
             </>
 
             {/* Device Setting Modal */}
@@ -183,7 +112,6 @@ const SettingModel = () => {
                 </ModalHeader>
                 <ModalBody>
                     <div className="d-flex flex-column justify-content-around align-items-start mt-2">
-
                         <>
                             <Form.Label htmlFor="pollingInterval" className="fs-5">
                                 Fast Poll{" "}
@@ -231,9 +159,6 @@ const SettingModel = () => {
                                     Polling Interval for CPU, Memory, Transponder Info
                                 </p>
                             </Form.Label>
-                            {/* <Form.Text className="text-muted fs-6">
-                Polling Interval for CPU, Memory, Transponder Info
-              </Form.Text> */}
                             <InputGroup className="mb-4">
                                 <Form.Control
                                     id="processInterval"
@@ -273,12 +198,9 @@ const SettingModel = () => {
                                     NMS MGMT IP to receive logs from device.
                                 </p>
                             </Form.Label>
-                            {/* <Form.Text className="text-muted fs-6">
-                Polling Interval for CPU, Memory, Transponder Info
-              </Form.Text> */}
                             <InputGroup className="mb-4">
                                 <Form.Control
-                                    id="processInterval"
+                                    id="syslogserverip"
                                     placeholder=""
                                     aria-label="Recipient's username"
                                     aria-describedby="basic-addon2"
@@ -292,7 +214,7 @@ const SettingModel = () => {
                                 />
                                 <Button
                                     variant="outline-secondary"
-                                    id="updateProcessInterval"
+                                    id="updateSyslogIP"
                                     className="bg-light"
                                     onClick={() => updateProcessInterval()}
                                 >
@@ -302,19 +224,17 @@ const SettingModel = () => {
                                 </Button>
                                 <UncontrolledTooltip
                                     placement="bottom"
-                                    target="updateProcessInterval"
+                                    target="updateSyslogIP"
                                 >
                                     Save
                                 </UncontrolledTooltip>
                             </InputGroup>
                         </>
-                        {/* )} */}
                     </div>
                 </ModalBody>
                 <ModalFooter></ModalFooter>
             </Modal>
-
-        </React.Fragment >
+        </React.Fragment>
     );
 };
 export default SettingModel;

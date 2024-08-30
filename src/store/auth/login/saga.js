@@ -21,7 +21,7 @@ function* loginUser({ payload: { user, history } }) {
       sessionStorage.setItem("authUser", JSON.stringify(response));
       if (response) {
         yield put(loginSuccess(response));
-        history("/devices");
+        history("/dashboard");
       } else {
         yield put(apiError(response));
       }
@@ -32,7 +32,7 @@ function* loginUser({ payload: { user, history } }) {
       });
       if (response.status === "success") {
         yield put(loginSuccess(response));
-        history("/devices");
+        history("/dashboard");
         sessionStorage.setItem("authUser", JSON.stringify(response));
       } else {
         yield put(apiError(response));

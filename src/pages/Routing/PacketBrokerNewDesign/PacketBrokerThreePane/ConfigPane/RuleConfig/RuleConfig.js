@@ -1,10 +1,9 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo , useCallback} from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { Form, Row, Col, FloatingLabel, Table, Button } from "react-bootstrap";
 import { Formik, Field } from "formik";
 import { setRuleData } from "../../../../../../store/actions";
 import { useAdvancedPacketBroker } from "../../Context/Context";
-import { useParams } from "react-router-dom";
 import { toast } from "react-toastify";
 import * as Yup from "yup";
 
@@ -112,7 +111,7 @@ function RuleConfig( ) {
     setIsRuleUpdated(Boolean(editRuleData?.ruleId));
   }, [editRuleData]);
 
-  const validationSchema = Yup.object().shape({
+  const validationSchema = useMemo(() => (Yup.object().shape({
     ruleId: Yup.string().required("Rule ID is required."),
     action: Yup.string().required("Action is required."),
     stats: Yup.string().required("Stats is required."),
@@ -144,20 +143,33 @@ function RuleConfig( ) {
       "Please enter a valid IPv6 address in the incorrect format."
     ),
     dmask: Yup.string().matches(/:/, "Please enter a valid dmask value."),
-  });
+  })), []);
 
   // Function to check if Rule ID exists in getRule_red array
-  function isRuleIdAlreadyExists(ruleId, getRuleRedArray) {
+  const isRuleIdAlreadyExists = useCallback((ruleId, getRuleRedArray) => {
     return getRuleRedArray.includes(ruleId);
-  }
-
+  }, []);
   const getRule_red = useSelector((state) =>
-    state?.PacketProker_reducer?.getRule_red.map((Rule) => Rule.ruleId)
+    state?.PacketProker_reducer?.getRule_red?.map((Rule) => Rule.ruleId) || [],
+    (prev, next) => JSON.stringify(prev) === JSON.stringify(next)
   );
   const RuleIdValidation = brokerRequestBody?.ruleId;
   const isRuleIdValid = getRule_red.includes(RuleIdValidation);
-
-  const handleSubmit = async (event) => {
+  const removeEmptyFields = useMemo(() => {
+    return (obj) => {
+      const cleanedObj = {
+        isUpdate: false,
+        isMatchAll: editRuleData?.match_all === true ? isMatchAll : false,
+      };
+      for (const key in obj) {
+        if (Object.prototype.hasOwnProperty.call(obj, key) && obj[key]) {
+          cleanedObj[key] = obj[key];
+        }
+      }
+      return cleanedObj;
+    };
+  }, [editRuleData?.match_all, isMatchAll]);
+  const handleSubmit = useCallback(async (event) => {
     const mandatoryFields = ["ruleId", "action", "stats"];
     const missingFields = mandatoryFields.filter(
       (field) => !brokerRequestBody[field]
@@ -291,22 +303,9 @@ function RuleConfig( ) {
 
 
     setIsRuleUpdated(false);
-  };
+  }, [brokerRequestBody, dispatch, deviceId, EditMap, isAdmin, isRuleUpdated, isRuleIdValid, isRuleIdAlreadyExists, removeEmptyFields, setBrokerRequestBody, setIsRuleUpdated]);
 
-  const removeEmptyFields = useMemo(() => {
-    return (obj) => {
-      const cleanedObj = {
-        isUpdate: false,
-        isMatchAll: editRuleData?.match_all === true ? isMatchAll : false,
-      };
-      for (const key in obj) {
-        if (Object.prototype.hasOwnProperty.call(obj, key) && obj[key]) {
-          cleanedObj[key] = obj[key];
-        }
-      }
-      return cleanedObj;
-    };
-  }, [editRuleData?.match_all, isMatchAll]);
+
 
   const handleInputChange = useMemo(() => {
     return (fieldName, value) => {

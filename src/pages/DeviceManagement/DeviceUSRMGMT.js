@@ -223,7 +223,7 @@ const DeviceUserManagement = (props) => {
                     <div className='col-10'></div>
                     <div className='col-2 d-flex justify-content-end mt-2 mb-4'>
                         {isAdmin && (
-                            <button class="d-flex justify-content-end" style={{ position: 'relative' }} className="btn btn-success" onClick={handleAdd}>
+                            <button style={{ position: 'relative' }} className="btn btn-success" onClick={handleAdd}>
                                 <i className="ri-menu-add-line   align-middle me-1"></i>ADD USER
                             </button>
                         )}

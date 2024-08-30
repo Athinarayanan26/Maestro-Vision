@@ -48,7 +48,7 @@ const edgeTypes = {
 };
 
 const DeviceManagentSetupFlow = (props) => {
-  const { setAllNodes, setAllEdges, setDroppedNode, deletenode, setDeleteNode, EditMap, deviceId } = useAdvancedPacketBroker();
+  const { setAllNodes, setAllEdges, setDroppedNode, deletenode, setDeleteNode, EditMap, deviceId, globalSearchModal } = useAdvancedPacketBroker();
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
   const devicestatsdata = useSelector(
     (state) => state.DevicesListData.devicestatsdata?.interfaceStatistics
@@ -73,15 +73,11 @@ const DeviceManagentSetupFlow = (props) => {
   const onError = (code, message) => {
     console.error(`Error ${code}: ${message}`);
   };
-  console.log('SearchedMapData');
-
-  const [searchTerm, setSearchTerm] = useState('');
 
   const clearGraphData = () => {
     setNodes([]);
     setEdges([]);
   };
-
   const getLayoutedElements = useCallback((nodes, edges, direction = 'LR') => {
     const dagreGraph = new dagre.graphlib.Graph();
     dagreGraph.setDefaultEdgeLabel(() => ({}));

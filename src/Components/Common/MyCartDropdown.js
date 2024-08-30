@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState, useEffect, useMemo } from "react";
 import {
   Col,
   Dropdown,
@@ -14,25 +14,24 @@ import moment from 'moment';
 import SimpleBar from "simplebar-react";
 import { getAlarmsData } from "../../store/TopologyLogs/action";
 
-
 const MyCartDropdown = () => {
   const dispatch = useDispatch();
   const cardItemTotal = useRef(null);
   const [firstTwoLetters, setFirstTwoLetters] = useState('');
   const [isCartDropdown, setIsCartDropdown] = useState(false);
-  const AlarmsLogData = useSelector((state) => {
-    const alarmsData = state.TopologyLogsData.getAlarmsData;
-    const firstFiveLogs = alarmsData?.slice(0, 5);
-    return firstFiveLogs;
-  });
+  
+  const alarmsData = useSelector((state) => state.TopologyLogsData.getAlarmsData);
+  
+  const AlarmsLogData = useMemo(() => {
+    return alarmsData?.slice(0, 5) || [];
+  }, [alarmsData]);
+
   useEffect(() => {
     dispatch(getAlarmsData());
-  }, []);
-
-
+  }, [dispatch]);
 
   useEffect(() => {
-    if (AlarmsLogData?.length > 0) {
+    if (AlarmsLogData.length > 0) {
       const lastLog = AlarmsLogData[AlarmsLogData.length - 1];
       const description = lastLog.description;
       if (description && description.length >= 2) {

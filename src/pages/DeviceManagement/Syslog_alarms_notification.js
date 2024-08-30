@@ -1,4 +1,4 @@
-import { React, useEffect, useState } from "react";
+import { React, useEffect, useState, useCallback } from "react";
 import Loader from "../../Components/Common/Loader";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
@@ -23,6 +23,7 @@ import {
   PORT_8081,
   PORT_8082,
 } from "../../helpers/url_helper";
+
 const SyslogyLogs_alarms_notification = (props) => {
   const dispatch = useDispatch();
   const [loading, setLoading] = useState(true);
@@ -53,7 +54,7 @@ const SyslogyLogs_alarms_notification = (props) => {
   });
   const SysLogData = AlarmsEventsData?.alarmEventEntityList;
 
-  useEffect(() => {
+  const fetchAlarmEventData = useCallback(() => {
     dispatch(
       postalarmeventdata({
         pageNo: currentPage,
@@ -69,12 +70,17 @@ const SyslogyLogs_alarms_notification = (props) => {
       })
     );
     setLoading(false);
-  }, [dispatch, currentPage, logsPerPage]);
+  }, [dispatch, currentPage]);
+
+  useEffect(() => {
+    fetchAlarmEventData();
+  }, [fetchAlarmEventData]);
+
   useEffect(() => {
     if (AlarmsEventsData?.totalSize) {
       setTotalSize(AlarmsEventsData?.totalSize);
     }
-  }, [AlarmsEventsData]);
+  }, [AlarmsEventsData?.totalSize]);
 
   const totalPages = Math.ceil(totalSize / logsPerPage);
   const startIndex = (currentPage - 1) * logsPerPage;
@@ -112,28 +118,12 @@ const SyslogyLogs_alarms_notification = (props) => {
         data: pageNo,
       })
       .then((response) => {
-        PostAlarmEvents();
+        fetchAlarmEventData();
       })
       .catch((error) => {
         console.error("DELETE request failed:", error);
-        PostAlarmEvents();
+        fetchAlarmEventData();
       });
-  };
-  const PostAlarmEvents = async () => {
-    dispatch(
-      postalarmeventdata({
-        pageNo: currentPage,
-        pageSize: 10,
-        isLatest: false,
-      })
-    );
-    dispatch(
-      postlatestalarmeventdata({
-        pageNo: currentPage,
-        pageSize: 1000,
-        isLatest: true,
-      })
-    );
   };
 
   const DeleteAllDeviceAllAlarmEvents = async () => {
@@ -239,15 +229,7 @@ const SyslogyLogs_alarms_notification = (props) => {
                       minWidth: "100px",
                       marginRight: "10px",
                     }}
-                    onClick={() =>
-                      dispatch(
-                        postalarmeventdata({
-                          pageNo: currentPage,
-                          pageSize: 10,
-                          isLatest: false,
-                        })
-                      )
-                    }
+                    onClick={fetchAlarmEventData}
                   >
                     <TfiReload
                       style={{

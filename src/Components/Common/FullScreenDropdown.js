@@ -1,14 +1,12 @@
 import React, { useState } from "react";
-import { UncontrolledTooltip } from "reactstrap";
-const FullScreenDropdown = () => {
-  /*
-    mode
-    */
-  const [isFullScreenMode, setIsFullScreenMode] = useState(true);
+import { Tooltip } from "reactstrap";
 
-  /*
-    full screen
-    */
+const FullScreenDropdown = () => {
+  const [isFullScreenMode, setIsFullScreenMode] = useState(true);
+  const [tooltipOpen, setTooltipOpen] = useState(false);
+
+  const toggleTooltip = () => setTooltipOpen(!tooltipOpen);
+
   const toggleFullscreen = () => {
     let document = window.document;
     document.body.classList.add("fullscreen-enable");
@@ -18,7 +16,6 @@ const FullScreenDropdown = () => {
       !document.mozFullScreenElement &&
       !document.webkitFullscreenElement
     ) {
-      // current working methods
       setIsFullScreenMode(false);
       if (document.documentElement.requestFullscreen) {
         document.documentElement.requestFullscreen();
@@ -38,7 +35,6 @@ const FullScreenDropdown = () => {
       }
     }
 
-    // handle fullscreen exit
     const exitHandler = () => {
       if (
         !document.webkitIsFullScreen &&
@@ -51,6 +47,7 @@ const FullScreenDropdown = () => {
     document.addEventListener("webkitfullscreenchange", exitHandler);
     document.addEventListener("mozfullscreenchange", exitHandler);
   };
+
   return (
     <React.Fragment>
       <div className="ms-1 header-item d-none d-sm-flex">
@@ -68,9 +65,14 @@ const FullScreenDropdown = () => {
             }
           ></i>
         </button>
-        <UncontrolledTooltip placement="bottom" target="fullscreenmode">
+        <Tooltip
+          placement="bottom"
+          isOpen={tooltipOpen}
+          target="fullscreenmode"
+          toggle={toggleTooltip}
+        >
           Full Screen
-        </UncontrolledTooltip>
+        </Tooltip>
       </div>
     </React.Fragment>
   );

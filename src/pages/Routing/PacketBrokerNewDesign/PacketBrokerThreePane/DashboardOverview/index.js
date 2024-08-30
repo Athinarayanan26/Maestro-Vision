@@ -17,8 +17,8 @@ const DashboardOverview = ( ) => {
                             <NavItem>
                                 <NavLink
                                     href="#"
-                                    onClick={() => setDashboardOverviewTab('overview')}
-                                    active={DashboardOverviewTab === 'overview'}
+                                    onClick={() => setDashboardOverviewTab('mapsnRuleList')}
+                                    active={DashboardOverviewTab === 'mapsnRuleList'}
                                 >
                                     Overview
                                 </NavLink>
