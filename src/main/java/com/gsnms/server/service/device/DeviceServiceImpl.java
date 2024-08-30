@@ -700,7 +700,7 @@ public class DeviceServiceImpl implements DeviceService {
         List<MapRuleResponseListDTO> mapRuleResponseList = new ArrayList<>();
         Map<String, Object> response = new HashMap<>();
         int totalItems = 0;
-        if (!Objects.equals(paginationDTO.getDeviceId(), "null") && !Objects.equals(paginationDTO.getMapId(), "null")) {
+        if (!Objects.equals(paginationDTO.getDeviceId(), null) && !Objects.equals(paginationDTO.getMapId(), null)) {
 
             Page<MapEntity> mapEntityPage = mapRepository.findByDeviceIdAndMapId(paginationDTO.getDeviceId(), paginationDTO.getMapId(), paging);
 //            List<MapEntity> mapEntityList = mapEntityOptional.map(Collections::singletonList).orElse(Collections.emptyList());
