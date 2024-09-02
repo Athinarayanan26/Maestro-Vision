@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { Card, CardBody, Row, Col, Nav, NavItem, NavLink, TabContent, TabPane } from 'reactstrap';
+import { Card, CardBody, Row, Nav, NavItem, NavLink, TabContent, TabPane } from 'reactstrap';
 import { useAdvancedPacketBroker } from '../Context/Context';
 import '../styles/reactflow.css';
-import MapsnRuleList from './MapList';
 import MapRuleStatics from './MapStatics';
 const DashboardOverview = ( ) => {
     const { EditMap, DashboardOverviewTab , setDashboardOverviewTab } = useAdvancedPacketBroker();
@@ -14,15 +13,7 @@ const DashboardOverview = ( ) => {
                     <div style={{ height: '100vh' }}>
                         <Nav tabs>
                         
-                            <NavItem>
-                                <NavLink
-                                    href="#"
-                                    onClick={() => setDashboardOverviewTab('mapsnRuleList')}
-                                    active={DashboardOverviewTab === 'mapsnRuleList'}
-                                >
-                                    Overview
-                                </NavLink>
-                            </NavItem>
+                           
                             {EditMap && (
                                 <NavItem>
                                     <NavLink
@@ -37,18 +28,14 @@ const DashboardOverview = ( ) => {
                             )}
                         </Nav>
                         <TabContent activeTab={DashboardOverviewTab}>
-                            <TabPane tabId="mapsnRuleList">
-                                <Row>
-                                    <MapsnRuleList />
-                                </Row>
-                            </TabPane>
-                            {EditMap && (
+                           
+                          
                                 <TabPane tabId="mapRuleStatics">
                                     <Row>
                                         <MapRuleStatics />
                                     </Row>
                                 </TabPane>
-                            )}
+                         
                         </TabContent>
                     </div>
                 </CardBody>

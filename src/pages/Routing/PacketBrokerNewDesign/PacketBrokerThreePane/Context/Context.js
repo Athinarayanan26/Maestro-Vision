@@ -6,7 +6,7 @@ const AdvancedPacketBrokerContext = createContext();
 
 export const AdvancedPacketBrokerProvider = ({ children }) => {
   const [IndexTab, setIndexTab] = useState("1");
-  const [DashboardOverviewTab, setDashboardOverviewTab] = useState('mapsnRuleList');
+  const [DashboardOverviewTab, setDashboardOverviewTab] = useState('mapRuleStatics');
   const [draggedNodeData, setDraggedNodeData] = useState(null);
   const [selectedInterface, setSelectedInterface] = useState(null);
   const [allNodes, setAllNodes] = useState([]);
