@@ -131,12 +131,13 @@ const MapSearch = () => {
 
     const toggleFilter = useCallback((filter) => {
         setSelectedFilters(prev => {
-            const newFilters = { device: false, map: false, rule: false, all: false };
+            const newFilters = { device: false, map: false, rule: false, all: false, filter: false };
             newFilters[filter] = true;
             return newFilters;
         });
         setActiveSearchKey(filter);
-    }, []);
+        setModalSearch(search);
+    }, [search]);
 
     const handleSearch = useCallback(() => {
         fetchData(1);
@@ -162,6 +163,12 @@ const MapSearch = () => {
                 return device.mapId && device.mapId.toLowerCase().includes(searchLower);
             } else if (selectedFilters.rule) {
                 return device.ruleList?.some(rule => rule.ruleId && rule.ruleId.toLowerCase().includes(searchLower));
+            } else if (selectedFilters.filter) {
+                return device.ruleList?.some(rule =>
+                    Object.values(rule).some(value =>
+                        value && value.toString().toLowerCase().includes(searchLower)
+                    )
+                );
             }
             return false;
         });
@@ -171,6 +178,7 @@ const MapSearch = () => {
             if (selectedFilters.device && key === 'deviceId') return true;
             if (selectedFilters.map && key === 'mapId') return true;
             if (selectedFilters.rule && key === 'ruleId') return true;
+            if (selectedFilters.filter) return true;
             return false;
         };
 
@@ -215,30 +223,32 @@ const MapSearch = () => {
                                                         return null;
                                                     })}
                                                 </div>
-                                                <div className="col-12 border p-1">
-                                                    {device.ruleList && device.ruleList.map((rule, ruleIndex) => (
-                                                        <div key={`rule-${rule.ruleId}-${ruleIndex}`} className="border pt-1">
-                                                            <div className="row">
-                                                                <div className="col-1">
-                                                                    <span className="fs-14">Rule ID: <strong>{shouldHighlight('ruleId', rule.ruleId) ? highlightText(rule.ruleId, modalSearch) : rule.ruleId}</strong></span>
-                                                                </div>
-                                                                <div className="col-10">
-                                                                    {Object.entries(rule).map(([key, value]) =>
-                                                                        key !== 'ruleId' && value && value.toString().toLowerCase().includes(modalSearch.toLowerCase()) && (
-                                                                            <span key={key} className="me-2 d-inline-block">
-                                                                                <strong>{key}:</strong> {shouldHighlight(key, value) ? highlightText(value ? value.toString() : 'N/A', modalSearch) : (value ? value.toString() : 'N/A')}
-                                                                            </span>
-                                                                        )
-                                                                    )}
-                                                                </div>
-                                                                <div className="col-1">
-                                                                    <Button color="primary" size="sm" className="rounded-pill bg-gradient btn-border" onClick={() => handleRuleEdit({ ruleId: rule?.ruleId, mapId: device?.mapId, deviceId: device?.deviceId, mapData: device })}>
-                                                                        <i className="ri-pencil-line"></i>
-                                                                    </Button>
+                                                <div className="col-12 border p-1" >
+                                                    <SimpleBar style={{ maxHeight: '200px', overflowY: 'auto' }} >
+                                                        {device.ruleList && device.ruleList.map((rule, ruleIndex) => (
+                                                            <div key={`rule-${rule.ruleId}-${ruleIndex}`} className="border pt-1">
+                                                                <div className="row">
+                                                                    <div className="col-1">
+                                                                        <span className="fs-14">Rule ID: <strong>{shouldHighlight('ruleId', rule.ruleId) ? highlightText(rule.ruleId, modalSearch) : rule.ruleId}</strong></span>
+                                                                    </div>
+                                                                    <div className="col-10">
+                                                                        {Object.entries(rule).map(([key, value]) =>
+                                                                            key !== 'ruleId' && value && value.toString().toLowerCase().includes(modalSearch.toLowerCase()) && (
+                                                                                <span key={key} className="me-2 d-inline-block">
+                                                                                    <strong>{key}:</strong> {shouldHighlight(key, value) ? highlightText(value ? value.toString() : 'N/A', modalSearch) : (value ? value.toString() : 'N/A')}
+                                                                                </span>
+                                                                            )
+                                                                        )}
+                                                                    </div>
+                                                                    <div className="col-1">
+                                                                        <Button color="primary" size="sm" className="rounded-pill bg-gradient btn-border" onClick={() => handleRuleEdit({ ruleId: rule?.ruleId, mapId: device?.mapId, deviceId: device?.deviceId, mapData: device })}>
+                                                                            <i className="ri-pencil-line"></i>
+                                                                        </Button>
+                                                                    </div>
                                                                 </div>
                                                             </div>
-                                                        </div>
-                                                    ))}
+                                                        ))}
+                                                    </SimpleBar>
                                                 </div>
                                             </div>
 
@@ -256,20 +266,41 @@ const MapSearch = () => {
                         </ListGroup>
                     </div>
                 </div>
-                <div className="vstack col-2 border gap-2">
-                    <Button color={selectedFilters.device ? "primary" : "light"} size="sm" className="rounded-pill btn-label bg-gradient btn-border" onClick={() => toggleFilter('device')}>
+                <div className="col-2 gap-2 p-1">
+
+                    {/* <div className="d-flex flex-wrap">
+                        <div className="form-check me-2">
+                            <input className="form-check-input" type="radio" name="radioOptions" id="radioOption1" value="option1" />
+                            <label className="form-check-label" htmlFor="radioOption1">
+                                Value
+                            </label>
+                        </div>
+                        <div className="form-check me-2">
+                            <input className="form-check-input" type="radio" name="radioOptions" id="radioOption2" value="option2" />
+                            <label className="form-check-label" htmlFor="radioOption2">
+                                Attribute
+                            </label>
+                        </div>
+                        <div className="form-check">
+                            <input className="form-check-input" type="radio" name="radioOptions" id="radioOption3" value="option3" />
+                            <label className="form-check-label" htmlFor="radioOption3">
+                                All
+                            </label>
+                        </div>
+                    </div> */}
+                    <Button color={selectedFilters.device ? "primary" : "light"} size="sm" className="rounded-pill btn-label bg-gradient btn-border m-1" onClick={() => toggleFilter('device')}>
                         <i className="ri-device-line label-icon align-middle fs-16 me-2"></i> Device
                     </Button>
-                    <Button color={selectedFilters.map ? "primary" : "light"} size="sm" className="rounded-pill btn-label bg-gradient btn-border" onClick={() => toggleFilter('map')}>
+                    <Button color={selectedFilters.map ? "primary" : "light"} size="sm" className="rounded-pill btn-label bg-gradient btn-border m-1" onClick={() => toggleFilter('map')}>
                         <i className="ri-filter-line label-icon align-middle fs-16 me-2"></i> Map
                     </Button>
-                    <Button color={selectedFilters.rule ? "primary" : "light"} size="sm" className="rounded-pill btn-label bg-gradient btn-border" onClick={() => toggleFilter('rule')}>
+                    <Button color={selectedFilters.rule ? "primary" : "light"} size="sm" className="rounded-pill btn-label bg-gradient btn-border m-1" onClick={() => toggleFilter('rule')}>
                         <i className="ri-filter-line label-icon align-middle fs-16 me-2"></i> Rule
                     </Button>
-                    <Button color={selectedFilters.filter ? "primary" : "light"} size="sm" className="rounded-pill btn-label bg-gradient btn-border" onClick={() => toggleFilter('rule')}>
+                    <Button color={selectedFilters.filter ? "primary" : "light"} size="sm" className="rounded-pill btn-label bg-gradient btn-border m-1" onClick={() => toggleFilter('filter')}>
                         <i className="ri-filter-line label-icon align-middle fs-16 me-2"></i> Filters
                     </Button>
-                    <Button color={selectedFilters.all ? "primary" : "light"} size="sm" className="rounded-pill btn-label bg-gradient btn-border" onClick={() => toggleFilter('all')}>
+                    <Button color={selectedFilters.all ? "primary" : "light"} size="sm" className="rounded-pill btn-label bg-gradient btn-border m-1" onClick={() => toggleFilter('all')}>
                         <i className="ri-error-warning-line label-icon align-middle fs-16 me-2"></i> All
                     </Button>
                 </div>
