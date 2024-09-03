@@ -1,9 +1,14 @@
 package com.gsnms.server.utils;
 
 import com.gsnms.server.dto.advancePacketBroker.*;
+import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
+import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigListDTO;
+import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
+import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
+import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
@@ -77,5 +82,82 @@ public class MapRequestUtils {
         mapRequest.put("version", netflowConfigDTO.getVersion());
         return mapRequest;
 
+    }
+
+    public Map<String, Object> getInterfaceList(InterfaceConfigListDTO interfaceConfigListDTO) {
+        Map<String, Object> mapRequest = new HashMap<>();
+        mapRequest.put("alias", interfaceConfigListDTO.getAlias());
+        mapRequest.put("admin_status", interfaceConfigListDTO.getAdmin_status());
+        mapRequest.put("deduplication_enable", interfaceConfigListDTO.getDeduplication_enable());
+        mapRequest.put("ignore_l5_node", interfaceConfigListDTO.getIgnore_l5_node());
+        mapRequest.put("interface_type", interfaceConfigListDTO.getInterface_type());
+        mapRequest.put("vid_traf_identification_enable", interfaceConfigListDTO.getVid_traf_identification_enable());
+        mapRequest.put("port_list", interfaceConfigListDTO.getPort_list());
+        mapRequest.put("mac", interfaceConfigListDTO.getMac());
+        mapRequest.put("ipv4_addr", interfaceConfigListDTO.getIpv4Addr());
+        mapRequest.put("ipv6_addr", interfaceConfigListDTO.getIpv6Addr());
+        mapRequest.put("ipv4_gateway", interfaceConfigListDTO.getIpv4Gateway());
+        mapRequest.put("ipv6_gateway", interfaceConfigListDTO.getIpv6Gateway());
+        mapRequest.put("ipaddr_mask", interfaceConfigListDTO.getIpaddrMask());
+        mapRequest.put("arp_send_flag", interfaceConfigListDTO.getArpSendFlag());
+        mapRequest.put("neighbor_discover_flag", interfaceConfigListDTO.getNeighborDiscoverFlag());
+        mapRequest.put("port_id", interfaceConfigListDTO.getPortId());
+        return mapRequest;
+    }
+
+    public Map<String, Object> getInterfaceIngressList(InterfaceIngressConfigDTO interfaceDTO) {
+        Map<String, Object> mapRequest = new HashMap<>();
+        mapRequest.put("vlan_access_list", interfaceDTO.getVlan_access_list());
+        mapRequest.put("default_action_id", interfaceDTO.getDefault_action_id());
+        mapRequest.put("rule_group", interfaceDTO.getRule_group());
+        mapRequest.put("rule_to_action", interfaceDTO.getRule_to_action());
+        mapRequest.put("tuple_mode", interfaceDTO.getTuple_mode());
+        mapRequest.put("accept_no_vlan", interfaceDTO.getAccept_no_vlan());
+        return mapRequest;
+    }
+
+    public Map<String, Object> getElagConfig(ElagConfigDTO configDTO) {
+        Map<String, Object> mapRequest = new HashMap<>();
+        mapRequest.put("admin_status", configDTO.getAdmin_status());
+        mapRequest.put("interfaces", configDTO.getInterfaces());
+        mapRequest.put("load_balance_weight", configDTO.getLoad_balance_weight());
+        mapRequest.put("load_balance_mode", configDTO.getLoad_balance_mode());
+        return mapRequest;
+    }
+
+    public Map<String, Object> getTcpReassConfig(TcpReassConfigDTO configDTO) {
+        Map<String, Object> mapRequest = new HashMap<>();
+        mapRequest.put("max_pkt_num", configDTO.getMax_pkt_num());
+        mapRequest.put("tcp_session_timeout", configDTO.getTcp_session_timeout());
+        mapRequest.put("tcp_stream_timeout", configDTO.getTcp_stream_timeout());
+        mapRequest.put("bidirect_reass_enable", configDTO.getBidirect_reass_enable());
+        mapRequest.put("find_in_adjust_cache_enable", configDTO.getFind_in_adjust_cache_enable());
+        mapRequest.put("first_cache_num", configDTO.getFirst_cache_num());
+        return mapRequest;
+    }
+
+    public Map<String, Object> getTcpReassStat(TcpReassStatDTO configDTO) {
+        Map<String, Object> mapRequest = new HashMap<>();
+        mapRequest.put("in_order_packet", configDTO.getIn_order_packet());
+        mapRequest.put("out_of_order_packet", configDTO.getOut_of_order_packet());
+        mapRequest.put("overlap_packet", configDTO.getOverlap_packet());
+        mapRequest.put("retransmit_packet", configDTO.getRetransmit_packet());
+        mapRequest.put("session_create_num", configDTO.getSession_create_num());
+        mapRequest.put("session_demand_close_num", configDTO.getSession_demand_close_num());
+        mapRequest.put("session_max_online_num", configDTO.getSession_max_online_num());
+        mapRequest.put("session_online_num", configDTO.getSession_online_num());
+        mapRequest.put("session_release_num", configDTO.getSession_release_num());
+        mapRequest.put("session_timer_delete", configDTO.getSession_timer_delete());
+        mapRequest.put("session_timer_submit", configDTO.getSession_timer_submit());
+        mapRequest.put("session_timer_submit_fail", configDTO.getSession_timer_submit_fail());
+        mapRequest.put("stream_online_num", configDTO.getStream_online_num());
+        mapRequest.put("stream_create_num", configDTO.getStream_create_num());
+        mapRequest.put("stream_release_num", configDTO.getStream_release_num());
+        mapRequest.put("stream_timer_delete", configDTO.getStream_timer_delete());
+        mapRequest.put("stream_timer_submit", configDTO.getStream_timer_submit());
+        mapRequest.put("stream_timer_submit_fail", configDTO.getStream_timer_submit_fail());
+        mapRequest.put("tcp_cache_pkts", configDTO.getTcp_cache_pkts());
+        mapRequest.put("release_cache_num", configDTO.getRelease_cache_num());
+        return mapRequest;
     }
 }

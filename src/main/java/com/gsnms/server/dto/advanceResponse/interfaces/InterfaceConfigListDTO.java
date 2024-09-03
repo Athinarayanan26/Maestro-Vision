@@ -1,5 +1,6 @@
 package com.gsnms.server.dto.advanceResponse.interfaces;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.utils.AdvanceCommonUtils;
 import lombok.AllArgsConstructor;
@@ -10,6 +11,13 @@ import java.util.Map;
 @Data
 @AllArgsConstructor
 public class InterfaceConfigListDTO {
+
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String deviceId;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean isUpdate;
+
 
     @JsonProperty(value = "Alias")
     private String alias;
@@ -26,8 +34,12 @@ public class InterfaceConfigListDTO {
     @JsonProperty(value = "Interface Type")
     private String interface_type;
 
+    @JsonProperty(value = "Vid Traf Identification Enable")
+    private String vid_traf_identification_enable;
+
     @JsonProperty(value = "Port List")
     private Object port_list;
+
     @JsonProperty(value = "Ingress Config")
     private InterfaceIngressConfigDTO ingress_config;
     @JsonProperty(value = "IP Reass Config")
@@ -44,8 +56,33 @@ public class InterfaceConfigListDTO {
     private InterfaceEgressDTO egress_config;
 
 
-    @JsonProperty(value = "Vid Traf Identification Enable")
-    private String vid_traf_identification_enable;
+    @JsonProperty("mac")
+    private String mac;
+
+    @JsonProperty("ipv4_addr")
+    private String ipv4Addr;
+
+    @JsonProperty("ipv6_addr")
+    private String ipv6Addr;
+
+    @JsonProperty("ipv4_gateway")
+    private String ipv4Gateway;
+
+    @JsonProperty("ipv6_gateway")
+    private String ipv6Gateway;
+
+    @JsonProperty("ipaddr_mask")
+    private String ipaddrMask;
+
+    @JsonProperty("arp_send_flag")
+    private Object arpSendFlag;
+
+    @JsonProperty("neighbor_discover_flag")
+    private Object neighborDiscoverFlag;
+
+    @JsonProperty("port_id")
+    private Object portId;
+
 
     public InterfaceConfigListDTO(Map<String, Object> dynamicValue) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
@@ -59,15 +96,27 @@ public class InterfaceConfigListDTO {
             if (syncTime >= 0 && syncTime <= 1) { //realm value is 0 to 2^16-1
                 this.admin_status = syncTime;
             } else {
-                this.admin_status = 0; // Default value if out of range
+                this.admin_status = 1; // Default value if out of range
             }
         } else {
-            this.admin_status = 0; // Default value if not a number
+            this.admin_status = 1; // Default value if not a number
         }
 
         this.deduplication_enable = getStringFromMap(dynamicValue, "deduplication_enable");
         this.ignore_l5_node = getStringFromMap(dynamicValue, "ignore_l5_node");
         this.interface_type = getStringFromMap(dynamicValue, "interface_type");
+
+        if (interface_type instanceof String) {
+            String mode = (String) interface_type;
+            if (isValidType(mode)) {
+                this.interface_type = mode;
+            } else {
+                this.interface_type = ""; // or any other default value
+            }
+        } else {
+            this.interface_type = ""; // Default value if not a string or invalid
+        }
+
         this.port_list = dynamicValue.get("port_list");
         this.vid_traf_identification_enable = getStringFromMap(dynamicValue, "vid_traf_identification_enable");
 
@@ -96,6 +145,21 @@ public class InterfaceConfigListDTO {
         Map<String, Object> egressConfig = (Map<String, Object>) dynamicValue.get("egress_config");
         this.egress_config = new InterfaceEgressDTO(egressConfig);
 
+        this.arpSendFlag = dynamicValue.getOrDefault("arpSendFlag", "0");
+        this.neighborDiscoverFlag = dynamicValue.getOrDefault("neighborDiscoverFlag", "0");
+        this.portId = dynamicValue.getOrDefault("portId", "");
+
+        this.mac = dynamicValue.containsKey("mac") ?advanceCommonUtils.convertToString(dynamicValue.get("mac")) : "";
+        this.ipv4Addr = dynamicValue.containsKey("ipv4_addr") ?advanceCommonUtils.convertToString(dynamicValue.get("ipv4_addr")) : "";
+        this.ipv6Addr = dynamicValue.containsKey("ipv6_addr") ?advanceCommonUtils.convertToString(dynamicValue.get("ipv6_addr")) : "";
+        this.ipv4Gateway = dynamicValue.containsKey("ipv4_gateway") ?advanceCommonUtils.convertToString(dynamicValue.get("ipv4_gateway")) : "";
+        this.ipv6Gateway = dynamicValue.containsKey("ipv4_gateway") ?advanceCommonUtils.convertToString(dynamicValue.get("ipv4_gateway")) : "";
+        this.ipaddrMask = dynamicValue.containsKey("ipaddr_mask") ?advanceCommonUtils.convertToString(dynamicValue.get("ipaddr_mask")) : "";
+
+    }
+
+    private boolean isValidType(String type) {
+        return "normal".equals(type) || "loopback".equals(type) || "force_tx".equals(type) || "normal_and_check".equals(type) || "tunnel".equals(type);
     }
 
     private String getStringFromMap(Map<String, Object> map, String key) {

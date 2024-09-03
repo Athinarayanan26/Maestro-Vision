@@ -1,5 +1,6 @@
 package com.gsnms.server.dto.advanceResponse.elag;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.utils.AdvanceCommonUtils;
 import lombok.AllArgsConstructor;
@@ -12,6 +13,12 @@ import java.util.Map;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ElagConfigDTO {
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String deviceId;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean isUpdate;
+
     @JsonProperty(value = "Admin Status")
     private String admin_status;
 

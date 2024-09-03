@@ -10,6 +10,9 @@ import com.gsnms.server.dto.advanceResponse.interfaces.InterfacePhyInfoDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceStatDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceStatusDTO;
 import com.gsnms.server.dto.advanceResponse.system.*;
+import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapCommonDTO;
+import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigDTO;
+import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatDTO;
 import com.gsnms.server.entity.advance.*;
 import com.gsnms.server.repository.advance.*;
 import org.slf4j.Logger;
@@ -80,6 +83,9 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
 
     @Autowired
     SnmpRepository snmpRepository;
+
+    @Autowired
+    TcpEncapRepository tcpEncapRepository;
 
     @Override
     public ResponseEntity<Object> getNetflowConfig(String deviceId) {
@@ -704,6 +710,45 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             SnmpEntity entity = snmpRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getUsmuser();
             SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getTcpEncapConfig(String deviceId) {
+        try {
+            TcpEncapEntity entity = tcpEncapRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
+            TcpEncapConfigDTO systemDTO = new TcpEncapConfigDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getTcpEncapStat(String deviceId) {
+        try {
+            TcpEncapEntity entity = tcpEncapRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getStat();
+            TcpEncapStatDTO systemDTO = new TcpEncapStatDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getTcpEncapCommon(String deviceId) {
+        try {
+            TcpEncapEntity entity = tcpEncapRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getCommon();
+            TcpEncapCommonDTO systemDTO = new TcpEncapCommonDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);

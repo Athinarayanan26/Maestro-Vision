@@ -92,4 +92,10 @@ public interface AdvanceResponseService {
     ResponseEntity<Object> getSnmpTrap(String deviceId);
 
     ResponseEntity<Object> getSnmpUsm(String deviceId);
+
+    ResponseEntity<Object> getTcpEncapConfig(String deviceId);
+
+    ResponseEntity<Object> getTcpEncapStat(String deviceId);
+
+    ResponseEntity<Object> getTcpEncapCommon(String deviceId);
 }

@@ -1,6 +1,7 @@
 package com.gsnms.server.dto.advanceResponse.interfaces;
 
 import com.arangodb.springframework.annotation.ArangoId;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -18,24 +19,47 @@ import java.util.stream.IntStream;
 @NoArgsConstructor
 public class InterfaceIngressConfigDTO {
 
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String deviceId;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean isUpdate;
+
     @JsonProperty(value = "Acl Rule Group")
     private String acl_rule_group;
 
     @JsonProperty(value = "Decode Vxlan Port")
-    private Object decode_vxlan_port;
+    private Object decode_vxlan_port;  //these two not in the doc will check
 
     @JsonProperty(value = "Default Action ID")
-    private String default_action_id;
+    private Object default_action_id;
 
     @JsonProperty(value = "Tuple Mode")
-    private String tuple_mode;
+    private Object tuple_mode;
+
+    @JsonProperty(value = "Vlan Access List")
+    private Object vlan_access_list;
+
+    @JsonProperty(value = "Rule Group")
+    private Object rule_group;
+
+    @JsonProperty(value = "Rule To Action")
+    private Object rule_to_action;
+
+    @JsonProperty(value = "Accept No Vlan")
+    private Object accept_no_vlan;
+
 
     public InterfaceIngressConfigDTO(Map<String, Object> jsonObject) {
 
         this.acl_rule_group = getStringFromMap(jsonObject, "acl_rule_group");
         this.decode_vxlan_port = jsonObject.getOrDefault("decode_vxlan_port", null);
-        this.default_action_id = getStringFromMap(jsonObject, "default_action_id");
-        this.tuple_mode = getStringFromMap(jsonObject, "tuple_mode");
+
+        this.default_action_id =jsonObject.getOrDefault("default_action_id", "0");
+        this.tuple_mode = jsonObject.getOrDefault("tuple_mode","false");
+        this.vlan_access_list =jsonObject.getOrDefault("vlan_access_list", "0");
+        this.rule_group = jsonObject.getOrDefault("rule_group","1");
+        this.rule_to_action =jsonObject.getOrDefault("rule_to_action", "0");
+        this.accept_no_vlan = jsonObject.getOrDefault("accept_no_vlan","true");
 
     }
 

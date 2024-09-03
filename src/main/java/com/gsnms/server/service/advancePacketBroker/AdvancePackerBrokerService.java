@@ -4,9 +4,14 @@ import com.gsnms.server.dto.AlarmResponseDTO;
 import com.gsnms.server.dto.BaseResponseDTO;
 import com.gsnms.server.dto.PaginationDTO;
 import com.gsnms.server.dto.advancePacketBroker.*;
+import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
+import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigListDTO;
+import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
+import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
+import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
 import org.springframework.http.ResponseEntity;
 
 import java.io.IOException;
@@ -30,4 +35,14 @@ public interface AdvancePackerBrokerService {
     ResponseEntity<Object> setNetflowConfig(NetflowConfigDTO netflowConfigDTO);
 
     ResponseEntity<AdvanceDevicePagingResponseDTO> fetchAllDevicesWithPagination(PaginationDTO paginationDTO, boolean b);
+
+    ResponseEntity<Object> setInterfaceConfig(InterfaceConfigListDTO interfaceConfigListDTO);
+
+    ResponseEntity<Object> setInterfaceIngressConfig(InterfaceIngressConfigDTO interfaceDTO);
+
+    ResponseEntity<Object> setElagConfig(ElagConfigDTO configDTO);
+
+    ResponseEntity<Object> setTcpReassConfig(TcpReassConfigDTO configDTO);
+
+    ResponseEntity<Object> setTcpReassStat(TcpReassStatDTO configDTO);
 }

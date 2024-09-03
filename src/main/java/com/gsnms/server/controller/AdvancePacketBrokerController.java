@@ -2,9 +2,14 @@ package com.gsnms.server.controller;
 
 import com.gsnms.server.dto.*;
 import com.gsnms.server.dto.advancePacketBroker.*;
+import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
+import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigListDTO;
+import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
+import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
+import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
 import com.gsnms.server.service.advancePacketBroker.AdvancePackerBrokerService;
 import com.gsnms.server.service.advancePacketBroker.AdvanceResponseService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -148,6 +153,21 @@ public class AdvancePacketBrokerController {
     @PostMapping("/tcpreass/stat")
     public ResponseEntity<Object> getTcpReassStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getTcpReassStat(deviceIfRequestDTO.getDeviceId());
+    }
+
+    @PostMapping("/tcpencap/config")
+    public ResponseEntity<Object> getTcpEncapConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advanceResponseService.getTcpEncapConfig(deviceIfRequestDTO.getDeviceId());
+    }
+
+    @PostMapping("/tcpencap/stat")
+    public ResponseEntity<Object> getTcpEncapStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advanceResponseService.getTcpEncapStat(deviceIfRequestDTO.getDeviceId());
+    }
+
+    @PostMapping("/tcpencap/common")
+    public ResponseEntity<Object> getTcpEncapCommon(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advanceResponseService.getTcpEncapCommon(deviceIfRequestDTO.getDeviceId());
     }
 
     @PostMapping("/flow/config")
@@ -306,9 +326,30 @@ public class AdvancePacketBrokerController {
 
 
 
+    @PostMapping("/interface/setconfig")
+    public ResponseEntity<Object> setInterfaceConfig(@RequestBody InterfaceConfigListDTO interfaceConfigListDTO) {
+        return advanceService.setInterfaceConfig(interfaceConfigListDTO);
+    }
 
+    @PostMapping("/interface/setingress")
+    public ResponseEntity<Object> setInterfaceIngressConfig(@RequestBody InterfaceIngressConfigDTO interfaceDTO) {
+        return advanceService.setInterfaceIngressConfig(interfaceDTO);
+    }
 
+    @PostMapping("/elag/setconfig")
+    public ResponseEntity<Object> setElagConfig(@RequestBody ElagConfigDTO configDTO) {
+        return advanceService.setElagConfig(configDTO);
+    }
 
+    @PostMapping("/tcpreass/setconfig")
+    public ResponseEntity<Object> setTcpReassConfig(@RequestBody TcpReassConfigDTO configDTO) {
+        return advanceService.setTcpReassConfig(configDTO);
+    }
+
+    @PostMapping("/tcpreass/setstat")
+    public ResponseEntity<Object> setTcpReassStat(@RequestBody TcpReassStatDTO configDTO) {
+        return advanceService.setTcpReassStat(configDTO);
+    }
 
 
 
