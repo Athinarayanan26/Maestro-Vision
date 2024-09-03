@@ -405,9 +405,6 @@ const DeviceManagentSetupFlow = (props) => {
   }, []);
   useEffect(() => {
     if (mapList && mapList.length > 0) {
-      // Clear existing nodes and edges
-      setNodes([]);
-      setEdges([]);
 
       let allNodes = [];
       let allEdges = [];
@@ -417,12 +414,10 @@ const DeviceManagentSetupFlow = (props) => {
         allEdges = result?.edges;
       });
       const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(allNodes, allEdges);
+      console.log('layouted nodes ' , layoutedNodes);
+      console.log('layouted edges ' , layoutedEdges);
       setNodes(layoutedNodes);
       setEdges(layoutedEdges);
-    } else {
-      // Clear nodes and edges when mapList is empty
-      setNodes([]);
-      setEdges([]);
     }
   }, [mapList, createMapNodesAndEdges, getLayoutedElements, setNodes, setEdges, deviceId]);
 
