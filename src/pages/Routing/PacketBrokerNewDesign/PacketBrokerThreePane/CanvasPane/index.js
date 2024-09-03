@@ -78,6 +78,7 @@ const DeviceManagentSetupFlow = (props) => {
     setNodes([]);
     setEdges([]);
   };
+
   const getLayoutedElements = useCallback((nodes, edges, direction = 'LR') => {
     const dagreGraph = new dagre.graphlib.Graph();
     dagreGraph.setDefaultEdgeLabel(() => ({}));
@@ -380,9 +381,34 @@ const DeviceManagentSetupFlow = (props) => {
       };
     };
   }, [getLayoutedElements, setNodes, setEdges, devicestatsdata]);
+  useEffect(() => {
+    const errorHandler = (e) => {
+      if (
+        e.message.includes(
+          "ResizeObserver loop completed with undelivered notifications" ||
+          "ResizeObserver loop limit exceeded"
+        )
+      ) {
+        const resizeObserverErr = document.getElementById(
+          "webpack-dev-server-client-overlay"
+        );
+        if (resizeObserverErr) {
+          resizeObserverErr.style.display = "none";
+        }
+      }
+    };
+    window.addEventListener("error", errorHandler);
 
+    return () => {
+      window.removeEventListener("error", errorHandler);
+    };
+  }, []);
   useEffect(() => {
     if (mapList && mapList.length > 0) {
+      // Clear existing nodes and edges
+      setNodes([]);
+      setEdges([]);
+
       let allNodes = [];
       let allEdges = [];
       mapList.forEach((map) => {
@@ -394,9 +420,9 @@ const DeviceManagentSetupFlow = (props) => {
       setNodes(layoutedNodes);
       setEdges(layoutedEdges);
     } else {
-
-      const { nodes: layoutedNodes } = getLayoutedElements(Initialnodes);
-      // setNodes(layoutedNodes);
+      // Clear nodes and edges when mapList is empty
+      setNodes([]);
+      setEdges([]);
     }
   }, [mapList, createMapNodesAndEdges, getLayoutedElements, setNodes, setEdges, deviceId]);
 

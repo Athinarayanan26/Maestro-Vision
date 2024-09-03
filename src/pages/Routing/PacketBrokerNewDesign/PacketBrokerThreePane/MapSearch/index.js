@@ -204,7 +204,7 @@ const MapSearch = () => {
                                     {filteredResults.map((device, deviceIndex) => (
                                         <ListGroupItem key={`device-${device.deviceId}-${deviceIndex}`} tag="a" to="#" className="list-group-item-action">
                                             <div className="float-end">&nbsp;&nbsp;
-                                                <Button color="primary" className="rounded-pill bg-gradient btn-border" onClick={() => handleMapSelect(device)}> <i className="ri-pencil-line"></i></Button>
+                                                <Button color="primary" className="rounded-pill bg-gradient btn-border" size="sm" onClick={() => handleMapSelect(device)}> <i className="ri-pencil-line"></i></Button>
                                             </div>
                                             <div className="row border">
                                                 <div className="col-3">
