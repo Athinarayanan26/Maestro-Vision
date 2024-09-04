@@ -9,7 +9,7 @@ import User from "../pages/User";
 import XConnect from "../pages/Layer/XConnect";
 import Home from "../pages/Home";
 import DeviceManagement from "../pages/DeviceManagement";
-
+import DeviceComponents_pro from "../pages/DeviceManagement/DeviceComponents_pro";
 //AuthenticationInner pages
 import BasicSignIn from "../pages/AuthenticationInner/Login/BasicSignIn";
 
@@ -36,7 +36,7 @@ const authProtectedRoutes = [
   { path: "/user", component: <User /> },
   { path: "/layer/xconnect", component: <XConnect /> },
   { path: "/events", component: <TopologyLogs /> },
-  { path: "/device/:id/:osVersion", component: <DeviceManagement /> },
+  { path: "/device/:id/:osVersion", component: <DeviceComponents_pro /> },
   { path: "/logs", component: <SyslogyLogs_logs /> },
   { path: "/alarms", component: <SyslogyLogs_alarms /> },
   { path: "/All_alarms", component: <SyslogyLogs_alarms_notification /> },
