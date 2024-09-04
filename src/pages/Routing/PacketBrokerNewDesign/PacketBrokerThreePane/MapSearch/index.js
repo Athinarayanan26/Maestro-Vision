@@ -151,22 +151,22 @@ const MapSearch = () => {
             const searchLower = modalSearch.toLowerCase();
             if (selectedFilters.all) {
                 return Object.entries(device).some(([key, value]) =>
-                    value && value.toString().toLowerCase().includes(searchLower)
+                    (key.toLowerCase().includes(searchLower) || (value && value.toString().toLowerCase().includes(searchLower)))
                 ) || device.ruleList?.some(rule =>
-                    Object.values(rule).some(value =>
-                        value && value.toString().toLowerCase().includes(searchLower)
+                    Object.entries(rule).some(([key, value]) =>
+                        (key.toLowerCase().includes(searchLower) || (value && value.toString().toLowerCase().includes(searchLower)))
                     )
                 );
             } else if (selectedFilters.device) {
-                return device.deviceId && device.deviceId.toLowerCase().includes(searchLower);
+                return device.deviceId && (device.deviceId.toLowerCase().includes(searchLower) || 'deviceid'.includes(searchLower));
             } else if (selectedFilters.map) {
-                return device.mapId && device.mapId.toLowerCase().includes(searchLower);
+                return device.mapId && (device.mapId.toLowerCase().includes(searchLower) || 'mapid'.includes(searchLower));
             } else if (selectedFilters.rule) {
-                return device.ruleList?.some(rule => rule.ruleId && rule.ruleId.toLowerCase().includes(searchLower));
+                return device.ruleList?.some(rule => rule.ruleId && (rule.ruleId.toLowerCase().includes(searchLower) || 'ruleid'.includes(searchLower)));
             } else if (selectedFilters.filter) {
                 return device.ruleList?.some(rule =>
-                    Object.values(rule).some(value =>
-                        value && value.toString().toLowerCase().includes(searchLower)
+                    Object.entries(rule).some(([key, value]) =>
+                        (key.toLowerCase().includes(searchLower) || (value && value.toString().toLowerCase().includes(searchLower)))
                     )
                 );
             }
@@ -175,20 +175,20 @@ const MapSearch = () => {
 
         const shouldHighlight = (key, value) => {
             if (selectedFilters.all) return true;
-            if (selectedFilters.device && key === 'deviceId') return true;
-            if (selectedFilters.map && key === 'mapId') return true;
-            if (selectedFilters.rule && key === 'ruleId') return true;
+            if (selectedFilters.device && (key === 'deviceId' || key.toLowerCase().includes(modalSearch.toLowerCase()))) return true;
+            if (selectedFilters.map && (key === 'mapId' || key.toLowerCase().includes(modalSearch.toLowerCase()))) return true;
+            if (selectedFilters.rule && (key === 'ruleId' || key.toLowerCase().includes(modalSearch.toLowerCase()))) return true;
             if (selectedFilters.filter) return true;
             return false;
         };
 
         return (
             <div className="d-flex justify-content-between align-items-center">
-                <div className="col-10 border" style={{ minHeight: '100%', maxHeight: '70vh', overflowY: 'auto' }}>
+                <div className="col-12" style={{ minHeight: '100%', maxHeight: '70vh', overflowY: 'auto' }}>
                     <div>
                         <ListGroup>
                             {filteredResults.length === 0 ? (
-                                <ListGroupItem className="text-center">
+                                <ListGroupItem className="text-center" >
                                     <i className="ri-information-2-line" style={{ fontSize: '48px', color: '#ccc' }}></i>
                                     <p className="mt-2">No data found</p>
                                 </ListGroupItem>
@@ -202,56 +202,72 @@ const MapSearch = () => {
                                         </ListGroupItem>
                                     )}
                                     {filteredResults.map((device, deviceIndex) => (
-                                        <ListGroupItem key={`device-${device.deviceId}-${deviceIndex}`} tag="a" to="#" className="list-group-item-action">
-                                            <div className="float-end">&nbsp;&nbsp;
-                                                <Button color="primary" className="rounded-pill bg-gradient btn-border" size="sm" onClick={() => handleMapSelect(device)}> <i className="ri-pencil-line"></i></Button>
-                                            </div>
-                                            <div className="row border">
-                                                <div className="col-3">
-                                                    <h5 className="list-title fs-15 mb-1">Map ID: {shouldHighlight('mapId', device.mapId) ? highlightText(device.mapId, modalSearch) : device.mapId}</h5>
-                                                    <p className="list-text mb-0 fs-12">Device ID: {shouldHighlight('deviceId', device.deviceId) ? highlightText(device.deviceId, modalSearch) : device.deviceId}</p>
+                                        <ListGroupItem key={`device-${device.deviceId}-${deviceIndex}`} style={{ padding: '2px' }}>
+
+                                            <div className="col border ">
+                                                <div className="d-flex flex-wrap align-items-center bg-light justify-content-between">
+                                                    <div className="d-flex flex-wrap align-items-center">
+                                                        <span className="list-title me-2">{highlightText('Map:', modalSearch)} {shouldHighlight('mapId', device.mapId) ? highlightText(device.mapId, modalSearch) : device.mapId}</span>
+                                                        <span className="list-text me-2">{highlightText('Device:', modalSearch)} {shouldHighlight('deviceId', device.deviceId) ? highlightText(device.deviceId, modalSearch) : device.deviceId}</span>
+                                                        {Object.entries(device).map(([key, value]) => {
+                                                            if (key !== 'deviceId' && key !== 'mapId' && key !== 'ruleList') {
+                                                                return (
+                                                                    <span key={key} className="me-2">
+                                                                        {highlightText(key === 'isCLI' ? 'Source of Creation' : key, modalSearch)}:
+                                                                        <strong>
+                                                                            {key === 'isCLI'
+                                                                                ? (value ? 'others' : 'nms')
+                                                                                : (value
+                                                                                    ? (shouldHighlight(key, value) ? highlightText(value.toString(), modalSearch) : value.toString())
+                                                                                    : 'N/A')}
+                                                                        </strong>
+                                                                    </span>
+                                                                );
+                                                            }
+                                                            return null;
+                                                        })}
+                                                    </div>
+                                                    <button style={{ border: 'none', background: 'light' }} size="sm" > <i className="ri-edit-box-line" onClick={() => handleMapSelect(device)}></i></button>
                                                 </div>
-                                                <div className="col-9 d-flex flex-wrap">
-                                                    {Object.entries(device).map(([key, value]) => {
-                                                        if (key !== 'deviceId' && key !== 'mapId' && key !== 'ruleList' && value && value.toString().toLowerCase().includes(modalSearch.toLowerCase())) {
-                                                            return (
-                                                                <span key={key} className="mb-1 me-3">
-                                                                    <strong>{key === 'isCLI' ? 'Source of Creation' : key}:</strong> {key === 'isCLI' ? (value ? 'others' : 'nms') : (value ? (shouldHighlight(key, value) ? highlightText(value.toString(), modalSearch) : value.toString()) : 'N/A')}
-                                                                </span>
-                                                            );
-                                                        }
-                                                        return null;
-                                                    })}
-                                                </div>
-                                                <div className="col-12 border p-1" >
+                                                <div className="col-12 p-1 " >
                                                     <SimpleBar style={{ maxHeight: '200px', overflowY: 'auto' }} >
                                                         {device.ruleList && device.ruleList.map((rule, ruleIndex) => (
-                                                            <div key={`rule-${rule.ruleId}-${ruleIndex}`} className="border pt-1">
+                                                            <div key={`rule-${rule.ruleId}-${ruleIndex}`} className=" pt-1">
                                                                 <div className="row">
                                                                     <div className="col-1">
-                                                                        <span className="fs-14">Rule ID: <strong>{shouldHighlight('ruleId', rule.ruleId) ? highlightText(rule.ruleId, modalSearch) : rule.ruleId}</strong></span>
+                                                                        <span className="fs-14">{highlightText('Rule ID:', modalSearch)} <strong>{shouldHighlight('ruleId', rule.ruleId) ? highlightText(rule.ruleId, modalSearch) : rule.ruleId}</strong></span>
                                                                     </div>
                                                                     <div className="col-10">
-                                                                        {Object.entries(rule).map(([key, value]) =>
-                                                                            key !== 'ruleId' && value && value.toString().toLowerCase().includes(modalSearch.toLowerCase()) && (
-                                                                                <span key={key} className="me-2 d-inline-block">
-                                                                                    <strong>{key}:</strong> {shouldHighlight(key, value) ? highlightText(value ? value.toString() : 'N/A', modalSearch) : (value ? value.toString() : 'N/A')}
-                                                                                </span>
+                                                                        {modalSearch ? (
+                                                                            Object.entries(rule).map(([key, value]) =>
+                                                                                key !== 'ruleId' && (
+                                                                                    <span key={key} className="me-2 d-inline-block">
+                                                                                        <strong>{highlightText(key, modalSearch)}:</strong> {shouldHighlight(key, value) ? highlightText(value ? value.toString() : 'N/A', modalSearch) : (value ? value.toString() : 'N/A')}
+                                                                                    </span>
+                                                                                )
                                                                             )
+                                                                        ) : (
+                                                                            <>
+                                                                                <span className="me-2 d-inline-block"><strong>Counters:</strong> {rule.counters || 'N/A'}</span>
+                                                                                <span className="me-2 d-inline-block"><strong>Match All:</strong> {rule.matchAll || 'N/A'}</span>
+                                                                                <span className="me-2 d-inline-block"><strong>Stats:</strong> {rule.stats || 'N/A'}</span>
+                                                                                <span className="me-2 d-inline-block"><strong>Action:</strong> {rule.action || 'N/A'}</span>
+                                                                            </>
                                                                         )}
                                                                     </div>
                                                                     <div className="col-1">
-                                                                        <Button color="primary" size="sm" className="rounded-pill bg-gradient btn-border" onClick={() => handleRuleEdit({ ruleId: rule?.ruleId, mapId: device?.mapId, deviceId: device?.deviceId, mapData: device })}>
-                                                                            <i className="ri-pencil-line"></i>
-                                                                        </Button>
+                                                                        <button style={{ border: 'none', background: 'none' }} size="sm" onClick={() => handleRuleEdit({ ruleId: rule?.ruleId, mapId: device?.mapId, deviceId: device?.deviceId, mapData: device })}>
+                                                                            <i className="ri-edit-2-line"></i>
+                                                                        </button>
                                                                     </div>
                                                                 </div>
+
                                                             </div>
+
                                                         ))}
                                                     </SimpleBar>
                                                 </div>
                                             </div>
-
                                         </ListGroupItem>
                                     ))}
                                     {currentPage < totalPages && (
@@ -266,9 +282,46 @@ const MapSearch = () => {
                         </ListGroup>
                     </div>
                 </div>
-                <div className="col-2 gap-2 p-1">
 
-                    {/* <div className="d-flex flex-wrap">
+            </div>
+        );
+    }, [searchResults, openItems, highlightText, toggleItem, modalSearch, currentPage, totalPages, handlePreviousPage, handleNextPage, selectedFilters, handleMapSelect, handleRuleEdit]);
+
+    return (
+        <React.Fragment>
+            <div className="hstack gap-1">
+                <Input
+                    className="form-control me-auto d-flex"
+                    type="text"
+                    placeholder="Search Device ID, Map ID, or Rule ID..."
+                    id="search-allDevice__maps"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                />
+
+                <Button color="primary" onClick={handleSearch} id="searchTooltip">
+                    <i className="ri-search-line"></i>
+                </Button>
+            </div>
+            <Modal
+                isOpen={globalSearchModal}
+                toggle={toggleGlobalSearchModal}
+                scrollable={true}
+                size="xl"
+            >
+                <ModalHeader toggle={toggleGlobalSearchModal} style={{ paddingTop: '2px', paddingBottom: '2px', paddingLeft: '5px' }} >
+                    <div className="d-flex w-100">
+                        <div className="col-12">
+                            <Input
+                                style={{ borderRadius: '30px' }}
+                                className="form-control w-100"
+                                type="text"
+                                placeholder="Search within results..."
+                                value={modalSearch}
+                                onChange={(e) => setModalSearch(e.target.value)}
+                            />
+                        </div>
+                        {/* <div className="d-flex flex-wrap">
                         <div className="form-check me-2">
                             <input className="form-check-input" type="radio" name="radioOptions" id="radioOption1" value="option1" />
                             <label className="form-check-label" htmlFor="radioOption1">
@@ -288,57 +341,21 @@ const MapSearch = () => {
                             </label>
                         </div>
                     </div> */}
-                    <Button color={selectedFilters.device ? "primary" : "light"} size="sm" className="rounded-pill btn-label bg-gradient btn-border m-1" onClick={() => toggleFilter('device')}>
-                        <i className="ri-device-line label-icon align-middle fs-16 me-2"></i> Device
-                    </Button>
-                    <Button color={selectedFilters.map ? "primary" : "light"} size="sm" className="rounded-pill btn-label bg-gradient btn-border m-1" onClick={() => toggleFilter('map')}>
-                        <i className="ri-filter-line label-icon align-middle fs-16 me-2"></i> Map
-                    </Button>
-                    <Button color={selectedFilters.rule ? "primary" : "light"} size="sm" className="rounded-pill btn-label bg-gradient btn-border m-1" onClick={() => toggleFilter('rule')}>
-                        <i className="ri-filter-line label-icon align-middle fs-16 me-2"></i> Rule
-                    </Button>
-                    <Button color={selectedFilters.filter ? "primary" : "light"} size="sm" className="rounded-pill btn-label bg-gradient btn-border m-1" onClick={() => toggleFilter('filter')}>
-                        <i className="ri-filter-line label-icon align-middle fs-16 me-2"></i> Filters
-                    </Button>
-                    <Button color={selectedFilters.all ? "primary" : "light"} size="sm" className="rounded-pill btn-label bg-gradient btn-border m-1" onClick={() => toggleFilter('all')}>
-                        <i className="ri-error-warning-line label-icon align-middle fs-16 me-2"></i> All
-                    </Button>
-                </div>
-            </div>
-        );
-    }, [searchResults, openItems, highlightText, toggleItem, modalSearch, currentPage, totalPages, handlePreviousPage, handleNextPage, selectedFilters, handleMapSelect, handleRuleEdit]);
-
-    return (
-        <React.Fragment>
-            <div className="hstack gap-1">
-                <Input
-                    className="form-control me-auto d-flex"
-                    type="text"
-                    placeholder="Search Device ID, Map ID, or Rule ID..."
-                    id="search-allDevice__maps"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                />
-                <Button color="primary" onClick={handleSearch} id="searchTooltip">
-                    <i className="ri-search-line"></i>
-                </Button>
-            </div>
-
-            <Modal
-                isOpen={globalSearchModal}
-                toggle={toggleGlobalSearchModal}
-                scrollable={true}
-                size="xl"
-            >
-                <ModalHeader toggle={toggleGlobalSearchModal} style={{ paddingTop: '2px', paddingBottom: '2px', paddingLeft: '5px' }} >
-                    <div className="d-flex w-100">
-                        <Input
-                            className="form-control w-100"
-                            type="text"
-                            placeholder="Search within results..."
-                            value={modalSearch}
-                            onChange={(e) => setModalSearch(e.target.value)}
-                        />
+                        <Button color={selectedFilters.all ? "success" : "light"} size="sm" className="  bg-gradient btn-border m-1" onClick={() => toggleFilter('all')}>
+                            All
+                        </Button>
+                        <Button color={selectedFilters.device ? "success" : "light"} size="sm" className="  bg-gradient btn-border m-1" onClick={() => toggleFilter('device')}>
+                            Devices
+                        </Button>
+                        <Button color={selectedFilters.map ? "success" : "light"} size="sm" className=" bg-gradient btn-border m-1" onClick={() => toggleFilter('map')}>
+                            Maps
+                        </Button>
+                        <Button color={selectedFilters.rule ? "success" : "light"} size="sm" className="  bg-gradient btn-border m-1" onClick={() => toggleFilter('rule')}>
+                            Rules
+                        </Button>
+                        <Button color={selectedFilters.filter ? "success" : "light"} size="sm" className=" bg-gradient btn-border m-1" onClick={() => toggleFilter('filter')}>
+                            Filters
+                        </Button>
                     </div>
                 </ModalHeader>
                 <ModalBody style={{ paddingTop: '5px', paddingBottom: '5px', paddingLeft: '5px' }}>
