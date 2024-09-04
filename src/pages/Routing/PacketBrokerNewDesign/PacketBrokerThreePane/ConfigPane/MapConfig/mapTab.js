@@ -6,7 +6,6 @@ import Mapconfig from './mapConfig';
 import RuleList from '../RuleConfig/RuleList';
 import RuleStats from '../RuleConfig/RuleStatistics';
 import RuleConfig from '../RuleConfig/RuleConfig';
-import MapsnRuleList from '../../DashboardOverview/MapList';
 
 const MapConfiguration = () => {
     const { EditMap, ConfTab, setConfTab } = useAdvancedPacketBroker();
@@ -33,11 +32,7 @@ const MapConfiguration = () => {
             <div className="card-header align-items-center d-flex w-100 h-10">
                 <div className="flex-shrink-0 ms-2 ">
                     <Nav tabs className="nav justify-content-end nav-tabs-custom rounded card-header-tabs border-bottom-0">
-                        <NavItem>
-                            <NavLink style={{ cursor: "pointer" }} className={classnames({ active: ConfTab === "0" })} onClick={() => { cardHeaderToggle("0"); }}>
-                                Overview
-                            </NavLink>
-                        </NavItem>
+                       
                         <NavItem>
                             <NavLink style={{ cursor: "pointer" }} className={classnames({ active: ConfTab === "1" })} onClick={() => { cardHeaderToggle("1"); }}>
                                 Map
@@ -69,9 +64,7 @@ const MapConfiguration = () => {
             </div>
             <CardBody className='p-2'>
                 <TabContent activeTab={ConfTab} className="text-muted">
-                    <TabPane tabId="0" id="mapoverview">
-                        <MapsnRuleList />
-                    </TabPane> 
+                  
                     <TabPane tabId="1" id="mapconfig">
                         <Mapconfig />
                     </TabPane> 
