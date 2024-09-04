@@ -1,5 +1,5 @@
 import React, { useState, useRef, useCallback, useMemo, useEffect } from "react";
-import { Input, Button, Modal, ModalHeader, ModalBody, ListGroup, ListGroupItem } from "reactstrap";
+import { Input, Button, Modal, ModalHeader, ModalBody, ListGroup, ListGroupItem, Badge } from "reactstrap";
 import { useAdvancedPacketBroker } from "../Context/Context";
 import { useSelector, useDispatch } from "react-redux";
 import "../styles/MapSearch.css";
@@ -19,6 +19,7 @@ const MapSearch = () => {
     const [totalPages, setTotalPages] = useState(1);
     const itemsPerPage = 20;
     const [highlightColor, setHighlightColor] = useState("#FFFF00");
+    const [counts, setCounts] = useState({ maps: 0, rules: 0, devices: 0 });
 
     const { setEditMap, setConfTab, setConfigModal, setEditRuleData, setDeviceId, setglobalSearchModal, globalSearchModal, isAdmin } = useAdvancedPacketBroker();
     const [selectedFilters, setSelectedFilters] = useState({ device: false, map: false, rule: false, all: true, filter: false });
@@ -41,6 +42,24 @@ const MapSearch = () => {
             setSearchResults(response.devices || []);
             setTotalPages(Math.ceil(response.totalItems / itemsPerPage));
             setCurrentPage(page);
+
+            // Calculate counts
+            let mapCount = 0;
+            let ruleCount = 0;
+            let deviceCount = new Set();
+
+            response.devices.forEach(device => {
+                deviceCount.add(device.deviceId);
+                mapCount++;
+                ruleCount += device.ruleList?.length || 0;
+            });
+
+            setCounts({
+                maps: mapCount,
+                rules: ruleCount,
+                devices: deviceCount.size
+            });
+
         } catch (error) {
             console.error("Error fetching data:", error);
         }
@@ -189,7 +208,7 @@ const MapSearch = () => {
             <div className="d-flex justify-content-between align-items-center">
                 <div className="col-12" style={{ minHeight: '100%', maxHeight: '70vh', overflowY: 'auto' }}>
                     <div>
-                        <ListGroup>
+                        <ListGroup >
                             {filteredResults.length === 0 ? (
                                 <ListGroupItem className="text-center align-items-center" style={{ minHeight: '300px', alignContent: 'center' }}>
                                     <i className="ri-information-2-line" style={{ fontSize: '48px', color: '#ccc' }}></i>
@@ -245,7 +264,7 @@ const MapSearch = () => {
                                                                             Object.entries(rule).map(([key, value]) =>
                                                                                 key !== 'ruleId' && (
                                                                                     <span key={key} className="me-2 d-inline-block">
-                                                                                       {highlightText(key, modalSearch)} : <strong> {shouldHighlight(key, value) ? highlightText(value ? value.toString() : 'N/A', modalSearch) : (value ? value.toString() : 'N/A')} </strong>
+                                                                                        {highlightText(key, modalSearch)} : <strong> {shouldHighlight(key, value) ? highlightText(value ? value.toString() : 'N/A', modalSearch) : (value ? value.toString() : 'N/A')} </strong>
                                                                                     </span>
                                                                                 )
                                                                             )
@@ -312,9 +331,9 @@ const MapSearch = () => {
                 scrollable={true}
                 size="xl"
             >
-                <ModalHeader toggle={toggleGlobalSearchModal} style={{ paddingTop: '2px', paddingBottom: '2px', paddingLeft: '5px' }} >
+                <ModalHeader toggle={toggleGlobalSearchModal} style={{ paddingBottom: '2px'}} >
                     <div className="d-flex w-100">
-                        <div className="col-12">
+                        <div className="col-8" style={{ borderRadius: '30px' }}>
                             <Input
                                 style={{ borderRadius: '30px' }}
                                 className="form-control w-100"
@@ -324,22 +343,22 @@ const MapSearch = () => {
                                 onChange={(e) => setModalSearch(e.target.value)}
                             />
                         </div>
-                        <Button color={selectedFilters.all ? "success" : "light"} size="sm" className="  bg-gradient btn-border m-1" onClick={() => toggleFilter('all')}>
+                        <Button color={selectedFilters.all ? "success" : "light"} size="sm" className="  bg-gradient btn-border m-1" onClick={() => toggleFilter('all')} >
                             All
                         </Button>
-                        <Button color={selectedFilters.device ? "success" : "light"} size="sm" className="  bg-gradient btn-border m-1" onClick={() => toggleFilter('device')}>
-                            Devices
+                        <Button color={selectedFilters.device ? "success" : "light"} size="sm" className="bg-gradient btn-border m-1" onClick={() => toggleFilter('device')} style={{minWidth:'100px'}}>
+                          <span>Devices ({counts.devices})</span>
                         </Button>
-                        <Button color={selectedFilters.map ? "success" : "light"} size="sm" className=" bg-gradient btn-border m-1" onClick={() => toggleFilter('map')}>
-                            Maps
+                        <Button color={selectedFilters.map ? "success" : "light"} size="sm" className=" bg-gradient btn-border m-1" onClick={() => toggleFilter('map')} style={{minWidth:'100px'}}>
+                          <span>Maps ({counts.maps})</span>
                         </Button>
-                        <Button color={selectedFilters.rule ? "success" : "light"} size="sm" className="  bg-gradient btn-border m-1" onClick={() => toggleFilter('rule')}>
-                            Rules
+                        <Button color={selectedFilters.rule ? "success" : "light"} size="sm" className="  bg-gradient btn-border m-1" onClick={() => toggleFilter('rule')} style={{minWidth:'100px'}}>
+                          <span>Rules ({counts.rules})</span>
                         </Button>
-                        <Button color={selectedFilters.filter ? "success" : "light"} size="sm" className=" bg-gradient btn-border m-1" onClick={() => toggleFilter('filter')}>
+                        <Button color={selectedFilters.filter ? "success" : "light"} size="sm" className=" bg-gradient btn-border m-1" onClick={() => toggleFilter('filter')} style={{minWidth:'100px'}}>
                             Filters
-                        </Button>
-                        <div style={{minWidth:'40px'}}>
+                        </Button>                        
+                        <div style={{ minWidth: '30px' }}>
                             <Input
                                 type="color"
                                 id="highlightColor"
@@ -347,12 +366,21 @@ const MapSearch = () => {
                                 className="p-0 m-1"
                                 value={highlightColor}
                                 onChange={(e) => setHighlightColor(e.target.value)}
+                                style={{
+                                    width: '30px',
+                                    height: '30px',
+                                    padding: '0',
+                                    border: 'none',
+                                    borderRadius: '50%',
+                                    overflow: 'hidden',
+                                    cursor: 'pointer'
+                                }}
                             />
                             <span></span>
                         </div>
                     </div>
                 </ModalHeader>
-                <ModalBody style={{ paddingTop: '5px', paddingBottom: '5px', paddingLeft: '5px' }}>
+                <ModalBody style={{ paddingTop: '5px', paddingBottom: '20px', paddingLeft: '20px' }}>
                     {renderSearchResults}
                 </ModalBody>
             </Modal>

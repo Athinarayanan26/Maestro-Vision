@@ -414,8 +414,6 @@ const DeviceManagentSetupFlow = (props) => {
         allEdges = result?.edges;
       });
       const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(allNodes, allEdges);
-      console.log('layouted nodes ' , layoutedNodes);
-      console.log('layouted edges ' , layoutedEdges);
       setNodes(layoutedNodes);
       setEdges(layoutedEdges);
     }
