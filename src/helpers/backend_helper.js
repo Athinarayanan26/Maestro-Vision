@@ -813,3 +813,44 @@ export const getLicenseListhelper = (data) => {
 export const getMapDataByDeviceID = (deviceID) => {
   return api.create(url.GET_MAP_DATAS_BY_DEVICEID, deviceID);
 };
+
+// ****************************
+// Advanced Packet Broker 
+// ****************************
+// Get device list
+export const pro_get_device_list = (deviceID) => {
+  return api.create(url.PRO_GET_DEVICE_LIST_URL, deviceID);
+};
+// Get system info
+export const pro_get_system_info = (data) => {
+  return api.create(url.PRO_GET_SYSTEM_INFO_URL, data);
+};
+// Get sflow config
+export const pro_get_sflow_config = (data) => {
+  return api.create(url.PRO_GET_SFLOW_CONFIG_URL, data);
+};
+// Get sflow stat
+export const pro_get_sflow_stat = (data) => {
+  return api.create(url.PRO_GET_SFLOW_STAT_URL, data);
+};
+// Get netflow config
+export const pro_get_netflow_config = (data) => {
+  return api.create(url.PRO_GET_NETFLOW_CONFIG_URL, data);
+};
+// Get netflow stat
+export const pro_get_netflow_stat = (data) => {
+  return api.create(url.PRO_GET_NETFLOW_STAT_URL, data);
+};
+
+// Get interface config
+export const pro_get_interface_config = (data) => {
+  return api.create(url.PRO_GET_INTERFACE_CONFIG_URL, data);
+};
+// Get interface stat
+export const pro_get_interface_stat = (data) => {
+  return api.create(url.PRO_GET_INTERFACE_STAT_URL, data);
+};
+// Get interface status
+export const pro_get_interface_status = (data) => {
+  return api.create(url.PRO_GET_INTERFACE_STATUS_URL, data);
+};

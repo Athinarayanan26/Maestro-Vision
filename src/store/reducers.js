@@ -36,7 +36,8 @@ import TopologyLogsData from "./TopologyLogs/reducer"
 import Dashboard_reducer from "./Dashboard/reducer";
 
 import OpticalMonitor_reducer from "./OpticalManagement/reducer";
-
+// Advanced Packet Broker
+import AdvancedPP_reducer from "./AdvancedPacketBroker/reducer";
 
 
 const rootReducer = combineReducers({
@@ -55,7 +56,8 @@ const rootReducer = combineReducers({
   Users,
   TopologyLogsData,
   Dashboard_reducer,
-  OpticalMonitor_reducer
+  OpticalMonitor_reducer,
+  AdvancedPP_reducer
 });
 
 export default rootReducer;

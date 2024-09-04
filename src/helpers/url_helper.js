@@ -441,3 +441,19 @@ export const GET_MAP_DATAS_BY_DEVICEID = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/d
 
 //MAP RULE SEARCH
 export const GET_MAP_RULE_SEARCHED_DATA = `${PROTOCOL}://${LOCALHOST}:${PORT_8081}/device/maprule`;
+
+
+// ***************************************************
+   // ******* Advanced Packet Broker *****************
+// ***************************************************
+
+// Overview
+export const PRO_GET_DEVICE_LIST_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/list`;
+export const PRO_GET_SYSTEM_INFO_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/info`;
+export const PRO_GET_SFLOW_CONFIG_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sflow/config`;
+export const PRO_GET_SFLOW_STAT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sflow/stat`;
+export const PRO_GET_NETFLOW_CONFIG_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/netflow/config`;
+export const PRO_GET_NETFLOW_STAT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/netflow/stat`;
+export const PRO_GET_INTERFACE_CONFIG_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/config`;
+export const PRO_GET_INTERFACE_STAT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/stat`;
+export const PRO_GET_INTERFACE_STATUS_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/status`;

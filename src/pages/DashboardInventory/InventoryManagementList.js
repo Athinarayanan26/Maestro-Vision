@@ -196,6 +196,12 @@ const InventoryManagementList = (props) => {
 
       setShowBtn(false);
       setValidIp(true)
+      
+      // if (event.target.elements["device-os-field"].value === "SONIC"){
+
+      // }else{
+
+      // }
 
       if (event.target.elements["device-type-field"].value === "S") {
         if(/^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(event.target.elements["ip-address-field"].value)){
@@ -231,7 +237,14 @@ const InventoryManagementList = (props) => {
   
       setIsLoading(true);
       setDeviceList([]);
-      fetch(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device`, {
+      var addDeviceUrl = ''
+      if (event.target.elements["device-os-field"].value === "SONIC") {
+        addDeviceUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device`
+      }else{
+        addDeviceUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance`
+      }
+
+      fetch(addDeviceUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -252,6 +265,8 @@ const InventoryManagementList = (props) => {
   
   };
  
+
+
   const fetchDevices = async () => {
     setIsLoading(true);
     try {
@@ -268,6 +283,46 @@ const InventoryManagementList = (props) => {
         `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/list`,
         requestBody
       );
+      if(response.deviceListResponseDTO != undefined){
+        
+            //     response.deviceListResponseDTO.push(   
+    //       {
+    //       "id": "29008",
+    //       "arangoId": "devices/29008",
+    //       "deviceId": "10.200.10.11",
+    //       "previousOsVersion": null,
+    //       "osVersion": "OCTEONTX",
+    //       "username": "admin",
+    //       "status": "Reachable",
+    //       "systemInfo": {
+    //           "productName": "7712-32X-O-AC-F",
+    //           "partNumber": "FP3ZZ7632014A",
+    //           "serialNumber": "771232X1811038",
+    //           "baseMacAddress": "3C:2C:99:67:58:C8",
+    //           "manufactureDate": "03/15/2018 19:26:43",
+    //           "labelRevision": "R02E",
+    //           "platformName": "x86_64-accton_as7712_32x-r0",
+    //           "onieVersion": "2016.08.00.03",
+    //           "macAddresses": "131",
+    //           "manufacturer": "Accton",
+    //           "manufactureCountry": "TW",
+    //           "vendorName": "Edgecore",
+    //           "diagVersion": "0.0.5.4",
+    //           "crc32": "0x3A747649",
+    //           "buildVersion": "RELEASE_DPB.2.1-20240516.093940-75cdc841b",
+    //           "uptime": "up 1 week, 1 day, 12 hours, 25 minutes"
+    //       },
+    //       "pingDelay": "226",
+    //       "memoryInfo": null,
+    //       "cpuInfo": null
+    //   }
+    
+    // )
+
+      }
+
+
+
 
       setDeviceList(response?.deviceListResponseDTO);
       setTotalCount(response?.totalSize);
@@ -277,6 +332,30 @@ const InventoryManagementList = (props) => {
       console.error("Error fetching device data:", error);
     }
     setIsLoading(false);
+  };
+
+  const advancedevicelist = []
+  const fetchDevices_pro = async () => {
+    setIsLoading(true);
+    try {
+      const requestBodyPro = {
+        pageNo: currentPage,
+        pageSize: 10,
+        sortOrder: "ASC",
+      };
+      const responseocteontx = await axios.post(
+        `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/list`,
+        requestBodyPro
+      );
+      console.log(responseocteontx)
+      advancedevicelist.push(responseocteontx.deviceListResponseDTO)
+      Object.values(responseocteontx.deviceListResponseDTO).map((values,index)=>{
+      setDeviceList(deviceList => [...deviceList,values] )
+     })
+     console.log(deviceList)
+    } catch (error) {
+      console.error("Error fetching device data:", error);
+    }
   };
 
   const fetchUnknownDevices = async () => {
@@ -336,6 +415,7 @@ const InventoryManagementList = (props) => {
 
   useEffect(() => {
     fetchDevices();
+    fetchDevices_pro();
     fetchUnknownDevices();
     dispatch(getDevicePolling());
   }, [UnknowncurrentPage, currentPage]);
@@ -356,6 +436,7 @@ const InventoryManagementList = (props) => {
       setDeviceList([]);
 
       await fetchDevices();
+      await fetchDevices_pro();
       setIsLoading(false);
       setUnknownDeviceList([]);
       await fetchUnknownDevices();
@@ -377,6 +458,7 @@ const InventoryManagementList = (props) => {
     // Use local variables to manage async tasks
     const fetchAndReset = async () => {
       await fetchDevices();
+      await fetchDevices_pro();
       await fetchUnknownDevices();
     };
 
@@ -641,6 +723,7 @@ const InventoryManagementList = (props) => {
 
   const handleKnownSearchClick = () => {
     fetchDevices();
+    fetchDevices_pro();
   };
 
   const handleEnterKey = (e) => {
@@ -880,7 +963,7 @@ const InventoryManagementList = (props) => {
                             onClick={() => handleDeviceSettingModal()}
                           >
                             <i
-                              className="ri-settings-3-line fs-3 bg-warning rounded p-2"
+                              class="ri-settings-3-line fs-3 bg-warning rounded p-2"
                               id="deviceSetting"
                             ></i>
                             <UncontrolledTooltip
@@ -1825,7 +1908,7 @@ const InventoryManagementList = (props) => {
                 <option value="M">Device Range</option>
               </select>
             </div>
-            {deviceType === "S" && (
+            {/* {deviceType === "S" && ( */}
               <div className="mb-3">
                 <label htmlFor="ip-address-field" className="form-label">
                   IP Address
@@ -1845,7 +1928,25 @@ const InventoryManagementList = (props) => {
                   required
                 />
               </div>
-            )}
+            {/* )} */}
+            <div className="mb-3">
+              <label htmlFor="device-type-field" className="form-label">
+                OS Version
+              </label>
+              <span className="text-danger ps-1" style={{ fontSize: "0.5rem" }}>
+                <AiTwotoneStar />
+              </span>
+              <select
+                className="form-select"
+                data-trigger
+                name="device-os-field"
+                id="device-os-field"
+                required
+              >
+                <option value="SONIC">SONIC</option>
+                <option value="OCTEONTX">OCTEONTX</option>
+              </select>
+            </div>
             {deviceType === "M" && (
               <>
                 <div className="mb-3">
@@ -1888,16 +1989,23 @@ const InventoryManagementList = (props) => {
             )}
             <FormGroup>
               <Label htmlFor="username">Username</Label>
+              <span className="text-danger ps-1" style={{ fontSize: "0.5rem" }}>
+                <AiTwotoneStar />
+              </span>
               <Input
                 id="username"
                 name="username"
                 placeholder="username"
                 type="text"
+                required
               />
             </FormGroup>
             <FormGroup>
               <Label htmlFor="password">Password</Label>
-              <Input id="password" placeholder="password" type="password" />
+              <span className="text-danger ps-1" style={{ fontSize: "0.5rem" }}>
+                <AiTwotoneStar />
+              </span>
+              <Input id="password" placeholder="password" type="password" required/>
             </FormGroup>
             <Form.Group className="mb-3" controlId="exampleForm.ControlInput3">
               <Form.Label style={{ display: "flex", alignItems: "center" }}>
@@ -2013,7 +2121,7 @@ const InventoryManagementList = (props) => {
               <h4 className="fs-4 mb-3 text-dark">
                 Fast Poll: 0{" "}
                 <i
-                  className="ri-pencil-line bg-warning p-1 rounded"
+                  class="ri-pencil-line bg-warning p-1 rounded"
                   id="pollingInterval"
                   onClick={() => setPollingInterval(false)}
                 ></i>
@@ -2046,11 +2154,11 @@ const InventoryManagementList = (props) => {
                 <button
                   type="button"
                   id="updatePollingInterval"
-                  className="btn btn-secondary bg-light"
+                  class="btn btn-secondary bg-light"
                   onClick={() => updatePollingInterval()}
                 >
                   <span>
-                    <i className="ri-save-2-line fs-4 text-dark"></i>
+                    <i class="ri-save-2-line fs-4 text-dark"></i>
                   </span>
                 </button>
                 <UncontrolledTooltip
@@ -2066,7 +2174,7 @@ const InventoryManagementList = (props) => {
               <h4 className="fs-4 mb-3 text-dark">
                 System Poll interval: 0{" "}
                 <i
-                  className="ri-pencil-line bg-warning p-1 rounded"
+                  class="ri-pencil-line bg-warning p-1 rounded"
                   id="processInterval"
                   onClick={() => setProcessInterval(false)}
                 ></i>
@@ -2106,7 +2214,7 @@ const InventoryManagementList = (props) => {
                   onClick={() => updateProcessInterval()}
                 >
                   <span>
-                    <i className="ri-save-2-line fs-4 text-dark"></i>
+                    <i class="ri-save-2-line fs-4 text-dark"></i>
                   </span>
                 </Button>
                 <UncontrolledTooltip
@@ -2148,7 +2256,7 @@ const InventoryManagementList = (props) => {
                   onClick={() => updateProcessInterval()}
                 >
                   <span>
-                    <i className="ri-save-2-line fs-4 text-dark"></i>
+                    <i class="ri-save-2-line fs-4 text-dark"></i>
                   </span>
                 </Button>
                 <UncontrolledTooltip

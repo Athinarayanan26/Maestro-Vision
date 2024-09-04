@@ -33,7 +33,8 @@ import getAlarmSaga from "./TopologyLogs/saga"
 //Dashboard
 import getDashboardSaga from "./Dashboard/saga";
 import getOpticalMonitorData from "./OpticalManagement/saga";
-
+// Advanced Packet Broker
+import AdvancedPacketBrokerSaga from "./AdvancedPacketBroker/saga";
 
 export default function* rootSaga() {
   yield all([
@@ -53,6 +54,7 @@ export default function* rootSaga() {
     fork(accountSaga),
     fork(getAlarmSaga),
     fork(getDashboardSaga),
-    fork(getOpticalMonitorData)
+    fork(getOpticalMonitorData),    
+    fork(AdvancedPacketBrokerSaga)
   ]);
 }
