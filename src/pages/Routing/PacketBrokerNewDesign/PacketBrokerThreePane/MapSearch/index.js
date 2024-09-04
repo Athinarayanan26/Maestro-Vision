@@ -6,9 +6,9 @@ import "../styles/MapSearch.css";
 import { getInterfaceData } from "../../../../../store/Interfaces/action";
 import { getMapByDeviceIDData } from "../../../../../store/actions";
 import { GET_RULE_DATA_BY_ID } from "../../../../../helpers/url_helper";
-import { FaPencilAlt } from "react-icons/fa";
 import axios from "axios";
 import SimpleBar from "simplebar-react";
+
 const MapSearch = () => {
     const dispatch = useDispatch();
     const [search, setSearch] = useState("");
@@ -18,6 +18,8 @@ const MapSearch = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const itemsPerPage = 20;
+    const [highlightColor, setHighlightColor] = useState("#FFFF00");
+
     const { setEditMap, setConfTab, setConfigModal, setEditRuleData, setDeviceId, setglobalSearchModal, globalSearchModal, isAdmin } = useAdvancedPacketBroker();
     const [selectedFilters, setSelectedFilters] = useState({ device: false, map: false, rule: false, all: true, filter: false });
     const [activeSearchKey, setActiveSearchKey] = useState(null);
@@ -74,14 +76,14 @@ const MapSearch = () => {
             <span>
                 {parts.filter(String).map((part, i) => {
                     return regex.test(part) ? (
-                        <span key={i} style={{ backgroundColor: 'yellow', color: 'black' }}>{part}</span>
+                        <span key={i} style={{ backgroundColor: highlightColor, color: 'black' }}>{part}</span>
                     ) : (
                         <span key={i}>{part}</span>
                     );
                 })}
             </span>
         );
-    }, []);
+    }, [highlightColor]);
 
     const handleNextPage = useCallback(() => {
         if (currentPage < totalPages) {
@@ -146,6 +148,7 @@ const MapSearch = () => {
         setActiveSearchKey(null);
     }, [fetchData, setglobalSearchModal, search]);
 
+
     const renderSearchResults = useMemo(() => {
         const filteredResults = searchResults.filter(device => {
             const searchLower = modalSearch.toLowerCase();
@@ -188,7 +191,7 @@ const MapSearch = () => {
                     <div>
                         <ListGroup>
                             {filteredResults.length === 0 ? (
-                                <ListGroupItem className="text-center" >
+                                <ListGroupItem className="text-center align-items-center" style={{ minHeight: '300px', alignContent: 'center' }}>
                                     <i className="ri-information-2-line" style={{ fontSize: '48px', color: '#ccc' }}></i>
                                     <p className="mt-2">No data found</p>
                                 </ListGroupItem>
@@ -207,8 +210,8 @@ const MapSearch = () => {
                                             <div className="col border ">
                                                 <div className="d-flex flex-wrap align-items-center bg-light justify-content-between">
                                                     <div className="d-flex flex-wrap align-items-center">
-                                                        <span className="list-title me-2">{highlightText('Map:', modalSearch)} {shouldHighlight('mapId', device.mapId) ? highlightText(device.mapId, modalSearch) : device.mapId}</span>
-                                                        <span className="list-text me-2">{highlightText('Device:', modalSearch)} {shouldHighlight('deviceId', device.deviceId) ? highlightText(device.deviceId, modalSearch) : device.deviceId}</span>
+                                                        <span >{highlightText('Map:', modalSearch)} <strong>{shouldHighlight('mapId', device.mapId) ? highlightText(device.mapId, modalSearch) : device.mapId}</strong></span>&nbsp;&nbsp;
+                                                        <span >{highlightText('Device:', modalSearch)} <strong>{shouldHighlight('deviceId', device.deviceId) ? highlightText(device.deviceId, modalSearch) : device.deviceId}</strong></span>&nbsp;&nbsp;
                                                         {Object.entries(device).map(([key, value]) => {
                                                             if (key !== 'deviceId' && key !== 'mapId' && key !== 'ruleList') {
                                                                 return (
@@ -242,16 +245,16 @@ const MapSearch = () => {
                                                                             Object.entries(rule).map(([key, value]) =>
                                                                                 key !== 'ruleId' && (
                                                                                     <span key={key} className="me-2 d-inline-block">
-                                                                                        <strong>{highlightText(key, modalSearch)}:</strong> {shouldHighlight(key, value) ? highlightText(value ? value.toString() : 'N/A', modalSearch) : (value ? value.toString() : 'N/A')}
+                                                                                       {highlightText(key, modalSearch)} : <strong> {shouldHighlight(key, value) ? highlightText(value ? value.toString() : 'N/A', modalSearch) : (value ? value.toString() : 'N/A')} </strong>
                                                                                     </span>
                                                                                 )
                                                                             )
                                                                         ) : (
                                                                             <>
-                                                                                <span className="me-2 d-inline-block"><strong>Counters:</strong> {rule.counters || 'N/A'}</span>
-                                                                                <span className="me-2 d-inline-block"><strong>Match All:</strong> {rule.matchAll || 'N/A'}</span>
-                                                                                <span className="me-2 d-inline-block"><strong>Stats:</strong> {rule.stats || 'N/A'}</span>
-                                                                                <span className="me-2 d-inline-block"><strong>Action:</strong> {rule.action || 'N/A'}</span>
+                                                                                <span className="me-2 d-inline-block">Counters : <strong> {rule.counters || 'N/A'} </strong></span>
+                                                                                <span className="me-2 d-inline-block">Match All : <strong> {rule.matchAll || 'N/A'} </strong></span>
+                                                                                <span className="me-2 d-inline-block">Stats : <strong> {rule.stats || 'N/A'} </strong></span>
+                                                                                <span className="me-2 d-inline-block">Action : <strong> {rule.action || 'N/A'} </strong></span>
                                                                             </>
                                                                         )}
                                                                     </div>
@@ -321,26 +324,6 @@ const MapSearch = () => {
                                 onChange={(e) => setModalSearch(e.target.value)}
                             />
                         </div>
-                        {/* <div className="d-flex flex-wrap">
-                        <div className="form-check me-2">
-                            <input className="form-check-input" type="radio" name="radioOptions" id="radioOption1" value="option1" />
-                            <label className="form-check-label" htmlFor="radioOption1">
-                                Value
-                            </label>
-                        </div>
-                        <div className="form-check me-2">
-                            <input className="form-check-input" type="radio" name="radioOptions" id="radioOption2" value="option2" />
-                            <label className="form-check-label" htmlFor="radioOption2">
-                                Attribute
-                            </label>
-                        </div>
-                        <div className="form-check">
-                            <input className="form-check-input" type="radio" name="radioOptions" id="radioOption3" value="option3" />
-                            <label className="form-check-label" htmlFor="radioOption3">
-                                All
-                            </label>
-                        </div>
-                    </div> */}
                         <Button color={selectedFilters.all ? "success" : "light"} size="sm" className="  bg-gradient btn-border m-1" onClick={() => toggleFilter('all')}>
                             All
                         </Button>
@@ -356,6 +339,17 @@ const MapSearch = () => {
                         <Button color={selectedFilters.filter ? "success" : "light"} size="sm" className=" bg-gradient btn-border m-1" onClick={() => toggleFilter('filter')}>
                             Filters
                         </Button>
+                        <div style={{minWidth:'40px'}}>
+                            <Input
+                                type="color"
+                                id="highlightColor"
+                                name="highlightColor"
+                                className="p-0 m-1"
+                                value={highlightColor}
+                                onChange={(e) => setHighlightColor(e.target.value)}
+                            />
+                            <span></span>
+                        </div>
                     </div>
                 </ModalHeader>
                 <ModalBody style={{ paddingTop: '5px', paddingBottom: '5px', paddingLeft: '5px' }}>
