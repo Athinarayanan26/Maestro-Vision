@@ -344,7 +344,7 @@ const InventoryManagementList = (props) => {
         sortOrder: "ASC",
       };
       const responseocteontx = await axios.post(
-        `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/list`,
+        `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/all/list`,
         requestBodyPro
       );
       console.log(responseocteontx)
@@ -357,7 +357,7 @@ const InventoryManagementList = (props) => {
       console.error("Error fetching device data:", error);
     }
   };
-
+console.log(advancedevicelist)
   const fetchUnknownDevices = async () => {
     setIsLoading(true);
     try {

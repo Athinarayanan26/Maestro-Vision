@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Col, Container, Row } from "reactstrap";
 import DeviceComponents from "./DeviceComponents";
+import DeviceComponents_pro from "./DeviceComponents_pro";
 import {
   BrowserRouter as Router,
   Switch,
@@ -19,11 +20,14 @@ const DeviceManagement = () => {
     setRightColumn(!rightColumn);
   };
 
+  const deviceIpAddress = useParams().id;
+  const deviceosVersion = useParams().osVersion;
   return (
     <React.Fragment>
       <div className="page-content">
         {/* <Container fluid> */}
-        <DeviceComponents />
+        {deviceosVersion == 'sonic' ?  <DeviceComponents />: <DeviceComponents_pro/>}
+        
         {/* </Container> */}
       </div>
     </React.Fragment>
