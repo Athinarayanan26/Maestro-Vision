@@ -50,7 +50,7 @@ import SoftwareLicense from "./Pro/SoftwareLicense";
 import Statistics from "./Pro/Sflow";
 import Netflow from "./Pro/Netflow";
 import PocketBrockerMaplist from "../DeviceManagement/Pro/PacketProker";
-import SNMPIndex from "./Pro/SNMP/snmpindex";
+
 import Interface from "../DeviceManagement/Pro/Interfaces";
 
 
@@ -666,9 +666,9 @@ const DeviceComponents_pro = (props) => {
                 </Nav>
 
                 <TabContent activeTab={arrowNavTab} className="text-muted">
-                  {/* <TabPane tabId="1" id="arrow-overview">
+                  <TabPane tabId="1" id="arrow-overview">
                     {arrowNavTab == 1 ? <DeviceOverview_pro /> : ""}
-                  </TabPane> */}
+                  </TabPane>
                   <TabPane tabId="6" id="arrow-overview">
                     {arrowNavTab == 6 ? (
                       <Peripherals deviceId={deviceId} />
@@ -730,7 +730,7 @@ const DeviceComponents_pro = (props) => {
                     {arrowNavTab == 14 ? <AlarmsCongifTab /> : ""}
                   </TabPane>
                   <TabPane tabId="19" id="arrow-contact">
-                    {arrowNavTab == 19 ? <SNMPIndex /> : ""}
+                    {arrowNavTab == 19 ? <SNMPCommunity /> : ""}
                   </TabPane>
                   <TabPane tabId="16" id="arrow-contact">
                     {arrowNavTab == 16 ? <SNMPTrap /> : ""}

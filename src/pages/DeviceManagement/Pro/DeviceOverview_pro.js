@@ -42,6 +42,7 @@ const DeviceOverview_pro = (props) => {
       const devicesystemdata = useSelector(
         (state) => state.AdvancedPP_reducer.pro_getsysteminfo
       );
+      console.log(devicesystemdata)
       const getlicensedata = useSelector(
         (state) => state.DevicesListData.getlicenselistdata
       );
