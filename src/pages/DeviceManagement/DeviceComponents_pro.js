@@ -39,7 +39,7 @@ import AlarmsCongifTab from "./Pro/Alarmsconfig/Alarm_Form_Table";
 
 
 import { PORT_8081, PROTOCOL, DOMAIN } from "../../helpers/url_helper";
-import SNMPCommunity from "./Pro/snmpcommunity";
+import SNMPCommunity from "./Pro/SNMP/snmpindex";
 import DeviceUserManagement from "./Pro/DeviceUSRMGMT";
 import UserMGNT from "./Pro/UserMGNT";
 import SNMPTrap from "./Pro/snmptrap";
