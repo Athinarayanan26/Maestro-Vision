@@ -1,7 +1,7 @@
 package com.gsnms.server.utils;
 
 import com.gsnms.server.dto.advancePacketBroker.*;
-import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
+import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
@@ -116,7 +116,7 @@ public class MapRequestUtils {
         return mapRequest;
     }
 
-    public Map<String, Object> getElagConfig(ElagConfigDTO configDTO) {
+    public Map<String, Object> getElagConfig(ElagConfigListDTO configDTO) {
         Map<String, Object> mapRequest = new HashMap<>();
         mapRequest.put("admin_status", configDTO.getAdmin_status());
         mapRequest.put("interfaces", configDTO.getInterfaces());

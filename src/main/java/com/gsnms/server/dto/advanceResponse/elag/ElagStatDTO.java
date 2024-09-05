@@ -1,34 +1,43 @@
 package com.gsnms.server.dto.advanceResponse.elag;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.HashMap;
 import java.util.Map;
 
 @Data
-@AllArgsConstructor
+//@AllArgsConstructor
 @NoArgsConstructor
 public class ElagStatDTO {
-    @JsonProperty(value = "In Packets")
-    private Object in_packets;
 
-    @JsonProperty(value = "In Bytes")
-    private Object in_bytes;
+    @JsonProperty(value = "Id")
+    private Map<String, ElagStatListDTO> interfaceId = new HashMap<>();
 
-    @JsonProperty(value = "In Bps")
-    private Object in_bps;
 
-    @JsonProperty(value = "In Pps")
-    private Object in_pps;
+    public ElagStatDTO(Map<String, Object> sflowMap) {
+        for (Map.Entry<String, Object> entry : sflowMap.entrySet()) {
+            String key = entry.getKey();
+            Object value = entry.getValue();
+            if (value instanceof Map) {
+                try {
+                    @SuppressWarnings("unchecked")
+                    Map<String, Object> dynamicValue = (Map<String, Object>) value;
 
-    // Constructor to set default values
-    public ElagStatDTO(Map<String, Object> stringObjectMap) {
-        this.in_packets = stringObjectMap.getOrDefault("in_packets", "");
-        this.in_bytes = stringObjectMap.getOrDefault("in_bytes", "");
-        this.in_bps = stringObjectMap.getOrDefault("in_bps", "");
-        this.in_pps = stringObjectMap.getOrDefault("in_pps", "");
+                    ElagStatListDTO interfaceDTO = new ElagStatListDTO(dynamicValue);
+                    this.interfaceId.put(key, interfaceDTO);
+                } catch (ClassCastException e) {
+                    // Handle the exception or log it if the cast fails
+                    System.err.println("Failed to cast value to Map<String, Object> for key: " + key);
+                }
+            } else {
+                // Log or handle the case where value is not a Map
+                System.err.println("Unexpected value type for key: " + key);
+
+            }
+
+        }
     }
 
 }

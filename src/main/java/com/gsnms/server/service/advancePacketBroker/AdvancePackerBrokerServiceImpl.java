@@ -11,7 +11,7 @@ import com.gsnms.server.dto.advancePacketBroker.AdvanceDeviceDTO;
 import com.gsnms.server.dto.advancePacketBroker.AdvanceDevicePagingResponseDTO;
 import com.gsnms.server.dto.advancePacketBroker.AdvanceDevicesListResponseDTO;
 import com.gsnms.server.dto.advancePacketBroker.ConfigSflowStatInterface;
-import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
+import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
@@ -19,7 +19,6 @@ import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
-import com.gsnms.server.entity.AllDevicesEntity;
 import com.gsnms.server.entity.DevicesEntity;
 import com.gsnms.server.entity.advance.AdvanceDeviceEntity;
 import com.gsnms.server.entity.advance.AdvanceEventEntity;
@@ -268,7 +267,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     }
 
     @Override
-    public ResponseEntity<Object> setElagConfig(ElagConfigDTO configDTO) {
+    public ResponseEntity<Object> setElagConfig(ElagConfigListDTO configDTO) {
         ResponseEntity<String> response;
         try {
             Map<String, Object> mapRequest = mapRequestUtils.getElagConfig(configDTO);

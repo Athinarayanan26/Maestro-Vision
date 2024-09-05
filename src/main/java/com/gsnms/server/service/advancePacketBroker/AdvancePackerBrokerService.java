@@ -4,7 +4,7 @@ import com.gsnms.server.dto.AlarmResponseDTO;
 import com.gsnms.server.dto.BaseResponseDTO;
 import com.gsnms.server.dto.PaginationDTO;
 import com.gsnms.server.dto.advancePacketBroker.*;
-import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
+import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
@@ -40,7 +40,7 @@ public interface AdvancePackerBrokerService {
 
     ResponseEntity<Object> setInterfaceIngressConfig(InterfaceIngressConfigDTO interfaceDTO);
 
-    ResponseEntity<Object> setElagConfig(ElagConfigDTO configDTO);
+    ResponseEntity<Object> setElagConfig(ElagConfigListDTO configDTO);
 
     ResponseEntity<Object> setTcpReassConfig(TcpReassConfigDTO configDTO);
 

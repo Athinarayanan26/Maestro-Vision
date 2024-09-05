@@ -2,7 +2,7 @@ package com.gsnms.server.controller;
 
 import com.gsnms.server.dto.*;
 import com.gsnms.server.dto.advancePacketBroker.*;
-import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
+import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
@@ -337,7 +337,7 @@ public class AdvancePacketBrokerController {
     }
 
     @PostMapping("/elag/setconfig")
-    public ResponseEntity<Object> setElagConfig(@RequestBody ElagConfigDTO configDTO) {
+    public ResponseEntity<Object> setElagConfig(@RequestBody ElagConfigListDTO configDTO) {
         return advanceService.setElagConfig(configDTO);
     }
 

@@ -1,45 +1,42 @@
 package com.gsnms.server.dto.advanceResponse.elag;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.gsnms.server.utils.AdvanceCommonUtils;
-import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.HashMap;
 import java.util.Map;
 
 @Data
-@AllArgsConstructor
+//@AllArgsConstructor
 @NoArgsConstructor
 public class ElagConfigDTO {
+    @JsonProperty(value = "Id")
+    private Map<String, ElagConfigListDTO> interfaceId = new HashMap<>();
 
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    private String deviceId;
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    private Boolean isUpdate;
 
-    @JsonProperty(value = "Admin Status")
-    private String admin_status;
+    public ElagConfigDTO(Map<String, Object> sflowMap) {
+        for (Map.Entry<String, Object> entry : sflowMap.entrySet()) {
+            String key = entry.getKey();
+            Object value = entry.getValue();
+            if (value instanceof Map) {
+                try {
+                    @SuppressWarnings("unchecked")
+                    Map<String, Object> dynamicValue = (Map<String, Object>) value;
 
-    @JsonProperty(value = "Interfaces")
-    private Object interfaces;
+                    ElagConfigListDTO interfaceDTO = new ElagConfigListDTO(dynamicValue);
+                    this.interfaceId.put(key, interfaceDTO);
+                } catch (ClassCastException e) {
+                    // Handle the exception or log it if the cast fails
+                    System.err.println("Failed to cast value to Map<String, Object> for key: " + key);
+                }
+            } else {
+                // Log or handle the case where value is not a Map
+                System.err.println("Unexpected value type for key: " + key);
 
-    @JsonProperty(value = "Load Balance Weight")
-    private String load_balance_weight;
+            }
 
-    @JsonProperty(value = "Load Balance Mode")
-    private String load_balance_mode;
-
-    // Constructor to set default values
-    public ElagConfigDTO(Map<String, Object> stringObjectMap) {
-        AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
-
-        this.admin_status =  stringObjectMap.containsKey("admin_status") ?advanceCommonUtils.convertToString(stringObjectMap.get("admin_status")) : "";
-
-        this.interfaces = stringObjectMap.getOrDefault("interfaces", "None");
-        this.load_balance_weight = stringObjectMap.containsKey("load_balance_weight") ?advanceCommonUtils.convertToString(stringObjectMap.get("load_balance_weight")) : "None";
-        this.load_balance_mode = stringObjectMap.containsKey("load_balance_mode") ?advanceCommonUtils.convertToString(stringObjectMap.get("load_balance_mode")) : "";
+        }
     }
 
 }
