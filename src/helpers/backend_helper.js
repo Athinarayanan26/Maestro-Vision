@@ -854,3 +854,11 @@ export const pro_get_interface_stat = (data) => {
 export const pro_get_interface_status = (data) => {
   return api.create(url.PRO_GET_INTERFACE_STATUS_URL, data);
 };
+
+// GET SNMP CONFIGURATION DATA
+export const SNMP_get_Conf = (data) => {
+  return api.create(url.SNMP_GET_CONFIG, data);
+};
+export const SNMP_get_Informs = (data) => {
+  return api.create(url.SNMP_GET_INFORMS, data);
+};

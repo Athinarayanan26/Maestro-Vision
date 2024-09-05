@@ -457,3 +457,10 @@ export const PRO_GET_NETFLOW_STAT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/ad
 export const PRO_GET_INTERFACE_CONFIG_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/config`;
 export const PRO_GET_INTERFACE_STAT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/stat`;
 export const PRO_GET_INTERFACE_STATUS_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/status`;
+
+
+//SNMP
+export const SNMP_GET_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/conf`;
+export const SNMP_GET_INFORMS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/informs`;
+export const SNMP_GET_USERS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/users`;
+export const SNMP_GET_COMMUNITY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/community`;
