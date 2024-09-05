@@ -14,6 +14,8 @@ import com.gsnms.server.dto.advanceResponse.interfaces.InterfacePhyInfoDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceStatDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceStatusDTO;
 import com.gsnms.server.dto.advanceResponse.system.*;
+import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
+import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapCommonDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatDTO;
@@ -319,7 +321,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             TcpReassEntity tcpReassEntity = tcpReassRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) tcpReassEntity.getConfig();
-            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            TcpReassConfigDTO systemDTO = new TcpReassConfigDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);
@@ -332,7 +334,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             TcpReassEntity tcpReassEntity = tcpReassRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) tcpReassEntity.getStat();
-            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            TcpReassStatDTO systemDTO = new TcpReassStatDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);
