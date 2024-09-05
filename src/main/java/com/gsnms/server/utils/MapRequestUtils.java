@@ -1,6 +1,8 @@
 package com.gsnms.server.utils;
 
 import com.gsnms.server.dto.advancePacketBroker.*;
+import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
+import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
@@ -9,6 +11,12 @@ import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
+import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigIntfDTO;
+import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigServersDTO;
+import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatIntfDTO;
+import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatServersDTO;
+import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigDTO;
+import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpGlobalCfgDTO;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
@@ -160,4 +168,79 @@ public class MapRequestUtils {
         mapRequest.put("release_cache_num", configDTO.getRelease_cache_num());
         return mapRequest;
     }
+
+    public Map<String, Object> getTcpEncapConfigServers(TcpEncapConfigServersDTO configDTO) {
+        Map<String, Object> mapRequest = new HashMap<>();
+        mapRequest.put("intf_id", configDTO.getIntf_id());
+        mapRequest.put("dport", configDTO.getDport());
+        mapRequest.put("sip", configDTO.getSip());
+        mapRequest.put("dip", configDTO.getDip());
+        mapRequest.put("gateway", configDTO.getGateway());
+        mapRequest.put("smac", configDTO.getSmac());
+        mapRequest.put("dmac", configDTO.getDmac());
+        mapRequest.put("stream_cnt", configDTO.getStream_cnt());
+        return mapRequest;
+    }
+
+    public Map<String, Object> getTcpEncapStatServers(TcpEncapStatServersDTO configDTO) {
+        Map<String, Object> mapRequest = new HashMap<>();
+        mapRequest.put("pkt_drop", configDTO.getPkt_drop());
+        mapRequest.put("pkt_trans", configDTO.getPkt_trans());
+        mapRequest.put("pkt_trans_bytes", configDTO.getPkt_trans_bytes());
+        mapRequest.put("pre_status", configDTO.getPre_status());
+        mapRequest.put("streams", configDTO.getStreams());
+        mapRequest.put("total_stream_cnt", configDTO.getTotal_stream_cnt());
+        mapRequest.put("working_stream_cnt", configDTO.getWorking_stream_cnt());
+        return mapRequest;
+    }
+
+    public Map<String, Object> getTcpEncapStatIntf(TcpEncapStatIntfDTO configDTO) {
+        Map<String, Object> mapRequest = new HashMap<>();
+        mapRequest.put("pkt_drop", configDTO.getPkt_drop());
+        mapRequest.put("pkt_received", configDTO.getPkt_received());
+        mapRequest.put("pkt_received_bytes", configDTO.getPkt_received_bytes());
+        mapRequest.put("server_stream_cnt", configDTO.getServer_stream_cnt());
+        return mapRequest;
+    }
+
+    public Map<String, Object> getTcpIpStackConfig(TcpIpConfigDTO configDTO) {
+        Map<String, Object> mapRequest = new HashMap<>();
+        mapRequest.put("server_ip_list", configDTO.getServer_ip_list());
+        mapRequest.put("promiscuous", configDTO.getPromiscuous());
+        mapRequest.put("tcpip_stack_on", configDTO.getTcpip_stack_on());
+        mapRequest.put("mac_addr", configDTO.getMac_addr());
+        mapRequest.put("tcp_ulp_name", configDTO.getTcp_ulp_name());
+        mapRequest.put("tcp_ulp_listen_port", configDTO.getTcp_ulp_listen_port());
+        return mapRequest;
+    }
+
+    public Map<String, Object> getTcpIpStackGlobal(TcpIpGlobalCfgDTO configDTO) {
+        Map<String, Object> mapRequest = new HashMap<>();
+        mapRequest.put("tcp_default_mss", configDTO.getTcp_default_mss());
+        return mapRequest;
+    }
+
+    public Map<String, Object> getDnsConfig(DnsConfigAgeDTO configDTO) {
+        Map<String, Object> mapRequest = new HashMap<>();
+//        mapRequest.put("domain_name", configDTO.getDomain_name());
+        mapRequest.put("aging_time", configDTO.getAging_time());
+        return mapRequest;
+    }
+
+    public Map<String, Object> getDnsSync(DnsSyncDTO configDTO) {
+        Map<String, Object> mapRequest = new HashMap<>();
+        mapRequest.put("sync_status", configDTO.getSync_status());
+        mapRequest.put("sync_time", configDTO.getSync_time());
+        return mapRequest;
+    }
+
+    public Map<String, Object> getTcpEncapConfigIntf(TcpEncapConfigIntfDTO configDTO) {
+        Map<String, Object> mapRequest = new HashMap<>();
+        mapRequest.put("passthrough_server_id", configDTO.getPassthrough_server_id());
+        mapRequest.put("passthrough_intf", configDTO.getPassthrough_intf());
+        mapRequest.put("server_on", configDTO.getServer_on());
+        mapRequest.put("listen_port", configDTO.getListen_port());
+        return mapRequest;
+    }
+
 }

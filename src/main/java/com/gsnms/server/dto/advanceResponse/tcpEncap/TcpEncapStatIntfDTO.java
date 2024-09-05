@@ -1,10 +1,21 @@
 package com.gsnms.server.dto.advanceResponse.tcpEncap;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.Map;
-
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class TcpEncapStatIntfDTO {
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String deviceId;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean isUpdate;
+
     @JsonProperty(value = "Pkt Drop")
     private Object pkt_drop;
 

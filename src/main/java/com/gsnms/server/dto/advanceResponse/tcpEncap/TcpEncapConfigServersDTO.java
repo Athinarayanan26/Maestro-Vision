@@ -1,5 +1,6 @@
 package com.gsnms.server.dto.advanceResponse.tcpEncap;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.utils.AdvanceCommonUtils;
 import lombok.AllArgsConstructor;
@@ -12,8 +13,13 @@ import java.util.Map;
 @NoArgsConstructor
 public class TcpEncapConfigServersDTO {
 
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String deviceId;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean isUpdate;
+
     @JsonProperty(value = "Intf ID")
-    private Object intfId;
+    private Object intf_id;
 
     @JsonProperty(value = "DPort")
     private Object dport;
@@ -40,7 +46,7 @@ public class TcpEncapConfigServersDTO {
 
     public TcpEncapConfigServersDTO(Map<String, Object> mapServerObj) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
-        this.intfId = mapServerObj.getOrDefault("intf_id", "");
+        this.intf_id = mapServerObj.getOrDefault("intf_id", "");
 //        this.dport = mapServerObj.getOrDefault("dport", "");
 
         Object value = mapServerObj.getOrDefault("dport", "");

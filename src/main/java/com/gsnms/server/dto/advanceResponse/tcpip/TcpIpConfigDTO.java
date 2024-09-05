@@ -1,5 +1,6 @@
 package com.gsnms.server.dto.advanceResponse.tcpip;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.utils.AdvanceCommonUtils;
 import lombok.AllArgsConstructor;
@@ -13,6 +14,10 @@ import java.util.Map;
 @NoArgsConstructor
 public class TcpIpConfigDTO {
 
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String deviceId;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean isUpdate;
     @JsonProperty(value = "Server Ip List")
     private String server_ip_list;
 

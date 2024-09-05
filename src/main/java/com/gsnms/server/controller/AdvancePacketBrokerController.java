@@ -2,6 +2,8 @@ package com.gsnms.server.controller;
 
 import com.gsnms.server.dto.*;
 import com.gsnms.server.dto.advancePacketBroker.*;
+import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
+import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
@@ -10,6 +12,12 @@ import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
+import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigIntfDTO;
+import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigServersDTO;
+import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatIntfDTO;
+import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatServersDTO;
+import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigDTO;
+import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpGlobalCfgDTO;
 import com.gsnms.server.service.advancePacketBroker.AdvancePackerBrokerService;
 import com.gsnms.server.service.advancePacketBroker.AdvanceResponseService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -364,6 +372,44 @@ public class AdvancePacketBrokerController {
     @PostMapping("/tcpreass/setstat")
     public ResponseEntity<Object> setTcpReassStat(@RequestBody TcpReassStatDTO configDTO) {
         return advanceService.setTcpReassStat(configDTO);
+    }
+    @PostMapping("/tcpencap/setconfigserver")
+    public ResponseEntity<Object> setTcpEncapConfigServers(@RequestBody TcpEncapConfigServersDTO configDTO) {
+        return advanceService.setTcpEncapConfigServers(configDTO);
+    }
+
+    @PostMapping("/tcpencap/setconfigintf")
+    public ResponseEntity<Object> setTcpEncapConfigIntf(@RequestBody TcpEncapConfigIntfDTO configDTO) {
+        return advanceService.setTcpEncapConfigIntf(configDTO);
+    }
+
+    @PostMapping("/tcpencap/setstatservers")
+    public ResponseEntity<Object> setTcpEncapStatServers(@RequestBody TcpEncapStatServersDTO configDTO) {
+        return advanceService.setTcpEncapStatServers(configDTO);
+    }
+
+    @PostMapping("/tcpencap/setstatintf")
+    public ResponseEntity<Object> setTcpEncapStatIntf(@RequestBody TcpEncapStatIntfDTO configDTO) {
+        return advanceService.setTcpEncapStatIntf(configDTO);
+    }
+
+    @PostMapping("/tcpipstack/setconfig")
+    public ResponseEntity<Object> setTcpIpStackConfig(@RequestBody TcpIpConfigDTO configDTO) {
+        return advanceService.setTcpIpStackConfig(configDTO);
+    }
+
+    @PostMapping("/tcpipstack/setglobalcfg")
+    public ResponseEntity<Object> setTcpIpStackGlobal(@RequestBody TcpIpGlobalCfgDTO configDTO) {
+        return advanceService.setTcpIpStackGlobal(configDTO);
+    }
+    @PostMapping("/dns/setconfig")
+    public ResponseEntity<Object> setDnsConfig(@RequestBody DnsConfigAgeDTO configDTO) {
+        return advanceService.setDnsConfig(configDTO);
+    }
+
+    @PostMapping("/dns/setsync")
+    public ResponseEntity<Object> setDnsSync(@RequestBody DnsSyncDTO configDTO) {
+        return advanceService.setDnsSync(configDTO);
     }
 
 
