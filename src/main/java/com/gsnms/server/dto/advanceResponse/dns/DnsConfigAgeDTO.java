@@ -5,16 +5,13 @@ import com.gsnms.server.utils.AdvanceCommonUtils;
 
 import java.util.Map;
 
-public class DnsConfigDTO {
-    @JsonProperty(value = "Domain Name")
-    private String domain_name;
+public class DnsConfigAgeDTO {
+
 
     @JsonProperty(value = "Aging Time")
     private Object aging_time;
 
-    public DnsConfigDTO(Map<String, Object> stringObjectMap) {
-        AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
-//        this.aging_time = stringObjectMap.getOrDefault("aging_time", "");
+    public DnsConfigAgeDTO(Map<String, Object> stringObjectMap) {
 
         Object agingTimeValue = stringObjectMap.getOrDefault("aging_time", "");
         if (agingTimeValue instanceof Number) {
@@ -28,6 +25,5 @@ public class DnsConfigDTO {
             this.aging_time = 0; // Default value if not a number
         }
 
-        this.domain_name = stringObjectMap.containsKey("domain_name") ? advanceCommonUtils.convertToString(stringObjectMap.get("domain_name")) : "";
-    }
+          }
     }

@@ -1,12 +1,14 @@
 package com.gsnms.server.service.advancePacketBroker;
 
 
+import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
+import com.gsnms.server.dto.advanceResponse.dns.DnsConfigDomainDTO;
+import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagStatDTO;
-import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
-import com.gsnms.server.dto.advanceResponse.flows.NetflowStatDTO;
-import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
-import com.gsnms.server.dto.advanceResponse.flows.SflowStatDTO;
+import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
+import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexStatDTO;
+import com.gsnms.server.dto.advanceResponse.flows.*;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfacePhyInfoDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceStatDTO;
@@ -89,6 +91,8 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
     @Autowired
     TcpEncapRepository tcpEncapRepository;
 
+    @Autowired
+    DnsRepository dnsRepository;
     @Override
     public ResponseEntity<Object> getNetflowConfig(String deviceId) {
         try {
@@ -341,7 +345,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             FlowEntity flowEntity = flowRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) flowEntity.getConfig();
-            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            FlowConfigDTO systemDTO = new FlowConfigDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);
@@ -445,7 +449,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             FlowRegexEntity entity = flowRegexRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
-            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            FlowRegexConfigDTO systemDTO = new FlowRegexConfigDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);
@@ -458,7 +462,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             FlowRegexEntity entity = flowRegexRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getStat();
-            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            FlowRegexStatDTO systemDTO = new FlowRegexStatDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);
@@ -751,6 +755,45 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             TcpEncapEntity entity = tcpEncapRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getCommon();
             TcpEncapCommonDTO systemDTO = new TcpEncapCommonDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getDnsConfigAge(String deviceId) {
+        try {
+            DnsEntity entity = dnsRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig_agingtime();
+            DnsConfigAgeDTO systemDTO = new DnsConfigAgeDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getDnsConfigDomain(String deviceId) {
+        try {
+            DnsEntity entity = dnsRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig_domain();
+            DnsConfigDomainDTO systemDTO = new DnsConfigDomainDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getDnsSync(String deviceId) {
+        try {
+            DnsEntity entity = dnsRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getSync();
+            DnsSyncDTO systemDTO = new DnsSyncDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);

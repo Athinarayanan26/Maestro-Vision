@@ -6,10 +6,10 @@ import com.gsnms.server.utils.AdvanceCommonUtils;
 import java.util.Map;
 
 public class DnsSyncDTO {
-    @JsonProperty(value = "Domain Name")
+    @JsonProperty(value = "Sync Status")
     private String sync_status;
 
-    @JsonProperty(value = "Aging Time")
+    @JsonProperty(value = "Sync Time")
     private Object sync_time;
 
     public DnsSyncDTO(Map<String, Object> stringObjectMap) {
@@ -44,7 +44,7 @@ public class DnsSyncDTO {
     }
 
     private boolean isValidSync(String mode) {
-        return "stillsync".equals(mode) || "waitsync".equals(mode) || "preparesync".equals(mode) || "syncok".equals(mode) || "syncfailed".equals(mode);
+        return "still sync".equals(mode) || "wait sync".equals(mode) || "prepare sync".equals(mode) || "sync ok".equals(mode) || "sync failed".equals(mode);
 
     }
 }

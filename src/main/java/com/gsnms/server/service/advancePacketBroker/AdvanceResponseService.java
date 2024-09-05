@@ -98,4 +98,10 @@ public interface AdvanceResponseService {
     ResponseEntity<Object> getTcpEncapStat(String deviceId);
 
     ResponseEntity<Object> getTcpEncapCommon(String deviceId);
+
+    ResponseEntity<Object> getDnsConfigAge(String deviceId);
+
+    ResponseEntity<Object> getDnsConfigDomain(String deviceId);
+
+    ResponseEntity<Object> getDnsSync(String deviceId);
 }

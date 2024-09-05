@@ -210,6 +210,21 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getElagStat(deviceIfRequestDTO.getDeviceId());
     }
 
+    @PostMapping("/dns/configage")
+    public ResponseEntity<Object> getDnsConfigAge(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advanceResponseService.getDnsConfigAge(deviceIfRequestDTO.getDeviceId());
+    }
+
+    @PostMapping("/dns/configdomain")
+    public ResponseEntity<Object> getDnsConfigDomain(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advanceResponseService.getDnsConfigDomain(deviceIfRequestDTO.getDeviceId());
+    }
+
+    @PostMapping("/dns/sync")
+    public ResponseEntity<Object> getDnsSync(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advanceResponseService.getDnsSync(deviceIfRequestDTO.getDeviceId());
+    }
+
     @PostMapping("/flowregex/config")
     public ResponseEntity<Object> getFlowRegexConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getFlowRegexConfig(deviceIfRequestDTO.getDeviceId());
