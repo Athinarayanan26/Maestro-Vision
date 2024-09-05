@@ -93,7 +93,7 @@ const MapSearch = () => {
         return (
             <span>
                 {parts.filter(String).map((part, i) => {
-                    return regex.test(part) && !isSearchKey ? (
+                    return regex.test(part) ? (
                         <span key={i} style={{ backgroundColor: highlightColor, color: 'black' }}>{part}</span>
                     ) : (
                         <span key={i}>{part}</span>
@@ -158,7 +158,7 @@ const MapSearch = () => {
         const filteredResults = searchResults.filter(device => {
             const searchKeyLower = modalSearchKey.toLowerCase();
             const searchValueLower = modalSearchValue.toLowerCase();
-            
+
             if (!searchKeyLower || !searchValueLower) {
                 return true; // Show all results if no specific search
             }
@@ -172,17 +172,18 @@ const MapSearch = () => {
                     return device.ruleList?.some(rule => rule.ruleId && rule.ruleId.toLowerCase().includes(searchValueLower));
                 default:
                     return Object.entries(device).some(([key, value]) =>
-                        key.toLowerCase().includes(searchKeyLower) && value && value.toString().toLowerCase().includes(searchValueLower)
+                        key?.toLowerCase()?.includes(searchKeyLower) && value && value?.toString()?.toLowerCase()?.includes(searchValueLower)
                     ) || device.ruleList?.some(rule =>
                         Object.entries(rule).some(([key, value]) =>
-                            key.toLowerCase().includes(searchKeyLower) && value && value.toString().toLowerCase().includes(searchValueLower)
+                            key?.toLowerCase()?.includes(searchKeyLower) && value && value?.toString()?.toLowerCase()?.includes(searchValueLower)
                         )
                     );
             }
         });
 
         const shouldHighlight = (key, value) => {
-            return key.toLowerCase() === modalSearchKey.toLowerCase();
+            return (key?.toLowerCase() === modalSearchKey?.toLowerCase() && value?.toString()?.toLowerCase()?.includes(modalSearchValue?.toLowerCase())) ||
+                   (modalSearchKey === '' && value?.toString()?.toLowerCase()?.includes(modalSearchValue?.toLowerCase()));
         };
 
         return (
@@ -190,7 +191,7 @@ const MapSearch = () => {
                 <div className="col-12" style={{ minHeight: '100%', maxHeight: '70vh', overflowY: 'auto' }}>
                     <div>
                         <ListGroup >
-                            {filteredResults.length === 0 ? (
+                            {filteredResults?.length === 0 ? (
                                 <ListGroupItem className="text-center align-items-center" style={{ minHeight: '300px', alignContent: 'center' }}>
                                     <i className="ri-information-2-line" style={{ fontSize: '48px', color: '#ccc' }}></i>
                                     <p className="mt-2">No data found</p>
@@ -204,19 +205,19 @@ const MapSearch = () => {
                                             </Button>
                                         </ListGroupItem>
                                     )}
-                                    {filteredResults.map((device, deviceIndex) => (
+                                    {filteredResults?.map((device, deviceIndex) => (
                                         <ListGroupItem key={`device-${device.deviceId}-${deviceIndex}`} style={{ padding: '2px' }}>
 
                                             <div className="col border ">
                                                 <div className="d-flex flex-wrap align-items-center bg-light justify-content-between">
                                                     <div className="d-flex flex-wrap align-items-center">
-                                                        <span >{highlightText('Map:', modalSearchKey, true)} <strong>{shouldHighlight('mapId', device.mapId) ? highlightText(device.mapId, modalSearchValue) : device.mapId}</strong></span>&nbsp;&nbsp;
-                                                        <span >{highlightText('Device:', modalSearchKey, true)} <strong>{shouldHighlight('deviceId', device.deviceId) ? highlightText(device.deviceId, modalSearchValue) : device.deviceId}</strong></span>&nbsp;&nbsp;
-                                                        {Object.entries(device).map(([key, value]) => {
+                                                        <span >{highlightText('Map:', modalSearchKey)} <strong>{shouldHighlight('mapId', device.mapId) ? highlightText(device.mapId, modalSearchValue) : device.mapId}</strong></span>&nbsp;&nbsp;
+                                                        <span >{highlightText('Device:', modalSearchKey)} <strong>{shouldHighlight('deviceId', device.deviceId) ? highlightText(device.deviceId, modalSearchValue) : device.deviceId}</strong></span>&nbsp;&nbsp;
+                                                        {Object?.entries(device)?.map(([key, value]) => {
                                                             if (key !== 'deviceId' && key !== 'mapId' && key !== 'ruleList') {
                                                                 return (
                                                                     <span key={key} className="me-2">
-                                                                        {highlightText(key === 'isCLI' ? 'Source of Creation' : key, modalSearchKey, true)}:
+                                                                        {highlightText(key === 'isCLI' ? 'Source of Creation' : key, modalSearchKey)}:
                                                                         <strong>
                                                                             {key === 'isCLI'
                                                                                 ? (value ? 'others' : 'nms')
@@ -234,18 +235,18 @@ const MapSearch = () => {
                                                 </div>
                                                 <div className="col-12 p-1 " >
                                                     <SimpleBar style={{ maxHeight: '200px', overflowY: 'auto' }} >
-                                                        {device.ruleList && device.ruleList.map((rule, ruleIndex) => (
-                                                            <div key={`rule-${rule.ruleId}-${ruleIndex}`} className=" pt-1">
+                                                        {device?.ruleList && device?.ruleList?.map((rule, ruleIndex) => (
+                                                            <div key={`rule-${rule?.ruleId}-${ruleIndex}`} className=" pt-1">
                                                                 <div className="row">
                                                                     <div className="col-1">
-                                                                        <span className="fs-14">{highlightText('Rule ID:', modalSearchKey, true)} <strong>{shouldHighlight('ruleId', rule.ruleId) ? highlightText(rule.ruleId, modalSearchValue) : rule.ruleId}</strong></span>
+                                                                        <span className="fs-14">{highlightText('Rule ID:', modalSearchKey)} <strong>{shouldHighlight('ruleId', rule.ruleId) ? highlightText(rule.ruleId, modalSearchValue) : rule.ruleId}</strong></span>
                                                                     </div>
                                                                     <div className="col-10">
                                                                         {modalSearchKey || modalSearchValue ? (
-                                                                            Object.entries(rule).map(([key, value]) =>
+                                                                            Object?.entries(rule)?.map(([key, value]) =>
                                                                                 key !== 'ruleId' && (
                                                                                     <span key={key} className="me-2 d-inline-block">
-                                                                                        {highlightText(key, modalSearchKey, true)} : <strong> {shouldHighlight(key, value) ? highlightText(value ? value.toString() : 'N/A', modalSearchValue) : (value ? value.toString() : 'N/A')} </strong>
+                                                                                        {highlightText(key, modalSearchKey)} : <strong> {shouldHighlight(key, value) ? highlightText(value ? value.toString() : 'N/A', modalSearchValue) : (value ? value.toString() : 'N/A')} </strong>
                                                                                     </span>
                                                                                 )
                                                                             )
@@ -312,7 +313,7 @@ const MapSearch = () => {
                 scrollable={true}
                 size="xl"
             >
-                <ModalHeader toggle={toggleGlobalSearchModal} style={{ paddingBottom: '2px'}} >
+                <ModalHeader toggle={toggleGlobalSearchModal} style={{ paddingBottom: '2px' }} >
                     <div className="d-flex w-100">
                         <div className="hstack gap-1 col-12" style={{ borderRadius: '30px' }}>
                             <Input
@@ -332,7 +333,7 @@ const MapSearch = () => {
                                 onChange={(e) => setModalSearchValue(e.target.value)}
                             />
                         </div>
-                  
+
                         <div style={{ minWidth: '30px' }}>
                             <Input
                                 type="color"
