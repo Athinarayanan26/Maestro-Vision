@@ -1,5 +1,4 @@
 import { React, useEffect, useState } from "react";
-import Loader from "../../../../Components/Common/Loader";
 import { getSNMPConfByDeviceID } from "../../../../store/SNMP/action";
 import { useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";

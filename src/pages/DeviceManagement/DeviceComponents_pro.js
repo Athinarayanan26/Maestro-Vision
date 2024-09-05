@@ -666,9 +666,9 @@ const DeviceComponents_pro = (props) => {
                 </Nav>
 
                 <TabContent activeTab={arrowNavTab} className="text-muted">
-                  <TabPane tabId="1" id="arrow-overview">
+                  {/* <TabPane tabId="1" id="arrow-overview">
                     {arrowNavTab == 1 ? <DeviceOverview_pro /> : ""}
-                  </TabPane>
+                  </TabPane> */}
                   <TabPane tabId="6" id="arrow-overview">
                     {arrowNavTab == 6 ? (
                       <Peripherals deviceId={deviceId} />
