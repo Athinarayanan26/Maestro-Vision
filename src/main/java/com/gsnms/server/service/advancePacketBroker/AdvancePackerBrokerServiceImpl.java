@@ -14,6 +14,7 @@ import com.gsnms.server.dto.advancePacketBroker.ConfigSflowStatInterface;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
+import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
@@ -587,6 +588,25 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             Map<String, Object> mapRequest = mapRequestUtils.getDnsSync(configDTO);
 
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/video_ip_manage/config";
+            response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
+            String status = response.getBody();
+            return ResponseEntity.ok(status);
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (Exception e) {
+            System.err.println("Unexpected Error: " + e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> setFlowRegexConfig(FlowRegexConfigDTO configDTO) {
+        ResponseEntity<String> response;
+        try {
+            Map<String, Object> mapRequest = mapRequestUtils.getFlowRegexConfig(configDTO);
+
+            String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/flow_regex/config";
             response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
             String status = response.getBody();
             return ResponseEntity.ok(status);

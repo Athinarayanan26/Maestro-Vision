@@ -69,7 +69,34 @@ public class Gtpv2StatDTO {
     public Gtpv2StatDTO(Map<String, Object> stringObjectMap) {
        
         this.change_notification_request_num = stringObjectMap.getOrDefault("change_notification_request_num", "0");
+
+        Object requestvalue = stringObjectMap.getOrDefault("change_notification_request_num", "");
+        if (requestvalue instanceof Number) {
+            int agingTime = ((Number) requestvalue).intValue();
+            if (agingTime >= 0 && agingTime <= 65535) {
+                this.change_notification_request_num = agingTime;
+            } else {
+                this.change_notification_request_num = 0; // Default value if out of range
+            }
+        } else {
+            this.change_notification_request_num = 0; // Default value if not a number
+        }
+
+
         this.change_notification_response_num = stringObjectMap.getOrDefault("change_notification_response_num", "0");
+
+        Object responsevalue = stringObjectMap.getOrDefault("change_notification_response_num", "");
+        if (responsevalue instanceof Number) {
+            int agingTime = ((Number) responsevalue).intValue();
+            if (agingTime >= 0 && agingTime <= 65535) {
+                this.change_notification_response_num = agingTime;
+            } else {
+                this.change_notification_response_num = 0; // Default value if out of range
+            }
+        } else {
+            this.change_notification_response_num = 0; // Default value if not a number
+        }
+
         this.create_indirect_dataforward_tunnel_req_num = stringObjectMap.getOrDefault("create_indirect_dataforward_tunnel_req_num", "0");
         this.create_session_request_num = stringObjectMap.getOrDefault("create_session_request_num", "0");
         this.downlinkdata_notification_ack_num = stringObjectMap.getOrDefault("downlinkdata_notification_ack_num", "0");

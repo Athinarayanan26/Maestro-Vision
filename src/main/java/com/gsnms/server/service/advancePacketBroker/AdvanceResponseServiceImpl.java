@@ -9,6 +9,8 @@ import com.gsnms.server.dto.advanceResponse.elag.ElagStatDTO;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexStatDTO;
 import com.gsnms.server.dto.advanceResponse.flows.*;
+import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2ConfigDTO;
+import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2StatDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfacePhyInfoDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceStatDTO;
@@ -399,7 +401,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             Gtpv2Entity entity = gtpv2Repository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
-            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            Gtpv2ConfigDTO systemDTO = new Gtpv2ConfigDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);
@@ -412,7 +414,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             Gtpv2Entity entity = gtpv2Repository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getStat();
-            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            Gtpv2StatDTO systemDTO = new Gtpv2StatDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);

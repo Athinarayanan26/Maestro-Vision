@@ -1,5 +1,6 @@
 package com.gsnms.server.dto.advanceResponse.flowRegex;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -11,6 +12,11 @@ import java.util.Map;
 @AllArgsConstructor
 @NoArgsConstructor
 public class FlowRegexConfigDTO {
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String deviceId;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean isUpdate;
+
     @JsonProperty(value = "Flow Timeout")
     private Object flow_timeout;
 
