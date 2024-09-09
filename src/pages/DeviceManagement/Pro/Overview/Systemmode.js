@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Container, Row, Col, Card, CardHeader, Table } from 'reactstrap';
+import { Card, CardBody } from 'reactstrap';
 import { DOMAIN, PORT_8081, PROTOCOL } from "../../../../helpers/url_helper";
 import { useParams } from 'react-router-dom';
 
@@ -12,13 +12,13 @@ const SystemMode = () => {
         axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/mode`, {
             deviceId: deviceIpAddress
         })
-        .then(response => {
-            setModeData(response);
-            console.log('modeData', response);
-        })
-        .catch(error => {
-            console.error("Error fetching mode data:", error);
-        });
+            .then(response => {
+                setModeData(response);
+                console.log('modeData', response);
+            })
+            .catch(error => {
+                console.error("Error fetching mode data:", error);
+            });
     }, [deviceIpAddress]);
 
     if (!modeData) {
@@ -26,25 +26,12 @@ const SystemMode = () => {
     }
 
     return (
-        <Container fluid>
-            <Row>
-                <Col>
-                    <Card>
-                        <CardHeader>System Mode Information</CardHeader>
-                        <div className="table-responsive">
-                            <Table bordered>
-                                <tbody>
-                                    <tr>
-                                        <td>System Mode</td>
-                                        <td>{modeData["System Mode"] || "license"}</td>
-                                    </tr>
-                                </tbody>
-                            </Table>
-                        </div>
-                    </Card>
-                </Col>
-            </Row>
-        </Container>
+        <div className="card bg-light border-2 p-2">        
+                <div className="d-flex justify-content-between align-items-center">
+                    <span>System Mode:</span>
+                    <span > <strong>{modeData["System Mode"] || "N/A"}</strong></span>
+                </div>         
+        </div>
     );
 };
 

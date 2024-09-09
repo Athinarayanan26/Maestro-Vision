@@ -480,24 +480,7 @@ const Peripherals = () => {
                     className="table-striped table-nowrap align-middle mb-0"
                     dangerouslySetInnerHTML={{ __html: psuinfo }}
                   ></Table>
-                  {/* <Table className="table-striped table-nowrap align-middle mb-0">
-                    <thead>
-                      <tr>
-                        {transformedPIUArray[0]?.map((obj, index) => (
-                          <th key={index}>{obj?.label}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {transformedPIUArray?.map((innerArray, rowIndex) => (
-                        <tr key={rowIndex}>
-                          {innerArray.map((obj, index) => (
-                            <td key={index}>{obj.value}</td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </Table> */}
+                 
                 </div>
               </CardBody>
             </Card>
@@ -513,30 +496,7 @@ const Peripherals = () => {
                     className="table-striped table-nowrap align-middle mb-0"
                     dangerouslySetInnerHTML={{ __html: transceiverinfo }}
                   ></Table>
-                  {/* <Table className="table-striped table-nowrap align-middle mb-0">
-                    {transformedTransArray.length > 0 ? (
-                      <>
-                        <thead>
-                          <tr>
-                            {transformedTransArray[0].map((obj, index) => (
-                              <th key={index}>{obj.label}</th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {transformedTransArray.map((innerArray, rowIndex) => (
-                            <tr key={rowIndex}>
-                              {innerArray.map((obj, index) => (
-                                <td key={index}>{obj.value}</td>
-                              ))}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </>
-                    ) : (
-                      <caption>No Transceiver Information found</caption>
-                    )}
-                  </Table> */}
+                 
                 </div>
               </CardBody>
             </Card>
@@ -552,24 +512,7 @@ const Peripherals = () => {
                     className="table-striped table-nowrap align-middle mb-0"
                     dangerouslySetInnerHTML={{ __html: thermalfaninfo }}
                   ></Table>
-                  {/* <Table className="table-striped table-nowrap align-middle mb-0">
-                    <thead>
-                      <tr>
-                        {ThermalArray[0]?.map((obj, index) => (
-                          <th key={index}>{obj?.label}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {ThermalArray?.map((innerArray, rowIndex) => (
-                        <tr key={rowIndex}>
-                          {innerArray.map((obj, index) => (
-                            <td key={index}>{obj.value}</td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </Table> */}
+                
                 </div>
               </CardBody>
             </Card>
@@ -585,24 +528,7 @@ const Peripherals = () => {
                     className="table-striped table-nowrap align-middle mb-0"
                     dangerouslySetInnerHTML={{ __html: fanstableinfo }}
                   ></Table>
-                  {/* <Table className="table-striped table-nowrap align-middle mb-0">
-                    <thead>
-                      <tr>
-                        {FanArray[0]?.map((obj, index) => (
-                          <th key={index}>{obj?.label}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {FanArray?.map((innerArray, rowIndex) => (
-                        <tr key={rowIndex}>
-                          {innerArray.map((obj, index) => (
-                            <td key={index}>{obj.value}</td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </Table> */}
+                  
                 </div>
               </CardBody>
             </Card>
@@ -611,91 +537,6 @@ const Peripherals = () => {
       </Container>
       <Container fluid>
         <Row>
-          {/* <Col
-            lg={12}
-            className="align-self-end  text-right"
-            style={{ textAlign: "right !important" }}
-          >
-            <div
-              class="btn-group text-right float-right"
-              role="group"
-              aria-label="Basic radio toggle button group"
-              onChange={selectStreamTime}
-              style={{ textAlign: "right !important" }}
-            >
-              <input
-                type="radio"
-                class="btn-check"
-                name="streamHour"
-                id="btnradio_1"
-                value="1"
-                checked={streamHour === "1"}
-              />
-              <label class="btn btn-sm btn-outline-success" for="btnradio_1">
-                1Hr
-              </label>
-
-              <input
-                type="radio"
-                class="btn-check"
-                name="streamHour"
-                id="btnradio_2"
-                value="2"
-                checked={streamHour === "2"}
-              />
-              <label class="btn btn-sm btn-outline-success" for="btnradio_2">
-                2Hr
-              </label>
-
-              <input
-                type="radio"
-                class="btn-check"
-                name="streamHour"
-                id="btnradio_3"
-                value="4"
-                checked={streamHour === "4"}
-              />
-              <label class="btn btn-sm btn-outline-success" for="btnradio_3">
-                4Hr
-              </label>
-
-              <input
-                type="radio"
-                class="btn-check"
-                name="streamHour"
-                id="btnradio_4"
-                value="6"
-                checked={streamHour === "6"}
-              />
-              <label class="btn btn-sm btn-outline-success" for="btnradio_4">
-                6Hr
-              </label>
-
-              <input
-                type="radio"
-                class="btn-check"
-                name="streamHour"
-                id="btnradio_5"
-                value="12"
-                checked={streamHour === "12"}
-              />
-              <label class="btn btn-sm btn-outline-success" for="btnradio_5">
-                12Hr
-              </label>
-
-              <input
-                type="radio"
-                class="btn-check"
-                name="streamHour"
-                id="btnradio_6"
-                value="24"
-                checked={streamHour === "24"}
-              />
-              <label class="btn btn-sm btn-outline-success" for="btnradio_6">
-                24Hr
-              </label>
-            </div>
-          </Col> */}
           <Col lg={6}>
             <Card>
               <CardHeader>
@@ -896,37 +737,7 @@ const Peripherals = () => {
             </Card>
           </Col>
         </Row>
-        {/* <Row>
-          <div className="row">
-            {formattedChartData?.map((item, index) => {
-              if (
-                filteredList &&
-                Array?.isArray(filteredList) &&
-                filteredList?.includes(item?.name)
-              ) {
-                return (
-                  <div className="col-4" key={index}>
-                    <Card className="mt-4">
-                      <CardHeader style={{ color: "#0ab39c" }}>
-                        {item?.name}
-                      </CardHeader>
-                      <CardBody>
-                        <MarketplaceChart
-                          data={[item]}
-                          label={formattedLabels}
-                          title={item?.name}
-                          dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
-                        />
-                      </CardBody>
-                    </Card>
-                  </div>
-                );
-              } else {
-                return null; // Exclude the item from rendering
-              }
-            })}
-          </div>
-        </Row> */}
+        
       </Container>
     </>
   );

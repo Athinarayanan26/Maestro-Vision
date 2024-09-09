@@ -3,13 +3,16 @@ import { Col, Container, Nav, NavItem, NavLink, Row, TabContent, TabPane } from 
 import classnames from "classnames";
 import { useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
+import License_slot_mode from './license_slot_mode';
 import SystemInformation from './SystemInformation';
-import Systemlicense from './Systemlicense';
 import Systemstatus from './SystemStatus';
 import Sfrestmen from './Sfrestmen';
-import SystemSlot from './SystemSlot';
-import SystemMode from './Systemmode';
 import Sfcfg from './sfcfg';
+import Systemconfiguration from './Systemconfiguration';
+import VppBasetime from './Vppbasetime';
+import Sysmode from './Sysmode';
+import RestartDocker from './Restartdocker';
+
 const OverviewIndex = (props) => {
     document.title =
         "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
@@ -17,107 +20,127 @@ const OverviewIndex = (props) => {
             : "PM-NMS" + " | Overview";
     const dispatch = useDispatch();
     const deviceIpAddress = useParams().id;
-    // Border Top Nav
-    const [topBorderTab, settopBorderTab] = useState("1");
-    const topBordertoggle = (tab) => {
-        if (topBorderTab !== tab) {
-            settopBorderTab(tab);
+
+    const [activeTab, setActiveTab] = useState("1");
+
+    const toggle = (tab) => {
+        if (activeTab !== tab) {
+            setActiveTab(tab);
         }
     };
 
-    // Border Top Nav Justified Tabs
-    const [topBorderjustifyTab, settopBorderjustifyTab] = useState("1");
-    const topBorderJustifytoggle = (tab) => {
-        if (topBorderjustifyTab !== tab) {
-            settopBorderjustifyTab(tab);
-        }
-    };
     return (
         <>
-            <Container fluid className='p-0' style={{ marginLeft: "-10px" }}>
-                <Row>``
-                    <Col xxl={12}>
-                        <Nav tabs className="nav nav-tabs nav-border-top nav-border-top-success mb-3">
-                            <NavItem>
-                                <NavLink style={{ cursor: "pointer" }} className={classnames({ active: topBorderjustifyTab === "1", })} onClick={() => { topBorderJustifytoggle("1"); }} >
-                                    System License
-                                </NavLink>
-                            </NavItem>
-                            <NavItem>
-                                <NavLink style={{ cursor: "pointer" }} className={classnames({ active: topBorderjustifyTab === "2", })} onClick={() => { topBorderJustifytoggle("2"); }} >
-                                    System Information
-                                </NavLink>
-                            </NavItem>
-                            <NavItem>
-                                <NavLink style={{ cursor: "pointer" }} className={classnames({ active: topBorderjustifyTab === "3", })} onClick={() => { topBorderJustifytoggle("3"); }} >
-                                    System Status
-                                </NavLink>
-                            </NavItem>
-                            <NavItem>
-                                <NavLink style={{ cursor: "pointer" }} className={classnames({ active: topBorderjustifyTab === "4", })} onClick={() => { topBorderJustifytoggle("4"); }} >
-                                    Sfrestmen
-                                </NavLink>
-                            </NavItem>
-                            <NavItem>
-                                <NavLink style={{ cursor: "pointer" }} className={classnames({ active: topBorderjustifyTab === "5", })} onClick={() => { topBorderJustifytoggle("5"); }} >
-                                    Slot Information
-                                </NavLink>
-                            </NavItem>
-                            <NavItem>
-                                <NavLink style={{ cursor: "pointer" }} className={classnames({ active: topBorderjustifyTab === "6", })} onClick={() => { topBorderJustifytoggle("6"); }} >
-                                    Mode Information
-                                </NavLink>
-                            </NavItem>
-                            <NavItem>
-                                <NavLink style={{ cursor: "pointer" }} className={classnames({ active: topBorderjustifyTab === "7", })} onClick={() => { topBorderJustifytoggle("7"); }} >
-                                    Sfcfg
-                                </NavLink>
-                            </NavItem>
-                        </Nav>
+            <Row style={{ padding: 0 }}>
+                <Col style={{ maxWidth: '130px', padding: 0 }}>
+                    <Nav vertical pills>
+                        <NavItem style={{padding:'5px'}}>
+                            <NavLink
+                                className={classnames({ active: activeTab === "0" })}
+                                onClick={() => { toggle("0"); }}
+                            >
+                                Configuration
+                            </NavLink>
+                        </NavItem>
+                        <NavItem>
+                            <NavLink
+                                className={classnames({ active: activeTab === "1" })}
+                                onClick={() => { toggle("1"); }}
+                            >
+                                License , Slot & Mode info
+                            </NavLink>
+                        </NavItem>
+                        <NavItem>
+                            <NavLink
+                                className={classnames({ active: activeTab === "2" })}
+                                onClick={() => { toggle("2"); }}
+                            >
+                                System Information
+                            </NavLink>
+                        </NavItem>
+                        <NavItem>
+                            <NavLink
+                                className={classnames({ active: activeTab === "3" })}
+                                onClick={() => { toggle("3"); }}
+                            >
+                                System Status
+                            </NavLink>
+                        </NavItem>
+                        <NavItem>
+                            <NavLink
+                                className={classnames({ active: activeTab === "4" })}
+                                onClick={() => { toggle("4"); }}
+                            >
+                                Sfrestmen
+                            </NavLink>
+                        </NavItem>
 
-                        <TabContent activeTab={topBorderjustifyTab} className="text-muted">
-                            <TabPane tabId="1" id="nav-border-top-home">
-                                <div className="d-flex">
-                                    <Systemlicense />
-                                </div>
-                            </TabPane>
-
-                            <TabPane tabId="2" id="nav-border-top-profile">
-                                <div className="d-flex">
-                                    <SystemInformation />
-                                </div>
-                            </TabPane>
-
-                            <TabPane tabId="3" id="nav-border-top-messages">
-                                <div className="d-flex">
-                                    <Systemstatus />
-                                </div>
-                            </TabPane>
-
-                            <TabPane tabId="4" id="nav-border-top-settings">
-                                <div className="d-flex">
-                                    <Sfrestmen />
-                                </div>
-                            </TabPane>
-                            <TabPane tabId="5" id="nav-border-top-settings">
-                                <div className="d-flex">
-                                    <SystemSlot />
-                                </div>
-                            </TabPane>
-                            <TabPane tabId="6" id="nav-border-top-settings">
-                                <div className="d-flex">
-                                    <SystemMode />
-                                </div>
-                            </TabPane>
-                            <TabPane tabId="7" id="nav-border-top-settings">
-                                <div className="d-flex">
-                                    <Sfcfg />
-                                </div>
-                            </TabPane>
-                        </TabContent>
-                    </Col>
-                </Row>
-            </Container>
+                        <NavItem>
+                            <NavLink
+                                className={classnames({ active: activeTab === "5" })}
+                                onClick={() => { toggle("5"); }}
+                            >
+                                Sfcfg
+                            </NavLink>
+                        </NavItem>
+                        <NavItem>
+                            <NavLink
+                                className={classnames({ active: activeTab === "6" })}
+                                onClick={() => { toggle("6"); }}
+                            >
+                                Vpp Basetime
+                            </NavLink>
+                        </NavItem>
+                        <NavItem>
+                            <NavLink
+                                className={classnames({ active: activeTab === "7" })}
+                                onClick={() => { toggle("7"); }}
+                            >
+                                Sysmode
+                            </NavLink>
+                        </NavItem>
+                        <NavItem>
+                            <NavLink
+                                className={classnames({ active: activeTab === "8" })}
+                                onClick={() => { toggle("8"); }}
+                            >
+                                Restart Docker
+                            </NavLink>
+                        </NavItem>
+                    </Nav>
+                </Col>
+                <Col style={{ maxHeight: "100vh", overflowY: "auto", width: "100%", flex: 1, paddingLeft: "3px" }}>
+                    <TabContent activeTab={activeTab} className=' border-2 p-0'>
+                        <TabPane tabId="1">
+                            <License_slot_mode />
+                        </TabPane>
+                        <TabPane tabId="2">
+                            <SystemInformation />
+                        </TabPane>
+                        <TabPane tabId="3">
+                            <Systemstatus />
+                        </TabPane>
+                        <TabPane tabId="4">
+                            <Sfrestmen />
+                        </TabPane>
+                        <TabPane tabId="5">
+                            <Sfcfg />
+                        </TabPane>
+                        <TabPane tabId="6">
+                            <VppBasetime />
+                        </TabPane>
+                        <TabPane tabId="7">
+                            <Sysmode />
+                        </TabPane>
+                        <TabPane tabId="0">
+                            <RestartDocker />
+                        </TabPane>
+                        <TabPane tabId="0">
+                            <Systemconfiguration />
+                        </TabPane>
+                    </TabContent>
+                </Col>
+            </Row>
         </>
     );
 };

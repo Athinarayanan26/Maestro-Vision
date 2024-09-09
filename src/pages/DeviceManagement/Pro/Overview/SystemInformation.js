@@ -119,37 +119,25 @@ const SystemInformation = (props) => {
     
       return (
         <>
-          <Container fluid>
-            <Row>            
-              <Col lg={12}>
-                <Card className="border border-3 rounded-3">
-                  <CardHeader>
-                    <div
-                      style={{ display: "flex", justifyContent: "space-between" }}
-                    >
-                      <span className="card-title mb-0">System Information</span>
-                    </div>
-                  </CardHeader>
-                  <CardBody>
-                    <Table className="align-middle table-nowrap mb-0">
-                      <>
-                        <tbody>
+<div className="card border-2 p-2">
+                    <Table className="align-middle mb-0">
+                      <tbody>
                           {groupedRows.length === 0 ? (
-                            <tr>
+                          <tr>
                               <td colSpan={columnSize * 2} className="text-center">
                                 <span>
-                                  <h4>No device Information Found</h4>
+                              <h4>No device Information Found</h4>
                                 </span>
-                              </td>
-                            </tr>
-                          ) : (
+                            </td>
+                          </tr>
+                        ) : (
                             groupedRows.map((rowGroup, index) => (
-                              <tr key={index}>
+                            <tr key={index}>
                                 {rowGroup.map((row, rowIndex) => (
                                   <React.Fragment key={rowIndex}>
-                                    <td>
-                                      <strong>{row.label}</strong>
-                                    </td>
+                              <td>
+                                <strong>{row.label}</strong>
+                              </td>
                                     <td>{row.value}</td>
                                   </React.Fragment>
                                 ))}
@@ -163,17 +151,12 @@ const SystemInformation = (props) => {
                                       </React.Fragment>
                                     )
                                   )}
-                              </tr>
-                            ))
-                          )}
-                        </tbody>
-                      </>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
                     </Table>
-                  </CardBody>
-                </Card>
-              </Col>
-            </Row>
-          </Container>
+                    </div>
         </>
       );
     };

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Container, Row, Col, Card, CardHeader, Table, Input } from 'reactstrap';
+import { Container, Row, Col, Card, CardHeader, Table, Input , Placeholder } from 'reactstrap';
 import { DOMAIN, PORT_8081, PROTOCOL } from "../../../../helpers/url_helper";
 import { useParams } from 'react-router-dom';
 
@@ -16,7 +16,6 @@ const Sfcfg = () => {
         })
         .then(response => {
             setSfcfgData(response);
-            console.log('sfcfgData', response);
         })
         .catch(error => {
             console.error("Error fetching sfcfg data:", error);
@@ -46,22 +45,37 @@ const Sfcfg = () => {
     }, []);
 
     if (!sfcfgData) {
-        return <div>Loading...</div>;
+        return (
+            <Container>
+                <Row>
+                    <Col><Placeholder xs={12} /></Col>
+                    <Col><Placeholder xs={12} /></Col>
+                    <Col><Placeholder xs={12} /></Col>
+                    <Col><Placeholder xs={12} /></Col>
+                    <Col><Placeholder xs={12} /></Col>
+                </Row>
+                <Row>
+                    <Col><Placeholder xs={12} /></Col>
+                    <Col><Placeholder xs={12} /></Col>
+                    <Col><Placeholder xs={12} /></Col>
+                    <Col><Placeholder xs={12} /></Col>
+                    <Col><Placeholder xs={12} /></Col>
+                </Row>
+            </Container>
+        );
     }
 
     const keys = Object.keys(sfcfgData).map(key => key.replace('Sfcfg', ''));
     const values = Object.values(sfcfgData);
 
-    const filteredData = keys.reduce((acc, key, index) => {
-        const value = values[index];
-        if (key.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            (typeof value === 'string' && value.toLowerCase().includes(searchTerm.toLowerCase())) ||
-            (typeof value === 'number' && value.toString().includes(searchTerm)) ||
-            (typeof value === 'boolean' && value.toString().toLowerCase().includes(searchTerm.toLowerCase()))) {
-            acc.push({ key, value });
-        }
-        return acc;
-    }, []);
+    const filteredKeys = keys.filter(key => 
+        key.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    const filteredData = filteredKeys.map((key, index) => ({
+        key,
+        value: values[keys.indexOf(key)]
+    }));
 
     const renderTable = (startIndex, endIndex) => {
         return (
@@ -103,7 +117,7 @@ const Sfcfg = () => {
     };
 
     return (
-        <Container fluid>
+  
             <Card>
                 <CardHeader>
                     <Input
@@ -115,7 +129,7 @@ const Sfcfg = () => {
                 </CardHeader>
                 {renderTables()}
             </Card>
-        </Container>
+     
     );
 };
 

@@ -1,13 +1,15 @@
 import React from "react";
-import { Container, Row, Col, Card, CardBody, CardHeader, Table } from "reactstrap";
+import { Container, Row, Col, Card, CardBody, CardHeader, Table, Button } from "reactstrap";
 import { useParams } from "react-router-dom";
 import axios from "axios";
 import { useEffect, useState } from "react";
 import { DOMAIN, PORT_8081, PROTOCOL } from "../../../../helpers/url_helper";
+import Chart from "react-apexcharts";
 
 const Systemstatus = () => {
     const deviceIpAddress = useParams().id;
     const [systemStatus, setSystemStatus] = useState(null);
+    const [viewMode, setViewMode] = useState("table"); // "table" or "chart"
 
     useEffect(() => {
         axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/status`, {
@@ -27,8 +29,12 @@ const Systemstatus = () => {
 
         return (
             <Card>
-                <CardHeader>CPU</CardHeader>
-              
+                <CardHeader>
+                    CPU
+                    <Button color="primary" size="sm" className="ml-2" onClick={() => setViewMode("table")}>Table</Button>
+                    <Button color="secondary" size="sm" className="ml-2" onClick={() => setViewMode("chart")}>Chart</Button>
+                </CardHeader>
+                {viewMode === "table" ? (
                     <div className="table-responsive">
                         <Table bordered>
                             <thead>
@@ -49,7 +55,24 @@ const Systemstatus = () => {
                             </tbody>
                         </Table>
                     </div>
-               
+                ) : (
+                    <Chart
+                        options={{
+                            chart: {
+                                type: 'bar'
+                            },
+                            xaxis: {
+                                categories: [...cores.map(([core]) => core), 'Worker CPU']
+                            }
+                        }}
+                        series={[{
+                            name: 'Usage',
+                            data: [...cores.map(([_, usage]) => parseFloat(usage).toFixed(1)), parseFloat(workerCpu).toFixed(1)]
+                        }]}
+                        type="bar"
+                        height={350}
+                    />
+                )}
             </Card>
         );
     };
@@ -57,8 +80,12 @@ const Systemstatus = () => {
     const renderDiskTable = (data) => {
         return (
             <Card>
-                <CardHeader>Disk</CardHeader>
-               
+                <CardHeader>
+                    Disk
+                    <Button color="primary" size="sm" className="ml-2" onClick={() => setViewMode("table")}>Table</Button>
+                    <Button color="secondary" size="sm" className="ml-2" onClick={() => setViewMode("chart")}>Chart</Button>
+                </CardHeader>
+                {viewMode === "table" ? (
                     <Table bordered>
                         <thead>
                             <tr>
@@ -81,7 +108,24 @@ const Systemstatus = () => {
                             ))}
                         </tbody>
                     </Table>
-               
+                ) : (
+                    <Chart
+                        options={{
+                            chart: {
+                                type: 'bar'
+                            },
+                            xaxis: {
+                                categories: Object.keys(data)
+                            }
+                        }}
+                        series={[{
+                            name: 'Usage',
+                            data: Object.values(data).map(info => parseFloat(info.Usage).toFixed(1))
+                        }]}
+                        type="bar"
+                        height={350}
+                    />
+                )}
             </Card>
         );
     };
@@ -89,8 +133,12 @@ const Systemstatus = () => {
     const renderMemoryTable = (data) => {
         return (
             <Card>
-                <CardHeader>Memory</CardHeader>
-
+                <CardHeader>
+                    Memory
+                    <Button color="primary" size="sm" className="ml-2" onClick={() => setViewMode("table")}>Table</Button>
+                    <Button color="secondary" size="sm" className="ml-2" onClick={() => setViewMode("chart")}>Chart</Button>
+                </CardHeader>
+                {viewMode === "table" ? (
                     <Table bordered>
                         <thead>
                             <tr>
@@ -118,7 +166,24 @@ const Systemstatus = () => {
                             </tr>
                         </tbody>
                     </Table>
-                
+                ) : (
+                    <Chart
+                        options={{
+                            chart: {
+                                type: 'bar'
+                            },
+                            xaxis: {
+                                categories: ['RAM', 'Swap']
+                            }
+                        }}
+                        series={[{
+                            name: 'Usage',
+                            data: [parseFloat(data.Usage).toFixed(1), parseFloat(data.swap.Usage).toFixed(1)]
+                        }]}
+                        type="bar"
+                        height={350}
+                    />
+                )}
             </Card>
         );
     };
@@ -128,7 +193,6 @@ const Systemstatus = () => {
     }
 
     return ( 
-        <Container fluid>
             <Row>
                 <Col lg={12}>
                 {systemStatus["Display Type"] && (
@@ -149,7 +213,6 @@ const Systemstatus = () => {
                   
                 </Col>
             </Row>
-        </Container>
     );
 };
 

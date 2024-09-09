@@ -104,7 +104,7 @@
                 content: "";
                 position: absolute;
                 border: 6px solid transparent;
-                bottom: -12px;
+                bottom: -11px;
                 left: 50%;
                 transform: translateX(-50%);
                 @include transition($nav-link-transition);
