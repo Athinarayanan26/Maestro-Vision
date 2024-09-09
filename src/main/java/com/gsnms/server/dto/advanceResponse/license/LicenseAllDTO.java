@@ -2,9 +2,8 @@ package com.gsnms.server.dto.advanceResponse.license;
 
 import java.util.Map;
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.gsnms.server.dto.advanceResponse.interfaces.InterfacePhyInfoPortListDTO;
 
-public class LicenseDTO {
+public class LicenseAllDTO {
     @JsonProperty(value = "Acl Max Rule Pg")
     private Object acl_max_rule_pg;
 
@@ -348,7 +347,7 @@ public class LicenseDTO {
     private Object func_action_node_remove_tunnel_header_dce;
 
     // Constructor to set default values
-    public LicenseDTO(Map<String, Object> stringObjectMap) {
+    public LicenseAllDTO(Map<String, Object> stringObjectMap) {
         this.acl_max_rule_pg = stringObjectMap.getOrDefault("acl_max_rule_pg", "");
         this.acl_regex_pool_size = stringObjectMap.getOrDefault("acl_regex_pool_size", "");
         this.combined_regex_rule_limit = stringObjectMap.getOrDefault("combined_regex_rule_limit", "");

@@ -1,6 +1,7 @@
 package com.gsnms.server.service.advancePacketBroker;
 
 
+import com.gsnms.server.dto.LicenseDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigDomainDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
@@ -11,10 +12,17 @@ import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexStatDTO;
 import com.gsnms.server.dto.advanceResponse.flows.*;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2ConfigDTO;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2StatDTO;
+import com.gsnms.server.dto.advanceResponse.http.HttpConfigDTO;
+import com.gsnms.server.dto.advanceResponse.http.HttpStatDTO;
+import com.gsnms.server.dto.advanceResponse.hwDpdk.HwDpdkStatDTO;
+import com.gsnms.server.dto.advanceResponse.hwDpdk.HwDpdkStatListDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfacePhyInfoDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceStatDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceStatusDTO;
+import com.gsnms.server.dto.advanceResponse.license.LicenseAllDTO;
+import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
+import com.gsnms.server.dto.advanceResponse.sip.SipStatDTO;
 import com.gsnms.server.dto.advanceResponse.system.*;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
@@ -23,6 +31,7 @@ import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatDTO;
 import com.gsnms.server.entity.advance.*;
 import com.gsnms.server.repository.advance.*;
+import org.apache.tomcat.util.http.parser.HttpParser;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -479,7 +488,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             HttpEntity entity = httpRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
-            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            HttpConfigDTO systemDTO = new HttpConfigDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);
@@ -492,7 +501,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             HttpEntity entity = httpRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getStat();
-            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            HttpStatDTO systemDTO = new HttpStatDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);
@@ -505,7 +514,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             HwDpdkEntity entity = hwDpdkRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getStat();
-            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            HwDpdkStatDTO systemDTO = new HwDpdkStatDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);
@@ -531,7 +540,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             SipEntity entity = sipRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
-            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            SipConfigDTO systemDTO = new SipConfigDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);
@@ -544,7 +553,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             SipEntity entity = sipRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getStat();
-            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            SipStatDTO systemDTO = new SipStatDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);
@@ -587,7 +596,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
 //            getFunction(entity,deviceId,methodName,systemDTO );
             LicenseEntity entity = licenseRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getList();
-            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            LicenseAllDTO systemDTO = new LicenseAllDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);

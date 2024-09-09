@@ -18,6 +18,9 @@ public class HttpConfigDTO {
     public HttpConfigDTO(Map<String, Object> stringObjectMap) {
 
         this.decode_http2_enable = stringObjectMap.getOrDefault("decode_http2_enable", "0");
+
+
+
         this.decode_http_enable = stringObjectMap.getOrDefault("decode_http_enable", "1");
         this.http_body_slice_bytes = stringObjectMap.getOrDefault("http_body_slice_bytes", "10240");
     }
