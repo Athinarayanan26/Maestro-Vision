@@ -23,7 +23,8 @@ import {
 } from "reactstrap";
 import { useNavigate } from "react-router-dom";
 import classnames from "classnames";
-import DeviceOverview_pro from "./Pro/DeviceOverview_pro";
+import DeviceOverview_pro from "./Pro/Overview/DeviceOverview_pro";
+import Overview from "./Pro/Overview/OverviewIndex";
 import Peripherals from "./Pro/Peripherals";
 import OpticalMonitoring from "./Pro/opticalMonitoring";
 import TrafficStats from "./Pro/TrafficStats";
@@ -666,9 +667,9 @@ const DeviceComponents_pro = (props) => {
                 </Nav>
 
                 <TabContent activeTab={arrowNavTab} className="text-muted">
-                  {/* <TabPane tabId="1" id="arrow-overview">
-                    {arrowNavTab == 1 ? <DeviceOverview_pro /> : ""}
-                  </TabPane> */}
+                  <TabPane tabId="1" id="arrow-overview">
+                    {arrowNavTab == 1 ? <Overview /> : ""}
+                  </TabPane>
                   <TabPane tabId="6" id="arrow-overview">
                     {arrowNavTab == 6 ? (
                       <Peripherals deviceId={deviceId} />

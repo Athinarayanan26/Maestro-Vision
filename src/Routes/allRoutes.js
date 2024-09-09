@@ -10,6 +10,7 @@ import XConnect from "../pages/Layer/XConnect";
 import Home from "../pages/Home";
 import DeviceManagement from "../pages/DeviceManagement";
 import DeviceComponents_pro from "../pages/DeviceManagement/DeviceComponents_pro";
+import OverviewIndex from "../pages/DeviceManagement/Pro/Overview/OverviewIndex";
 //AuthenticationInner pages
 import BasicSignIn from "../pages/AuthenticationInner/Login/BasicSignIn";
 

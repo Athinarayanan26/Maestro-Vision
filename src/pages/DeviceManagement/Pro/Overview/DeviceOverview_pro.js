@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { useParams } from "react-router-dom";
-import { getSystemInfoData } from "../../../store/AdvancedPacketBroker/action";
-import { SimplePie } from "../../Charts/PieCharts";
+import { getSystemInfoData } from "../../../../store/AdvancedPacketBroker/action";
+import { SimplePie } from "../../../Charts/PieCharts";
 import {
   updateDeviceSetting,
   getDeviceCredentials,
-} from "../../../store/actions";
+} from "../../../../store/actions";
 
 import {
   Button,
@@ -22,7 +22,7 @@ import {
 import {
   verifyLicenseKeyAction,
   getLicenseListAction,
-} from "../../../store/DevicesList/action";
+} from "../../../../store/DevicesList/action";
 const DeviceOverview_pro = (props) => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"

@@ -58,7 +58,6 @@ const AdvancedPacketBroker = () => {
     );
     const Admin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
 
-
     return (
         <React.Fragment>
             <div className='page-content' >
@@ -93,7 +92,6 @@ const AdvancedPacketBroker = () => {
                     <div style={{ flex: 1, userSelect: 'none' }}>
                         <TabContent activeTab={IndexTab}>
                             <TabPane tabId="1" id="developers">
-                                
                                     <div style={{ display: 'flex', flexDirection: 'row' }}>
                                         <div style={{flex: 1}}>
                                             <CanvasIndex />
@@ -102,7 +100,6 @@ const AdvancedPacketBroker = () => {
                                             <DashboardOverview />
                                         </div>
                                     </div>
-                               
                             </TabPane>
                             <TabPane tabId="2" id="designers">
                                 <Card>
