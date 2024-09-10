@@ -1,5 +1,5 @@
 import React from "react";
-import { Container, Row, Col, Card, CardBody, CardHeader, Table, Button } from "reactstrap";
+import { Container, Row, Col, Card, CardBody, CardHeader, Table, Button, ButtonGroup } from "reactstrap";
 import { useParams } from "react-router-dom";
 import axios from "axios";
 import { useEffect, useState } from "react";
@@ -9,7 +9,11 @@ import Chart from "react-apexcharts";
 const Systemstatus = () => {
     const deviceIpAddress = useParams().id;
     const [systemStatus, setSystemStatus] = useState(null);
-    const [viewMode, setViewMode] = useState("table"); // "table" or "chart"
+    const [viewModes, setViewModes] = useState({
+        CPU: "table",
+        Disk: "table",
+        Memory: "table"
+    });
 
     useEffect(() => {
         axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/status`, {
@@ -23,6 +27,13 @@ const Systemstatus = () => {
         });
     }, [deviceIpAddress]);
 
+    const setViewMode = (section, mode) => {
+        setViewModes(prevModes => ({
+            ...prevModes,
+            [section]: mode
+        }));
+    };
+
     const renderCPUTable = (data) => {
         const cores = Object.entries(data).filter(([key]) => key !== 'Worker Cpu');
         const workerCpu = data['Worker Cpu'];
@@ -31,10 +42,13 @@ const Systemstatus = () => {
             <Card>
                 <CardHeader>
                     CPU
-                    <Button color="primary" size="sm" className="ml-2" onClick={() => setViewMode("table")}>Table</Button>
-                    <Button color="secondary" size="sm" className="ml-2" onClick={() => setViewMode("chart")}>Chart</Button>
+                    <ButtonGroup size="sm" className="ml-2">
+                        <Button color={viewModes.CPU === "table" ? "primary" : "secondary"} onClick={() => setViewMode("CPU", "table")}>Table</Button>
+                        <Button color={viewModes.CPU === "bar" ? "primary" : "secondary"} onClick={() => setViewMode("CPU", "bar")}>Bar</Button>
+                        <Button color={viewModes.CPU === "line" ? "primary" : "secondary"} onClick={() => setViewMode("CPU", "line")}>Line</Button>
+                    </ButtonGroup>
                 </CardHeader>
-                {viewMode === "table" ? (
+                {viewModes.CPU === "table" ? (
                     <div className="table-responsive">
                         <Table bordered>
                             <thead>
@@ -59,7 +73,7 @@ const Systemstatus = () => {
                     <Chart
                         options={{
                             chart: {
-                                type: 'bar'
+                                type: viewModes.CPU === "bar" ? 'bar' : 'line'
                             },
                             xaxis: {
                                 categories: [...cores.map(([core]) => core), 'Worker CPU']
@@ -69,7 +83,7 @@ const Systemstatus = () => {
                             name: 'Usage',
                             data: [...cores.map(([_, usage]) => parseFloat(usage).toFixed(1)), parseFloat(workerCpu).toFixed(1)]
                         }]}
-                        type="bar"
+                        type={viewModes.CPU === "bar" ? "bar" : "line"}
                         height={350}
                     />
                 )}
@@ -82,10 +96,13 @@ const Systemstatus = () => {
             <Card>
                 <CardHeader>
                     Disk
-                    <Button color="primary" size="sm" className="ml-2" onClick={() => setViewMode("table")}>Table</Button>
-                    <Button color="secondary" size="sm" className="ml-2" onClick={() => setViewMode("chart")}>Chart</Button>
+                    <ButtonGroup size="sm" className="ml-2">
+                        <Button color={viewModes.Disk === "table" ? "primary" : "secondary"} onClick={() => setViewMode("Disk", "table")}>Table</Button>
+                        <Button color={viewModes.Disk === "bar" ? "primary" : "secondary"} onClick={() => setViewMode("Disk", "bar")}>Bar</Button>
+                        <Button color={viewModes.Disk === "pie" ? "primary" : "secondary"} onClick={() => setViewMode("Disk", "pie")}>Pie</Button>
+                    </ButtonGroup>
                 </CardHeader>
-                {viewMode === "table" ? (
+                {viewModes.Disk === "table" ? (
                     <Table bordered>
                         <thead>
                             <tr>
@@ -112,17 +129,21 @@ const Systemstatus = () => {
                     <Chart
                         options={{
                             chart: {
-                                type: 'bar'
+                                type: viewModes.Disk === "bar" ? 'bar' : 'pie'
                             },
-                            xaxis: {
+                            labels: viewModes.Disk === "pie" ? Object.keys(data) : undefined,
+                            xaxis: viewModes.Disk === "bar" ? {
                                 categories: Object.keys(data)
-                            }
+                            } : undefined
                         }}
-                        series={[{
-                            name: 'Usage',
-                            data: Object.values(data).map(info => parseFloat(info.Usage).toFixed(1))
-                        }]}
-                        type="bar"
+                        series={viewModes.Disk === "pie" 
+                            ? Object.values(data).map(info => parseFloat(info.Usage).toFixed(1))
+                            : [{
+                                name: 'Usage',
+                                data: Object.values(data).map(info => parseFloat(info.Usage).toFixed(1))
+                            }]
+                        }
+                        type={viewModes.Disk === "bar" ? "bar" : "pie"}
                         height={350}
                     />
                 )}
@@ -135,10 +156,13 @@ const Systemstatus = () => {
             <Card>
                 <CardHeader>
                     Memory
-                    <Button color="primary" size="sm" className="ml-2" onClick={() => setViewMode("table")}>Table</Button>
-                    <Button color="secondary" size="sm" className="ml-2" onClick={() => setViewMode("chart")}>Chart</Button>
+                    <ButtonGroup size="sm" className="ml-2">
+                        <Button color={viewModes.Memory === "table" ? "primary" : "secondary"} onClick={() => setViewMode("Memory", "table")}>Table</Button>
+                        <Button color={viewModes.Memory === "bar" ? "primary" : "secondary"} onClick={() => setViewMode("Memory", "bar")}>Bar</Button>
+                        <Button color={viewModes.Memory === "donut" ? "primary" : "secondary"} onClick={() => setViewMode("Memory", "donut")}>Donut</Button>
+                    </ButtonGroup>
                 </CardHeader>
-                {viewMode === "table" ? (
+                {viewModes.Memory === "table" ? (
                     <Table bordered>
                         <thead>
                             <tr>
@@ -170,17 +194,15 @@ const Systemstatus = () => {
                     <Chart
                         options={{
                             chart: {
-                                type: 'bar'
+                                type: viewModes.Memory === "bar" ? 'bar' : 'donut'
                             },
-                            xaxis: {
+                            labels: ['RAM', 'Swap'],
+                            xaxis: viewModes.Memory === "bar" ? {
                                 categories: ['RAM', 'Swap']
-                            }
+                            } : undefined
                         }}
-                        series={[{
-                            name: 'Usage',
-                            data: [parseFloat(data.Usage).toFixed(1), parseFloat(data.swap.Usage).toFixed(1)]
-                        }]}
-                        type="bar"
+                        series={[parseFloat(data.Usage).toFixed(1), parseFloat(data.swap.Usage).toFixed(1)]}
+                        type={viewModes.Memory === "bar" ? "bar" : "donut"}
                         height={350}
                     />
                 )}
