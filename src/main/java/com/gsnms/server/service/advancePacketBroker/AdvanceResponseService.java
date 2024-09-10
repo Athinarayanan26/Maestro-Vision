@@ -108,4 +108,6 @@ public interface AdvanceResponseService {
     ResponseEntity<Object> getDnsConfigDomain(String deviceId);
 
     ResponseEntity<Object> getDnsSync(String deviceId);
+
+    ResponseEntity<Object> getActionConfig(String deviceId);
 }
