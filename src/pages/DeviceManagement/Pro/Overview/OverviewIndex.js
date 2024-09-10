@@ -30,118 +30,129 @@ const OverviewIndex = (props) => {
     };
 
     return (
-        <>
-            <Row style={{ padding: 0 }}>
-                <Col style={{ maxWidth: '130px', padding: 0 }}>
+        <div className='bg-light'>
+            <div className='row'>
+                <div style={{ width: '10%', minHeight: '100%' }}>
                     <Nav vertical pills>
-                        <NavItem style={{padding:'5px'}}>
+                        <NavItem style={{ padding: '1px', border: '1px solid #dee2e6', borderRadius: '4px', marginBottom: '2px' }}>
                             <NavLink
                                 className={classnames({ active: activeTab === "0" })}
                                 onClick={() => { toggle("0"); }}
+                                style={{ padding: '4px 2px' }}
                             >
                                 Configuration
                             </NavLink>
                         </NavItem>
-                        <NavItem>
+                        <NavItem style={{ padding: '1px', border: '1px solid #dee2e6', borderRadius: '4px', marginBottom: '2px' }}>
                             <NavLink
                                 className={classnames({ active: activeTab === "1" })}
                                 onClick={() => { toggle("1"); }}
+                                style={{ padding: '4px 2px' }}
                             >
                                 License , Slot & Mode info
                             </NavLink>
                         </NavItem>
-                        <NavItem>
+                        <NavItem style={{ padding: '1px', border: '1px solid #dee2e6', borderRadius: '4px', marginBottom: '2px' }}>
                             <NavLink
                                 className={classnames({ active: activeTab === "2" })}
                                 onClick={() => { toggle("2"); }}
+                                style={{ padding: '4px 2px' }}
                             >
                                 System Information
                             </NavLink>
                         </NavItem>
-                        <NavItem>
+                        <NavItem style={{ padding: '1px', border: '1px solid #dee2e6', marginBottom: '2px' }}>
                             <NavLink
                                 className={classnames({ active: activeTab === "3" })}
                                 onClick={() => { toggle("3"); }}
+                                style={{ padding: '4px 2px' }}
                             >
                                 System Status
                             </NavLink>
                         </NavItem>
-                        <NavItem>
+                        <NavItem style={{ padding: '1px', border: '1px solid #dee2e6', borderRadius: '4px', marginBottom: '2px' }}>
                             <NavLink
                                 className={classnames({ active: activeTab === "4" })}
                                 onClick={() => { toggle("4"); }}
+                                style={{ padding: '4px 2px' }}
                             >
                                 Sfrestmen
                             </NavLink>
                         </NavItem>
 
-                        <NavItem>
+                        <NavItem style={{ padding: '1px', border: '1px solid #dee2e6', borderRadius: '4px', marginBottom: '2px' }}>
                             <NavLink
                                 className={classnames({ active: activeTab === "5" })}
                                 onClick={() => { toggle("5"); }}
+                                style={{ padding: '4px 2px' }}
                             >
                                 Sfcfg
                             </NavLink>
                         </NavItem>
-                        <NavItem>
+                        <NavItem style={{ padding: '1px', border: '1px solid #dee2e6', borderRadius: '4px', marginBottom: '2px' }}>
                             <NavLink
                                 className={classnames({ active: activeTab === "6" })}
                                 onClick={() => { toggle("6"); }}
+                                style={{ padding: '4px 2px' }}
                             >
                                 Vpp Basetime
                             </NavLink>
                         </NavItem>
-                        <NavItem>
+                        <NavItem style={{ padding: '1px', border: '1px solid #dee2e6', borderRadius: '4px', marginBottom: '2px' }}>
                             <NavLink
                                 className={classnames({ active: activeTab === "7" })}
                                 onClick={() => { toggle("7"); }}
+                                style={{ padding: '4px 2px' }}
                             >
                                 Sysmode
                             </NavLink>
                         </NavItem>
-                        <NavItem>
+                        <NavItem style={{ padding: '1px', border: '1px solid #dee2e6', borderRadius: '4px', marginBottom: '2px' }}>
                             <NavLink
                                 className={classnames({ active: activeTab === "8" })}
                                 onClick={() => { toggle("8"); }}
+                                style={{ padding: '4px 2px' }}
                             >
                                 Restart Docker
                             </NavLink>
                         </NavItem>
                     </Nav>
-                </Col>
-                <Col style={{ maxHeight: "100vh", overflowY: "auto", width: "100%", flex: 1, paddingLeft: "3px" }}>
-                    <TabContent activeTab={activeTab} className=' border-2 p-0'>
-                        <TabPane tabId="1">
-                            <License_slot_mode />
-                        </TabPane>
-                        <TabPane tabId="2">
-                            <SystemInformation />
-                        </TabPane>
-                        <TabPane tabId="3">
-                            <Systemstatus />
-                        </TabPane>
-                        <TabPane tabId="4">
-                            <Sfrestmen />
-                        </TabPane>
-                        <TabPane tabId="5">
-                            <Sfcfg />
-                        </TabPane>
-                        <TabPane tabId="6">
-                            <VppBasetime />
-                        </TabPane>
-                        <TabPane tabId="7">
-                            <Sysmode />
-                        </TabPane>
-                        <TabPane tabId="0">
-                            <RestartDocker />
-                        </TabPane>
-                        <TabPane tabId="0">
-                            <Systemconfiguration />
-                        </TabPane>
-                    </TabContent>
-                </Col>
-            </Row>
-        </>
+                </div>
+                <div style={{ width: '90%' }}>
+                    <div className='bg-white border rounded' style={{ minHeight: '99%', padding: '10px' }}>
+                        <TabContent activeTab={activeTab} className=' border-2 p-0'>
+                            <TabPane tabId="1">
+                                <License_slot_mode />
+                            </TabPane>
+                            <TabPane tabId="2">
+                                <SystemInformation />
+                            </TabPane>
+                            <TabPane tabId="3">
+                                <Systemstatus />
+                            </TabPane>
+                            <TabPane tabId="4">
+                                <Sfrestmen />
+                            </TabPane>
+                            <TabPane tabId="5">
+                                <Sfcfg />
+                            </TabPane>
+                            <TabPane tabId="6">
+                                <VppBasetime />
+                            </TabPane>
+                            <TabPane tabId="7">
+                                <Sysmode />
+                            </TabPane>
+                            <TabPane tabId="0">
+                                <RestartDocker />
+                            </TabPane>
+                            <TabPane tabId="0">
+                                <Systemconfiguration />
+                            </TabPane>
+                        </TabContent>
+                    </div>
+                </div>
+            </div>
+        </div>
     );
 };
 
