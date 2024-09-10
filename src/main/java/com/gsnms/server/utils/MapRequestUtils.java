@@ -12,10 +12,10 @@ import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
-import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigIntfDTO;
-import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigServersDTO;
-import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatIntfDTO;
-import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatServersDTO;
+import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigIntfListDTO;
+import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigServerListDTO;
+import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatIntfListDTO;
+import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatServersListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpGlobalCfgDTO;
 import org.springframework.stereotype.Service;
@@ -170,7 +170,7 @@ public class MapRequestUtils {
         return mapRequest;
     }
 
-    public Map<String, Object> getTcpEncapConfigServers(TcpEncapConfigServersDTO configDTO) {
+    public Map<String, Object> getTcpEncapConfigServers(TcpEncapConfigServerListDTO configDTO) {
         Map<String, Object> mapRequest = new HashMap<>();
         mapRequest.put("intf_id", configDTO.getIntf_id());
         mapRequest.put("dport", configDTO.getDport());
@@ -183,7 +183,7 @@ public class MapRequestUtils {
         return mapRequest;
     }
 
-    public Map<String, Object> getTcpEncapStatServers(TcpEncapStatServersDTO configDTO) {
+    public Map<String, Object> getTcpEncapStatServers(TcpEncapStatServersListDTO configDTO) {
         Map<String, Object> mapRequest = new HashMap<>();
         mapRequest.put("pkt_drop", configDTO.getPkt_drop());
         mapRequest.put("pkt_trans", configDTO.getPkt_trans());
@@ -195,7 +195,7 @@ public class MapRequestUtils {
         return mapRequest;
     }
 
-    public Map<String, Object> getTcpEncapStatIntf(TcpEncapStatIntfDTO configDTO) {
+    public Map<String, Object> getTcpEncapStatIntf(TcpEncapStatIntfListDTO configDTO) {
         Map<String, Object> mapRequest = new HashMap<>();
         mapRequest.put("pkt_drop", configDTO.getPkt_drop());
         mapRequest.put("pkt_received", configDTO.getPkt_received());
@@ -235,7 +235,7 @@ public class MapRequestUtils {
         return mapRequest;
     }
 
-    public Map<String, Object> getTcpEncapConfigIntf(TcpEncapConfigIntfDTO configDTO) {
+    public Map<String, Object> getTcpEncapConfigIntf(TcpEncapConfigIntfListDTO configDTO) {
         Map<String, Object> mapRequest = new HashMap<>();
         mapRequest.put("passthrough_server_id", configDTO.getPassthrough_server_id());
         mapRequest.put("passthrough_intf", configDTO.getPassthrough_intf());

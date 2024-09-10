@@ -22,10 +22,10 @@ import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
-import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigIntfDTO;
-import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigServersDTO;
-import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatIntfDTO;
-import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatServersDTO;
+import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigIntfListDTO;
+import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigServerListDTO;
+import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatIntfListDTO;
+import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatServersListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpGlobalCfgDTO;
 import com.gsnms.server.entity.DevicesEntity;
@@ -449,7 +449,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     }
 
     @Override
-    public ResponseEntity<Object> setTcpEncapConfigServers(TcpEncapConfigServersDTO configDTO) {
+    public ResponseEntity<Object> setTcpEncapConfigServers(TcpEncapConfigServerListDTO configDTO) {
         ResponseEntity<String> response;
         try {
             Map<String, Object> mapRequest = mapRequestUtils.getTcpEncapConfigServers(configDTO);
@@ -468,7 +468,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     }
 
     @Override
-    public ResponseEntity<Object> setTcpEncapConfigIntf(TcpEncapConfigIntfDTO configDTO) {
+    public ResponseEntity<Object> setTcpEncapConfigIntf(TcpEncapConfigIntfListDTO configDTO) {
         ResponseEntity<String> response;
         try {
             Map<String, Object> mapRequest = mapRequestUtils.getTcpEncapConfigIntf(configDTO);
@@ -487,7 +487,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     }
 
     @Override
-    public ResponseEntity<Object> setTcpEncapStatServers(TcpEncapStatServersDTO configDTO) {
+    public ResponseEntity<Object> setTcpEncapStatServers(TcpEncapStatServersListDTO configDTO) {
         ResponseEntity<String> response;
         try {
             Map<String, Object> mapRequest = mapRequestUtils.getTcpEncapStatServers(configDTO);
@@ -506,7 +506,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     }
 
     @Override
-    public ResponseEntity<Object> setTcpEncapStatIntf(TcpEncapStatIntfDTO configDTO) {
+    public ResponseEntity<Object> setTcpEncapStatIntf(TcpEncapStatIntfListDTO configDTO) {
         ResponseEntity<String> response;
         try {
             Map<String, Object> mapRequest = mapRequestUtils.getTcpEncapStatIntf(configDTO);

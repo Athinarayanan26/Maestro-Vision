@@ -19,9 +19,14 @@ public class TcpEncapEntity {
     @ArangoId
     private String arangoId;
     private String deviceId;
-    private Object config;
 
-    private Object stat;
+    private Object config_servers;
+
+    private Object config_intf;
+
+    private Object stat_intf;
+
+    private Object stat_servers;
 
     private Object common;
 

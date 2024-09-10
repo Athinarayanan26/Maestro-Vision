@@ -11,7 +11,7 @@ import java.util.Map;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class TcpEncapConfigServersDTO {
+public class TcpEncapConfigServerListDTO {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String deviceId;
@@ -44,7 +44,7 @@ public class TcpEncapConfigServersDTO {
 
 
 
-    public TcpEncapConfigServersDTO(Map<String, Object> mapServerObj) {
+    public TcpEncapConfigServerListDTO(Map<String, Object> mapServerObj) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
         this.intf_id = mapServerObj.getOrDefault("intf_id", "");
 //        this.dport = mapServerObj.getOrDefault("dport", "");

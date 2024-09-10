@@ -1,9 +1,14 @@
 package com.gsnms.server.dto.advanceResponse.sip;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.Map;
-
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class SipStatDTO {
     @JsonProperty(value = "Request Count")
     private Object request_count;

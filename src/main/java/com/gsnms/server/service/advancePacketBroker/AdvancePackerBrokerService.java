@@ -15,10 +15,10 @@ import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
-import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigIntfDTO;
-import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigServersDTO;
-import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatIntfDTO;
-import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatServersDTO;
+import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigIntfListDTO;
+import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigServerListDTO;
+import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatIntfListDTO;
+import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatServersListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpGlobalCfgDTO;
 import org.springframework.http.ResponseEntity;
@@ -55,13 +55,13 @@ public interface AdvancePackerBrokerService {
 
     ResponseEntity<Object> setTcpReassStat(TcpReassStatDTO configDTO);
 
-    ResponseEntity<Object> setTcpEncapConfigServers(TcpEncapConfigServersDTO configDTO);
+    ResponseEntity<Object> setTcpEncapConfigServers(TcpEncapConfigServerListDTO configDTO);
 
-    ResponseEntity<Object> setTcpEncapConfigIntf(TcpEncapConfigIntfDTO configDTO);
+    ResponseEntity<Object> setTcpEncapConfigIntf(TcpEncapConfigIntfListDTO configDTO);
 
-    ResponseEntity<Object> setTcpEncapStatServers(TcpEncapStatServersDTO configDTO);
+    ResponseEntity<Object> setTcpEncapStatServers(TcpEncapStatServersListDTO configDTO);
 
-    ResponseEntity<Object> setTcpEncapStatIntf(TcpEncapStatIntfDTO configDTO);
+    ResponseEntity<Object> setTcpEncapStatIntf(TcpEncapStatIntfListDTO configDTO);
 
     ResponseEntity<Object> setTcpIpStackConfig(TcpIpConfigDTO configDTO);
 
