@@ -20,6 +20,7 @@ import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigServerListDTO
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatIntfListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatServersListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigDTO;
+import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpGlobalCfgDTO;
 import org.springframework.http.ResponseEntity;
 
@@ -63,7 +64,7 @@ public interface AdvancePackerBrokerService {
 
     ResponseEntity<Object> setTcpEncapStatIntf(TcpEncapStatIntfListDTO configDTO);
 
-    ResponseEntity<Object> setTcpIpStackConfig(TcpIpConfigDTO configDTO);
+    ResponseEntity<Object> setTcpIpStackConfig(TcpIpConfigListDTO configDTO);
 
     ResponseEntity<Object> setTcpIpStackGlobal(TcpIpGlobalCfgDTO configDTO);
 

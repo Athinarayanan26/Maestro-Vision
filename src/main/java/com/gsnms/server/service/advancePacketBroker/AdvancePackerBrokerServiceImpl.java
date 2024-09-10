@@ -27,6 +27,7 @@ import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigServerListDTO
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatIntfListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatServersListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigDTO;
+import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpGlobalCfgDTO;
 import com.gsnms.server.entity.DevicesEntity;
 import com.gsnms.server.entity.advance.AdvanceDeviceEntity;
@@ -525,7 +526,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     }
 
     @Override
-    public ResponseEntity<Object> setTcpIpStackConfig(TcpIpConfigDTO configDTO) {
+    public ResponseEntity<Object> setTcpIpStackConfig(TcpIpConfigListDTO configDTO) {
         ResponseEntity<String> response;
         try {
             Map<String, Object> mapRequest = mapRequestUtils.getTcpIpStackConfig(configDTO);

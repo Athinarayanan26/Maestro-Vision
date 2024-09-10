@@ -26,6 +26,9 @@ import com.gsnms.server.dto.advanceResponse.system.*;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.*;
+import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpCommonDTO;
+import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigDTO;
+import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpGlobalCfgDTO;
 import com.gsnms.server.entity.advance.*;
 import com.gsnms.server.repository.advance.*;
 import org.slf4j.Logger;
@@ -370,7 +373,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             TcpipStackEntity entity = tcpipStackRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
-            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            TcpIpConfigDTO systemDTO = new TcpIpConfigDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);
@@ -383,7 +386,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             TcpipStackEntity entity = tcpipStackRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getCommon();
-            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            TcpIpCommonDTO systemDTO = new TcpIpCommonDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);
@@ -396,7 +399,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             TcpipStackEntity entity = tcpipStackRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getGlobalcfg();
-            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            TcpIpGlobalCfgDTO systemDTO = new TcpIpGlobalCfgDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);

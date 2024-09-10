@@ -16,7 +16,7 @@ import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigIntfListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigServerListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatIntfListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatServersListDTO;
-import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigDTO;
+import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpGlobalCfgDTO;
 import org.springframework.stereotype.Service;
 
@@ -204,7 +204,7 @@ public class MapRequestUtils {
         return mapRequest;
     }
 
-    public Map<String, Object> getTcpIpStackConfig(TcpIpConfigDTO configDTO) {
+    public Map<String, Object> getTcpIpStackConfig(TcpIpConfigListDTO configDTO) {
         Map<String, Object> mapRequest = new HashMap<>();
         mapRequest.put("server_ip_list", configDTO.getServer_ip_list());
         mapRequest.put("promiscuous", configDTO.getPromiscuous());

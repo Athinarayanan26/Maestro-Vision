@@ -18,6 +18,7 @@ import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigServerListDTO
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatIntfListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatServersListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigDTO;
+import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpGlobalCfgDTO;
 import com.gsnms.server.service.advancePacketBroker.AdvancePackerBrokerService;
 import com.gsnms.server.service.advancePacketBroker.AdvanceResponseService;
@@ -281,12 +282,12 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getTcpIpConfig(deviceIfRequestDTO.getDeviceId());
     }
 
-    @PostMapping("/tcip/common")
+    @PostMapping("/tcpip/common")
     public ResponseEntity<Object> getTcpIpCommon(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getTcpIpCommon(deviceIfRequestDTO.getDeviceId());
     }
 
-    @PostMapping("/tcip/globalcfg")
+    @PostMapping("/tcpip/globalcfg")
     public ResponseEntity<Object> getTcpIpGlobalCfg(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getTcpIpGlobalCfg(deviceIfRequestDTO.getDeviceId());
     }
@@ -409,7 +410,7 @@ public class AdvancePacketBrokerController {
     }
 
     @PostMapping("/tcpipstack/setconfig")
-    public ResponseEntity<Object> setTcpIpStackConfig(@RequestBody TcpIpConfigDTO configDTO) {
+    public ResponseEntity<Object> setTcpIpStackConfig(@RequestBody TcpIpConfigListDTO configDTO) {
         return advanceService.setTcpIpStackConfig(configDTO);
     }
 
