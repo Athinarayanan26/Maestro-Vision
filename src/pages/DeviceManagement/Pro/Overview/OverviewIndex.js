@@ -34,7 +34,7 @@ const OverviewIndex = (props) => {
             <div className='row'>
                 <div style={{ width: '10%', minHeight: '100%' }}>
                     <Nav vertical pills>
-                        <NavItem style={{ padding: '1px', border: '1px solid #dee2e6', borderRadius: '4px', marginBottom: '2px' }}>
+                        {/* <NavItem style={{ padding: '1px',  borderRadius: '4px', marginBottom: '2px' }}>
                             <NavLink
                                 className={classnames({ active: activeTab === "0" })}
                                 onClick={() => { toggle("0"); }}
@@ -42,8 +42,8 @@ const OverviewIndex = (props) => {
                             >
                                 Configuration
                             </NavLink>
-                        </NavItem>
-                        <NavItem style={{ padding: '1px', border: '1px solid #dee2e6', borderRadius: '4px', marginBottom: '2px' }}>
+                        </NavItem> */}
+                        <NavItem style={{ padding: '1px',  borderRadius: '4px', marginBottom: '2px' }}>
                             <NavLink
                                 className={classnames({ active: activeTab === "1" })}
                                 onClick={() => { toggle("1"); }}
@@ -52,7 +52,7 @@ const OverviewIndex = (props) => {
                                 License , Slot & Mode info
                             </NavLink>
                         </NavItem>
-                        <NavItem style={{ padding: '1px', border: '1px solid #dee2e6', borderRadius: '4px', marginBottom: '2px' }}>
+                        <NavItem style={{ padding: '1px', borderRadius: '4px', marginBottom: '2px' }}>
                             <NavLink
                                 className={classnames({ active: activeTab === "2" })}
                                 onClick={() => { toggle("2"); }}
@@ -61,7 +61,7 @@ const OverviewIndex = (props) => {
                                 System Information
                             </NavLink>
                         </NavItem>
-                        <NavItem style={{ padding: '1px', border: '1px solid #dee2e6', marginBottom: '2px' }}>
+                        <NavItem style={{ padding: '1px',  marginBottom: '2px' }}>
                             <NavLink
                                 className={classnames({ active: activeTab === "3" })}
                                 onClick={() => { toggle("3"); }}
@@ -70,7 +70,7 @@ const OverviewIndex = (props) => {
                                 System Status
                             </NavLink>
                         </NavItem>
-                        <NavItem style={{ padding: '1px', border: '1px solid #dee2e6', borderRadius: '4px', marginBottom: '2px' }}>
+                        <NavItem style={{ padding: '1px', borderRadius: '4px', marginBottom: '2px' }}>
                             <NavLink
                                 className={classnames({ active: activeTab === "4" })}
                                 onClick={() => { toggle("4"); }}
@@ -80,7 +80,7 @@ const OverviewIndex = (props) => {
                             </NavLink>
                         </NavItem>
 
-                        <NavItem style={{ padding: '1px', border: '1px solid #dee2e6', borderRadius: '4px', marginBottom: '2px' }}>
+                        <NavItem style={{ padding: '1px',  borderRadius: '4px', marginBottom: '2px' }}>
                             <NavLink
                                 className={classnames({ active: activeTab === "5" })}
                                 onClick={() => { toggle("5"); }}
@@ -89,7 +89,7 @@ const OverviewIndex = (props) => {
                                 Sfcfg
                             </NavLink>
                         </NavItem>
-                        <NavItem style={{ padding: '1px', border: '1px solid #dee2e6', borderRadius: '4px', marginBottom: '2px' }}>
+                        {/* <NavItem style={{ padding: '1px',  borderRadius: '4px', marginBottom: '2px' }}>
                             <NavLink
                                 className={classnames({ active: activeTab === "6" })}
                                 onClick={() => { toggle("6"); }}
@@ -98,7 +98,7 @@ const OverviewIndex = (props) => {
                                 Vpp Basetime
                             </NavLink>
                         </NavItem>
-                        <NavItem style={{ padding: '1px', border: '1px solid #dee2e6', borderRadius: '4px', marginBottom: '2px' }}>
+                        <NavItem style={{ padding: '1px',  borderRadius: '4px', marginBottom: '2px' }}>
                             <NavLink
                                 className={classnames({ active: activeTab === "7" })}
                                 onClick={() => { toggle("7"); }}
@@ -107,7 +107,7 @@ const OverviewIndex = (props) => {
                                 Sysmode
                             </NavLink>
                         </NavItem>
-                        <NavItem style={{ padding: '1px', border: '1px solid #dee2e6', borderRadius: '4px', marginBottom: '2px' }}>
+                        <NavItem style={{ padding: '1px', borderRadius: '4px', marginBottom: '2px' }}>
                             <NavLink
                                 className={classnames({ active: activeTab === "8" })}
                                 onClick={() => { toggle("8"); }}
@@ -115,11 +115,11 @@ const OverviewIndex = (props) => {
                             >
                                 Restart Docker
                             </NavLink>
-                        </NavItem>
+                        </NavItem> */}
                     </Nav>
                 </div>
-                <div style={{ width: '90%' }}>
-                    <div className='bg-white border rounded' style={{ minHeight: '99%', padding: '10px' }}>
+                <div style={{ width: '90%' , maxHeight:'100vh' , overflowY:'auto'}}>
+                    <div className='bg-white border rounded' style={{ minHeight: '99%',  padding: '10px' }}>
                         <TabContent activeTab={activeTab} className=' border-2 p-0'>
                             <TabPane tabId="1">
                                 <License_slot_mode />

@@ -119,7 +119,7 @@ const Sfcfg = () => {
     return (
   
             <Card>
-                <CardHeader>
+                <CardHeader style={{ position:'sticky' }}>
                     <Input
                         type="text"
                         placeholder="Search..."
