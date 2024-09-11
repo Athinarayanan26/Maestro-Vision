@@ -287,11 +287,20 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getIpReassStat(deviceIfRequestDTO.getDeviceId());
     }
 
+    @PostMapping("/ruletoaction/config")
+    public ResponseEntity<Object> getRuleToActionConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advanceResponseService.getRuleToActionConfig(deviceIfRequestDTO.getDeviceId());
+    }
+
+    @PostMapping("debug/mem_check")
+    public ResponseEntity<Object> MemCheckDTO(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advanceResponseService.getMemCheck(deviceIfRequestDTO.getDeviceId());
+    }
+
     @PostMapping("/gre/config")
     public ResponseEntity<Object> getGreConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getGreConfig(deviceIfRequestDTO.getDeviceId());
     }
-
     @PostMapping("/snmp/config")
     public ResponseEntity<Object> getSnmpConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getSnmpConfig(deviceIfRequestDTO.getDeviceId());

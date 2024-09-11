@@ -1,4 +1,160 @@
 package com.gsnms.server.dto.advanceResponse.ingress;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.gsnms.server.dto.advanceResponse.interfaces.*;
+import com.gsnms.server.utils.AdvanceCommonUtils;
+
+import java.util.Map;
+
 public class IngressConfigListDTO {
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String deviceId;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean isUpdate;
+
+
+    @JsonProperty(value = "Alias")
+    private String alias;
+
+    @JsonProperty(value = "Admin Status")
+    private Object admin_status;
+
+    @JsonProperty(value = "Deduplication Enable")
+    private String deduplication_enable;
+
+    @JsonProperty(value = "Ignore L5 Node")
+    private String ignore_l5_node;
+
+    @JsonProperty(value = "Interface Type")
+    private String interface_type;
+
+    @JsonProperty(value = "Vid Traf Identification Enable")
+    private String vid_traf_identification_enable;
+
+    @JsonProperty(value = "Port List")
+    private Object port_list;
+
+    @JsonProperty(value = "Ingress Config")
+    private IngressIngressConfigDTO ingress_config;
+    @JsonProperty(value = "IP Reass Config")
+    private IngressIpReassConfigDTO ip_reass_config;
+    @JsonProperty(value = "Tcp Encap Config")
+    private IngressTcpEncapConfigDTO tcp_encap_config;
+    @JsonProperty(value = "Tcp Reass Config")
+    private IngressTcpReassConfigDTO tcp_reass_config;
+    @JsonProperty(value = "Tcpip Stack Config")
+    private IngressTcpIpStackConfigDTO tcpip_stack_config;
+    @JsonProperty(value = "Deduplication Config")
+    private IngressDeduplicationDTO deduplication_config;
+    @JsonProperty(value = "Egress Config")
+    private IngressEgressDTO egress_config;
+
+
+    @JsonProperty("mac")
+    private String mac;
+
+    @JsonProperty("ipv4_addr")
+    private String ipv4Addr;
+
+    @JsonProperty("ipv6_addr")
+    private String ipv6Addr;
+
+    @JsonProperty("ipv4_gateway")
+    private String ipv4Gateway;
+
+    @JsonProperty("ipv6_gateway")
+    private String ipv6Gateway;
+
+    @JsonProperty("ipaddr_mask")
+    private String ipaddrMask;
+
+    @JsonProperty("arp_send_flag")
+    private Object arpSendFlag;
+
+    @JsonProperty("neighbor_discover_flag")
+    private Object neighborDiscoverFlag;
+
+    @JsonProperty("port_id")
+    private Object portId;
+    public IngressConfigListDTO(Map<String, Object> dynamicValue) {
+        AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
+        this.alias = dynamicValue.containsKey("alias") ?advanceCommonUtils.convertToString(dynamicValue.get("alias")) : "";
+
+//        this.admin_status = getStringFromMap(dynamicValue, "admin_status");
+
+        Object value = dynamicValue.getOrDefault("admin_status", "1");
+        if (value instanceof Number) {
+            int syncTime = ((Number) value).intValue();
+            if (syncTime >= 0 && syncTime <= 1) { //realm value is 0 to 2^16-1
+                this.admin_status = syncTime;
+            } else {
+                this.admin_status = 1; // Default value if out of range
+            }
+        } else {
+            this.admin_status = 1; // Default value if not a number
+        }
+
+        this.deduplication_enable = getStringFromMap(dynamicValue, "deduplication_enable");
+        this.ignore_l5_node = getStringFromMap(dynamicValue, "ignore_l5_node");
+        this.interface_type = getStringFromMap(dynamicValue, "interface_type");
+
+        if (interface_type instanceof String) {
+            String mode = (String) interface_type;
+            if (isValidType(mode)) {
+                this.interface_type = mode;
+            } else {
+                this.interface_type = ""; // or any other default value
+            }
+        } else {
+            this.interface_type = ""; // Default value if not a string or invalid
+        }
+
+        this.port_list = dynamicValue.get("port_list");
+        this.vid_traf_identification_enable = getStringFromMap(dynamicValue, "vid_traf_identification_enable");
+
+        Map<String, Object> ingressObj = (Map<String, Object>) dynamicValue.get("ingress_config");
+        this.ingress_config = new IngressIngressConfigDTO(ingressObj);
+
+        Map<String, Object> ipreassObj = (Map<String, Object>) dynamicValue.get("ip_reass_config");
+        this.ip_reass_config = new IngressIpReassConfigDTO(ipreassObj);
+
+        Map<String, Object> tcpEncapConfig = (Map<String, Object>) dynamicValue.get("tcp_encap_config");
+        this.tcp_encap_config = new IngressTcpEncapConfigDTO(tcpEncapConfig);
+
+        Map<String, Object> tcpReassConfig = (Map<String, Object>) dynamicValue.get("tcp_reass_config");
+        this.tcp_reass_config = new IngressTcpReassConfigDTO(tcpReassConfig);
+
+        Map<String, Object> tcpStackConfig = (Map<String, Object>) dynamicValue.get("tcpip_stack_config");
+        this.tcpip_stack_config = new IngressTcpIpStackConfigDTO(tcpStackConfig);
+
+        if(this.deduplication_enable!= null && (this.deduplication_enable).equals("1")) {
+            Map<String, Object> deDuplicationConfig = (Map<String, Object>) dynamicValue.get("deduplication_config");
+            this.deduplication_config = new IngressDeduplicationDTO(deDuplicationConfig);
+        }
+        else {
+            this.deduplication_config = null;
+        }
+        Map<String, Object> egressConfig = (Map<String, Object>) dynamicValue.get("egress_config");
+        this.egress_config = new IngressEgressDTO(egressConfig);
+
+        this.arpSendFlag = dynamicValue.getOrDefault("arpSendFlag", "0");
+        this.neighborDiscoverFlag = dynamicValue.getOrDefault("neighborDiscoverFlag", "0");
+        this.portId = dynamicValue.getOrDefault("portId", "");
+
+        this.mac = dynamicValue.containsKey("mac") ?advanceCommonUtils.convertToString(dynamicValue.get("mac")) : "";
+        this.ipv4Addr = dynamicValue.containsKey("ipv4_addr") ?advanceCommonUtils.convertToString(dynamicValue.get("ipv4_addr")) : "";
+        this.ipv6Addr = dynamicValue.containsKey("ipv6_addr") ?advanceCommonUtils.convertToString(dynamicValue.get("ipv6_addr")) : "";
+        this.ipv4Gateway = dynamicValue.containsKey("ipv4_gateway") ?advanceCommonUtils.convertToString(dynamicValue.get("ipv4_gateway")) : "";
+        this.ipv6Gateway = dynamicValue.containsKey("ipv4_gateway") ?advanceCommonUtils.convertToString(dynamicValue.get("ipv4_gateway")) : "";
+        this.ipaddrMask = dynamicValue.containsKey("ipaddr_mask") ?advanceCommonUtils.convertToString(dynamicValue.get("ipaddr_mask")) : "";
+    }
+    private boolean isValidType(String type) {
+        return "normal".equals(type) || "loopback".equals(type) || "force_tx".equals(type) || "normal_and_check".equals(type) || "tunnel".equals(type);
+    }
+
+    private String getStringFromMap(Map<String, Object> map, String key) {
+        Object value = map.get(key);
+        return value != null ? value.toString() : "";
+    }
 }

@@ -110,4 +110,8 @@ public interface AdvanceResponseService {
     ResponseEntity<Object> getDnsSync(String deviceId);
 
     ResponseEntity<Object> getActionConfig(String deviceId);
+
+    ResponseEntity<Object> getRuleToActionConfig(String deviceId);
+
+    ResponseEntity<Object> getMemCheck(String deviceId);
 }

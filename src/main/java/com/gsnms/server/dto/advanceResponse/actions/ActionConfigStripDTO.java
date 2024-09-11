@@ -23,6 +23,6 @@ public class ActionConfigStripDTO {
         this.switchField = obj.getOrDefault("switch", "");
         this.stripTypeOfOffset = obj.containsKey("stripTypeOfOffset") ? advanceCommonUtils.convertToString(obj.get("stripTypeOfOffset")) : "";
         this.stripOffset = obj.containsKey("stripOffset") ? advanceCommonUtils.convertToString(obj.get("stripOffset")) : "";
-        this.stripLength = obj.containsKey("stripLength") ? advanceCommonUtils.convertToString(obj.get("stripLength")) : ""
+        this.stripLength = obj.containsKey("stripLength") ? advanceCommonUtils.convertToString(obj.get("stripLength")) : "";
     }
 }

@@ -8,7 +8,7 @@ import java.util.Map;
 
 public class IngressConfigDTO {
     @JsonProperty(value = "Id")
-    private Map<String, ElagConfigListDTO> interfaceId = new HashMap<>();
+    private Map<String, IngressConfigListDTO> interfaceId = new HashMap<>();
 
 
     public IngressConfigDTO(Map<String, Object> sflowMap) {
@@ -20,7 +20,7 @@ public class IngressConfigDTO {
                     @SuppressWarnings("unchecked")
                     Map<String, Object> dynamicValue = (Map<String, Object>) value;
 
-                    ElagConfigListDTO interfaceDTO = new ElagConfigListDTO(dynamicValue);
+                    IngressConfigListDTO interfaceDTO = new IngressConfigListDTO(dynamicValue);
                     this.interfaceId.put(key, interfaceDTO);
                 } catch (ClassCastException e) {
                     // Handle the exception or log it if the cast fails

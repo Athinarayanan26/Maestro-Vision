@@ -23,6 +23,8 @@ import com.gsnms.server.dto.advanceResponse.interfaces.InterfacePhyInfoDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceStatDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceStatusDTO;
 import com.gsnms.server.dto.advanceResponse.license.LicenseAllDTO;
+import com.gsnms.server.dto.advanceResponse.memcheck.MemCheckDTO;
+import com.gsnms.server.dto.advanceResponse.rule2action.Rule2ActionConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipStatDTO;
 import com.gsnms.server.dto.advanceResponse.snmp.*;
@@ -112,6 +114,12 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
 
     @Autowired
     ActionsRepository actionsRepository;
+
+    @Autowired
+    RuleToActionRepository ruleToActionRepository;
+
+    @Autowired
+    MemCheckRepository memCheckRepository;
     @Override
     public ResponseEntity<Object> getNetflowConfig(String deviceId) {
         try {
@@ -852,6 +860,33 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             ActionsEntity entity = actionsRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
             ActionsConfigDTO systemDTO = new ActionsConfigDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getRuleToActionConfig(String deviceId) {
+        try {
+            RuleToActionEntity entity = ruleToActionRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
+            Rule2ActionConfigDTO systemDTO = new Rule2ActionConfigDTO(mapDataObj);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getMemCheck(String deviceId) {
+        try {
+            MemCheckEntity entity =memCheckRepository.findByDeviceId(deviceId).get();
+            String mapObj = entity.getPre_tasks();
+            //Map<String, Object> mapDataObj = (Map<String, Object>) entity.getPre_tasks();
+            MemCheckDTO systemDTO = new MemCheckDTO(mapObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);
