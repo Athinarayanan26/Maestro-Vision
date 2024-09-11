@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 import { Tabs, Tab, Box, Typography } from '@mui/material';
 import InterfaceConfigs from './InterfaceConfigs';
 import InterfaceStats from './InterfaceStats';
+import ElagIndex from './Elag/Elagindex';
 import './VerticalTabs.css';
 function TabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -34,12 +35,16 @@ function Statistics(props) {
       <Tabs value={value} onChange={handleChange} aria-label="horizontal tabs example">
         <Tab label="Configuration" />
         <Tab label="Statistics" />
+        <Tab label="ELAG" />
       </Tabs>
       <TabPanel value={value} index={0}>
         <InterfaceConfigs/>
       </TabPanel>
       <TabPanel value={value} index={1}>
         <InterfaceStats/>
+      </TabPanel>
+      <TabPanel value={value} index={2}>
+        <ElagIndex/>
       </TabPanel>
     </Box>
   );
