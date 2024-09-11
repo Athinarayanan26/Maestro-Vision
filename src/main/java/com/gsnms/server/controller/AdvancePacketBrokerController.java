@@ -287,51 +287,9 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getIpReassStat(deviceIfRequestDTO.getDeviceId());
     }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    @PostMapping("/system/debug")//no data
-    public ResponseEntity<Object> getSystemDebug(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getSystemDebug(deviceIfRequestDTO.getDeviceId());
-    }
-     @PostMapping("/gre/config")
+    @PostMapping("/gre/config")
     public ResponseEntity<Object> getGreConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getGreConfig(deviceIfRequestDTO.getDeviceId());
-    }
-    @PostMapping("/acl/config")
-    public ResponseEntity<Object> getAclConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getAclConfig(deviceIfRequestDTO.getDeviceId());
-    }
-
-    @PostMapping("/acl/stat")
-    public ResponseEntity<Object> getAclStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getAclStat(deviceIfRequestDTO.getDeviceId());
-    }
-
-    @PostMapping("/acl/common")
-    public ResponseEntity<Object> getAclCommon(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getAclCommon(deviceIfRequestDTO.getDeviceId());
-    }
-
-    @PostMapping("/acl/runtime")
-    public ResponseEntity<Object> getAclRuntime(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getAclRuntime(deviceIfRequestDTO.getDeviceId());
-    }
-
-    @PostMapping("/acl/sync")
-    public ResponseEntity<Object> getAclSync(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getAclSync(deviceIfRequestDTO.getDeviceId());
     }
 
     @PostMapping("/snmp/config")
@@ -358,6 +316,57 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> getSnmpUsm(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getSnmpUsm(deviceIfRequestDTO.getDeviceId());
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    @PostMapping("/system/debug")//no data
+    public ResponseEntity<Object> getSystemDebug(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advanceResponseService.getSystemDebug(deviceIfRequestDTO.getDeviceId());
+    }
+
+    @PostMapping("/acl/config")
+    public ResponseEntity<Object> getAclConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advanceResponseService.getAclConfig(deviceIfRequestDTO.getDeviceId());
+    }
+
+    @PostMapping("/acl/stat")
+    public ResponseEntity<Object> getAclStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advanceResponseService.getAclStat(deviceIfRequestDTO.getDeviceId());
+    }
+
+    @PostMapping("/acl/common")
+    public ResponseEntity<Object> getAclCommon(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advanceResponseService.getAclCommon(deviceIfRequestDTO.getDeviceId());
+    }
+
+    @PostMapping("/acl/runtime")
+    public ResponseEntity<Object> getAclRuntime(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advanceResponseService.getAclRuntime(deviceIfRequestDTO.getDeviceId());
+    }
+
+    @PostMapping("/acl/sync")
+    public ResponseEntity<Object> getAclSync(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advanceResponseService.getAclSync(deviceIfRequestDTO.getDeviceId());
+    }
+
+
+
+
 
 
 

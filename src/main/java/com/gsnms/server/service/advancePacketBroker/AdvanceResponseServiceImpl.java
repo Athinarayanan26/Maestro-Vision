@@ -1,6 +1,8 @@
 package com.gsnms.server.service.advancePacketBroker;
 
 
+import com.gsnms.server.dto.SnmpTrapDTO;
+import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.IpReassStatDTO;
 import com.gsnms.server.dto.advanceResponse.actions.ActionsConfigDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
@@ -23,6 +25,7 @@ import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceStatusDTO;
 import com.gsnms.server.dto.advanceResponse.license.LicenseAllDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipStatDTO;
+import com.gsnms.server.dto.advanceResponse.snmp.*;
 import com.gsnms.server.dto.advanceResponse.system.*;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
@@ -582,7 +585,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             GreEntity entity = greRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
-            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            GreConfigDTO systemDTO = new GreConfigDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);
@@ -679,7 +682,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             SnmpEntity entity = snmpRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
-            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            SnmpConfigDTO systemDTO = new SnmpConfigDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);
@@ -692,7 +695,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             SnmpEntity entity = snmpRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getCommunity();
-            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            SnmpCommunityDTO systemDTO = new SnmpCommunityDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);
@@ -705,7 +708,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             SnmpEntity entity = snmpRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getInforms();
-            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            SnmpInformDTO systemDTO = new SnmpInformDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);
@@ -718,7 +721,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             SnmpEntity entity = snmpRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getTraps();
-            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            SnmpTrapsDTO systemDTO = new SnmpTrapsDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);
@@ -731,7 +734,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             SnmpEntity entity = snmpRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getUsmuser();
-            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            SnmpUsmUserDTO systemDTO = new SnmpUsmUserDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);
