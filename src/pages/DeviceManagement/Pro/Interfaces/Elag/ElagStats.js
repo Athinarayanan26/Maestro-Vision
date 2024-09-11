@@ -1,6 +1,6 @@
 import React, { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
 import axios from 'axios';
-import { Table, Card, CardBody, CardHeader, Input, Button } from 'reactstrap';
+import { Table, Card, CardBody, Placeholder} from 'reactstrap';
 import { useParams } from 'react-router-dom';
 import { GET_ELAG_STATS, CLEAR_ELAG_STATS } from '../../../../../helpers/url_helper';
 
@@ -79,7 +79,36 @@ const ElagStats = forwardRef(function ElagStats({ searchTerm, counterCleared, se
         clearCounter
     }));
 
-    if (loading) return <div>Loading...</div>;
+    if (loading) 
+        return (
+        <Card>
+          <CardBody>
+            <Table responsive>
+              <thead>
+                <tr>
+                  <th><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></th>
+                  <th><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></th>
+                  <th><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></th>
+                  <th><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></th>
+                  <th><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></th>
+                </tr>
+              </thead>
+              <tbody>
+                {[...Array(3)].map((_, index) => (
+                  <tr key={index}>
+                    <td><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></td>
+                    <td><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></td>
+                    <td><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></td>
+                    <td><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></td>
+                    <td><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          </CardBody>
+        </Card>
+      );
+
     if (error) return <div>{error}</div>;
 
     const columns = Object.keys(Object.values(elagStats)[0] || {});
@@ -108,11 +137,20 @@ const ElagStats = forwardRef(function ElagStats({ searchTerm, counterCleared, se
                 <Table responsive striped>
                     <thead>
                         <tr>
-                            <th onClick={() => handleSort('elagId')}>
+                            <th 
+                                onClick={() => handleSort('elagId')} 
+                                style={{ 
+                                    position: 'sticky', 
+                                    left: 0, 
+                                    background: 'white', 
+                                    zIndex: 1,
+                                    cursor: 'pointer'
+                                }}
+                            >
                                 ELAG ID {sortColumn === 'elagId' && (sortDirection === 'asc' ? '▲' : '▼')}
                             </th>
                             {columns.map(column => (
-                                <th key={column} onClick={() => handleSort(column)}>
+                                <th key={column} onClick={() => handleSort(column)} style={{cursor: 'pointer'}}>
                                     {column} {sortColumn === column && (sortDirection === 'asc' ? '▲' : '▼')}
                                 </th>
                             ))}
@@ -121,7 +159,7 @@ const ElagStats = forwardRef(function ElagStats({ searchTerm, counterCleared, se
                     <tbody>
                         {sortedStats.map(([elagId, stats]) => (
                             <tr key={elagId}>
-                                <td>{elagId}</td>
+                                <td style={{ position: 'sticky', left: 0, background: 'white', zIndex: 1 }}>{elagId}</td>
                                 {columns.map(column => (
                                     <td key={column}>{stats[column]}</td>
                                 ))}

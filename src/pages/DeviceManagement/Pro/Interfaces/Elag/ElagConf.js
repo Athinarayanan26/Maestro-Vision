@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Card, CardBody, Table, Button, Form, FormGroup, Input, Row, Col } from 'reactstrap';
+import { Card, CardBody, Table, Button, Form, FormGroup, Input, Row, Col, Placeholder } from 'reactstrap';
 import { useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import { DOMAIN, PORT_8081, PROTOCOL } from '../../../../../helpers/url_helper';
@@ -144,11 +144,44 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
   });
 
   if (isLoading) {
-    return <div>Loading...</div>;
+    return (
+      <Card>
+        <CardBody>
+          <Table responsive>
+            <thead>
+              <tr>
+                <th><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></th>
+                <th><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></th>
+                <th><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></th>
+                <th><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></th>
+                <th><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></th>
+              </tr>
+            </thead>
+            <tbody>
+              {[...Array(3)].map((_, index) => (
+                <tr key={index}>
+                  <td><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></td>
+                  <td><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></td>
+                  <td><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></td>
+                  <td><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></td>
+                  <td><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+        </CardBody>
+      </Card>
+    );
   }
 
   if (Object.keys(elagInfo).length === 0 && !showNewElagForm) {
-    return <div>No ELAG information available.</div>;
+    return (
+      <Card>
+        <CardBody>
+          <p>No ELAG information available.</p>
+        </CardBody>
+      </Card>
+    );
   }
 
   return (
@@ -189,7 +222,7 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
                 </FormGroup>
               </Col>
               <Col md={1}>
-                <Button color="success" type="submit">Add</Button>
+                <Button color="success" type="submit"><i className="ri-save-line"></i></Button>
               </Col>
             </Row>
           </Form>
@@ -202,7 +235,7 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
               <th onClick={() => handleSort('Interfaces')} style={{cursor: 'pointer'}}>Interfaces {sortColumn === 'Interfaces' && (sortDirection === 'asc' ? '▲' : '▼')}</th>
               <th onClick={() => handleSort('Load Balance Weight')} style={{cursor: 'pointer'}}>Load Balance Weight {sortColumn === 'Load Balance Weight' && (sortDirection === 'asc' ? '▲' : '▼')}</th>
               <th onClick={() => handleSort('Load Balance Mode')} style={{cursor: 'pointer'}}>Load Balance Mode {sortColumn === 'Load Balance Mode' && (sortDirection === 'asc' ? '▲' : '▼')}</th>
-              <th>Actions</th>
+              <th></th>
             </tr>
           </thead>
           <tbody>
@@ -246,8 +279,8 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
                 <td className="align-middle">
                   {editingId === elagId ? (
                     <>
-                      <Button color="success" size="sm" onClick={() => handleSubmit(elagId)} className="mr-2"><i className="ri-check-line"></i></Button>
-                      <Button color="secondary" size="sm" onClick={handleCancel}><i className="ri-close-line"></i></Button>
+                      <Button color="success" size="sm" onClick={() => handleSubmit(elagId)} className="mr-2"><i className="ri-save-line"></i></Button>
+                      <Button color="danger" size="sm" onClick={handleCancel}><i className="ri-close-line"></i></Button>
                     </>
                   ) : (
                     <>
