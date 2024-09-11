@@ -1,6 +1,7 @@
 package com.gsnms.server.service.advancePacketBroker;
 
 
+import com.gsnms.server.dto.advanceResponse.IpReassStatDTO;
 import com.gsnms.server.dto.advanceResponse.actions.ActionsConfigDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigDomainDTO;
@@ -568,7 +569,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             IpReassEntity entity = ipReassRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getStat();
-            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            IpReassStatDTO systemDTO = new IpReassStatDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);

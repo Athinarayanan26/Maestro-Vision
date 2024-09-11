@@ -268,15 +268,6 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> getActionConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getActionConfig(deviceIfRequestDTO.getDeviceId());
     }
-
-
-
-
-
-
-
-
-
     @PostMapping("/tcpip/config")
     public ResponseEntity<Object> getTcpIpConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getTcpIpConfig(deviceIfRequestDTO.getDeviceId());
@@ -291,16 +282,30 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> getTcpIpGlobalCfg(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getTcpIpGlobalCfg(deviceIfRequestDTO.getDeviceId());
     }
-    @PostMapping("/system/debug")
-    public ResponseEntity<Object> getSystemDebug(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getSystemDebug(deviceIfRequestDTO.getDeviceId());
-    }
     @PostMapping("/ipreass/stat")
     public ResponseEntity<Object> getIpReassStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getIpReassStat(deviceIfRequestDTO.getDeviceId());
     }
 
-    @PostMapping("/gre/config")
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    @PostMapping("/system/debug")//no data
+    public ResponseEntity<Object> getSystemDebug(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advanceResponseService.getSystemDebug(deviceIfRequestDTO.getDeviceId());
+    }
+     @PostMapping("/gre/config")
     public ResponseEntity<Object> getGreConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getGreConfig(deviceIfRequestDTO.getDeviceId());
     }
