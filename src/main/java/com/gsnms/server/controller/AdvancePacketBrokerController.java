@@ -1,7 +1,11 @@
 package com.gsnms.server.controller;
 
-import com.gsnms.server.dto.*;
+import com.gsnms.server.dto.AlarmResponseDTO;
+import com.gsnms.server.dto.BaseResponseDTO;
+import com.gsnms.server.dto.DeviceIfRequestDTO;
+import com.gsnms.server.dto.PaginationDTO;
 import com.gsnms.server.dto.advancePacketBroker.*;
+import com.gsnms.server.dto.advanceResponse.SfrsyslogConfigDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
@@ -9,15 +13,16 @@ import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
+import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2ConfigDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
+import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigIntfListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigServerListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatIntfListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatServersListDTO;
-import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpGlobalCfgDTO;
 import com.gsnms.server.service.advancePacketBroker.AdvancePackerBrokerService;
@@ -37,6 +42,7 @@ public class AdvancePacketBrokerController {
 
     @Autowired
     AdvanceResponseService advanceResponseService;
+
     @PostMapping
     public ResponseEntity<BaseResponseDTO> addDevices(@RequestBody AdvanceDeviceDTO advanceDeviceDTO) throws Exception {
         return advanceService.saveAdvanceDevices(advanceDeviceDTO);
@@ -96,10 +102,12 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> getInterfaceStatus(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getInterfaceStatus(deviceIfRequestDTO.getDeviceId());
     }
+
     @PostMapping("/interface/phy")
     public ResponseEntity<Object> getInterfacePhysicalInfo(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getInterfacePhysicalInfo(deviceIfRequestDTO.getDeviceId());
     }
+
     @GetMapping("/alarms")
     public ResponseEntity<List<AlarmResponseDTO>> getAlarms() {
         return advanceService.getAlarms();
@@ -141,7 +149,8 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getSflowStat(deviceIfRequestDTO.getDeviceId());
     }
 
-    @PostMapping("/setsflow/statInterface") //THIS is NOT WORKING from POSTMAN... if its not worked remove the complete method.
+    @PostMapping("/setsflow/statInterface")
+    //THIS is NOT WORKING from POSTMAN... if its not worked remove the complete method.
     public ResponseEntity<Object> setSflowStatInterface(@RequestBody ConfigSflowStatInterface sflowStatDTO) {
         return advanceService.setSflowStatInterface(sflowStatDTO);
     }
@@ -151,7 +160,7 @@ public class AdvancePacketBrokerController {
         return advanceService.getLogin(deviceRequestDTO.getDeviceId());
     }
 
-  @PostMapping("/tcpreass/config")
+    @PostMapping("/tcpreass/config")
     public ResponseEntity<Object> getTcpReassConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getTcpReassConfig(deviceIfRequestDTO.getDeviceId());
     }
@@ -190,6 +199,7 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> getFlowConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getFlowConfig(deviceIfRequestDTO.getDeviceId());
     }
+
     @PostMapping("/gtpv2/config")
     public ResponseEntity<Object> getGtpvConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getGtpvConfig(deviceIfRequestDTO.getDeviceId());
@@ -259,6 +269,7 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> getSipStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getSipStat(deviceIfRequestDTO.getDeviceId());
     }
+
     @PostMapping("/license")
     public ResponseEntity<Object> getAllLicense(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getAllLicense(deviceIfRequestDTO.getDeviceId());
@@ -268,6 +279,7 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> getActionConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getActionConfig(deviceIfRequestDTO.getDeviceId());
     }
+
     @PostMapping("/tcpip/config")
     public ResponseEntity<Object> getTcpIpConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getTcpIpConfig(deviceIfRequestDTO.getDeviceId());
@@ -282,6 +294,7 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> getTcpIpGlobalCfg(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getTcpIpGlobalCfg(deviceIfRequestDTO.getDeviceId());
     }
+
     @PostMapping("/ipreass/stat")
     public ResponseEntity<Object> getIpReassStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getIpReassStat(deviceIfRequestDTO.getDeviceId());
@@ -330,23 +343,14 @@ public class AdvancePacketBrokerController {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
     @PostMapping("/system/debug")//no data
     public ResponseEntity<Object> getSystemDebug(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getSystemDebug(deviceIfRequestDTO.getDeviceId());
     }
+
+
+
+
 
     @PostMapping("/acl/config")
     public ResponseEntity<Object> getAclConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
@@ -378,31 +382,50 @@ public class AdvancePacketBrokerController {
 
 
 
-
-
-
-
-
-
-
-
-
-
     @PostMapping("/interface/setconfig")
     public ResponseEntity<Object> setInterfaceConfig(@RequestBody InterfaceConfigListDTO interfaceConfigListDTO) {
         return advanceService.setInterfaceConfig(interfaceConfigListDTO);
     }
-
-    @PostMapping("/interface/setingress")
-    public ResponseEntity<Object> setInterfaceIngressConfig(@RequestBody InterfaceIngressConfigDTO interfaceDTO) {
-        return advanceService.setInterfaceIngressConfig(interfaceDTO);
+    @PostMapping("/tcpipstack/setconfig")
+    public ResponseEntity<Object> setTcpIpStackConfig(@RequestBody TcpIpConfigSetDTO configDTO) {
+        return advanceService.setTcpIpStackConfig(configDTO);
     }
+    @PostMapping("/tcpipstack/setglobalcfg")
+    public ResponseEntity<Object> setTcpIpStackGlobal(@RequestBody TcpIpGlobalCfgDTO configDTO) {
+        return advanceService.setTcpIpStackGlobal(configDTO);
+    }
+    @PostMapping("/flowregex/setconfig")
+    public ResponseEntity<Object> setFlowRegexConfig(@RequestBody FlowRegexConfigDTO configDTO) {
+        return advanceService.setFlowRegexConfig(configDTO);
+    }
+    @PostMapping("/gtpv2/setconfig")
+    public ResponseEntity<Object> setGtpv2Config(@RequestBody Gtpv2ConfigDTO configDTO) {
+        return advanceService.setGtpv2Config(configDTO);
+    }
+    @PostMapping("/sfrsyslog/setconfig")
+    public ResponseEntity<Object> setSfrsyslogConfig(@RequestBody SfrsyslogConfigDTO configDTO) {
+        return advanceService.setSfrsyslogConfig(configDTO);
+    }
+    @PostMapping("/sip/setconfig")
+    public ResponseEntity<Object> setSipConfig(@RequestBody SipConfigDTO configDTO) {
+        return advanceService.setSipConfig(configDTO);
+    }
+
+
+
+
+
+
+
 
     @PostMapping("/elag/setconfig")
     public ResponseEntity<Object> setElagConfig(@RequestBody ElagConfigListDTO configDTO) {
         return advanceService.setElagConfig(configDTO);
     }
-
+    @PostMapping("/interface/setingress")
+    public ResponseEntity<Object> setInterfaceIngressConfig(@RequestBody InterfaceIngressConfigDTO interfaceDTO) {
+        return advanceService.setInterfaceIngressConfig(interfaceDTO);
+    }
     @PostMapping("/tcpreass/setconfig")
     public ResponseEntity<Object> setTcpReassConfig(@RequestBody TcpReassConfigDTO configDTO) {
         return advanceService.setTcpReassConfig(configDTO);
@@ -412,6 +435,7 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> setTcpReassStat(@RequestBody TcpReassStatDTO configDTO) {
         return advanceService.setTcpReassStat(configDTO);
     }
+
     @PostMapping("/tcpencap/setconfigserver")
     public ResponseEntity<Object> setTcpEncapConfigServers(@RequestBody TcpEncapConfigServerListDTO configDTO) {
         return advanceService.setTcpEncapConfigServers(configDTO);
@@ -432,15 +456,9 @@ public class AdvancePacketBrokerController {
         return advanceService.setTcpEncapStatIntf(configDTO);
     }
 
-    @PostMapping("/tcpipstack/setconfig")
-    public ResponseEntity<Object> setTcpIpStackConfig(@RequestBody TcpIpConfigListDTO configDTO) {
-        return advanceService.setTcpIpStackConfig(configDTO);
-    }
 
-    @PostMapping("/tcpipstack/setglobalcfg")
-    public ResponseEntity<Object> setTcpIpStackGlobal(@RequestBody TcpIpGlobalCfgDTO configDTO) {
-        return advanceService.setTcpIpStackGlobal(configDTO);
-    }
+
+
     @PostMapping("/dns/setconfig")
     public ResponseEntity<Object> setDnsConfig(@RequestBody DnsConfigAgeDTO configDTO) {
         return advanceService.setDnsConfig(configDTO);
@@ -451,9 +469,6 @@ public class AdvancePacketBrokerController {
         return advanceService.setDnsSync(configDTO);
     }
 
-    @PostMapping("/flowregex/setconfig")
-    public ResponseEntity<Object> setFlowRegexConfig(@RequestBody FlowRegexConfigDTO configDTO) {
-        return advanceService.setFlowRegexConfig(configDTO);
-    }
+
 
 }

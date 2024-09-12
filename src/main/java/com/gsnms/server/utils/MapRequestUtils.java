@@ -1,6 +1,9 @@
 package com.gsnms.server.utils;
 
-import com.gsnms.server.dto.advancePacketBroker.*;
+import com.gsnms.server.dto.advancePacketBroker.ConfigSflowStatInterface;
+import com.gsnms.server.dto.advancePacketBroker.TcpIpConfigSetDTO;
+import com.gsnms.server.dto.advancePacketBroker.TcpIpGlobalCfgSetDTO;
+import com.gsnms.server.dto.advanceResponse.SfrsyslogConfigDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
@@ -8,19 +11,21 @@ import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
+import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2ConfigDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
+import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigIntfListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigServerListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatIntfListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatServersListDTO;
-import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpGlobalCfgDTO;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -96,21 +101,21 @@ public class MapRequestUtils {
     public Map<String, Object> getInterfaceList(InterfaceConfigListDTO interfaceConfigListDTO) {
         Map<String, Object> mapRequest = new HashMap<>();
         mapRequest.put("alias", interfaceConfigListDTO.getAlias());
-        mapRequest.put("admin_status", interfaceConfigListDTO.getAdmin_status());
+//        mapRequest.put("admin_status", interfaceConfigListDTO.getAdmin_status());
         mapRequest.put("deduplication_enable", interfaceConfigListDTO.getDeduplication_enable());
-        mapRequest.put("ignore_l5_node", interfaceConfigListDTO.getIgnore_l5_node());
+//        mapRequest.put("ignore_l5_node", interfaceConfigListDTO.getIgnore_l5_node());
         mapRequest.put("interface_type", interfaceConfigListDTO.getInterface_type());
         mapRequest.put("vid_traf_identification_enable", interfaceConfigListDTO.getVid_traf_identification_enable());
-        mapRequest.put("port_list", interfaceConfigListDTO.getPort_list());
-        mapRequest.put("mac", interfaceConfigListDTO.getMac());
-        mapRequest.put("ipv4_addr", interfaceConfigListDTO.getIpv4Addr());
-        mapRequest.put("ipv6_addr", interfaceConfigListDTO.getIpv6Addr());
-        mapRequest.put("ipv4_gateway", interfaceConfigListDTO.getIpv4Gateway());
-        mapRequest.put("ipv6_gateway", interfaceConfigListDTO.getIpv6Gateway());
-        mapRequest.put("ipaddr_mask", interfaceConfigListDTO.getIpaddrMask());
-        mapRequest.put("arp_send_flag", interfaceConfigListDTO.getArpSendFlag());
-        mapRequest.put("neighbor_discover_flag", interfaceConfigListDTO.getNeighborDiscoverFlag());
-        mapRequest.put("port_id", interfaceConfigListDTO.getPortId());
+//        mapRequest.put("port_list", interfaceConfigListDTO.getPort_list());
+//        mapRequest.put("mac", interfaceConfigListDTO.getMac());
+//        mapRequest.put("ipv4_addr", interfaceConfigListDTO.getIpv4Addr());
+//        mapRequest.put("ipv6_addr", interfaceConfigListDTO.getIpv6Addr());
+//        mapRequest.put("ipv4_gateway", interfaceConfigListDTO.getIpv4Gateway());
+//        mapRequest.put("ipv6_gateway", interfaceConfigListDTO.getIpv6Gateway());
+//        mapRequest.put("ipaddr_mask", interfaceConfigListDTO.getIpaddrMask());
+//        mapRequest.put("arp_send_flag", interfaceConfigListDTO.getArpSendFlag());
+//        mapRequest.put("neighbor_discover_flag", interfaceConfigListDTO.getNeighborDiscoverFlag());
+//        mapRequest.put("port_id", interfaceConfigListDTO.getPortId());
         return mapRequest;
     }
 
@@ -204,15 +209,17 @@ public class MapRequestUtils {
         return mapRequest;
     }
 
-    public Map<String, Object> getTcpIpStackConfig(TcpIpConfigListDTO configDTO) {
-        Map<String, Object> mapRequest = new HashMap<>();
-        mapRequest.put("server_ip_list", configDTO.getServer_ip_list());
-        mapRequest.put("promiscuous", configDTO.getPromiscuous());
-        mapRequest.put("tcpip_stack_on", configDTO.getTcpip_stack_on());
-        mapRequest.put("mac_addr", configDTO.getMac_addr());
-        mapRequest.put("tcp_ulp_name", configDTO.getTcp_ulp_name());
-        mapRequest.put("tcp_ulp_listen_port", configDTO.getTcp_ulp_listen_port());
-        return mapRequest;
+    public Map<String, Object> getTcpIpStackConfig(TcpIpConfigSetDTO configDTO) {
+        String interfaceId = configDTO.getInterfaceId();
+        TcpIpConfigSetDTO.DynamicIGConfig dynamicConfig = new TcpIpConfigSetDTO.DynamicIGConfig();
+        dynamicConfig.setMac_addr(configDTO.getMac_addr());
+        dynamicConfig.setPromiscuous(configDTO.getPromiscuous());
+        dynamicConfig.setServer_ip_list(configDTO.getServer_ip_list());
+        dynamicConfig.setTcp_ulp_listen_port(configDTO.getTcp_ulp_listen_port());
+        dynamicConfig.setTcp_ulp_name(configDTO.getTcp_ulp_name());
+        dynamicConfig.setTcpip_stack_on(configDTO.getTcpip_stack_on());
+        configDTO.getIgConfigMap().put(interfaceId, dynamicConfig);
+        return configDTO.getIgConfigMap();
     }
 
     public Map<String, Object> getTcpIpStackGlobal(TcpIpGlobalCfgDTO configDTO) {
@@ -246,7 +253,27 @@ public class MapRequestUtils {
 
     public Map<String, Object> getFlowRegexConfig(FlowRegexConfigDTO configDTO) {
         Map<String, Object> mapRequest = new HashMap<>();
+        mapRequest.put("flow_timeout", configDTO.getFlow_timeout());
+        mapRequest.put("cache_max_num", configDTO.getCache_max_num());
+        return mapRequest;
+    }
 
+    public Map<String, Object> getGtpv2Config(Gtpv2ConfigDTO configDTO) {
+        Map<String, Object> mapRequest = new HashMap<>();
+        mapRequest.put("gtpv2_enable", configDTO.getGtpv2_enable());
+        return mapRequest;
+    }
+
+    public Map<String, Object> getSfrsyslogConfig(SfrsyslogConfigDTO configDTO) {
+        Map<String, Object> mapRequest = new HashMap<>();
+        mapRequest.put("rsyslog_config", configDTO.getRsyslog_config());
+        return mapRequest;
+    }
+
+    public Map<String, Object> getSipConfig(SipConfigDTO configDTO) {
+        Map<String, Object> mapRequest = new HashMap<>();
+        mapRequest.put("sip_decode_switch", configDTO.getSip_decode_switch());
+        mapRequest.put("sip_unidirectional_assoc_switch", configDTO.getSip_unidirectional_assoc_switch());
         return mapRequest;
     }
 }

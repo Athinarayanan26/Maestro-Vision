@@ -4,6 +4,7 @@ import com.gsnms.server.dto.AlarmResponseDTO;
 import com.gsnms.server.dto.BaseResponseDTO;
 import com.gsnms.server.dto.PaginationDTO;
 import com.gsnms.server.dto.advancePacketBroker.*;
+import com.gsnms.server.dto.advanceResponse.SfrsyslogConfigDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
@@ -11,8 +12,10 @@ import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
+import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2ConfigDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
+import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigIntfListDTO;
@@ -64,7 +67,7 @@ public interface AdvancePackerBrokerService {
 
     ResponseEntity<Object> setTcpEncapStatIntf(TcpEncapStatIntfListDTO configDTO);
 
-    ResponseEntity<Object> setTcpIpStackConfig(TcpIpConfigListDTO configDTO);
+    ResponseEntity<Object> setTcpIpStackConfig(TcpIpConfigSetDTO configDTO);
 
     ResponseEntity<Object> setTcpIpStackGlobal(TcpIpGlobalCfgDTO configDTO);
 
@@ -73,4 +76,10 @@ public interface AdvancePackerBrokerService {
     ResponseEntity<Object> setDnsSync(DnsSyncDTO configDTO);
 
     ResponseEntity<Object> setFlowRegexConfig(FlowRegexConfigDTO configDTO);
+
+    ResponseEntity<Object> setGtpv2Config(Gtpv2ConfigDTO configDTO);
+
+    ResponseEntity<Object> setSfrsyslogConfig(SfrsyslogConfigDTO configDTO);
+
+    ResponseEntity<Object> setSipConfig(SipConfigDTO configDTO);
 }

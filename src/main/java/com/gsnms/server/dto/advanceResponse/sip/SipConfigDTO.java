@@ -1,10 +1,22 @@
 package com.gsnms.server.dto.advanceResponse.sip;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.Map;
 
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 public class SipConfigDTO {
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String deviceId;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean isUpdate;
+
     @JsonProperty(value = "Sip Decode Switch")
     private Object sip_decode_switch;
 

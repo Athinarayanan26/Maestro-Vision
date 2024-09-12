@@ -5,11 +5,13 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.utils.AdvanceCommonUtils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.Map;
 
 @Data
 @AllArgsConstructor
+@NoArgsConstructor
 public class InterfaceConfigListDTO {
 
 
@@ -17,6 +19,8 @@ public class InterfaceConfigListDTO {
     private String deviceId;
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean isUpdate;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String interfaceId;
 
 
     @JsonProperty(value = "Alias")

@@ -16,6 +16,9 @@ public class TcpIpConfigListDTO {
     private String deviceId;
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean isUpdate;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String id;
+
     @JsonProperty(value = "Server Ip List")
     private String server_ip_list;
 
@@ -43,5 +46,14 @@ public class TcpIpConfigListDTO {
         this.mac_addr = stringObjectMap.containsKey("mac_addr") ? advanceCommonUtils.convertToString(stringObjectMap.get("mac_addr")) : "00:00:00:00:00:00";
         this.tcp_ulp_name = stringObjectMap.containsKey("tcp_ulp_name") ? advanceCommonUtils.convertToString(stringObjectMap.get("tcp_ulp_name")) : "none";
         this.tcp_ulp_listen_port = stringObjectMap.getOrDefault("tcp_ulp_listen_port", "0");
+    }
+    @Data
+    public static class DynamicIGConfig {
+        private String mac_addr;
+        private Object promiscuous;
+        private Object server_ip_list;
+        private Object tcp_ulp_listen_port;
+        private String tcp_ulp_name;
+        private Object tcpip_stack_on;
     }
 }

@@ -15,6 +15,10 @@ import java.util.Map;
 //@AllArgsConstructor
 @NoArgsConstructor
 public class TcpIpConfigDTO {
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String deviceId;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean isUpdate;
 
     @JsonProperty(value = "Id") //this is for Dynamic interface name list
     private Map<String, TcpIpConfigListDTO> id = new HashMap<>();
@@ -42,4 +46,5 @@ public class TcpIpConfigDTO {
 
         }
     }
+
 }

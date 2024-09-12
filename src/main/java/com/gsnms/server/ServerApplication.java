@@ -1,5 +1,7 @@
 package com.gsnms.server;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.module.SimpleModule;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -93,6 +95,17 @@ public class ServerApplication {
 	public InitializingBean initializingBean() {
 		return () -> SecurityContextHolder.setStrategyName(
 				SecurityContextHolder.MODE_INHERITABLETHREADLOCAL);
+	}
+
+	@Bean
+	public ObjectMapper objectMapper() {
+		ObjectMapper objectMapper = new ObjectMapper();
+
+
+		SimpleModule module = new SimpleModule();
+		objectMapper.registerModule(module);
+
+		return objectMapper;
 	}
 
 }
