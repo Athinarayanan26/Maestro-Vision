@@ -1,13 +1,11 @@
 package com.gsnms.server.dto.advanceResponse.ingress;
-
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
+import com.gsnms.server.dto.advanceResponse.flows.SflowStatListDTO;
 
 import java.util.HashMap;
 import java.util.Map;
-
 public class IngressStatusDTO {
-    @JsonProperty(value = "Id")
+    @JsonProperty(value = "Interface Id")
     private Map<String, IngressStatusListDTO> interfaceId = new HashMap<>();
 
 
@@ -34,5 +32,4 @@ public class IngressStatusDTO {
 
         }
     }
-
 }

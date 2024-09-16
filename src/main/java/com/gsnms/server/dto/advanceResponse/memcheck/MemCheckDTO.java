@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class MemCheckDTO {
-    @JsonProperty(value = "pre_tasks")
+    @JsonProperty(value = "Pre Tasks")
     private Object pre_tasks;
     public MemCheckDTO(String stringObjectMap) {
 

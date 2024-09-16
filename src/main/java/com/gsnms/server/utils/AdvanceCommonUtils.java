@@ -27,7 +27,6 @@ public class AdvanceCommonUtils {
     @Autowired
     private ServerApplication serverApplication;
 
-
     private static final Logger LOGGER = LoggerFactory.getLogger(AdvanceCommonUtils.class);
     private final String baseUrl = "https://10.200.10.11:2020/rest/v1";
     @Autowired

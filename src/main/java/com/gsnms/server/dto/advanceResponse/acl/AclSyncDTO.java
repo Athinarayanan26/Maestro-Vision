@@ -6,15 +6,15 @@ import com.gsnms.server.utils.AdvanceCommonUtils;
 import java.util.Map;
 
 public class AclSyncDTO {
-    @JsonProperty(value = "sync_status")
-    private String syncStatus;
+    @JsonProperty(value = "Sync Status")
+    private String sync_status;
 
-    @JsonProperty(value = "sync_times")
-    private Object syncTimes;
+    @JsonProperty(value = "Sync Times")
+    private Object sync_times;
     public AclSyncDTO(Map<String, Object> stringObjectMap) {
-        this.syncTimes = stringObjectMap.getOrDefault("syncTimes", "0");
+        this.sync_times = stringObjectMap.getOrDefault("sync_times", "0");
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
-        this.syncStatus =  stringObjectMap.containsKey("syncStatus") ?advanceCommonUtils.convertToString(stringObjectMap.get("admin_status")) : "";
+        this.sync_status =  stringObjectMap.containsKey("sync_status") ?advanceCommonUtils.convertToString(stringObjectMap.get("admin_status")) : "";
 
     }
 

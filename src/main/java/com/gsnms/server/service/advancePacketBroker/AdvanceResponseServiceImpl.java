@@ -4,6 +4,7 @@ package com.gsnms.server.service.advancePacketBroker;
 import com.gsnms.server.dto.SnmpTrapDTO;
 import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.IpReassStatDTO;
+import com.gsnms.server.dto.advanceResponse.acl.AclSyncDTO;
 import com.gsnms.server.dto.advanceResponse.actions.ActionsConfigDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigDomainDTO;
@@ -18,6 +19,9 @@ import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2StatDTO;
 import com.gsnms.server.dto.advanceResponse.http.HttpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.http.HttpStatDTO;
 import com.gsnms.server.dto.advanceResponse.hwDpdk.HwDpdkStatDTO;
+import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigDTO;
+import com.gsnms.server.dto.advanceResponse.ingress.IngressStatDTO;
+import com.gsnms.server.dto.advanceResponse.ingress.IngressStatusDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfacePhyInfoDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceStatDTO;
@@ -120,6 +124,10 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
 
     @Autowired
     MemCheckRepository memCheckRepository;
+
+    @Autowired
+    IngressRepository ingressRepository;
+
     @Override
     public ResponseEntity<Object> getNetflowConfig(String deviceId) {
         try {
@@ -330,7 +338,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             LOGGER.error("Error converting sflowStat to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
-    }
+}
 
 
 
@@ -341,7 +349,8 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
 
 
 
-    @Override
+
+        @Override
     public ResponseEntity<Object> getTcpReassConfig(String deviceId) {
         try {
             TcpReassEntity tcpReassEntity = tcpReassRepository.findByDeviceId(deviceId).get();
@@ -549,6 +558,8 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         }
     }
 
+
+
     @Override
     public ResponseEntity<Object> getSipConfig(String deviceId) {
         try {
@@ -677,7 +688,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             AclEntity entity = aclRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getSync();
-            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            AclSyncDTO systemDTO = new AclSyncDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);
@@ -894,4 +905,56 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         }
     }
 
+    @Override
+    public ResponseEntity<Object> getSystemCfgSts(String deviceId) {
+        try {
+            SystemEntity system = systemRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> stringObjectMap = (Map<String, Object>) system.getSfcfg();
+            SystemStsCfgDTO systemDTO = new SystemStsCfgDTO(stringObjectMap);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+
+    @Override
+    public ResponseEntity<Object> getIngressGroup(String deviceId) {
+        try {
+            IngressEntity system = ingressRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> stringObjectMap = (Map<String, Object>) system.getConfig();
+            IngressConfigDTO systemDTO = new IngressConfigDTO(stringObjectMap);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+
+    @Override
+    public ResponseEntity<Object> getIngressGroupStat(String deviceId) {
+        try {
+            IngressEntity system = ingressRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> stringObjectMap = (Map<String, Object>) system.getStat();
+            IngressStatDTO systemDTO = new IngressStatDTO(stringObjectMap);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+    @Override
+    public ResponseEntity<Object> getIngressGroupStatus(String deviceId) {
+        try {
+            IngressEntity system = ingressRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> stringObjectMap = (Map<String, Object>) system.getGroupstatus();
+            IngressStatusDTO systemDTO = new IngressStatusDTO(stringObjectMap);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
 }

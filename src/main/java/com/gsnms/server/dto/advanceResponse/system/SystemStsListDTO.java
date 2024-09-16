@@ -17,9 +17,9 @@ public class SystemStsListDTO {
 
     public SystemStsListDTO(Map<String, Object> dynamicValue) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
-        this.error = dynamicValue.containsKey("error") ?advanceCommonUtils.convertToString(dynamicValue.get("error")) : "";
-        this.op = dynamicValue.containsKey("op") ?advanceCommonUtils.convertToString(dynamicValue.get("op")) : "";
-        this.time = dynamicValue.containsKey("time") ?advanceCommonUtils.convertToString(dynamicValue.get("time")) : "";
+        this.error = dynamicValue.containsKey("error") ?advanceCommonUtils.convertToString(dynamicValue.get("error")) : "false";
+        this.op = dynamicValue.containsKey("op") ?advanceCommonUtils.convertToString(dynamicValue.get("op")) : "None";
+        this.time = dynamicValue.containsKey("time") ?advanceCommonUtils.convertToString(dynamicValue.get("time")) : "None";
 
     }
 }

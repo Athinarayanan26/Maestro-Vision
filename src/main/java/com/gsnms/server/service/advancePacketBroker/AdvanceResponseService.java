@@ -31,6 +31,8 @@ public interface AdvanceResponseService {
 
     ResponseEntity<Object> getSystemSfcfg(String deviceId);
 
+    ResponseEntity<Object> getSystemCfgSts(String deviceId);
+
     ResponseEntity<Object> getTcpReassConfig(String deviceId);
 
     ResponseEntity<Object> getTcpReassStat(String deviceId);
@@ -69,7 +71,7 @@ public interface AdvanceResponseService {
 
     ResponseEntity<Object> getIpReassStat(String deviceId);
 
-    ResponseEntity<Object> getGreConfig(String deviceId);
+    ResponseEntity<Object>  getGreConfig(String deviceId);
 
     ResponseEntity<Object> getAllLicense(String deviceId);
 
@@ -114,4 +116,10 @@ public interface AdvanceResponseService {
     ResponseEntity<Object> getRuleToActionConfig(String deviceId);
 
     ResponseEntity<Object> getMemCheck(String deviceId);
+
+    ResponseEntity<Object> getIngressGroup(String deviceId);
+
+    ResponseEntity<Object> getIngressGroupStat(String deviceId);
+
+    ResponseEntity<Object> getIngressGroupStatus(String deviceId);
 }

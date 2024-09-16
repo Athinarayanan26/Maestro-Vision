@@ -60,33 +60,32 @@ public class InterfaceConfigListDTO {
     private InterfaceEgressDTO egress_config;
 
 
-    @JsonProperty("mac")
+    @JsonProperty("Mac")
     private String mac;
 
-    @JsonProperty("ipv4_addr")
-    private String ipv4Addr;
+    @JsonProperty("Ipv4 Addr")
+    private String ipv4_addr;
 
-    @JsonProperty("ipv6_addr")
-    private String ipv6Addr;
+    @JsonProperty("Ipv6 Addr")
+    private String ipv6_addr;
 
-    @JsonProperty("ipv4_gateway")
-    private String ipv4Gateway;
+    @JsonProperty("Ipv4 Gateway")
+    private String ipv4_gateway;
 
-    @JsonProperty("ipv6_gateway")
-    private String ipv6Gateway;
+    @JsonProperty("Ipv6 Gateway")
+    private String ipv6_gateway;
 
-    @JsonProperty("ipaddr_mask")
-    private String ipaddrMask;
+    @JsonProperty("Ipaddr Mask")
+    private String ipaddr_mask;
 
-    @JsonProperty("arp_send_flag")
-    private Object arpSendFlag;
+    @JsonProperty("Arp Send Flag")
+    private Object arp_send_flag;
 
-    @JsonProperty("neighbor_discover_flag")
-    private Object neighborDiscoverFlag;
+    @JsonProperty("Neighbor Discover Flag")
+    private Object neighbor_discover_flag;
 
-    @JsonProperty("port_id")
-    private Object portId;
-
+    @JsonProperty("Port Id")
+    private Object port_id;
 
     public InterfaceConfigListDTO(Map<String, Object> dynamicValue) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
@@ -149,17 +148,16 @@ public class InterfaceConfigListDTO {
         Map<String, Object> egressConfig = (Map<String, Object>) dynamicValue.get("egress_config");
         this.egress_config = new InterfaceEgressDTO(egressConfig);
 
-        this.arpSendFlag = dynamicValue.getOrDefault("arpSendFlag", "0");
-        this.neighborDiscoverFlag = dynamicValue.getOrDefault("neighborDiscoverFlag", "0");
-        this.portId = dynamicValue.getOrDefault("portId", "");
+        this.arp_send_flag = dynamicValue.getOrDefault("arp_send_flag", "0");
+        this.neighbor_discover_flag = dynamicValue.getOrDefault("neighbor_discover_flag", "0");
+        this.port_id = dynamicValue.getOrDefault("port_id", "");
 
         this.mac = dynamicValue.containsKey("mac") ?advanceCommonUtils.convertToString(dynamicValue.get("mac")) : "";
-        this.ipv4Addr = dynamicValue.containsKey("ipv4_addr") ?advanceCommonUtils.convertToString(dynamicValue.get("ipv4_addr")) : "";
-        this.ipv6Addr = dynamicValue.containsKey("ipv6_addr") ?advanceCommonUtils.convertToString(dynamicValue.get("ipv6_addr")) : "";
-        this.ipv4Gateway = dynamicValue.containsKey("ipv4_gateway") ?advanceCommonUtils.convertToString(dynamicValue.get("ipv4_gateway")) : "";
-        this.ipv6Gateway = dynamicValue.containsKey("ipv4_gateway") ?advanceCommonUtils.convertToString(dynamicValue.get("ipv4_gateway")) : "";
-        this.ipaddrMask = dynamicValue.containsKey("ipaddr_mask") ?advanceCommonUtils.convertToString(dynamicValue.get("ipaddr_mask")) : "";
-
+        this.ipv4_addr = dynamicValue.containsKey("ipv4_addr") ?advanceCommonUtils.convertToString(dynamicValue.get("ipv4_addr")) : "";
+        this.ipv6_addr = dynamicValue.containsKey("ipv6_addr") ?advanceCommonUtils.convertToString(dynamicValue.get("ipv6_addr")) : "";
+        this.ipv4_gateway = dynamicValue.containsKey("ipv4_gateway") ?advanceCommonUtils.convertToString(dynamicValue.get("ipv4_gateway")) : "";
+        this.ipv6_gateway = dynamicValue.containsKey("ipv6_gateway") ?advanceCommonUtils.convertToString(dynamicValue.get("ipv4_gateway")) : "";
+        this.ipaddr_mask = dynamicValue.containsKey("ipaddr_mask") ?advanceCommonUtils.convertToString(dynamicValue.get("ipaddr_mask")) : "";
     }
 
     private boolean isValidType(String type) {

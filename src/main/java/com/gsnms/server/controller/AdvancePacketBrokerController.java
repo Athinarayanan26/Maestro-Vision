@@ -36,7 +36,7 @@ import java.util.List;
 @CrossOrigin(origins = "*")
 @RestController
 @RequestMapping("/advance")
-public class AdvancePacketBrokerController {
+public class  AdvancePacketBrokerController {
     @Autowired
     AdvancePackerBrokerService advanceService;
 
@@ -86,6 +86,11 @@ public class AdvancePacketBrokerController {
     @PostMapping("/system/sfcfg")
     public ResponseEntity<Object> getSystemSfcfg(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getSystemSfcfg(deviceIfRequestDTO.getDeviceId());
+    }
+
+    @PostMapping("/system/config/status")
+    public ResponseEntity<Object> getSystemCfgSts(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advanceResponseService.getSystemCfgSts(deviceIfRequestDTO.getDeviceId());
     }
 
     @PostMapping("/interface/config") //done
@@ -300,7 +305,7 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getIpReassStat(deviceIfRequestDTO.getDeviceId());
     }
 
-    @PostMapping("/ruletoaction/config")
+    @PostMapping("/rule2action/config")
     public ResponseEntity<Object> getRuleToActionConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getRuleToActionConfig(deviceIfRequestDTO.getDeviceId());
     }
@@ -309,6 +314,7 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> MemCheckDTO(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getMemCheck(deviceIfRequestDTO.getDeviceId());
     }
+
 
     @PostMapping("/gre/config")
     public ResponseEntity<Object> getGreConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
@@ -376,6 +382,23 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> getAclSync(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getAclSync(deviceIfRequestDTO.getDeviceId());
     }
+
+    @PostMapping("/ingress_group/config")
+    public ResponseEntity<Object> getIngressGroup(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advanceResponseService.getIngressGroup(deviceIfRequestDTO.getDeviceId());
+    }
+
+//    @PostMapping("/ingress_group/stat")
+//    public ResponseEntity<Object> getIngressGroupStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+//        return advanceResponseService.getIngressGroupStat(deviceIfRequestDTO.getDeviceId());
+//    }
+
+    @PostMapping("/ingress_group/status")
+    public ResponseEntity<Object> getIngressGroupStatus(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advanceResponseService.getIngressGroupStatus(deviceIfRequestDTO.getDeviceId());
+    }
+
+
 
 
 

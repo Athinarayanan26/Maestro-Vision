@@ -14,7 +14,8 @@ import java.util.Optional;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class SnmpTrapEntity {
+public class
+SnmpTrapEntity {
 
     @Id
     private String id;
