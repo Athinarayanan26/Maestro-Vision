@@ -5,10 +5,9 @@ import { useSelector, useDispatch } from "react-redux";
 import "../styles/MapSearch.css";
 import { getInterfaceData } from "../../../../../store/Interfaces/action";
 import { getMapByDeviceIDData } from "../../../../../store/actions";
-import { GET_RULE_DATA_BY_ID } from "../../../../../helpers/url_helper";
 import axios from "axios";
 import SimpleBar from "simplebar-react";
-
+import { GET_MAP_RULE_PAGE , GET_RULE_DATA_BY_ID} from "../../../../../helpers/url_helper";
 const MapSearch = () => {
     const dispatch = useDispatch();
     const [search, setSearch] = useState("");
@@ -31,7 +30,7 @@ const MapSearch = () => {
 
     const fetchData = useCallback(async (page) => {
         try {
-            const response = await axios.post('http://localhost:8081/device/maprulepage', {
+            const response = await axios.post(GET_MAP_RULE_PAGE, {
                 pageNo: page,
                 pageSize: itemsPerPage,
                 deviceId: modalSearch.split(':')[0].toLowerCase() === 'device' ? modalSearch.split(':')[1] : null,

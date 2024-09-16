@@ -4,6 +4,10 @@ import { Tabs, Tab, Box, Typography } from '@mui/material';
 import InterfaceConfigs from './InterfaceConfigs';
 import InterfaceStats from './InterfaceStats';
 import ElagIndex from './Elag/Elagindex';
+import TCPReassIndex from './TCP_Reass/TCPReassIndex';
+import TCP_ENCPindex from './TCPENCAP/TCP_ENCPindex';
+import TCPIPIndex from './TCPIP_Stack/TCPIPIndex';
+import IPReass from './IPReassembly/IPReass';
 import './VerticalTabs.css';
 function TabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -36,6 +40,10 @@ function Statistics(props) {
         <Tab label="Configuration" />
         <Tab label="Statistics" />
         <Tab label="ELAG" />
+        <Tab label="TCP Reassembly" />
+        <Tab label="TCP Encapsulation" />
+        <Tab label="TCP/IP Stack" />
+        <Tab label="IP Reassembly" />
       </Tabs>
       <TabPanel value={value} index={0}>
         <InterfaceConfigs/>
@@ -45,6 +53,18 @@ function Statistics(props) {
       </TabPanel>
       <TabPanel value={value} index={2}>
         <ElagIndex/>
+      </TabPanel>
+      <TabPanel value={value} index={3}>
+        <TCPReassIndex/>
+      </TabPanel>
+      <TabPanel value={value} index={4}>
+        <TCP_ENCPindex/>
+      </TabPanel>
+      <TabPanel value={value} index={5}>
+        <TCPIPIndex/>  
+      </TabPanel>
+      <TabPanel value={value} index={6}>
+        <IPReass/>  
       </TabPanel>
     </Box>
   );

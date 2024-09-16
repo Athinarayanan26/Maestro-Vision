@@ -10,7 +10,7 @@ const Sfrestmen = () => {
     const deviceIpAddress = useParams().id;
 
     useEffect(() => {
-        axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/sfrestmen`, {
+        axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/system/sfrestmem`, {
             deviceId: deviceIpAddress
         })
         .then(response => {

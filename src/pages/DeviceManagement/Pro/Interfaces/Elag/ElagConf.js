@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Card, CardBody, Table, Button, Form, FormGroup, Input, Row, Col, Placeholder } from 'reactstrap';
+import { Card, CardBody, Table, Button, Form, FormGroup, Input, Row, Col, Placeholder, Badge } from 'reactstrap';
 import { useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import { DOMAIN, PORT_8081, PROTOCOL } from '../../../../../helpers/url_helper';
@@ -30,10 +30,9 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
   const fetchElagInfo = async () => {
     try {
       setIsLoading(true);
-      const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/config`, {
+      const { Id } = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/config`, {
         deviceId: deviceIpAddress
       });
-      const { Id } = response;
       setElagInfo(Id || {});
     } catch (error) {
       console.error('Error fetching ELAG info:', error);
@@ -89,7 +88,6 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
     fetchElagInfo();
   };
 
-
   const handleSort = (column) => {
     if (column === sortColumn) {
       setSortDirection(sortDirection === 'asc' ? 'desc' : 'asc');
@@ -110,7 +108,7 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
   const handleNewElagSubmit = async (e) => {
     e.preventDefault();
     try {
-      await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/create`, {
+      const { data } = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/create`, {
         deviceId: deviceIpAddress,
         ...formData
       });
@@ -129,10 +127,9 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
   };
 
   const filteredElagInfo = Object.entries(elagInfo).filter(([elagId, info]) => 
-    elagId.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (info["Interfaces"] && info["Interfaces"].join(', ').toLowerCase().includes(searchTerm.toLowerCase())) ||
-    (info["Load Balance Weight"] && info["Load Balance Weight"].toLowerCase().includes(searchTerm.toLowerCase())) ||
-    (info["Load Balance Mode"] && info["Load Balance Mode"].toLowerCase().includes(searchTerm.toLowerCase()))
+    Object.values(info).some(value => 
+      value.toString().toLowerCase().includes(searchTerm.toLowerCase())
+    ) || elagId.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const sortedElagInfo = [...filteredElagInfo].sort((a, b) => {
@@ -249,7 +246,9 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
                       <option value="0">Disabled</option>
                     </Input>
                   ) : (
-                    info["Admin Status"] === "1" ? "Enabled" : "Disabled"
+                    <Badge className='rounded-pill badge-border' color={info["Admin Status"] === "1" ? "success" : "danger"}>
+                      {info["Admin Status"] === "1" ? "Enabled" : "Disabled"}
+                    </Badge>
                   )}
                 </td>
                 <td className="align-middle">

@@ -1041,6 +1041,7 @@ console.log(advancedevicelist)
                       <i className="ri-calendar-2-line"></i>
                     </div>
                   </div>
+                  
                 </div>
                 <div className="col-auto"></div>
 

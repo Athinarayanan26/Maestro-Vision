@@ -61,7 +61,7 @@ const ElagIndex = () => {
                                 </Col>
                             )}
                             <Col md={3}>
-                                <Nav tabs>
+                                <Nav pills className="nav-custom-outline nav-primary">
                                     <NavItem>
                                         <NavLink
                                             className={activeTab === 'config' ? 'active' : ''}

@@ -1,7 +1,6 @@
 export const ENVIRONMENT_URL = process.env.REACT_APP_API_URL;
 export const DOMAIN = process.env.REACT_APP_IP;
 export const PROTOCOL = "http";
-export const LOCALHOST = "localhost";
 export const PORT_8081 = 8081;
 export const PORT_8082 = 8082;
 //REGISTER
@@ -440,7 +439,7 @@ export const CREATE_MGMT_IP_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/s
 export const GET_MAP_DATAS_BY_DEVICEID = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/map/list`;
 
 //MAP RULE SEARCH
-export const GET_MAP_RULE_SEARCHED_DATA = `${PROTOCOL}://${LOCALHOST}:${PORT_8081}/device/maprule`;
+export const GET_MAP_RULE_SEARCHED_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/maprule`;
 
 
 // ***************************************************
@@ -465,6 +464,44 @@ export const SNMP_GET_USERS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp
 export const SNMP_GET_COMMUNITY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/community`;
 
 //ELAG
-export const GET_ELAG_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/stats`;
+export const GET_ELAG_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/stat`;
 export const CLEAR_ELAG_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/clear`;
 export const GET_ELAG_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/config`;
+
+//TCP Reassembly
+export const GET_TCP_REASSEMBLY_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpreass/stat`;
+export const CLEAR_TCP_REASSEMBLY_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpreass/clear`;
+export const GET_TCP_REASSEMBLY_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpreass/config`;
+
+//MAP RULE PAGE
+export const GET_MAP_RULE_PAGE = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/maprulepage`;
+
+//TCP ENCAP Common
+export const GET_TCP_ENCAP_COMMON = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/common`; 
+
+//TCP ENCAP Service
+
+export const GET_TCP_ENCAP_SERVICE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/configserver`; 
+export const UPDATE_TCP_ENCAP_SERVICE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/configserver`; 
+export const DELETE_TCP_ENCAP_SERVICE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/configserver`; 
+export const GET_TCP_ENCAP_SERVICE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/statserver`; 
+export const CLEAR_TCP_ENCAP_SERVICE_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/clearintf`; 
+
+//TCP ENCAP Panel
+export const GET_TCP_ENCAP_PANEL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/configintf`; 
+export const UPDATE_TCP_ENCAP_PANEL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/configintf`; 
+export const DELETE_TCP_ENCAP_PANEL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/configintf`; 
+export const GET_TCP_ENCAP_PANEL_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/statintf`; 
+export const CLEAR_TCP_ENCAP_PANEL_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/clearintf`; 
+
+//TCP\IP Stack
+export const GET_TCPIP_STACK_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpip/config`; 
+export const UPDATE_TCPIP_STACK_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpip/config`; 
+export const GET_TCPIP_STACK_COMMON_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpip/common`; 
+export const GET_TCPIP_STACK_GLOBAL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpip/globalcfg`; 
+export const UPDATE_TCPIP_STACK_GLOBAL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpip/globalcfg`; 
+
+
+//IP Reassembly
+export const GET_IP_REASSEMBLY_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ipreass/stat`; 
+export const CLEAR_IP_REASSEMBLY_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ipreass/clear`; 
