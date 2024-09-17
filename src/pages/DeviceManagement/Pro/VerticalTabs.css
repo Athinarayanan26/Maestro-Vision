@@ -1,0 +1,31 @@
+/* src/VerticalTabs.css */
+
+.tabs-container {
+    display: flex;
+  }
+  
+  .tabs {
+    width: 100px;
+    background-color: #f4f4f4;
+    border-right: 1px solid #ddd;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .tab {
+    padding: 6px;
+    cursor: pointer;
+    border-bottom: 1px solid #ddd;
+    text-align: left;
+  }
+  
+  .tab.active {
+    background-color: #e0e0e0;
+    font-weight: normal;
+  }
+  
+  .content {
+    flex: 1;
+    padding: 6px;
+    overflow:scroll;
+  }

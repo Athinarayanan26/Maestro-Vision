@@ -11,7 +11,9 @@ import {
     PRO_GET_NETFLOW_STAT_DATA,
     PRO_GET_INTERFACE_CONFIG_DATA,
     PRO_GET_INTERFACE_STAT_DATA,
-    PRO_GET_INTERFACE_STATUS_DATA,
+    PRO_GET_INTERFACE_STATUS_DATA,    
+    PRO_GET_FLOWREGEX_CONFIG_DATA,  
+    PRO_GET_FLOWREGEX_STAT_DATA,
 } from "./actionTypes";
 import {
   // Device list
@@ -42,7 +44,13 @@ import {
   getInterfacesStatFail,
   // INTERFACE STATUS
   getInterfacesStatusSuccess,
-  getInterfacesStatusFail,
+  getInterfacesStatusFail,    
+  // FLOWREGEX CONFIG
+  getFlowregexConfigSuccess,
+  getFlowregexConfigFail, 
+  // FLOWREGEX STAT
+  getFlowregexStatSuccess,
+  getFlowregexStatFail,
 } from "./action";
 
 import {
@@ -54,7 +62,9 @@ import {
     pro_get_netflow_stat,
     pro_get_interface_config,
     pro_get_interface_stat,
-    pro_get_interface_status,
+    pro_get_interface_status,    
+    pro_get_flowregex_config,   
+    pro_get_flowregex_stat,
 
 } from "../../helpers/backend_helper";
 // Device list
@@ -165,6 +175,30 @@ function* onProGetInterfaceStatus({ payload: data }) {
 export function* watchProInterfaceStatus() {
   yield takeEvery(PRO_GET_INTERFACE_STATUS_DATA, onProGetInterfaceStatus)
 }
+// flowregex config
+function* onProGetFlowregexConfig({ payload: data }) {
+  try {
+    const response = yield call( pro_get_flowregex_config,{ deviceId: data });
+    yield put(getFlowregexConfigSuccess(response));
+  } catch (error) {
+    yield put(getFlowregexConfigFail(error));
+  }
+}
+export function* watchProFlowregexConfig() {
+  yield takeEvery(PRO_GET_FLOWREGEX_CONFIG_DATA, onProGetFlowregexConfig);
+}
+// flowregex config
+function* onProGetFlowregexStat({ payload: data }) {
+  try {
+    const response = yield call( pro_get_flowregex_stat,{ deviceId: data });
+    yield put(getFlowregexStatSuccess(response));
+  } catch (error) {
+    yield put(getFlowregexStatFail(error));
+  }
+}
+export function* watchProFlowregexStat() {
+  yield takeEvery(PRO_GET_FLOWREGEX_STAT_DATA, onProGetFlowregexStat);
+}
 function* AdvancedPacketBrokerSaga() {
   yield all([fork(fetchDeviceList)]);  
   yield all([fork(watchProSystemInfo)]);  
@@ -175,6 +209,8 @@ function* AdvancedPacketBrokerSaga() {
   yield all([fork(watchProInterfaceConfig)]);  
   yield all([fork(watchProInterfaceStat)]);  
   yield all([fork(watchProInterfaceStatus)]);  
+  yield all([fork(watchProFlowregexConfig)]);  
+  yield all([fork(watchProFlowregexStat)]);  
 }
 
 export default AdvancedPacketBrokerSaga;

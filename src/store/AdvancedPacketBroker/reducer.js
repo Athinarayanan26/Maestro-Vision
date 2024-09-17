@@ -27,7 +27,14 @@ import {
   // Get INTERFACE STATUS
   PRO_GET_INTERFACE_STATUS_SUCCESS,
   PRO_GET_INTERFACE_STATUS_FAIL,
-  
+    
+  // Get FLOWREGEX CONFIG
+  PRO_GET_FLOWREGEX_CONFIG_SUCCESS,
+  PRO_GET_FLOWREGEX_CONFIG_FAIL,
+    
+  // Get FLOWREGEX CONFIG
+  PRO_GET_FLOWREGEX_STAT_SUCCESS,
+  PRO_GET_FLOWREGEX_STAT_FAIL,
   } from "./actionTypes";
   
   const INIT_STATE = {
@@ -39,7 +46,9 @@ import {
     pro_getnetflowstat: [],
     pro_getinterfaceconfig: [],
     pro_getinterfacestat: [],
-    pro_getinterfacestatus: [],
+    pro_getinterfacestatus: [],    
+    pro_getflowregexconfig: [], 
+    pro_getflowregexstat: [],
     error:{}
   };
   
@@ -158,7 +167,32 @@ import {
                 return {
                   ...state,
                   error: action.payload,
-                };      
+                };    
+              // flowregex config
+              case PRO_GET_FLOWREGEX_CONFIG_SUCCESS:
+              return {
+                ...state,
+                pro_getflowregexconfig: action.payload,
+              };
+        
+            case PRO_GET_FLOWREGEX_CONFIG_FAIL:
+              return {
+                ...state,
+                error: action.payload,
+              };   
+                
+              // flowregex stat
+              case PRO_GET_FLOWREGEX_STAT_SUCCESS:
+                return {
+                  ...state,
+                  pro_getflowregexstat: action.payload,
+                };
+          
+              case PRO_GET_FLOWREGEX_STAT_FAIL:
+                return {
+                  ...state,
+                  error: action.payload,
+                };        
       default:
         return state;
     }

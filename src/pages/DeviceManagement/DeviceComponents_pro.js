@@ -54,6 +54,8 @@ import PocketBrockerMaplist from "../DeviceManagement/Pro/PacketProker";
 
 import Interface from "../DeviceManagement/Pro/Interfaces";
 
+import Flowregex from "../DeviceManagement/Pro/Flowregex"
+
 
 
 const DeviceComponents_pro = (props) => {
@@ -664,6 +666,19 @@ const DeviceComponents_pro = (props) => {
                       NetFlow
                     </NavLink>
                   </NavItem>
+                  <NavItem>
+                    <NavLink
+                      style={{ cursor: "pointer" }}
+                      className={classnames({
+                        active: arrowNavTab === "53",
+                      })}
+                      onClick={() => {
+                        arrowNavToggle("53");
+                      }}
+                    >
+                      Flow Regex
+                    </NavLink>
+                  </NavItem>
                 </Nav>
 
                 <TabContent activeTab={arrowNavTab} className="text-muted">
@@ -756,6 +771,9 @@ const DeviceComponents_pro = (props) => {
                   </TabPane>
                   <TabPane tabId="52" id="arrow-contact">
                     {arrowNavTab == 52 ? <Netflow /> : ""}
+                  </TabPane>
+                  <TabPane tabId="53" id="arrow-contact">
+                    {arrowNavTab == 53 ? <Flowregex /> : ""}
                   </TabPane>
                 </TabContent>
               </CardBody>

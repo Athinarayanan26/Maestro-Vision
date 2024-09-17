@@ -46,8 +46,8 @@ function InterfaceConfigs(props) {
     return value !== null && typeof value === 'object';
   }
 
-    var sflowstatsfields = ``;
-    var sflowstatsvalues = ``;
+    var interfaceconfigfields = ``;
+    var interfaceconfigvalues = ``;
     const sflowinterfaceinfo = (sflowconfig != undefined) ? Object.fromEntries(
       Object.entries(sflowconfig).filter(([key]) => key === 'Interface Id')
     ) : {}
@@ -57,50 +57,46 @@ function InterfaceConfigs(props) {
         Object.entries(sflowinterfaceinfo['Interface Id']).map((item,index)=>{
     
             if(index == 0){
-        sflowstatsfields += `<td align="center" class="textwrap">S.NO</td>`
-        sflowstatsfields += `<td align="center" class="textwrap">Interface Name</td>`
+        interfaceconfigfields += `<td align="center" class="textwrap">S.NO</td>`
+        interfaceconfigfields += `<td align="center" class="textwrap">Interface Name</td>`
         Object.keys(item[1]).map((keys,indexval)=>{
-            //sflowstatsfields += `<td align="center" class="textwrap">${keys}</td>`      
+            //interfaceconfigfields += `<td align="center" class="textwrap">${keys}</td>`      
             if(isObject(item[1][keys])){
-              console.log("yes")
-              sflowstatsfields += `<td align="center" class="textwrap" style="text-align:center !important;">${keys}<table><tr>`  
+              interfaceconfigfields += `<td align="center" class="textwrap" style="text-align:center !important;">${keys}<table><tr>`  
               Object.keys(item[1][keys]).map((keysin,indexvalin)=>{
-                console.log(keysin)
-                sflowstatsfields += `<td align="center" class="textwrap p-2" style="    background: lightgray;width:300px;font-size:10px !important;text-wrap: nowrap !important;font-weight:300">${keysin}</td>`  
+                interfaceconfigfields += `<td align="center" class="textwrap p-2" style="    background: lightgray;width:300px;font-size:10px !important;text-wrap: nowrap !important;font-weight:300">${keysin}</td>`  
               })
-              sflowstatsfields += `</tr></table></td>`  
+              interfaceconfigfields += `</tr></table></td>`  
              
-            }else{
-              console.log("no")     
-              sflowstatsfields += `<td align="center" class="textwrap">${keys}</td>`       
-            }       
-            
+            }else{   
+              interfaceconfigfields += `<td align="center" class="textwrap">${keys}</td>`       
+            }                   
         })
         
-        sflowstatsfields += `<td align="center">Action</td>`
+        interfaceconfigfields += `<td align="center">Action</td>`
     }
     }):<></>
     sflowinterfaceinfo['Interface Id']  != undefined ?
         Object.entries(sflowinterfaceinfo['Interface Id']).map((item,index)=>{
-        sflowstatsvalues += `<tr key=`+index+`><td align="center">${index+1}</td>`
-        sflowstatsvalues += `<td align="center">${item[0]}</td>`
+        interfaceconfigvalues += `<tr key=`+index+`><td align="center">${index+1}</td>`
+        interfaceconfigvalues += `<td align="center">${item[0]}</td>`
         Object.keys(item[1]).map((keys,indexval)=>{
-            //sflowstatsvalues += `<td align="center">${item[1][keys]}</td>`
+            //interfaceconfigvalues += `<td align="center">${item[1][keys]}</td>`
             if(isObject(item[1][keys])){
               console.log("yes")
-              sflowstatsvalues += `<td align="center" class="textwrap"><table><tr>`  
+              interfaceconfigvalues += `<td align="center" class="textwrap"><table><tr>`  
               Object.keys(item[1][keys]).map((keysin,indexvalin)=>{
                 console.log(keysin)
-                sflowstatsvalues += `<td align="center" style="width:300px;font-size:initial;font-weight:initial">${item[1][keys][keysin]}</td>`  
+                interfaceconfigvalues += `<td align="center" style="width:300px;font-size:initial;font-weight:initial">${item[1][keys][keysin]}</td>`  
               })
-              sflowstatsvalues += `</tr></table></td>`  
+              interfaceconfigvalues += `</tr></table></td>`  
              
             }else{
               console.log("no")     
-              sflowstatsvalues += `<td align="center">${item[1][keys]}</td>`     
+              interfaceconfigvalues += `<td align="center">${item[1][keys]}</td>`     
             } 
         })
-        sflowstatsvalues += `<td align="center">Edit</td></tr>`
+        interfaceconfigvalues += `<td align="center" onClick="alert('hi')">Edit</td></tr>`
     }):<></>
 
 
@@ -241,11 +237,11 @@ function InterfaceConfigs(props) {
                 <div className="table-responsive">
                   <Table className="table-striped table-nowrap align-middle mb-0">
                     <thead>
-                      <tr dangerouslySetInnerHTML={{ __html: sflowstatsfields }}  className="bgdarkgray">
+                      <tr dangerouslySetInnerHTML={{ __html: interfaceconfigfields }}  className="bgdarkgray">
 
                       </tr>
                     </thead>
-<tbody  dangerouslySetInnerHTML={{ __html: sflowstatsvalues }}>
+<tbody  dangerouslySetInnerHTML={{ __html: interfaceconfigvalues }}>
 
 </tbody>
                     
