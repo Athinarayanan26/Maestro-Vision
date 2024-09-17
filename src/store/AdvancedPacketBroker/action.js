@@ -38,6 +38,16 @@ import {
   PRO_GET_INTERFACE_STATUS_DATA,
   PRO_GET_INTERFACE_STATUS_SUCCESS,
   PRO_GET_INTERFACE_STATUS_FAIL,
+
+    // FLOWREGEX
+  // Get FLOWREGEX config
+  PRO_GET_FLOWREGEX_CONFIG_DATA,
+  PRO_GET_FLOWREGEX_CONFIG_SUCCESS,
+  PRO_GET_FLOWREGEX_CONFIG_FAIL,
+  // Get FLOWREGEX stat
+  PRO_GET_FLOWREGEX_STAT_DATA,
+  PRO_GET_FLOWREGEX_STAT_SUCCESS,
+  PRO_GET_FLOWREGEX_STAT_FAIL,
   } from "./actionTypes";
   
   // Get device list
@@ -186,5 +196,38 @@ import {
   
   export const getInterfacesStatusData = (deviceId) => ({
     type: PRO_GET_INTERFACE_STATUS_DATA,
+    payload: deviceId,
+  });
+
+  
+  // *********************** FLOWREGEX *****************************
+
+  // get FLOWREGEX config
+  export const getFlowregexConfigSuccess = (data) => ({
+    type: PRO_GET_FLOWREGEX_CONFIG_SUCCESS,
+    payload: data,
+  });
+  
+  export const getFlowregexConfigFail = (error) => ({
+    type: PRO_GET_FLOWREGEX_CONFIG_FAIL,
+    payload: error,
+  });
+  
+  export const getFlowregexConfigData = (deviceId) => ({
+    type: PRO_GET_FLOWREGEX_CONFIG_DATA,
+    payload: deviceId,
+  });
+  
+  // get FLOWREGEX stats
+  export const getFlowregexStatSuccess = (data) => ({
+    type: PRO_GET_FLOWREGEX_STAT_SUCCESS,
+    payload: data,
+  });  
+  export const getFlowregexStatFail = (error) => ({
+    type: PRO_GET_FLOWREGEX_STAT_FAIL,
+    payload: error,
+  });  
+  export const getFlowregexStatData = (deviceId) => ({
+    type: PRO_GET_FLOWREGEX_STAT_DATA,
     payload: deviceId,
   });

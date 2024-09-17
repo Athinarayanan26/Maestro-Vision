@@ -862,3 +862,13 @@ export const SNMP_get_Conf = (data) => {
 export const SNMP_get_Informs = (data) => {
   return api.create(url.SNMP_GET_INFORMS, data);
 };
+
+
+// Get flowregex config
+export const pro_get_flowregex_config = (data) => {
+  return api.create(url.PRO_GET_FLOWREGEX_CONFIG_URL, data);
+};
+// Get flowregex stat
+export const pro_get_flowregex_stat = (data) => {
+  return api.create(url.PRO_GET_FLOWREGEX_STAT_URL, data);
+};
