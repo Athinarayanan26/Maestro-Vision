@@ -510,8 +510,3 @@ export const CLEAR_IP_REASSEMBLY_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/a
 //SIP
 export const GET_SIP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sip/config`; 
 export const UPDATE_SIP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sip/setconfig`; 
-
-
-//SIP
-export const GET_SIP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sip/config`; 
-export const UPDATE_SIP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sip/setconfig`; 
