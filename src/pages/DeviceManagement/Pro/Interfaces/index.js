@@ -9,7 +9,11 @@ import TCP_ENCPindex from './TCPENCAP/TCP_ENCPindex';
 import TCPIPIndex from './TCPIP_Stack/TCPIPIndex';
 import IPReass from './IPReassembly/IPReass';
 import SIP from './SIP/SIP';
+import GRE from './GRE/GRE';
+import HWDPDK from './HWDPDK/HWDPDK';
+import GTPV2 from './GTPV2/gtpv2Index'
 import './VerticalTabs.css';
+
 function TabPanel(props) {
   const { children, value, index, ...other } = props;
 
@@ -29,15 +33,23 @@ function TabPanel(props) {
     </div>
   );
 }
+
 function Statistics(props) {
   const [value, setValue] = useState(0);
 
   const handleChange = (event, newValue) => {
     setValue(newValue);
   };
-    return (
-      <Box sx={{ width: '100%' }}>
-      <Tabs value={value} onChange={handleChange} aria-label="horizontal tabs example">
+
+  return (
+    <Box sx={{ width: '100%', height: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <Tabs 
+        value={value} 
+        onChange={handleChange} 
+        aria-label="horizontal tabs example"
+        variant="scrollable"
+        scrollButtons="auto"
+      >
         <Tab label="Configuration" />
         <Tab label="Statistics" />
         <Tab label="ELAG" />
@@ -46,31 +58,45 @@ function Statistics(props) {
         <Tab label="TCP/IP Stack" />
         <Tab label="IP Reassembly" />
         <Tab label="SIP" />
+        <Tab label="GRE" />
+        <Tab label="HW DPDK" />
+        <Tab label="GTPV2" />
       </Tabs>
-      <TabPanel value={value} index={0}>
-        <InterfaceConfigs/>
-      </TabPanel>
-      <TabPanel value={value} index={1}>
-        <InterfaceStats/>
-      </TabPanel>
-      <TabPanel value={value} index={2}>
-        <ElagIndex/>
-      </TabPanel>
-      <TabPanel value={value} index={3}>
-        <TCPReassIndex/>
-      </TabPanel>
-      <TabPanel value={value} index={4}>
-        <TCP_ENCPindex/>
-      </TabPanel>
-      <TabPanel value={value} index={5}>
-        <TCPIPIndex/>  
-      </TabPanel>
-      <TabPanel value={value} index={6}>
-        <IPReass/>  
-      </TabPanel>
-      <TabPanel value={value} index={7}>
-        <SIP/>
-      </TabPanel>
+      <Box sx={{ flexGrow: 1, overflow: 'auto' }}>
+        <TabPanel value={value} index={0}>
+          <InterfaceConfigs/>
+        </TabPanel>
+        <TabPanel value={value} index={1}>
+          <InterfaceStats/>
+        </TabPanel>
+        <TabPanel value={value} index={2}>
+          <ElagIndex/>
+        </TabPanel>
+        <TabPanel value={value} index={3}>
+          <TCPReassIndex/>
+        </TabPanel>
+        <TabPanel value={value} index={4}>
+          <TCP_ENCPindex/>
+        </TabPanel>
+        <TabPanel value={value} index={5}>
+          <TCPIPIndex/>  
+        </TabPanel>
+        <TabPanel value={value} index={6}>
+          <IPReass/>  
+        </TabPanel>
+        <TabPanel value={value} index={7}>
+          <SIP/>
+        </TabPanel>
+        <TabPanel value={value} index={8}>
+          <GRE/>
+        </TabPanel>
+        <TabPanel value={value} index={9}>
+          <HWDPDK/>
+        </TabPanel>
+        <TabPanel value={value} index={10}>
+          <GTPV2/>
+        </TabPanel>
+      </Box>
     </Box>
   );
 }
