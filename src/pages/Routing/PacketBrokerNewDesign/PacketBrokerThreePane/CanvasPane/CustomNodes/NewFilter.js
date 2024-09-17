@@ -120,6 +120,8 @@ function NewFilter({ data, isConnectable }) {
               type="number"
               value={mapIdInput}
               onChange={handleMapIdInputChange}
+              onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+
               placeholder="Enter Map ID"
               invalid={isDuplicateId}
             />

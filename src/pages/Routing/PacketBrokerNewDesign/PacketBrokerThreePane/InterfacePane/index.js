@@ -251,6 +251,7 @@ const InterfaceList = React.memo(function InterfaceList() {
                                 placeholder=""
                                 style={{ width: '20px', height: '16px', padding: '0px' }}
                                 min="1"
+                                                        onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                                 disabled={totalPages === 1}
                                 max={totalPages}
                             />

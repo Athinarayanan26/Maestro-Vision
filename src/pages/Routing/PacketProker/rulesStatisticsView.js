@@ -139,6 +139,7 @@ const HorizontalBarChart = (props) => {
                 style={{ maxWidth: "500px" }}
                 className="form-control"
                 onInput={(event) => setStatnumber(event.target.value)}
+                onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                 disabled={status === "search"} // Disable if mode is 'search'
               />
             </label>

@@ -496,16 +496,22 @@ export const CLEAR_TCP_ENCAP_PANEL_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}
 
 //TCP\IP Stack
 export const GET_TCPIP_STACK_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpip/config`; 
-export const UPDATE_TCPIP_STACK_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpip/config`; 
+export const UPDATE_TCPIP_STACK_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpip/setconfig`; 
 export const GET_TCPIP_STACK_COMMON_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpip/common`; 
 export const GET_TCPIP_STACK_GLOBAL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpip/globalcfg`; 
-export const UPDATE_TCPIP_STACK_GLOBAL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpip/globalcfg`; 
+export const UPDATE_TCPIP_STACK_GLOBAL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpipstack/setglobalcfg`; 
 
 
 //IP Reassembly
 export const GET_IP_REASSEMBLY_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ipreass/stat`; 
 export const CLEAR_IP_REASSEMBLY_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/ipreass/clear`; 
 
-// Flow Regex
-export const PRO_GET_FLOWREGEX_CONFIG_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/flowregex/config`; 
-export const PRO_GET_FLOWREGEX_STAT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/flowregex/stat`; 
+
+//SIP
+export const GET_SIP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sip/config`; 
+export const UPDATE_SIP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sip/setconfig`; 
+
+
+//SIP
+export const GET_SIP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sip/config`; 
+export const UPDATE_SIP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sip/setconfig`; 

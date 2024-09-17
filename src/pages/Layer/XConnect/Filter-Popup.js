@@ -199,6 +199,8 @@ export default function FilterPopup({
                 <Form.Control
                   type="number"
                   placeholder="push-vlan"
+                  onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+
                   onChange={(event) =>
                     onMapGeneralInput(event.target.value, "pushvlan")
                   }

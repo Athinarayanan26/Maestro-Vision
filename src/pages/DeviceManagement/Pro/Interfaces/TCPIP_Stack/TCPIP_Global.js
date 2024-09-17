@@ -3,6 +3,7 @@ import axios from 'axios'
 import { useParams } from 'react-router-dom';
 import { GET_TCPIP_STACK_GLOBAL_CONFIG, UPDATE_TCPIP_STACK_GLOBAL_CONFIG } from '../../../../../helpers/url_helper';
 import { Placeholder, Table, Button, Input } from 'reactstrap';
+import { toast } from 'react-toastify';
 
 const TCPIP_Global = ({ searchTerm }) => {
     const [serviceData, setServiceData] = useState(null);
@@ -11,24 +12,22 @@ const TCPIP_Global = ({ searchTerm }) => {
     const [editedValue, setEditedValue] = useState(null);
     const deviceId = useParams().id;
 
-    useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const response = await axios.post(GET_TCPIP_STACK_GLOBAL_CONFIG, {
-                    deviceId: deviceId
-                })
-                setServiceData(response)
-                console.log('response', response);
-                setEditedValue(response["Tcp Default Mss"])
-                console.log('editedValue', editedValue);
-                setLoading(false)
-            } catch (error) {
-                console.error('Error fetching data:', error)
-                setError(error)
-                setLoading(false)
-            }
+    const fetchData = async () => {
+        try {
+            const response = await axios.post(GET_TCPIP_STACK_GLOBAL_CONFIG, {
+                deviceId: deviceId
+            })
+            setServiceData(response)
+            setEditedValue(response["Tcp Default Mss"])
+            setLoading(false)
+        } catch (error) {
+            console.error('Error fetching data:', error)
+            setError(error)
+            setLoading(false)
         }
+    }
 
+    useEffect(() => {
         fetchData()
     }, [deviceId])
 
@@ -54,13 +53,16 @@ const TCPIP_Global = ({ searchTerm }) => {
 
     const handleSave = async () => {
         try {
-            await axios.post(UPDATE_TCPIP_STACK_GLOBAL_CONFIG, {
+            const response = await axios.post(UPDATE_TCPIP_STACK_GLOBAL_CONFIG, {
+                isUpdate: true,
                 deviceId: deviceId,
-                Tcp_Default_Mss: editedValue
+                "Tcp Default Mss": parseInt(editedValue)
             });
-            setServiceData(prev => ({...prev, Tcp_Default_Mss: editedValue}));
+            toast.success('Changes saved successfully!');
+            await fetchData();
         } catch (error) {
             console.error('Error updating data:', error);
+            toast.error('Error saving changes. Please try again.');
         }
     };
 
@@ -69,7 +71,7 @@ const TCPIP_Global = ({ searchTerm }) => {
             <Table bordered>
                 <thead>
                     <tr>
-                        <th> Global Setting</th>
+                        <th>Global Setting</th>
                         <th></th>
                         <th></th>
                     </tr>
@@ -81,6 +83,8 @@ const TCPIP_Global = ({ searchTerm }) => {
                             <Input
                                 type="number"
                                 value={editedValue}
+                                                        onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+
                                 onChange={(e) => handleInputChange(e.target.value)}
                             />
                         </td>

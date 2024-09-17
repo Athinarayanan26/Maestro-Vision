@@ -94,6 +94,7 @@ const TCPReassConf = ({ searchTerm, showNewTCPReassForm, setShowNewTCPReassForm 
         <Input
           type="number"
           name={key}
+                                  onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
           value={value}
           onChange={handleInputChange}
         />
