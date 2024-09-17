@@ -496,7 +496,7 @@ export const CLEAR_TCP_ENCAP_PANEL_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}
 
 //TCP\IP Stack
 export const GET_TCPIP_STACK_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpip/config`; 
-export const UPDATE_TCPIP_STACK_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpip/setconfig`; 
+export const UPDATE_TCPIP_STACK_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpipstack/setconfig`; 
 export const GET_TCPIP_STACK_COMMON_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpip/common`; 
 export const GET_TCPIP_STACK_GLOBAL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpip/globalcfg`; 
 export const UPDATE_TCPIP_STACK_GLOBAL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpipstack/setglobalcfg`; 
@@ -513,3 +513,22 @@ export const PRO_GET_FLOWREGEX_STAT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/
 //SIP
 export const GET_SIP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sip/config`; 
 export const UPDATE_SIP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/sip/setconfig`; 
+
+//GRE
+export const GET_GRE_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/gre/config`; 
+export const UPDATE_GRE_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/gre/setconfig`; 
+
+//HW DPDK
+export const GET_HWDPDK_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/hwdpdk/stat`; 
+export const CLEAR_HWDPDK_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/hwdpdk/clear`; 
+
+//HTTP2
+export const GET_HTTP2_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http2/config`; 
+export const UPDATE_HTTP2_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http2/setconfig`; 
+
+//GTPV2
+export const GET_GTPV2_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/gtpv2/config`; 
+export const GET_GTPV2_STATS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/gtpv2/stat`; 
+export const CLEAR_GTPV2_STATS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/gtpv2/clear`; 
+export const UPDATE_GTPV2_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/gtpv2/setconfig`; 
+
