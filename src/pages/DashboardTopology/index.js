@@ -14,7 +14,7 @@ const DashboardTopology = () => {
 
   return (
     <React.Fragment>
-      <div className="page-content"></div>
+      {/* <div className="page-content"></div> */}
     </React.Fragment>
   );
 };

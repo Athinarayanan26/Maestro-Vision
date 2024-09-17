@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { SplineAreaChart } from "../Charts/AreaCharts";
 import { SimplePie } from "../Charts/PieCharts";
 import { Link } from "react-router-dom";
+import TopologyViewer from "./TopologyViewer";
 import {
   Card,
   CardBody,
@@ -140,6 +141,7 @@ const HomeComponents = (props) => {
                       <i className="ri-information-line" id="topologyViewer"></i>
                     </span>
                     {/* <i className="ri-fullscreen-fill fs-4"></i> */}
+                    
                   </div>
                 </CardHeader>
 
@@ -150,6 +152,9 @@ const HomeComponents = (props) => {
                 >
                   Topology with device connection details{" "}
                 </UncontrolledTooltip>
+                <CardBody>
+                <TopologyViewer/>
+                </CardBody>
               </Card>
             </Col>
           </Row>

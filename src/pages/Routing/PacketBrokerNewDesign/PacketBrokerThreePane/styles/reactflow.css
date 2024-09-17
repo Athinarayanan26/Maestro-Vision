@@ -296,19 +296,23 @@ svg.react-flow__connectionline {
     height: 80%;
 }
 .react-flow__node-existingFilter .react-flow__handle-left {
-    left: -5%;
-    top: 0%;
+    right: -7%;
+    top: 44%;
     position: absolute;
     width: 20px;
-    height: 80%;
+    height: 50%;
+    background: none;
+    border-radius: 0px;
 }
 
 .react-flow__node-existingFilter .react-flow__handle-right {
-    right: -5%;
-    top: 0%;
+    right: -7%;
+    top: 44%;
     position: absolute;
     width: 20px;
-    height: 80%;
+    height: 50%;
+    background: none;
+    border-radius: 0px;
 }
  
 

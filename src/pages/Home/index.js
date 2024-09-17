@@ -15,7 +15,7 @@ const Home = () => {
 
   return (
     <React.Fragment>
-      <div className="page-content">
+      <div className="page-content mb-1 pb-1">
         <HomeComponents />
       </div>
     </React.Fragment>
