@@ -372,6 +372,7 @@ const SNMPTrap = (props) => {
                   id="version"
                   name="version"
                   defaultValue={editversion}
+                  onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                   onChange={snmpUpdateData.handleChange}
                   className="form-control"
                   onBlur={snmpUpdateData.handleBlur}

@@ -375,6 +375,8 @@ function FilterCriteriaForm(props) {
                     size="sm"
                     className="form-control"
                     value={brokerRequestBody?.ruleId}
+                    onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+
                     readOnly={isRuleUpdated}
                     onChange={(e) => {
                       setBrokerRequestBody({
@@ -629,6 +631,8 @@ function FilterCriteriaForm(props) {
                               value={
                                 isMatchAll ? "" : brokerRequestBody?.outervlan
                               }
+                              onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+
                               disabled={isMatchAll}
                               onChange={(e) => {
                                 const newValue = e.target.value;
@@ -820,6 +824,8 @@ function FilterCriteriaForm(props) {
                               className="form-control"
                               style={{ height: "50px" }}
                               value={isMatchAll ? "" : brokerRequestBody?.ttl}
+                                                      onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+
                               disabled={isMatchAll}
                               onChange={(e) => {
                                 const inputValue = e.target.value;
@@ -860,6 +866,8 @@ function FilterCriteriaForm(props) {
                             isMatchAll ? "" : brokerRequestBody?.src_l4port
                           }
                           disabled={isMatchAll}
+                          onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+
                           onChange={(e) => {
                             setBrokerRequestBody({
                               ...brokerRequestBody,
@@ -886,6 +894,7 @@ function FilterCriteriaForm(props) {
                             isMatchAll ? "" : brokerRequestBody?.dst_l4port
                           }
                           disabled={isMatchAll}
+                          onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                           onChange={(e) => {
                             setBrokerRequestBody({
                               ...brokerRequestBody,

@@ -632,6 +632,7 @@ const SNMPCommunity = (props) => {
                   name="version"
                   defaultValue={editversion}
                   onChange={snmpUpdateData.handleChange}
+                  onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                   className="form-control"
                   onBlur={snmpUpdateData.handleBlur}
                   placeholder="Enter Version"

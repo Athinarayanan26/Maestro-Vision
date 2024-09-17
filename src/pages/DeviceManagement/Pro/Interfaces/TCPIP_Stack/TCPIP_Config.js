@@ -232,6 +232,7 @@ const TCPIP_Config = ({ searchTerm }) => {
                     <Input
                         type="number"
                         value={editedValues[key] !== undefined ? editedValues[key] : ''}
+                        onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                         onChange={(e) => handleInputChange(key, e.target.value !== '' ? parseInt(e.target.value) : '')}
                         min="0"
                         max="65535"

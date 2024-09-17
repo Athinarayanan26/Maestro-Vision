@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Table, Form, Toast, ToastContainer, Placeholder } from 'react-bootstrap';
+import { Table, Form, Toast, ToastContainer, Placeholder, FloatingLabel } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
 import { GET_SIP_CONFIG_DATA, UPDATE_SIP_CONFIG_DATA } from '../../../../../helpers/url_helper';
 
@@ -35,7 +35,7 @@ const SIP = () => {
     const handleInputChange = (key, value) => {
         setSipConfig(prevConfig => ({
             ...prevConfig,
-            [key]: typeof prevConfig[key] === 'number' ? parseInt(value) : value
+            [key]: typeof prevConfig[key] === 'number' ? parseFloat(value) : value
         }));
     };
 
@@ -54,11 +54,13 @@ const SIP = () => {
                 deviceId: deviceId,
                 "Sip Decode Switch": updatedData["Sip Decode Switch"],
                 "Sip Unidirectional Assoc Switch": updatedData["Sip Unidirectional Assoc Switch"],
-                ...updatedData
             });
             setEditingKey(null);
             setToastMessage(`${key} modified from ${oldValue} to ${sipConfig[key]} - Success`);
             setShowToast(true);
+            
+            // Fetch the updated SIP config after successful save
+            await fetchSipConfig();
         } catch (error) {
             console.error('Error saving SIP config:', error);
             setToastMessage(`Error saving configuration for ${key} - Failed`);
@@ -74,14 +76,17 @@ const SIP = () => {
     const renderInputField = (key, value) => {
         if (typeof value === 'number') {
             return (
-                <Form.Control
-                    type="number"
-                    value={value}
-                    onChange={(e) => handleInputChange(key, e.target.value)}
-                    min={0}
-                    max={1}
-                    onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                />
+                <FloatingLabel controlId={`floatingInput-${key}`} label="Range: 0-1">
+                    <Form.Control
+                        type="number"
+                        value={value}
+                        onChange={(e) => handleInputChange(key, e.target.value)}
+                        min={0}
+                        max={1}
+                        step="0.1"
+                        onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                    />
+                </FloatingLabel>
             );
         } else if (typeof value === 'boolean') {
             return (
@@ -136,7 +141,6 @@ const SIP = () => {
     return (
         <div>
             <Table bordered hover>
-               
                 <tbody>
                     {Object.entries(sipConfig).map(([key, value]) => (
                         <tr key={key}>

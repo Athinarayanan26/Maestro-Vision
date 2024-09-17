@@ -83,6 +83,8 @@ const TCPIP_Global = ({ searchTerm }) => {
                             <Input
                                 type="number"
                                 value={editedValue}
+                                                        onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+
                                 onChange={(e) => handleInputChange(e.target.value)}
                             />
                         </td>

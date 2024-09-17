@@ -251,6 +251,8 @@ function GoldstoneinterfaceCofig(props) {
 
                                                                 <Field
                                                                     type="number"
+                                                                    onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+
                                                                     className="form-control"
                                                                     placeholder="Ber period"
                                                                     name="berPeriod"
