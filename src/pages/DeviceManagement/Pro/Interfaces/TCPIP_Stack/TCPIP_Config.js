@@ -5,20 +5,7 @@ import { GET_TCPIP_STACK_CONFIG, UPDATE_TCPIP_STACK_CONFIG } from '../../../../.
 import { Placeholder, Table, Button, Input, Collapse } from 'reactstrap';
 import Select from 'react-select';
 import CreatableSelect from 'react-select/creatable';
-import { ToastContainer } from 'react-toastify';
-
-const CustomToast = ({ type, message }) => {
-    const toastStyle = {
-        success: { backgroundColor: '#4CAF50', color: 'white' },
-        error: { backgroundColor: '#F44336', color: 'white' },
-    };
-
-    return (
-        <div style={{ ...toastStyle[type], padding: '10px', borderRadius: '4px', marginBottom: '10px' }}>
-            {message}
-        </div>
-    );
-};
+import { toast, ToastContainer } from 'react-toastify';
 
 const TCPIP_Config = ({ searchTerm }) => {
     const [serviceData, setServiceData] = useState(null);
@@ -32,7 +19,6 @@ const TCPIP_Config = ({ searchTerm }) => {
     const [highlightedColumn, setHighlightedColumn] = useState(null);
     const [highlightedCell, setHighlightedCell] = useState({ row: null, column: null });
     const [expandedIpLists, setExpandedIpLists] = useState({});
-    const [toast, setToast] = useState(null);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -135,42 +121,56 @@ const TCPIP_Config = ({ searchTerm }) => {
     };
 
     const handleSave = async (id) => {
+        console.log('Saving changes for interface:', id);
         try {
-            const changedValues = {};
-            Object.keys(editedValues).forEach(key => {
-                if (editedValues[key] !== serviceData.Id[id][key]) {
-                    changedValues[key] = editedValues[key];
-                }
-            });
+            const updateData = {
+                "isUpdate": true,
+                "deviceId": deviceId,
+                "interfaceId": id,
+                "Mac Address": editedValues["Mac Addr"] || serviceData.Id[id]["Mac Addr"],
+                "Promiscuous": editedValues["Promiscuous"] || serviceData.Id[id]["Promiscuous"],
+                "Server Ip List": Array.isArray(editedValues["Server Ip List"]) ? editedValues["Server Ip List"] : 
+                                  (editedValues["Server Ip List"] ? JSON.parse(editedValues["Server Ip List"]) : []) || 
+                                  (Array.isArray(serviceData.Id[id]["Server Ip List"]) ? serviceData.Id[id]["Server Ip List"] : 
+                                  (serviceData.Id[id]["Server Ip List"] ? JSON.parse(serviceData.Id[id]["Server Ip List"]) : [])),
+                "Tcp Ulp Listen Port": editedValues["Tcp Ulp Listen Port"] || serviceData.Id[id]["Tcp Ulp Listen Port"],
+                "Tcp Ulp Name": editedValues["Tcp Ulp Name"] || serviceData.Id[id]["Tcp Ulp Name"],
+                "Tcpip Stack On": editedValues["Tcpip Stack On"] || serviceData.Id[id]["Tcpip Stack On"]
+            };
 
-            if (Object.keys(changedValues).length > 0) {
-                const updateData = {
-                    isUpdate: true,
-                    deviceId: deviceId,
-                    interfaceId: id,
-                    ...changedValues
-                };
+            console.log('Sending update request with data:', updateData);
+            const response = await axios.post(UPDATE_TCPIP_STACK_CONFIG, updateData);
+            console.log('Received response:', response);
 
-                const response = await axios.post(UPDATE_TCPIP_STACK_CONFIG, updateData);
-                console.log(' tcp/ip stack modification response', response);
+            if (response.status === 200) {
                 setServiceData(prevData => ({
                     ...prevData,
                     Id: {
                         ...prevData.Id,
                         [id]: {
                             ...prevData.Id[id],
-                            ...changedValues
+                            ...editedValues
                         }
                     }
                 }));
-                setToast({ type: 'success', message: 'Changes saved successfully!' });
+                toast.success('Changes saved successfully!');
+                setEditingId(null);
+                setEditedValues({});
+            } else {
+                throw new Error('Unexpected response status: ' + response.status);
             }
-
-            setEditingId(null);
-            setEditedValues({});
         } catch (error) {
             console.error('Error updating data:', error);
-            setToast({ type: 'error', message: 'Error saving changes. Please try again.' });
+            if (error.response) {
+                console.error('Response data:', error.response.data);
+                console.error('Response status:', error.response.status);
+                console.error('Response headers:', error.response.headers);
+            } else if (error.request) {
+                console.error('No response received:', error.request);
+            } else {
+                console.error('Error setting up request:', error.message);
+            }
+            toast.error('Error saving changes. Please try again.');
         }
     };
 
@@ -191,7 +191,7 @@ const TCPIP_Config = ({ searchTerm }) => {
             if (key === 'Server Ip List') {
                 let ipList = [];
                 try {
-                    ipList = value ? JSON.parse(value.replace(/'/g, '"')) : [];
+                    ipList = Array.isArray(value) ? value : (value ? JSON.parse(value.replace(/'/g, '"')) : []);
                 } catch (error) {
                     console.error('Error parsing Server Ip List:', error);
                     ipList = value ? value.replace(/^\[|\]$/g, '').split(',').map(ip => ip.trim()) : [];
@@ -203,19 +203,23 @@ const TCPIP_Config = ({ searchTerm }) => {
                         value={options}
                         onChange={(selectedOptions) => {
                             const newIpList = selectedOptions.map(option => option.value);
-                            handleInputChange(key, JSON.stringify(newIpList));
+                            handleInputChange(key, newIpList);
                         }}
                     />
                 );
             } else if (key === 'Promiscuous' || key === 'Tcpip Stack On') {
+                const options = [
+                    { value: true, label: 'True' },
+                    { value: false, label: 'False' }
+                ];
                 return (
-                    <Input
-                        type="switch"
-                        checked={editedValues[key]}
-                        onChange={(e) => handleInputChange(key, e.target.checked)}
+                    <Select
+                        options={options}
+                        value={options.find(option => option.value === editedValues[key])}
+                        onChange={(selectedOption) => handleInputChange(key, selectedOption.value)}
                     />
                 );
-            } else if (key === 'Mac Address') {
+            } else if (key === 'Mac Addr') {
                 return (
                     <Input
                         type="text"
@@ -248,7 +252,7 @@ const TCPIP_Config = ({ searchTerm }) => {
                 return <span>N/A</span>;
             }
             try {
-                const ipList = JSON.parse(value.replace(/'/g, '"'));
+                const ipList = Array.isArray(value) ? value : JSON.parse(value.replace(/'/g, '"'));
                 if (Array.isArray(ipList) && ipList.length > 0) {
                     return (
                         <div>
@@ -319,7 +323,7 @@ const TCPIP_Config = ({ searchTerm }) => {
 
         return (
             <div>
-                {toast && <CustomToast type={toast.type} message={toast.message} />}
+                <ToastContainer/>
                 <Table bordered>
                     <thead>
                         <tr>

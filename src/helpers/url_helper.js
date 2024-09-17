@@ -499,7 +499,7 @@ export const GET_TCPIP_STACK_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/adva
 export const UPDATE_TCPIP_STACK_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpip/config`; 
 export const GET_TCPIP_STACK_COMMON_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpip/common`; 
 export const GET_TCPIP_STACK_GLOBAL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpip/globalcfg`; 
-export const UPDATE_TCPIP_STACK_GLOBAL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpip/globalcfg`; 
+export const UPDATE_TCPIP_STACK_GLOBAL_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpipstack/setglobalcfg`; 
 
 
 //IP Reassembly
