@@ -11,7 +11,8 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
   const [sortColumn, setSortColumn] = useState('elagId');
   const [sortDirection, setSortDirection] = useState('asc');
   const navigate = useNavigate();
-  const { id: deviceIpAddress, osVersion: deviceOsVersion } = useParams();
+  const deviceIpAddress = useParams().id;
+  const deviceOsVersion = useParams().osVersion;
   const [deviceInfo, setDeviceInfo] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -30,10 +31,10 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
   const fetchElagInfo = async () => {
     try {
       setIsLoading(true);
-      const { Id } = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/config`, {
+      const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/config`, {
         deviceId: deviceIpAddress
       });
-      setElagInfo(Id || {});
+      setElagInfo(response || {});
     } catch (error) {
       console.error('Error fetching ELAG info:', error);
       setElagInfo({});
@@ -57,6 +58,7 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
     try {
       await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/update`, {
         deviceId: deviceIpAddress,
+        isUpdate: true,
         elagId: elagId,
         ...elagInfo[elagId]
       });
