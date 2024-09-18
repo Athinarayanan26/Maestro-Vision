@@ -13,7 +13,6 @@ const PacketBrokerNewDesign = () => {
     return (
         <React.Fragment>
             <ToastContainer />
-            <Home/>
             <AdvancedPacketBrokerProvider>
                 <AdvancedPacketBroker />
             </AdvancedPacketBrokerProvider>

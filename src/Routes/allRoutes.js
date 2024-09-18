@@ -13,6 +13,7 @@ import DeviceComponents_pro from "../pages/DeviceManagement/DeviceComponents_pro
 import OverviewIndex from "../pages/DeviceManagement/Pro/Overview/OverviewIndex";
 //AuthenticationInner pages
 import BasicSignIn from "../pages/AuthenticationInner/Login/BasicSignIn";
+import Topology from "../pages/DashboardTopology"
 
 //login
 import Login from "../pages/Authentication/Login";
@@ -30,6 +31,7 @@ import SyslogyLogs_alarms_notification from "../pages/DeviceManagement/Syslog_al
 import PacketBrokerNewDesign from "../pages/Routing/PacketBrokerNewDesign/PacketBrokerIndex";
 const authProtectedRoutes = [
   { path: "/dashboard", component: <PacketBrokerNewDesign /> },
+  { path: "/topology", component: <Topology /> },
   { path: "/index", exact: true, component: <Invenory /> },
   { path: "/devices", exact: true, component: <Invenory /> },
   { path: "/routing/packetproker", component: <PacketBroker /> },

@@ -132,31 +132,6 @@ const HomeComponents = (props) => {
       {Object.keys(dashboardData).length > 0 ? (
         <Container fluid>
           <Row>
-          <Col lg={12}>
-              <Card className="border border-3 rounded-3">
-                <CardHeader className="border-0 ">
-                  <div className="d-flex justify-content-between">
-                    <span className="card-title mb-0">
-                      Topology Viewer{" "}
-                      <i className="ri-information-line" id="topologyViewer"></i>
-                    </span>
-                    {/* <i className="ri-fullscreen-fill fs-4"></i> */}
-                    
-                  </div>
-                </CardHeader>
-
-                <UncontrolledTooltip
-                  innerClassName="tooltip-style"
-                  placement="bottom"
-                  target="topologyViewer"
-                >
-                  Topology with device connection details{" "}
-                </UncontrolledTooltip>
-                <CardBody>
-                <TopologyViewer/>
-                </CardBody>
-              </Card>
-            </Col>
           </Row>
         </Container>
       ) : (
