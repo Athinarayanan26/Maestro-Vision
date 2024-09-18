@@ -8,9 +8,13 @@ import com.gsnms.server.dto.BaseResponseDTO;
 import com.gsnms.server.dto.DeviceListResponseDTO;
 import com.gsnms.server.dto.PaginationDTO;
 import com.gsnms.server.dto.advancePacketBroker.*;
+import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.SfrsyslogConfigDTO;
+import com.gsnms.server.dto.advanceResponse.acl.AclConfigDTO;
+import com.gsnms.server.dto.advanceResponse.acl.AclConfigGroupRuleDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
+import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
@@ -26,8 +30,6 @@ import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigIntfListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigServerListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatIntfListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatServersListDTO;
-import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigDTO;
-import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpGlobalCfgDTO;
 import com.gsnms.server.entity.DevicesEntity;
 import com.gsnms.server.entity.advance.AdvanceDeviceEntity;
@@ -35,6 +37,7 @@ import com.gsnms.server.entity.advance.AdvanceEventEntity;
 import com.gsnms.server.repository.DeviceRepository;
 import com.gsnms.server.repository.advance.*;
 import com.gsnms.server.utils.AdvanceCommonUtils;
+import com.gsnms.server.utils.MapPostUtils;
 import com.gsnms.server.utils.MapRequestUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -75,6 +78,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     private ServerApplication serverApplication;
     @Autowired
     private MapRequestUtils mapRequestUtils;
+    @Autowired
+    private MapPostUtils mapPostUtils;
     @Autowired
     private SystemRepository systemRepository;
 
@@ -246,6 +251,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             Map<String, Object> mapRequest = mapRequestUtils.getInterfaceList(interfaceConfigListDTO);
 
             String url = "https://" + interfaceConfigListDTO.getDeviceId() + ":2020/rest/v1/interfaces/config/" + interfaceConfigListDTO.getInterfaceId();
+//            String url = "https://" + interfaceConfigListDTO.getDeviceId() + ":2020/rest/v1/interfaces/config";
+
             response = getDeviceConnect(mapRequest, interfaceConfigListDTO.getIsUpdate(), url, interfaceConfigListDTO.getDeviceId());
             String status = response.getBody();
             return ResponseEntity.ok(status);
@@ -443,6 +450,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
     private ResponseEntity<String> getDeviceConnect(Map<String, Object> mapRequest, Boolean isUpdate, String url, String deviceId) {
         ResponseEntity<String> response;
+        String status;
         System.out.println("=========maprequest=======" + mapRequest);
         System.out.println("=========url=======" + url);
         HttpHeaders headers = new HttpHeaders();
@@ -455,11 +463,36 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             String login = advanceCommonUtils.getUserLogin(deviceId);
             System.out.println("======================Login======================" + login);
             response = restTemplate.exchange(url, HttpMethod.PUT, entity, String.class);
-
+            status = response.getBody();
+            response.getStatusCode().equals(200);
         } else {
             response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
         }
         return response;
+//        return ResponseEntity.ok(new BaseResponseDTO("Reboot Successful", 200));
+
+    }
+
+    private ResponseEntity<String> newConfigConnect(Map<String, Object> mapRequest, String url, String deviceId) {
+        ResponseEntity<String> response;
+        String status;
+        System.out.println("=========maprequest=======" + mapRequest);
+        System.out.println("=========url=======" + url);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        System.out.println("=========header=======" + headers);
+        HttpEntity<String> entity = new HttpEntity<>(toJsonString(mapRequest), headers);
+        System.out.println("=========Entity=======" + toJsonString(mapRequest));
+
+            String login = advanceCommonUtils.getUserLogin(deviceId);
+            System.out.println("======================Login======================" + login);
+            response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+//            status = response.getBody();
+//            response.getStatusCode().equals(200);
+
+        return response;
+//        return ResponseEntity.ok(new BaseResponseDTO("Reboot Successful", 200));
+
     }
 
     @Override
@@ -681,6 +714,74 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/sip/config";
             response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
+            String status = response.getBody();
+            return ResponseEntity.ok(status);
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (Exception e) {
+            System.err.println("Unexpected Error: " + e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> setGreConfig(GreConfigDTO configDTO) {
+        ResponseEntity<String> response;
+        try {
+            Map<String, Object> mapRequest = mapRequestUtils.getGreConfig(configDTO);
+
+            String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/gre/config";
+            response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
+            String status = response.getBody();
+            return ResponseEntity.ok(status);
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (Exception e) {
+            System.err.println("Unexpected Error: " + e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> addAclConfig(AclConfigDTO configDTO) {
+        ResponseEntity<String> response;
+        try {
+            Map<String, Object> mapRequest = mapPostUtils.getAclNewData(configDTO);
+
+            String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/acl/config";
+            response = newConfigConnect(mapRequest,url, configDTO.getDeviceId());
+            String status = response.getBody();
+            return ResponseEntity.ok(status);
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (Exception e) {
+            System.err.println("Unexpected Error: " + e.getMessage());
+            throw e;
+        }
+    }
+
+
+
+
+    @Override
+    public ResponseEntity<Object> addElagConfig(ElagConfigDTO baseDTO) {
+//        System.out.println("Received ElagConfigDTO: " + baseDTO);
+//
+//        // Example: Looping through the map of interfaceId
+//        for (Map.Entry<String, ElagConfigListDTO> entry : baseDTO.getInterfaceId().entrySet()) {
+//            String id = entry.getKey();
+//            ElagConfigListDTO config = entry.getValue();
+//            System.out.println("ID: " + id + ", Config: " + config);
+//        }
+        ResponseEntity<String> response;
+        try {
+            Map<String, Object> mapRequest = mapPostUtils.getElagNewData(baseDTO);
+
+            String url = "https://" + baseDTO.getDeviceId() + ":2020/rest/v1/elag/config";
+            response = newConfigConnect(mapRequest,url, baseDTO.getDeviceId());
             String status = response.getBody();
             return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {

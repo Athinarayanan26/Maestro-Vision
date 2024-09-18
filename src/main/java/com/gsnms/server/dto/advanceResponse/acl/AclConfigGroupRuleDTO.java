@@ -1,11 +1,18 @@
 package com.gsnms.server.dto.advanceResponse.acl;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.utils.AdvanceCommonUtils;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.Map;
-
+@Data
+//@AllArgsConstructor
+@NoArgsConstructor
 public class AclConfigGroupRuleDTO {
+
+
 
     @JsonProperty(value = "Rule Cfg")
     private Object rule_cfg;
@@ -38,7 +45,7 @@ public class AclConfigGroupRuleDTO {
                 Map<String, Object> ipsetObj = (Map<String, Object>) listRuleObj.get("rule_cfg");
                 this.rule_cfg = new AclConfigGroupRuleIpsetDTO(ipsetObj);
                 break;
-            case "L2":
+            case "l2":
                 Map<String, Object> l2Obj = (Map<String, Object>) listRuleObj.get("rule_cfg");
                 this.rule_cfg = new AclConfigGroupRuleL2DTO(l2Obj);
                 break;

@@ -7,6 +7,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 @Data
 @AllArgsConstructor
@@ -20,7 +22,7 @@ public class TcpIpConfigListDTO {
     private String id;
 
     @JsonProperty(value = "Server Ip List")
-    private String server_ip_list;
+    private List<String> server_ip_list;
 
     @JsonProperty(value = "Promiscuous")
     private Object promiscuous;
@@ -40,7 +42,7 @@ public class TcpIpConfigListDTO {
     // Constructor to set default values
     public TcpIpConfigListDTO(Map<String, Object> stringObjectMap) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
-        this.server_ip_list = stringObjectMap.containsKey("server_ip_list") ? advanceCommonUtils.convertToString(stringObjectMap.get("server_ip_list")) : "";   //there is some default value
+        this.server_ip_list = (List<String>) stringObjectMap.getOrDefault("server_ip_list", new ArrayList<>());
         this.promiscuous = stringObjectMap.getOrDefault("promiscuous", "False");
         this.tcpip_stack_on = stringObjectMap.getOrDefault("tcpip_stack_on", "False");
         this.mac_addr = stringObjectMap.containsKey("mac_addr") ? advanceCommonUtils.convertToString(stringObjectMap.get("mac_addr")) : "00:00:00:00:00:00";

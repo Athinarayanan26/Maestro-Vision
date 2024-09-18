@@ -4,7 +4,11 @@ package com.gsnms.server.service.advancePacketBroker;
 import com.gsnms.server.dto.SnmpTrapDTO;
 import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.IpReassStatDTO;
+<<<<<<< Updated upstream
 import com.gsnms.server.dto.advanceResponse.acl.AclSyncDTO;
+=======
+import com.gsnms.server.dto.advanceResponse.acl.AclConfigDTO;
+>>>>>>> Stashed changes
 import com.gsnms.server.dto.advanceResponse.actions.ActionsConfigDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigDomainDTO;
@@ -636,7 +640,7 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         try {
             AclEntity entity = aclRepository.findByDeviceId(deviceId).get();
             Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
-            SystemSfcfgDTO systemDTO = new SystemSfcfgDTO(mapDataObj);
+            AclConfigDTO systemDTO = new AclConfigDTO(mapDataObj);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);

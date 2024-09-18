@@ -4,9 +4,13 @@ import com.gsnms.server.dto.AlarmResponseDTO;
 import com.gsnms.server.dto.BaseResponseDTO;
 import com.gsnms.server.dto.PaginationDTO;
 import com.gsnms.server.dto.advancePacketBroker.*;
+import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.SfrsyslogConfigDTO;
+import com.gsnms.server.dto.advanceResponse.acl.AclConfigDTO;
+import com.gsnms.server.dto.advanceResponse.acl.AclConfigGroupRuleDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
+import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
@@ -22,8 +26,6 @@ import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigIntfListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigServerListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatIntfListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatServersListDTO;
-import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigDTO;
-import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpGlobalCfgDTO;
 import org.springframework.http.ResponseEntity;
 
@@ -82,4 +84,10 @@ public interface AdvancePackerBrokerService {
     ResponseEntity<Object> setSfrsyslogConfig(SfrsyslogConfigDTO configDTO);
 
     ResponseEntity<Object> setSipConfig(SipConfigDTO configDTO);
+
+    ResponseEntity<Object> setGreConfig(GreConfigDTO configDTO);
+
+    ResponseEntity<Object> addAclConfig(AclConfigDTO configDTO);  //POST METHOD
+
+    ResponseEntity<Object> addElagConfig(ElagConfigDTO deviceId); //POST METHOD
 }

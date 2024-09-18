@@ -5,9 +5,13 @@ import com.gsnms.server.dto.BaseResponseDTO;
 import com.gsnms.server.dto.DeviceIfRequestDTO;
 import com.gsnms.server.dto.PaginationDTO;
 import com.gsnms.server.dto.advancePacketBroker.*;
+import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.SfrsyslogConfigDTO;
+import com.gsnms.server.dto.advanceResponse.acl.AclConfigDTO;
+import com.gsnms.server.dto.advanceResponse.acl.AclConfigGroupRuleDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
+import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
@@ -59,33 +63,33 @@ public class  AdvancePacketBrokerController {
     }
 
     @PostMapping("/system/info")  //changed to map
-    public ResponseEntity<Object> getSystemInfo(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getSystemInfo(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getSystemInfo(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getSystemInfo(baseDTO.getDeviceId());
     }
 
     @PostMapping("/system/status")
-    public ResponseEntity<Object> getSystemStatus(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getSystemStatus(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getSystemStatus(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getSystemStatus(baseDTO.getDeviceId());
     }
 
     @PostMapping("/system/sfrestmem")
-    public ResponseEntity<Object> getSystemFrestMem(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getSystemFrestMem(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getSystemFrestMem(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getSystemFrestMem(baseDTO.getDeviceId());
     }
 
     @PostMapping("/system/mode")
-    public ResponseEntity<Object> getSystemMode(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getSystemMode(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getSystemMode(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getSystemMode(baseDTO.getDeviceId());
     }
 
     @PostMapping("/system/slot")
-    public ResponseEntity<Object> getSystemSlot(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getSystemSlot(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getSystemSlot(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getSystemSlot(baseDTO.getDeviceId());
     }
 
     @PostMapping("/system/sfcfg")
-    public ResponseEntity<Object> getSystemSfcfg(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getSystemSfcfg(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getSystemSfcfg(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getSystemSfcfg(baseDTO.getDeviceId());
     }
 
     @PostMapping("/system/config/status")
@@ -94,23 +98,23 @@ public class  AdvancePacketBrokerController {
     }
 
     @PostMapping("/interface/config") //done
-    public ResponseEntity<Object> getInterfaceConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getInterfaceConfig(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getInterfaceConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getInterfaceConfig(baseDTO.getDeviceId());
     }
 
     @PostMapping("/interface/stat")
-    public ResponseEntity<Object> getInterfaceStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getInterfaceStat(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getInterfaceStat(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getInterfaceStat(baseDTO.getDeviceId());
     }
 
     @PostMapping("/interface/status")
-    public ResponseEntity<Object> getInterfaceStatus(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getInterfaceStatus(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getInterfaceStatus(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getInterfaceStatus(baseDTO.getDeviceId());
     }
 
     @PostMapping("/interface/phy")
-    public ResponseEntity<Object> getInterfacePhysicalInfo(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getInterfacePhysicalInfo(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getInterfacePhysicalInfo(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getInterfacePhysicalInfo(baseDTO.getDeviceId());
     }
 
     @GetMapping("/alarms")
@@ -120,7 +124,7 @@ public class  AdvancePacketBrokerController {
 
 
     @PostMapping("/netflow/config")
-    public ResponseEntity<Object> getNflowConfig(@RequestBody DeviceIfRequestDTO deviceBaseDTO) {
+    public ResponseEntity<Object> getNflowConfig(@RequestBody AdvanceDeviceBaseDTO deviceBaseDTO) {
         return advanceResponseService.getNetflowConfig(deviceBaseDTO.getDeviceId());
     }
 
@@ -130,13 +134,13 @@ public class  AdvancePacketBrokerController {
     }
 
     @PostMapping("/netflow/stat")
-    public ResponseEntity<Object> getNflowStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getNetflowStat(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getNflowStat(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getNetflowStat(baseDTO.getDeviceId());
     }
 
     @PostMapping("/sflow/config")
-    public ResponseEntity<Object> getSflowConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getSflowConfig(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getSflowConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getSflowConfig(baseDTO.getDeviceId());
     }
 
     @PostMapping("/setsflow/config")
@@ -150,8 +154,8 @@ public class  AdvancePacketBrokerController {
     }
 
     @PostMapping("/sflow/stat")
-    public ResponseEntity<Object> getSflowStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getSflowStat(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getSflowStat(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getSflowStat(baseDTO.getDeviceId());
     }
 
     @PostMapping("/setsflow/statInterface")
@@ -166,183 +170,194 @@ public class  AdvancePacketBrokerController {
     }
 
     @PostMapping("/tcpreass/config")
-    public ResponseEntity<Object> getTcpReassConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getTcpReassConfig(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getTcpReassConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getTcpReassConfig(baseDTO.getDeviceId());
     }
 
     @PostMapping("/tcpreass/stat")
-    public ResponseEntity<Object> getTcpReassStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getTcpReassStat(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getTcpReassStat(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getTcpReassStat(baseDTO.getDeviceId());
     }
 
     @PostMapping("/tcpencap/configserver")
-    public ResponseEntity<Object> getTcpEncapConfigServers(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getTcpEncapConfigServers(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getTcpEncapConfigServers(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getTcpEncapConfigServers(baseDTO.getDeviceId());
     }
 
     @PostMapping("/tcpencap/configintf")
-    public ResponseEntity<Object> getTcpEncapConfigIntf(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getTcpEncapConfigIntf(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getTcpEncapConfigIntf(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getTcpEncapConfigIntf(baseDTO.getDeviceId());
     }
 
     @PostMapping("/tcpencap/statserver")
-    public ResponseEntity<Object> getTcpEncapStatServer(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getTcpEncapStatServer(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getTcpEncapStatServer(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getTcpEncapStatServer(baseDTO.getDeviceId());
     }
 
     @PostMapping("/tcpencap/statintf")
-    public ResponseEntity<Object> getTcpEncapStatIntf(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getTcpEncapStatIntf(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getTcpEncapStatIntf(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getTcpEncapStatIntf(baseDTO.getDeviceId());
     }
 
     @PostMapping("/tcpencap/common")
-    public ResponseEntity<Object> getTcpEncapCommon(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getTcpEncapCommon(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getTcpEncapCommon(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getTcpEncapCommon(baseDTO.getDeviceId());
     }
 
     @PostMapping("/flow/config")
-    public ResponseEntity<Object> getFlowConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getFlowConfig(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getFlowConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getFlowConfig(baseDTO.getDeviceId());
     }
 
     @PostMapping("/gtpv2/config")
-    public ResponseEntity<Object> getGtpvConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getGtpvConfig(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getGtpvConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getGtpvConfig(baseDTO.getDeviceId());
     }
 
     @PostMapping("/gtpv2/stat")
-    public ResponseEntity<Object> getGtpvStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getGtpvStat(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getGtpvStat(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getGtpvStat(baseDTO.getDeviceId());
     }
 
-    @PostMapping("/elag/config")
-    public ResponseEntity<Object> getElagConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getElagConfig(deviceIfRequestDTO.getDeviceId());
+    @PostMapping("/elag/config")//ELAG Module
+    public ResponseEntity<Object> getElagConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getElagConfig(baseDTO.getDeviceId());
     }
+    @PostMapping("/elag/newconfig")//ELAG Module
+    public ResponseEntity<Object> addElagConfig(@RequestBody ElagConfigDTO baseDTO) {
+        return advanceService.addElagConfig(baseDTO);
+    }
+
 
     @PostMapping("/elag/stat")
-    public ResponseEntity<Object> getElagStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getElagStat(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getElagStat(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getElagStat(baseDTO.getDeviceId());
     }
 
     @PostMapping("/dns/configage")
-    public ResponseEntity<Object> getDnsConfigAge(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getDnsConfigAge(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getDnsConfigAge(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getDnsConfigAge(baseDTO.getDeviceId());
     }
 
     @PostMapping("/dns/configdomain")
-    public ResponseEntity<Object> getDnsConfigDomain(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getDnsConfigDomain(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getDnsConfigDomain(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getDnsConfigDomain(baseDTO.getDeviceId());
     }
 
     @PostMapping("/dns/sync")
-    public ResponseEntity<Object> getDnsSync(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getDnsSync(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getDnsSync(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getDnsSync(baseDTO.getDeviceId());
     }
 
     @PostMapping("/flowregex/config")
-    public ResponseEntity<Object> getFlowRegexConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getFlowRegexConfig(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getFlowRegexConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getFlowRegexConfig(baseDTO.getDeviceId());
     }
 
     @PostMapping("/flowregex/stat")
-    public ResponseEntity<Object> getFlowRegexStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getFlowRegexStat(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getFlowRegexStat(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getFlowRegexStat(baseDTO.getDeviceId());
     }
 
     @PostMapping("/http/config")
-    public ResponseEntity<Object> getHttpConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getHttpConfig(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getHttpConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getHttpConfig(baseDTO.getDeviceId());
     }
 
     @PostMapping("/http/stat")
-    public ResponseEntity<Object> getHttpStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getHttpStat(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getHttpStat(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getHttpStat(baseDTO.getDeviceId());
     }
 
     @PostMapping("/hwdpdk/stat")
-    public ResponseEntity<Object> getHwdpdkStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getHwdpdkStat(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getHwdpdkStat(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getHwdpdkStat(baseDTO.getDeviceId());
     }
 
     @PostMapping("/sip/config")
-    public ResponseEntity<Object> getSipConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getSipConfig(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getSipConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getSipConfig(baseDTO.getDeviceId());
     }
 
     @PostMapping("/sip/stat")
-    public ResponseEntity<Object> getSipStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getSipStat(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getSipStat(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getSipStat(baseDTO.getDeviceId());
     }
 
     @PostMapping("/license")
-    public ResponseEntity<Object> getAllLicense(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getAllLicense(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getAllLicense(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getAllLicense(baseDTO.getDeviceId());
     }
 
     @PostMapping("/actions/config")
-    public ResponseEntity<Object> getActionConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getActionConfig(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getActionConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getActionConfig(baseDTO.getDeviceId());
     }
 
     @PostMapping("/tcpip/config")
-    public ResponseEntity<Object> getTcpIpConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getTcpIpConfig(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getTcpIpConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getTcpIpConfig(baseDTO.getDeviceId());
     }
 
     @PostMapping("/tcpip/common")
-    public ResponseEntity<Object> getTcpIpCommon(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getTcpIpCommon(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getTcpIpCommon(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getTcpIpCommon(baseDTO.getDeviceId());
     }
 
     @PostMapping("/tcpip/globalcfg")
-    public ResponseEntity<Object> getTcpIpGlobalCfg(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getTcpIpGlobalCfg(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getTcpIpGlobalCfg(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getTcpIpGlobalCfg(baseDTO.getDeviceId());
     }
 
     @PostMapping("/ipreass/stat")
-    public ResponseEntity<Object> getIpReassStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getIpReassStat(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getIpReassStat(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getIpReassStat(baseDTO.getDeviceId());
     }
 
+<<<<<<< Updated upstream
     @PostMapping("/rule2action/config")
     public ResponseEntity<Object> getRuleToActionConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getRuleToActionConfig(deviceIfRequestDTO.getDeviceId());
+=======
+    @PostMapping("/ruletoaction/config")
+    public ResponseEntity<Object> getRuleToActionConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getRuleToActionConfig(baseDTO.getDeviceId());
+>>>>>>> Stashed changes
     }
 
     @PostMapping("debug/mem_check")
-    public ResponseEntity<Object> MemCheckDTO(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getMemCheck(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> MemCheckDTO(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getMemCheck(baseDTO.getDeviceId());
     }
 
 
     @PostMapping("/gre/config")
-    public ResponseEntity<Object> getGreConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getGreConfig(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getGreConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getGreConfig(baseDTO.getDeviceId());
     }
     @PostMapping("/snmp/config")
-    public ResponseEntity<Object> getSnmpConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getSnmpConfig(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getSnmpConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getSnmpConfig(baseDTO.getDeviceId());
     }
 
     @PostMapping("/snmp/community")
-    public ResponseEntity<Object> getSnmpCommunity(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getSnmpCommunity(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getSnmpCommunity(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getSnmpCommunity(baseDTO.getDeviceId());
     }
 
     @PostMapping("/snmp/inform")
-    public ResponseEntity<Object> getSnmpInform(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getSnmpInform(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getSnmpInform(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getSnmpInform(baseDTO.getDeviceId());
     }
 
     @PostMapping("/snmp/trap")
-    public ResponseEntity<Object> getSnmpTrap(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getSnmpTrap(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getSnmpTrap(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getSnmpTrap(baseDTO.getDeviceId());
     }
 
     @PostMapping("/snmp/usm")
-    public ResponseEntity<Object> getSnmpUsm(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getSnmpUsm(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getSnmpUsm(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getSnmpUsm(baseDTO.getDeviceId());
     }
 
 
@@ -350,37 +365,44 @@ public class  AdvancePacketBrokerController {
 
 
     @PostMapping("/system/debug")//no data
-    public ResponseEntity<Object> getSystemDebug(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getSystemDebug(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getSystemDebug(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getSystemDebug(baseDTO.getDeviceId());
     }
 
 
 
 
 
-    @PostMapping("/acl/config")
-    public ResponseEntity<Object> getAclConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getAclConfig(deviceIfRequestDTO.getDeviceId());
+    @PostMapping("/acl/config")//ACL MODULES
+    public ResponseEntity<Object> getAclConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getAclConfig(baseDTO.getDeviceId());
     }
+    @PostMapping("/acl/confignew")//ACL MODULES
+    public ResponseEntity<Object> addAclConfig(@RequestBody AclConfigDTO configDTO) {
+        return advanceService.addAclConfig(configDTO);
+    }
+
+
+
 
     @PostMapping("/acl/stat")
-    public ResponseEntity<Object> getAclStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getAclStat(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getAclStat(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getAclStat(baseDTO.getDeviceId());
     }
 
     @PostMapping("/acl/common")
-    public ResponseEntity<Object> getAclCommon(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getAclCommon(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getAclCommon(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getAclCommon(baseDTO.getDeviceId());
     }
 
     @PostMapping("/acl/runtime")
-    public ResponseEntity<Object> getAclRuntime(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getAclRuntime(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getAclRuntime(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getAclRuntime(baseDTO.getDeviceId());
     }
 
     @PostMapping("/acl/sync")
-    public ResponseEntity<Object> getAclSync(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getAclSync(deviceIfRequestDTO.getDeviceId());
+    public ResponseEntity<Object> getAclSync(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceResponseService.getAclSync(baseDTO.getDeviceId());
     }
 
     @PostMapping("/ingress_group/config")
@@ -432,6 +454,10 @@ public class  AdvancePacketBrokerController {
     @PostMapping("/sip/setconfig")
     public ResponseEntity<Object> setSipConfig(@RequestBody SipConfigDTO configDTO) {
         return advanceService.setSipConfig(configDTO);
+    }
+    @PostMapping("/gre/setconfig")
+    public ResponseEntity<Object> setGreConfig(@RequestBody GreConfigDTO configDTO) {
+        return advanceService.setGreConfig(configDTO);
     }
 
 

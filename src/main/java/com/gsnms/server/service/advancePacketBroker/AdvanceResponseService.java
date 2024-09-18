@@ -117,9 +117,13 @@ public interface AdvanceResponseService {
 
     ResponseEntity<Object> getMemCheck(String deviceId);
 
+<<<<<<< Updated upstream
     ResponseEntity<Object> getIngressGroup(String deviceId);
 
     ResponseEntity<Object> getIngressGroupStat(String deviceId);
 
     ResponseEntity<Object> getIngressGroupStatus(String deviceId);
+=======
+
+>>>>>>> Stashed changes
 }
