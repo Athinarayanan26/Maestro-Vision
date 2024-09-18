@@ -532,3 +532,6 @@ export const GET_GTPV2_STATS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advanc
 export const CLEAR_GTPV2_STATS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/gtpv2/clear`; 
 export const UPDATE_GTPV2_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/gtpv2/setconfig`; 
 
+//HTTP
+export const GET_HTTP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http/config`; 
+export const GET_HTTP_STATS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http/stat`; 

@@ -12,6 +12,7 @@ import SIP from './SIP/SIP';
 import GRE from './GRE/GRE';
 import HWDPDK from './HWDPDK/HWDPDK';
 import GTPV2 from './GTPV2/gtpv2Index'
+import HTTP from './HTTP/HTTPIndex'
 import './VerticalTabs.css';
 
 function TabPanel(props) {
@@ -61,6 +62,7 @@ function Statistics(props) {
         <Tab label="GRE" />
         <Tab label="HW DPDK" />
         <Tab label="GTPV2" />
+        <Tab label="HTTP" />
       </Tabs>
       <Box sx={{ flexGrow: 1, overflow: 'auto' }}>
         <TabPanel value={value} index={0}>
@@ -95,6 +97,9 @@ function Statistics(props) {
         </TabPanel>
         <TabPanel value={value} index={10}>
           <GTPV2/>
+        </TabPanel>
+        <TabPanel value={value} index={11}>
+          <HTTP/>
         </TabPanel>
       </Box>
     </Box>
