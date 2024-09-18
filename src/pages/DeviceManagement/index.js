@@ -22,11 +22,12 @@ const DeviceManagement = () => {
 
   const deviceIpAddress = useParams().id;
   const deviceosVersion = useParams().osVersion;
+  const dumm = 1;
   return (
     <React.Fragment>
       <div className="page-content">
         {/* <Container fluid> */}
-        {deviceosVersion == 'sonic' ?  <DeviceComponents />: <DeviceComponents_pro/>}
+        {dumm == 1 ?  <DeviceComponents />: ""}
         
         {/* </Container> */}
       </div>
