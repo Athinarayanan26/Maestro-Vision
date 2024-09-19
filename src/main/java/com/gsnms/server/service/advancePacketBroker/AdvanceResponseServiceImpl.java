@@ -4,11 +4,11 @@ package com.gsnms.server.service.advancePacketBroker;
 import com.gsnms.server.dto.SnmpTrapDTO;
 import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.IpReassStatDTO;
-<<<<<<< Updated upstream
+
 import com.gsnms.server.dto.advanceResponse.acl.AclSyncDTO;
-=======
+
 import com.gsnms.server.dto.advanceResponse.acl.AclConfigDTO;
->>>>>>> Stashed changes
+
 import com.gsnms.server.dto.advanceResponse.actions.ActionsConfigDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigDomainDTO;

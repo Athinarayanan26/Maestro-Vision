@@ -13,14 +13,14 @@ import java.util.Map;
 @AllArgsConstructor
 @NoArgsConstructor
 public class GreConfigDTO {
-<<<<<<< Updated upstream
 
-=======
+
+
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String deviceId;
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean isUpdate;
->>>>>>> Stashed changes
+
     @JsonProperty(value = "Gre Ppp Eth Enable")
     private Object gre_ppp_eth_enable;
 

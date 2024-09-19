@@ -314,15 +314,16 @@ public class  AdvancePacketBrokerController {
         return advanceResponseService.getIpReassStat(baseDTO.getDeviceId());
     }
 
-<<<<<<< Updated upstream
+
     @PostMapping("/rule2action/config")
     public ResponseEntity<Object> getRuleToActionConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getRuleToActionConfig(deviceIfRequestDTO.getDeviceId());
-=======
+    }
+
     @PostMapping("/ruletoaction/config")
     public ResponseEntity<Object> getRuleToActionConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getRuleToActionConfig(baseDTO.getDeviceId());
->>>>>>> Stashed changes
+
     }
 
     @PostMapping("debug/mem_check")

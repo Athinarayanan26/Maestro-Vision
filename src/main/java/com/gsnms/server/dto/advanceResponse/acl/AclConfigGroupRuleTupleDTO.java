@@ -19,7 +19,7 @@ public class AclConfigGroupRuleTupleDTO {
     private Integer sip_mask;
 
     @JsonProperty(value = "Dip")
-    private Object dip;
+    private String dip;
 
     @JsonProperty(value = "Dip Mask")
     private Integer dip_mask;
@@ -69,12 +69,13 @@ public class AclConfigGroupRuleTupleDTO {
         this.sip_mask = listRuleTypeObj.containsKey("sip_mask")
                 ? convertToInt(listRuleTypeObj.get("sip_mask"))
                 : null;
-        this.dip = listRuleTypeObj.getOrDefault("dip", "");
+        this.dip = listRuleTypeObj.containsKey("dip") ?advanceCommonUtils.convertToString(listRuleTypeObj.get("dip")) : "";
+
         this.dip_mask = listRuleTypeObj.containsKey("dip_mask")
                 ? convertToInt(listRuleTypeObj.get("dip_mask"))
                 : null;
         this.proto_min = listRuleTypeObj.containsKey("proto_min")
-                ? convertToInt(listRuleTypeObj.get("proto_min"))
+                ? advanceCommonUtils.convertToInt(listRuleTypeObj.get("proto_min"))
                 : null;
         this.proto_max = listRuleTypeObj.containsKey("proto_max")
                 ? convertToInt(listRuleTypeObj.get("proto_max"))
