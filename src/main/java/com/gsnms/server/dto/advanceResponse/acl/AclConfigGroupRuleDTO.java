@@ -81,6 +81,6 @@ public class AclConfigGroupRuleDTO {
     }
 
     private boolean isValidRule(String direction) {
-        return "tuple4".equals(direction) || "tuple6".equals(direction) || "ipset4".equals(direction) || "ipset6".equals(direction) || "L2".equals(direction) || "regex".equals(direction) || "packet_type".equals(direction) || "imsi".equals(direction) || "url".equals(direction) || "tcpflag".equals(direction) || "combined".equals(direction);
+        return "tuple4".equals(direction) || "tuple6".equals(direction) || "ipset4".equals(direction) || "ipset6".equals(direction) || "l2".equals(direction) || "regex".equals(direction) || "packet_type".equals(direction) || "imsi".equals(direction) || "url".equals(direction) || "tcpflag".equals(direction) || "combined".equals(direction);
     }
 }

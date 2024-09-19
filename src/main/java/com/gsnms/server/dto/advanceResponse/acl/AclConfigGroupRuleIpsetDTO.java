@@ -30,13 +30,13 @@ public class AclConfigGroupRuleIpsetDTO {
         this.dip = listRuleTypeObj.containsKey("dip") ?advanceCommonUtils.convertToString(listRuleTypeObj.get("dip")) : "";
         this.sport = listRuleTypeObj.containsKey("sport")
                 ? advanceCommonUtils.convertToInt(listRuleTypeObj.get("sport"))
-                : 0;
+                : null;
         this.dport = listRuleTypeObj.containsKey("dport")
                 ? advanceCommonUtils.convertToInt(listRuleTypeObj.get("dport"))
-                : 0;
+                : null;
         this.proto = listRuleTypeObj.containsKey("proto")
                 ? advanceCommonUtils.convertToInt(listRuleTypeObj.get("proto"))
-                : 0;
+                : null;
 
     }
 
