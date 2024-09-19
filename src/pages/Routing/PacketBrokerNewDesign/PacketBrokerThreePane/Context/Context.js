@@ -40,7 +40,7 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
   const [ConfigModal, setConfigModal] = useState(false);
   const [SearchedMapData, setSearchedMapData] = useState([]);
   const [globalSearchModal, setglobalSearchModal] = useState(false);
-
+  const [selectedDeviceOSVersion, setSelectedDeviceOSVersion] = useState(null);
   const contextValue = useMemo(() => ({
     MapId,
     setMapId,
@@ -112,7 +112,9 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
     setSearchedMapData,
     globalSearchModal,
     setglobalSearchModal,
-  }), [MapId, isAdmin, selectedDevice, draggedNodeData, selectedInterface, allNodes, allEdges, selectedMap, droppedNode, EditMap, deletenode, MapData, deviceId, mapCreateMap, newMapData, editRuleData, showMapConfig, showRuleConfig, cardHeaderTab, collapseConfigPane, collapseInterface, isLoading, removeInterfaceDuplicates, MapIdList, Mapselected, RuleSelected, showStatsConfig, RuleIdList, ConfTab, IndexTab, ConfigModal, DashboardOverviewTab, SearchedMapData, globalSearchModal]);
+    selectedDeviceOSVersion,
+    setSelectedDeviceOSVersion,
+  }), [MapId, isAdmin, selectedDevice, draggedNodeData, selectedInterface, allNodes, allEdges, selectedMap, droppedNode, EditMap, deletenode, MapData, deviceId, mapCreateMap, newMapData, editRuleData, showMapConfig, showRuleConfig, cardHeaderTab, collapseConfigPane, collapseInterface, isLoading, removeInterfaceDuplicates, MapIdList, Mapselected, RuleSelected, showStatsConfig, RuleIdList, ConfTab, IndexTab, ConfigModal, DashboardOverviewTab, SearchedMapData, globalSearchModal, selectedDeviceOSVersion]);
 
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || [], shallowEqual);
   const ruleList = useSelector((state) => state.PacketProker_reducer?.ruleList || [], shallowEqual);

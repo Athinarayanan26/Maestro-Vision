@@ -48,7 +48,7 @@ const edgeTypes = {
 };
 
 const DeviceManagentSetupFlow = (props) => {
-  const { setAllNodes, setAllEdges, setDroppedNode, deletenode, setDeleteNode, EditMap, deviceId, globalSearchModal } = useAdvancedPacketBroker();
+  const { setAllNodes, setAllEdges, setDroppedNode, deletenode, setDeleteNode, EditMap, deviceId, globalSearchModal , selectedDeviceOSVersion} = useAdvancedPacketBroker();
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
   const devicestatsdata = useSelector(
     (state) => state.DevicesListData.devicestatsdata?.interfaceStatistics
@@ -468,6 +468,7 @@ const DeviceManagentSetupFlow = (props) => {
   useEffect(() => {
     clearGraphData();
     if (deviceId) {
+      console.log('selectedDeviceOSVersion', selectedDeviceOSVersion);
       const fetchData = async () => {
         dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
         dispatch(getDeviceStatsInfoAction(deviceId));

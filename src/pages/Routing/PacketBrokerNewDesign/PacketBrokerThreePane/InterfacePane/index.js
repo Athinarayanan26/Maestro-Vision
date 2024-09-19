@@ -4,12 +4,12 @@ import SimpleBar from "simplebar-react";
 import axios from "axios";
 import { getInterfaceData } from "../../../../../store/Interfaces/action";
 import { useAdvancedPacketBroker } from "../../../PacketBrokerNewDesign/PacketBrokerThreePane/Context/Context";
-import { Input, Card, CardBody, FormGroup, Label, Input as ReactstrapInput, Button } from "reactstrap";
+import { Input, Card, CardBody, FormGroup, Label, Input as ReactstrapInput, Button, Badge } from "reactstrap";
 import { DOMAIN, PROTOCOL, PORT_8081 } from "../../../../../helpers/url_helper";
 import { ReactComponent as Por } from '../../../../../assets/images/packetbroker/por.svg';
 
 const InterfaceList = React.memo(function InterfaceList() {
-    const { selectedDevice, setSelectedDevice, setDeviceId, allNodes, deviceId, removeInterfaceDuplicates } = useAdvancedPacketBroker();
+    const { selectedDevice, setSelectedDevice, setDeviceId, allNodes, deviceId, removeInterfaceDuplicates , setSelectedDeviceOSVersion , selectedDeviceOSVersion} = useAdvancedPacketBroker();
     const [searchTerm, setSearchTerm] = useState("");
     const [deviceSearchTerm, setDeviceSearchTerm] = useState("");
     const [deviceList, setDeviceList] = useState([]);
@@ -19,6 +19,7 @@ const InterfaceList = React.memo(function InterfaceList() {
     const [pageInput, setPageInput] = useState("");
     const [reachableCount, setReachableCount] = useState(0);
     const [unreachableCount, setUnreachableCount] = useState(0);
+    const [octeontxInterfaces, setOcteontxInterfaces] = useState([]);
 
     const dispatch = useDispatch();
 
@@ -31,18 +32,18 @@ const InterfaceList = React.memo(function InterfaceList() {
         try {
             const requestBody = {
                 pageNo: page,
-                pageSize: 20,
+                pageSize: 10,
                 sortBy: "deviceId",
                 sortOrder: "ASC",
                 deviceId: deviceSearchId || null,
             };
 
             const response = await axios.post(
-                `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/list`,
+                `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/all/list`,
                 requestBody
             );
 
-            const devices = response?.deviceListResponseDTO || [];
+            const devices = [...(response?.deviceListResponseDTO || []), ...(response?.deviceResponseDTO || [])];
             setDeviceList(devices);
             setTotalPages(Math.ceil(response?.totalSize / 10));
             setReachableCount(response?.reachableCount || 0);
@@ -124,15 +125,37 @@ const InterfaceList = React.memo(function InterfaceList() {
         }));
     }, []);
 
-    const handleDeviceSelect = useCallback((deviceId) => {
+    const handleDeviceSelect = useCallback((deviceId, osVersion) => {
         setSelectedDevice(deviceId);
         setDeviceId(deviceId);
+        setSelectedDeviceOSVersion(osVersion);
         if (deviceId) {
-            dispatch(getInterfaceData(deviceId));
+            console.log('osVersion in handleDeviceSelect',osVersion);
+            if (osVersion === 'OCTEONTX') {
+                console.log('osVersion in if', osVersion);
+                axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/phy`, {
+                    deviceId: deviceId
+                })
+                    .then(response => {
+                        setOcteontxInterfaces(response["Interface Id"]);
+                    })
+                    .catch(error => {
+                        console.error("Error fetching OCTEONTX interface data:", error);
+                    });
+            } else {
+                console.log('osVersion in else',osVersion);
+                dispatch(getInterfaceData(deviceId));
+            }
         }
-    }, [dispatch, setSelectedDevice, setDeviceId]);
+    }, [dispatch, setSelectedDevice, setDeviceId, setSelectedDeviceOSVersion]);
 
     const filteredInterfaces = useMemo(() => {
+        if (selectedDevice && deviceList.find(device => device.deviceId === selectedDevice)?.osVersion === 'OCTEONTX') {
+            return Object.entries(octeontxInterfaces || {})
+                .filter(([name]) => name.toLowerCase().includes(searchTerm.toLowerCase()))
+                .map(([name, data]) => ({ name, ...data }));
+        }
+
         const licensedInterfaces = interfaceData?.filter(iface => iface.isLicensed) || [];
         const unlicensedInterfaces = interfaceData?.filter(iface => !iface.isLicensed) || [];
         const portChannels = portChannelData || [];
@@ -143,24 +166,17 @@ const InterfaceList = React.memo(function InterfaceList() {
             interfaces = interfaces.filter(iface => !nodeLabels.includes(iface.name));
         }
         return interfaces;
-    }, [interfaceData, portChannelData, removeInterfaceDuplicates, nodeLabels, searchTerm]);
+    }, [interfaceData, portChannelData, removeInterfaceDuplicates, nodeLabels, searchTerm, selectedDevice, deviceList, octeontxInterfaces]);
 
     const renderInterface = useCallback((iface) => {
-        const { name, isLicensed, speed, operationStatus } = iface;
-        const isSmallScreen = window.innerWidth < 768;
-        const displayName = isSmallScreen
-            ? name.toLowerCase().includes('ethernet')
-                ? `eth${name.match(/\d+/)}`
-                : name.toLowerCase().includes('portchannel')
-                    ? `port${name.match(/\d+/)}`
-                    : name
-            : name;
+        const { name, isLicensed, speed, operationStatus, "Port Info": portInfo, "Port Type": portType } = iface;
+        const displayName = name;
         const className = name.toLowerCase().startsWith('port')
             ? "bg-white"
             : isLicensed
                 ? "bg-white"
                 : "bg-light";
-        const draggable = name.toLowerCase().startsWith('port') || isLicensed;
+        const draggable = name.toLowerCase().startsWith('port') || isLicensed || selectedDeviceOSVersion === 'OCTEONTX';
         const cursorStyle = draggable ? 'move' : 'not-allowed';
         return (
             <div
@@ -175,9 +191,22 @@ const InterfaceList = React.memo(function InterfaceList() {
                         <Por />&nbsp;&nbsp;<span className="text-center pl-1" htmlFor="text" style={{ textDecoration: 'underline ' }} >{displayName}</span>
                     </div>
                 </div>
+                {/* {portInfo && (
+                    <div className="row">
+                        <div className="col p-2 ml-1">
+                            <small>
+                                Link Status: {portInfo['Link Status']}<br />
+                                Duplex: {portInfo.Duplex}<br />
+                                Speed: {portInfo.Speed}<br />
+                                MTU: {portInfo.MTU}<br />
+                                Port Type: {portType}
+                            </small>
+                        </div>
+                    </div>
+                )} */}
             </div>
         );
-    }, [onDragStart]);
+    }, [onDragStart, selectedDeviceOSVersion]);
 
     return useMemo(() => (
         <Card>
@@ -211,17 +240,20 @@ const InterfaceList = React.memo(function InterfaceList() {
                         <SimpleBar className="p-1" style={{ height: '88vh' }}>
                             {deviceList.map(device => (
                                 <div key={device.id}>
-
                                     <Label check style={{ cursor: 'pointer', marginBottom: '5px', fontWeight: selectedDevice === device.deviceId ? 'bold' : 'normal', display: 'flex', alignItems: 'center' }}>
                                         {selectedDevice === device.deviceId ? (
                                             <span onClick={() => toggleDeviceExpansion(device.deviceId)} style={{ display: 'flex', alignItems: 'center' }}>
                                                 {expandedDevices[device.deviceId] ? '▼' : '▶'}&nbsp;{device.deviceId}
                                             </span>
                                         ) : (
-                                            <span onClick={() => handleDeviceSelect(device.deviceId)} style={{ display: 'flex', alignItems: 'center' }}>
+                                            <span onClick={() => handleDeviceSelect(device.deviceId, device.osVersion)} style={{ display: 'flex', alignItems: 'center' }}>
                                                 {device.deviceId}
                                             </span>
                                         )}
+                                        &nbsp;
+                                        <span className={device?.status === 'Reachable' ? 'badge rounded-pill badge-soft-success' : 'badge rounded-pill badge-soft-danger'} >
+                                            {device.osVersion}
+                                        </span>
                                     </Label>
 
                                     {expandedDevices[device.deviceId] && selectedDevice === device.deviceId && (
@@ -251,7 +283,7 @@ const InterfaceList = React.memo(function InterfaceList() {
                                 placeholder=""
                                 style={{ width: '20px', height: '16px', padding: '0px' }}
                                 min="1"
-                                                        onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                                onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                                 disabled={totalPages === 1}
                                 max={totalPages}
                             />
