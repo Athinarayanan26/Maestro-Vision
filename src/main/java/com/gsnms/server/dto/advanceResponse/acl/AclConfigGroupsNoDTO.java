@@ -22,7 +22,7 @@ public class AclConfigGroupsNoDTO {
             Object value = entry.getValue();
             if (value instanceof Map) {
                 try {
-                    @SuppressWarnings("unchecked")
+                   @SuppressWarnings("unchecked")
                     Map<String, Object> dynamicValue = (Map<String, Object>) value;
 
                     AclConfigGroupRuleDTO interfaceDTO = new AclConfigGroupRuleDTO(dynamicValue);

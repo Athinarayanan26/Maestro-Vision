@@ -61,7 +61,7 @@ public class MapPostUtils {
                 AclConfigGroupRuleDTO ruleDTO = ruleEntry.getValue();
 
                 Map<String, Object> ruleConfigMap = new HashMap<>();
-                ruleConfigMap.put("rule_type", ruleDTO.getRule_type());
+                ruleConfigMap.put("Rule Type", ruleDTO.getRule_type());
                 if (Objects.equals(ruleDTO.getRule_type(), RuleVariableUtils.ruleTuple) || Objects.equals(ruleDTO.getRule_type(), RuleVariableUtils.ruleTuple6)) {
                     if (ruleDTO.getRule_cfg() != null && ruleDTO.getRule_cfg() instanceof AclConfigGroupRuleTupleDTO) {
                         AclConfigGroupRuleTupleDTO tupleDTO = (AclConfigGroupRuleTupleDTO) ruleDTO.getRule_cfg();
@@ -80,43 +80,43 @@ public class MapPostUtils {
 //                        ruleCfgMap.put("vlan_min", tupleDTO.getVlan_min());
 
                         if (tupleDTO.getDip() != null && !tupleDTO.getDip().isEmpty()) {
-                            ruleCfgMap.put("dip", tupleDTO.getDip());
+                            ruleCfgMap.put("Dip", tupleDTO.getDip());
                         }
                         if (tupleDTO.getDip_mask() != null) {
-                            ruleCfgMap.put("dip_mask", tupleDTO.getDip_mask());
+                            ruleCfgMap.put("Dip Mask", tupleDTO.getDip_mask());
                         }
                         if (tupleDTO.getDport_max() != null) {
-                            ruleCfgMap.put("dport_max", tupleDTO.getDport_max());
+                            ruleCfgMap.put("Dport Max", tupleDTO.getDport_max());
                         }
                         if (tupleDTO.getDport_min() != null) {
-                            ruleCfgMap.put("dport_min", tupleDTO.getDport_min());
+                            ruleCfgMap.put("Dport Min", tupleDTO.getDport_min());
                         }
                         if (tupleDTO.getProto_max() != null) {
-                            ruleCfgMap.put("proto_max", tupleDTO.getProto_max());
+                            ruleCfgMap.put("Proto Max", tupleDTO.getProto_max());
                         }
                         if (tupleDTO.getProto_min() != null) {
-                            ruleCfgMap.put("proto_min", tupleDTO.getProto_min());
+                            ruleCfgMap.put("Proto Min", tupleDTO.getProto_min());
                         }
                         if (tupleDTO.getSip() != null && !tupleDTO.getSip().isEmpty()) {
-                            ruleCfgMap.put("sip", tupleDTO.getSip());
+                            ruleCfgMap.put("Sip", tupleDTO.getSip());
                         }
                         if (tupleDTO.getSip_mask() != null) {
-                            ruleCfgMap.put("sip_mask", tupleDTO.getSip_mask());
+                            ruleCfgMap.put("Sip Mask", tupleDTO.getSip_mask());
                         }
                         if (tupleDTO.getSport_max() != null) {
-                            ruleCfgMap.put("sport_max", tupleDTO.getSport_max());
+                            ruleCfgMap.put("Sport Max", tupleDTO.getSport_max());
                         }
                         if (tupleDTO.getSport_min() != null) {
-                            ruleCfgMap.put("sport_min", tupleDTO.getSport_min());
+                            ruleCfgMap.put("Sport Min", tupleDTO.getSport_min());
                         }
                         if (tupleDTO.getVlan_max() != null) {
-                            ruleCfgMap.put("vlan_max", tupleDTO.getVlan_max());
+                            ruleCfgMap.put("Vlan Max", tupleDTO.getVlan_max());
                         }
                         if (tupleDTO.getVlan_min() != null) {
-                            ruleCfgMap.put("vlan_min", tupleDTO.getVlan_min());
+                            ruleCfgMap.put("Vlan Min", tupleDTO.getVlan_min());
                         }
 
-                        ruleConfigMap.put("rule_cfg", ruleCfgMap);
+                        ruleConfigMap.put("Rule Cfg", ruleCfgMap);
                     }
                 } else if (Objects.equals(ruleDTO.getRule_type(), RuleVariableUtils.ruleIpset) || Objects.equals(ruleDTO.getRule_type(), RuleVariableUtils.ruleIpset6)) {
                     if (ruleDTO.getRule_cfg() != null && ruleDTO.getRule_cfg() instanceof AclConfigGroupRuleIpsetDTO) {
@@ -146,7 +146,19 @@ public class MapPostUtils {
                     }
 
                 } else if (Objects.equals(ruleDTO.getRule_type(), RuleVariableUtils.ruleL2)) {
-
+                    if (ruleDTO.getRule_cfg() != null && ruleDTO.getRule_cfg() instanceof AclConfigGroupRuleL2DTO) {
+                        AclConfigGroupRuleL2DTO l2DTO = (AclConfigGroupRuleL2DTO) ruleDTO.getRule_cfg();
+                        if (l2DTO.getDmac() != null && !l2DTO.getDmac().isEmpty()) {
+//                            if (!l2DTO.getDmac().isEmpty()) {
+                            ruleCfgMap.put("dmac", l2DTO.getDmac());
+                            ruleCfgMap.put("smac", l2DTO.getSmac());
+                            ruleCfgMap.put("ether_type", l2DTO.getEther_type());
+                            ruleCfgMap.put("vlan_l1", l2DTO.getVlan_l1());
+                            ruleCfgMap.put("vlan_l2", l2DTO.getVlan_l2());
+                            ruleCfgMap.put("vlan_l3", l2DTO.getVlan_l3());
+                            ruleCfgMap.put("vlan_l4", l2DTO.getVlan_l4());
+                        }
+                    }
 
                 } else if (Objects.equals(ruleDTO.getRule_type(), RuleVariableUtils.ruleRegex)) {
 

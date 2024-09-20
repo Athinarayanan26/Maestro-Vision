@@ -17,6 +17,8 @@ public class TcpEncapConfigIntfListDTO {
     private String deviceId;
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean isUpdate;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String interfaceId;
 
     @JsonProperty(value = "Passthrough Server ID")
     private Object passthrough_server_id;

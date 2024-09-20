@@ -455,9 +455,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         System.out.println("=========url=======" + url);
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
-        System.out.println("=========header=======" + headers);
-        HttpEntity<String> entity = new HttpEntity<>(toJsonString(mapRequest), headers);
 
+        HttpEntity<String> entity = new HttpEntity<>(toJsonString(mapRequest), headers);
+        System.out.println("=========Entity=======" + toJsonString(mapRequest));
 
         if (isUpdate != null && isUpdate) {
             String login = advanceCommonUtils.getUserLogin(deviceId);

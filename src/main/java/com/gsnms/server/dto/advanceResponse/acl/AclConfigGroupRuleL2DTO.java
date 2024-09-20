@@ -4,7 +4,11 @@ import java.util.Map;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.utils.AdvanceCommonUtils;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
+@Data
+@NoArgsConstructor
 public class AclConfigGroupRuleL2DTO {
 
     @JsonProperty(value = "Dmac")
@@ -36,6 +40,19 @@ public class AclConfigGroupRuleL2DTO {
         this.smac = listRuleTypeObj.containsKey("smac") ? advanceCommonUtils.convertToString(listRuleTypeObj.get("smac")) : "";
 
         this.ether_type = listRuleTypeObj.containsKey("ether_type") ? advanceCommonUtils.convertToString(listRuleTypeObj.get("ether_type")) : "";
+
+//        this.vlan_l1 = listRuleTypeObj.containsKey("vlan_l1")
+//                ? advanceCommonUtils.convertToInt(listRuleTypeObj.get("vlan_l1"))
+//                : null;
+//        this.vlan_l2 = listRuleTypeObj.containsKey("vlan_l2")
+//                ? advanceCommonUtils.convertToInt(listRuleTypeObj.get("vlan_l2"))
+//                : null;
+//        this.vlan_l3 = listRuleTypeObj.containsKey("vlan_l3")
+//                ? advanceCommonUtils.convertToInt(listRuleTypeObj.get("vlan_l3"))
+//                : null;
+//        this.vlan_l4 = listRuleTypeObj.containsKey("vlan_l4")
+//                ? advanceCommonUtils.convertToInt(listRuleTypeObj.get("vlan_l4"))
+//                : null;
 
         this.vlan_l1 = listRuleTypeObj.getOrDefault("vlan_l1", "");
         this.vlan_l2 = listRuleTypeObj.getOrDefault("vlan_l2", "");
