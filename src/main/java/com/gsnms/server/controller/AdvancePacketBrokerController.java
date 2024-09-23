@@ -388,15 +388,26 @@ public class  AdvancePacketBrokerController {
         return advanceResponseService.getIngressGroup(deviceIfRequestDTO.getDeviceId());
     }
 
-//    @PostMapping("/ingress_group/stat")
-//    public ResponseEntity<Object> getIngressGroupStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-//        return advanceResponseService.getIngressGroupStat(deviceIfRequestDTO.getDeviceId());
-//    }
+    @PostMapping("/ingress_group/stat")
+    public ResponseEntity<Object> getIngressGroupStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advanceResponseService.getIngressGroupStat(deviceIfRequestDTO.getDeviceId());
+    }
 
     @PostMapping("/ingress_group/status")
     public ResponseEntity<Object> getIngressGroupStatus(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getIngressGroupStatus(deviceIfRequestDTO.getDeviceId());
     }
+
+    @PostMapping("/sf_tm/common")
+    public ResponseEntity<Object> getSftmCommon(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advanceResponseService.getSftmCommon(deviceIfRequestDTO.getDeviceId());
+    }
+
+    @PostMapping("/sfrsyslog/config")
+    public ResponseEntity<Object> getSfrSyslogConfig(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+        return advanceResponseService.getSfrSyslogConfig(deviceIfRequestDTO.getDeviceId());
+    }
+
 
 
 
@@ -433,6 +444,8 @@ public class  AdvancePacketBrokerController {
     public ResponseEntity<Object> setSipConfig(@RequestBody SipConfigDTO configDTO) {
         return advanceService.setSipConfig(configDTO);
     }
+
+
 
 
 

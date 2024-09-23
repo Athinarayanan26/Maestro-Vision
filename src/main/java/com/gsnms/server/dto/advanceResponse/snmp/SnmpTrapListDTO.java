@@ -1,0 +1,113 @@
+package com.gsnms.server.dto.advanceResponse.snmp;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.gsnms.server.utils.AdvanceCommonUtils;
+
+import java.util.Map;
+
+public class SnmpTrapListDTO {
+    @JsonProperty(value = "Address")
+    private String address;
+
+    @JsonProperty(value = "Port")
+    private Object port;
+
+    @JsonProperty(value = "Version")
+    private String version;
+
+    @JsonProperty(value = "Community")
+    private String community;
+
+    @JsonProperty(value = "Engine ID")
+    private String engined;
+
+    @JsonProperty(value = "User Name")
+    private String userName;
+
+    @JsonProperty(value = "Auth Mode")
+    private String authMode;
+
+    @JsonProperty(value = "Password")
+    private String password;
+
+    @JsonProperty(value = "Priv Auth Mode")
+    private String privAuthMode;
+
+    @JsonProperty(value = "Priv Password")
+    private String privPassword;
+
+    public SnmpTrapListDTO(Map<String, Object> stringObjectMap) {
+        AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
+        this.address = stringObjectMap.containsKey("address") ? advanceCommonUtils.convertToString(stringObjectMap.get("address")) : "";
+        this.port = stringObjectMap.getOrDefault("port","");
+
+        Object value = stringObjectMap.getOrDefault("port", "");
+//        if (value instanceof Number) {
+//            int syncTime = ((Number) value).intValue();
+//            if (syncTime >= 0 && syncTime <= 65535) {
+//                this.port = syncTime;
+//            } else {
+//                this.port = 0; // Default value if out of range
+//            }
+//        } else {
+//            this.port = 0; // Default value if not a number
+//        }
+
+        this.version = stringObjectMap.containsKey("version") ? advanceCommonUtils.convertToString(stringObjectMap.get("version")) : "";
+
+        if (version instanceof String) {
+            String mode = (String) version;
+            if (isValidVersion(mode)) {
+                this.version = mode;
+            } else {
+                this.version = ""; // or any other default value
+            }
+        } else {
+            this.version = ""; // Default value if not a string or invalid
+        }
+
+        this.community = stringObjectMap.containsKey("community") ? advanceCommonUtils.convertToString(stringObjectMap.get("community")) : "";
+        this.engined = stringObjectMap.containsKey("engined") ? advanceCommonUtils.convertToString(stringObjectMap.get("engined")) : "";
+        this.userName = stringObjectMap.containsKey("user_name") ? advanceCommonUtils.convertToString(stringObjectMap.get("user_name")) : "";
+        this.authMode = stringObjectMap.containsKey("auth_mode") ? advanceCommonUtils.convertToString(stringObjectMap.get("auth_mode")) : "";
+
+        if (authMode instanceof String) {
+            String mode = (String) authMode;
+            if (isValidMode(mode)) {
+                this.authMode = mode;
+            } else {
+                this.authMode = ""; // or any other default value
+            }
+        } else {
+            this.authMode = ""; // Default value if not a string or invalid
+        }
+
+        this.password = stringObjectMap.containsKey("password") ? advanceCommonUtils.convertToString(stringObjectMap.get("password")) : "";
+        this.privAuthMode = stringObjectMap.containsKey("priv_auth_mode") ? advanceCommonUtils.convertToString(stringObjectMap.get("priv_auth_mode")) : "";
+
+        if (privAuthMode instanceof String) {
+            String mode = (String) privAuthMode;
+            if (isValidPrivMode(mode)) {
+                this.privAuthMode = mode;
+            } else {
+                this.privAuthMode = ""; // or any other default value
+            }
+        } else {
+            this.privAuthMode = ""; // Default value if not a string or invalid
+        }
+
+        this.privPassword = stringObjectMap.containsKey("priv_password") ? advanceCommonUtils.convertToString(stringObjectMap.get("priv_password")) : "";
+    }
+
+    private boolean isValidPrivMode(String mode) {
+        return "DES".equals(mode) || "AES".equals(mode);
+    }
+
+    private boolean isValidMode(String mode) {
+        return "MD5".equals(mode) || "SHA".equals(mode);
+    }
+
+    private boolean isValidVersion(String version) {
+        return "v1".equals(version) || "V1".equals(version) || "v2c".equals(version);
+    }
+}

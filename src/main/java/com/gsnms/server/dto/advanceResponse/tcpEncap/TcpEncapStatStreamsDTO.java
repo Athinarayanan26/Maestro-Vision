@@ -1,6 +1,8 @@
 package com.gsnms.server.dto.advanceResponse.tcpEncap;
 
+import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigListDTO;
 import com.gsnms.server.utils.AdvanceCommonUtils;
 
 import java.util.HashMap;
@@ -32,5 +34,9 @@ public class TcpEncapStatStreamsDTO {
             }
 
         }
+    }
+    @JsonAnyGetter
+    public Map<String, TcpEncapStatStreamListDTO> getInterfaceId() {
+        return id;
     }
 }

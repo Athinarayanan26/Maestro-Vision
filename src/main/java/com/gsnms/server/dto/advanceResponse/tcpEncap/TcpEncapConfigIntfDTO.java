@@ -1,6 +1,8 @@
 package com.gsnms.server.dto.advanceResponse.tcpEncap;
 
+import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigListDTO;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -37,6 +39,10 @@ public class TcpEncapConfigIntfDTO {
             }
 
         }
+    }
+    @JsonAnyGetter
+    public Map<String, TcpEncapConfigIntfListDTO> getInterfaceId() {
+        return id;
     }
 
 }

@@ -1,6 +1,8 @@
 package com.gsnms.server.dto.advanceResponse.flows;
 
+import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigListDTO;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -38,5 +40,10 @@ public class SflowStatDTO {
             }
 
         }
+    }
+
+    @JsonAnyGetter
+    public Map<String, SflowStatListDTO> getInterfaceId() {
+        return interfaceId;
     }
 }

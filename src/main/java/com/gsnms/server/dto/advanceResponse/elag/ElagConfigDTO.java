@@ -21,7 +21,7 @@ public class ElagConfigDTO {
             Object value = entry.getValue();
             if (value instanceof Map) {
                 try {
-                    @SuppressWarnings("unchecked")
+                //    @SuppressWarnings("unchecked")
                     Map<String, Object> dynamicValue = (Map<String, Object>) value;
 
                     ElagConfigListDTO interfaceDTO = new ElagConfigListDTO(dynamicValue);
@@ -33,7 +33,6 @@ public class ElagConfigDTO {
             } else {
                 // Log or handle the case where value is not a Map
                 System.err.println("Unexpected value type for key: " + key);
-
             }
 
         }

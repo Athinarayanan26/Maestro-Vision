@@ -1,7 +1,6 @@
 package com.gsnms.server.service.advancePacketBroker;
 
 
-import com.gsnms.server.dto.SnmpTrapDTO;
 import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.IpReassStatDTO;
 import com.gsnms.server.dto.advanceResponse.acl.AclSyncDTO;
@@ -32,6 +31,7 @@ import com.gsnms.server.dto.advanceResponse.rule2action.Rule2ActionConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipStatDTO;
 import com.gsnms.server.dto.advanceResponse.snmp.*;
+import com.gsnms.server.dto.advanceResponse.syslog.SyslogConfigDTO;
 import com.gsnms.server.dto.advanceResponse.system.*;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
@@ -39,6 +39,7 @@ import com.gsnms.server.dto.advanceResponse.tcpEncap.*;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpCommonDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpGlobalCfgDTO;
+import com.gsnms.server.dto.advanceResponse.sftm.SftmCommonDTO;
 import com.gsnms.server.entity.advance.*;
 import com.gsnms.server.repository.advance.*;
 import org.slf4j.Logger;
@@ -127,6 +128,12 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
 
     @Autowired
     IngressRepository ingressRepository;
+
+    @Autowired
+    SftmRepository sftmRepository;
+
+    @Autowired
+    SfrsyslogRepository sfrsyslogRepository;
 
     @Override
     public ResponseEntity<Object> getNetflowConfig(String deviceId) {
@@ -951,6 +958,32 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             IngressEntity system = ingressRepository.findByDeviceId(deviceId).get();
             Map<String, Object> stringObjectMap = (Map<String, Object>) system.getGroupstatus();
             IngressStatusDTO systemDTO = new IngressStatusDTO(stringObjectMap);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getSftmCommon(String deviceId) {
+        try {
+            SftmEntity system = sftmRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> stringObjectMap = (Map<String, Object>) system.getCommon();
+            SftmCommonDTO systemDTO = new SftmCommonDTO(stringObjectMap);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> getSfrSyslogConfig(String deviceId) {
+        try {
+            SfrsyslogEntity system = sfrsyslogRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> stringObjectMap = (Map<String, Object>) system.getConfig();
+            SyslogConfigDTO systemDTO = new SyslogConfigDTO(stringObjectMap);
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);

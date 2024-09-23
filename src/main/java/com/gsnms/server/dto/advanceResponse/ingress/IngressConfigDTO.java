@@ -1,9 +1,10 @@
 package com.gsnms.server.dto.advanceResponse.ingress;
+import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.HashMap;
 import java.util.Map;
 public class IngressConfigDTO {
-    @JsonProperty(value = "Id")
+    //@JsonProperty(value = "Id")
     private Map<String, IngressConfigListDTO> interfaceId = new HashMap<>();
     public IngressConfigDTO(Map<String, Object> sflowMap) {
         for (Map.Entry<String, Object> entry : sflowMap.entrySet()) {
@@ -24,5 +25,10 @@ public class IngressConfigDTO {
                 System.err.println("Unexpected value type for key: " + key);
             }
         }
+    }
+
+    @JsonAnyGetter
+    public Map<String, IngressConfigListDTO> getInterfaceId() {
+        return interfaceId;
     }
 }

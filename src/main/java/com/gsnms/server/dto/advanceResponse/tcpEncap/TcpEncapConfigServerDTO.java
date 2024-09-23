@@ -1,7 +1,9 @@
 package com.gsnms.server.dto.advanceResponse.tcpEncap;
 
+import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.dto.advanceResponse.hwDpdk.HwDpdkStatListDTO;
+import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.license.LicenseProductDTO;
 
 import java.util.ArrayList;
@@ -29,7 +31,10 @@ public class TcpEncapConfigServerDTO {
             this.id.put(String.valueOf(key), interfaceDTO);
         }
     }
-
+    @JsonAnyGetter
+    public Map<String, TcpEncapConfigServerListDTO> getInterfaceId() {
+        return id;
+    }
 
 
 }
