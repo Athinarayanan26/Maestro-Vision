@@ -780,9 +780,48 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     }
 
     @Override
-    public ResponseEntity<BaseResponseDTO> deleteElagConfig(ElagConfigDTO elagDTO) {
-        String url = "https://" + elagDTO.getDeviceId() + ":2020/rest/v1/elag/config/" + elagDTO.getConfigId();
+    public ResponseEntity<BaseResponseDTO> deleteElagConfig(AdvanceDeviceBaseDTO elagDTO) {
+        String url = "https://" + elagDTO.getDeviceId() + ":2020/rest/v1/elag/config/" + elagDTO.getId();
        advanceCommonUtils.getUserLogin(elagDTO.getDeviceId());
+        ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
+        HttpStatus status = response.getStatusCode();
+        System.out.println("------------status" +status);
+        if (!status.equals("204")) {
+            return ResponseEntity.ok(new BaseResponseDTO("Deleted successfully", 200));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+    }
+
+    @Override
+    public ResponseEntity<BaseResponseDTO> deleteTcpEncapConfigServer(AdvanceDeviceBaseDTO baseDTO) {
+        String url = "https://" + baseDTO.getDeviceId() + ":2020/rest/v1/tcp_encap/config/servers/" + baseDTO.getId();
+        advanceCommonUtils.getUserLogin(baseDTO.getDeviceId());
+        ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
+        HttpStatus status = response.getStatusCode();
+        System.out.println("------------status" +status);
+        if (!status.equals("204")) {
+            return ResponseEntity.ok(new BaseResponseDTO("Deleted successfully", 200));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+    }
+
+    @Override
+    public ResponseEntity<BaseResponseDTO> deleteTcpEncapStatServer(AdvanceDeviceBaseDTO elagDTO) {
+        String url = "https://" + elagDTO.getDeviceId() + ":2020/rest/v1/tcp_encap/stat/servers/" + elagDTO.getId();
+        advanceCommonUtils.getUserLogin(elagDTO.getDeviceId());
+        ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
+        HttpStatus status = response.getStatusCode();
+        System.out.println("------------status" +status);
+        if (!status.equals("204")) {
+            return ResponseEntity.ok(new BaseResponseDTO("Deleted successfully", 200));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+    }
+
+    @Override
+    public ResponseEntity<BaseResponseDTO> deleteTcpEncapStatIntf(AdvanceDeviceBaseDTO elagDTO) {
+        String url = "https://" + elagDTO.getDeviceId() + ":2020/rest/v1/tcp_encap/stat/intf/" + elagDTO.getId();
+        advanceCommonUtils.getUserLogin(elagDTO.getDeviceId());
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         HttpStatus status = response.getStatusCode();
         System.out.println("------------status" +status);

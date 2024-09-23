@@ -19,8 +19,7 @@ public class ElagConfigDTO {
     private String deviceId;
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean isUpdate;
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    private String configId;//only for delete
+
 
 
     private Map<String, ElagConfigListDTO> interfaceId = new HashMap<>();

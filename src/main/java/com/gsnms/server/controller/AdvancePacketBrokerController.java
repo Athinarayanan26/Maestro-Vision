@@ -144,27 +144,41 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getTcpReassStat(baseDTO.getDeviceId());
     }
 
-    @PostMapping("/tcpencap/configserver") //Checked
+    @PostMapping("/tcpencap/configserver") //Checked            //Module TCP encap
     public ResponseEntity<Object> getTcpEncapConfigServers(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getTcpEncapConfigServers(baseDTO.getDeviceId());
     }
 
-    @PostMapping("/tcpencap/configintf") //Checked
+    @DeleteMapping("/tcpencap/configserver") //TcpEncap Module Delete
+    public ResponseEntity<BaseResponseDTO> deleteTcpEncapConfigServer(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceService.deleteTcpEncapConfigServer(baseDTO);
+    }
+
+    @PostMapping("/tcpencap/configintf") //Checked          //Module TCP encap
     public ResponseEntity<Object> getTcpEncapConfigIntf(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getTcpEncapConfigIntf(baseDTO.getDeviceId());
     }
 
-    @PostMapping("/tcpencap/statserver") //Checked
+    @PostMapping("/tcpencap/statserver") //Checked          //Module TCP encap
     public ResponseEntity<Object> getTcpEncapStatServer(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getTcpEncapStatServer(baseDTO.getDeviceId());
     }
+    @DeleteMapping("/tcpencap/statserver") //TcpEncap Module Delete
+    public ResponseEntity<BaseResponseDTO> deleteTcpEncapStatServer(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceService.deleteTcpEncapStatServer(baseDTO);
+    }
 
-    @PostMapping("/tcpencap/statintf") //Checked
+    @PostMapping("/tcpencap/statintf") //Checked            //Module TCP encap
     public ResponseEntity<Object> getTcpEncapStatIntf(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getTcpEncapStatIntf(baseDTO.getDeviceId());
     }
 
-    @PostMapping("/tcpencap/common") //Checked
+    @DeleteMapping("/tcpencap/statintf") //TcpEncap Module Delete
+    public ResponseEntity<BaseResponseDTO> deleteTcpEncapStatIntf(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        return advanceService.deleteTcpEncapStatIntf(baseDTO);
+    }
+
+    @PostMapping("/tcpencap/common") //Checked              //Module TCP encap
     public ResponseEntity<Object> getTcpEncapCommon(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getTcpEncapCommon(baseDTO.getDeviceId());
     }
@@ -198,7 +212,7 @@ public class AdvancePacketBrokerController {
         return advanceService.setElagConfig(configDTO);
     }
     @DeleteMapping("/elag") //Elag Module Delete
-    public ResponseEntity<BaseResponseDTO> deleteElagConfig(@RequestBody ElagConfigDTO elagDTO) {
+    public ResponseEntity<BaseResponseDTO> deleteElagConfig(@RequestBody AdvanceDeviceBaseDTO elagDTO) {
         return advanceService.deleteElagConfig(elagDTO);
     }
 
@@ -486,31 +500,26 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getAclConfig(deviceIfRequestDTO.getDeviceId());
     }
 
-    @PostMapping("/acl/stat")
-    public ResponseEntity<Object> getAclStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getAclStat(deviceIfRequestDTO.getDeviceId());
-    }
-
-    @PostMapping("/acl/common")
-    public ResponseEntity<Object> getAclCommon(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getAclCommon(deviceIfRequestDTO.getDeviceId());
-    }
+//    @PostMapping("/acl/stat")
+//    public ResponseEntity<Object> getAclStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+//        return advanceResponseService.getAclStat(deviceIfRequestDTO.getDeviceId());
+//    }
 
 //    @PostMapping("/acl/common")
-//    public ResponseEntity<Object> getAclCommon(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
-//        return advanceResponseService.getAclCommon(baseDTO.getDeviceId());
+//    public ResponseEntity<Object> getAclCommon(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+//        return advanceResponseService.getAclCommon(deviceIfRequestDTO.getDeviceId());
 //    }
 
 
-    @PostMapping("/acl/runtime")
-    public ResponseEntity<Object> getAclRuntime(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getAclRuntime(deviceIfRequestDTO.getDeviceId());
-    }
-
-    @PostMapping("/acl/sync")
-    public ResponseEntity<Object> getAclSync(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
-        return advanceResponseService.getAclSync(deviceIfRequestDTO.getDeviceId());
-    }
+//    @PostMapping("/acl/runtime")
+//    public ResponseEntity<Object> getAclRuntime(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+//        return advanceResponseService.getAclRuntime(deviceIfRequestDTO.getDeviceId());
+//    }
+//
+//    @PostMapping("/acl/sync")
+//    public ResponseEntity<Object> getAclSync(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
+//        return advanceResponseService.getAclSync(deviceIfRequestDTO.getDeviceId());
+//    }
 
 
 
