@@ -117,6 +117,7 @@ public interface AdvanceResponseService {
 
     ResponseEntity<Object> getMemCheck(String deviceId);
 
+
     ResponseEntity<Object> getIngressGroup(String deviceId);
 
     ResponseEntity<Object> getIngressGroupStat(String deviceId);
@@ -126,6 +127,5 @@ public interface AdvanceResponseService {
     ResponseEntity<Object> getSftmCommon(String deviceId);
 
     ResponseEntity<Object> getSfrSyslogConfig(String deviceId);
-
 
 }

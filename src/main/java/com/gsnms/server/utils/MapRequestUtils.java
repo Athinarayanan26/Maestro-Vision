@@ -1,8 +1,11 @@
 package com.gsnms.server.utils;
 
+import com.fasterxml.jackson.databind.MapperFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.server.dto.advancePacketBroker.ConfigSflowStatInterface;
 import com.gsnms.server.dto.advancePacketBroker.TcpIpConfigSetDTO;
 import com.gsnms.server.dto.advancePacketBroker.TcpIpGlobalCfgSetDTO;
+import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.SfrsyslogConfigDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
@@ -14,6 +17,7 @@ import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2ConfigDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
+import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
@@ -103,10 +107,10 @@ public class MapRequestUtils {
         mapRequest.put("alias", interfaceConfigListDTO.getAlias());
 //        mapRequest.put("admin_status", interfaceConfigListDTO.getAdmin_status());
         mapRequest.put("deduplication_enable", interfaceConfigListDTO.getDeduplication_enable());
-//        mapRequest.put("ignore_l5_node", interfaceConfigListDTO.getIgnore_l5_node());
+        mapRequest.put("ignore_l5_node", interfaceConfigListDTO.getIgnore_l5_node());
         mapRequest.put("interface_type", interfaceConfigListDTO.getInterface_type());
         mapRequest.put("vid_traf_identification_enable", interfaceConfigListDTO.getVid_traf_identification_enable());
-//        mapRequest.put("port_list", interfaceConfigListDTO.getPort_list());
+        mapRequest.put("port_list", interfaceConfigListDTO.getPort_list());
 //        mapRequest.put("mac", interfaceConfigListDTO.getMac());
 //        mapRequest.put("ipv4_addr", interfaceConfigListDTO.getIpv4Addr());
 //        mapRequest.put("ipv6_addr", interfaceConfigListDTO.getIpv6Addr());
@@ -116,6 +120,46 @@ public class MapRequestUtils {
 //        mapRequest.put("arp_send_flag", interfaceConfigListDTO.getArpSendFlag());
 //        mapRequest.put("neighbor_discover_flag", interfaceConfigListDTO.getNeighborDiscoverFlag());
 //        mapRequest.put("port_id", interfaceConfigListDTO.getPortId());
+
+//        InterfaceIngressConfigDTO ingressConfig = interfaceConfigListDTO.getIngress_config();
+//        if (ingressConfig != null) {
+//            mapRequest.put("acl_rule_group", ingressConfig.getAcl_rule_group());
+//            mapRequest.put("decode_vxlan_port", ingressConfig.getDecode_vxlan_port());
+//            mapRequest.put("default_action_id", ingressConfig.getAcl_rule_group());
+//            mapRequest.put("tuple_mode", ingressConfig.getDecode_vxlan_port());
+//            mapRequest.put("vlan_access_list", ingressConfig.getAcl_rule_group());
+//            mapRequest.put("rule_group", ingressConfig.getDecode_vxlan_port());
+//            mapRequest.put("rule_to_action", ingressConfig.getAcl_rule_group());
+//            mapRequest.put("accept_no_vlan", ingressConfig.getDecode_vxlan_port());
+//        }
+
+//        InterfaceIpReassConfigDTO ipReassConfig = interfaceConfigListDTO.getIp_reass_config();
+//        if (ipReassConfig != null) {
+//            mapRequest.put("ip_reass_cosourcing_drop", ipReassConfig.getIp_reass_cosourcing_drop());
+//            mapRequest.put("ip_reass_output_enable", ipReassConfig.getIp_reass_output_enable());
+//            mapRequest.put("ip_reass_layers", ipReassConfig.getIp_reass_layers());
+//        }
+
+        ObjectMapper objectMapper = new ObjectMapper();
+        objectMapper.configure(MapperFeature.USE_ANNOTATIONS, false);
+        Map<String, Object> ingressConfig = objectMapper.convertValue(interfaceConfigListDTO.getIngress_config(), Map.class);
+        Map<String, Object> ipReassConfig = objectMapper.convertValue(interfaceConfigListDTO.getIp_reass_config(), Map.class);
+        Map<String, Object> tcpReassMap = objectMapper.convertValue(interfaceConfigListDTO.getTcp_reass_config(), Map.class);
+        Map<String, Object> tcpipstackMap = objectMapper.convertValue(interfaceConfigListDTO.getTcpip_stack_config(), Map.class);
+        Map<String, Object> tcpEncapConfig = objectMapper.convertValue(interfaceConfigListDTO.getTcp_encap_config(), Map.class);
+//        Map<String, Object> deduplication = objectMapper.convertValue(interfaceConfigListDTO.getDeduplication_config(), Map.class);
+//        Map<String, Object> egressConfig = objectMapper.convertValue(interfaceConfigListDTO.getEgress_config(), Map.class);
+
+        mapRequest.put("ingress_config", ingressConfig);
+        mapRequest.put("ip_reass_config", ipReassConfig);
+        mapRequest.put("tcp_reass_config", tcpReassMap);
+        mapRequest.put("tcpip_stack_config", tcpipstackMap);
+        mapRequest.put("tcp_encap_config", tcpEncapConfig);
+//        mapRequest.put("deduplication_config", deduplication);
+//        mapRequest.put("egress_config", egressConfig);
+
+
+
         return mapRequest;
     }
 
@@ -274,6 +318,12 @@ public class MapRequestUtils {
         Map<String, Object> mapRequest = new HashMap<>();
         mapRequest.put("sip_decode_switch", configDTO.getSip_decode_switch());
         mapRequest.put("sip_unidirectional_assoc_switch", configDTO.getSip_unidirectional_assoc_switch());
+        return mapRequest;
+    }
+
+    public Map<String, Object> getGreConfig(GreConfigDTO configDTO) {
+        Map<String, Object> mapRequest = new HashMap<>();
+        mapRequest.put("gre_ppp_eth_enable", configDTO.getGre_ppp_eth_enable());
         return mapRequest;
     }
 }

@@ -96,6 +96,20 @@ public class AdvanceCommonUtils {
         }
     }
 
+    public Integer convertToInt(Object value) {
+        if (value instanceof String) {
+            try {
+                return Integer.parseInt((String) value);
+            } catch (NumberFormatException e) {
+                System.err.println("Error converting to Integer: " + value);
+                return null;
+            }
+        } else if (value instanceof Integer) {
+            return (Integer) value;
+        }
+        return null;
+    }
+
 
     public void updateAdvanceDeviceDetails(AdvanceDeviceDTO advanceDeviceDTO) {
         try {

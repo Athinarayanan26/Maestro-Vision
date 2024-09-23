@@ -4,9 +4,13 @@ import com.gsnms.server.dto.AlarmResponseDTO;
 import com.gsnms.server.dto.BaseResponseDTO;
 import com.gsnms.server.dto.PaginationDTO;
 import com.gsnms.server.dto.advancePacketBroker.*;
+import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.SfrsyslogConfigDTO;
+import com.gsnms.server.dto.advanceResponse.acl.AclConfigDTO;
+import com.gsnms.server.dto.advanceResponse.acl.AclConfigGroupRuleDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
+import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
@@ -82,4 +86,12 @@ public interface AdvancePackerBrokerService {
 
     ResponseEntity<Object> setSipConfig(SipConfigDTO configDTO);
 
+<<<<<<< HEAD
+=======
+    ResponseEntity<Object> setGreConfig(GreConfigDTO configDTO);
+
+    ResponseEntity<Object> addAclConfig(AclConfigDTO configDTO);  //POST METHOD
+
+    ResponseEntity<Object> addElagConfig(ElagConfigDTO deviceId); //POST METHOD
+>>>>>>> 41a3e549ae7a5bb3831bfef48099925b9df8f2b3
 }

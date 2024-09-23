@@ -20,7 +20,7 @@ public class ElagConfigListDTO {
     private Boolean isUpdate;
 
     @JsonProperty(value = "Admin Status")
-    private String admin_status;
+    private Integer admin_status;
 
     @JsonProperty(value = "Interfaces")
     private Object interfaces;
@@ -35,11 +35,39 @@ public class ElagConfigListDTO {
     public ElagConfigListDTO(Map<String, Object> stringObjectMap) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
 
-        this.admin_status =  stringObjectMap.containsKey("admin_status") ?advanceCommonUtils.convertToString(stringObjectMap.get("admin_status")) : "";
+        this.admin_status = stringObjectMap.containsKey("admin_status")
+                ? convertToInt(stringObjectMap.get("admin_status"))
+                : null;
 
-        this.interfaces = stringObjectMap.getOrDefault("interfaces", "None");
-        this.load_balance_weight = stringObjectMap.containsKey("load_balance_weight") ?advanceCommonUtils.convertToString(stringObjectMap.get("load_balance_weight")) : "None";
-        this.load_balance_mode = stringObjectMap.containsKey("load_balance_mode") ?advanceCommonUtils.convertToString(stringObjectMap.get("load_balance_mode")) : "";
+        this.interfaces = stringObjectMap.get("interfaces");
+
+        this.load_balance_weight = stringObjectMap.containsKey("load_balance_weight")
+                ? advanceCommonUtils.convertToString(stringObjectMap.get("load_balance_weight"))
+                : "None";
+
+        this.load_balance_mode = stringObjectMap.containsKey("load_balance_mode")
+                ? advanceCommonUtils.convertToString(stringObjectMap.get("load_balance_mode"))
+                : null;
+
+//        this.admin_status =  stringObjectMap.containsKey("admin_status") ?advanceCommonUtils.convertToString(stringObjectMap.get("admin_status")) : "";
+//
+//        this.interfaces = stringObjectMap.getOrDefault("interfaces", "None");
+//        this.load_balance_weight = stringObjectMap.containsKey("load_balance_weight") ?advanceCommonUtils.convertToString(stringObjectMap.get("load_balance_weight")) : "None";
+//        this.load_balance_mode = stringObjectMap.containsKey("load_balance_mode") ?advanceCommonUtils.convertToString(stringObjectMap.get("load_balance_mode")) : "";
+    }
+
+    private Integer convertToInt(Object value) {
+        if (value instanceof String) {
+            try {
+                return Integer.parseInt((String) value);
+            } catch (NumberFormatException e) {
+                System.err.println("Error converting to Integer: " + value);
+                return null;
+            }
+        } else if (value instanceof Integer) {
+            return (Integer) value;
+        }
+        return null;
     }
 
 }
