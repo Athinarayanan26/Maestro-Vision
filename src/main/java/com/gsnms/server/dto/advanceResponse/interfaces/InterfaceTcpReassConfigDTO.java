@@ -1,6 +1,7 @@
 package com.gsnms.server.dto.advanceResponse.interfaces;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.gsnms.server.utils.AdvanceCommonUtils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -13,14 +14,18 @@ import java.util.Map;
 
 public class InterfaceTcpReassConfigDTO {
     @JsonProperty(value = "Inner Enable")
-    private String inner_enable;
+    private Integer inner_enable;
     @JsonProperty(value = "Outer Enable")
-    private String outer_enable;
+    private Integer outer_enable;
 
     public InterfaceTcpReassConfigDTO(Map<String, Object> dynamicValue) {
-
-            this.inner_enable = getStringFromMap(dynamicValue, "inner_enable");
-            this.outer_enable = getStringFromMap(dynamicValue, "outer_enable");
+        AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
+            this.inner_enable = dynamicValue.containsKey("inner_enable")
+                    ? advanceCommonUtils.convertToInt(dynamicValue.get("inner_enable"))
+                    : null;
+            this.outer_enable = dynamicValue.containsKey("outer_enable")
+                    ? advanceCommonUtils.convertToInt(dynamicValue.get("outer_enable"))
+                    : null;
 
     }
     private String getStringFromMap(Map<String, Object> map, String key) {

@@ -96,6 +96,21 @@ public class AdvanceCommonUtils {
         }
     }
 
+    public Boolean getBooleanFromMap(Map<String, Object> map, String key) {
+        Object value = map.get(key);
+        if (value instanceof Boolean) {
+            return (Boolean) value;
+        } else if (value instanceof String) {
+            // Convert String to Boolean, e.g., "true" or "false"
+            return Boolean.parseBoolean((String) value);
+        } else if (value instanceof Number) {
+            // Convert numeric values, e.g., 0 or 1, to Boolean
+            return ((Number) value).intValue() != 0;
+        }
+        // Return false if not set or unable to determine
+        return false;
+    }
+
     public Integer convertToInt(Object value) {
         if (value instanceof String) {
             try {

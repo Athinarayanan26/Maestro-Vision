@@ -2,6 +2,7 @@ package com.gsnms.server.service.advancePacketBroker;
 
 import com.gsnms.server.dto.AlarmResponseDTO;
 import com.gsnms.server.dto.BaseResponseDTO;
+import com.gsnms.server.dto.DeviceListRequestDTO;
 import com.gsnms.server.dto.PaginationDTO;
 import com.gsnms.server.dto.advancePacketBroker.*;
 import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
@@ -55,7 +56,7 @@ public interface AdvancePackerBrokerService {
 
     ResponseEntity<Object> setInterfaceIngressConfig(InterfaceIngressConfigDTO interfaceDTO);
 
-    ResponseEntity<Object> setElagConfig(ElagConfigListDTO configDTO);
+    ResponseEntity<Object> setElagConfig(ElagConfigDTO configDTO);
 
     ResponseEntity<Object> setTcpReassConfig(TcpReassConfigDTO configDTO);
 
@@ -90,4 +91,6 @@ public interface AdvancePackerBrokerService {
     ResponseEntity<Object> addAclConfig(AclConfigDTO configDTO);  //POST METHOD
 
     ResponseEntity<Object> addElagConfig(ElagConfigDTO deviceId); //POST METHOD
+
+    ResponseEntity<BaseResponseDTO> deleteElagConfig(ElagConfigDTO elagDTO);
 }

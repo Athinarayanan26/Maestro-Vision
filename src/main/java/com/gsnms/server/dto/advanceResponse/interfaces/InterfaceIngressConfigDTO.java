@@ -3,6 +3,7 @@ package com.gsnms.server.dto.advanceResponse.interfaces;
 import com.arangodb.springframework.annotation.ArangoId;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.gsnms.server.utils.AdvanceCommonUtils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -17,6 +18,7 @@ import java.util.stream.IntStream;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class InterfaceIngressConfigDTO {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -25,16 +27,16 @@ public class InterfaceIngressConfigDTO {
     private Boolean isUpdate;
 
     @JsonProperty(value = "Acl Rule Group")
-    private String acl_rule_group;
+    private Integer acl_rule_group;
 
     @JsonProperty(value = "Decode Vxlan Port")
     private Object decode_vxlan_port;  //these two not in the doc will check
 
     @JsonProperty(value = "Default Action ID")
-    private Object default_action_id;
+    private Integer default_action_id;
 
     @JsonProperty(value = "Tuple Mode")
-    private Object tuple_mode;
+    private Integer tuple_mode;
 
     @JsonProperty(value = "Vlan Access List")
     private Object vlan_access_list;
@@ -50,12 +52,19 @@ public class InterfaceIngressConfigDTO {
 
 
     public InterfaceIngressConfigDTO(Map<String, Object> jsonObject) {
+        AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
 
-        this.acl_rule_group = getStringFromMap(jsonObject, "acl_rule_group");
+        this.acl_rule_group = jsonObject.containsKey("acl_rule_group")
+                ? advanceCommonUtils.convertToInt(jsonObject.get("acl_rule_group"))
+                : null;
         this.decode_vxlan_port = jsonObject.getOrDefault("decode_vxlan_port", null);
 
-        this.default_action_id =jsonObject.getOrDefault("default_action_id", "0");
-        this.tuple_mode = jsonObject.getOrDefault("tuple_mode","false");
+        this.default_action_id =jsonObject.containsKey("default_action_id")
+                ? advanceCommonUtils.convertToInt(jsonObject.get("default_action_id"))
+                : null;
+        this.tuple_mode = jsonObject.containsKey("tuple_mode")
+                ? advanceCommonUtils.convertToInt(jsonObject.get("tuple_mode"))
+                : null;
         this.vlan_access_list =jsonObject.getOrDefault("vlan_access_list", "0");
         this.rule_group = jsonObject.getOrDefault("rule_group","1");
         this.rule_to_action =jsonObject.getOrDefault("rule_to_action", "0");

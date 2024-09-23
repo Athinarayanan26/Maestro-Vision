@@ -1,5 +1,6 @@
 package com.gsnms.server.utils;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.server.dto.advancePacketBroker.ConfigSflowStatInterface;
@@ -142,6 +143,7 @@ public class MapRequestUtils {
 
         ObjectMapper objectMapper = new ObjectMapper();
         objectMapper.configure(MapperFeature.USE_ANNOTATIONS, false);
+        objectMapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
         Map<String, Object> ingressConfig = objectMapper.convertValue(interfaceConfigListDTO.getIngress_config(), Map.class);
         Map<String, Object> ipReassConfig = objectMapper.convertValue(interfaceConfigListDTO.getIp_reass_config(), Map.class);
         Map<String, Object> tcpReassMap = objectMapper.convertValue(interfaceConfigListDTO.getTcp_reass_config(), Map.class);
@@ -165,12 +167,12 @@ public class MapRequestUtils {
 
     public Map<String, Object> getInterfaceIngressList(InterfaceIngressConfigDTO interfaceDTO) {
         Map<String, Object> mapRequest = new HashMap<>();
-        mapRequest.put("vlan_access_list", interfaceDTO.getVlan_access_list());
-        mapRequest.put("default_action_id", interfaceDTO.getDefault_action_id());
-        mapRequest.put("rule_group", interfaceDTO.getRule_group());
-        mapRequest.put("rule_to_action", interfaceDTO.getRule_to_action());
-        mapRequest.put("tuple_mode", interfaceDTO.getTuple_mode());
-        mapRequest.put("accept_no_vlan", interfaceDTO.getAccept_no_vlan());
+//        mapRequest.put("vlan_access_list", interfaceDTO.getVlan_access_list());
+//        mapRequest.put("default_action_id", interfaceDTO.getDefault_action_id());
+//        mapRequest.put("rule_group", interfaceDTO.getRule_group());
+//        mapRequest.put("rule_to_action", interfaceDTO.getRule_to_action());
+//        mapRequest.put("tuple_mode", interfaceDTO.getTuple_mode());
+//        mapRequest.put("accept_no_vlan", interfaceDTO.getAccept_no_vlan());
         return mapRequest;
     }
 

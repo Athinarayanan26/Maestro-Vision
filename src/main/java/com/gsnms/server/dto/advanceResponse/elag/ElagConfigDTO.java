@@ -2,7 +2,6 @@ package com.gsnms.server.dto.advanceResponse.elag;
 
 import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.Data;
@@ -18,7 +17,10 @@ public class ElagConfigDTO {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String deviceId;
-
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean isUpdate;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String configId;//only for delete
 
 
     private Map<String, ElagConfigListDTO> interfaceId = new HashMap<>();
@@ -30,10 +32,8 @@ public class ElagConfigDTO {
             Object value = entry.getValue();
             if (value instanceof Map) {
                 try {
-//                    @SuppressWarnings("unchecked")
                     @SuppressWarnings("unchecked")
                     Map<String, Object> dynamicValue = (Map<String, Object>) value;
-
                     ElagConfigListDTO interfaceDTO = new ElagConfigListDTO(dynamicValue);
                     this.interfaceId.put(key, interfaceDTO);
                 } catch (ClassCastException e) {
@@ -55,7 +55,7 @@ public class ElagConfigDTO {
         if (!"deviceId".equals(key) && value instanceof Map) {
             @SuppressWarnings("unchecked")
             ObjectMapper objectMapper = new ObjectMapper();
-        objectMapper.configure(MapperFeature.USE_ANNOTATIONS, false);
+            objectMapper.configure(MapperFeature.USE_ANNOTATIONS, false);
             Map<String, Object> dynamicValue = (Map<String, Object>) value;
             ElagConfigListDTO interfaceDTO = new ElagConfigListDTO(dynamicValue);
             this.interfaceId.put(key, interfaceDTO);

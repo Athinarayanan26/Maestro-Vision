@@ -1,9 +1,6 @@
 package com.gsnms.server.controller;
 
-import com.gsnms.server.dto.AlarmResponseDTO;
-import com.gsnms.server.dto.BaseResponseDTO;
-import com.gsnms.server.dto.DeviceIfRequestDTO;
-import com.gsnms.server.dto.PaginationDTO;
+import com.gsnms.server.dto.*;
 import com.gsnms.server.dto.advancePacketBroker.*;
 import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.SfrsyslogConfigDTO;
@@ -192,9 +189,17 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getElagConfig(baseDTO.getDeviceId());
     }
 
-    @PostMapping("/elag/newconfig")//ELAG Module
+    @PostMapping("/elag/confignew")//ELAG Module
     public ResponseEntity<Object> addElagConfig(@RequestBody ElagConfigDTO baseDTO) {
         return advanceService.addElagConfig(baseDTO);
+    }
+    @PostMapping("/elag/setconfig") //ELAG Module PUT
+    public ResponseEntity<Object> setElagConfig(@RequestBody ElagConfigDTO configDTO) {
+        return advanceService.setElagConfig(configDTO);
+    }
+    @DeleteMapping("/elag") //Elag Module Delete
+    public ResponseEntity<BaseResponseDTO> deleteElagConfig(@RequestBody ElagConfigDTO elagDTO) {
+        return advanceService.deleteElagConfig(elagDTO);
     }
 
 
@@ -390,10 +395,7 @@ public class AdvancePacketBrokerController {
     }
 
 
-    @PostMapping("/elag/confignew") //Checked
-    public ResponseEntity<Object> setElagConfig(@RequestBody ElagConfigListDTO configDTO) {
-        return advanceService.setElagConfig(configDTO);
-    }
+
 
     @PostMapping("/tcpreass/setconfig")
     public ResponseEntity<Object> setTcpReassConfig(@RequestBody TcpReassConfigDTO configDTO) {
