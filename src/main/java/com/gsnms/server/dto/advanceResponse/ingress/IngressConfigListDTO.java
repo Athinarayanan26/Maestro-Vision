@@ -157,4 +157,5 @@ public class IngressConfigListDTO {
         Object value = map.get(key);
         return value != null ? value.toString() : "";
     }
+
 }

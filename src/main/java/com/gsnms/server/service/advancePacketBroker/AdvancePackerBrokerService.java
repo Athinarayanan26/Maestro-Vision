@@ -4,11 +4,13 @@ import com.gsnms.server.dto.AlarmResponseDTO;
 import com.gsnms.server.dto.BaseResponseDTO;
 import com.gsnms.server.dto.DeviceListRequestDTO;
 import com.gsnms.server.dto.PaginationDTO;
-import com.gsnms.server.dto.advancePacketBroker.*;
+import com.gsnms.server.dto.advancePacketBroker.AdvanceDeviceDTO;
+import com.gsnms.server.dto.advancePacketBroker.AdvanceDevicePagingResponseDTO;
+import com.gsnms.server.dto.advancePacketBroker.ConfigSflowStatInterface;
+import com.gsnms.server.dto.advancePacketBroker.TcpIpConfigSetDTO;
 import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.SfrsyslogConfigDTO;
 import com.gsnms.server.dto.advanceResponse.acl.AclConfigDTO;
-import com.gsnms.server.dto.advanceResponse.acl.AclConfigGroupRuleDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
@@ -92,5 +94,7 @@ public interface AdvancePackerBrokerService {
 
     ResponseEntity<Object> addElagConfig(ElagConfigDTO deviceId); //POST METHOD
 
+
     ResponseEntity<BaseResponseDTO> deleteElagConfig(ElagConfigDTO elagDTO);
+
 }

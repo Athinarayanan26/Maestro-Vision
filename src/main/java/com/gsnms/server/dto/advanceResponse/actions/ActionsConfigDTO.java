@@ -1,7 +1,9 @@
 package com.gsnms.server.dto.advanceResponse.actions;
 
+import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
+import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigListDTO;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -38,5 +40,9 @@ public class ActionsConfigDTO {
             }
 
         }
+    }
+    @JsonAnyGetter
+    public Map<String, ActionsConfigListDTO> getInterfaceId() {
+        return interfaceId;
     }
 }

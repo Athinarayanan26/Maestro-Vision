@@ -124,4 +124,8 @@ public interface AdvanceResponseService {
 
     ResponseEntity<Object> getIngressGroupStatus(String deviceId);
 
+    ResponseEntity<Object> getSftmCommon(String deviceId);
+
+    ResponseEntity<Object> getSfrSyslogConfig(String deviceId);
+
 }

@@ -1,6 +1,8 @@
 package com.gsnms.server.dto.advanceResponse.rule2action;
 
+import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.rule2action.Rule2ActionConfigListDTO;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -38,6 +40,10 @@ public class Rule2ActionConfigDTO {
             }
 
         }
+    }
+    @JsonAnyGetter
+    public Map<String, Rule2ActionConfigListDTO> getInterfaceId() {
+        return interfaceId;
     }
 
 }

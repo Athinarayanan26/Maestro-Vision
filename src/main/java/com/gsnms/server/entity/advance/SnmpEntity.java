@@ -27,4 +27,8 @@ public class SnmpEntity {
     private Object informs;
 
     private Object usmuser;
+
+    private Object sync;
+
+
 }

@@ -1,8 +1,10 @@
 package com.gsnms.server.dto.advanceResponse.tcpip;
 
+import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.dto.advanceResponse.hwDpdk.HwDpdkStatListDTO;
+import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigListDTO;
 import com.gsnms.server.utils.AdvanceCommonUtils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -45,6 +47,11 @@ public class TcpIpConfigDTO {
             }
 
         }
+    }
+
+    @JsonAnyGetter
+    public Map<String, TcpIpConfigListDTO> getInterfaceId() {
+        return id;
     }
 
 }
