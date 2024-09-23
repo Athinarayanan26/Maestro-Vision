@@ -6,6 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.server.dto.advancePacketBroker.ConfigSflowStatInterface;
 import com.gsnms.server.dto.advancePacketBroker.TcpIpConfigSetDTO;
 import com.gsnms.server.dto.advancePacketBroker.TcpIpGlobalCfgSetDTO;
+import com.gsnms.server.dto.advancePacketBroker.interfaces.SetInterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.SfrsyslogConfigDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
@@ -103,7 +104,7 @@ public class MapRequestUtils {
 
     }
 
-    public Map<String, Object> getInterfaceList(InterfaceConfigListDTO interfaceConfigListDTO) {
+    public Map<String, Object> getInterfaceList(SetInterfaceConfigListDTO interfaceConfigListDTO) {
         Map<String, Object> mapRequest = new HashMap<>();
         mapRequest.put("alias", interfaceConfigListDTO.getAlias());
 //        mapRequest.put("admin_status", interfaceConfigListDTO.getAdmin_status());

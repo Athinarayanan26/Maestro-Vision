@@ -8,6 +8,7 @@ import com.gsnms.server.dto.BaseResponseDTO;
 import com.gsnms.server.dto.DeviceListResponseDTO;
 import com.gsnms.server.dto.PaginationDTO;
 import com.gsnms.server.dto.advancePacketBroker.*;
+import com.gsnms.server.dto.advancePacketBroker.interfaces.SetInterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.SfrsyslogConfigDTO;
 import com.gsnms.server.dto.advanceResponse.acl.AclConfigDTO;
@@ -243,7 +244,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
     //PUT METHODS......................
     @Override
-    public ResponseEntity<Object> setInterfaceConfig(InterfaceConfigListDTO interfaceConfigListDTO) {
+    public ResponseEntity<Object> setInterfaceConfig(SetInterfaceConfigListDTO interfaceConfigListDTO) {
         ResponseEntity<String> response;
         try {
             Map<String, Object> mapRequest = mapRequestUtils.getInterfaceList(interfaceConfigListDTO);

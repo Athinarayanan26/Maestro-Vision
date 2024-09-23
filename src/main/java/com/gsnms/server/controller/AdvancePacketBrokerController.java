@@ -2,6 +2,7 @@ package com.gsnms.server.controller;
 
 import com.gsnms.server.dto.*;
 import com.gsnms.server.dto.advancePacketBroker.*;
+import com.gsnms.server.dto.advancePacketBroker.interfaces.SetInterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.SfrsyslogConfigDTO;
 import com.gsnms.server.dto.advanceResponse.acl.AclConfigDTO;
@@ -367,7 +368,7 @@ public class AdvancePacketBrokerController {
 
 
     @PostMapping("/interface/setconfig") //Checked
-    public ResponseEntity<Object> setInterfaceConfig(@RequestBody InterfaceConfigListDTO interfaceConfigListDTO) {
+    public ResponseEntity<Object> setInterfaceConfig(@RequestBody SetInterfaceConfigListDTO interfaceConfigListDTO) {
         return advanceService.setInterfaceConfig(interfaceConfigListDTO);
     }
 

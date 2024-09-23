@@ -5,6 +5,7 @@ import com.gsnms.server.dto.BaseResponseDTO;
 import com.gsnms.server.dto.DeviceListRequestDTO;
 import com.gsnms.server.dto.PaginationDTO;
 import com.gsnms.server.dto.advancePacketBroker.*;
+import com.gsnms.server.dto.advancePacketBroker.interfaces.SetInterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.SfrsyslogConfigDTO;
 import com.gsnms.server.dto.advanceResponse.acl.AclConfigDTO;
@@ -51,7 +52,7 @@ public interface AdvancePackerBrokerService {
 
     ResponseEntity<AdvanceDevicePagingResponseDTO> fetchAllDevicesWithPagination(PaginationDTO paginationDTO, boolean b);
 
-    ResponseEntity<Object> setInterfaceConfig(InterfaceConfigListDTO interfaceConfigListDTO);
+    ResponseEntity<Object> setInterfaceConfig(SetInterfaceConfigListDTO interfaceConfigListDTO);
 
     ResponseEntity<Object> setInterfaceIngressConfig(InterfaceIngressConfigDTO interfaceDTO);
 
