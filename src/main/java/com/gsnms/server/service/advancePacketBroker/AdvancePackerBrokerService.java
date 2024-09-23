@@ -3,11 +3,13 @@ package com.gsnms.server.service.advancePacketBroker;
 import com.gsnms.server.dto.AlarmResponseDTO;
 import com.gsnms.server.dto.BaseResponseDTO;
 import com.gsnms.server.dto.PaginationDTO;
-import com.gsnms.server.dto.advancePacketBroker.*;
+import com.gsnms.server.dto.advancePacketBroker.AdvanceDeviceDTO;
+import com.gsnms.server.dto.advancePacketBroker.AdvanceDevicePagingResponseDTO;
+import com.gsnms.server.dto.advancePacketBroker.ConfigSflowStatInterface;
+import com.gsnms.server.dto.advancePacketBroker.TcpIpConfigSetDTO;
 import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.SfrsyslogConfigDTO;
 import com.gsnms.server.dto.advanceResponse.acl.AclConfigDTO;
-import com.gsnms.server.dto.advanceResponse.acl.AclConfigGroupRuleDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
@@ -19,7 +21,6 @@ import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2ConfigDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
-import com.gsnms.server.dto.advanceResponse.sftm.SftmCommonDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
@@ -86,12 +87,10 @@ public interface AdvancePackerBrokerService {
 
     ResponseEntity<Object> setSipConfig(SipConfigDTO configDTO);
 
-<<<<<<< HEAD
-=======
     ResponseEntity<Object> setGreConfig(GreConfigDTO configDTO);
 
     ResponseEntity<Object> addAclConfig(AclConfigDTO configDTO);  //POST METHOD
 
     ResponseEntity<Object> addElagConfig(ElagConfigDTO deviceId); //POST METHOD
->>>>>>> 41a3e549ae7a5bb3831bfef48099925b9df8f2b3
+
 }

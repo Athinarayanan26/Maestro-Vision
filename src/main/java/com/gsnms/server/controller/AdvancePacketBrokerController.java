@@ -5,7 +5,6 @@ import com.gsnms.server.dto.BaseResponseDTO;
 import com.gsnms.server.dto.DeviceIfRequestDTO;
 import com.gsnms.server.dto.PaginationDTO;
 import com.gsnms.server.dto.advancePacketBroker.*;
-import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.SfrsyslogConfigDTO;
 import com.gsnms.server.dto.advanceResponse.acl.AclConfigDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
@@ -302,36 +301,13 @@ public class AdvancePacketBrokerController {
     }
 
 
-    @PostMapping("/acl/config")//ACL MODULES
-    public ResponseEntity<Object> getAclConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
-        return advanceResponseService.getAclConfig(baseDTO.getDeviceId());
-    }
+
 
     @PostMapping("/acl/confignew")//ACL MODULES
     public ResponseEntity<Object> addAclConfig(@RequestBody AclConfigDTO configDTO) {
         return advanceService.addAclConfig(configDTO);
     }
 
-
-    @PostMapping("/acl/stat")
-    public ResponseEntity<Object> getAclStat(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
-        return advanceResponseService.getAclStat(baseDTO.getDeviceId());
-    }
-
-    @PostMapping("/acl/common")
-    public ResponseEntity<Object> getAclCommon(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
-        return advanceResponseService.getAclCommon(baseDTO.getDeviceId());
-    }
-
-    @PostMapping("/acl/runtime")
-    public ResponseEntity<Object> getAclRuntime(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
-        return advanceResponseService.getAclRuntime(baseDTO.getDeviceId());
-    }
-
-    @PostMapping("/acl/sync")
-    public ResponseEntity<Object> getAclSync(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
-        return advanceResponseService.getAclSync(baseDTO.getDeviceId());
-    }
 
 
     //UN CHECKED GET CODES.............................................
@@ -418,6 +394,12 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> getAclCommon(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
         return advanceResponseService.getAclCommon(deviceIfRequestDTO.getDeviceId());
     }
+
+//    @PostMapping("/acl/common")
+//    public ResponseEntity<Object> getAclCommon(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+//        return advanceResponseService.getAclCommon(baseDTO.getDeviceId());
+//    }
+
 
     @PostMapping("/acl/runtime")
     public ResponseEntity<Object> getAclRuntime(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
