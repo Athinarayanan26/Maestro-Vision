@@ -42,6 +42,10 @@ import {
   PRO_GET_INTERFACE_STATUS_DATA,
   PRO_GET_INTERFACE_STATUS_SUCCESS,
   PRO_GET_INTERFACE_STATUS_FAIL,
+  // Get INTERFACES phy
+  PRO_GET_INTERFACE_PHY_DATA,
+  PRO_GET_INTERFACE_PHY_SUCCESS,
+  PRO_GET_INTERFACE_PHY_FAIL,
 
     // FLOWREGEX
   // Get FLOWREGEX config
@@ -52,6 +56,47 @@ import {
   PRO_GET_FLOWREGEX_STAT_DATA,
   PRO_GET_FLOWREGEX_STAT_SUCCESS,
   PRO_GET_FLOWREGEX_STAT_FAIL,
+
+  // Get GTPV2 config
+  PRO_GET_GTPV2_CONFIG_DATA,
+  PRO_GET_GTPV2_CONFIG_SUCCESS,
+  PRO_GET_GTPV2_CONFIG_FAIL,
+
+  // Get GTPV2 stats
+  PRO_GET_GTPV2_STATS_DATA,
+  PRO_GET_GTPV2_STATS_SUCCESS,
+  PRO_GET_GTPV2_STATS_FAIL,
+
+  // Get HTTP config
+  PRO_GET_HTTP_CONFIG_DATA,
+  PRO_GET_HTTP_CONFIG_SUCCESS,
+  PRO_GET_HTTP_CONFIG_FAIL,
+
+  // Get HTTP stats
+  PRO_GET_HTTP_STATS_DATA,
+  PRO_GET_HTTP_STATS_SUCCESS,
+  PRO_GET_HTTP_STATS_FAIL,
+
+  // Get SIP config
+  PRO_GET_SIP_CONFIG_DATA,
+  PRO_GET_SIP_CONFIG_SUCCESS,
+  PRO_GET_SIP_CONFIG_FAIL,
+
+  // Get SIP stats
+  PRO_GET_SIP_STATS_DATA,
+  PRO_GET_SIP_STATS_SUCCESS,
+  PRO_GET_SIP_STATS_FAIL,
+  
+  // Get ACL config
+  PRO_GET_ACL_CONFIG_DATA,
+  PRO_GET_ACL_CONFIG_SUCCESS,
+  PRO_GET_ACL_CONFIG_FAIL,
+
+  // Get ACL stats
+  PRO_GET_ACL_STATS_DATA,
+  PRO_GET_ACL_STATS_SUCCESS,
+  PRO_GET_ACL_STATS_FAIL,
+  
   } from "./actionTypes";
   
   // Get device list
@@ -218,7 +263,22 @@ import {
     payload: deviceId,
   });
 
+  // get INTERFACES phy
+  export const getInterfacesPhySuccess = (data) => ({
+    type: PRO_GET_INTERFACE_PHY_SUCCESS,
+    payload: data,
+  });
   
+  export const getInterfacesPhyFail = (error) => ({
+    type: PRO_GET_INTERFACE_PHY_FAIL,
+    payload: error,
+  });
+  
+  export const getInterfacesPhyData = (deviceId) => ({
+    type: PRO_GET_INTERFACE_PHY_DATA,
+    payload: deviceId,
+  });
+
   // *********************** FLOWREGEX *****************************
 
   // get FLOWREGEX config
@@ -248,5 +308,40 @@ import {
   });  
   export const getFlowregexStatData = (deviceId) => ({
     type: PRO_GET_FLOWREGEX_STAT_DATA,
+    payload: deviceId,
+  });
+
+  // *********************** GTPV2 *****************************
+
+  // get GTPV2 config
+  export const getGtpv2ConfigSuccess = (data) => ({
+    type: PRO_GET_GTPV2_CONFIG_SUCCESS,
+    payload: data,
+  });
+
+  export const getGtpv2ConfigFail = (error) => ({
+    type: PRO_GET_GTPV2_CONFIG_FAIL,
+    payload: error,
+  });
+
+  export const getGtpv2ConfigData = (deviceId) => ({
+    type: PRO_GET_GTPV2_CONFIG_DATA,
+    payload: deviceId,
+  });
+
+
+  //ACL
+  export const getAclConfigSuccess = (data) => ({
+    type: PRO_GET_ACL_CONFIG_SUCCESS,
+    payload: data,
+  });
+  
+  export const getAclConfigFail = (error) => ({
+    type: PRO_GET_ACL_CONFIG_FAIL,
+    payload: error,
+  });
+
+  export const getAclConfigData = (deviceId) => ({
+    type: PRO_GET_ACL_CONFIG_DATA,
     payload: deviceId,
   });

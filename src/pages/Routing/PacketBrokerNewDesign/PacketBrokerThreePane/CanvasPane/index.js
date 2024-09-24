@@ -23,6 +23,7 @@ import ExistingStraightEdge from "./CustomEdge/ExistingstraightEdge";
 import NewBezierEdge from "./CustomEdge/NewEdge";
 import AnnotationNode from "./CustomNodes/Annotation";
 import NodeInspector from "./utils/sidebar";
+import { getAclConfigData } from "../../../../../store/actions";
 import '../styles/reactflow.css';
 import dagre from 'dagre';
 import ConnectionLine from './CustomConnectionLine/connectionLine';
@@ -48,11 +49,13 @@ const edgeTypes = {
 };
 
 const DeviceManagentSetupFlow = (props) => {
-  const { setAllNodes, setAllEdges, setDroppedNode, deletenode, setDeleteNode, EditMap, deviceId, globalSearchModal , selectedDeviceOSVersion} = useAdvancedPacketBroker();
+  const { setAllNodes, setAllEdges, setDroppedNode, deletenode, setDeleteNode, EditMap, deviceId, selectedDeviceOSVersion } = useAdvancedPacketBroker();
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
+  const { acldata } = useSelector((state) => ({
+    acldata: state.AdvancedPP_reducer.pro_getacldata['Groups'],
+  }));
   const devicestatsdata = useSelector(
     (state) => state.DevicesListData.devicestatsdata?.interfaceStatistics
-
   );
   const reactFlowWrapper = useRef(null);
   const nodeHeight = 75; //15 : 15
@@ -268,119 +271,153 @@ const DeviceManagentSetupFlow = (props) => {
   );
   const createMapNodesAndEdges = useMemo(() => {
     return (mapData, allExistingNodes, allExistingEdges) => {
-      const fromPorts = mapData?.from?.split(',');
-      const toPorts = mapData?.to ? mapData?.to?.split(',') : [];
-      const createNode = (port, type) => {
-        const newNode = {
-          id: getEID(),
-          type: type,
+      if (selectedDeviceOSVersion === 'OCTEONTX') {
+        const ruleNodes = [];
+        Object.entries(acldata || {}).forEach(([groupKey, groupData]) => {
+          if (groupData.Id) {
+            Object.entries(groupData.Id).forEach(([ruleId, ruleData]) => {
+              const newNode = {
+                id: getFId(),
+                type: 'existingFilter',
+                position: { x: 0, y: 0 },
+                data: {
+                  label: `${groupKey} - Rule ${ruleId}`,
+                  ruleData: ruleData,
+                  groupKey: groupKey,
+                  ruleId: ruleId,
+                  modeofcreation: 'Map',
+                },
+                selected: false,
+                deletable: false,
+                selectable: true,
+                draggable: false,
+                connectable: true,
+              };
+              ruleNodes.push(newNode);
+            });
+          }
+        });
+
+        allExistingNodes.push(...ruleNodes);
+
+        return {
+          nodes: allExistingNodes,
+          edges: allExistingEdges,
+        };
+      } else {
+        const fromPorts = mapData?.from?.split(',');
+        const toPorts = mapData?.to ? mapData?.to?.split(',') : [];
+        const createNode = (port, type) => {
+          const newNode = {
+            id: getEID(),
+            type: type,
+            data: {
+              label: port.trim(),
+              mapData: mapData,
+              modeofcreation: 'Map',
+              type_ref: port.toLowerCase(),
+            },
+            position: { x: 0, y: 0 },
+            deletable: false,
+            selectable: true,
+            draggable: false,
+            connectable: true,
+          };
+          return newNode;
+        };
+
+        const fromNodes = fromPorts?.map(port => {
+          const interfaceData = devicestatsdata?.find(item => item.interfaceName === port.trim());
+          return {
+            ...createNode(port, port.toLowerCase().includes('portchannel') ? 'existingPortchannel' : 'existingEthernet'),
+            data: {
+              ...createNode(port, port.toLowerCase().includes('portchannel') ? 'existingPortchannel' : 'existingEthernet').data,
+              ...interfaceData,
+            },
+          };
+        }) || [];
+
+        const toNodes = toPorts.map(port => {
+          const interfaceData = devicestatsdata?.find(item => item.interfaceName === port.trim());
+          return {
+            ...createNode(port, port.toLowerCase().includes('portchannel') ? 'existingPortchannel' : 'existingEthernet'),
+            data: {
+              ...createNode(port, port.toLowerCase().includes('portchannel') ? 'existingPortchannel' : 'existingEthernet').data,
+              ...interfaceData,
+            },
+          };
+        });
+
+        const mapIdNode = {
+          id: getFId(),
+          type: 'existingFilter',
+          position: { x: 0, y: 0 },
           data: {
-            label: port.trim(),
+            label: `${mapData.mapId}`,
             mapData: mapData,
             modeofcreation: 'Map',
-            type_ref: port.toLowerCase(),
           },
-          position: { x: 0, y: 0 },
+          selected: false,
           deletable: false,
-
           selectable: true,
           draggable: false,
           connectable: true,
         };
-        return newNode;
-      };
+        allExistingNodes.push(mapIdNode);
 
-      const fromNodes = fromPorts?.map(port => {
-        const interfaceData = devicestatsdata?.find(item => item.interfaceName === port.trim());
+        const edgesFromTo = fromNodes.map(fromNode => {
+          const interfaceData = devicestatsdata?.find(item => item.interfaceName === fromNode.data.label);
+          return {
+            id: getEID(),
+            source: fromNode.id,
+            target: mapIdNode.id,
+            type: fromNodes.length > 1 ? 'existingBezierEdge' : 'existingStraightEdge',
+            style: {
+              strokeWidth: 2,
+              stroke: '#d6d7f3',
+            },
+            animated: true,
+            markerEnd: {
+              type: 'arrowclosed',
+              color: '#d6d7f3',
+            },
+            data: {
+              ...fromNode,
+              ...interfaceData,
+            },
+          };
+        });
+
+        const edgesMapToF = toNodes.map(toNode => {
+          const interfaceData = devicestatsdata?.find(item => item.interfaceName === toNode.data.label);
+          return {
+            id: getEID(),
+            source: mapIdNode.id,
+            target: toNode.id,
+            type: toNodes.length > 1 ? 'existingBezierEdge' : 'existingStraightEdge',
+            style: {
+              strokeWidth: 2,
+              stroke: '#d6d7f3',
+            },
+            animated: true,
+            markerEnd: {
+              type: 'arrowclosed',
+              color: '#d6d7f3',
+            },
+            data: {
+              ...toNode,
+              ...interfaceData,
+            },
+          };
+        });
+
         return {
-          ...createNode(port, port.toLowerCase().includes('portchannel') ? 'existingPortchannel' : 'existingEthernet'),
-          data: {
-            ...createNode(port, port.toLowerCase().includes('portchannel') ? 'existingPortchannel' : 'existingEthernet').data,
-            ...interfaceData, // Include interface state data
-          },
+          nodes: [...allExistingNodes, ...fromNodes, ...toNodes],
+          edges: [...allExistingEdges, ...edgesFromTo, ...edgesMapToF],
         };
-      }) || [];
-
-      const toNodes = toPorts.map(port => {
-        const interfaceData = devicestatsdata?.find(item => item.interfaceName === port.trim());
-        return {
-          ...createNode(port, port.toLowerCase().includes('portchannel') ? 'existingPortchannel' : 'existingEthernet'),
-          data: {
-            ...createNode(port, port.toLowerCase().includes('portchannel') ? 'existingPortchannel' : 'existingEthernet').data,
-            ...interfaceData, // Include interface state data
-          },
-        };
-      });
-
-      const mapIdNode = {
-        id: getFId(),
-        type: 'existingFilter',
-        position: { x: 0, y: 0 },
-        data: {
-          label: `${mapData.mapId}`,
-          mapData: mapData,
-          modeofcreation: 'Map',
-        },
-        selected: false,
-        deletable: false,
-        selectable: true,
-        draggable: false,
-        connectable: true,
-      };
-      allExistingNodes.push(mapIdNode);
-
-      const edgesFromTo = fromNodes.map(fromNode => {
-        const interfaceData = devicestatsdata?.find(item => item.interfaceName === fromNode.data.label);
-        return {
-          id: getEID(),
-          source: fromNode.id,
-          target: mapIdNode.id,
-          type: fromNodes.length > 1 ? 'existingBezierEdge' : 'existingStraightEdge',
-          style: {
-            strokeWidth: 2,
-            stroke: '#d6d7f3',
-          },
-          animated: true,
-          markerEnd: {
-            type: 'arrowclosed',
-            color: '#d6d7f3',
-          },
-          data: {
-            ...fromNode,
-            ...interfaceData, // Include interface state data
-          },
-        };
-      });
-
-      const edgesMapToF = toNodes.map(toNode => {
-        const interfaceData = devicestatsdata?.find(item => item.interfaceName === toNode.data.label);
-        return {
-          id: getEID(),
-          source: mapIdNode.id,
-          target: toNode.id,
-          type: toNodes.length > 1 ? 'existingBezierEdge' : 'existingStraightEdge',
-          style: {
-            strokeWidth: 2,
-            stroke: '#d6d7f3',
-          },
-          animated: true,
-          markerEnd: {
-            type: 'arrowclosed',
-            color: '#d6d7f3',
-          },
-          data: {
-            ...toNode,
-            ...interfaceData,
-          },
-        };
-      });
-
-      return {
-        nodes: [...allExistingNodes, ...fromNodes, ...toNodes],
-        edges: [...allExistingEdges, ...edgesFromTo, ...edgesMapToF],
-      };
+      }
     };
-  }, [getLayoutedElements, setNodes, setEdges, devicestatsdata]);
+  }, [getLayoutedElements, setNodes, setEdges, devicestatsdata, selectedDeviceOSVersion, acldata]);
   useEffect(() => {
     const errorHandler = (e) => {
       if (
@@ -404,20 +441,27 @@ const DeviceManagentSetupFlow = (props) => {
     };
   }, []);
   useEffect(() => {
-    if (mapList && mapList.length > 0) {
-
+    if ((selectedDeviceOSVersion === 'OCTEONTX' && acldata) || (mapList && mapList.length > 0)) {
       let allNodes = [];
       let allEdges = [];
-      mapList.forEach((map) => {
-        const result = createMapNodesAndEdges(map, allNodes, allEdges);
+
+      if (selectedDeviceOSVersion === 'OCTEONTX') {
+        const result = createMapNodesAndEdges(null, allNodes, allEdges);
         allNodes = result?.nodes;
         allEdges = result?.edges;
-      });
+      } else {
+        mapList.forEach((map) => {
+          const result = createMapNodesAndEdges(map, allNodes, allEdges);
+          allNodes = result?.nodes;
+          allEdges = result?.edges;
+        });
+      }
+
       const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(allNodes, allEdges);
       setNodes(layoutedNodes);
       setEdges(layoutedEdges);
     }
-  }, [mapList, createMapNodesAndEdges, getLayoutedElements, setNodes, setEdges, deviceId]);
+  }, [mapList, createMapNodesAndEdges, getLayoutedElements, setNodes, setEdges, deviceId, selectedDeviceOSVersion, acldata]);
 
   const onDrop = useCallback(
     (event) => {
@@ -468,14 +512,17 @@ const DeviceManagentSetupFlow = (props) => {
   useEffect(() => {
     clearGraphData();
     if (deviceId) {
-      console.log('selectedDeviceOSVersion', selectedDeviceOSVersion);
       const fetchData = async () => {
-        dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
-        dispatch(getDeviceStatsInfoAction(deviceId));
+        if (selectedDeviceOSVersion === 'OCTEONTX') {
+          dispatch(getAclConfigData(deviceId));
+        } else {
+          dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
+          dispatch(getDeviceStatsInfoAction(deviceId));
+        }
       };
       fetchData();
     }
-  }, [dispatch, deviceId]);
+  }, [dispatch, deviceId, selectedDeviceOSVersion]);
   useEffect(() => {
     if (deletenode) {
       onDeleteNode(deletenode);
@@ -547,6 +594,8 @@ const DeviceManagentSetupFlow = (props) => {
       setNetworkPortCount(0);
       setDynamicFilterCount(0);
       setToolPortCount(0);
+    } else if (selectedDeviceOSVersion === 'OCTEONTX' && acldata) {
+      setDynamicFilterCount(Object.keys(acldata).length);
     } else if (mapList && mapList.length > 0) {
       let networkPorts = 0;
       let dynamicFilters = 0;
@@ -565,7 +614,7 @@ const DeviceManagentSetupFlow = (props) => {
       setDynamicFilterCount(dynamicFilters);
       setToolPortCount(toolPorts);
     }
-  }, [mapList, deviceId]);
+  }, [mapList, deviceId, selectedDeviceOSVersion, acldata]);
 
   return (
     <Row>
@@ -601,10 +650,13 @@ const DeviceManagentSetupFlow = (props) => {
           connectionMode={ConnectionMode.Loose}
           fitView
         >
-
-          <Panel position="top-right">Tool port ({toolPortCount})</Panel>
-          <Panel position="top-center">Dynamic Filter ({dynamicFilterCount})</Panel>
-          <Panel position="top-left">Network port ({networkPortCount})</Panel>
+          {selectedDeviceOSVersion !== 'OCTEONTX' && (
+            <>
+              <Panel position="top-right">Tool port ({toolPortCount})</Panel>
+              <Panel position="top-center">Dynamic Filter ({dynamicFilterCount})</Panel>
+              <Panel position="top-left">Network port ({networkPortCount})</Panel>
+            </>
+          )}
           <Background variant="dots" gap={20} size={1} style={{ background: '#fffdfd' }} />
         </ReactFlow>
       </div>

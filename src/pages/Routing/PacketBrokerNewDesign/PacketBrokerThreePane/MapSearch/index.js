@@ -78,7 +78,7 @@ const MapSearch = () => {
         dispatch(getMapByDeviceIDData({ deviceId: mapData?.deviceId }));
         setEditMap(mapData);
         setDeviceId(mapData?.deviceId);
-        setConfTab('1');
+        setConfTab('MapConfig');
         setConfigModal(true);
     }, [dispatch, setEditMap, setDeviceId, setConfTab, setConfigModal]);
 
@@ -132,7 +132,7 @@ const MapSearch = () => {
             console.error("API error:", error);
         }
         setConfigModal(true);
-        setConfTab("2");
+        setConfTab("FilterCriteria");
     }, [setEditRuleData, setConfigModal, setConfTab]);
 
     const handleRuleEdit = useCallback((ruleData) => {

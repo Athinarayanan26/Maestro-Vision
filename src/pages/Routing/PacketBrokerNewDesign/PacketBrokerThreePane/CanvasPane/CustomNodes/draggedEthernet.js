@@ -40,7 +40,7 @@ function DraggedEthernet({ data, targetPosition = Position.Left, sourcePosition 
       <button
         className='deletefilterconfig'
         onClick={handleDelete}><i
-          className="ri-delete-bin-6-line"
+        className="ri-delete-bin-6-line"
         />
       </button>
       <div 

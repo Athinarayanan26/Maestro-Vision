@@ -344,6 +344,28 @@ input:-webkit-autofill:active {
   border-radius: 50%;
   border: none;
 }
+.editfilterconfig{
+  font-size: 1.2em;
+  cursor: pointer;
+  position: absolute;
+  color: red;
+  top: -10px;
+  right: -12px;
+  z-index: 9999;
+  border-radius: 50%;
+  border: none;
+}
+.editinterfaceconfig{
+  font-size: 1.2em;
+  cursor: pointer;
+  position: absolute;
+  color: #405189;
+  top: -10px;
+  left: -12px;
+  z-index: 9999;
+  border-radius: 50%;
+  border: none;
+}
 .mapconfig3dotmenu{
   font-size: 1.2em;
   cursor: pointer;
@@ -583,12 +605,6 @@ input:-webkit-autofill:active {
   background: rgb(247, 247, 247);
   height: 30px;
   padding: 5px 5px 5px 24px;
-  border-radius: 0px;
-}
-.searchdeviceinput{
-  background: rgb(247, 247, 247);
-  height: 30px;
-  padding: 5px 5px 5px 5px;
   border-radius: 0px;
 }
 .closemapconfig{

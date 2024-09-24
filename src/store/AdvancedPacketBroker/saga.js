@@ -13,8 +13,10 @@ import {
     PRO_SET_INTERFACE_CONFIG_DATA,
     PRO_GET_INTERFACE_STAT_DATA,
     PRO_GET_INTERFACE_STATUS_DATA,    
+    PRO_GET_INTERFACE_PHY_DATA,
     PRO_GET_FLOWREGEX_CONFIG_DATA,  
     PRO_GET_FLOWREGEX_STAT_DATA,
+    PRO_GET_ACL_CONFIG_DATA,
 } from "./actionTypes";
 import {
   // Device list
@@ -49,12 +51,18 @@ import {
   // INTERFACE STATUS
   getInterfacesStatusSuccess,
   getInterfacesStatusFail,    
+  // INTERFACE PHY
+  getInterfacesPhySuccess,
+  getInterfacesPhyFail,
   // FLOWREGEX CONFIG
   getFlowregexConfigSuccess,
   getFlowregexConfigFail, 
   // FLOWREGEX STAT
   getFlowregexStatSuccess,
   getFlowregexStatFail,
+  // ACL
+  getAclConfigSuccess,
+  getAclConfigFail,
 } from "./action";
 
 import {
@@ -70,7 +78,8 @@ import {
     pro_get_interface_status,    
     pro_get_flowregex_config,   
     pro_get_flowregex_stat,
-
+    pro_get_interface_phy,
+    GET_ACL_DATA,
 } from "../../helpers/backend_helper";
 // Device list
 function* fetchDeviceList() {
@@ -193,6 +202,22 @@ function* onProGetInterfaceStatus({ payload: data }) {
 export function* watchProInterfaceStatus() {
   yield takeEvery(PRO_GET_INTERFACE_STATUS_DATA, onProGetInterfaceStatus)
 }
+
+// interface phy
+function* onProGetInterfacePhy({ payload: data }) {
+  try {
+    const response = yield call( pro_get_interface_phy,{ deviceId: data });
+    yield put(getInterfacesPhySuccess(response));
+  } catch (error) {
+    yield put(getInterfacesPhyFail(error));
+  }
+}
+export function* watchProInterfacePhy() {
+  yield takeEvery(PRO_GET_INTERFACE_PHY_DATA, onProGetInterfacePhy);
+}
+
+
+
 // flowregex config
 function* onProGetFlowregexConfig({ payload: data }) {
   try {
@@ -217,6 +242,20 @@ function* onProGetFlowregexStat({ payload: data }) {
 export function* watchProFlowregexStat() {
   yield takeEvery(PRO_GET_FLOWREGEX_STAT_DATA, onProGetFlowregexStat);
 }
+
+// ACL
+function* onProGetAclConfig({ payload: data }) {
+  try {
+    const response = yield call( GET_ACL_DATA,{ deviceId: data });
+    yield put(getAclConfigSuccess(response));
+  } catch (error) {
+    yield put(getAclConfigFail(error));
+  }
+}
+export function* watchProAclConfig() {
+  yield takeEvery(PRO_GET_ACL_CONFIG_DATA, onProGetAclConfig);
+}
+
 function* AdvancedPacketBrokerSaga() {
   yield all([fork(fetchDeviceList)]);  
   yield all([fork(watchProSystemInfo)]);  
@@ -230,6 +269,8 @@ function* AdvancedPacketBrokerSaga() {
   yield all([fork(watchProInterfaceStatus)]);  
   yield all([fork(watchProFlowregexConfig)]);  
   yield all([fork(watchProFlowregexStat)]);  
+  yield all([fork(watchProInterfacePhy)]);  
+  yield all([fork(watchProAclConfig)]);  
 }
 
 export default AdvancedPacketBrokerSaga;

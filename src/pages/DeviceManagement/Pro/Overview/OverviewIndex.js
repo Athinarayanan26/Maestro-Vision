@@ -61,15 +61,7 @@ const OverviewIndex = (props) => {
                                 System Information
                             </NavLink>
                         </NavItem>
-                        <NavItem style={{ padding: '1px',  marginBottom: '2px' }}>
-                            <NavLink
-                                className={classnames({ active: activeTab === "3" })}
-                                onClick={() => { toggle("3"); }}
-                                style={{ padding: '4px 2px' }}
-                            >
-                                System Status
-                            </NavLink>
-                        </NavItem>
+                       
                         <NavItem style={{ padding: '1px', borderRadius: '4px', marginBottom: '2px' }}>
                             <NavLink
                                 className={classnames({ active: activeTab === "4" })}
@@ -127,9 +119,7 @@ const OverviewIndex = (props) => {
                             <TabPane tabId="2">
                                 <SystemInformation />
                             </TabPane>
-                            <TabPane tabId="3">
-                                <Systemstatus />
-                            </TabPane>
+                           
                             <TabPane tabId="4">
                                 <Sfrestmen />
                             </TabPane>

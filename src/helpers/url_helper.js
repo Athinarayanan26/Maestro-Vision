@@ -457,6 +457,7 @@ export const PRO_GET_INTERFACE_CONFIG_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081
 export const PRO_SET_INTERFACE_CONFIG_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/setconfig`;
 export const PRO_GET_INTERFACE_STAT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/stat`;
 export const PRO_GET_INTERFACE_STATUS_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/status`;
+export const PRO_GET_INTERFACE_PHY_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/phy`;
 
 //SNMP
 export const SNMP_GET_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/snmp/conf`;
@@ -481,7 +482,6 @@ export const GET_MAP_RULE_PAGE = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ma
 export const GET_TCP_ENCAP_COMMON = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/common`; 
 
 //TCP ENCAP Service
-
 export const GET_TCP_ENCAP_SERVICE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/configserver`; 
 export const UPDATE_TCP_ENCAP_SERVICE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/configserver`; 
 export const DELETE_TCP_ENCAP_SERVICE_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/configserver`; 
@@ -536,3 +536,6 @@ export const UPDATE_GTPV2_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/ad
 //HTTP
 export const GET_HTTP_CONFIG_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http/config`; 
 export const GET_HTTP_STATS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/http/stat`; 
+
+//ACL 
+export const GET_ACL_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/config`;

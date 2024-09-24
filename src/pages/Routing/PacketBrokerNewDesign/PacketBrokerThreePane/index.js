@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useSelector } from 'react-redux';
-import {  Button, TabContent, TabPane, Card, CardBody , Modal , ModalBody} from 'reactstrap';
+import {  Modal, ModalBody } from 'reactstrap';
 import { isEmpty } from 'lodash';
 import { Link } from 'react-router-dom';
 import CanvasIndex from './CanvasPane/index';
@@ -13,7 +13,7 @@ import MapSearch from './MapSearch/index';
 import './Error/errorHandler';
 
 const AdvancedPacketBroker = () => {
-    const { deviceId, IndexTab, setIndexTab, ConfigModal, setConfigModal,setConfTab } = useAdvancedPacketBroker();
+    const { deviceId, ConfigModal, setConfigModal, setConfTab } = useAdvancedPacketBroker();
     const [isSmallScreen, setIsSmallScreen] = useState(window.innerWidth < 768);
     const user = useSelector(state => state.Profile.user);
     const usersDataList = useSelector(state => state.Users.usersDataList);
@@ -66,23 +66,15 @@ const AdvancedPacketBroker = () => {
                         <div className="text-muted fs-6">IP : {deviceId}</div>
                     </div>
                     <div className=" p-1 px-2" style={{ flex: 1, userSelect: 'none' }}>
-                           <MapSearch/>
+                        <MapSearch />
                     </div>
-                    <div className='hstack gap-2 justify-content-center align-items-center' style={{width: '25vw'}}>
-                        {/* <span className='text-start'><strong>Total Map : {mapCount}</strong></span> */}
-                        {/* <Button
-                            color="primary"
-                            size="sm"
-                            onClick={() => IndexToggle(IndexTab === "1" ? "2" : "1")}
-                        >
-                            {IndexTab === "1" ? "Config" : "Maps"}
-                        </Button> */}
+                    <div className='hstack gap-2 justify-content-center align-items-center' style={{ width: '25vw' }}>
                     </div>
                 </div>
 
 
                 <div className='gap-1 panelcontroller' style={{ display: 'flex', flexDirection: 'row' }}>
-                    {Admin && IndexTab !== "2" && (
+                    {Admin  && (
                         <div style={{ width: '10vw', userSelect: 'none' }}>
                             <div className=' interfacelistpanel'>
                                 <InterfaceList />
@@ -90,27 +82,14 @@ const AdvancedPacketBroker = () => {
                         </div>
                     )}
                     <div style={{ flex: 1, userSelect: 'none' }}>
-                        <TabContent activeTab={IndexTab}>
-                            <TabPane tabId="1" id="developers">
-                                    <div style={{ display: 'flex', flexDirection: 'row' }}>
-                                        <div style={{flex: 1}}>
-                                            <CanvasIndex />
-                                        </div>
-                                        <div style={{ width: '25vw'}}>
-                                            <DashboardOverview />
-                                        </div>
-                                    </div>
-                            </TabPane>
-                            <TabPane tabId="2" id="designers">
-                                <Card>
-                                    <CardBody className='p-1'>
-                                        <div className="card border shadow-none mb-lg-0">
-                                            <MapConfiguration />
-                                        </div>
-                                    </CardBody>
-                                </Card>
-                            </TabPane>
-                        </TabContent>
+                        <div style={{ display: 'flex', flexDirection: 'row' }}>
+                            <div style={{ flex: 1 }}>
+                                <CanvasIndex />
+                            </div>
+                            <div style={{ width: '25vw' }}>
+                                <DashboardOverview />
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <Modal
@@ -121,21 +100,21 @@ const AdvancedPacketBroker = () => {
                     }}
                 >
                     <ModalBody>
-                    <Link to='#'
+                        <Link to='#'
                             color="light"
                             onClick={() => {
                                 setConfigModal(false);
-                                setConfTab("1");
+                                setConfTab("MapConfig");
                             }}
                             className="btn btn-link link-success fw-medium"
                         ><i className="ri-close-line me-1 align-middle" />
                             Close
                         </Link>
                         <div className="card border shadow-none mb-lg-0">
-                            <MapConfiguration />
+                         <MapConfiguration />
                         </div>
                     </ModalBody>
-                   
+
                 </Modal>
                 {isSmallScreen && <div style={{ marginTop: '10px' }}></div>}
             </div>
