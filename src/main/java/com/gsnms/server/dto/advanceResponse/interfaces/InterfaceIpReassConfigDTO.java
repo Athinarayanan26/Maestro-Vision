@@ -13,11 +13,11 @@ import java.util.Map;
 
 public class InterfaceIpReassConfigDTO {
     @JsonProperty(value = "Ip Reass Cosourcing Drop")
-    private Object ip_reass_cosourcing_drop;
+    private String ip_reass_cosourcing_drop;
     @JsonProperty(value = "Ip Reass Output Enable")
-    private Object ip_reass_output_enable;
+    private String ip_reass_output_enable;
     @JsonProperty(value = "Ip Reass Layers")
-    private Object ip_reass_layers;
+    private String ip_reass_layers;
 
     public InterfaceIpReassConfigDTO(Map<String, Object> jsonObject) {
         this.ip_reass_cosourcing_drop = getStringFromMap(jsonObject, "ip_reass_cosourcing_drop");
