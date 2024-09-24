@@ -93,11 +93,23 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getInterfaceConfig(baseDTO.getDeviceId());
     }
 
+    @PostMapping("/interface/setconfig") //Checked
+    public ResponseEntity<Object> setInterfaceConfig(@RequestBody SetInterfaceConfigListDTO interfaceConfigListDTO) {
+        return advanceService.setInterfaceConfig(interfaceConfigListDTO);
+    }
+
     @PostMapping("/interface/stat") //Checked
     public ResponseEntity<Object> getInterfaceStat(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getInterfaceStat(baseDTO.getDeviceId());
     }
-
+    @PostMapping("/interface/clearAllStat") //Checked  //INTERFACE MODULE
+    public ResponseEntity<Object> clearAllStat(@RequestBody AdvanceDeviceBaseDTO configListDTO) {
+        return advanceService.clearAllStat(configListDTO);
+    }
+    @PostMapping("/interface/clearOneStat") //Checked  //INTERFACE MODULE
+    public ResponseEntity<Object> clearOneStat(@RequestBody AdvanceDeviceBaseDTO configListDTO) {
+        return advanceService.clearOneStat(configListDTO);
+    }
     @PostMapping("/interface/status") //Checked
     public ResponseEntity<Object> getInterfaceStatus(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getInterfaceStatus(baseDTO.getDeviceId());
@@ -367,10 +379,7 @@ public class AdvancePacketBrokerController {
     }
 
 
-    @PostMapping("/interface/setconfig") //Checked
-    public ResponseEntity<Object> setInterfaceConfig(@RequestBody SetInterfaceConfigListDTO interfaceConfigListDTO) {
-        return advanceService.setInterfaceConfig(interfaceConfigListDTO);
-    }
+
 
     @PostMapping("/tcpipstack/setconfig") //Checked
     public ResponseEntity<Object> setTcpIpStackConfig(@RequestBody TcpIpConfigSetDTO configDTO) {

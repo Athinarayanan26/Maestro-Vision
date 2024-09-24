@@ -100,4 +100,7 @@ public interface AdvancePackerBrokerService {
     ResponseEntity<BaseResponseDTO> deleteTcpEncapStatServer(AdvanceDeviceBaseDTO baseDTO);
 
     ResponseEntity<BaseResponseDTO> deleteTcpEncapStatIntf(AdvanceDeviceBaseDTO baseDTO);
+    ResponseEntity<Object> clearAllStat(AdvanceDeviceBaseDTO configListDTO);
+
+    ResponseEntity<Object> clearOneStat(AdvanceDeviceBaseDTO configListDTO);
 }
