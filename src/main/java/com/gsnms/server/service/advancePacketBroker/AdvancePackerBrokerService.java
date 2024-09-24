@@ -103,4 +103,10 @@ public interface AdvancePackerBrokerService {
     ResponseEntity<Object> clearAllStat(AdvanceDeviceBaseDTO configListDTO);
 
     ResponseEntity<Object> clearOneStat(AdvanceDeviceBaseDTO configListDTO);
+
+
+
+    ResponseEntity<Object> clearNetflowStat(AdvanceDeviceBaseDTO configListDTO);
+
+    ResponseEntity<Object> updateNflowConfig(SetNetflowConfigDTO deviceBaseDTO);
 }

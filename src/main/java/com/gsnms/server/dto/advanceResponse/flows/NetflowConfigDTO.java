@@ -8,6 +8,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Data
@@ -21,6 +24,7 @@ public class NetflowConfigDTO {
     private String deviceId;
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean isUpdate;
+
 
 
     @JsonProperty(value = "Version")
@@ -99,4 +103,6 @@ public class NetflowConfigDTO {
         this.netflow_delay_timeout = netflowMap.getOrDefault("netflow_delay_timeout", "");
         this.netflow_template_timeout = netflowMap.getOrDefault("netflow_template_timeout", "");
     }
+
+
 }

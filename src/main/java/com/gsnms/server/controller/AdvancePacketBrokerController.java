@@ -121,14 +121,21 @@ public class AdvancePacketBrokerController {
     }
 
 
-    @PostMapping("/netflow/config") //Checked
+    @PostMapping("/netflow/config") //Checked              //Module netflow
     public ResponseEntity<Object> getNflowConfig(@RequestBody AdvanceDeviceBaseDTO deviceBaseDTO) {
         return advanceResponseService.getNetflowConfig(deviceBaseDTO.getDeviceId());
     }
-
-    @PostMapping("/netflow/stat") //Checked
+    @PostMapping("/netflow/updateconfig") //Checked             //Module netflow patch
+    public ResponseEntity<Object> updateNflowConfig(@RequestBody SetNetflowConfigDTO deviceBaseDTO) {
+        return advanceService.updateNflowConfig(deviceBaseDTO);
+    }
+    @PostMapping("/netflow/stat") //Checked     //Module netflow
     public ResponseEntity<Object> getNflowStat(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getNetflowStat(baseDTO.getDeviceId());
+    }
+    @PostMapping("/netflow/clearstat") //Checked  //netflow MODULE
+    public ResponseEntity<Object> clearNetflowStat(@RequestBody AdvanceDeviceBaseDTO configListDTO) {
+        return advanceService.clearNetflowStat(configListDTO);
     }
 
     @PostMapping("/sflow/config") //Checked
