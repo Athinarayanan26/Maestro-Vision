@@ -171,7 +171,7 @@ import {
     payload: deviceId,
   });
 
-  // get INTERFACE config
+  // set INTERFACE config
   export const setInterfacesConfigSuccess = (data) => ({
     type: PRO_SET_INTERFACE_CONFIG_SUCCESS,
     payload: data,

@@ -8,7 +8,7 @@ import {
   UncontrolledTooltip,
 } from "reactstrap";
 import { useSelector, useDispatch } from "react-redux";
-import { getInterfaceData } from "../../../../store/Interfaces/action";
+import { getInterfacesConfigData } from "../../../../store/AdvancedPacketBroker/action";
 import { Modals } from "../../../Layer/XConnect/Modal";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
@@ -44,10 +44,9 @@ const Interface = (props) => {
    const deviceVersion = "OCTEONTX"
 
   //redux data
-  // const interfaceDataSet = useSelector(
-  //   (state) => state.Interface_reducer?.interfaceData
-  // );
-
+  const interfaceDataSet = useSelector(
+    (state) => state.AdvancedPP_reducer?.pro_getinterfaceconfig
+  );
 const interfacephy = {
     "Interface Id": {
         "IG48": {
@@ -3960,7 +3959,7 @@ const interfaceDataSet2 = {
       }
   }
 }
-const interfaceDataSet = {
+const interfaceDataSet_dummy = {
   "interfaceList": [
       {
           "name": "Ethernet1",
@@ -5926,18 +5925,17 @@ const interfaceDataSet = {
     (interfaces) => interfaces?.operationStatus?.toLowerCase() === "down"
   )?.length;
 
-
-  const interfaceDataAdvance = interfaceDataSet2["Interface Id"];
+  //(getInterfacesConfigData !== undefined && getInterfacesConfigData.length >= 0)
+  const interfaceDataAdvance = (interfaceDataSet !== undefined || interfaceDataSet.length >= 0)? interfaceDataSet["Interface Id"] : [];
     
   // Initialize counters
 
   // Iterate over the interfaces and count Admin Status
-  console.log("total count" +Object.values(interfaceDataAdvance).length)
   var total_interface  = 0
   if(interfaceDataAdvance != undefined){
     total_interface = Object.values(interfaceDataAdvance).length
   }
-  const { activeCount, inactiveCount } = Object.values(interfaceDataAdvance).reduce((acc, curr, index) => {
+  const { activeCount, inactiveCount } = Object.values(( interfaceDataAdvance!= undefined ?  interfaceDataAdvance : [])).reduce((acc, curr, index) => {
     if (curr["Admin Status"] === 1) {
         acc.activeCount++;
     } else {
@@ -5947,14 +5945,14 @@ const interfaceDataSet = {
     
 }, { activeCount: 0, inactiveCount: 0 });
 console.log(interfaceDataAdvance)
-
-const interfaceStatus = Object.entries(interfaceDataAdvance).map(([name, details]) => ({
+const interfaceStatus = Object.entries( interfaceDataAdvance!= undefined ?  interfaceDataAdvance : [{}]).map(([name, details]) => ({
   name,
+  alias:details["Alias"],
   adminStatus: details["Admin Status"],
   Deduplication_Enable:details["Deduplication Enable"],
   Ignore_L5_Node:details["Ignore L5 Node"],
   Interface_Type:details["Interface Type"],
-  Vid_Traf_Identification_Enable:details["Vid Traf Identification Enable"],
+  Vid_Traf_Identification_Enable:parseInt(details["Vid Traf Identification Enable"]),
   mac:details["mac"],
   ipv4_addr:details["ipv4_addr"],
   ipv6_addr:details["ipv6_addr"],
@@ -5965,31 +5963,32 @@ const interfaceStatus = Object.entries(interfaceDataAdvance).map(([name, details
   neighbor_discover_flag:details["neighbor_discover_flag"],
   port_id:details["port_id"],
   Deduplication_Config:details["Deduplication Config"],
-  Acl_Rule_Group:details["Acl Rule Group"],
-  Decode_Vxlan_Port:details["Decode Vxlan Port"],
-  Default_Action_ID:details["Default Action ID"],
-  Tuple_Mode:details['Ingress Config']["Tuple Mode"],
-  Vlan_Access_List:details["Vlan Access List"],
-  Rule_Group:details["Rule Group"],
-  Rule_To_Action:details["Rule To Action"],
-  Accept_No_Vlan:details["Accept No Vlan"],
-  Ip_Reass_Cosourcing_Drop:details["Ip Reass Cosourcing Drop"],
-  Ip_Reass_Output_Enable:details["Ip Reass Output Enable"],
-  Ip_Reass_Layers:details["Ip Reass Layers"],
-  Listen_Port:details["Listen Port"],
-  Passthrough_Intf:details["Passthrough Intf"],
-  Passthrough_Server_Id:details["Passthrough Server Id"],
-  Server_On:details["Server On"],
-  Inner_Enable:details["Inner Enable"],
-  Outer_Enable:details["Outer Enable"],
-  Mac_Addrress:details["Mac Addrress"],
-  Server_Ip_List:details["Server Ip List"],
-  Tcpip_Stack_On:details["Tcpip Stack On"],
-  Add_Vlan_Id:details["Add Vlan Id"]
+  Acl_Rule_Group:details?.["Ingress Config"]?.["Acl Rule Group"] || null,
+  Decode_Vxlan_Port:details?.["Ingress Config"]?.["Decode Vxlan Port"] || null,
+  Default_Action_ID:details?.["Ingress Config"]?.["Default Action ID"] || null,
+  Tuple_Mode:details?.["Ingress Config"]?.["Tuple Mode"] || null,
+  Vlan_Access_List:details?.["Ingress Config"]?.["Vlan Access List"] || null,
+  Rule_Group:details?.["Ingress Config"]?.["Rule Group"] || null,
+  Rule_To_Action:details?.["Ingress Config"]?.["Rule To Action"] || null,
+  Accept_No_Vlan:details["Ingress Config"]?.["Accept No Vlan"] || null,
+  Ip_Reass_Cosourcing_Drop:details?.["IP Reass Config"]?.["Ip Reass Cosourcing Drop"] || null,
+  Ip_Reass_Output_Enable:details?.["IP Reass Config"]?.["Ip Reass Output Enable"] || null,
+  Ip_Reass_Layers:details?.["IP Reass Config"]?.["Ip Reass Layers"] || null,
+  Listen_Port:details?.["Tcp Encap Config"]?.["Listen Port"] || null,
+  Passthrough_Intf:details?.["Tcp Encap Config"]?.["Passthrough Intf"] || null,
+  Passthrough_Server_Id:details?.["Tcp Encap Config"]?.["Passthrough Server Id"] || null,
+  Server_On:details?.["Tcp Encap Config"]?.["Server On"] || null,
+  Inner_Enable:details?.["Tcp Reass Config"]?.["Inner Enable"] || null,
+  Outer_Enable:details?.["Tcp Reass Config"]?.["Outer Enable"] || null,
+  Mac_Addrress:details?.["Tcpip Stack Config"]?.["Mac Addrress"] || null,
+  Server_Ip_List:details?.["Tcpip Stack Config"]?.["Server Ip List"] || null,
+  Tcpip_Stack_On:details?.["Tcpip Stack Config"]?.["Tcpip Stack On"] || null,
+  Add_Vlan_Id:details?.["Egress Config"]?.["Add Vlan Id"] || null
 
 }));
 
 console.log(interfaceStatus)
+
   // const speedRanges = {
   //   "Less than 1 kbps - 1 Mbps": 0,
   //   "1 Mbps - 1 Gbps": 0,
@@ -6019,13 +6018,15 @@ console.log(interfaceStatus)
 
   const speeds2 = Object.values(interfacephy["Interface Id"]).map(interfacephy => interfacephy["Port Info"]["Speed"] != "Unknown" ? (interfacephy["Port Info"]["Speed"]/1000)+"G" : "Unknown");
   const linkstatus = Object.values(interfacephy["Interface Id"]).map(interfacephy =>  interfacephy["Port Info"]["link_status"]) ;
-  console.log(linkstatus)
+
+  
 
   const speedCounts2 = speeds2?.reduce((acc, speed) => {
     acc[speed] = (acc[speed] || 0) + 1;
     return acc;
   }, {});
-  console.log(speedCounts2);
+
+  
 
   const speeds = interfaceDataSet?.interfaceList?.map((interfaces) =>
     interfaces?.speed?.toLowerCase()
@@ -6043,11 +6044,11 @@ console.log(interfaceStatus)
     setInterfaceData([]);
     setShowDeviceSelection(false);
     setDeviceInfo(deviceInfo);
-    dispatch(getInterfaceData(deviceIpAddress));
+    dispatch(getInterfacesConfigData(deviceIpAddress));
   };
 
   useEffect(() => {
-    dispatch(getInterfaceData(deviceIpAddress));
+    dispatch(getInterfacesConfigData(deviceIpAddress));
   }, [deviceIpAddress, showModal]);
 
   // useEffect(() => {
@@ -6174,7 +6175,7 @@ console.log(interfaceStatus)
                           type="button"
                           className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
                           onClick={(deviceInfo) =>
-                            dispatch(getInterfaceData(deviceIpAddress))
+                            dispatch(getInterfacesConfigData(deviceIpAddress))
                           }
                           id="tooltipBottom"
                         >
@@ -6393,7 +6394,7 @@ console.log(interfaceStatus)
 
 
                     // if(interfaces?.isLicensed == true){                    
-                    //   dispatch(getInterfaceData(deviceIpAddress));
+                    //   dispatch(getInterfacesConfigData(deviceIpAddress));
                     //   setGoldstoneModalProps(interfaces);
                     //   setModalProps({ section: deviceVersion });
                     //   setDeviceID(deviceIpAddress);
@@ -6406,7 +6407,7 @@ console.log(interfaceStatus)
                     // }
 
 
-                    dispatch(getInterfaceData(deviceIpAddress));
+                    dispatch(getInterfacesConfigData(deviceIpAddress));
                     setGoldstoneModalProps(interfaces);
                     setModalProps({ section: deviceVersion });
                     setDeviceID(deviceIpAddress);
@@ -6536,7 +6537,7 @@ console.log(interfaceStatus)
                           type="button"
                           className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
                           onClick={(deviceInfo) =>
-                            dispatch(getInterfaceData(deviceInfo?.deviceId))
+                            dispatch(getInterfacesConfigData(deviceInfo?.deviceId))
                           }
                           id="tooltipBottom"
                         >
