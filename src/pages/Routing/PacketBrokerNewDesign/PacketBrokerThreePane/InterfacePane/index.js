@@ -3,13 +3,14 @@ import { useSelector, useDispatch, shallowEqual } from "react-redux";
 import SimpleBar from "simplebar-react";
 import axios from "axios";
 import { getInterfaceData } from "../../../../../store/Interfaces/action";
+import { getInterfacesPhyData } from "../../../../../store/AdvancedPacketBroker/action";
 import { useAdvancedPacketBroker } from "../../../PacketBrokerNewDesign/PacketBrokerThreePane/Context/Context";
 import { Input, Card, CardBody, FormGroup, Label, Input as ReactstrapInput, Button, Badge } from "reactstrap";
 import { DOMAIN, PROTOCOL, PORT_8081 } from "../../../../../helpers/url_helper";
 import { ReactComponent as Por } from '../../../../../assets/images/packetbroker/por.svg';
 
 const InterfaceList = React.memo(function InterfaceList() {
-    const { selectedDevice, setSelectedDevice, setDeviceId, allNodes, deviceId, removeInterfaceDuplicates , setSelectedDeviceOSVersion , selectedDeviceOSVersion} = useAdvancedPacketBroker();
+    const { selectedDevice, setSelectedDevice, setDeviceId, allNodes, deviceId, removeInterfaceDuplicates, setSelectedDeviceOSVersion, selectedDeviceOSVersion } = useAdvancedPacketBroker();
     const [searchTerm, setSearchTerm] = useState("");
     const [deviceSearchTerm, setDeviceSearchTerm] = useState("");
     const [deviceList, setDeviceList] = useState([]);
@@ -19,7 +20,6 @@ const InterfaceList = React.memo(function InterfaceList() {
     const [pageInput, setPageInput] = useState("");
     const [reachableCount, setReachableCount] = useState(0);
     const [unreachableCount, setUnreachableCount] = useState(0);
-    const [octeontxInterfaces, setOcteontxInterfaces] = useState([]);
 
     const dispatch = useDispatch();
 
@@ -27,6 +27,10 @@ const InterfaceList = React.memo(function InterfaceList() {
         interfaceData: state.Interface_reducer.interfaceData?.interfaceList,
         portChannelData: state.Interface_reducer.interfaceData?.portChannelDTOList,
     }), shallowEqual);
+
+    const { pro_getinterfacephy } = useSelector((state) => ({
+        pro_getinterfacephy: state.AdvancedPP_reducer.pro_getinterfacephy["Interface Id"],
+    }));
 
     const fetchDevices = async (page = 1, deviceSearchId = "") => {
         try {
@@ -130,20 +134,9 @@ const InterfaceList = React.memo(function InterfaceList() {
         setDeviceId(deviceId);
         setSelectedDeviceOSVersion(osVersion);
         if (deviceId) {
-            console.log('osVersion in handleDeviceSelect',osVersion);
             if (osVersion === 'OCTEONTX') {
-                console.log('osVersion in if', osVersion);
-                axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/phy`, {
-                    deviceId: deviceId
-                })
-                    .then(response => {
-                        setOcteontxInterfaces(response["Interface Id"]);
-                    })
-                    .catch(error => {
-                        console.error("Error fetching OCTEONTX interface data:", error);
-                    });
+                dispatch(getInterfacesPhyData(deviceId));
             } else {
-                console.log('osVersion in else',osVersion);
                 dispatch(getInterfaceData(deviceId));
             }
         }
@@ -151,9 +144,9 @@ const InterfaceList = React.memo(function InterfaceList() {
 
     const filteredInterfaces = useMemo(() => {
         if (selectedDevice && deviceList.find(device => device.deviceId === selectedDevice)?.osVersion === 'OCTEONTX') {
-            return Object.entries(octeontxInterfaces || {})
-                .filter(([name]) => name.toLowerCase().includes(searchTerm.toLowerCase()))
-                .map(([name, data]) => ({ name, ...data }));
+            return Object.keys(pro_getinterfacephy || {})
+                .filter(name => name.toLowerCase().includes(searchTerm.toLowerCase()))
+                .map(name => ({ name }));
         }
 
         const licensedInterfaces = interfaceData?.filter(iface => iface.isLicensed) || [];
@@ -166,10 +159,10 @@ const InterfaceList = React.memo(function InterfaceList() {
             interfaces = interfaces.filter(iface => !nodeLabels.includes(iface.name));
         }
         return interfaces;
-    }, [interfaceData, portChannelData, removeInterfaceDuplicates, nodeLabels, searchTerm, selectedDevice, deviceList, octeontxInterfaces]);
+    }, [interfaceData, portChannelData, removeInterfaceDuplicates, nodeLabels, searchTerm, selectedDevice, deviceList, pro_getinterfacephy]);
 
     const renderInterface = useCallback((iface) => {
-        const { name, isLicensed, speed, operationStatus, "Port Info": portInfo, "Port Type": portType } = iface;
+        const { name, isLicensed} = iface;
         const displayName = name;
         const className = name.toLowerCase().startsWith('port')
             ? "bg-white"
@@ -191,19 +184,7 @@ const InterfaceList = React.memo(function InterfaceList() {
                         <Por />&nbsp;&nbsp;<span className="text-center pl-1" htmlFor="text" style={{ textDecoration: 'underline ' }} >{displayName}</span>
                     </div>
                 </div>
-                {/* {portInfo && (
-                    <div className="row">
-                        <div className="col p-2 ml-1">
-                            <small>
-                                Link Status: {portInfo['Link Status']}<br />
-                                Duplex: {portInfo.Duplex}<br />
-                                Speed: {portInfo.Speed}<br />
-                                MTU: {portInfo.MTU}<br />
-                                Port Type: {portType}
-                            </small>
-                        </div>
-                    </div>
-                )} */}
+                
             </div>
         );
     }, [onDragStart, selectedDeviceOSVersion]);
@@ -257,19 +238,16 @@ const InterfaceList = React.memo(function InterfaceList() {
                                     </Label>
 
                                     {expandedDevices[device.deviceId] && selectedDevice === device.deviceId && (
-
                                         <div className="border">
                                             <SimpleBar style={{ height: '80vh' }}>
                                                 {filteredInterfaces.map(renderInterface)}
                                             </SimpleBar>
                                         </div>
-
                                     )}
                                 </div>
                             ))}
                         </SimpleBar>
                     </div>
-
 
                     <div className="hstack d-flex pe-1 ps-1">
                         <span >{currentPage}/{totalPages}</span>&nbsp;
@@ -290,7 +268,6 @@ const InterfaceList = React.memo(function InterfaceList() {
                             <Button size="sm" style={{ width: '20px', height: '18px', padding: '0px' }} disabled={totalPages === 1} type="submit" className="ml-1">Go</Button>
                         </form>
                     </div>
-
                 </div>
             </CardBody>
         </Card>

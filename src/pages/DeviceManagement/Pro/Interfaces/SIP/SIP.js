@@ -1,16 +1,17 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Table, Form, Toast, ToastContainer, Placeholder, FloatingLabel } from 'react-bootstrap';
+import { Table, Form, Placeholder, FloatingLabel } from 'react-bootstrap';
 import { useParams } from 'react-router-dom';
 import { GET_SIP_CONFIG_DATA, UPDATE_SIP_CONFIG_DATA } from '../../../../../helpers/url_helper';
+import { ToastContainer, toast } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const SIP = () => {
     const deviceId = useParams().id;
     const [sipConfig, setSipConfig] = useState({});
     const [editingKey, setEditingKey] = useState(null);
-    const [showToast, setShowToast] = useState(false);
-    const [toastMessage, setToastMessage] = useState('');
     const [isLoading, setIsLoading] = useState(true);
+    const [inputError, setInputError] = useState({});
 
     useEffect(() => {
         fetchSipConfig();
@@ -26,16 +27,27 @@ const SIP = () => {
             setIsLoading(false);
         } catch (error) {
             console.error('Error fetching SIP config:', error);
-            setToastMessage('Error fetching SIP configuration');
-            setShowToast(true);
+            toast.error('Error fetching SIP configuration');
             setIsLoading(false);
         }
     };
 
     const handleInputChange = (key, value) => {
+        const parsedValue = parseFloat(value);
+        if (typeof sipConfig[key] === 'number' && (parsedValue < 0 || parsedValue > 1)) {
+            setInputError(prevError => ({
+                ...prevError,
+                [key]: 'Value must be between 0 - 1'
+            }));
+        } else {
+            setInputError(prevError => ({
+                ...prevError,
+                [key]: ''
+            }));
+        }
         setSipConfig(prevConfig => ({
             ...prevConfig,
-            [key]: typeof prevConfig[key] === 'number' ? parseFloat(value) : value
+            [key]: typeof sipConfig[key] === 'number' ? parsedValue : value
         }));
     };
 
@@ -44,6 +56,7 @@ const SIP = () => {
     };
 
     const handleSave = async (key) => {
+        if (inputError[key]) return;
         try {
             const updatedData = { ...sipConfig };
             const oldValue = updatedData[key];
@@ -56,15 +69,12 @@ const SIP = () => {
                 "Sip Unidirectional Assoc Switch": updatedData["Sip Unidirectional Assoc Switch"],
             });
             setEditingKey(null);
-            setToastMessage(`${key} modified from ${oldValue} to ${sipConfig[key]} - Success`);
-            setShowToast(true);
+            toast.success(`${key} modified from ${oldValue} to ${sipConfig[key]} - Success`);
             
-            // Fetch the updated SIP config after successful save
             await fetchSipConfig();
         } catch (error) {
             console.error('Error saving SIP config:', error);
-            setToastMessage(`Error saving configuration for ${key} - Failed`);
-            setShowToast(true);
+            toast.error(`Error saving configuration for ${key} - Failed`);
         }
     };
 
@@ -85,7 +95,11 @@ const SIP = () => {
                         max={1}
                         step="0.1"
                         onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                        isInvalid={!!inputError[key]}
                     />
+                    <Form.Control.Feedback type="invalid">
+                        {inputError[key]}
+                    </Form.Control.Feedback>
                 </FloatingLabel>
             );
         } else if (typeof value === 'boolean') {
@@ -140,6 +154,7 @@ const SIP = () => {
 
     return (
         <div>
+            <ToastContainer/>
             <Table bordered hover>
                 <tbody>
                     {Object.entries(sipConfig).map(([key, value]) => (
@@ -151,7 +166,7 @@ const SIP = () => {
                             <td>
                                 {editingKey === key ? (
                                     <>
-                                        <button onClick={() => handleSave(key)} style={{ border: 'none', backgroundColor: 'transparent', cursor: 'pointer' }}><i className="ri-save-line text-success"></i></button>{' '}
+                                        <button onClick={() => handleSave(key)} style={{ border: 'none', backgroundColor: 'transparent', cursor: 'pointer' }} disabled={!!inputError[key]}><i className="ri-save-line text-success"></i></button>{' '}
                                         <button onClick={() => handleCancel(key)} style={{ border: 'none', backgroundColor: 'transparent', cursor: 'pointer' }}><i className="ri-close-line text-danger"></i></button>
                                     </>
                                 ) : (
@@ -162,35 +177,6 @@ const SIP = () => {
                     ))}
                 </tbody>
             </Table>
-
-            <ToastContainer
-                position="top-end"
-                autoClose={3000}
-                hideProgressBar={true}
-                newestOnTop={false}
-                closeOnClick
-                rtl={false}
-                pauseOnFocusLoss
-                draggable
-                pauseOnHover
-                theme="light"
-            >
-                <Toast
-                    show={showToast}
-                    onClose={() => setShowToast(false)}
-                    delay={3000}
-                    autohide
-                    className="bg-white border-left-4 border-primary"
-                    style={{ width: '300px' }}
-                >
-                    <Toast.Header className="bg-light">
-                        <i className="ri-information-line text-primary me-2"></i>
-                        
-                        <small>Just now</small>
-                    </Toast.Header>
-                    <Toast.Body className="text-dark">{toastMessage}</Toast.Body>
-                </Toast>
-            </ToastContainer>
         </div>
     );
 };

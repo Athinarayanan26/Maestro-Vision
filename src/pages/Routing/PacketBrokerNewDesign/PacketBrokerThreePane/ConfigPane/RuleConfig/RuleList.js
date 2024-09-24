@@ -128,7 +128,7 @@ const RuleList = (props) => {
   }
 
   const onEditRules = async (id) => {
-    if (ConfTab === "3") {
+    if (ConfTab === "FilterCriteriaTable") {
       let mapID = EditMap?.mapId;
       const apiUrl = GET_RULE_DATA_BY_ID;
 
@@ -149,7 +149,7 @@ const RuleList = (props) => {
           console.error("API error:", error);
         });
     }
-    setConfTab("2");
+    setConfTab("FilterCriteria");
   };
 
   const deleteRule = (ruleid) => {

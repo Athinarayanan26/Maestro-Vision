@@ -613,7 +613,6 @@ function RuleConfig( ) {
                               value={
                                 isMatchAll ? "" : brokerRequestBody?.innervlan
                               }
-                              onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
 
                               disabled={isMatchAll || !isAdmin}
                               onChange={(e) => {

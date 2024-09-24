@@ -18,7 +18,7 @@ const HorizontalBarChart = () => {
   );
 
   const fetchData = useCallback(() => {
-    if (ConfTab !== "4" || !deviceId || !EditMap?.mapId) return;
+    if (ConfTab !== "FilterStats" || !deviceId || !EditMap?.mapId) return;
 
     if (status === "select") {
       dispatch(
@@ -42,7 +42,7 @@ const HorizontalBarChart = () => {
   }, [ConfTab, status, statnumber, statid, deviceId, EditMap?.mapId, dispatch]);
 
   useEffect(() => {
-    if (ConfTab === "4") {
+    if (ConfTab === "FilterStats") {
       fetchData();
       const intervalId = setInterval(fetchData, 30000);
       return () => clearInterval(intervalId);
@@ -66,7 +66,7 @@ const HorizontalBarChart = () => {
     });
   }
 
-  if (ConfTab !== "4") {
+  if (ConfTab !== "FilterStats") {
     return null;
   }
 

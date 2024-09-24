@@ -23,11 +23,9 @@ import {
 } from "reactstrap";
 import { useNavigate } from "react-router-dom";
 import classnames from "classnames";
-import DeviceOverview_pro from "./Pro/Overview/DeviceOverview_pro";
 import Overview from "./Pro/Overview/OverviewIndex";
-import Peripherals from "./Pro/Peripherals";
+import Peripherals from "./Pro/Peripherals/Peripherals";
 import OpticalMonitoring from "./Pro/opticalMonitoring";
-import TrafficStats from "./Pro/TrafficStats";
 import { useParams } from "react-router-dom";
 import DeviceSetting from "./DeviceSetting";
 
@@ -194,48 +192,137 @@ const DeviceComponents_pro = (props) => {
             {/* <h5 className="mb-3">Arrow Nav tabs</h5> */}
             <Card>
               <CardBody>
-                <Nav
-                  pills
-                  className="nav nav-pills arrow-navtabs nav-success bg-light mb-3"
+                <Nav className="nav nav-pills arrow-navtabs nav-success bg-light mb-3"
                 >
                   <NavItem>
-                    <NavLink
-                      style={{ cursor: "pointer" }}
-                      className={classnames({
-                        active: arrowNavTab === "1",
-                      })}
-                      onClick={() => {
-                        arrowNavToggle("1");
-                      }}
-                    >
-                      Overview
-                    </NavLink>
+                    <UncontrolledDropdown pills className="nav nav-pills arrow-navtabs nav-success bg-light">
+                      <DropdownToggle
+                        caret
+                        className="btn  custom-toggle"
+                        style={{
+                          backgroundColor: "#f3f6f9",
+                          color: "#333",
+                          outline: "none",
+                          border: "none",
+                        }}
+                      >
+                        System
+                      </DropdownToggle>
+                      <DropdownMenu
+                        style={{
+                          backgroundColor: "#ffffff",
+                          boxShadow: "0 2px 4px rgba(0, 0, 0, 0.15)",
+                          padding: "0px 0",
+                          width: "80%",
+                        }}
+                      >
+                        <DropdownItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              display: "block",
+                              padding: "8px 20px",
+                              backgroundColor:
+                                arrowNavTab === "1"
+                                  ? "#0AB39C"
+                                  : "transparent",
+                             
+                            }}
+                            onClick={() => {
+                              arrowNavToggle("1");
+                            }}
+                          >
+                            Overview
+                          </NavLink>
+                        </DropdownItem>
+                        <DropdownItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              display: "block",
+                              padding: "8px 20px",
+                              backgroundColor:
+                                arrowNavTab === "6"
+                                  ? "#0AB39C"
+                                  : "transparent",
+                             
+                            }}
+                            onClick={() => {
+                              arrowNavToggle("6");
+                            }}
+                          >
+                            Peripherals
+                          </NavLink>
+                        </DropdownItem>
+                      </DropdownMenu>
+                    </UncontrolledDropdown>
                   </NavItem>
-                  {/* <NavItem>
-                    <NavLink
-                      style={{ cursor: "pointer" }}
-                      className={classnames({
-                        active: arrowNavTab === "14",
-                      })}
-                      onClick={() => {
-                        arrowNavToggle("14");
-                      }}
-                    >
-                      Error 500
-                    </NavLink>
-                  </NavItem> */}
                   <NavItem>
-                    <NavLink
-                      style={{ cursor: "pointer" }}
-                      className={classnames({
-                        active: arrowNavTab === "6",
-                      })}
-                      onClick={() => {
-                        arrowNavToggle("6");
-                      }}
-                    >
-                      Peripherals
-                    </NavLink>
+                    <UncontrolledDropdown pills className="nav nav-pills arrow-navtabs nav-success bg-light">
+                      <DropdownToggle
+                        caret
+                        className="btn  custom-toggle"
+                        style={{
+                          backgroundColor: "#f3f6f9",
+                          color: "#333",
+                          outline: "none",
+                          border: "none",
+                        }}
+                      >
+                        Management
+                      </DropdownToggle>
+                      <DropdownMenu
+                        style={{
+                          backgroundColor: "#ffffff",
+                          boxShadow: "0 2px 4px rgba(0, 0, 0, 0.15)",
+                          padding: "0px 0",
+                          width: "90%",
+                        }}
+                      >
+                        <DropdownItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              display: "block",
+                              padding: "8px 20px",
+                              backgroundColor:
+                                arrowNavTab === "17"
+                                  ? "#0AB39C"
+                                  : "transparent",
+                             
+                            }}
+                            onClick={() => {
+                              arrowNavToggle("17");
+                            }}
+                          >
+                            Users
+                          </NavLink>
+                        </DropdownItem>
+                        <DropdownItem>
+                          <NavLink
+                            style={{
+                              cursor: "pointer",
+                              color: "#333",
+                              display: "block",
+                              padding: "8px 20px",
+                              backgroundColor:
+                                arrowNavTab === "18"
+                                  ? "#0AB39C"
+                                  : "transparent",
+                              
+                            }}
+                            onClick={() => {
+                              arrowNavToggle("18");
+                            }}
+                          >
+                            Settings
+                          </NavLink>
+                        </DropdownItem>
+                      </DropdownMenu>
+                    </UncontrolledDropdown>
                   </NavItem>
                   {deviceName.includes(["goldstone"]) ? (
                     <NavItem>
@@ -284,19 +371,7 @@ const DeviceComponents_pro = (props) => {
                           </NavLink>
                         </NavItem>
                       )} */}
-                      <NavItem>
-                        <NavLink
-                          style={{ cursor: "pointer" }}
-                          className={classnames({
-                            active: arrowNavTab === "7",
-                          })}
-                          onClick={() => {
-                            arrowNavToggle("7");
-                          }}
-                        >
-                          Traffic Stats
-                        </NavLink>
-                      </NavItem>
+
                       {!hidePacketBroker && (
                         <NavItem>
                           <NavLink
@@ -476,21 +551,7 @@ const DeviceComponents_pro = (props) => {
                       SNMP Trap
                     </NavLink>
                   </NavItem> */}
-              
-                  <NavItem>
-                    <NavLink
-                      style={{ cursor: "pointer" }}
-                      className={classnames({
-                        active: arrowNavTab === "17",
-                      })}
-                      onClick={() => {
-                        arrowNavToggle("17");
-                      }}
-                    >
-                      Users
-                    </NavLink>
-                  </NavItem>
-                  
+
                   {/* <NavItem>
                     <NavLink
                       style={{ cursor: "pointer" }}
@@ -504,7 +565,7 @@ const DeviceComponents_pro = (props) => {
                       Route
                     </NavLink>
                   </NavItem> */}
-                  
+
                   {/* <NavItem>
                     <NavLink
                       style={{ cursor: "pointer" }}
@@ -627,20 +688,6 @@ const DeviceComponents_pro = (props) => {
                     License
                     </NavLink> 
                     </NavItem>*/}
-                    
-                  <NavItem>
-                    <NavLink
-                      style={{ cursor: "pointer" }}
-                      className={classnames({
-                        active: arrowNavTab === "18",
-                      })}
-                      onClick={() => {
-                        arrowNavToggle("18");
-                      }}
-                    >
-                      Settings
-                    </NavLink>
-                  </NavItem>
                   <NavItem>
                     <NavLink
                       style={{ cursor: "pointer" }}
@@ -730,14 +777,7 @@ const DeviceComponents_pro = (props) => {
                       ""
                     )}
                   </TabPane>
-                  <TabPane tabId="7" id="arrow-contact">
-                    {/* <DevicePacketBroker /> */}
-                    {arrowNavTab == 7 ? (
-                      <TrafficStats deviceId={deviceId} />
-                    ) : (
-                      ""
-                    )}
-                  </TabPane>
+
                   <TabPane tabId="11" id="arrow-contact">
                     {/* {arrowNavTab == 11 ? <OcnosL2Vpn /> : ""} */}
                   </TabPane>

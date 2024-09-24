@@ -8,18 +8,17 @@ import { useDispatch, useSelector } from 'react-redux';
 import { DOMAIN, PROTOCOL, PORT_8081 } from "../../../../../../helpers/url_helper";
 import { getMapByDeviceIDData } from "../../../../../../store/actions";
 import { ReactComponent as Blue } from '../../../../../../assets/images/packetbroker/blue.svg';
-import '../../styles/rulePopover.css';
 
 function ExistingFilter({ data, isConnectable }) {
+  console.log('data',data);
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
-  const currentMap = mapList.find(map => map.mapId === data.mapData.mapId);
-  const { setEditMap, EditMap, deviceId, allNodes, allEdges, isAdmin, setCollapseConfigPane, setConfTab, collapseConfigPane, RuleIdList, setConfigModal, se } = useAdvancedPacketBroker();
+  const currentMap = mapList.find(map => map?.mapId === data?.mapData?.mapId);
+  const { setEditMap, EditMap, deviceId, allNodes, allEdges, isAdmin, setConfTab, setConfigModal, selectedDeviceOSVersion ,setEditGroupData} = useAdvancedPacketBroker();
   const dispatch = useDispatch();
   const nodeId = useNodeId();
   const [ExistingFromNode, setExistingFromNode] = useState(currentMap?.from);
   const [ExistingToNode, setExistingToNode] = useState(currentMap?.to);
   const [loading, setLoading] = useState(false);
-  const [popoverOpen, setPopoverOpen] = useState(false);
   const [showTooltip, setShowTooltip] = useState(false);
   const incomers = getIncomers({ id: nodeId }, allNodes, allEdges);
   const outgoers = getOutgoers({ id: nodeId }, allNodes, allEdges);
@@ -30,21 +29,24 @@ function ExistingFilter({ data, isConnectable }) {
     event.stopPropagation();
     setEditMap(data?.mapData);
   }, [data, setEditMap]);
-
   const handleEditClick = useCallback((event) => {
     event.stopPropagation();
-    setEditMap(data?.mapData);
-    setConfTab('1');
+    if (selectedDeviceOSVersion === 'OCTEONTX') {
+      setEditGroupData(data?.mapData);
+      setConfTab('GroupConfig');
+    } else {
+      setEditMap(data?.mapData);
+      setConfTab('MapConfig');
+    }
     setConfigModal(true);
-  }, [data, setEditMap, setConfigModal]);
+  }, [ setEditMap, setEditGroupData, setConfTab, setConfigModal, selectedDeviceOSVersion]);
 
   const handleStats = useCallback((event) => {
-    setCollapseConfigPane(!collapseConfigPane)
     setEditMap(data?.mapData);
-    setConfTab('4');
+    setConfTab('FilterStats');
     setConfigModal(true);
     event.stopPropagation();
-  }, [setConfTab, setCollapseConfigPane]);
+  }, [setConfTab]);
 
 
 
@@ -116,13 +118,6 @@ function ExistingFilter({ data, isConnectable }) {
     }
   }, [data, deviceId, dispatch]);
 
-  useEffect(() => {
-    if (data?.mapData?.mapId === EditMap?.mapId) {
-      setPopoverOpen(true);
-    } else {
-      setPopoverOpen(false);
-    }
-  }, [data?.mapData?.mapId, EditMap?.mapId]);
 
 
   return (
@@ -170,7 +165,7 @@ function ExistingFilter({ data, isConnectable }) {
 
 
 
-        {showTooltip && (
+        {showTooltip && data?.mapData && (
           <div style={{
             position: 'absolute',
             zIndex: 1080,

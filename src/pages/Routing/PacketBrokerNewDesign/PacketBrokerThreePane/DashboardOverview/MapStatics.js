@@ -7,7 +7,7 @@ import { UncontrolledTooltip } from "reactstrap";
 import { Row, Col } from "reactstrap";
 
 const MapRuleStatics = (props) => {
-  const { EditMap, deviceId, DashboardOverviewTab } = useAdvancedPacketBroker();
+  const { EditMap, deviceId } = useAdvancedPacketBroker();
   const dispatch = useDispatch();
   const [mode, setMode] = useState("select");
 
@@ -21,7 +21,7 @@ const MapRuleStatics = (props) => {
   );
 
   useEffect(() => { 
-    if (DashboardOverviewTab === 'mapRuleStatics' && deviceId) {
+    if (deviceId) {
       const fetchData = () => {
         if (status === "select") {
           dispatch(
@@ -53,7 +53,7 @@ const MapRuleStatics = (props) => {
         };
       }
     }
-  }, [status, statnumber, statid, deviceId, EditMap?.mapId, DashboardOverviewTab, dispatch]);
+  }, [status, statnumber, statid, deviceId, EditMap?.mapId, dispatch]);
 
   const handleModeChange = (event) => {
     const newMode = event.target.value;

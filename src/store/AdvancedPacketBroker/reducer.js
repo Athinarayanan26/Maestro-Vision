@@ -30,7 +30,11 @@ import {
   // Get INTERFACE STATUS
   PRO_GET_INTERFACE_STATUS_SUCCESS,
   PRO_GET_INTERFACE_STATUS_FAIL,
-    
+
+  // Get INTERFACE PHY
+  PRO_GET_INTERFACE_PHY_SUCCESS,
+  PRO_GET_INTERFACE_PHY_FAIL,
+
   // Get FLOWREGEX CONFIG
   PRO_GET_FLOWREGEX_CONFIG_SUCCESS,
   PRO_GET_FLOWREGEX_CONFIG_FAIL,
@@ -38,6 +42,11 @@ import {
   // Get FLOWREGEX CONFIG
   PRO_GET_FLOWREGEX_STAT_SUCCESS,
   PRO_GET_FLOWREGEX_STAT_FAIL,
+
+  // Get ACL config
+  PRO_GET_ACL_CONFIG_SUCCESS,
+  PRO_GET_ACL_CONFIG_FAIL,
+
   } from "./actionTypes";
   
   const INIT_STATE = {
@@ -53,6 +62,8 @@ import {
     pro_getinterfacestatus: [],    
     pro_getflowregexconfig: [], 
     pro_getflowregexstat: [],
+    pro_getinterfacephy: [],
+    pro_getacldata: [],
     error:{}
   };
   
@@ -183,7 +194,21 @@ import {
                 return {
                   ...state,
                   error: action.payload,
-                };    
+                };  
+                
+              // interface phy
+              case PRO_GET_INTERFACE_PHY_SUCCESS:
+                return {
+                  ...state,
+                  pro_getinterfacephy: action.payload,
+                };
+            
+              case PRO_GET_INTERFACE_PHY_FAIL:
+                return {
+                  ...state,
+                  error: action.payload,
+                };  
+                
               // flowregex config
               case PRO_GET_FLOWREGEX_CONFIG_SUCCESS:
               return {
@@ -208,7 +233,17 @@ import {
                 return {
                   ...state,
                   error: action.payload,
-                };        
+                };      
+              case PRO_GET_ACL_CONFIG_SUCCESS:
+                return {
+                  ...state,
+                  pro_getacldata: action.payload,
+                };
+              case PRO_GET_ACL_CONFIG_FAIL:
+                return {
+                  ...state,
+                  error: action.payload,
+                };   
       default:
         return state;
     }

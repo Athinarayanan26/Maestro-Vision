@@ -5,8 +5,6 @@ import { useSelector, shallowEqual } from 'react-redux';
 const AdvancedPacketBrokerContext = createContext();
 
 export const AdvancedPacketBrokerProvider = ({ children }) => {
-  const [IndexTab, setIndexTab] = useState("1");
-  const [DashboardOverviewTab, setDashboardOverviewTab] = useState('mapRuleStatics');
   const [draggedNodeData, setDraggedNodeData] = useState(null);
   const [selectedInterface, setSelectedInterface] = useState(null);
   const [allNodes, setAllNodes] = useState([]);
@@ -25,13 +23,9 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
   const [showMapConfig, setShowMapConfig] = useState(false);
   const [showRuleConfig, setShowRuleConfig] = useState(false);
   const [showStatsConfig, setShowStatsConfig] = useState(false);
-  const [cardHeaderTab, setCardHeaderTab] = useState("1");
-  const [ConfTab, setConfTab] = useState("1");
+  const [ConfTab, setConfTab] = useState("MapConfig");
   const [selectedDevice, setSelectedDevice] = useState(null);
-  const [collapseConfigPane, setCollapseConfigPane] = useState(false);
-  const [collapseInterface, setCollapseInterface] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [Rulepopover, setRulepopover] = useState(false);
   const [removeInterfaceDuplicates, setRemoveInterfaceDuplicates] = useState(false);
   const [MapIdList, setMapIdList] = useState([]);
   const [RuleIdList, setRuleIdList] = useState([]);
@@ -41,13 +35,12 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
   const [SearchedMapData, setSearchedMapData] = useState([]);
   const [globalSearchModal, setglobalSearchModal] = useState(false);
   const [selectedDeviceOSVersion, setSelectedDeviceOSVersion] = useState(null);
+  const [editGroupData, setEditGroupData] = useState(null);
   const contextValue = useMemo(() => ({
     MapId,
     setMapId,
     isAdmin,
     setIsAdmin,
-    Rulepopover,
-    setRulepopover,
     selectedDevice,
     setSelectedDevice,
     draggedNodeData,
@@ -80,12 +73,6 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
     setShowMapConfig,
     showRuleConfig,
     setShowRuleConfig,
-    cardHeaderTab,
-    setCardHeaderTab,
-    collapseConfigPane,
-    setCollapseConfigPane,
-    collapseInterface,
-    setCollapseInterface,
     isLoading,
     setIsLoading,
     removeInterfaceDuplicates,
@@ -102,19 +89,17 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
     setRuleIdList,
     ConfTab,
     setConfTab,
-    IndexTab,
-    setIndexTab,
     ConfigModal,
     setConfigModal,
-    DashboardOverviewTab,
-    setDashboardOverviewTab,
     SearchedMapData,
     setSearchedMapData,
     globalSearchModal,
     setglobalSearchModal,
     selectedDeviceOSVersion,
     setSelectedDeviceOSVersion,
-  }), [MapId, isAdmin, selectedDevice, draggedNodeData, selectedInterface, allNodes, allEdges, selectedMap, droppedNode, EditMap, deletenode, MapData, deviceId, mapCreateMap, newMapData, editRuleData, showMapConfig, showRuleConfig, cardHeaderTab, collapseConfigPane, collapseInterface, isLoading, removeInterfaceDuplicates, MapIdList, Mapselected, RuleSelected, showStatsConfig, RuleIdList, ConfTab, IndexTab, ConfigModal, DashboardOverviewTab, SearchedMapData, globalSearchModal, selectedDeviceOSVersion]);
+    editGroupData,
+    setEditGroupData,
+  }), [MapId, isAdmin, selectedDevice, draggedNodeData, selectedInterface, allNodes, allEdges, selectedMap, droppedNode, EditMap, deletenode, MapData, deviceId, mapCreateMap, newMapData, editRuleData, showMapConfig, showRuleConfig, isLoading, removeInterfaceDuplicates, MapIdList, Mapselected, RuleSelected, showStatsConfig, RuleIdList, ConfTab, ConfigModal, SearchedMapData, globalSearchModal, selectedDeviceOSVersion, editGroupData]);
 
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || [], shallowEqual);
   const ruleList = useSelector((state) => state.PacketProker_reducer?.ruleList || [], shallowEqual);
@@ -133,7 +118,6 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
   useEffect(() => {
     if (sessionStorage.getItem("authUser")) {
       const obj = JSON.parse(sessionStorage.getItem("authUser"));
-
       if (!isEmpty(user)) {
         obj.data.username = user.username;
         sessionStorage.removeItem("authUser");

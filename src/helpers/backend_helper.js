@@ -860,6 +860,11 @@ export const pro_get_interface_status = (data) => {
   return api.create(url.PRO_GET_INTERFACE_STATUS_URL, data);
 };
 
+// Get interface phy
+export const pro_get_interface_phy = (data) => {
+  return api.create(url.PRO_GET_INTERFACE_PHY_URL, data);
+};
+
 // GET SNMP CONFIGURATION DATA
 export const SNMP_get_Conf = (data) => {
   return api.create(url.SNMP_GET_CONFIG, data);
@@ -876,4 +881,137 @@ export const pro_get_flowregex_config = (data) => {
 // Get flowregex stat
 export const pro_get_flowregex_stat = (data) => {
   return api.create(url.PRO_GET_FLOWREGEX_STAT_URL, data);
+};
+
+//SNMP GET USERS
+export const SNMP_get_users = (data) => {
+  return api.create(url.SNMP_GET_USERS, data);
+};
+
+//SNMP GET COMMUNITY
+export const SNMP_get_community = (data) => {
+  return api.create(url.SNMP_GET_COMMUNITY, data);
+};
+
+//SNMP GET INFORMS
+export const SNMP_get_informs = (data) => {
+  return api.create(url.SNMP_GET_INFORMS, data);
+};
+
+//SNMP GET CONFIG
+export const SNMP_get_config = (data) => {
+  return api.create(url.SNMP_GET_CONFIG, data);
+};
+
+//GET ELAG STATS
+export const GET_ELAG_STATS = (data) => {
+  return api.create(url.GET_ELAG_STATS, data);
+};
+
+//CLEAR ELAG STATS
+export const CLEAR_ELAG_STATS = (data) => {
+  return api.create(url.CLEAR_ELAG_STATS, data);
+};
+
+//GET TCP REASSEMBLY STATS
+export const GET_TCP_REASSEMBLY_STATS = (data) => {
+  return api.create(url.GET_TCP_REASSEMBLY_STATS, data);
+};
+
+
+//GET TCP REASSEMBLY CONFIG
+export const GET_TCP_REASSEMBLY_CONFIG = (data) => {
+  return api.create(url.GET_TCP_REASSEMBLY_CONFIG, data);
+};
+
+
+//MAP RULE PAGE
+export const GET_MAP_RULE_PAGE = (data) => {
+  return api.create(url.GET_MAP_RULE_PAGE, data);
+};
+
+//TCP ENCAP COMMON
+export const GET_TCP_ENCAP_COMMON = (data) => {
+  return api.create(url.GET_TCP_ENCAP_COMMON, data);
+};
+
+//TCP ENCAP SERVICE CONFIG
+export const GET_TCP_ENCAP_SERVICE_CONFIG = (data) => {
+  return api.create(url.GET_TCP_ENCAP_SERVICE_CONFIG, data);
+};
+
+//TCP ENCAP SERVICE STATS
+export const GET_TCP_ENCAP_SERVICE_STATS = (data) => {
+  return api.create(url.GET_TCP_ENCAP_SERVICE_STATS, data);
+};
+
+//TCP ENCAP PANEL CONFIG
+export const GET_TCP_ENCAP_PANEL_CONFIG = (data) => {
+  return api.create(url.GET_TCP_ENCAP_PANEL_CONFIG, data);
+};
+
+//TCP ENCAP PANEL STATS
+export const GET_TCP_ENCAP_PANEL_STATS = (data) => {
+  return api.create(url.GET_TCP_ENCAP_PANEL_STATS, data);
+};
+
+//TCP\IP STACK
+export const GET_TCPIP_STACK_CONFIG = (data) => {
+  return api.create(url.GET_TCPIP_STACK_CONFIG, data);
+};
+
+//TCP\IP STACK GLOBAL CONFIG
+export const GET_TCPIP_STACK_GLOBAL_CONFIG = (data) => {
+  return api.create(url.GET_TCPIP_STACK_GLOBAL_CONFIG, data);
+};
+
+//TCP\IP STACK COMMON CONFIG
+export const GET_TCPIP_STACK_COMMON = (data) => {
+  return api.create(url.GET_TCPIP_STACK_COMMON_CONFIG, data);
+};
+
+//IP REASSEMBLY STATS
+export const GET_IP_REASSEMBLY_STATS = (data) => {
+  return api.create(url.GET_IP_REASSEMBLY_STATS, data);
+};
+
+//SIP CONFIG
+export const GET_SIP_CONFIG = (data) => {
+  return api.create(url.GET_SIP_CONFIG_DATA, data);
+};
+
+
+//GRE CONFIG
+export const GET_GRE_CONFIG = (data) => {
+  return api.create(url.GET_GRE_CONFIG_DATA, data);
+};
+
+//HW DPDK STATS
+export const GET_HWDPDK_STATS = (data) => {
+  return api.create(url.GET_HWDPDK_STATS, data);
+};
+
+//GTPV2 CONFIG
+export const GET_GTPV2_CONFIG_DATA = (data) => {
+  return api.create(url.GET_GTPV2_CONFIG_DATA, data);
+};
+
+// GTPV2 STATS
+export const GET_GTPV2_STATS_DATA = (data) => {
+  return api.create(url.GET_GTPV2_STATS_DATA, data);
+};
+
+//HTTP CONFIG
+export const GET_HTTP_CONFIG_DATA = (data) => {
+  return api.create(url.GET_HTTP_CONFIG_DATA, data);
+};
+
+//HTTP STATS
+export const GET_HTTP_STATS_DATA = (data) => {
+  return api.create(url.GET_HTTP_STATS_DATA, data);
+};
+
+//ACL
+export const GET_ACL_DATA = (data) => {
+  return api.create(url.GET_ACL_DATA, data);
 };

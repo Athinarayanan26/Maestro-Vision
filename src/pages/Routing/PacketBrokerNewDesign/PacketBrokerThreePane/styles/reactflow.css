@@ -281,42 +281,40 @@ svg.react-flow__connectionline {
 .react-flow__node-draggedEthernet .react-flow__handle-left {
     
     left: 5%;
-    top: 44%;
+    top: 30%;
     position: absolute;
     width: 20px;
     height: 50%;
-    background: none;
-    border-radius: 0px;
 }
 
 .react-flow__node-draggedEthernet .react-flow__handle-right {
 
     right: 3%;
-    top: 44%;
+    top: 30%;
     position: absolute;
     width: 20px;
     height: 50%;
-    background: none;
-    border-radius: 0px;
 }
 .react-flow__node-existingFilter .react-flow__handle-left {
     right: -7%;
-    top: 44%;
+    top: 40%;
     position: absolute;
     width: 20px;
     height: 50%;
     background: none;
     border-radius: 0px;
+    border: none;
 }
 
 .react-flow__node-existingFilter .react-flow__handle-right {
     right: -7%;
-    top: 44%;
+    top: 40%;
     position: absolute;
     width: 20px;
     height: 50%;
     background: none;
     border-radius: 0px;
+    border: none;
 }
  
 

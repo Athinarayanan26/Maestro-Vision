@@ -11,6 +11,7 @@ const GRE = () => {
     const [showToast, setShowToast] = useState(false);
     const [toastMessage, setToastMessage] = useState('');
     const [isLoading, setIsLoading] = useState(true);
+    const [inputError, setInputError] = useState('');
 
     useEffect(() => {
         fetchGreConfig();
@@ -33,17 +34,29 @@ const GRE = () => {
     };
 
     const handleInputChange = (key, value) => {
+        const numValue = parseInt(value);
+        if (numValue < 0 || numValue > 1) {
+            setInputError('Value must be 0 or 1');
+        } else {
+            setInputError('');
+        }
         setGreConfig(prevConfig => ({
             ...prevConfig,
-            [key]: typeof prevConfig[key] === 'number' ? parseInt(value) : value
+            [key]: typeof prevConfig[key] === 'number' ? numValue : value
         }));
     };
 
     const handleEdit = (key) => {
         setEditingKey(key);
+        setInputError('');
     };
 
     const handleSave = async (key) => {
+        if (inputError) {
+            setToastMessage('Cannot save. Value must be 0 or 1.');
+            setShowToast(true);
+            return;
+        }
         try {
             const updatedData = { ...greConfig };
             const oldValue = updatedData[key];
@@ -68,19 +81,27 @@ const GRE = () => {
 
     const handleCancel = (key) => {
         setEditingKey(null);
+        setInputError('');
         fetchGreConfig();
     };
 
     const renderInputField = (key, value) => {
         return (
-            <Form.Control
-                type="number"
-                value={value}
-                onChange={(e) => handleInputChange(key, e.target.value)}
-                min={0}
-                max={1}
-                onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-            />
+            <Form.Group>
+                <Form.Control
+                    type="number"
+                    value={value}
+                    onChange={(e) => handleInputChange(key, e.target.value)}
+                    min={0}
+                    max={1}
+                    step={1}
+                    isInvalid={!!inputError}
+                    onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                />
+                <Form.Control.Feedback type="invalid">
+                    {inputError}
+                </Form.Control.Feedback>
+            </Form.Group>
         );
     };
 
@@ -97,7 +118,6 @@ const GRE = () => {
     return (
         <div>
             <Table bordered hover>
-                
                 <tbody>
                     {Object.entries(greConfig).map(([key, value]) => (
                         <tr key={key}>
