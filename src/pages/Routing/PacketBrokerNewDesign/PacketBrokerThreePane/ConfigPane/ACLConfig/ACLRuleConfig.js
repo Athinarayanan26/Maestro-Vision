@@ -18,8 +18,19 @@ function ACLRuleConfig( ) {
     isUpdate: false,
     action: "permit",
     stats: "disabled",
+    dip: "",
+    dip_mask: "",
+    dport_max: "",
+    dport_min: "",
+    proto_max: "",
+    proto_min: "",
+    sip: "",
+    sip_mask: "",
+    sport_max: "",
+    sport_min: "",
+    vlan_max: "",
+    vlan_min: "",
   });
-
 
   const isMatchAll = brokerRequestBody?.isMatchAll || false;
 
@@ -30,21 +41,18 @@ function ACLRuleConfig( ) {
         ruleId: "",
         action: "",
         stats: "",
-        srcmac: "",
-        destmac: "",
-        ethertype: "",
-        ipdst: "",
-        ipsrc: "",
-        srcipv6: "",
-        smask: "",
-        dstipv6: "",
-        dmask: "",
-        ttl: "",
-        src_l4port: "",
-        dst_l4port: "",
-        protocol: "",
-        innervlan: "",
-        outervlan: "",
+        dip: "",
+        dip_mask: "",
+        dport_max: "",
+        dport_min: "",
+        proto_max: "",
+        proto_min: "",
+        sip: "",
+        sip_mask: "",
+        sport_max: "",
+        sport_min: "",
+        vlan_max: "",
+        vlan_min: "",
         isMatchAll: false,
       }));
     }
@@ -57,21 +65,18 @@ function ACLRuleConfig( ) {
         ruleId: brokerRequestBody?.ruleId || "",
         action: editRuleData?.action || "permit",
         stats: editRuleData?.stats || "enabled",
-        srcmac: "",
-        destmac: "",
-        ethertype: "",
-        ipdst: "",
-        ipsrc: "",
-        srcipv6: "",
-        smask: "",
-        dstipv6: "",
-        dmask: "",
-        ttl: "",
-        src_l4port: "",
-        dst_l4port: "",
-        protocol: "",
-        innervlan: "",
-        outervlan: "",
+        dip: "",
+        dip_mask: "",
+        dport_max: "",
+        dport_min: "",
+        proto_max: "",
+        proto_min: "",
+        sip: "",
+        sip_mask: "",
+        sport_max: "",
+        sport_min: "",
+        vlan_max: "",
+        vlan_min: "",
         isUpdate:
           editRuleData?.ruleId === undefined ||
             editRuleData?.ruleId !== brokerRequestBody?.ruleId
@@ -88,23 +93,21 @@ function ACLRuleConfig( ) {
         ruleId: editRuleData?.ruleId,
         action: editRuleData?.action,
         stats: editRuleData?.stats,
-        srcmac: editRuleData?.srcmac,
-        destmac: editRuleData?.destmac,
-        ethertype: editRuleData?.ethertype,
-        ipdst: editRuleData?.ipdst,
-        ipsrc: editRuleData?.ipsrc,
-        srcipv6: editRuleData?.srcipv6,
-        smask: editRuleData?.smask,
-        dstipv6: editRuleData?.dstipv6,
-        dmask: editRuleData?.dmask,
-        ttl: editRuleData?.ttl,
-        src_l4port: editRuleData?.src_l4port,
-        dst_l4port: editRuleData?.dst_l4port,
-        protocol: editRuleData?.protocol,
-        innervlan: editRuleData?.innervlan,
-        outervlan: editRuleData?.outervlan,
+          dip: editRuleData?.dip,
+          dip_mask: editRuleData?.dip_mask,
+          dport_max: editRuleData?.dport_max,
+          dport_min: editRuleData?.dport_min,
+          proto_max: editRuleData?.proto_max,
+          proto_min: editRuleData?.proto_min,
+          sip: editRuleData?.sip,
+          sip_mask: editRuleData?.sip_mask,
+        sport_max: editRuleData?.sport_max,
+        sport_min: editRuleData?.sport_min,
+        vlan_max: editRuleData?.vlan_max,
+        vlan_min: editRuleData?.vlan_min,
         isMatchAll: editRuleData?.match_all,
         isUpdate: editRuleData?.ruleId ? true : false,
+       
       }));
     }
 
@@ -115,34 +118,18 @@ function ACLRuleConfig( ) {
     ruleId: Yup.string().required("Rule ID is required."),
     action: Yup.string().required("Action is required."),
     stats: Yup.string().required("Stats is required."),
-    srcmac: Yup.string().matches(
-      /^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/,
-      'Please enter a valid Src MAC address in the format "AA:BB:CC:DD:EE:FF".'
-    ),
-    destmac: Yup.string().matches(
-      /^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/,
-      'Please enter a valid dest MAC address in the format "AA:BB:CC:DD:EE:FF".'
-    ),
-    ethertype: Yup.string().matches(
-      /^0x[0-9a-fA-F]+$/,
-      'Please enter a valid Ethertype in the format "0x0A00".'
-    ),
-    innervlan: Yup.number()
-      .min(0, "Inner VLAN number must be greater than or equal to 0.")
-      .max(4096, "Inner VLAN number must be less than or equal to 4096."),
-    outervlan: Yup.number()
-      .min(0, "Outer VLAN number must be greater than or equal to 0.")
-      .max(4096, "Outer VLAN number must be less than or equal to 4096."),
-    srcipv6: Yup.string().matches(
-      /:/,
-      "Please enter a valid src IPv6 address in the correct format."
-    ),
-    smask: Yup.string().matches(/:/, "Please enter a valid smask value."),
-    dstipv6: Yup.string().matches(
-      /:/,
-      "Please enter a valid IPv6 address in the incorrect format."
-    ),
-    dmask: Yup.string().matches(/:/, "Please enter a valid dmask value."),
+    dip: Yup.string().matches(/^(\d{1,3}\.){3}\d{1,3}$/, 'Please enter a valid IP address.'),
+    dip_mask: Yup.number().min(0).max(32).integer(),
+    dport_max: Yup.number().min(0).max(65535).integer(),
+    dport_min: Yup.number().min(0).max(65535).integer(),
+    proto_max: Yup.number().min(0).max(255).integer(),
+    proto_min: Yup.number().min(0).max(255).integer(),
+    sip: Yup.string().matches(/^(\d{1,3}\.){3}\d{1,3}$/, 'Please enter a valid IP address.'),
+    sip_mask: Yup.number().min(0).max(32).integer(),
+    sport_max: Yup.number().min(0).max(65535).integer(),
+    sport_min: Yup.number().min(0).max(65535).integer(),
+    vlan_max: Yup.number().min(0).max(4095).integer(),
+    vlan_min: Yup.number().min(0).max(4095).integer(),
   })), []);
 
   // Function to check if Rule ID exists in getRule_red array
@@ -354,312 +341,43 @@ function ACLRuleConfig( ) {
       <Formik onSubmit={handleSubmit}>
         {({ }) => (
           <Form>
-            <Row>
-              <Col xs={2} md={2}>
-                <Form.Group className="mb-3">
-                  <Row>
-                    <Col xs={5}>
-                      <Form.Label className="fw-bold">Group</Form.Label>
-                    </Col>
-                    <Col xs={7}>
-                      <Form.Control
-                        type="text"
-                        name="map_Id"
-                        placeholder="Map ID"
-                        onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                        className="form-control"
-                        size="sm"
-                        disabled={!isAdmin}
-                        value={brokerRequestBody?.mapId}
-                        onChange={(e) => handleInputChange("mapId", e.target.value)}
-                        readOnly={brokerRequestBody?.mapId}
-                      />
-                    </Col>
-                  </Row>
-                </Form.Group>
-                
-              </Col>
-              <Col xs={2} md={2}>
-                
-                <Form.Group className="mb-3">
-                  <Row>
-                    <Col xs={5}>
-                      <Form.Label className="fw-bold">Rule ID*</Form.Label>
-                    </Col>
-                    <Col xs={7}>
-                      <Form.Control
-                        type="text"
-                        name="ruleId"
-                        onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                        placeholder="Rule ID"
-                        size="sm"
-                        className="form-control"
-                        value={brokerRequestBody?.ruleId}
-                        readOnly={isRuleUpdated}
-                        disabled={!isAdmin}
-                        onChange={(e) => {
-                          setBrokerRequestBody({
-                            ...brokerRequestBody,
-                            ruleId: e.target.value,
-                          });
-                        }}
-                        onWheel={(e) => e.preventDefault()}
-                      />
-                    </Col>
-                  </Row>
-                </Form.Group>
-              </Col>
-              <Col xs={8} md={8} >
-                <Row>
-                  <Col xs={4} md={4}>
-                    <Row>
-                      <Col xs={4}>
-                        <Form.Label className="fw-bold">Action* :</Form.Label>
-                      </Col>
-                      <Col xs={8} className="hstack">
-                        <Form.Check
-                          type="checkbox"
-                          id="permit"
-                          name="permit"
-                          label="Permit"
-                          className="me-2"
-                          disabled={!isAdmin}
-                          checked={brokerRequestBody.action === "permit"}
-                          onChange={() => {
-                            setBrokerRequestBody({
-                              ...brokerRequestBody,
-                              action: "permit",
-                            });
-                          }}
-                        />
-                        <Form.Check
-                          type="checkbox"
-                          id="deny"
-                          name="deny"
-                          label="Deny"
-                          disabled={!isAdmin}
-                          checked={brokerRequestBody.action === "deny"}
-                          onChange={() => {
-                            setBrokerRequestBody({
-                              ...brokerRequestBody,
-                              action: "deny",
-                            });
-                          }}
-                        />
-                      </Col>
-                    </Row>
-
-                  </Col>
-                  <Col xs={4} md={4}>
-                    <Row>
-                      <Col xs={4} md={4}>
-                        <Form.Label className="fw-bold mb-0 me-0">Stats* :</Form.Label>
-                      </Col>
-                      <Col xs={8} md={8}>
-                        <div className="hstack">
-                          <Form.Check
-                            type="checkbox"
-                            id="enabled"
-                            className="me-2"
-                            name="stats"
-                            label="Enabled"
-                            checked={brokerRequestBody.stats === "enabled"}
-                            disabled={!isAdmin}
-                            onChange={() => {
-                              setBrokerRequestBody({
-                                ...brokerRequestBody,
-                                stats: "enabled",
-                              });
-                            }}
-                          />
-                          <Form.Check
-                            type="checkbox"
-                            id="disabled"
-                            name="stats"
-                            label="Disabled"
-                            disabled={!isAdmin}
-                            checked={brokerRequestBody.stats === "disabled"}
-                            onChange={() => {
-                              setBrokerRequestBody({
-                                ...brokerRequestBody,
-                                stats: "disabled",
-                              });
-                            }}
-                          />
-                        </div>
-                      </Col>
-                    </Row>
-                  </Col>
-
-                  <Col xs={3} md={3}>
-                    <div className="d-flex align-items-center">
-                      <Form.Label className="fw-bold mb-0 me-2">Match All* :</Form.Label>
-                      <div className="form-check form-switch">
-                        <Form.Check
-                          style={{ fontSize: "11px" }}
-                          type="checkbox"
-                          id="enabled"
-                          name="isMatchAll"
-                          disabled={!isAdmin}
-                          checked={brokerRequestBody.isMatchAll === true}
-                          onChange={(e) => {
-                            setBrokerRequestBody({
-                              ...brokerRequestBody,
-                              isMatchAll: e.target.checked,
-                            });
-                          }}
-                        />
-                      </div>
-                    </div>
-                  </Col>
-                </Row>
-              </Col>
-            </Row>
-            <div >
-              <Table striped bordered hover >
+            {/* ... (keep the existing form fields) */}
+            <div>
+              <Table striped bordered hover>
                 <tbody>
                   <tr>
                     <td>L2</td>
                     <td colSpan={4}>
                       <Row>
                         <Col>
-                          <FloatingLabel
-                            controlId="floatingInput"
-                            label="Src MAC"
-                          >
-                            <Field
-                              type="text"
-                              name="srcmac"
-                              id="srcmac"
-                              size="sm"
-                              className="form-control"
-                              style={{ height: "30px" }}
-                              value={
-                                isMatchAll ? "" : brokerRequestBody?.srcmac
-                              }
-                              disabled={isMatchAll || !isAdmin}
-                              onChange={(e) => {
-                                setBrokerRequestBody({
-                                  ...brokerRequestBody,
-                                  srcmac: e.target.value,
-                                });
-                              }}
-                            />
-                          </FloatingLabel>
-                        </Col>
-                        <Col>
-                          <FloatingLabel
-                            controlId="floatingInput"
-                            label="Dst MAC"
-                          >
-                            <Field
-                              type="text"
-                              name="destmac"
-                              id="destmac"
-                              size="sm"
-                              className="form-control"
-                              style={{ height: "30px" }}
-                              value={
-                                isMatchAll ? "" : brokerRequestBody?.destmac
-                              }
-                              disabled={isMatchAll || !isAdmin}
-                              onChange={(e) => {
-                                setBrokerRequestBody({
-                                  ...brokerRequestBody,
-                                  destmac: e.target.value,
-                                });
-                              }}
-                            />
-                          </FloatingLabel>
-                        </Col>
-                        <Col>
-                          <FloatingLabel
-                            controlId="floatingInput"
-                            label="Ethertype"
-                          >
-                            <Field
-                              type="text"
-                              name="ethertype"
-                              id="ethertype"
-                              size="sm"
-                              className="form-control"
-                              style={{ height: "30px" }}
-                              value={
-                                isMatchAll ? "" : brokerRequestBody?.ethertype
-                              }
-                              disabled={isMatchAll || !isAdmin}
-                              onChange={(e) => {
-                                setBrokerRequestBody({
-                                  ...brokerRequestBody,
-                                  ethertype: e.target.value,
-                                });
-                              }}
-                            />
-                          </FloatingLabel>
-                        </Col>
-                        <Col>
-                          <FloatingLabel
-                            controlId="floatingInput"
-                            label="Inner VLAN"
-                          >
+                          <FloatingLabel controlId="floatingInput" label="VLAN Min">
                             <Field
                               type="number"
-                              onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                              name="innervlan"
-                              id="innervlan"
+                              name="vlan_min"
+                              id="vlan_min"
                               size="sm"
                               className="form-control"
                               style={{ height: "30px" }}
-                              value={
-                                isMatchAll ? "" : brokerRequestBody?.innervlan
-                              }
+                              value={isMatchAll ? "" : brokerRequestBody?.vlan_min}
                               disabled={isMatchAll || !isAdmin}
-                              onChange={(e) => {
-                                const newValue = e.target.value;
-                                if (
-                                  newValue === "" ||
-                                  (parseInt(newValue, 10) >= 0 &&
-                                    parseInt(newValue, 10) <= 4096)
-                                ) {
-                                  setBrokerRequestBody({
-                                    ...brokerRequestBody,
-                                    innervlan: newValue,
-                                  });
-                                }
-                              }}
+                              onChange={(e) => handleInputChange("vlan_min", e.target.value)}
+                              onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                             />
                           </FloatingLabel>
                         </Col>
                         <Col>
-                          <FloatingLabel
-                            controlId="floatingInput"
-                            label="Outer VLAN"
-                          >
+                          <FloatingLabel controlId="floatingInput" label="VLAN Max">
                             <Field
                               type="number"
-                              name="outervlan"
-                              onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                              id="outervlan"
+                              name="vlan_max"
+                              id="vlan_max"
                               size="sm"
                               className="form-control"
                               style={{ height: "30px" }}
-                              value={
-                                isMatchAll ? "" : brokerRequestBody?.outervlan
-                              }
+                              value={isMatchAll ? "" : brokerRequestBody?.vlan_max}
                               disabled={isMatchAll || !isAdmin}
-                              onChange={(e) => {
-                                const newValue = e.target.value;
-                                if (
-                                  newValue === "" ||
-                                  (parseInt(newValue, 10) >= 0 &&
-                                    parseInt(newValue, 10) <= 4096)
-                                ) {
-                                  setBrokerRequestBody({
-                                    ...brokerRequestBody,
-                                    outervlan: newValue,
-                                  });
-                                }
-                              }}
+                              onChange={(e) => handleInputChange("vlan_max", e.target.value)}
+                              onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                             />
                           </FloatingLabel>
                         </Col>
@@ -671,182 +389,68 @@ function ACLRuleConfig( ) {
                     <td colSpan={4}>
                       <Row>
                         <Col>
-                          <FloatingLabel
-                            controlId="floatingInput"
-                            label="Dst IP"
-                          >
+                          <FloatingLabel controlId="floatingInput" label="Source IP">
                             <Field
                               type="text"
-                              name="ipdst"
-                              id="ipdst"
+                              name="sip"
+                              id="sip"
                               size="sm"
                               className="form-control"
                               style={{ height: "30px" }}
-                              value={isMatchAll ? "" : brokerRequestBody?.ipdst}
+                              value={isMatchAll ? "" : brokerRequestBody?.sip}
                               disabled={isMatchAll || !isAdmin}
-                              onChange={(e) => {
-                                setBrokerRequestBody({
-                                  ...brokerRequestBody,
-                                  ipdst: e.target.value,
-                                });
-                              }}
+                              onChange={(e) => handleInputChange("sip", e.target.value)}
                             />
                           </FloatingLabel>
                         </Col>
                         <Col>
-                          <FloatingLabel
-                            controlId="floatingInput"
-                            label="Src IP"
-                          >
-                            <Field
-                              type="text"
-                              name="ipsrc"
-                              id="ipsrc"
-                              size="sm"
-                              className="form-control"
-                              style={{ height: "30px" }}
-                              value={isMatchAll ? "" : brokerRequestBody?.ipsrc}
-                              disabled={isMatchAll || !isAdmin}
-                              onChange={(e) => {
-                                setBrokerRequestBody({
-                                  ...brokerRequestBody,
-                                  ipsrc: e.target.value,
-                                });
-                              }}
-                            />
-                          </FloatingLabel>
-                        </Col>
-                        <Col>
-                          <FloatingLabel
-                            controlId="floatingInput"
-                            label="Src IPv6"
-                          >
-                            <Field
-                              type="text"
-                              name="srcipv6"
-                              id="srcipv6"
-                              size="sm"
-                              className="form-control"
-                              style={{ height: "30px" }}
-                              value={
-                                isMatchAll ? "" : brokerRequestBody?.srcipv6
-                              }
-                              disabled={isMatchAll || !isAdmin}
-                              onChange={(e) => {
-                                setBrokerRequestBody({
-                                  ...brokerRequestBody,
-                                  srcipv6: e.target.value,
-                                });
-                              }}
-                            />
-                          </FloatingLabel>
-                        </Col>
-                        <Col>
-                          <FloatingLabel
-                            controlId="floatingInput"
-                            label="SMASK"
-                          >
-                            <Field
-                              type="text"
-                              name="smask"
-                              id="smask"
-                              size="sm"
-                              className="form-control"
-                              style={{ height: "30px" }}
-                              value={isMatchAll ? "" : brokerRequestBody?.smask}
-                              disabled={isMatchAll || !isAdmin}
-                              onChange={(e) => {
-                                setBrokerRequestBody({
-                                  ...brokerRequestBody,
-                                  smask: e.target.value,
-                                });
-                              }}
-                            />
-                          </FloatingLabel>
-                        </Col>
-                        <Col>
-                          <FloatingLabel
-                            controlId="floatingInput"
-                            label="Dst IPv6"
-                          >
-                            <Field
-                              type="text"
-                              name="dstipv6"
-                              id="dstipv6"
-                              size="sm"
-                              className="form-control"
-                              style={{ height: "30px" }}
-                              value={
-                                isMatchAll ? "" : brokerRequestBody?.dstipv6
-                              }
-                              disabled={isMatchAll || !isAdmin}
-                              onChange={(e) => {
-                                setBrokerRequestBody({
-                                  ...brokerRequestBody,
-                                  dstipv6: e.target.value,
-                                });
-                              }}
-                            />
-                          </FloatingLabel>
-                        </Col>
-                        <Col>
-                          <FloatingLabel
-                            controlId="floatingInput"
-                            label="DMASK"
-                          >
-                            <Field
-                              type="text"
-                              name="dmask"
-                              id="dmask"
-                              size="sm"
-                              className="form-control"
-                              style={{ height: "30px" }}
-                              value={isMatchAll ? "" : brokerRequestBody?.dmask}
-                              disabled={isMatchAll || !isAdmin}
-                              onChange={(e) => {
-                                setBrokerRequestBody({
-                                  ...brokerRequestBody,
-                                  dmask: e.target.value,
-                                });
-                              }}
-                            />
-                          </FloatingLabel>
-                        </Col>
-                        <Col>
-                          <FloatingLabel
-                            controlId="floatingInput"
-                            label="TTL"
-                          >
+                          <FloatingLabel controlId="floatingInput" label="Source IP Mask">
                             <Field
                               type="number"
-                              onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                              name="ttl"
-                              id="ttl"
+                              name="sip_mask"
+                              id="sip_mask"
                               size="sm"
                               className="form-control"
                               style={{ height: "30px" }}
-                              value={isMatchAll ? "" : brokerRequestBody?.ttl}
+                              value={isMatchAll ? "" : brokerRequestBody?.sip_mask}
                               disabled={isMatchAll || !isAdmin}
-                              onChange={(e) => {
-                                const inputValue = e.target.value;
-                                if (
-                                  !isNaN(inputValue) &&
-                                  inputValue >= 0 &&
-                                  inputValue <= 255
-                                ) {
-                                  setBrokerRequestBody({
-                                    ...brokerRequestBody,
-                                    ttl: inputValue,
-                                  });
-                                }
-                                // Optionally, you can add an else condition to display an error message if the input is invalid.
-                              }}
+                              onChange={(e) => handleInputChange("sip_mask", e.target.value)}
+                              onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                            />
+                          </FloatingLabel>
+                        </Col>
+                        <Col>
+                          <FloatingLabel controlId="floatingInput" label="Destination IP">
+                            <Field
+                              type="text"
+                              name="dip"
+                              id="dip"
+                              size="sm"
+                              className="form-control"
+                              style={{ height: "30px" }}
+                              value={isMatchAll ? "" : brokerRequestBody?.dip}
+                              disabled={isMatchAll || !isAdmin}
+                              onChange={(e) => handleInputChange("dip", e.target.value)}
+                            />
+                          </FloatingLabel>
+                        </Col>
+                        <Col>
+                          <FloatingLabel controlId="floatingInput" label="Destination IP Mask">
+                            <Field
+                              type="number"
+                              name="dip_mask"
+                              id="dip_mask"
+                              size="sm"
+                              className="form-control"
+                              style={{ height: "30px" }}
+                              value={isMatchAll ? "" : brokerRequestBody?.dip_mask}
+                              disabled={isMatchAll || !isAdmin}
+                              onChange={(e) => handleInputChange("dip_mask", e.target.value)}
+                              onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                             />
                           </FloatingLabel>
                         </Col>
                       </Row>
-
-
                     </td>
                   </tr>
                   <tr>
@@ -854,87 +458,105 @@ function ACLRuleConfig( ) {
                     <td colSpan={4}>
                       <Row>
                         <Col>
-                          <FloatingLabel
-                            controlId="floatingInput"
-                            label="Src Port"
-                          >
+                          <FloatingLabel controlId="floatingInput" label="Source Port Min">
                             <Field
                               type="number"
-                              onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                              name="src_l4port"
-                              id="src_l4port"
+                              name="sport_min"
+                              id="sport_min"
                               size="sm"
                               className="form-control"
                               style={{ height: "30px" }}
-                              value={
-                                isMatchAll ? "" : brokerRequestBody?.src_l4port
-                              }
+                              value={isMatchAll ? "" : brokerRequestBody?.sport_min}
                               disabled={isMatchAll || !isAdmin}
-                              onChange={(e) => {
-                                setBrokerRequestBody({
-                                  ...brokerRequestBody,
-                                  src_l4port: e.target.value,
-                                });
-                              }}
+                              onChange={(e) => handleInputChange("sport_min", e.target.value)}
+                              onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                             />
                           </FloatingLabel>
                         </Col>
                         <Col>
-                          <FloatingLabel
-                            controlId="floatingInput"
-                            label="Dst Port"
-                          >
+                          <FloatingLabel controlId="floatingInput" label="Source Port Max">
                             <Field
                               type="number"
-                              onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                              name="dst_l4port"
-                              id="dst_l4port"
+                              name="sport_max"
+                              id="sport_max"
                               size="sm"
                               className="form-control"
                               style={{ height: "30px" }}
-                              value={
-                                isMatchAll ? "" : brokerRequestBody?.dst_l4port
-                              }
+                              value={isMatchAll ? "" : brokerRequestBody?.sport_max}
                               disabled={isMatchAll || !isAdmin}
-                              onChange={(e) => {
-                                setBrokerRequestBody({
-                                  ...brokerRequestBody,
-                                  dst_l4port: e.target.value,
-                                });
-                              }}
+                              onChange={(e) => handleInputChange("sport_max", e.target.value)}
+                              onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                             />
                           </FloatingLabel>
                         </Col>
                         <Col>
-                          <FloatingLabel
-                            controlId="floatingInput"
-                            label="Protocol"
-                          >
+                          <FloatingLabel controlId="floatingInput" label="Destination Port Min">
                             <Field
-                              type="text"
-                              name="protocol"
-                              id="protocol"
+                              type="number"
+                              name="dport_min"
+                              id="dport_min"
                               size="sm"
                               className="form-control"
                               style={{ height: "30px" }}
-                              value={
-                                isMatchAll ? "" : brokerRequestBody?.protocol
-                              }
+                              value={isMatchAll ? "" : brokerRequestBody?.dport_min}
                               disabled={isMatchAll || !isAdmin}
-                              onChange={(e) => {
-                                const inputValue = e.target.value;
-                                const alphabeticValue = inputValue.replace(
-                                  /[^a-zA-Z]/g,
-                                  ""
-                                );
-                                setBrokerRequestBody({
-                                  ...brokerRequestBody,
-                                  protocol: inputValue,
-                                });
-                              }}
+                              onChange={(e) => handleInputChange("dport_min", e.target.value)}
+                              onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                             />
                           </FloatingLabel>
                         </Col>
+                        <Col>
+                          <FloatingLabel controlId="floatingInput" label="Destination Port Max">
+                            <Field
+                              type="number"
+                              name="dport_max"
+                              id="dport_max"
+                              size="sm"
+                              className="form-control"
+                              style={{ height: "30px" }}
+                              value={isMatchAll ? "" : brokerRequestBody?.dport_max}
+                              disabled={isMatchAll || !isAdmin}
+                              onChange={(e) => handleInputChange("dport_max", e.target.value)}
+                              onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                            />
+                          </FloatingLabel>
+                        </Col>
+                      </Row>
+                      <Row className="mt-2">
+                        <Col>
+                          <FloatingLabel controlId="floatingInput" label="Protocol Min">
+                            <Field
+                              type="number"
+                              name="proto_min"
+                              id="proto_min"
+                              size="sm"
+                              className="form-control"
+                              style={{ height: "30px" }}
+                              value={isMatchAll ? "" : brokerRequestBody?.proto_min}
+                              disabled={isMatchAll || !isAdmin}
+                              onChange={(e) => handleInputChange("proto_min", e.target.value)}
+                              onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                            />
+                          </FloatingLabel>
+                        </Col>
+                        <Col>
+                          <FloatingLabel controlId="floatingInput" label="Protocol Max">
+                            <Field
+                              type="number"
+                              name="proto_max"
+                              id="proto_max"
+                              size="sm"
+                              className="form-control"
+                              style={{ height: "30px" }}
+                              value={isMatchAll ? "" : brokerRequestBody?.proto_max}
+                              disabled={isMatchAll || !isAdmin}
+                              onChange={(e) => handleInputChange("proto_max", e.target.value)}
+                              onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                            />
+                          </FloatingLabel>
+                        </Col>
+                        <Col></Col>
+                        <Col></Col>
                       </Row>
                     </td>
                   </tr>

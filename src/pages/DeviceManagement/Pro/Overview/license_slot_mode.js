@@ -20,12 +20,6 @@ const License_slot_mode = () => {
     const deviceIpAddress = useParams().id;
     return (
         <div className="p-2">
-            <div className="row">
-                <div className="col-12">
-                    <SectionHeader title="System License" style={{ marginBottom: '20px' }} />
-                    <Systemlicense />
-                </div>
-            </div>
             <div className="row mt-1">
                 <div className="col-md-6">
                     <SectionHeader title="System Mode" style={{ marginBottom: '20px' }} />

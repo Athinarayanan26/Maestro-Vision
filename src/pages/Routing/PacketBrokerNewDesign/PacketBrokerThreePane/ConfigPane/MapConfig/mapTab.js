@@ -6,9 +6,7 @@ import Mapconfig from './mapConfig';
 import RuleList from '../RuleConfig/RuleList';
 import RuleStats from '../RuleConfig/RuleStatistics';
 import RuleConfig from '../RuleConfig/RuleConfig';
-import GroupConfig from '../ACLConfig/GroupConfig';
-import ACLRuleConfig from '../ACLConfig/ACLRuleConfig';
-import ACLRuleList from '../ACLConfig/ACLRuleList';
+import ACLRuleIndex from '../ACLConfig/ACLRuleIndex';
 const MapConfiguration = () => {
     const { EditMap, ConfTab, setConfTab, selectedDeviceOSVersion } = useAdvancedPacketBroker();
     const [editingRuleId, setEditingRuleId] = useState(null);
@@ -71,17 +69,6 @@ const MapConfiguration = () => {
                                         Group
                                     </NavLink>
                                 </NavItem>
-                                <NavItem>
-                                    <NavLink style={{ cursor: "pointer" }} className={classnames({ active: ConfTab === "ACLRuleConfig" })} onClick={() => { cardHeaderToggle("ACLRuleConfig"); }}>
-                                        Rule
-                                    </NavLink>
-                                </NavItem>
-                                <NavItem>
-                                    <NavLink style={{ cursor: "pointer" }} className={classnames({ active: ConfTab === "ACLRuleList" })} onClick={() => { cardHeaderToggle("ACLRuleList"); }}>
-                                        Rule List
-                                    </NavLink>
-                                </NavItem>
-
                             </>
                         )}
 
@@ -115,14 +102,9 @@ const MapConfiguration = () => {
                     {selectedDeviceOSVersion === 'OCTEONTX' && (
                         <>
                             <TabPane tabId="GroupConfig" id="GroupConfig">
-                                <GroupConfig />
+                                <ACLRuleIndex />
                             </TabPane>
-                            <TabPane tabId="ACLRuleConfig" id="ACLRuleConfig">
-                                <ACLRuleConfig />
-                            </TabPane>
-                            <TabPane tabId="ACLRuleList" id="ACLRuleList">
-                                <GroupConfig />
-                            </TabPane>
+                           
                         </>
                     )}
                 </TabContent>

@@ -11,7 +11,6 @@ import { ReactFlow, useReactFlow, useNodesState, useEdgesState, ReactFlowProvide
 import { Row, CardBody, Card } from "reactstrap";
 import { getMapByDeviceIDData } from "../../../../../store/actions";
 import { getDeviceStatsInfoAction } from "../../../../../store/actions";
-import { Initialnodes } from "./utils/initial-elements";
 import DraggedEthernet from "./CustomNodes/draggedEthernet";
 import DraggedPortchannel from "./CustomNodes/draggedPortchannel";
 import ExistingFilter from "./CustomNodes/ExistingFilter";

@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Card, CardBody, Table, Button, Form, FormGroup, Input, Row, Col, Placeholder, Badge } from 'reactstrap';
-import { useSelector } from 'react-redux';
+import { Card, CardBody, Table, Button, Form, FormGroup, Input, Row, Col, Placeholder, Badge, FormFeedback } from 'reactstrap';
 import { useNavigate, useParams } from 'react-router-dom';
-import { DOMAIN, PORT_8081, PROTOCOL } from '../../../../../helpers/url_helper';
+import { DOMAIN, PORT_8081, PROTOCOL, CREATE_NEW_ELAG_CONFIG } from '../../../../../helpers/url_helper';
+import { toast, ToastContainer } from 'react-toastify';
 
 const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
   const [elagInfo, setElagInfo] = useState({});
@@ -15,14 +15,19 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
   const deviceOsVersion = useParams().osVersion;
   const [deviceInfo, setDeviceInfo] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [formErrors, setFormErrors] = useState({});
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [showAllErrors, setShowAllErrors] = useState(false);
 
-  const [formData, setFormData] = useState({
+  const initialFormData = {
     elagId: '',
-    adminStatus: '1',
-    interfaces: '',
-    loadBalanceWeight: '',
-    loadBalanceMode: 'wrr'
-  });
+    'Admin Status': '',
+    Interfaces: [],
+    'Load Balance Weight': '',
+    'Load Balance Mode': ''
+  };
+
+  const [formData, setFormData] = useState(initialFormData);
 
   useEffect(() => {
     fetchElagInfo();
@@ -34,7 +39,7 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
       const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/config`, {
         deviceId: deviceIpAddress
       });
-      setElagInfo(response || {});
+      setElagInfo(response.interfaceId || {});
     } catch (error) {
       console.error('Error fetching ELAG info:', error);
       setElagInfo({});
@@ -49,14 +54,14 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
       ...prevState,
       [elagId]: {
         ...prevState[elagId],
-        [name]: value
+        [name]: name === 'Interfaces' ? value.split(',').map(item => item.trim()) : value
       }
     }));
   };
 
   const handleSubmit = async (elagId) => {
     try {
-      await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/update`, {
+      const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/update`, {
         deviceId: deviceIpAddress,
         isUpdate: true,
         elagId: elagId,
@@ -64,8 +69,10 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
       });
       setEditingId(null);
       fetchElagInfo();
+      toast.success('ELAG updated successfully');
     } catch (error) {
       console.error('Error updating ELAG:', error);
+      toast.error('Failed to update ELAG');
     }
   };
 
@@ -75,13 +82,15 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
 
   const handleDelete = async (elagId) => {
     try {
-      await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/delete`, {
+      const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/delete`, {
         deviceId: deviceIpAddress,
         elagId: elagId
       });
       fetchElagInfo();
+      toast.success('ELAG deleted successfully');
     } catch (error) {
       console.error('Error deleting ELAG:', error);
+      toast.error('Failed to delete ELAG');
     }
   };
 
@@ -103,34 +112,79 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
     const { name, value } = e.target;
     setFormData(prevState => ({
       ...prevState,
-      [name]: value
+      [name]: name === 'Interfaces' ? value.split(',').map(item => item.trim()) : value
+    }));
+    
+    validateField(name, value);
+    setShowAllErrors(true);
+  };
+
+  const validateField = (name, value) => {
+    let error = '';
+    if (value.trim() === '') {
+      error = `${name} is required`;
+    }
+    setFormErrors(prevErrors => ({
+      ...prevErrors,
+      [name]: error
     }));
   };
 
   const handleNewElagSubmit = async (e) => {
     e.preventDefault();
+    setIsSubmitted(true);
+    setShowAllErrors(true);
+
+    const errors = {};
+    Object.keys(formData).forEach(key => {
+      if (formData[key] === '' || (Array.isArray(formData[key]) && formData[key].length === 0)) {
+        errors[key] = `${key} is required`;
+      }
+    });
+
+    setFormErrors(errors);
+
+    if (Object.keys(errors).length > 0) {
+      return;
+    }
+
     try {
-      const { data } = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/create`, {
+      const requestBody = {
         deviceId: deviceIpAddress,
-        ...formData
-      });
+        [formData.elagId]: {
+          Interfaces: formData.Interfaces,
+          'Admin Status': parseInt(formData['Admin Status']),
+          'Load Balance Mode': formData['Load Balance Mode'],
+          'Load Balance Weight': formData['Load Balance Weight']
+        }
+      };
+      const response = await axios.post(CREATE_NEW_ELAG_CONFIG, requestBody);
       setShowNewElagForm(false);
-      setFormData({
-        elagId: '',
-        adminStatus: '1',
-        interfaces: '',
-        loadBalanceWeight: '',
-        loadBalanceMode: 'wrr'
-      });
+      console.log('response',response);
+      resetForm();
       fetchElagInfo();
+      toast.success('New ELAG created successfully');
     } catch (error) {
       console.error('Error creating new ELAG:', error);
+      toast.error('Failed to create new ELAG');
     }
+  };
+
+  const resetForm = () => {
+    setFormData(initialFormData);
+    setFormErrors({});
+    setIsSubmitted(false);
+    setShowAllErrors(false);
+  };
+
+  const handleCancelNewElag = () => {
+    setShowNewElagForm(false);
+    resetForm();
   };
 
   const filteredElagInfo = Object.entries(elagInfo).filter(([elagId, info]) => 
     Object.values(info).some(value => 
-      value.toString().toLowerCase().includes(searchTerm.toLowerCase())
+      value && value.toString().toLowerCase().includes(searchTerm.toLowerCase())
     ) || elagId.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
@@ -185,43 +239,56 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
 
   return (
     <Card>
+      <ToastContainer/>
       <CardBody>
         {showNewElagForm && (
           <Form onSubmit={handleNewElagSubmit} className="mb-4">
             <Row>
               <Col md={2}>
                 <FormGroup>
-                  <Input type="text" name="elagId" value={formData.elagId} onChange={handleNewElagInputChange} placeholder="ELAG ID" required />
+                  <Input type="text" name="elagId" value={formData.elagId} onChange={handleNewElagInputChange} placeholder="ELAG ID" required invalid={showAllErrors && !!formErrors.elagId} />
+                  <FormFeedback>{formErrors.elagId}</FormFeedback>
                 </FormGroup>
               </Col>
               <Col md={2}>
                 <FormGroup>
-                  <Input type="select" name="adminStatus" value={formData.adminStatus} onChange={handleNewElagInputChange}>
-                    <option value="1">Enabled</option>
-                    <option value="0">Disabled</option>
-                  </Input>
-                </FormGroup>
-              </Col>
-              <Col md={3}>
-                <FormGroup>
-                  <Input type="text" name="interfaces" value={formData.interfaces} onChange={handleNewElagInputChange} placeholder="Interfaces (comma-separated)" />
+                  <Input type="text" name="Admin Status" value={formData['Admin Status']} onChange={handleNewElagInputChange} placeholder="Admin Status" required invalid={showAllErrors && !!formErrors['Admin Status']} />
+                  <FormFeedback>{formErrors['Admin Status']}</FormFeedback>
                 </FormGroup>
               </Col>
               <Col md={2}>
                 <FormGroup>
-                  <Input type="text" name="loadBalanceWeight" value={formData.loadBalanceWeight} onChange={handleNewElagInputChange} placeholder="Load Balance Weight" />
+                  <Input type="text" name="Interfaces" value={formData.Interfaces.join(', ')} onChange={handleNewElagInputChange} placeholder="Interfaces (comma-separated)" required invalid={showAllErrors && !!formErrors.Interfaces} />
+                  <FormFeedback>{formErrors.Interfaces}</FormFeedback>
                 </FormGroup>
               </Col>
               <Col md={2}>
                 <FormGroup>
-                  <Input type="select" name="loadBalanceMode" value={formData.loadBalanceMode} onChange={handleNewElagInputChange}>
+                  <Input type="text" name="Load Balance Weight" value={formData['Load Balance Weight']} onChange={handleNewElagInputChange} placeholder="Load Balance Weight" invalid={showAllErrors && !!formErrors['Load Balance Weight']} />
+                  <FormFeedback>{formErrors['Load Balance Weight']}</FormFeedback>
+                </FormGroup>
+              </Col>
+              <Col md={2}>
+                <FormGroup>
+                  <Input type="select" name="Load Balance Mode" value={formData['Load Balance Mode']} onChange={handleNewElagInputChange} invalid={showAllErrors && !!formErrors['Load Balance Mode']}>
+                    <option value="">Select Load Balance Mode</option>
+                    <option value="unoccupied">Unoccupied</option>
+                    <option value="round_robin">Round Robin</option>
                     <option value="wrr">WRR</option>
+                    <option value="outer_src_dst_ip">Outer Source Destination IP</option>
                     <option value="outer_src_ip">Outer Source IP</option>
+                    <option value="outer_dst_ip">Outer Destination IP</option>
+                    <option value="inner_src_dst_ip">Inner Source Destination IP</option>
+                    <option value="inner_src_ip">Inner Source IP</option>
+                    <option value="inner_dst_ip">Inner Destination IP</option>
                   </Input>
+                  <FormFeedback>{formErrors['Load Balance Mode']}</FormFeedback>
                 </FormGroup>
               </Col>
-              <Col md={1}>
-                <Button color="success" type="submit"><i className="ri-save-line"></i></Button>
+              <Col md={2}>
+                <Button color="success"  type="submit" className="mr-2"><i className="ri-save-line"></i></Button>
+                <Button color="secondary"  type="button" onClick={resetForm} className="mr-2"><i className="ri-refresh-line"></i></Button>
+                <Button color="danger"  type="button" onClick={handleCancelNewElag}><i className="ri-close-line"></i></Button>
               </Col>
             </Row>
           </Form>
@@ -243,13 +310,10 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
                 <td className="align-middle">{elagId}</td>
                 <td className="align-middle">
                   {editingId === elagId ? (
-                    <Input type="select" name="Admin Status" value={info["Admin Status"]} onChange={(e) => handleInputChange(e, elagId)}>
-                      <option value="1">Enabled</option>
-                      <option value="0">Disabled</option>
-                    </Input>
+                    <Input type="text" name="Admin Status" value={info['Admin Status']} onChange={(e) => handleInputChange(e, elagId)} required />
                   ) : (
-                    <Badge className='rounded-pill badge-border' color={info["Admin Status"] === "1" ? "success" : "danger"}>
-                      {info["Admin Status"] === "1" ? "Enabled" : "Disabled"}
+                    <Badge className='rounded-pill badge-border' color={"success"}>
+                      {info["Admin Status"] }
                     </Badge>
                   )}
                 </td>
@@ -270,8 +334,15 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
                 <td className="align-middle">
                   {editingId === elagId ? (
                     <Input type="select" name="Load Balance Mode" value={info["Load Balance Mode"]} onChange={(e) => handleInputChange(e, elagId)}>
+                      <option value="unoccupied">Unoccupied</option>
+                      <option value="round_robin">Round Robin</option>
                       <option value="wrr">WRR</option>
+                      <option value="outer_src_dst_ip">Outer Source Destination IP</option>
                       <option value="outer_src_ip">Outer Source IP</option>
+                      <option value="outer_dst_ip">Outer Destination IP</option>
+                      <option value="inner_src_dst_ip">Inner Source Destination IP</option>
+                      <option value="inner_src_ip">Inner Source IP</option>
+                      <option value="inner_dst_ip">Inner Destination IP</option>
                     </Input>
                   ) : (
                     info["Load Balance Mode"] || ''
