@@ -454,6 +454,7 @@ export const PRO_GET_SFLOW_STAT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/adva
 export const PRO_GET_NETFLOW_CONFIG_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/netflow/config`;
 export const PRO_GET_NETFLOW_STAT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/netflow/stat`;
 export const PRO_GET_INTERFACE_CONFIG_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/config`;
+export const PRO_SET_INTERFACE_CONFIG_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/setconfig`;
 export const PRO_GET_INTERFACE_STAT_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/stat`;
 export const PRO_GET_INTERFACE_STATUS_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/interface/status`;
 

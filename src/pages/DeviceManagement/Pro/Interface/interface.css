@@ -1,0 +1,10 @@
+.modal:first-child {
+    display: none !important; /* Hides the first child element */
+}
+/* body{
+    display:none
+} */
+
+.sonicconfiguration:nth-child(1){
+    display:none !important;
+}

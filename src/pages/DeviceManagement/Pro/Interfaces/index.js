@@ -42,8 +42,8 @@ function Statistics(props) {
   };
 
   const tabComponents = [
-    InterfaceConfigs,
-    InterfaceStats,
+    // InterfaceConfigs,
+    // InterfaceStats,
     ElagIndex,
     TCPReassIndex,
     TCP_ENCPindex,
@@ -65,8 +65,8 @@ function Statistics(props) {
         variant="scrollable"
         scrollButtons="auto"
       >
-        <Tab label="Configuration" />
-        <Tab label="Statistics" />
+        {/* <Tab label="Configuration" />
+        <Tab label="Statistics" /> */}
         <Tab label="ELAG" />
         <Tab label="TCP Reassembly" />
         <Tab label="TCP Encapsulation" />

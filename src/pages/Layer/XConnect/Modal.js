@@ -1,6 +1,7 @@
 import GoldstoneinterfaceCofig from "../../Routing/Interface/goldstoneinterfaceCofig.modal";
 import Ocnosinterfaceconfig from "../../Routing/Interface/ocnosinterfaceConfig";
 import SonicInterfaceConfig from "../../Routing/Interface/SonicInterfaceConfig";
+import SonicInterfaceConfigPro from "../../DeviceManagement/Pro/Interface/SonicInterfaceConfig";
 import PortchannelConfig from "../../Routing/Interface/PortchannelConfig";
 import React, { useEffect, useCallback, useState } from "react";
 import FilterPopup from "../XConnect/Filter-Popup";
@@ -71,6 +72,15 @@ export function Modals({
                 deviceID={deviceID}
               />
             );
+            case "OCTEONTX":
+              return (
+                <SonicInterfaceConfigPro
+                  showModal={showModal}
+                  setShowModal={setShowModal}
+                  goldstonemodalProps={goldstonemodalProps}
+                  deviceID={deviceID}
+                />
+              );
           case "portchannel":
             return (
               <PortchannelConfig

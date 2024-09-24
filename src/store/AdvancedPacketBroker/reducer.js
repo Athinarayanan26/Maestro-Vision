@@ -20,7 +20,10 @@ import {
   
   // Get INTERFACE CONFIG
   PRO_GET_INTERFACE_CONFIG_SUCCESS,
-  PRO_GET_INTERFACE_CONFIG_FAIL,
+  PRO_GET_INTERFACE_CONFIG_FAIL,  
+  // Set INTERFACE CONFIG
+  PRO_SET_INTERFACE_CONFIG_SUCCESS,
+  PRO_SET_INTERFACE_CONFIG_FAIL,
   // Get INTERFACE STAT
   PRO_GET_INTERFACE_STAT_SUCCESS,
   PRO_GET_INTERFACE_STAT_FAIL,
@@ -45,6 +48,7 @@ import {
     pro_getnetflowconfig: [],
     pro_getnetflowstat: [],
     pro_getinterfaceconfig: [],
+    pro_setinterfaceconfig: [],
     pro_getinterfacestat: [],
     pro_getinterfacestatus: [],    
     pro_getflowregexconfig: [], 
@@ -142,7 +146,19 @@ import {
                 ...state,
                 error: action.payload,
               };  
-          
+
+            // set interface config
+            case PRO_SET_INTERFACE_CONFIG_SUCCESS:
+              return {
+                ...state,
+                pro_setinterfaceconfig: action.payload,
+              };
+        
+            case PRO_SET_INTERFACE_CONFIG_FAIL:
+              return {
+                ...state,
+                error: action.payload,
+              };            
               // interface stat
               case PRO_GET_INTERFACE_STAT_SUCCESS:
                 return {

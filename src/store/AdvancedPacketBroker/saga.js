@@ -10,6 +10,7 @@ import {
     PRO_GET_NETFLOW_CONFIG_DATA,
     PRO_GET_NETFLOW_STAT_DATA,
     PRO_GET_INTERFACE_CONFIG_DATA,
+    PRO_SET_INTERFACE_CONFIG_DATA,
     PRO_GET_INTERFACE_STAT_DATA,
     PRO_GET_INTERFACE_STATUS_DATA,    
     PRO_GET_FLOWREGEX_CONFIG_DATA,  
@@ -39,6 +40,9 @@ import {
   // INTERFACE CONFIG
   getInterfacesConfigSuccess,
   getInterfacesConfigFail,
+  // SET INTERFACE CONFIG
+  setInterfacesConfigSuccess,
+  setInterfacesConfigFail,
   // INTERFACE STAT
   getInterfacesStatSuccess,
   getInterfacesStatFail,
@@ -61,6 +65,7 @@ import {
     pro_get_netflow_config,
     pro_get_netflow_stat,
     pro_get_interface_config,
+    pro_set_interface_config,
     pro_get_interface_stat,
     pro_get_interface_status,    
     pro_get_flowregex_config,   
@@ -151,6 +156,19 @@ function* onProGetInterfaceConfig({ payload: data }) {
 export function* watchProInterfaceConfig() {
   yield takeEvery(PRO_GET_INTERFACE_CONFIG_DATA, onProGetInterfaceConfig);
 }
+
+// set interface config
+function* onProSetInterfaceConfig({ payload: data }) {
+  try {
+    const response = yield call( pro_set_interface_config,data);
+    yield put(setInterfacesConfigSuccess(response));
+  } catch (error) {
+    yield put(setInterfacesConfigFail(error));
+  }
+}
+export function* watchProSetInterfaceConfig() {
+  yield takeEvery(PRO_SET_INTERFACE_CONFIG_DATA, onProSetInterfaceConfig);
+}
 // interface stat
 function* onProGetInterfaceStat({ payload: data }) {
   try {
@@ -207,6 +225,7 @@ function* AdvancedPacketBrokerSaga() {
   yield all([fork(watchProNetflowConfig)]);  
   yield all([fork(watchProNetflowStat)]);  
   yield all([fork(watchProInterfaceConfig)]);  
+  yield all([fork(watchProSetInterfaceConfig)]);  
   yield all([fork(watchProInterfaceStat)]);  
   yield all([fork(watchProInterfaceStatus)]);  
   yield all([fork(watchProFlowregexConfig)]);  

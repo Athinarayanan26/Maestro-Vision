@@ -30,6 +30,10 @@ import {
   PRO_GET_INTERFACE_CONFIG_DATA,
   PRO_GET_INTERFACE_CONFIG_SUCCESS,
   PRO_GET_INTERFACE_CONFIG_FAIL,
+  // Set INTERFACES config
+  PRO_SET_INTERFACE_CONFIG_DATA,
+  PRO_SET_INTERFACE_CONFIG_SUCCESS,
+  PRO_SET_INTERFACE_CONFIG_FAIL,
   // Get INTERFACES stat
   PRO_GET_INTERFACE_STAT_DATA,
   PRO_GET_INTERFACE_STAT_SUCCESS,
@@ -167,6 +171,21 @@ import {
     payload: deviceId,
   });
 
+  // get INTERFACE config
+  export const setInterfacesConfigSuccess = (data) => ({
+    type: PRO_SET_INTERFACE_CONFIG_SUCCESS,
+    payload: data,
+  });
+  
+  export const setInterfacesConfigFail = (error) => ({
+    type: PRO_SET_INTERFACE_CONFIG_FAIL,
+    payload: error,
+  });
+  
+  export const setInterfacesConfigData = (configdata) => ({
+    type: PRO_SET_INTERFACE_CONFIG_DATA,
+    payload: configdata,
+  });
   // get INTERFACES stat
   export const getInterfacesStatSuccess = (data) => ({
     type: PRO_GET_INTERFACE_STAT_SUCCESS,

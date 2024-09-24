@@ -846,6 +846,11 @@ export const pro_get_netflow_stat = (data) => {
 export const pro_get_interface_config = (data) => {
   return api.create(url.PRO_GET_INTERFACE_CONFIG_URL, data);
 };
+
+// Set interface config
+export const pro_set_interface_config = (data) => {
+  return api.create(url.PRO_SET_INTERFACE_CONFIG_URL, data);
+};
 // Get interface stat
 export const pro_get_interface_stat = (data) => {
   return api.create(url.PRO_GET_INTERFACE_STAT_URL, data);
