@@ -170,8 +170,14 @@ export function* watchProInterfaceConfig() {
 function* onProSetInterfaceConfig({ payload: data }) {
   try {
     const response = yield call( pro_set_interface_config,data);
+    if(response.status == 200){
+      toast.success("Successfully configured.")
+    }else{
+      toast.error("Configuration Failed")
+    }
     yield put(setInterfacesConfigSuccess(response));
   } catch (error) {
+
     yield put(setInterfacesConfigFail(error));
   }
 }

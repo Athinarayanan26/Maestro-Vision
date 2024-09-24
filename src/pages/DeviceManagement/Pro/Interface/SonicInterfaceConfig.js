@@ -13,7 +13,7 @@ import { setInterfacesConfigData } from "../../../../store/AdvancedPacketBroker/
 import { isEmpty } from "lodash";
 import { useParams } from "react-router-dom";
 import '../Interface/interface.css'
-
+import { getInterfacesConfigData } from "../../../../store/AdvancedPacketBroker/action";
 
 import { Tabs, Tab, Box, Typography } from '@mui/material';
 
@@ -52,12 +52,18 @@ function SonicInterfaceConfig(props) {
 
   // });
 
+
+  const [checkboxValue, setCheckboxValue] = useState(0);
+
+
+
   useEffect(() => {
 
     if (props.goldstonemodalProps) {
       setInterfaceRequestBody({
         deviceId: deviceIpAddress,
         name: props.goldstonemodalProps?.name,
+        alias:props.goldstonemodalProps?.alias,
         adminStatus: props.goldstonemodalProps?.adminStatus,
         Deduplication_Enable: props.goldstonemodalProps?.Deduplication_Enable,
         Ignore_L5_Node: props.goldstonemodalProps?.Ignore_L5_Node,
@@ -178,46 +184,50 @@ function SonicInterfaceConfig(props) {
     const originalInterfaceBody = props.goldstonemodalProps;
     console.log(originalInterfaceBody)
     
-  //   dispatch(setInterfacesConfigData({
-  //     "isUpdate": true,
-  //     "deviceId": "10.200.10.131",
-  //     "interfaceId": "IG1",
-  //     "Alias": "fiveConfigCheck",
-  //     "Deduplication Enable": 0,
-  //     "Ignore L5 Node": 0,
-  //     "Interface Type": "normal",
-  //     "Port List": ["WebTraffic"],
-  //     "Ingress Config": {
-  //         "Acl Rule Group": 1,
-  //         "Decode Vxlan Port": [],
-  //         "Default Action ID": 0,
-  //         "Tuple Mode": 0
-  //     },
-  //     "IP Reass Config": {
-  //         "Ip Reass Cosourcing Drop": 0,
-  //         "Ip Reass Layers": 1,
-  //         "Ip Reass Output Enable": 1
-  //     },
-  //     "Tcp Reass Config": {
-  //         "Inner Enable": 0,
-  //         "Outer Enable": 0
-  //     },
-  //     "Tcpip Stack Config": {
-  //         "Mac Addrress": "13:00:00:00:00:14",
-  //         "Server Ip List": [
-  //             "10.0.0.14"
-  //         ],
-  //         "Tcpip Stack On": true
-  //     },
-  //     "Tcp Encap Config": {
-  //         "Listen Port": 0,
-  //         "Passthrough Intf": null,
-  //         "Passthrough Server Id": 0,
-  //         "Server On": false
-  //     },
-  //     "Vid Traf Identification Enable": 0
-  // }))
-    return;
+    dispatch(setInterfacesConfigData({
+        "isUpdate": true,
+        "deviceId": deviceIpAddress,
+        "interfaceId": interfaceRequestBody["name"],
+        "Alias": interfaceRequestBody["alias"],
+        "Deduplication Enable": 0,
+        "Ignore L5 Node": 0,
+        "Interface Type": "normal",
+        "Port List": ["WebTraffic"],
+        "Ingress Config": {
+            "Acl Rule Group": interfaceRequestBody["Acl_Rule_Group"],
+            "Decode Vxlan Port": [],
+            "Default Action ID": 0,
+            "Tuple Mode": 0
+        },
+        "IP Reass Config": {
+            "Ip Reass Cosourcing Drop": 0,
+            "Ip Reass Layers": 1,
+            "Ip Reass Output Enable": 1
+        },
+        "Tcp Reass Config": {
+            "Inner Enable": interfaceRequestBody["Inner_Enable"] === false ? 0 : 1,
+            "Outer Enable": interfaceRequestBody["Outer_Enable"] === false ? 0 : 1
+        },
+        "Tcpip Stack Config": {
+            "Mac Addrress": interfaceRequestBody["Mac_Addrress"],
+            "Server Ip List": [
+                "10.0.0.14"
+            ],
+            "Tcpip Stack On": true
+        },
+        "Tcp Encap Config": {
+            "Listen Port": 0,
+            "Passthrough Intf": null,
+            "Passthrough Server Id": 0,
+            "Server On": false
+        },
+        "Vid Traf Identification Enable": interfaceRequestBody["Vid_Traf_Identification_Enable"] === false ? 0 : 1
+    }))
+    
+    await new Promise((resolve) => setTimeout(resolve, 3000));     
+    await dispatch(getInterfacesConfigData(deviceIpAddress));
+    closeModal();
+return;
 
     const fieldsToUpdate = [
       "adminStatus",
@@ -451,10 +461,13 @@ function SonicInterfaceConfig(props) {
                             className="form-check-input"
                             id="Vid_Traf_Identification_Enable"
                             name="Vid_Traf_Identification_Enable"
-                            placeholder="MTU"
-                            checked={interfaceRequestBody?.Vid_Traf_Identification_Enable}
+                            checked={interfaceRequestBody?.Vid_Traf_Identification_Enable } 
                             onChange={(e) => {
-                              handleFieldChange("Vid_Traf_Identification_Enable", e.target.value);
+                              setInterfaceRequestBody({
+                                ...interfaceRequestBody,
+                                Vid_Traf_Identification_Enable: e.target.checked,
+                              });
+                              
                             }}
                           />
                           </div>
@@ -839,7 +852,7 @@ function SonicInterfaceConfig(props) {
                               className="form-check-input"
                               id="Inner_Enable"
                               name="Inner_Enable"
-                              checked={interfaceRequestBody?.Inner_Enable}
+                              checked={interfaceRequestBody?.Inner_Enable == 0 ? false : true}
                               onChange={(e) => {
                                 setInterfaceRequestBody({
                                   ...interfaceRequestBody,
@@ -861,7 +874,7 @@ function SonicInterfaceConfig(props) {
                               className="form-check-input"
                               id="Outer_Enable"
                               name="Outer_Enable"
-                              checked={interfaceRequestBody?.Outer_Enable}
+                              checked={interfaceRequestBody?.Outer_Enable == 0 ? false : true}
                               onChange={(e) => {
                                 setInterfaceRequestBody({
                                   ...interfaceRequestBody,
