@@ -147,13 +147,13 @@ public class SetInterfaceConfigListDTO {
         Map<String, Object> tcpStackConfig = (Map<String, Object>) dynamicValue.get("tcpip_stack_config");
         this.tcpip_stack_config = new SetInterfaceTcpIpStackConfigDTO(tcpStackConfig);
 //
-        if(this.deduplication_enable!= null && (this.deduplication_enable).equals("1")) {
+//        if(this.deduplication_enable!= null && (this.deduplication_enable).equals("1")) {
             Map<String, Object> deDuplicationConfig = (Map<String, Object>) dynamicValue.get("deduplication_config");
             this.deduplication_config = new SetInterfaceDeduplicationDTO(deDuplicationConfig);
-        }
-        else {
-            this.deduplication_config = null;
-        }
+//        }
+//        else {
+//            this.deduplication_config = null;
+//        }
 //        Map<String, Object> egressConfig = (Map<String, Object>) dynamicValue.get("egress_config");
 //        this.egress_config = new SetInterfaceEgressDTO(egressConfig);
 //

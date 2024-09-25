@@ -271,4 +271,14 @@ public class DeviceController {
 //        return deviceService.getAPBSystemInfo(deviceSystemInfoDTO);
 //    }
 
+    @GetMapping("/nodes")
+    public ResponseEntity<List<InterfaceResponseDTO>> getInterfaces() {
+        return deviceService.getInterfaces();
+    }
+
+    @GetMapping("/links")
+    public ResponseEntity<List<InterfaceEdgesResponseDTO>> getInterfaceEdges() {
+        return deviceService.getInterfaceEdges();
+    }
+
 }

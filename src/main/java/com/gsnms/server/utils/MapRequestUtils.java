@@ -150,7 +150,7 @@ public class MapRequestUtils {
         Map<String, Object> tcpReassMap = objectMapper.convertValue(interfaceConfigListDTO.getTcp_reass_config(), Map.class);
         Map<String, Object> tcpipstackMap = objectMapper.convertValue(interfaceConfigListDTO.getTcpip_stack_config(), Map.class);
         Map<String, Object> tcpEncapConfig = objectMapper.convertValue(interfaceConfigListDTO.getTcp_encap_config(), Map.class);
-//        Map<String, Object> deduplication = objectMapper.convertValue(interfaceConfigListDTO.getDeduplication_config(), Map.class);
+        Map<String, Object> deduplication = objectMapper.convertValue(interfaceConfigListDTO.getDeduplication_config(), Map.class);
 //        Map<String, Object> egressConfig = objectMapper.convertValue(interfaceConfigListDTO.getEgress_config(), Map.class);
 
         mapRequest.put("ingress_config", ingressConfig);
@@ -158,7 +158,7 @@ public class MapRequestUtils {
         mapRequest.put("tcp_reass_config", tcpReassMap);
         mapRequest.put("tcpip_stack_config", tcpipstackMap);
         mapRequest.put("tcp_encap_config", tcpEncapConfig);
-//        mapRequest.put("deduplication_config", deduplication);
+        mapRequest.put("deduplication_config", deduplication);
 //        mapRequest.put("egress_config", egressConfig);
 
 

@@ -1652,5 +1652,53 @@ public class DeviceServiceImpl implements DeviceService {
         }
     }
 
+    @Override
+    public ResponseEntity<List<InterfaceEdgesResponseDTO>> getInterfaceEdges() {
+        List<InterfaceEdgesResponseDTO> interfaceEdgesResponseDTOList = new ArrayList<>();
+        List<InterfaceEdgesResponseDTO> link2ResponseDTOList = new ArrayList<>();
+        Iterable<InterfaceEdgeEntity> interfaceEdgeIterable = interfaceEdgeRepository.findByStatus("Active");
+        interfaceEdgeIterable.forEach(interfaceEdge -> interfaceEdgesResponseDTOList.add(new InterfaceEdgesResponseDTO(interfaceEdge)));
+
+        int k = 0;
+
+        for (int i = 0; i < interfaceEdgesResponseDTOList.size(); i++) {
+            SmoothDTO smoothDTO = new SmoothDTO(false, null, null);
+            interfaceEdgesResponseDTOList.get(i).setSmooth(smoothDTO);
+            interfaceEdgesResponseDTOList.get(i).setArrows("to");
+            for (int j = i + 1; j < interfaceEdgesResponseDTOList.size(); j++) {
+                if (interfaceEdgesResponseDTOList.get(i).getFrom().equals(interfaceEdgesResponseDTOList.get(j).getTo()) && interfaceEdgesResponseDTOList.get(i).getTo().equals(interfaceEdgesResponseDTOList.get(j).getFrom()) && interfaceEdgesResponseDTOList.get(i).getFromLinkName().equals(interfaceEdgesResponseDTOList.get(j).getToLinkName()) && interfaceEdgesResponseDTOList.get(i).getToLinkName().equals(interfaceEdgesResponseDTOList.get(j).getFromLinkName())) {
+                    interfaceEdgesResponseDTOList.get(i).setArrows("from, to");
+                    link2ResponseDTOList.add(interfaceEdgesResponseDTOList.get(j));
+                }
+                if (interfaceEdgesResponseDTOList.get(i).getFrom().equals(interfaceEdgesResponseDTOList.get(j).getFrom()) && interfaceEdgesResponseDTOList.get(i).getTo().equals(interfaceEdgesResponseDTOList.get(j).getTo())) {
+                    String roundness = k == 0 ? "0.1" : "0." + (k + 1);
+                    smoothDTO = new SmoothDTO(true, "curvedCW", roundness);
+                    interfaceEdgesResponseDTOList.get(i).setSmooth(smoothDTO);
+                    k++;
+                } else {
+                    smoothDTO = new SmoothDTO(false, null, null);
+                    interfaceEdgesResponseDTOList.get(i).setSmooth(smoothDTO);
+                    interfaceEdgesResponseDTOList.get(j).setSmooth(smoothDTO);
+                }
+            }
+        }
+        link2ResponseDTOList.forEach(response -> interfaceEdgesResponseDTOList.remove(response));
+
+        return ResponseEntity.ok(interfaceEdgesResponseDTOList);
+    }
+
+    @Override
+    public ResponseEntity<List<InterfaceResponseDTO>> getInterfaces() {
+//        Iterable<InterfacesEntity> interfaceList = interfacesRepository.findByDirection("from");
+        Set<InterfaceResponseDTO> interfaceResponseDTOList = new HashSet<>();
+        List<DevicesEntity> devicesEntityList = (List<DevicesEntity>) deviceRepository.findAll();
+
+        devicesEntityList.forEach(devicesEntity -> {
+            //    if (devicesEntity.getStatus().equalsIgnoreCase("Reachable"))
+            interfaceResponseDTOList.add(new InterfaceResponseDTO(devicesEntity));
+        });
+        return ResponseEntity.ok(new ArrayList<>(interfaceResponseDTOList));
+    }
+
 
 }

@@ -88,12 +88,12 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getSystemSfcfg(baseDTO.getDeviceId());
     }
 
-    @PostMapping("/interface/config") //Checked
+    @PostMapping("/interface/config") //Checked          //INTERFACE MODULE
     public ResponseEntity<Object> getInterfaceConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getInterfaceConfig(baseDTO.getDeviceId());
     }
 
-    @PostMapping("/interface/setconfig") //Checked
+    @PostMapping("/interface/setconfig") //Checked       //INTERFACE MODULE PUT
     public ResponseEntity<Object> setInterfaceConfig(@RequestBody SetInterfaceConfigListDTO interfaceConfigListDTO) {
         return advanceService.setInterfaceConfig(interfaceConfigListDTO);
     }

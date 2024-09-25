@@ -107,4 +107,9 @@ public interface DeviceService {
     ResponseEntity<Object> getMapRulePageList(PaginationDTO deviceId);
 
     //ResponseEntity<Object> getAPBSystemInfo(AdvanceSystemInfoDTO deviceSystemInfoDTO);
+
+    ResponseEntity<List<InterfaceEdgesResponseDTO>> getInterfaceEdges();
+
+    ResponseEntity<List<InterfaceResponseDTO>> getInterfaces();
+
 }
