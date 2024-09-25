@@ -898,7 +898,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
 
     @Override
-    public ResponseEntity<Object> updateNflowConfig(SetNetflowConfigDTO deviceBaseDTO) {
+    public ResponseEntity<Object> updateNflowConfig(NetflowConfigDTO deviceBaseDTO) {
         System.out.println("Received SetNetflowConfigDTO: " + deviceBaseDTO);
         System.out.println("Netflow Enable: " + deviceBaseDTO.getNetflow_enable());
         System.out.println("Src IP: " + deviceBaseDTO.getSrc_ip());
@@ -933,6 +933,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         }
 
     }
+
+
 
     @Override
     public ResponseEntity<Object> clearNetflowStat(AdvanceDeviceBaseDTO configListDTO) {

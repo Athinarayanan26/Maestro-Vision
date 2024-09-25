@@ -126,9 +126,11 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getNetflowConfig(deviceBaseDTO.getDeviceId());
     }
     @PostMapping("/netflow/updateconfig") //Checked             //Module netflow patch
-    public ResponseEntity<Object> updateNflowConfig(@RequestBody SetNetflowConfigDTO deviceBaseDTO) {
+    public ResponseEntity<Object> updateNflowConfig(@RequestBody NetflowConfigDTO deviceBaseDTO) {
         return advanceService.updateNflowConfig(deviceBaseDTO);
     }
+
+
     @PostMapping("/netflow/stat") //Checked     //Module netflow
     public ResponseEntity<Object> getNflowStat(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getNetflowStat(baseDTO.getDeviceId());
@@ -147,6 +149,11 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> getSflowStat(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getSflowStat(baseDTO.getDeviceId());
     }
+
+//    @PostMapping("/sflow/updateconfig") //Checked             //Module netflow patch
+//    public ResponseEntity<Object> updateNflowConfig(@RequestBody SflowConfigDTO deviceBaseDTO) {
+//        return advanceService.updateNflowConfig(deviceBaseDTO);
+//    }
 
 
     @PostMapping("/loginTest")

@@ -10,7 +10,8 @@ import java.util.List;
 import java.util.Map;
 @Service
 public class MapPatchUtils {
-    public List<Map<String, Object>> getNetflowConfig(SetNetflowConfigDTO deviceBaseDTO) {
+    public List<Map<String, Object>> getNetflowConfig(NetflowConfigDTO deviceBaseDTO) {
+
         System.out.println("Received SetNetflowConfigDTO: " + deviceBaseDTO);
         Map<String, Object> mapRequest = new HashMap<>();
         List<Map<String, Object>> patchOperations = new ArrayList<>();

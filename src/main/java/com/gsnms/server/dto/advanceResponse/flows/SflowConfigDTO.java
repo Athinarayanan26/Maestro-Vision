@@ -85,6 +85,30 @@ SflowConfigDTO {
         }
     }
 
+    public Map<String, Object> toMap() {
+        Map<String, Object> map = new HashMap<>();
+        System.out.println("Converting DTO to Map:");
+
+        map.put("version", this.version);
+        System.out.println("version: " + this.version);
+
+        map.put("sflow_enable", this.sflow_enable);
+        System.out.println("sflow_enable: " + this.sflow_enable);
+
+        map.put("sflow_flow_drop_enable", this.sflow_flow_drop_enable);
+        System.out.println("sflow_flow_drop_enable: " + this.sflow_flow_drop_enable);
+
+        map.put("src_ip", this.src_ip);
+        System.out.println("src_ip: " + this.src_ip);
+
+        map.put("dst_ip", this.dst_ip);
+        System.out.println("dst_ip: " + this.dst_ip);
+
+
+        return map;
+    }
+
+
 
 }
 

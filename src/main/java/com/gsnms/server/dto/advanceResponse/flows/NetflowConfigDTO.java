@@ -6,11 +6,11 @@ import com.gsnms.server.utils.AdvanceCommonUtils;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
+//import org.springframework.beans.factory.annotation.Autowired;
 
-import java.util.ArrayList;
+//import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
+//import java.util.List;
 import java.util.Map;
 
 @Data
@@ -102,6 +102,60 @@ public class NetflowConfigDTO {
         this.netflow_data_timeout = netflowMap.getOrDefault("netflow_data_timeout", "");
         this.netflow_delay_timeout = netflowMap.getOrDefault("netflow_delay_timeout", "");
         this.netflow_template_timeout = netflowMap.getOrDefault("netflow_template_timeout", "");
+    }
+
+    public Map<String, Object> toMap() {
+        Map<String, Object> map = new HashMap<>();
+        System.out.println("Converting DTO to Map:");
+        map.put("netflow_enable", this.netflow_enable);
+        System.out.println("netflow_enable: " + this.netflow_enable);
+        map.put("src_ip", this.src_ip);
+        System.out.println("src_ip: " + this.src_ip);
+        map.put("src_port", this.src_port);
+        System.out.println("src_port: " + this.src_port);
+        map.put("dst_ip_list", this.src_port);
+        System.out.println("dst_ip_list: " + this.dst_ip_list);
+
+        map.put("netflow_packet_enable", this.netflow_packet_enable);
+        System.out.println("netflow_packet_enable: " + this.netflow_packet_enable);
+
+        map.put("ingress_interface", this.ingress_interface);
+        System.out.println("ingress_interface: " + this.ingress_interface);
+
+        map.put("netflow_sample_mode", this.netflow_sample_mode);
+        System.out.println("netflow_sample_mode: " + this.netflow_sample_mode);
+
+        map.put("netflow_sample_rate_interval", this.netflow_sample_rate_interval);
+        System.out.println("netflow_sample_rate_interval: " + this.netflow_sample_rate_interval);
+
+        map.put("repot_data_cnt", this.repot_data_cnt);
+        System.out.println("repot_data_cnt: " + this.repot_data_cnt);
+
+        map.put("repot_data_minutes", this.repot_data_minutes);
+        System.out.println("repot_data_minutes: " + this.repot_data_minutes);
+
+        map.put("dst_port", this.dst_port);
+        System.out.println("dst_port: " + this.dst_port);
+
+        map.put("smac", this.smac);
+        System.out.println("smac: " + this.smac);
+
+        map.put("mode", this.mode);
+        System.out.println("mode: " + this.mode);
+
+        map.put("dmac_list", this.dmac_list);
+        System.out.println("dmac_list: " + this.dmac_list);
+
+        map.put("netflow_data_timeout", this.netflow_data_timeout);
+        System.out.println("netflow_data_timeout: " + this.netflow_data_timeout);
+
+        map.put("netflow_delay_timeout", this.netflow_delay_timeout);
+        System.out.println("netflow_delay_timeout: " + this.netflow_delay_timeout);
+
+        map.put("netflow_template_timeout", this.netflow_template_timeout);
+        System.out.println("netflow_template_timeout: " + this.netflow_template_timeout);
+
+        return map;
     }
 
 
