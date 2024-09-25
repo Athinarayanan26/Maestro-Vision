@@ -148,12 +148,12 @@ public class SonicDeviceService {
         try {
             List<SonicInterfaceResponseDTO> sonicInterfaceDTOList = new ArrayList<>();
             List<SonicPortChannelInterfaceList> sonicPortChannelInterfaceListList = new ArrayList<>();
-            //    List<SonicLLDPResponseDTO> sonicLLDPResponseDTOList = new ArrayList<>();
+                List<SonicLLDPResponseDTO> sonicLLDPResponseDTOList = new ArrayList<>();
             PlatformDTO platformDTO = new PlatformDTO();
-            //   JSONArray lldpList = new JSONArray();
+               JSONArray lldpList = new JSONArray();
 
             String interfaceStr = getInterfaceData(device.getDeviceId());
-            //    String lldpStr = getLldpData(device.getDeviceId());
+                String lldpStr = getLldpData(device.getDeviceId());
             String platformStr = getPlatformData(device.getDeviceId());
             String versionStr = getVersionData(device.getDeviceId());
 
@@ -164,14 +164,14 @@ public class SonicDeviceService {
                 sonicPortChannelInterfaceListList = convertJsonObjToPortChannelDTOList(interfaceObj);
             }
 
-//            if (lldpStr != null && !lldpStr.isBlank() && lldpStr.contains("lldp")) {
-//                lldpList = new JSONObject(lldpStr).getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
-//
-//                for (int i = 0; i < lldpList.length(); i++) {
-//                    JSONObject lldpObj = lldpList.getJSONObject(i);
-//                    sonicLLDPResponseDTOList.add(new SonicLLDPResponseDTO(lldpObj));
-//                }
-//            }
+            if (lldpStr != null && !lldpStr.isBlank() && lldpStr.contains("lldp")) {
+                lldpList = new JSONObject(lldpStr).getJSONObject("lldp").getJSONObject("interfaces").getJSONArray("interface");
+                System.out.println("......lldp list....." +lldpList);
+                for (int i = 0; i < lldpList.length(); i++) {
+                    JSONObject lldpObj = lldpList.getJSONObject(i);
+                    sonicLLDPResponseDTOList.add(new SonicLLDPResponseDTO(lldpObj));
+                }
+            }
 
             if (platformStr != null && !platformStr.isBlank()) {
                 JSONObject platformObj = new JSONObject(platformStr);
@@ -234,15 +234,15 @@ public class SonicDeviceService {
                 device.setInterfaces(sonicInterfaceDTOList);
             }
 
-//            if (device.getLldp() != null) {
-//                if (!device.getLldp().equals(sonicLLDPResponseDTOList)) {
-//                    isValueChanged = true;
-//                    device.setLldp(sonicLLDPResponseDTOList);
-//                }
-//            } else if (!sonicLLDPResponseDTOList.isEmpty()) {
-//                isValueChanged = true;
-//                device.setLldp(sonicLLDPResponseDTOList);
-//            }
+            if (device.getLldp() != null) {
+                if (!device.getLldp().equals(sonicLLDPResponseDTOList)) {
+                    isValueChanged = true;
+                    device.setLldp(sonicLLDPResponseDTOList);
+                }
+            } else if (!sonicLLDPResponseDTOList.isEmpty()) {
+                isValueChanged = true;
+                device.setLldp(sonicLLDPResponseDTOList);
+            }
 
             if (device.getSystemInfo() != null) {
                 if (!device.getSystemInfo().equals(platformDTO)) {
@@ -272,8 +272,9 @@ public class SonicDeviceService {
                 }
             }
 
-//            if (!device.getLldp().equals(sonicLLDPResponseDTOList))
-//            updateInterfaces(lldpList, device);
+            if (!device.getLldp().equals(sonicLLDPResponseDTOList))
+                System.out.println("......Going to UPDATE INTERFACES.....");
+            updateInterfaces(lldpList, device);
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
@@ -338,6 +339,7 @@ public class SonicDeviceService {
     }
 
     private void updateInterfaces(JSONArray interfaces, DevicesEntity device) {
+        System.out.println("......INSIDE UPDATE INTERFACES.....");
         List<InterfacesEntity> interfacesList = new ArrayList<>();
         List<InterfaceEdgeEntity> interfaceEdgeList = new ArrayList<>();
         InterfacesEntity interfaceFrom;
