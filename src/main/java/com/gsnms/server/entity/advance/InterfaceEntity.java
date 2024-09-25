@@ -7,7 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 
-@Document(collection = "interfaces")
+@Document(collection = "interface_advance")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
