@@ -1,22 +1,27 @@
 package com.gsnms.scheduler.service;
 
+import com.arangodb.ArangoDB;
+import com.arangodb.entity.BaseDocument;
 import com.gsnms.scheduler.entity.advancePacketBroker.*;
-import com.gsnms.scheduler.repository.*;
+import com.gsnms.scheduler.repository.AdvancePBDeviceRepository;
 import com.gsnms.scheduler.repository.advancePacketBroker.*;
-import com.gsnms.scheduler.repository.advancePacketBroker.Rule2actionRepository;
 import com.gsnms.scheduler.service.connection.DeviceGetCallConnection;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.snmp4j.smi.Null;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 
+import java.io.*;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.zip.GZIPInputStream;
 
 @Service
 public class AdvancePacketBrokerService {
@@ -104,6 +109,12 @@ public class AdvancePacketBrokerService {
 
     @Autowired
     private FlowRepository flowRepository;
+
+    @Autowired
+    private SyslogRepository syslogRepository;
+
+    @Autowired
+    private LogRepository logRepository;
 
     @Async
     public void updateDeviceStatistic(String deviceId) {
@@ -549,8 +560,6 @@ public class AdvancePacketBrokerService {
 
             JSONObject interfacesConfigObj = deviceGetCall.invokeREST(deviceId, "interfaces/config");
             JSONObject interfacesConfigNode = interfacesConfigObj;
-            System.out.println("interconobj" + interfacesConfigObj);
-            System.out.println("intfnode" + interfacesConfigNode);
 
             String substring = "/interfaces/config/";
             List<String> extractedValues = new ArrayList<>();
@@ -563,8 +572,6 @@ public class AdvancePacketBrokerService {
                         String extractedValue = value.substring(index + substring.length());
                         extractedValues.add(extractedValue);
                         JSONObject interfacesConfigIntf = deviceGetCall.invokeREST(deviceId, "interfaces/config/" + extractedValue);
-                        System.out.println("interfacesConfigNode " + interfacesConfigNode );
-                        System.out.println("interfacesConfigIntf" + interfacesConfigIntf);
                         merge(interfacesConfigNode, interfacesConfigIntf);
                     }
                 }
@@ -584,6 +591,20 @@ public class AdvancePacketBrokerService {
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
+    }
+
+    // Function to add "/rest/v1/" prefix to link values in the JSON object
+    private JSONObject addRestV1Prefix(JSONObject jsonObject) {
+        // Iterate over the keys in the JSONObject
+        for (String key : jsonObject.keySet()) {
+            Object value = jsonObject.get(key);
+
+            // Check if the value is a string that resembles a URL and add "/rest/v1/" if missing
+            if (value instanceof String && !((String) value).startsWith("/rest/v1/")) {
+                jsonObject.put(key, "/rest/v1" + value);
+            }
+        }
+        return jsonObject;
     }
 
     @Async
@@ -621,116 +642,187 @@ public class AdvancePacketBrokerService {
             JSONObject snmpConfigNode = deviceGetCall.invokeREST(deviceId, "snmp/config");
             snmp.setConfig(snmpConfigNode.toMap());
 
-            // snmp config for future use
-//            JSONObject snmpTrapsObj = deviceGetCall.invokeREST(deviceId, "snmp/traps");
-//            String trapsSubstring = "/snmp/traps/";
-//            JSONObject snmpTrapsNode = new JSONObject();
-//            List<JSONObject> extractedTrapValues = new ArrayList<>();
-//            for (String keys : snmpTrapsObj.keySet()) {
-//                if (snmpTrapsObj.get(keys) instanceof String) {
-//                    String Trapvalue = snmpTrapsObj.getString(keys);
-//                    System.out.println("=======trap value======="+Trapvalue);
-//                    int indexs = Trapvalue.indexOf(trapsSubstring);
-//                    if (indexs != -1) {
-//                        String extractedTrapValue = Trapvalue.substring(indexs + trapsSubstring.length());
-//                        JSONObject snmpTraps = deviceGetCall.invokeREST(deviceId, "snmp/traps/" + extractedTrapValue);
-//                        extractedTrapValues.add(snmpTraps);
-//                        System.out.println("============trap node==============" + extractedTrapValues);
-//                    }
-//                }
-//            }
-//            System.out.println("============set traps==============" + snmpTrapsNode);
-//            snmp.setTraps(extractedTrapValues);
+            JSONObject snmpInformsObj = deviceGetCall.invokeREST(deviceId, "snmp/informs");
+            JSONObject snmpInformsNode = addRestV1Prefix(snmpInformsObj);
 
-//            JSONObject snmpTrapsObj = deviceGetCall.invokeREST(deviceId, "snmp/traps");
-//            System.out.println("=======snmp traps obj========="+snmpTrapsObj);
-//            String trapsSubstring = "/snmp/traps/";
-//            JSONObject snmpTrapsNode = snmpTrapsObj;
-//            for (String keys : snmpTrapsObj.keySet()) {
-//                if (snmpTrapsObj.get(keys) instanceof String) {
-//                    String Trapvalue = snmpTrapsObj.getString(keys);
-//                    System.out.println("=======trap value======="+Trapvalue);
-//                    int indexs = Trapvalue.indexOf(trapsSubstring);
-//                    if (indexs != -1) {
-//                        //String extractedTrapValue = Trapvalue.substring(indexs + trapsSubstring.length());
-//                        JSONObject snmpTraps = deviceGetCall.invokeREST(deviceId, Trapvalue);
-//                        System.out.println("============snmp traps==============" + snmpTraps);
-//                        merge(snmpTrapsNode, snmpTraps);
-//                        System.out.println("============trap node==============" + snmpTraps);
+            String informsSubstring = "/snmp/informs/";
+            List<String> extractedInformsValues = new ArrayList<>();
+
+            for (String key : snmpInformsObj.keySet()) {
+                if (snmpInformsObj.get(key) instanceof String) {
+                    String value_informs = snmpInformsObj.getString(key);
+                    int index = value_informs.indexOf(informsSubstring);
+                    if (index != -1) {
+                        String extractedValue_informs = value_informs.substring(index + informsSubstring.length());
+                        extractedInformsValues.add(extractedValue_informs);
+                        JSONObject snmpInformsIntf = deviceGetCall.invokeREST(deviceId, "snmp/informs/" + extractedValue_informs);
+                        snmpInformsNode.put(extractedValue_informs, snmpInformsIntf);
+                    }
+                }
+            }
+            snmp.setInforms(snmpInformsNode.toMap());
+
+            JSONObject snmpTrapsObj = deviceGetCall.invokeREST(deviceId, "snmp/traps");
+            JSONObject snmpTrapsNode = addRestV1Prefix(snmpTrapsObj);
+
+            String trapsSubstring = "/snmp/traps/";
+            List<String> extractedTrapsValues = new ArrayList<>();
+
+            for (String key : snmpTrapsObj.keySet()) {
+                if (snmpTrapsObj.get(key) instanceof String) {
+                    String value_traps = snmpTrapsObj.getString(key);
+                    int index = value_traps.indexOf(trapsSubstring);
+                    if (index != -1) {
+                        String extractedValue_traps = value_traps.substring(index + trapsSubstring.length());
+                        extractedTrapsValues.add(extractedValue_traps);
+                        JSONObject snmpTrapsIntf = deviceGetCall.invokeREST(deviceId, "snmp/traps/" + extractedValue_traps);
+                        snmpTrapsNode.put(extractedValue_traps, snmpTrapsIntf);
+                    }
+                }
+            }
+            snmp.setTraps(snmpTrapsNode.toMap());
+
+//            JSONObject snmpUsmuserObj = deviceGetCall.invokeREST(deviceId, "snmp/usm_user");
+//            JSONObject snmpUsmuserNode = addRestV1Prefix(snmpUsmuserObj);
+//
+//            String usmuserSubstring = "/snmp/usm_user/";
+//            List<String> extractedUsmuserValues = new ArrayList<>();
+//
+//            for (String key : snmpUsmuserObj.keySet()) {
+//                if (snmpUsmuserObj.get(key) instanceof String) {
+//                    String value_usmuser = snmpUsmuserObj.getString(key);
+//                    int index = value_usmuser.indexOf(usmuserSubstring);
+//                    if (index != -1) {
+//                        String extractedValue_usmuser = value_usmuser.substring(index + usmuserSubstring.length());
+//                        extractedUsmuserValues.add(extractedValue_usmuser);
+//                        JSONObject snmpUsmuserIntf = deviceGetCall.invokeREST(deviceId, "snmp/usm_user/" + extractedValue_usmuser);
+//                        snmpUsmuserNode.put(extractedValue_usmuser, snmpUsmuserIntf);
 //                    }
 //                }
 //            }
-//            System.out.println("============set traps==============" + snmpTrapsNode);
-//            snmp.setTraps(snmpTrapsNode.toMap());
+//            snmp.setUsmuser(snmpUsmuserNode.toMap());
             snmpRepository.save(snmp);
         } catch (Exception e) {
             LOGGER.error(e.getMessage(), e);
         }
     }
 
+    private final Object lock = new Object();
 
     @Async
     public void updateAcl(String deviceId) {
-        // acl
-        try {
-            Optional<AclEntity> existingAclOpt = aclRepository.findByDeviceId(deviceId);
-            AclEntity acl;
-            if (existingAclOpt.isPresent()) {
-                acl = existingAclOpt.get();
-            } else {
-                acl = new AclEntity();
-                acl.setDeviceId(deviceId);
+        synchronized (lock) {
+            // acl
+            try {
+                Optional<AclEntity> existingAclOpt = aclRepository.findByDeviceId(deviceId);
+                AclEntity acl;
+                if (existingAclOpt.isPresent()) {
+                    acl = existingAclOpt.get();
+                } else {
+                    acl = new AclEntity();
+                    acl.setDeviceId(deviceId);
+                }
+
+                JSONObject aclCommonNode = deviceGetCall.invokeREST(deviceId, "acl/common");
+                acl.setCommon(aclCommonNode.toMap());
+
+                JSONObject aclSyncNode = deviceGetCall.invokeREST(deviceId, "acl/sync");
+                acl.setSync(aclSyncNode.toMap());
+
+                aclRepository.save(acl);
+            } catch (Exception e) {
+                LOGGER.error(e.getMessage(), e);
+            }
+        }
+    }
+
+    private final ConcurrentMap<String, Boolean> deviceProcessingMap = new ConcurrentHashMap<>();
+
+    @Async
+    public void updateAclConfig(String deviceId) {
+        synchronized (lock) {
+            // Check if deviceId is already being processed
+            if (deviceProcessingMap.putIfAbsent(deviceId, Boolean.TRUE) != null) {
+                return; // Exit the method as it's already being processed
             }
 
-//            ACL config code for future use
-//            JSONObject aclConfigObj = deviceGetCall.invokeREST(deviceId, "acl/config");
-//            String substring = "/acl/config/";
-//            JSONObject groupNodesave = null;
-//            Set<String> processedKeys = new HashSet<>();
-//            System.out.println("====aclconfigobj===="+aclConfigObj);
-//            for (String key : aclConfigObj.keySet()) {
-//                System.out.println("===== key ======" + key);
-//                if (processedKeys.contains(key)) {
-//                    System.out.println("===== Key already processed, skipping ======");
-//                    break;
-//                } else {
-//                    String value = aclConfigObj.getString(key);
-//                    int index = value.indexOf(substring);
-//                    if (index != -1) {
-//                        processedKeys.add(key);
-//                        JSONObject aclConfigIntf = deviceGetCall.invokeREST(deviceId, "acl/config/" + key);
-//                        for (String groupKey : aclConfigIntf.keySet()) {
-//                            JSONObject groupNode = (JSONObject) aclConfigIntf.get(groupKey);
-//                            System.out.println("==== group Node ====" + groupNode);
-//                            if (groupNode.isEmpty()) {
-//                                break; // Skip empty group nodes
-//                            } else {
-//                                String nestedKey = null;
-//                                for (String nestedKeygroup : groupNode.keySet()) {
-//                                    nestedKey = nestedKeygroup;
-//                                    String endpoint = "acl/config/" + key + "/" + nestedKey;
-//                                    JSONObject apiResponse = deviceGetCall.invokeREST(deviceId, endpoint);
-//                                    if (apiResponse != null && !apiResponse.isEmpty()) {
-//                                        groupNodesave = apiResponse;
-//                                        merge(groupNodesave, apiResponse);
-//                                    }
-//                                }
-//                            }
-//                        }
-//                    }
-//                }
-//            }
-//            acl.setConfig(groupNodesave.toMap());
+            try {
+                Optional<AclEntity> existingAclOpt = aclRepository.findByDeviceId(deviceId);
+                AclEntity acl = existingAclOpt.orElseGet(() -> {
+                    AclEntity newAcl = new AclEntity();
+                    newAcl.setDeviceId(deviceId);
+                    return newAcl;
+                });
 
-            JSONObject aclCommonNode = deviceGetCall.invokeREST(deviceId, "acl/common");
-            acl.setCommon(aclCommonNode.toMap());
+                JSONObject aclConfigObj = deviceGetCall.invokeRESTnew(deviceId, "acl/config");
+                String substring = "/acl/config/";
+                Set<String> processedKeys = new HashSet<>();
 
-            JSONObject aclSyncNode = deviceGetCall.invokeREST(deviceId, "acl/sync");
-            acl.setSync(aclSyncNode.toMap());
+                JSONObject groupNodesave = new JSONObject(); // Initialize once here to store all merged data
 
-            aclRepository.save(acl);
-        } catch (Exception e) {
-            LOGGER.error(e.getMessage(), e);
+                for (String key : aclConfigObj.keySet()) {
+                    if (processedKeys.contains(key)) {
+                        continue;
+                    }
+
+                    String value = aclConfigObj.getString(key);
+                    int index = value.indexOf(substring);
+                    if (index != -1) {
+                        processedKeys.add(key);
+
+                        try {
+                            JSONObject aclConfigIntf = deviceGetCall.invokeRESTnew(deviceId, "acl/config/" + key);
+                            processAndSaveAclConfig(aclConfigIntf, key, deviceId, acl, groupNodesave);
+                        } catch (Exception e) {
+                            LOGGER.error("Error processing ACL config for key: " + key, e);
+                        }
+                    }
+                }
+
+            } catch (Exception e) {
+                LOGGER.error("Error updating ACL config for device: " + deviceId, e);
+            } finally {
+                // Remove deviceId from map after processing is complete
+                deviceProcessingMap.remove(deviceId);
+            }
+        }
+    }
+
+    private void processAndSaveAclConfig(JSONObject aclConfigIntf, String key, String deviceId, AclEntity acl, JSONObject groupNodesave) {
+        for (String groupKey : aclConfigIntf.keySet()) {
+            JSONObject groupNode = aclConfigIntf.getJSONObject(groupKey);
+            if (groupNode.isEmpty()) {
+                continue;
+            }
+
+            for (String nestedKeygroup : groupNode.keySet()) {
+                String nestedKey = nestedKeygroup;
+                String endpoint = "acl/config/" + key + "/" + nestedKey;
+                JSONObject apiResponse = deviceGetCall.invokeRESTnew(deviceId, endpoint);
+                if (apiResponse == null || apiResponse.isEmpty()) {
+                    LOGGER.warn("Received empty response for key: " + nestedKey + " at endpoint: " + endpoint);
+                    continue;
+                }
+
+                mergeacl(groupNodesave, apiResponse);
+
+                if (!groupNodesave.isEmpty()) {
+                    JSONObject existingConfig = acl.getConfig() != null ? new JSONObject(acl.getConfig()) : new JSONObject();
+                    mergeacl(existingConfig, groupNodesave);
+                    acl.setConfig(existingConfig.toMap());
+                    try {
+                        aclRepository.save(acl);
+                    } catch (Exception e) {
+                        LOGGER.error("Error saving AclEntity: ", e);
+                    }
+                }
+            }
+        }
+    }
+
+    private void mergeacl(JSONObject target, JSONObject source) {
+        for (String key : source.keySet()) {
+            target.put(key, source.get(key));
         }
     }
 
@@ -787,7 +879,6 @@ public class AdvancePacketBrokerService {
             String substring = "actions/";
             List<String> extractedValues = new ArrayList<>();
             for (String key : actionsConfigObj.keySet()) {
-                System.out.println("===============action key=============" + key);
                 if (actionsConfigObj.get(key) instanceof String) {
                     String value = actionsConfigObj.getString(key);
                     int index = value.indexOf(substring);
@@ -796,7 +887,6 @@ public class AdvancePacketBrokerService {
                         extractedValues.add(extractedValue);
                         JSONObject actionsConfigIntf = deviceGetCall.invokeREST(deviceId, "actions/" + extractedValue);
                         merge(actionsConfigNode, actionsConfigIntf);
-                        System.out.println("======action config======"+actionsConfigNode);
                     }
                 }
             }
@@ -829,6 +919,29 @@ public class AdvancePacketBrokerService {
             LOGGER.error(e.getMessage(), e);
         }
     }
+
+    @Async
+    public void updateSyslog(String deviceId) {
+        // syslog
+        try {
+            Optional<SyslogEntity> existingSyslogOpt = syslogRepository.findByDeviceId(deviceId);
+            SyslogEntity syslog;
+            if (existingSyslogOpt.isPresent()) {
+                syslog = existingSyslogOpt.get();
+            } else {
+                syslog = new SyslogEntity();
+                syslog.setDeviceId(deviceId);
+            }
+
+            JSONObject syslogConfigNode = deviceGetCall.invokeREST(deviceId, "sfrsyslog/config");
+            syslog.setConfig(syslogConfigNode.toMap());
+
+            syslogRepository.save(syslog);
+        } catch (Exception e) {
+            LOGGER.error(e.getMessage(), e);
+        }
+    }
+
 
     @Async
     public void updateDns(String deviceId) {
@@ -921,9 +1034,10 @@ public class AdvancePacketBrokerService {
         }
     }
 
-        private static void merge(JSONObject mainObject, JSONObject updateObject) {
+    private static JSONObject merge(JSONObject mainObject, JSONObject updateObject) {
         for (String key : updateObject.keySet()) {
             mainObject.put(key, updateObject.get(key));
         }
-    }
+            return mainObject;
+        }
 }

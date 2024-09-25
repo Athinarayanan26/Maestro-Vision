@@ -5,8 +5,18 @@ import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RequestCallback;
+import org.springframework.web.client.ResponseExtractor;
 import org.springframework.web.client.RestTemplate;
+
+import java.io.InputStream;
+import java.net.URI;
+import java.util.Collections;
+
 
 @Service
 public class DeviceGetCallConnection {
@@ -25,7 +35,7 @@ public class DeviceGetCallConnection {
         return device;
     }
 
-    public JSONObject invokeREST (String device, String node) {
+    public JSONObject invokeREST(String device, String node) {
         try {
             String JsonString = restTemplate.getForObject("https://" + device + ":2020/rest/v1/" + node, String.class);
             JSONObject Node = new JSONObject(JsonString);
@@ -35,4 +45,21 @@ public class DeviceGetCallConnection {
             return null;
         }
     }
+
+    // REST call method to fetch the config
+    public JSONObject invokeRESTnew(String device, String node) {
+        try {
+            String jsonString = restTemplate.getForObject("https://" + device + ":2020/rest/v1/" + node, String.class);
+            if (jsonString == null || jsonString.isEmpty()) {
+                return null;
+            }
+            JSONObject Node = new JSONObject(jsonString);
+            return Node;
+        } catch (Exception e) {
+            LOGGER.error("Error while getting " + node + " for device: " + device, e);
+            return null;
+        }
+    }
 }
+
+

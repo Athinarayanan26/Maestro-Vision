@@ -1,6 +1,7 @@
 package com.gsnms.scheduler.controller;
 
 import com.gsnms.scheduler.service.CronConfig;
+import com.gsnms.scheduler.service.ScheduledTaskForAclEntity;
 import com.gsnms.scheduler.service.ScheduledTaskForDeviceEntity;
 import com.gsnms.scheduler.service.ScheduledTaskForDeviceProcessEntity;
 import com.gsnms.scheduler.service.device.DeviceService;
@@ -21,6 +22,9 @@ public class SchedulerController {
 
     @Autowired
     private ScheduledTaskForDeviceProcessEntity scheduledTaskForDeviceProcessEntity;
+
+    @Autowired
+    private ScheduledTaskForAclEntity scheduledTaskForAclEntity;
 
     @Autowired
     private CronConfig cronConfig;

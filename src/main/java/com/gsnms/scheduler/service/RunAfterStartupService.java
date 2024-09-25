@@ -24,6 +24,8 @@ public class RunAfterStartupService {
     @Autowired
     private DeviceService deviceService;
 
+    @Autowired
+    private ScheduledTaskForAclEntity scheduledTaskForAclEntity;
 
     @EventListener(ApplicationReadyEvent.class)
     public void runAfterStartup() {
@@ -33,6 +35,9 @@ public class RunAfterStartupService {
 
         cronConfigForDeviceEntity.setCronExpression("*/30 * * * * *");
         scheduledTaskForDeviceProcessEntity.enableScheduling();
+
+        cronConfigForDeviceEntity.setCronExpression("*/1000 * * * * *");
+        scheduledTaskForAclEntity.enableScheduling();
     }
 
     @Scheduled(cron = "0 */1 * * * *")

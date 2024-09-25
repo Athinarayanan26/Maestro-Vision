@@ -1,0 +1,67 @@
+package com.gsnms.scheduler.service;
+
+import com.gsnms.scheduler.entity.advancePacketBroker.AdvancePBDeviceEntity;
+import com.gsnms.scheduler.entity.DevicesEntity;
+import com.gsnms.scheduler.repository.AdvancePBDeviceRepository;
+import com.gsnms.scheduler.repository.DeviceRepository;
+import com.gsnms.scheduler.utils.Constants;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.TaskScheduler;
+import org.springframework.scheduling.support.CronTrigger;
+import org.springframework.stereotype.Component;
+
+import java.util.Collection;
+import java.util.concurrent.ScheduledFuture;
+
+@Component
+public class ScheduledTaskForAclEntity {
+
+    @Autowired
+    private CronConfig cronConfig;
+
+    @Autowired
+    private TaskScheduler taskScheduler;
+
+    private ScheduledFuture<?> scheduledFuture;
+
+    @Autowired
+    private DeviceRepository deviceRepository;
+
+    @Autowired
+    private AdvancePBDeviceRepository advancePBDeviceRepository;
+
+    @Autowired
+    private AdvancePacketBrokerService advancePacketBrokerService;
+
+    @Autowired
+    private SonicDeviceService sonicDeviceService;
+
+    public void enableScheduling() {
+        String cronExpression = cronConfig.getCronExpression();
+        if (scheduledFuture != null) {
+            scheduledFuture.cancel(false);
+        }
+        scheduledFuture = taskScheduler.schedule(this::executeTask, new CronTrigger(cronExpression));
+    }
+
+    public void disableScheduling() {
+        if (scheduledFuture != null) {
+            scheduledFuture.cancel(false);
+        }
+    }
+
+    private void executeTask() {
+        Iterable<DevicesEntity> deviceList = deviceRepository.findAll();
+        Iterable<AdvancePBDeviceEntity> advanceList = advancePBDeviceRepository.findAll();
+
+        if (((Collection<?>) advanceList).size() > 0) {
+            advanceList.forEach(device -> {
+                if (device.getDeviceId() != null && device.getStatus().equalsIgnoreCase("Reachable")) {
+                    if (device.getOsVersion().equalsIgnoreCase(Constants.OCTEONTX)) {
+                        advancePacketBrokerService.updateAclConfig(device.getDeviceId());
+                    }
+                }
+            });
+        }
+    }
+}
