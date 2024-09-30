@@ -295,7 +295,10 @@ public class MapRequestUtils {
         mapRequest.put("passthrough_intf", configDTO.getPassthrough_intf());
         mapRequest.put("server_on", configDTO.getServer_on());
         mapRequest.put("listen_port", configDTO.getListen_port());
-        return mapRequest;
+
+        Map<String, Object> resultMap = new HashMap<>();
+        resultMap.put(configDTO.getInterfaceId(), mapRequest);
+        return resultMap;
     }
 
     public Map<String, Object> getFlowRegexConfig(FlowRegexConfigDTO configDTO) {

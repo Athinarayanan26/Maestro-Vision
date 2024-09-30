@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.HashMap;
 import java.util.Map;
 
 @Data
@@ -15,8 +16,10 @@ public class TcpReassStatDTO {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String deviceId;
+
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean isUpdate;
+
     @JsonProperty(value = "In Order Packet")
     private Object in_order_packet;
 
@@ -79,8 +82,6 @@ public class TcpReassStatDTO {
 
     // Constructor to set default values
     public TcpReassStatDTO(Map<String, Object> stringObjectMap) {
-        // Initialize existing fields ...
-
         this.in_order_packet = stringObjectMap.getOrDefault("in_order_packet", "");
         this.out_of_order_packet = stringObjectMap.getOrDefault("out_of_order_packet", "");
         this.overlap_packet = stringObjectMap.getOrDefault("overlap_packet", "");
@@ -103,5 +104,30 @@ public class TcpReassStatDTO {
         this.release_cache_num = stringObjectMap.getOrDefault("release_cache_num", "");
     }
 
+    // Method to convert DTO to a Map
+    public Map<String, Object> toMap() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("in_order_packet", this.in_order_packet);
+        map.put("out_of_order_packet", this.out_of_order_packet);
+        map.put("overlap_packet", this.overlap_packet);
+        map.put("retransmit_packet", this.retransmit_packet);
+        map.put("session_create_num", this.session_create_num);
+        map.put("session_demand_close_num", this.session_demand_close_num);
+        map.put("session_max_online_num", this.session_max_online_num);
+        map.put("session_online_num", this.session_online_num);
+        map.put("session_release_num", this.session_release_num);
+        map.put("session_timer_delete", this.session_timer_delete);
+        map.put("session_timer_submit", this.session_timer_submit);
+        map.put("session_timer_submit_fail", this.session_timer_submit_fail);
+        map.put("stream_online_num", this.stream_online_num);
+        map.put("stream_create_num", this.stream_create_num);
+        map.put("stream_release_num", this.stream_release_num);
+        map.put("stream_timer_delete", this.stream_timer_delete);
+        map.put("stream_timer_submit", this.stream_timer_submit);
+        map.put("stream_timer_submit_fail", this.stream_timer_submit_fail);
+        map.put("tcp_cache_pkts", this.tcp_cache_pkts);
+        map.put("release_cache_num", this.release_cache_num);
+        return map;
 
+    }
 }

@@ -1,5 +1,6 @@
 package com.gsnms.server.utils;
 
+
 import com.gsnms.server.dto.advanceResponse.acl.*;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
@@ -20,25 +21,6 @@ public class MapPostUtils {
         System.out.println("Received ElagConfigDTO: " + baseDTO);
 
         for (Map.Entry<String, ElagConfigListDTO> entry : baseDTO.getInterfaceId().entrySet()) {
-            String id = entry.getKey();
-            ElagConfigListDTO config = entry.getValue();
-
-            System.out.println("ID: " + id + ", Config: " + config);
-
-//            objectMapper.configure(MapperFeature.USE_ANNOTATIONS, false);
-            Map<String, Object> interfaceConfigMap = new HashMap<>();
-//            interfaceConfigMap.put("interfaces", config.getInterfaces());
-//            interfaceConfigMap.put("admin_status", config.getAdmin_status());
-//            interfaceConfigMap.put("load_balance_mode", config.getLoad_balance_mode());
-//            interfaceConfigMap.put("load_balance_weight", config.getLoad_balance_weight());
-
-            interfaceConfigMap.put("interfaces", config.getInterfaces() != null ? config.getInterfaces() : new ArrayList<>());
-            interfaceConfigMap.put("admin_status", config.getAdmin_status() != null ? config.getAdmin_status() : "None");
-            interfaceConfigMap.put("load_balance_mode", config.getLoad_balance_mode() != null ? config.getLoad_balance_mode() : "");
-            interfaceConfigMap.put("load_balance_weight", config.getLoad_balance_weight() != null ? config.getLoad_balance_weight() : "None");
-
-
-            mapRequest.put(id, interfaceConfigMap);
         }
         return mapRequest;
     }
@@ -56,7 +38,7 @@ public class MapPostUtils {
             Map<String, Object> groupConfigMap = new HashMap<>();
             Map<String, Object> ruleCfgMap = new HashMap<>();
 
-            for (Map.Entry<String, AclConfigGroupRuleDTO> ruleEntry : groupDTO.getId().entrySet()) {
+            for (Map.Entry<String, AclConfigGroupRuleDTO> ruleEntry : groupDTO.getRules().entrySet()) {
                 String ruleId = ruleEntry.getKey();
                 AclConfigGroupRuleDTO ruleDTO = ruleEntry.getValue();
 
@@ -132,13 +114,13 @@ public class MapPostUtils {
                         if (ipsetDTO.getSip() != null && !ipsetDTO.getSip().isEmpty()) {
                             ruleCfgMap.put("sip", ipsetDTO.getSip());
                         }
-                        if (ipsetDTO.getSport() != null) {
+                        if (ipsetDTO.getSport() != -1) {
                             ruleCfgMap.put("sport", ipsetDTO.getSport());
                         }
-                        if (ipsetDTO.getDport() != null) {
+                        if (ipsetDTO.getDport() != -1) {
                             ruleCfgMap.put("dport", ipsetDTO.getDport());
                         }
-                        if (ipsetDTO.getProto() != null) {
+                        if (ipsetDTO.getProto() != -1) {
                             ruleCfgMap.put("proto", ipsetDTO.getProto());
                         }
 

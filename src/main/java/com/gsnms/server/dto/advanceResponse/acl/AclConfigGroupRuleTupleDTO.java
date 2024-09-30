@@ -12,35 +12,31 @@ import java.util.Map;
 @NoArgsConstructor
 public class AclConfigGroupRuleTupleDTO {
 
+    @JsonProperty(value = "Dip")
+    private String dip;
+    @JsonProperty(value = "Dip Mask")
+    private Integer dip_mask;
+    @JsonProperty(value = "Dport Min")
+    private Integer dport_min;
+
+    @JsonProperty(value = "Dport Max")
+    private Integer dport_max;
+    @JsonProperty(value = "Proto Min")
+    private Integer proto_min;
+
+    @JsonProperty(value = "Proto Max")
+    private Integer proto_max;
     @JsonProperty(value = "Sip")
     private String sip;
 
     @JsonProperty(value = "Sip Mask")
     private Integer sip_mask;
 
-    @JsonProperty(value = "Dip")
-    private String dip;
-
-    @JsonProperty(value = "Dip Mask")
-    private Integer dip_mask;
-
-    @JsonProperty(value = "Proto Min")
-    private Integer proto_min;
-
-    @JsonProperty(value = "Proto Max")
-    private Integer proto_max;
-
     @JsonProperty(value = "Sport Min")
     private Integer sport_min;
 
     @JsonProperty(value = "Sport Max")
     private Integer sport_max;
-
-    @JsonProperty(value = "Dport Min")
-    private Integer dport_min;
-
-    @JsonProperty(value = "Dport Max")
-    private Integer dport_max;
 
     @JsonProperty(value = "Vlan Min")
     private Integer vlan_min;
@@ -65,39 +61,52 @@ public class AclConfigGroupRuleTupleDTO {
 //        this.dport_max = listRuleTypeObj.containsKey("dport_max") ?advanceCommonUtils.convertToString(listRuleTypeObj.get("dport_max")) : "";
 //        this.vlan_min = listRuleTypeObj.getOrDefault("vlan_min", "");
 //        this.vlan_max = listRuleTypeObj.getOrDefault("vlan_max", "");
-        this.sip = listRuleTypeObj.containsKey("sip") ?advanceCommonUtils.convertToString(listRuleTypeObj.get("sip")) : "";
-        this.sip_mask = listRuleTypeObj.containsKey("sip_mask")
-                ? convertToInt(listRuleTypeObj.get("sip_mask"))
-                : null;
-        this.dip = listRuleTypeObj.containsKey("dip") ?advanceCommonUtils.convertToString(listRuleTypeObj.get("dip")) : "";
+//        this.sip = listRuleTypeObj.containsKey("sip") ?advanceCommonUtils.convertToString(listRuleTypeObj.get("sip")) : "";
+//        this.sip_mask = listRuleTypeObj.containsKey("sip_mask")
+//                ? convertToInt(listRuleTypeObj.get("sip_mask"))
+//                : null;
+//        this.dip = listRuleTypeObj.containsKey("dip") ?advanceCommonUtils.convertToString(listRuleTypeObj.get("dip")) : "";
+//
+//        this.dip_mask = listRuleTypeObj.containsKey("dip_mask")
+//                ? convertToInt(listRuleTypeObj.get("dip_mask"))
+//                : null;
+//        this.proto_min = listRuleTypeObj.containsKey("proto_min")
+//                ? advanceCommonUtils.convertToInt(listRuleTypeObj.get("proto_min"))
+//                : null;
+//        this.proto_max = listRuleTypeObj.containsKey("proto_max")
+//                ? convertToInt(listRuleTypeObj.get("proto_max"))
+//                : null;
+//        this.sport_min = listRuleTypeObj.containsKey("sport_min")
+//                ? convertToInt(listRuleTypeObj.get("sport_min"))
+//                : null;
+//        this.sport_max = listRuleTypeObj.containsKey("sport_max")
+//                ? convertToInt(listRuleTypeObj.get("sport_max"))
+//                : null;
+//        this.dport_min = listRuleTypeObj.containsKey("dport_min")
+//                ? convertToInt(listRuleTypeObj.get("dport_min"))
+//                : null;
+//        this.dport_max =listRuleTypeObj.containsKey("dport_max")
+//                ? convertToInt(listRuleTypeObj.get("dport_max"))
+//                : null;
+//        this.vlan_min = listRuleTypeObj.containsKey("vlan_min")
+//                ? convertToInt(listRuleTypeObj.get("vlan_min"))
+//                : null;
+//        this.vlan_max = listRuleTypeObj.containsKey("vlan_max")
+//                ? convertToInt(listRuleTypeObj.get("vlan_max"))
+//                : null;
 
-        this.dip_mask = listRuleTypeObj.containsKey("dip_mask")
-                ? convertToInt(listRuleTypeObj.get("dip_mask"))
-                : null;
-        this.proto_min = listRuleTypeObj.containsKey("proto_min")
-                ? advanceCommonUtils.convertToInt(listRuleTypeObj.get("proto_min"))
-                : null;
-        this.proto_max = listRuleTypeObj.containsKey("proto_max")
-                ? convertToInt(listRuleTypeObj.get("proto_max"))
-                : null;
-        this.sport_min = listRuleTypeObj.containsKey("sport_min")
-                ? convertToInt(listRuleTypeObj.get("sport_min"))
-                : null;
-        this.sport_max = listRuleTypeObj.containsKey("sport_max")
-                ? convertToInt(listRuleTypeObj.get("sport_max"))
-                : null;
-        this.dport_min = listRuleTypeObj.containsKey("dport_min")
-                ? convertToInt(listRuleTypeObj.get("dport_min"))
-                : null;
-        this.dport_max =listRuleTypeObj.containsKey("dport_max")
-                ? convertToInt(listRuleTypeObj.get("dport_max"))
-                : null;
-        this.vlan_min = listRuleTypeObj.containsKey("vlan_min")
-                ? convertToInt(listRuleTypeObj.get("vlan_min"))
-                : null;
-        this.vlan_max = listRuleTypeObj.containsKey("vlan_max")
-                ? convertToInt(listRuleTypeObj.get("vlan_max"))
-                : null;
+        this.dip = (String) listRuleTypeObj.get("dip");
+        this.dip_mask = (Integer) listRuleTypeObj.get("dip_mask");
+        this.dport_max = (Integer) listRuleTypeObj.get("dport_max");
+        this.dport_min = (Integer) listRuleTypeObj.get("dport_min");
+        this.proto_max = (Integer) listRuleTypeObj.get("proto_max");
+        this.proto_min = (Integer) listRuleTypeObj.get("proto_min");
+        this.sip = (String) listRuleTypeObj.get("sip");
+        this.sip_mask = (Integer) listRuleTypeObj.get("sip_mask");
+        this.sport_max = (Integer) listRuleTypeObj.get("sport_max");
+        this.sport_min = (Integer) listRuleTypeObj.get("sport_min");
+        this.vlan_max = (Integer) listRuleTypeObj.get("vlan_max");
+        this.vlan_min = (Integer) listRuleTypeObj.get("vlan_min");
 
     }
 

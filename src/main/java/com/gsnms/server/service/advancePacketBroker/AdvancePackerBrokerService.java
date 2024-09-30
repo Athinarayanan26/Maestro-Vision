@@ -5,6 +5,7 @@ import com.gsnms.server.dto.BaseResponseDTO;
 import com.gsnms.server.dto.DeviceListRequestDTO;
 import com.gsnms.server.dto.PaginationDTO;
 import com.gsnms.server.dto.advancePacketBroker.*;
+
 import com.gsnms.server.dto.advancePacketBroker.interfaces.SetInterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.IpReassStatDTO;
@@ -20,9 +21,13 @@ import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2ConfigDTO;
+import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2StatDTO;
+import com.gsnms.server.dto.advanceResponse.http.HttpConfigDTO;
+import com.gsnms.server.dto.advanceResponse.http.HttpStatDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
+import com.gsnms.server.dto.advanceResponse.system.SystemSlotDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigIntfListDTO;
@@ -112,6 +117,7 @@ public interface AdvancePackerBrokerService {
 
     ResponseEntity<Object> updateNflowConfig(NetflowConfigDTO deviceBaseDTO);
 
+
     ResponseEntity<Object> updateSflowConfig(SflowConfigDTO deviceBaseDTO);
 
     ResponseEntity<Object> updateIpReassStat(IpReassStatDTO deviceBaseDTO);
@@ -123,4 +129,23 @@ public interface AdvancePackerBrokerService {
     //ResponseEntity<Object> updateIntfSflowConfig(SflowConfigInterfaceDTO deviceBaseDTO);
 
   //  ResponseEntity<Object> updateIntfSflowConfig(SflowConfigDTO deviceBaseDTO, String dynamicPart);
+
+    ResponseEntity<Object> updateHttpConfig(HttpConfigDTO deviceBaseDTO);
+
+    ResponseEntity<Object> clearHttpStat(HttpStatDTO deviceBaseDTO);
+
+    ResponseEntity<Object> updateGtpv2Config(Gtpv2ConfigDTO deviceBaseDTO);
+
+    ResponseEntity<Object> clearGtpv2Stat(Gtpv2StatDTO deviceBaseDTO);
+
+    ResponseEntity<Object> updateSipConfig(SipConfigDTO deviceBaseDTO);
+
+    ResponseEntity<Object> updateGreConfig(GreConfigDTO deviceBaseDTO);
+
+    ResponseEntity<Object> updateTcpReassConfig(TcpReassConfigDTO deviceBaseDTO);
+
+    ResponseEntity<Object> clearTcpReassStat(TcpReassStatDTO deviceBaseDTO);
+
+    ResponseEntity<Object> updateSystemSlot(SystemSlotDTO deviceBaseDTO);
+
 }
