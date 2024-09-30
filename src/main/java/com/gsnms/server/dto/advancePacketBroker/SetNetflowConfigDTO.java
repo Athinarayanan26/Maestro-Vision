@@ -16,6 +16,8 @@ import java.util.Map;
 public class SetNetflowConfigDTO {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String deviceId;
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean isUpdate;
 
 
     @JsonProperty(value = "Netflow Enable")
