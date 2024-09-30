@@ -1,10 +1,25 @@
 package com.gsnms.server.dto.advanceResponse.http;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-
+import java.util.HashMap;
 import java.util.Map;
+import com.fasterxml.jackson.annotation.JsonInclude;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 
 public class HttpStatDTO {
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String deviceId;
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean isUpdate;
+
     @JsonProperty(value = "Delete Timer Group")
     private Object delete_timer_group;
 
@@ -41,4 +56,17 @@ public class HttpStatDTO {
         this.response_count = stringObjectMap.getOrDefault("response_count", "0");
     }
 
+    // Method to convert DTO to a Map
+    public Map<String, Object> toMap() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("delete_timer_group", this.delete_timer_group);
+        map.put("no_buffer_count", this.no_buffer_count);
+        map.put("request_count", this.request_count);
+        map.put("session_delete", this.session_delete);
+        map.put("session_sumbit", this.session_sumbit);
+        map.put("submit_timer_group", this.submit_timer_group);
+        map.put("submit_timer_group_fail", this.submit_timer_group_fail);
+        map.put("response_count", this.response_count);
+        return map;
+    }
 }

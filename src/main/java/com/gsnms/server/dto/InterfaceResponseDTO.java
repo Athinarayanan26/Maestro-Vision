@@ -46,7 +46,7 @@ public class InterfaceResponseDTO {
         this._key = devicesEntity.getDeviceId();
         this._id = "nodes/" + devicesEntity.getDeviceId();
         this.VendorName = devicesEntity.getOsVersion();
-        this.image = "https://cdn-icons-png.flaticon.com/512/2729/2729125.png";
+        this.image = "https://w7.pngwing.com/pngs/252/1006/png-transparent-computer-mouse-optical-mouse-computer-icons-gateway-business-computer-mouse-blue-computer-network-electronics.png";
         this.label = devicesEntity.getDeviceId();
         this.size = 30;
         this.shape = "image";
