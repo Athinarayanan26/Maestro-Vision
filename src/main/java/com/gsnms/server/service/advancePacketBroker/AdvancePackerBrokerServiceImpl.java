@@ -21,6 +21,9 @@ import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2ConfigDTO;
+import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2StatDTO;
+import com.gsnms.server.dto.advanceResponse.http.HttpConfigDTO;
+import com.gsnms.server.dto.advanceResponse.http.HttpStatDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
@@ -31,6 +34,7 @@ import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigServerListDTO
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatIntfListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatServersListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpGlobalCfgDTO;
+import com.gsnms.server.dto.advanceResponse.system.SystemSlotDTO;
 import com.gsnms.server.entity.DevicesEntity;
 import com.gsnms.server.entity.advance.AdvanceDeviceEntity;
 import com.gsnms.server.entity.advance.AdvanceEventEntity;
@@ -944,5 +948,264 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
     }
 
+    @Override
+    public ResponseEntity<Object> updateHttpConfig(HttpConfigDTO deviceBaseDTO) {
+        ResponseEntity<String> response;
+        try {
+            List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getHttpConfig(deviceBaseDTO);
+
+            String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/http/config";
+            ObjectMapper objectMapper = new ObjectMapper();
+
+            String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
+            System.out.println("Generated Patch Payload: " + patchPayload);
+            response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            } else {
+                System.out.println("PATCH request failed with status: " + response.getStatusCode());
+            }
+
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+
+    }
+
+    @Override
+    public ResponseEntity<Object> clearHttpStat(HttpStatDTO deviceBaseDTO) {
+        ResponseEntity<String> response;
+        try {
+            List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getHttpStat(deviceBaseDTO);
+
+            String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/http/stat";
+            ObjectMapper objectMapper = new ObjectMapper();
+
+            String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
+            System.out.println("Generated Patch Payload: " + patchPayload);
+            response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            } else {
+                System.out.println("PATCH request failed with status: " + response.getStatusCode());
+            }
+
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+
+    }
+
+    @Override
+    public ResponseEntity<Object> updateGtpv2Config(Gtpv2ConfigDTO deviceBaseDTO) {
+        ResponseEntity<String> response;
+        try {
+            List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getGtpv2Config(deviceBaseDTO);
+
+            String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/gtpv2/config";
+            ObjectMapper objectMapper = new ObjectMapper();
+
+            String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
+            System.out.println("Generated Patch Payload: " + patchPayload);
+            response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            } else {
+                System.out.println("PATCH request failed with status: " + response.getStatusCode());
+            }
+
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+
+    }
+
+    @Override
+    public ResponseEntity<Object> clearGtpv2Stat(Gtpv2StatDTO deviceBaseDTO) {
+        ResponseEntity<String> response;
+        try {
+            List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getGtpv2Stat(deviceBaseDTO);
+
+            String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/gtpv2/stat";
+            ObjectMapper objectMapper = new ObjectMapper();
+
+            String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
+            System.out.println("Generated Patch Payload: " + patchPayload);
+            response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            } else {
+                System.out.println("PATCH request failed with status: " + response.getStatusCode());
+            }
+
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+
+    }
+
+    @Override
+    public ResponseEntity<Object> updateSipConfig(SipConfigDTO deviceBaseDTO) {
+        ResponseEntity<String> response;
+        try {
+            List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getSipConfig(deviceBaseDTO);
+
+            String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/sip/config";
+            ObjectMapper objectMapper = new ObjectMapper();
+
+            String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
+            System.out.println("Generated Patch Payload: " + patchPayload);
+            response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            } else {
+                System.out.println("PATCH request failed with status: " + response.getStatusCode());
+            }
+
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+
+    }
+
+    @Override
+    public ResponseEntity<Object> updateGreConfig(GreConfigDTO deviceBaseDTO) {
+        ResponseEntity<String> response;
+        try {
+            List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getGreConfig(deviceBaseDTO);
+
+            String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/gre/config";
+            ObjectMapper objectMapper = new ObjectMapper();
+
+            String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
+            System.out.println("Generated Patch Payload: " + patchPayload);
+            response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            } else {
+                System.out.println("PATCH request failed with status: " + response.getStatusCode());
+            }
+
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+
+    }
+
+    @Override
+    public ResponseEntity<Object> updateTcpReassConfig(TcpReassConfigDTO deviceBaseDTO) {
+        ResponseEntity<String> response;
+        try {
+            List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getTcpReassConfig(deviceBaseDTO);
+
+            String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/tcp_reass/config";
+            ObjectMapper objectMapper = new ObjectMapper();
+
+            String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
+            System.out.println("Generated Patch Payload: " + patchPayload);
+            response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            } else {
+                System.out.println("PATCH request failed with status: " + response.getStatusCode());
+            }
+
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+
+    }
+
+    @Override
+    public ResponseEntity<Object> clearTcpReassStat(TcpReassStatDTO deviceBaseDTO) {
+        ResponseEntity<String> response;
+        try {
+            List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getTcpReassStat(deviceBaseDTO);
+
+            String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/tcp_reass/stat";
+            ObjectMapper objectMapper = new ObjectMapper();
+
+            String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
+            System.out.println("Generated Patch Payload: " + patchPayload);
+            response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            } else {
+                System.out.println("PATCH request failed with status: " + response.getStatusCode());
+            }
+
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public ResponseEntity<Object> updateSystemSlot(SystemSlotDTO deviceBaseDTO) {
+        ResponseEntity<String> response;
+        try {
+            List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getSystemSlot(deviceBaseDTO);
+
+            String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/system/slot";
+            ObjectMapper objectMapper = new ObjectMapper();
+
+            String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
+            System.out.println("Generated Patch Payload: " + patchPayload);
+            response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            } else {
+                System.out.println("PATCH request failed with status: " + response.getStatusCode());
+            }
+
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+
+    }
 
 }

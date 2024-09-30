@@ -1,15 +1,24 @@
 package com.gsnms.server.dto.advanceResponse.gtpv;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.HashMap;
 import java.util.Map;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
 public class Gtpv2StatDTO {
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String deviceId;
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private Boolean isUpdate;
 
     @JsonProperty(value = "Change Notification Request Num")
     private Object change_notification_request_num;
@@ -65,38 +74,10 @@ public class Gtpv2StatDTO {
     @JsonProperty(value = "Tracesession Activation Num")
     private Object tracesession_activation_num;
 
-
+    // Constructor with Map input for initializing default values
     public Gtpv2StatDTO(Map<String, Object> stringObjectMap) {
-       
         this.change_notification_request_num = stringObjectMap.getOrDefault("change_notification_request_num", "0");
-
-        Object requestvalue = stringObjectMap.getOrDefault("change_notification_request_num", "");
-        if (requestvalue instanceof Number) {
-            int agingTime = ((Number) requestvalue).intValue();
-            if (agingTime >= 0 && agingTime <= 65535) {
-                this.change_notification_request_num = agingTime;
-            } else {
-                this.change_notification_request_num = 0; // Default value if out of range
-            }
-        } else {
-            this.change_notification_request_num = 0; // Default value if not a number
-        }
-
-
         this.change_notification_response_num = stringObjectMap.getOrDefault("change_notification_response_num", "0");
-
-        Object responsevalue = stringObjectMap.getOrDefault("change_notification_response_num", "");
-        if (responsevalue instanceof Number) {
-            int agingTime = ((Number) responsevalue).intValue();
-            if (agingTime >= 0 && agingTime <= 65535) {
-                this.change_notification_response_num = agingTime;
-            } else {
-                this.change_notification_response_num = 0; // Default value if out of range
-            }
-        } else {
-            this.change_notification_response_num = 0; // Default value if not a number
-        }
-
         this.create_indirect_dataforward_tunnel_req_num = stringObjectMap.getOrDefault("create_indirect_dataforward_tunnel_req_num", "0");
         this.create_session_request_num = stringObjectMap.getOrDefault("create_session_request_num", "0");
         this.downlinkdata_notification_ack_num = stringObjectMap.getOrDefault("downlinkdata_notification_ack_num", "0");
@@ -114,4 +95,31 @@ public class Gtpv2StatDTO {
         this.suspend_notification_num = stringObjectMap.getOrDefault("suspend_notification_num", "0");
         this.tracesession_activation_num = stringObjectMap.getOrDefault("tracesession_activation_num", "0");
     }
+
+    // Method to convert DTO fields to a Map
+    public Map<String, Object> toMap() {
+        Map<String, Object> map = new HashMap<>();
+
+        map.put("change_notification_request_num", this.change_notification_request_num);
+        map.put("change_notification_response_num", this.change_notification_response_num);
+        map.put("create_indirect_dataforward_tunnel_req_num", this.create_indirect_dataforward_tunnel_req_num);
+        map.put("create_session_request_num", this.create_session_request_num);
+        map.put("downlinkdata_notification_ack_num", this.downlinkdata_notification_ack_num);
+        map.put("downlinkdata_notification_fail_num", this.downlinkdata_notification_fail_num);
+        map.put("downlinkdata_notification_num", this.downlinkdata_notification_num);
+        map.put("gtpv2_num", this.gtpv2_num);
+        map.put("modify_bearer_request_num", this.modify_bearer_request_num);
+        map.put("no_decode_num", this.no_decode_num);
+        map.put("pgw_dl_trigger_acknowledge_num", this.pgw_dl_trigger_acknowledge_num);
+        map.put("pgw_dl_trigger_notification_num", this.pgw_dl_trigger_notification_num);
+        map.put("piggyback", this.piggyback);
+        map.put("remote_ue_report_notification_num", this.remote_ue_report_notification_num);
+        map.put("resume_notification_num", this.resume_notification_num);
+        map.put("stop_paging_indication_num", this.stop_paging_indication_num);
+        map.put("suspend_notification_num", this.suspend_notification_num);
+        map.put("tracesession_activation_num", this.tracesession_activation_num);
+
+        return map;
+    }
 }
+

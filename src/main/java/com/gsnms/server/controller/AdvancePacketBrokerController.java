@@ -15,9 +15,13 @@ import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2ConfigDTO;
+import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2StatDTO;
+import com.gsnms.server.dto.advanceResponse.http.HttpConfigDTO;
+import com.gsnms.server.dto.advanceResponse.http.HttpStatDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
+import com.gsnms.server.dto.advanceResponse.system.SystemSlotDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigIntfListDTO;
@@ -649,7 +653,48 @@ public class AdvancePacketBrokerController {
         return advanceService.setDnsSync(configDTO);
     }
 
+    @PostMapping("/http/updateconfig") //Checked             //Module http patch
+    public ResponseEntity<Object> updateHttpConfig(@RequestBody HttpConfigDTO deviceBaseDTO) {
+        return advanceService.updateHttpConfig(deviceBaseDTO);
+    }
 
+    @PostMapping("/http/clearstat") //Checked             //Module http patch
+    public ResponseEntity<Object> updateHttpStat(@RequestBody HttpStatDTO deviceBaseDTO) {
+        return advanceService.clearHttpStat(deviceBaseDTO);
+    }
 
+    @PostMapping("/gtpv2/updateconfig") //Checked             //Module http patch
+    public ResponseEntity<Object> updateGtpv2Config(@RequestBody Gtpv2ConfigDTO deviceBaseDTO) {
+        return advanceService.updateGtpv2Config(deviceBaseDTO);
+    }
 
+    @PostMapping("/gtpv2/clearstat") //Checked             //Module http patch
+    public ResponseEntity<Object> clearGtpv2Stat(@RequestBody Gtpv2StatDTO deviceBaseDTO) {
+        return advanceService.clearGtpv2Stat(deviceBaseDTO);
+    }
+
+    @PostMapping("/sip/updateconfig") //Checked             //Module http patch
+    public ResponseEntity<Object> updateSipConfig(@RequestBody SipConfigDTO deviceBaseDTO) {
+        return advanceService.updateSipConfig(deviceBaseDTO);
+    }
+
+    @PostMapping("/gre/updateconfig") //Checked             //Module http patch
+    public ResponseEntity<Object> updateGreConfig(@RequestBody GreConfigDTO deviceBaseDTO) {
+        return advanceService.updateGreConfig(deviceBaseDTO);
+    }
+
+    @PostMapping("/tcpreass/updateconfig") //Checked             //Module http patch
+    public ResponseEntity<Object> updateTcpReassConfig(@RequestBody TcpReassConfigDTO deviceBaseDTO) {
+        return advanceService.updateTcpReassConfig(deviceBaseDTO);
+    }
+
+    @PostMapping("/tcpreass/clearstat") //Checked             //Module http patch
+    public ResponseEntity<Object> clearTcpReassStat(@RequestBody TcpReassStatDTO deviceBaseDTO) {
+        return advanceService.clearTcpReassStat(deviceBaseDTO);
+    }
+
+    @PostMapping("/system/updateslot") //Checked             //Module http patch
+    public ResponseEntity<Object> updateSystemSlot(@RequestBody SystemSlotDTO deviceBaseDTO) {
+        return advanceService.updateSystemSlot(deviceBaseDTO);
+    }
 }
