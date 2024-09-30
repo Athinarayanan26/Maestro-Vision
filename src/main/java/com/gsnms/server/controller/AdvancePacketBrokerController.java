@@ -4,18 +4,18 @@ import com.gsnms.server.dto.*;
 import com.gsnms.server.dto.advancePacketBroker.*;
 import com.gsnms.server.dto.advancePacketBroker.interfaces.SetInterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
+import com.gsnms.server.dto.advanceResponse.IpReassStatDTO;
 import com.gsnms.server.dto.advanceResponse.SfrsyslogConfigDTO;
 import com.gsnms.server.dto.advanceResponse.acl.AclConfigDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
-import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
+import com.gsnms.server.dto.advanceResponse.flows.FlowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2ConfigDTO;
-import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
@@ -130,6 +130,11 @@ public class AdvancePacketBrokerController {
         return advanceService.updateNflowConfig(deviceBaseDTO);
     }
 
+    @PostMapping("/ipreass/updatestat") //Checked
+    public ResponseEntity<Object> updateIpReassStat(@RequestBody IpReassStatDTO deviceBaseDTO) {
+        return advanceService.updateIpReassStat(deviceBaseDTO);
+    }
+
 
     @PostMapping("/netflow/stat") //Checked     //Module netflow
     public ResponseEntity<Object> getNflowStat(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
@@ -138,6 +143,17 @@ public class AdvancePacketBrokerController {
     @PostMapping("/netflow/clearstat") //Checked  //netflow MODULE
     public ResponseEntity<Object> clearNetflowStat(@RequestBody AdvanceDeviceBaseDTO configListDTO) {
         return advanceService.clearNetflowStat(configListDTO);
+    }
+
+    @PostMapping("/flowregex/updateconfig") //Checked             //Module netflow patch
+    public ResponseEntity<Object> updateflowRegexConfig(@RequestBody FlowRegexConfigDTO deviceBaseDTO) {
+        System.out.println("Converting DTO to Map:");
+        return advanceService.updateflowRegexConfig(deviceBaseDTO);
+    }
+
+    @PostMapping("/flow/updateconfig") //Checked
+    public ResponseEntity<Object> updateFlowConfig(@RequestBody FlowConfigDTO deviceBaseDTO) {
+        return advanceService.updateFlowConfig(deviceBaseDTO);
     }
 
     @PostMapping("/sflow/config") //Checked
@@ -150,10 +166,20 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getSflowStat(baseDTO.getDeviceId());
     }
 
-//    @PostMapping("/sflow/updateconfig") //Checked             //Module netflow patch
-//    public ResponseEntity<Object> updateNflowConfig(@RequestBody SflowConfigDTO deviceBaseDTO) {
-//        return advanceService.updateNflowConfig(deviceBaseDTO);
+    @PostMapping("/sflow/updateconfig") //Checked             //Module netflow patch
+    public ResponseEntity<Object> updateSflowConfig(@RequestBody SflowConfigDTO deviceBaseDTO) {
+        return advanceService.updateSflowConfig(deviceBaseDTO);
+    }
+
+//    @PostMapping("/sflow/updateintfconfig/{dynamicPart}") // dynamicPart refers to "C1"
+//    public ResponseEntity<Object> updateIntfSflowConfig(@PathVariable("dynamicPart") String dynamicPart,
+//                                                        @RequestBody SflowConfigDTO deviceBaseDTO) {
+//        System.out.println("Received dynamic path variable: " + dynamicPart);
+//
+//        // Pass the dynamic part (C1) to the service method if needed
+//        return advanceService.updateIntfSflowConfig(deviceBaseDTO, dynamicPart);
 //    }
+
 
 
     @PostMapping("/loginTest")

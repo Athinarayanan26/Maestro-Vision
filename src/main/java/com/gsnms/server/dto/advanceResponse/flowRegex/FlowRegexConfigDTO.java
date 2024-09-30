@@ -6,6 +6,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.HashMap;
 import java.util.Map;
 
 @Data
@@ -28,4 +29,21 @@ public class FlowRegexConfigDTO {
         this.flow_timeout = stringObjectMap.getOrDefault("flow_timeout", "5");
         this.cache_max_num = stringObjectMap.getOrDefault("cache_max_num", "0");
     }
+
+    public Map<String, Object> toMap() {
+
+        Map<String, Object> map = new HashMap<>();
+        System.out.println("Converting DTO to Map:");
+
+        map.put("flow_timeout", this.flow_timeout != null ? this.flow_timeout : 5);
+        System.out.println("flow_timeout: " + this.flow_timeout);
+
+        System.out.println("Converting DTO to Map:");
+
+        map.put("cache_max_num", this.cache_max_num != null ? this.cache_max_num : 0);
+        System.out.println("cache_max_num: " + this.cache_max_num);
+
+        return map;
+    }
+
 }
