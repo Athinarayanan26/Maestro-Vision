@@ -19,64 +19,64 @@ public class SetInterfaceDeduplicationDTO {
     private Integer depth_bytes;
 
     @JsonProperty(value = "Deduplication No Care DSCP")
-    private Integer deduplication_no_care_dscp;
+    private int deduplication_no_care_dscp;
 
     @JsonProperty(value = "Deduplication No Care Interface")
-    private Integer deduplication_no_care_interface;
+    private int deduplication_no_care_interface;
 
     @JsonProperty(value = "Deduplication No Care L2")
-    private Integer deduplication_no_care_l2;
+    private int deduplication_no_care_l2;
 
     @JsonProperty(value = "Deduplication No Care MAC")
-    private Integer deduplication_no_care_mac;
+    private int deduplication_no_care_mac;
 
     @JsonProperty(value = "Deduplication No Care TCP Flag")
-    private Integer deduplication_no_care_tcp_flag;
+    private int deduplication_no_care_tcp_flag;
 
     @JsonProperty(value = "Deduplication No Care FCS")
-    private Integer deduplication_no_care_fcs;
+    private int deduplication_no_care_fcs;
 
     @JsonProperty(value = "Deduplication No Care TTL")
-    private Integer deduplication_no_care_ttl;
+    private int deduplication_no_care_ttl;
 
     @JsonProperty(value = "Deduplication No Care IPID")
-    private Integer deduplication_no_care_ipid;
+    private int deduplication_no_care_ipid;
 
     @JsonProperty(value = "Deduplication No Care IP")
-    private Integer deduplication_no_care_ip;
+    private int deduplication_no_care_ip;
 
     @JsonProperty(value = "Deduplication No Care SMAC")
-    private Integer deduplication_no_care_smac;
+    private int deduplication_no_care_smac;
 
     @JsonProperty(value = "Deduplication No Care DMAC")
-    private Integer deduplication_no_care_dmac;
+    private int deduplication_no_care_dmac;
 
     @JsonProperty(value = "Deduplication No Care SIP")
-    private Integer deduplication_no_care_sip;
+    private int deduplication_no_care_sip;
 
     @JsonProperty(value = "Deduplication No Care DIP")
-    private Integer deduplication_no_care_dip;
+    private int deduplication_no_care_dip;
 //
     @JsonProperty(value = "Deduplication No Care Sport")
-    private Integer deduplication_no_care_sport;
+    private int deduplication_no_care_sport;
 
     @JsonProperty(value = "Deduplication No Care Dport")
-    private Boolean deduplication_no_care_dport;
+    private int deduplication_no_care_dport;
 
     @JsonProperty(value = "Deduplication No Care L4")
-    private Integer deduplication_no_care_l4;
+    private int deduplication_no_care_l4;
 //
     @JsonProperty(value = "Deduplication Max Timer Out")
-    private Integer deduplication_max_timer_out;
+    private int deduplication_max_timer_out;
 
     @JsonProperty(value = "Deduplication Pool Size")
-    private Integer deduplication_pool_size;
+    private int deduplication_pool_size;
 
     @JsonProperty(value = "Deduplication Hash Table Size")
-    private Integer deduplication_hash_table_size;
+    private int deduplication_hash_table_size;
 
     @JsonProperty(value = "Deduplication Max Node Num")
-    private Integer deduplication_max_node_num;
+    private int deduplication_max_node_num;
 
     public SetInterfaceDeduplicationDTO(Map<String, Object> deDuplicationConfig) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
@@ -102,7 +102,7 @@ public class SetInterfaceDeduplicationDTO {
 //            this.deduplication_no_care_sip = advanceCommonUtils.getBooleanFromMap(deDuplicationConfig, "deduplication_no_care_sip");
 //            this.deduplication_no_care_dip = advanceCommonUtils.getBooleanFromMap(deDuplicationConfig, "deduplication_no_care_dip");
 //            this.deduplication_no_care_sport = advanceCommonUtils.getBooleanFromMap(deDuplicationConfig, "deduplication_no_care_sport");
-            this.deduplication_no_care_dport = advanceCommonUtils.getBooleanFromMap(deDuplicationConfig, "deduplication_no_care_dport");
+//            this.deduplication_no_care_dport = advanceCommonUtils.getBooleanFromMap(deDuplicationConfig, "deduplication_no_care_dport");
 //            this.deduplication_no_care_l4 = advanceCommonUtils.getBooleanFromMap(deDuplicationConfig, "deduplication_no_care_l4");
 //
 
@@ -110,9 +110,9 @@ public class SetInterfaceDeduplicationDTO {
                 ? advanceCommonUtils.convertToInt(deDuplicationConfig.get("deduplication_no_care_l4"))
                 : 0;
 //            this.deduplication_pool_size = getStringFromMap(deDuplicationConfig, "deduplication_pool_size");
-//        this.deduplication_no_care_dport = deDuplicationConfig.containsKey("deduplication_no_care_dport")
-//                ? advanceCommonUtils.convertToInt(deDuplicationConfig.get("deduplication_no_care_dport"))
-//                : 0;
+        this.deduplication_no_care_dport = deDuplicationConfig.containsKey("deduplication_no_care_dport")
+                ? advanceCommonUtils.convertToInt(deDuplicationConfig.get("deduplication_no_care_dport"))
+                : 0;
 //            this.deduplication_hash_table_size = getStringFromMap(deDuplicationConfig, "deduplication_hash_table_size");
         this.deduplication_no_care_sport = deDuplicationConfig.containsKey("deduplication_no_care_sport")
                 ? advanceCommonUtils.convertToInt(deDuplicationConfig.get("deduplication_no_care_sport"))

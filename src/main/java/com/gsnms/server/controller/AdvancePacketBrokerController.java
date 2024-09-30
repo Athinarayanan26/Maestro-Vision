@@ -2,6 +2,7 @@ package com.gsnms.server.controller;
 
 import com.gsnms.server.dto.*;
 import com.gsnms.server.dto.advancePacketBroker.*;
+
 import com.gsnms.server.dto.advancePacketBroker.interfaces.SetInterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.SfrsyslogConfigDTO;
@@ -185,6 +186,10 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> getTcpEncapConfigIntf(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getTcpEncapConfigIntf(baseDTO.getDeviceId());
     }
+    @PostMapping("/tcpencap/setconfigintf") //inprogress        //Module TCP encap PUT
+    public ResponseEntity<Object> setTcpEncapConfigIntf(@RequestBody TcpEncapConfigIntfListDTO configDTO) {
+        return advanceService.setTcpEncapConfigIntf(configDTO);
+    }
 
     @PostMapping("/tcpencap/statserver") //Checked          //Module TCP encap
     public ResponseEntity<Object> getTcpEncapStatServer(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
@@ -350,7 +355,7 @@ public class AdvancePacketBrokerController {
 
 
 
-    @PostMapping("/acl/confignew")//ACL MODULES
+    @PostMapping("/acl/confignew")//ACL MODULES  POST
     public ResponseEntity<Object> addAclConfig(@RequestBody AclConfigDTO configDTO) {
         return advanceService.addAclConfig(configDTO);
     }
@@ -443,10 +448,7 @@ public class AdvancePacketBrokerController {
         return advanceService.setTcpEncapConfigServers(configDTO);
     }
 
-    @PostMapping("/tcpencap/setconfigintf") //inprogress
-    public ResponseEntity<Object> setTcpEncapConfigIntf(@RequestBody TcpEncapConfigIntfListDTO configDTO) {
-        return advanceService.setTcpEncapConfigIntf(configDTO);
-    }
+
 
 
     //UN CHECKED GET CODES.............................................

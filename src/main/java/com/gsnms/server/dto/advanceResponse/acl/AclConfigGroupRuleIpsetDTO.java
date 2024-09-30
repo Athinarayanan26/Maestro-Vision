@@ -17,13 +17,13 @@ public class AclConfigGroupRuleIpsetDTO {
     private String dip;
 
     @JsonProperty(value = "Sport")
-    private Integer sport;
+    private int sport;
 
     @JsonProperty(value = "Dport")
-    private Integer dport;
+    private int dport;
 
     @JsonProperty(value = "Proto")
-    private Integer proto;
+    private int proto;
     public AclConfigGroupRuleIpsetDTO(Map<String, Object> listRuleTypeObj) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
         this.sip = listRuleTypeObj.containsKey("sip") ?advanceCommonUtils.convertToString(listRuleTypeObj.get("sip")) : "";
