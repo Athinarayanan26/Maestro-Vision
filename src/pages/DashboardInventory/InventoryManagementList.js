@@ -855,6 +855,26 @@ console.log(advancedevicelist)
     }
   };
 
+
+  console.log(deviceList)
+
+  // Function to remove duplicates
+const removeDuplicates = (devices) => {
+  const uniqueDevices = devices.reduce((acc, device) => {
+      // Check if the deviceId is already in the Set
+      if (!acc.set.has(device.deviceId)) {
+          acc.set.add(device.deviceId);
+          acc.result.push(device);
+      }
+      return acc;
+  }, { set: new Set(), result: [] });
+
+  return uniqueDevices.result;
+};
+
+const uniqueDeviceList = removeDuplicates(deviceList);
+
+
   return (
     <React.Fragment>
       <Row className="mb-3 pb-1">
@@ -1196,7 +1216,7 @@ console.log(advancedevicelist)
                           </td>
                         </tr>
                       ) : (
-                        deviceList?.map((item, index) => {
+                        uniqueDeviceList?.map((item, index) => {
                           // if (item.osVersion && item.osVersion.toString().toLowerCase() === "unknown")
                           if (
                             item?.osVersion &&

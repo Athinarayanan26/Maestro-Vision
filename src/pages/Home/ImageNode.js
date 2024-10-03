@@ -10,7 +10,7 @@ const ImageNode = ({ data }) => {
       <img 
         src={data.image} 
         alt={data.label} 
-        style={{ width: '80px', height: '80px', borderRadius: '50%' }} 
+        style={{ width: '40px', height: '40px', borderRadius: '50%' }} 
       />
       <div>{data.label}</div>
     </div>

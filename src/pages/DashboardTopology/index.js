@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import TopologyViewer from "./TopologyViewer";
+import FlowComponent from "./FlowComponent";
 import {
   Card,
   CardBody,
@@ -48,6 +49,7 @@ const DashboardTopology = () => {
                 </UncontrolledTooltip>
                 <CardBody>
                 <TopologyViewer/>
+                {/* <FlowComponent/> */}
                 </CardBody>
               </Card>
             </Col>
