@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useSelector } from 'react-redux';
-import {  Modal, ModalBody } from 'reactstrap';
+import { Modal, ModalBody, Button , ModalHeader } from 'reactstrap';
 import { isEmpty } from 'lodash';
 import { Link } from 'react-router-dom';
 import CanvasIndex from './CanvasPane/index';
@@ -11,10 +11,14 @@ import DashboardOverview from './DashboardOverview/index';
 import MapConfiguration from './ConfigPane/MapConfig/mapTab';
 import MapSearch from './MapSearch/index';
 import './Error/errorHandler';
-
+import { MdFitScreen } from "react-icons/md";
 const AdvancedPacketBroker = () => {
-    const { deviceId, ConfigModal, setConfigModal, setConfTab } = useAdvancedPacketBroker();
-    const [isSmallScreen, setIsSmallScreen] = useState(window.innerWidth < 768);
+    const { deviceId, ConfigModal, setConfigModal, setEditMap, setEditRuleData } = useAdvancedPacketBroker();
+    const [isSmallScreen, setIsSmallScreen] = useState(window.innerWidth < 1000 || window.innerHeight < 500);
+    const [shouldFitView, setShouldFitView] = useState(false);
+    const [shouldIncreaseWidth, setShouldIncreaseWidth] = useState(false);
+    const [shouldDecreaseWidth, setShouldDecreaseWidth] = useState(false);
+    const [refreshDND, setRefreshDND] = useState(false);
     const user = useSelector(state => state.Profile.user);
     const usersDataList = useSelector(state => state.Users.usersDataList);
 
@@ -22,6 +26,17 @@ const AdvancedPacketBroker = () => {
         setIsSmallScreen(window.innerWidth < 768);
     }, []);
 
+    useEffect(() => {
+        const handleResize = () => {
+            setIsSmallScreen(window.innerWidth < 1200 || window.innerHeight < 500);
+        };
+
+        window.addEventListener('resize', handleResize);
+        return () => {
+            window.removeEventListener('resize', handleResize);
+        };
+    }, []);
+    
     useEffect(() => {
         const observerCallback = (entries) => {
             window.requestAnimationFrame(() => {
@@ -57,7 +72,18 @@ const AdvancedPacketBroker = () => {
         (user) => user.username === sessionUsername
     );
     const Admin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
-
+    const triggerFitView = useCallback(() => {
+        setShouldFitView(true);
+    }, []);
+    const triggerIncreaseWidth = useCallback(() => {
+        setShouldIncreaseWidth(true);
+    }, []);
+    const triggerDecreaseWidth = useCallback(() => {
+        setShouldDecreaseWidth(true);
+    }, []);
+    const RefreshDND = useCallback(() => {
+        setRefreshDND(true);
+    }, [deviceId]);
     return (
         <React.Fragment>
             <div className='page-content' >
@@ -69,12 +95,25 @@ const AdvancedPacketBroker = () => {
                         <MapSearch />
                     </div>
                     <div className='hstack gap-2 justify-content-center align-items-center' style={{ width: '25vw' }}>
+                        <Button outline color="primary" className="btn-icon" onClick={triggerFitView}>
+                           <MdFitScreen/>
+                        </Button>
+                        {/* <Button color="light" className="btn-icon" onClick={triggerIncreaseWidth}>
+                            <i className="ri-add-line"></i>
+                        </Button>
+                        <Button color="light" className="btn-icon" onClick={triggerDecreaseWidth}>
+                            <i className="ri-subtract-line"></i>
+                        </Button> */}
+                        <Button outline color="primary" className="btn-icon" onClick={RefreshDND}>
+                            <i className="ri-refresh-line"></i>
+                        </Button>
+
                     </div>
                 </div>
 
 
                 <div className='gap-1 panelcontroller' style={{ display: 'flex', flexDirection: 'row' }}>
-                    {Admin  && (
+                    {Admin && (
                         <div style={{ width: '10vw', userSelect: 'none' }}>
                             <div className=' interfacelistpanel'>
                                 <InterfaceList />
@@ -84,7 +123,16 @@ const AdvancedPacketBroker = () => {
                     <div style={{ flex: 1, userSelect: 'none' }}>
                         <div style={{ display: 'flex', flexDirection: 'row' }}>
                             <div style={{ flex: 1 }}>
-                                <CanvasIndex />
+                                <CanvasIndex
+                                    shouldFitView={shouldFitView}
+                                    onFitViewComplete={() => setShouldFitView(false)}
+                                    shouldIncreaseWidth={shouldIncreaseWidth}
+                                    onIncreaseWidthComplete={() => setShouldIncreaseWidth(false)}
+                                    shouldDecreaseWidth={shouldDecreaseWidth}
+                                    onDecreaseWidthComplete={() => setShouldDecreaseWidth(false)}
+                                    refreshDND={refreshDND}
+                                    onRefreshDND={() => setRefreshDND(false)}
+                                />
                             </div>
                             <div style={{ width: '25vw' }}>
                                 <DashboardOverview />
@@ -97,21 +145,24 @@ const AdvancedPacketBroker = () => {
                     isOpen={ConfigModal}
                     toggle={() => {
                         setConfigModal(!ConfigModal);
+                        setEditMap(null);
+                        setEditRuleData(null);
                     }}
                 >
+                    <ModalHeader
+                        toggle={() => {
+                            setConfigModal(false);
+                            setEditMap(null);
+                            setEditRuleData(null);
+                        }}
+                        className="d-flex justify-content-between align-items-center"
+                    >
+                        <div></div>
+                    </ModalHeader>
                     <ModalBody>
-                        <Link to='#'
-                            color="light"
-                            onClick={() => {
-                                setConfigModal(false);
-                                setConfTab("MapConfig");
-                            }}
-                            className="btn btn-link link-success fw-medium"
-                        ><i className="ri-close-line me-1 align-middle" />
-                            Close
-                        </Link>
+
                         <div className="card border shadow-none mb-lg-0">
-                         <MapConfiguration />
+                            <MapConfiguration />
                         </div>
                     </ModalBody>
 

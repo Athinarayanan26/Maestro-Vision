@@ -38,8 +38,6 @@ export function ExistingEthernet({ data, isConnectable, targetPosition = Positio
     }
   }, [interfaceData, pro_getinterfacephy, data?.label, selectedDeviceOSVersion]);
 
-  const isSelected = EditMap?.mapId === data?.mapData?.mapId;
-
   const getSpeed = () => {
     if (selectedDeviceOSVersion === 'OCTEONTX') {
       return matchingInterface?.Speed || 'N/A';

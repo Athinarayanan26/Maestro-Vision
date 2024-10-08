@@ -10,7 +10,6 @@ import { getMapByDeviceIDData } from "../../../../../../store/actions";
 import { ReactComponent as Blue } from '../../../../../../assets/images/packetbroker/blue.svg';
 
 function ExistingFilter({ data, isConnectable }) {
-  console.log('data',data);
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
   const currentMap = mapList.find(map => map?.mapId === data?.mapData?.mapId);
   const { setEditMap, EditMap, deviceId, allNodes, allEdges, isAdmin, setConfTab, setConfigModal, selectedDeviceOSVersion ,setEditGroupData} = useAdvancedPacketBroker();

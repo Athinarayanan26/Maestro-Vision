@@ -438,10 +438,6 @@ export const CREATE_MGMT_IP_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/s
 
 export const GET_MAP_DATAS_BY_DEVICEID = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/map/list`;
 
-//MAP RULE SEARCH
-export const GET_MAP_RULE_SEARCHED_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/maprule`;
-
-
 // ***************************************************
    // ******* Advanced Packet Broker *****************
 // ***************************************************
@@ -475,9 +471,6 @@ export const CREATE_NEW_ELAG_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/adva
 export const GET_TCP_REASSEMBLY_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpreass/stat`;
 export const CLEAR_TCP_REASSEMBLY_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpreass/clear`;
 export const GET_TCP_REASSEMBLY_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpreass/config`;
-
-//MAP RULE PAGE
-export const GET_MAP_RULE_PAGE = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/maprulepage`;
 
 //TCP ENCAP Common
 export const GET_TCP_ENCAP_COMMON = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpencap/common`; 
@@ -540,3 +533,16 @@ export const GET_HTTP_STATS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance
 
 //ACL 
 export const GET_ACL_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/acl/config`;
+
+
+//MAP RULE SEARCH
+export const GET_MAP_RULE_SEARCHED_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/maprule`;
+export const DELETE_MAP = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/map`;
+export const UPDATE_MAP = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/map`;
+export const CREATE_MAP =  `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/map`;
+export const GET_MAP_RULE_DATA_BY_ID = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/maprule/id`;
+export const CLEAR_MAP_COUNTERS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/clear/map-counters`;
+export const CLEAR_RULE_COUNTERS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/clear/rule-counters`;
+
+export const GET_MAP_RULE_PAGE = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/maprulepage`;
+export const OVERVIEW_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/maprule`

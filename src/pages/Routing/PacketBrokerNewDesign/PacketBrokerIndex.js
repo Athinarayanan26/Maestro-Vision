@@ -6,9 +6,6 @@ import { AdvancedPacketBrokerProvider } from "./PacketBrokerThreePane/Context/Co
 import Home from "../../Home";
 
 const PacketBrokerNewDesign = () => {
-    useEffect(() => {
-        console.log('PacketBrokerNewDesign component has been rendered');
-    });
 
     return (
         <React.Fragment>

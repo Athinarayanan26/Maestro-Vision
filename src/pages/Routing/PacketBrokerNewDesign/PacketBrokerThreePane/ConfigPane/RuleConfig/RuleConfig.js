@@ -1,16 +1,17 @@
-import React, { useState, useEffect, useMemo , useCallback} from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { Form, Row, Col, FloatingLabel, Table, Button } from "react-bootstrap";
 import { Formik, Field } from "formik";
-import { setRuleData } from "../../../../../../store/actions";
+import {  setRuleData } from "../../../../../../store/actions";
 import { useAdvancedPacketBroker } from "../../Context/Context";
-import { toast } from "react-toastify";
+import { toast, ToastContainer } from "react-toastify";
 import * as Yup from "yup";
 
-function RuleConfig( ) {
-  const { EditMap, editRuleData, deviceId, isAdmin } = useAdvancedPacketBroker();
+function RuleConfig() {
+  const { EditMap, editRuleData, deviceId, isAdmin, setEditRuleData } = useAdvancedPacketBroker();
   const dispatch = useDispatch();
   const [isRuleUpdated, setIsRuleUpdated] = useState(false);
+  const [ruleIdError, setRuleIdError] = useState("");
   const [brokerRequestBody, setBrokerRequestBody] = useState({
     deviceId: deviceId,
     mapId: EditMap?.mapId,
@@ -19,8 +20,7 @@ function RuleConfig( ) {
     action: "permit",
     stats: "disabled",
   });
-
-
+  const [errors, setErrors] = useState({});
   const isMatchAll = brokerRequestBody?.isMatchAll || false;
 
   useEffect(() => {
@@ -169,7 +169,9 @@ function RuleConfig( ) {
       return cleanedObj;
     };
   }, [editRuleData?.match_all, isMatchAll]);
+
   const handleSubmit = useCallback(async (event) => {
+    const newErrors = {};
     const mandatoryFields = ["ruleId", "action", "stats"];
     const missingFields = mandatoryFields.filter(
       (field) => !brokerRequestBody[field]
@@ -180,14 +182,27 @@ function RuleConfig( ) {
       toast.error(
         `Mandatory fields ${missingFieldsString} are missing or have invalid values.`
       );
-      return;
+      missingFields.forEach(field => {
+        newErrors[field] = `${field} is required`;
+      });
     }
 
     if (isRuleIdValid) {
       toast.error("Given Rule ID Already Exits.");
-      return;
+      newErrors.ruleId = "Given Rule ID Already Exists.";
     }
 
+    if (!brokerRequestBody.isMatchAll) {
+      const l2l3l4Fields = ['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'protocol', 'innervlan', 'outervlan'];
+      const filledFields = l2l3l4Fields.filter(field => brokerRequestBody[field]);
+
+      if (filledFields.length === 0) {
+        toast.error("Either Match All should be selected or at least one L2/L3/L4 field should be filled.");
+        newErrors.matchAll = "Either select Match All or fill at least one L2/L3/L4 field";
+      }
+    }
+
+    // Example valid input: "AA:BB:CC:DD:EE:FF" [range(0-9,a-f,A-F)] (ex: Aa:00:01:0c:23:CC)
     const srcmacRegex = /^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/;
     if (
       brokerRequestBody.srcmac &&
@@ -196,82 +211,99 @@ function RuleConfig( ) {
       toast.error(
         "Please enter a valid Src MAC address in the format 'AA:BB:CC:DD:EE:FF'."
       );
-      return;
+      newErrors.srcmac = "Range: 0-9, a-f, A-F\n" +
+        "Format: AA:BB:CC:DD:EE:FF\n" +
+        "Example: Aa:00:01:0c:23:CC";
     }
 
+    // Example valid input: "AA:BB:CC:DD:EE:FF" [range(0-9,a-f,A-F] (ex: Aa:00:01:0c:23:CC)
     const destmacRegex = /^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/;
     if (
       brokerRequestBody.destmac &&
       !destmacRegex.test(brokerRequestBody.destmac)
     ) {
       toast.error(
-        "Please enter a valid dest MAC address in the format 'AA:BB:CC:DD:EE:FF'."
+        "Please enter a valid dest MAC address in the format 'AA:BB:CC:DD:EE:FF' [range(0-9,a-f,A-F] (ex: Aa:00:01:0c:23:CC)."
       );
-      return;
+      newErrors.destmac = "[range(0-9,a-f,A-F] (ex: Aa:00:01:0c:23:CC).";
     }
-    // Validate ethertype field
+
+    // Example valid input: "0x0A00" 0x0800,0x0806,etc
     const ethertypeRegex = /^0x[0-9a-fA-F]+$/;
     if (
       brokerRequestBody.ethertype &&
       !ethertypeRegex.test(brokerRequestBody.ethertype)
     ) {
       toast.error("Please enter a valid Ethertype in the format '0x0A00'.");
-      return;
+      newErrors.ethertype = "'0x0A00' (ex: 0x0800,0x0806,etc).";
     }
 
-    // Validate innervlan field
+    // Example valid input: 1000 
     const innervlan = brokerRequestBody.innervlan;
     if (
       innervlan &&
       (!/^\d+$/.test(innervlan) || +innervlan < 0 || +innervlan > 4096)
     ) {
       toast.error("Please enter a valid Inner VLAN number between 0 and 4096.");
-      return;
+      newErrors.innervlan = "Inner VLAN number between 0 and 4096.";
     }
 
+    // Example valid input: 2000
     const outervlan = brokerRequestBody.outervlan;
     if (
       outervlan &&
-      (!/^\d+$/.test(outervlan) || +outervlan < 0 || +outervlan > 4096)
+      (!/^\d+$/.test(outervlan) || /[a-zA-Z]/.test(outervlan) || +outervlan < 0 || +outervlan > 4096)
     ) {
-      toast.error("Please enter a valid Outer VLAN number between 0 and 4096.");
-      return;
+      toast.error("Please enter a valid Outer VLAN number between 0 and 4096. Only integers are allowed.");
+      newErrors.outervlan = " Outer VLAN number between 0 and 4096. Only integers are allowed.";
     }
 
-    // Validate srcipv6 field
+    // Example valid input: "2001:0db8:85a3:0000:0000:8a2e:0370:7334"
     const srcipv6 = brokerRequestBody.srcipv6;
     const srcipv6Regex = /:/;
     if (srcipv6 && !srcipv6Regex.test(srcipv6)) {
       toast.error(
         "Please enter a valid src IPv6 address in the correct format."
       );
-      return;
+      newErrors.srcipv6 = "src IPv6 address in the correct format.";
     }
 
-    // Validate smask field
+    // Example valid input: "ffff:ffff:ffff:ffff::"
     const smask = brokerRequestBody.smask;
     const smaskRegex = /:/;
     if (smask && !smaskRegex.test(smask)) {
       toast.error("Please enter a valid smask value.");
-      return;
+      newErrors.smask = "smask value.";
     }
 
-    // Validate dstipv6 field
+    // Example valid input: "2001:0db8:85a3:0000:0000:8a2e:0370:7334"
     const dstipv6 = brokerRequestBody.dstipv6;
     const dstipv6Regex = /:/;
-
     if (dstipv6 && !dstipv6Regex.test(dstipv6)) {
-      toast.error("Please enter a valid IPv6 address in the incorrect  format");
-      return;
+      toast.error("Please enter a valid IPv6 address in the incorrect format");
+      newErrors.dstipv6 = " ex: '2001:0db8:85a3:0000:0000:8a2e:0370:7334'";
     }
 
-    // Validate dmask field
+    // Example valid input: "ffff:ffff:ffff:ffff::"
     const dmask = brokerRequestBody.dmask;
     const dmaskRegex = /:/;
     if (dmask && !dmaskRegex.test(dmask)) {
       toast.error("Please enter a valid dmask value.");
+      newErrors.dmask = "Please enter a valid dmask value.";
+    }
+
+    // Validate TTL field
+    const ttl = brokerRequestBody.ttl;
+    if (ttl && (!/^\d+$/.test(ttl) || isNaN(parseInt(ttl)) || +ttl < 0 || +ttl > 255)) {
+      toast.error("Please enter a valid integer TTL value between 0 and 255.");
+      newErrors.ttl = "Please enter a valid integer TTL value between 0 and 255.";
+    }
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
       return;
     }
+    setErrors({});
 
     const cleanedRequestBody = removeEmptyFields(brokerRequestBody);
 
@@ -300,12 +332,9 @@ function RuleConfig( ) {
       outervlan: "",
       isUpdate: false,
     });
-
-
+    setEditRuleData({});
     setIsRuleUpdated(false);
   }, [brokerRequestBody, dispatch, deviceId, EditMap, isAdmin, isRuleUpdated, isRuleIdValid, isRuleIdAlreadyExists, removeEmptyFields, setBrokerRequestBody, setIsRuleUpdated]);
-
-
 
   const handleInputChange = useMemo(() => {
     return (fieldName, value) => {
@@ -345,175 +374,151 @@ function RuleConfig( ) {
     setIsRuleUpdated(false);
   };
 
-  const isSubmitDisabled = useMemo(() => {
-    return !brokerRequestBody.ruleId || !brokerRequestBody.stats || !brokerRequestBody.action || brokerRequestBody.isMatchAll === undefined;
-  }, [brokerRequestBody.ruleId, brokerRequestBody.stats, brokerRequestBody.action, brokerRequestBody.isMatchAll]);
-
   return (
     <>
+      <ToastContainer />
       <Formik onSubmit={handleSubmit}>
         {({ }) => (
           <Form>
             <Row>
-              <Col xs={2} md={2}>
-                <Form.Group className="mb-3">
-                  <Row>
-                    <Col xs={5}>
-                      <Form.Label className="fw-bold">Map ID</Form.Label>
-                    </Col>
-                    <Col xs={7}>
-                      <Form.Control
-                        type="text"
-                        name="map_Id"
-                        placeholder="Map ID"
-                        onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                        className="form-control"
-                        size="sm"
+              <Row className="align-items-center">
+                <Col>
+                  <Form.Group className="mb-0 d-flex align-items-center">
+                    <Form.Label className="fw-bold me-2 mb-0">Map ID:</Form.Label>
+                    <Form.Control
+                      type="text"
+                      name="mapId"
+                      placeholder="Map ID"
+                      onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                      className="form-control"
+                      size="sm"
+                      disabled={!isAdmin}
+                      value={brokerRequestBody?.mapId}
+                      onChange={(e) => handleInputChange("mapId", e.target.value)}
+                      readOnly={brokerRequestBody?.mapId}
+                    />
+                  </Form.Group>
+                </Col>
+                <Col>
+                  <Form.Group className="mb-0 d-flex align-items-center">
+                    <Form.Label className="fw-bold me-2 mb-0">Rule ID*:</Form.Label>
+                    <Form.Control
+                      type="text"
+                      name="ruleId"
+                      onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                      placeholder="Rule ID"
+                      size="sm"
+                      className={`form-control ${errors.ruleId ? 'is-invalid' : ''}`}
+                      value={brokerRequestBody?.ruleId}
+                      readOnly={isRuleUpdated}
+                      disabled={!isAdmin}
+                      onChange={(e) => {
+                        setBrokerRequestBody({
+                          ...brokerRequestBody,
+                          ruleId: e.target.value,
+                        });
+                      }}
+                      onWheel={(e) => e.preventDefault()}
+                    />
+                  </Form.Group>
+                </Col>
+                <Col>
+                  <Form.Group className="mb-0 d-flex align-items-center">
+                    <Form.Label className="fw-bold me-2 mb-0">Action<span className="text-danger">*</span>:</Form.Label>
+                    <Form.Check
+                      type="checkbox"
+                      id="permit"
+                      name="permit"
+                      label="Permit"
+                      className={`me-2 ${errors.action ? 'is-invalid' : ''}`}
+                      disabled={!isAdmin}
+                      checked={brokerRequestBody.action === "permit"}
+                      onChange={() => {
+                        setBrokerRequestBody({
+                          ...brokerRequestBody,
+                          action: "permit",
+                        });
+                      }}
+                    />
+                    <Form.Check
+                      type="checkbox"
+                      id="deny"
+                      name="deny"
+                      label="Deny"
+                      className={errors.action ? 'is-invalid' : ''}
+                      disabled={!isAdmin}
+                      checked={brokerRequestBody.action === "deny"}
+                      onChange={() => {
+                        setBrokerRequestBody({
+                          ...brokerRequestBody,
+                          action: "deny",
+                        });
+                      }}
+                    />
+                  </Form.Group>
+                  {errors.action && <div className="text-danger small">{errors.action}</div>}
+                </Col>
+                <Col>
+                  <Form.Group className="mb-0 d-flex align-items-center">
+                    <Form.Label className="fw-bold me-2 mb-0">Stats*:</Form.Label>
+                    <Form.Check
+                      type="checkbox"
+                      id="enabled"
+                      className={`me-2 ${errors.stats ? 'is-invalid' : ''}`}
+                      name="stats"
+                      label="Enabled"
+                      checked={brokerRequestBody.stats === "enabled"}
+                      disabled={!isAdmin}
+                      onChange={() => {
+                        setBrokerRequestBody({
+                          ...brokerRequestBody,
+                          stats: "enabled",
+                        });
+                      }}
+                    />
+                    <Form.Check
+                      type="checkbox"
+                      id="disabled"
+                      name="stats"
+                      label="Disabled"
+                      className={errors.stats ? 'is-invalid' : ''}
+                      disabled={!isAdmin}
+                      checked={brokerRequestBody.stats === "disabled"}
+                      onChange={() => {
+                        setBrokerRequestBody({
+                          ...brokerRequestBody,
+                          stats: "disabled",
+                        });
+                      }}
+                    />
+                  </Form.Group>
+                  {errors.stats && <div className="text-danger small">{errors.stats}</div>}
+                </Col>
+                <Col>
+                  <Form.Group className="mb-0 d-flex align-items-center">
+                    <Form.Label className="fw-bold me-2 mb-0">Match All*:</Form.Label>
+                    <div className="form-check form-switch">
+                      <Form.Check
+                        style={{ fontSize: "11px", borderColor: brokerRequestBody.isMatchAll === false ? 'red' : '' }}
+                        type="checkbox"
+                        id="enabled"
+                        name="isMatchAll"
                         disabled={!isAdmin}
-                        value={brokerRequestBody?.mapId}
-                        onChange={(e) => handleInputChange("mapId", e.target.value)}
-                        readOnly={brokerRequestBody?.mapId}
-                      />
-                    </Col>
-                  </Row>
-                </Form.Group>
-                
-              </Col>
-              <Col xs={2} md={2}>
-                
-                <Form.Group className="mb-3">
-                  <Row>
-                    <Col xs={5}>
-                      <Form.Label className="fw-bold">Rule ID*</Form.Label>
-                    </Col>
-                    <Col xs={7}>
-                      <Form.Control
-                        type="text"
-                        name="ruleId"
-                        onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-                        placeholder="Rule ID"
-                        size="sm"
-                        className="form-control"
-                        value={brokerRequestBody?.ruleId}
-                        readOnly={isRuleUpdated}
-                        disabled={!isAdmin}
+                        className={`me-2 ${errors.isMatchAll && Object.values(brokerRequestBody).some(value => value) ? 'is-invalid' : ''}`}
+                        checked={brokerRequestBody.isMatchAll === true}
                         onChange={(e) => {
                           setBrokerRequestBody({
                             ...brokerRequestBody,
-                            ruleId: e.target.value,
+                            isMatchAll: e.target.checked,
                           });
                         }}
-                        onWheel={(e) => e.preventDefault()}
                       />
-                    </Col>
-                  </Row>
-                </Form.Group>
-              </Col>
-              <Col xs={8} md={8} >
-                <Row>
-                  <Col xs={4} md={4}>
-                    <Row>
-                      <Col xs={4}>
-                        <Form.Label className="fw-bold">Action* :</Form.Label>
-                      </Col>
-                      <Col xs={8} className="hstack">
-                        <Form.Check
-                          type="checkbox"
-                          id="permit"
-                          name="permit"
-                          label="Permit"
-                          className="me-2"
-                          disabled={!isAdmin}
-                          checked={brokerRequestBody.action === "permit"}
-                          onChange={() => {
-                            setBrokerRequestBody({
-                              ...brokerRequestBody,
-                              action: "permit",
-                            });
-                          }}
-                        />
-                        <Form.Check
-                          type="checkbox"
-                          id="deny"
-                          name="deny"
-                          label="Deny"
-                          disabled={!isAdmin}
-                          checked={brokerRequestBody.action === "deny"}
-                          onChange={() => {
-                            setBrokerRequestBody({
-                              ...brokerRequestBody,
-                              action: "deny",
-                            });
-                          }}
-                        />
-                      </Col>
-                    </Row>
-
-                  </Col>
-                  <Col xs={4} md={4}>
-                    <Row>
-                      <Col xs={4} md={4}>
-                        <Form.Label className="fw-bold mb-0 me-0">Stats* :</Form.Label>
-                      </Col>
-                      <Col xs={8} md={8}>
-                        <div className="hstack">
-                          <Form.Check
-                            type="checkbox"
-                            id="enabled"
-                            className="me-2"
-                            name="stats"
-                            label="Enabled"
-                            checked={brokerRequestBody.stats === "enabled"}
-                            disabled={!isAdmin}
-                            onChange={() => {
-                              setBrokerRequestBody({
-                                ...brokerRequestBody,
-                                stats: "enabled",
-                              });
-                            }}
-                          />
-                          <Form.Check
-                            type="checkbox"
-                            id="disabled"
-                            name="stats"
-                            label="Disabled"
-                            disabled={!isAdmin}
-                            checked={brokerRequestBody.stats === "disabled"}
-                            onChange={() => {
-                              setBrokerRequestBody({
-                                ...brokerRequestBody,
-                                stats: "disabled",
-                              });
-                            }}
-                          />
-                        </div>
-                      </Col>
-                    </Row>
-                  </Col>
-
-                  <Col xs={3} md={3}>
-                    <div className="d-flex align-items-center">
-                      <Form.Label className="fw-bold mb-0 me-2">Match All* :</Form.Label>
-                      <div className="form-check form-switch">
-                        <Form.Check
-                          style={{ fontSize: "11px" }}
-                          type="checkbox"
-                          id="enabled"
-                          name="isMatchAll"
-                          disabled={!isAdmin}
-                          checked={brokerRequestBody.isMatchAll === true}
-                          onChange={(e) => {
-                            setBrokerRequestBody({
-                              ...brokerRequestBody,
-                              isMatchAll: e.target.checked,
-                            });
-                          }}
-                        />
-                      </div>
                     </div>
-                  </Col>
-                </Row>
-              </Col>
+                  </Form.Group>
+
+                  {errors.isMatchAll && <div className="text-danger small">{errors.isMatchAll}</div>}
+                </Col>
+              </Row>
             </Row>
             <div >
               <Table striped bordered hover >
@@ -532,7 +537,7 @@ function RuleConfig( ) {
                               name="srcmac"
                               id="srcmac"
                               size="sm"
-                              className="form-control"
+                              className={`form-control ${!isMatchAll && !brokerRequestBody?.srcmac && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={
                                 isMatchAll ? "" : brokerRequestBody?.srcmac
@@ -546,6 +551,7 @@ function RuleConfig( ) {
                               }}
                             />
                           </FloatingLabel>
+                          {errors.srcmac && <div className="text-danger small">{errors.srcmac}</div>}
                         </Col>
                         <Col>
                           <FloatingLabel
@@ -557,7 +563,7 @@ function RuleConfig( ) {
                               name="destmac"
                               id="destmac"
                               size="sm"
-                              className="form-control"
+                              className={`form-control ${!isMatchAll && !brokerRequestBody?.destmac && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={
                                 isMatchAll ? "" : brokerRequestBody?.destmac
@@ -571,6 +577,7 @@ function RuleConfig( ) {
                               }}
                             />
                           </FloatingLabel>
+                          {errors.destmac && <div className="text-danger small">{errors.destmac}</div>}
                         </Col>
                         <Col>
                           <FloatingLabel
@@ -582,7 +589,7 @@ function RuleConfig( ) {
                               name="ethertype"
                               id="ethertype"
                               size="sm"
-                              className="form-control"
+                              className={`form-control ${!isMatchAll && !brokerRequestBody?.ethertype && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={
                                 isMatchAll ? "" : brokerRequestBody?.ethertype
@@ -596,6 +603,7 @@ function RuleConfig( ) {
                               }}
                             />
                           </FloatingLabel>
+                          {errors.ethertype && <div className="text-danger small">{errors.ethertype}</div>}
                         </Col>
                         <Col>
                           <FloatingLabel
@@ -608,12 +616,11 @@ function RuleConfig( ) {
                               name="innervlan"
                               id="innervlan"
                               size="sm"
-                              className="form-control"
+                              className={`form-control ${!isMatchAll && !brokerRequestBody?.innervlan && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={
                                 isMatchAll ? "" : brokerRequestBody?.innervlan
                               }
-
                               disabled={isMatchAll || !isAdmin}
                               onChange={(e) => {
                                 const newValue = e.target.value;
@@ -630,6 +637,7 @@ function RuleConfig( ) {
                               }}
                             />
                           </FloatingLabel>
+                          {errors.innervlan && <div className="text-danger small">{errors.innervlan}</div>}
                         </Col>
                         <Col>
                           <FloatingLabel
@@ -642,7 +650,7 @@ function RuleConfig( ) {
                               onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                               id="outervlan"
                               size="sm"
-                              className="form-control"
+                              className={`form-control ${!isMatchAll && !brokerRequestBody?.outervlan && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={
                                 isMatchAll ? "" : brokerRequestBody?.outervlan
@@ -663,6 +671,7 @@ function RuleConfig( ) {
                               }}
                             />
                           </FloatingLabel>
+                          {errors.outervlan && <div className="text-danger small">{errors.outervlan}</div>}
                         </Col>
                       </Row>
                     </td>
@@ -681,7 +690,7 @@ function RuleConfig( ) {
                               name="ipdst"
                               id="ipdst"
                               size="sm"
-                              className="form-control"
+                              className={`form-control ${!isMatchAll && !brokerRequestBody?.ipdst && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={isMatchAll ? "" : brokerRequestBody?.ipdst}
                               disabled={isMatchAll || !isAdmin}
@@ -693,6 +702,7 @@ function RuleConfig( ) {
                               }}
                             />
                           </FloatingLabel>
+                          {errors.ipdst && <div className="text-danger small">{errors.ipdst}</div>}
                         </Col>
                         <Col>
                           <FloatingLabel
@@ -704,7 +714,7 @@ function RuleConfig( ) {
                               name="ipsrc"
                               id="ipsrc"
                               size="sm"
-                              className="form-control"
+                              className={`form-control ${!isMatchAll && !brokerRequestBody?.ipsrc && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={isMatchAll ? "" : brokerRequestBody?.ipsrc}
                               disabled={isMatchAll || !isAdmin}
@@ -716,6 +726,7 @@ function RuleConfig( ) {
                               }}
                             />
                           </FloatingLabel>
+                          {errors.ipsrc && <div className="text-danger small">{errors.ipsrc}</div>}
                         </Col>
                         <Col>
                           <FloatingLabel
@@ -727,7 +738,7 @@ function RuleConfig( ) {
                               name="srcipv6"
                               id="srcipv6"
                               size="sm"
-                              className="form-control"
+                              className={`form-control ${!isMatchAll && !brokerRequestBody?.srcipv6 && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={
                                 isMatchAll ? "" : brokerRequestBody?.srcipv6
@@ -741,6 +752,7 @@ function RuleConfig( ) {
                               }}
                             />
                           </FloatingLabel>
+                          {errors.srcipv6 && <div className="text-danger small">{errors.srcipv6}</div>}
                         </Col>
                         <Col>
                           <FloatingLabel
@@ -752,7 +764,7 @@ function RuleConfig( ) {
                               name="smask"
                               id="smask"
                               size="sm"
-                              className="form-control"
+                              className={`form-control ${!isMatchAll && !brokerRequestBody?.smask && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={isMatchAll ? "" : brokerRequestBody?.smask}
                               disabled={isMatchAll || !isAdmin}
@@ -764,6 +776,7 @@ function RuleConfig( ) {
                               }}
                             />
                           </FloatingLabel>
+                          {errors.smask && <div className="text-danger small">{errors.smask}</div>}
                         </Col>
                         <Col>
                           <FloatingLabel
@@ -775,7 +788,7 @@ function RuleConfig( ) {
                               name="dstipv6"
                               id="dstipv6"
                               size="sm"
-                              className="form-control"
+                              className={`form-control ${!isMatchAll && !brokerRequestBody?.dstipv6 && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={
                                 isMatchAll ? "" : brokerRequestBody?.dstipv6
@@ -789,6 +802,7 @@ function RuleConfig( ) {
                               }}
                             />
                           </FloatingLabel>
+                          {errors.dstipv6 && <div className="text-danger small">{errors.dstipv6}</div>}
                         </Col>
                         <Col>
                           <FloatingLabel
@@ -800,7 +814,7 @@ function RuleConfig( ) {
                               name="dmask"
                               id="dmask"
                               size="sm"
-                              className="form-control"
+                              className={`form-control ${!isMatchAll && !brokerRequestBody?.dmask && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={isMatchAll ? "" : brokerRequestBody?.dmask}
                               disabled={isMatchAll || !isAdmin}
@@ -812,11 +826,12 @@ function RuleConfig( ) {
                               }}
                             />
                           </FloatingLabel>
+                          {errors.dmask && <div className="text-danger small">{errors.dmask}</div>}
                         </Col>
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="TTL"
+                            label="TTL (0-255)"
                           >
                             <Field
                               type="number"
@@ -824,7 +839,7 @@ function RuleConfig( ) {
                               name="ttl"
                               id="ttl"
                               size="sm"
-                              className="form-control"
+                              className={`form-control ${!isMatchAll && !brokerRequestBody?.ttl && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={isMatchAll ? "" : brokerRequestBody?.ttl}
                               disabled={isMatchAll || !isAdmin}
@@ -840,10 +855,10 @@ function RuleConfig( ) {
                                     ttl: inputValue,
                                   });
                                 }
-                                // Optionally, you can add an else condition to display an error message if the input is invalid.
                               }}
                             />
                           </FloatingLabel>
+                          {errors.ttl && <div className="text-danger small">{errors.ttl}</div>}
                         </Col>
                       </Row>
 
@@ -857,7 +872,7 @@ function RuleConfig( ) {
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="Src Port"
+                            label="Src Port (1-65535)"
                           >
                             <Field
                               type="number"
@@ -865,7 +880,7 @@ function RuleConfig( ) {
                               name="src_l4port"
                               id="src_l4port"
                               size="sm"
-                              className="form-control"
+                              className={`form-control ${!isMatchAll && !brokerRequestBody?.src_l4port && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={
                                 isMatchAll ? "" : brokerRequestBody?.src_l4port
@@ -883,7 +898,7 @@ function RuleConfig( ) {
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="Dst Port"
+                            label="Dst Port (1-65535)"
                           >
                             <Field
                               type="number"
@@ -891,7 +906,7 @@ function RuleConfig( ) {
                               name="dst_l4port"
                               id="dst_l4port"
                               size="sm"
-                              className="form-control"
+                              className={`form-control ${!isMatchAll && !brokerRequestBody?.dst_l4port && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={
                                 isMatchAll ? "" : brokerRequestBody?.dst_l4port
@@ -909,14 +924,14 @@ function RuleConfig( ) {
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="Protocol"
+                            label="Protocol (tcp/udp/1-255)"
                           >
                             <Field
                               type="text"
                               name="protocol"
                               id="protocol"
                               size="sm"
-                              className="form-control"
+                              className={`form-control ${!isMatchAll && !brokerRequestBody?.protocol && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={
                                 isMatchAll ? "" : brokerRequestBody?.protocol
@@ -944,22 +959,14 @@ function RuleConfig( ) {
             </div>
             <br />
             {isAdmin && (
-              <Row>
-                <Col>
-                  <div className="d-grid gap-2">
-                    <Button variant="secondary" onClick={handleReset} >
-                      Reset
-                    </Button>
-                  </div>
-                </Col>
-                <Col>
-                  <>
-                    <div className="d-grid gap-2">
-                      <Button variant="primary" onClick={handleSubmit} disabled={isSubmitDisabled}>
-                        {editRuleData ? "Update Rule" : "Add Rule"}
-                      </Button>
-                    </div>
-                  </>
+              <Row className="justify-content-end">
+                <Col xs="auto">
+                  <Button variant="secondary" onClick={handleReset} className="me-2">
+                    Reset
+                  </Button>
+                  <Button variant="primary" onClick={handleSubmit}>
+                    {editRuleData?.ruleId ? "Update Rule" : "Add Rule"}
+                  </Button>
                 </Col>
               </Row>
             )}

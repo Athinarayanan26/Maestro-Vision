@@ -47,7 +47,7 @@ const edgeTypes = {
   newBezierEdge: NewBezierEdge,
 };
 
-const DeviceManagentSetupFlow = (props) => {
+const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncreaseWidth, onIncreaseWidthComplete, shouldDecreaseWidth, onDecreaseWidthComplete, refreshDND, onRefreshDND }) => {
   const { setAllNodes, setAllEdges, setDroppedNode, deletenode, setDeleteNode, EditMap, deviceId, selectedDeviceOSVersion } = useAdvancedPacketBroker();
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
   const { acldata } = useSelector((state) => ({
@@ -58,9 +58,8 @@ const DeviceManagentSetupFlow = (props) => {
   );
   const reactFlowWrapper = useRef(null);
   const nodeHeight = 75; //15 : 15
-  const nodeWidth = 370; //460 : 460;
-  const edgeLength = 100; // Set edge length 80
-  const { screenToFlowPosition, fitView } = useReactFlow();
+  const [nodeWidth, setNodeWidth] = useState(370);
+  const [edgeLength, setEdgeLength] = useState(200); const { screenToFlowPosition, fitView, setViewport, zoomIn, zoomOut } = useReactFlow();
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const [hoveredNodeId, setHoveredNodeId] = useState(null);
@@ -568,8 +567,6 @@ const DeviceManagentSetupFlow = (props) => {
     (s) => s ? `x: ${s.transform[0].toFixed(2)}, y: ${s.transform[1].toFixed(2)}` : ''
   );
 
-
-
   const handleNodeMouseEnter = useCallback((event, node) => {
     setHoveredNodeId(node.id);
     setNodes((nds) => nds.map((n) => {
@@ -587,6 +584,86 @@ const DeviceManagentSetupFlow = (props) => {
     }));
   }, [setNodes]);
 
+  const handleTransform = useCallback(() => {
+    setViewport({ x: 40, y: 60, zoom: 0.7 }, { duration: 600 });
+  }, [setViewport]);
+
+  const handleFitView = useCallback(() => {
+    console.log('nodeWidth', nodeWidth);
+    fitView({ padding: 0.2, includeHiddenNodes: false });
+    onFitViewComplete();
+  }, [fitView, onFitViewComplete]);
+
+  const handleIncreaseWidth = useCallback(() => {
+    setNodeWidth((prevWidth) => Math.min(prevWidth + 20, 500));
+    setNodes((nds) => nds.map((node) => ({
+      ...node,
+      style: { ...node.style, width: nodeWidth + 20 },
+    })));
+    onIncreaseWidthComplete();
+  }, [setNodeWidth, setNodes, nodeWidth, onIncreaseWidthComplete]);
+
+  const handleDecreaseWidth = useCallback(() => {
+    setNodeWidth((prevWidth) => Math.max(prevWidth - 20, 200));
+    setNodes((nds) => nds.map((node) => ({
+      ...node,
+      style: { ...node.style, width: nodeWidth - 20 },
+    })));
+    onDecreaseWidthComplete();
+  }, [setNodeWidth, setNodes, nodeWidth, onDecreaseWidthComplete]);
+
+  useEffect(() => {
+    if (shouldFitView) {
+      handleFitView();
+    }
+  }, [shouldFitView, handleFitView]);
+
+  useEffect(() => {
+    if (shouldIncreaseWidth) {
+      handleIncreaseWidth();
+    }
+  }, [shouldIncreaseWidth, handleIncreaseWidth]);
+
+  useEffect(() => {
+    if (shouldDecreaseWidth) {
+      handleDecreaseWidth();
+    }
+  }, [shouldDecreaseWidth, handleDecreaseWidth]);
+
+  useEffect(() => {
+    const handleResize = () => {
+      const screenWidth = window.innerWidth;
+      if (screenWidth < 1220) {
+        setNodeWidth(300);
+        handleFitView();
+      } else if (screenWidth > 1220) {
+        setNodeWidth(420);
+        handleFitView();
+      }
+    };
+
+    window.addEventListener('resize', handleResize);
+
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, [handleFitView, setNodeWidth]);
+
+  useEffect(() => {
+    fitView({ padding: 0.2, includeHiddenNodes: false });
+  }, [nodeWidth, fitView]);
+
+  useEffect(() => {
+    if (refreshDND) {
+      clearGraphData();
+      const fetchData = async () => {
+        await dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
+        await dispatch(getDeviceStatsInfoAction(deviceId));
+      };
+      fetchData();
+      onRefreshDND();
+    }
+  }, [refreshDND, dispatch, deviceId, onRefreshDND]);
 
   useEffect(() => {
     if (!deviceId) {
@@ -668,7 +745,7 @@ export default function PacketBrokerSetup(props) {
       <Card>
         <CardBody className='p-1'>
           <div className="card border shadow-none mb-lg-0">
-            <DeviceManagentSetupFlow props={props} />
+            <DeviceManagentSetupFlow {...props} />
           </div>
         </CardBody>
       </Card>

@@ -7,7 +7,8 @@ import { getInterfaceData } from "../../../../../store/Interfaces/action";
 import { getMapByDeviceIDData } from "../../../../../store/actions";
 import axios from "axios";
 import SimpleBar from "simplebar-react";
-import { GET_MAP_RULE_PAGE , GET_RULE_DATA_BY_ID} from "../../../../../helpers/url_helper";
+import { GET_MAP_RULE_PAGE, GET_RULE_DATA_BY_ID } from "../../../../../helpers/url_helper";
+
 const MapSearch = () => {
     const dispatch = useDispatch();
     const [search, setSearch] = useState("");
@@ -86,7 +87,8 @@ const MapSearch = () => {
         if (!text || !highlight || !highlight.trim()) {
             return <span>{text}</span>;
         }
-        const regex = new RegExp(`(${highlight})`, 'gi');
+        const escapedHighlight = highlight.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(`(${escapedHighlight})`, 'gi');
         const parts = text.split(regex);
         return (
             <span>
@@ -157,7 +159,7 @@ const MapSearch = () => {
         const searchKeyLower = searchKey?.toLowerCase();
         const searchValueLower = searchValue?.toLowerCase();
 
-        const filteredResults = searchResults.filter(device => {
+        const filterResults = (device) => {
             if (!searchKeyLower || !searchValueLower) {
                 return true;
             }
@@ -172,27 +174,41 @@ const MapSearch = () => {
                 );
             }
 
+            if (searchKey === '') {
+                return true; // Don't filter, only highlight
+            }
+
             switch (searchKeyLower) {
                 case 'device':
-                    return device.deviceId && device.deviceId.toLowerCase().includes(searchValueLower);
+                    return device.deviceId && device.deviceId.toLowerCase() === searchValueLower;
+                case 'from':
+                case 'to':
+                case 'description':
+                    return device[searchKeyLower] && device[searchKeyLower].toLowerCase() === searchValueLower;
                 case 'map':
-                    return device.mapId && device.mapId.toLowerCase().includes(searchValueLower);
+                    return device.mapId && device.mapId.toLowerCase() === searchValueLower;
                 case 'rule':
-                    return device.ruleList?.some(rule => rule.ruleId && rule.ruleId.toLowerCase().includes(searchValueLower));
+                    return device.ruleList?.some(rule => rule.ruleId && rule.ruleId.toLowerCase() === searchValueLower);
                 default:
                     return Object.entries(device).some(([key, value]) =>
-                        key?.toLowerCase()?.includes(searchKeyLower) && value && value?.toString()?.toLowerCase()?.includes(searchValueLower)
+                        key?.toLowerCase() === searchKeyLower && value && value?.toString()?.toLowerCase() === searchValueLower
                     ) || device.ruleList?.some(rule =>
                         Object.entries(rule).some(([key, value]) =>
-                            key?.toLowerCase()?.includes(searchKeyLower) && value && value?.toString()?.toLowerCase()?.includes(searchValueLower)
+                            key?.toLowerCase() === searchKeyLower && value && value?.toString()?.toLowerCase() === searchValueLower
                         )
                     );
             }
-        });
+        };
+
+        const filteredResults = searchResults.filter(filterResults);
 
         const shouldHighlight = (key, value) => {
-            return (key?.toLowerCase() === searchKeyLower && value?.toString()?.toLowerCase()?.includes(searchValueLower)) ||
-                   (searchKey === '' && value?.toString()?.toLowerCase()?.includes(searchValueLower));
+            if (searchKeyLower === 'all' || searchKey === '') {
+                return value?.toString()?.toLowerCase().includes(searchValueLower);
+            }
+            if (value === null || value === undefined) return false;
+
+            return (key?.toLowerCase() === searchKeyLower && value?.toString()?.toLowerCase() === searchValueLower);
         };
 
         return (
@@ -222,49 +238,50 @@ const MapSearch = () => {
                                                     <div className="d-flex flex-wrap align-items-center">
                                                         <span >{highlightText('Map:', searchKey)} <strong>{shouldHighlight('mapId', device.mapId) ? highlightText(device.mapId, searchValue) : device.mapId}</strong></span>&nbsp;&nbsp;
                                                         <span >{highlightText('Device:', searchKey)} <strong>{shouldHighlight('deviceId', device.deviceId) ? highlightText(device.deviceId, searchValue) : device.deviceId}</strong></span>&nbsp;&nbsp;
-                                                        {Object?.entries(device)?.map(([key, value]) => {
-                                                            if (key !== 'deviceId' && key !== 'mapId' && key !== 'ruleList') {
-                                                                return (
-                                                                    <span key={key} className="me-2">
-                                                                        {highlightText(key === 'isCLI' ? 'Source of Creation' : key, searchKey)}:
-                                                                        <strong>
-                                                                            {key === 'isCLI'
-                                                                                ? (value ? 'others' : 'nms')
-                                                                                : (value
-                                                                                    ? (shouldHighlight(key, value) ? highlightText(value.toString(), searchValue) : value.toString())
-                                                                                    : 'N/A')}
-                                                                        </strong>
-                                                                    </span>
-                                                                );
-                                                            }
-                                                            return null;
-                                                        })}
+                                                        <span>{highlightText('Description:', searchKey)} <strong>{shouldHighlight('description', device.description) ? highlightText(device.description, searchValue) : (device.description)}</strong></span>&nbsp;&nbsp;
+
                                                     </div>
                                                     <button style={{ border: 'none', background: 'light' }} size="sm" > <i className="ri-edit-box-line" onClick={() => handleMapSelect(device)}></i></button>
                                                 </div>
                                                 <div className="col-12 p-1 " >
                                                     <SimpleBar style={{ maxHeight: '200px', overflowY: 'auto' }} >
-                                                        {device?.ruleList && device?.ruleList?.map((rule, ruleIndex) => (
+                                                        {device?.ruleList && device?.ruleList?.filter(rule =>
+                                                            !searchKeyLower ||
+                                                            !searchValueLower ||
+                                                            Object.entries(rule).some(([key, value]) =>
+                                                            (key?.toLowerCase() === searchKeyLower &&
+                                                                value?.toString()?.toLowerCase() === searchValueLower)
+                                                            ) ||
+                                                            (searchKeyLower === 'all' &&
+                                                                Object.entries(rule).some(([key, value]) =>
+                                                                    value?.toString()?.toLowerCase().includes(searchValueLower)
+                                                                )
+                                                            ) ||
+                                                            (searchKeyLower === 'rule' &&
+                                                                ((rule.ruleId && rule.ruleId.toLowerCase() === searchValueLower) ||
+                                                                    (rule.ruleid && rule.ruleid.toLowerCase() === searchValueLower))
+                                                            )
+                                                        ).map((rule, ruleIndex) => (
                                                             <div key={`rule-${rule?.ruleId}-${ruleIndex}`} className=" pt-1">
                                                                 <div className="row">
                                                                     <div className="col-1">
-                                                                        <span className="fs-14">{highlightText('Rule ID:', searchKey)} <strong>{shouldHighlight('ruleId', rule.ruleId) ? highlightText(rule.ruleId, searchValue) : rule.ruleId}</strong></span>
+                                                                        <span className="fs-14">{highlightText('Rule:', searchKey)} <strong>{shouldHighlight('ruleId', rule.ruleId) ? highlightText(rule.ruleId, searchValue) : rule.ruleId}</strong></span>
                                                                     </div>
                                                                     <div className="col-10">
                                                                         {searchKey || searchValue ? (
                                                                             Object?.entries(rule)?.map(([key, value]) =>
-                                                                                key !== 'ruleId' && (
+                                                                                key !== 'ruleId' && value !== null && value !== undefined && (
                                                                                     <span key={key} className="me-2 d-inline-block">
-                                                                                        {highlightText(key, searchKey)} : <strong> {shouldHighlight(key, value) ? highlightText(value ? value.toString() : 'N/A', searchValue) : (value ? value.toString() : 'N/A')} </strong>
+                                                                                        {highlightText(key, searchKey)} : <strong> {shouldHighlight(key, value) ? highlightText(value.toString(), searchValue) : (value.toString())} </strong>
                                                                                     </span>
                                                                                 )
                                                                             )
                                                                         ) : (
                                                                             <>
-                                                                                <span className="me-2 d-inline-block">Counters : <strong> {rule.counters || 'N/A'} </strong></span>
-                                                                                <span className="me-2 d-inline-block">Match All : <strong> {rule.matchAll || 'N/A'} </strong></span>
-                                                                                <span className="me-2 d-inline-block">Stats : <strong> {rule.stats || 'N/A'} </strong></span>
-                                                                                <span className="me-2 d-inline-block">Action : <strong> {rule.action || 'N/A'} </strong></span>
+                                                                                <span className="me-2 d-inline-block">Counters : <strong> {rule.counters} </strong></span>
+                                                                                <span className="me-2 d-inline-block">Match All : <strong> {rule.matchAll} </strong></span>
+                                                                                <span className="me-2 d-inline-block">Stats : <strong> {rule.stats} </strong></span>
+                                                                                <span className="me-2 d-inline-block">Action : <strong> {rule.action} </strong></span>
                                                                             </>
                                                                         )}
                                                                     </div>
@@ -325,43 +342,15 @@ const MapSearch = () => {
                 scrollable={true}
                 size="xl"
             >
-                <ModalHeader toggle={toggleGlobalSearchModal} style={{ paddingBottom: '2px' }} >
-                    <div className="d-flex w-100">
-                        <div className="hstack gap-1 col-12" style={{ borderRadius: '30px' }}>
-                            <div className="position-relative">
-                                <Input
-                                    style={{ borderRadius: '30px', paddingLeft: '35px' }}
-                                    className="form-control w-100"
-                                    type="text"
-                                    placeholder="filter:value"
-                                    value={modalSearch}
-                                    onChange={(e) => setModalSearch(e.target.value)}
-                                />
-                                <i className="ri-search-line search-icon" style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)' }}></i>
-                            </div>
-                        </div>
-
-                        {/* <div style={{ minWidth: '30px' }}>
-                            <Input
-                                type="color"
-                                id="highlightColor"
-                                name="highlightColor"
-                                className="p-0 m-1"
-                                value={highlightColor}
-                                onChange={(e) => setHighlightColor(e.target.value)}
-                                style={{
-                                    width: '30px',
-                                    height: '30px',
-                                    padding: '0',
-                                    border: 'none',
-                                    borderRadius: '50%',
-                                    overflow: 'hidden',
-                                    cursor: 'pointer'
-                                }}
-                            />
-                            <span></span>
-                        </div> */}
-                    </div>
+                <ModalHeader toggle={toggleGlobalSearchModal} style={{ paddingBottom: '2px', width: '100%' }} >
+                    <Input
+                        style={{ borderRadius: '30px', width: '300px' }}
+                        className="form-control me-auto d-flex"
+                        type="text"
+                        placeholder="filter:value, all:value, or :value"
+                        value={modalSearch}
+                        onChange={(e) => setModalSearch(e.target.value)}
+                    />
                 </ModalHeader>
                 <ModalBody style={{ paddingTop: '5px', paddingBottom: '20px', paddingLeft: '20px' }}>
                     {renderSearchResults}
