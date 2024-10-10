@@ -1,6 +1,6 @@
 import { takeEvery, put, call, all, fork } from "redux-saga/effects";
 import "react-toastify/dist/ReactToastify.css";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 
 // Login Redux States
 import {
@@ -32,6 +32,9 @@ import {
 
   // SET
   SET_PACKET_BROKER_INTERFACES_DATA,
+  //Get Map Data By Posting Device ID
+  DELETE_ALL_MEMBERPORTS,
+  DELETE_PARTICULAR_MEMBERPORT,
   // RULE STATS
   GET_RULE_STATS,
   GET_SNMP_COMM,
@@ -48,10 +51,12 @@ import {
   PUT_ROUTE_IP,
   CREATE_ROUTE_IP,
   DELETE_ROUTE_IP,
-   GET_MGMT_IP,
+  GET_MGMT_IP,
   PUT_MGMT_IP,
   CREATE_MGMT_IP,
   DELETE_MGMT_IP,
+  MAP_RULE_SEARCH,
+  GET_OVERVIEW_DATA,
 } from "./actionTypes";
 import {
   // Map configuration
@@ -106,6 +111,11 @@ import {
   // DPBSTAT
   getDPBSTATSuccess,
   getDPBSTATFail,
+
+  deleteAllMemberPortSuccess,
+  deleteAllMemberPortFail,
+  deleteParticularPortSuccess,
+  deleteParticularPortFailure,
   // RULE STATS
   getRuleStatSuccess,
   getRuleStatFail,
@@ -116,43 +126,48 @@ import {
   createSNMPCOMMFail,
   deleteSNMPCOMMSuccess,
   deleteSNMPCOMMFail,
-    //SNMP TRAP
-    getSNMPTRAPSuccess,
-    getSNMPTRAPFail,
-    putSNMPTRAPSuccess,
-    putSNMPTRAPFail,
-    createSNMPTRAPSuccess,
-    createSNMPTRAPFail,
-    deleteSNMPTRAPSuccess,
-    deleteSNMPTRAPFail,
-    getImageVersioningSuccess,
-    getImageVersioningFail,
-    setImageVersioningSuccess,
-    setImageVersioningFail,
-    setImageUpgradeSuccess,
-    setImageUpgradeFail,
-    // ROUTE IP
-    getROUTEIPSuccess,
-    getROUTEIPFail,
-    putROUTEIPSuccess,
-    putROUTEIPFail,
-    createROUTEIPSuccess,
-    createROUTEIPFail,
-    deleteROUTEIPSuccess,
-    deleteROUTEIPFail,
-    // MGMT IP
-    getMGMTIPSuccess,
-    getMGMTIPFail,
-    putMGMTIPSuccess,
-    putMGMTIPFail,
-    createMGMTIPSuccess,
-    createMGMTIPFail,
-    deleteMGMTIPSuccess,
-    deleteMGMTIPFail,
-  //Get Map Data By Posting Device ID
-  getMapByDeviceIDData,
-  getMapByDeviceIDSuccess,
-  getMapByDeviceIDFail,
+  //SNMP TRAP
+  getSNMPTRAPSuccess,
+  getSNMPTRAPFail,
+  putSNMPTRAPSuccess,
+  putSNMPTRAPFail,
+  createSNMPTRAPSuccess,
+  createSNMPTRAPFail,
+  deleteSNMPTRAPSuccess,
+  deleteSNMPTRAPFail,
+  getImageVersioningSuccess,
+  getImageVersioningFail,
+  setImageVersioningSuccess,
+  setImageVersioningFail,
+  setImageUpgradeSuccess,
+  setImageUpgradeFail,
+  // ROUTE IP
+  getROUTEIPSuccess,
+  getROUTEIPFail,
+  putROUTEIPSuccess,
+  putROUTEIPFail,
+  createROUTEIPSuccess,
+  createROUTEIPFail,
+  deleteROUTEIPSuccess,
+  deleteROUTEIPFail,
+  // MGMT IP
+  getMGMTIPSuccess,
+  getMGMTIPFail,
+  putMGMTIPSuccess,
+  putMGMTIPFail,
+  //CREATE MGMT IP
+  createMGMTIPSuccess,
+  createMGMTIPFail,
+  //DELETE MGMT IP
+  deleteMGMTIPSuccess,
+  deleteMGMTIPFail,
+  //OVERVIEW DATA
+  getOverviewSuccess,
+  getOverviewFailure,
+    //Get Map Data By Posting Device ID
+    getMapByDeviceIDData,
+    getMapByDeviceIDSuccess,
+    getMapByDeviceIDFail,
 } from "./action";
 
 import {
@@ -197,7 +212,9 @@ import {
   createmgmtipdata,
   deletemgmtipdata,
   getMapDataByDeviceID,
-
+  deleteAllMemberPorts,
+  deleteParticularPort,
+  getOverviewData,
 } from "../../helpers/backend_helper";
 
 // Map configuration
@@ -286,35 +303,42 @@ function* onGetMap() {
 
 function* onSetMap({ payload: { data } }) {
   try {
+    const { mapId } = data;
     const response = yield call(setMapData, data);
     yield put(setMapSuccess(response));
-    // toast.success("Successful applied packet broker configuration");
-    if (response.statusCode === 200)
-      toast.success("Successful applied packet broker configuration");
-    else toast.error("Failed to apply packet broker configuration");
+    if (response.statusCode === 200) {
+      toast.success(`Map ${mapId} Created Successfully`, { toastId: `createMap${mapId}` });
+    } else {
+      toast.error(`Failed to create Map ${mapId}`, { toastId: `createMapFail${mapId}` });
+    }
   } catch (error) {
+    const { mapId } = data;
     yield put(setMapFail(error));
-    toast.error("Failed to apply packet broker configuration");
+    toast.error(`Failed to create Map ${mapId}`, { toastId: `createMapError${mapId}` });
   }
 }
 function* onPutMap({ payload: data }) {
   try {
+    const { mapId } = data;
     const response = yield call(putMapData, data);
     yield put(putMapSuccess(response));
-    toast.success("Successful applied packet broker configuration");
+    toast.success(`Map ${mapId} is updated Successfully`, { toastId: `updateMap${mapId}` });
   } catch (error) {
     yield put(putMapFail(error));
-    toast.error("Failed to apply packet broker configuration");
+    const { mapId } = data;
+    toast.error(`Failed to update Map ${mapId}`, { toastId: `updateMapFail${mapId}` });
   }
 }
 function* onDeleteMap({ payload: data }) {
   try {
+    const { mapId } = data;
     const response = yield call(deleteMapData, data);
     yield put(deleteMapSuccess(response));
-    toast.success("Successful applied packet broker configuration");
+    toast.success(`Map ${mapId} is deleted Successfully`, { toastId: `deleteMap${mapId}` });
   } catch (error) {
     yield put(deleteMapFail(error));
-    toast.error("Failed to apply packet broker configuration");
+    const { mapId } = data;
+    toast.error(`Failed to delete Map ${mapId}`, { toastId: `deleteMapFail${mapId}` });
   }
 }
 export function* watchonGetMap() {
@@ -351,34 +375,50 @@ function* onGetOneRule({ payload: { data } }) {
 }
 function* onSetRule({ payload: { data } }) {
   try {
+    const { mapId, ruleId, isUpdate } = data;
     const response = yield call(setRuleData, data);
     yield put(setRuleSuccess(response));
-    if (response.statusCode === 200)
-      toast.success("Rule Configuration successful");
-    else toast.error("Rule Configuration failed");
+    if (response.statusCode === 200) {
+      if (isUpdate) {
+        toast.success(`Rule ${ruleId} Updated for map ${mapId}`, { toastId: `updateRule${ruleId}Map${mapId}` });
+      } else {
+        toast.success(`Rule ${ruleId} Created for map ${mapId}`, { toastId: `createRule${ruleId}Map${mapId}` });
+      }
+    } else {
+      toast.error(response.message, { toastId: `ruleOperationFail${ruleId}Map${mapId}` });
+    }
   } catch (error) {
     yield put(setRuleFail(error));
-    toast.error("Rule Configuration failed");
+    const { mapId, ruleId, isUpdate } = data;
+    if (isUpdate) {
+      toast.error(`Failed to update Rule ${ruleId} for map ${mapId}`, { toastId: `updateRuleFail${ruleId}Map${mapId}` });
+    } else {
+      toast.error(`Failed to create Rule ${ruleId} for map ${mapId}`, { toastId: `createRuleFail${ruleId}Map${mapId}` });
+    }
   }
 }
 function* onPutRule({ payload: data }) {
   try {
+    const { mapId, ruleId } = data;
     const response = yield call(putRuleData, data);
     yield put(putRuleSuccess(response));
-    toast.success("Successful applied packet broker configuration");
+    toast.success(`Rule ${ruleId} of Map ${mapId} is updated Successfully`, { toastId: `updateRule${ruleId}Map${mapId}` });
   } catch (error) {
     yield put(putRuleFail(error));
-    toast.error("Failed to apply packet broker configuration");
+    const { mapId, ruleId } = data;
+    toast.error(`Failed to update Rule ${ruleId} of Map ${mapId}`, { toastId: `updateRuleFail${ruleId}Map${mapId}` });
   }
 }
 function* onDeleteRule({ payload: { data } }) {
   try {
+    const { mapId, ruleId } = data;
     const response = yield call(deleteRuleData, data);
     yield put(deleteRuleSuccess(response));
-    toast.success("Successful applied packet broker configuration");
+    toast.success(`Rule ${ruleId} of Map ${mapId} is deleted Successfully`, { toastId: `deleteRule${ruleId}Map${mapId}` });
   } catch (error) {
     yield put(deleteRuleFail(error));
-    toast.error("Failed to apply packet broker configuration");
+    const { mapId, ruleId } = data;
+    toast.error(`Failed to delete Rule ${ruleId} of Map ${mapId}`, { toastId: `deleteRuleFail${ruleId}Map${mapId}` });
   }
 }
 export function* watchonGetRule() {
@@ -593,6 +633,9 @@ function* onCreateSNMPTRAP({ payload: data }) {
   try {
     const response = yield call(createsnmptrapdata, data);
     yield put(createSNMPTRAPSuccess(response));
+    if (response.statusCode === 200)
+      toast.success("Successful created SNMP Trap configuration");
+    else toast.error("Failed to create SNMP Trap configuration");
   } catch (error) {
     yield put(createSNMPTRAPFail(error));
   }
@@ -605,7 +648,11 @@ function* onDeleteSNMPTRAP({ payload: data }) {
 
   try {
     const response = yield call(deletesnmptrapdata, data);
+    if (response.statusCode === 200)
+      toast.success("Successful deleted SNMP Trap configuration");
+    else toast.error("Failed to delete SNMP Trap configuration");
     yield put(deleteSNMPTRAPSuccess(response));
+
   } catch (error) {
     yield put(deleteSNMPTRAPFail(error));
   }
@@ -689,7 +736,7 @@ export function* watchonCreateROUTEIP() {
   yield takeEvery(CREATE_ROUTE_IP, onCreateROUTEIP);
 }
 // snmp trap delete
-function* onDeleteROUTEIP({ payload: data }) {  
+function* onDeleteROUTEIP({ payload: data }) {
   try {
     const response = yield call(deleterouteipdata, data);
     yield put(deleteROUTEIPSuccess(response));
@@ -749,6 +796,48 @@ export function* watchonPutMGMTIP() {
 }
 
 
+//DELETE ALL MEMBER PORTS
+function* onDeleteAllMemberPorts({ payload: data }) {
+  try {
+    const response = yield call(deleteAllMemberPorts, data);
+    yield put(deleteAllMemberPortSuccess(response));
+    toast.success("Successful applied packet broker configuration");
+  } catch (error) {
+    yield put(deleteAllMemberPortFail(error));
+    toast.error("Failed to apply packet broker configuration");
+  }
+}
+export function* watchonDeleteAllMemberPorts() {
+  yield takeEvery(DELETE_ALL_MEMBERPORTS, onDeleteAllMemberPorts);
+}
+
+//DELETE PARTICULAR PORT
+function* onDeleteParticularPort({ payload: data }) {
+  try {
+    const response = yield call(deleteParticularPort, data);
+    yield put(deleteParticularPortSuccess(response));
+  } catch (error) {
+    yield put(deleteParticularPortFailure(error));
+  }
+}
+
+export function* watchonDeleteParticularPort() {
+  yield takeEvery(DELETE_PARTICULAR_MEMBERPORT, onDeleteParticularPort);
+}
+
+//OVERVIEW DATA
+function* onGetOverviewData({ payload: data }) {
+
+  try {
+    const response = yield call(getOverviewData, data);
+    yield put(getOverviewSuccess(response));
+  } catch (error) {
+    yield put(getOverviewFailure(error));
+  }
+}
+export function* watchonOverviewData() {
+  yield takeEvery(GET_OVERVIEW_DATA, onGetOverviewData);
+}
 function* getMapSaga() {
   yield all([fork(watchFetchMapData)]);
   yield all([fork(watchSetMapConfigData)]);
@@ -784,26 +873,34 @@ function* getMapSaga() {
   yield all([fork(watchonGetSNMPCOMM)]);
   yield all([fork(watchonCreateSNMPCOMM)]);
   yield all([fork(watchonDeleteSNMPCOMM)]);
-    // SNMP TRAP
-    yield all([fork(watchonGetSNMPTRAP)]);
-    yield all([fork(watchonPutSNMPTRAP)]);
-    yield all([fork(watchonCreateSNMPTRAP)]);
-    yield all([fork(watchonDeleteSNMPTRAP)]);
-     // IMAGE VERSIONING AND UPGRADE
-    yield all([fork(watchonGetImageVersion)]);
-    yield all([fork(watchonSetImageVersion)]);
-    yield all([fork(watchonSetImageUpgrade)]);
-        // ROUTE IP
-        yield all([fork(watchonGetROUTEIP)]);
-        yield all([fork(watchonPutROUTEIP)]);
-        yield all([fork(watchonCreateROUTEIP)]);
-        yield all([fork(watchonDeleteROUTEIP)]);
-   
-        // MGMT IP
-        yield all([fork(watchonGetMGMTIP)]);
-        yield all([fork(watchonPutMGMTIP)]);
-        yield all([fork(watchonCreateMGMTIP)]);
-        yield all([fork(watchonDeleteMGMTIP)]);     
+  // SNMP TRAP
+  yield all([fork(watchonGetSNMPTRAP)]);
+  yield all([fork(watchonPutSNMPTRAP)]);
+  yield all([fork(watchonCreateSNMPTRAP)]);
+  yield all([fork(watchonDeleteSNMPTRAP)]);
+  // IMAGE VERSIONING AND UPGRADE
+  yield all([fork(watchonGetImageVersion)]);
+  yield all([fork(watchonSetImageVersion)]);
+  yield all([fork(watchonSetImageUpgrade)]);
+  // ROUTE IP
+  yield all([fork(watchonGetROUTEIP)]);
+  yield all([fork(watchonPutROUTEIP)]);
+  yield all([fork(watchonCreateROUTEIP)]);
+  yield all([fork(watchonDeleteROUTEIP)]);
+
+  // MGMT IP
+  yield all([fork(watchonGetMGMTIP)]);
+  yield all([fork(watchonPutMGMTIP)]);
+  yield all([fork(watchonCreateMGMTIP)]);
+  yield all([fork(watchonDeleteMGMTIP)]);
+  //GET MAP BY DEVICE ID
+  yield all([fork(watchonGetMapDataByDeviceID)]);
+  //DELETE ALL MEMBER PORTS
+  yield all([fork(watchonDeleteAllMemberPorts)]);
+  //DELETE PARTICULAR MEMBER PORTS
+  yield all([fork(watchonDeleteParticularPort)]);
+  //OVERVIEW DATA
+  yield all([fork(watchonOverviewData)]);
 }
 
 export default getMapSaga;

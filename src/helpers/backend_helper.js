@@ -1015,3 +1015,12 @@ export const GET_HTTP_STATS_DATA = (data) => {
 export const GET_ACL_DATA = (data) => {
   return api.create(url.GET_ACL_DATA, data);
 };
+
+export const deleteAllMemberPorts = (mapid) =>
+  api.delete(url.DELETE_ALL_MEMBERPORTS_DATA, { data: mapid });
+
+export const deleteParticularPort = (portid) => api.create(url.DELETE_PARTICULAR_PORT, portid);
+//Getting Data for Overview page in Configuration Page and Third Pane
+export const getOverviewData = (deviceId) => {
+  return api.create(url.OVERVIEW_DATA_NMS, deviceId) 
+};

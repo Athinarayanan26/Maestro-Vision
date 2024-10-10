@@ -148,10 +148,18 @@ export function* watchDeleteDevicesData() {
 
 function* updateDeviceSettingInfo(deviceInfo) {
   try {
-    const response = yield call(updateDeviceSetting(deviceInfo.payload));
+    const response = yield call(updateDeviceSetting, deviceInfo?.payload);
+    if (response === undefined) {
+      throw new Error('Response is undefined');
+    }
     yield put(updateDeviceSettingSuccess(response));
   } catch (error) {
-    yield put(updateDeviceSettingFail(error));
+    console.error('Error updating device setting:', error);
+    if (error.message === 'Response is undefined') {
+      yield put(updateDeviceSettingFail('Server returned an undefined response. Please try again.'));
+    } else {
+      yield put(updateDeviceSettingFail(error.message || 'An error occurred while updating device settings.'));
+    }
   }
 }
 

@@ -1,28 +1,59 @@
-import React, { useCallback, memo, useState, useEffect } from "react";
+import React, { useCallback, memo, useState, useEffect, useRef } from "react";
 import { Handle, Position, useNodeId, getIncomers, getOutgoers, NodeToolbar } from "@xyflow/react";
-import { Button, Input, FormFeedback } from "reactstrap";
+import { Button, Input, FormFeedback, Spinner } from "reactstrap";
 import { useAdvancedPacketBroker } from "../../Context/Context";
-import { getMapByDeviceIDData } from "../../../../../../store/actions";
-import { DOMAIN, PORT_8081, PROTOCOL } from "../../../../../../helpers/url_helper";
+import { getMapByDeviceIDData , getOverviewData} from "../../../../../../store/actions";
+import { CREATE_MAP } from "../../../../../../helpers/url_helper";
 import axios from 'axios';
 import { toast } from 'react-toastify';
 import { useDispatch, useSelector } from 'react-redux';
 import '../../styles/reactflow.css';
 
 function NewFilter({ data, isConnectable }) {
-  const { setEditMap, EditMap, allNodes, allEdges, setDeleteNode, deviceId , isAdmin } = useAdvancedPacketBroker();
+  const { setEditMap, EditMap, allNodes, allEdges, setDeleteNode, deviceId, isAdmin, setNewMapNodeINandOut } = useAdvancedPacketBroker();
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList);
   const MapIds = mapList?.map((map) => map?.mapId);
   const dispatch = useDispatch();
   const [mapIdInput, setMapIdInput] = useState('');
   const [isDuplicateId, setIsDuplicateId] = useState(false);
   const [hasConnections, setHasConnections] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const handleEditClick = useCallback((event) => {
     event.stopPropagation();
     setEditMap(data?.mapData);
   }, [data, setEditMap]);
-  const isSelected = EditMap?.mapId === data?.mapData?.mapId;
   const nodeId = useNodeId();
+  const incomers = getIncomers({ id: nodeId }, allNodes, allEdges);
+  const outgoers = getOutgoers({ id: nodeId }, allNodes, allEdges);
+  const prevIncomersRef = useRef();
+  const prevOutgoersRef = useRef();
+  useEffect(() => {
+    if (
+      JSON.stringify(incomers) !== JSON.stringify(prevIncomersRef.current) ||
+      JSON.stringify(outgoers) !== JSON.stringify(prevOutgoersRef.current)
+    ) {
+      setNewMapNodeINandOut(prevState => {
+        const newState = { ...prevState };
+        if (newState[nodeId]) {
+          newState[nodeId] = {
+            id: nodeId,
+            incomers: [...new Set([...incomers.map(incomer => incomer.data.label)])],
+            outgoers: [...new Set([...outgoers.map(outgoer => outgoer.data.label)])]
+          };
+        } else {
+          newState[nodeId] = {
+            id: nodeId,
+            incomers: incomers.map(incomer => incomer.data.label),
+            outgoers: outgoers.map(outgoer => outgoer.data.label)
+          };
+        }
+        return newState;
+      });
+
+      prevIncomersRef.current = incomers;
+      prevOutgoersRef.current = outgoers;
+    }
+  }, [nodeId, incomers, outgoers, setNewMapNodeINandOut]);
 
   useEffect(() => {
     const incomers = getIncomers({ id: nodeId }, allNodes, allEdges);
@@ -55,18 +86,22 @@ function NewFilter({ data, isConnectable }) {
         isUpdate: false
       };
 
-      const apiUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/map`;
+      const apiUrl = CREATE_MAP;
       try {
+        setIsLoading(true);
         const response = await axios.post(apiUrl, createMapformData);
         if (response.statusCode === 200) {
           toast.success(`map ${mapIdInput} created successfully`);
           dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
+          dispatch(getOverviewData({ deviceId: deviceId }));
           setMapIdInput('');
         } else {
           toast.error(response.message);
         }
       } catch (error) {
         toast.error(error.message);
+      } finally {
+        setIsLoading(false);
       }
     }
   }, [nodeId, allNodes, allEdges, dispatch, deviceId, mapIdInput, isDuplicateId]);
@@ -97,8 +132,9 @@ function NewFilter({ data, isConnectable }) {
             outline
             className="mapcreatebtn"
             onClick={handleCreateFilter}
+            disabled={isLoading}
           >
-            <i className="ri-check-line" style={{ fontSize: '1em' }} />
+            {isLoading ? <Spinner size="sm" /> : <i className="ri-check-line" style={{ fontSize: '1em' }} />}
           </Button>
         )}
       </NodeToolbar>
@@ -112,24 +148,21 @@ function NewFilter({ data, isConnectable }) {
         position={Position.Right}
         isConnectable={isConnectable}
       />
-      
-          <div  onClick={handleEditClick}  >
-            <Input
-            id="MapID"
-            autoComplete="off"
-              type="number"
-              value={mapIdInput}
-              onChange={handleMapIdInputChange}
-              onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
 
-              placeholder="Enter Map ID"
-              invalid={isDuplicateId}
-            />
-            {/* <input type="radio"  id="select-map-id" className="form-check-input position-absolute top-0 start-10 translate-middle text-danger" checked={isSelected} onChange={() => { }} style={{ opacity: 0 }} /> */}
-
-            {isDuplicateId && <FormFeedback>Map ID already exists!</FormFeedback>}
-          </div>
-        
+      <div onClick={handleEditClick}>
+        <Input
+          id="MapID"
+          autoComplete="off"
+          type="number"
+          value={mapIdInput}
+          onChange={handleMapIdInputChange}
+          placeholder="Enter Map ID"
+          invalid={isDuplicateId}
+          disabled={isLoading}
+          onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+        />
+        {isDuplicateId && <FormFeedback>Map already exists!</FormFeedback>}
+      </div>
     </>
   );
 }

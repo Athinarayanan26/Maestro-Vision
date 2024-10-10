@@ -34,16 +34,6 @@ function SonicInterfaceConfig(props) {
       });
     }
 
-    // if (interfaceRequestBody?.lagValue === "") {
-    //   setlagIDRequestBody({
-    //     deviceId: deviceId,
-    //     name: props.goldstonemodalProps?.name,
-    //     isInterface: true,
-    //     isLagRemoved: true,
-    //     lagValue: props.goldstonemodalProps?.lagValue,
-    //   })
-
-    // }
   }, [props.goldstonemodalProps]);
 
   const interfacespeedlabel = `Existing Speed: ${props?.goldstonemodalProps?.speed}`;
@@ -52,35 +42,11 @@ function SonicInterfaceConfig(props) {
   if (interfacespeedvalue) {
     const numericalValue = parseFloat(interfacespeedvalue);
   }
-  // console.log(props.goldstonemodalProps)
-  // const sonicspeedOptions = [
-
-  //   { value: interfacespeedvalue, label: interfacespeedlabel },
-  //   { value: "SPEED_UNKNOWN", label: "Unknown" },
-  //   { value: "10", label: "10 Gbps" },
-  //   { value: "100", label: "100 Gbps" },
-  //   { value: "1000", label: "1000 Gbps" },
-  //   { value: "2500", label: "2500 Gbps" },
-  //   { value: "5000", label: "5000 Gbps" },
-  //   { value: "10000", label: "10000 Gbps" },
-  // ];
-
-  // const supportedSpeedsArray = props?.goldstonemodalProps?.supportedSpeeds?.split(',');
-
-  // const sonicspeedOptions = [
-  //   { value: interfacespeedvalue, label: interfacespeedlabel },
-  //   ...supportedSpeedsArray.map(speed => ({
-  //     value: speed,
-  //     label: `${speed}`,
-  //   })),
-  // ];
-
-  // sonicspeedOptions.sort((a, b) => parseInt(a.value) - parseInt(b.value));
+ 
 
   const supportedSpeedsArray = props.goldstonemodalProps?.supportedSpeeds || [];
 
   const sonicspeedOptions = [
-    { value: interfacespeedvalue, label: interfacespeedvalue },
     ...(supportedSpeedsArray || [])
       .map((speed) => {
         const matches = speed.match(/\d+/);
@@ -90,8 +56,12 @@ function SonicInterfaceConfig(props) {
           label: (speed || "").trim(),
         };
       })
-      .filter((option) => option?.value !== null),
+      .filter((option) => option?.value !== null && option?.value !== interfacespeedvalue),
   ];
+
+  if (!sonicspeedOptions.some(option => option.value === interfacespeedvalue)) {
+    sonicspeedOptions.unshift({ value: interfacespeedvalue, label: interfacespeedvalue });
+  }
 
   sonicspeedOptions.sort((a, b) => parseInt(a?.value) - parseInt(b?.value));
 

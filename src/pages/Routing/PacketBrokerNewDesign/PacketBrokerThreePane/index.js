@@ -12,9 +12,13 @@ import MapConfiguration from './ConfigPane/MapConfig/mapTab';
 import MapSearch from './MapSearch/index';
 import './Error/errorHandler';
 import { MdFitScreen } from "react-icons/md";
+
+const MIN_WIDTH = 1200;
+const MIN_HEIGHT = 500;
+
 const AdvancedPacketBroker = () => {
     const { deviceId, ConfigModal, setConfigModal, setEditMap, setEditRuleData } = useAdvancedPacketBroker();
-    const [isSmallScreen, setIsSmallScreen] = useState(window.innerWidth < 1000 || window.innerHeight < 500);
+    const [isSmallScreen, setIsSmallScreen] = useState(false);
     const [shouldFitView, setShouldFitView] = useState(false);
     const [shouldIncreaseWidth, setShouldIncreaseWidth] = useState(false);
     const [shouldDecreaseWidth, setShouldDecreaseWidth] = useState(false);
@@ -23,20 +27,21 @@ const AdvancedPacketBroker = () => {
     const usersDataList = useSelector(state => state.Users.usersDataList);
 
     const handleResize = useCallback(() => {
-        setIsSmallScreen(window.innerWidth < 768);
+        const width = Math.max(window.innerWidth, MIN_WIDTH);
+        const height = Math.max(window.innerHeight, MIN_HEIGHT);
+        document.body.style.minWidth = `${MIN_WIDTH}px`;
+        document.body.style.minHeight = `${MIN_HEIGHT}px`;
+        setIsSmallScreen(width < MIN_WIDTH || height < MIN_HEIGHT);
     }, []);
 
     useEffect(() => {
-        const handleResize = () => {
-            setIsSmallScreen(window.innerWidth < 1200 || window.innerHeight < 500);
-        };
-
+        handleResize();
         window.addEventListener('resize', handleResize);
         return () => {
             window.removeEventListener('resize', handleResize);
         };
-    }, []);
-    
+    }, [handleResize]);
+
     useEffect(() => {
         const observerCallback = (entries) => {
             window.requestAnimationFrame(() => {
@@ -84,9 +89,10 @@ const AdvancedPacketBroker = () => {
     const RefreshDND = useCallback(() => {
         setRefreshDND(true);
     }, [deviceId]);
+
     return (
         <React.Fragment>
-            <div className='page-content' >
+            <div className='page-content' style={{ minWidth: MIN_WIDTH, minHeight: MIN_HEIGHT }}>
                 <div className="hstack bg-light mb-2  rounded">
                     <div className='text-center' style={{ width: '10vw', userSelect: 'none' }}>
                         <div className="text-muted fs-6">IP : {deviceId}</div>
@@ -98,19 +104,11 @@ const AdvancedPacketBroker = () => {
                         <Button outline color="primary" className="btn-icon" onClick={triggerFitView}>
                            <MdFitScreen/>
                         </Button>
-                        {/* <Button color="light" className="btn-icon" onClick={triggerIncreaseWidth}>
-                            <i className="ri-add-line"></i>
-                        </Button>
-                        <Button color="light" className="btn-icon" onClick={triggerDecreaseWidth}>
-                            <i className="ri-subtract-line"></i>
-                        </Button> */}
                         <Button outline color="primary" className="btn-icon" onClick={RefreshDND}>
                             <i className="ri-refresh-line"></i>
                         </Button>
-
                     </div>
                 </div>
-
 
                 <div className='gap-1 panelcontroller' style={{ display: 'flex', flexDirection: 'row' }}>
                     {Admin && (
@@ -160,14 +158,11 @@ const AdvancedPacketBroker = () => {
                         <div></div>
                     </ModalHeader>
                     <ModalBody>
-
                         <div className="card border shadow-none mb-lg-0">
                             <MapConfiguration />
                         </div>
                     </ModalBody>
-
                 </Modal>
-                {isSmallScreen && <div style={{ marginTop: '10px' }}></div>}
             </div>
         </React.Fragment>
     );

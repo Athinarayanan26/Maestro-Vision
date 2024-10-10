@@ -6,6 +6,9 @@ import {
   Col,
   Row,
   UncontrolledTooltip,
+  Spinner,
+  Placeholder,
+  PlaceholderButton
 } from "reactstrap";
 import { useSelector, useDispatch } from "react-redux";
 import { getInterfaceData } from "../../../store/Interfaces/action";
@@ -19,6 +22,7 @@ import QSPF from "../../../assets/images/device/qspf.png";
 import { useParams } from "react-router-dom";
 import { SimplePie } from "../../Charts/PieCharts";
 import { toast } from 'react-toastify';
+
 const Interface = (props) => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
@@ -39,11 +43,14 @@ const Interface = (props) => {
   const [deviceInfo, setDeviceInfo] = useState({});
   const [deviceID, setDeviceID] = useState(deviceIpAddress);
   const [showDeviceSelection, setShowDeviceSelection] = useState(true);
-
+  const [searchValue, setSearchValue] = useState("");
 
   //redux data
   const interfaceDataSet = useSelector(
     (state) => state.Interface_reducer?.interfaceData
+  );
+  const InterfaceDataLoading = useSelector(
+    (state) => state.Interface_reducer?.InterfaceDataLoading
   );
 
   const upCount = interfaceDataSet?.interfaceList?.filter(
@@ -110,6 +117,11 @@ const Interface = (props) => {
     setPiuInterfaceData(interfaceDataSet?.piuList);
     setportChannelData(interfaceDataSet?.portChannelDTOList);
     setPortchannelDataSearch(interfaceDataSet?.portChannelDTOList);
+
+    // Apply search filter if there's a search value
+    if (searchValue) {
+      searchByDeviceId(searchValue);
+    }
   }, [interfaceDataSet, showModal]);
 
   const [interfaceNodes, ups, downs] = [
@@ -123,6 +135,7 @@ const Interface = (props) => {
   ];
 
   const searchByDeviceId = (val) => {
+    setSearchValue(val);
     if (!val) {
       setInterfaceData(interfaceDataSearch);
       setportChannelData(portchannelSearch);
@@ -207,6 +220,7 @@ const Interface = (props) => {
                                 className="form-control search"
                                 placeholder="Search Interface Name"
                                 id="searchdevicelist"
+                                value={searchValue}
                                 onChange={(e) =>
                                   searchByDeviceId(e.target.value)
                                 }
@@ -226,9 +240,10 @@ const Interface = (props) => {
                         <button
                           type="button"
                           className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
-                          onClick={(deviceInfo) =>
-                            dispatch(getInterfaceData(deviceIpAddress))
-                          }
+                          onClick={() => {
+                            dispatch(getInterfaceData(deviceIpAddress));
+                            setSearchValue("");
+                          }}
                           id="tooltipBottom"
                         >
                           <i className="ri-refresh-line"></i>
@@ -278,62 +293,51 @@ const Interface = (props) => {
                 className="d-flex flex-wrap gap-3 justify-content-around px-2"
                 style={{ minWidth: "218px !important" }}
               >
-                {(piuInterfaceData || []).map((piu) => {
-                  return (
-                    <div
-                      key={piu?.name}
-                      className="border border-dark rounded-3 d-flex align-items-center p-2 interfaces-list"
-                      // style={{
-                      //   backgroundColor: '#ffffff',
-                      //   transition: 'background-color 0.3s ease',
-                      //   ':hover': {
-                      //     backgroundColor: 'red',
-                      //   }
-                      // }}
-                      onClick={() => {
-                        setGoldstoneModalProps(piu);
-                        setModalProps({ section: deviceVersion });
-                        setDeviceID(deviceIpAddress);
-                        setShowModal(true);
-                      }}
-                    >
-                      <span className="ps-2">
+                {InterfaceDataLoading ? (
+                  [...Array(4)].map((_, index) => (
+                    <Placeholder key={index} animation="glow" className="m-2">
+                      <Placeholder style={{ width: '110px', height: '70px' }} />
+                    </Placeholder>
+                  ))
+                ) : (
+                  (piuInterfaceData || []).map((piu) => {
+                    return (
+                      <div
+                        key={piu?.name}
+                        className="border border-dark rounded-3 d-flex align-items-center p-2 interfaces-list"
+                        // style={{
+                        //   backgroundColor: '#ffffff',
+                        //   transition: 'background-color 0.3s ease',
+                        //   ':hover': {
+                        //     backgroundColor: 'red',
+                        //   }
+                        // }}
+                        onClick={() => {
+                          setGoldstoneModalProps(piu);
+                          setModalProps({ section: deviceVersion });
+                          setDeviceID(deviceIpAddress);
+                          setShowModal(true);
+                        }}
+                      >
+                        <span className="ps-2">
                         <b>{/* <h5>{piu?.name}</h5> */}</b>
-                      </span>
-                      <div className="d-flex align-items-center flex-column justify-content-between">
+                        </span>
+                        <div className="d-flex align-items-center flex-column justify-content-between">
                         <img src={QSPF} width={110} height={70}  style={{cursor:"pointer"}} />
-                        <div className="text-center">
-                          <h5>{piu?.name}</h5>
+                          <div className="text-center">
+                            <h5>{piu?.name}</h5>
                           {/* <p className="mb-0">&nbsp;</p> */}
                         </div>
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })
+                )}
                 <hr />
               </div>
             </>
           )}
-          {interfaceData && interfaceData.length !== 0 && (
-            <div className="mb-5">
-              <h1 style={{ paddingLeft: "15px", marginTop: "-80px" }}>
-                <span
-                  style={{
-                    position: "absolute",
-                    marginTop: "35px",
-                    fontSize: "14px",
-                    fontWeight: "bold",
-                    color: "#777777",
-                  }}
-                >
-                  Interfaces in the device. click on interface to add/modify{" "}
-                  <br></br>configurations such as admin-state, MTU,
-                  speed,etc....
-                </span>
-                <b>Interface</b>
-              </h1>
-            </div>
-          )}
+         
           <div className="mb-12">
             <>
               {!NoInterface && (
@@ -351,12 +355,18 @@ const Interface = (props) => {
                           </span>
                         </div>
                       </CardHeader>
-                      <CardBody>
-                        <SimplePie
-                          dataColors='["--vz-success", "--vz-danger"]'
-                          label={["Up", "Down"]}
-                          value={[upCount, downCount]}
-                        />
+                      <CardBody className="d-flex justify-content-center align-items-center">
+                        {InterfaceDataLoading ? (
+                          <Placeholder animation="glow">
+                            <Placeholder className="rounded-circle" style={{height: '200px', width: '200px'}} />
+                          </Placeholder>
+                        ) : (
+                          <SimplePie
+                            dataColors='["--vz-success", "--vz-danger"]'
+                            label={["Up", "Down"]}
+                            value={[upCount, downCount]}
+                          />
+                        )}
                       </CardBody>
                       <UncontrolledTooltip
                         placement="bottom"
@@ -407,12 +417,18 @@ const Interface = (props) => {
                           </span>
                         </div>
                       </CardHeader>
-                      <CardBody>
-                        <SimplePie
-                          dataColors='["--vz-info", "--vz-success", "--vz-warning", "--vz-danger"]'
-                          label={Object?.keys(speedCounts)}
-                          value={Object?.values(speedCounts)}
-                        />
+                      <CardBody className="d-flex justify-content-center align-items-center">
+                        {InterfaceDataLoading ? (
+                          <Placeholder animation="glow">
+                            <Placeholder className="rounded-circle" style={{ height: '200px', width: '200px' }} />
+                          </Placeholder>
+                        ) : (
+                          <SimplePie
+                            dataColors='["--vz-info", "--vz-success", "--vz-warning", "--vz-danger"]'
+                            label={Object.keys(speedCounts)}
+                            value={Object.values(speedCounts)}
+                          />
+                        )}
                       </CardBody>
                       <UncontrolledTooltip
                         placement="bottom"
@@ -428,75 +444,73 @@ const Interface = (props) => {
             </>
           </div>
           <div className="d-flex flex-wrap gap-3 justify-content-around px-2">
-            {(interfaceData || []).map((interfaces) => {
-              return (
-                <div
-                  key={`${interfaces?.name}-${interfaces?.operationStatus}`}
+            {InterfaceDataLoading ? (
+              [...Array(8)].map((_, index) => (
+                <Placeholder key={index} animation="glow" className="m-2">
+                  <Placeholder style={{ width: '70px', height: '70px' }} />
+                </Placeholder>
+              ))
+            ) : (
+              (interfaceData || []).map((interfaces) => {
+                return (
+                  <div
+                    key={`${interfaces?.name}-${interfaces?.operationStatus}`}
                   // className=" interfaces-list"
-                  onClick={() => {
-                    
-                    // dispatch(
-                    //   getInterfaceConfigDatas({
-                    //     deviceId: deviceIpAddress,
-                    //     interfaceName: interfaces.name,
-                    //   })
-                    // );
-                    if(interfaces?.isLicensed == true){                    
-                      dispatch(getInterfaceData(deviceIpAddress));
-                      setGoldstoneModalProps(interfaces);
-                      setModalProps({ section: deviceVersion });
-                      setDeviceID(deviceIpAddress);
-                      setShowModal(true);
-                      setDeviceID(deviceIpAddress)
+                    onClick={() => {
+                      if (interfaces?.isLicensed == true) {
+                        dispatch(getInterfaceData(deviceIpAddress));
+                        setGoldstoneModalProps(interfaces);
+                        setModalProps({ section: deviceVersion });
+                        setDeviceID(deviceIpAddress);
+                        setShowModal(true);
+                        setDeviceID(deviceIpAddress)
                     }else{
-                      toast.warning("License Required.", {
-                        autoClose: 1000 // Display for 3 seconds
-                    });
-                    }
-
-
-                  }}
-                >
-                  <div className="d-flex align-items-center flex-column justify-content-between">
-                    {interfaces?.operationStatus?.toLowerCase() === "up" ? (
-                      <img src={PortUP} width={70} height={70} style={{cursor:"pointer",opacity:(interfaces?.isLicensed == true)? "1" : "0.2"}} />
-                    ) : (
-                      <img src={PortDOWN} width={70} height={70} style={{cursor:"pointer",opacity:(interfaces?.isLicensed == true) ? "1" : "0.2"}}  />
-                    )}
-                    <div className="text-center">
-                      <p className="mb-0">
-                        <strong>{interfaces?.name}</strong>
-                      </p>
-                      <p
-                        className={`mb-0 ${
-                          interfaces?.speed?.toLowerCase().includes("mbps")
+                        toast.warning("License Required.", {
+                          autoClose: 1000 // Display for 3 seconds
+                        });
+                      }
+                    }}
+                  >
+                    <div className="d-flex align-items-center flex-column justify-content-between">
+                      {interfaces?.operationStatus?.toLowerCase() === "up" ? (
+                        <img src={PortUP} width={70} height={70} style={{ cursor: "pointer", opacity: (interfaces?.isLicensed == true) ? "1" : "0.2" }} />
+                      ) : (
+                        <img src={PortDOWN} width={70} height={70} style={{ cursor: "pointer", opacity: (interfaces?.isLicensed == true) ? "1" : "0.2" }} />
+                      )}
+                      <div className="text-center">
+                        <p className="mb-0">
+                          <strong>{interfaces?.name}</strong>
+                        </p>
+                        <p
+                          className={`mb-0 ${interfaces?.speed?.toLowerCase().includes("mbps")
                             ? "mbps-color"
                             : interfaces?.speed?.toLowerCase().includes("kbps")
-                            ? "kbps-color"
-                            : interfaces?.speed?.toLowerCase().includes("gbps")
-                            ? "gbps-color"
-                            : "primary-color"
-                        }`}
-                        style={{
-                          color: interfaces?.speed
-                            ?.toLowerCase()
-                            .includes("mbps")
-                            ? "#0096FF"
-                            : interfaces?.speed?.toLowerCase().includes("kbps")
-                            ? "#3A98B9"
-                            : interfaces?.speed?.toLowerCase().includes("gbps")
-                            ? "#BA704F"
-                            : "inherit",
-                        }}
-                      >
-                        <strong>{interfaces?.speed}</strong>
-                      </p>
-                      <p className="mb-0">&nbsp;</p>
+                              ? "kbps-color"
+                              : interfaces?.speed?.toLowerCase().includes("gbps")
+                                ? "gbps-color"
+                                : "primary-color"
+                            }`}
+                          style={{
+                            color: interfaces?.speed
+                              ?.toLowerCase()
+                              .includes("mbps")
+                              ? "#0096FF"
+                              : interfaces?.speed?.toLowerCase().includes("kbps")
+                                ? "#3A98B9"
+                                : interfaces?.speed?.toLowerCase().includes("gbps")
+                                  ? "#BA704F"
+                                  : "inherit",
+                          }}
+                        >
+                          <strong>{interfaces?.speed}</strong>
+                        </p>
+                        <p className="mb-0">&nbsp;</p>
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })
+            )}
           </div>
 
           <Modals
@@ -608,43 +622,51 @@ const Interface = (props) => {
             </div>
           )} */}
           <div className="d-flex flex-wrap gap-3 justify-content-around px-2">
-            {(portChannelData || []).map((portchannel) => {
-              return (
-                <div
-                  key={portchannel}
-                  onClick={() => {
-                    // dispatch(
-                    //   getInterfaceConfigDatas({
-                    //     deviceId: deviceIpAddress,
-                    //     : portchannel?.name,
-                    //   })
-                    // );
-                    setGoldstoneModalProps(portchannel);
-                    setModalProps({ portchannel, section: "portchannel" });
-                    setDeviceID(deviceIpAddress);
-                    setShowModal(true);
-                    setDeviceID(deviceIpAddress);
-                  }}
-                >
-                  <div className="d-flex align-items-center flex-column justify-content-between">
-                    <img
-                      src={
-                        portchannel?.adminStatus?.toLowerCase() === "up"
-                          ? PortUP
-                          : PortDOWN
-                      }
-                      width={70}
-                      height={70}
-                    />
-                    <div className="text-center">
-                      <p className="mb-0">
-                        <strong>{portchannel?.name}</strong>
-                      </p>
+            {InterfaceDataLoading ? (
+              [...Array(4)].map((_, index) => (
+                <Placeholder key={index} animation="glow" className="m-2">
+                  <Placeholder style={{ width: '70px', height: '70px' }} />
+                </Placeholder>
+              ))
+            ) : (
+              (portChannelData || []).map((portchannel) => {
+                return (
+                  <div
+                    key={portchannel}
+                    onClick={() => {
+                      // dispatch(
+                      //   getInterfaceConfigDatas({
+                      //     deviceId: deviceIpAddress,
+                      //     : portchannel?.name,
+                      //   })
+                      // );
+                      setGoldstoneModalProps(portchannel);
+                      setModalProps({ portchannel, section: "portchannel" });
+                      setDeviceID(deviceIpAddress);
+                      setShowModal(true);
+                      setDeviceID(deviceIpAddress);
+                    }}
+                  >
+                    <div className="d-flex align-items-center flex-column justify-content-between">
+                      <img
+                        src={
+                          portchannel?.adminStatus?.toLowerCase() === "up"
+                            ? PortUP
+                            : PortDOWN
+                        }
+                        width={70}
+                        height={70}
+                      />
+                      <div className="text-center">
+                        <p className="mb-0">
+                          <strong>{portchannel?.name}</strong>
+                        </p>
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })}
+                );
+              })
+            )}
           </div>
 
           <Modals

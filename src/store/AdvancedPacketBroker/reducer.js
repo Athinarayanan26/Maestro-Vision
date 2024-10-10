@@ -32,6 +32,7 @@ import {
   PRO_GET_INTERFACE_STATUS_FAIL,
 
   // Get INTERFACE PHY
+  PRO_GET_INTERFACE_PHY_DATA,
   PRO_GET_INTERFACE_PHY_SUCCESS,
   PRO_GET_INTERFACE_PHY_FAIL,
 
@@ -63,6 +64,7 @@ import {
     pro_getflowregexconfig: [], 
     pro_getflowregexstat: [],
     pro_getinterfacephy: [],
+    pro_getinterfacephyLoading: false,
     pro_getacldata: [],
     error:{}
   };
@@ -197,16 +199,23 @@ import {
                 };  
                 
               // interface phy
+              case PRO_GET_INTERFACE_PHY_DATA:
+                return {
+                  ...state,
+                  pro_getinterfacephyLoading: true,
+                };
               case PRO_GET_INTERFACE_PHY_SUCCESS:
                 return {
                   ...state,
                   pro_getinterfacephy: action.payload,
+                  pro_getinterfacephyLoading: false,
                 };
             
               case PRO_GET_INTERFACE_PHY_FAIL:
                 return {
                   ...state,
                   error: action.payload,
+                  pro_getinterfacephyLoading: false,
                 };  
                 
               // flowregex config

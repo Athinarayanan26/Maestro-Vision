@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
-import { Row, Col, Button, Form } from 'react-bootstrap';
+import { Row, Col, Button, Form , Spinner} from 'react-bootstrap';
 import { Formik, Field } from 'formik';
 import Select from 'react-select';
 import FloatingLabel from 'react-bootstrap/FloatingLabel';
@@ -11,12 +11,12 @@ import { getInterfaceData, getMapByDeviceIDData } from '../../../../../../store/
 import axios from 'axios';
 import { toast } from 'react-toastify';
 
-const Mapconfig = ( ) => {
-    const { EditMap, deviceId, isAdmin , setEditMap , MapIdList } = useAdvancedPacketBroker();
-    const dispatch = useDispatch(); 
+const Mapconfig = () => {
+    const { EditMap, deviceId, isAdmin, setEditMap, MapIdList } = useAdvancedPacketBroker();
+    const dispatch = useDispatch();
     const [createMapformData, setCreateMapFormData] = useState({
         deviceId: deviceId,
-        mapId: EditMap?.mapId || '',  
+        mapId: EditMap?.mapId || '',
         description: EditMap?.description || '',
         isUpdate: EditMap?.mapId ? true : false,
     });
@@ -28,6 +28,7 @@ const Mapconfig = ( ) => {
         to: '',
         description: ''
     });
+    const [isLoading, setIsLoading] = useState(false);
 
     const fetchData = useCallback(async () => {
         dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
@@ -74,7 +75,7 @@ const Mapconfig = ( ) => {
 
     useEffect(() => {
         if (deviceId) {
-        dispatch(getInterfaceData(deviceId));
+            dispatch(getInterfaceData(deviceId));
         }
     }, [dispatch, deviceId]);
 
@@ -165,36 +166,41 @@ const Mapconfig = ( ) => {
             setInputFieldErrors((prevErrors) => ({ ...prevErrors, to: '' }));
         }
     }, []);
-  const handleDeleteMap = useCallback(async (event) => {
-    const requestBody = {
-      mapId: EditMap?.mapId,
-      deviceId: deviceId    
-    };
+    const handleDeleteMap = useCallback(async (event) => {
+        setIsLoading(true);
+        const requestBody = {
+            mapId: EditMap?.mapId,
+            deviceId: deviceId
+        };
 
-    try {
-      const response = await axios.delete(
-        `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/map`,
-        {
-          data: requestBody,
-          headers: {
-            "Content-Type": "application/json",
-          },
+        try {
+            const response = await axios.delete(
+                `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/map`,
+                {
+                    data: requestBody,
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                }
+            );
+            if (response?.statusCode === 200) {
+                toast.success(response.message);
+                dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
+                setEditMap(null);
+            } else {
+                toast.error(response.message);
+            }
+        } catch (error) {
+            toast.error("An error occurred while deleting the map");
+        } finally {
+            setIsLoading(false);
         }
-      );
-      if (response?.statusCode === 200) {
-        toast.success(response.message);
-        dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
-        setEditMap(null);
-      } else {
-        toast.error(response.message);
-      }
-    } catch (error) {
-      toast.error("An error occurred while deleting the map");
-    }
-  }, [EditMap, deviceId, dispatch]);
+    }, [EditMap, deviceId, dispatch]);
     const handleCreateMap = useCallback(async (event) => {
+        setIsLoading(true);
         const apiUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/map`;
         if (createMapformData.from == undefined || createMapformData.to == undefined || createMapformData.from == "" || createMapformData.to == "" || createMapformData.mapId == "") {
+            setIsLoading(false);
             return;
         } else {
             try {
@@ -218,6 +224,8 @@ const Mapconfig = ( ) => {
                 });
             } catch (error) {
                 toast.error("Something went wrong.");
+            } finally {
+                setIsLoading(false);
             }
         }
     }, [createMapformData, fetchData]);
@@ -269,7 +277,7 @@ const Mapconfig = ( ) => {
                             </Col>
                         </Row>
                         <Row>
-                           
+
                             <Col md="6">
                                 <div>
                                     <label htmlFor="networkPorts">Network Port{inputFieldErrors.from && <span className="text-danger">({inputFieldErrors.from})</span>}</label>
@@ -345,25 +353,33 @@ const Mapconfig = ( ) => {
                                     </FloatingLabel>
                                 </div>
                             </Col>
-                           
+
 
                         </Row>
                         <Row>
-                            
+
                             <Col md="12">
                                 {isAdmin && (
-                                    <div className="hstack d-flex flex-row gap-2 mt-2 w-100 h-100">
-                                        <Button 
-                                            className="w-100" 
-                                            variant="primary" 
+                                    <div className="d-flex justify-content-end gap-2 mt-2">
+                                        <Button
+                                            variant="primary"
                                             onClick={handleCreateMap}
                                             disabled={isCreateButtonDisabled}
                                         >
-                                            {EditMap && (EditMap.from || EditMap.to || EditMap.description) ? 'Update' : 'Create'}
-                                        </Button>
-                                        <Button className="w-100" variant="danger" onClick={handleDeleteMap}>
-                                            {EditMap && (EditMap.from || EditMap.to || EditMap.description) ? 'Delete' : 'Cancel'}
-                                        </Button>
+                                            {isLoading ? (
+                                                <Spinner animation="border" size="sm" />
+                                            ) : (
+                                                EditMap && (EditMap.from || EditMap.to || EditMap.description) ? 'Update' : 'Create'
+                                            )}                                        </Button>
+                                        {EditMap && (EditMap.from || EditMap.to || EditMap.description) ? (
+                                            <Button variant="danger" onClick={handleDeleteMap} disabled={isLoading}>
+                                                {isLoading ? <Spinner animation="border" size="sm" /> : 'Delete'}
+                                            </Button>
+                                        ) : (
+                                            <Button variant="secondary" onClick={() => setEditMap(null)} disabled={isLoading}>
+                                                Cancel
+                                            </Button>
+                                        )}
                                     </div>
                                 )}
                             </Col>

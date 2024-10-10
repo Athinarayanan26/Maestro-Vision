@@ -402,7 +402,7 @@ export const OCNOS_ISIS_POST = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/post`;
 export const OCNOS_ISIS_GET_URL = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/isis/list`;
 // CLI USER MANAGEMENT
 
-export const GET_CLI_USER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user/deviceId`;
+export const GET_CLI_USER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user`;
 export const UPDATE_CLI_USER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user/create`;
 export const ADD_CLI_USER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user/create`;
 export const DELETE_CLI_USER = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/user/delete`;
@@ -546,3 +546,6 @@ export const CLEAR_RULE_COUNTERS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-
 
 export const GET_MAP_RULE_PAGE = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/maprulepage`;
 export const OVERVIEW_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/maprule`
+export const OVERVIEW_DATA_NMS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/maprulepage`;
+export const DELETE_ALL_MEMBERPORTS_DATA = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/port-channel/members`;
+export const DELETE_PARTICULAR_PORT = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/interfaces/update`;

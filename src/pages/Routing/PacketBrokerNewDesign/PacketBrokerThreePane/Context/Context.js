@@ -5,6 +5,7 @@ import { useSelector, shallowEqual } from 'react-redux';
 const AdvancedPacketBrokerContext = createContext();
 
 export const AdvancedPacketBrokerProvider = ({ children }) => {
+  const [events, setEvents] = useState('');
   const [draggedNodeData, setDraggedNodeData] = useState(null);
   const [selectedInterface, setSelectedInterface] = useState(null);
   const [allNodes, setAllNodes] = useState([]);
@@ -25,7 +26,11 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
   const [showStatsConfig, setShowStatsConfig] = useState(false);
   const [ConfTab, setConfTab] = useState("MapConfig");
   const [selectedDevice, setSelectedDevice] = useState(null);
+  const [cardHeaderTab, setCardHeaderTab] = useState("1");
+  const [collapseConfigPane, setCollapseConfigPane] = useState(false);
+  const [collapseInterface, setCollapseInterface] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [Rulepopover, setRulepopover] = useState(false);
   const [removeInterfaceDuplicates, setRemoveInterfaceDuplicates] = useState(false);
   const [MapIdList, setMapIdList] = useState([]);
   const [RuleIdList, setRuleIdList] = useState([]);
@@ -36,11 +41,28 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
   const [globalSearchModal, setglobalSearchModal] = useState(false);
   const [selectedDeviceOSVersion, setSelectedDeviceOSVersion] = useState(null);
   const [editGroupData, setEditGroupData] = useState(null);
+  const [MapNodeINandOut, setMapNodeINandOut] = useState({});
+  const [NewMapNodeINandOut, setNewMapNodeINandOut] = useState({});
+  const [IndexTab, setIndexTab] = useState(null);
+  const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || [], shallowEqual);
+  const ruleList = useSelector((state) => state.PacketProker_reducer?.ruleList || [], shallowEqual);
+  const ExistingMapIds = useMemo(() => mapList.map((map) => map?.mapId), [mapList]);
+  const ExistingRuleIds = useMemo(() => ruleList.map((rule) => rule?.ruleId), [ruleList]);
+  const { mapCount, fromCount, toCount } = useMemo(() => {
+    const mapCount = mapList?.length || 0;
+    const fromCount = mapList?.reduce((acc, map) => acc + (map.from ? map.from.split(',').length : 0), 0) || 0;
+    const toCount = mapList?.reduce((acc, map) => acc + (map.to ? map.to.split(',').length : 0), 0) || 0;
+    return { mapCount, fromCount, toCount };
+  }, [mapList]);
   const contextValue = useMemo(() => ({
+    events,
+    setEvents,
     MapId,
     setMapId,
     isAdmin,
     setIsAdmin,
+    Rulepopover,
+    setRulepopover,
     selectedDevice,
     setSelectedDevice,
     draggedNodeData,
@@ -73,6 +95,12 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
     setShowMapConfig,
     showRuleConfig,
     setShowRuleConfig,
+    cardHeaderTab,
+    setCardHeaderTab,
+    collapseConfigPane,
+    setCollapseConfigPane,
+    collapseInterface,
+    setCollapseInterface,
     isLoading,
     setIsLoading,
     removeInterfaceDuplicates,
@@ -89,6 +117,8 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
     setRuleIdList,
     ConfTab,
     setConfTab,
+    IndexTab,
+    setIndexTab,
     ConfigModal,
     setConfigModal,
     SearchedMapData,
@@ -99,13 +129,16 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
     setSelectedDeviceOSVersion,
     editGroupData,
     setEditGroupData,
-  }), [MapId, isAdmin, selectedDevice, draggedNodeData, selectedInterface, allNodes, allEdges, selectedMap, droppedNode, EditMap, deletenode, MapData, deviceId, mapCreateMap, newMapData, editRuleData, showMapConfig, showRuleConfig, isLoading, removeInterfaceDuplicates, MapIdList, Mapselected, RuleSelected, showStatsConfig, RuleIdList, ConfTab, ConfigModal, SearchedMapData, globalSearchModal, selectedDeviceOSVersion, editGroupData]);
+    mapCount,
+    fromCount,
+    toCount,
+    MapNodeINandOut,
+    setMapNodeINandOut,
+    NewMapNodeINandOut,
+    setNewMapNodeINandOut
+  }), [MapId, isAdmin, selectedDevice, draggedNodeData, selectedInterface, allNodes, allEdges, selectedMap, droppedNode, EditMap, deletenode, MapData, deviceId, mapCreateMap, newMapData, editRuleData, showMapConfig, showRuleConfig, cardHeaderTab, collapseConfigPane, collapseInterface, isLoading, removeInterfaceDuplicates, MapIdList, Mapselected, RuleSelected, showStatsConfig, RuleIdList, ConfTab, IndexTab, ConfigModal,SearchedMapData, globalSearchModal, selectedDeviceOSVersion, editGroupData, fromCount, toCount, MapNodeINandOut, NewMapNodeINandOut , events]);
 
-  const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || [], shallowEqual);
-  const ruleList = useSelector((state) => state.PacketProker_reducer?.ruleList || [], shallowEqual);
 
-  const memoizedExistingMapIds = useMemo(() => mapList.map((map) => map?.mapId), [mapList]);
-  const memoizedExistingRuleIds = useMemo(() => ruleList.map((rule) => rule?.ruleId), [ruleList]);
 
   const memoizedUserSelector = useCallback((state) => ({
     user: state.Profile.user,
@@ -141,9 +174,9 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
 
   useEffect(() => {
     setIsAdmin(Admin);
-    setMapIdList(memoizedExistingMapIds);
-    setRuleIdList(memoizedExistingRuleIds);
-  }, [Admin, memoizedExistingMapIds, memoizedExistingRuleIds]);
+    setMapIdList(ExistingMapIds);
+    setRuleIdList(ExistingRuleIds);
+  }, [Admin, ExistingMapIds, ExistingRuleIds]);
 
   return (
     <AdvancedPacketBrokerContext.Provider value={contextValue}>

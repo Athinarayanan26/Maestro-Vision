@@ -110,61 +110,77 @@ import {
   DELETE_SNMP_COMM_FAIL,
   DELETE_SNMP_COMM,
 
-      //SNMP TRAP
-      GET_SNMP_TRAP_SUCCESS,
-      GET_SNMP_TRAP_FAIL,
-      GET_SNMP_TRAP,
-      PUT_SNMP_TRAP_SUCCESS,
-      PUT_SNMP_TRAP_FAIL,
-      PUT_SNMP_TRAP,
-      CREATE_SNMP_TRAP_SUCCESS,
-      CREATE_SNMP_TRAP_FAIL,
-      CREATE_SNMP_TRAP,
-      DELETE_SNMP_TRAP_SUCCESS,
-      DELETE_SNMP_TRAP_FAIL,
-      DELETE_SNMP_TRAP,
-     // image versioning
-     GET_IMAGEVERSION_SUCCESS,
-     GET_IMAGEVERSION_FAIL,
-     GET_IMAGEVERSION,
-     SET_IMAGEVERSION_SUCCESS,
-     SET_IMAGEVERSION_FAIL,
-     SET_IMAGEVERSION,
-     SET_IMAGEUPGRADE_SUCCESS,
-     SET_IMAGEUPGRADE_FAIL,
-     SET_IMAGEUPGRADE,
+  //SNMP TRAP
+  GET_SNMP_TRAP_SUCCESS,
+  GET_SNMP_TRAP_FAIL,
+  GET_SNMP_TRAP,
+  PUT_SNMP_TRAP_SUCCESS,
+  PUT_SNMP_TRAP_FAIL,
+  PUT_SNMP_TRAP,
+  CREATE_SNMP_TRAP_SUCCESS,
+  CREATE_SNMP_TRAP_FAIL,
+  CREATE_SNMP_TRAP,
+  DELETE_SNMP_TRAP_SUCCESS,
+  DELETE_SNMP_TRAP_FAIL,
+  DELETE_SNMP_TRAP,
+  // image versioning
+  GET_IMAGEVERSION_SUCCESS,
+  GET_IMAGEVERSION_FAIL,
+  GET_IMAGEVERSION,
+  SET_IMAGEVERSION_SUCCESS,
+  SET_IMAGEVERSION_FAIL,
+  SET_IMAGEVERSION,
+  SET_IMAGEUPGRADE_SUCCESS,
+  SET_IMAGEUPGRADE_FAIL,
+  SET_IMAGEUPGRADE,
 
 
 
-    //ROUTE
-    GET_ROUTE_IP_SUCCESS,
-    GET_ROUTE_IP_FAIL,
-    GET_ROUTE_IP,
-    PUT_ROUTE_IP_SUCCESS,
-    PUT_ROUTE_IP_FAIL,
-    PUT_ROUTE_IP,
-    CREATE_ROUTE_IP_SUCCESS,
-    CREATE_ROUTE_IP_FAIL,
-    CREATE_ROUTE_IP,
-    DELETE_ROUTE_IP_SUCCESS,
-    DELETE_ROUTE_IP_FAIL,
-    DELETE_ROUTE_IP,
-//MGMT IP
-GET_MGMT_IP_SUCCESS,
-GET_MGMT_IP_FAIL,
-GET_MGMT_IP,
-PUT_MGMT_IP_SUCCESS,
-PUT_MGMT_IP_FAIL,
-PUT_MGMT_IP,
-CREATE_MGMT_IP_SUCCESS,
-CREATE_MGMT_IP_FAIL,
-CREATE_MGMT_IP,
-DELETE_MGMT_IP_SUCCESS,
-DELETE_MGMT_IP_FAIL,
-DELETE_MGMT_IP,     
-GET_MAP_DATA_BY_DEVICEID_SUCCESS,
-GET_MAP_DATA_BY_DEVICEID_FAIL,
-GET_MAP_DATABY_DEVICEID,
+  //ROUTE
+  GET_ROUTE_IP_SUCCESS,
+  GET_ROUTE_IP_FAIL,
+  GET_ROUTE_IP,
+  PUT_ROUTE_IP_SUCCESS,
+  PUT_ROUTE_IP_FAIL,
+  PUT_ROUTE_IP,
+  CREATE_ROUTE_IP_SUCCESS,
+  CREATE_ROUTE_IP_FAIL,
+  CREATE_ROUTE_IP,
+  DELETE_ROUTE_IP_SUCCESS,
+  DELETE_ROUTE_IP_FAIL,
+  DELETE_ROUTE_IP,
+  //MGMT IP
+  GET_MGMT_IP_SUCCESS,
+  GET_MGMT_IP_FAIL,
+  GET_MGMT_IP,
+  PUT_MGMT_IP_SUCCESS,
+  PUT_MGMT_IP_FAIL,
+  PUT_MGMT_IP,
+  CREATE_MGMT_IP_SUCCESS,
+  CREATE_MGMT_IP_FAIL,
+  CREATE_MGMT_IP,
+  DELETE_MGMT_IP_SUCCESS,
+  DELETE_MGMT_IP_FAIL,
+  DELETE_MGMT_IP,
+
+  //Get Map Data By Posting Device ID
+  GET_MAP_DATA_BY_DEVICEID_SUCCESS,
+  GET_MAP_DATA_BY_DEVICEID_FAIL,
+  GET_MAP_DATABY_DEVICEID,
+
+  DELETE_ALL_MEMBERPORTS_SUCCESS,
+  DELETE_ALL_MEMBERPORTS_FAIL,
+  DELETE_ALL_MEMBERPORTS,
+
+  //delete particular port
+  DELETE_PARTICULAR_MEMBERPORT_SUCCESS,
+  DELETE_PARTICULAR_MEMBERPORT_FAIL,
+  DELETE_PARTICULAR_MEMBERPORT,
+
+  //OVERVIEW DATA
+  GET_OVERVIEW_DATA_SUCCESS,
+  GET_OVERVIEW_DATA_FAIL,
+  GET_OVERVIEW_DATA,
 } from "./actionTypes";
 
 export const getMapConfigSuccess = (data) => ({
@@ -626,7 +642,7 @@ export const deleteSNMPTRAPFail = (error) => ({
 });
 export const deleteSNMPTRAP = (data) => ({
   type: DELETE_SNMP_TRAP,
-  payload: data,
+  payload: { data },
 });
 
 
@@ -811,4 +827,56 @@ export const getMapByDeviceIDFail = (error) => ({
 export const getMapByDeviceIDData = (data) => ({
   type: GET_MAP_DATABY_DEVICEID,
   payload: { data },
+});
+
+/// DELETE All Member Ports
+export const deleteAllMemberPortSuccess = (data) => ({
+  type: DELETE_ALL_MEMBERPORTS_SUCCESS,
+  payload: data,
+});
+
+export const deleteAllMemberPortFail = (error) => {
+  return {
+    type: DELETE_ALL_MEMBERPORTS_FAIL,
+    payload: error,
+  };
+};
+
+export const deleteAllMemberPort = (mid) => ({
+  type: DELETE_ALL_MEMBERPORTS,
+  payload: mid,
+});
+
+// Delete Particular Member Port
+export const deleteParticularPortSuccess = (data) => ({
+  type: DELETE_PARTICULAR_MEMBERPORT_SUCCESS,
+  payload: data,
+});
+
+export const deleteParticularPortFailure = (error) => {
+  return {
+    type: DELETE_PARTICULAR_MEMBERPORT_FAIL,
+    payload: error,
+  };
+};
+
+export const deleteParticularPort = (mid) => ({
+  type: DELETE_PARTICULAR_MEMBERPORT,
+  payload: mid,
+});
+
+//OVERVIEW DATA
+export const getOverviewSuccess = (data) => ({
+  type: GET_OVERVIEW_DATA_SUCCESS,
+  payload: data,
+});
+export const getOverviewFailure = (error) => {
+  return {
+    type: GET_OVERVIEW_DATA_FAIL,
+    payload: error,
+  };
+};
+export const getOverviewData = (deviceId) => ({
+  type: GET_OVERVIEW_DATA,
+  payload: deviceId,
 });

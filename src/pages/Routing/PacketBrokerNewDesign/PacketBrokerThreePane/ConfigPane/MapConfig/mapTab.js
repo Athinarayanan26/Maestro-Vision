@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { CardBody, Nav, NavItem, NavLink, TabContent, TabPane } from 'reactstrap';
+import React, { useState, useEffect } from 'react';
+import { CardBody, Nav, NavItem, NavLink, TabContent, TabPane, Modal, ModalBody, ModalHeader } from 'reactstrap';
 import classnames from 'classnames';
 import { useAdvancedPacketBroker } from '../../Context/Context';
 import Mapconfig from './mapConfig';
@@ -7,23 +7,47 @@ import RuleList from '../RuleConfig/RuleList';
 import RuleStats from '../RuleConfig/RuleStatistics';
 import RuleConfig from '../RuleConfig/RuleConfig';
 import ACLRuleIndex from '../ACLConfig/ACLRuleIndex';
+import { useDispatch } from 'react-redux';
+import { getOverviewData } from '../../../../../../store/actions';
+
 const MapConfiguration = () => {
-    const { EditMap, ConfTab, setConfTab, selectedDeviceOSVersion } = useAdvancedPacketBroker();
+    const { EditMap, ConfTab, setConfTab, deviceId, selectedDeviceOSVersion } = useAdvancedPacketBroker();
+    console.log('selectedDeviceOSVersion',selectedDeviceOSVersion);
     const [editingRuleId, setEditingRuleId] = useState(null);
+    const [isRuleModalOpen, setIsRuleModalOpen] = useState(false);
+    const dispatch = useDispatch();
+
+    useEffect(() => {
+        if (ConfTab === "RuleConf") {
+            setIsRuleModalOpen(true);
+        }
+    }, [ConfTab, deviceId, dispatch]);
 
     const cardHeaderToggle = (tab) => {
         if (ConfTab !== tab) {
             setConfTab(tab);
+            if (tab === "MapOverview") {
+                dispatch(getOverviewData({ deviceId }));
+            }
         }
     };
+
     const handleEditRule = (ruleId) => {
         setEditingRuleId(ruleId);
-        setConfTab("FilterCriteria");
+        setIsRuleModalOpen(true);
     };
 
     const handleAddRule = () => {
         setEditingRuleId(null);
-        setConfTab("FilterCriteria");
+        setIsRuleModalOpen(true);
+    };
+
+    const closeRuleModal = () => {
+        setIsRuleModalOpen(false);
+        setEditingRuleId(null);
+        if (ConfTab === "RuleConf") {
+            setConfTab("RuleList");
+        }
     };
 
     return (
@@ -35,27 +59,20 @@ const MapConfiguration = () => {
                         {selectedDeviceOSVersion !== 'OCTEONTX' && (
                             <>
                                 <NavItem>
-                                    <NavLink style={{ cursor: "pointer" }} className={classnames({ active: ConfTab === "MapConfig" })} onClick={() => { cardHeaderToggle("MapConfig"); }}>
+                                    <NavLink style={{ cursor: "pointer" }} className={classnames({ active: ConfTab === "MapConf" })} onClick={() => { cardHeaderToggle("MapConf"); }}>
                                         Map
                                     </NavLink>
                                 </NavItem>
                                 {EditMap && (
                                     <NavItem>
-                                        <NavLink style={{ cursor: "pointer" }} className={classnames({ active: ConfTab === "FilterCriteria" })} onClick={() => { cardHeaderToggle("FilterCriteria"); }}>
+                                        <NavLink style={{ cursor: "pointer" }} className={classnames({ active: ConfTab === "RuleList" })} onClick={() => { cardHeaderToggle("RuleList"); }}>
                                             Filter Criteria
                                         </NavLink>
                                     </NavItem>
                                 )}
                                 {EditMap && (
                                     <NavItem>
-                                        <NavLink style={{ cursor: "pointer" }} className={classnames({ active: ConfTab === "FilterCriteriaTable" })} onClick={() => { cardHeaderToggle("FilterCriteriaTable"); }}>
-                                            Filter Criteria Table
-                                        </NavLink>
-                                    </NavItem>
-                                )}
-                                {EditMap && (
-                                    <NavItem>
-                                        <NavLink style={{ cursor: "pointer" }} className={classnames({ active: ConfTab === "FilterStats" })} onClick={() => { cardHeaderToggle("FilterStats"); }}>
+                                        <NavLink style={{ cursor: "pointer" }} className={classnames({ active: ConfTab === "Statistics" })} onClick={() => { cardHeaderToggle("Statistics"); }}>
                                             Stats
                                         </NavLink>
                                     </NavItem>
@@ -75,25 +92,21 @@ const MapConfiguration = () => {
                     </Nav>
                 </div>
             </div>
-            <CardBody className='p-2'>
+            <CardBody className='p-2' style={{ height: '70vh' }}>
                 <TabContent activeTab={ConfTab} className="text-muted">
                     {selectedDeviceOSVersion !== 'OCTEONTX' && (
                         <>
-                            <TabPane tabId="MapConfig" id="mapconfig">
+                            <TabPane tabId="MapConf" id="mapconfig">
                                 <Mapconfig />
                             </TabPane>
+
                             {EditMap && (
-                                <TabPane tabId="FilterCriteria" id="filterconfig">
-                                    {<RuleConfig ruleId={editingRuleId} />}
-                                </TabPane>
-                            )}
-                            {EditMap && (
-                                <TabPane tabId="FilterCriteriaTable" id="filterconfigtable">
+                                <TabPane tabId="RuleList" id="filterconfigtable">
                                     {<RuleList onEditRule={handleEditRule} onAddRule={handleAddRule} />}
                                 </TabPane>
                             )}
                             {EditMap && (
-                                <TabPane tabId="FilterStats" id="filterconfigstats">
+                                <TabPane tabId="Statistics" id="filterconfigstats">
                                     <RuleStats />
                                 </TabPane>
                             )}
@@ -104,11 +117,20 @@ const MapConfiguration = () => {
                             <TabPane tabId="GroupConfig" id="GroupConfig">
                                 <ACLRuleIndex />
                             </TabPane>
-                           
+
                         </>
                     )}
                 </TabContent>
             </CardBody>
+
+            <Modal isOpen={isRuleModalOpen} toggle={closeRuleModal} size="xl">
+                <ModalHeader toggle={closeRuleModal}>
+                    {editingRuleId ? `Edit Rule for Map ${EditMap?.mapId}` : `Add Rule for Map ${EditMap?.mapId}`}
+                </ModalHeader>
+                <ModalBody>
+                    <RuleConfig ruleId={editingRuleId} />
+                </ModalBody>
+            </Modal>
         </div>
     );
 };

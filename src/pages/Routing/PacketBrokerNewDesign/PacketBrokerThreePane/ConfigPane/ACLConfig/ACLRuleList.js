@@ -274,7 +274,7 @@ const ACLRuleList = (props) => {
           {isAdmin && (
             <>
               <Button id="search_map_id" color="primary" onClick={handleSearchClick}>Search Rule</Button>&nbsp;
-              <Button id="clear_all_stats_rules" color="danger" onClick={handleClearAllCounters} outline>Clear All Counters</Button>&nbsp;
+              <Button id="clear_all_stats_rules" color="danger" onClick={handleClearAllCounters} outline>Clear All Rule Stats</Button>&nbsp;
               <Button id="add_new_map" color="success"  onClick={() => { setEditRuleData({}); props.onAddRule(); }}>Add Rule</Button>
               <UncontrolledTooltip placement="bottom" target="search_map_id">
                 Search rule by id
@@ -283,7 +283,7 @@ const ACLRuleList = (props) => {
                 Create new rule
               </UncontrolledTooltip>
               <UncontrolledTooltip placement="bottom" target="clear_all_stats_rules">
-                Clear all stats
+              Clear All Rule Stats
               </UncontrolledTooltip>
             </>
           )}

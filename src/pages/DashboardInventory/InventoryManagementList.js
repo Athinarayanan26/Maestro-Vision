@@ -1173,16 +1173,7 @@ const uniqueDeviceList = removeDuplicates(deviceList);
                   >
                     <thead className="table-light">
                       <tr>
-                        <th scope="col" style={{ width: "50px" }}>
-                          <div className="form-check">
-                            <input
-                              className="form-check-input"
-                              type="checkbox"
-                              id="checkAll"
-                              value="option"
-                            />
-                          </div>
-                        </th>
+                        
                         <th className="sort" data-sort="device_ip">
                           Node IP
                         </th>
@@ -1225,33 +1216,7 @@ const uniqueDeviceList = removeDuplicates(deviceList);
                           ) {
                             return (
                               <tr key={index}>
-                                <th scope="row">
-                                  <div className="form-check">
-                                    <input
-                                      className="form-check-input"
-                                      type="checkbox"
-                                      name="chk_child"
-                                      value={item.deviceId}
-                                      onChange={(event) => {
-                                        setCheckedDevices((dvs) => {
-                                          return dvs.includes(
-                                            event.target.value
-                                          )
-                                            ? dvs.filter((device) => {
-                                                return (
-                                                  device !== event.target.value
-                                                );
-                                              })
-                                            : [
-                                                ...checkedDevices,
-                                                event.target.value,
-                                              ];
-                                        });
-                                        deleteDevicesById();
-                                      }}
-                                    />
-                                  </div>
-                                </th>
+
                                 <td className="device_ip">{item?.deviceId}</td>
                                 <td className="vendor">
                                   {item.osVersion === "sonic" ? (

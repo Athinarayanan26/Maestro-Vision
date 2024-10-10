@@ -5,7 +5,7 @@ import axios from "axios";
 import { getInterfaceData } from "../../../../../store/Interfaces/action";
 import { getInterfacesPhyData } from "../../../../../store/AdvancedPacketBroker/action";
 import { useAdvancedPacketBroker } from "../../../PacketBrokerNewDesign/PacketBrokerThreePane/Context/Context";
-import { Input, Card, CardBody, FormGroup, Label, Input as ReactstrapInput, Button, Badge } from "reactstrap";
+import { Input, Card, CardBody, FormGroup, Label, Input as ReactstrapInput, Button, Badge, Spinner } from "reactstrap";
 import { DOMAIN, PROTOCOL, PORT_8081 } from "../../../../../helpers/url_helper";
 import { ReactComponent as Por } from '../../../../../assets/images/packetbroker/por.svg';
 
@@ -23,12 +23,14 @@ const InterfaceList = React.memo(function InterfaceList() {
 
     const dispatch = useDispatch();
 
-    const { interfaceData, portChannelData } = useSelector((state) => ({
+    const { interfaceData, portChannelData, InterfaceDataLoading } = useSelector((state) => ({
         interfaceData: state.Interface_reducer.interfaceData?.interfaceList,
         portChannelData: state.Interface_reducer.interfaceData?.portChannelDTOList,
+        InterfaceDataLoading: state.Interface_reducer.InterfaceDataLoading,
     }), shallowEqual);
 
-    const { pro_getinterfacephy } = useSelector((state) => ({
+    const { pro_getinterfacephy, pro_getinterfacephyLoading } = useSelector((state) => ({
+        pro_getinterfacephyLoading: state.AdvancedPP_reducer.pro_getinterfacephyLoading,
         pro_getinterfacephy: state.AdvancedPP_reducer.pro_getinterfacephy["Interface Id"],
     }));
 
@@ -240,7 +242,23 @@ const InterfaceList = React.memo(function InterfaceList() {
                                     {expandedDevices[device.deviceId] && selectedDevice === device.deviceId && (
                                         <div className="border">
                                             <SimpleBar style={{ height: '80vh' }}>
-                                                {filteredInterfaces.map(renderInterface)}
+                                                {device.osVersion === 'OCTEONTX' ? (
+                                                    pro_getinterfacephyLoading ? (
+                                                        <div className="text-center">
+                                                            <Spinner color="primary" />
+                                                        </div>
+                                                    ) : (
+                                                        filteredInterfaces.map(renderInterface)
+                                                    )
+                                                ) : (
+                                                    InterfaceDataLoading ? (
+                                                        <div className="text-center">
+                                                            <Spinner color="primary" />
+                                                        </div>
+                                                    ) : (
+                                                        filteredInterfaces.map(renderInterface)
+                                                    )
+                                                )}
                                             </SimpleBar>
                                         </div>
                                     )}
@@ -271,7 +289,7 @@ const InterfaceList = React.memo(function InterfaceList() {
                 </div>
             </CardBody>
         </Card>
-    ), [filteredInterfaces, renderInterface, searchTerm, deviceSearchTerm, onDragStart, handleSearch, handleDeviceSearch, handleDeviceSearchSubmit, deviceList, expandedDevices, toggleDeviceExpansion, selectedDevice, handleDeviceSelect, currentPage, totalPages, pageInput]);
+    ), [filteredInterfaces, renderInterface, searchTerm, deviceSearchTerm, onDragStart, handleSearch, handleDeviceSearch, handleDeviceSearchSubmit, deviceList, expandedDevices, toggleDeviceExpansion, selectedDevice, handleDeviceSelect, currentPage, totalPages, pageInput, InterfaceDataLoading, pro_getinterfacephyLoading]);
 });
 
 export default InterfaceList;

@@ -1,17 +1,15 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { Form, Row, Col, FloatingLabel, Table, Button } from "react-bootstrap";
+import { Form, Row, Col, FloatingLabel, Table, Button, Spinner } from "react-bootstrap";
 import { Formik, Field } from "formik";
 import {  setRuleData } from "../../../../../../store/actions";
 import { useAdvancedPacketBroker } from "../../Context/Context";
-import { toast, ToastContainer } from "react-toastify";
-import * as Yup from "yup";
-
+import { toast } from "react-toastify";
+import * as Yup from 'yup';
 function RuleConfig() {
   const { EditMap, editRuleData, deviceId, isAdmin, setEditRuleData } = useAdvancedPacketBroker();
   const dispatch = useDispatch();
   const [isRuleUpdated, setIsRuleUpdated] = useState(false);
-  const [ruleIdError, setRuleIdError] = useState("");
   const [brokerRequestBody, setBrokerRequestBody] = useState({
     deviceId: deviceId,
     mapId: EditMap?.mapId,
@@ -19,17 +17,21 @@ function RuleConfig() {
     isUpdate: false,
     action: "permit",
     stats: "disabled",
+    isMatchAll: false,
   });
   const [errors, setErrors] = useState({});
   const isMatchAll = brokerRequestBody?.isMatchAll || false;
+  const setRule_redLoading = useSelector(state => state.PacketProker_reducer.setRule_redLoading);
+  const setRule_redSuccess = useSelector(state => state.PacketProker_reducer.setRule_redSuccess);
+  const [ruleIdError, setRuleIdError] = useState("");
 
   useEffect(() => {
     if (editRuleData === undefined) {
       setBrokerRequestBody((prevState) => ({
         ...prevState,
         ruleId: "",
-        action: "",
-        stats: "",
+        action: "permit",
+        stats: "disabled",
         srcmac: "",
         destmac: "",
         ethertype: "",
@@ -55,8 +57,8 @@ function RuleConfig() {
       setBrokerRequestBody((prevState) => ({
         ...prevState,
         ruleId: brokerRequestBody?.ruleId || "",
-        action: editRuleData?.action || "permit",
-        stats: editRuleData?.stats || "enabled",
+        action: brokerRequestBody?.action || "",
+        stats: brokerRequestBody?.stats || "",
         srcmac: "",
         destmac: "",
         ethertype: "",
@@ -106,6 +108,8 @@ function RuleConfig() {
         isMatchAll: editRuleData?.match_all,
         isUpdate: editRuleData?.ruleId ? true : false,
       }));
+      // Clear the ruleIdError when editing an existing rule
+      setRuleIdError("");
     }
 
     setIsRuleUpdated(Boolean(editRuleData?.ruleId));
@@ -211,9 +215,7 @@ function RuleConfig() {
       toast.error(
         "Please enter a valid Src MAC address in the format 'AA:BB:CC:DD:EE:FF'."
       );
-      newErrors.srcmac = "Range: 0-9, a-f, A-F\n" +
-        "Format: AA:BB:CC:DD:EE:FF\n" +
-        "Example: Aa:00:01:0c:23:CC";
+      newErrors.srcmac = "Range: 0-9, a-f, A-F\nFormat: AA:BB:CC:DD:EE:FF\n";
     }
 
     // Example valid input: "AA:BB:CC:DD:EE:FF" [range(0-9,a-f,A-F] (ex: Aa:00:01:0c:23:CC)
@@ -223,9 +225,9 @@ function RuleConfig() {
       !destmacRegex.test(brokerRequestBody.destmac)
     ) {
       toast.error(
-        "Please enter a valid dest MAC address in the format 'AA:BB:CC:DD:EE:FF' [range(0-9,a-f,A-F] (ex: Aa:00:01:0c:23:CC)."
+        "Please enter a valid dest MAC address in the format 'AA:BB:CC:DD:EE:FF' [range(0-9,a-f,A-F] ."
       );
-      newErrors.destmac = "[range(0-9,a-f,A-F] (ex: Aa:00:01:0c:23:CC).";
+      newErrors.destmac = "[range(0-9,a-f,A-F] .";
     }
 
     // Example valid input: "0x0A00" 0x0800,0x0806,etc
@@ -235,7 +237,7 @@ function RuleConfig() {
       !ethertypeRegex.test(brokerRequestBody.ethertype)
     ) {
       toast.error("Please enter a valid Ethertype in the format '0x0A00'.");
-      newErrors.ethertype = "'0x0A00' (ex: 0x0800,0x0806,etc).";
+      newErrors.ethertype = "'0x0A00' .";
     }
 
     // Example valid input: 1000 
@@ -299,42 +301,49 @@ function RuleConfig() {
       newErrors.ttl = "Please enter a valid integer TTL value between 0 and 255.";
     }
 
+    if (ruleIdError) {
+      newErrors.ruleId = ruleIdError;
+    }
+
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
       return;
     }
     setErrors({});
-
     const cleanedRequestBody = removeEmptyFields(brokerRequestBody);
 
     await dispatch(setRuleData(cleanedRequestBody));
 
-    setBrokerRequestBody({
-      action: "permit",
-      stats: "disabled",
-      srcmac: "",
-      destmac: "",
-      ethertype: "",
-      ipdst: "",
-      ipsrc: "",
-      srcipv6: "",
-      smask: "",
-      dstipv6: "",
-      dmask: "",
-      ttl: "",
-      src_l4port: "",
-      dst_l4port: "",
-      protocol: "",
-      deviceId: deviceId,
-      mapId: EditMap?.mapId,
-      ruleId: "",
-      innervlan: "",
-      outervlan: "",
-      isUpdate: false,
-    });
-    setEditRuleData({});
+    if (setRule_redSuccess) {
+      setBrokerRequestBody({
+        action: "permit",
+        stats: "disabled",
+        srcmac: "",
+        destmac: "",
+        ethertype: "",
+        ipdst: "",
+        ipsrc: "",
+        srcipv6: "",
+        smask: "",
+        dstipv6: "",
+        dmask: "",
+        ttl: "",
+        src_l4port: "",
+        dst_l4port: "",
+        protocol: "",
+        deviceId: deviceId,
+        mapId: EditMap?.mapId,
+        ruleId: "",
+        innervlan: "",
+        outervlan: "",
+        isUpdate: false,
+      });
+      setEditRuleData({});
+    }
+    console.log('setRule_redSuccess',setRule_redSuccess);
+
     setIsRuleUpdated(false);
-  }, [brokerRequestBody, dispatch, deviceId, EditMap, isAdmin, isRuleUpdated, isRuleIdValid, isRuleIdAlreadyExists, removeEmptyFields, setBrokerRequestBody, setIsRuleUpdated]);
+  }, [brokerRequestBody, dispatch, deviceId, EditMap, isAdmin, isRuleUpdated, isRuleIdValid, isRuleIdAlreadyExists, removeEmptyFields, setBrokerRequestBody, setIsRuleUpdated, ruleIdError]);
 
   const handleInputChange = useMemo(() => {
     return (fieldName, value) => {
@@ -342,6 +351,52 @@ function RuleConfig() {
         ...prevState,
         [fieldName]: value,
       }));
+
+      // Validate and show errors on input change
+      let error = '';
+      switch (fieldName) {
+        case 'srcmac':
+        case 'destmac':
+          if (value && !/^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/.test(value)) {
+            error = "Please enter a valid MAC address in the format 'AA:BB:CC:DD:EE:FF'.";
+          }
+          break;
+        case 'ethertype':
+          if (value && !/^0x[0-9a-fA-F]+$/.test(value)) {
+            error = "Please enter a valid Ethertype in the format '0x0A00'.";
+          }
+          break;
+        case 'innervlan':
+        case 'outervlan':
+          if (value && (!/^\d+$/.test(value) || +value < 0 || +value > 4096)) {
+            error = "Please enter a valid VLAN number between 0 and 4096.";
+          }
+          break;
+        case 'srcipv6':
+        case 'dstipv6':
+        case 'smask':
+        case 'dmask':
+          if (value && !/:/.test(value)) {
+            error = "Please enter a valid IPv6 address or mask.";
+          }
+          break;
+        case 'ttl':
+          if (value && (!/^\d+$/.test(value) || +value < 0 || +value > 255)) {
+            error = "Please enter a valid TTL value between 0 and 255.";
+          }
+          break;
+      }
+
+      if (error) {
+        toast.error(error);
+        setErrors(prevErrors => ({ ...prevErrors, [fieldName]: error }));
+      } else {
+        setErrors(prevErrors => {
+          const newErrors = { ...prevErrors };
+          delete newErrors[fieldName];
+          return newErrors;
+        });
+      }
     };
   }, []);
 
@@ -374,9 +429,15 @@ function RuleConfig() {
     setIsRuleUpdated(false);
   };
 
+  useEffect(() => {
+    setBrokerRequestBody(prevState => ({
+      ...prevState,
+      action: editRuleData?.action || "permit",
+      stats: editRuleData?.stats || "disabled",
+    }));
+  }, [editRuleData]);
   return (
     <>
-      <ToastContainer />
       <Formik onSubmit={handleSubmit}>
         {({ }) => (
           <Form>
@@ -401,7 +462,7 @@ function RuleConfig() {
                 </Col>
                 <Col>
                   <Form.Group className="mb-0 d-flex align-items-center">
-                    <Form.Label className="fw-bold me-2 mb-0">Rule ID*:</Form.Label>
+                    <Form.Label className="fw-bold me-2 mb-0">Rule ID<span className="text-danger">*</span>:</Form.Label>
                     <Form.Control
                       type="text"
                       name="ruleId"
@@ -460,7 +521,7 @@ function RuleConfig() {
                 </Col>
                 <Col>
                   <Form.Group className="mb-0 d-flex align-items-center">
-                    <Form.Label className="fw-bold me-2 mb-0">Stats*:</Form.Label>
+                    <Form.Label className="fw-bold me-2 mb-0">Stats<span className="text-danger">*</span>:</Form.Label>
                     <Form.Check
                       type="checkbox"
                       id="enabled"
@@ -496,7 +557,10 @@ function RuleConfig() {
                 </Col>
                 <Col>
                   <Form.Group className="mb-0 d-flex align-items-center">
-                    <Form.Label className="fw-bold me-2 mb-0">Match All*:</Form.Label>
+                    <div className="d-flex flex-column me-2">
+                      <Form.Label className="fw-bold mb-0">Match</Form.Label>
+                      <Form.Label className="fw-bold mb-0">All</Form.Label>
+                    </div>
                     <div className="form-check form-switch">
                       <Form.Check
                         style={{ fontSize: "11px", borderColor: brokerRequestBody.isMatchAll === false ? 'red' : '' }}
@@ -504,7 +568,7 @@ function RuleConfig() {
                         id="enabled"
                         name="isMatchAll"
                         disabled={!isAdmin}
-                        className={`me-2 ${errors.isMatchAll && Object.values(brokerRequestBody).some(value => value) ? 'is-invalid' : ''}`}
+                        className={`me-2`}
                         checked={brokerRequestBody.isMatchAll === true}
                         onChange={(e) => {
                           setBrokerRequestBody({
@@ -537,7 +601,7 @@ function RuleConfig() {
                               name="srcmac"
                               id="srcmac"
                               size="sm"
-                              className={`form-control ${!isMatchAll && !brokerRequestBody?.srcmac && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
+                              className={`form-control ${errors?.srcmac ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={
                                 isMatchAll ? "" : brokerRequestBody?.srcmac
@@ -563,7 +627,7 @@ function RuleConfig() {
                               name="destmac"
                               id="destmac"
                               size="sm"
-                              className={`form-control ${!isMatchAll && !brokerRequestBody?.destmac && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
+                              className={`form-control ${errors?.destmac ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={
                                 isMatchAll ? "" : brokerRequestBody?.destmac
@@ -589,7 +653,7 @@ function RuleConfig() {
                               name="ethertype"
                               id="ethertype"
                               size="sm"
-                              className={`form-control ${!isMatchAll && !brokerRequestBody?.ethertype && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
+                              className={`form-control ${errors?.ethertype ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={
                                 isMatchAll ? "" : brokerRequestBody?.ethertype
@@ -616,7 +680,7 @@ function RuleConfig() {
                               name="innervlan"
                               id="innervlan"
                               size="sm"
-                              className={`form-control ${!isMatchAll && !brokerRequestBody?.innervlan && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
+                              className={`form-control ${errors?.innervlan ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={
                                 isMatchAll ? "" : brokerRequestBody?.innervlan
@@ -650,7 +714,7 @@ function RuleConfig() {
                               onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                               id="outervlan"
                               size="sm"
-                              className={`form-control ${!isMatchAll && !brokerRequestBody?.outervlan && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
+                              className={`form-control ${errors?.outervlan ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={
                                 isMatchAll ? "" : brokerRequestBody?.outervlan
@@ -690,7 +754,7 @@ function RuleConfig() {
                               name="ipdst"
                               id="ipdst"
                               size="sm"
-                              className={`form-control ${!isMatchAll && !brokerRequestBody?.ipdst && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
+                              className={`form-control ${errors?.ipdst ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={isMatchAll ? "" : brokerRequestBody?.ipdst}
                               disabled={isMatchAll || !isAdmin}
@@ -714,7 +778,7 @@ function RuleConfig() {
                               name="ipsrc"
                               id="ipsrc"
                               size="sm"
-                              className={`form-control ${!isMatchAll && !brokerRequestBody?.ipsrc && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
+                              className={`form-control ${errors?.ipsrc ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={isMatchAll ? "" : brokerRequestBody?.ipsrc}
                               disabled={isMatchAll || !isAdmin}
@@ -738,7 +802,7 @@ function RuleConfig() {
                               name="srcipv6"
                               id="srcipv6"
                               size="sm"
-                              className={`form-control ${!isMatchAll && !brokerRequestBody?.srcipv6 && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
+                              className={`form-control ${errors?.srcipv6 ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={
                                 isMatchAll ? "" : brokerRequestBody?.srcipv6
@@ -764,7 +828,7 @@ function RuleConfig() {
                               name="smask"
                               id="smask"
                               size="sm"
-                              className={`form-control ${!isMatchAll && !brokerRequestBody?.smask && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
+                              className={`form-control ${errors?.smask ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={isMatchAll ? "" : brokerRequestBody?.smask}
                               disabled={isMatchAll || !isAdmin}
@@ -788,7 +852,7 @@ function RuleConfig() {
                               name="dstipv6"
                               id="dstipv6"
                               size="sm"
-                              className={`form-control ${!isMatchAll && !brokerRequestBody?.dstipv6 && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
+                              className={`form-control ${errors?.dstipv6 ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={
                                 isMatchAll ? "" : brokerRequestBody?.dstipv6
@@ -814,7 +878,7 @@ function RuleConfig() {
                               name="dmask"
                               id="dmask"
                               size="sm"
-                              className={`form-control ${!isMatchAll && !brokerRequestBody?.dmask && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
+                              className={`form-control ${errors?.dmask ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={isMatchAll ? "" : brokerRequestBody?.dmask}
                               disabled={isMatchAll || !isAdmin}
@@ -839,7 +903,7 @@ function RuleConfig() {
                               name="ttl"
                               id="ttl"
                               size="sm"
-                              className={`form-control ${!isMatchAll && !brokerRequestBody?.ttl && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
+                              className={`form-control ${errors?.ttl ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={isMatchAll ? "" : brokerRequestBody?.ttl}
                               disabled={isMatchAll || !isAdmin}
@@ -880,7 +944,7 @@ function RuleConfig() {
                               name="src_l4port"
                               id="src_l4port"
                               size="sm"
-                              className={`form-control ${!isMatchAll && !brokerRequestBody?.src_l4port && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
+                              className={`form-control ${errors?.src_l4port ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={
                                 isMatchAll ? "" : brokerRequestBody?.src_l4port
@@ -906,7 +970,7 @@ function RuleConfig() {
                               name="dst_l4port"
                               id="dst_l4port"
                               size="sm"
-                              className={`form-control ${!isMatchAll && !brokerRequestBody?.dst_l4port && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
+                              className={`form-control ${errors?.dst_l4port ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={
                                 isMatchAll ? "" : brokerRequestBody?.dst_l4port
@@ -931,7 +995,7 @@ function RuleConfig() {
                               name="protocol"
                               id="protocol"
                               size="sm"
-                              className={`form-control ${!isMatchAll && !brokerRequestBody?.protocol && !['srcmac', 'destmac', 'ethertype', 'ipdst', 'ipsrc', 'srcipv6', 'smask', 'dstipv6', 'dmask', 'ttl', 'src_l4port', 'dst_l4port', 'innervlan', 'outervlan'].some(field => brokerRequestBody[field]) ? 'is-invalid' : ''}`}
+                              className={`form-control ${errors?.protocol ? 'is-invalid' : ''}`}
                               style={{ height: "30px" }}
                               value={
                                 isMatchAll ? "" : brokerRequestBody?.protocol
@@ -964,8 +1028,26 @@ function RuleConfig() {
                   <Button variant="secondary" onClick={handleReset} className="me-2">
                     Reset
                   </Button>
-                  <Button variant="primary" onClick={handleSubmit}>
-                    {editRuleData?.ruleId ? "Update Rule" : "Add Rule"}
+                  <Button
+                    variant="primary"
+                    onClick={handleSubmit}
+                    disabled={setRule_redLoading}
+                  >
+                    {setRule_redLoading ? (
+                      <>
+                        <Spinner
+                          as="span"
+                          animation="border"
+                          size="sm"
+                          role="status"
+                          aria-hidden="true"
+                          className="me-2"
+                        />
+                        Loading...
+                      </>
+                    ) : (
+                      editRuleData?.ruleId ? "Update Rule" : "Add Rule"
+                    )}
                   </Button>
                 </Col>
               </Row>

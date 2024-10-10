@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useAdvancedPacketBroker } from "../Context/Context";
 import { getRuleStatData } from "../../../../../store/actions";
 import { useSelector, useDispatch } from "react-redux";
-import { BasicColumn2 } from "../../../../Charts/ColumnCharts";
+import { BasicColumn2 , StatisticsChart} from "../../../../Charts/ColumnCharts";
 import { UncontrolledTooltip } from "reactstrap";
 import { Row, Col } from "reactstrap";
 
@@ -10,8 +10,6 @@ const MapRuleStatics = (props) => {
   const { EditMap, deviceId } = useAdvancedPacketBroker();
   const dispatch = useDispatch();
   const [mode, setMode] = useState("select");
-
-  // set rule id
   const [status, setStatus] = useState("select");
   const [statnumber, setStatnumber] = useState(5);
   const [statid, setStatId] = useState("");
@@ -20,40 +18,40 @@ const MapRuleStatics = (props) => {
     (state) => state.PacketProker_reducer.maprulestats
   );
 
-  useEffect(() => { 
-    if (deviceId) {
-      const fetchData = () => {
-        if (status === "select") {
-          dispatch(
-            getRuleStatData({
-              deviceId: deviceId,
-              mapId: EditMap?.mapId,
-              count: statnumber,
-            })
-          );
-        } else {
-          const ruleidlist =
-            statid.trim() !== "" ? statid.split(",").map(Number) : [];
-          const sortedruleidlist = ruleidlist.sort((a, b) => a - b);
-          dispatch(
-            getRuleStatData({
-              deviceId: deviceId,
-              mapId: EditMap?.mapId,
-              ruleList: sortedruleidlist,
-            })
-          );
-        }
-      };
-
-      fetchData();
-      if (EditMap?.mapId) {
-        const intervalId = setInterval(fetchData, 30000);
-        return () => {
-          clearInterval(intervalId);
-        };
+  useEffect(() => {
+    const fetchData = () => {
+      if (status === "select") {
+        dispatch(
+          getRuleStatData({
+            deviceId: deviceId,
+            mapId: EditMap?.mapId,
+            count: statnumber,
+          })
+        );
+      } else {
+        const ruleidlist =
+          statid.trim() !== "" ? statid.split(",").map(Number) : [];
+        const sortedruleidlist = ruleidlist.sort(function (a, b) {
+          return a - b;
+        });
+        dispatch(
+          getRuleStatData({
+            deviceId: deviceId,
+            mapId: EditMap?.mapId,
+            ruleList: sortedruleidlist,
+          })
+        );
       }
+    };
+
+    fetchData();
+    if (EditMap?.mapId) {
+      const intervalId = setInterval(fetchData, 30000);
+      return () => {
+        clearInterval(intervalId);
+      };
     }
-  }, [status, statnumber, statid, deviceId, EditMap?.mapId, dispatch]);
+  }, [status, statnumber, statid, deviceId, EditMap?.mapId]);
 
   const handleModeChange = (event) => {
     const newMode = event.target.value;
@@ -65,9 +63,7 @@ const MapRuleStatics = (props) => {
     }
   };
 
-  const applystatgraph = () => {
-    if (!deviceId) return;
-    
+  const applystatgraph = (data) => {
     if (status === "select") {
       dispatch(
         getRuleStatData({
@@ -79,7 +75,9 @@ const MapRuleStatics = (props) => {
     } else {
       const ruleidlist =
         statid.trim() !== "" ? statid.split(",").map(Number) : [];
-      const sortedruleidlist = ruleidlist.sort((a, b) => a - b);
+      const sortedruleidlist = ruleidlist.sort(function (a, b) {
+        return a - b;
+      });
       dispatch(
         getRuleStatData({
           deviceId: deviceId,
@@ -92,8 +90,8 @@ const MapRuleStatics = (props) => {
 
   const statData = [];
   const statLabel = [];
-  if (maprulestats !== undefined) {
-    Object.values(maprulestats).forEach((values) => {
+  if (maprulestats != undefined) {
+    Object.values(maprulestats).map((values, index) => {
       statData.push(parseInt(values.counters));
       statLabel.push("Rule " + values.ruleId);
     });
@@ -101,9 +99,11 @@ const MapRuleStatics = (props) => {
   return (
     <React.Fragment>
       <Row className="mt-2">
-        <Col md={3} className="d-flex justify-content-center">
-          <label className="radio-label w-100">
+        <Col md={4} className="d-flex justify-content-center">
+          <label htmlFor="numberoftoprules" className="radio-label w-100">
             <input
+              autoComplete="off"
+              id="numberoftoprules"
               type="radio"
               value="select"
               checked={status === "select"}
@@ -113,12 +113,13 @@ const MapRuleStatics = (props) => {
               Enter number of top rules
             </UncontrolledTooltip>
             <input
+
+              autoComplete="off"
               id="numberoftoprules"
-              name="select"
               type="number"
               onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
               value={statnumber}
-              placeholder="Enter Count"
+              style={{ padding:"0px 5px" , height:"38px" }}
               min="1"
               className="form-control w-100"
               onInput={(event) => setStatnumber(event.target.value)}
@@ -127,11 +128,14 @@ const MapRuleStatics = (props) => {
           </label>
         </Col>
 
-        <Col md={9} className="d-flex justify-content-center">
-          <label className="radio-label w-100">
+        <Col md={8} className="d-flex justify-content-center" style={{padding:"0px"}}>
+          <label htmlFor="ruleidsepbycomma" className="radio-label w-100">
             <input
+              autoComplete="off"
               type="radio"
+              id="ruleidsepbycomma"
               value="search"
+              style={{marginRight:"0px"}}
               checked={status === "search"}
               onChange={handleModeChange}
             />
@@ -139,8 +143,8 @@ const MapRuleStatics = (props) => {
               Enter Rule id separate by ( , )
             </UncontrolledTooltip>
             <input
+              autoComplete="off"
               id="ruleidsepbycomma"
-              name="search"
               type="text"
               value={statid}
               placeholder="Enter Rule id"
@@ -151,7 +155,6 @@ const MapRuleStatics = (props) => {
             <button
               className="btn btn-success create-map-btn"
               onClick={applystatgraph}
-              disabled={!deviceId}
             >
               <i className="ri-refresh-line"></i>
             </button>
@@ -159,16 +162,18 @@ const MapRuleStatics = (props) => {
         </Col>
       </Row>
       <Row className="mt-2 w-100">
-        <Col md={12} className="d-flex">
-          {mode === "select" ? (
+      <Col md={12} className="d-flex justify-content-center align-items-center">
+          {status === "select" ? (
             <span className="radio-label w-100 text-center">
-              <p style={{ fontSize: '14px', margin: 0 }}>Top {isNaN(statnumber) ? "" : statnumber} Active Flows</p>
+              <p style={{ fontSize: '14px', margin: "0 auto" }}>
+                Map {EditMap?.mapId}: Top {isNaN(statnumber) ? "" : statnumber} Active Flows ({statLabel.map(label => label.replace('Rule ', '')).join(', ')})
+              </p>
             </span>
-          ) : mode === "search" ? (
+          ) : (
             <span className="radio-label w-100 text-center">
-              <b>Stats of Specified Rules</b>
+              <p style={{ fontSize: '14px', margin: "0 auto" }}>Stats of Specified Rules ({statLabel.map(label => label.replace('Rule ', '')).join(', ')})</p>
             </span>
-          ) : null}
+          )}
         </Col>
       </Row>
       <Row>

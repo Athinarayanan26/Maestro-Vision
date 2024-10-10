@@ -8,7 +8,7 @@ import React, {
 import { useDispatch, useSelector } from "react-redux";
 import { useAdvancedPacketBroker } from "../Context/Context";
 import { ReactFlow, useReactFlow, useNodesState, useEdgesState, ReactFlowProvider, ConnectionMode, Background, Panel, useStore, getIncomers, getOutgoers, addEdge, applyEdgeChanges, applyNodeChanges } from "@xyflow/react"
-import { Row, CardBody, Card } from "reactstrap";
+import { Row, CardBody, Card, Spinner } from "reactstrap";
 import { getMapByDeviceIDData } from "../../../../../store/actions";
 import { getDeviceStatsInfoAction } from "../../../../../store/actions";
 import DraggedEthernet from "./CustomNodes/draggedEthernet";
@@ -25,6 +25,7 @@ import NodeInspector from "./utils/sidebar";
 import { getAclConfigData } from "../../../../../store/actions";
 import '../styles/reactflow.css';
 import dagre from 'dagre';
+import { toast } from 'react-toastify';
 import ConnectionLine from './CustomConnectionLine/connectionLine';
 let id = 0;
 const getFId = () => `f${id++}`;
@@ -48,7 +49,7 @@ const edgeTypes = {
 };
 
 const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncreaseWidth, onIncreaseWidthComplete, shouldDecreaseWidth, onDecreaseWidthComplete, refreshDND, onRefreshDND }) => {
-  const { setAllNodes, setAllEdges, setDroppedNode, deletenode, setDeleteNode, EditMap, deviceId, selectedDeviceOSVersion } = useAdvancedPacketBroker();
+  const { events, setEvents, setAllNodes, setAllEdges, setDroppedNode, deletenode, setDeleteNode, EditMap, deviceId, selectedDeviceOSVersion, setIndexTab, setEditMap, MapNodeINandOut, NewMapNodeINandOut } = useAdvancedPacketBroker();
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
   const { acldata } = useSelector((state) => ({
     acldata: state.AdvancedPP_reducer.pro_getacldata['Groups'],
@@ -56,10 +57,11 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
   const devicestatsdata = useSelector(
     (state) => state.DevicesListData.devicestatsdata?.interfaceStatistics
   );
+  const loading = useSelector((state) => state.PacketProker_reducer.mapListLoading);
   const reactFlowWrapper = useRef(null);
   const nodeHeight = 75; //15 : 15
   const [nodeWidth, setNodeWidth] = useState(370);
-  const [edgeLength, setEdgeLength] = useState(200); const { screenToFlowPosition, fitView, setViewport, zoomIn, zoomOut } = useReactFlow();
+  const [edgeLength, setEdgeLength] = useState(200); const { screenToFlowPosition, fitView, setViewport, setCenter } = useReactFlow();
   const [nodes, setNodes, onNodesChange] = useNodesState([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const [hoveredNodeId, setHoveredNodeId] = useState(null);
@@ -116,6 +118,42 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
       const sourceNode = nodes.find(node => node.id === params.source);
       const targetNode = nodes.find(node => node.id === params.target);
 
+      if (sourceNode.data.label === targetNode.data.label) {
+        toast.error('Cannot connect nodes with same nodes.', {
+          toastId: 'same-label-connection-error',
+          position: "top-right",
+          autoClose: 3000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: false,
+          draggable: false,
+        });
+        return;
+      }
+      const isRestricted = (node, otherNodeLabel) => {
+        if (node.type === 'existingFilter' && MapNodeINandOut[node.data.label]) {
+          const nodeData = MapNodeINandOut[node.data.label];
+          return nodeData.incomers.includes(otherNodeLabel) || nodeData.outgoers.includes(otherNodeLabel);
+        }
+        if (node.type === 'newFilter' || otherNodeLabel === 'New Filter') {
+          const nodeData = NewMapNodeINandOut[node.id];
+          return nodeData?.incomers?.includes(otherNodeLabel) || nodeData?.outgoers?.includes(otherNodeLabel);
+        }
+        return false;
+      };
+
+      if (isRestricted(sourceNode, targetNode.data.label) || isRestricted(targetNode, sourceNode.data.label)) {
+        toast.error('This connection is not allowed as it already exists in the filter.', {
+          toastId: 'filter-connection-error',
+          position: "top-right",
+          autoClose: 3000,
+          hideProgressBar: false,
+          closeOnClick: true,
+          pauseOnHover: false,
+          draggable: false,
+        });
+        return; // Prevent the connection
+      }
       const sourceNodeIncomers = getIncomers(sourceNode, nodes, edges);
       const sourceNodeOutgoers = getOutgoers(sourceNode, nodes, edges);
       const targetNodeIncomers = getIncomers(targetNode, nodes, edges);
@@ -265,7 +303,7 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
         setEdges((eds) => addEdge({ ...params, type: 'newBezierEdge' }, eds));
       }
     },
-    [nodes, setEdges, setNodes],
+    [nodes, edges, MapNodeINandOut, setNodes, setEdges]
   );
   const createMapNodesAndEdges = useMemo(() => {
     return (mapData, allExistingNodes, allExistingEdges) => {
@@ -458,6 +496,26 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
       const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(allNodes, allEdges);
       setNodes(layoutedNodes);
       setEdges(layoutedEdges);
+    } else {
+      const noDataNode = {
+        id: 'annotation-1',
+        type: 'annotation',
+        draggable: false,
+        selectable: false,
+        data: {
+          level: 1,
+          label:
+            'No map data found. Please create one Map.',
+          arrowStyle: {
+            right: 0,
+            bottom: 0,
+            transform: 'translate(-30px,10px) rotate(-80deg)',
+          },
+        },
+        position: { x: -80, y: -30 },
+      };
+      setNodes([noDataNode]);
+      setEdges([]);
     }
   }, [mapList, createMapNodesAndEdges, getLayoutedElements, setNodes, setEdges, deviceId, selectedDeviceOSVersion, acldata]);
 
@@ -589,8 +647,7 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
   }, [setViewport]);
 
   const handleFitView = useCallback(() => {
-    console.log('nodeWidth', nodeWidth);
-    fitView({ padding: 0.2, includeHiddenNodes: false });
+    setViewport({ x: 60, y: 100, zoom: 0.7 }, { duration: 800 });
     onFitViewComplete();
   }, [fitView, onFitViewComplete]);
 
@@ -657,13 +714,17 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
     if (refreshDND) {
       clearGraphData();
       const fetchData = async () => {
-        await dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
-        await dispatch(getDeviceStatsInfoAction(deviceId));
+        if (selectedDeviceOSVersion === 'OCTEONTX') {
+          await dispatch(getAclConfigData(deviceId));
+        } else {
+          await dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
+          await dispatch(getDeviceStatsInfoAction(deviceId));
+        }
       };
       fetchData();
       onRefreshDND();
     }
-  }, [refreshDND, dispatch, deviceId, onRefreshDND]);
+  }, [refreshDND, dispatch, deviceId, selectedDeviceOSVersion, onRefreshDND]);
 
   useEffect(() => {
     if (!deviceId) {
@@ -671,20 +732,30 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
       setDynamicFilterCount(0);
       setToolPortCount(0);
     } else if (selectedDeviceOSVersion === 'OCTEONTX' && acldata) {
+      setNetworkPortCount(0);
+      setDynamicFilterCount(0);
+      setToolPortCount(0);
       setDynamicFilterCount(Object.keys(acldata).length);
-    } else if (mapList && mapList.length > 0) {
+    } else {
       let networkPorts = 0;
       let dynamicFilters = 0;
       let toolPorts = 0;
 
-      mapList.forEach((map) => {
-        const fromPorts = map.from?.split(',') || [];
-        const toPorts = map.to?.split(',') || [];
+      if (mapList && mapList.length > 0) {
+        mapList.forEach((map) => {
+          const fromPorts = map.from?.split(',') || [];
+          const toPorts = map.to?.split(',') || [];
 
-        networkPorts += fromPorts.length;
-        toolPorts += toPorts.length;
-        dynamicFilters++;
-      });
+          networkPorts += fromPorts.length;
+          toolPorts += toPorts.length;
+          dynamicFilters++;
+        });
+      } else {
+        // Set default values or fetch from another source if mapList is empty
+        networkPorts = 0; // Example default value
+        dynamicFilters = 0; // Example default value
+        toolPorts = 0; // Example default value
+      }
 
       setNetworkPortCount(networkPorts);
       setDynamicFilterCount(dynamicFilters);
@@ -692,10 +763,30 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
     }
   }, [mapList, deviceId, selectedDeviceOSVersion, acldata]);
 
+  const handleEvent = (event) => {
+    //console.log(`Event: ${event.type}`)
+    setEvents(event.type);
+  };
+
+  if (loading) {
+    return (
+      <div className="d-flex justify-content-center align-items-center" style={{ height: '100vh' }}>
+        <Spinner color="primary" />
+      </div>
+    );
+  }
   return (
     <Row>
       <div style={{ height: '100vh', width: '100%' }} ref={reactFlowWrapper}>
         <ReactFlow
+          onClick={handleEvent}
+          onMouseEnter={handleEvent}
+          onMouseLeave={handleEvent}
+          onKeyPress={handleEvent}
+          onFocus={handleEvent}
+          onBlur={handleEvent}
+          tabIndex="0" // Allows div to receive focus events
+          style={{ padding: '20px', border: '1px solid black' }}
           minZoom={0.7}
           maxZoom={0.7}
           nodes={nodes}
@@ -708,13 +799,13 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
           onReconnect={onEdgeUpdate}
           onConnect={onConnect}
           zoomOnScroll={false}
-          panOnScroll={panOnScroll}
+          panOnScroll={true}
           onNodesChange={(changes) => setNodes((nds) => applyNodeChanges(changes, nds))}
           onEdgesChange={(changes) => setEdges((eds) => applyEdgeChanges(changes, eds))}
-          panOnDrag={panOnDrag}
+          panOnDrag={false}
           edgeTypes={edgeTypes}
           selectionMode={"partial"}
-          panOnScrollMode={panOnScrollMode}
+          panOnScrollMode={"free"}
           connectOnClick={true}
           onError={onError}
           onDrop={onDrop}
@@ -728,9 +819,9 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
         >
           {selectedDeviceOSVersion !== 'OCTEONTX' && (
             <>
-              <Panel position="top-right">Tool port ({toolPortCount})</Panel>
-              <Panel position="top-center">Dynamic Filter ({dynamicFilterCount})</Panel>
-              <Panel position="top-left">Network port ({networkPortCount})</Panel>
+              <Panel position="top-right" className="d-none d-md-block">Tool port ({toolPortCount})</Panel>
+              <Panel position="top-center" className="d-none d-md-block">Dynamic Filter ({dynamicFilterCount})</Panel>
+              <Panel position="top-left" className="d-none d-md-block">Network port ({networkPortCount})</Panel>
             </>
           )}
           <Background variant="dots" gap={20} size={1} style={{ background: '#fffdfd' }} />

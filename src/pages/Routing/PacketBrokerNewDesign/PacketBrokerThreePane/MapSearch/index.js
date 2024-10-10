@@ -1,13 +1,15 @@
 import React, { useState, useRef, useCallback, useMemo, useEffect } from "react";
-import { Input, Button, Modal, ModalHeader, ModalBody, ListGroup, ListGroupItem, Badge } from "reactstrap";
+import { Input, Button, Modal, ModalHeader, ModalBody, ListGroup, ListGroupItem, Spinner } from "reactstrap";
 import { useAdvancedPacketBroker } from "../Context/Context";
 import { useSelector, useDispatch } from "react-redux";
 import "../styles/MapSearch.css";
 import { getInterfaceData } from "../../../../../store/Interfaces/action";
-import { getMapByDeviceIDData } from "../../../../../store/actions";
+import { getMapByDeviceIDData, deleteRuleData } from "../../../../../store/actions";
+import { getOverviewData } from "../../../../../store/actions";
 import axios from "axios";
 import SimpleBar from "simplebar-react";
-import { GET_MAP_RULE_PAGE, GET_RULE_DATA_BY_ID } from "../../../../../helpers/url_helper";
+import { GET_MAP_RULE_PAGE, GET_RULE_DATA_BY_ID, DELETE_MAP } from "../../../../../helpers/url_helper";
+import { toast } from "react-toastify";
 
 const MapSearch = () => {
     const dispatch = useDispatch();
@@ -19,26 +21,25 @@ const MapSearch = () => {
     const [totalPages, setTotalPages] = useState(1);
     const itemsPerPage = 20;
     const [highlightColor, setHighlightColor] = useState("#FFFF00");
-    const [counts, setCounts] = useState({ maps: 0, rules: 0, devices: 0 });
-
-    const { setEditMap, setConfTab, setConfigModal, setEditRuleData, setDeviceId, setglobalSearchModal, globalSearchModal, isAdmin } = useAdvancedPacketBroker();
-    const mapList = useSelector(state => state.PacketProker_reducer?.mapList);
-    const interfaceDataSelector = useMemo(() => {
-        return state => state.Interface_reducer.interfaceData?.interfaceList;
-    }, []);
-
-    const interfaceData = useSelector(interfaceDataSelector);
+    const { setEditMap, setConfTab, setConfigModal, setEditRuleData, setDeviceId, setglobalSearchModal, globalSearchModal, isAdmin, deviceId } = useAdvancedPacketBroker();
+    const overviewData = useSelector((state) => state.PacketProker_reducer?.overviewData || []);
+    const overviewDataLoading = useSelector((state) => state.PacketProker_reducer?.overviewDataLoading);
+    const delRule_redSuccess = useSelector((state) => state.PacketProker_reducer?.delRule_redSuccess);
+    const delRule_redLoading = useSelector((state) => state.PacketProker_reducer?.delRule_redLoading);
+    const [deletingRuleId, setDeletingRuleId] = useState(null);
+    const [deletingMapId, setDeletingMapId] = useState(null);
+    const setRule_redLoading = useSelector(state => state.PacketProker_reducer.setRule_redLoading);
 
     const fetchData = useCallback(async (page) => {
         try {
-            const response = await axios.post(GET_MAP_RULE_PAGE, {
+            dispatch(getOverviewData({
                 pageNo: page,
                 pageSize: itemsPerPage,
                 deviceId: modalSearch.split(':')[0].toLowerCase() === 'device' ? modalSearch.split(':')[1] : null,
                 mapId: modalSearch.split(':')[0].toLowerCase() === 'map' ? modalSearch.split(':')[1] : null,
-            });
-            setSearchResults(response.devices || []);
-            setTotalPages(Math.ceil(response.totalItems / itemsPerPage));
+            }));
+            setSearchResults(overviewData.devices || []);
+            setTotalPages(Math.ceil(overviewData.totalItems / itemsPerPage));
             setCurrentPage(page);
 
             // Calculate counts
@@ -46,16 +47,10 @@ const MapSearch = () => {
             let ruleCount = 0;
             let deviceCount = new Set();
 
-            response.devices.forEach(device => {
+            overviewData.devices.forEach(device => {
                 deviceCount.add(device.deviceId);
                 mapCount++;
                 ruleCount += device.ruleList?.length || 0;
-            });
-
-            setCounts({
-                maps: mapCount,
-                rules: ruleCount,
-                devices: deviceCount.size
             });
 
         } catch (error) {
@@ -82,6 +77,48 @@ const MapSearch = () => {
         setConfTab('MapConfig');
         setConfigModal(true);
     }, [dispatch, setEditMap, setDeviceId, setConfTab, setConfigModal]);
+
+    const handleDeleteFilter = useCallback(async (mapId) => {
+        setDeletingMapId(mapId);
+        const requestBody = {
+            mapId: mapId,
+            deviceId: deviceId
+        };
+
+        try {
+            const response = await axios.delete(
+                DELETE_MAP,
+                {
+                    data: requestBody,
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                }
+            );
+
+            if (response?.statusCode === 200) {
+                toast.success(`Deleting map ${mapId} successful`, {
+                    toastId: `delete-map-success-${mapId}`,
+                    pauseOnFocusLoss: false
+                });
+                dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
+                dispatch(getOverviewData({ deviceId: deviceId }));
+                // fetchData(currentPage); // Fetch data again after deletion
+            } else {
+                toast.error(`Deleting map ${mapId} failed`, {
+                    toastId: `delete-map-fail-${mapId}`,
+                    pauseOnFocusLoss: false
+                });
+            }
+        } catch (error) {
+            toast.error(`Deleting map ${mapId} failed: An error occurred`, {
+                toastId: `delete-map-error-${mapId}`,
+                pauseOnFocusLoss: false
+            });
+        } finally {
+            setDeletingMapId(null);
+        }
+    }, [deviceId, dispatch, fetchData, currentPage]);
 
     const highlightText = useCallback((text, highlight, isSearchKey = false) => {
         if (!text || !highlight || !highlight.trim()) {
@@ -136,6 +173,18 @@ const MapSearch = () => {
         setConfigModal(true);
         setConfTab("FilterCriteria");
     }, [setEditRuleData, setConfigModal, setConfTab]);
+
+    const handleDeleteRule = (ruleid, mapId) => {
+        setDeletingRuleId(ruleid);
+        let ruleDataForDelete = {
+            mapId: mapId,
+            ruleId: ruleid.toString(),
+            deviceId: deviceId,
+        };
+        dispatch(deleteRuleData(ruleDataForDelete)).then(() => {
+            fetchData(currentPage); // Fetch data again after deletion
+        });
+    };
 
     const handleRuleEdit = useCallback((ruleData) => {
         setEditMap(ruleData?.mapData);
@@ -211,9 +260,18 @@ const MapSearch = () => {
             return (key?.toLowerCase() === searchKeyLower && value?.toString()?.toLowerCase() === searchValueLower);
         };
 
+        if (overviewDataLoading) {
+            return (
+                <div className="text-center">
+                    <Spinner color="primary" />
+                    <p>Loading data...</p>
+                </div>
+            );
+        }
+
         return (
-            <div className="d-flex justify-content-between align-items-center">
-                <div className="col-12" style={{ minHeight: '100%', maxHeight: '70vh', overflowY: 'auto' }}>
+            <div className="d-flex flex-column justify-content-between" style={{ height: '70vh' }}>
+                <div className="col-12" style={{maxHeight:'70vh', overflowY: 'auto' }}>
                     <div>
                         <ListGroup >
                             {filteredResults?.length === 0 ? (
@@ -223,25 +281,38 @@ const MapSearch = () => {
                                 </ListGroupItem>
                             ) : (
                                 <>
-                                    {currentPage > 1 && (
-                                        <ListGroupItem className="text-center">
-                                            <Button color="primary" onClick={handlePreviousPage}>
-                                                <i className="ri-arrow-up-s-line"></i> Previous Page
-                                            </Button>
-                                        </ListGroupItem>
-                                    )}
                                     {filteredResults?.map((device, deviceIndex) => (
                                         <ListGroupItem key={`device-${device.deviceId}-${deviceIndex}`} style={{ padding: '2px' }}>
-
                                             <div className="col border ">
                                                 <div className="d-flex flex-wrap align-items-center bg-light justify-content-between">
                                                     <div className="d-flex flex-wrap align-items-center">
                                                         <span >{highlightText('Map:', searchKey)} <strong>{shouldHighlight('mapId', device.mapId) ? highlightText(device.mapId, searchValue) : device.mapId}</strong></span>&nbsp;&nbsp;
                                                         <span >{highlightText('Device:', searchKey)} <strong>{shouldHighlight('deviceId', device.deviceId) ? highlightText(device.deviceId, searchValue) : device.deviceId}</strong></span>&nbsp;&nbsp;
+                                                        <span>{highlightText('From:', searchKey)} <strong>{shouldHighlight('from', device.from) ? highlightText(device.from, searchValue) : device.from}</strong></span>&nbsp;&nbsp;
+                                                        <span>{highlightText('To:', searchKey)} <strong>{shouldHighlight('to', device.to) ? highlightText(device.to, searchValue) : device.to}</strong></span>&nbsp;&nbsp;
+                                                        <span>{highlightText('Push VLAN:', searchKey)} <strong>{shouldHighlight('pushVlan', device.pushVlan) ? highlightText(device.pushVlan, searchValue) : (device.pushVlan)}</strong></span>&nbsp;&nbsp;
                                                         <span>{highlightText('Description:', searchKey)} <strong>{shouldHighlight('description', device.description) ? highlightText(device.description, searchValue) : (device.description)}</strong></span>&nbsp;&nbsp;
-
                                                     </div>
-                                                    <button style={{ border: 'none', background: 'light' }} size="sm" > <i className="ri-edit-box-line" onClick={() => handleMapSelect(device)}></i></button>
+                                                    {isAdmin ? (
+                                                        <div>
+                                                            <button style={{ border: 'none', background: 'light' }} size="sm" disabled={setRule_redLoading}>
+                                                                {setRule_redLoading ? (
+                                                                    <Spinner size="sm" color="primary" />
+                                                                ) : (
+                                                                    <i className="ri-edit-box-line" onClick={() => handleMapSelect(device?.mapId)}></i>
+                                                                )}
+                                                            </button>
+                                                            <button style={{ border: 'none', background: 'light' }} size="sm" onClick={() => handleDeleteFilter(device?.mapId)} disabled={deletingMapId === device?.mapId}>
+                                                                {deletingMapId === device?.mapId ? (
+                                                                    <Spinner size="sm" color="primary" />
+                                                                ) : (
+                                                                    <i className="ri-delete-bin-6-line" />
+                                                                )}
+                                                            </button>
+                                                        </div>
+                                                    ) : (
+                                                        <button style={{ border: 'none', background: 'light' }} size="sm" onClick={() => handleMapSelect(device?.mapId)}><i className="ri-eye-fill" /></button>
+                                                    )}
                                                 </div>
                                                 <div className="col-12 p-1 " >
                                                     <SimpleBar style={{ maxHeight: '200px', overflowY: 'auto' }} >
@@ -286,36 +357,52 @@ const MapSearch = () => {
                                                                         )}
                                                                     </div>
                                                                     <div className="col-1">
-                                                                        <button style={{ border: 'none', background: 'none' }} size="sm" onClick={() => handleRuleEdit({ ruleId: rule?.ruleId, mapId: device?.mapId, deviceId: device?.deviceId, mapData: device })}>
-                                                                            <i className="ri-edit-2-line"></i>
-                                                                        </button>
+                                                                        {isAdmin ? (
+                                                                            <>
+                                                                                <button style={{ border: 'none', background: 'none' }} size="sm" onClick={() => handleRuleEdit({ ruleId: rule?.ruleId, mapId: device?.mapId, deviceId: device?.deviceId, mapData: device })} disabled={setRule_redLoading}>
+                                                                                    {setRule_redLoading ? (
+                                                                                        <Spinner size="sm" color="primary" />
+                                                                                    ) : (
+                                                                                        <i className="ri-edit-2-line"></i>
+                                                                                    )}
+                                                                                </button>
+                                                                                {delRule_redLoading && deletingRuleId === (rule?.ruleId || rule?.ruleid) ? (
+                                                                                    <Spinner size="sm" color="primary" />
+                                                                                ) : (
+                                                                                    <button style={{ border: 'none', background: 'none' }} size="sm" onClick={() => handleDeleteRule(rule?.ruleId || rule?.ruleid, device.mapId)}>
+                                                                                        <i className="ri-delete-bin-6-line" />
+                                                                                    </button>
+                                                                                )}
+                                                                            </>
+                                                                        ) : (
+                                                                            <button style={{ border: 'none', background: 'none' }} size="sm" onClick={() => handleRuleEdit({ ruleId: rule?.ruleId, mapId: device?.mapId, deviceId: device?.deviceId, mapData: device })}>
+                                                                                <i className="ri-eye-fill"></i>
+                                                                            </button>)}
                                                                     </div>
                                                                 </div>
-
                                                             </div>
-
                                                         ))}
                                                     </SimpleBar>
                                                 </div>
                                             </div>
                                         </ListGroupItem>
                                     ))}
-                                    {currentPage < totalPages && (
-                                        <ListGroupItem className="text-center">
-                                            <Button color="primary" onClick={handleNextPage}>
-                                                <i className="ri-arrow-down-s-line"></i> Next Page
-                                            </Button>
-                                        </ListGroupItem>
-                                    )}
                                 </>
                             )}
                         </ListGroup>
                     </div>
                 </div>
-
+                <div className="d-flex justify-content-between mt-2">
+                    <button style={{ border: 'none', background: 'light' }} color="primary" onClick={handlePreviousPage} disabled={currentPage <= 1}>
+                        <i className="ri-arrow-left-s-line"></i> Previous Page
+                    </button>
+                    <button style={{ border: 'none', background: 'light' }} color="primary" onClick={handleNextPage} disabled={currentPage >= totalPages}>
+                        Next Page <i className="ri-arrow-right-s-line"></i>
+                    </button>
+                </div>
             </div>
         );
-    }, [searchResults, openItems, highlightText, toggleItem, modalSearch, currentPage, totalPages, handlePreviousPage, handleNextPage, handleMapSelect, handleRuleEdit]);
+    }, [searchResults, openItems, highlightText, toggleItem, modalSearch, currentPage, totalPages, handlePreviousPage, handleNextPage, handleMapSelect, handleRuleEdit, deletingMapId, deletingRuleId, delRule_redLoading, setRule_redLoading, overviewDataLoading]);
 
     return (
         <React.Fragment>
@@ -330,6 +417,7 @@ const MapSearch = () => {
                         setSearch(e.target.value);
                         setModalSearch(`all:${e.target.value}`);
                     }}
+                    onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                 />
 
                 <Button color="primary" onClick={handleSearch} id="searchTooltip">
@@ -339,7 +427,7 @@ const MapSearch = () => {
             <Modal
                 isOpen={globalSearchModal}
                 toggle={toggleGlobalSearchModal}
-                scrollable={true}
+                scrollable={false}
                 size="xl"
             >
                 <ModalHeader toggle={toggleGlobalSearchModal} style={{ paddingBottom: '2px', width: '100%' }} >
@@ -350,9 +438,10 @@ const MapSearch = () => {
                         placeholder="filter:value, all:value, or :value"
                         value={modalSearch}
                         onChange={(e) => setModalSearch(e.target.value)}
+                        onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                     />
                 </ModalHeader>
-                <ModalBody style={{ paddingTop: '5px', paddingBottom: '20px', paddingLeft: '20px' }}>
+                <ModalBody style={{ paddingTop: '5px', paddingBottom: '20px', paddingLeft: '20px', height: '70vh' }}>
                     {renderSearchResults}
                 </ModalBody>
             </Modal>

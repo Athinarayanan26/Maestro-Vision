@@ -1,23 +1,27 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { useParams } from "react-router-dom";
-import { Input, Button } from "reactstrap";
+import { Input, Button, Spinner } from "reactstrap";
 import { deleteRuleData } from "../../../../../../store/actions";
 import Table from "react-bootstrap/Table";
 import axios from "axios";
-import { FaEdit, FaRegEdit, FaEraser, FaSearch, FaPlus, FaTrashAlt } from "react-icons/fa";
+import { FaEdit, FaEraser, FaTrashAlt } from "react-icons/fa";
 import Pagination from "react-bootstrap/Pagination";
 import { useAdvancedPacketBroker } from "../../Context/Context";
-import { PROTOCOL, PORT_8081, DOMAIN, GET_RULE_DATA , GET_RULE_DATA_BY_ID} from "../../../../../../helpers/url_helper";
+import { CLEAR_MAP_COUNTERS, CLEAR_RULE_COUNTERS, GET_RULE_DATA, GET_RULE_DATA_BY_ID } from "../../../../../../helpers/url_helper";
 import { UncontrolledTooltip } from "reactstrap";
+import { toast } from 'react-toastify';
+import SimpleBar from 'simplebar-react';
+import 'simplebar-react/dist/simplebar.min.css';
 
 const RuleList = (props) => {
-  const { EditMap, deviceId, setEditRuleData, isAdmin, ConfTab , setConfTab , setRuleIdList } = useAdvancedPacketBroker();
+  const { EditMap, deviceId, setEditRuleData, isAdmin, ConfTab, setConfTab, setRuleIdList } = useAdvancedPacketBroker();
   const dispatch = useDispatch();
   const [getRuleData, setgetRuleData] = useState();
   const [currentPage, setCurrentPage] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const [searchQuery, setSearchQuery] = useState("");
+  const [noDataMessage, setNoDataMessage] = useState("");
+  const [isSearching, setIsSearching] = useState(false);
   const ruleSuccess = useSelector(
     (state) => state?.PacketProker_reducer?.setRule_red
   );
@@ -26,8 +30,13 @@ const RuleList = (props) => {
   );
   const [ruleIdSortDirection, setRuleIdSortDirection] = useState("ASC");
   const [statsSortDirection, setStatsSortDirection] = useState("ASC");
+  const [loadingRuleIds, setLoadingRuleIds] = useState({});
+  const [clearingCounters, setClearingCounters] = useState({});
+  const [clearingAllCounters, setClearingAllCounters] = useState(false);
+
   const fetchRuleData = (sortDirection, column) => {
     setRuleIdList([]);
+    setIsSearching(true);
     const requestBody = {
       mapId: EditMap?.mapId,
       deviceId: deviceId,
@@ -41,13 +50,29 @@ const RuleList = (props) => {
     axios
       .post(GET_RULE_DATA, requestBody)
       .then((response) => {
-        setgetRuleData(response?.ruleResponseListDTO);
-        const ruleIds = response?.ruleResponseListDTO.map(rule => rule.ruleId);
-        setRuleIdList(ruleIds);
-        setTotalCount(response?.totalSize);
+        if (response?.ruleResponseListDTO && response.ruleResponseListDTO.length > 0) {
+          setgetRuleData(response?.ruleResponseListDTO);
+          const ruleIds = response?.ruleResponseListDTO.map(rule => rule.ruleId);
+          setRuleIdList(ruleIds);
+          setTotalCount(response?.totalSize);
+          setNoDataMessage("");
+        } else {
+          setgetRuleData([]);
+          setRuleIdList([]);
+          setTotalCount(0);
+          if (searchQuery) {
+            setNoDataMessage("Searched Rule Could not be found");
+          } else {
+            setNoDataMessage("No data found");
+          }
+        }
       })
       .catch((error) => {
         console.error("Error fetching rules:", error);
+        setNoDataMessage("Error fetching rules");
+      })
+      .finally(() => {
+        setIsSearching(false);
       });
   };
 
@@ -128,7 +153,8 @@ const RuleList = (props) => {
   }
 
   const onEditRules = async (id) => {
-    if (ConfTab === "FilterCriteriaTable") {
+    if (ConfTab === "RuleList") {
+      setLoadingRuleIds(prevState => ({ ...prevState, [id]: true }));
       let mapID = EditMap?.mapId;
       const apiUrl = GET_RULE_DATA_BY_ID;
 
@@ -138,18 +164,19 @@ const RuleList = (props) => {
         deviceId: deviceId,
       };
 
-      axios
-        .post(apiUrl, requestData)
-        .then((response) => {
-          mapID = null;
-          setEditRuleData(response);
-          props.onEditRule(id);
-        })
-        .catch((error) => {
-          console.error("API error:", error);
-        });
+      try {
+        const response = await axios.post(apiUrl, requestData);
+        mapID = null;
+        setEditRuleData(response);
+        props.onEditRule(id);
+        setConfTab("RuleConf");
+      } catch (error) {
+        console.error("API error:", error);
+        toast.error(`Error Getting Data of Rule ${id}`);
+      } finally {
+        setLoadingRuleIds(prevState => ({ ...prevState, [id]: false }));
+      }
     }
-    setConfTab("FilterCriteria");
   };
 
   const deleteRule = (ruleid) => {
@@ -163,7 +190,8 @@ const RuleList = (props) => {
   };
 
   const handleClearCounters = (ruleId) => {
-    const Url = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/clear/rule-counters`;
+    setClearingCounters(prevState => ({ ...prevState, [ruleId]: true }));
+    const Url = CLEAR_RULE_COUNTERS;
 
     const requestBody = {
       mapId: EditMap?.mapId,
@@ -178,11 +206,15 @@ const RuleList = (props) => {
       })
       .catch((error) => {
         //console.error('Error clearing counters:', error);
+      })
+      .finally(() => {
+        setClearingCounters(prevState => ({ ...prevState, [ruleId]: false }));
       });
   };
 
   const handleClearAllCounters = () => {
-    const Url = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/clear/map-counters`;
+    setClearingAllCounters(true);
+    const Url = CLEAR_MAP_COUNTERS;
 
     const requestBody = {
       mapId: EditMap?.mapId,
@@ -196,6 +228,9 @@ const RuleList = (props) => {
       })
       .catch((error) => {
         //console.error("Error clearing counters:", error);
+      })
+      .finally(() => {
+        setClearingAllCounters(false);
       });
   };
 
@@ -260,11 +295,11 @@ const RuleList = (props) => {
 
   return (
     <>
-      <div className=" gap-2">
+      <div className="gap-2">
         <div className="p-1" style={{ display: 'flex' }}>
           <Input
-          id='search-rule-id'
-          autoComplete="off"
+            id='search-rule-id'
+            autoComplete="off"
             type="text"
             className="search-box"
             placeholder="Search by Rule Id"
@@ -274,9 +309,13 @@ const RuleList = (props) => {
           &nbsp;
           {isAdmin && (
             <>
-              <Button id="search_map_id" color="primary" onClick={handleSearchClick}>Search Rule</Button>&nbsp;
-              <Button id="clear_all_stats_rules" color="danger" onClick={handleClearAllCounters} outline>Clear All Counters</Button>&nbsp;
-              <Button id="add_new_map" color="success"  onClick={() => { setEditRuleData({}); props.onAddRule(); }}>Add Rule</Button>
+              <Button id="search_map_id" color="primary" onClick={handleSearchClick} disabled={isSearching}>
+                {isSearching && searchQuery ? <Spinner size="sm" /> : <i className="ri-search-line" aria-hidden="true"></i>}
+              </Button>&nbsp;
+              <Button id="clear_all_stats_rules" color="danger" onClick={handleClearAllCounters} outline disabled={clearingAllCounters}>
+                {clearingAllCounters ? <Spinner size="sm" /> : 'Clear All Rules Stats'}
+              </Button>&nbsp;
+              <Button id="add_new_map" color="success" onClick={() => { setEditRuleData({}); props.onAddRule(); }}>Add Rule</Button>
               <UncontrolledTooltip placement="bottom" target="search_map_id">
                 Search rule by id
               </UncontrolledTooltip>
@@ -284,149 +323,150 @@ const RuleList = (props) => {
                 Create new rule
               </UncontrolledTooltip>
               <UncontrolledTooltip placement="bottom" target="clear_all_stats_rules">
-                Clear all stats
+                Clear all Rule Stats
               </UncontrolledTooltip>
             </>
           )}
 
         </div>
-
       </div>
 
-
-      {configFilter && (
+      {noDataMessage ? (
+        <div className="text-center mt-3">{noDataMessage}</div>
+      ) : configFilter && (
         <>
-          <Table striped bordered hover responsive style={{ fontSize: '12px' }}>
-            <thead>
-              <tr>
-                <th
-                  onClick={() => handleSort("ruleId")}
-                  style={{ width: "8%" }}
-                >
-                  <div className="sortable-header">
-                    Id
-                    <span
-                      className={`sort-icon ${ruleIdSortDirection === "ASC" ? "asc" : "desc"
-                        }`}
-                    >
-                      {ruleIdSortDirection === "ASC" ? "▲" : "▼"}
-                    </span>
-                  </div>
-                </th>
-                <th onClick={() => handleSort("counters")}>
-                  <div className="sortable-header">
-                    Stats
-                    <span
-                      className={`sort-icon ${statsSortDirection === "ASC" ? "asc" : "desc"
-                        }`}
-                    >
-                      {statsSortDirection === "ASC" ? "▲" : "▼"}
-                    </span>
-                  </div>
-                </th>
-                <th>Filters</th>
-                {isAdmin && <th>Actions</th>}
-              </tr>
-            </thead>
-            <tbody>
-              {configFilter.map((row, rowIndex) => (
-                <tr key={rowIndex}>
-                  <td>{row[0]}</td>
-                  <td>{row[1] === null ? "0" : <span>{row[1]}</span>}</td>
-                  <td>
-                    <div className="d-flex flex-row align-items-center  overflow-auto">
-                      <div>
-                        {(() => {
-                          try {
-                            const parsedData = JSON.parse(row[2]);
-
-                            return Object.keys(parsedData).map((d, index) => (
-                              <React.Fragment key={index}>
-                                {parsedData[d] !== null && (
-                                  <>
-                                    <span className="fw-bold">
-                                      {d.toUpperCase()}
-                                    </span>{" "}
-                                    :{" "}
-                                    <span>
-                                      {typeof parsedData[d] === "boolean"
-                                        ? parsedData[d].toString()
-                                        : parsedData[d]}
-                                    </span>
-                                    ,{" "}
-                                  </>
-                                )}
-                              </React.Fragment>
-                            ));
-                          } catch (error) {
-                            return "";
-                          }
-                        })()}
-                      </div>
+          <SimpleBar style={{ maxHeight: '50vh' }}>
+            <Table striped bordered hover responsive style={{ fontSize: '12px' }}>
+              <thead style={{ position: 'sticky', top: 0, backgroundColor: 'white', zIndex: 1 }}>
+                <tr>
+                  <th
+                    onClick={() => handleSort("ruleId")}
+                    style={{ width: "8%" }}
+                  >
+                    <div className="sortable-header">
+                      Id
+                      <span
+                        className={`sort-icon ${ruleIdSortDirection === "ASC" ? "asc" : "desc"
+                          }`}
+                      >
+                        {ruleIdSortDirection === "ASC" ? "▲" : "▼"}
+                      </span>
                     </div>
-                  </td>
-                  {isAdmin && (
-                    <td className="vstack gap-2 p-2" style={{ display: '-webkit-box' }}>
-                      <div className="edit" id='editrule001'>
-                        <button
-                          className="btn btn-sm btn-success edit-item-btn iconsetup"
-                          onClick={() => {
-                            onEditRules(row[0]);
-                          }}
-                          data-bs-toggle="modal"
-                          data-bs-target="#showModal"
-                        >
-                          <FaEdit />
-                        </button>
-                        <UncontrolledTooltip
-                          placement="bottom"
-                          target="editrule001"
-                        >
-                          Edit Rule
-                        </UncontrolledTooltip>
-                      </div>
-                      <div
-                        id="clear_stats123"
+                  </th>
+                  <th onClick={() => handleSort("counters")}>
+                    <div className="sortable-header">
+                      Stats
+                      <span
+                        className={`sort-icon ${statsSortDirection === "ASC" ? "asc" : "desc"
+                          }`}
                       >
-                        <button
-                          className="btn btn-sm btn-warning clear-item-btn iconsetup"
-                          onClick={() => handleClearCounters(row[0])}
-                        >
-                          <FaEraser />
-                        </button>
-                        <UncontrolledTooltip
-                          placement="bottom"
-                          target="clear_stats123"
-                        >
-                          Clear Stats
-                        </UncontrolledTooltip>
-                      </div>
-                      <div
-                        className="remove"
-                        id='deleterule001'
-                      >
-                        <button
-                          className="btn btn-sm btn-danger remove-item-btn iconsetup"
-                          onClick={() => deleteRule(row[0])}
-                          data-bs-toggle="modal"
-                          data-bs-target="#deleteRecordModal"
-                        >
-                          <FaTrashAlt />
-                        </button>
-                        <UncontrolledTooltip
-                          placement="bottom"
-                          target="deleterule001"
-                        >
-                          Delete Rule
-                        </UncontrolledTooltip>
-                      </div>
-
-                    </td>
-                  )}
+                        {statsSortDirection === "ASC" ? "▲" : "▼"}
+                      </span>
+                    </div>
+                  </th>
+                  <th>Filters</th>
+                  {isAdmin && <th>Actions</th>}
                 </tr>
-              ))}
-            </tbody>
-          </Table>
+              </thead>
+              <tbody>
+                {configFilter.map((row, rowIndex) => (
+                  <tr key={rowIndex}>
+                    <td>{row[0]}</td>
+                    <td>{row[1] === null ? "0" : <span>{row[1]}</span>}</td>
+                    <td>
+                      <div className="d-flex flex-row align-items-center overflow-auto">
+                        <div>
+                          {(() => {
+                            try {
+                              const parsedData = JSON.parse(row[2]);
+
+                              return Object.keys(parsedData).map((d, index) => (
+                                <React.Fragment key={index}>
+                                  {parsedData[d] !== null && (
+                                    <>
+                                      <span className="fw-bold">
+                                        {d.toUpperCase()}
+                                      </span>{" "}
+                                      :{" "}
+                                      <span>
+                                        {typeof parsedData[d] === "boolean"
+                                          ? parsedData[d].toString()
+                                          : parsedData[d]}
+                                      </span>
+                                      ,{" "}
+                                    </>
+                                  )}
+                                </React.Fragment>
+                              ));
+                            } catch (error) {
+                              return "";
+                            }
+                          })()}
+                        </div>
+                      </div>
+                    </td>
+                    {isAdmin && (
+                      <td className="vstack gap-2 p-2" style={{ display: '-webkit-box' }}>
+                        <div className="edit" id='editrule001'>
+                          <button
+                            className="btn btn-sm btn-success edit-item-btn iconsetup"
+                            onClick={() => onEditRules(row[0])}
+                            data-bs-toggle="modal"
+                            data-bs-target="#showModal"
+                            disabled={loadingRuleIds[row[0]]}
+                          >
+                            {loadingRuleIds[row[0]] ? <Spinner size="sm" /> : <FaEdit />}
+                          </button>
+                          <UncontrolledTooltip
+                            placement="bottom"
+                            target="editrule001"
+                          >
+                            Edit Rule
+                          </UncontrolledTooltip>
+                        </div>
+                        <div
+                          id="clear_stats123"
+                        >
+                          <button
+                            className="btn btn-sm btn-warning clear-item-btn iconsetup"
+                            onClick={() => handleClearCounters(row[0])}
+                            disabled={clearingCounters[row[0]]}
+                          >
+                            {clearingCounters[row[0]] ? <Spinner size="sm" /> : <FaEraser />}
+                          </button>
+                          <UncontrolledTooltip
+                            placement="bottom"
+                            target="clear_stats123"
+                          >
+                            Clear Stats
+                          </UncontrolledTooltip>
+                        </div>
+                        <div
+                          className="remove"
+                          id='deleterule001'
+                        >
+                          <button
+                            className="btn btn-sm btn-danger remove-item-btn iconsetup"
+                            onClick={() => deleteRule(row[0])}
+                            data-bs-toggle="modal"
+                            data-bs-target="#deleteRecordModal"
+                          >
+                            <FaTrashAlt />
+                          </button>
+                          <UncontrolledTooltip
+                            placement="bottom"
+                            target="deleterule001"
+                          >
+                            Delete Rule
+                          </UncontrolledTooltip>
+                        </div>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          </SimpleBar>
           <div className="d-flex justify-content-end">
             <Pagination>
               <Pagination.First

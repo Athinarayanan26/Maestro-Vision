@@ -1,26 +1,17 @@
 import React, { useState, useEffect } from "react";
 import {
-  Button,
   Badge,
   Card,
   CardBody,
-  CardHeader,
   Col,
-  Container,
-  ListGroup,
-  ListGroupItem,
   Modal,
   ModalBody,
   ModalFooter,
   ModalHeader,
   Row,
-  FormGroup,
-  Label,
-  Input,
   UncontrolledTooltip,
+  Spinner,
 } from "reactstrap";
-import BreadCrumb from "../../Components/Common/BreadCrumb";
-import SimpleBar from "simplebar-react";
 import { Link } from "react-router-dom";
 
 import { useParams } from "react-router-dom";
@@ -36,30 +27,22 @@ import * as Yup from "yup";
 import { useFormik } from "formik";
 
 import {
-  addUserData,
   getUserData,
   updateUserDataById,
-  deleteUserData,
   getUserDataById,
-  cligetuser,
   cliadduser,
-  cliupdateuser,
   clideleteuser,
 } from "../../store/user/action";
 import { updatecliuser } from "../../helpers/backend_helper";
+import { v4 as uuidv4 } from 'uuid';
 
 const UserMGNT = (props) => {
-  document.title = "PM-NMS | User Management";
+  document.title = "PM-EMS | User Management";
   const dispatch = useDispatch();
-  const [userId, setUserId] = useState("");
-  const [userName, setUserName] = useState("");
-  const [role, setRole] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const deviceIpAddress = useParams().id;
-  const { user, success, error } = useSelector((state) => ({
+  const { user } = useSelector((state) => ({
     user: state.Profile.user,
-    success: state.Profile.success,
-    error: state.Profile.error,
   }));
 
   useEffect(() => {
@@ -71,9 +54,6 @@ const UserMGNT = (props) => {
         sessionStorage.removeItem("authUser");
         sessionStorage.setItem("authUser", JSON.stringify(obj));
       }
-      setUserId(obj.id);
-      setUserName(obj.username);
-      setRole(obj.roles);
     }
   }, [user]);
   const [usersDataListSearch, setUsersDataListSearch] = useState([]);
@@ -93,34 +73,44 @@ const UserMGNT = (props) => {
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
   };
-  const [modal_delete, setmodal_delete] = useState(false);
-  const tog_delete = () => {
-    setmodal_delete(!modal_delete);
-  };
+
   const [modal_update, setmodal_update] = useState(false);
-  const tog_update = () => {
-    setmodal_update(!modal_update);
-  };
   useEffect(() => {}, [dispatch]);
 
   const userEdit = async (userId) => {
     await dispatch(getUserDataById(parseInt(userId)));
-    dispatch(cligetuser(deviceIpAddress));
+    dispatch(getUserData());
     setmodal_edit(!modal_edit);
   };
 
-  const deleteUser = (username) => {
-    dispatch(
-      clideleteuser({
-        deviceId: deviceIpAddress,
-        username: username,
-      })
-    );
-    dispatch(cligetuser(deviceIpAddress));
-    setTimeout(() => {
-      dispatch(cligetuser(deviceIpAddress));
-    }, 1000);
+  const [deleteModal, setDeleteModal] = useState(false);
+  const [userToDelete, setUserToDelete] = useState(null);
+
+  const toggleDeleteModal = () => {
+    setDeleteModal(!deleteModal);
   };
+
+  const confirmDelete = () => {
+    if (userToDelete) {
+      dispatch(
+        clideleteuser({
+          deviceId: deviceIpAddress,
+          username: userToDelete,
+        })
+      );
+      dispatch(getUserData());
+      setTimeout(() => {
+        dispatch(getUserData());
+      }, 1000);
+      toggleDeleteModal();
+    }
+  };
+
+  const deleteUser = (username) => {
+    setUserToDelete(username);
+    toggleDeleteModal();
+  };
+
   const userAddData = useFormik({
     // enableReinitialize : use this flag when initial values needs to be changed
     enableReinitialize: false,
@@ -134,58 +124,44 @@ const UserMGNT = (props) => {
     },
     onSubmit: async (values) => {
       //values.role = values.role.split();
-   
       dispatch(cliadduser(values));
-      dispatch(cligetuser(deviceIpAddress));
+      dispatch(getUserData());
       toast.success("User Created Successfully!");
       setTimeout(() => {
-        dispatch(cligetuser(deviceIpAddress));
+        dispatch(getUserData());
       }, 1000);
       setmodal_list(false);
     },
   });
 
   const {
-    cligetuserData,
     usersDataList,
     editUserData,
-    deleteUserDataList,
-    updateUserDataList,
+    usersDataListLoading,
+    cliadduserLoading,
   } = useSelector((state) => ({
-    cligetuserData: state.Users.cligetuserData,
     usersDataList: state.Users.usersDataList,
     editUserData: state.Users.editUserData,
-    deleteUserDataList: state.Users.deleteUserDataList,
-    updateUserDataList: state.Users.updateUserDataList,
+    usersDataListLoading: state.Users.usersDataListLoading,
+    cliadduserLoading: state.Users.cliadduserLoading,
   }));
-  
-  function uniqueByName(data,key){
-    return[
-      ... new Map(
-        data.map(x => [key(x),x])
-      ).values()
-    ]
-  }
-  var uniquUser
-  if(cligetuserData != undefined){
+  console.log('usersDataListLoading',usersDataListLoading);
+  console.log('cliadduserLoading',cliadduserLoading);
 
-    uniquUser =  uniqueByName(cligetuserData,it=>it.username)
-  }
-  console.log(uniquUser)
   useEffect(() => {
-    setUsersDataListSearch(cligetuserData);
-    setUserDataList(cligetuserData);
-  }, [cligetuserData]);
+    setUsersDataListSearch(usersDataList);
+    setUserDataList(usersDataList);
+  }, [usersDataList]);
 
   const [admins, users] = [
-    uniquUser?.filter((user) => user.roles === "ROLE_ADMIN"),
-    uniquUser?.filter((user) => user.roles === "ROLE_USER"),
+    usersDataList?.filter((user) => user.roles === "ROLE_ADMIN"),
+    usersDataList?.filter((user) => user.roles === "ROLE_USER"),
   ];
-  
   var selectedOp = "";
   if (editUserData != undefined && Object.values(editUserData).length > 0) {
     selectedOp = editUserData.roles;
   }
+ 
   const userUpdateData = useFormik({
     enableReinitialize: true,
     initialValues: {
@@ -215,21 +191,18 @@ const UserMGNT = (props) => {
       editedValues.userId = values.userId;
 
       dispatch(updatecliuser(values));
-      dispatch(cligetuser(deviceIpAddress));
+      dispatch(getUserData());
       setTimeout(() => {
-        dispatch(cligetuser(deviceIpAddress));
+        dispatch(getUserData());
       }, 1000);
     },
   });
 
-  const reloadData = () => {
-    dispatch(cligetuser(deviceIpAddress));
-  };
   const userOnEdit = (userid) => {
     setmodal_update(!modal_update);
     dispatch(getUserDataById(userid));
     setTimeout(() => {
-      dispatch(cligetuser(deviceIpAddress));
+      dispatch(getUserData());
     }, 3000);
   };
 
@@ -258,34 +231,15 @@ const UserMGNT = (props) => {
     role: editUserData !== undefined ? editUserData.roles : "",
   });
 
-
   useEffect(() => {
-    dispatch(cligetuser(deviceIpAddress));
+    dispatch(updateUserDataById());
   }, [dispatch]);
 
+  useEffect(() => {
+    dispatch(getUserData());
+  }, [dispatch]);
 
   useEffect(() => {
-    const attroptions = {
-      valueNames: [
-        "name",
-        "born",
-        {
-          data: ["id"],
-        },
-        {
-          attr: "src",
-          name: "image",
-        },
-        {
-          attr: "href",
-          name: "link",
-        },
-        {
-          attr: "data-timestamp",
-          name: "timestamp",
-        },
-      ],
-    };
 
     const existOptionsList = {
       valueNames: ["contact-name", "contact-message"],
@@ -313,7 +267,7 @@ const UserMGNT = (props) => {
   ];
 
   const handleRefresh = () => {
-    dispatch(cligetuser(deviceIpAddress));
+    dispatch(getUserData());
   };
 
   const searchByUsername = (val) => {
@@ -327,7 +281,6 @@ const UserMGNT = (props) => {
   };
 
   const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
-  const sessionUserId = sessionstoragedata?.id;
   const sessionUsername = sessionstoragedata?.username;
 
   const currentUser = usersDataList.find(
@@ -335,7 +288,6 @@ const UserMGNT = (props) => {
   );
 
   const isAdmin = currentUser && currentUser?.roles.includes("ROLE_ADMIN");
-  const Role = userUpdateData?.values?.roles?.replace("ROLE_", "");
   return (
     <React.Fragment>
       <Row className="mb-3 pb-1">
@@ -343,7 +295,7 @@ const UserMGNT = (props) => {
           <div className="d-flex align-items-lg-center flex-lg-row flex-column">
             <div className="flex-grow-1">
               <h4 className="fs-18 mb-1">
-                Total Users ({uniquUser?.length}){" "}
+                Total Users ({usersDataList?.length}){" "}
                 <Badge color="warning" id="reachabledevice">
                   <span>Admin</span> {" : "} {admins?.length}
                 </Badge>
@@ -401,7 +353,7 @@ const UserMGNT = (props) => {
                           onClick={() => tog_list()}
                           id="addnewdevices"
                         >
-                          <i className="ri-user-add-fill"></i> Add
+                          <i class="ri-user-add-fill"></i> Add
                         </button>
 
                         <UncontrolledTooltip
@@ -459,109 +411,95 @@ const UserMGNT = (props) => {
         <Col lg={12}>
           <Card>
             <CardBody>
-              <div id="customerList">
-                <Row className="g-4 mb-3"></Row>
-                <div className="table-responsive table-card mt-3 mb-1">
-                  <table
-                    className="table align-middle table-nowrap"
-                    id="customerTable"
-                  >
-                    <thead className="table-light">
-                      <tr>
-                        <th scope="col" style={{ width: "50px" }}>
-                          <div className="form-check">
-                            <input
-                              className="form-check-input"
-                              type="checkbox"
-                              id="checkAll"
-                              value="option"
-                            />
-                          </div>
-                        </th>
-                        {headerConfig.map((column) => (
-                          <th
-                            className="sort"
-                            data-sort={column?.key}
-                            key={column?.key}
-                          >
-                            {column?.label}
+             
+              
+                  {usersDataListLoading ? (
+                    <div className="text-center">
+                      <Spinner color="primary" />
+                    </div>
+                  ) : (
+                    <table
+                      className="table align-middle table-nowrap"
+                      id="customerTable"
+                    >
+                      <thead className="table-light">
+                        <tr>
+                          <th scope="col" style={{ width: "50px" }}>
+                            <div className="form-check">
+                              <input
+                                className="form-check-input"
+                                type="checkbox"
+                                id="checkAll"
+                                value="option"
+                              />
+                            </div>
                           </th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody className="list form-check-all">
-                      {(uniquUser || []).map((user) => {
-                        return (
-                          <tr key={user}>
-                            <th scope="row" key={user}>
-                              <div className="form-check">
-                                <input
-                                  className="form-check-input"
-                                  type="checkbox"
-                                  name="chk_child"
-                                  value="option1"
-                                />
-                              </div>
+                          {headerConfig.map((column) => (
+                            <th
+                              className="sort"
+                              data-sort={column?.key}
+                              key={column?.key}
+                            >
+                              {column?.label}
                             </th>
-                            <td className="id" style={{ display: "none" }}>
-                              <Link
-                                to="#"
-                                className="fw-medium link-primary"
-                                key={user}
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="list form-check-all">
+                        {(userDataList || []).map((user) => {
+                          return (
+                            <tr key={user.userId}>
+                              <th scope="row">
+                                <div className="form-check">
+                                  <input
+                                    className="form-check-input"
+                                    type="checkbox"
+                                    name="chk_child"
+                                    value="option1"
+                                  />
+                                </div>
+                              </th>
+                              <td className="id" style={{ display: "none" }}>
+                                <Link
+                                  to="#"
+                                  className="fw-medium link-primary"
+                                >
+                                  {user?.userId}
+                                </Link>
+                              </td>
+                              <td
+                                className="name"
+                                style={{ fontSize: "15px" }}
                               >
-                                {user?.userId}
-                              </Link>
-                            </td>
-                            <td
-                              className="name"
-                              key={user}
-                              style={{ fontSize: "15px" }}
-                            >
-                              {user?.username}
-                            </td>
-                            <td
-                              className="email"
-                              key={user}
-                              style={{ fontSize: "15px" }}
-                            >
-                              {user?.email}
-                            </td>
-                            <td
-                              className="phone"
-                              key={user}
-                              style={{ fontSize: "15px" }}
-                            >
-                              {user?.phoneNumber}
-                            </td>
-                            <td className="role">
-                              <span
-                                className={`badge ${
-                                  user?.roles === "ROLE_USER"
-                                    ? "badge-soft-danger"
-                                    : "badge-soft-success"
-                                } text-uppercase`}
-                                key={user}
-                                style={{ fontSize: "12px" }}
+                                {user?.username}
+                              </td>
+                              <td
+                                className="email"
+                                style={{ fontSize: "15px" }}
                               >
-                                {user?.roles.substring(5)}
-                              </span>
-                            </td>
-                            <td>
-                              <div className="d-flex gap-2">
-                                {isAdmin && (
-                                  <div className="edit">
-                                    <button
-                                      onClick={() => userEdit(user?.userId)}
-                                      className="btn btn-sm btn-success edit-item-btn"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#showModal"
-                                    >
-                                      Edit
-                                    </button>
-                                  </div>
-                                )}
-                                {!isAdmin &&
-                                  user.username === currentUser.username && (
+                                {user?.email}
+                              </td>
+                              <td
+                                className="phone"
+                                style={{ fontSize: "15px" }}
+                              >
+                                {user?.phoneNumber}
+                              </td>
+                              <td className="role">
+                                <span
+                                  className={`badge ${
+                                    user?.roles === "ROLE_USER"
+                                      ? "badge-soft-danger"
+                                      : "badge-soft-success"
+                                  } text-uppercase`}
+                                  style={{ fontSize: "12px" }}
+                                >
+                                  {user?.roles.substring(5)}
+                                </span>
+                              </td>
+                              <td>
+                                <div className="d-flex gap-2">
+                                  {isAdmin && (
                                     <div className="edit">
                                       <button
                                         onClick={() => userEdit(user?.userId)}
@@ -573,31 +511,45 @@ const UserMGNT = (props) => {
                                       </button>
                                     </div>
                                   )}
-                                {isAdmin && (
-                                  <div className="remove">
-                                    <button
-                                      onClick={() => deleteUser(user.username)}
-                                      className="btn btn-sm btn-danger remove-item-btn"
-                                      data-bs-toggle="modal"
-                                      data-bs-target="#deleteRecordModal"
-                                      disabled={
-                                        user.username === currentUser.username
-                                      }
-                                    >
-                                      Remove
-                                    </button>
-                                  </div>
-                                )}
-                              </div>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+                                  {!isAdmin &&
+                                    user.username === currentUser.username && (
+                                      <div className="edit">
+                                        <button
+                                          onClick={() => userEdit(user?.userId)}
+                                          className="btn btn-sm btn-success edit-item-btn"
+                                          data-bs-toggle="modal"
+                                          data-bs-target="#showModal"
+                                        >
+                                          Edit
+                                        </button>
+                                      </div>
+                                    )}
+                                  {isAdmin && !(user.username === "admin") && (
+                                    <div className="remove">
+                                      <button
+                                        onClick={() => deleteUser(user.username)}
+                                        className="btn btn-sm btn-danger remove-item-btn"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteRecordModal"
+                                        disabled={
+                                          user.username === currentUser.username
+                                        }
+                                      >
+                                        Remove
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  )}
                   <div className="noresult" style={{ display: "none" }}></div>
-                </div>
-              </div>
+                
+            
             </CardBody>
           </Card>
         </Col>
@@ -671,6 +623,7 @@ const UserMGNT = (props) => {
                 onBlur={userAddData.handleBlur}
                 placeholder="Enter Name"
                 required
+                autoComplete="off"
               />
             </div>
 
@@ -686,6 +639,7 @@ const UserMGNT = (props) => {
                 onBlur={userAddData.handleBlur}
                 placeholder="Enter Email"
                 required
+                autoComplete="off"
               />
             </div>
 
@@ -694,13 +648,14 @@ const UserMGNT = (props) => {
                 Password
               </label>
               <input
-                type="text"
+                type={showPassword ? "text" : "password"}
                 id="password"
                 className="form-control"
                 onChange={userAddData.handleChange}
                 onBlur={userAddData.handleBlur}
                 placeholder="Enter Password."
                 required
+                autoComplete="new-password"
               />
             </div>
 
@@ -716,7 +671,7 @@ const UserMGNT = (props) => {
                 onBlur={userAddData.handleBlur}
                 placeholder="Enter Phone no.with country code +91 8888888888"
                 pattern="[+]{1}[0-9]{1,3} [0-9]{7,15}"
-                required
+                autoComplete="off"
               />
             </div>
             <div>
@@ -747,15 +702,18 @@ const UserMGNT = (props) => {
               >
                 Close
               </button>
-              <button type="submit" className="btn btn-success" id="add-btn">
-                Add New User
+              <button type="submit" className="btn btn-success" id="add-btn" disabled={cliadduserLoading}>
+                {cliadduserLoading ? (
+                  <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                ) : null}
+                {cliadduserLoading ? 'Adding...' : 'Add New User'}
               </button>
               {/*<button type="button" className="btn btn-success" id="edit-btn">Update</button>*/}
             </div>
           </ModalFooter>
         </form>
       </Modal>
-      <ToastContainer />
+      <ToastContainer  pauseOnFocusLoss={false}/>
       {/* Edit Modal */}
       <Modal
         isOpen={modal_edit}
@@ -858,7 +816,7 @@ const UserMGNT = (props) => {
                 onChange={userUpdateData.handleChange}
                 onBlur={userUpdateData.handleBlur}
                 id="role"
-                disabled={editUserData?.username === currentUser.username}
+                disabled={editUserData?.username === currentUser?.username}
               >
                 <option
                   value="ROLE_ADMIN"
@@ -889,52 +847,22 @@ const UserMGNT = (props) => {
         </form>
       </Modal>
 
-      <Modal
-        isOpen={modal_delete}
-        toggle={() => {
-          tog_delete();
-        }}
-        className="modal fade zoomIn"
-        id="deleteRecordModal"
-        centered
-      >
-        <ModalHeader
-          toggle={() => {
-            tog_delete();
-          }}
-        ></ModalHeader>
+      {/* Delete Modal */}
+      <Modal isOpen={deleteModal} toggle={toggleDeleteModal} centered={true}>
+        <ModalHeader toggle={toggleDeleteModal}>
+          Confirm User Deletion
+        </ModalHeader>
         <ModalBody>
-          <div className="mt-2 text-center">
-            <lord-icon
-              src="https://cdn.lordicon.com/gsqxdxog.json"
-              trigger="loop"
-              colors="primary:#f7b84b,secondary:#f06548"
-              style={{ width: "100px", height: "100px" }}
-            ></lord-icon>
-            <div className="mt-4 pt-2 fs-15 mx-4 mx-sm-5">
-              <h4>Are you sure ?</h4>
-              <p className="text-muted mx-4 mb-0">
-                Are you Sure You want to Remove this Record ?
-              </p>
-            </div>
-          </div>
-          <div className="d-flex gap-2 justify-content-center mt-4 mb-2">
-            <button
-              type="button"
-              className="btn w-sm btn-light"
-              onClick={() => setmodal_delete(false)}
-            >
-              Close
-            </button>
-            <button
-              type="button"
-              className="btn w-sm btn-danger "
-              id="delete-record"
-            >
-              Yes, Delete It!
-            </button>
-          </div>
+          Are you sure you want to delete this user?
         </ModalBody>
+        <ModalFooter>
+          <button className="btn btn-secondary" onClick={toggleDeleteModal}>
+            Cancel
+          </button>
+          <button className="btn btn-danger" onClick={confirmDelete}>
+            Delete
+          </button>
+        </ModalFooter>
       </Modal>
     </React.Fragment>
   );
