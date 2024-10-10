@@ -271,7 +271,7 @@ const MapSearch = () => {
 
         return (
             <div className="d-flex flex-column justify-content-between" style={{ height: '70vh' }}>
-                <div className="col-12" style={{maxHeight:'70vh', overflowY: 'auto' }}>
+                <div className="col-12" style={{maxHeight:'65vh', overflowY: 'auto' }}>
                     <div>
                         <ListGroup >
                             {filteredResults?.length === 0 ? (
