@@ -15,4 +15,10 @@ public class AdvanceDeviceBaseDTO {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String id;//only for delete - any config id or interface id
 
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String group;//only for map group
+
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private String index;//only for delete
+
 }

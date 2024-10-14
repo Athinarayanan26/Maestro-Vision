@@ -1229,4 +1229,18 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
     }
 
+    @Override
+    public ResponseEntity<BaseResponseDTO> deleteAclConfig(AdvanceDeviceBaseDTO baseDTO) {
+        String url = "https://" + baseDTO.getDeviceId() + ":2020/rest/v1/acl/config?group=" + baseDTO.getGroup() + "&index=" + baseDTO.getIndex();
+        advanceCommonUtils.getUserLogin(baseDTO.getDeviceId());
+        ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
+        HttpStatus status = response.getStatusCode();
+        System.out.println("------------status" + status);
+        if (!status.equals("204")) {
+            return ResponseEntity.ok(new BaseResponseDTO("Deleted successfully", 200));
+        }
+        return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+
+    }
+
 }

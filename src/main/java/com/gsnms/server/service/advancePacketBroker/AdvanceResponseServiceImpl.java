@@ -994,4 +994,20 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
+
+    @Override
+    public ResponseEntity<Object> getAclConfigByGroupId(String deviceId) {
+        try {
+            AclEntity entity = aclRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> mapDataObj = (Map<String, Object>) entity.getConfig();
+            Map<String, Object> groupIdData = (Map<String, Object>) mapDataObj.get("group_3");
+            Map<String, Object> groupIdByRule = (Map<String, Object>) groupIdData.get("3");
+//            AclConfigDTO systemDTO = new AclConfigDTO(mapDataObj);  NEED to process this if you want to use this
+//            return ResponseEntity.ok(groupIdData);
+            return ResponseEntity.ok(groupIdByRule);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
 }

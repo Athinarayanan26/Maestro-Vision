@@ -132,4 +132,6 @@ public interface AdvancePackerBrokerService {
     ResponseEntity<Object> clearTcpReassStat(TcpReassStatDTO deviceBaseDTO);
 
     ResponseEntity<Object> updateSystemSlot(SystemSlotDTO deviceBaseDTO);
+
+    ResponseEntity<BaseResponseDTO> deleteAclConfig(AdvanceDeviceBaseDTO baseDTO);
 }

@@ -1,17 +1,19 @@
 package com.gsnms.server.dto.advanceResponse.acl;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.gsnms.server.utils.AdvanceCommonUtils;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 import java.util.Map;
 
+@Data
+@NoArgsConstructor
 public class AclConfigGroupRulePacketDTO {
 
     @JsonProperty(value = "Packet Type")
     private String packet_type;
-    public AclConfigGroupRulePacketDTO(Map<String, Object> packetObj) {
-        AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
-        this.packet_type = packetObj.containsKey("packet_type") ? advanceCommonUtils.convertToString(packetObj.get("packet_type")) : "";
 
+    public AclConfigGroupRulePacketDTO(Map<String, Object> packetObj) {
+        this.packet_type = (String) packetObj.getOrDefault("packet_type", packetObj.get("Packet Type"));
     }
 }

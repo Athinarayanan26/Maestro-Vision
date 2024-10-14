@@ -1,0 +1,82 @@
+package com.gsnms.server.dto.advancePacketBroker.acl;
+
+import com.fasterxml.jackson.annotation.JsonInclude;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.gsnms.server.dto.advanceResponse.acl.*;
+import com.gsnms.server.utils.AdvanceCommonUtils;
+import lombok.Data;
+
+import java.util.Map;
+
+@Data
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public class AclRuleDTO {
+    @JsonProperty("Rule Cfg")
+    private Object rule_cfg;
+
+    @JsonProperty("Rule Type")
+    private String rule_type;
+    public AclRuleDTO(Map<String, Object> ruleMap) {
+        AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
+        this.rule_type = ruleMap.containsKey("rule_type") ? advanceCommonUtils.convertToString(ruleMap.get("rule_type")) : "";
+
+        if (rule_type instanceof String) {
+            String direction = (String) rule_type;
+            if (isValidRule(direction)) {
+                this.rule_type = direction;
+            } else {
+                this.rule_type = ""; // or any other default value
+            }
+        } else {
+            this.rule_type = ""; // Default value if not a string or invalid
+        }
+        switch (this.rule_type) {
+            case "tuple4":
+            case "tuple6":
+                Map<String, Object> listRuleTypeObj = (Map<String, Object>) ruleMap.get("rule_cfg");
+
+                this.rule_cfg = new AclConfigGroupRuleTupleDTO(listRuleTypeObj);
+                break;
+            case "ipset4":
+            case "ipset6":
+                Map<String, Object> ipsetObj = (Map<String, Object>) ruleMap.get("rule_cfg");
+                this.rule_cfg = new AclConfigGroupRuleIpsetDTO(ipsetObj);
+                break;
+            case "l2":
+                Map<String, Object> l2Obj = (Map<String, Object>) ruleMap.get("rule_cfg");
+                this.rule_cfg = new AclConfigGroupRuleL2DTO(l2Obj);
+                break;
+            case "regex":
+                Map<String, Object> regexObj = (Map<String, Object>) ruleMap.get("rule_cfg");
+                this.rule_cfg = new AclConfigGroupRuleRegexDTO(regexObj);
+                break;
+            case "packet_type":
+                Map<String, Object> packetObj = (Map<String, Object>) ruleMap.get("rule_cfg");
+                this.rule_cfg = new AclConfigGroupRulePacketDTO(packetObj);
+                break;
+            case "imsi":
+                Map<String, Object> imsiObj = (Map<String, Object>) ruleMap.get("rule_cfg");
+                this.rule_cfg = new AclConfigGroupRuleImsiDTO(imsiObj);
+                break;
+            case "url":
+                Map<String, Object> urlObj = (Map<String, Object>) ruleMap.get("rule_cfg");
+                this.rule_cfg = new AclConfigGroupRuleUrlDTO(urlObj);
+                break;
+            case "tcp_flag":
+                Map<String, Object> tcpObj = (Map<String, Object>) ruleMap.get("rule_cfg");
+                this.rule_cfg = new AclConfigGroupRuleTcpDTO(tcpObj);
+                break;
+            case "combined":
+                Map<String, Object> combinedObj = (Map<String, Object>) ruleMap.get("rule_cfg");
+                this.rule_cfg = new AclConfigGroupRuleCombinedDTO(combinedObj);
+                break;
+            default:
+                // Handle cases where rule_type does not match any of the expected values
+                throw new IllegalArgumentException("Unknown rule_type: " + this.rule_type);
+        }
+    }
+    private boolean isValidRule(String direction) {
+        return "tuple4".equals(direction) || "tuple6".equals(direction) || "ipset4".equals(direction) || "ipset6".equals(direction) || "l2".equals(direction) || "regex".equals(direction) || "packet_type".equals(direction) || "imsi".equals(direction) || "url".equals(direction) || "tcpflag".equals(direction) || "combined".equals(direction);
+    }
+}

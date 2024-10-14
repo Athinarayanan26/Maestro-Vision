@@ -112,17 +112,22 @@ public class AdvanceCommonUtils {
     }
 
     public Integer convertToInt(Object value) {
+
         if (value instanceof String) {
             try {
                 return Integer.parseInt((String) value);
             } catch (NumberFormatException e) {
                 System.err.println("Error converting to Integer: " + value);
-                return null;
+                return 0;
             }
         } else if (value instanceof Integer) {
             return (Integer) value;
         }
-        return null;
+        else if (value instanceof Number) {
+            // This handles other number types like Long, Double, BigDecimal, etc.
+            return ((Number) value).intValue();
+        }
+        return 0;
     }
 
 

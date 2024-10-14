@@ -12,4 +12,6 @@ public class RuleVariableUtils {
     public static final String ruleUrl = "url";
     public static final String ruleTcp = "tcp_flag";
 
+    public static final String ruleCombined = "combined";
+
 }
