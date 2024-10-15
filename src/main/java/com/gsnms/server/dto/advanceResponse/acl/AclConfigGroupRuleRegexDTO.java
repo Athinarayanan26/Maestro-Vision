@@ -32,10 +32,10 @@ public class AclConfigGroupRuleRegexDTO {
             if (isValidStartType(mode)) {
                 this.search_start_type = mode;
             } else {
-                this.search_start_type = ""; // or any other default value
+                this.search_start_type = "";
             }
         } else {
-            this.search_start_type = ""; // Default value if not a string or invalid
+            this.search_start_type = "";
         }
 
         this.search_type = stringObjectMap.containsKey("search_type") ? advanceCommonUtils.convertToString(stringObjectMap.get("search_type")) : "";
@@ -45,10 +45,10 @@ public class AclConfigGroupRuleRegexDTO {
             if (isValidType(mode)) {
                 this.search_type = mode;
             } else {
-                this.search_type = ""; // or any other default value
+                this.search_type = "";
             }
         } else {
-            this.search_type = ""; // Default value if not a string or invalid
+            this.search_type = "";
         }
         
         this.combined_regex = stringObjectMap.containsKey("combined_regex") ? advanceCommonUtils.convertToString(stringObjectMap.get("combined_regex")) : "None";

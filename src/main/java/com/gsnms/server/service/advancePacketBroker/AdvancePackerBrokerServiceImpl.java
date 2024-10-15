@@ -12,6 +12,7 @@ import com.gsnms.server.dto.advancePacketBroker.interfaces.SetInterfaceConfigLis
 import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.SfrsyslogConfigDTO;
 import com.gsnms.server.dto.advanceResponse.acl.AclConfigDTO;
+import com.gsnms.server.dto.advanceResponse.acl.AclConfigGroupRuleCombinedDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
@@ -482,6 +483,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ResponseEntity<String> response;
         String status;
         System.out.println("=========maprequest=======" + mapRequest);
+
         System.out.println("=========url=======" + url);
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -764,11 +766,14 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     @Override
     public ResponseEntity<Object> addAclConfig(AclConfigDTO configDTO) {
         ResponseEntity<String> response;
+//        Boolean isUpdate = true;
         try {
             Map<String, Object> mapRequest = mapPostUtils.getAclNewData(configDTO);
+//            Map<String, Object> mapRequest = new AclConfigGroupRuleCombinedDTO(configDTO.getIsUpdate(), configDTO.getGroups())
 
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/acl/config";
             response = newConfigConnect(mapRequest, url, configDTO.getDeviceId());
+//            response = getDeviceConnect(mapRequest, isUpdate, configDTO.getDeviceId(), url);
             String status = response.getBody();
             return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {

@@ -27,10 +27,10 @@ public class AclConfigGroupRuleDTO {
             if (isValidRule(direction)) {
                 this.rule_type = direction;
             } else {
-                this.rule_type = ""; // or any other default value
+                this.rule_type = "";
             }
         } else {
-            this.rule_type = ""; // Default value if not a string or invalid
+            this.rule_type = "";
         }
         switch (this.rule_type) {
             case "tuple4":
@@ -72,7 +72,6 @@ public class AclConfigGroupRuleDTO {
                 this.rule_cfg = new AclConfigGroupRuleCombinedDTO(combinedObj);
                 break;
             default:
-                // Handle cases where rule_type does not match any of the expected values
                 throw new IllegalArgumentException("Unknown rule_type: " + this.rule_type);
         }
 
@@ -86,11 +85,12 @@ public class AclConfigGroupRuleDTO {
             if (isValidRule(direction)) {
                 this.rule_type = direction;
             } else {
-                this.rule_type = ""; // or any other default value
+                this.rule_type = "";
             }
         } else {
-            this.rule_type = ""; // Default value if not a string or invalid
+            this.rule_type = "";
         }
+        System.out.println("rule type in group rule DTO" + rule_type);
         switch (this.rule_type) {
             case "tuple4":
             case "tuple6":

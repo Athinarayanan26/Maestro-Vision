@@ -13,45 +13,10 @@ import java.util.Map;
 @NoArgsConstructor
 public class AclConfigGroupRuleCombinedDTO {
     @JsonProperty(value = "Rule Cfg")
-    private Object rule_cfg;
-
-//    @JsonProperty(value = "Rule Cfg")
-
-
-    @JsonProperty(value = "Rule Type")
-    private String rule_type;
+    private List<Map<String, Object>> rule_cfg;
 
     public AclConfigGroupRuleCombinedDTO(Map<String, Object> combinedObj) {
-//        try {
-//            ObjectMapper objectMapper = new ObjectMapper();
-//            String combinedString = objectMapper.writeValueAsString(combinedObj);
-//            JsonNode combinedNode = objectMapper.readTree(combinedString);
-//
-//            JsonNode ruleCfgArray = combinedNode.get("Rule Cfg");
-//            for (Iterator<JsonNode> it = ruleCfgArray.elements(); it.hasNext(); ) {
-//                JsonNode ruleCfgObject = it.next();
-//                String ruleType = ruleCfgObject.get("Rule Type").asText();
-//                JsonNode ruleCfg = ruleCfgObject.get("Rule Cfg");
-//
-//                System.out.println("rule type: " + ruleType);
-//                System.out.println("rule cfg: " + ruleCfg);
-//                System.out.println("========================================================================");
-//
-//                if ("tuple4".equals(ruleType)) {
-//                    Map<String, Object> listRuleTypeObj = (Map<String, Object>) combinedObj.get("Rule Cfg");
-//                   if (listRuleTypeObj != null) {
-//                        this.rule_cfg = new AclConfigGroupRuleTupleDTO(listRuleTypeObj);
-//                    }
-//                } else if ("l2".equals(ruleType)) {
-//                    Map<String, Object> listRuleTypeObj = (Map<String, Object>) combinedObj.get("Rule Cfg");
-//                    if (listRuleTypeObj != null) {
-//                        this.rule_cfg = new AclConfigGroupRuleL2DTO(listRuleTypeObj);
-//                    }
-//                }
-//            }
-//        } catch (JsonProcessingException e) {
-//            throw new RuntimeException(e);
-//        }
+
         List<Map<String, Object>> ruleCfgList = (List<Map<String, Object>>) combinedObj.get("Rule Cfg");
         for (Map<String, Object> ruleObj : ruleCfgList) {
             String ruleType = (String) ruleObj.get("Rule Type");
@@ -72,34 +37,35 @@ public class AclConfigGroupRuleCombinedDTO {
     }
 
     public AclConfigGroupRuleCombinedDTO(List<Map<String, Object>> combinedObj, String isupdate) {
-        List<Object> combinerule_cfg = new ArrayList<>();
-        HashMap rulecfg = new HashMap();
+        Object ruleCfgObj;
+        String rule_type;
+        this.rule_cfg = new ArrayList<>();
         for (Map<String, Object> ruleObj : combinedObj) {
-            String ruleType = (String) ruleObj.get("Rule Type");
-            System.out.println("======================rule type===============" + ruleType);
-
+            String innerRuleType = (String) ruleObj.get("Rule Type");
+            System.out.println("======================rule type===============" + innerRuleType);
 
             Map<String, Object> ruleCfgMap = (Map<String, Object>) ruleObj.get("Rule Cfg");
             System.out.println("======================rule cfg===============" + ruleCfgMap);
+            HashMap rulecfg = new HashMap();
 
-            // Handle different rule types
-            if ("tuple4".equals(ruleType)) {
-                this.rule_type = ruleType;
-                this.rule_cfg = new AclConfigGroupRuleTupleDTO(ruleCfgMap, isupdate);
-                rulecfg.put("rule_cfg", rule_cfg);
+
+            if ("tuple4".equals(innerRuleType)) {
+                rule_type = innerRuleType;
+                ruleCfgObj = new AclConfigGroupRuleTupleDTO(ruleCfgMap, isupdate);
+                rulecfg.put("rule_cfg", ruleCfgObj);
                 rulecfg.put("rule_type", rule_type);
-                combinerule_cfg.add(rulecfg);
+                rule_cfg.add(rulecfg);
                 System.out.println("Tuple DTO created: " + rule_cfg);
-            } else if ("l2".equals(ruleType)) {
-                this.rule_type = ruleType;
-                this.rule_cfg = new AclConfigGroupRuleL2DTO(ruleCfgMap, isupdate);
-                rulecfg.put("rule_cfg", rule_cfg);
+            } else if ("l2".equals(innerRuleType)) {
+                rule_type = innerRuleType;
+                ruleCfgObj = new AclConfigGroupRuleL2DTO(ruleCfgMap, isupdate);
+                rulecfg.put("rule_cfg", ruleCfgObj);
                 rulecfg.put("rule_type", rule_type);
-                combinerule_cfg.add(rulecfg);
+                rule_cfg.add(rulecfg);
                 System.out.println("L2 DTO created: " + rule_cfg);
             }
-//            combinerule_cfg.add(rule_cfg);
+
         }
-        System.out.println("rule cfg combine after for loop=================== : " + combinerule_cfg);
+        System.out.println("rule cfg combine after for loop=================== : " + rule_cfg);
     }
 }
