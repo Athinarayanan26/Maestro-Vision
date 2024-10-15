@@ -8,6 +8,7 @@ import com.gsnms.server.dto.advancePacketBroker.*;
 
 import com.gsnms.server.dto.advancePacketBroker.interfaces.SetInterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
+import com.gsnms.server.dto.advanceResponse.IpReassStatDTO;
 import com.gsnms.server.dto.advanceResponse.SfrsyslogConfigDTO;
 import com.gsnms.server.dto.advanceResponse.acl.AclConfigDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
@@ -15,6 +16,7 @@ import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
+import com.gsnms.server.dto.advanceResponse.flows.FlowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
@@ -115,6 +117,19 @@ public interface AdvancePackerBrokerService {
 
     ResponseEntity<Object> updateNflowConfig(NetflowConfigDTO deviceBaseDTO);
 
+
+    ResponseEntity<Object> updateSflowConfig(SflowConfigDTO deviceBaseDTO);
+
+    ResponseEntity<Object> updateIpReassStat(IpReassStatDTO deviceBaseDTO);
+
+    ResponseEntity<Object> updateflowRegexConfig(FlowRegexConfigDTO deviceBaseDTO);
+
+    ResponseEntity<Object> updateFlowConfig(FlowConfigDTO deviceBaseDTO);
+
+    //ResponseEntity<Object> updateIntfSflowConfig(SflowConfigInterfaceDTO deviceBaseDTO);
+
+  //  ResponseEntity<Object> updateIntfSflowConfig(SflowConfigDTO deviceBaseDTO, String dynamicPart);
+
     ResponseEntity<Object> updateHttpConfig(HttpConfigDTO deviceBaseDTO);
 
     ResponseEntity<Object> clearHttpStat(HttpStatDTO deviceBaseDTO);
@@ -133,5 +148,7 @@ public interface AdvancePackerBrokerService {
 
     ResponseEntity<Object> updateSystemSlot(SystemSlotDTO deviceBaseDTO);
 
+
     ResponseEntity<BaseResponseDTO> deleteAclConfig(AdvanceDeviceBaseDTO baseDTO);
+
 }

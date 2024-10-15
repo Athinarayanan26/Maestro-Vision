@@ -11,9 +11,11 @@ public class IngressConfigDTO {
             String key = entry.getKey();
             Object value = entry.getValue();
             if (value instanceof Map) {
+                System.out.println("====value====="+value);
                 try {
                     @SuppressWarnings("unchecked")
                     Map<String, Object> dynamicValue = (Map<String, Object>) value;
+                    System.out.println("====dynamicValue====" +dynamicValue);
                     IngressConfigListDTO interfaceDTO = new IngressConfigListDTO(dynamicValue);
                     this.interfaceId.put(key, interfaceDTO);
                 } catch (ClassCastException e) {

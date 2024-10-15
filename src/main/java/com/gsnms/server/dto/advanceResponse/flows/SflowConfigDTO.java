@@ -1,27 +1,41 @@
+
+
 package com.gsnms.server.dto.advanceResponse.flows;
 
+import com.fasterxml.jackson.annotation.JsonAnyGetter;
+import com.fasterxml.jackson.annotation.JsonAnySetter;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.utils.AdvanceCommonUtils;
+import io.jsonwebtoken.impl.JwtMap;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 
+import java.lang.reflect.Field;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-
-public class
-SflowConfigDTO {
+public class SflowConfigDTO {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String deviceId;
+
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean isUpdate;
+
+    private String part1;
+    private String part2;
+
+    private Map<String, Object> nestedConfig;
+
+
+    private Map<String, Object> sflowParams = new HashMap<>();
 
     @JsonProperty(value = "Interface Id")
     private Map<String, SflowConfigInterfaceDTO> interfaceId = new HashMap<>();
@@ -53,7 +67,10 @@ SflowConfigDTO {
     @JsonProperty(value = "Destination MAC")
     private String dmac;
 
-    public SflowConfigDTO(Map<String, Object> sflowMap) { //default value done
+    @JsonProperty(value = "Sflow Counters Enable")
+    private Object sflow_counters_enable;
+
+    public SflowConfigDTO(Map<String, Object> sflowMap) { // constructor to initialize from a Map
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
 
         this.version = sflowMap.containsKey("version") ? advanceCommonUtils.convertToString(sflowMap.get("version")) : "";
@@ -68,16 +85,23 @@ SflowConfigDTO {
 
         for (Map.Entry<String, Object> entry : sflowMap.entrySet()) {
             String key = entry.getKey();
+            System.out.println("=======key========"+key);
             Object value = entry.getValue();
+            System.out.println("======value========" +value);
 
+            // Check if the key should be processed
             if (!"version".equals(key) && !"sflow_enable".equals(key) && !"sflow_flow_drop_enable".equals(key) &&
-                    !"src_ip".equals(key) && !"dst_ip".equals(key) && !"src_port".equals(key) && !"dst_port".equals(key) &&
-                    !"smac".equals(key) && !"dmac".equals(key) && !"deviceId".equals(key) && !"isUpdate".equals(key)) {
+                    !"src_ip".equals(key) && !"dst_ip".equals(key) && !"src_port".equals(key) &&
+                    !"dst_port".equals(key) && !"smac".equals(key) && !"dmac".equals(key) &&
+                    !"deviceId".equals(key) && !"isUpdate".equals(key)) {
 
                 if (value instanceof Map) {
+                    System.out.println("====value====="+value);
                     @SuppressWarnings("unchecked")
                     Map<String, Object> valueMap = (Map<String, Object>) value;
+                    System.out.println("====valueMap====" +valueMap);
 
+                    // Pass the value map to the constructor of SflowConfigInterfaceDTO
                     SflowConfigInterfaceDTO interfaceDTO = new SflowConfigInterfaceDTO(valueMap);
                     this.interfaceId.put(key, interfaceDTO);
                 }
@@ -85,30 +109,91 @@ SflowConfigDTO {
         }
     }
 
+
     public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
-        System.out.println("Converting DTO to Map:");
+        System.out.println("Converting DTO to Map:" + map);
 
-        map.put("version", this.version);
-        System.out.println("version: " + this.version);
+        // Static fields mapping
+        if (this.version != null && !this.version.isEmpty()) {
+            map.put("version", this.version);
+        }
+        if (this.sflow_enable != null) {
+            map.put("sflow_enable", this.sflow_enable);
+        }
+        if (this.sflow_flow_drop_enable != null) {
+            map.put("sflow_flow_drop_enable", this.sflow_flow_drop_enable);
+        }
+        if (this.src_ip != null && !this.src_ip.isEmpty()) {
+            map.put("src_ip", this.src_ip);
+        }
+        if (this.dst_ip != null && !this.dst_ip.isEmpty()) {
+            System.out.println("dst_ip: " + this.dst_ip);
+            map.put("dst_ip", this.dst_ip);
+        }
+        if (this.src_port != null) {
+            System.out.println("src_port: " + this.src_port);
+            map.put("src_port", this.src_port);
+        }
+        if (this.dst_port != null) {
+            map.put("dst_port", this.dst_port);
+        }
+        if (this.smac != null && !this.smac.isEmpty()) {
+            map.put("smac", this.smac);
+        }
+        if (this.dmac != null && !this.dmac.isEmpty()) {
+            map.put("dmac", this.dmac);
+        }
 
-        map.put("sflow_enable", this.sflow_enable);
-        System.out.println("sflow_enable: " + this.sflow_enable);
+        Map<String, Object> modifiedSflowParams = new HashMap<>();
 
-        map.put("sflow_flow_drop_enable", this.sflow_flow_drop_enable);
-        System.out.println("sflow_flow_drop_enable: " + this.sflow_flow_drop_enable);
+        Map<String, Object> combMap = new HashMap<>();
+        SflowConfigInterfaceDTO interfaceDTO;
+        for (Map.Entry<String, Object> entry : sflowParams.entrySet()) {
+            String key = entry.getKey();
+            Object value = entry.getValue();
 
-        map.put("src_ip", this.src_ip);
-        System.out.println("src_ip: " + this.src_ip);
+            // Split the key by "/" to determine the dynamic prefix
+            String[] keyParts = key.split("/");
+            if (keyParts.length > 1) {
+                // Construct the new key without the prefix
+                String part2 = keyParts[1]; // Take the part after the prefix
 
-        map.put("dst_ip", this.dst_ip);
-        System.out.println("dst_ip: " + this.dst_ip);
+                // Initialize SflowConfigInterfaceDTO for each iteration
+                interfaceDTO = new SflowConfigInterfaceDTO();
+
+                // Create a new dynamicAttributes map for this key-value pair
+                Map<String, Object> dynamicAttributes = new HashMap<>();
+
+                // Add part2 (new key) and value to dynamicAttributes
+                dynamicAttributes.put(part2, value);
+
+                // Set dynamic attributes and retrieve the combined map'
+                combMap = interfaceDTO.setSimpleValue(dynamicAttributes);
+                System.out.println("=====DYNAMIC=====" + dynamicAttributes);
+                System.out.println("combMap=========" + combMap);
 
 
-        return map;
+                modifiedSflowParams.putAll(combMap);
+            } else {
+                modifiedSflowParams.put(key, value);
+            }
+        }
+        //map.putAll(modifiedSflowParams);
+        map.putAll(modifiedSflowParams);
+            System.out.println("====sflow map====" + map);
+            return map;
+
     }
 
 
+        @JsonAnySetter
+    public void setSflowParams(String key, Object value) {
+        sflowParams.put(key, value);
+    }
 
+    @JsonAnyGetter
+    public Map<String, Object> getSflowParams() {
+        return sflowParams;
+    }
 }
-
