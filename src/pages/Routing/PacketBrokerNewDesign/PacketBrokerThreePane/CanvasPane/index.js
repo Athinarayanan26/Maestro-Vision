@@ -764,6 +764,8 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
   }, [mapList, deviceId, selectedDeviceOSVersion, acldata]);
 
   const handleEvent = (event) => {
+
+    
     //console.log(`Event: ${event.type}`)
     setEvents(event.type);
   };

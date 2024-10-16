@@ -8,7 +8,7 @@ import { getMapByDeviceIDData, deleteRuleData } from "../../../../../store/actio
 import { getOverviewData } from "../../../../../store/actions";
 import axios from "axios";
 import SimpleBar from "simplebar-react";
-import { GET_MAP_RULE_PAGE, GET_RULE_DATA_BY_ID, DELETE_MAP } from "../../../../../helpers/url_helper";
+import {  GET_RULE_DATA_BY_ID, DELETE_MAP } from "../../../../../helpers/url_helper";
 import { toast } from "react-toastify";
 
 const MapSearch = () => {
@@ -257,7 +257,7 @@ const MapSearch = () => {
             }
             if (value === null || value === undefined) return false;
 
-            return (key?.toLowerCase() === searchKeyLower && value?.toString()?.toLowerCase() === searchValueLower);
+            return (key?.toLowerCase() === searchKeyLower && value?.toString()?.toLowerCase().includes(searchValueLower));
         };
 
         if (overviewDataLoading) {
@@ -321,7 +321,7 @@ const MapSearch = () => {
                                                             !searchValueLower ||
                                                             Object.entries(rule).some(([key, value]) =>
                                                             (key?.toLowerCase() === searchKeyLower &&
-                                                                value?.toString()?.toLowerCase() === searchValueLower)
+                                                                value?.toString()?.toLowerCase().includes(searchValueLower))
                                                             ) ||
                                                             (searchKeyLower === 'all' &&
                                                                 Object.entries(rule).some(([key, value]) =>
@@ -329,8 +329,8 @@ const MapSearch = () => {
                                                                 )
                                                             ) ||
                                                             (searchKeyLower === 'rule' &&
-                                                                ((rule.ruleId && rule.ruleId.toLowerCase() === searchValueLower) ||
-                                                                    (rule.ruleid && rule.ruleid.toLowerCase() === searchValueLower))
+                                                                ((rule.ruleId && rule.ruleId.toLowerCase().includes(searchValueLower)) ||
+                                                                    (rule.ruleid && rule.ruleid.toLowerCase().includes(searchValueLower)))
                                                             )
                                                         ).map((rule, ruleIndex) => (
                                                             <div key={`rule-${rule?.ruleId}-${ruleIndex}`} className=" pt-1">

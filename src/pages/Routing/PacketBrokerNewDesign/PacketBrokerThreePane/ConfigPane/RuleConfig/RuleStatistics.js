@@ -18,7 +18,7 @@ const HorizontalBarChart = () => {
   );
 
   const fetchData = useCallback(() => {
-    if (ConfTab !== "FilterStats" || !deviceId || !EditMap?.mapId) return;
+    if (ConfTab !== "Statistics" || !deviceId || !EditMap?.mapId) return;
 
     if (status === "select") {
       dispatch(
@@ -42,7 +42,7 @@ const HorizontalBarChart = () => {
   }, [ConfTab, status, statnumber, statid, deviceId, EditMap?.mapId, dispatch]);
 
   useEffect(() => {
-    if (ConfTab === "FilterStats") {
+    if (ConfTab === "Statistics") {
       fetchData();
       const intervalId = setInterval(fetchData, 30000);
       return () => clearInterval(intervalId);
@@ -66,9 +66,6 @@ const HorizontalBarChart = () => {
     });
   }
 
-  if (ConfTab !== "FilterStats") {
-    return null;
-  }
 
   return (
     <React.Fragment>

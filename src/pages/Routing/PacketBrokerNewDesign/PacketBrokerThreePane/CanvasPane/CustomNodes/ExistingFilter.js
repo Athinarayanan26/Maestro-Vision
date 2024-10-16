@@ -199,15 +199,15 @@ function ExistingFilter({ data, isConnectable }) {
       if (response?.statusCode === 200) {
         setLoading(false);
         setIsDeleted(true); 
-        toast.success(response.message, { toastId: 'deleteSuccess', pauseOnFocusLoss: false });
+        toast.success(`Map ${data?.mapData?.mapId} deletion successful`, { toastId: 'deleteSuccess', pauseOnFocusLoss: false });
         dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
       } else {
         setLoading(false);
-        toast.error(response.message, { toastId: 'deleteError', pauseOnFocusLoss: false });
+        toast.error(`Map ${data?.mapData?.mapId} deletion failed: ${response.message}`, { toastId: 'deleteError', pauseOnFocusLoss: false });
       }
     } catch (error) {
       setLoading(false);
-      toast.error("An error occurred while deleting the map", { toastId: 'deleteError', pauseOnFocusLoss: false });
+      toast.error(`Map ${data?.mapData?.mapId} deletion failed: ${error.message}`, { toastId: 'deleteError', pauseOnFocusLoss: false });
     }
   }, [data, deviceId, dispatch]);
 
