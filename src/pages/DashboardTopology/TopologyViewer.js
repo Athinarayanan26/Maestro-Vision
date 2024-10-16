@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { getNodesData, getEdgesData } from "../../store/TopologyViewer/action";
 import ReactFlow, { MiniMap, Controls, Background } from 'react-flow-renderer';
 import ImageNode from './ImageNode';
+import Router from '../../assets/images/Router_icon.png'
 
 const TopologyViewer = () => {
   const dispatch = useDispatch();
@@ -14,9 +15,19 @@ const TopologyViewer = () => {
     dispatch(getEdgesData());
   }, [dispatch]);
 
-  const nodedata = useSelector((state) => state.TopologyViewerData?.getNodesData);
-  const edgedata = useSelector((state) => state.TopologyViewerData?.getEdgesData);
+  // const nodedata = useSelector((state) => state.TopologyViewerData?.getNodesData);
+  // const edgedata = useSelector((state) => state.TopologyViewerData?.getEdgesData);
 
+  const nodedata = [
+    { id: '1', label: 'Node 1', title: 'This is node 1' },
+    { id: '2', label: 'Node 2', title: 'This is node 2' },
+    { id: '3', label: 'Node 3', title: 'This is node 3' },
+  ];
+  
+  const edgedata = [
+    { id: 'e1-2', from: '1', to: '2', title: 'Edge from Node 1 to Node 2' },
+    { id: 'e2-3', from: '2', to: '3', title: 'Edge from Node 2 to Node 3' },
+  ];
 
 //   const nodes = [
 //     {
@@ -80,11 +91,12 @@ const TopologyViewer = () => {
   const nodes = nodedata.map((node, index) => ({
     id: node.id,
     data: {
-      image: node.image,
+      // image: node.image,
+      image:Router,
       label: node.label,
       title: node.title,
     },
-    type: 'default',
+    type: 'imageNode',
     position: calculateNodePosition(index), // Set position dynamically
   }));
 
