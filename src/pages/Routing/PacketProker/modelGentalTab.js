@@ -52,11 +52,15 @@ const GeneralTab = (props) => {
     var interfaceNamesArray = interfaceList ? interfaceList.map((interfaceItem) => interfaceItem?.isLicensed == true ? interfaceItem?.name : null) : [];
     interfaceNamesArray = interfaceNamesArray.filter(function (el) {
         return el != null;
-      });
+    });
+    var interfaceNamesArraytool = interfaceList ? interfaceList.map((interfaceItem) => (interfaceItem?.isLicensed == true || interfaceItem?.memberPorts) ? interfaceItem?.name : null) : [];
+    interfaceNamesArraytool = interfaceNamesArraytool.filter(function (el) {
+        return el != null;
+    });
     useEffect(() => {
         dispatch(getInterfaceData(deviceIpAddress));
     }, [deviceIpAddress]);
-    const networkPortsOptions = interfaceNamesArray?.filter((name) => !createMapformData?.from?.includes(name)).map((name) => ({ value: name, label: name }));
+    const networkPortsOptions = interfaceNamesArraytool?.filter((name) => !createMapformData?.from?.includes(name)).map((name) => ({ value: name, label: name }));
 
     const toolPortsOptions = interfaceNamesArray?.filter((name) => !createMapformData?.to?.includes(name)).map((name) => ({ value: name, label: name }));
 
@@ -113,34 +117,43 @@ const GeneralTab = (props) => {
 
     const handleCreateMap = async (event) => {
         const apiUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/map`;
-if(createMapformData.from == undefined || createMapformData.to == undefined || createMapformData.from == "" || createMapformData.to == "" || createMapformData.mapId ==""){
-return;
-}else{
-    try {
-        const response = await axios.post(apiUrl, createMapformData);
-        if (response.statusCode === 200) {
-            setTimeout(() => {
-                props.onCloseModal();
-            }, 700);
-            toast.success(response.message, {
-                autoClose: 3000 // Display for 3 seconds
-            });
+        if (createMapformData.from == undefined || createMapformData.to == undefined || createMapformData.from == "" || createMapformData.to == "" || createMapformData.mapId == "") {
+            return;
         } else {
-            toast.error(JSON.parse(response.message).errval);
+            try {
+                const response = await axios.post(apiUrl, createMapformData);
+                if (response.statusCode === 200) {
+                    setTimeout(() => {
+                        props.onCloseModal();
+                    }, 700);
+                    toast.success(response.message, {
+                        autoClose: 3000,
+                        toastId: "createMap",
+                    });
+                } else {
+                    toast.error(JSON.parse(response.message).errval , {
+                        position: toast.POSITION.TOP_RIGHT,
+                        autoClose: 3000,
+                        toastId: "createMapError",
+                    });
+                }
+                setCreateMapFormData({
+                    mapId: '',
+                    from: '',
+                    to: '',
+                    description: '',
+                    isUpdate: false
+                });
+
+
+            } catch (error) {
+                toast.error("Something went wrong.", {
+                    position: toast.POSITION.TOP_RIGHT,
+                    autoClose: 3000,
+                    toastId: "createMapError",
+                });
+            }
         }
-        setCreateMapFormData({
-            mapId: '',
-            from: '',
-            to: '',
-            description: '',
-            isUpdate: false
-        });
-
-
-    } catch (error) {
-        toast.error("Something went wrong.");
-    }
-}
 
 
     };
@@ -207,7 +220,7 @@ return;
                                         value={selectedToOptions}
                                         onChange={handleToolPortsChange}
                                         required
-                                        />
+                                    />
                                 </FloatingLabel>
                             </div>
                         </Row>
@@ -231,7 +244,7 @@ return;
                         <Col>
                             <>
                                 {isAdmin && (
-                                    <div className="d-grid gap-2 mt-2">
+                                    <div className="mt-2 float-right" style={{ float: "right", right: "24px" }}>
                                         <Button variant="primary" type="submit" disabled={isSubmitting} onClick={handleCreateMap} >
                                             {props.EditMapData ? 'Update' : 'Create'}
                                         </Button>

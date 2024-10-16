@@ -182,14 +182,22 @@ const handleReboot = useCallback(() => {
       .then(data =>{
         if(data.statusCode == 200){
           setmodal_edit(!modal_edit);
-        toast.success(data.message);
+        toast.success(data.message , {
+          position: toast.POSITION.TOP_RIGHT,
+          autoClose: 3000,
+          toastId: "updateImage",
+        });
         dispatch(
           getImageVersioning({
             deviceId: deviceIpAddress,
           })
         )
       }else{ 
-        toast.error(JSON.parse(data.message).errval)
+        toast.error(JSON.parse(data.message).errval , {
+          position: toast.POSITION.TOP_RIGHT,
+          autoClose: 3000,
+          toastId: "updateImageError",
+        });
       }
       })
       .catch(error => toast.error("Something went wrong."));

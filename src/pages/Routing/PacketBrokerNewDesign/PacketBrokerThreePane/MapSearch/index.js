@@ -38,25 +38,31 @@ const MapSearch = () => {
                 deviceId: modalSearch.split(':')[0].toLowerCase() === 'device' ? modalSearch.split(':')[1] : null,
                 mapId: modalSearch.split(':')[0].toLowerCase() === 'map' ? modalSearch.split(':')[1] : null,
             }));
-            setSearchResults(overviewData.devices || []);
-            setTotalPages(Math.ceil(overviewData.totalItems / itemsPerPage));
-            setCurrentPage(page);
+            if (overviewData && overviewData.devices) {
+                setSearchResults(overviewData.devices);
+                setTotalPages(Math.ceil(overviewData.totalItems / itemsPerPage));
+                setCurrentPage(page);
 
-            // Calculate counts
-            let mapCount = 0;
-            let ruleCount = 0;
-            let deviceCount = new Set();
+                // Calculate counts
+                let mapCount = 0;
+                let ruleCount = 0;
+                let deviceCount = new Set();
 
-            overviewData.devices.forEach(device => {
-                deviceCount.add(device.deviceId);
-                mapCount++;
-                ruleCount += device.ruleList?.length || 0;
-            });
-
+                overviewData.devices.forEach(device => {
+                    deviceCount.add(device.deviceId);
+                    mapCount++;
+                    ruleCount += device.ruleList?.length || 0;
+                });
+            } else {
+                console.error("overviewData or overviewData.devices is undefined");
+                setSearchResults([]);
+                setTotalPages(1);
+                setCurrentPage(1);
+            }
         } catch (error) {
             console.error("Error fetching data:", error);
         }
-    }, [itemsPerPage, modalSearch]);
+    }, [itemsPerPage, modalSearch, overviewData]);
 
     useEffect(() => {
         fetchData(1);
@@ -69,20 +75,20 @@ const MapSearch = () => {
         }));
     }, []);
 
-    const handleMapSelect = useCallback((mapData) => {
+    const handleMapDelete = useCallback((mapData) => {
         dispatch(getInterfaceData(mapData?.deviceId));
         dispatch(getMapByDeviceIDData({ deviceId: mapData?.deviceId }));
         setEditMap(mapData);
         setDeviceId(mapData?.deviceId);
-        setConfTab('MapConfig');
+        setConfTab('MapConf');
         setConfigModal(true);
     }, [dispatch, setEditMap, setDeviceId, setConfTab, setConfigModal]);
 
-    const handleDeleteFilter = useCallback(async (mapId) => {
-        setDeletingMapId(mapId);
+    const handleDeleteFilter = useCallback(async (data) => {
+        setDeletingMapId(data?.mapId);
         const requestBody = {
-            mapId: mapId,
-            deviceId: deviceId
+            mapId: data?.mapId,
+            deviceId: data?.deviceId
         };
 
         try {
@@ -97,28 +103,29 @@ const MapSearch = () => {
             );
 
             if (response?.statusCode === 200) {
-                toast.success(`Deleting map ${mapId} successful`, {
-                    toastId: `delete-map-success-${mapId}`,
+                toast.success(`Deleting map ${data?.mapId} successful`, {
+                    toastId: `delete-map-success-${data?.mapId}`,
                     pauseOnFocusLoss: false
                 });
                 dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
                 dispatch(getOverviewData({ deviceId: deviceId }));
                 // fetchData(currentPage); // Fetch data again after deletion
             } else {
-                toast.error(`Deleting map ${mapId} failed`, {
-                    toastId: `delete-map-fail-${mapId}`,
+                const errorMessage = JSON.parse(response?.message)?.errval || response?.message;
+                toast.error(`Deleting map ${data?.mapId} failed: ${errorMessage}`, {
+                    toastId: `delete-map-fail-${data?.mapId}`,
                     pauseOnFocusLoss: false
                 });
             }
         } catch (error) {
-            toast.error(`Deleting map ${mapId} failed: An error occurred`, {
-                toastId: `delete-map-error-${mapId}`,
+            toast.error(`Deleting map ${data?.mapId} failed: An error occurred`, {
+                toastId: `delete-map-error-${data?.mapId}`,
                 pauseOnFocusLoss: false
             });
         } finally {
             setDeletingMapId(null);
         }
-    }, [deviceId, dispatch, fetchData, currentPage]);
+    }, [dispatch, fetchData, currentPage]);
 
     const highlightText = useCallback((text, highlight, isSearchKey = false) => {
         if (!text || !highlight || !highlight.trim()) {
@@ -159,9 +166,9 @@ const MapSearch = () => {
     const onEditRules = useCallback(async (data) => {
         const apiUrl = GET_RULE_DATA_BY_ID;
         const requestData = {
-            mapId: data?.mapId,
-            ruleId: data?.ruleId,
-            deviceId: data?.deviceId,
+            mapId: data?.device?.mapId,
+            ruleId: data?.rule?.ruleId,
+            deviceId: data?.device?.deviceId,
         };
 
         try {
@@ -171,31 +178,25 @@ const MapSearch = () => {
             console.error("API error:", error);
         }
         setConfigModal(true);
-        setConfTab("FilterCriteria");
+        setConfTab("RuleConf");
     }, [setEditRuleData, setConfigModal, setConfTab]);
 
-    const handleDeleteRule = (ruleid, mapId) => {
-        setDeletingRuleId(ruleid);
+    const handleDeleteRule = (data) => {
+        setDeletingRuleId(data?.rule?.ruleId);
         let ruleDataForDelete = {
-            mapId: mapId,
-            ruleId: ruleid.toString(),
-            deviceId: deviceId,
+            mapId: data?.device?.mapId,
+            ruleId: data?.rule?.ruleId,
+            deviceId: data?.device?.deviceId,
         };
-        dispatch(deleteRuleData(ruleDataForDelete)).then(() => {
-            fetchData(currentPage); // Fetch data again after deletion
-        });
+        dispatch(deleteRuleData(ruleDataForDelete));
+        fetchData(currentPage);
     };
 
-    const handleRuleEdit = useCallback((ruleData) => {
-        setEditMap(ruleData?.mapData);
-        console.log('ruleData', ruleData);
-        setDeviceId(ruleData?.deviceId);
-        dispatch(getInterfaceData(ruleData?.deviceId));
-        onEditRules({
-            ruleId: ruleData?.ruleId,
-            deviceId: ruleData?.deviceId,
-            mapId: ruleData?.mapId
-        });
+    const handleRuleEdit = useCallback((data) => {
+        setEditMap(data?.device);
+        setDeviceId(data?.device?.deviceId);
+        dispatch(getInterfaceData(data?.device?.deviceId));
+        onEditRules(data);
     }, [dispatch, onEditRules, setEditMap]);
 
     const handleSearch = useCallback(() => {
@@ -299,10 +300,10 @@ const MapSearch = () => {
                                                                 {setRule_redLoading ? (
                                                                     <Spinner size="sm" color="primary" />
                                                                 ) : (
-                                                                    <i className="ri-edit-box-line" onClick={() => handleMapSelect(device?.mapId)}></i>
+                                                                    <i className="ri-edit-box-line" onClick={() => handleMapDelete(device)}></i>
                                                                 )}
                                                             </button>
-                                                            <button style={{ border: 'none', background: 'light' }} size="sm" onClick={() => handleDeleteFilter(device?.mapId)} disabled={deletingMapId === device?.mapId}>
+                                                            <button style={{ border: 'none', background: 'light' }} size="sm" onClick={() => handleDeleteFilter(device)} disabled={deletingMapId === device?.mapId}>
                                                                 {deletingMapId === device?.mapId ? (
                                                                     <Spinner size="sm" color="primary" />
                                                                 ) : (
@@ -311,7 +312,7 @@ const MapSearch = () => {
                                                             </button>
                                                         </div>
                                                     ) : (
-                                                        <button style={{ border: 'none', background: 'light' }} size="sm" onClick={() => handleMapSelect(device?.mapId)}><i className="ri-eye-fill" /></button>
+                                                        <button style={{ border: 'none', background: 'light' }} size="sm" onClick={() => handleMapDelete(device)}><i className="ri-eye-fill" /></button>
                                                     )}
                                                 </div>
                                                 <div className="col-12 p-1 " >
@@ -359,7 +360,7 @@ const MapSearch = () => {
                                                                     <div className="col-1">
                                                                         {isAdmin ? (
                                                                             <>
-                                                                                <button style={{ border: 'none', background: 'none' }} size="sm" onClick={() => handleRuleEdit({ ruleId: rule?.ruleId, mapId: device?.mapId, deviceId: device?.deviceId, mapData: device })} disabled={setRule_redLoading}>
+                                                                                <button style={{ border: 'none', background: 'none' }} size="sm" onClick={() => handleRuleEdit({device , rule})} disabled={setRule_redLoading}>
                                                                                     {setRule_redLoading ? (
                                                                                         <Spinner size="sm" color="primary" />
                                                                                     ) : (
@@ -369,13 +370,13 @@ const MapSearch = () => {
                                                                                 {delRule_redLoading && deletingRuleId === (rule?.ruleId || rule?.ruleid) ? (
                                                                                     <Spinner size="sm" color="primary" />
                                                                                 ) : (
-                                                                                    <button style={{ border: 'none', background: 'none' }} size="sm" onClick={() => handleDeleteRule(rule?.ruleId || rule?.ruleid, device.mapId)}>
+                                                                                    <button style={{ border: 'none', background: 'none' }} size="sm" onClick={() => handleDeleteRule({device , rule})}>
                                                                                         <i className="ri-delete-bin-6-line" />
                                                                                     </button>
                                                                                 )}
                                                                             </>
                                                                         ) : (
-                                                                            <button style={{ border: 'none', background: 'none' }} size="sm" onClick={() => handleRuleEdit({ ruleId: rule?.ruleId, mapId: device?.mapId, deviceId: device?.deviceId, mapData: device })}>
+                                                                            <button style={{ border: 'none', background: 'none' }} size="sm" onClick={() => handleRuleEdit({device , rule})}>
                                                                                 <i className="ri-eye-fill"></i>
                                                                             </button>)}
                                                                     </div>
@@ -402,7 +403,7 @@ const MapSearch = () => {
                 </div>
             </div>
         );
-    }, [searchResults, openItems, highlightText, toggleItem, modalSearch, currentPage, totalPages, handlePreviousPage, handleNextPage, handleMapSelect, handleRuleEdit, deletingMapId, deletingRuleId, delRule_redLoading, setRule_redLoading, overviewDataLoading]);
+    }, [searchResults, openItems, highlightText, toggleItem, modalSearch, currentPage, totalPages, handlePreviousPage, handleNextPage, handleMapDelete, handleRuleEdit, deletingMapId, deletingRuleId, delRule_redLoading, setRule_redLoading, overviewDataLoading]);
 
     return (
         <React.Fragment>

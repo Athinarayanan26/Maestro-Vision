@@ -182,7 +182,11 @@ const handleReboot = useCallback(() => {
       .then(data =>{
         if(data.statusCode == 200){
           setmodal_edit(!modal_edit);
-        toast.success(data.message);
+        toast.success(data.message, {
+          position: toast.POSITION.TOP_RIGHT,
+          autoClose: 3000,
+          toastId: "updateImage",
+        });
         dispatch(
           getImageVersioning({
             deviceId: deviceIpAddress,

@@ -92,12 +92,20 @@ const DeviceUserManagement = (props) => {
             const response = await axios.post(url, cleanedRequestBody);
 
             if (response?.statusCode === 200) {
-                toast.success('Instance updated successfully!');
+                toast.success('Instance updated successfully!', {
+                    position: toast.POSITION.TOP_RIGHT,
+                    autoClose: 3000,
+                    toastId: "updateInstance",
+                });
                 setTimeout(() => {
                     handlegetData();
                 }, 3000);
             } else {
-                toast.error('Error saving Instance!');
+                toast.error('Error saving Instance!', {
+                    position: toast.POSITION.TOP_RIGHT,
+                    autoClose: 3000,
+                    toastId: "updateInstanceError",
+                });
                 setisisInstanceList(props.isisInstanceData);
             }
             props?.handleInterfaceRefresh(response);
@@ -160,9 +168,17 @@ const DeviceUserManagement = (props) => {
             const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/isis-instance`, requestBody);
 
             if (response?.statusCode === 200) {
-                toast.success('Instance Deleted successfully!');
+                toast.success('Instance Deleted successfully!', {
+                    position: toast.POSITION.TOP_RIGHT,
+                    autoClose: 3000,
+                    toastId: "deleteInstance",
+                });
             } else {
-                toast.error('Error in deleting Instance!');
+                toast.error('Error in deleting Instance!', {
+                    position: toast.POSITION.TOP_RIGHT,
+                    autoClose: 3000,
+                    toastId: "deleteInstanceError",
+                });
             }
             props?.handleInterfaceRefresh(response);
         } catch (error) {

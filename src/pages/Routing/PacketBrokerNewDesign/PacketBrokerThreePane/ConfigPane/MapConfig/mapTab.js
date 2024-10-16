@@ -7,12 +7,12 @@ import RuleList from '../RuleConfig/RuleList';
 import RuleStats from '../RuleConfig/RuleStatistics';
 import RuleConfig from '../RuleConfig/RuleConfig';
 import ACLRuleIndex from '../ACLConfig/ACLRuleIndex';
+import MapInterfaceInNOut from './MapInterfaceInNOut';
 import { useDispatch } from 'react-redux';
 import { getOverviewData } from '../../../../../../store/actions';
 
 const MapConfiguration = () => {
     const { EditMap, ConfTab, setConfTab, deviceId, selectedDeviceOSVersion } = useAdvancedPacketBroker();
-    console.log('selectedDeviceOSVersion',selectedDeviceOSVersion);
     const [editingRuleId, setEditingRuleId] = useState(null);
     const [isRuleModalOpen, setIsRuleModalOpen] = useState(false);
     const dispatch = useDispatch();

@@ -1444,8 +1444,70 @@ const ColumnGroupLabels = ({ dataColors }) => {
   );
 };
 
+const ColumnChart = ({mapid,filterdata,incount,outcount}) => {
+  const series = [{
+    name: "Traffic",
+    data: filterdata
+  },
+];
+
+  const options = {
+    chart: {
+      type: 'bar',
+      height: 380,
+      toolbar: {
+        show: true,
+        tools: {
+          download: false // This hides the download option
+        }
+      }
+    },
+    xaxis: {
+      type: 'category',
+      labels: {
+        formatter: function (val) {
+          return val;
+        }
+      },
+      group: {
+        style: {
+          fontSize: '10px',
+          fontWeight: 700
+        },
+        groups: [
+          { title: 'Packet In', cols: incount },
+          { title: 'Packet Out', cols: outcount}
+        ]
+      }
+    },
+    title: {
+      text: `Map ${mapid} Traffic Stats`,
+    },
+    tooltip: {
+      x: {
+        formatter: function (val) {
+          return val;
+        }
+      }
+    },
+  };
+
+  return (
+    <ReactApexChart
+      dir="ltr"
+      className="apex-charts"
+      series={series}
+      options={options}
+      type="bar"
+      height={350}
+    />
+  );
+}
+
+
 export {
   BasicColumn,
+  ColumnChart,
   BasicColumn2,
   ColumnWithLable,
   StackedColumn,

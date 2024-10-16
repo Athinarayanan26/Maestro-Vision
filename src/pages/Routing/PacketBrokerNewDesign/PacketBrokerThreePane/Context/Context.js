@@ -24,7 +24,7 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
   const [showMapConfig, setShowMapConfig] = useState(false);
   const [showRuleConfig, setShowRuleConfig] = useState(false);
   const [showStatsConfig, setShowStatsConfig] = useState(false);
-  const [ConfTab, setConfTab] = useState("MapConfig");
+  const [ConfTab, setConfTab] = useState("MapConf");
   const [selectedDevice, setSelectedDevice] = useState(null);
   const [cardHeaderTab, setCardHeaderTab] = useState("1");
   const [collapseConfigPane, setCollapseConfigPane] = useState(false);
@@ -136,7 +136,7 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
     setMapNodeINandOut,
     NewMapNodeINandOut,
     setNewMapNodeINandOut
-  }), [MapId, isAdmin, selectedDevice, draggedNodeData, selectedInterface, allNodes, allEdges, selectedMap, droppedNode, EditMap, deletenode, MapData, deviceId, mapCreateMap, newMapData, editRuleData, showMapConfig, showRuleConfig, cardHeaderTab, collapseConfigPane, collapseInterface, isLoading, removeInterfaceDuplicates, MapIdList, Mapselected, RuleSelected, showStatsConfig, RuleIdList, ConfTab, IndexTab, ConfigModal,SearchedMapData, globalSearchModal, selectedDeviceOSVersion, editGroupData, fromCount, toCount, MapNodeINandOut, NewMapNodeINandOut , events]);
+  }), [MapId, isAdmin, selectedDevice, draggedNodeData, selectedInterface, allNodes, allEdges, selectedMap, droppedNode, EditMap, deletenode, MapData, deviceId, mapCreateMap, newMapData, editRuleData, showMapConfig, showRuleConfig, cardHeaderTab, collapseConfigPane, collapseInterface, isLoading, removeInterfaceDuplicates, MapIdList, Mapselected, RuleSelected, showStatsConfig, RuleIdList, ConfTab, IndexTab, ConfigModal,SearchedMapData, globalSearchModal, selectedDeviceOSVersion, editGroupData, fromCount, toCount, MapNodeINandOut, NewMapNodeINandOut , events , mapCount , fromCount , toCount ]);
 
 
 

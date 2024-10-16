@@ -1,0 +1,84 @@
+import React, {  useEffect } from "react";
+import { useSelector, useDispatch } from "react-redux";
+import { ColumnChart} from "../../../../../Charts/ColumnCharts";
+import { Row, Col } from "reactstrap";
+import { useAdvancedPacketBroker } from "../../Context/Context";
+import { getDeviceStatsInfoAction } from "../../../../../../store/actions";
+const MapInterfaceStats = (props) => {
+  const { EditMap, deviceId} = useAdvancedPacketBroker();
+  const dispatch = useDispatch();
+
+useEffect(() => {
+    dispatch(getDeviceStatsInfoAction(deviceId));
+}, [dispatch]);
+
+const devicestatsdata = useSelector(
+  (state) => state.DevicesListData.devicestatsdata
+);
+
+// Count interfaces in "from" and "to"
+const fromCount = EditMap && EditMap.from ? EditMap.from.split(',') : [];
+const toCount = EditMap && EditMap.to ? EditMap.to.split(',') : [];
+const mapid = EditMap?.mapId;
+
+function getInterfaceStats(EditMap, devicestatsdata) {
+  const fromInterfaces = EditMap && EditMap.from ? EditMap.from.split(',') : [];
+  const toInterfaces = EditMap && EditMap.to ? EditMap.to.split(',') : [];
+  const allInterfaces = [...fromInterfaces, ...toInterfaces];
+
+  const stats = devicestatsdata?.interfaceStatistics?.filter(stat =>
+      allInterfaces.includes(stat.interfaceName)
+  );
+
+  return stats;
+}
+
+const statistics = getInterfaceStats(EditMap, devicestatsdata);
+
+
+
+const filteredData = Array.isArray(statistics)
+  ? statistics.map(({ interfaceName, counter }) => ({
+      interfaceName,
+      packetIn: counter?.packetIn || 0,
+      packetOut: counter?.packetOut || 0,
+  }))
+  : [];
+
+
+// Filter interfaceName and packetIn (2 times)
+const packetInData = Array.isArray(filteredData)
+  ? filteredData.map(({ interfaceName, packetIn }) => ({
+      x: fromCount.includes(interfaceName) ? interfaceName : "",
+      y: packetIn,
+  }))
+  : [];
+
+// Filter interfaceName and packetOut (3 times)
+const packetOutData = Array.isArray(filteredData)
+  ? filteredData.map(({ interfaceName, packetOut }) => ({
+      x: toCount.includes(interfaceName) ? interfaceName : "",
+      y: packetOut,
+  }))
+  : [];
+
+const finalfilteredData = [...packetInData.filter(item => item.x !== ""), ...packetOutData.filter(item => item.x !== "")];
+  return (
+    <React.Fragment>
+      <Row>
+        <Col md={12}>
+        <div className="chart-container" style={{ width: '100%' }}>
+            {EditMap != undefined ? <>
+                <ColumnChart mapid={mapid} packetIn={packetInData} packetOut={packetOutData} filterdata={finalfilteredData} incount={fromCount.length} outcount={toCount.length}/>
+        
+            </>: <>
+            <p>No data found.</p>
+            </>}
+       </div>
+        </Col>
+      </Row>
+    </React.Fragment>
+  );
+};
+
+export default MapInterfaceStats;

@@ -64,11 +64,19 @@ function NewFilter({ data, isConnectable }) {
   const handleCreateFilter = useCallback(async (event) => {
     event.stopPropagation();
     if (!Number.isInteger(parseInt(mapIdInput))) {
-      toast.error("Map ID must be an integer.");
+      toast.error("Map ID must be an integer.", {
+        position: toast.POSITION.TOP_RIGHT,
+        autoClose: 3000,
+        toastId: "createMapError",
+      });
       return;
     }
     if (isDuplicateId) {
-      toast.error("Map ID already exists.");
+      toast.error("Map ID already exists.", {
+        position: toast.POSITION.TOP_RIGHT,
+        autoClose: 3000,
+        toastId: "createMapError",
+      });
       return;
     }
     const incomers = getIncomers({ id: nodeId }, allNodes, allEdges);
@@ -91,15 +99,27 @@ function NewFilter({ data, isConnectable }) {
         setIsLoading(true);
         const response = await axios.post(apiUrl, createMapformData);
         if (response.statusCode === 200) {
-          toast.success(`map ${mapIdInput} created successfully`);
+          toast.success(`map ${mapIdInput} created successfully` , {
+            position: toast.POSITION.TOP_RIGHT,
+            autoClose: 3000,
+            toastId: "createMapSuccess",
+          });
           dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
           dispatch(getOverviewData({ deviceId: deviceId }));
           setMapIdInput('');
         } else {
-          toast.error(response.message);
+          toast.error(response.message , {
+            position: toast.POSITION.TOP_RIGHT,
+            autoClose: 3000,
+            toastId: "createMapError",
+          });
         }
       } catch (error) {
-        toast.error(error.message);
+        toast.error(error.message , {
+          position: toast.POSITION.TOP_RIGHT,
+          autoClose: 3000,
+          toastId: "createMapError",
+        });
       } finally {
         setIsLoading(false);
       }

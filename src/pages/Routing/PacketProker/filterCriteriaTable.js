@@ -15,6 +15,7 @@ import {
   PORT_8081,
   PROTOCOL,
   GET_RULE_DATA,
+  GET_RULE_DATA_BY_ID
 } from "../../../helpers/url_helper";
 import { UncontrolledTooltip } from "reactstrap";
 
@@ -140,7 +141,7 @@ const FilterCriteriaTable = (props) => {
   const onEditRules = async (id) => {
     setOnegetRule_red();
     let mapID = props?.mapId;
-    const apiUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/rule/id`;
+    const apiUrl = GET_RULE_DATA_BY_ID;
 
     const requestData = {
       mapId: mapID,
@@ -195,8 +196,8 @@ const FilterCriteriaTable = (props) => {
     const Url = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/packet-broker/clear/map-counters`;
 
     const requestBody = {
-      mapId: props?.mapId,
-      deviceId: deviceIpAddress,
+    mapId: props?.mapId,
+    deviceId: deviceIpAddress,
     };
 
     axios
@@ -280,6 +281,7 @@ const FilterCriteriaTable = (props) => {
           value={searchQuery}
           onChange={handleInputChange}
           onKeyDown={handleEnterKey}
+          style={{padding:'9px',marginRight: '10px'}}
         />
         <button className="btn btn-primary" onClick={handleSearchClick}>
           <i className="ri-search-line"></i>
@@ -290,10 +292,10 @@ const FilterCriteriaTable = (props) => {
             className="btn btn-secondary"
             onClick={handleClearAllCounters}
           >
-            Clear All Stats
+            Clear All Rule Stats
           </button>
           <UncontrolledTooltip placement="bottom" target="clear_all_stats">
-            Clear All Stats For this Map
+            Clear All Rule Stats
           </UncontrolledTooltip>
         </div>
       </div>

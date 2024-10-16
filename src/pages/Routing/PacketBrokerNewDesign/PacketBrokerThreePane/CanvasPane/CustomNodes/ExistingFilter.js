@@ -23,6 +23,7 @@ function ExistingFilter({ data, isConnectable }) {
   const [isDeleted, setIsDeleted] = useState(false);
   const [showTooltip, setShowTooltip] = useState(false);
   const [showEditIcon, setShowEditIcon] = useState(false);
+  const [isDeleteDisabled, setIsDeleteDisabled] = useState(false);
   const incomers = getIncomers({ id: nodeId }, allNodes, allEdges);
   const outgoers = getOutgoers({ id: nodeId }, allNodes, allEdges);
   const incomerNode = incomers.map((incomer) => incomer.data.label).join(',');
@@ -84,50 +85,6 @@ function ExistingFilter({ data, isConnectable }) {
     event.stopPropagation();
   }, [setConfTab, setCollapseConfigPane]);
 
-
-
-  // useEffect(() => {
-  //   if (incomerNode !== ExistingFromNode || outgoerNode !== ExistingToNode) {
-  //     handleUpdateFilter();
-  //   }
-  // }, [ExistingFromNode, ExistingToNode, incomerNode, outgoerNode]);
-
-
-  // const handleUpdateFilter = useCallback(async () => {
-  //   if (incomerNode && outgoerNode && isAdmin) {
-  //     const createMapDragDrop = {
-  //       deviceId: deviceId,
-  //       from: incomerNode,
-  //       to: outgoerNode,
-  //       mapId: data?.mapData?.mapId,
-  //       description: data?.mapData?.description || '',
-  //       isUpdate: true
-  //     };
-  //     const apiUrl = UPDATE_MAP;
-  //     try {
-  //       setLoading(true);
-
-  //       const response = await axios.post(apiUrl, createMapDragDrop);
-  //       if (response.statusCode === 200) {
-  //         setLoading(false);
-  //         toast.success(`Map ${data?.mapData?.mapId} updated successfully`, { autoClose: 3000 });
-  //         dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
-  //         setShowEditIcon(false);
-  //       } else {
-  //         setLoading(false);
-  //         const errorMessage = JSON.parse(response.message).errval;
-  //         toast.error(`Failed to update map ${data?.mapData?.mapId}: ${errorMessage}`, { autoClose: 3000 });
-  //       }
-  //     } catch (error) {
-  //       setLoading(false);
-  //       toast.error(`Failed to update map ${data?.mapData?.mapId} ${error.message}`, { autoClose: 3000 });
-  //     }
-  //   }
-  // }, [nodeId, allNodes, allEdges, dispatch, deviceId]);
-
-  //console.log(message)
-
-// Map update start
   const handleUpdateFilter = useCallback(async () => {
     if (incomerNode && outgoerNode && isAdmin) {
       const createMapDragDrop = {
@@ -160,7 +117,6 @@ function ExistingFilter({ data, isConnectable }) {
     }
   }, [nodeId, allNodes, allEdges, dispatch, deviceId]);
 
-  
   useEffect(() => {
     console.log(events)
     if(events === 'click'){
@@ -171,12 +127,6 @@ function ExistingFilter({ data, isConnectable }) {
       }
     }
   }, [incomerNode,ExistingFromNode,outgoerNode,ExistingToNode]);
-
-
-
-  
-
-// Map update end
 
   const handleDeleteFilter = useCallback(async (event) => {
     const requestBody = {
@@ -199,15 +149,16 @@ function ExistingFilter({ data, isConnectable }) {
       if (response?.statusCode === 200) {
         setLoading(false);
         setIsDeleted(true); 
-        toast.success(`Map ${data?.mapData?.mapId} deletion successful`, { toastId: 'deleteSuccess', pauseOnFocusLoss: false });
+        setIsDeleteDisabled(true);
+        toast.success(`Map ${data?.mapData?.mapId} deletion successful`, { toastId: 'deleteSuccess', pauseOnFocusLoss: false  , autoClose: 3000 });
         dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
       } else {
         setLoading(false);
-        toast.error(`Map ${data?.mapData?.mapId} deletion failed: ${response.message}`, { toastId: 'deleteError', pauseOnFocusLoss: false });
+        toast.error(`Map ${data?.mapData?.mapId} deletion failed: ${response.message}`, { toastId: 'deleteError', pauseOnFocusLoss: false  , autoClose: 3000 });
       }
     } catch (error) {
       setLoading(false);
-      toast.error(`Map ${data?.mapData?.mapId} deletion failed: ${error.message}`, { toastId: 'deleteError', pauseOnFocusLoss: false });
+      toast.error(`Map ${data?.mapData?.mapId} deletion failed: ${error.message}`, { toastId: 'deleteError', pauseOnFocusLoss: false  , autoClose: 3000 });
     }
   }, [data, deviceId, dispatch]);
 
@@ -254,7 +205,7 @@ function ExistingFilter({ data, isConnectable }) {
                   <li className="nav__submenu-item " onClick={handleStats}>
                     <a><i className="ri-line-chart-fill"></i> Stats</a>
                   </li>
-                  <li className="nav__submenu-item " onClick={handleDeleteFilter}>
+                  <li className={`nav__submenu-item ${isDeleteDisabled ? 'disabled' : ''}`} onClick={isDeleteDisabled ? null : handleDeleteFilter}>
                     <a><i className="ri-delete-bin-5-fill"></i> Delete</a>
                   </li>
                 </ul>

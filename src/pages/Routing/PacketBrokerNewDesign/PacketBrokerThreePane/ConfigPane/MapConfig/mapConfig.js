@@ -184,14 +184,26 @@ const Mapconfig = () => {
                 }
             );
             if (response?.statusCode === 200) {
-                toast.success(response.message);
+                toast.success(response.message , {
+                    position: toast.POSITION.TOP_RIGHT,
+                    autoClose: 3000,
+                    toastId: "deleteMapSuccess",
+                });
                 dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
                 setEditMap(null);
             } else {
-                toast.error(response.message);
+                toast.error(response.message , {
+                    position: toast.POSITION.TOP_RIGHT,
+                    autoClose: 3000,
+                    toastId: "deleteMapError",
+                });
             }
         } catch (error) {
-            toast.error("An error occurred while deleting the map");
+            toast.error("An error occurred while deleting the map", {
+                position: toast.POSITION.TOP_RIGHT,
+                autoClose: 3000,
+                toastId: "deleteMapError",
+            });
         } finally {
             setIsLoading(false);
         }
@@ -206,14 +218,22 @@ const Mapconfig = () => {
             try {
                 const response = await axios.post(apiUrl, createMapformData);
                 if (response.statusCode === 200) {
-                    toast.success(response.message);
+                    toast.success(response.message , {
+                        position: toast.POSITION.TOP_RIGHT,
+                        autoClose: 3000,
+                        toastId: "createMapSuccess",
+                    });
                     setEditMap(createMapformData);
                     fetchData(); // Fetch data after successful creation
                     setSelectedFromOptions([]);
                     setSelectedToOptions([]);
 
                 } else {
-                    toast.error(JSON.parse(response.message).errval);
+                    toast.error(JSON.parse(response.message).errval , {
+                        position: toast.POSITION.TOP_RIGHT,
+                        autoClose: 3000,
+                        toastId: "createMapError",
+                    });
                 }
                 setCreateMapFormData({
                     mapId: '',
@@ -223,7 +243,11 @@ const Mapconfig = () => {
                     isUpdate: false
                 });
             } catch (error) {
-                toast.error("Something went wrong.");
+                toast.error("Something went wrong.", {
+                    position: toast.POSITION.TOP_RIGHT,
+                    autoClose: 3000,
+                    toastId: "createMapError",
+                });
             } finally {
                 setIsLoading(false);
             }

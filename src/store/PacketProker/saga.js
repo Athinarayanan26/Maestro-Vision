@@ -307,14 +307,14 @@ function* onSetMap({ payload: { data } }) {
     const response = yield call(setMapData, data);
     yield put(setMapSuccess(response));
     if (response.statusCode === 200) {
-      toast.success(`Map ${mapId} Created Successfully`, { toastId: `createMap${mapId}` });
+      toast.success(`Map ${mapId} Created Successfully`, { toastId: `createMap${mapId}` , autoClose: 3000});
     } else {
-      toast.error(`Failed to create Map ${mapId}`, { toastId: `createMapFail${mapId}` });
+      toast.error(`Failed to create Map ${mapId}`, { toastId: `createMapFail${mapId}` , autoClose: 3000});
     }
   } catch (error) {
     const { mapId } = data;
     yield put(setMapFail(error));
-    toast.error(`Failed to create Map ${mapId}`, { toastId: `createMapError${mapId}` });
+    toast.error(`Failed to create Map ${mapId}`, { toastId: `createMapError${mapId}` , autoClose: 3000 });
   }
 }
 function* onPutMap({ payload: data }) {
@@ -322,11 +322,11 @@ function* onPutMap({ payload: data }) {
     const { mapId } = data;
     const response = yield call(putMapData, data);
     yield put(putMapSuccess(response));
-    toast.success(`Map ${mapId} is updated Successfully`, { toastId: `updateMap${mapId}` });
+    toast.success(`Map ${mapId} is updated Successfully`, { toastId: `updateMap${mapId}`, autoClose: 3000 });
   } catch (error) {
     yield put(putMapFail(error));
     const { mapId } = data;
-    toast.error(`Failed to update Map ${mapId}`, { toastId: `updateMapFail${mapId}` });
+    toast.error(`Failed to update Map ${mapId}`, { toastId: `updateMapFail${mapId}`, autoClose: 3000 });
   }
 }
 function* onDeleteMap({ payload: data }) {
@@ -334,11 +334,11 @@ function* onDeleteMap({ payload: data }) {
     const { mapId } = data;
     const response = yield call(deleteMapData, data);
     yield put(deleteMapSuccess(response));
-    toast.success(`Map ${mapId} is deleted Successfully`, { toastId: `deleteMap${mapId}` });
+    toast.success(`Map ${mapId} is deleted Successfully`, { toastId: `deleteMap${mapId}` , autoClose: 3000});
   } catch (error) {
     yield put(deleteMapFail(error));
     const { mapId } = data;
-    toast.error(`Failed to delete Map ${mapId}`, { toastId: `deleteMapFail${mapId}` });
+    toast.error(`Failed to delete Map ${mapId}`, { toastId: `deleteMapFail${mapId}` , autoClose: 3000});
   }
 }
 export function* watchonGetMap() {
@@ -380,20 +380,21 @@ function* onSetRule({ payload: { data } }) {
     yield put(setRuleSuccess(response));
     if (response.statusCode === 200) {
       if (isUpdate) {
-        toast.success(`Rule ${ruleId} Updated for map ${mapId}`, { toastId: `updateRule${ruleId}Map${mapId}` });
+        toast.success(`Rule ${ruleId} Updated for map ${mapId}`, { toastId: `updateRule${ruleId}Map${mapId}` , autoClose: 3000});
       } else {
-        toast.success(`Rule ${ruleId} Created for map ${mapId}`, { toastId: `createRule${ruleId}Map${mapId}` });
+        toast.success(`Rule ${ruleId} Created for map ${mapId}`, { toastId: `createRule${ruleId}Map${mapId}` , autoClose: 3000 });
       }
     } else {
-      toast.error(response.message, { toastId: `ruleOperationFail${ruleId}Map${mapId}` });
+      const errorMessage = JSON.parse(response?.message)?.errval || response?.message;
+      toast.error(errorMessage, { toastId: `ruleOperationFail${ruleId}Map${mapId}` , autoClose: 3000 });
     }
   } catch (error) {
     yield put(setRuleFail(error));
     const { mapId, ruleId, isUpdate } = data;
     if (isUpdate) {
-      toast.error(`Failed to update Rule ${ruleId} for map ${mapId}`, { toastId: `updateRuleFail${ruleId}Map${mapId}` });
+      toast.error(`Failed to update Rule ${ruleId} for map ${mapId}`, { toastId: `updateRuleFail${ruleId}Map${mapId}` , autoClose: 3000});
     } else {
-      toast.error(`Failed to create Rule ${ruleId} for map ${mapId}`, { toastId: `createRuleFail${ruleId}Map${mapId}` });
+      toast.error(`Failed to create Rule ${ruleId} for map ${mapId}`, { toastId: `createRuleFail${ruleId}Map${mapId}` , autoClose: 3000 });
     }
   }
 }
@@ -402,11 +403,11 @@ function* onPutRule({ payload: data }) {
     const { mapId, ruleId } = data;
     const response = yield call(putRuleData, data);
     yield put(putRuleSuccess(response));
-    toast.success(`Rule ${ruleId} of Map ${mapId} is updated Successfully`, { toastId: `updateRule${ruleId}Map${mapId}` });
+    toast.success(`Rule ${ruleId} of Map ${mapId} is updated Successfully`, { toastId: `updateRule${ruleId}Map${mapId}` , autoClose: 3000});
   } catch (error) {
     yield put(putRuleFail(error));
     const { mapId, ruleId } = data;
-    toast.error(`Failed to update Rule ${ruleId} of Map ${mapId}`, { toastId: `updateRuleFail${ruleId}Map${mapId}` });
+    toast.error(`Failed to update Rule ${ruleId} of Map ${mapId}`, { toastId: `updateRuleFail${ruleId}Map${mapId}`, autoClose: 3000 });
   }
 }
 function* onDeleteRule({ payload: { data } }) {
@@ -414,11 +415,16 @@ function* onDeleteRule({ payload: { data } }) {
     const { mapId, ruleId } = data;
     const response = yield call(deleteRuleData, data);
     yield put(deleteRuleSuccess(response));
-    toast.success(`Rule ${ruleId} of Map ${mapId} is deleted Successfully`, { toastId: `deleteRule${ruleId}Map${mapId}` });
+    if (response.statusCode === 200) {
+      toast.success(`Rule ${ruleId} of Map ${mapId} is deleted Successfully`, { toastId: `deleteRule${ruleId}Map${mapId}` , autoClose: 3000});
+    } else {
+      const errorMessage = JSON.parse(response?.message)?.errval || response?.message;
+      toast.error(errorMessage, { toastId: `deleteRuleFail${ruleId}Map${mapId}` , autoClose: 3000});
+    }
   } catch (error) {
     yield put(deleteRuleFail(error));
     const { mapId, ruleId } = data;
-    toast.error(`Failed to delete Rule ${ruleId} of Map ${mapId}`, { toastId: `deleteRuleFail${ruleId}Map${mapId}` });
+    toast.error(`Failed to delete Rule ${ruleId} of Map ${mapId}`, { toastId: `deleteRuleFail${ruleId}Map${mapId}` ,autoClose: 3000});
   }
 }
 export function* watchonGetRule() {

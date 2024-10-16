@@ -39,43 +39,49 @@ function SonicInterfaceConfig(props) {
   const interfacespeedlabel = `Existing Speed: ${props?.goldstonemodalProps?.speed}`;
   const interfacespeedvalue = props?.goldstonemodalProps?.speed;
 
-  if (interfacespeedvalue) {
-    const numericalValue = parseFloat(interfacespeedvalue);
-  }
- 
-
   const supportedSpeedsArray = props.goldstonemodalProps?.supportedSpeeds || [];
 
   const sonicspeedOptions = [
-    ...(supportedSpeedsArray || [])
+    { value: interfacespeedvalue, label: interfacespeedvalue },
+    ...supportedSpeedsArray
+      .filter(speed => speed !== interfacespeedvalue)
       .map((speed) => {
         const matches = speed.match(/\d+/);
         const numericValue = matches ? parseInt(matches[0]) : NaN;
         return {
           value: isNaN(numericValue) ? null : numericValue.toString(),
-          label: (speed || "").trim(),
+          label: speed.trim(),
         };
       })
-      .filter((option) => option?.value !== null && option?.value !== interfacespeedvalue),
+      .filter((option) => option?.value !== null),
   ];
 
-  if (!sonicspeedOptions.some(option => option.value === interfacespeedvalue)) {
-    sonicspeedOptions.unshift({ value: interfacespeedvalue, label: interfacespeedvalue });
-  }
-
-  sonicspeedOptions.sort((a, b) => parseInt(a?.value) - parseInt(b?.value));
+  sonicspeedOptions.sort((a, b) => {
+    if (a.value === interfacespeedvalue) return -1;
+    if (b.value === interfacespeedvalue) return 1;
+    return parseInt(a?.value) - parseInt(b?.value);
+  });
 
   const breakoutvalue =
     props?.goldstonemodalProps?.breakoutMode || "Port Breakout";
   const portSpeedOptions = [
     { value: breakoutvalue, label: breakoutvalue },
-    { value: "2x50G", label: "2x50G" },
-    //{ value: "2X20G", label: "2x20G" },
-    { value: "4x25G", label: "4x25G" },
-    { value: "4x10G", label: "4x10G" },
-    { value: "1x100G", label: "1x100G" },
-    //1x100G[40G]
   ];
+
+  // Add unique options
+  const uniqueOptions = ["2x50G", "4x25G", "4x10G", "1x100G"];
+  uniqueOptions.forEach(option => {
+    if (!portSpeedOptions.some(existingOption => existingOption.value === option)) {
+      portSpeedOptions.push({ value: option, label: option });
+    }
+  });
+
+  // Sort the options to maintain consistent order
+  portSpeedOptions.sort((a, b) => {
+    if (a.value === breakoutvalue) return -1;
+    if (b.value === breakoutvalue) return 1;
+    return uniqueOptions.indexOf(a.value) - uniqueOptions.indexOf(b.value);
+  });
 
   const handleFieldChange = (fieldName, fieldValue) => {
     setInterfaceRequestBody((prevRequestBody) => ({
@@ -447,15 +453,15 @@ function SonicInterfaceConfig(props) {
             {isAdmin && (
               <>
                 <button type="button" className="btn btn-light" onClick={closeModal}>
-                  Cancel
-                </button>
-                <button
-                  type="button"
+              Cancel
+            </button>
+            <button
+              type="button"
                   className="btn btn-success"
-                  onClick={handleSubmit}
-                >
-                  Save
-                </button>
+              onClick={handleSubmit}
+            >
+              Save
+            </button>
               </>
             )}
           </Modal.Footer>

@@ -123,10 +123,15 @@ return;
                 props.onCloseModal();
             }, 700);
             toast.success(response.message, {
-                autoClose: 3000 // Display for 3 seconds
+                autoClose: 3000 , // Display for 3 seconds
+                toastId: "createMapSuccess",
             });
         } else {
-            toast.error(JSON.parse(response.message).errval);
+            toast.error(JSON.parse(response.message).errval , {
+                position: toast.POSITION.TOP_RIGHT,
+                autoClose: 3000,
+                toastId: "createMapError",
+            });
         }
         setCreateMapFormData({
             mapId: '',

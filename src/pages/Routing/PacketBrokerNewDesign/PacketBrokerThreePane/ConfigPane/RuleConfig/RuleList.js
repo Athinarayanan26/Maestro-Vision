@@ -172,7 +172,11 @@ const RuleList = (props) => {
         setConfTab("RuleConf");
       } catch (error) {
         console.error("API error:", error);
-        toast.error(`Error Getting Data of Rule ${id}`);
+        toast.error(`Error Getting Data of Rule ${id}`, {
+          position: toast.POSITION.TOP_RIGHT,
+          autoClose: 3000,
+          toastId: "editRuleError",
+        });
       } finally {
         setLoadingRuleIds(prevState => ({ ...prevState, [id]: false }));
       }

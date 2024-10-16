@@ -394,7 +394,7 @@ function FilterCriteriaForm(props) {
                 <div className="mb-3 mt-1">
                   <Form.Label className="fw-bold">Action* :</Form.Label>
                   <div className="row">
-                    <div className="col-6">
+                    <div className="">
                       <Form.Check
                         type="checkbox"
                         id="permit"
@@ -409,7 +409,7 @@ function FilterCriteriaForm(props) {
                         }}
                       />
                     </div>
-                    <div className="col-6">
+                    <div className="">
                       <Form.Check
                         type="checkbox"
                         id="deny"
@@ -431,7 +431,7 @@ function FilterCriteriaForm(props) {
                 <div className="mb-3 mt-1">
                   <Form.Label className="fw-bold">Stats* :</Form.Label>
                   <div className="row">
-                    <div className="col-6">
+                    <div className="">
                       <Form.Check
                         type="checkbox"
                         id="enabled"
@@ -446,7 +446,7 @@ function FilterCriteriaForm(props) {
                         }}
                       />
                     </div>
-                    <div className="col-6">
+                    <div className="">
                       <Form.Check
                         type="checkbox"
                         id="disabled"
@@ -504,7 +504,7 @@ function FilterCriteriaForm(props) {
                           <FloatingLabel
                             controlId="floatingInput"
                             label="SMAC"
-                            className="mb-3"
+                            className=""
                           >
                             <Field
                               type="text"
@@ -530,7 +530,7 @@ function FilterCriteriaForm(props) {
                           <FloatingLabel
                             controlId="floatingInput"
                             label="DMAC"
-                            className="mb-3"
+                            className=""
                           >
                             <Field
                               type="text"
@@ -558,7 +558,7 @@ function FilterCriteriaForm(props) {
                           <FloatingLabel
                             controlId="floatingInput"
                             label="Ether Type"
-                            className="mb-3"
+                            className=""
                           >
                             <Field
                               type="text"
@@ -584,7 +584,7 @@ function FilterCriteriaForm(props) {
                           <FloatingLabel
                             controlId="floatingInput"
                             label="Inner Vlan"
-                            className="mb-3"
+                            className=""
                           >
                             <Field
                               type="number"
@@ -619,7 +619,7 @@ function FilterCriteriaForm(props) {
                           <FloatingLabel
                             controlId="floatingInput"
                             label="Outer Vlan"
-                            className="mb-3"
+                            className=""
                           >
                             <Field
                               type="number"
@@ -631,8 +631,6 @@ function FilterCriteriaForm(props) {
                               value={
                                 isMatchAll ? "" : brokerRequestBody?.outervlan
                               }
-                              onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-
                               disabled={isMatchAll}
                               onChange={(e) => {
                                 const newValue = e.target.value;
@@ -662,7 +660,7 @@ function FilterCriteriaForm(props) {
                           <FloatingLabel
                             controlId="floatingInput"
                             label="DIP"
-                            className="mb-3"
+                            className=""
                           >
                             <Field
                               type="text"
@@ -686,7 +684,7 @@ function FilterCriteriaForm(props) {
                           <FloatingLabel
                             controlId="floatingInput"
                             label="SIP"
-                            className="mb-3"
+                            className=""
                           >
                             <Field
                               type="text"
@@ -710,7 +708,7 @@ function FilterCriteriaForm(props) {
                           <FloatingLabel
                             controlId="floatingInput"
                             label="SIP V6"
-                            className="mb-3"
+                            className=""
                           >
                             <Field
                               type="text"
@@ -738,7 +736,7 @@ function FilterCriteriaForm(props) {
                           <FloatingLabel
                             controlId="floatingInput"
                             label="SMASK"
-                            className="mb-3"
+                            className=""
                           >
                             <Field
                               type="text"
@@ -762,7 +760,7 @@ function FilterCriteriaForm(props) {
                           <FloatingLabel
                             controlId="floatingInput"
                             label="DIP V6"
-                            className="mb-3"
+                            className=""
                           >
                             <Field
                               type="text"
@@ -788,7 +786,7 @@ function FilterCriteriaForm(props) {
                           <FloatingLabel
                             controlId="floatingInput"
                             label="DMASK"
-                            className="mb-3"
+                            className=""
                           >
                             <Field
                               type="text"
@@ -814,7 +812,7 @@ function FilterCriteriaForm(props) {
                           <FloatingLabel
                             controlId="floatingInput"
                             label="TTL"
-                            className="mb-3"
+                            className=""
                           >
                             <Field
                               type="number"
@@ -824,8 +822,7 @@ function FilterCriteriaForm(props) {
                               className="form-control"
                               style={{ height: "50px" }}
                               value={isMatchAll ? "" : brokerRequestBody?.ttl}
-                                                      onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-
+                              onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                               disabled={isMatchAll}
                               onChange={(e) => {
                                 const inputValue = e.target.value;
@@ -853,7 +850,7 @@ function FilterCriteriaForm(props) {
                       <FloatingLabel
                         controlId="floatingInput"
                         label="S Port"
-                        className="mb-3"
+                        className=""
                       >
                         <Field
                           type="number"
@@ -867,7 +864,6 @@ function FilterCriteriaForm(props) {
                           }
                           disabled={isMatchAll}
                           onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-
                           onChange={(e) => {
                             setBrokerRequestBody({
                               ...brokerRequestBody,
@@ -881,7 +877,7 @@ function FilterCriteriaForm(props) {
                       <FloatingLabel
                         controlId="floatingInput"
                         label="D Port"
-                        className="mb-3"
+                        className=""
                       >
                         <Field
                           type="number"
@@ -908,7 +904,7 @@ function FilterCriteriaForm(props) {
                       <FloatingLabel
                         controlId="floatingInput"
                         label="Protocol"
-                        className="mb-3"
+                        className=""
                       >
                         <Field
                           type="text"

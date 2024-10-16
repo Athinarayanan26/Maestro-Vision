@@ -53,11 +53,13 @@ function* updateInterfaceConfigData(interfaceConfigData) {
     else
       toast.error(JSON.parse(response.message).errval, {
         position: toast.POSITION.TOP_RIGHT,
+        autoClose: 3000,
       });
   } catch (error) {
     yield put(updateInterfaceConfigDataFail(error));
     toast.error("Something went wrong", {
       position: toast.POSITION.TOP_RIGHT,
+      autoClose: 3000,
     });
   }
 }
