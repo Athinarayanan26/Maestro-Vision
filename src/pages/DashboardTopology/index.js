@@ -1,5 +1,7 @@
 import React, { useState } from "react";
 import TopologyViewer from "./TopologyViewer";
+import Flow from "./Flow";
+import Tree from "./Tree";
 import FlowComponent from "./FlowComponent";
 import {
   Card,
@@ -25,18 +27,16 @@ const DashboardTopology = () => {
   return (
     <React.Fragment>
       <div className="page-content mb-1 pb-1">
-<Container fluid>
+        <Container fluid>
           <Row>
-          <Col lg={12}>
+            <Col lg={12}>
               <Card className="border border-3 rounded-3">
                 <CardHeader className="border-0 ">
                   <div className="d-flex justify-content-between">
                     <span className="card-title mb-0">
-                      Topology Viewer{" "}
+                      Topology Viewer
                       <i className="ri-information-line" id="topologyViewer"></i>
                     </span>
-                    {/* <i className="ri-fullscreen-fill fs-4"></i> */}
-                    
                   </div>
                 </CardHeader>
 
@@ -45,17 +45,64 @@ const DashboardTopology = () => {
                   placement="bottom"
                   target="topologyViewer"
                 >
-                  Topology with device connection details{" "}
+                  Topology with device connection details
                 </UncontrolledTooltip>
                 <CardBody>
-                <TopologyViewer/>
-                {/* <FlowComponent/> */}
+                  <TopologyViewer />
+                </CardBody>
+              </Card>
+            </Col>
+
+            <Col lg={12}>
+              <Card className="border border-3 rounded-3">
+                <CardHeader className="border-0 ">
+                  <div className="d-flex justify-content-between">
+                    <span className="card-title mb-0">
+                      Topology Viewer
+                      <i className="ri-information-line" id="topologyViewer"></i>
+                    </span>
+                  </div>
+                </CardHeader>
+
+                <UncontrolledTooltip
+                  innerClassName="tooltip-style"
+                  placement="bottom"
+                  target="topologyViewer"
+                >
+                  Topology with device connection details
+                </UncontrolledTooltip>
+                <CardBody>
+                  <Flow />
+                </CardBody>
+              </Card>
+            </Col>
+            
+            <Col lg={12}>
+              <Card className="border border-3 rounded-3">
+                <CardHeader className="border-0 ">
+                  <div className="d-flex justify-content-between">
+                    <span className="card-title mb-0">
+                      Topology Viewer
+                      <i className="ri-information-line" id="topologyViewer"></i>
+                    </span>
+                  </div>
+                </CardHeader>
+
+                <UncontrolledTooltip
+                  innerClassName="tooltip-style"
+                  placement="bottom"
+                  target="topologyViewer"
+                >
+                  Topology with device connection details
+                </UncontrolledTooltip>
+                <CardBody>
+                  <Tree />
                 </CardBody>
               </Card>
             </Col>
           </Row>
         </Container>
-        </div>
+      </div>
     </React.Fragment>
   );
 };

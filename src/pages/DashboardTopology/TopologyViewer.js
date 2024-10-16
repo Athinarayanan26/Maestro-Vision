@@ -16,41 +16,8 @@ const TopologyViewer = () => {
 
   const nodedata = useSelector((state) => state.TopologyViewerData?.getNodesData);
   const edgedata = useSelector((state) => state.TopologyViewerData?.getEdgesData);
-  
-  // Check if nodedata and edgedata are loaded
-  if (!nodedata || !edgedata) {
-    return <Loader />; // Show a loader while fetching data
-  }
 
-  // Function to calculate dynamic position for nodes
-  const calculateNodePosition = (index) => {
-    const xOffset = 150; // Horizontal spacing between nodes
-    const yOffset = 100; // Vertical spacing
-    return { x: (index % 3) * xOffset, y: Math.floor(index / 3) * yOffset }; // Adjust as needed
-  };
 
-  // Map nodes to the expected format with dynamic positioning
-  const nodes = nodedata.map((node, index) => ({
-    id: node.id,
-    data: {
-      image: node.image,
-      label: node.label,
-      title: node.title,
-    },
-    type: 'imageNode',
-    position: calculateNodePosition(index), // Set position dynamically
-  }));
-
-  // Map edges to the expected format for React Flow
-  const edges = edgedata.map(edge => ({
-    id: edge.id,
-    source: edge.from,
-    target: edge.to,
-    title: edge.title,
-    arrowHeadType: 'arrowclosed',
-    animated: false,
-  }));
-  console.log(nodes,edges)
 //   const nodes = [
 //     {
 //       id: 'nodes/10.200.10.195',
@@ -91,6 +58,47 @@ const TopologyViewer = () => {
 //         "animated": false
 //     }
 // ]
+
+
+
+
+
+
+  // Check if nodedata and edgedata are loaded
+  if (!nodedata || !edgedata) {
+    return <Loader />; // Show a loader while fetching data
+  }
+
+  // Function to calculate dynamic position for nodes
+  const calculateNodePosition = (index) => {
+    const xOffset = 150; // Horizontal spacing between nodes
+    const yOffset = 100; // Vertical spacing
+    return { x: (index % 3) * xOffset, y: Math.floor(index / 3) * yOffset }; // Adjust as needed
+  };
+
+  // Map nodes to the expected format with dynamic positioning
+  const nodes = nodedata.map((node, index) => ({
+    id: node.id,
+    data: {
+      image: node.image,
+      label: node.label,
+      title: node.title,
+    },
+    type: 'default',
+    position: calculateNodePosition(index), // Set position dynamically
+  }));
+
+  // Map edges to the expected format for React Flow
+  const edges = edgedata.map(edge => ({
+    id: edge.id,
+    source: edge.from,
+    target: edge.to,
+    title: edge.title,
+    arrowHeadType: 'arrowclosed',
+    animated: false,
+  }));
+  console.log(nodes,edges)
+
 const nodeTypes = {
   imageNode: ImageNode,
 };
@@ -108,7 +116,7 @@ const nodeTypes = {
   };
 
   return (
-    <div style={{ height: '60vh', position: 'relative' }}>
+    <div style={{ height: '90vh', position: 'relative' }}>
       <ReactFlow
         nodes={nodes}
         edges={edges}
