@@ -43,6 +43,7 @@ import {
   getInterfacesConfigSuccess,
   getInterfacesConfigFail,
   // SET INTERFACE CONFIG
+  setInterfacesConfigInit,
   setInterfacesConfigSuccess,
   setInterfacesConfigFail,
   // INTERFACE STAT
@@ -169,16 +170,17 @@ export function* watchProInterfaceConfig() {
 // set interface config
 function* onProSetInterfaceConfig({ payload: data }) {
   try {
+    yield put(setInterfacesConfigInit());
     const response = yield call( pro_set_interface_config,data);
-    if(response.status == 200){
-      toast.success("Successfully configured.")
-    }else{
-      toast.error("Configuration Failed")
-    }
     yield put(setInterfacesConfigSuccess(response));
+    if (response.message != undefined) {
+      toast.success("Status: " + response.message,{autoClose: 1000});
+    }
   } catch (error) {
-
     yield put(setInterfacesConfigFail(error));
+    if (error != undefined) {
+      toast.error("Status: " + error,{autoClose: 1000});
+    }
   }
 }
 export function* watchProSetInterfaceConfig() {

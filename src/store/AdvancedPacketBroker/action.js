@@ -32,6 +32,7 @@ import {
   PRO_GET_INTERFACE_CONFIG_FAIL,
   // Set INTERFACES config
   PRO_SET_INTERFACE_CONFIG_DATA,
+  PRO_SET_INTERFACE_CONFIG_INIT,
   PRO_SET_INTERFACE_CONFIG_SUCCESS,
   PRO_SET_INTERFACE_CONFIG_FAIL,
   // Get INTERFACES stat
@@ -217,6 +218,9 @@ import {
   });
 
   // set INTERFACE config
+  export const setInterfacesConfigInit = () => ({
+    type: PRO_SET_INTERFACE_CONFIG_INIT
+  });
   export const setInterfacesConfigSuccess = (data) => ({
     type: PRO_SET_INTERFACE_CONFIG_SUCCESS,
     payload: data,
