@@ -1,13 +1,67 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback, useMemo } from "react";
 import Loader from "../../Components/Common/Loader";
 import { useDispatch, useSelector } from "react-redux";
 import { getNodesData, getEdgesData } from "../../store/TopologyViewer/action";
-import ReactFlow, { MiniMap, Controls, Background ,ConnectionLineType} from 'react-flow-renderer';
+import ReactFlow, { MiniMap, Controls, Background, useNodesState, useEdgesState } from 'react-flow-renderer';
+import dagre from 'dagre';
 import ImageNode from './ImageNode';
 import Router from '../../assets/images/Router_icon.png'
 
+const dagreGraph = new dagre.graphlib.Graph();
+dagreGraph.setDefaultEdgeLabel(() => ({}));
+
+const nodeWidth = 172;
+const nodeHeight = 36;
+
+const getLayoutedElements = (nodes, edges, direction = 'TB') => {
+  const isHorizontal = direction === 'LR';
+  dagreGraph.setGraph({ rankdir: direction });
+
+  nodes.forEach((node) => {
+    dagreGraph.setNode(node.id, { width: nodeWidth, height: nodeHeight });
+  });
+
+  edges.forEach((edge) => {
+    dagreGraph.setEdge(edge.source, edge.target);
+  });
+
+  dagre.layout(dagreGraph);
+
+  const layoutedNodes = nodes.map((node) => {
+    const nodeWithPosition = dagreGraph.node(node.id);
+    return {
+      ...node,
+      position: {
+        x: nodeWithPosition.x - nodeWidth / 2,
+        y: nodeWithPosition.y - nodeHeight / 2,
+      },
+    };
+  });
+
+  // Find unconnected nodes
+  const connectedNodeIds = new Set(edges.flatMap(e => [e.source, e.target]));
+  const unconnectedNodes = layoutedNodes.filter(node => !connectedNodeIds.has(node.id));
+
+  // Position unconnected nodes at the bottom
+  const maxY = Math.max(...layoutedNodes.map(n => n.position.y));
+  unconnectedNodes.forEach((node, index) => {
+    node.position = {
+      x: index * (nodeWidth + 50),
+      y: maxY + 100
+    };
+  });
+
+  return { nodes: layoutedNodes, edges };
+};
+
+const nodeTypes = {
+  imageNode: ImageNode,
+};
+
 const TopologyViewer = () => {
   const dispatch = useDispatch();
+  const [nodes, setNodes, onNodesChange] = useNodesState([]);
+  const [edges, setEdges, onEdgesChange] = useEdgesState([]);
   const [popup, setPopup] = useState({ visible: false, content: '', position: { x: 0, y: 0 } });
 
   useEffect(() => {
@@ -15,107 +69,185 @@ const TopologyViewer = () => {
     dispatch(getEdgesData());
   }, [dispatch]);
 
-   const nodedata = useSelector((state) => state.TopologyViewerData?.getNodesData);
-   const edgedata = useSelector((state) => state.TopologyViewerData?.getEdgesData);
+  // const nodedata = useSelector((state) => state.TopologyViewerData?.getNodesData);
+  // const edgedata = useSelector((state) => state.TopologyViewerData?.getEdgesData);
 
-  // const nodedata = [
-  //   { id: '1', label: 'Node 1', title: 'This is node 1' },
-  //   { id: '2', label: 'Node 2', title: 'This is node 2' },
-  //   { id: '3', label: 'Node 3', title: 'This is node 3' },
-  // ];
-  
-  // const edgedata = [
-  //   { id: 'e1-2', from: '1', to: '2', title: 'Edge from Node 1 to Node 2' },
-  //   { id: 'e2-3', from: '2', to: '3', title: 'Edge from Node 2 to Node 3' },
-  // ];
-
-//   const nodes = [
-//     {
-//       id: 'nodes/10.200.10.195',
-//       data: { label: 'Node 1' },
-//       position: { x: 100, y: 100 },
-//       type: 'default',
-//     },
-//     {
-//       id: 'nodes/10.200.10.196',
-//       data: { label: 'Node 2' },
-//       position: { x: 300, y: 100 },
-//       type: 'default',
-//     },
-//   ];
-//   const edges =[
-//     {
-//         "id": "1415440",
-//         "source": "nodes/10.200.10.195",
-//         "target": "nodes/10.200.10.196",
-//         "title": "Ethernet49 | Ethernet88",
-//         "arrowHeadType": "arrowclosed",
-//         "animated": false
-//     },
-//     {
-//         "id": "1415387",
-//         "source": "nodes/10.200.10.196",
-//         "target": "nodes/10.200.10.195",
-//         "title": "eth0 | eth0",
-//         "arrowHeadType": "arrowclosed",
-//         "animated": false
-//     },
-//     {
-//         "id": "1415385",
-//         "source": "nodes/10.200.10.251",
-//         "target": "nodes/10.200.10.195",
-//         "title": "eth0 | eth0",
-//         "arrowHeadType": "arrowclosed",
-//         "animated": false
-//     }
-// ]
-
-
-
-
-
-
-  // Check if nodedata and edgedata are loaded
-  if (!nodedata || !edgedata) {
-    return <Loader />; // Show a loader while fetching data
-  }
-
-  // Function to calculate dynamic position for nodes
-  const calculateNodePosition = (index) => {
-    const xOffset = 150; // Horizontal spacing between nodes
-    const yOffset = 100; // Vertical spacing
-    return { x: (index % 3) * xOffset, y: Math.floor(index / 3) * yOffset }; // Adjust as needed
-  };
-
-  // Map nodes to the expected format with dynamic positioning
-  const nodes = nodedata.map((node, index) => ({
-    id: node.id,
-    data: {
-      // image: node.image,
-      image:Router,
-      label: node.label,
-      title: node.title,
+  const nodedata = useMemo(() => [
+    {
+      "id": "nodes/10.200.10.234",
+      "data": {
+        "image": "/static/media/Router_icon.b76ef61e933afaf38924.png",
+        "label": "10.200.10.234",
+        "title": null
+      },
+      "type": "imageNode",
+      "position": {
+        "x": 0,
+        "y": 0
+      }
     },
-    type: 'imageNode',
-    position: calculateNodePosition(index), // Set position dynamically
-  }));
+    {
+      "id": "nodes/10.200.10.253",
+      "data": {
+        "image": "/static/media/Router_icon.b76ef61e933afaf38924.png",
+        "label": "10.200.10.253",
+        "title": "Device : 10.200.10.253\nOS : 10.200.10.253\nVendor: Micas\nMAC Address: 74:90:1F:00:31:D4\nModel: x86_64-micas_m2-w6510-48v8c-r0"
+      },
+      "type": "imageNode",
+      "position": {
+        "x": 150,
+        "y": 0
+      }
+    },
+    {
+      "id": "nodes/10.200.10.251",
+      "data": {
+        "image": "/static/media/Router_icon.b76ef61e933afaf38924.png",
+        "label": "10.200.10.251",
+        "title": "Device : 10.200.10.251\nOS : 10.200.10.251\nVendor: Edgecore\nMAC Address: 3C:2C:99:67:58:C8\nModel: x86_64-accton_as7712_32x-r0"
+      },
+      "type": "imageNode",
+      "position": {
+        "x": 300,
+        "y": 0
+      }
+    },
+    {
+      "id": "nodes/10.200.10.195",
+      "data": {
+        "image": "/static/media/Router_icon.b76ef61e933afaf38924.png",
+        "label": "10.200.10.195",
+        "title": "Device : 10.200.10.195\nOS : 10.200.10.195\nVendor: Micas\nMAC Address: 74:90:1F:00:31:D4\nModel: x86_64-micas_m2-w6510-48v8c-r0"
+      },
+      "type": "imageNode",
+      "position": {
+        "x": 0,
+        "y": 100
+      }
+    }
+  ],[]);
+  
+  const edgedata = useMemo(() => [
+    {
+      "id": "1415440",
+      "source": "nodes/10.200.10.195",
+      "target": "nodes/1",
+      "title": "Ethernet49 | Ethernet88",
+      "arrowHeadType": "arrowclosed",
+      "animated": false
+    },
+    {
+      "id": "1478676",
+      "source": "nodes/10.200.10.251",
+      "target": "nodes/10.200.10.253",
+      "title": "10.200.10.253 | 10.200.10.253",
+      "arrowHeadType": "arrowclosed",
+      "animated": false
+    },
+    {
+      "id": "1494837",
+      "source": "nodes/10.200.10.253",
+      "target": "nodes/10.200.10.253",
+      "title": "Ethernet30 | Ethernet30",
+      "arrowHeadType": "arrowclosed",
+      "animated": false
+    },
+    {
+      "id": "1494838",
+      "source": "nodes/10.200.10.253",
+      "target": "nodes/1",
+      "title": "Ethernet49 | Ethernet88",
+      "arrowHeadType": "arrowclosed",
+      "animated": false
+    },
+    {
+      "id": "1494839",
+      "source": "nodes/10.200.10.253",
+      "target": "nodes/10.200.10.253",
+      "title": "Ethernet77 | Ethernet73",
+      "arrowHeadType": "arrowclosed",
+      "animated": false
+    },
+    {
+      "id": "1415387",
+      "source": "nodes/10.200.10.251",
+      "target": "nodes/10.200.10.234",
+      "title": "eth0 | eth0",
+      "arrowHeadType": "arrowclosed",
+      "animated": false
+    },
+    {
+      "id": "1415386",
+      "source": "nodes/10.200.10.251",
+      "target": "nodes/1",
+      "title": "eth0 | eth0",
+      "arrowHeadType": "arrowclosed",
+      "animated": false
+    },
+    {
+      "id": "1494922",
+      "source": "nodes/10.200.10.251",
+      "target": "nodes/10.200.10.253",
+      "title": "Ethernet88 | Ethernet49",
+      "arrowHeadType": "arrowclosed",
+      "animated": false
+    },
+    {
+      "id": "1453402",
+      "source": "nodes/10.200.10.251",
+      "target": "nodes/1",
+      "title": "Ethernet0 | Ethernet25",
+      "arrowHeadType": "arrowclosed",
+      "animated": false
+    },
+    {
+      "id": "1453403",
+      "source": "nodes/10.200.10.251",
+      "target": "nodes/1",
+      "title": "Ethernet8 | Ethernet33",
+      "arrowHeadType": "arrowclosed",
+      "animated": false
+    }
+  ],[]);
 
-  // Map edges to the expected format for React Flow
-  const edges = edgedata.map(edge => ({
-    id: edge.id,
-    source: edge.from,
-    target: edge.to,
-    title: edge.title,
-    arrowHeadType: 'arrowclosed',
-    animated: false,
-  }));
-  console.log(nodes,edges)
+  const memoizedNodes = useMemo(() => {
+    if (!nodedata) return [];
+    return nodedata.map((node) => ({
+      id: node.id,
+      data: {
+        image: Router,
+        label: node.data.label,
+        title: node.data.title,
+      },
+      type: 'imageNode',
+    }));
+  }, [nodedata]);
 
-const nodeTypes = {
-  imageNode: ImageNode,
-};
+  const memoizedEdges = useMemo(() => {
+    if (!edgedata) return [];
+    return edgedata.map(edge => ({
+      id: edge.id,
+      source: edge.source,
+      target: edge.target,
+      title: edge.title,
+      arrowHeadType: 'arrowclosed',
+      animated: false,
+    }));
+  }, [edgedata]);
+
+  // Use another useEffect to update the layout when memoized data changes
+  useEffect(() => {
+    if (memoizedNodes.length > 0 && memoizedEdges.length > 0) {
+      const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(memoizedNodes, memoizedEdges);
+      setNodes(layoutedNodes);
+      setEdges(layoutedEdges);
+    }
+  }, [memoizedNodes, memoizedEdges]);
+
+
+
   const handleNodeClick = (event, node) => {
-    const { clientX, clientY } = event; // Get click coordinates
+    const { clientX, clientY } = event;
     setPopup({
       visible: true,
       content: node.data.title,
@@ -127,14 +259,32 @@ const nodeTypes = {
     setPopup({ visible: false, content: '', position: { x: 0, y: 0 } });
   };
 
+  const onLayout = useCallback(
+    (direction) => {
+      const { nodes: layoutedNodes, edges: layoutedEdges } = getLayoutedElements(
+        nodes,
+        edges,
+        direction
+      );
+      setNodes([...layoutedNodes]);
+      setEdges([...layoutedEdges]);
+    },
+    [nodes, edges]
+  );
+
+  if (!nodedata || !edgedata) {
+    return <Loader />;
+  }
+
   return (
     <div style={{ height: '90vh', position: 'relative' }}>
       <ReactFlow
         nodes={nodes}
         edges={edges}
+        onNodesChange={onNodesChange}
+        onEdgesChange={onEdgesChange}
         nodeTypes={nodeTypes}
         onNodeClick={handleNodeClick}
-        connectionLineType="bezier"
         fitView
       >
         <MiniMap nodeColor={(node) => '#00ff00'} nodeBorderRadius={2} />
@@ -142,23 +292,77 @@ const nodeTypes = {
         <Background />
       </ReactFlow>
 
+      
       {popup.visible && (
-        <div style={{
-          position: 'absolute',
-          top: popup.position.y-150,
-          left: popup.position.x-10,
-          padding: '10px',
-          background: 'white',
-          border: '1px solid #ccc',
-          borderRadius: '5px',
-          boxShadow: '0 2px 10px rgba(0, 0, 0, 0.1)',
-          zIndex: 10,
-        }}>
-          <h4>Node Details</h4>
-          <pre>{popup.content}</pre>
-          <button onClick={closePopup}>Close</button>
-        </div>
-      )}
+  <div style={{
+    position: 'absolute',
+    top: popup.position.y - 150,
+    left: popup.position.x - 10,
+    width: '320px',
+    padding: '20px',
+    background: 'white',
+    border: 'none',
+    borderRadius: '8px',
+    boxShadow: '0 4px 20px rgba(0, 0, 0, 0.15)',
+    zIndex: 10,
+    fontFamily: 'Arial, sans-serif',
+  }}>
+    <div style={{
+      display: 'flex',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: '10px', 
+    }}>
+      <h4 style={{
+        margin: 0,
+        fontSize: '16px',
+        fontWeight: 'bold',
+        color: '#333',
+      }}>
+        Node Details
+      </h4>
+      <button
+        onClick={closePopup}
+        style={{
+          background: 'none',
+          border: 'none',
+          cursor: 'pointer',
+          fontSize: '20px',
+          color: '#999',
+          transition: 'color 0.3s',
+          padding: 0,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+        onMouseEnter={(e) => e.currentTarget.style.color = '#333'}
+        onMouseLeave={(e) => e.currentTarget.style.color = '#999'}
+        aria-label="Close popup"
+      >
+        <i className="ri-close-line" style={{
+          display: 'block',
+          lineHeight: 1,
+        }}></i>
+      </button>
+    </div>
+    <div style={{
+      height: '1px',
+      background: '#e0e0e0',
+      margin: '0 -20px 15px', 
+    }}></div>
+    <pre style={{
+      margin: 0,
+      whiteSpace: 'pre-wrap',
+      wordWrap: 'break-word',
+      fontSize: '13px',
+      lineHeight: 1.6, 
+      color: '#666',
+      padding: '5px 0', 
+    }}>
+      {popup.content}
+    </pre>
+  </div>
+)}
     </div>
   );
 };

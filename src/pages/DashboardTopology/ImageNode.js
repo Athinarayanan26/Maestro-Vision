@@ -6,9 +6,9 @@ const ImageNode = ({ data }) => {
     <div
       style={{
         textAlign: 'center',
-        width: '80px', // Adjust width to fit the image and handles
-        position: 'relative', // Enable relative positioning for child elements
-        padding: '5px 0', // Adjust padding to avoid overlaps
+        width: '80px', 
+        position: 'relative', 
+        padding: '5px 0', 
       }}
     >
       <div style={{ position: 'relative' }}>
@@ -30,11 +30,11 @@ const ImageNode = ({ data }) => {
           position={Position.Top}
           style={{
             background: '#555',
-            width: '0px', // Handle size
-            height: '0px', // Handle size
-            top: '0px', // Bring it closer to the image
+            width: '0px', 
+            height: '0px',
+            top: '0px', 
             left: '50%',
-            transform: 'translateX(-50%)', // Center horizontally
+            transform: 'translateX(-50%)', 
             position: 'absolute',
           }}
         />
@@ -45,19 +45,32 @@ const ImageNode = ({ data }) => {
           position={Position.Bottom}
           style={{
             background: '#555',
-            width: '0px', // Handle size
-            height: '0px', // Handle size
-            bottom: '0px', // Move it closer to the image
+            width: '0px', 
+            height: '0px',
+            bottom: '0px',
             left: '50%',
-            transform: 'translateX(-50%)', // Center horizontally
+            transform: 'translateX(-50%)', 
             position: 'absolute',
           }}
         />
       </div>
 
       {/* Node Label */}
-      <div style={{ marginTop: '5px', fontSize: '12px' }}>{data.label}</div>
-    </div>
+      <div style={{ 
+        position: 'absolute',
+        left: '-90px',
+        top: '50%',
+        transform: 'translateY(-50%)',
+        width: '100px', 
+        textAlign: 'right',
+        fontSize: '12px',
+        whiteSpace: 'nowrap',
+        overflow: 'hidden',
+        textOverflow: 'ellipsis'
+      }}>
+        {data.label}
+      </div>    
+      </div>
   );
 };
 
