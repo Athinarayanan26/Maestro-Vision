@@ -5,10 +5,11 @@ import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.gsnms.server.dto.advancePacketBroker.ConfigSflowStatInterface;
 import com.gsnms.server.dto.advancePacketBroker.TcpIpConfigSetDTO;
-import com.gsnms.server.dto.advancePacketBroker.TcpIpGlobalCfgSetDTO;
 import com.gsnms.server.dto.advancePacketBroker.interfaces.SetInterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.SfrsyslogConfigDTO;
+import com.gsnms.server.dto.advanceResponse.acl.AclConfigRuleMapDTO;
+import com.gsnms.server.dto.advanceResponse.acl.AclConfigRuleMapListDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
@@ -17,9 +18,7 @@ import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2ConfigDTO;
-import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
-import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassStatDTO;
@@ -330,6 +329,56 @@ public class MapRequestUtils {
     public Map<String, Object> getGreConfig(GreConfigDTO configDTO) {
         Map<String, Object> mapRequest = new HashMap<>();
         mapRequest.put("gre_ppp_eth_enable", configDTO.getGre_ppp_eth_enable());
+        return mapRequest;
+    }
+
+
+
+    public Map<String, Object> getAclConfigRuleMap(AclConfigRuleMapDTO configDTO) {
+        // Create the map to store the request data
+        Map<String, Object> mapRequest = new HashMap<>();
+
+        // Add dynamic ACL group configuration
+        Map<String, AclConfigRuleMapListDTO> aclGroups = configDTO.getAclGroups();
+        Map<String, Object> aclGroupMap = new HashMap<>();
+
+        // Iterate over the dynamic ACL groups and add them to the request map
+        for (Map.Entry<String, AclConfigRuleMapListDTO> entry : aclGroups.entrySet()) {
+            String groupName = entry.getKey();
+            AclConfigRuleMapListDTO aclGroupDTO = entry.getValue();
+
+            // Convert AclConfigRuleMapListDTO into a map
+            Map<String, Object> groupDetails = aclGroupDTO.getGroupDetails();
+
+            // Rename "Priority" to "priority" in the group details
+            if (groupDetails.containsKey("Priority")) {
+                List<String> priorities = (List<String>) groupDetails.get("Priority");
+                groupDetails.remove("Priority");
+                groupDetails.put("priority", priorities);
+            }
+
+            // Add match_mode to the group details (assuming you have it set somewhere in the DTO)
+            String matchMode = aclGroupDTO.getMatchMode(); // Make sure to create a getMatchMode() method
+            if (matchMode != null) {
+                groupDetails.put("match_mode", matchMode);
+            }
+
+            // Add the updated group details to the aclGroupMap
+            aclGroupMap.put(groupName, groupDetails);
+        }
+
+        // Add the dynamic groups to the main map request
+        mapRequest.putAll(aclGroupMap);
+
+        return mapRequest;
+    }
+
+
+    public Map<String, Object> getVideoIpManage(DnsConfigAgeDTO configDTO) {
+        Map<String, Object> mapRequest = new HashMap<>();
+        mapRequest.put("aging_time", configDTO.getAging_time());
+
+
         return mapRequest;
     }
 }

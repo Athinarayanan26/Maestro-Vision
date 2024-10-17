@@ -1,5 +1,6 @@
 package com.gsnms.server.service.advancePacketBroker;
 
+import com.gsnms.server.dto.advanceResponse.acl.AclConfigRuleMapDTO;
 import org.springframework.http.ResponseEntity;
 
 public interface AdvanceResponseService {
@@ -129,4 +130,6 @@ public interface AdvanceResponseService {
     ResponseEntity<Object> getSfrSyslogConfig(String deviceId);
 
     ResponseEntity<Object> getAclConfigByGroupId(String deviceId);
+
+    ResponseEntity<Object> getAclConfigRuleMap(String deviceId);
 }

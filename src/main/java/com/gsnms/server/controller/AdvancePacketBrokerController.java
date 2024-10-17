@@ -8,20 +8,20 @@ import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.IpReassStatDTO;
 import com.gsnms.server.dto.advanceResponse.SfrsyslogConfigDTO;
 import com.gsnms.server.dto.advanceResponse.acl.AclConfigDTO;
+import com.gsnms.server.dto.advanceResponse.acl.AclConfigRuleMapDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
+import com.gsnms.server.dto.advanceResponse.elag.ElagStatDTO;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.FlowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2ConfigDTO;
-
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2StatDTO;
 import com.gsnms.server.dto.advanceResponse.http.HttpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.http.HttpStatDTO;
-import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.system.SystemSlotDTO;
@@ -39,6 +39,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @CrossOrigin(origins = "*")
 @RestController
@@ -142,6 +143,16 @@ public class AdvancePacketBrokerController {
         return advanceService.updateIpReassStat(deviceBaseDTO);
     }
 
+    @PostMapping("/acl/clearstat")
+    public ResponseEntity<Object> clearAclStat(@RequestBody Map<String, Object> requestData) {
+        return advanceService.clearAclStat(requestData);
+    }
+
+    @PostMapping("/elag/clearstat")
+    public ResponseEntity<Object> clearElagStat(@RequestBody Map<String, Object> requestData) {
+        return advanceService.clearElagStat(requestData);
+    }
+
 
     @PostMapping("/netflow/stat") //Checked     //Module netflow
     public ResponseEntity<Object> getNflowStat(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
@@ -173,10 +184,7 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getSflowStat(baseDTO.getDeviceId());
     }
 
-    @PostMapping("/sflow/updateconfig") //Checked             //Module netflow patch
-    public ResponseEntity<Object> updateSflowConfig(@RequestBody SflowConfigDTO deviceBaseDTO) {
-        return advanceService.updateSflowConfig(deviceBaseDTO);
-    }
+
 
 //    @PostMapping("/sflow/updateintfconfig/{dynamicPart}") // dynamicPart refers to "C1"
 //    public ResponseEntity<Object> updateIntfSflowConfig(@PathVariable("dynamicPart") String dynamicPart,
@@ -257,7 +265,7 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getGtpvConfig(baseDTO.getDeviceId());
     }
 
-    @PostMapping("/gtpv2/stat") //Checked
+    @PostMapping("/gtpv2/stat") //Checkede
     public ResponseEntity<Object> getGtpvStat(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getGtpvStat(baseDTO.getDeviceId());
     }
@@ -280,10 +288,14 @@ public class AdvancePacketBrokerController {
         return advanceService.deleteElagConfig(elagDTO);
     }
 
-
     @PostMapping("/elag/stat")                //Checked
     public ResponseEntity<Object> getElagStat(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getElagStat(baseDTO.getDeviceId());
+    }
+
+    @PostMapping("/elag/updatestat") //Checked             //Module http patch
+    public ResponseEntity<Object> updateElagStat(@RequestBody ElagStatDTO deviceBaseDTO) {
+        return advanceService.updateElagStat(deviceBaseDTO);
     }
 
     @PostMapping("/dns/configage") //Checked
@@ -388,6 +400,17 @@ public class AdvancePacketBrokerController {
         return advanceService.addAclConfig(configDTO);
     }
 
+
+    @PostMapping("/acl/setconfigrulemap") //Checked
+    public ResponseEntity<Object> setAclConfigRuleMap(@RequestBody AclConfigRuleMapDTO configDTO) {
+        return advanceService.setAclConfigRuleMap(configDTO);
+    }
+
+    @PostMapping("/acl/getconfigrulemap") //Checked
+    public ResponseEntity<Object> getAclConfigRuleMap(@RequestBody AclConfigRuleMapDTO baseDTO) {
+        return advanceResponseService.getAclConfigRuleMap(baseDTO.getDeviceId());
+    }
+
     @PostMapping("/acl/config") //ACL MODULE GET
     public ResponseEntity<Object> getAclConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getAclConfig(baseDTO.getDeviceId());
@@ -433,6 +456,14 @@ public class AdvancePacketBrokerController {
 //    public ResponseEntity<Object> getIngressGroupStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
 //        return advanceResponseService.getIngressGroupStat(deviceIfRequestDTO.getDeviceId());
 //    }
+
+
+    @PostMapping("/setvideoipmanage/config") //Checked
+    public ResponseEntity<Object> setVideoIpManage(@RequestBody DnsConfigAgeDTO configDTO) {
+        return advanceService.setVideoIpManage(configDTO);
+    }
+
+
 
     @PostMapping("/ingress_group/status") //Checked
     public ResponseEntity<Object> getIngressGroupStatus(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
@@ -518,6 +549,12 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> setSflowConfigInterface(@RequestBody SflowConfigInterfaceDTO sflowConfigDTO) {
         return advanceService.setSflowConfigInterface(sflowConfigDTO);
     }
+
+//    @PostMapping("/setsflow/statInterface")
+//    //THIS is NOT WORKING from POSTMAN... if its not worked remove the complete method.
+//    public ResponseEntity<Object> setSflowStatInterface(@RequestBody ConfigSflowStatInterface sflowStatDTO) {
+//        return advanceService.setSflowStatInterface(sflowStatDTO);
+//    }
 
     @PostMapping("/setsflow/statInterface")
     //THIS is NOT WORKING from POSTMAN... if its not worked remove the complete method.
@@ -651,6 +688,7 @@ public class AdvancePacketBrokerController {
         return advanceService.setTcpReassConfig(configDTO);
     }
 
+
     @PostMapping("/tcpreass/setstat")
     public ResponseEntity<Object> setTcpReassStat(@RequestBody TcpReassStatDTO configDTO) {
         return advanceService.setTcpReassStat(configDTO);
@@ -731,8 +769,24 @@ public class AdvancePacketBrokerController {
         return advanceService.clearTcpReassStat(deviceBaseDTO);
     }
 
+
+
+
+
     @PostMapping("/system/updateslot") //Checked             //Module http patch
     public ResponseEntity<Object> updateSystemSlot(@RequestBody SystemSlotDTO deviceBaseDTO) {
         return advanceService.updateSystemSlot(deviceBaseDTO);
     }
+
+    @PostMapping("/sflow/updateconfig") //Checked             //Module netflow patch
+    public ResponseEntity<Object> updateSflowConfig(@RequestBody SflowConfigDTO deviceBaseDTO) {
+        return advanceService.updateSflowConfig(deviceBaseDTO);
+    }
+
+    @PostMapping("/elag/updateconfig") //Checked             //Module netflow patch
+    public ResponseEntity<Object> updateElagConfig(@RequestBody ElagConfigDTO deviceBaseDTO) {
+        return advanceService.updateElagConfig(deviceBaseDTO);
+    }
+
+
 }

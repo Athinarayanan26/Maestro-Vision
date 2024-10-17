@@ -7,6 +7,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.HashMap;
 import java.util.Map;
 @Data
 @AllArgsConstructor
@@ -34,5 +35,10 @@ public class DnsConfigAgeDTO {
             this.aging_time = 0; // Default value if not a number
         }
 
-          }
     }
+    public Map<String, Object> toMap() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("aging_time", this.aging_time != null ? this.aging_time : "");
+        return map;
+    }
+}

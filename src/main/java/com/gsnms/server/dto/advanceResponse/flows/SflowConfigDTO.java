@@ -149,35 +149,35 @@ public class SflowConfigDTO {
 
         Map<String, Object> combMap = new HashMap<>();
         SflowConfigInterfaceDTO interfaceDTO;
-        for (Map.Entry<String, Object> entry : sflowParams.entrySet()) {
-            String key = entry.getKey();
-            Object value = entry.getValue();
+            for (Map.Entry<String, Object> entry : sflowParams.entrySet()) {
+                String key = entry.getKey();
+                Object value = entry.getValue();
 
-            // Split the key by "/" to determine the dynamic prefix
-            String[] keyParts = key.split("/");
-            if (keyParts.length > 1) {
-                // Construct the new key without the prefix
-                String part2 = keyParts[1]; // Take the part after the prefix
+                // Split the key by "/" to determine the dynamic prefix
+                String[] keyParts = key.split("/");
+                if (keyParts.length > 1) {
+                    // Construct the new key without the prefix
+                    String part2 = keyParts[1]; // Take the part after the prefix
 
-                // Initialize SflowConfigInterfaceDTO for each iteration
-                interfaceDTO = new SflowConfigInterfaceDTO();
+                    // Initialize SflowConfigInterfaceDTO for each iteration
+                    interfaceDTO = new SflowConfigInterfaceDTO();
 
-                // Create a new dynamicAttributes map for this key-value pair
-                Map<String, Object> dynamicAttributes = new HashMap<>();
+                    // Create a new dynamicAttributes map for this key-value pair
+                    Map<String, Object> dynamicAttributes = new HashMap<>();
 
-                // Add part2 (new key) and value to dynamicAttributes
-                dynamicAttributes.put(part2, value);
+                    // Add part2 (new key) and value to dynamicAttributes
+                    dynamicAttributes.put(part2, value);
 
-                // Set dynamic attributes and retrieve the combined map'
-                combMap = interfaceDTO.setSimpleValue(dynamicAttributes);
-                System.out.println("=====DYNAMIC=====" + dynamicAttributes);
-                System.out.println("combMap=========" + combMap);
+                    // Set dynamic attributes and retrieve the combined map'
+                    combMap = interfaceDTO.setSimpleValue(dynamicAttributes);
+                    System.out.println("=====DYNAMIC=====" + dynamicAttributes);
+                    System.out.println("combMap=========" + combMap);
 
 
-                modifiedSflowParams.putAll(combMap);
-            } else {
-                modifiedSflowParams.put(key, value);
-            }
+                    modifiedSflowParams.putAll(combMap);
+                } else {
+                    modifiedSflowParams.put(key, value);
+                }
         }
         //map.putAll(modifiedSflowParams);
         map.putAll(modifiedSflowParams);

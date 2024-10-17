@@ -40,4 +40,6 @@ public class SystemEntity {
     private Object sfrestmem;
 
     private Object sysmode;
+
+    private Object systemConfigStatus;
 }

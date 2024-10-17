@@ -57,6 +57,8 @@ package com.gsnms.server.utils;
 
 import com.gsnms.server.dto.advancePacketBroker.SetNetflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.IpReassStatDTO;
+import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
+import com.gsnms.server.dto.advanceResponse.elag.ElagStatDTO;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.FlowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
@@ -84,7 +86,7 @@ import java.util.Map;
 public class MapPatchUtils {
 
     // Generic method to handle both NetflowConfigDTO and HttpConfigDTO
-    private List<Map<String, Object>> generatePatchOperations(Map<String, Object> dtoFields) {
+    public List<Map<String, Object>> generatePatchOperations(Map<String, Object> dtoFields) {
         List<Map<String, Object>> patchOperations = new ArrayList<>();
 
         for (Map.Entry<String, Object> entry : dtoFields.entrySet()) {
@@ -275,5 +277,33 @@ public class MapPatchUtils {
         }
     }
 
+    public List<Map<String, Object>> generatecommonPatchOperations(Map<String, Object> requestData) {
+        List<Map<String, Object>> patchOperations = new ArrayList<>();
+
+        // Remove deviceId and isUpdate from the map as they are not part of the PATCH request
+        requestData.remove("deviceId");
+        requestData.remove("isUpdate");
+
+        for (Map.Entry<String, Object> entry : requestData.entrySet()) {
+            Map<String, Object> operation = Map.of(
+                    "op", "replace",
+                    "path", entry.getKey(),
+                    "value", entry.getValue()
+            );
+            patchOperations.add(operation);
+        }
+
+        return patchOperations;
+    }
+
+    public List<Map<String, Object>> getElagConfig(ElagConfigDTO deviceBaseDTO) {
+        Map<String, Object> dtoFields = (Map<String, Object>) deviceBaseDTO.toMap();
+        return createPatchOperations(dtoFields);
+    }
+
+    public List<Map<String, Object>> getElagStat(ElagStatDTO deviceBaseDTO) {
+        Map<String, Object> dtoFields = (Map<String, Object>) deviceBaseDTO.toMap();
+        return createPatchOperations(dtoFields);
+    }
 }
 
