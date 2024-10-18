@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import TopologyViewer from "./TopologyViewer";
 import Flow from "./Flow";
 import Tree from "./Tree";
+import { ReactFlowProvider } from "@xyflow/react";
 import FlowComponent from "./FlowComponent";
 import {
   Card,
@@ -26,6 +27,7 @@ const DashboardTopology = () => {
 
   return (
     <React.Fragment>
+      <ReactFlowProvider>
       <div className="page-content mb-1 pb-1">
         <Container fluid>
           <Row>
@@ -103,6 +105,7 @@ const DashboardTopology = () => {
           </Row>
         </Container>
       </div>
+      </ReactFlowProvider>
     </React.Fragment>
   );
 };

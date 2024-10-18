@@ -2,7 +2,16 @@ import React, { useEffect, useState, useCallback, useMemo } from "react";
 import Loader from "../../Components/Common/Loader";
 import { useDispatch, useSelector } from "react-redux";
 import { getNodesData, getEdgesData } from "../../store/TopologyViewer/action";
-import ReactFlow, { MiniMap, Controls, Background, useNodesState, useEdgesState, getBezierPath, MarkerType } from 'react-flow-renderer';
+import 
+{ 
+  ReactFlow, 
+  MiniMap, 
+  Controls, 
+  Background, 
+  useNodesState, 
+  useEdgesState, 
+  getBezierPath, 
+  MarkerType } from '@xyflow/react';
 import dagre from 'dagre';
 import ImageNode from './ImageNode';
 import Router from '../../assets/images/Router_icon.png'
@@ -266,7 +275,7 @@ const TopologyViewer = () => {
 
 
 
-  // ... existing code ...
+
 
 const selfConnectingEdge = useCallback(
   ({ source, target, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, style = {} }) => {
@@ -314,7 +323,7 @@ const edgeTypes = useMemo(() => ({
   selfConnecting: selfConnectingEdge
 }), [selfConnectingEdge]);
 
-// ... rest of the code ...
+
 
 
   // Use another useEffect to update the layout when memoized data changes
@@ -374,7 +383,9 @@ const edgeTypes = useMemo(() => ({
         fitView
       >
 
-        <Controls />
+        <Controls
+        style={{marginLeft:'20px'}}
+        />
         <Background />
       </ReactFlow>
 

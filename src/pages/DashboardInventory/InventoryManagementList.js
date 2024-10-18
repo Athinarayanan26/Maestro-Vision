@@ -1277,7 +1277,7 @@ const uniqueDeviceList = removeDuplicates(deviceList);
                                     <div className="edit">
                                       <button
                                         className="btn btn-sm btn-success edit-item-btn"
-                                        data-bs-toggle="modal"
+                                        data-bs-toggle="modal" 
                                         data-bs-target="#showModal"
                                         id="viewdeviceinfo343"
                                         onClick={() => {
