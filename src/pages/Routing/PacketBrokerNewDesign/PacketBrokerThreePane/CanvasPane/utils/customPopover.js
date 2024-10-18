@@ -6,10 +6,7 @@ import { useAdvancedPacketBroker } from '../../Context/Context';
 import { TbMobiledata } from "react-icons/tb";
 import { useReactFlow } from '@xyflow/react';
 function CounterDataPopover({ counters }) {
-    const { deviceId } = useAdvancedPacketBroker();
-    const dispatch = useDispatch();
     const [show, setShow] = useState(false);
-    const MINUTE_MS = 15000;
 
     // useEffect(() => {
     //     if (show) {
@@ -47,27 +44,3 @@ function CounterDataPopover({ counters }) {
 }
 
 export default CounterDataPopover;
-
-// {countersArray.map((stats, index) => (
-//     <ul key={index} style={{ listStyleType: 'none', padding: 0 }}>
-//             <li  style={{ fontSize: '12px', color: '#333' }}>
-//                packetIn: {stats?.packetIn}
-//             </li>
-//             <li  style={{ fontSize: '12px', color: '#333' }}>
-//             packetInDiscard: {stats?.packetInDiscard}
-//             </li>
-//             <li  style={{ fontSize: '12px', color: '#333' }}>
-//             packetInError: {stats?.packetInError}
-//             </li>
-//             <li  style={{ fontSize: '12px', color: '#333' }}>
-//                 packetOut: {stats.packetOut}
-//             </li>
-//             <li  style={{ fontSize: '12px', color: '#333' }}>
-//             packetOutDiscard: {stats?.packetOutDiscard}
-//             </li>
-//             <li key={index} style={{ fontSize: '12px', color: '#333' }}>
-//             packetOutError: {stats?.packetOutError}
-//             </li>
-       
-//     </ul>
-//      ))}

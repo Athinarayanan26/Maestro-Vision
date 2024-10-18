@@ -44,7 +44,6 @@ const ProfileDropdown = () => {
           <span className="d-flex align-items-center">
             {displayName}
             &nbsp;
-            <i className="mdi mdi-chevron-down text-muted fs-16 align-middle me-1"></i>
           </span>
         </DropdownToggle>
         <DropdownMenu className="dropdown-menu-end">
