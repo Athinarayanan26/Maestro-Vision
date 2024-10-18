@@ -115,39 +115,6 @@ function RuleConfig() {
     setIsRuleUpdated(Boolean(editRuleData?.ruleId));
   }, [editRuleData]);
 
-  const validationSchema = useMemo(() => (Yup.object().shape({
-    ruleId: Yup.string().required("Rule ID is required."),
-    action: Yup.string().required("Action is required."),
-    stats: Yup.string().required("Stats is required."),
-    srcmac: Yup.string().matches(
-      /^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/,
-      'Please enter a valid Src MAC address in the format "AA:BB:CC:DD:EE:FF".'
-    ),
-    destmac: Yup.string().matches(
-      /^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/,
-      'Please enter a valid dest MAC address in the format "AA:BB:CC:DD:EE:FF".'
-    ),
-    ethertype: Yup.string().matches(
-      /^0x[0-9a-fA-F]+$/,
-      'Please enter a valid Ethertype in the format "0x0A00".'
-    ),
-    innervlan: Yup.number()
-      .min(0, "Inner VLAN number must be greater than or equal to 0.")
-      .max(4096, "Inner VLAN number must be less than or equal to 4096."),
-    outervlan: Yup.number()
-      .min(0, "Outer VLAN number must be greater than or equal to 0.")
-      .max(4096, "Outer VLAN number must be less than or equal to 4096."),
-    srcipv6: Yup.string().matches(
-      /:/,
-      "Please enter a valid src IPv6 address in the correct format."
-    ),
-    smask: Yup.string().matches(/:/, "Please enter a valid smask value."),
-    dstipv6: Yup.string().matches(
-      /:/,
-      "Please enter a valid IPv6 address in the incorrect format."
-    ),
-    dmask: Yup.string().matches(/:/, "Please enter a valid dmask value."),
-  })), []);
 
   // Function to check if Rule ID exists in getRule_red array
   const isRuleIdAlreadyExists = useCallback((ruleId, getRuleRedArray) => {
@@ -202,7 +169,6 @@ function RuleConfig() {
 
       if (filledFields.length === 0) {
         toast.error("Either Match All should be selected or at least one L2/L3/L4 field should be filled.");
-        newErrors.matchAll = "Either select Match All or fill at least one L2/L3/L4 field";
       }
     }
 
@@ -227,7 +193,7 @@ function RuleConfig() {
       toast.error(
         "Please enter a valid dest MAC address in the format 'AA:BB:CC:DD:EE:FF' [range(0-9,a-f,A-F] ."
       );
-      newErrors.destmac = "[range(0-9,a-f,A-F] .";
+      newErrors.destmac = "'AA:BB:CC:DD:EE:FF' [range(0-9,a-f,A-F] .";
     }
 
     // Example valid input: "0x0A00" 0x0800,0x0806,etc
@@ -301,6 +267,26 @@ function RuleConfig() {
       newErrors.ttl = "Please enter a valid integer TTL value between 0 and 255.";
     }
 
+    // Validate src_l4port
+    const srcL4PortRegex = /^\d+$/;
+    if (
+        brokerRequestBody.src_l4port &&
+        (!srcL4PortRegex.test(brokerRequestBody.src_l4port) || +brokerRequestBody.src_l4port < 1 || +brokerRequestBody.src_l4port > 65535)
+    ) {
+        toast.error("Please enter a valid Src Port number between 1 and 65535.");
+        newErrors.src_l4port = "Src Port number between 1 and 65535.";
+    }
+
+    // Validate dst_l4port
+    const dstL4PortRegex = /^\d+$/;
+    if (
+        brokerRequestBody.dst_l4port &&
+        (!dstL4PortRegex.test(brokerRequestBody.dst_l4port) || +brokerRequestBody.dst_l4port < 1 || +brokerRequestBody.dst_l4port > 65535)
+    ) {
+        toast.error("Please enter a valid Dst Port number between 1 and 65535.");
+        newErrors.dst_l4port = "Dst Port number between 1 and 65535.";
+    }
+
     if (ruleIdError) {
       newErrors.ruleId = ruleIdError;
     }
@@ -309,6 +295,7 @@ function RuleConfig() {
       setErrors(newErrors);
       return;
     }
+    console.log('newErrors',newErrors);
     setErrors({});
     const cleanedRequestBody = removeEmptyFields(brokerRequestBody);
 
@@ -340,7 +327,6 @@ function RuleConfig() {
       });
       setEditRuleData({});
     }
-    console.log('setRule_redSuccess',setRule_redSuccess);
 
     setIsRuleUpdated(false);
   }, [brokerRequestBody, dispatch, deviceId, EditMap, isAdmin, isRuleUpdated, isRuleIdValid, isRuleIdAlreadyExists, removeEmptyFields, setBrokerRequestBody, setIsRuleUpdated, ruleIdError]);
@@ -352,51 +338,6 @@ function RuleConfig() {
         [fieldName]: value,
       }));
 
-      // Validate and show errors on input change
-      let error = '';
-      switch (fieldName) {
-        case 'srcmac':
-        case 'destmac':
-          if (value && !/^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/.test(value)) {
-            error = "Please enter a valid MAC address in the format 'AA:BB:CC:DD:EE:FF'.";
-          }
-          break;
-        case 'ethertype':
-          if (value && !/^0x[0-9a-fA-F]+$/.test(value)) {
-            error = "Please enter a valid Ethertype in the format '0x0A00'.";
-          }
-          break;
-        case 'innervlan':
-        case 'outervlan':
-          if (value && (!/^\d+$/.test(value) || +value < 0 || +value > 4096)) {
-            error = "Please enter a valid VLAN number between 0 and 4096.";
-          }
-          break;
-        case 'srcipv6':
-        case 'dstipv6':
-        case 'smask':
-        case 'dmask':
-          if (value && !/:/.test(value)) {
-            error = "Please enter a valid IPv6 address or mask.";
-          }
-          break;
-        case 'ttl':
-          if (value && (!/^\d+$/.test(value) || +value < 0 || +value > 255)) {
-            error = "Please enter a valid TTL value between 0 and 255.";
-          }
-          break;
-      }
-
-      if (error) {
-        toast.error(error);
-        setErrors(prevErrors => ({ ...prevErrors, [fieldName]: error }));
-      } else {
-        setErrors(prevErrors => {
-          const newErrors = { ...prevErrors };
-          delete newErrors[fieldName];
-          return newErrors;
-        });
-      }
     };
   }, []);
 

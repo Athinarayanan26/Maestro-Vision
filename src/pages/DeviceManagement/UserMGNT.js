@@ -13,7 +13,7 @@ import {
   Spinner,
 } from "reactstrap";
 import { Link } from "react-router-dom";
-
+import Loadersm from "../../Components/Common/Loadersm"
 import { useParams } from "react-router-dom";
 import List from "list.js";
 import { ToastContainer, toast } from "react-toastify";
@@ -33,8 +33,7 @@ import {
   cliadduser,
   clideleteuser,
 } from "../../store/user/action";
-import { updatecliuser } from "../../helpers/backend_helper";
-import { v4 as uuidv4 } from 'uuid';
+import {cliupdateuser} from "../../store/user/action"
 
 const UserMGNT = (props) => {
   document.title = "PM-EMS | User Management";
@@ -79,7 +78,6 @@ const UserMGNT = (props) => {
 
   const userEdit = async (userId) => {
     await dispatch(getUserDataById(parseInt(userId)));
-    dispatch(getUserData());
     setmodal_edit(!modal_edit);
   };
 
@@ -98,7 +96,6 @@ const UserMGNT = (props) => {
           username: userToDelete,
         })
       );
-      dispatch(getUserData());
       setTimeout(() => {
         dispatch(getUserData());
       }, 1000);
@@ -138,15 +135,21 @@ const UserMGNT = (props) => {
     usersDataList,
     editUserData,
     usersDataListLoading,
-    cliadduserLoading,
+    cliuserLoading,
   } = useSelector((state) => ({
     usersDataList: state.Users.usersDataList,
     editUserData: state.Users.editUserData,
     usersDataListLoading: state.Users.usersDataListLoading,
-    cliadduserLoading: state.Users.cliadduserLoading,
+    cliuserLoading: state.Users.cliuserLoading,
   }));
-  console.log('usersDataListLoading',usersDataListLoading);
-  console.log('cliadduserLoading',cliadduserLoading);
+
+  useEffect(() => {
+    if(!cliuserLoading){
+      dispatch(getUserData());
+    }
+  }, [!cliuserLoading]);
+
+
 
   useEffect(() => {
     setUsersDataListSearch(usersDataList);
@@ -190,11 +193,10 @@ const UserMGNT = (props) => {
 
       editedValues.userId = values.userId;
 
-      dispatch(updatecliuser(values));
-      dispatch(getUserData());
-      setTimeout(() => {
-        dispatch(getUserData());
-      }, 1000);
+      dispatch(cliupdateuser(values));
+      if(!cliupdateuser){
+        dispatch(getUserData())
+      }
     },
   });
 
@@ -230,10 +232,6 @@ const UserMGNT = (props) => {
     phoneNumber: editUserData !== undefined ? editUserData.phoneNumber : "",
     role: editUserData !== undefined ? editUserData.roles : "",
   });
-
-  useEffect(() => {
-    dispatch(updateUserDataById());
-  }, [dispatch]);
 
   useEffect(() => {
     dispatch(getUserData());
@@ -315,8 +313,9 @@ const UserMGNT = (props) => {
                 >
                   User
                 </UncontrolledTooltip>
-              </h4>
+              </h4>             
             </div>
+            {cliuserLoading ? <Loadersm/> :""}
             <div className="mt-3 mt-lg-0">
               <form action="#">
                 <Row className="g-3 mb-0 align-items-center">
@@ -385,22 +384,6 @@ const UserMGNT = (props) => {
                       </div>
                     )} */}
                   </>
-                  <div className="col-auto">
-                    <button
-                      type="button"
-                      className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
-                      onClick={handleRefresh}
-                      id="tooltipBottom"
-                    >
-                      <i className="ri-refresh-line"></i>
-                    </button>
-                    <UncontrolledTooltip
-                      placement="bottom"
-                      target="tooltipBottom"
-                    >
-                      Refresh
-                    </UncontrolledTooltip>
-                  </div>
                 </Row>
               </form>
             </div>
@@ -412,12 +395,6 @@ const UserMGNT = (props) => {
           <Card>
             <CardBody>
              
-              
-                  {usersDataListLoading ? (
-                    <div className="text-center">
-                      <Spinner color="primary" />
-                    </div>
-                  ) : (
                     <table
                       className="table align-middle table-nowrap"
                       id="customerTable"
@@ -546,7 +523,6 @@ const UserMGNT = (props) => {
                         })}
                       </tbody>
                     </table>
-                  )}
                   <div className="noresult" style={{ display: "none" }}></div>
                 
             
@@ -702,11 +678,11 @@ const UserMGNT = (props) => {
               >
                 Close
               </button>
-              <button type="submit" className="btn btn-success" id="add-btn" disabled={cliadduserLoading}>
-                {cliadduserLoading ? (
+              <button type="submit" className="btn btn-success" id="add-btn" disabled={cliuserLoading}>
+                {cliuserLoading ? (
                   <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
                 ) : null}
-                {cliadduserLoading ? 'Adding...' : 'Add New User'}
+                {cliuserLoading ? 'Adding...' : 'Add New User'}
               </button>
               {/*<button type="button" className="btn btn-success" id="edit-btn">Update</button>*/}
             </div>

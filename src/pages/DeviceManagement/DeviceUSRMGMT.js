@@ -1,339 +1,842 @@
-import React, { useState, useEffect } from 'react';
-import { useSelector } from "react-redux";
+import React, { useState, useEffect } from "react";
+import {
+  Badge,
+  Card,
+  CardBody,
+  Col,
+  Modal,
+  ModalBody,
+  ModalFooter,
+  ModalHeader,
+  Row,
+  UncontrolledTooltip,
+  Spinner,
+} from "reactstrap";
+import { Link } from "react-router-dom";
+import Loadersm from "../../Components/Common/Loadersm"
+import { useParams } from "react-router-dom";
+import List from "list.js";
+import { ToastContainer, toast } from "react-toastify";
+import { FaEye, FaEyeSlash } from "react-icons/fa";
+
+//redux
+import { useSelector, useDispatch } from "react-redux";
 import { isEmpty } from "lodash";
-import { useParams } from 'react-router-dom';
-import { toast } from 'react-toastify';
-import axios from 'axios';
-import { PROTOCOL, DOMAIN, PORT_8081, PORT_8082 } from '../../helpers/url_helper';
+// Formik validation
+import * as Yup from "yup";
+import { useFormik } from "formik";
 
-const DeviceUserManagement = (props) => {
+import {
+  getUserData,
+  updateUserDataById,
+  getUserDataById,
+  cliadduser,
+  clideleteuser,
+} from "../../store/user/action";
+import { updatecliuser } from "../../helpers/backend_helper";
+import { v4 as uuidv4 } from 'uuid';
+import {cliupdateuser} from "../../store/user/action"
 
-    const deviceIpAddress = useParams().id;
-    const [isOpen, setIsOpen] = useState(true);
-    const [isLoading, setIsLoading] = useState(false);
-    const [isisInstanceList, setisisInstanceList] = useState(props?.isisInstanceData);
-    const [editingIndex, setEditingIndex] = useState(-1);
-    const [add, setAdd] = useState(false);
+const UserMGNT = (props) => {
+  document.title = "PM-EMS | User Management";
+  const dispatch = useDispatch();
+  const [showPassword, setShowPassword] = useState(false);
+  const deviceIpAddress = useParams().id;
+  const { user } = useSelector((state) => ({
+    user: state.Profile.user,
+  }));
 
-    useEffect(() => {
-        setisisInstanceList(props?.isisInstanceData);
-    }, [props?.isisInstanceData]);
+  useEffect(() => {
+    if (sessionStorage.getItem("authUser")) {
+      const obj = JSON.parse(sessionStorage.getItem("authUser"));
+
+      if (!isEmpty(user)) {
+        obj.data.username = user.username;
+        sessionStorage.removeItem("authUser");
+        sessionStorage.setItem("authUser", JSON.stringify(obj));
+      }
+    }
+  }, [user]);
 
 
-    const defaultFormValues = {
-        deviceId: deviceIpAddress,
-        instance: "",
-        vrfName: "",
+
+
+  const [usersDataListSearch, setUsersDataListSearch] = useState([]);
+  const [userDataList, setUserDataList] = useState([]);
+  const [modal_list, setmodal_list] = useState(false);
+  const tog_list = () => {
+    setmodal_list(!modal_list);
+  };
+  const [modal_edit, setmodal_edit] = useState(false);
+  const tog_edit = () => {
+    editUserData.userId = "";
+    editUserData.userName = "";
+    editUserData.email = "";
+    editUserData.phoneNumber = "";
+    setmodal_edit(!modal_edit);
+  };
+  const togglePasswordVisibility = () => {
+    setShowPassword(!showPassword);
+  };
+
+  const [modal_update, setmodal_update] = useState(false);
+  useEffect(() => {}, [dispatch]);
+
+  const userEdit = async (userId) => {
+    await dispatch(getUserDataById(parseInt(userId)));
+    dispatch(getUserData());
+    setmodal_edit(!modal_edit);
+  };
+
+  const [deleteModal, setDeleteModal] = useState(false);
+  const [userToDelete, setUserToDelete] = useState(null);
+
+  const toggleDeleteModal = () => {
+    setDeleteModal(!deleteModal);
+  };
+
+  const confirmDelete = () => {
+    if (userToDelete) {
+      dispatch(
+        clideleteuser({
+          deviceId: deviceIpAddress,
+          username: userToDelete,
+        })
+      );
+      dispatch(getUserData());
+      setTimeout(() => {
+        dispatch(getUserData());
+      }, 1000);
+      toggleDeleteModal();
+    }
+  };
+
+  const deleteUser = (username) => {
+    setUserToDelete(username);
+    toggleDeleteModal();
+  };
+
+  const userAddData = useFormik({
+    // enableReinitialize : use this flag when initial values needs to be changed
+    enableReinitialize: false,
+    initialValues: {
+      deviceId: deviceIpAddress,
+      username: "",
+      email: "",
+      role: "",
+      password: "",
+      phoneNumber: "",
+    },
+    onSubmit: async (values) => {
+      //values.role = values.role.split();
+      dispatch(cliadduser(values));
+      dispatch(getUserData());
+      toast.success("User Created Successfully!");
+      setTimeout(() => {
+        dispatch(getUserData());
+      }, 1000);
+      setmodal_list(false);
+    },
+  });
+
+  const {
+    usersDataList,
+    editUserData,
+    usersDataListLoading,
+    cliuserLoading,
+  } = useSelector((state) => ({
+    usersDataList: state.Users.usersDataList,
+    editUserData: state.Users.editUserData,
+    usersDataListLoading: state.Users.usersDataListLoading,
+    cliuserLoading: state.Users.cliuserLoading,
+  }));
+
+  useEffect(() => {
+    if(!cliuserLoading){
+      dispatch(getUserData());
+    }
+  }, [!cliuserLoading]);
+
+
+
+  useEffect(() => {
+    setUsersDataListSearch(usersDataList);
+    setUserDataList(usersDataList);
+  }, [usersDataList]);
+
+  const [admins, users] = [
+    usersDataList?.filter((user) => user.roles === "ROLE_ADMIN"),
+    usersDataList?.filter((user) => user.roles === "ROLE_USER"),
+  ];
+  var selectedOp = "";
+  if (editUserData != undefined && Object.values(editUserData).length > 0) {
+    selectedOp = editUserData.roles;
+  }
+ 
+  const userUpdateData = useFormik({
+    enableReinitialize: true,
+    initialValues: {
+      deviceId: deviceIpAddress,
+      username: editUserData !== undefined ? editUserData.username : "",
+      email: editUserData !== undefined ? editUserData.email : "",
+      phoneNumber: editUserData !== undefined ? editUserData.phoneNumber : "",
+      newPassword: null,
+      role: editUserData !== undefined ? editUserData.roles : "",
+      isUpdate: true,
+    },
+    onSubmit: async (values) => {
+      setmodal_edit(!modal_edit);
+
+      const editedFields = Object.keys(values).filter(
+        (key) => values[key] !== editUserData[key]
+      );
+      const editedValues = editedFields.reduce(
+        (obj, key) => ({ ...obj, [key]: values[key] }),
+        {}
+      );
+
+      if (values.newPassword !== "") {
+        editedValues.newPassword = values.newPassword;
+      }
+
+      editedValues.userId = values.userId;
+
+      dispatch(cliupdateuser(values));
+      if(!cliupdateuser){
+        dispatch(getUserData())
+      }
+      
+    },
+  });
+
+  const userOnEdit = (userid) => {
+    setmodal_update(!modal_update);
+    dispatch(getUserDataById(userid));
+    setTimeout(() => {
+      dispatch(getUserData());
+    }, 3000);
+  };
+
+  const userEditData = useFormik({
+    enableReinitialize: false,
+    initialValues: {
+      deviceIp: deviceIpAddress,
+      username: "",
+      email: "",
+      phoneNumber: "",
+      newPassword: "",
+      role: "",
+      isUpdate: true,
+    },
+    onSubmit: (values) => {
+      setmodal_update(!modal_update);
+      dispatch(getUserDataById(values));
+    },
+  });
+
+  const [updateFields, setUpdateFields] = useState({
+    userId: editUserData !== undefined ? editUserData.userId : null,
+    username: editUserData !== undefined ? editUserData.username : "",
+    email: editUserData !== undefined ? editUserData.email : "",
+    phoneNumber: editUserData !== undefined ? editUserData.phoneNumber : "",
+    role: editUserData !== undefined ? editUserData.roles : "",
+  });
+
+  useEffect(() => {
+    dispatch(updateUserDataById());
+  }, [dispatch]);
+
+  useEffect(() => {
+    dispatch(getUserData());
+  }, [dispatch]);
+
+  useEffect(() => {
+
+    const existOptionsList = {
+      valueNames: ["contact-name", "contact-message"],
     };
-    const initialFormValues = isisInstanceList && isisInstanceList.length > 0 ? isisInstanceList[0] : defaultFormValues;
-    const [formValues, setFormValues] = useState({
-        "deviceId": deviceIpAddress,
-        ...initialFormValues
+
+    new List("contact-existing-list", existOptionsList);
+
+    new List("fuzzysearch-list", {
+      valueNames: ["name"],
     });
 
-    const handleAdd = () => {
-        const shouldRemoveFirstItem = isisInstanceList.length > 0 && !isisInstanceList[0].id;
+    new List("pagination-list", {
+      valueNames: ["pagi-list"],
+      page: 3,
+      pagination: true,
+    });
+  });
 
-        const updatedisisInstanceList = [...isisInstanceList];
+  const headerConfig = [
+    { label: "Name", key: "username" },
+    { label: "Email", key: "email" },
+    { label: "Phone", key: "phoneNumber" },
+    { label: "Role", key: "roles" },
+    { label: "Action", key: "action" },
+  ];
 
-        if (shouldRemoveFirstItem) {
-            updatedisisInstanceList.shift();
-        }
+  const handleRefresh = () => {
+    dispatch(getUserData());
+  };
 
-        updatedisisInstanceList.unshift(defaultFormValues);
+  const searchByUsername = (val) => {
+    if (!val) {
+      setUserDataList(usersDataList);
+    } else {
+      setUserDataList(
+        usersDataListSearch?.filter((user) => user?.username.includes(val))
+      );
+    }
+  };
 
-        setisisInstanceList(updatedisisInstanceList);
-        setEditingIndex(0);
-        setFormValues(defaultFormValues);
-        setAdd(true);
-    };
+  const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
+  const sessionUsername = sessionstoragedata?.username;
 
-    const handleEdit = (index) => {
-        setEditingIndex(index);
-        const instanceToEdit = isisInstanceList[index];
-        if (instanceToEdit) {
-            setFormValues({
-                deviceId: instanceToEdit?.deviceId || "",
-                instance: instanceToEdit?.instance || "",
-                vrfName: instanceToEdit?.vrfName || "",
-            });
-        }
-        setisisInstanceList(props?.isisInstanceData)
-    };
+  const currentUser = usersDataList.find(
+    (user) => user.username === sessionUsername
+  );
 
-    const handleSave = async (index, instance) => {
-
-        const updatedInterfaceList = [...isisInstanceList];
-
-        const instanceToEdit = isisInstanceList[index];
-
-        const editedInstance = {};
-        for (const key in formValues) {
-            if (formValues[key] !== instanceToEdit[key]) {
-                editedInstance[key] = formValues[key];
-            }
-        }
-        updatedInterfaceList[index] = {
-            ...instanceToEdit,
-            ...editedInstance
-        };
-        const InterfaceToUpdate = updatedInterfaceList.filter((peer, idx) => idx === index || !peer.id);
-        const url = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/isis-instance`;
-        const requestBody = {
-            deviceId: deviceIpAddress,
-            instance: instance,
-            ...editedInstance
-        };
-        const cleanedRequestBody = removeEmptyFields(requestBody);
-
-        setIsLoading(true);
-        setAdd(false);
-        try {
-            const response = await axios.post(url, cleanedRequestBody);
-
-            if (response?.statusCode === 200) {
-                toast.success('Instance updated successfully!', {
-                    position: toast.POSITION.TOP_RIGHT,
-                    autoClose: 3000,
-                    toastId: "updateInstance",
-                });
-                setTimeout(() => {
-                    handlegetData();
-                }, 3000);
-            } else {
-                toast.error('Error saving Instance!', {
-                    position: toast.POSITION.TOP_RIGHT,
-                    autoClose: 3000,
-                    toastId: "updateInstanceError",
-                });
-                setisisInstanceList(props.isisInstanceData);
-            }
-            props?.handleInterfaceRefresh(response);
-
-        } catch (error) {
-            console.error('Error:', error);
-        }
-
-        setEditingIndex(-1);
-
-        setFormValues({
-            deviceId: deviceIpAddress,
-            instance: '',
-            vrfName: ''
-        });
-        setIsLoading(false);
-    };
-
-    const handlegetData = async (index) => {
-        const requestBody = {
-            deviceId: deviceIpAddress
-        };
-
-        axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/isis/list`, requestBody)
-            .then(response => {
-                //isisInterfaceDTOList
-                setisisInstanceList(response.isisInstanceDTOList);
-            })
-            .catch(error => {
-                console.error('Error fetching data:', error);
-            });
-    };
-
-    const resetEditing = () => {
-        const originalInterfaceData = isisInstanceList[editingIndex];
-        if (originalInterfaceData) {
-            setFormValues({
-                deviceId: deviceIpAddress,
-            });
-        }
-    };
-
-    const handleCancel = (index) => {
-        if (index === editingIndex) {
-            resetEditing();
-            setEditingIndex(-1);
-            setAdd(false)
-        }
-    };
-
-    const handleDelete = async (name) => {
-        const requestBody = {
-
-            deviceId: deviceIpAddress,
-            instance: name,
-            isDelete: true
-        };
-        setIsLoading(true);
-        try {
-            const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/ocnos/isis-instance`, requestBody);
-
-            if (response?.statusCode === 200) {
-                toast.success('Instance Deleted successfully!', {
-                    position: toast.POSITION.TOP_RIGHT,
-                    autoClose: 3000,
-                    toastId: "deleteInstance",
-                });
-            } else {
-                toast.error('Error in deleting Instance!', {
-                    position: toast.POSITION.TOP_RIGHT,
-                    autoClose: 3000,
-                    toastId: "deleteInstanceError",
-                });
-            }
-            props?.handleInterfaceRefresh(response);
-        } catch (error) {
-            console.error('Error deleting peer:', error);
-        }
-        setIsLoading(false);
-        setisisInstanceList(props?.isisInstanceData);
-    };
-
-    const handleToggle = () => {
-        setIsOpen((prevState) => !prevState); // Toggle the isOpen state
-    };
-
-    const { user, success, error } = useSelector(state => ({
-        user: state.Profile.user,
-        success: state.Profile.success,
-        error: state.Profile.error
-    }));
-
-    // Utility function to remove empty or falsy fields from an object
-    const removeEmptyFields = (obj) => {
-        const cleanedObj = {};
-        for (const key in obj) {
-            if (Object.prototype.hasOwnProperty.call(obj, key) && obj[key]) {
-                cleanedObj[key] = obj[key];
-            }
-        }
-        return cleanedObj;
-    };
-
-    useEffect(() => {
-        if (sessionStorage.getItem("authUser")) {
-            const obj = JSON.parse(sessionStorage.getItem("authUser"));
-
-            if (!isEmpty(user)) {
-                obj.data.username = user.username;
-                sessionStorage.removeItem("authUser");
-                sessionStorage.setItem("authUser", JSON.stringify(obj));
-            }
-        }
-    }, [user]);
-
-    const { usersDataList } = useSelector((state) => ({
-        usersDataList: state.Users.usersDataList,
-    }));
-    const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
-    const sessionUsername = sessionstoragedata.username
-    const currentUser = usersDataList.find((user) => user.username === sessionUsername);
-    const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
-
-
-
-    return (
-
-        <>
-            <div className="accordion-body">
-                <div className='row'>
-                    <div className='col-10'></div>
-                    <div className='col-2 d-flex justify-content-end mt-2 mb-4'>
-                        {isAdmin && (
-                            <button style={{ position: 'relative' }} className="btn btn-success" onClick={handleAdd}>
-                                <i className="ri-menu-add-line   align-middle me-1"></i>ADD USER
-                            </button>
-                        )}
-                    </div>
-                </div>
-                <div style={{ overflowX: "auto", maxHeight: "710px" }}>
-                    <table className="table align-middle table-nowrap table-bordered">
-                        <thead className="table-light" style={{ position: "sticky", top: 0, zIndex: 1 }}>
-                            <tr>
-                                <th > instance</th>
-                                <th > vrfName</th>
-                                <>
-                                    {isAdmin && (
-                                        <th style={{ position: 'sticky', right: "0px", }}>Action</th>
-                                    )}
-                                </>
-                            </tr>
-                        </thead>
-                        <tbody className="text-center">
-
-                            {isisInstanceList?.map((inter, index) => (
-
-                                <tr key={inter.deviceId}>
-                                    <td>
-                                        {index === editingIndex ? (
-                                            <input
-                                                type="text"
-                                                name="instance"
-                                                style={{ width: "200px" }}
-                                                className={`form-control d-flex`}
-                                                value={formValues?.instance}
-                                                onChange={e => setFormValues(prevValues => ({
-                                                    ...prevValues,
-                                                    'instance': e.target.value
-                                                }))}
-                                            />
-                                        ) : (
-                                            <span>{inter.instance}</span>
-                                        )}
-                                    </td>
-
-                                    <td>
-                                        {index === editingIndex ? (
-                                            <input
-                                                type="text"
-                                                style={{ width: "200px" }}
-                                                name="vrfName"
-                                                className={`form-control d-flex`}
-                                                value={formValues?.vrfName}
-                                                onChange={e => setFormValues(prevValues => ({
-                                                    ...prevValues,
-                                                    'vrfName': e.target.value
-                                                }))}
-                                            />
-                                        ) : (
-                                            <span>{inter.vrfName}</span>
-                                        )}
-                                    </td>
-                                    {isAdmin && (
-                                        <td style={{ position: 'sticky', right: "0px" }}>
-                                            <div className="d-flex justify-content-center">
-                                                {index === editingIndex ? (
-                                                    <>
-                                                        <button className="btn btn-light" onClick={() => handleSave(index, inter?.instance)} disabled={isLoading}>
-                                                            <i className="ri-save-line"></i>
-                                                        </button>
-                                                        <button className='btn btn-danger ms-2' onClick={() => handleCancel(index)} disabled={isLoading}>
-                                                            {isLoading ? null : <i className="ri-close-circle-line" style={{ fontSize: "15px" }}></i>}
-                                                        </button>
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        <button className="btn btn-warning" onClick={() => handleEdit(index)} disabled={isLoading}>
-                                                            <i className="ri-file-edit-line"></i>
-                                                        </button>
-                                                        <button className="btn btn-danger ms-2" onClick={() => handleDelete(inter?.instance)} disabled={isLoading}>
-                                                            <i className="ri-delete-bin-2-line"></i>
-                                                        </button>
-                                                    </>
-                                                )}
-                                            </div>
-                                        </td>
-                                    )}
-
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
+  const isAdmin = currentUser && currentUser?.roles.includes("ROLE_ADMIN");
+  return (
+    <React.Fragment>
+      <Row className="mb-3 pb-1">
+        <Col xs={12}>
+          <div className="d-flex align-items-lg-center flex-lg-row flex-column">
+            <div className="flex-grow-1">
+              <h4 className="fs-18 mb-1">
+                Total Users ({usersDataList?.length}){" "}
+                <Badge color="warning" id="reachabledevice">
+                  <span>Admin</span> {" : "} {admins?.length}
+                </Badge>
+                <UncontrolledTooltip
+                  placement="bottom"
+                  target="reachabledevice"
+                >
+                  Admin
+                </UncontrolledTooltip>
+                &nbsp;
+                <Badge color="primary" id="unreachabledevices">
+                  <span>User</span> {" : "} {users?.length}
+                </Badge>
+                <UncontrolledTooltip
+                  placement="bottom"
+                  target="unreachabledevices"
+                >
+                  User
+                </UncontrolledTooltip>
+              </h4>             
+              
             </div>
-        </>
+            {cliuserLoading ? <Loadersm/> :""}
+            <div className="mt-3 mt-lg-0">
+              <form action="#">
+                <Row className="g-3 mb-0 align-items-center">
+                  <div className="col-auto"></div>
 
-    );
+                  <div className="col-auto">
+                    <Col className="col-sm">
+                      <div className="d-flex justify-content-sm-end">
+                        <div className="search-box ms-2">
+                          <input
+                            type="text"
+                            className="form-control search"
+                            placeholder="Search..."
+                            id="searchdevicelist"
+                            onChange={(e) => searchByUsername(e.target.value)}
+                          />
+                          <i className="ri-search-line search-icon"></i>
+                        </div>
+                      </div>
+                      <UncontrolledTooltip
+                        placement="bottom"
+                        target="searchdevicelist"
+                      >
+                        Search User
+                      </UncontrolledTooltip>
+                    </Col>
+                  </div>
+                  <>
+                    {isAdmin && (
+                      <div className="col-auto">
+                        <button
+                          type="button"
+                          className="btn btn-success d-flex align-items-center gap-1"
+                          onClick={() => tog_list()}
+                          id="addnewdevices"
+                        >
+                          <i class="ri-user-add-fill"></i> Add
+                        </button>
+
+                        <UncontrolledTooltip
+                          placement="bottom"
+                          target="addnewdevices"
+                        >
+                          Add New User
+                        </UncontrolledTooltip>
+                      </div>
+                    )}
+                  </>
+ 
+                </Row>
+              </form>
+            </div>
+          </div>
+        </Col>
+      </Row>
+      <Row>
+        <Col lg={12}>
+          <Card>
+            <CardBody>
+             
+                    <table
+                      className="table align-middle table-nowrap"
+                      id="customerTable"
+                    >
+                      <thead className="table-light">
+                        <tr>
+                          <th scope="col" style={{ width: "50px" }}>
+                            <div className="form-check">
+                              <input
+                                className="form-check-input"
+                                type="checkbox"
+                                id="checkAll"
+                                value="option"
+                              />
+                            </div>
+                          </th>
+                          {headerConfig.map((column) => (
+                            <th
+                              className="sort"
+                              data-sort={column?.key}
+                              key={column?.key}
+                            >
+                              {column?.label}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody className="list form-check-all">
+                        {(userDataList || []).map((user) => {
+                          return (
+                            <tr key={user.userId}>
+                              <th scope="row">
+                                <div className="form-check">
+                                  <input
+                                    className="form-check-input"
+                                    type="checkbox"
+                                    name="chk_child"
+                                    value="option1"
+                                  />
+                                </div>
+                              </th>
+                              <td className="id" style={{ display: "none" }}>
+                                <Link
+                                  to="#"
+                                  className="fw-medium link-primary"
+                                >
+                                  {user?.userId}
+                                </Link>
+                              </td>
+                              <td
+                                className="name"
+                                style={{ fontSize: "15px" }}
+                              >
+                                {user?.username}
+                              </td>
+                              <td
+                                className="email"
+                                style={{ fontSize: "15px" }}
+                              >
+                                {user?.email}
+                              </td>
+                              <td
+                                className="phone"
+                                style={{ fontSize: "15px" }}
+                              >
+                                {user?.phoneNumber}
+                              </td>
+                              <td className="role">
+                                <span
+                                  className={`badge ${
+                                    user?.roles === "ROLE_USER"
+                                      ? "badge-soft-danger"
+                                      : "badge-soft-success"
+                                  } text-uppercase`}
+                                  style={{ fontSize: "12px" }}
+                                >
+                                  {user?.roles.substring(5)}
+                                </span>
+                              </td>
+                              <td>
+                                <div className="d-flex gap-2">
+                                  {isAdmin && (
+                                    <div className="edit">
+                                      <button
+                                        onClick={() => userEdit(user?.userId)}
+                                        className="btn btn-sm btn-success edit-item-btn"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#showModal"
+                                      >
+                                        Edit
+                                      </button>
+                                    </div>
+                                  )}
+                                  {!isAdmin &&
+                                    user.username === currentUser.username && (
+                                      <div className="edit">
+                                        <button
+                                          onClick={() => userEdit(user?.userId)}
+                                          className="btn btn-sm btn-success edit-item-btn"
+                                          data-bs-toggle="modal"
+                                          data-bs-target="#showModal"
+                                        >
+                                          Edit
+                                        </button>
+                                      </div>
+                                    )}
+                                  {isAdmin && !(user.username === "admin") && (
+                                    <div className="remove">
+                                      <button
+                                        onClick={() => deleteUser(user.username)}
+                                        className="btn btn-sm btn-danger remove-item-btn"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteRecordModal"
+                                        disabled={
+                                          user.username === currentUser.username
+                                        }
+                                      >
+                                        Remove
+                                      </button>
+                                    </div>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  <div className="noresult" style={{ display: "none" }}></div>
+                
+            
+            </CardBody>
+          </Card>
+        </Col>
+      </Row>
+
+      {/* Add Modal */}
+      <Modal
+        isOpen={modal_list}
+        toggle={() => {
+          tog_list();
+        }}
+        centered
+      >
+        <ModalHeader
+          className="bg-light p-3"
+          toggle={() => {
+            tog_list();
+          }}
+        >
+          {" "}
+          Add User{" "}
+        </ModalHeader>
+        <form
+          className="tablelist-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            userAddData.handleSubmit();
+            return false;
+          }}
+          action="#"
+        >
+          <ModalBody>
+            <div className="mb-3" id="modal-id" style={{ display: "none" }}>
+              <label htmlFor="id-field" className="form-label">
+                ID
+              </label>
+              <input
+                type="text"
+                id="id-field"
+                className="form-control"
+                placeholder="ID"
+                readOnly
+              />
+            </div>
+
+            <div className="mb-3">
+              <label htmlFor="username" className="form-label">
+                Destination IP
+              </label>
+              <input
+                type="text"
+                id="deviceId"
+                className="form-control"
+                defaultValue={deviceIpAddress}
+                onChange={userAddData.handleChange}
+                onBlur={userAddData.handleBlur}
+                placeholder="Enter Name"
+                required
+                disabled
+              />
+            </div>
+            <div className="mb-3">
+              <label htmlFor="username" className="form-label">
+                User Name
+              </label>
+              <input
+                type="text"
+                id="username"
+                className="form-control"
+                onChange={userAddData.handleChange}
+                onBlur={userAddData.handleBlur}
+                placeholder="Enter Name"
+                required
+                autoComplete="off"
+              />
+            </div>
+
+            <div className="mb-3">
+              <label htmlFor="email" className="form-label">
+                Email
+              </label>
+              <input
+                type="email"
+                id="email"
+                className="form-control"
+                onChange={userAddData.handleChange}
+                onBlur={userAddData.handleBlur}
+                placeholder="Enter Email"
+                required
+                autoComplete="off"
+              />
+            </div>
+
+            <div className="mb-3">
+              <label htmlFor="password" className="form-label">
+                Password
+              </label>
+              <input
+                type={showPassword ? "text" : "password"}
+                id="password"
+                className="form-control"
+                onChange={userAddData.handleChange}
+                onBlur={userAddData.handleBlur}
+                placeholder="Enter Password."
+                required
+                autoComplete="new-password"
+              />
+            </div>
+
+            <div className="mb-3">
+              <label htmlFor="phoneNumber" className="form-label">
+                Phone
+              </label>
+              <input
+                type="tel"
+                id="phoneNumber"
+                className="form-control"
+                onChange={userAddData.handleChange}
+                onBlur={userAddData.handleBlur}
+                placeholder="Enter Phone no.with country code +91 8888888888"
+                pattern="[+]{1}[0-9]{1,3} [0-9]{7,15}"
+                autoComplete="off"
+              />
+            </div>
+            <div>
+              <label htmlFor="role" className="form-label">
+                Role
+              </label>
+              <select
+                className="form-select"
+                data-trigger
+                name="role"
+                onChange={userAddData.handleChange}
+                onBlur={userAddData.handleBlur}
+                id="role"
+                required
+              >
+                <option value="">Select Role</option>
+                <option value="ROLE_ADMIN">Admin</option>
+                <option value="ROLE_USER">User</option>
+              </select>
+            </div>
+          </ModalBody>
+          <ModalFooter>
+            <div className="hstack gap-2 justify-content-end">
+              <button
+                type="button"
+                className="btn btn-light"
+                onClick={() => setmodal_list(false)}
+              >
+                Close
+              </button>
+              <button type="submit" className="btn btn-success" id="add-btn" disabled={cliuserLoading}>
+                {cliuserLoading ? (
+                  <span className="spinner-border spinner-border-sm me-1" role="status" aria-hidden="true"></span>
+                ) : null}
+                {cliuserLoading ? 'Adding...' : 'Add New User'}
+              </button>
+              {/*<button type="button" className="btn btn-success" id="edit-btn">Update</button>*/}
+            </div>
+          </ModalFooter>
+        </form>
+      </Modal>
+      <ToastContainer  pauseOnFocusLoss={false}/>
+      {/* Edit Modal */}
+      <Modal
+        isOpen={modal_edit}
+        toggle={() => {
+          tog_edit();
+        }}
+        centered
+      >
+        <ModalHeader className="bg-light p-3" toggle={tog_edit}>
+          Edit User <br /> Device ID: {deviceIpAddress}
+        </ModalHeader>
+        <form
+          className="tablelist-form"
+          onSubmit={(e) => {
+            e.preventDefault();
+            userUpdateData.handleSubmit();
+            return false;
+          }}
+          action="#"
+        >
+          <ModalBody>
+            <div className="mb-3">
+              <label htmlFor="email" className="form-label">
+                User name
+              </label>
+              <input
+                type="text"
+                id="username"
+                name="username"
+                defaultValue={editUserData?.username}
+                onChange={userUpdateData.handleChange}
+                className="form-control"
+                onBlur={userUpdateData.handleBlur}
+                placeholder="Enter Username"
+                disabled={!isAdmin}
+              />
+            </div>
+            <div className="mb-3">
+              <label htmlFor="email" className="form-label">
+                Email
+              </label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                defaultValue={editUserData?.email}
+                onChange={userUpdateData.handleChange}
+                className="form-control"
+                onBlur={userUpdateData.handleBlur}
+                placeholder="Enter Email"
+              />
+            </div>
+            <div className="mb-3">
+              <label htmlFor="phoneNumber" className="form-label">
+                Phone
+              </label>
+              <input
+                type="tel"
+                id="phoneNumber"
+                name="phoneNumber"
+                defaultValue={editUserData.phoneNumber}
+                onChange={userUpdateData.handleChange}
+                className="form-control"
+                onBlur={userUpdateData.handleBlur}
+                placeholder="Enter Phone no. with country code +91 8888888888"
+                pattern="[+]{1}[0-9]{1,3} [0-9]{7,15}"
+              />
+            </div>
+            <div className="mb-3">
+              <label htmlFor="newPassword" className="form-label">
+                New Password
+              </label>
+              <div className="input-group">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  id="newPassword"
+                  className="form-control"
+                  onChange={userUpdateData.handleChange}
+                  onBlur={userUpdateData.handleBlur}
+                  placeholder="Enter Password."
+                />
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary"
+                  onClick={togglePasswordVisibility}
+                >
+                  {showPassword ? <FaEyeSlash /> : <FaEye />}
+                </button>
+              </div>
+            </div>
+            <div>
+              <label htmlFor="role" className="form-label">
+                Role
+              </label>
+              <select
+                className="form-control"
+                data-trigger
+                name="role"
+                // value={userUpdateData.values.roles}
+                onChange={userUpdateData.handleChange}
+                onBlur={userUpdateData.handleBlur}
+                id="role"
+                disabled={editUserData?.username === currentUser?.username}
+              >
+                <option
+                  value="ROLE_ADMIN"
+                  selected={selectedOp == "ROLE_ADMIN"}
+                >
+                  Admin
+                </option>
+                <option value="ROLE_USER" selected={selectedOp == "ROLE_USER"}>
+                  User
+                </option>
+              </select>
+            </div>
+          </ModalBody>
+          <ModalFooter>
+            <div className="hstack gap-2 justify-content-end">
+              <button
+                type="button"
+                className="btn btn-light"
+                onClick={() => setmodal_edit(false)}
+              >
+                Close
+              </button>
+              <button type="submit" className="btn btn-success" id="add-btn">
+                Update
+              </button>
+            </div>
+          </ModalFooter>
+        </form>
+      </Modal>
+
+      {/* Delete Modal */}
+      <Modal isOpen={deleteModal} toggle={toggleDeleteModal} centered={true}>
+        <ModalHeader toggle={toggleDeleteModal}>
+          Confirm User Deletion
+        </ModalHeader>
+        <ModalBody>
+          Are you sure you want to delete this user?
+        </ModalBody>
+        <ModalFooter>
+          <button className="btn btn-secondary" onClick={toggleDeleteModal}>
+            Cancel
+          </button>
+          <button className="btn btn-danger" onClick={confirmDelete}>
+            Delete
+          </button>
+        </ModalFooter>
+      </Modal>
+    </React.Fragment>
+  );
 };
 
-export default DeviceUserManagement;
-
+export default UserMGNT;

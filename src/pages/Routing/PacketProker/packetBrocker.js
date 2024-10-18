@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from "react";
-import AccountTreeIcon from "@mui/icons-material/AccountTree";
 import { useSelector, useDispatch } from "react-redux";
 import { ToastContainer } from "react-toastify";
 import { useParams } from "react-router-dom";
 import { FaEdit, FaEye } from "react-icons/fa";
 import { isEmpty } from "lodash";
+import Loadersm from "../../../Components/Common/Loadersm";
 import {
   deleteMapData,
   getInterfacesData,
@@ -26,11 +26,14 @@ const PocketBrockerMaplist = () => {
   const PacketProkerMapList = useSelector(
     (state) => state?.PacketProker_reducer?.coOrdinateDataSet
   );
+  const {mapLoading,ruleLoading} = useSelector((state) => ({
+    mapLoading: state?.PacketProker_reducer?.mapLoading, 
+    ruleLoading: state?.PacketProker_reducer?.ruleLoading, 
+  }));
   const [filteredMaps, setFilteredMaps] = useState(PacketProkerMapList);
   const showDeleteConfirmationModal = (mapId) => {
     setDeleteMapId(mapId);
   };
-
   // Function to hide the delete confirmation modal
   const hideDeleteConfirmationModal = () => {
     setDeleteMapId(null);
@@ -134,7 +137,7 @@ const PocketBrockerMaplist = () => {
       <ToastContainer autoClose={false} />
       <div className="row">
         <div className="d-flex justify-content-between align-items-center w-100">
-          <div className="search-box ms-2">
+          <div className="search-box">
             <input
               type="text"
               className="form-control search"
@@ -145,102 +148,78 @@ const PocketBrockerMaplist = () => {
             />
             <i className="ri-search-line search-icon"></i>
           </div>
+          {mapLoading || ruleLoading ? <Loadersm/> : <></>}
           <div className="d-flex">
             {isAdmin && (
               <button
                 id="create-map"
                 onClick={handleCreateMap}
-                className="btn btn-success create-map-btn"
-                style={{
-                  width: "auto",
-                  minWidth: "100px",
-                  marginRight: "10px",
-                }}
+                className="btn btn-sm btn-success "
               >
-                <i
-                  className="ri-pin-distance-fill"
-                  style={{ marginRight: "0.5em" }}
-                ></i>
+                <i class="ri-map-pin-add-fill"></i>&nbsp;
                 Create Map
               </button>
             )}
           </div>
         </div>
-        <div className="">
-          <div className="">
-            <div className="row">
-              {filteredMaps?.map((cardData, index) => (
-                <div key={index} className="col-lg-4 col-md-6 col-sm-12">
-                  <div className="card card-margin mt-5">
-                    <div className="card-header no-border d-flex justify-content-between">
-                      <p className="card-text">
-                        Map ID:<b>{cardData.mapId}</b>{" "}
-                      </p>
-
-                      <div className="d-flex justify-content-end gap-2">
-                        {isAdmin ? (
-                          <button
-                            className="btn btn-primary btn-sm rounded-circle"
-                            onClick={() => handleEditMap(cardData)}
-                          >
-                            <FaEdit />
-                          </button>
-                        ) : (
-                          <button
-                            className="btn btn-primary btn-sm rounded-circle"
-                            onClick={() => handleEditMap(cardData)}
-                          >
-                            <FaEye />
-                          </button>
-                        )}
-                        {isAdmin && (
-                          <button
-                            onClick={() =>
-                              showDeleteConfirmationModal(cardData.mapId)
-                            }
-                            className="btn btn-danger btn-sm rounded-circle "
-                          >
-                            <i
-                              className="ri-delete-bin-3-fill"
-                              style={{ marginRight: "1px" }}
-                            ></i>
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                    <div className="card-body">
-                      <p className="card-text">
-                        Network Ports
-                        {cardData.from?.split(",").map((item, index) => (
-                          <span key={index} className="from-item">
-                            {index > 0 && ","} {item.trim()}{" "}
-                            {/* Use .trim() to remove any leading/trailing whitespaces */}
-                          </span>
-                        ))}
-                      </p>
-                      <p className="card-text">
-                        Tool Ports:
-                        {cardData.to?.split(",").map((item, index) => (
-                          <span key={index} className="to-item">
-                            {index > 0 && ","} {item.trim()}{" "}
-                            {/* Use .trim() to remove any leading/trailing whitespaces */}
-                          </span>
-                        ))}
-                      </p>
-                      <p className="card-text">
-                        Description: {cardData.description}
-                      </p>
-                      <p className="card-text">
-                        Created From:{" "}
-                        {(cardData.isCLI === false && <span>NMS</span>) ||
-                          (cardData.isCLI === true && <span>Others</span>)}
-                      </p>
-                    </div>
+        <div style={{ display: 'ruby', marginTop: '10px' }}>
+          {filteredMaps?.map((cardData, index) => (
+            <div key={index} className="col-lg-3 col-md-4 col-sm-6 fs-14 p-0">
+              <div class="card mb-0 rounded-0 ">
+                <div class="card-header">
+                  <h5 class="card-title m-0">Map ID: {cardData.mapId} </h5>
+                  <div className="d-flex justify-content-end  fs-14" style={{ position: "absolute", right: "20px" }}>
+                    {isAdmin ? (
+                      <button
+                        className="btn p-1 text-success"
+                        onClick={() => handleEditMap(cardData)}
+                      >
+                        <FaEdit />
+                      </button>
+                    ) : (
+                      <button
+                        className="btn p-1 text-success"
+                        onClick={() => handleEditMap(cardData)}
+                      >
+                        <FaEye />
+                      </button>
+                    )}
+                    {isAdmin && (
+                      <button
+                        onClick={() =>
+                          showDeleteConfirmationModal(cardData.mapId)
+                        }
+                        className="btn p-1 text-danger"
+                        style={{ marginTop: '5px' }}
+                      >
+                        <i
+                          className="ri-delete-bin-3-fill"
+                        ></i>
+                      </button>
+                    )}
                   </div>
                 </div>
-              ))}
+                <div class="card-body" style={{ height: "150px" }}>
+                  <p className="m-0">Network Ports: {cardData.from?.split(",").map((item, index) => (
+                    <span key={index} className="from-item">
+                      {index > 0 && ","} {item.trim()}
+                      {/* Use .trim() to remove any leading/trailing whitespaces */}
+                    </span>
+                  ))}</p>
+                  <p className="m-0">Tool Ports: {cardData.to?.split(",").map((item, index) => (
+                    <span key={index} className="to-item">
+                      {index > 0 && ","} {item.trim()}
+                      {/* Use .trim() to remove any leading/trailing whitespaces */}
+                    </span>
+                  ))}</p>
+                  <p className="m-0">Description: {cardData.description}</p>
+                  <p className="m-0">Created From: {(cardData.isCLI === false && <span>NMS</span>) ||
+                    (cardData.isCLI === true && <span>Others</span>)}</p>
+                </div>
+              </div>
+
             </div>
-          </div>
+          ))}
         </div>
         {showModal && (
           <DynamicFilterModal

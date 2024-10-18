@@ -1190,13 +1190,13 @@ const uniqueDeviceList = removeDuplicates(deviceList);
                           Model
                         </th>
                         <th className="sort" data-sort="os_version">
-                          System Info
+                          System Info &nbsp;
                         </th>
                         <th className="sort" data-sort="state">
                           State
                         </th>
 
-                        <th className="action">Action</th>
+                        <th className="action"></th>
                       </tr>
                     </thead>
                     <tbody className="list form-check-all">
@@ -1249,9 +1249,9 @@ const uniqueDeviceList = removeDuplicates(deviceList);
                                       <Badge
                                         color="success"
                                         id="reachabledevice_1234"
-                                        style={{ fontSize: "14px" }}
+                                        style={{ fontSize: "10px" }}
                                       >
-                                        <i className="ri-arrow-up-line"></i>
+                                        <i className="ri-arrow-up-line"></i> {item?.status}
                                       </Badge>
                                       {/* <UncontrolledTooltip placement="bottom" target="reachabledevice_1234">
                                       Device is reachable
@@ -1262,10 +1262,10 @@ const uniqueDeviceList = removeDuplicates(deviceList);
                                       <Badge
                                         color="danger"
                                         id="unreachabledevice_1234"
-                                        style={{ fontSize: "14px" }}
+                                        style={{ fontSize: "10px" }}
                                       >
-                                        <i className="ri-arrow-down-line"></i>
-                                      </Badge>{" "}
+                                        <i className="ri-arrow-down-line"></i>{item?.status}
+                                      </Badge>
                                       {/* <UncontrolledTooltip placement="bottom" target="unreachabledevice_1234">
                                       Device is unreachable
                                     </UncontrolledTooltip> */}

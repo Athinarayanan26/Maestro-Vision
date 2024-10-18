@@ -12,6 +12,7 @@ import {
   GET_DEVICE_STATS_INFO_SUCCESS,
   GET_DEVICE_STATS_INFO_FAIL,
   GET_DEVICE_STATS_INFO,
+  DELETE_DEVICE_STATS_INFO_INIT,
   DELETE_DEVICE_STATS_INFO_SUCCESS,
   DELETE_DEVICE_STATS_INFO_FAIL,
   DELETE_DEVICE_STATS_INFO,
@@ -22,11 +23,13 @@ import {
   GET_DEVICE_CUSTUM_GRAPH_LIST_FAIL,
   GET_DEVICE_CUSTUM_GRAPH_LIST,
   CREATE_CUSTUM_FIELD_BY_OID_FAIL,
+  CREATE_CUSTUM_FIELD_BY_OID_INIT,
   CREATE_CUSTUM_FIELD_BY_OID_SUCCESS,
   CREATE_CUSTUM_FIELD_BY_OID_INFO,
   GET_OID_LIST_SUCCESS,
   GET_OID_LIST_FAIL,
   GET_OID_LIST,
+  DELETE_OID_LIST_INIT,
   DELETE_OID_LIST_SUCCESS,
   DELETE_OID_LIST_FAIL,
   DELETE_OID_LIST,
@@ -49,6 +52,9 @@ import {
   VERIFY_LICENSE,
   VERIFY_LICENSE_FAIL,
   VERIFY_LICENSE_SUCCESS,
+  GET_LICENSE,
+  GET_LICENSE_FAIL,
+  GET_LICENSE_SUCCESS,
   REBOOT_DEVICE,
   REBOOT_DEVICE_FAIL,
   REBOOT_DEVICE_SUCCESS,
@@ -95,12 +101,12 @@ const INIT_STATE = {
   rebootDevice: {},
   registerDevice: [],
   syslogDeviceip: [],
-  setlicensedata:[],
-  
-  deletelicensedata:[],
-  deleteaddonlicensedata:[],
-  getlicenselistdata:[],
-  addonlicensedata:[],
+  setlicensedata: [],
+  deletelicensedata: [],
+  deleteaddonlicensedata: [],
+  getlicenselistdata: [],
+  addonlicensedata: [],
+  deleteinterfacetraffic: [],
 };
 
 const DevicesListData = (state = INIT_STATE, action) => {
@@ -191,17 +197,24 @@ const DevicesListData = (state = INIT_STATE, action) => {
       };
 
     // delete device stats data
+    case DELETE_DEVICE_STATS_INFO_INIT:
+      return {
+        ...state,
+        systemtrafficLoading: true,
+      };
     case DELETE_DEVICE_STATS_INFO_SUCCESS:
       return {
         ...state,
-        devicestatsdata: action.payload,
+        systemtrafficLoading: false,
+        deleteinterfacetraffic: action.payload,
       };
 
     case DELETE_DEVICE_STATS_INFO_FAIL:
       return {
         ...state,
-        devicestatsdata: action.payload,
-      };  
+        systemtrafficLoading: false,
+        deleteinterfacetraffic: action.payload,
+      };
 
     // Set device Historical Info
     case SET_DEVICE_HISTORICAL_INFO_SUCCESS:
@@ -230,15 +243,22 @@ const DevicesListData = (state = INIT_STATE, action) => {
       };
 
     // Create Custum Field by OID   
+    case CREATE_CUSTUM_FIELD_BY_OID_INIT:
+      return {
+        ...state,
+        createCustumFieldLoading: true,
+      };
     case CREATE_CUSTUM_FIELD_BY_OID_SUCCESS:
       return {
         ...state,
+        createCustumFieldLoading: false,
         createCustumField: action.payload,
       };
 
     case CREATE_CUSTUM_FIELD_BY_OID_FAIL:
       return {
         ...state,
+        createCustumFieldLoading: false,
         createCustumField: action.payload,
       };
 
@@ -257,15 +277,23 @@ const DevicesListData = (state = INIT_STATE, action) => {
 
 
     // DELETE Oid data
+    case DELETE_OID_LIST_INIT:
+      return {
+        ...state,
+        createCustumFieldLoading: true,
+        deleteOidList: true,
+      };
     case DELETE_OID_LIST_SUCCESS:
       return {
         ...state,
+        createCustumFieldLoading: false,
         deleteOidList: action.payload,
       };
 
     case DELETE_OID_LIST_FAIL:
       return {
         ...state,
+        createCustumFieldLoading: false,
         deleteOidList: action.payload,
       };
 
@@ -364,55 +392,55 @@ const DevicesListData = (state = INIT_STATE, action) => {
         ...state,
         LicenseKeyStatus: action.payload,
       };
-      // Set device License key
-      case SET_LICENSE_SUCCESS:
-        return {
-          ...state,
-          setlicensedata: action.payload,
-        };
-  
-      case SET_LICENSE_FAIL:
-        return {
-          ...state,
-          setlicensedata: action.payload,
-        };
-               // delete device License key
-       case DELETE_LICENSE_SUCCESS:
-        return {
-          ...state,
-          deletelicensedata: action.payload,
-        };
+    // Set device License key
+    case SET_LICENSE_SUCCESS:
+      return {
+        ...state,
+        setlicensedata: action.payload,
+      };
 
-      case DELETE_LICENSE_FAIL:
-        return {
-          ...state,
-          deletelicensedata: action.payload,
-        };   
+    case SET_LICENSE_FAIL:
+      return {
+        ...state,
+        setlicensedata: action.payload,
+      };
+    // delete device License key
+    case DELETE_LICENSE_SUCCESS:
+      return {
+        ...state,
+        deletelicensedata: action.payload,
+      };
 
-       // delete device AddonLicense key
-       case DELETE_ADDONLICENSE_SUCCESS:
-        return {
-          ...state,
-          deleteaddonlicensedata: action.payload,
-        };
+    case DELETE_LICENSE_FAIL:
+      return {
+        ...state,
+        deletelicensedata: action.payload,
+      };
 
-      case DELETE_ADDONLICENSE_FAIL:
-        return {
-          ...state,
-          deleteaddonlicensedata: action.payload,
-        };   
-      // Add on License key
-      case ADDON_LICENSE_SUCCESS:
-        return {
-          ...state,
-          addonlicensedata: action.payload,
-        };
-  
-      case ADDON_LICENSE_FAIL:
-        return {
-          ...state,
-          addonlicensedata: action.payload,
-        };
+    // delete device AddonLicense key
+    case DELETE_ADDONLICENSE_SUCCESS:
+      return {
+        ...state,
+        deleteaddonlicensedata: action.payload,
+      };
+
+    case DELETE_ADDONLICENSE_FAIL:
+      return {
+        ...state,
+        deleteaddonlicensedata: action.payload,
+      };
+    // Add on License key
+    case ADDON_LICENSE_SUCCESS:
+      return {
+        ...state,
+        addonlicensedata: action.payload,
+      };
+
+    case ADDON_LICENSE_FAIL:
+      return {
+        ...state,
+        addonlicensedata: action.payload,
+      };
 
     // Reboot Device
     case REBOOT_DEVICE_SUCCESS:
@@ -454,7 +482,11 @@ const DevicesListData = (state = INIT_STATE, action) => {
       };
 
     default:
-      return state;
+      return {
+        ...state,
+        systemtrafficLoading: undefined,
+        createCustumFieldLoading: undefined,
+      };
   }
 };
 

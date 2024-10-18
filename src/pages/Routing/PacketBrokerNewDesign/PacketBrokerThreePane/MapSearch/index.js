@@ -8,24 +8,21 @@ import { getMapByDeviceIDData, deleteRuleData } from "../../../../../store/actio
 import { getOverviewData } from "../../../../../store/actions";
 import axios from "axios";
 import SimpleBar from "simplebar-react";
-import {  GET_RULE_DATA_BY_ID, DELETE_MAP } from "../../../../../helpers/url_helper";
+import { GET_RULE_DATA_BY_ID, DELETE_MAP } from "../../../../../helpers/url_helper";
 import { toast } from "react-toastify";
 
 const MapSearch = () => {
     const dispatch = useDispatch();
+    const { setEditMap, setConfTab, setConfigModal, setEditRuleData, setDeviceId, setglobalSearchModal, globalSearchModal, isAdmin, deviceId, currentPage, setCurrentPage, totalPages, setTotalPages, itemsPerPage } = useAdvancedPacketBroker();
     const [search, setSearch] = useState("");
     const [modalSearch, setModalSearch] = useState("");
     const [searchResults, setSearchResults] = useState([]);
     const [openItems, setOpenItems] = useState({});
-    const [currentPage, setCurrentPage] = useState(1);
-    const [totalPages, setTotalPages] = useState(1);
-    const itemsPerPage = 20;
     const [highlightColor, setHighlightColor] = useState("#FFFF00");
-    const { setEditMap, setConfTab, setConfigModal, setEditRuleData, setDeviceId, setglobalSearchModal, globalSearchModal, isAdmin, deviceId } = useAdvancedPacketBroker();
     const overviewData = useSelector((state) => state.PacketProker_reducer?.overviewData || []);
     const overviewDataLoading = useSelector((state) => state.PacketProker_reducer?.overviewDataLoading);
     const delRule_redSuccess = useSelector((state) => state.PacketProker_reducer?.delRule_redSuccess);
-    const delRule_redLoading = useSelector((state) => state.PacketProker_reducer?.delRule_redLoading);
+    const ruleLoading = useSelector((state) => state.PacketProker_reducer?.ruleLoading);
     const [deletingRuleId, setDeletingRuleId] = useState(null);
     const [deletingMapId, setDeletingMapId] = useState(null);
     const setRule_redLoading = useSelector(state => state.PacketProker_reducer.setRule_redLoading);
@@ -75,7 +72,7 @@ const MapSearch = () => {
         }));
     }, []);
 
-    const handleMapDelete = useCallback((mapData) => {
+    const handleMapEdit = useCallback((mapData) => {
         dispatch(getInterfaceData(mapData?.deviceId));
         dispatch(getMapByDeviceIDData({ deviceId: mapData?.deviceId }));
         setEditMap(mapData);
@@ -108,8 +105,7 @@ const MapSearch = () => {
                     pauseOnFocusLoss: false
                 });
                 dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
-                dispatch(getOverviewData({ deviceId: deviceId }));
-                // fetchData(currentPage); // Fetch data again after deletion
+                fetchData(currentPage); // Fetch data again after deletion
             } else {
                 const errorMessage = JSON.parse(response?.message)?.errval || response?.message;
                 toast.error(`Deleting map ${data?.mapId} failed: ${errorMessage}`, {
@@ -181,15 +177,21 @@ const MapSearch = () => {
         setConfTab("RuleConf");
     }, [setEditRuleData, setConfigModal, setConfTab]);
 
-    const handleDeleteRule = (data) => {
+    const handleDeleteRule = async (data) => {
         setDeletingRuleId(data?.rule?.ruleId);
         let ruleDataForDelete = {
             mapId: data?.device?.mapId,
             ruleId: data?.rule?.ruleId,
             deviceId: data?.device?.deviceId,
         };
-        dispatch(deleteRuleData(ruleDataForDelete));
-        fetchData(currentPage);
+
+        const success = await new Promise(resolve => {
+            dispatch(deleteRuleData(ruleDataForDelete, resolve));
+        });
+
+        if (success) {
+            dispatch(getOverviewData({ deviceId: data?.device?.deviceId }));
+        }
     };
 
     const handleRuleEdit = useCallback((data) => {
@@ -300,7 +302,7 @@ const MapSearch = () => {
                                                                 {setRule_redLoading ? (
                                                                     <Spinner size="sm" color="primary" />
                                                                 ) : (
-                                                                    <i className="ri-edit-box-line" onClick={() => handleMapDelete(device)}></i>
+                                                                    <i className="ri-edit-box-line" onClick={() => handleMapEdit(device)}></i>
                                                                 )}
                                                             </button>
                                                             <button style={{ border: 'none', background: 'light' }} size="sm" onClick={() => handleDeleteFilter(device)} disabled={deletingMapId === device?.mapId}>
@@ -312,7 +314,7 @@ const MapSearch = () => {
                                                             </button>
                                                         </div>
                                                     ) : (
-                                                        <button style={{ border: 'none', background: 'light' }} size="sm" onClick={() => handleMapDelete(device)}><i className="ri-eye-fill" /></button>
+                                                        <button style={{ border: 'none', background: 'light' }} size="sm" onClick={() => handleMapEdit(device)}><i className="ri-eye-fill" /></button>
                                                     )}
                                                 </div>
                                                 <div className="col-12 p-1 " >
@@ -367,7 +369,7 @@ const MapSearch = () => {
                                                                                         <i className="ri-edit-2-line"></i>
                                                                                     )}
                                                                                 </button>
-                                                                                {delRule_redLoading && deletingRuleId === (rule?.ruleId || rule?.ruleid) ? (
+                                                                                {ruleLoading && deletingRuleId === (rule?.ruleId || rule?.ruleid) ? (
                                                                                     <Spinner size="sm" color="primary" />
                                                                                 ) : (
                                                                                     <button style={{ border: 'none', background: 'none' }} size="sm" onClick={() => handleDeleteRule({device , rule})}>
@@ -403,7 +405,7 @@ const MapSearch = () => {
                 </div>
             </div>
         );
-    }, [searchResults, openItems, highlightText, toggleItem, modalSearch, currentPage, totalPages, handlePreviousPage, handleNextPage, handleMapDelete, handleRuleEdit, deletingMapId, deletingRuleId, delRule_redLoading, setRule_redLoading, overviewDataLoading]);
+    }, [searchResults, openItems, highlightText, toggleItem, modalSearch, currentPage, totalPages, handlePreviousPage, handleNextPage, handleMapEdit, handleRuleEdit, deletingMapId, deletingRuleId, ruleLoading, setRule_redLoading, overviewDataLoading]);
 
     return (
         <React.Fragment>
@@ -436,7 +438,7 @@ const MapSearch = () => {
                         style={{ borderRadius: '30px', width: '300px' }}
                         className="form-control me-auto d-flex"
                         type="text"
-                        placeholder="filter:value, all:value, or :value"
+                        placeholder="filter:value (or) all:value (or) :value"
                         value={modalSearch}
                         onChange={(e) => setModalSearch(e.target.value)}
                         onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}

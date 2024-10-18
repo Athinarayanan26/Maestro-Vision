@@ -455,6 +455,10 @@ export const deleteRuleData = (delData) =>
   api.delete(url.DELETE_RULE_DATA, { data: delData });
 export const getRuleStatisticsData = (data) =>
   api.create(url.MAP_RULE_FILTER, data);
+export const getRuleCountersData = (data) =>
+  api.create(url.CLEAR_MAP_COUNTERS, data);
+export const getOneRuleCountersData = (data) =>
+  api.create(url.CLEAR_RULE_COUNTERS, data);
 
 // Portchannel
 export const getPortchannelData = () => api.get(url.GET_PORTCHANNEL_DATA);
@@ -604,7 +608,7 @@ export const CreateCustumField = (data) =>
 
 //Get OID List
 export const getOidList = (deviceId) =>
-  api.create(url.GET_OID_LIST, { deviceId: deviceId });
+  api.create(url.GET_OID_LIST_URL, { deviceId: deviceId });
 
 //Delete OID
 
@@ -714,7 +718,7 @@ export const getISISDataHelper = (data) =>
 
 // cli user management
 export const getcliuser = (data) => {
-  return api.create(url.GET_CLI_USER, { deviceId: data });
+  return api.get(url.GET_CLI_USER, data);
 };
 export const updatecliuser = (data) => {
   return api.create(url.UPDATE_CLI_USER, data);

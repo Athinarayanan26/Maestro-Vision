@@ -20,6 +20,7 @@ const InterfaceList = React.memo(function InterfaceList() {
     const [pageInput, setPageInput] = useState("");
     const [reachableCount, setReachableCount] = useState(0);
     const [unreachableCount, setUnreachableCount] = useState(0);
+    const [isLoading, setIsLoading] = useState(true);
 
     const dispatch = useDispatch();
 
@@ -35,6 +36,7 @@ const InterfaceList = React.memo(function InterfaceList() {
     }));
 
     const fetchDevices = async (page = 1, deviceSearchId = "") => {
+        setIsLoading(true);
         try {
             const requestBody = {
                 pageNo: page,
@@ -56,6 +58,8 @@ const InterfaceList = React.memo(function InterfaceList() {
             setUnreachableCount(response?.unreachableCount || 0);
         } catch (error) {
             console.error("Error fetching device data:", error);
+        } finally {
+            setIsLoading(false);
         }
     };
 
@@ -221,49 +225,55 @@ const InterfaceList = React.memo(function InterfaceList() {
 
                     <div style={{ height: '90vh' }}>
                         <SimpleBar className="p-1" style={{ height: '88vh' }}>
-                            {deviceList.map(device => (
-                                <div key={device.id}>
-                                    <Label check style={{ cursor: 'pointer', marginBottom: '5px', fontWeight: selectedDevice === device.deviceId ? 'bold' : 'normal', display: 'flex', alignItems: 'center' }}>
-                                        {selectedDevice === device.deviceId ? (
-                                            <span onClick={() => toggleDeviceExpansion(device.deviceId)} style={{ display: 'flex', alignItems: 'center' }}>
-                                                {expandedDevices[device.deviceId] ? '▼' : '▶'}&nbsp;{device.deviceId}
-                                            </span>
-                                        ) : (
-                                            <span onClick={() => handleDeviceSelect(device.deviceId, device.osVersion)} style={{ display: 'flex', alignItems: 'center' }}>
-                                                {device.deviceId}
-                                            </span>
-                                        )}
-                                        &nbsp;
-                                        <span className={device?.status === 'Reachable' ? 'badge rounded-pill badge-soft-success' : 'badge rounded-pill badge-soft-danger'} >
-                                            {device.osVersion}
-                                        </span>
-                                    </Label>
-
-                                    {expandedDevices[device.deviceId] && selectedDevice === device.deviceId && (
-                                        <div className="border">
-                                            <SimpleBar style={{ height: '80vh' }}>
-                                                {device.osVersion === 'OCTEONTX' ? (
-                                                    pro_getinterfacephyLoading ? (
-                                                        <div className="text-center">
-                                                            <Spinner color="primary" />
-                                                        </div>
-                                                    ) : (
-                                                        filteredInterfaces.map(renderInterface)
-                                                    )
-                                                ) : (
-                                                    InterfaceDataLoading ? (
-                                                        <div className="text-center">
-                                                            <Spinner color="primary" />
-                                                        </div>
-                                                    ) : (
-                                                        filteredInterfaces.map(renderInterface)
-                                                    )
-                                                )}
-                                            </SimpleBar>
-                                        </div>
-                                    )}
+                            {isLoading ? (
+                                <div className="text-center">
+                                    <Spinner color="primary" />
                                 </div>
-                            ))}
+                            ) : (
+                                deviceList.map(device => (
+                                    <div key={device.id}>
+                                        <Label check style={{ cursor: 'pointer', marginBottom: '5px', fontWeight: selectedDevice === device.deviceId ? 'bold' : 'normal', display: 'flex', alignItems: 'center' }}>
+                                            {selectedDevice === device.deviceId ? (
+                                                <span onClick={() => toggleDeviceExpansion(device.deviceId)} style={{ display: 'flex', alignItems: 'center' }}>
+                                                    {expandedDevices[device.deviceId] ? '▼' : '▶'}&nbsp;{device.deviceId}
+                                                </span>
+                                            ) : (
+                                                <span onClick={() => handleDeviceSelect(device.deviceId, device.osVersion)} style={{ display: 'flex', alignItems: 'center' }}>
+                                                    {device.deviceId}
+                                                </span>
+                                            )}
+                                            &nbsp;
+                                            <span className={device?.status === 'Reachable' ? 'badge rounded-pill badge-soft-success' : 'badge rounded-pill badge-soft-danger'} >
+                                                {device.osVersion}
+                                            </span>
+                                        </Label>
+
+                                        {expandedDevices[device.deviceId] && selectedDevice === device.deviceId && (
+                                            <div className="border">
+                                                <SimpleBar style={{ height: '80vh' }}>
+                                                    {device.osVersion === 'OCTEONTX' ? (
+                                                        pro_getinterfacephyLoading ? (
+                                                            <div className="text-center">
+                                                                <Spinner color="primary" />
+                                                            </div>
+                                                        ) : (
+                                                            filteredInterfaces.map(renderInterface)
+                                                        )
+                                                    ) : (
+                                                        InterfaceDataLoading ? (
+                                                            <div className="text-center">
+                                                                <Spinner color="primary" />
+                                                            </div>
+                                                        ) : (
+                                                            filteredInterfaces.map(renderInterface)
+                                                        )
+                                                    )}
+                                                </SimpleBar>
+                                            </div>
+                                        )}
+                                    </div>
+                                ))
+                            )}
                         </SimpleBar>
                     </div>
 
@@ -289,7 +299,7 @@ const InterfaceList = React.memo(function InterfaceList() {
                 </div>
             </CardBody>
         </Card>
-    ), [filteredInterfaces, renderInterface, searchTerm, deviceSearchTerm, onDragStart, handleSearch, handleDeviceSearch, handleDeviceSearchSubmit, deviceList, expandedDevices, toggleDeviceExpansion, selectedDevice, handleDeviceSelect, currentPage, totalPages, pageInput, InterfaceDataLoading, pro_getinterfacephyLoading]);
+    ), [filteredInterfaces, renderInterface, searchTerm, deviceSearchTerm, onDragStart, handleSearch, handleDeviceSearch, handleDeviceSearchSubmit, deviceList, expandedDevices, toggleDeviceExpansion, selectedDevice, handleDeviceSelect, currentPage, totalPages, pageInput, InterfaceDataLoading, pro_getinterfacephyLoading, isLoading]);
 });
 
 export default InterfaceList;

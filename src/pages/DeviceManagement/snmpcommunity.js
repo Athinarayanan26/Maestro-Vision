@@ -30,6 +30,7 @@ import {
   putSNMPTRAPData,
 } from "../../store/PacketProker/action";
 import { Row, Container, Col } from "react-bootstrap";
+import Loadersm from "../../Components/Common/Loadersm";
 const SNMPCommunity = (props) => {
   document.title = "PM-NMS | SNMP Community";
   const dispatch = useDispatch();
@@ -47,12 +48,35 @@ const SNMPCommunity = (props) => {
   const getsnmpdatalist = useSelector(
     (state) => state?.PacketProker_reducer?.getsnmpcomm
   );
+  const {snmpcommunityLoading,snmptrapLoading} = useSelector((state) => ({
+    snmpcommunityLoading: state?.PacketProker_reducer?.snmpcommunityLoading, 
+    snmptrapLoading: state?.PacketProker_reducer?.snmptrapLoading, 
+  }));
+
+
+  const [condition, setCondition] = useState(false);
+
+
+  useEffect(() => {
+    dispatch(getSNMPCOMMData(deviceIpAddress));
+    dispatch(getSNMPTRAPData(deviceIpAddress)); 
+  }, [dispatch, deviceIpAddress]);
+ 
   const { usersDataList } = useSelector((state) => ({
     usersDataList: state.Users.usersDataList,
   }));
+
   useEffect(() => {
-    dispatch(getSNMPCOMMData(deviceIpAddress));
-  }, [dispatch, deviceIpAddress]);
+    if (!snmptrapLoading) {
+      dispatch(getSNMPTRAPData(deviceIpAddress));  
+    }
+  }, [snmptrapLoading]); // Dependency array with 'condition'
+  useEffect(() => {
+    if (!snmpcommunityLoading) {
+      dispatch(getSNMPCOMMData(deviceIpAddress));  
+    }
+  }, [snmpcommunityLoading]); // Dependency array with 'condition'
+
 
   const snmpAddData = useFormik({
     // enableReinitialize : use this flag when initial values needs to be changed
@@ -71,12 +95,12 @@ const SNMPCommunity = (props) => {
     },
     onSubmit: async (values) => {
       dispatch(createSNMPCOMMData(values));
-      toast.success("SNMP Updated Successfully!");
-      dispatch(getSNMPCOMMData(deviceIpAddress));
+      // toast.success("SNMP Updated Successfully!");
+      // dispatch(getSNMPCOMMData(deviceIpAddress));
       setmodal_list(false);
-      setTimeout(() => {
-        dispatch(getSNMPCOMMData(deviceIpAddress));
-      }, 1000);
+      // setTimeout(() => {
+      //   dispatch(getSNMPCOMMData(deviceIpAddress));
+      // }, 1000);
     },
   });
 
@@ -88,11 +112,11 @@ const SNMPCommunity = (props) => {
         community: community,
       })
     );
-    toast.success("SNMP Community Deleted Successfully!");
-    dispatch(getSNMPCOMMData(deviceIpAddress));
-    setTimeout(() => {
-      dispatch(getSNMPCOMMData(deviceIpAddress));
-    }, 1000);
+    // toast.success("SNMP Community Deleted Successfully!");
+    // dispatch(getSNMPCOMMData(deviceIpAddress));
+    // setTimeout(() => {
+    //   dispatch(getSNMPCOMMData(deviceIpAddress));
+    // }, 1000);
   };
   const ReloadSNMPCommunity = () => {
     dispatch(getSNMPCOMMData(deviceIpAddress));
@@ -123,6 +147,19 @@ const SNMPCommunity = (props) => {
   const [editvrf, setEditvrf] = useState("");
   const [editcommunity, setEditcommunity] = useState("");
 
+  const[loadingSNMPTrap,setLoadingSNMPTrap]=useState(false)
+
+
+  // useEffect(() => {
+  //   if (!snmpcommunityLoading) {
+  //     dispatch(getSNMPCOMMData(deviceIpAddress));
+  //   }
+  //   if (!snmptrapLoading) {
+  //     dispatch(getSNMPTRAPData(deviceIpAddress));
+  //   }
+  // }, [snmpcommunityLoading,snmptrapLoading]);
+
+
   const editUserData = { username: "", email: ",", phoneNumber: "" };
   const getsnmptrapdatalist = useSelector(
     (state) => state?.PacketProker_reducer?.getsnmptrap
@@ -130,9 +167,11 @@ const SNMPCommunity = (props) => {
   const deletesnmpdatalist = useSelector(
     (state) => state?.PacketProker_reducer?.deletesnmptrap
   );
-  useEffect(() => {
-    dispatch(getSNMPTRAPData(deviceIpAddress));
-  }, [dispatch, deviceIpAddress]);
+  // useEffect(() => {
+  //   dispatch(getSNMPTRAPData(deviceIpAddress));
+  // }, [dispatch, deviceIpAddress]);
+
+
 
   const userAddDatasnmptrap = useFormik({
     // enableReinitialize : use this flag when initial values needs to be changed
@@ -147,13 +186,12 @@ const SNMPCommunity = (props) => {
     },
     onSubmit: async (values) => {
       dispatch(createSNMPTRAPData(values));
-      dispatch(getSNMPTRAPData(deviceIpAddress));
+      if(!snmptrapLoading){
+        setmodal_list_snmptrap(false)
+      }
     },
   });
 
-  const refreshSNMPTrap = () => {
-    dispatch(getSNMPTRAPData(deviceIpAddress));
-  }
   // Edit SNMP TRAP config
   const editSNMPconfig = (version, destIpAddress, destPort, vrf, community) => {
     setEditversion(version);
@@ -177,8 +215,8 @@ const SNMPCommunity = (props) => {
     },
     onSubmit: async (values) => {
       dispatch(putSNMPTRAPData(values));
-      dispatch(getSNMPTRAPData(deviceIpAddress));
-      toast.success("SNMP Updated Successfully!");
+      // dispatch(getSNMPTRAPData(deviceIpAddress));
+      // toast.success("SNMP Updated Successfully!");
       setmodal_edit_snmptrap(!modal_edit_snmptrap);
     },
   });
@@ -193,6 +231,7 @@ const SNMPCommunity = (props) => {
     );
   };
 
+  const [deletingVersion, setDeletingVersion] = useState(null);
 
   return (
     <>
@@ -201,7 +240,9 @@ const SNMPCommunity = (props) => {
           <Col lg={12}>
             <Card>
               <CardHeader>
+                {/* <Loader/> */}                
                 <h4 className="card-title mb-0">SNMP Community</h4>
+                {snmpcommunityLoading ? <Loadersm/> : <></>}
                 <div
                   className="col-auto"
                   style={{ right: "10px", position: "absolute" }}
@@ -210,35 +251,19 @@ const SNMPCommunity = (props) => {
                     <Col>
                       <Button
                         type="button"
-                        className="btn-success "
+                        className="btn btn-sm btn-success d-flex align-items-center gap-1"
                         onClick={() => tog_list()}
                         id="addnewdevices"
                         disabled={!isAdmin}
                         style={{ cursor: !isAdmin ? 'not-allowed' : 'pointer' }}
                       >
-                        Add
+                        <i class="ri-add-line"></i> Add
                       </Button>
                       <UncontrolledTooltip
                         placement="bottom"
                         target="addnewdevices"
                       >
                         Add SNMP Community
-                      </UncontrolledTooltip>
-                    </Col>
-                    <Col>
-                      <button
-                        type="button"
-                        className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
-                        onClick={() => ReloadSNMPCommunity()}
-                        id="reloadSNMPCommunity"
-                      >
-                        <i className="ri-refresh-line"></i>
-                      </button>
-                      <UncontrolledTooltip
-                        placement="bottom"
-                        target="reloadSNMPCommunity"
-                      >
-                        Refetch SNMP Community List
                       </UncontrolledTooltip>
                     </Col>
                   </Row>
@@ -251,10 +276,11 @@ const SNMPCommunity = (props) => {
                       <tr>
                         <th scope="col">Community</th>
                         <th scope="col">Type</th>
-                        <th scope="col">Action</th>
+                        <th scope="col" width="100px">Action</th>
                       </tr>
                     </thead>
-                    {getsnmpdatalist != undefined &&
+                    
+                      {getsnmpdatalist != undefined &&
                       getsnmpdatalist.length != 0 ? (
                       <>
                         <tbody>
@@ -273,7 +299,7 @@ const SNMPCommunity = (props) => {
                                             deleteSNMPconfig_com(data.community)
                                           }
                                         >
-                                          Delete
+                                          <i class="ri-delete-bin-6-line"></i>
                                         </button>
                                       </div>
                                     </div>
@@ -293,6 +319,7 @@ const SNMPCommunity = (props) => {
                         </tbody>
                       </>
                     )}
+
                   </Table>
                 </div>
               </CardBody>
@@ -301,20 +328,23 @@ const SNMPCommunity = (props) => {
           <Col lg={12}>
             <Card>
               <CardHeader>
-                <h4 className="card-title mb-0">SNMP Trap Information</h4>
+                <h4 className="card-title mb-0">SNMP Trap Information </h4>
+                <i class="ri-information-line ml-1 text-warning"></i><i className="text-warning pl-1"> Max 3 records allowed</i>
+                {snmptrapLoading ? <Loadersm style={{width:'10px'}}/> : <></>}
                 <div
                   className="col-auto"
-                  style={{ right: "0px", position: "absolute", display: 'flex' }}
+                  style={{ right: "10px", position: "absolute", display: 'flex' }}
                 >
+                 
                   <Button
                     type="button"
-                    className="btn btn-success d-flex align-items-center gap-1"
+                    className="btn btn-sm btn-success d-flex align-items-center gap-1"
                     onClick={() => tog_list_snmptrap()}
                     id="addnewdevices"
                     disabled={!isAdmin}
                     style={{ cursor: !isAdmin ? 'not-allowed' : 'pointer' }}
                   >
-                    Add
+                    <i class="ri-add-line"></i> Add
                   </Button>
 
                   <UncontrolledTooltip
@@ -322,23 +352,7 @@ const SNMPCommunity = (props) => {
                     target="addnewdevices"
                   >
                     Add New SNMP Trap
-                  </UncontrolledTooltip>&nbsp;
-                  <div className="col-auto">
-                    <button
-                      type="button"
-                      className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
-                      onClick={() => refreshSNMPTrap()}
-                      id="reloadSNMPTrap"
-                    >
-                      <i className="ri-refresh-line"></i>
-                    </button>
-                    <UncontrolledTooltip
-                      placement="bottom"
-                      target="reloadSNMPTrap"
-                    >
-                      Refresh
-                    </UncontrolledTooltip>
-                  </div>
+                  </UncontrolledTooltip>
                 </div>
               </CardHeader>
               <CardBody>
@@ -351,14 +365,16 @@ const SNMPCommunity = (props) => {
                         <th scope="col">Destination Port</th>
                         <th scope="col">VRF</th>
                         <th scope="col">Community</th>
-                        <th scope="col">Action</th>
+                        <th scope="col" width="140px">Action</th>
                       </tr>
                     </thead>
-                    {getsnmptrapdatalist.statusCode != 400 ? (
+                   
+                      {getsnmptrapdatalist.statusCode != 400 ? (
                       <>
                         <tbody>
                           {getsnmptrapdatalist.map((data, index) => {
-                            return (
+                            return (<>
+                            
                               <tr key={index}>
                                 <td>{data.version}</td>
                                 <td>{data.destIpAddress}</td>
@@ -382,22 +398,24 @@ const SNMPCommunity = (props) => {
                                           );
                                         }}
                                       >
-                                        Edit
+                                        <i class="ri-edit-fill"></i>
                                       </button>
                                     </div>
                                     <div className="remove">
                                       <button
                                         className="btn btn-sm btn-danger remove-item-btn"
-                                        onClick={() =>
-                                          deleteSNMPtrap_com(data.version)
-                                        }
+                                        onClick={() => {
+                                          setDeletingVersion(data.version);
+                                          deleteSNMPtrap_com(data.version);
+                                        }}
+                                        disabled={snmptrapLoading && deletingVersion === data.version}
                                       >
-                                        Delete
+                                        <i class="ri-delete-bin-6-line"></i>
                                       </button>
                                     </div>
                                   </div>
                                 </td>
-                              </tr>
+                              </tr></>
                             );
                           })}
                         </tbody>
@@ -411,6 +429,8 @@ const SNMPCommunity = (props) => {
                         </tbody>
                       </>
                     )}
+                    
+                 
                   </Table>
                 </div>
               </CardBody>
@@ -626,7 +646,7 @@ const SNMPCommunity = (props) => {
                   className="btn btn-light"
                   onClick={() => {
                     setmodal_list_snmptrap(false)
-                    dispatch(getSNMPTRAPData(deviceIpAddress))
+                    //dispatch(getSNMPTRAPData(deviceIpAddress))
                   }}
                 >
                   Close
@@ -670,10 +690,10 @@ const SNMPCommunity = (props) => {
                   name="version"
                   defaultValue={editversion}
                   onChange={snmpUpdateData.handleChange}
-                  onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                   className="form-control"
                   onBlur={snmpUpdateData.handleBlur}
                   placeholder="Enter Version"
+                  disabled
                 />
               </div>
               <div className="mb-3">

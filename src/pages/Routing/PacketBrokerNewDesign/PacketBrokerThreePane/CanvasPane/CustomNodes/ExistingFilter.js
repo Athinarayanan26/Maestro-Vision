@@ -1,11 +1,12 @@
 import React, { useCallback, memo, useState, useEffect, useRef } from "react";
-import { Handle, Position, getIncomers, getOutgoers, useNodeId, useConnection } from "@xyflow/react";
+import { Handle, Position, getIncomers, getOutgoers, useNodeId, useConnection , NodeToolbar } from "@xyflow/react";
 import { Spinner } from "reactstrap";
 import { useAdvancedPacketBroker } from "../../Context/Context";
 import { toast } from 'react-toastify';
 import axios from "axios";
 import { useDispatch, useSelector } from 'react-redux';
 import { UPDATE_MAP, DELETE_MAP } from "../../../../../../helpers/url_helper";
+import { getOverviewData } from "../../../../../../store/actions";
 import { getMapByDeviceIDData } from "../../../../../../store/actions";
 import { ReactComponent as Blue } from '../../../../../../assets/images/packetbroker/blue.svg';
 import '../../styles/rulePopover.css';
@@ -13,7 +14,7 @@ import '../../styles/rulePopover.css';
 function ExistingFilter({ data, isConnectable }) {
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || []);
   const currentMap = mapList.find(map => map.mapId === data.mapData.mapId);
-  const { events,setEvents,setEditMap, EditMap, deviceId, allNodes, allEdges, isAdmin, setCollapseConfigPane, setConfTab, collapseConfigPane, setConfigModal, MapNodeINandOut, setMapNodeINandOut } = useAdvancedPacketBroker();
+  const { events,setEvents,setEditMap, EditMap, deviceId, allNodes, allEdges, isAdmin, setCollapseConfigPane, setConfTab, collapseConfigPane, setConfigModal, MapNodeINandOut, setMapNodeINandOut , currentPage , setCurrentPage , totalPages , setTotalPages , itemsPerPage } = useAdvancedPacketBroker();
   const dispatch = useDispatch();
   const nodeId = useNodeId();
   const [loading, setLoading] = useState(false);
@@ -104,6 +105,12 @@ function ExistingFilter({ data, isConnectable }) {
           setLoading(false);
           toast.success(`Map ${data?.mapData?.mapId} updated successfully`, { autoClose: 3000 });
           dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
+          dispatch(getOverviewData({
+            pageNo: currentPage,
+            pageSize: itemsPerPage,
+            deviceId: '',
+            mapId: '',
+        }));
           setShowEditIcon(false);
         } else {
           setLoading(false);
@@ -191,8 +198,7 @@ function ExistingFilter({ data, isConnectable }) {
           {loading && <Spinner size="sm" color="primary" />}
 
           <Blue className="filterImagesvg" />
-          <strong><span htmlFor="text">{data.label}</span></strong>
-
+         
           {isAdmin && (
           <nav className="nav editfilterconfig">
             <ul className="nav__menu">
@@ -256,6 +262,15 @@ function ExistingFilter({ data, isConnectable }) {
           </div>
         )}
       </div>
+      {!showTooltip && (
+        <NodeToolbar
+          isVisible={true}
+          position={Position.Bottom}
+          offset={0}
+        >
+          <strong><span htmlFor="text" style={{ fontSize: '0.9em' }}>{data.label}</span></strong>
+        </NodeToolbar>
+      )}
     </>
   );
 }

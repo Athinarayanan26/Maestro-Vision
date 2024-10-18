@@ -44,6 +44,9 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
   const [MapNodeINandOut, setMapNodeINandOut] = useState({});
   const [NewMapNodeINandOut, setNewMapNodeINandOut] = useState({});
   const [IndexTab, setIndexTab] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const itemsPerPage = 20;
   const mapList = useSelector((state) => state.PacketProker_reducer?.mapList || [], shallowEqual);
   const ruleList = useSelector((state) => state.PacketProker_reducer?.ruleList || [], shallowEqual);
   const ExistingMapIds = useMemo(() => mapList.map((map) => map?.mapId), [mapList]);
@@ -135,8 +138,13 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
     MapNodeINandOut,
     setMapNodeINandOut,
     NewMapNodeINandOut,
-    setNewMapNodeINandOut
-  }), [MapId, isAdmin, selectedDevice, draggedNodeData, selectedInterface, allNodes, allEdges, selectedMap, droppedNode, EditMap, deletenode, MapData, deviceId, mapCreateMap, newMapData, editRuleData, showMapConfig, showRuleConfig, cardHeaderTab, collapseConfigPane, collapseInterface, isLoading, removeInterfaceDuplicates, MapIdList, Mapselected, RuleSelected, showStatsConfig, RuleIdList, ConfTab, IndexTab, ConfigModal,SearchedMapData, globalSearchModal, selectedDeviceOSVersion, editGroupData, fromCount, toCount, MapNodeINandOut, NewMapNodeINandOut , events , mapCount , fromCount , toCount ]);
+    setNewMapNodeINandOut,
+    currentPage,
+    setCurrentPage,
+    totalPages,
+    setTotalPages,
+    itemsPerPage
+  }), [MapId, isAdmin, selectedDevice, draggedNodeData, selectedInterface, allNodes, allEdges, selectedMap, droppedNode, EditMap, deletenode, MapData, deviceId, mapCreateMap, newMapData, editRuleData, showMapConfig, showRuleConfig, cardHeaderTab, collapseConfigPane, collapseInterface, isLoading, removeInterfaceDuplicates, MapIdList, Mapselected, RuleSelected, showStatsConfig, RuleIdList, ConfTab, IndexTab, ConfigModal,SearchedMapData, globalSearchModal, selectedDeviceOSVersion, editGroupData, fromCount, toCount, MapNodeINandOut, NewMapNodeINandOut , events , mapCount , fromCount , toCount , currentPage , totalPages , itemsPerPage ]);
 
 
 

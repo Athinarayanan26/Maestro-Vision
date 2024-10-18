@@ -1,12 +1,15 @@
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import Modal from "react-bootstrap/Modal";
+import "react-toastify/dist/ReactToastify.css";
+import { toast } from "react-toastify";
 import { useDispatch, useSelector } from "react-redux";
 import Button from "react-bootstrap/Button";
 import { useParams } from "react-router-dom";
-import { createCustumField, getOidList } from "../../store/actions";
+import { createCustumField, getOidList } from "../../store/DevicesList/action";
 import { getOpticalMonitorData } from "../../store/OpticalManagement/action";
 import { isEmpty } from "lodash";
 import { Form, Spinner } from "react-bootstrap";
+import Loadersm from '../../Components/Common/Loadersm'
 
 const DynamicGraph = () => {
   const dispatch = useDispatch();
@@ -14,12 +17,23 @@ const DynamicGraph = () => {
   const [modalIsOpen, setModalIsOpen] = useState(false);
   const [formValues, setFormValues] = useState({ name: "", oid: "" });
   const [oidError, setOidError] = useState("");
+  const [nameError, setNameError] = useState("");
 
-  const { createCustumFieldLoading, user, usersDataList } = useSelector((state) => ({
+  const { createCustumFieldLoading, OidList, user, usersDataList } = useSelector((state) => ({
     createCustumFieldLoading: state.DevicesListData.createCustumFieldLoading,
+    OidList: state.DevicesListData.OidList,
     user: state.Profile.user,
     usersDataList: state.Users.usersDataList,
   }));
+  useEffect(() => {
+    dispatch(getOidList(deviceIdforform));
+  }, [dispatch])
+ 
+  useEffect(() => {
+    if (!createCustumFieldLoading) {
+      dispatch(getOidList(deviceIdforform));
+    }
+  }, [!createCustumFieldLoading])
 
   const handleInputChange = useCallback((e) => {
     const { name, value } = e.target;
@@ -27,7 +41,9 @@ const DynamicGraph = () => {
       ...prevValues,
       [name]: value,
     }));
-
+    if (name === "name") {
+      validateName(value);
+    }
     if (name === "oid") {
       validateOid(value);
     }
@@ -43,9 +59,19 @@ const DynamicGraph = () => {
     }
   }, []);
 
+  const validateName = useCallback((value) => {
+    if (value === '') {
+      setNameError("Name should not be empty");
+    } else if (OidList && OidList.customOidFieldList && OidList.customOidFieldList.some(item => item.name === value)) {
+      setNameError("This name already exists");
+    } else {
+      setNameError("");
+    }
+  }, [OidList]);
+
   const isSubmitDisabled = useMemo(() => {
-    return !(formValues?.name !== "" && formValues?.oid !== "" && oidError === "");
-  }, [formValues, oidError]);
+    return !(formValues?.name !== "" && formValues?.oid !== "" && oidError === "" && nameError === "");
+  }, [formValues, oidError, nameError]);
 
   const Payload = useMemo(() => ({
     deviceId: deviceIdforform,
@@ -57,9 +83,10 @@ const DynamicGraph = () => {
     dispatch(getOidList(deviceIdforform));
   }, [dispatch, deviceIdforform]);
 
+
   const handleSubmit = useCallback(async (e) => {
     e.preventDefault();
-    if (formValues.name.trim() !== "" && formValues.oid.trim() !== "" && oidError === "") {
+    if (formValues.name.trim() !== "" && formValues.oid.trim() !== "" && oidError === "" && nameError === "") {
       try {
         await dispatch(createCustumField(Payload));
         dispatch(getOpticalMonitorData(deviceIdforform, null));
@@ -69,7 +96,7 @@ const DynamicGraph = () => {
         console.error('Error creating custom field:', error);
       }
     }
-  }, [dispatch, formValues, oidError, Payload, deviceIdforform]);
+  }, [dispatch, formValues, oidError, nameError, Payload, deviceIdforform]);
 
   useEffect(() => {
     if (sessionStorage.getItem("authUser")) {
@@ -94,7 +121,8 @@ const DynamicGraph = () => {
     <>
       {isAdmin && (
         <Button
-          variant="primary"
+          className="btn btn-primary btn-sm"
+          style={{ position: 'absolute', right: '10px' }}
           onClick={() => setModalIsOpen(true)}
         >
           Add OID
@@ -117,24 +145,24 @@ const DynamicGraph = () => {
           </Modal.Title>
         </Modal.Header>
 
-        <Modal.Body>
+        <Modal.Body> {createCustumFieldLoading ? <Loadersm /> : ""}
           <form onSubmit={handleSubmit}>
             <div className="row align-items-center">
               <div className="col-5">
                 <div className="row">
                   <div className="col-12 mt-3">
                     <label className="form-label fw-bold">
-                      <h4>Device ID:</h4>
+                      <h5>Device ID:</h5>
                     </label>
                   </div>
                   <div className="col-12 mt-3">
                     <label className="form-label fw-bold">
-                      <h4>Name*:</h4>
+                      <h5>Name*:</h5>
                     </label>
                   </div>
                   <div className="col-12 mt-3">
                     <label className="form-label fw-bold">
-                      <h4>OID*:</h4>
+                      <h5>OID*:</h5>
                     </label>
                   </div>
                 </div>
@@ -150,14 +178,19 @@ const DynamicGraph = () => {
                     />
                   </div>
                   <div className="col-12 mt-2">
-                    <input
+                    <Form.Control
                       className="form-control"
                       type="text"
                       name="name"
                       value={formValues.name}
                       onChange={handleInputChange}
                       onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                      isInvalid={!!nameError}
+                      feedback={nameError}
                     />
+                    <Form.Control.Feedback type="invalid">
+                      {nameError}
+                    </Form.Control.Feedback>
                   </div>
                   <div className="col-12 mt-2">
                     <Form.Control
@@ -202,6 +235,7 @@ const DynamicGraph = () => {
           </form>
         </Modal.Body>
       </Modal>
+
     </>
   );
 };

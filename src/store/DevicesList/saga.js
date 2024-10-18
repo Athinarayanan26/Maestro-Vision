@@ -21,6 +21,7 @@ import {
   GET_DEVICE_POLLING,
   GET_DEVICE_CREDENTIALS,
   VERIFY_LICENSE,
+  GET_LICENSE,
   REBOOT_DEVICE,
   REGISTER_DEVICE_ACTION_TYPE,
   SYSLOG_DEVICE_ACTION_TYPE,
@@ -42,16 +43,19 @@ import {
   getDeviceSystemInfoFail,
   getDeviceStatsInfoSuccess,
   getDeviceStatsInfoFail,
+  deleteDeviceStatsInfoInit,
   deleteDeviceStatsInfoSuccess,
   deleteDeviceStatsInfoFail,
   setDeviceHistoricalInfoSuccess,
   setDeviceHistoricalInfoFail,
   getDeviceCustumGraphListSuccess,
   getDeviceCustumGraphListFail,
+  createCustumFieldInit,
   createCustumFieldSuccess,
   createCustumFieldFail,
   getOidListSuccess,
   getOidListFail,
+  deleteOidListDataInit,
   deleteOidListDataSuccess,
   deleteOidListDataFail,
 
@@ -155,11 +159,7 @@ function* updateDeviceSettingInfo(deviceInfo) {
     yield put(updateDeviceSettingSuccess(response));
   } catch (error) {
     console.error('Error updating device setting:', error);
-    if (error.message === 'Response is undefined') {
-      yield put(updateDeviceSettingFail('Server returned an undefined response. Please try again.'));
-    } else {
-      yield put(updateDeviceSettingFail(error.message || 'An error occurred while updating device settings.'));
-    }
+    yield put(updateDeviceSettingFail(error.message || 'An error occurred'));
   }
 }
 
@@ -204,10 +204,13 @@ function* getDeviceStats({ payload: deviceid }) {
 
 function* deleteDeviceStats({ payload: deviceid }) {
   try {
+    yield put(deleteDeviceStatsInfoInit());
     const response = yield call(deleteDeviceStatsInfo, deviceid);
     yield put(deleteDeviceStatsInfoSuccess(response));
+    toast.success("Status: "+response.message)
   } catch (error) {
     yield put(deleteDeviceStatsInfoFail(error));
+    toast.error("Status: "+error)
   }
 }
 
@@ -250,10 +253,17 @@ export function* watchgetDeviceCustumGraphList() {
 
 function* createCustumFieldByOID({ payload: data }) {
   try {
+    yield put(createCustumFieldInit());
     const response = yield call(CreateCustumField, data);
     yield put(createCustumFieldSuccess(response));
+    if (response.message != undefined) {
+      toast.success("Status: " + response.message,{autoClose: 1000});
+    }
   } catch (error) {
     yield put(createCustumFieldFail(error));
+    if (error != undefined) {
+      toast.error("Status: " + error,{autoClose: 1000});
+    }
   }
 }
 
@@ -273,13 +283,21 @@ function* getOidListData({ payload: deviceid }) {
 export function* watchgetOidList() {
   yield takeEvery(GET_OID_LIST, getOidListData);
 }
-
 function* removeOidData(data) {
   try {
-    const response = yield call(deleteOidList(data.payload));
-    yield put(deleteOidListDataSuccess(response));
+    const response = yield call(deleteOidList, data.payload);
+    if (response?.statusCode === 200) {
+      yield put(deleteOidListDataSuccess(response));
+      toast.success(response.message, { id: "delete-oid-success", pauseOnFocusLoss: false });
+    } else {
+      throw new Error(response?.message || "Failed to delete OID");
+    }
   } catch (error) {
     yield put(deleteOidListDataFail(error));
+    const errorMessage = error.message && error.message.startsWith("{") 
+      ? JSON.parse(error.message).errval 
+      : error.message;
+    toast.error(`Status: ${errorMessage}`, { id: "delete-oid-error", pauseOnFocusLoss: false });
   }
 }
 

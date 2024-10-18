@@ -20,6 +20,8 @@ const MapRuleStatics = (props) => {
 
   useEffect(() => {
     const fetchData = () => {
+      if (!deviceId) return;
+
       if (status === "select") {
         dispatch(
           getRuleStatData({
@@ -31,9 +33,7 @@ const MapRuleStatics = (props) => {
       } else {
         const ruleidlist =
           statid.trim() !== "" ? statid.split(",").map(Number) : [];
-        const sortedruleidlist = ruleidlist.sort(function (a, b) {
-          return a - b;
-        });
+        const sortedruleidlist = ruleidlist.sort((a, b) => a - b);
         dispatch(
           getRuleStatData({
             deviceId: deviceId,

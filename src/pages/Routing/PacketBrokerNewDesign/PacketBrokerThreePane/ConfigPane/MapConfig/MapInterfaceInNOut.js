@@ -9,8 +9,10 @@ const MapInterfaceStats = (props) => {
   const dispatch = useDispatch();
 
 useEffect(() => {
-    dispatch(getDeviceStatsInfoAction(deviceId));
-}, [dispatch]);
+    if (deviceId) {
+        dispatch(getDeviceStatsInfoAction(deviceId));
+    }
+}, [dispatch, deviceId]);
 
 const devicestatsdata = useSelector(
   (state) => state.DevicesListData.devicestatsdata

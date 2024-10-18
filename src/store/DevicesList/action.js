@@ -14,6 +14,7 @@ import {
   GET_DEVICE_STATS_INFO_SUCCESS,
   GET_DEVICE_STATS_INFO_FAIL,
   GET_DEVICE_STATS_INFO,
+  DELETE_DEVICE_STATS_INFO_INIT,
   DELETE_DEVICE_STATS_INFO_SUCCESS,
   DELETE_DEVICE_STATS_INFO_FAIL,
   DELETE_DEVICE_STATS_INFO,
@@ -23,12 +24,14 @@ import {
   GET_DEVICE_CUSTUM_GRAPH_LIST,
   GET_DEVICE_CUSTUM_GRAPH_LIST_FAIL,
   GET_DEVICE_CUSTUM_GRAPH_LIST_SUCCESS,
+  CREATE_CUSTUM_FIELD_BY_OID_INIT,
   CREATE_CUSTUM_FIELD_BY_OID_SUCCESS,
   CREATE_CUSTUM_FIELD_BY_OID_FAIL,
   CREATE_CUSTUM_FIELD_BY_OID_INFO,
   GET_OID_LIST_SUCCESS,
   GET_OID_LIST_FAIL,
   GET_OID_LIST,
+  DELETE_OID_LIST_INIT,
   DELETE_OID_LIST_SUCCESS,
   DELETE_OID_LIST_FAIL,
   DELETE_OID_LIST,
@@ -53,6 +56,9 @@ import {
   VERIFY_LICENSE,
   VERIFY_LICENSE_SUCCESS,
   VERIFY_LICENSE_FAIL,
+  GET_LICENSE,
+  GET_LICENSE_SUCCESS,
+  GET_LICENSE_FAIL,
   REBOOT_DEVICE,
   REBOOT_DEVICE_FAIL,
   REBOOT_DEVICE_SUCCESS,
@@ -196,6 +202,9 @@ export const getDeviceStatsInfoAction = (deviceid) => {
 
 // Delete Device Stats Info
 
+export const deleteDeviceStatsInfoInit = () => ({
+  type: DELETE_DEVICE_STATS_INFO_INIT
+});
 export const deleteDeviceStatsInfoSuccess = (data) => ({
   type: DELETE_DEVICE_STATS_INFO_SUCCESS,
   payload: data,
@@ -347,6 +356,9 @@ export const getDeviceCredentials = (data) => {
 
 // Set Device Custum  Name and OID
 
+export const createCustumFieldInit = () => ({
+  type: CREATE_CUSTUM_FIELD_BY_OID_INIT
+});
 export const createCustumFieldSuccess = (data) => ({
   type: CREATE_CUSTUM_FIELD_BY_OID_SUCCESS,
   payload: data,
@@ -386,6 +398,9 @@ export const getOidList = (deviceid) => {
 };
 
 // Delete Oid LIST
+export const deleteOidListDataInit = () => ({
+  type: DELETE_OID_LIST_INIT
+});
 export const deleteOidListDataSuccess = (data) => ({
   type: DELETE_OID_LIST_SUCCESS,
   payload: data,
