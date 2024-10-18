@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link,useLocation } from "react-router-dom";
 import {
   Dropdown,
   DropdownMenu,
@@ -25,6 +25,7 @@ import { useSelector, useDispatch } from "react-redux";
 import { postlatestalarmeventdata } from "../store/TopologyLogs/action";
 const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
   const [search, setSearch] = useState(false);
+  const location = useLocation();
   const toogleSearch = () => {
     setSearch(!search);
   };
@@ -121,35 +122,52 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
                         <span data-key="t-menu">Menu</span>
                       </li>
                       <li className="nav-item">
-                        <Link className="nav-link menu-link" to="/dashboard">
-                          <i className="ri-calendar-event-fill"></i>
-                          <span data-key="t-apps">Dashboard</span>
-                        </Link>
-                      </li>
-                      <li className="nav-item">
-                        <Link className="nav-link menu-link" to="/topology">
-                          <i className="ri-calendar-event-fill"></i>
-                          <span data-key="t-apps">Topology</span>
-                        </Link>
-                      </li>
-                      <li className="nav-item">
-                        <Link className="nav-link menu-link" to="/devices">
-                          <i className="ri-calendar-event-fill"></i>
-                          <span data-key="t-apps">Devices</span>
-                        </Link>
-                      </li>
-                      <li className="nav-item">
+                  <Link 
+                    className={`nav-link menu-link ${location.pathname === '/dashboard' ? 'active' : ''}`} 
+                    to="/dashboard"
+                    style={location.pathname === '/dashboard' ? {color: '#your-active-color'} : {}}
+                  >
+                    <i className="ri-pie-chart-2-fill" style={location.pathname === '/dashboard' ? {color: '#your-active-color'} : {}}></i>
+                    <span data-key="t-apps" style={location.pathname === '/dashboard' ? {color: '#your-active-color'} : {}}>Dashboard</span>
+                  </Link>
+                </li>
+                <li className="nav-item">
+                  <Link 
+                    className={`nav-link menu-link ${location.pathname === '/topology' ? 'active' : ''}`} 
+                    to="/topology"
+                    style={location.pathname === '/topology' ? {color: '#your-active-color'} : {}}
+                  >
+                    <i className="ri-flow-chart" style={location.pathname === '/topology' ? {color: '#your-active-color'} : {}}></i>
+                    <span data-key="t-apps" style={location.pathname === '/topology' ? {color: '#your-active-color'} : {}}>Topology</span>
+                  </Link>
+                </li>
+                <li className="nav-item">
+                  <Link 
+                    className={`nav-link menu-link ${location.pathname === '/devices' ? 'active' : ''}`} 
+                    to="/devices"
+                    style={location.pathname === '/devices' ? {color: '#your-active-color'} : {}}
+                  >
+                    <i className="ri-server-fill" style={location.pathname === '/devices' ? {color: '#your-active-color'} : {}}></i>
+                    <span data-key="t-apps" style={location.pathname === '/devices' ? {color: '#your-active-color'} : {}}>Devices</span>
+                  </Link>
+                </li>
+                <li className="nav-item">
+                  <Link 
+                    className={`nav-link menu-link ${location.pathname === '/user' ? 'active' : ''}`} 
+                    to="/user"
+                    style={location.pathname === '/user' ? {color: '#your-active-color'} : {}}
+                  >
+                    <i className="ri-account-circle-line" style={location.pathname === '/user' ? {color: '#your-active-color'} : {}}></i>
+                    <span data-key="t-apps" style={location.pathname === '/user' ? {color: '#your-active-color'} : {}}>Users</span>
+                  </Link>
+                </li>
+                      {/* <li className="nav-item">
                         <Link className="nav-link menu-link" to="/events">
                           <i className="ri-calendar-event-fill"></i>
                           <span data-key="t-apps">Events</span>
                         </Link>
-                      </li>
-                      <li className="nav-item">
-                        <Link className="nav-link menu-link" to="/user">
-                          <i className="ri-account-circle-line"></i>
-                          <span data-key="t-apps">Users</span>
-                        </Link>
-                      </li>
+                      </li> */}
+                   
                     </ul>
                   </div>
                 </div>

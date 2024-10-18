@@ -2,7 +2,7 @@ import React, { useEffect, useState, useCallback, useMemo } from "react";
 import Loader from "../../Components/Common/Loader";
 import { useDispatch, useSelector } from "react-redux";
 import { getNodesData, getEdgesData } from "../../store/TopologyViewer/action";
-import ReactFlow, { MiniMap, Controls, Background, useNodesState, useEdgesState } from 'react-flow-renderer';
+import ReactFlow, { MiniMap, Controls, Background, useNodesState, useEdgesState, getBezierPath, MarkerType } from 'react-flow-renderer';
 import dagre from 'dagre';
 import ImageNode from './ImageNode';
 import Router from '../../assets/images/Router_icon.png'
@@ -11,7 +11,7 @@ const dagreGraph = new dagre.graphlib.Graph();
 dagreGraph.setDefaultEdgeLabel(() => ({}));
 
 const nodeWidth = 172;
-const nodeHeight = 36;
+const nodeHeight = 170;
 
 const getLayoutedElements = (nodes, edges, direction = 'TB') => {
   const isHorizontal = direction === 'LR';
@@ -57,6 +57,27 @@ const getLayoutedElements = (nodes, edges, direction = 'TB') => {
 const nodeTypes = {
   imageNode: ImageNode,
 };
+
+
+const EdgeWrapper = ({ id, sourceX, sourceY, targetX, targetY, style = {} }) => {
+  const [edgePath] = getBezierPath({
+    sourceX,
+    sourceY,
+    targetX,
+    targetY,
+  });
+
+  return (
+    <path
+      id={id}
+      style={style}
+      className="react-flow__edge-path"
+      d={edgePath}
+    />
+  );
+};
+
+
 
 const TopologyViewer = () => {
   const dispatch = useDispatch();
@@ -230,10 +251,71 @@ const TopologyViewer = () => {
       source: edge.source,
       target: edge.target,
       title: edge.title,
-      arrowHeadType: 'arrowclosed',
+      // arrowHeadType: 'arrowclosed',
       animated: false,
+      type: edge.source === edge.target ? 'selfConnecting' : 'default',
+      markerEnd: {
+        type: MarkerType.ArrowClosed,
+        width: 10,
+        height: 20,
+        color: '#000000',
+      },
     }));
   }, [edgedata]);
+
+
+
+
+  // ... existing code ...
+
+const selfConnectingEdge = useCallback(
+  ({ source, target, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, style = {} }) => {
+    const xOffset = 50;
+    const centerY = (sourceY + targetY) / 2;
+    const centerX = sourceX + xOffset;
+    
+    const path = `M ${sourceX} ${sourceY} C ${centerX} ${sourceY} ${centerX} ${targetY} ${targetX} ${targetY}`;
+    
+    return (
+      <>
+        <path
+          className="react-flow__edge-path"
+          d={path}
+          style={style}
+        />
+        <marker
+          id="arrow"
+          viewBox="0 0 10 10"
+          refX="11"
+          refY="5"
+          markerWidth="2"
+          markerHeight="3"
+          orient="auto-start-reverse"
+        >
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#000000"  />
+        </marker>
+        <path
+          d={path}
+          style={{
+            ...style,
+            fill: 'none',
+            strokeWidth: 4,
+          }}
+          markerEnd="url(#arrow)"
+        />
+      </>
+    );
+  },
+  []
+);
+
+const edgeTypes = useMemo(() => ({
+  custom: EdgeWrapper,
+  selfConnecting: selfConnectingEdge
+}), [selfConnectingEdge]);
+
+// ... rest of the code ...
+
 
   // Use another useEffect to update the layout when memoized data changes
   useEffect(() => {
@@ -246,7 +328,9 @@ const TopologyViewer = () => {
 
 
 
-  const handleNodeClick = (event, node) => {
+
+
+  const handleNodeMouseEnter = (event, node) => {
     const { clientX, clientY } = event;
     setPopup({
       visible: true,
@@ -255,7 +339,7 @@ const TopologyViewer = () => {
     });
   };
 
-  const closePopup = () => {
+  const handleNodeMouseLeave = () => {
     setPopup({ visible: false, content: '', position: { x: 0, y: 0 } });
   };
 
@@ -284,10 +368,12 @@ const TopologyViewer = () => {
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         nodeTypes={nodeTypes}
-        onNodeClick={handleNodeClick}
+        edgeTypes={{ ...edgeTypes, selfConnecting: selfConnectingEdge }}
+        onNodeMouseEnter={handleNodeMouseEnter}
+        onNodeMouseLeave={handleNodeMouseLeave}
         fitView
       >
-        <MiniMap nodeColor={(node) => '#00ff00'} nodeBorderRadius={2} />
+
         <Controls />
         <Background />
       </ReactFlow>
@@ -298,7 +384,8 @@ const TopologyViewer = () => {
     position: 'absolute',
     top: popup.position.y - 150,
     left: popup.position.x - 10,
-    width: '320px',
+    maxWidth: '400px',
+    minWidth: '100px',
     padding: '20px',
     background: 'white',
     border: 'none',
@@ -309,47 +396,10 @@ const TopologyViewer = () => {
   }}>
     <div style={{
       display: 'flex',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      marginBottom: '10px', 
+      justifyContent: 'flex-end',
+      marginBottom: '0px', 
     }}>
-      <h4 style={{
-        margin: 0,
-        fontSize: '16px',
-        fontWeight: 'bold',
-        color: '#333',
-      }}>
-        Node Details
-      </h4>
-      <button
-        onClick={closePopup}
-        style={{
-          background: 'none',
-          border: 'none',
-          cursor: 'pointer',
-          fontSize: '20px',
-          color: '#999',
-          transition: 'color 0.3s',
-          padding: 0,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}
-        onMouseEnter={(e) => e.currentTarget.style.color = '#333'}
-        onMouseLeave={(e) => e.currentTarget.style.color = '#999'}
-        aria-label="Close popup"
-      >
-        <i className="ri-close-line" style={{
-          display: 'block',
-          lineHeight: 1,
-        }}></i>
-      </button>
     </div>
-    <div style={{
-      height: '1px',
-      background: '#e0e0e0',
-      margin: '0 -20px 15px', 
-    }}></div>
     <pre style={{
       margin: 0,
       whiteSpace: 'pre-wrap',
@@ -359,7 +409,7 @@ const TopologyViewer = () => {
       color: '#666',
       padding: '5px 0', 
     }}>
-      {popup.content}
+      {popup.content || "No data found"}
     </pre>
   </div>
 )}

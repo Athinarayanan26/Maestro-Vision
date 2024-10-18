@@ -47,7 +47,7 @@ const ImageNode = ({ data }) => {
             background: '#555',
             width: '0px', 
             height: '0px',
-            bottom: '0px',
+            bottom: '1px',
             left: '50%',
             transform: 'translateX(-50%)', 
             position: 'absolute',

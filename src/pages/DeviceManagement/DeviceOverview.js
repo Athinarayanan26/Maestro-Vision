@@ -123,51 +123,7 @@ const DeviceOverview = (props) => {
         <>
           <Container fluid>
             <Row>
-              <Col lg={12}>
-                <Card className="border border-3 rounded-3">
-                  <CardBody>
-                    <h5 className="mb-0">Software License:</h5>
-                    <div
-                      style={{
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        marginTop: "10px",
-                        lineHeight:"30px"
-                      }}
-                    >
-                      <div
-                    style={{ flex: 1, marginRight: "15px",maxWidth:"100%" }}
-                  >
-                    License Key : {getlicensedata?.license_key}
-                  </div>
-                      <div
-                        style={{ flex: 1, marginRight: "10px"}}
-                      >
-                        Status :{" "}
-                        {getlicensedata.validity == "valid" ? (
-                          <span className="badge bg-success">
-                            License verified
-                          </span>
-                        ) : (
-                          <span className="badge bg-danger">
-                            License not verified
-                          </span>
-                        )}
-                      </div>
-                      <div
-                        style={{ flex: 1, marginRight: "10px"}}
-                      >
-                        Validity : {getlicensedata?.life_time}
-                      </div>
-                      <div
-                        style={{ flex: 1, marginRight: "10px"}}
-                      >
-                        Support End Date : {getlicensedata?.support_end_date}
-                      </div>
-                    </div>
-                  </CardBody>
-                </Card>
-              </Col>
+        
     
               <Col lg={12}>
                 <Card className="border border-3 rounded-3">
@@ -220,7 +176,51 @@ const DeviceOverview = (props) => {
                   </CardBody>
                 </Card>
               </Col>
-    
+              <Col lg={12}>
+                <Card className="border border-3 rounded-3">
+                  <CardBody>
+                    <h5 className="mb-0">Software License:</h5>
+                    <div
+                      style={{
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        marginTop: "10px",
+                        lineHeight:"30px"
+                      }}
+                    >
+                      <div
+                    style={{ flex: 1, marginRight: "15px",maxWidth:"100%" }}
+                  >
+                    License Key : {getlicensedata?.license_key}
+                  </div>
+                      <div
+                        style={{ flex: 1, marginRight: "10px"}}
+                      >
+                        Status :{" "}
+                        {getlicensedata.validity == "valid" ? (
+                          <span className="badge bg-success">
+                            License verified
+                          </span>
+                        ) : (
+                          <span className="badge bg-danger">
+                            License not verified
+                          </span>
+                        )}
+                      </div>
+                      <div
+                        style={{ flex: 1, marginRight: "10px"}}
+                      >
+                        Validity : {getlicensedata?.life_time}
+                      </div>
+                      <div
+                        style={{ flex: 1, marginRight: "10px"}}
+                      >
+                        Support End Date : {getlicensedata?.support_end_date}
+                      </div>
+                    </div>
+                  </CardBody>
+                </Card>
+              </Col>
               <Col lg={4}>
                 <Card>
                   <CardHeader>
