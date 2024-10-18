@@ -158,6 +158,9 @@ const Interface = (props) => {
     !interfaceDataSet?.interfaceList ||
     interfaceDataSet.interfaceList.length === 0;
 
+  // Ensure speedCounts is defined and has values
+  const hasSpeedCounts = speedCounts && Object.keys(speedCounts).length > 0;
+
   return (
     <React.Fragment>
       <ToastContainer />
@@ -422,12 +425,14 @@ const Interface = (props) => {
                           <Placeholder animation="glow">
                             <Placeholder className="rounded-circle" style={{ height: '200px', width: '200px' }} />
                           </Placeholder>
-                        ) : (
+                        ) : hasSpeedCounts ? (
                           <SimplePie
                             dataColors='["--vz-info", "--vz-success", "--vz-warning", "--vz-danger"]'
                             label={Object.keys(speedCounts)}
                             value={Object.values(speedCounts)}
                           />
+                        ) : (
+                          <p>No data available</p>
                         )}
                       </CardBody>
                       <UncontrolledTooltip

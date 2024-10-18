@@ -41,6 +41,7 @@ const INIT_STATE = {
   cliadduser: [],
   cliupdateuser: [],
   clideleteuser: [],
+  clideleteuserLoading: false,
   error: {},
 };
 
@@ -136,15 +137,23 @@ const Users = (state = INIT_STATE, action) => {
         error: action.payload,
       };
 
+    case CLI_DELETE_USER_DATA:
+      return {
+        ...state,
+        clideleteuserLoading: false,
+      };
+
     case CLI_DELETE_USER_DATA_SUCCESS:
       return {
         ...state,
         clideleteuser: action.payload,
+        clideleteuserLoading: false,
       };
     case CLI_DELETE_USER_DATA_FAIL:
       return {
         ...state,
         error: action.payload,
+        clideleteuserLoading: false,
       };
     default:
       return state;

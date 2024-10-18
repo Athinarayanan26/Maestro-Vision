@@ -552,8 +552,10 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
     setMapNodeINandOut({});
     setNewMapNodeINandOut({});
     const fetchData = async () => {
-      dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
-      dispatch(getDeviceStatsInfoAction(deviceId));
+      if (deviceId) {
+        dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
+        dispatch(getDeviceStatsInfoAction(deviceId));
+      }
     };
     fetchData();
   }, [dispatch, deviceId]);
@@ -621,7 +623,7 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
   }, [setViewport]);
 
   const handleFitView = useCallback(() => {
-    setViewport({ x: 60, y: 100, zoom: 0.7 }, { duration: 800 });
+    setViewport({ x: 10, y: 60, zoom: 0.7 }, { duration: 800 });
     onFitViewComplete();
   }, [useReactFlow, onFitViewComplete]);
 
@@ -685,14 +687,14 @@ const DeviceManagentSetupFlow = ({ shouldFitView, onFitViewComplete, shouldIncre
   }, [nodeWidth, fitView]);
 
   useEffect(() => {
-    if (refreshDND) {
+    if (refreshDND && deviceId) {
       clearGraphData();
       const fetchData = async () => {
         if (selectedDeviceOSVersion === 'OCTEONTX') {
           await dispatch(getAclConfigData(deviceId));
         } else {
-        await dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
-        await dispatch(getDeviceStatsInfoAction(deviceId));
+          await dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
+          await dispatch(getDeviceStatsInfoAction(deviceId));
         }
       };
       fetchData();

@@ -23,8 +23,6 @@ import {
   DELETE_PORTCHANNEL_PARTICULAR_MEMBERS,
   GET_INTERFACE_COUNT,
   GET_DPBSTAT,
-    //Get Map Data By Posting Device ID
-    GET_MAP_DATABY_DEVICEID,
   // Packet Broker Interfaces
 
   // GET
@@ -33,6 +31,7 @@ import {
   // SET
   SET_PACKET_BROKER_INTERFACES_DATA,
   //Get Map Data By Posting Device ID
+  GET_MAP_DATABY_DEVICEID,
   DELETE_ALL_MEMBERPORTS,
   DELETE_PARTICULAR_MEMBERPORT,
   // RULE STATS
@@ -57,11 +56,15 @@ import {
   DELETE_MGMT_IP,
   MAP_RULE_SEARCH,
   GET_OVERVIEW_DATA,
+  CLEAR_RULE_STATS,
+  CLEAR_ONE_RULE_STATS,
 } from "./actionTypes";
 import {
   // Map configuration
+  getMapConfigInit,
   getMapConfigSuccess,
   getMapConfigFail,
+  setMapConfigInit,
   setMapConfigSuccess,
   setMapConfigFail,
   // Interfaces
@@ -73,25 +76,40 @@ import {
   setInterfacesDataFail,
 
   // Map
+  getMapInit,
   getMapSuccess,
   getMapFail,
+  setMapInit,
   setMapSuccess,
   setMapFail,
   putMapSuccess,
   putMapFail,
+  deleteMapInit,
   deleteMapSuccess,
   deleteMapFail,
   // Rule
+  getRuleInit,
   getRuleSuccess,
   getRuleFail,
+  getOneRuleInit,
   getOneRuleSuccess,
   getOneRuleFail,
+  setRuleInit,
   setRuleSuccess,
   setRuleFail,
+  putRuleInit,
   putRuleSuccess,
   putRuleFail,
+  deleteRuleInit,
   deleteRuleSuccess,
   deleteRuleFail,
+
+  clearRuleStatsInit,
+  clearRuleStatsSuccess,
+  clearRuleStatsFail,
+  clearOneRuleStatsInit,
+  clearOneRuleStatsSuccess,
+  clearOneRuleStatsFail,
   // Portchannel
   getPortchannelSuccess,
   getPortchannelFail,
@@ -111,15 +129,22 @@ import {
   // DPBSTAT
   getDPBSTATSuccess,
   getDPBSTATFail,
+  //Get Map Data By Posting Device ID
+  getMapByDeviceIDData,
+  getMapByDeviceIDInit,
+  getMapByDeviceIDSuccess,
+  getMapByDeviceIDFail,
 
   deleteAllMemberPortSuccess,
   deleteAllMemberPortFail,
   deleteParticularPortSuccess,
   deleteParticularPortFailure,
   // RULE STATS
+  getRuleStatInit,
   getRuleStatSuccess,
   getRuleStatFail,
   //snmp comm
+  getSNMPCOMMInit,
   getSNMPCOMMSuccess,
   getSNMPCOMMFail,
   createSNMPCOMMSuccess,
@@ -129,10 +154,13 @@ import {
   //SNMP TRAP
   getSNMPTRAPSuccess,
   getSNMPTRAPFail,
+  putSNMPTRAPInit,
   putSNMPTRAPSuccess,
   putSNMPTRAPFail,
+  createSNMPTRAPInit,
   createSNMPTRAPSuccess,
   createSNMPTRAPFail,
+  deleteSNMPTRAPInit,
   deleteSNMPTRAPSuccess,
   deleteSNMPTRAPFail,
   getImageVersioningSuccess,
@@ -162,12 +190,10 @@ import {
   deleteMGMTIPSuccess,
   deleteMGMTIPFail,
   //OVERVIEW DATA
+  getOverviewInit,
   getOverviewSuccess,
   getOverviewFailure,
-    //Get Map Data By Posting Device ID
-    getMapByDeviceIDData,
-    getMapByDeviceIDSuccess,
-    getMapByDeviceIDFail,
+  createSNMPCOMMInit,
 } from "./action";
 
 import {
@@ -215,26 +241,36 @@ import {
   deleteAllMemberPorts,
   deleteParticularPort,
   getOverviewData,
+  getRuleCountersData,
+  getOneRuleCountersData,
 } from "../../helpers/backend_helper";
 
 // Map configuration
 
 function* fetchMapData() {
   try {
+    yield put(getMapConfigInit());
     const response = yield call(getMapConfigData);
     yield put(getMapConfigSuccess(response));
+    if (response.message != undefined) {
+      toast.success("Status: " + response.message,{autoClose: 2000});
+    }
   } catch (error) {
     yield put(getMapConfigFail(error));
+    toast.error("Status: " + error,{autoClose: 2000});
   }
 }
 function* onSetMapConfigData({ payload: data }) {
   try {
+    yield put(setMapConfigInit());
     const response = yield call(setMapConfigData, data);
     yield put(setMapConfigSuccess(response));
-    // toast.success("Successfully applied packet broker configuration");
+    if (response.message != undefined) {
+      toast.success("Status: " + response.message,{autoClose: 2000});
+    }
   } catch (error) {
     yield put(setMapConfigFail(error));
-    // toast.error("Failed to apply packet broker configuration");
+    toast.error("Status: " + error,{autoClose: 2000});
   }
 }
 export function* watchFetchMapData() {
@@ -277,44 +313,31 @@ export function* watchSetPacketBrokerInterfaceData() {
     createPacketBrokerInterfaceData
   );
 }
-//GET MAPS BY DEVICE ID
-function* onSetMapByDeviceID({ payload: { data } }) {
-  try {
-    const response = yield call(getMapDataByDeviceID, data);
-    yield put(getMapByDeviceIDSuccess(response));
-    //toast.success("Successfully Fetched Map Data For this Device");
-  } catch (error) {
-    yield put(getMapByDeviceIDFail(error));
-    // toast.error("Failed to Fetch Maps for this Device");
-  }
-}
-export function* watchonGetMapDataByDeviceID() {
-  yield takeEvery(GET_MAP_DATABY_DEVICEID, onSetMapByDeviceID);
-}
-// Map
+
+// Map configuration
 function* onGetMap() {
   try {
+    yield put(getMapInit());
     const response = yield call(getMapDataList);
     yield put(getMapSuccess(response));
+    if (response.message != undefined) {
+      toast.success("Status: " + response.message,{autoClose: 2000});
+    }
   } catch (error) {
     yield put(getMapFail(error));
+    toast.error("Status : " + error,{autoClose: 2000});
   }
 }
 
 function* onSetMap({ payload: { data } }) {
   try {
-    const { mapId } = data;
+    yield put(setMapInit());
     const response = yield call(setMapData, data);
     yield put(setMapSuccess(response));
-    if (response.statusCode === 200) {
-      toast.success(`Map ${mapId} Created Successfully`, { toastId: `createMap${mapId}` , autoClose: 3000});
-    } else {
-      toast.error(`Failed to create Map ${mapId}`, { toastId: `createMapFail${mapId}` , autoClose: 3000});
-    }
+    toast.success('Status: ' + response.message,{autoClose: 2000});
   } catch (error) {
-    const { mapId } = data;
     yield put(setMapFail(error));
-    toast.error(`Failed to create Map ${mapId}`, { toastId: `createMapError${mapId}` , autoClose: 3000 });
+    toast.error('Status: ' + error,{autoClose: 2000});
   }
 }
 function* onPutMap({ payload: data }) {
@@ -322,29 +345,30 @@ function* onPutMap({ payload: data }) {
     const { mapId } = data;
     const response = yield call(putMapData, data);
     yield put(putMapSuccess(response));
-    toast.success(`Map ${mapId} is updated Successfully`, { toastId: `updateMap${mapId}`, autoClose: 3000 });
+    toast.success(`Map ${mapId} is updated Successfully`, { toastId: `updateMap${mapId}`, autoClose: 2000 });
   } catch (error) {
     yield put(putMapFail(error));
     const { mapId } = data;
-    toast.error(`Failed to update Map ${mapId}`, { toastId: `updateMapFail${mapId}`, autoClose: 3000 });
+    toast.error(`Failed to update Map ${mapId}`, { toastId: `updateMapFail${mapId}`, autoClose: 2000 });
   }
 }
 function* onDeleteMap({ payload: data }) {
   try {
-    const { mapId } = data;
+
+    yield put(deleteMapInit());
     const response = yield call(deleteMapData, data);
     yield put(deleteMapSuccess(response));
-    toast.success(`Map ${mapId} is deleted Successfully`, { toastId: `deleteMap${mapId}` , autoClose: 3000});
+    if (response.message != undefined) {
+      toast.success("Status: " + response.message,{autoClose: 2000});
+    }
   } catch (error) {
     yield put(deleteMapFail(error));
-    const { mapId } = data;
-    toast.error(`Failed to delete Map ${mapId}`, { toastId: `deleteMapFail${mapId}` , autoClose: 3000});
+    toast.success("Status: " + error , {autoClose: 2000});
   }
 }
 export function* watchonGetMap() {
   yield takeEvery(GET_MAP_DATA, onGetMap);
 }
-
 export function* watchonSetMap() {
   yield takeEvery(SET_MAP_DATA, onSetMap);
 }
@@ -358,6 +382,7 @@ export function* watchonDeleteMap() {
 // Rules
 function* onGetRule({ payload: mid }) {
   try {
+    yield put(getRuleInit());
     const response = yield call(getRuleData, mid);
     yield put(getRuleSuccess(response));
   } catch (error) {
@@ -367,6 +392,7 @@ function* onGetRule({ payload: mid }) {
 
 function* onGetOneRule({ payload: { data } }) {
   try {
+    yield put(getOneRuleInit());
     const response = yield call(getOneRuleData, data);
     yield put(getOneRuleSuccess(response));
   } catch (error) {
@@ -375,56 +401,87 @@ function* onGetOneRule({ payload: { data } }) {
 }
 function* onSetRule({ payload: { data } }) {
   try {
+    yield put(setRuleInit());
     const { mapId, ruleId, isUpdate } = data;
     const response = yield call(setRuleData, data);
     yield put(setRuleSuccess(response));
     if (response.statusCode === 200) {
       if (isUpdate) {
-        toast.success(`Rule ${ruleId} Updated for map ${mapId}`, { toastId: `updateRule${ruleId}Map${mapId}` , autoClose: 3000});
+        toast.success(`Rule ${ruleId} Updated for map ${mapId}`, { toastId: `updateRule${ruleId}Map${mapId}`, autoClose: 2000 });
       } else {
-        toast.success(`Rule ${ruleId} Created for map ${mapId}`, { toastId: `createRule${ruleId}Map${mapId}` , autoClose: 3000 });
+        toast.success(`Rule ${ruleId} Created for map ${mapId}`, { toastId: `createRule${ruleId}Map${mapId}`, autoClose: 2000 });
       }
     } else {
-      const errorMessage = JSON.parse(response?.message)?.errval || response?.message;
-      toast.error(errorMessage, { toastId: `ruleOperationFail${ruleId}Map${mapId}` , autoClose: 3000 });
+      toast.error(response.message, { toastId: `ruleOperationFail${ruleId}Map${mapId}`, autoClose: 2000 });
     }
   } catch (error) {
     yield put(setRuleFail(error));
     const { mapId, ruleId, isUpdate } = data;
     if (isUpdate) {
-      toast.error(`Failed to update Rule ${ruleId} for map ${mapId}`, { toastId: `updateRuleFail${ruleId}Map${mapId}` , autoClose: 3000});
+      toast.error(`Failed to update Rule ${ruleId} for map ${mapId}`, { toastId: `updateRuleFail${ruleId}Map${mapId}`, autoClose: 2000 });
     } else {
-      toast.error(`Failed to create Rule ${ruleId} for map ${mapId}`, { toastId: `createRuleFail${ruleId}Map${mapId}` , autoClose: 3000 });
+      toast.error(`Failed to create Rule ${ruleId} for map ${mapId}`, { toastId: `createRuleFail${ruleId}Map${mapId}`, autoClose: 2000 });
     }
   }
 }
 function* onPutRule({ payload: data }) {
   try {
+    yield put(putRuleInit());
     const { mapId, ruleId } = data;
     const response = yield call(putRuleData, data);
     yield put(putRuleSuccess(response));
-    toast.success(`Rule ${ruleId} of Map ${mapId} is updated Successfully`, { toastId: `updateRule${ruleId}Map${mapId}` , autoClose: 3000});
+    toast.success(`Rule ${ruleId} of Map ${mapId} is updated Successfully`, { toastId: `updateRule${ruleId}Map${mapId}`, autoClose: 2000 });
   } catch (error) {
     yield put(putRuleFail(error));
     const { mapId, ruleId } = data;
-    toast.error(`Failed to update Rule ${ruleId} of Map ${mapId}`, { toastId: `updateRuleFail${ruleId}Map${mapId}`, autoClose: 3000 });
+    toast.error(`Failed to update Rule ${ruleId} of Map ${mapId}`, { toastId: `updateRuleFail${ruleId}Map${mapId}`, autoClose: 2000 });
   }
 }
-function* onDeleteRule({ payload: { data } }) {
+function* onDeleteRule({ payload: { data, callback } }) {
   try {
+    yield put(deleteRuleInit());
     const { mapId, ruleId } = data;
     const response = yield call(deleteRuleData, data);
     yield put(deleteRuleSuccess(response));
-    if (response.statusCode === 200) {
-      toast.success(`Rule ${ruleId} of Map ${mapId} is deleted Successfully`, { toastId: `deleteRule${ruleId}Map${mapId}` , autoClose: 3000});
+    if (response?.statusCode === 200) {
+      toast.success(`Rule ${ruleId} of Map ${mapId} is deleted Successfully`, { toastId: `deleteRule${ruleId}Map${mapId}`, autoClose: 2000, pauseOnFocusLoss: false });
+      if (callback) callback(true);
     } else {
-      const errorMessage = JSON.parse(response?.message)?.errval || response?.message;
-      toast.error(errorMessage, { toastId: `deleteRuleFail${ruleId}Map${mapId}` , autoClose: 3000});
+      const errorMessage = JSON.parse(response?.message)?.errval || 'Unknown error';
+      toast.error(errorMessage, { toastId: `deleteRuleFail${ruleId}Map${mapId}`, autoClose: 2000, pauseOnFocusLoss: false });
+      if (callback) callback(false);
     }
   } catch (error) {
     yield put(deleteRuleFail(error));
     const { mapId, ruleId } = data;
-    toast.error(`Failed to delete Rule ${ruleId} of Map ${mapId}`, { toastId: `deleteRuleFail${ruleId}Map${mapId}` ,autoClose: 3000});
+    toast.error(`Failed to delete Rule ${ruleId} of Map ${mapId}`, { toastId: `deleteRuleFail${ruleId}Map${mapId}`, autoClose: 2000, pauseOnFocusLoss: false });
+    if (callback) callback(false);
+  }
+}
+function* onClearRuleCounters({ payload: data }) {
+  try {
+    yield put(clearRuleStatsInit());
+    const { mapId, ruleId } = data;
+    const response = yield call(getRuleCountersData, data);
+    yield put(clearRuleStatsSuccess(response));
+    toast.success('Status:' + response.message,{autoClose: 2000});
+  } catch (error) {
+    yield put(clearRuleStatsFail(error));
+    const { mapId, ruleId } = data;
+    toast.error('Status:' + error,{autoClose: 2000});
+  }
+}
+function* onClearOneRuleCounters({ payload: data }) {
+  try {
+    yield put(clearOneRuleStatsInit());
+    const { mapId, ruleId } = data;
+    const response = yield call(getOneRuleCountersData, data);
+    yield put(clearOneRuleStatsSuccess(response));
+    toast.success('Status:' + response.message,{autoClose: 2000});
+  } catch (error) {
+    yield put(clearOneRuleStatsFail(error));
+    const { mapId, ruleId } = data;
+    toast.error('Status:' + error,{autoClose: 2000});
   }
 }
 export function* watchonGetRule() {
@@ -441,6 +498,12 @@ export function* watchonPutRule() {
 }
 export function* watchonDeleteRule() {
   yield takeEvery(DELETE_RULE_DATA, onDeleteRule);
+}
+export function* watchonClearRuleCounters() {
+  yield takeEvery(CLEAR_RULE_STATS, onClearRuleCounters);
+}
+export function* watchonClearOneRuleCounters() {
+  yield takeEvery(CLEAR_ONE_RULE_STATS, onClearOneRuleCounters);
 }
 
 // Portchannel
@@ -564,6 +627,7 @@ export function* watchonGetDPBSTAT() {
 
 function* onGetRuleStats({ payload: data }) {
   try {
+    yield put(getRuleStatInit());
     const response = yield call(getRuleStatisticsData, data);
     yield put(getRuleStatSuccess(response));
   } catch (error) {
@@ -577,6 +641,7 @@ export function* watchonGetRuleStats() {
 // snmp comm get
 function* onGetSNMPCOMM({ payload: data }) {
   try {
+    yield put(getSNMPCOMMInit());
     const response = yield call(getsnmpcommdata, { deviceId: data });
     yield put(getSNMPCOMMSuccess(response));
   } catch (error) {
@@ -586,25 +651,34 @@ function* onGetSNMPCOMM({ payload: data }) {
 export function* watchonGetSNMPCOMM() {
   yield takeEvery(GET_SNMP_COMM, onGetSNMPCOMM);
 }
-// snmp trap create
+// snmp comm create
 function* onCreateSNMPCOMM({ payload: data }) {
   try {
+    yield put(createSNMPCOMMInit());
     const response = yield call(createsnmpcommdata, data);
     yield put(createSNMPCOMMSuccess(response));
+    if (response.message != undefined) {
+      toast.success("Status: " + response.message,{autoClose: 1000});
+    }
   } catch (error) {
     yield put(createSNMPCOMMFail(error));
+    toast.error("Status: " + error,{autoClose: 1000});
   }
 }
 export function* watchonCreateSNMPCOMM() {
   yield takeEvery(CREATE_SNMP_COMM, onCreateSNMPCOMM);
 }
-// snmp trap delete
+// snmp comm delete
 function* onDeleteSNMPCOMM({ payload: data }) {
   try {
     const response = yield call(deletesnmpcommdata, data);
     yield put(deleteSNMPCOMMSuccess(response));
+    if (response.message != undefined) {
+      toast.success("Status: " + response.message,{autoClose: 1000});
+    }
   } catch (error) {
     yield put(deleteSNMPCOMMFail(error));
+    toast.error("Status: " + error,{autoClose: 1000});
   }
 }
 export function* watchonDeleteSNMPCOMM() {
@@ -625,10 +699,15 @@ export function* watchonGetSNMPTRAP() {
 // a snmp trap get
 function* onPutSNMPTRAP({ payload: data }) {
   try {
+    yield put(putSNMPTRAPInit());
     const response = yield call(putsnmptrapdata, data);
     yield put(putSNMPTRAPSuccess(response));
+    if (response.message != undefined) {
+      toast.success("Status: " + response.message,{autoClose: 1000});
+    }
   } catch (error) {
     yield put(putSNMPTRAPFail(error));
+    toast.error("Status: " + error,{autoClose: 1000});
   }
 }
 export function* watchonPutSNMPTRAP() {
@@ -637,13 +716,15 @@ export function* watchonPutSNMPTRAP() {
 // snmp trap create
 function* onCreateSNMPTRAP({ payload: data }) {
   try {
+    yield put(createSNMPTRAPInit());
     const response = yield call(createsnmptrapdata, data);
     yield put(createSNMPTRAPSuccess(response));
-    if (response.statusCode === 200)
-      toast.success("Successful created SNMP Trap configuration");
-    else toast.error("Failed to create SNMP Trap configuration");
+    if (response.message != undefined) {
+      toast.success("Status: " + response.message,{autoClose: 1000});
+    }
   } catch (error) {
     yield put(createSNMPTRAPFail(error));
+    toast.error("Status: " + error,{autoClose: 1000});
   }
 }
 export function* watchonCreateSNMPTRAP() {
@@ -653,14 +734,16 @@ export function* watchonCreateSNMPTRAP() {
 function* onDeleteSNMPTRAP({ payload: data }) {
 
   try {
+    yield put(deleteSNMPTRAPInit());
     const response = yield call(deletesnmptrapdata, data);
-    if (response.statusCode === 200)
-      toast.success("Successful deleted SNMP Trap configuration");
-    else toast.error("Failed to delete SNMP Trap configuration");
     yield put(deleteSNMPTRAPSuccess(response));
+    if (response.message != undefined) {
+      toast.success("Status: " + response.message,{autoClose: 1000});
+    }
 
   } catch (error) {
     yield put(deleteSNMPTRAPFail(error));
+    toast.error("Status: " + error,{autoClose: 1000});
   }
 }
 export function* watchonDeleteSNMPTRAP() {
@@ -800,7 +883,23 @@ function* onPutMGMTIP({ payload: data }) {
 export function* watchonPutMGMTIP() {
   yield takeEvery(PUT_MGMT_IP, onPutMGMTIP);
 }
-
+//GET MAPS BY DEVICE ID
+function* onSetMapByDeviceID({ payload: { data } }) {
+  try {
+    yield put(getMapByDeviceIDInit());
+    const response = yield call(getMapDataByDeviceID, data);
+    yield put(getMapByDeviceIDSuccess(response));
+    if (response.message != undefined) {
+      toast.success("Status: " + response.message,{autoClose: 1000});
+    }
+  } catch (error) {
+    yield put(getMapByDeviceIDFail(error));
+    toast.error("Status: " + error,{autoClose: 1000});
+  }
+}
+export function* watchonGetMapDataByDeviceID() {
+  yield takeEvery(GET_MAP_DATABY_DEVICEID, onSetMapByDeviceID);
+}
 
 //DELETE ALL MEMBER PORTS
 function* onDeleteAllMemberPorts({ payload: data }) {
@@ -835,10 +934,17 @@ export function* watchonDeleteParticularPort() {
 function* onGetOverviewData({ payload: data }) {
 
   try {
+    yield put(getOverviewInit());
     const response = yield call(getOverviewData, data);
     yield put(getOverviewSuccess(response));
+    if (response.message != undefined) {
+      toast.success("Status: " + response.message,{autoClose: 1000});
+    }
   } catch (error) {
     yield put(getOverviewFailure(error));
+    if (error != undefined) {
+      toast.error("Status: " + error,{autoClose: 1000});
+    }
   }
 }
 export function* watchonOverviewData() {
@@ -851,7 +957,6 @@ function* getMapSaga() {
   yield all([fork(watchFetchPacketBrokerInterfaceData)]);
   yield all([fork(watchSetPacketBrokerInterfaceData)]);
   // Map
-  yield all([fork(watchonGetMapDataByDeviceID)]);
   yield all([fork(watchonGetMap)]);
   yield all([fork(watchonSetMap)]);
   yield all([fork(watchonPutMap)]);
@@ -862,6 +967,9 @@ function* getMapSaga() {
   yield all([fork(watchonSetRule)]);
   yield all([fork(watchonPutRule)]);
   yield all([fork(watchonDeleteRule)]);
+  yield all([fork(watchonClearRuleCounters)]);
+  yield all([fork(watchonClearOneRuleCounters)]);
+
   // Port channel
   yield all([fork(watchonGetPortChannel)]);
   yield all([fork(watchonSetPortChannel)]);

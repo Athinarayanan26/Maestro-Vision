@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
+import Loadersm from "../../Components/Common/Loadersm";
+import "react-toastify/dist/ReactToastify.css";
+import { ToastContainer,toast } from "react-toastify";
 import {
   MarketplaceChart,
   MarketplaceChartMax,
@@ -38,12 +41,15 @@ const Peripherals = () => {
   const deviceIpAddress = useParams().id;
   const deviceOsVersion = useParams().osVersion;
   const [streamHour, setStreamHour] = useState("1");
+  const [deletingOid, setDeletingOid] = useState(null);
 
-  // useEffect(() => {
-  //   dispatch(getDeviceSystemInfoAction(deviceIpAddress));
-  //   dispatch(getOpticalMonitorData(deviceIpAddress, parseInt(streamHour)));
-  //   dispatch(getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour)));
-  // }, [dispatch, deviceIpAddress, streamHour]);
+  const {createCustumFieldLoading, deleteOidList} = useSelector((state) => ({
+    createCustumFieldLoading: state?.DevicesListData?.createCustumFieldLoading,
+    deleteOidList: state?.DevicesListData?.deleteOidList,
+  }));
+
+
+
   useEffect(() => {
     const fetchData = () => {
       dispatch(getDeviceSystemInfoAction(deviceIpAddress));
@@ -58,51 +64,19 @@ const Peripherals = () => {
       clearInterval(intervalId);
     };
   }, [dispatch, deviceIpAddress, streamHour]);
-  // const CompareOidList = useSelector((state) =>
-  //   state?.DevicesListData?.OidList?.customOidFieldList?.map(
-  //     (item) => item.name
-  //   )
-  // );
-  // const CompareOidList = useSelector((state) => {
-  //   const oidlistdata32 = state.DevicesListData.OidList.customOidFieldList;
-  //   //const firstFiveLogs = alarmsData?.slice(0, 5);
-  //   return oidlistdata32;
-  // });
-  // const customOidFieldList = useSelector(
-  //   (state) => state?.DevicesListData?.OidList?.customOidFieldResponse
-  // );
-  // const customOidFieldList = useSelector((state) => {
-  //   const oidlistdata11 = state.DevicesListData.OidList.customOidFieldResponse;
-  //   //const firstFiveLogs = alarmsData?.slice(0, 5);
-  //   return oidlistdata11;
-  // });
-  // const OidList = useSelector(
-  //   (state) => state?.DevicesListData?.OidList?.customOidFieldList
-  // );
+  
   const OidList = useSelector((state) => {
     const oidlistdata = state.DevicesListData.OidList.customOidFieldList;
-    //const firstFiveLogs = alarmsData?.slice(0, 5);
     return oidlistdata;
   });
-  // const deviceprocessdata = useSelector(
-  //   (state) => state?.DevicesListData?.deviceprocessdata
-  // );
+
   const deviceprocessdata = useSelector((state) => {
     const alarmsData = state.DevicesListData.deviceprocessdata;
-    //const firstFiveLogs = alarmsData?.slice(0, 5);
     return alarmsData;
   });
-  // const AlarmsLogData = useSelector((state) => {
-  //   const alarmsData = state.TopologyLogsData.getAlarmsData;
-  //   const firstFiveLogs = alarmsData?.slice(0, 5);
-  //   return firstFiveLogs;
-  // });
-  // const devicesystemdata = useSelector(
-  //   (state) => state?.DevicesListData?.devicesystemdata
-  // );
   const devicesystemdata = useSelector((state) => {
     const alarmsDataqq = state.DevicesListData.devicesystemdata;
-    //const firstFiveLogs = alarmsData?.slice(0, 5);
+   
     return alarmsDataqq;
   });
 
@@ -275,18 +249,23 @@ const Peripherals = () => {
       deviceId: deviceIpAddress,
       oid: item.oid,
     };
+    setDeletingOid(item.oid);
     try {
       await dispatch(deleteOidListData(DeletePayload));
-      await dispatch(getOidList(deviceIpAddress));
+    } catch (error) {
+      // Handle error if needed
+    }
+  };
+
+  useEffect(() => {
+    if (!deleteOidList.loading && deletingOid) {
+      dispatch(getOidList(deviceIpAddress));
       dispatch(
         getDeviceProcessInfoAction(deviceIpAddress, parseInt(streamHour))
       );
-    } catch (error) {
-      // Handle error if needed
-    } finally {
-      //  setIsLoading(false);
+      setDeletingOid(null);
     }
-  };
+  }, [deleteOidList, deletingOid]);
 
   const label_time = [];
   const cpuinfodata = [];
@@ -404,54 +383,12 @@ const Peripherals = () => {
           deviceprocessdata[innerkey1].customOidFieldList.length > 0
         ) {
           oid_list = deviceprocessdata[innerkey1].customOidFieldList;
-          // Object.values(deviceprocessdata[innerkey1].customOidFieldList).map(
-          //   (thkey, index) => {
-          //     console.log(thkey);
-          //     oid_table +=
-          //       `<div key=${index} className="row">
-          //       <div className="col-8">
-          //         <h3>${thkey.name}</h3>
-          //         <p>OID: ${thkey.oid}</p>
-          //       </div>
-          //       <div className="col-4">
-          //         <i
-          //           className="ri-delete-back-2-line"
-          //           style={{
-          //             float: "right",
-          //             fontSize: "24px",
-          //             color: "red",
-          //           }}
-          //           onClick={()=>` +
-          //       handleRemoveOid(thkey) +
-          //       `}
-          //         ></i>
-          //       </div>
-          //       <hr style={{ color: "blue" }} />
-          //     </div>`;
-          //   }
-          // );
-          // oid_table = `<div key=${index} className="row">
-          //   <div className="col-8">
-          //     <h3>{item.name}</h3>
-          //     <p>OID: {item.oid}</p>
-          //   </div>
-          //   <div className="col-4">
-          //     <i
-          //       className="ri-delete-back-2-line"
-          //       style={{
-          //         float: "right",
-          //         fontSize: "24px",
-          //         color: "red",
-          //       }}
-          //       onClick={() => handleRemoveOid(item)}
-          //     ></i>
-          //   </div>
-          //   <hr style={{ color: "blue" }} />
-          // </div>`;
+         
         }
       }
     });
   }
+
   const cpuinfo = [
     {
       name: "total",
@@ -480,24 +417,7 @@ const Peripherals = () => {
                     className="table-striped table-nowrap align-middle mb-0"
                     dangerouslySetInnerHTML={{ __html: psuinfo }}
                   ></Table>
-                  {/* <Table className="table-striped table-nowrap align-middle mb-0">
-                    <thead>
-                      <tr>
-                        {transformedPIUArray[0]?.map((obj, index) => (
-                          <th key={index}>{obj?.label}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {transformedPIUArray?.map((innerArray, rowIndex) => (
-                        <tr key={rowIndex}>
-                          {innerArray.map((obj, index) => (
-                            <td key={index}>{obj.value}</td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </Table> */}
+                  
                 </div>
               </CardBody>
             </Card>
@@ -513,30 +433,7 @@ const Peripherals = () => {
                     className="table-striped table-nowrap align-middle mb-0"
                     dangerouslySetInnerHTML={{ __html: transceiverinfo }}
                   ></Table>
-                  {/* <Table className="table-striped table-nowrap align-middle mb-0">
-                    {transformedTransArray.length > 0 ? (
-                      <>
-                        <thead>
-                          <tr>
-                            {transformedTransArray[0].map((obj, index) => (
-                              <th key={index}>{obj.label}</th>
-                            ))}
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {transformedTransArray.map((innerArray, rowIndex) => (
-                            <tr key={rowIndex}>
-                              {innerArray.map((obj, index) => (
-                                <td key={index}>{obj.value}</td>
-                              ))}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </>
-                    ) : (
-                      <caption>No Transceiver Information found</caption>
-                    )}
-                  </Table> */}
+                 
                 </div>
               </CardBody>
             </Card>
@@ -552,24 +449,7 @@ const Peripherals = () => {
                     className="table-striped table-nowrap align-middle mb-0"
                     dangerouslySetInnerHTML={{ __html: thermalfaninfo }}
                   ></Table>
-                  {/* <Table className="table-striped table-nowrap align-middle mb-0">
-                    <thead>
-                      <tr>
-                        {ThermalArray[0]?.map((obj, index) => (
-                          <th key={index}>{obj?.label}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {ThermalArray?.map((innerArray, rowIndex) => (
-                        <tr key={rowIndex}>
-                          {innerArray.map((obj, index) => (
-                            <td key={index}>{obj.value}</td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </Table> */}
+                  
                 </div>
               </CardBody>
             </Card>
@@ -585,24 +465,7 @@ const Peripherals = () => {
                     className="table-striped table-nowrap align-middle mb-0"
                     dangerouslySetInnerHTML={{ __html: fanstableinfo }}
                   ></Table>
-                  {/* <Table className="table-striped table-nowrap align-middle mb-0">
-                    <thead>
-                      <tr>
-                        {FanArray[0]?.map((obj, index) => (
-                          <th key={index}>{obj?.label}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {FanArray?.map((innerArray, rowIndex) => (
-                        <tr key={rowIndex}>
-                          {innerArray.map((obj, index) => (
-                            <td key={index}>{obj.value}</td>
-                          ))}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </Table> */}
+                  
                 </div>
               </CardBody>
             </Card>
@@ -611,91 +474,7 @@ const Peripherals = () => {
       </Container>
       <Container fluid>
         <Row>
-          {/* <Col
-            lg={12}
-            className="align-self-end  text-right"
-            style={{ textAlign: "right !important" }}
-          >
-            <div
-              className="btn-group text-right float-right"
-              role="group"
-              aria-label="Basic radio toggle button group"
-              onChange={selectStreamTime}
-              style={{ textAlign: "right !important" }}
-            >
-              <input
-                type="radio"
-                className="btn-check"
-                name="streamHour"
-                id="btnradio_1"
-                value="1"
-                checked={streamHour === "1"}
-              />
-              <label className="btn btn-sm btn-outline-success" for="btnradio_1">
-                1Hr
-              </label>
-
-              <input
-                type="radio"
-                className="btn-check"
-                name="streamHour"
-                id="btnradio_2"
-                value="2"
-                checked={streamHour === "2"}
-              />
-              <label className="btn btn-sm btn-outline-success" for="btnradio_2">
-                2Hr
-              </label>
-
-              <input
-                type="radio"
-                className="btn-check"
-                name="streamHour"
-                id="btnradio_3"
-                value="4"
-                checked={streamHour === "4"}
-              />
-              <label className="btn btn-sm btn-outline-success" for="btnradio_3">
-                4Hr
-              </label>
-
-              <input
-                type="radio"
-                className="btn-check"
-                name="streamHour"
-                id="btnradio_4"
-                value="6"
-                checked={streamHour === "6"}
-              />
-              <label className="btn btn-sm btn-outline-success" for="btnradio_4">
-                6Hr
-              </label>
-
-              <input
-                type="radio"
-                className="btn-check"
-                name="streamHour"
-                id="btnradio_5"
-                value="12"
-                checked={streamHour === "12"}
-              />
-              <label className="btn btn-sm btn-outline-success" for="btnradio_5">
-                12Hr
-              </label>
-
-              <input
-                type="radio"
-                className="btn-check"
-                name="streamHour"
-                id="btnradio_6"
-                value="24"
-                checked={streamHour === "24"}
-              />
-              <label className="btn btn-sm btn-outline-success" for="btnradio_6">
-                24Hr
-              </label>
-            </div>
-          </Col> */}
+        
           <Col lg={6}>
             <Card>
               <CardHeader>
@@ -796,22 +575,17 @@ const Peripherals = () => {
                   <UncontrolledTooltip placement="right" target="customTooltip">
                     Custom Historical tracking using SNMP
                   </UncontrolledTooltip>
-                  <DynamicGraph />
                 </h4>
+                 {createCustumFieldLoading ? <Loadersm/>:""}
+                <DynamicGraph />
               </CardHeader>
               <CardBody
                 className="card-list"
-                // style={{
-                //   height: "368px",
-                //   overflowY: "scroll",
-                //   msScrollbarHighlightColor: "red",
-                // }}
-                // dangerouslySetInnerHTML={{ __html: oid_table }}
               >
-                {/* dangerouslySetInnerHTML={{ __html: oid_table }} */}
+                
 
                 <div className="row">
-                  {oid_list && oid_list.length === 0 ? (
+                  {OidList && OidList.length === 0 ? (
                     <div className="col-12">
                       <div
                         className="empty-message-container"
@@ -823,7 +597,7 @@ const Peripherals = () => {
                       </div>
                     </div>
                   ) : (
-                    oid_list?.map((item, index) => (
+                    OidList?.map((item, index) => (
                       <div className="col-4" key={index}>
                         <Card>
                           <CardHeader style={{ width: "100%" }}>
@@ -841,16 +615,21 @@ const Peripherals = () => {
                               >
                                 OID: {item.oid}
                               </span>
-                              <i
-                                className="ri-close-circle-line"
-                                style={{
-                                  float: "right",
-                                  fontSize: "18px",
-                                  color: "red",
-                                  right: "2px",
-                                }}
-                                onClick={() => handleRemoveOid(item)}
-                              ></i>
+                              {deleteOidList.loading && deletingOid === item.oid ? (
+                                <Loadersm />
+                              ) : (
+                                <i
+                                  className="ri-delete-bin-line"
+                                  style={{
+                                    float: "right",
+                                    fontSize: "18px",
+                                    right: "2px",
+                                    cursor: 'pointer',
+                                    color: 'red'
+                                  }}
+                                  onClick={() => handleRemoveOid(item)}
+                                ></i>
+                              )}
                             </h2>
                           </CardHeader>
                           <CardBody>
@@ -868,26 +647,7 @@ const Peripherals = () => {
                             />
                           </CardBody>
                         </Card>
-                        {/* <div className="row">
-                          <h3>
-                            {item.name}{" "}
-                            <span
-                              style={{ fontSize: "14px", fontWeight: "normal" }}
-                            >
-                              OID: {item.oid}
-                            </span>
-                            <i
-                              className="ri-close-circle-line"
-                              style={{
-                                float: "right",
-                                fontSize: "24px",
-                                color: "red",
-                                right: "2px",
-                              }}
-                              onClick={() => handleRemoveOid(item)}
-                            ></i>
-                          </h3>
-                        </div> */}
+                       
                       </div>
                     ))
                   )}
@@ -896,38 +656,9 @@ const Peripherals = () => {
             </Card>
           </Col>
         </Row>
-        {/* <Row>
-          <div className="row">
-            {formattedChartData?.map((item, index) => {
-              if (
-                filteredList &&
-                Array?.isArray(filteredList) &&
-                filteredList?.includes(item?.name)
-              ) {
-                return (
-                  <div className="col-4" key={index}>
-                    <Card className="mt-4">
-                      <CardHeader style={{ color: "#0ab39c" }}>
-                        {item?.name}
-                      </CardHeader>
-                      <CardBody>
-                        <MarketplaceChart
-                          data={[item]}
-                          label={formattedLabels}
-                          title={item?.name}
-                          dataColors='["--vz-secondary","--vz-warning","--vz-danger","--vz-success"]'
-                        />
-                      </CardBody>
-                    </Card>
-                  </div>
-                );
-              } else {
-                return null; // Exclude the item from rendering
-              }
-            })}
-          </div>
-        </Row> */}
+       
       </Container>
+      <ToastContainer autoClose={2000} pauseOnFocusLoss={false}/>
     </>
   );
 };
