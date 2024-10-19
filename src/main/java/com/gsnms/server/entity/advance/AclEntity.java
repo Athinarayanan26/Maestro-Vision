@@ -25,4 +25,6 @@ public class AclEntity {
     private Object stat;
 
     private Object sync;
+
+    private Object ruleGroup;
 }

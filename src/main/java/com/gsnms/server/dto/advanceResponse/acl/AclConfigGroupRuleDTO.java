@@ -19,6 +19,10 @@ public class AclConfigGroupRuleDTO {
     @JsonProperty(value = "Rule Type")
     private String rule_type;
 
+
+
+
+
     public AclConfigGroupRuleDTO(Map<String, Object> listRuleObj) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
         this.rule_type = listRuleObj.containsKey("rule_type") ? advanceCommonUtils.convertToString(listRuleObj.get("rule_type")) : "";
@@ -142,4 +146,13 @@ public class AclConfigGroupRuleDTO {
     }
 
 
+    public void validate() {
+        if (!isKnownRuleType(rule_type)) {
+            throw new IllegalArgumentException("Unknown rule_type: " + rule_type);
+        }
+    }
+
+    private boolean isKnownRuleType(String ruleType) {
+        return "tuple4".equals(ruleType) || "ipset4".equals(ruleType);
+    }
 }

@@ -14,9 +14,11 @@ import com.gsnms.server.dto.advanceResponse.IpReassStatDTO;
 import com.gsnms.server.dto.advanceResponse.SfrsyslogConfigDTO;
 import com.gsnms.server.dto.advanceResponse.acl.AclConfigDTO;
 import com.gsnms.server.dto.advanceResponse.acl.AclConfigGroupRuleCombinedDTO;
+import com.gsnms.server.dto.advanceResponse.acl.AclConfigRuleMapDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
+import com.gsnms.server.dto.advanceResponse.elag.ElagStatDTO;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.FlowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
@@ -96,8 +98,10 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
 
     public static String toJsonString(Map<String, Object> map) {
+        System.out.println("===map==="+map);
         try {
             ObjectMapper objectMapper = new ObjectMapper();
+            System.out.println("=======objectMapper========"+objectMapper);
             return objectMapper.writeValueAsString(map);
         } catch (JsonProcessingException e) {
             e.printStackTrace();
@@ -345,6 +349,46 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     }
 
     @Override
+    public ResponseEntity<Object> setAclConfigRuleMap(AclConfigRuleMapDTO configDTO) {
+        ResponseEntity<String> response;
+        try {
+            Map<String, Object> mapRequest = mapRequestUtils.getAclConfigRuleMap(configDTO);
+
+            String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/acl/config";
+            response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
+            String status = response.getBody();
+            return ResponseEntity.ok(status);
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (Exception e) {
+            System.err.println("Unexpected Error: " + e.getMessage());
+            throw e;
+        }
+    }
+
+
+
+    @Override
+    public ResponseEntity<Object> setVideoIpManage(DnsConfigAgeDTO configDTO) {
+        ResponseEntity<String> response;
+        try {
+            Map<String, Object> mapRequest = mapRequestUtils.getVideoIpManage(configDTO);
+
+            String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/video_ip_manage/config/aging_time";
+            response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
+            String status = response.getBody();
+            return ResponseEntity.ok(status);
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (Exception e) {
+            System.err.println("Unexpected Error: " + e.getMessage());
+            throw e;
+        }
+    }
+
+    @Override
     public ResponseEntity<Object> setTcpReassStat(TcpReassStatDTO configDTO) {
         ResponseEntity<String> response;
         try {
@@ -476,15 +520,17 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             response = restTemplate.exchange(url, HttpMethod.PUT, entity, String.class);
 //
         } else {
+            System.out.println("=======================post==========================");
             response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+
         }
         return response;
 //        return ResponseEntity.ok(new BaseResponseDTO("Reboot Successful", 200));
 
     }
 
-    private ResponseEntity<String> newConfigConnect(Map<String, Object> mapRequest, String url, String deviceId) {
-        ResponseEntity<String> response;
+    private ResponseEntity<String> newConfigConnect(Map<String, Object> mapRequest, String url, String deviceId, Boolean isUpdate) {
+        ResponseEntity<String> response = null;
         String status;
         System.out.println("=========maprequest=======" + mapRequest);
 
@@ -493,15 +539,29 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         headers.setContentType(MediaType.APPLICATION_JSON);
         System.out.println("=========header=======" + headers);
         HttpEntity<String> entity = new HttpEntity<>(toJsonString(mapRequest), headers);
+       // HttpEntity<String> entity = new HttpEntity<> ((mapRequest), headers);
         System.out.println("=========Entity=======" + toJsonString(mapRequest));
 
         String login = advanceCommonUtils.getUserLogin(deviceId);
-        System.out.println("======================Login======================" + login);
-        response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+
+
+        if (Boolean.TRUE.equals(isUpdate)) {
+            System.out.println("======================Login======================" + login);
+            response = restTemplate.exchange(url, HttpMethod.PUT, entity, String.class);
+        }
+
+        else {
+            System.out.println("======================POSTT======================" + login);
+            response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+
+        }
+        return response;
+
+
 //            status = response.getBody();
 //            response.getStatusCode().equals(200);
 
-        return response;
+
 //        return ResponseEntity.ok(new BaseResponseDTO("Reboot Successful", 200));
 
     }
@@ -825,8 +885,10 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         try {
             Map<String, Object> mapRequest = mapPostUtils.getElagNewData(baseDTO);
 
+            System.out.println("mapRequest in adv"+mapRequest);
+
             String url = "https://" + baseDTO.getDeviceId() + ":2020/rest/v1/elag/config";
-            response = newConfigConnect(mapRequest, url, baseDTO.getDeviceId());
+            response = newConfigConnect(mapRequest, url, baseDTO.getDeviceId(),baseDTO.getIsUpdate());
             String status = response.getBody();
             return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
@@ -1129,17 +1191,20 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         }
     }
 
-            /*
     @Override
-    public ResponseEntity<Object> updateSflowConfig(SflowConfigDTO deviceBaseDTO) {
-        System.out.println("==============sflow====" + deviceBaseDTO);
+    public ResponseEntity<Object> updateElagConfig(ElagConfigDTO deviceBaseDTO) {
+
+        System.out.println("======SflowConfigDTO======="+deviceBaseDTO);
+
+        Map<String, Object> elagParams = deviceBaseDTO.getElagParams();
+
+        System.out.println("=======params=========="+ elagParams);
         ResponseEntity<String> response = null;
         try {
-            List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getSflowConfig(deviceBaseDTO);
-            System.out.println("=====maputils====" + mapPatchRequest);
-            String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/sflow/config";
+            List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getElagConfig(deviceBaseDTO);
+            String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/elag/config";
 
-            for (String key : deviceBaseDTO.toMap().keySet()) {
+            for (String key : elagParams.keySet()) {
                 if (key.contains("/")) {
                     // Split the key to extract the prefix (e.g., "C1" from "C1/Sflow Counters Enable")
                     String prefix = key.split("/")[0]; // This gets the part before the first slash
@@ -1148,25 +1213,23 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 }
             }
 
-            System.out.println("========url========" + url);
             ObjectMapper objectMapper = new ObjectMapper();
 
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
             System.out.println("Generated Patch Payload: " + patchPayload);
 
             if (deviceBaseDTO.getIsUpdate() != null && deviceBaseDTO.getIsUpdate()) {
-                System.out.println("=========DEVICE================");
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
                 if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                     return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
                 } else {
-                    System.out.println("PATCH request failed with status: " + response.getStatusCode());
                     return ResponseEntity.status(response.getStatusCode()).body("Update failed");
                 }
             }
 
             return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+
 
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
@@ -1174,70 +1237,49 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
         }
-    }*/
-/*
+    }
+
+
+
     @Override
-    public ResponseEntity<Object> updateSflowConfig(SflowConfigDTO deviceBaseDTO) {
-        System.out.println("====updateSflowConfig======"+deviceBaseDTO);
+    public ResponseEntity<Object> updateElagStat(ElagStatDTO deviceBaseDTO) {
+
+        System.out.println("======SflowConfigDTO======="+deviceBaseDTO);
+
+        Map<String, Object> elagParams = deviceBaseDTO.getElagParams();
+
+        System.out.println("=======params=========="+ elagParams);
         ResponseEntity<String> response = null;
         try {
-            List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getSflowConfig(deviceBaseDTO);
+            List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getElagStat(deviceBaseDTO);
+            String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/elag/stat";
 
-            System.out.println("====patchreq======" + mapPatchRequest);
-            String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/sflow/config";
-
-
-                        for (String key : sflowParams.keySet()) {
-                System.out.println("Processing key: " + key);
-
+            for (String key : elagParams.keySet()) {
                 if (key.contains("/")) {
-                    // Split the key at the first "/"
-                    String[] keyParts = key.split("/", 2);  // Splitting only at the first "/"
-
-                    if (keyParts.length == 2) {
-                        String part1 = keyParts[0];  // This is the value before the "/"
-                        String part2 = keyParts[1];  // This is the value after the "/"
-
-                        // Now you have "C1" in part1
-                        System.out.println("Part 1 (before /): " + part1);  // Output: "C1"
-                        System.out.println("Part 2 (after /): " + part2);   // Output: "Sflow Counters Enable"
-
-                        // Use 'part1' (e.g., "C1") in your URL or logic as needed
-                        url += "/" + part1;  // Append "C1" to the URL
-                        break;  // Exit loop after finding the first match
-                    }
+                    // Split the key to extract the prefix (e.g., "C1" from "C1/Sflow Counters Enable")
+                    String prefix = key.split("/")[0]; // This gets the part before the first slash
+                    url += "/" + prefix; // Append the prefix to the URL
+                    break; // Exit after finding the first match
                 }
             }
 
-//            for (String key : deviceBaseDTO.toMap().keySet()) {
-//                System.out.println("key"+key);
-//                if (key.contains("/")) {
-//                    // Split the key to extract the prefix (e.g., "C1" from "C1/Sflow Counters Enable")
-//                    String prefix = key.split("/")[0]; // This gets the part before the first slash
-//                    url += "/" + prefix; // Append the prefix to the URL
-//                    break; // Exit after finding the first match
-//                }
-//            }
-
-            System.out.println("========url========" + url);
             ObjectMapper objectMapper = new ObjectMapper();
 
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
             System.out.println("Generated Patch Payload: " + patchPayload);
 
             if (deviceBaseDTO.getIsUpdate() != null && deviceBaseDTO.getIsUpdate()) {
-                System.out.println("=========DEVICE================");
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
                 if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
                     return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
                 } else {
-                    System.out.println("PATCH request failed with status: " + response.getStatusCode());
                     return ResponseEntity.status(response.getStatusCode()).body("Update failed");
                 }
             }
 
             return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+
 
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
@@ -1245,90 +1287,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         } catch (JsonProcessingException e) {
             throw new RuntimeException(e);
         }
-    }*/
-
-//    @Override
-//    public ResponseEntity<Object> updateSflowConfig(SflowConfigDTO deviceBaseDTO) {
-//        System.out.println("====updateSflowConfig====== " + deviceBaseDTO);
-//
-//        try {
-//            // Assuming the parameters are in a map inside deviceBaseDTO
-//            Map<String, Object> sflowParams = deviceBaseDTO.toMap(); // Convert DTO to map
-//
-//            // Initialize the URL
-//            String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/sflow/config";
-//
-//            // Iterate through the keys to find the prefix (e.g., "C1")
-//            for (String key : sflowParams.keySet()) {
-//                System.out.println("Processing key: " + key);
-//
-//                if (key.contains("/")) {
-//                    // Split the key at the first "/"
-//                    String[] keyParts = key.split("/", 2);  // Splitting only at the first "/"
-//
-//                    if (keyParts.length == 2) {
-//                        String part1 = keyParts[0];  // This is the value before the "/"
-//                        String part2 = keyParts[1];  // This is the value after the "/"
-//
-//                        // Now you have "C1" in part1
-//                        System.out.println("Part 1 (before /): " + part1);  // Output: "C1"
-//                        System.out.println("Part 2 (after /): " + part2);   // Output: "Sflow Counters Enable"
-//
-//                        // Use 'part1' (e.g., "C1") in your URL or logic as needed
-//                        url += "/" + part1;  // Append "C1" to the URL
-//                        break;  // Exit loop after finding the first match
-//                    }
-//                }
-//            }
-//
-//            // Further logic using the constructed URL
-//            System.out.println("Final URL: " + url);
-//
-//        } catch (Exception e) {
-//            e.printStackTrace();
-//            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Failed to update sFlow config");
-//        }
-//
-//        return ResponseEntity.ok().build();
-//    }
-
-
-
-//    @Override
-//    public ResponseEntity<Object> updateIntfSflowConfig(SflowConfigInterfaceDTO deviceBaseDTO, String dynamicPart) {
-//        System.out.println("Received SetNetflowConfigDTO: " + deviceBaseDTO);
-//
-//        ResponseEntity<String> response = null;
-//        try {
-//            List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getSflowIntfConfig(deviceBaseDTO);
-//
-//            String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/sflow/config";
-//            ObjectMapper objectMapper = new ObjectMapper();
-//
-//            String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
-//            System.out.println("Generated Patch Payload: " + patchPayload);
-//            if (deviceBaseDTO.getIsUpdate() != null && deviceBaseDTO.getIsUpdate()) {
-//                response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
-//
-//                if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
-////                System.out.println("PATCH request successful: " + response.getBody());
-//                    return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
-//                } else {
-//                    System.out.println("PATCH request failed with status: " + response.getStatusCode());
-//                }
-//            }//isUpdate
-//
-//            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
-//
-//        } catch (HttpClientErrorException e) {
-//            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
-//            throw e;
-//        } catch (JsonProcessingException e) {
-//            throw new RuntimeException(e);
-//        }
-//
-//    }
-
+    }
 
 
     @Override
@@ -1580,6 +1539,80 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         }
     }
 
+
+
+
+    @Override
+    public ResponseEntity<Object> clearAclStat(Map<String, Object> requestData) {
+        ResponseEntity<String> response;
+        try {
+            // Extract the deviceId
+            String deviceId = (String) requestData.get("deviceId");
+
+            // Create the PATCH request payload
+            List<Map<String, Object>> patchRequest = mapPatchUtils.generatecommonPatchOperations(requestData);
+
+            String url = "https://" + deviceId + ":2020/rest/v1/acl/stat";
+
+            ObjectMapper objectMapper = new ObjectMapper();
+            String patchPayload = objectMapper.writeValueAsString(patchRequest);
+            System.out.println("Generated Patch Payload: " + patchPayload);
+
+            // Perform PATCH operation
+            response = patchConnect(patchPayload, url, deviceId);
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            } else {
+                System.out.println("PATCH request failed with status: " + response.getStatusCode());
+            }
+
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+
+
+    @Override
+    public ResponseEntity<Object> clearElagStat(Map<String, Object> requestData) {
+        ResponseEntity<String> response;
+        try {
+            // Extract the deviceId
+            String deviceId = (String) requestData.get("deviceId");
+
+            // Create the PATCH request payload
+            List<Map<String, Object>> patchRequest = mapPatchUtils.generatecommonPatchOperations(requestData);
+
+            String url = "https://" + deviceId + ":2020/rest/v1/elag/stat";
+            System.out.println("url==="+url);
+
+            ObjectMapper objectMapper = new ObjectMapper();
+            String patchPayload = objectMapper.writeValueAsString(patchRequest);
+            System.out.println("Generated Patch Payload: " + patchPayload);
+
+            // Perform PATCH operation
+            response = patchConnect(patchPayload, url, deviceId);
+            if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
+            } else {
+                System.out.println("PATCH request failed with status: " + response.getStatusCode());
+            }
+
+            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (JsonProcessingException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     @Override
     public ResponseEntity<Object> updateSystemSlot(SystemSlotDTO deviceBaseDTO) {
         ResponseEntity<String> response;
@@ -1612,6 +1645,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     @Override
     public ResponseEntity<BaseResponseDTO> deleteAclConfig(AdvanceDeviceBaseDTO baseDTO) {
         String url = "https://" + baseDTO.getDeviceId() + ":2020/rest/v1/acl/config?group=" + baseDTO.getGroup() + "&index=" + baseDTO.getIndex();
+        System.out.println("========url==========="+url);
         advanceCommonUtils.getUserLogin(baseDTO.getDeviceId());
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         HttpStatus status = response.getStatusCode();

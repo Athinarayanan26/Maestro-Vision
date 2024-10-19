@@ -15,6 +15,7 @@ import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
+import com.gsnms.server.dto.advanceResponse.elag.ElagStatDTO;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.FlowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
@@ -35,10 +36,12 @@ import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigServerListDTO
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatIntfListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatServersListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpGlobalCfgDTO;
+import com.gsnms.server.dto.advanceResponse.acl.AclConfigRuleMapDTO;
 import org.springframework.http.ResponseEntity;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 public interface AdvancePackerBrokerService {
     ResponseEntity<BaseResponseDTO> saveAdvanceDevices(AdvanceDeviceDTO advanceDeviceDTO) throws IOException;
@@ -151,4 +154,15 @@ public interface AdvancePackerBrokerService {
 
     ResponseEntity<BaseResponseDTO> deleteAclConfig(AdvanceDeviceBaseDTO baseDTO);
 
+    ResponseEntity<Object> clearAclStat(Map<String, Object> requestData);
+
+    ResponseEntity<Object> setAclConfigRuleMap(AclConfigRuleMapDTO configDTO);
+
+    ResponseEntity<Object> setVideoIpManage(DnsConfigAgeDTO configDTO);
+
+    ResponseEntity<Object> updateElagConfig(ElagConfigDTO deviceBaseDTO);
+
+    ResponseEntity<Object> updateElagStat(ElagStatDTO deviceBaseDTO);
+
+    ResponseEntity<Object> clearElagStat(Map<String, Object> requestData);
 }

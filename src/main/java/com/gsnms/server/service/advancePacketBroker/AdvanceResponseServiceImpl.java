@@ -4,6 +4,7 @@ package com.gsnms.server.service.advancePacketBroker;
 import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.IpReassStatDTO;
 
+import com.gsnms.server.dto.advanceResponse.acl.AclConfigRuleMapDTO;
 import com.gsnms.server.dto.advanceResponse.acl.AclSyncDTO;
 
 import com.gsnms.server.dto.advanceResponse.acl.AclConfigDTO;
@@ -53,6 +54,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
+import java.util.Optional;
 
 @Service
 public class AdvanceResponseServiceImpl implements AdvanceResponseService {
@@ -916,8 +918,9 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
         }
     }
 
-    @Override
+  /*  @Override
     public ResponseEntity<Object> getSystemCfgSts(String deviceId) {
+        System.out.println("====deviceId==="+deviceId);
         try {
             SystemEntity system = systemRepository.findByDeviceId(deviceId).get();
             Map<String, Object> stringObjectMap = (Map<String, Object>) system.getSfcfg();
@@ -927,7 +930,32 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             LOGGER.error("Error converting sflowStat to JSON", e);
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
+    }*/
+
+    @Override
+    public ResponseEntity<Object> getSystemCfgSts(String deviceId) {
+        System.out.println("====deviceId===" + deviceId);
+        try {
+            Optional<SystemEntity> systemEntityOpt = systemRepository.findByDeviceId(deviceId);
+            if (!systemEntityOpt.isPresent()) {
+                return ResponseEntity.status(404).body("System not found for deviceId: " + deviceId);
+            }
+
+            SystemEntity system = systemEntityOpt.get();
+            Object sfcfgObj = system.getSystemConfigStatus();
+            if (!(sfcfgObj instanceof Map)) {
+                return ResponseEntity.status(500).body("Unexpected data structure for sfcfg");
+            }
+
+            Map<String, Object> stringObjectMap = (Map<String, Object>) sfcfgObj;
+            SystemStsCfgDTO systemDTO = new SystemStsCfgDTO(stringObjectMap);
+            return ResponseEntity.ok(systemDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
     }
+
 
 
     @Override
@@ -994,6 +1022,21 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
         }
     }
+
+
+    @Override
+    public ResponseEntity<Object> getAclConfigRuleMap(String deviceId) {
+        try {
+            AclEntity acl = aclRepository.findByDeviceId(deviceId).get();
+            Map<String, Object> stringObjectMap = (Map<String, Object>) acl.getRuleGroup();
+            AclConfigRuleMapDTO aclDTO = new AclConfigRuleMapDTO(stringObjectMap);
+            return ResponseEntity.ok(aclDTO);
+        } catch (Exception e) {
+            LOGGER.error("Error converting sflowStat to JSON", e);
+            return ResponseEntity.status(500).body("Error processing request: " + e.getMessage());
+        }
+    }
+
 
     @Override
     public ResponseEntity<Object> getAclConfigByGroupId(String deviceId) {

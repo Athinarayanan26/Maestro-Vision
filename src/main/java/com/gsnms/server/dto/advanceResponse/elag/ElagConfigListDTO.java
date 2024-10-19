@@ -9,6 +9,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.HashMap;
 import java.util.Map;
 
 @Data
@@ -21,16 +22,16 @@ public class ElagConfigListDTO {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private Boolean isUpdate;
 
-    @JsonProperty(value = "Admin Status")
+ //   @JsonProperty(value = "Admin Status")
     private Integer admin_status;
 
-    @JsonProperty(value = "Interfaces")
+   // @JsonProperty(value = "Interfaces")
     private Object interfaces;
 
-    @JsonProperty(value = "Load Balance Weight")
+ //   @JsonProperty(value = "Load Balance Weight")
     private String load_balance_weight;
 
-    @JsonProperty(value = "Load Balance Mode")
+  //  @JsonProperty(value = "Load Balance Mode")
     private String load_balance_mode;
 
     // Constructor to set default values
@@ -108,4 +109,55 @@ public class ElagConfigListDTO {
         return null;
     }
 
+    public Map<String, Object> setSimpleValue(Map<String, Object> dynamicAttributes) {
+
+        System.out.println("====dynamicAttributes=============" + dynamicAttributes);
+        Map<String, Object> map = new HashMap<>();
+        System.out.println("Converting DTO to Map:");
+        Map<String, String> attrMapping = new HashMap<>();
+
+        attrMapping.put("Admin Status", "admin_status");
+        attrMapping.put("Interfaces", "interfaces");
+        attrMapping.put("Load Balance Mode", "load_balance_mode");
+        attrMapping.put("Load Balance Weight", "load_balance_weight");
+
+        for (Map.Entry<String, String> entry : attrMapping.entrySet()) {
+            String attributeName = entry.getValue();  // The field name
+            switch (attributeName) {
+                case "admin_status":
+                    map.put(attributeName, this.admin_status);
+                    break;
+                case "interfaces":
+                    map.put(attributeName, this.interfaces);
+                    break;
+                case "load_balance_mode":
+                    map.put(attributeName, this.load_balance_mode);
+                    break;
+                case "load_balance_weight":
+                    map.put(attributeName, this.load_balance_weight);
+                    break;
+            }
+        }
+
+        Map<String, Object> combinedMap = new HashMap<>();
+        // Check if the dynamicAttributes map contains any of the attribute names
+        for (Map.Entry<String, Object> entry : dynamicAttributes.entrySet()) {
+            String attr_name = entry.getKey();
+            Object value = entry.getValue();
+
+            if (attrMapping.containsKey(attr_name)) {
+                String actualFieldName = attrMapping.get(attr_name);
+                System.out.println("=====actualFieldName====" + actualFieldName + "," + value);
+                combinedMap.put(actualFieldName, value);
+                map.put(actualFieldName, value);
+
+                System.out.println("Set dynamic attributes combinedMap: " + combinedMap);
+                return combinedMap;
+            }
+        }
+
+        System.out.println("====mapaeeeeeeeeeee=====" + map);
+        System.out.println("Set dynamic attributes: " + dynamicAttributes);
+        return combinedMap;
+    }
 }
