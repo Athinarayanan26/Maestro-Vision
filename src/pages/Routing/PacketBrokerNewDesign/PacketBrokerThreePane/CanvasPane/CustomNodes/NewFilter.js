@@ -105,7 +105,6 @@ function NewFilter({ data, isConnectable }) {
             toastId: "createMapSuccess",
           });
           dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
-          dispatch(getOverviewData({ deviceId: deviceId }));
           setMapIdInput('');
         } else {
           toast.error(response.message , {

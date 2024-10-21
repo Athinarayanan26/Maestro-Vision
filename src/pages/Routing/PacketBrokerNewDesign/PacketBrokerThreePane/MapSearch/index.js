@@ -415,6 +415,10 @@ const MapSearch = () => {
                     type="text"
                     placeholder="Search Device ID, Map ID, or Rule ID..."
                     id="search-allDevice__maps"
+                    style={{
+                        borderRadius:'25px',
+                        height:'32px',
+                    }}
                     value={search}
                     onChange={(e) => {
                         setSearch(e.target.value);
@@ -423,9 +427,15 @@ const MapSearch = () => {
                     onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                 />
 
-                <Button color="primary" onClick={handleSearch} id="searchTooltip">
+                <button color="primary" onClick={handleSearch} id="searchTooltip" style={{
+                    borderRadius:'25px',
+                    height:'32px',
+                    width:'40px',
+                    border:'none',
+                    background:'light',
+                }}>
                     <i className="ri-search-line"></i>
-                </Button>
+                </button>
             </div>
             <Modal
                 isOpen={globalSearchModal}

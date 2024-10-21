@@ -80,12 +80,7 @@ const AdvancedPacketBroker = () => {
     const triggerFitView = useCallback(() => {
         setShouldFitView(true);
     }, []);
-    const triggerIncreaseWidth = useCallback(() => {
-        setShouldIncreaseWidth(true);
-    }, []);
-    const triggerDecreaseWidth = useCallback(() => {
-        setShouldDecreaseWidth(true);
-    }, []);
+
     const RefreshDND = useCallback(() => {
         setRefreshDND(true);
     }, [deviceId]);

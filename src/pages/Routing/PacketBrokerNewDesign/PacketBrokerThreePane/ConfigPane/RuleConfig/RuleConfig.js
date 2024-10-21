@@ -410,6 +410,7 @@ function RuleConfig() {
                       onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                       placeholder="Rule ID"
                       size="sm"
+                      autoComplete="off"
                       className={`form-control ${errors.ruleId ? 'is-invalid' : ''}`}
                       value={brokerRequestBody?.ruleId}
                       readOnly={isRuleUpdated}
@@ -432,6 +433,7 @@ function RuleConfig() {
                       id="permit"
                       name="permit"
                       label="Permit"
+                      
                       className={`me-2 ${errors.action ? 'is-invalid' : ''}`}
                       disabled={!isAdmin}
                       checked={brokerRequestBody.action === "permit"}
@@ -535,7 +537,7 @@ function RuleConfig() {
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="Src MAC"
+                            label={brokerRequestBody?.srcmac ? '' : 'Src MAC'}
                           >
                             <Field
                               type="text"
@@ -561,7 +563,7 @@ function RuleConfig() {
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="Dst MAC"
+                            label={brokerRequestBody?.destmac ? '' : 'Dst MAC'}
                           >
                             <Field
                               type="text"
@@ -587,7 +589,7 @@ function RuleConfig() {
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="Ethertype"
+                            label={brokerRequestBody?.ethertype ? '' : 'Ethertype'}
                           >
                             <Field
                               type="text"
@@ -613,7 +615,7 @@ function RuleConfig() {
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="Inner VLAN"
+                            label={brokerRequestBody?.innervlan ? '' : 'Inner VLAN'}
                           >
                             <Field
                               type="number"
@@ -647,7 +649,7 @@ function RuleConfig() {
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="Outer VLAN"
+                            label={brokerRequestBody?.outervlan ? '' : 'Outer VLAN'}
                           >
                             <Field
                               type="number"
@@ -688,7 +690,7 @@ function RuleConfig() {
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="Dst IP"
+                            label={brokerRequestBody?.ipdst ? '' : 'Dst IP'}
                           >
                             <Field
                               type="text"
@@ -712,7 +714,7 @@ function RuleConfig() {
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="Src IP"
+                            label={brokerRequestBody?.ipsrc ? '' : 'Src IP'}
                           >
                             <Field
                               type="text"
@@ -736,7 +738,7 @@ function RuleConfig() {
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="Src IPv6"
+                            label={brokerRequestBody?.srcipv6 ? '' : 'Src IPv6'}
                           >
                             <Field
                               type="text"
@@ -762,7 +764,7 @@ function RuleConfig() {
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="SMASK"
+                            label={brokerRequestBody?.smask ? '' : 'SMASK'}
                           >
                             <Field
                               type="text"
@@ -786,7 +788,7 @@ function RuleConfig() {
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="Dst IPv6"
+                            label={brokerRequestBody?.dstipv6 ? '' : 'Dst IPv6'}
                           >
                             <Field
                               type="text"
@@ -812,7 +814,7 @@ function RuleConfig() {
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="DMASK"
+                            label={brokerRequestBody?.dmask ? '' : 'DMASK'}
                           >
                             <Field
                               type="text"
@@ -836,7 +838,7 @@ function RuleConfig() {
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="TTL (0-255)"
+                            label={brokerRequestBody?.ttl ? '' : 'TTL (0-255)'}
                           >
                             <Field
                               type="number"
@@ -877,7 +879,7 @@ function RuleConfig() {
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="Src Port (1-65535)"
+                            label={brokerRequestBody?.src_l4port ? '' : 'Src Port (0-65535)'}
                           >
                             <Field
                               type="number"
@@ -903,7 +905,7 @@ function RuleConfig() {
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="Dst Port (1-65535)"
+                            label={brokerRequestBody?.dst_l4port ? '' : 'Dst Port (0-65535)'}
                           >
                             <Field
                               type="number"
@@ -929,7 +931,7 @@ function RuleConfig() {
                         <Col>
                           <FloatingLabel
                             controlId="floatingInput"
-                            label="Protocol (tcp/udp/1-255)"
+                            label={brokerRequestBody?.protocol ? '' : 'Protocol (tcp/udp/1-255)'}
                           >
                             <Field
                               type="text"

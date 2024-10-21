@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
 import {
-  Button,
   Badge,
   Card,
   CardBody,
@@ -17,18 +16,13 @@ import {
 } from "reactstrap";
 
 import add_device from "../../assets/images/docs/add_device.PNG";
-import delete_devices from "../../assets/images/docs/delete_devices.PNG";
 import manage_devices from "../../assets/images/docs/manage_devices.PNG";
 import device_terminal from "../../assets/images/docs/device_terminal.PNG";
 import device_status from "../../assets/images/docs/device_status.PNG";
-import device_delete from "../../assets/images/docs/device_delete.PNG";
-import register_unknown_device from "../../assets/images/docs/register_unknown_device.PNG";
 import single_device_delete from "../../assets/images/docs/Single_Device_Delete_Button.png";
 import multiple_device_delete from "../../assets/images/docs/selected_devices_delete_button.png";
 
 import { ToastContainer, toast } from "react-toastify";
-import Tab from "react-bootstrap/Tab";
-import Tabs from "react-bootstrap/Tabs";
 import { verifyLicenseKeyAction } from "../../store/actions";
 import { AiTwotoneStar } from "react-icons/ai";
 import { VscDebugConsole } from "react-icons/vsc";
@@ -50,14 +44,10 @@ import { useNavigate } from "react-router-dom";
 import {
   deleteDevicesData,
   getDevicesData,
-  setDevicePollingInterval,
-  setDeviceProcessInterval,
-  setDevicePolling,
   getDevicePolling,
   registerDeviceaction,
-  syslogDeviceaction,
 } from "../../store/DevicesList/action";
-import { InputGroup, Form } from "react-bootstrap";
+import { Form } from "react-bootstrap";
 import Table from "react-bootstrap/Table";
 import { getUserData } from "../../store/user/action";
 import { DOMAIN, PROTOCOL, PORT_8081 } from "../../helpers/url_helper";
@@ -68,22 +58,13 @@ import Loader from "../../Components/Common/Loader";
 
 const InventoryManagementList = (props) => {
   const [modal_list, setmodal_list] = useState(false);
-  const [pollingInterval, setPollingInterval] = useState(false);
-  const [pollingIntervalVal, setPollingIntervalVal] = useState(0);
-  const [processInterval, setProcessInterval] = useState(true);
-  const [processIntervalVal, setProcessIntervalVal] = useState(0);
   const [showBtn, setShowBtn] = useState(true);
   const [deviceType, setDeviceType] = useState("S");
   const [deviceList, setDeviceList] = useState([]);
   const [unknownDeviceList, setUnknownDeviceList] = useState([]);
-  const [deviceListSearch, setDeviceListSearch] = useState([]);
-  const [checkedDevices, setCheckedDevices] = useState([]);
-  const [deviceSettingModal, setDeviceSettingModal] = useState(false);
   const [pollingData, setPollingData] = useState([]);
-  const [upsDowns, setupsDowns] = useState([]);
   const [knownupsDowns, setknownupsDowns] = useState([]);
   const [unknownupsDowns, setunknownupsDowns] = useState([]);
-  const [syslogMgmtIP, setSyslogMgmtIP] = useState("");
   const [userId, setUserId] = useState("");
   const [userName, setUserName] = useState("");
   const [role, setRole] = useState("");
@@ -100,17 +81,12 @@ const InventoryManagementList = (props) => {
   const [totalKnownDownCount, setTotalKnownDownCount] = useState(0);
   const [totalUNKnownUpCount, setTotalUNKnownUpCount] = useState(0);
   const [totalUNKnownDownCount, setTotalUNKnownDownCount] = useState(0);
-
-  const deviceId = useParams().id;
   const dispatch = useDispatch();
   const history = useNavigate();
   const tog_list = () => {
     setmodal_list(!modal_list);
   };
   const tableRef = useRef(null);
-
-  const [lgShow, setLgShow] = useState(false);
-
   useEffect(() => {
     dispatch(getUserData());
   }, []);
@@ -136,11 +112,11 @@ const InventoryManagementList = (props) => {
   const [rebootModalOpen, setrebootModalOpen] = useState(false);
   const [rebootingDeviceId, setRebootingDeviceId] = useState(null);
   const [modalINS, setModalINS] = useState(false);
-  const [validIp,setValidIp] = useState(false)
+  const [validIp, setValidIp] = useState(false)
   const toggle = () => setModalINS(!modalINS);
 
-  const handleRebootButton = (item) => {
-    setRebootingDeviceId(item);
+  const handleRebootButton = (deviceId) => {
+    setRebootingDeviceId(deviceId);
     setrebootModalOpen(true);
   };
   const handleRebootOpenModal = (deviceId) => {
@@ -150,10 +126,6 @@ const InventoryManagementList = (props) => {
   const handleRebootCloseModal = () => {
     setRebootingDeviceId(null);
     setrebootModalOpen(false);
-  };
-
-  const toggleAccordion = () => {
-    setShowUnknownTable(!showUnknownTable);
   };
 
   const [modal_delete, setmodal_delete] = useState(false);
@@ -194,33 +166,28 @@ const InventoryManagementList = (props) => {
     event.preventDefault();
     let formData;
 
-      setShowBtn(false);
-      setValidIp(true)
-      
-      // if (event.target.elements["device-os-field"].value === "SONIC"){
+    setShowBtn(false);
+    setValidIp(true)
 
-      // }else{
 
-      // }
+    if (event.target.elements["device-type-field"].value === "S") {
+      if (/^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(event.target.elements["ip-address-field"].value)) {
+        formData = {
+          ipAddress: event.target.elements["ip-address-field"].value,
+          username: event.target.elements["username"].value,
+          password: event.target.elements["password"].value,
+          licenseKey: event.target.elements["License Key"].value,
+        };
+        setShowBtn(false)
+      } else {
+        setShowBtn(true)
+        toast.error("Enter valid IP Address")
+        return;
+      }
 
-      if (event.target.elements["device-type-field"].value === "S") {
-        if(/^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(event.target.elements["ip-address-field"].value)){
-          formData = {
-            ipAddress: event.target.elements["ip-address-field"].value,
-            username: event.target.elements["username"].value,
-            password: event.target.elements["password"].value,
-            licenseKey: event.target.elements["License Key"].value,
-          };
-          setShowBtn(false)
-        }else{
-          setShowBtn(true)
-          toast.error("Enter valid IP Address")
-          return;
-        }
-
-      } else if (event.target.elements["device-type-field"].value === "M") {
-        if(/^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(event.target.elements["start-ip-field"].value) && /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(event.target.elements["end-ip-field"].value)){
-          formData = {
+    } else if (event.target.elements["device-type-field"].value === "M") {
+      if (/^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(event.target.elements["start-ip-field"].value) && /^(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)$/.test(event.target.elements["end-ip-field"].value)) {
+        formData = {
           startIp: event.target.elements["start-ip-field"].value,
           endIp: event.target.elements["end-ip-field"].value,
           username: event.target.elements["username"].value,
@@ -228,43 +195,43 @@ const InventoryManagementList = (props) => {
           licenseKey: event.target.elements["License Key"].value,
         };
         setShowBtn(false)
-      }else{
+      } else {
         setShowBtn(true)
         toast.error("Enter valid Start or End IP Address")
         return;
       }
-      }
-  
-      setIsLoading(true);
-      setDeviceList([]);
-      var addDeviceUrl = ''
-      if (event.target.elements["device-os-field"].value === "SONIC") {
-        addDeviceUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device`
-      }else{
-        addDeviceUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance`
-      }
+    }
 
-      fetch(addDeviceUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(formData),
-      }).then(() => {
-        setmodal_list(false);
-        setTimeout(() => {
-          setIsLoading(true);
-          fetchDevices();
-          fetchUnknownDevices();
-          setIsLoading(false);
-        }, 3000);
-      });
+    setIsLoading(true);
+    setDeviceList([]);
+    var addDeviceUrl = ''
+    if (event.target.elements["device-os-field"].value === "SONIC") {
+      addDeviceUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device`
+    } else {
+      addDeviceUrl = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance`
+    }
+
+    fetch(addDeviceUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(formData),
+    }).then(() => {
+      setmodal_list(false);
+      setTimeout(() => {
+        setIsLoading(true);
+        fetchDevices();
+        fetchUnknownDevices();
+        setIsLoading(false);
+      }, 3000);
+    });
 
 
-  
+
   };
- 
+
 
 
   const fetchDevices = async () => {
@@ -283,46 +250,6 @@ const InventoryManagementList = (props) => {
         `${PROTOCOL}://${DOMAIN}:${PORT_8081}/device/list`,
         requestBody
       );
-      if(response.deviceListResponseDTO != undefined){
-        
-            //     response.deviceListResponseDTO.push(   
-    //       {
-    //       "id": "29008",
-    //       "arangoId": "devices/29008",
-    //       "deviceId": "10.200.10.11",
-    //       "previousOsVersion": null,
-    //       "osVersion": "OCTEONTX",
-    //       "username": "admin",
-    //       "status": "Reachable",
-    //       "systemInfo": {
-    //           "productName": "7712-32X-O-AC-F",
-    //           "partNumber": "FP3ZZ7632014A",
-    //           "serialNumber": "771232X1811038",
-    //           "baseMacAddress": "3C:2C:99:67:58:C8",
-    //           "manufactureDate": "03/15/2018 19:26:43",
-    //           "labelRevision": "R02E",
-    //           "platformName": "x86_64-accton_as7712_32x-r0",
-    //           "onieVersion": "2016.08.00.03",
-    //           "macAddresses": "131",
-    //           "manufacturer": "Accton",
-    //           "manufactureCountry": "TW",
-    //           "vendorName": "Edgecore",
-    //           "diagVersion": "0.0.5.4",
-    //           "crc32": "0x3A747649",
-    //           "buildVersion": "RELEASE_DPB.2.1-20240516.093940-75cdc841b",
-    //           "uptime": "up 1 week, 1 day, 12 hours, 25 minutes"
-    //       },
-    //       "pingDelay": "226",
-    //       "memoryInfo": null,
-    //       "cpuInfo": null
-    //   }
-    
-    // )
-
-      }
-
-
-
 
       setDeviceList(response?.deviceListResponseDTO);
       setTotalCount(response?.totalSize);
@@ -349,15 +276,14 @@ const InventoryManagementList = (props) => {
       );
       console.log(responseocteontx)
       advancedevicelist.push(responseocteontx.deviceListResponseDTO)
-      Object.values(responseocteontx.deviceListResponseDTO).map((values,index)=>{
-      setDeviceList(deviceList => [...deviceList,values] )
-     })
-     console.log(deviceList)
+      Object.values(responseocteontx.deviceListResponseDTO).map((values, index) => {
+        setDeviceList(deviceList => [...deviceList, values])
+      })
+      console.log(deviceList)
     } catch (error) {
       console.error("Error fetching device data:", error);
     }
   };
-console.log(advancedevicelist)
   const fetchUnknownDevices = async () => {
     setIsLoading(true);
     try {
@@ -397,20 +323,6 @@ console.log(advancedevicelist)
 
   const totalPages = Math.ceil(totalCount / 10);
 
-  const handleUnknownPagination = (pageNumber) => {
-    setUnknownCurrentPage(pageNumber);
-  };
-
-  const handleUnknownPreviousPage = () => {
-    setUnknownCurrentPage((prevPage) => Math.max(prevPage - 1, 1));
-  };
-
-  const handleUnknownNextPage = (e) => {
-    setUnknownCurrentPage((prevPage) =>
-      Math.min(prevPage + 1, UnknownTotalPages)
-    );
-  };
-
   const UnknownTotalPages = Math.ceil(UnknowntotalCount / 10);
 
   useEffect(() => {
@@ -419,8 +331,6 @@ console.log(advancedevicelist)
     fetchUnknownDevices();
     dispatch(getDevicePolling());
   }, [UnknowncurrentPage, currentPage]);
-
-  const deleteDevicesById = () => {};
 
   const deleteDevices = async (deviceId) => {
     setTotalCount(10);
@@ -473,20 +383,7 @@ console.log(advancedevicelist)
   const pollingValue = useSelector(
     (state) => state.DevicesListData.devicePolling
   );
-  const LicenseKeyStatus = useSelector(
-    (state) => state.DevicesListData?.LicenseKeyStatus?.statusCode
-  );
 
-  const handleVerifyChange = (event) => {
-    setLicenseKey(event.target.value);
-    setIsLicenseKeyChanged(true);
-  };
-
-  const handleVerify = (event) => {
-    dispatch(
-      verifyLicenseKeyAction({ deviceId: deviceId, license: licenseKey })
-    );
-  };
   useEffect(() => {
     let key = "statusCode";
     if (
@@ -504,20 +401,6 @@ console.log(advancedevicelist)
     setDeviceList(filteredDevicesList);
   }, [filteredDevicesList]);
 
-  // useEffect(() => {
-  //   let key = "status";
-  //   if (
-  //     Object.prototype.hasOwnProperty.call(deviceList, key) &&
-  //     deviceList.status === 500
-  //   ) {
-  //     setupsDowns([[0], [0]]);
-  //   } else {
-  //     setupsDowns([
-  //       deviceList?.filter((device) => device?.status == "Reachable" && device?.osVersion !== "unknown" && device?.osVersion !== null && device?.osVersion !== ""),
-  //       deviceList?.filter((device) => device?.status != "Reachable" && device?.osVersion !== "unknown" && device?.osVersion !== null && device?.osVersion !== ""),
-  //     ]);
-  //   }
-  // }, [deviceList]);
   useEffect(() => {
     dispatch(
       postlatestalarmeventdata({
@@ -609,84 +492,13 @@ console.log(advancedevicelist)
     }
   }, [deviceList]);
 
-  const searchByDeviceId = (val) => {
-    if (!val) {
-      setDeviceList(deviceListSearch);
-    } else {
-      setDeviceList(
-        deviceListSearch?.filter((device) => device?.deviceId.includes(val))
-      );
-    }
-  };
   var consoleurl = "http://" + process.env.REACT_APP_IP + ":2222/ssh/host/";
-
-  const updatePollingInterval = (e) => {
-    dispatch(setDevicePollingInterval(pollingData?.devicePollingInterval));
-    let pollingResData = {
-      devicePollingId: pollingData?.id,
-      devicePollingInterval: pollingData?.devicePollingInterval,
-      devicePollingProcessInterval: pollingData?.deviceProcessPollingInterval,
-      syslogId: pollingData?.syslogId,
-    };
-    dispatch(setDevicePolling(pollingResData));
-    setDeviceSettingModal(false);
-  };
-
-  const updateProcessInterval = (e) => {
-    dispatch(
-      setDeviceProcessInterval(pollingData?.deviceProcessPollingInterval)
-    );
-    let procesResData = {
-      devicePollingId: pollingData?.id,
-      devicePollingInterval: pollingData?.devicePollingInterval,
-      devicePollingProcessInterval: pollingData?.deviceProcessPollingInterval,
-      syslogId: pollingData?.syslogId,
-    };
-    dispatch(setDevicePolling(procesResData));
-    setDeviceSettingModal(false);
-  };
-
-  const handleDeviceSettingModal = () => {
-    setDeviceSettingModal(true);
-  };
-
-  const handleSyslogChange = (event) => {
-    setSyslogMgmtIP(event.target.value);
-  };
-
-  const SyslogMgmtIP = () => {
-    dispatch(syslogDeviceaction(syslogMgmtIP));
-  };
-
-  const knownOsDevices = deviceList.filter(
-    (device) =>
-      device.osVersion.toLowerCase() !== "unknown" &&
-      device.osVersion !== null &&
-      device.osVersion !== ""
-  );
-  const totalKnownOsDevices = knownOsDevices.length;
-  const unknownOsDevices = deviceList.filter(
-    (device) =>
-      device.osVersion === null ||
-      device.osVersion === "" ||
-      device.osVersion.toLowerCase() === "unknown"
-  );
-  const totalUnknownOsDevices = unknownDeviceList.totalSize;
-
-  const { usersDataList } = useSelector((state) => ({
-    usersDataList: state?.Users?.usersDataList,
-  }));
 
   const { user } = useSelector((state) => ({
     user: state?.Profile?.user,
   }));
 
   const sessionstoragedata = JSON.parse(sessionStorage.getItem("authUser"));
-  const sessionUsername = sessionstoragedata?.username;
-
-  const currentUser = usersDataList?.find(
-    (user) => user?.username === sessionUsername
-  );
 
   const isAdmin = sessionstoragedata?.roles?.includes("ROLE_ADMIN");
 
@@ -710,9 +522,6 @@ console.log(advancedevicelist)
     return obj == null || Object.keys(obj).length === 0;
   }
 
-  const handleInputChange = (e) => {
-    setUnknownSearchQuery(e.target.value);
-  };
   const handleknownInputChange = (e) => {
     setknownSearchQuery(e.target.value);
   };
@@ -858,28 +667,24 @@ console.log(advancedevicelist)
 
   console.log(deviceList)
 
-  // Function to remove duplicates
-const removeDuplicates = (devices) => {
-  const uniqueDevices = devices.reduce((acc, device) => {
-      // Check if the deviceId is already in the Set
+  const removeDuplicates = (devices) => {
+    const uniqueDevices = devices.reduce((acc, device) => {
       if (!acc.set.has(device.deviceId)) {
-          acc.set.add(device.deviceId);
-          acc.result.push(device);
+        acc.set.add(device.deviceId);
+        acc.result.push(device);
       }
       return acc;
-  }, { set: new Set(), result: [] });
+    }, { set: new Set(), result: [] });
 
-  return uniqueDevices.result;
-};
+    return uniqueDevices.result;
+  };
 
-const uniqueDeviceList = removeDuplicates(deviceList);
+  const uniqueDeviceList = removeDuplicates(deviceList);
 
 
   return (
     <React.Fragment>
       <Row className="mb-3 pb-1">
-        {process.env.REACT_APP_NMS == "DPB_MODE_NMS" ? (
-          <>
             <Col xs={12}>
               <div className="d-flex align-items-lg-center flex-lg-row flex-column">
                 <div className="flex-grow-1">
@@ -976,45 +781,6 @@ const uniqueDeviceList = removeDuplicates(deviceList);
                           </div>
                         )}
                       </>
-                      <>
-                        {isAdmin && (
-                          <div
-                            className="col-auto"
-                            onClick={() => handleDeviceSettingModal()}
-                          >
-                            <i
-                              class="ri-settings-3-line fs-3 bg-warning rounded p-2"
-                              id="deviceSetting"
-                            ></i>
-                            <UncontrolledTooltip
-                              placement="bottom"
-                              target="deviceSetting"
-                            >
-                              Device Setting
-                            </UncontrolledTooltip>
-                          </div>
-                        )}
-                      </>
-                      {/* <>
-                        {isAdmin && (
-                          <div className="col-auto">
-                            <button
-                              type="button"
-                              className="btn btn-danger btn-icon waves-effect waves-light layout-rightside-btn"
-                              onClick={props.rightClickBtn}
-                              id="deletedevices"
-                            >
-                              <i className="ri-delete-bin-line"></i>
-                            </button>
-                            <UncontrolledTooltip
-                              placement="bottom"
-                              target="deletedevices"
-                            >
-                              Delete Devices
-                            </UncontrolledTooltip>
-                          </div>
-                        )}
-                      </> */}
                       <div className="col-auto">
                         <button
                           type="button"
@@ -1036,136 +802,13 @@ const uniqueDeviceList = removeDuplicates(deviceList);
                 </div>
               </div>
             </Col>
-          </>
-        ) : (
-          <></>
-        )}
       </Row>
       <Row>
         <Col lg={12}>
           <Card>
-            {/* <CardHeader>
-              <h4 className="card-title mb-0">Inventory Management</h4>
-              <Row className="g-3 mb-0 align-items-center">
-                <div className="col-sm-auto">
-                  <div className="input-group">
-                    <Flatpickr
-                      className="form-control border-0 dash-filter-picker shadow"
-                      options={{
-                        mode: "range",
-                        dateFormat: "d M, Y",
-                        defaultDate: ["01 Jan 2022", "31 Jan 2022"],
-                      }}
-                    />
-                    <div className="input-group-text bg-primary border-primary text-white">
-                      <i className="ri-calendar-2-line"></i>
-                    </div>
-                  </div>
-                  
-                </div>
-                <div className="col-auto"></div>
-
-                <div className="col-auto">
-                  <Col className="col-sm">
-                    <div className="d-flex justify-content-sm-end">
-                      <div className="search-box ms-2">
-                        <input
-                          type="text"
-                          className="form-control search"
-                          placeholder="Search..."
-                        />
-                        <i className="ri-search-line search-icon"></i>
-                      </div>
-                    </div>
-                  </Col>
-                </div>
-                <div className="col-auto">
-                  <button
-                    type="button"
-                    className="btn btn-success"
-                    onClick={() => tog_list()}
-                    id="addnewdevices"
-                  >
-                    <i className="ri-add-circle-line align-middle me-1"></i> Add
-                    Device
-                  </button>
-                  <UncontrolledTooltip
-                    placement="bottom"
-                    target="addnewdevices"
-                  >
-                    Add New Devices
-                  </UncontrolledTooltip>
-                </div>
-                <div className="col-auto">
-                  <button
-                    type="button"
-                    className="btn btn-danger btn-icon waves-effect waves-light layout-rightside-btn"
-                    onClick={props.rightClickBtn}
-                    id="deletedevices"
-                  >
-                    <i className="ri-delete-bin-line"></i>
-                  </button>
-                  <UncontrolledTooltip
-                    placement="bottom"
-                    target="deletedevices"
-                  >
-                    Delete Devices
-                  </UncontrolledTooltip>
-                </div>
-                <div className="col-auto">
-                  <button
-                    type="button"
-                    className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
-                    onClick={props.rightClickBtn}
-                    id="tooltipBottom"
-                  >
-                    <i className="ri-refresh-line"></i>
-                  </button>
-                  <UncontrolledTooltip
-                    placement="bottom"
-                    target="tooltipBottom"
-                  >
-                    Refresh
-                  </UncontrolledTooltip>
-                </div>
-              </Row>
-            </CardHeader> */}
 
             <CardBody>
               <div id="deviceList">
-                {/* <Row className="g-4 mb-3">
-                  <Col className="col-sm-auto">
-                    <div>
-                      <Button
-                        color="success"
-                        className="add-btn me-1"
-                        onClick={() => tog_list()}
-                        id="create-btn"
-                      >
-                        <i className="ri-add-line align-bottom me-1"></i> Add
-                      </Button>
-                      <Button
-                        className="btn btn-soft-danger"
-                        // onClick="deleteMultiple()"
-                      >
-                        <i className="ri-delete-bin-2-line"></i>
-                      </Button>
-                    </div>
-                  </Col>
-                  <Col className="col-sm">
-                    <div className="d-flex justify-content-sm-end">
-                      <div className="search-box ms-2">
-                        <input
-                          type="text"
-                          className="form-control search"
-                          placeholder="Search..."
-                        />
-                        <i className="ri-search-line search-icon"></i>
-                      </div>
-                    </div>
-                  </Col>
-                </Row> */}
-
                 <div className="table-responsive table-card p-2 mb-1">
                   <Table
                     className="table align-middle table-nowrap"
@@ -1173,7 +816,7 @@ const uniqueDeviceList = removeDuplicates(deviceList);
                   >
                     <thead className="table-light">
                       <tr>
-                        
+
                         <th className="sort" data-sort="device_ip">
                           Node IP
                         </th>
@@ -1208,11 +851,10 @@ const uniqueDeviceList = removeDuplicates(deviceList);
                         </tr>
                       ) : (
                         uniqueDeviceList?.map((item, index) => {
-                          // if (item.osVersion && item.osVersion.toString().toLowerCase() === "unknown")
                           if (
                             item?.osVersion &&
                             item.osVersion.toString().toLowerCase() !==
-                              "unknown"
+                            "unknown"
                           ) {
                             return (
                               <tr key={index}>
@@ -1244,7 +886,7 @@ const uniqueDeviceList = removeDuplicates(deviceList);
                                 <td className="sys_info">{item?.osVersion}</td>
                                 <td className="state">
                                   {item?.status.toLowerCase() ===
-                                  "reachable" ? (
+                                    "reachable" ? (
                                     <>
                                       <Badge
                                         color="success"
@@ -1253,9 +895,7 @@ const uniqueDeviceList = removeDuplicates(deviceList);
                                       >
                                         <i className="ri-arrow-up-line"></i> {item?.status}
                                       </Badge>
-                                      {/* <UncontrolledTooltip placement="bottom" target="reachabledevice_1234">
-                                      Device is reachable
-                                    </UncontrolledTooltip> */}
+                                   
                                     </>
                                   ) : (
                                     <>
@@ -1266,9 +906,7 @@ const uniqueDeviceList = removeDuplicates(deviceList);
                                       >
                                         <i className="ri-arrow-down-line"></i>{item?.status}
                                       </Badge>
-                                      {/* <UncontrolledTooltip placement="bottom" target="unreachabledevice_1234">
-                                      Device is unreachable
-                                    </UncontrolledTooltip> */}
+                                      
                                     </>
                                   )}
                                 </td>
@@ -1277,7 +915,7 @@ const uniqueDeviceList = removeDuplicates(deviceList);
                                     <div className="edit">
                                       <button
                                         className="btn btn-sm btn-success edit-item-btn"
-                                        data-bs-toggle="modal" 
+                                        data-bs-toggle="modal"
                                         data-bs-target="#showModal"
                                         id="viewdeviceinfo343"
                                         onClick={() => {
@@ -1311,8 +949,8 @@ const uniqueDeviceList = removeDuplicates(deviceList);
                                                     .replace(
                                                       /=.*/,
                                                       "=;expires=" +
-                                                        new Date().toUTCString() +
-                                                        ";path=/"
+                                                      new Date().toUTCString() +
+                                                      ";path=/"
                                                     );
                                                 });
                                             }}
@@ -1321,7 +959,7 @@ const uniqueDeviceList = removeDuplicates(deviceList);
                                           >
                                             <button
                                               className="btn btn-sm btn-warning open-item-btn"
-                                              //onClick={openConsoleTab}
+                                            //onClick={openConsoleTab}
                                             >
                                               <VscDebugConsole
                                                 style={{
@@ -1352,11 +990,7 @@ const uniqueDeviceList = removeDuplicates(deviceList);
                                               <button
                                                 type="button"
                                                 className="btn btn-sm btn-info open-item-btn"
-                                                onClick={() => {
-                                                  handleRebootButton(
-                                                    item.deviceId
-                                                  );
-                                                }}
+                                                onClick={() => handleRebootButton(item.deviceId)}
                                               >
                                                 <RiRestartLine
                                                   style={{
@@ -1387,7 +1021,7 @@ const uniqueDeviceList = removeDuplicates(deviceList);
                                     </>
                                     <>
                                       {process.env.REACT_APP_NMS ==
-                                      "DPB_MODE_NMS" ? (
+                                        "DPB_MODE_NMS" ? (
                                         <>
                                           {isAdmin && (
                                             <div className="remove">
@@ -1441,418 +1075,14 @@ const uniqueDeviceList = removeDuplicates(deviceList);
                       </Pagination.Next>
                     </Pagination>
                   </div>
-                  <div className="noresult" style={{ display: "none" }}>
-                    <div className="text-center">
-                      <lord-icon
-                        src="https://cdn.lordicon.com/msoeawqm.json"
-                        trigger="loop"
-                        colors="primary:#121331,secondary:#08a88a"
-                        style={{ width: "75px", height: "75px" }}
-                      ></lord-icon>
-                      <h5 className="mt-2">Sorry! No Result Found</h5>
-                      <p className="text-muted mb-0">
-                        We've searched more than 150+ Orders We did not find any
-                        orders for you search.
-                      </p>
-                    </div>
-                  </div>
+                 
                 </div>
               </div>
             </CardBody>
           </Card>
         </Col>
       </Row>
-      {/* ***EMS***  */}
-      {process.env.REACT_APP_NMS == "" ? (
-        <>
-          <div className="accordion">
-            <div className="accordion-item">
-              <div className="accordion-header" onClick={toggleAccordion}>
-                <h5 className="accordion-header" id="panelsStayOpen-headingOne">
-                  <button
-                    className={`accordion-button ${
-                      showUnknownTable ? "collapsed" : ""
-                    }`}
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#panelsStayOpen-collapseOne"
-                    aria-expanded={showUnknownTable ? "true" : "false"}
-                    aria-controls="panelsStayOpen-collapseOne"
-                    style={{ background: "#ffffff" }}
-                    id="unknowndevice123"
-                  >
-                    Unknown Devices
-                  </button>
-                </h5>
-              </div>
-              {showUnknownTable && (
-                <div className="accordion-panel m-3">
-                  <Row>
-                    <Row className="mb-3 pb-1">
-                      <Col xs={6}>
-                        <div className="d-flex align-items-lg-center flex-lg-row flex-column">
-                          <div className="flex-grow-1">
-                            <div className="fs-18 mb-1">
-                              Total Devices({UnknowntotalCount}){" "}
-                              <Badge color="success" id="reachabledevice">
-                                {totalUNKnownUpCount}{" "}
-                                <i className="ri-arrow-up-line"></i>
-                              </Badge>
-                              <UncontrolledTooltip
-                                placement="bottom"
-                                target="reachabledevice"
-                              >
-                                Reachable Devices
-                              </UncontrolledTooltip>
-                              &nbsp;
-                              <Badge color="danger" id="unreachabledevices">
-                                {totalUNKnownDownCount}{" "}
-                                <i className="ri-arrow-down-line"></i>
-                              </Badge>
-                              <UncontrolledTooltip
-                                placement="bottom"
-                                target="unreachabledevices"
-                              >
-                                Unreachable Devices
-                              </UncontrolledTooltip>{" "}
-                            </div>
-                          </div>
-
-                          <div className="mt-3 mt-lg-0">
-                            <form action="#">
-                              <Row className="g-3 mb-0 align-items-center">
-                                <div className="col-auto">
-                                  <Col className="col-sm">
-                                    <div className="d-flex justify-content-sm-end">
-                                      <div className="search-box ms-2">
-                                        <input
-                                          type="text"
-                                          className="form-control search"
-                                          placeholder="Search..."
-                                          id="searchdevicelist"
-                                          value={unknownSearchQuery}
-                                          onKeyDown={handleEnterKey}
-                                          onChange={handleInputChange}
-                                        />
-                                        <i className="ri-search-line search-icon"></i>
-                                      </div>
-                                    </div>
-                                    <UncontrolledTooltip
-                                      placement="bottom"
-                                      target="searchdevicelist"
-                                    >
-                                      Search Device IP Address
-                                    </UncontrolledTooltip>
-                                  </Col>
-                                </div>
-                                <div className="col-auto">
-                                  <button
-                                    type="button"
-                                    className="btn btn-primary btn-icon waves-effect waves-light layout-rightside-btn"
-                                    onClick={() => fetchUnknownDevices()}
-                                    id="tooltipBottom"
-                                  >
-                                    <i className="ri-refresh-line"></i>
-                                  </button>
-                                  <UncontrolledTooltip
-                                    placement="bottom"
-                                    target="tooltipBottom"
-                                  >
-                                    Refresh
-                                  </UncontrolledTooltip>
-                                </div>
-                              </Row>
-                            </form>
-                          </div>
-                        </div>
-                      </Col>
-                    </Row>
-                  </Row>
-
-                  <Row>
-                    <Col lg={6}>
-                      <Card>
-                        <CardBody>
-                          <div id="deviceList">
-                            <div className="table-responsive table-card p-2 mb-1">
-                              <table
-                                className="table align-middle table-nowrap"
-                                ref={tableRef}
-                              >
-                                <thead className="table-light">
-                                  <tr>
-                                    <th scope="col" style={{ width: "50px" }}>
-                                      <div className="form-check">
-                                        <input
-                                          className="form-check-input"
-                                          type="checkbox"
-                                          id="checkAll"
-                                          value="option"
-                                        />
-                                      </div>
-                                    </th>
-                                    <th className="sort" data-sort="device_ip">
-                                      Node IP
-                                    </th>
-                                    <th className="sort" data-sort="state">
-                                      State
-                                    </th>
-                                    {isAdmin && (
-                                      <th className="sort" data-sort="action">
-                                        Action
-                                      </th>
-                                    )}
-                                  </tr>
-                                </thead>
-                                <tbody className="list form-check-all">
-                                  {isLoading ? (
-                                    <tr>
-                                      <td colSpan="4">
-                                        <Loader />
-                                      </td>{" "}
-                                    </tr>
-                                  ) : (
-                                    unknownDeviceList?.map((item, index) => {
-                                      if (
-                                        item.osVersion &&
-                                        item.osVersion
-                                          .toString()
-                                          .toLowerCase() === "unknown"
-                                      ) {
-                                        return (
-                                          <tr key={index}>
-                                            <th scope="row">
-                                              <div className="form-check">
-                                                <input
-                                                  className="form-check-input"
-                                                  type="checkbox"
-                                                  name="chk_child"
-                                                  value={item.deviceId}
-                                                  onChange={(event) => {
-                                                    setCheckedDevices((dvs) => {
-                                                      return dvs.includes(
-                                                        event.target.value
-                                                      )
-                                                        ? dvs.filter(
-                                                            (device) => {
-                                                              return (
-                                                                device !==
-                                                                event.target
-                                                                  .value
-                                                              );
-                                                            }
-                                                          )
-                                                        : [
-                                                            ...checkedDevices,
-                                                            event.target.value,
-                                                          ];
-                                                    });
-                                                    deleteDevicesById();
-                                                  }}
-                                                />
-                                              </div>
-                                            </th>
-                                            <td
-                                              style={{ fontSize: "15px" }}
-                                              className="device_ip"
-                                            >
-                                              {item?.deviceId}
-                                            </td>
-                                            <td className="state">
-                                              {item?.status.toLowerCase() ===
-                                              "reachable" ? (
-                                                <>
-                                                  <Badge
-                                                    color="success"
-                                                    id="reachable123"
-                                                    style={{ fontSize: "14px" }}
-                                                  >
-                                                    Reachable{" "}
-                                                    <i className="ri-arrow-up-line"></i>
-                                                  </Badge>
-                                                  <UncontrolledTooltip
-                                                    placement="bottom"
-                                                    target="reachable123"
-                                                  >
-                                                    Device is reachable
-                                                  </UncontrolledTooltip>
-                                                </>
-                                              ) : (
-                                                <>
-                                                  <Badge
-                                                    color="danger"
-                                                    id="unreachable123"
-                                                    style={{ fontSize: "14px" }}
-                                                  >
-                                                    Unreachable{" "}
-                                                    <i className="ri-arrow-down-line"></i>
-                                                  </Badge>{" "}
-                                                  <UncontrolledTooltip
-                                                    placement="bottom"
-                                                    target="unreachable123"
-                                                  >
-                                                    Device is unreachable
-                                                  </UncontrolledTooltip>
-                                                </>
-                                              )}
-                                            </td>
-                                            {isAdmin && (
-                                              <td>
-                                                <div className="d-flex gap-2">
-                                                  <div className="remove">
-                                                    <button
-                                                      className="btn btn-sm btn-danger remove-item-btn"
-                                                      data-bs-toggle="modal"
-                                                      data-bs-target="#deleteRecordModal"
-                                                      onClick={() =>
-                                                        deleteDevices(
-                                                          item.deviceId
-                                                        )
-                                                      }
-                                                    >
-                                                      <RiDeleteBin5Fill
-                                                        style={{
-                                                          color: "white",
-                                                          width: 20,
-                                                          height: 20,
-                                                        }}
-                                                      />
-                                                    </button>
-                                                  </div>
-                                                </div>
-                                              </td>
-                                            )}
-                                          </tr>
-                                        );
-                                      }
-                                      return null;
-                                    })
-                                  )}
-                                </tbody>
-                              </table>
-                              <div
-                                className="noresult"
-                                style={{ display: "none" }}
-                              >
-                                <div className="text-center">
-                                  <lord-icon
-                                    src="https://cdn.lordicon.com/msoeawqm.json"
-                                    trigger="loop"
-                                    colors="primary:#121331,secondary:#08a88a"
-                                    style={{ width: "75px", height: "75px" }}
-                                  ></lord-icon>
-                                  <h5 className="mt-2">
-                                    Sorry! No Result Found
-                                  </h5>
-                                  <p className="text-muted mb-0">
-                                    We've searched more than 150+ Orders We did
-                                    not find any orders for you search.
-                                  </p>
-                                </div>
-                              </div>
-                            </div>
-                            <div className="d-flex justify-content-end">
-                              <div className="pagination-container">
-                                <ul className="pagination">
-                                  <li className="page-item">
-                                    <button
-                                      className="page-link"
-                                      onClick={handleUnknownPreviousPage}
-                                      disabled={UnknowncurrentPage === 1}
-                                    >
-                                      Previous
-                                    </button>
-                                  </li>
-
-                                  {UnknowncurrentPage > maxVisiblePages && (
-                                    <li className="page-item">
-                                      <button
-                                        className="page-link"
-                                        onClick={() =>
-                                          handleUnknownPagination(1)
-                                        }
-                                      >
-                                        1
-                                      </button>
-                                    </li>
-                                  )}
-
-                                  {UnknowncurrentPage > maxVisiblePages + 1 && (
-                                    <li className="page-item disabled">
-                                      <span className="page-link">...</span>
-                                    </li>
-                                  )}
-
-                                  {getPageNumbers().map((page) => (
-                                    <li
-                                      key={page}
-                                      className={`page-item ${
-                                        UnknowncurrentPage === page
-                                          ? "active"
-                                          : ""
-                                      }`}
-                                    >
-                                      <button
-                                        className="page-link"
-                                        onClick={() =>
-                                          handleUnknownPagination(page)
-                                        }
-                                      >
-                                        {page}
-                                      </button>
-                                    </li>
-                                  ))}
-
-                                  {UnknownTotalPages - UnknowncurrentPage >=
-                                    maxVisiblePages && (
-                                    <li className="page-item disabled">
-                                      <span className="page-link">...</span>
-                                    </li>
-                                  )}
-
-                                  {UnknownTotalPages !== UnknowncurrentPage && (
-                                    <li className="page-item">
-                                      <button
-                                        className="page-link"
-                                        onClick={() =>
-                                          handleUnknownPagination(
-                                            UnknownTotalPages
-                                          )
-                                        }
-                                      >
-                                        {UnknownTotalPages}
-                                      </button>
-                                    </li>
-                                  )}
-
-                                  <li className="page-item">
-                                    <button
-                                      className="page-link"
-                                      onClick={handleUnknownNextPage}
-                                      disabled={
-                                        UnknowncurrentPage === UnknownTotalPages
-                                      }
-                                    >
-                                      Next
-                                    </button>
-                                  </li>
-                                </ul>
-                              </div>
-                            </div>
-                          </div>
-                        </CardBody>
-                      </Card>
-                    </Col>
-                  </Row>
-                </div>
-              )}
-            </div>
-          </div>
-        </>
-      ) : (
-        <></>
-      )}
-  <ToastContainer />
+      <ToastContainer />
       {/* Add Modal */}
       <Modal
         isOpen={modal_list}
@@ -1895,25 +1125,25 @@ const uniqueDeviceList = removeDuplicates(deviceList);
               </select>
             </div>
             {/* {deviceType === "S" && ( */}
-              <div className="mb-3">
-                <label htmlFor="ip-address-field" className="form-label">
-                  IP Address
-                </label>
-                <span
-                  className="text-danger ps-1"
-                  style={{ fontSize: "0.5rem" }}
-                >
-                  <AiTwotoneStar />
-                </span>
-                <input
-                  type="text"
-                  id="ip-address-field"
-                  name="ipAddress"
-                  className="form-control"
-                  placeholder="Enter IP Address"
-                  required
-                />
-              </div>
+            <div className="mb-3">
+              <label htmlFor="ip-address-field" className="form-label">
+                IP Address
+              </label>
+              <span
+                className="text-danger ps-1"
+                style={{ fontSize: "0.5rem" }}
+              >
+                <AiTwotoneStar />
+              </span>
+              <input
+                type="text"
+                id="ip-address-field"
+                name="ipAddress"
+                className="form-control"
+                placeholder="Enter IP Address"
+                required
+              />
+            </div>
             {/* )} */}
             <div className="mb-3">
               <label htmlFor="device-type-field" className="form-label">
@@ -1991,7 +1221,7 @@ const uniqueDeviceList = removeDuplicates(deviceList);
               <span className="text-danger ps-1" style={{ fontSize: "0.5rem" }}>
                 <AiTwotoneStar />
               </span>
-              <Input id="password" placeholder="password" type="password" required/>
+              <Input id="password" placeholder="password" type="password" required />
             </FormGroup>
             <Form.Group className="mb-3" controlId="exampleForm.ControlInput3">
               <Form.Label style={{ display: "flex", alignItems: "center" }}>
@@ -2005,9 +1235,9 @@ const uniqueDeviceList = removeDuplicates(deviceList);
                 type="text"
                 name="License Key"
                 placeholder="License Key"
-                // value={licenseKey}
-                // onChange={handleVerifyChange}
-                // className={LicenseKeyStatus === 200 ? 200 : ""}
+              // value={licenseKey}
+              // onChange={handleVerifyChange}
+              // className={LicenseKeyStatus === 200 ? 200 : ""}
               />
               {/* {LicenseKeyStatus === 200 && (
                 <div className="text-success" >
@@ -2039,7 +1269,6 @@ const uniqueDeviceList = removeDuplicates(deviceList);
               >
                 Add Devices
               </button>
-              {/* <button type="button" className="btn btn-success" id="edit-btn">Update</button> */}
             </div>
           </ModalFooter>
         </form>
@@ -2093,227 +1322,9 @@ const uniqueDeviceList = removeDuplicates(deviceList);
           </div>
         </ModalBody>
       </Modal>
-      {/* Device Setting Modal */}
-      <Modal
-        isOpen={deviceSettingModal}
-        toggle={() => setDeviceSettingModal(!deviceSettingModal)}
-      >
-        <ModalHeader toggle={() => setDeviceSettingModal(!deviceSettingModal)}>
-          <label>Device Setting</label>
-        </ModalHeader>
-        <ModalBody>
-          <div className="d-flex flex-column justify-content-around align-items-start mt-2">
-            {/* {pollingInterval ? (
-              <h4 className="fs-4 mb-3 text-dark">
-                Fast Poll: 0{" "}
-                <i
-                  class="ri-pencil-line bg-warning p-1 rounded"
-                  id="pollingInterval"
-                  onClick={() => setPollingInterval(false)}
-                ></i>
-                <UncontrolledTooltip placement="right" target="pollingInterval">
-                  Traffic and topology information
-                </UncontrolledTooltip>
-              </h4>
-            ) : ( */}
-            <>
-              <Form.Label htmlFor="pollingInterval" className="fs-5">
-                Fast Poll{" "}
-                <p className="fs-6 mb-2 text-muted">
-                  Traffic and topology information
-                </p>
-              </Form.Label>
-              <InputGroup className="mb-4">
-                <Form.Control
-                  id="pollingInterval"
-                  placeholder=""
-                  aria-label="Recipient's username"
-                  aria-describedby="basic-addon2"
-                  value={pollingData?.devicePollingInterval}
-                  onChange={(event) =>
-                    setPollingData({
-                      ...pollingData,
-                      devicePollingInterval: event.target.value,
-                    })
-                  }
-                />
-                <button
-                  type="button"
-                  id="updatePollingInterval"
-                  class="btn btn-secondary bg-light"
-                  onClick={() => updatePollingInterval()}
-                >
-                  <span>
-                    <i class="ri-save-2-line fs-4 text-dark"></i>
-                  </span>
-                </button>
-                <UncontrolledTooltip
-                  placement="bottom"
-                  target="updatePollingInterval"
-                >
-                  Save
-                </UncontrolledTooltip>
-              </InputGroup>
-            </>
-            {/* )}{" "} */}
-            {/* {processInterval ? (
-              <h4 className="fs-4 mb-3 text-dark">
-                System Poll interval: 0{" "}
-                <i
-                  class="ri-pencil-line bg-warning p-1 rounded"
-                  id="processInterval"
-                  onClick={() => setProcessInterval(false)}
-                ></i>
-                <UncontrolledTooltip placement="right" target="processInterval">
-                  Polling Interval for CPU, Memory, Transponder Info
-                </UncontrolledTooltip>
-              </h4>
-            ) : ( */}
-            <>
-              <Form.Label htmlFor="processInterval" className="fs-5">
-                System Poll Interval
-                <p className="fs-6 mb-2 text-muted">
-                  Polling Interval for CPU, Memory, Transponder Info
-                </p>
-              </Form.Label>
-              {/* <Form.Text className="text-muted fs-6">
-                Polling Interval for CPU, Memory, Transponder Info
-              </Form.Text> */}
-              <InputGroup className="mb-4">
-                <Form.Control
-                  id="processInterval"
-                  placeholder=""
-                  aria-label="Recipient's username"
-                  aria-describedby="basic-addon2"
-                  value={pollingData?.deviceProcessPollingInterval}
-                  onChange={(event) =>
-                    setPollingData({
-                      ...pollingData,
-                      deviceProcessPollingInterval: event.target.value,
-                    })
-                  }
-                />
-                <Button
-                  variant="outline-secondary"
-                  id="updateProcessInterval"
-                  className="bg-light"
-                  onClick={() => updateProcessInterval()}
-                >
-                  <span>
-                    <i class="ri-save-2-line fs-4 text-dark"></i>
-                  </span>
-                </Button>
-                <UncontrolledTooltip
-                  placement="bottom"
-                  target="updateProcessInterval"
-                >
-                  Save
-                </UncontrolledTooltip>
-              </InputGroup>
-            </>
-            <>
-              <Form.Label htmlFor="syslogserverip" className="fs-5">
-                NMS MGMT IP{" "}
-                <p className="fs-6 mb-2 text-muted">
-                  NMS MGMT IP to receive logs from device.
-                </p>
-              </Form.Label>
-              {/* <Form.Text className="text-muted fs-6">
-                Polling Interval for CPU, Memory, Transponder Info
-              </Form.Text> */}
-              <InputGroup className="mb-4">
-                <Form.Control
-                  id="processInterval"
-                  placeholder=""
-                  aria-label="Recipient's username"
-                  aria-describedby="basic-addon2"
-                  value={pollingData?.syslogId}
-                  onChange={(event) =>
-                    setPollingData({
-                      ...pollingData,
-                      syslogId: event.target.value,
-                    })
-                  }
-                />
-                <Button
-                  variant="outline-secondary"
-                  id="updateProcessInterval"
-                  className="bg-light"
-                  onClick={() => updateProcessInterval()}
-                >
-                  <span>
-                    <i class="ri-save-2-line fs-4 text-dark"></i>
-                  </span>
-                </Button>
-                <UncontrolledTooltip
-                  placement="bottom"
-                  target="updateProcessInterval"
-                >
-                  Save
-                </UncontrolledTooltip>
-              </InputGroup>
-            </>
-          </div>
-        </ModalBody>
-        <ModalFooter></ModalFooter>
-      </Modal>
-
-      <Modal
-        size="lg"
-        show={lgShow}
-        onHide={() => setLgShow(false)}
-        aria-labelledby="example-modal-sizes-title-lg"
-      >
-        <Modal.Header closeButton>
-          <Modal.Title id="example-modal-sizes-title-lg">
-            Instructions
-          </Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <Tabs
-            defaultActiveKey="devices"
-            id="fill-tab-example"
-            className="mb-3"
-            fill
-          >
-            <Tab eventKey="devices" title="Devices">
-              <h2>Devices</h2>
-              <b>1.</b> Network Devices running disaggregated{" "}
-              <b>Packet Broker</b>.<br></br>
-              <b>2.</b> click on <img src={add_device} height={40} /> button to
-              add new device into NMS.
-              <br></br>
-              {/* <b>3.</b> Select devices from list of devices and click on
-              settings toggle <img src={device_settings} height={40} /> to set
-              device polling interval and management IP.
-              <br></br> */}
-              <b>3.</b> To delete multiple devices from the list, select the
-              devices and click (Last one){" "}
-              <img src={delete_devices} height={40} />.<br></br>
-              <b>4.</b> Click on manage button{" "}
-              <img src={manage_devices} height={40} /> to edit device
-              configurations.
-              <br></br>
-              <b>5.</b> Click on open console button{" "}
-              <img src={device_terminal} height={40} /> to open device console.
-              <br></br>
-              <b>6.</b> State <img src={device_status} height={40} /> shows the
-              current state of device.
-              <br></br>
-              <b>7.</b> Click on delete (Last one){" "}
-              <img src={device_delete} height={40} /> in device tray to delete
-              that device from NMS
-              <h2>Unknown Devices</h2>
-              <b>1.</b> Devices containing unknown OS.
-              <br></br>
-            </Tab>
-          </Tabs>
-        </Modal.Body>
-      </Modal>
-
+     
       {/* instructions */}
       <Modal isOpen={modalINS} toggle={toggle}>
-        <ModalHeader toggle={toggle}>Instructions</ModalHeader>
         <ModalBody>
           <h2>Devices</h2>
           <b>1.</b> Network Devices running disaggregated <b>Packet Broker</b>.
@@ -2321,10 +1332,6 @@ const uniqueDeviceList = removeDuplicates(deviceList);
           <b>2.</b> click on <img src={add_device} height={40} /> button to add
           new device into NMS.
           <br></br>
-          {/* <b>3.</b> Select devices from list of devices and click on settings
-          toggle <img src={device_settings} height={40} /> to set device polling
-          interval and management IP.
-          <br></br> */}
           <b>3.</b> To delete multiple devices from the list, select the devices
           and click <img src={multiple_device_delete} height={40} />.<br></br>
           <b>4.</b> Click on manage button{" "}

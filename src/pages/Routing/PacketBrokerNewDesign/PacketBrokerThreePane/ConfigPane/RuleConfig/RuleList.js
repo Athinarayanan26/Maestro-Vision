@@ -300,41 +300,65 @@ const RuleList = (props) => {
   return (
     <>
       <div className="gap-2">
-        <div className="p-1" style={{ display: 'flex' }}>
-          <Input
-            id='search-rule-id'
-            autoComplete="off"
-            type="text"
-            className="search-box"
-            placeholder="Search by Rule Id"
-            value={searchQuery}
-            onChange={handleInputChange}
-            onKeyDown={handleEnterKey} />
-          &nbsp;
-          {isAdmin && (
-            <>
-              <Button id="search_map_id" color="primary" onClick={handleSearchClick} disabled={isSearching}>
-                {isSearching && searchQuery ? <Spinner size="sm" /> : <i className="ri-search-line" aria-hidden="true"></i>}
-              </Button>&nbsp;
-              <Button id="clear_all_stats_rules" color="danger" onClick={handleClearAllCounters} outline disabled={clearingAllCounters}>
-                {clearingAllCounters ? <Spinner size="sm" /> : 'Clear All Rules Stats'}
-              </Button>&nbsp;
-              <Button id="add_new_map" color="success" onClick={() => { setEditRuleData({}); props.onAddRule(); }}>Add Rule</Button>
-              <UncontrolledTooltip placement="bottom" target="search_map_id">
-                Search rule by id
-              </UncontrolledTooltip>
-              <UncontrolledTooltip placement="bottom" target="add_new_map">
-                Create new rule
-              </UncontrolledTooltip>
-              <UncontrolledTooltip placement="bottom" target="clear_all_stats_rules">
-                Clear all Rule Stats
-              </UncontrolledTooltip>
-            </>
+        <div className="p-1 d-flex flex-wrap justify-content-between align-items-center">
+          <div className="d-flex flex-wrap align-items-center mb-2 mb-md-0">
+            <Input
+              id='search-rule-id'
+              autoComplete="off"
+              type="text"
+              className="search-box me-2 mb-2 mb-md-0"
+              placeholder="Search by Rule Id"
+              value={searchQuery}
+              onChange={handleInputChange}
+              onKeyDown={handleEnterKey}
+            />
+            {isAdmin && (
+              <>
+                <Button id="search_map_id" color="primary" className="me-2 mb-2 mb-md-0" onClick={handleSearchClick} disabled={isSearching}>
+                  {isSearching && searchQuery ? <Spinner size="sm" /> : <i className="ri-search-line" aria-hidden="true"></i>}
+                </Button>
+                <Button id="clear_all_stats_rules" color="danger" className="me-2 mb-2 mb-md-0" onClick={handleClearAllCounters} outline disabled={clearingAllCounters} style={{ width: '170px'}}>
+                  {clearingAllCounters ? <Spinner size="sm" /> : 'Clear All Rules Stats'}
+                </Button>
+                <Button id="add_new_map" color="success" className="mb-2 mb-md-0" onClick={() => { setEditRuleData({}); props.onAddRule(); }}>Add Rule</Button>
+                <UncontrolledTooltip placement="bottom" target="search_map_id">
+                  Search rule by id
+                </UncontrolledTooltip>
+                <UncontrolledTooltip placement="bottom" target="add_new_map">
+                  Create new rule
+                </UncontrolledTooltip>
+                <UncontrolledTooltip placement="bottom" target="clear_all_stats_rules">
+                  Clear all Rule Stats
+                </UncontrolledTooltip>
+              </>
+            )}
+          </div>
+          {configFilter && configFilter.length > 0 && (
+            <div className="d-flex flex-column flex-md-row align-items-center">
+              <Pagination className="mb-2 mb-md-0 me-md-2">
+                <Pagination.First
+                  onClick={() => handlePagination(1)}
+                  disabled={currentPage === 1}
+                />
+                <Pagination.Prev
+                  onClick={handlePreviousPage}
+                  disabled={currentPage === 1}
+                />
+                {generatePaginationItems()}
+                <Pagination.Next
+                  onClick={handleNextPage}
+                  disabled={currentPage === totalPages}
+                />
+                <Pagination.Last
+                  onClick={() => handlePagination(totalPages)}
+                  disabled={currentPage === totalPages}
+                />
+              </Pagination>
+              <span>Total Pages: {totalPages}</span>
+            </div>
           )}
-
         </div>
       </div>
-
       {noDataMessage ? (
         <div className="text-center mt-3">{noDataMessage}</div>
       ) : configFilter && (
@@ -471,28 +495,7 @@ const RuleList = (props) => {
               </tbody>
             </Table>
           </SimpleBar>
-          <div className="d-flex justify-content-end">
-            <Pagination>
-              <Pagination.First
-                onClick={() => handlePagination(1)}
-                disabled={currentPage === 1}
-              />
-              <Pagination.Prev
-                onClick={handlePreviousPage}
-                disabled={currentPage === 1}
-              />
-              {generatePaginationItems()}
-              <Pagination.Next
-                onClick={handleNextPage}
-                disabled={currentPage === totalPages}
-              />
-              <Pagination.Last
-                onClick={() => handlePagination(totalPages)}
-                disabled={currentPage === totalPages}
-              />
-            </Pagination>
-            <span className="ml-2">Total Pages: {totalPages}</span>
-          </div>
+         
         </>
       )}
     </>

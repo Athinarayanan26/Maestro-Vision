@@ -52,11 +52,14 @@ export const AdvancedPacketBrokerProvider = ({ children }) => {
   const ExistingMapIds = useMemo(() => mapList.map((map) => map?.mapId), [mapList]);
   const ExistingRuleIds = useMemo(() => ruleList.map((rule) => rule?.ruleId), [ruleList]);
   const { mapCount, fromCount, toCount } = useMemo(() => {
+    if (!selectedDevice) {
+      return { mapCount: 0, fromCount: 0, toCount: 0 };
+    }
     const mapCount = mapList?.length || 0;
     const fromCount = mapList?.reduce((acc, map) => acc + (map.from ? map.from.split(',').length : 0), 0) || 0;
     const toCount = mapList?.reduce((acc, map) => acc + (map.to ? map.to.split(',').length : 0), 0) || 0;
     return { mapCount, fromCount, toCount };
-  }, [mapList]);
+  }, [mapList, selectedDevice]);
   const contextValue = useMemo(() => ({
     events,
     setEvents,

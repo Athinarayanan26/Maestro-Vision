@@ -10,7 +10,7 @@ import { DOMAIN, PROTOCOL, PORT_8081 } from "../../../../../helpers/url_helper";
 import { ReactComponent as Por } from '../../../../../assets/images/packetbroker/por.svg';
 
 const InterfaceList = React.memo(function InterfaceList() {
-    const { selectedDevice, setSelectedDevice, setDeviceId, allNodes, deviceId, removeInterfaceDuplicates, setSelectedDeviceOSVersion, selectedDeviceOSVersion } = useAdvancedPacketBroker();
+    const { selectedDevice, setSelectedDevice, setDeviceId, allNodes,  removeInterfaceDuplicates, setSelectedDeviceOSVersion, selectedDeviceOSVersion } = useAdvancedPacketBroker();
     const [searchTerm, setSearchTerm] = useState("");
     const [deviceSearchTerm, setDeviceSearchTerm] = useState("");
     const [deviceList, setDeviceList] = useState([]);
@@ -18,8 +18,6 @@ const InterfaceList = React.memo(function InterfaceList() {
     const [currentPage, setCurrentPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [pageInput, setPageInput] = useState("");
-    const [reachableCount, setReachableCount] = useState(0);
-    const [unreachableCount, setUnreachableCount] = useState(0);
     const [isLoading, setIsLoading] = useState(true);
 
     const dispatch = useDispatch();
@@ -54,8 +52,6 @@ const InterfaceList = React.memo(function InterfaceList() {
             const devices = [...(response?.deviceListResponseDTO || []), ...(response?.deviceResponseDTO || [])];
             setDeviceList(devices);
             setTotalPages(Math.ceil(response?.totalSize / 10));
-            setReachableCount(response?.reachableCount || 0);
-            setUnreachableCount(response?.unreachableCount || 0);
         } catch (error) {
             console.error("Error fetching device data:", error);
         } finally {
@@ -209,14 +205,34 @@ const InterfaceList = React.memo(function InterfaceList() {
                                     placeholder="devices..."
                                     value={deviceSearchTerm}
                                     onChange={handleDeviceSearch}
+                                    style={{
+                                        borderRadius:'25px',
+                                        height:'32px',
+                                    }}
                                 />
-                                <Button size="sm" type="submit" className="ml-1"><i className="ri-search-line"></i></Button>
+                                <button 
+                                    size="sm" 
+                                    type="submit" 
+                                    style={{
+                                        borderRadius: '50%',
+                                        width: '40px',
+                                        border:'none',
+                                        height: '32px',
+                                    }}
+                                >
+                                    <i className="ri-search-line"></i>
+                                </button>
                             </form>
                         ) : (
+                            
                             <Input
                                 className=" searchinterfaceinput"
                                 type="text"
                                 placeholder="interfaces..."
+                                style={{
+                                    borderRadius:'25px',
+                                    height:'32px',
+                                }}
                                 value={searchTerm}
                                 onChange={handleSearch}
                             />
@@ -243,7 +259,8 @@ const InterfaceList = React.memo(function InterfaceList() {
                                                 </span>
                                             )}
                                             &nbsp;
-                                            <span className={device?.status === 'Reachable' ? 'badge rounded-pill badge-soft-success' : 'badge rounded-pill badge-soft-danger'} >
+                                            <span className={device?.status === 'Reachable' ? 'badge rounded-pill badge-soft-success' : 'badge rounded-pill badge-soft-danger'} style={{ fontSize: '0.6em', display: 'flex', alignItems: 'center' }}>
+                                                {device?.status === 'Reachable' ? <i className="ri-arrow-up-line me-1" style={{ color: 'green' }}></i> : <i className="ri-arrow-down-line me-1" style={{ color: 'red' }}></i>}
                                                 {device.osVersion}
                                             </span>
                                         </Label>

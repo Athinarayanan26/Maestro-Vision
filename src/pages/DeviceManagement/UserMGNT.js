@@ -36,7 +36,7 @@ import {
 import {cliupdateuser} from "../../store/user/action"
 
 const UserMGNT = (props) => {
-  document.title = "PM-EMS | User Management";
+  document.title = "PM-NMS | User Management";
   const dispatch = useDispatch();
   const [showPassword, setShowPassword] = useState(false);
   const deviceIpAddress = useParams().id;
@@ -108,8 +108,15 @@ const UserMGNT = (props) => {
     toggleDeleteModal();
   };
 
+  const validationSchema = Yup.object({
+    username: Yup.string().required("Username is required"),
+    email: Yup.string().email("Invalid email format").required("Email is required"),
+    password: Yup.string().required("Password is required"),
+    phoneNumber: Yup.string().required("Phone number is required"),
+    role: Yup.string().required("Role is required"),
+  });
+
   const userAddData = useFormik({
-    // enableReinitialize : use this flag when initial values needs to be changed
     enableReinitialize: false,
     initialValues: {
       deviceId: deviceIpAddress,
@@ -119,11 +126,11 @@ const UserMGNT = (props) => {
       password: "",
       phoneNumber: "",
     },
+    validationSchema: validationSchema,
     onSubmit: async (values) => {
-      //values.role = values.role.split();
       dispatch(cliadduser(values));
       dispatch(getUserData());
-      toast.success("User Created Successfully!");
+      toast.success("User Created Successfully!", { toastId: "user-create-success" });
       setTimeout(() => {
         dispatch(getUserData());
       }, 1000);
@@ -545,8 +552,7 @@ const UserMGNT = (props) => {
             tog_list();
           }}
         >
-          {" "}
-          Add User{" "}
+          Add User
         </ModalHeader>
         <form
           className="tablelist-form"
@@ -583,7 +589,6 @@ const UserMGNT = (props) => {
                 onChange={userAddData.handleChange}
                 onBlur={userAddData.handleBlur}
                 placeholder="Enter Name"
-                required
                 disabled
               />
             </div>
@@ -598,9 +603,11 @@ const UserMGNT = (props) => {
                 onChange={userAddData.handleChange}
                 onBlur={userAddData.handleBlur}
                 placeholder="Enter Name"
-                required
                 autoComplete="off"
               />
+              {userAddData.touched.username && userAddData.errors.username ? (
+                <div className="form-feedback text-danger">{userAddData.errors.username}</div>
+              ) : null}
             </div>
 
             <div className="mb-3">
@@ -614,9 +621,11 @@ const UserMGNT = (props) => {
                 onChange={userAddData.handleChange}
                 onBlur={userAddData.handleBlur}
                 placeholder="Enter Email"
-                required
                 autoComplete="off"
               />
+              {userAddData.touched.email && userAddData.errors.email ? (
+                <div className="form-feedback text-danger">{userAddData.errors.email}</div>
+              ) : null}
             </div>
 
             <div className="mb-3">
@@ -630,9 +639,11 @@ const UserMGNT = (props) => {
                 onChange={userAddData.handleChange}
                 onBlur={userAddData.handleBlur}
                 placeholder="Enter Password."
-                required
                 autoComplete="new-password"
               />
+              {userAddData.touched.password && userAddData.errors.password ? (
+                <div className="form-feedback text-danger">{userAddData.errors.password}</div>
+              ) : null}
             </div>
 
             <div className="mb-3">
@@ -649,6 +660,9 @@ const UserMGNT = (props) => {
                 pattern="[+]{1}[0-9]{1,3} [0-9]{7,15}"
                 autoComplete="off"
               />
+              {userAddData.touched.phoneNumber && userAddData.errors.phoneNumber ? (
+                <div className="form-feedback text-danger">{userAddData.errors.phoneNumber}</div>
+              ) : null}
             </div>
             <div>
               <label htmlFor="role" className="form-label">
@@ -661,12 +675,14 @@ const UserMGNT = (props) => {
                 onChange={userAddData.handleChange}
                 onBlur={userAddData.handleBlur}
                 id="role"
-                required
               >
                 <option value="">Select Role</option>
                 <option value="ROLE_ADMIN">Admin</option>
                 <option value="ROLE_USER">User</option>
               </select>
+              {userAddData.touched.role && userAddData.errors.role ? (
+                <div className="form-feedback text-danger">{userAddData.errors.role}</div>
+              ) : null}
             </div>
           </ModalBody>
           <ModalFooter>
@@ -684,7 +700,6 @@ const UserMGNT = (props) => {
                 ) : null}
                 {cliuserLoading ? 'Adding...' : 'Add New User'}
               </button>
-              {/*<button type="button" className="btn btn-success" id="edit-btn">Update</button>*/}
             </div>
           </ModalFooter>
         </form>

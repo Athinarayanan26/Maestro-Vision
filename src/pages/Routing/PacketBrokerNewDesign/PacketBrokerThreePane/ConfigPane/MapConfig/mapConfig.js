@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
-import { Row, Col, Button, Form , Spinner} from 'react-bootstrap';
+import { Row, Col, Button, Form, Spinner } from 'react-bootstrap';
 import { Formik, Field } from 'formik';
 import Select from 'react-select';
 import FloatingLabel from 'react-bootstrap/FloatingLabel';
@@ -29,6 +29,7 @@ const Mapconfig = () => {
         description: ''
     });
     const [isLoading, setIsLoading] = useState(false);
+    const [isDeleteLoading, setIsDeleteLoading] = useState(false);
 
     const fetchData = useCallback(async () => {
         dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
@@ -167,7 +168,7 @@ const Mapconfig = () => {
         }
     }, []);
     const handleDeleteMap = useCallback(async (event) => {
-        setIsLoading(true);
+        setIsDeleteLoading(true);
         const requestBody = {
             mapId: EditMap?.mapId,
             deviceId: deviceId
@@ -184,7 +185,7 @@ const Mapconfig = () => {
                 }
             );
             if (response?.statusCode === 200) {
-                toast.success(response.message , {
+                toast.success(response.message, {
                     position: toast.POSITION.TOP_RIGHT,
                     autoClose: 3000,
                     toastId: "deleteMapSuccess",
@@ -192,7 +193,7 @@ const Mapconfig = () => {
                 dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
                 setEditMap(null);
             } else {
-                toast.error(response.message , {
+                toast.error(response.message, {
                     position: toast.POSITION.TOP_RIGHT,
                     autoClose: 3000,
                     toastId: "deleteMapError",
@@ -205,7 +206,7 @@ const Mapconfig = () => {
                 toastId: "deleteMapError",
             });
         } finally {
-            setIsLoading(false);
+            setIsDeleteLoading(false);
         }
     }, [EditMap, deviceId, dispatch]);
     const handleCreateMap = useCallback(async (event) => {
@@ -218,21 +219,25 @@ const Mapconfig = () => {
             try {
                 const response = await axios.post(apiUrl, createMapformData);
                 if (response.statusCode === 200) {
-                    toast.success(response.message , {
+                    const successMessage = createMapformData.isUpdate
+                        ? `Map ${createMapformData.mapId} updated successfully`
+                        : "Map created successfully";
+                    toast.success(successMessage, {
                         position: toast.POSITION.TOP_RIGHT,
                         autoClose: 3000,
-                        toastId: "createMapSuccess",
+                        toastId: "mapOperationSuccess",
+                        pauseOnFocusLoss: false
                     });
                     setEditMap(createMapformData);
                     fetchData(); // Fetch data after successful creation
                     setSelectedFromOptions([]);
                     setSelectedToOptions([]);
-
                 } else {
-                    toast.error(JSON.parse(response.message).errval , {
+                    toast.error(JSON.parse(response.message).errval, {
                         position: toast.POSITION.TOP_RIGHT,
                         autoClose: 3000,
-                        toastId: "createMapError",
+                        toastId: "mapOperationError",
+                        pauseOnFocusLoss: false
                     });
                 }
                 setCreateMapFormData({
@@ -246,7 +251,8 @@ const Mapconfig = () => {
                 toast.error("Something went wrong.", {
                     position: toast.POSITION.TOP_RIGHT,
                     autoClose: 3000,
-                    toastId: "createMapError",
+                    toastId: "mapOperationError",
+                    pauseOnFocusLoss: false
                 });
             } finally {
                 setIsLoading(false);
@@ -388,16 +394,22 @@ const Mapconfig = () => {
                                         <Button
                                             variant="primary"
                                             onClick={handleCreateMap}
-                                            disabled={isCreateButtonDisabled}
+                                            disabled={isLoading || isDeleteLoading}
                                         >
                                             {isLoading ? (
                                                 <Spinner animation="border" size="sm" />
                                             ) : (
                                                 EditMap && (EditMap.from || EditMap.to || EditMap.description) ? 'Update' : 'Create'
-                                            )}                                        </Button>
+                                            )}
+                                        </Button>
                                         {EditMap && (EditMap.from || EditMap.to || EditMap.description) ? (
-                                            <Button variant="danger" onClick={handleDeleteMap} disabled={isLoading}>
-                                                {isLoading ? <Spinner animation="border" size="sm" /> : 'Delete'}
+
+                                            <Button variant="danger" onClick={handleDeleteMap} disabled={isDeleteLoading || isLoading}>
+                                                {isDeleteLoading ? (
+                                                    <Spinner animation="border" size="sm" />
+                                                ) : (
+                                                    'Delete'
+                                                )}
                                             </Button>
                                         ) : (
                                             <Button variant="secondary" onClick={() => setEditMap(null)} disabled={isLoading}>

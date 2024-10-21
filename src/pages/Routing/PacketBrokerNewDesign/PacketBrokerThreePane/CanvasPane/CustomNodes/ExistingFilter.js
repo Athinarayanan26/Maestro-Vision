@@ -105,12 +105,6 @@ function ExistingFilter({ data, isConnectable }) {
           setLoading(false);
           toast.success(`Map ${data?.mapData?.mapId} updated successfully`, { autoClose: 3000 });
           dispatch(getMapByDeviceIDData({ deviceId: deviceId }));
-          dispatch(getOverviewData({
-            pageNo: currentPage,
-            pageSize: itemsPerPage,
-            deviceId: '',
-            mapId: '',
-        }));
           setShowEditIcon(false);
         } else {
           setLoading(false);

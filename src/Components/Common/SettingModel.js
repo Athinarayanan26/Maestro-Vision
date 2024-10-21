@@ -108,7 +108,7 @@ const SettingModel = () => {
                 toggle={() => setDeviceSettingModal(!deviceSettingModal)}
             >
                 <ModalHeader toggle={() => setDeviceSettingModal(!deviceSettingModal)}>
-                    <label>Device Setting</label>
+                    <label>Polling Interval</label>
                 </ModalHeader>
                 <ModalBody>
                     <div className="d-flex flex-column justify-content-around align-items-start mt-2">
@@ -191,45 +191,7 @@ const SettingModel = () => {
                                 </UncontrolledTooltip>
                             </InputGroup>
                         </>
-                        <>
-                            <Form.Label htmlFor="syslogserverip" className="fs-5">
-                                NMS MGMT IP{" "}
-                                <p className="fs-6 mb-2 text-muted">
-                                    NMS MGMT IP to receive logs from device.
-                                </p>
-                            </Form.Label>
-                            <InputGroup className="mb-4">
-                                <Form.Control
-                                    id="syslogserverip"
-                                    placeholder=""
-                                    aria-label="Recipient's username"
-                                    aria-describedby="basic-addon2"
-                                    value={pollingData?.syslogId}
-                                    onChange={(event) =>
-                                        setPollingData({
-                                            ...pollingData,
-                                            syslogId: event.target.value,
-                                        })
-                                    }
-                                />
-                                <Button
-                                    variant="outline-secondary"
-                                    id="updateSyslogIP"
-                                    className="bg-light"
-                                    onClick={() => updateProcessInterval()}
-                                >
-                                    <span>
-                                        <i className="ri-save-2-line fs-4 text-dark"></i>
-                                    </span>
-                                </Button>
-                                <UncontrolledTooltip
-                                    placement="bottom"
-                                    target="updateSyslogIP"
-                                >
-                                    Save
-                                </UncontrolledTooltip>
-                            </InputGroup>
-                        </>
+
                     </div>
                 </ModalBody>
                 <ModalFooter></ModalFooter>

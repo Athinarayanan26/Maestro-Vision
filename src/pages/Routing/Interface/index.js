@@ -6,9 +6,7 @@ import {
   Col,
   Row,
   UncontrolledTooltip,
-  Spinner,
   Placeholder,
-  PlaceholderButton
 } from "reactstrap";
 import { useSelector, useDispatch } from "react-redux";
 import { getInterfaceData } from "../../../store/Interfaces/action";
@@ -27,7 +25,7 @@ const Interface = (props) => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"
       ? "PM-NMS"
-      : "DPB-EMS" + " | Interface";
+      : "DPB-NMS" + " | Interface";
   const dispatch = useDispatch();
   const deviceIpAddress = useParams().id;
   const deviceVersion = useParams().osVersion;

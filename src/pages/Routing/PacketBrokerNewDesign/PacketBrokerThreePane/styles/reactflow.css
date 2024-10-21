@@ -760,17 +760,17 @@ svg.react-flow__connectionline {
 }
 
 .react-flow__panel.left {
-  color: blue;
+  color: grey;
   margin-left: 50px;
 }
 
 .react-flow__panel.center {
-  color: blue;
+  color: grey;
   margin-left: -20px;
 }
 
 .react-flow__panel.right {
-  color: blue;
+  color: grey;
   margin-right: 100px;
 }
 .react-flow__devtools {
