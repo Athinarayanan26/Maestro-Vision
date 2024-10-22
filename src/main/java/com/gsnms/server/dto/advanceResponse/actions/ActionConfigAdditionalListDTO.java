@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatStreamsDTO;
 import com.gsnms.server.utils.AdvanceCommonUtils;
 
+import java.util.HashMap;
 import java.util.Map;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 public class ActionConfigAdditionalListDTO {
@@ -65,7 +66,10 @@ public class ActionConfigAdditionalListDTO {
     @JsonProperty(value = "Sample Output")
     private Object sample_output;
 
-    public ActionConfigAdditionalListDTO(Map<String, Object> mapServerObj) {
+
+    private Map<String, Object> additionalAttributes;
+
+    public  ActionConfigAdditionalListDTO(Map<String, Object> mapServerObj) {
         if (mapServerObj.containsKey("erspan_encapsulation")) {
             Map<String, Object> encapObj = (Map<String, Object>) mapServerObj.get("erspan_encapsulation");
             this.erspan_encapsulation = new ActionConfigEncapsListDTO(encapObj);
@@ -156,4 +160,341 @@ public class ActionConfigAdditionalListDTO {
         }
     }
 
+
+    public Map<String, Object> toMap(Map<String, Object> dynamicAttributes) {
+        System.out.println("sow dynamicKey====" + dynamicAttributes);
+        Map<String, Object> resultMap = new HashMap<>();
+
+        // Printing erspanEncapsulation for debugging (you can remove this line in production)
+        System.out.println("erspanEncapsulation: " + erspan_encapsulation);
+
+
+        // Iterate through the dynamicAttributes and process each key-value pair
+        for (Map.Entry<String, Object> entry : dynamicAttributes.entrySet()) {
+            System.out.println("======entering=======");
+            String key = entry.getKey();
+            String value = entry.getValue().toString();
+
+            // Split the key by '/'
+            String[] parts = key.split("/");
+
+            System.out.println("parts"+parts[0]);
+
+            String method;
+
+            // Original method
+            if (parts.length >= 2 && "Erspan Encapsulation".equals(parts[0])) {
+                System.out.println("parts.length: " + parts.length);
+
+                // Initialize method and remaining attributes
+                method = "erspan_encapsulation";
+                String remainingKey = parts[1]; // e.g., "Erspan Dmac"
+
+                Map<String, Object> remainingAttributes = Map.of(remainingKey, value);
+
+                // Create ActionConfigEncapsListDTO and extract dynamic attributes
+                ActionConfigEncapsListDTO interfaceDTO = new ActionConfigEncapsListDTO(new HashMap<>());
+                Map<String, Object> dynamicAttributesValue = interfaceDTO.toMap(remainingAttributes);
+
+                // Call the new function to add dynamic attributes to the resultMap
+                addDynamicAttributesToMap(method, dynamicAttributesValue, resultMap);
+            }
+
+
+            if (parts.length >= 2 && "Add CPU VLAN".equals(parts[0])) {
+                System.out.println("parts.length: " + parts.length);
+
+                // Initialize method and remaining attributes
+                method = "add_cpu_vlan";
+                String remainingKey = parts[1]; // e.g., "Erspan Dmac"
+
+                Map<String, Object> remainingAttributes = Map.of(remainingKey, value);
+
+                // Create ActionConfigEncapsListDTO and extract dynamic attributes
+                ActionConfigCpuListDTO interfaceDTO = new ActionConfigCpuListDTO(new HashMap<>());
+                Map<String, Object> dynamicAttributesValue = interfaceDTO.toMap(remainingAttributes);
+
+                // Call the new function to add dynamic attributes to the resultMap
+                addDynamicAttributesToMap(method, dynamicAttributesValue, resultMap);
+            }
+
+            if (parts.length >= 2 && "Add VLAN".equals(parts[0])) {
+                System.out.println("parts.length: " + parts.length);
+
+                // Initialize method and remaining attributes
+                method = "add_vlan";
+                String remainingKey = parts[1]; // e.g., "Erspan Dmac"
+
+                Map<String, Object> remainingAttributes = Map.of(remainingKey, value);
+
+                // Create ActionConfigEncapsListDTO and extract dynamic attributes
+                ActionConfigVlanListDTO interfaceDTO = new ActionConfigVlanListDTO(new HashMap<>());
+                Map<String, Object> dynamicAttributesValue = interfaceDTO.toMap(remainingAttributes);
+
+                // Call the new function to add dynamic attributes to the resultMap
+                addDynamicAttributesToMap(method, dynamicAttributesValue, resultMap);
+            }
+
+            if (parts.length >= 2 && "Add MAC Tag".equals(parts[0])) {
+                System.out.println("parts.length: " + parts.length);
+
+                // Initialize method and remaining attributes
+                method = "add_mac_tag";
+                String remainingKey = parts[1]; // e.g., "Erspan Dmac"
+
+                Map<String, Object> remainingAttributes = Map.of(remainingKey, value);
+
+                // Create ActionConfigEncapsListDTO and extract dynamic attributes
+                ActionConfigMacListDTO interfaceDTO = new ActionConfigMacListDTO(new HashMap<>());
+                Map<String, Object> dynamicAttributesValue = interfaceDTO.toMap(remainingAttributes);
+
+                // Call the new function to add dynamic attributes to the resultMap
+                addDynamicAttributesToMap(method, dynamicAttributesValue, resultMap);
+            }
+
+            if (parts.length >= 2 && "Add Tenant Tag".equals(parts[0])) {
+                System.out.println("parts.length: " + parts.length);
+
+                // Initialize method and remaining attributes
+                method = "add_tenant_tag";
+                String remainingKey = parts[1]; // e.g., "Erspan Dmac"
+
+                Map<String, Object> remainingAttributes = Map.of(remainingKey, value);
+
+                // Create ActionConfigEncapsListDTO and extract dynamic attributes
+                ActionConfigTenantListDTO interfaceDTO = new ActionConfigTenantListDTO(new HashMap<>());
+                Map<String, Object> dynamicAttributesValue = interfaceDTO.toMap(remainingAttributes);
+
+                // Call the new function to add dynamic attributes to the resultMap
+                addDynamicAttributesToMap(method, dynamicAttributesValue, resultMap);
+            }
+
+            if (parts.length >= 2 && "Designated Strip".equals(parts[0])) {
+                System.out.println("parts.length: " + parts.length);
+
+                // Initialize method and remaining attributes
+                method = "designated_strip";
+                String remainingKey = parts[1]; // e.g., "Erspan Dmac"
+
+                Map<String, Object> remainingAttributes = Map.of(remainingKey, value);
+
+                // Create ActionConfigEncapsListDTO and extract dynamic attributes
+                ActionConfigStripDTO interfaceDTO = new ActionConfigStripDTO(new HashMap<>());
+                Map<String, Object> dynamicAttributesValue = interfaceDTO.toMap(remainingAttributes);
+
+                // Call the new function to add dynamic attributes to the resultMap
+                addDynamicAttributesToMap(method, dynamicAttributesValue, resultMap);
+            }
+
+            if (parts.length >= 2 && "VXLAN Encapsulation".equals(parts[0])) {
+                System.out.println("parts.length: " + parts.length);
+
+                // Initialize method and remaining attributes
+                method = "vxlan_encapsulation";
+                String remainingKey = parts[1]; // e.g., "Erspan Dmac"
+
+                Map<String, Object> remainingAttributes = Map.of(remainingKey, value);
+
+                // Create ActionConfigEncapsListDTO and extract dynamic attributes
+                ActionConfigVxlanDTO interfaceDTO = new ActionConfigVxlanDTO(new HashMap<>());
+                Map<String, Object> dynamicAttributesValue = interfaceDTO.toMap(remainingAttributes);
+
+                // Call the new function to add dynamic attributes to the resultMap
+                addDynamicAttributesToMap(method, dynamicAttributesValue, resultMap);
+            }
+
+            if (parts.length >= 2 && "Time Stamping".equals(parts[0])) {
+                System.out.println("parts.length: " + parts.length);
+
+                // Initialize method and remaining attributes
+                method = "time_stamping";
+                String remainingKey = parts[1]; // e.g., "Erspan Dmac"
+
+                Map<String, Object> remainingAttributes = Map.of(remainingKey, value);
+
+                // Create ActionConfigEncapsListDTO and extract dynamic attributes
+                ActionConfigTimeDTO interfaceDTO = new ActionConfigTimeDTO(new HashMap<>());
+                Map<String, Object> dynamicAttributesValue = interfaceDTO.toMap(remainingAttributes);
+
+                // Call the new function to add dynamic attributes to the resultMap
+                addDynamicAttributesToMap(method, dynamicAttributesValue, resultMap);
+            }
+
+
+            if (parts.length >= 2 && "Slice".equals(parts[0])) {
+                System.out.println("parts.length: " + parts.length);
+
+                // Initialize method and remaining attributes
+                method = "slice";
+                String remainingKey = parts[1]; // e.g., "Erspan Dmac"
+
+                Map<String, Object> remainingAttributes = Map.of(remainingKey, value);
+
+                // Create ActionConfigEncapsListDTO and extract dynamic attributes
+                ActionConfigsliceDTO interfaceDTO = new ActionConfigsliceDTO(new HashMap<>());
+                Map<String, Object> dynamicAttributesValue = interfaceDTO.toMap(remainingAttributes);
+
+                // Call the new function to add dynamic attributes to the resultMap
+                addDynamicAttributesToMap(method, dynamicAttributesValue, resultMap);
+            }
+
+            if (parts.length >= 2 && "Remove Tunnel Header VXLAN".equals(parts[0])) {
+                System.out.println("parts.length: " + parts.length);
+
+                // Initialize method and remaining attributes
+                method = "remove_tunnel_header_vxlan";
+                String remainingKey = parts[1]; // e.g., "Erspan Dmac"
+
+                Map<String, Object> remainingAttributes = Map.of(remainingKey, value);
+
+                // Create ActionConfigEncapsListDTO and extract dynamic attributes
+                ActionConfigTunnelVxlanDTO interfaceDTO = new ActionConfigTunnelVxlanDTO(new HashMap<>());
+                Map<String, Object> dynamicAttributesValue = interfaceDTO.toMap(remainingAttributes);
+
+                // Call the new function to add dynamic attributes to the resultMap
+                addDynamicAttributesToMap(method, dynamicAttributesValue, resultMap);
+            }
+
+            if (parts.length >= 2 && "Remove Tunnel Header MPLS".equals(parts[0])) {
+                System.out.println("parts.length: " + parts.length);
+
+                // Initialize method and remaining attributes
+                method = "remove_tunnel_header_mpls";
+                String remainingKey = parts[1]; // e.g., "Erspan Dmac"
+
+                Map<String, Object> remainingAttributes = Map.of(remainingKey, value);
+
+                // Create ActionConfigEncapsListDTO and extract dynamic attributes
+                ActionConfigTunnelMplsDTO interfaceDTO = new ActionConfigTunnelMplsDTO(new HashMap<>());
+                Map<String, Object> dynamicAttributesValue = interfaceDTO.toMap(remainingAttributes);
+
+                // Call the new function to add dynamic attributes to the resultMap
+                addDynamicAttributesToMap(method, dynamicAttributesValue, resultMap);
+            }
+
+            if (parts.length >= 2 && "Remove Tunnel Header VLAN".equals(parts[0])) {
+                System.out.println("parts.length: " + parts.length);
+
+                // Initialize method and remaining attributes
+                method = "remove_tunnel_header_vlan";
+                String remainingKey = parts[1]; // e.g., "Erspan Dmac"
+
+                Map<String, Object> remainingAttributes = Map.of(remainingKey, value);
+
+                // Create ActionConfigEncapsListDTO and extract dynamic attributes
+                ActionConfigTunnelVlanDTO interfaceDTO = new ActionConfigTunnelVlanDTO(new HashMap<>());
+                Map<String, Object> dynamicAttributesValue = interfaceDTO.toMap(remainingAttributes);
+
+                // Call the new function to add dynamic attributes to the resultMap
+                addDynamicAttributesToMap(method, dynamicAttributesValue, resultMap);
+            }
+
+            if (parts.length >= 2 && "Remove Tunnel Header GRE".equals(parts[0])) {
+                System.out.println("parts.length: " + parts.length);
+
+                // Initialize method and remaining attributes
+                method = "remove_tunnel_header_gre";
+                String remainingKey = parts[1]; // e.g., "Erspan Dmac"
+
+                Map<String, Object> remainingAttributes = Map.of(remainingKey, value);
+
+                // Create ActionConfigEncapsListDTO and extract dynamic attributes
+                ActionConfigTunnelGreDTO interfaceDTO = new ActionConfigTunnelGreDTO(new HashMap<>());
+                Map<String, Object> dynamicAttributesValue = interfaceDTO.toMap(remainingAttributes);
+
+                // Call the new function to add dynamic attributes to the resultMap
+                addDynamicAttributesToMap(method, dynamicAttributesValue, resultMap);
+            }
+
+            if (parts.length >= 2 && "GRE Encapsulation".equals(parts[0])) {
+                System.out.println("parts.length: " + parts.length);
+
+                // Initialize method and remaining attributes
+                method = "gre_encapsulation";
+                String remainingKey = parts[1]; // e.g., "Erspan Dmac"
+
+                Map<String, Object> remainingAttributes = Map.of(remainingKey, value);
+
+                // Create ActionConfigEncapsListDTO and extract dynamic attributes
+                ActionConfigTunnelGreEncapsDTO interfaceDTO = new ActionConfigTunnelGreEncapsDTO(new HashMap<>());
+                Map<String, Object> dynamicAttributesValue = interfaceDTO.toMap(remainingAttributes);
+
+                // Call the new function to add dynamic attributes to the resultMap
+                addDynamicAttributesToMap(method, dynamicAttributesValue, resultMap);
+            }
+
+            if (parts.length >= 2 && "Desensitization".equals(parts[0])) {
+                System.out.println("parts.length: " + parts.length);
+
+                // Initialize method and remaining attributes
+                method = "desensitization";
+                String remainingKey = parts[1]; // e.g., "Erspan Dmac"
+
+                Map<String, Object> remainingAttributes = Map.of(remainingKey, value);
+
+                // Create ActionConfigEncapsListDTO and extract dynamic attributes
+                ActionConfigDesensitizeDTO interfaceDTO = new ActionConfigDesensitizeDTO(new HashMap<>());
+                Map<String, Object> dynamicAttributesValue = interfaceDTO.toMap(remainingAttributes);
+
+                // Call the new function to add dynamic attributes to the resultMap
+                addDynamicAttributesToMap(method, dynamicAttributesValue, resultMap);
+            }
+
+            if (parts.length >= 2 && "Refill DMAC Hash".equals(parts[0])) {
+                System.out.println("parts.length: " + parts.length);
+
+                // Initialize method and remaining attributes
+                method = "refill_dmac_hash";
+                String remainingKey = parts[1]; // e.g., "Erspan Dmac"
+
+                Map<String, Object> remainingAttributes = Map.of(remainingKey, value);
+
+                // Create ActionConfigEncapsListDTO and extract dynamic attributes
+                ActionConfigDmacDTO interfaceDTO = new ActionConfigDmacDTO(new HashMap<>());
+                Map<String, Object> dynamicAttributesValue = interfaceDTO.toMap(remainingAttributes);
+
+                // Call the new function to add dynamic attributes to the resultMap
+                addDynamicAttributesToMap(method, dynamicAttributesValue, resultMap);
+            }
+
+            if (parts.length >= 2 && "Sample Output".equals(parts[0])) {
+                System.out.println("parts.length: " + parts.length);
+
+                // Initialize method and remaining attributes
+                method = "sample_output";
+                String remainingKey = parts[1]; // e.g., "Erspan Dmac"
+
+                Map<String, Object> remainingAttributes = Map.of(remainingKey, value);
+
+                // Create ActionConfigEncapsListDTO and extract dynamic attributes
+                ActionConfigSampleDTO interfaceDTO = new ActionConfigSampleDTO(new HashMap<>());
+                Map<String, Object> dynamicAttributesValue = interfaceDTO.toMap(remainingAttributes);
+
+                // Call the new function to add dynamic attributes to the resultMap
+                addDynamicAttributesToMap(method, dynamicAttributesValue, resultMap);
+            }
+
+        }
+        return resultMap;
+    }
+
+    private void addDynamicAttributesToMap(String method, Map<String, Object> dynamicAttributes, Map<String, Object> resultMap) {
+        if (dynamicAttributes != null && !dynamicAttributes.isEmpty()) {
+            dynamicAttributes.forEach((key, val) -> {
+                String flattenedKey = method + "/" + key;
+                resultMap.put(flattenedKey, val);
+            });
+        }
+    }
+
+
 }
+
+
+
+
+
+
+
+
+

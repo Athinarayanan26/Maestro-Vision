@@ -29,15 +29,17 @@ public class MapPostUtils {
         Map<String, Object> mapRequest = new HashMap<>();
 
         // Ensure elagParams is populated correctly
-        if (baseDTO.getElagParams() != null && !baseDTO.getElagParams().isEmpty()) {
-            for (Map.Entry<String, Object> entry : baseDTO.getElagParams().entrySet()) {
-                mapRequest.put(entry.getKey(), entry.getValue());
-            }
-        }
+//        if (baseDTO.getElagParams() != null && !baseDTO.getElagParams().isEmpty()) {
+//            for (Map.Entry<String, Object> entry : baseDTO.getElagParams().entrySet()) {
+//                //System.out.println("key * value"+);
+//                mapRequest.put(entry.getKey(), entry.getValue());
+//            }
+//        }
 
         // Include interfaceId data if necessary
         if (baseDTO.getInterfaceId() != null && !baseDTO.getInterfaceId().isEmpty()) {
             for (Map.Entry<String, ElagConfigListDTO> entry : baseDTO.getInterfaceId().entrySet()) {
+                System.out.println(" key and value "+entry.getKey()+" , "+entry.getValue());
                 mapRequest.put(entry.getKey(), entry.getValue());
             }
         }

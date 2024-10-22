@@ -3,6 +3,7 @@ package com.gsnms.server.dto.advanceResponse.actions;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.utils.AdvanceCommonUtils;
 
+import java.util.HashMap;
 import java.util.Map;
 
 public class ActionsConfigBasicListDTO {
@@ -20,6 +21,7 @@ public class ActionsConfigBasicListDTO {
 
     @JsonProperty(value = "Load Balance Weight")
     private String load_balance_weight;
+
     public ActionsConfigBasicListDTO(Map<String, Object> dynamicValue) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
         this.type = dynamicValue.containsKey("type") ? advanceCommonUtils.convertToString(dynamicValue.get("type")) : "";
@@ -47,6 +49,46 @@ public class ActionsConfigBasicListDTO {
     }
 
     private boolean isValidType(String mode) {
-        return "forward".equals(mode) || "load_balance".equals(mode) || "copy".equals(mode) || "drop".equals(mode) ;
+        return "forward".equals(mode) || "load_balance".equals(mode) || "copy".equals(mode) || "drop".equals(mode);
+    }
+
+    public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
+        System.out.println("dynamicAttributesvalue encap: " + dynamicAttributesvalue);
+        Map<String, Object> resultMap = new HashMap<>();
+
+        for (Map.Entry<String, Object> entry : dynamicAttributesvalue.entrySet()) {
+            String key = entry.getKey();
+            Object value = entry.getValue();
+            System.out.println("key & value" + key + "," + value);
+            //    System.out.println("valueeeeeeedynamicAttributes"+dynamicAttributes);
+            resultMap = new HashMap<>();
+            if (key.equals("Type")) {
+                System.out.println("type");
+                resultMap.put("type", value);
+            }
+
+            else if (key.equals("Interfaces")) {
+                System.out.println("interfaces");
+                resultMap.put("interfaces", value);
+            }
+
+            else if (key.equals("Elags")) {
+                System.out.println("elags");
+                resultMap.put("elags", value);
+            }
+
+            else if (key.equals("Load Balance Mode")) {
+                System.out.println("load_balance_mode");
+                resultMap.put("load_balance_mode", value);
+            }
+            else if (key.equals("Load Balance Weight")) {
+                System.out.println("load_balance_weight");
+                resultMap.put("load_balance_weight", value);
+            }
+
+        }
+        return resultMap;
     }
 }
+
+

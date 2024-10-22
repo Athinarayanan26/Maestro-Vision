@@ -9,6 +9,7 @@ import com.gsnms.server.dto.advanceResponse.IpReassStatDTO;
 import com.gsnms.server.dto.advanceResponse.SfrsyslogConfigDTO;
 import com.gsnms.server.dto.advanceResponse.acl.AclConfigDTO;
 import com.gsnms.server.dto.advanceResponse.acl.AclConfigRuleMapDTO;
+import com.gsnms.server.dto.advanceResponse.actions.ActionsConfigDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
@@ -22,6 +23,7 @@ import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2ConfigDTO;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2StatDTO;
 import com.gsnms.server.dto.advanceResponse.http.HttpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.http.HttpStatDTO;
+import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.system.SystemSlotDTO;
@@ -358,6 +360,11 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getActionConfig(baseDTO.getDeviceId());
     }
 
+    @PostMapping("/actions") //Checked             //Module netflow patch
+    public ResponseEntity<Object> updateActionsConfig(@RequestBody ActionsConfigDTO deviceBaseDTO) {
+        return advanceService.updateActionsConfig(deviceBaseDTO);
+    }
+
     @PostMapping("/tcpip/config") //Checked
     public ResponseEntity<Object> getTcpIpConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getTcpIpConfig(baseDTO.getDeviceId());
@@ -452,6 +459,11 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getIngressGroup(baseDTO.getDeviceId());
     }
 
+    @PostMapping("/ingress_group/updateconfig") //Checked
+    public ResponseEntity<Object> updateHttpConfig(@RequestBody IngressConfigDTO deviceBaseDTO) {
+        return advanceService.updateIngressConfig(deviceBaseDTO);
+    }
+
 //    @PostMapping("/ingress_group/stat")
 //    public ResponseEntity<Object> getIngressGroupStat(@RequestBody DeviceIfRequestDTO deviceIfRequestDTO) {
 //        return advanceResponseService.getIngressGroupStat(deviceIfRequestDTO.getDeviceId());
@@ -464,12 +476,16 @@ public class AdvancePacketBrokerController {
     }
 
 
-
     @PostMapping("/ingress_group/status") //Checked
     public ResponseEntity<Object> getIngressGroupStatus(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getIngressGroupStatus(baseDTO.getDeviceId());
     }
 
+
+    @PostMapping("/setingress_group/config") //Checked
+    public ResponseEntity<Object> setIngressGroup(@RequestBody IngressConfigDTO configDTO) {
+        return advanceService.setIngressGroup(configDTO);
+    }
 
 
 

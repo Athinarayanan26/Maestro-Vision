@@ -11,6 +11,7 @@ import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.IpReassStatDTO;
 import com.gsnms.server.dto.advanceResponse.SfrsyslogConfigDTO;
 import com.gsnms.server.dto.advanceResponse.acl.AclConfigDTO;
+import com.gsnms.server.dto.advanceResponse.actions.ActionsConfigDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
@@ -25,6 +26,7 @@ import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2ConfigDTO;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2StatDTO;
 import com.gsnms.server.dto.advanceResponse.http.HttpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.http.HttpStatDTO;
+import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
@@ -158,6 +160,8 @@ public interface AdvancePackerBrokerService {
 
     ResponseEntity<Object> setAclConfigRuleMap(AclConfigRuleMapDTO configDTO);
 
+    ResponseEntity<Object> updateActionsConfig(ActionsConfigDTO deviceBaseDTO);
+
     ResponseEntity<Object> setVideoIpManage(DnsConfigAgeDTO configDTO);
 
     ResponseEntity<Object> updateElagConfig(ElagConfigDTO deviceBaseDTO);
@@ -165,4 +169,9 @@ public interface AdvancePackerBrokerService {
     ResponseEntity<Object> updateElagStat(ElagStatDTO deviceBaseDTO);
 
     ResponseEntity<Object> clearElagStat(Map<String, Object> requestData);
+
+    ResponseEntity<Object> setIngressGroup(IngressConfigDTO configDTO);
+
+    ResponseEntity<Object> updateIngressConfig(IngressConfigDTO deviceBaseDTO);
+
 }

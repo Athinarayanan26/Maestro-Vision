@@ -8,8 +8,8 @@ import com.gsnms.server.dto.advancePacketBroker.TcpIpConfigSetDTO;
 import com.gsnms.server.dto.advancePacketBroker.interfaces.SetInterfaceConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.GreConfigDTO;
 import com.gsnms.server.dto.advanceResponse.SfrsyslogConfigDTO;
-import com.gsnms.server.dto.advanceResponse.acl.AclConfigRuleMapDTO;
-import com.gsnms.server.dto.advanceResponse.acl.AclConfigRuleMapListDTO;
+import com.gsnms.server.dto.advanceResponse.acl.*;
+import com.gsnms.server.dto.advanceResponse.actions.ActionsConfigDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
@@ -18,6 +18,7 @@ import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.SflowConfigInterfaceDTO;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2ConfigDTO;
+import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.InterfaceIngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
@@ -381,4 +382,9 @@ public class MapRequestUtils {
 
         return mapRequest;
     }
+
+
+/*    public Map<String, Object> getIngressConfig(IngressConfigDTO configDTO) {
+        return null;
+    }*/
 }

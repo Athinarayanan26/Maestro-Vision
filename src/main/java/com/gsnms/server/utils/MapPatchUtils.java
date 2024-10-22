@@ -57,6 +57,7 @@ package com.gsnms.server.utils;
 
 import com.gsnms.server.dto.advancePacketBroker.SetNetflowConfigDTO;
 import com.gsnms.server.dto.advanceResponse.IpReassStatDTO;
+import com.gsnms.server.dto.advanceResponse.actions.ActionsConfigDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagStatDTO;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
@@ -71,6 +72,7 @@ import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2ConfigDTO;
 import com.gsnms.server.dto.advanceResponse.gtpv.Gtpv2StatDTO;
 import com.gsnms.server.dto.advanceResponse.http.HttpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.http.HttpStatDTO;
+import com.gsnms.server.dto.advanceResponse.ingress.IngressConfigDTO;
 import com.gsnms.server.dto.advanceResponse.sip.SipConfigDTO;
 import com.gsnms.server.dto.advanceResponse.system.SystemSlotDTO;
 import com.gsnms.server.dto.advanceResponse.tcp.TcpReassConfigDTO;
@@ -97,6 +99,54 @@ public class MapPatchUtils {
             );
             patchOperations.add(operation);
         }
+        return patchOperations;
+    }
+
+
+    private List<Map<String, Object>> createPatchOperationsAction(Map<String, Object> dtoFields) {
+
+        System.out.println("======dtoFields======" + dtoFields);
+        List<Map<String, Object>> patchOperations = new ArrayList<>();
+
+        // Iterate through the dtoFields to process each entry
+        for (Map.Entry<String, Object> entry : dtoFields.entrySet()) {
+            String key = entry.getKey(); // e.g., "Sflow Sampled Ethernet Enable"
+            Object value = entry.getValue();
+
+            // Split the key using "/" as a delimiter, if necessary
+            String[] splitKeys = key.split("/");
+
+            System.out.println("splitKeys: " + key);
+            System.out.println("==========value==========: " + value);
+
+            // Only consider the second part (or the main key if no split)
+            String secondPart = splitKeys.length > 1 ? splitKeys[1] : key;
+
+            // Create an operation map with the extracted second part
+            Map<String, Object> operation = new HashMap<>();
+            operation.put("op", "replace");
+
+            // The "path" is constructed with "/" followed by the second part
+            operation.put("path", "/" + key);
+
+            // Handle value type: try to parse the value to an integer if applicable
+            if (value instanceof String) {
+                try {
+                    // Try to parse the value as an integer
+                    int intValue = Integer.parseInt((String) value);
+                    operation.put("value", intValue); // Add the integer value
+                } catch (NumberFormatException e) {
+                    // If it's not a number, add it as a string
+                    operation.put("value", value);
+                }
+            } else {
+                operation.put("value", value); // Add non-string values directly
+            }
+
+            // Add the operation to the patchOperations list
+            patchOperations.add(operation);
+        }
+
         return patchOperations;
     }
 
@@ -299,11 +349,26 @@ public class MapPatchUtils {
     public List<Map<String, Object>> getElagConfig(ElagConfigDTO deviceBaseDTO) {
         Map<String, Object> dtoFields = (Map<String, Object>) deviceBaseDTO.toMap();
         return createPatchOperations(dtoFields);
+
     }
 
     public List<Map<String, Object>> getElagStat(ElagStatDTO deviceBaseDTO) {
         Map<String, Object> dtoFields = (Map<String, Object>) deviceBaseDTO.toMap();
         return createPatchOperations(dtoFields);
+    }
+
+
+    public List<Map<String, Object>> getIngressConfig(IngressConfigDTO deviceBaseDTO) {
+        Map<String, Object> dtoFields = (Map<String, Object>) deviceBaseDTO.toMap();
+        return createPatchOperationsAction(dtoFields);
+    }
+
+
+    public List<Map<String, Object>> getActionConfig(ActionsConfigDTO deviceBaseDTO) {
+        // Convert DTO to Map
+        Map<String, Object> dtoFields = (Map<String, Object>) deviceBaseDTO.toMap();
+        return createPatchOperationsAction(dtoFields);
+        //    return generatePatchOperations(deviceBaseDTO.toMap());
     }
 }
 

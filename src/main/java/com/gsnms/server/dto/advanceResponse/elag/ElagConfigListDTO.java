@@ -34,8 +34,11 @@ public class ElagConfigListDTO {
   //  @JsonProperty(value = "Load Balance Mode")
     private String load_balance_mode;
 
+    /*
     // Constructor to set default values
     public ElagConfigListDTO(Map<String, Object> stringObjectMap) {
+
+        System.out.println("====elagconfiguration=====");
 
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
 
@@ -64,6 +67,7 @@ public class ElagConfigListDTO {
         } else if (stringObjectMap.containsKey("Admin Status")) {
             this.admin_status = convertToInt(stringObjectMap.get("Admin Status"));
         } else {
+            System.out.println("nulllll");
             this.admin_status = null; // or any default value
         }
 
@@ -71,7 +75,8 @@ public class ElagConfigListDTO {
             this.interfaces = stringObjectMap.get("interfaces");
         } else if (stringObjectMap.containsKey("Interfaces")) {
             this.interfaces =stringObjectMap.get("Interfaces");
-        } else {
+        }
+        else {
             this.interfaces = null; // or any default value
         }
 
@@ -80,7 +85,9 @@ public class ElagConfigListDTO {
 
         } else if (stringObjectMap.containsKey("Load Balance Weight")) {
             this.load_balance_weight = stringObjectMap.containsKey("Load Balance Weight") ? advanceCommonUtils.convertToString(stringObjectMap.get("Load Balance Weight")): "None";
-        } else {
+        }
+        else {
+            System.out.println("nulllll");
             this.load_balance_weight = null; // or any default value
         }
 
@@ -89,9 +96,11 @@ public class ElagConfigListDTO {
         } else if (stringObjectMap.containsKey("Load Balance Mode")) {
             this.load_balance_mode =  stringObjectMap.containsKey("Load Balance Mode") ? advanceCommonUtils.convertToString(stringObjectMap.get("Load Balance Mode")): "None";
 
-        } else {
-            this.load_balance_mode = null; // or any default value
         }
+//        else {
+//            System.out.println("nulllll");
+//            this.load_balance_mode = null; // or any default value
+//        }
 
     }
 
@@ -107,7 +116,82 @@ public class ElagConfigListDTO {
             return (Integer) value;
         }
         return null;
+    }*/
+
+    private Integer convertToInt(Object value) {
+        if (value instanceof String) {
+            try {
+                System.out.println("===value===");
+                return Integer.parseInt((String) value);
+            } catch (NumberFormatException e) {
+                System.out.println("===nullaeee===");
+                return 0; // null won't be included in the output
+            }
+        } else if (value instanceof Integer) {
+            return (Integer) value;
+        }
+        System.out.println("===0000===");
+        return 0; // null won't be included in the output
     }
+
+
+    public ElagConfigListDTO(Map<String, Object> stringObjectMap) {
+
+        System.out.println("====elagconfiguration=====");
+
+        AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
+
+        // Handle admin_status with null check
+        if (stringObjectMap.containsKey("admin_status")) {
+            this.admin_status = convertToInt(stringObjectMap.get("admin_status"));
+        } else if (stringObjectMap.containsKey("Admin Status")) {
+            this.admin_status = convertToInt(stringObjectMap.get("Admin Status"));
+        }
+
+        // Handle interfaces with null check
+        if (stringObjectMap.containsKey("interfaces")) {
+            this.interfaces = stringObjectMap.get("interfaces");
+        } else if (stringObjectMap.containsKey("Interfaces")) {
+            this.interfaces = stringObjectMap.get("Interfaces");
+        }
+
+        // Handle load_balance_weight with null check
+        if (stringObjectMap.containsKey("load_balance_weight")) {
+            this.load_balance_weight = advanceCommonUtils.convertToValue(stringObjectMap.get("load_balance_weight"));
+        } else if (stringObjectMap.containsKey("Load Balance Weight")) {
+            this.load_balance_weight = advanceCommonUtils.convertToValue(stringObjectMap.get("Load Balance Weight"));
+        }
+
+        // Handle load_balance_mode with null check
+        if (stringObjectMap.containsKey("load_balance_mode")) {
+            this.load_balance_mode = advanceCommonUtils.convertToValue(stringObjectMap.get("load_balance_mode"));
+        } else if (stringObjectMap.containsKey("Load Balance Mode")) {
+            this.load_balance_mode = advanceCommonUtils.convertToValue(stringObjectMap.get("Load Balance Mode"));
+        }
+    }
+
+    public Object toMap() {
+        Map<String, Object> map = new HashMap<>();
+        if (this.admin_status != null) {
+            map.put("admin_status", this.admin_status);
+        }
+
+        if (this.interfaces != null) {
+            map.put("interfaces", this.interfaces);
+        }
+
+        if (this.load_balance_weight != null) {
+            map.put("load_balance_weight", this.load_balance_weight);
+        }
+
+        if (this.load_balance_mode != null) {
+            map.put("load_balance_mode", this.load_balance_mode);
+        }
+
+        return map;
+
+    }
+
 
     public Map<String, Object> setSimpleValue(Map<String, Object> dynamicAttributes) {
 
@@ -115,6 +199,7 @@ public class ElagConfigListDTO {
         Map<String, Object> map = new HashMap<>();
         System.out.println("Converting DTO to Map:");
         Map<String, String> attrMapping = new HashMap<>();
+
 
         attrMapping.put("Admin Status", "admin_status");
         attrMapping.put("Interfaces", "interfaces");
@@ -125,16 +210,24 @@ public class ElagConfigListDTO {
             String attributeName = entry.getValue();  // The field name
             switch (attributeName) {
                 case "admin_status":
-                    map.put(attributeName, this.admin_status);
+              //      if(this.admin_status != null) {
+                        map.put(attributeName, this.admin_status);
+              //      }
                     break;
                 case "interfaces":
-                    map.put(attributeName, this.interfaces);
+             //       if(this.interfaces != null) {
+                        map.put(attributeName, this.interfaces);
+            //        }
                     break;
                 case "load_balance_mode":
-                    map.put(attributeName, this.load_balance_mode);
+             //       if(this.load_balance_mode != null) {
+                        map.put(attributeName, this.load_balance_mode);
+             //       }
                     break;
                 case "load_balance_weight":
-                    map.put(attributeName, this.load_balance_weight);
+            //        if(this.load_balance_weight != null) {
+                        map.put(attributeName, this.load_balance_weight);
+             //       }
                     break;
             }
         }

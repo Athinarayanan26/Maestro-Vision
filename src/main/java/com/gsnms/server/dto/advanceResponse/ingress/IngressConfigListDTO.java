@@ -2,10 +2,17 @@ package com.gsnms.server.dto.advanceResponse.ingress;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.gsnms.server.dto.advanceResponse.actions.ActionConfigAdditionalListDTO;
 import com.gsnms.server.dto.advanceResponse.interfaces.*;
 import com.gsnms.server.utils.AdvanceCommonUtils;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
+import java.util.HashMap;
 import java.util.Map;
+
+@Data
+@NoArgsConstructor
 
 public class IngressConfigListDTO {
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -77,6 +84,8 @@ public class IngressConfigListDTO {
 
     @JsonProperty("Port Id")
     private Object port_id;
+
+
     public IngressConfigListDTO(Map<String, Object> dynamicValue) {
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
         this.alias = dynamicValue.containsKey("alias") ?advanceCommonUtils.convertToString(dynamicValue.get("alias")) : "";
@@ -149,6 +158,8 @@ public class IngressConfigListDTO {
         this.ipv6_gateway = dynamicValue.containsKey("ipv6_gateway") ?advanceCommonUtils.convertToString(dynamicValue.get("ipv4_gateway")) : "";
         this.ipaddr_mask = dynamicValue.containsKey("ipaddr_mask") ?advanceCommonUtils.convertToString(dynamicValue.get("ipaddr_mask")) : "";
     }
+
+
     private boolean isValidType(String type) {
         return "normal".equals(type) || "loopback".equals(type) || "force_tx".equals(type) || "normal_and_check".equals(type) || "tunnel".equals(type);
     }
@@ -158,4 +169,359 @@ public class IngressConfigListDTO {
         return value != null ? value.toString() : "";
     }
 
+
+    public Map<String, Object> toIngressMap(Map<String, Object> dynamicAttributes) {
+        System.out.println("dynamicAttributes list: " + dynamicAttributes);
+        Map<String, Object> resultMap = new HashMap<>();
+
+        for (Map.Entry<String, Object> entry : dynamicAttributes.entrySet()) {
+            String key = entry.getKey();
+            String value = entry.getValue().toString();
+            System.out.println("Key & Value: " + key + ", " + value);
+
+            // Split the key by '/'
+            String[] parts = key.split("/");
+
+            if (parts.length == 1) {
+                // Handle top-level attributes
+                switch (key) {
+                    case "Alias":
+                        resultMap.put("alias", value);
+                        break;
+                    case "Admin Status":
+                        resultMap.put("admin_status", value);
+                        break;
+                    case "Deduplication Enable":
+                        resultMap.put("deduplication_enable", value);
+                        break;
+                    case "Ignore L5 Node":
+                        resultMap.put("ignore_l5_node", value);
+                        break;
+                    case "Interface Type":
+                        resultMap.put("interface_type", value);
+                        break;
+                    case "Vid Traf Identification Enable":
+                        resultMap.put("vid_traf_identification_enable", value);
+                        break;
+                    case "Port List":
+                        resultMap.put("port_list", value);
+                        break;
+                    case "Mac":
+                        resultMap.put("mac", value);
+                        break;
+                    case "Ipv4 Addr":
+                        resultMap.put("ipv4_addr", value);
+                        break;
+                    case "Ipv6 Addr":
+                        resultMap.put("ipv6_addr", value);
+                        break;
+                    case "Ipv4 Gateway":
+                        resultMap.put("ipv4_gateway", value);
+                        break;
+                    case "Ipv6 Gateway":
+                        resultMap.put("ipv6_gateway", value);
+                        break;
+                    case "Ipaddr Mask":
+                        resultMap.put("ipaddr_mask", value);
+                        break;
+                    case "Arp Send Flag":
+                        resultMap.put("arp_send_flag", value);
+                        break;
+                    case "Neighbor Discover Flag":
+                        resultMap.put("neighbor_discover_flag", value);
+                        break;
+                    case "Port Id":
+                        resultMap.put("port_id", value);
+                        break;
+                    default:
+                        break;
+                }
+            }
+
+            if (parts.length >= 2) {
+                String configType = parts[0];
+                String remainingKey = parts[1];
+                Map<String, Object> remainingAttributes = new HashMap<>();
+                remainingAttributes.put(remainingKey, value);
+
+                Map<String, Object> nestedMap = new HashMap<>();
+                switch (configType) {
+                    case "Ingress Config":
+                        this.ingress_config = new IngressIngressConfigDTO(new HashMap<>());
+                        nestedMap = ingress_config.toMap(remainingAttributes);
+                        break;
+                    case "IP Reass Config":
+                        this.ip_reass_config = new IngressIpReassConfigDTO(new HashMap<>());
+                        nestedMap = ip_reass_config.toMap(remainingAttributes);
+                        break;
+                    case "Tcp Encap Config":
+                        this.tcp_encap_config = new IngressTcpEncapConfigDTO(new HashMap<>());
+                        nestedMap = tcp_encap_config.toMap(remainingAttributes);
+                        break;
+                    case "Tcp Reass Config":
+                        this.tcp_reass_config = new IngressTcpReassConfigDTO(new HashMap<>());
+                        nestedMap = tcp_reass_config.toMap(remainingAttributes);
+                        break;
+                    case "Tcpip Stack Config":
+                        this.tcpip_stack_config = new IngressTcpIpStackConfigDTO(new HashMap<>());
+                        nestedMap = tcpip_stack_config.toMap(remainingAttributes);
+                        break;
+                    case "Deduplication Config":
+                        this.deduplication_config = new IngressDeduplicationDTO(new HashMap<>());
+                        nestedMap = deduplication_config.toMap(remainingAttributes);
+                        break;
+                    case "Egress Config":
+                        this.egress_config = new IngressEgressDTO(new HashMap<>());
+                        nestedMap = egress_config.toMap(remainingAttributes);
+                        break;
+                    default:
+                        break;
+                }
+
+                // Flatten the structure by combining keys
+                for (Map.Entry<String, Object> nestedEntry : nestedMap.entrySet()) {
+                    String flattenedKey = configType.toLowerCase().replace(" ", "_") + "/" + nestedEntry.getKey();
+                    resultMap.put(flattenedKey, nestedEntry.getValue());
+                }
+            }
+        }
+
+        return resultMap;
+    }
+/*
+    public void toMap(Map<String, Object> dynamicAttributes) {
+        System.out.println("====dynamicAttributes======"+dynamicAttributes);
+
+        for (Map.Entry<String, Object> entry : dynamicAttributes.entrySet()) {
+            System.out.println("============map=========");
+            String key = entry.getKey();
+            Object value = entry.getValue();
+
+            // Split the key by '/'
+            String[] parts = key.split("/");
+
+            System.out.println("===paerslenfth"+parts.length);
+
+            if (parts.length == 1) {
+                // Handle top-level attributes
+                switch (key) {
+                    case "Alias":
+                        this.alias = value.toString();
+                        break;
+                    case "Admin Status":
+                        this.admin_status = value;
+                        break;
+                    case "Deduplication Enable":
+                        this.deduplication_enable = value.toString();
+                        break;
+                    case "Ignore L5 Node":
+                        this.ignore_l5_node = value.toString();
+                        break;
+                    case "Interface Type":
+                        this.interface_type = value.toString();
+                        break;
+                    case "Vid Traf Identification Enable":
+                        this.vid_traf_identification_enable = value.toString();
+                        break;
+                    case "Port List":
+                        this.port_list = value;
+                        break;
+                    case "Mac":
+                        this.mac = value.toString();
+                        break;
+                    case "Ipv4 Addr":
+                        this.ipv4_addr = value.toString();
+                        break;
+                    case "Ipv6 Addr":
+                        this.ipv6_addr = value.toString();
+                        break;
+                    case "Ipv4 Gateway":
+                        this.ipv4_gateway = value.toString();
+                        break;
+                    case "Ipv6 Gateway":
+                        this.ipv6_gateway = value.toString();
+                        break;
+                    case "Ipaddr Mask":
+                        this.ipaddr_mask = value.toString();
+                        break;
+                    case "Arp Send Flag":
+                        this.arp_send_flag = value;
+                        break;
+                    case "Neighbor Discover Flag":
+                        this.neighbor_discover_flag = value;
+                        break;
+                    case "Port Id":
+                        this.port_id = value;
+                        break;
+                    default:
+                        break;
+                }
+            }
+
+            if (parts.length >= 2) {
+                String configType = parts[0];
+                String remainingKey = parts[1];
+
+                Map<String, Object> nestedAttributes = new HashMap<>();
+                nestedAttributes.put(remainingKey, value);
+
+                switch (configType) {
+                    case "Ingress Config":
+                        if (this.ingress_config == null) {
+                            this.ingress_config = new IngressIngressConfigDTO(new HashMap<>());
+                        }
+                        this.ingress_config.updateFromMap(nestedAttributes);
+                        break;
+                    case "IP Reass Config":
+                        if (this.ip_reass_config == null) {
+                            this.ip_reass_config = new IngressIpReassConfigDTO(new HashMap<>());
+                        }
+                            // Call the put method with the key and value
+                        this.ip_reass_config.put(key, String.valueOf(value));
+                        break;
+
+                    case "Tcp Encap Config":
+                        if (this.tcp_encap_config == null) {
+                            this.tcp_encap_config = new IngressTcpEncapConfigDTO(new HashMap<>());
+                        }
+                        this.tcp_encap_config.put(nestedAttributes);
+                        break;
+                    case "Tcp Reass Config":
+                        if (this.tcp_reass_config == null) {
+                            this.tcp_reass_config = new IngressTcpReassConfigDTO(new HashMap<>());
+                        }
+                        this.tcp_reass_config.put(nestedAttributes);
+                        break;
+                    case "Tcpip Stack Config":
+                        if (this.tcpip_stack_config == null) {
+                            this.tcpip_stack_config = new IngressTcpIpStackConfigDTO(new HashMap<>());
+                        }
+                        this.tcpip_stack_config.put(nestedAttributes);
+                        break;
+                    case "Deduplication Config":
+                        if (this.deduplication_config == null) {
+                            this.deduplication_config = new IngressDeduplicationDTO(new HashMap<>());
+                        }
+                        this.deduplication_config.updateFromMap(nestedAttributes);
+                        break;
+                    case "Egress Config":
+                        if (this.egress_config == null) {
+                            this.egress_config = new IngressEgressDTO(new HashMap<>());
+                        }
+                        this.egress_config.put(nestedAttributes);
+                        break;
+                    default:
+                        break;
+                }
+            }
+        }
+    }*/
+
+
+
+    // Simplified toMap function
+    public Map<String, Object> toMap() {
+        Map<String, Object> map = new HashMap<>();
+        System.out.println("tomap=====");
+//        if (ingress_config != null) map.put("erspan_encapsulation", ingress_config.toMap());
+//        if (ip_reass_config != null) map.put("add_cpu_vlan", ip_reass_config.toMap());
+//        if (tcp_encap_config != null) map.put("add_vlan", tcp_encap_config.toMap());
+//        if (tcp_reass_config != null) map.put("add_mac_tag", tcp_reass_config.toMap());
+//        if (tcpip_stack_config != null) map.put("add_tenant_tag", tcpip_stack_config.toMap());
+//        if (deduplication_config != null) map.put("edit_mac", deduplication_config.toMap());
+//        if (egress_config != null) map.put("designated_strip", egress_config.toMap());
+
+
+//        map.put("alias", this.alias);
+//        map.put("admin_status", this.admin_status);
+//        map.put("deduplication_enable", this.deduplication_enable);
+//        map.put("ignore_l5_node", this.ignore_l5_node);
+//        map.put("interface_type", this.interface_type);
+//        map.put("vid_traf_identification_enable", this.vid_traf_identification_enable);
+
+
+        if (this.alias != null) {
+            map.put("alias", this.alias);
+        }
+
+        if (this.admin_status != null) {
+            map.put("admin_status", this.admin_status);
+        }
+
+        if (this.deduplication_enable != null) {
+            map.put("deduplication_enable", this.deduplication_enable);
+        }
+
+        if (this.ignore_l5_node != null) {
+            map.put("ignore_l5_node", this.ignore_l5_node);
+        }
+
+        if (this.interface_type != null) {
+            map.put("interface_type", this.interface_type);
+        }
+
+        if (this.port_list != null) {
+            map.put("port_list", this.port_list);
+        }
+
+        if (this.mac != null) {
+            map.put("mac", this.mac);
+        }
+
+        if (this.ipv4_addr != null) {
+            map.put("ipv4_addr", this.ipv4_addr);
+        }
+
+        if (this.ipv6_addr != null) {
+            map.put("ipv6_addr", this.ipv6_addr);
+        }
+
+        if (this.ipv4_gateway != null) {
+            map.put("ipv4_gateway", this.ipv4_gateway);
+        }
+
+        if (this.ipv6_gateway != null) {
+            map.put("ipv6_gateway", this.ipv6_gateway);
+        }
+
+        if (this.ipaddr_mask != null) {
+            map.put("ipaddr_mask", this.ipaddr_mask);
+        }
+
+        if (this.arp_send_flag != null) {
+            map.put("arp_send_flag", this.arp_send_flag);
+        }
+
+        if (this.neighbor_discover_flag != null) {
+            map.put("neighbor_discover_flag", this.neighbor_discover_flag);
+        }
+
+        if (this.port_id != null) {
+            map.put("port_id", this.port_id);
+        }
+
+        if (this.vid_traf_identification_enable != null) {
+            map.put("vid_traf_identification_enable", this.vid_traf_identification_enable);
+        }
+
+        if (ingress_config != null) map.put("ingress_config", ingress_config.toPutMap());
+
+        if (ip_reass_config != null) map.put("ip_reass_config", ip_reass_config.toPutMap());
+
+        if (tcp_encap_config != null) map.put("tcp_encap_config", tcp_encap_config.toPutMap());
+//
+//        if (tcp_reass_config != null) map.put("tcp_reass_config", tcp_reass_config.toPutMap());
+//
+//        if (tcpip_stack_config != null) map.put("tcpip_stack_config", tcpip_stack_config.toPutMap());
+//
+//        if (deduplication_config != null) map.put("deduplication_config", deduplication_config.toPutMap());
+//
+//        if (egress_config != null) map.put("egress_config", egress_config.toPutMap());
+
+
+
+        return map;
+    }
 }
+
+

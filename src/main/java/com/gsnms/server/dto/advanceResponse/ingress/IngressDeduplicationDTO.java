@@ -2,12 +2,13 @@ package com.gsnms.server.dto.advanceResponse.ingress;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import java.util.HashMap;
 import java.util.Map;
+import java.util.function.BiConsumer;
 
 public class IngressDeduplicationDTO {
     @JsonProperty(value = "Depth Offset")
     private String depth_offset;
-
 
     @JsonProperty(value = "Deduplication No Care DSCP")
     private String deduplication_no_care_dscp;
@@ -70,9 +71,7 @@ public class IngressDeduplicationDTO {
     private String deduplication_max_node_num;
 
     public IngressDeduplicationDTO(Map<String, Object> deDuplicationConfig) {
-
         if (deDuplicationConfig != null) {
-
             this.depth_offset = getStringFromMap(deDuplicationConfig, "depth_offset");
             this.deduplication_no_care_dscp = getStringFromMap(deDuplicationConfig, "deduplication_no_care_dscp");
             this.deduplication_no_care_interface = getStringFromMap(deDuplicationConfig, "deduplication_no_care_interface");
@@ -94,30 +93,6 @@ public class IngressDeduplicationDTO {
             this.deduplication_pool_size = getStringFromMap(deDuplicationConfig, "deduplication_pool_size");
             this.deduplication_hash_table_size = getStringFromMap(deDuplicationConfig, "deduplication_hash_table_size");
             this.deduplication_max_node_num = getStringFromMap(deDuplicationConfig, "deduplication_max_node_num");
-        } else {
-            this.depth_offset = "0";  // Set appropriate default values
-//            this.deduplication_enable = "0";  // or null, based on your use case
-            this.deduplication_no_care_dscp = "false";
-            this.deduplication_no_care_interface = "false";
-            this.deduplication_no_care_l2 = "false";
-            this.deduplication_no_care_mac = "false";
-            this.deduplication_no_care_tcp_flag = "false";
-            this.deduplication_no_care_fcs = "false";
-            this.deduplication_no_care_ttl = "false";
-            this.deduplication_no_care_ipid = "false";
-            this.deduplication_no_care_ip = "false";
-            this.deduplication_no_care_smac = "false";
-            this.deduplication_no_care_dmac = "false";
-            this.deduplication_no_care_sip = "false";
-            this.deduplication_no_care_dip = "false";
-            this.deduplication_no_care_sport = "false";
-            this.deduplication_no_care_dport = "false";
-            this.deduplication_no_care_l4 = "false";
-            this.deduplication_max_timer_out = "false";
-            this.deduplication_pool_size = "4,000,000";
-            this.deduplication_hash_table_size = "8388608";
-            this.deduplication_max_node_num = "33554431";
-
         }
     }
 
@@ -125,4 +100,117 @@ public class IngressDeduplicationDTO {
         Object value = map.get(key);
         return value != null ? value.toString() : "";
     }
+
+    public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
+        Map<String, String> fieldMapping = new HashMap<>();
+        fieldMapping.put("Depth Offset", "depth_offset");
+        fieldMapping.put("Deduplication No Care DSCP", "deduplication_no_care_dscp");
+        fieldMapping.put("Deduplication No Care Interface", "deduplication_no_care_interface");
+        fieldMapping.put("Deduplication No Care L2", "deduplication_no_care_l2");
+        fieldMapping.put("Deduplication No Care MAC", "deduplication_no_care_mac");
+        fieldMapping.put("Deduplication No Care TCP Flag", "deduplication_no_care_tcp_flag");
+        fieldMapping.put("Deduplication No Care FCS", "deduplication_no_care_fcs");
+        fieldMapping.put("Deduplication No Care TTL", "deduplication_no_care_ttl");
+        fieldMapping.put("Deduplication No Care IPID", "deduplication_no_care_ipid");
+        fieldMapping.put("Deduplication No Care IP", "deduplication_no_care_ip");
+        fieldMapping.put("Deduplication No Care SMAC", "deduplication_no_care_smac");
+        fieldMapping.put("Deduplication No Care DMAC", "deduplication_no_care_dmac");
+        fieldMapping.put("Deduplication No Care SIP", "deduplication_no_care_sip");
+        fieldMapping.put("Deduplication No Care DIP", "deduplication_no_care_dip");
+        fieldMapping.put("Deduplication No Care Sport", "deduplication_no_care_sport");
+        fieldMapping.put("Deduplication No Care Dport", "deduplication_no_care_dport");
+        fieldMapping.put("Deduplication No Care L4", "deduplication_no_care_l4");
+        fieldMapping.put("Deduplication Max Timer Out", "deduplication_max_timer_out");
+        fieldMapping.put("Deduplication Pool Size", "deduplication_pool_size");
+        fieldMapping.put("Deduplication Hash Table Size", "deduplication_hash_table_size");
+        fieldMapping.put("Deduplication Max Node Num", "deduplication_max_node_num");
+
+        Map<String, Object> resultMap = new HashMap<>();
+        dynamicAttributesvalue.forEach((key, value) -> {
+            if (fieldMapping.containsKey(key)) {
+                resultMap.put(fieldMapping.get(key), value);
+            }
+        });
+
+        return resultMap;
+    }
+
+    public void updateFromMap(Map<String, Object> updateAttributes) {
+
+        for (Map.Entry<String, Object> entry : updateAttributes.entrySet()) {
+            String key = entry.getKey();
+            Object value = entry.getValue();
+            if (value != null) {
+                switch (key) {
+                    case "Depth Offset":
+                        this.depth_offset = value.toString();
+                        break;
+                    case "Deduplication No Care DSCP":
+                        this.deduplication_no_care_dscp = value.toString();
+                        break;
+                    case "Deduplication No Care Interface":
+                        this.deduplication_no_care_interface = value.toString();
+                        break;
+                    case "Deduplication No Care L2":
+                        this.deduplication_no_care_l2 = value.toString();
+                        break;
+                    case "Deduplication No Care MAC":
+                        this.deduplication_no_care_mac = value.toString();
+                        break;
+                    case "Deduplication No Care TCP Flag":
+                        this.deduplication_no_care_tcp_flag = value.toString();
+                        break;
+                    case "Deduplication No Care FCS":
+                        this.deduplication_no_care_fcs = value.toString();
+                        break;
+                    case "Deduplication No Care TTL":
+                        this.deduplication_no_care_ttl = value.toString();
+                        break;
+                    case "Deduplication No Care IPID":
+                        this.deduplication_no_care_ipid = value.toString();
+                        break;
+                    case "Deduplication No Care IP":
+                        this.deduplication_no_care_ip = value.toString();
+                        break;
+                    case "Deduplication No Care SMAC":
+                        this.deduplication_no_care_smac = value.toString();
+                        break;
+                    case "Deduplication No Care DMAC":
+                        this.deduplication_no_care_dmac = value.toString();
+                        break;
+                    case "Deduplication No Care SIP":
+                        this.deduplication_no_care_sip = value.toString();
+                        break;
+                    case "Deduplication No Care DIP":
+                        this.deduplication_no_care_dip = value.toString();
+                        break;
+                    case "Deduplication No Care Sport":
+                        this.deduplication_no_care_sport = value.toString();
+                        break;
+                    case "Deduplication No Care Dport":
+                        this.deduplication_no_care_dport = value.toString();
+                        break;
+                    case "Deduplication No Care L4":
+                        this.deduplication_no_care_l4 = value.toString();
+                        break;
+                    case "Deduplication Max Timer Out":
+                        this.deduplication_max_timer_out = value.toString();
+                        break;
+                    case "Deduplication Pool Size":
+                        this.deduplication_pool_size = value.toString();
+                        break;
+                    case "Deduplication Hash Table Size":
+                        this.deduplication_hash_table_size = value.toString();
+                        break;
+                    case "Deduplication Max Node Num":
+                        this.deduplication_max_node_num = value.toString();
+                        break;
+                    default:
+                        System.out.println("Unknown attribute: " + key);
+                        break;
+                }
+            }
+        }
+    }
+
 }

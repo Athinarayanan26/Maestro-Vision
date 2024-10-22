@@ -60,6 +60,17 @@ public class ElagConfigDTO {
         return elagParams;
     }
 
+    public Map<String, Object> toPutMap() {
+
+        Map<String, Object> map = new HashMap<>();
+        for (Map.Entry<String, ElagConfigListDTO> entry : interfaceId.entrySet()) {
+            String key = entry.getKey();
+            ElagConfigListDTO interfaceDTO = entry.getValue();
+            map.put(key, interfaceDTO != null ? interfaceDTO.toMap() : null);
+        }
+        return map;
+    }
+
     // toMap method to process and convert the elagParams to a map
     public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();

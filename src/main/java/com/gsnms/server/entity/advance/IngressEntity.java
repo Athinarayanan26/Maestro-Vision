@@ -7,7 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.springframework.data.annotation.Id;
 
-@Document(collection = "ingress_group")
+@Document(collection = "ingress")
 @Data
 @AllArgsConstructor
 @NoArgsConstructor

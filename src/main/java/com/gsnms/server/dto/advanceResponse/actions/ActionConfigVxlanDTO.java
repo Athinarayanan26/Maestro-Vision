@@ -3,6 +3,7 @@ package com.gsnms.server.dto.advanceResponse.actions;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.utils.AdvanceCommonUtils;
 
+import java.util.HashMap;
 import java.util.Map;
 
 public class ActionConfigVxlanDTO {
@@ -32,5 +33,38 @@ public class ActionConfigVxlanDTO {
         this.vxlanDport = obj.containsKey("vxlanDport") ? advanceCommonUtils.convertToString(obj.get("vxlanDport")) : "";
         this.vxlanVni = obj.getOrDefault("vxlan_vni", "");
         this.vxlanDscp = obj.getOrDefault("vxlan_dscp", "");
+    }
+
+    public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
+        System.out.println("dynamicAttributesvalue encap: " + dynamicAttributesvalue);
+        Map<String, Object> resultMap = new HashMap<>();
+
+        for (Map.Entry<String, Object> entry : dynamicAttributesvalue.entrySet()) {
+            String key = entry.getKey();
+            Object value = entry.getValue();
+            System.out.println("key & value" + key + "," + value);
+
+            // Split the key if necessary and map the corresponding value
+            if (key.equals("Switch")) {
+                System.out.println("switchfield");
+                resultMap.put("switch", value);
+            }
+            if (key.equals("VxlanDmac")) {
+                System.out.println("vxlan_dmac");
+                resultMap.put("vxlan_dmac", value);
+            } else if (key.equals("vxlanDip")) {
+                resultMap.put("vxlan_dip", value);
+            }else if (key.equals("VxlanDport")) {
+                resultMap.put("vxlan_dport", value);
+            }else if (key.equals("VxlanVni")) {
+                resultMap.put("vxlan_vni", value);
+            }else if (key.equals("VxlanDscp")) {
+                resultMap.put("vxlan_dscp", value);
+            }
+
+        }
+        System.out.println("Result Map: " + resultMap);
+        return resultMap;
+
     }
 }

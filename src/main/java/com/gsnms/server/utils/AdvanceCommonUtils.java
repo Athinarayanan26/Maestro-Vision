@@ -91,8 +91,20 @@ public class AdvanceCommonUtils {
             return String.valueOf(value);
         } else if (value != null) {
             return value.toString();
-        } else {
+        }
+        else {
             return "";
+        }
+    }
+
+    public String convertToValue(Object value) {
+        if (value instanceof String) {
+            return (String) value;
+        }  else if (value != null) {
+            return value.toString();
+        }
+        else {
+            return "sow";
         }
     }
 

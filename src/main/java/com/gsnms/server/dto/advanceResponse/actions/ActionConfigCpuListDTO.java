@@ -3,6 +3,7 @@ package com.gsnms.server.dto.advanceResponse.actions;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.utils.AdvanceCommonUtils;
 
+import java.util.HashMap;
 import java.util.Map;
 
 public class ActionConfigCpuListDTO {
@@ -33,5 +34,32 @@ public class ActionConfigCpuListDTO {
             this.cpu_vlan_load_balance_weight = stringObjectMap.containsKey("cpu_vlan_load_balance_weight") ?
                     advanceCommonUtils.convertToString(stringObjectMap.get("cpu_vlan_load_balance_weight")) : "";
         }
+    }
+
+    public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
+        System.out.println("dynamicAttributesvalue encap: " + dynamicAttributesvalue);
+        Map<String, Object> resultMap = new HashMap<>();
+
+        for (Map.Entry<String, Object> entry : dynamicAttributesvalue.entrySet()) {
+            String key = entry.getKey();
+            Object value = entry.getValue();
+            System.out.println("key & value" + key + "," + value);
+
+            // Split the key if necessary and map the corresponding value
+            if (key.equals("Switch")) {
+                System.out.println("switchfield");
+                resultMap.put("switch", value);
+            }
+            if (key.equals("Cpu Vlan Interfaces")) {
+                System.out.println("cpu_vlan_interfaces");
+                resultMap.put("cpu_vlan_interfaces", value);
+            } else if (key.equals("Cpu Vlan Load Balance Mode")) {
+                resultMap.put("cpu_vlan_load_balance_mode", value);
+            }
+
+        }
+        System.out.println("Result Map: " + resultMap);
+        return resultMap;  // Return the mapped attributes
+
     }
 }

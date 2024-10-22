@@ -1,8 +1,10 @@
-package com.gsnms.server.dto.advanceResponse.actions;
 
+package com.gsnms.server.dto.advanceResponse.actions;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.utils.AdvanceCommonUtils;
+import org.json.JSONArray;
 
+import java.util.HashMap;
 import java.util.Map;
 
 public class ActionConfigEncapsListDTO {
@@ -47,4 +49,37 @@ public class ActionConfigEncapsListDTO {
         }
     }
 
+
+    public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
+        System.out.println("dynamicAttributesvalue encap: " + dynamicAttributesvalue);
+        Map<String, Object> resultMap = new HashMap<>();
+
+        for (Map.Entry<String, Object> entry : dynamicAttributesvalue.entrySet()) {
+            String key = entry.getKey();
+            Object value = entry.getValue();
+            System.out.println("key & value"+key + ","+value);
+
+            // Split the key if necessary and map the corresponding value
+            if (key.equals("Switch")) {
+                System.out.println("switchfield");
+                resultMap.put("switch", value);
+            }
+            if (key.equals("Erspan Dmac")) {
+                System.out.println("erspan_dmac");
+                resultMap.put("erspan_dmac", value);
+            } else if (key.equals("Erspan Dip")) {
+                resultMap.put("erspan_dip", value);
+            } else if (key.equals("Erspan Type")) {
+                resultMap.put("erspan_type", value);
+            } else if (key.equals("Erspan Dscp")) {
+                resultMap.put("erspan_dscp", value);
+            } else if (key.equals("Erspan Session Id")) {
+                resultMap.put("erspan_session_id", value);
+            }
+        }
+
+        System.out.println("Result Map: " + resultMap);
+        return resultMap;  // Return the mapped attributes
+    }
 }
+

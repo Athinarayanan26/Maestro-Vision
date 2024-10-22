@@ -3,6 +3,7 @@ package com.gsnms.server.dto.advanceResponse.actions;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.utils.AdvanceCommonUtils;
 
+import java.util.HashMap;
 import java.util.Map;
 
 public class ActionConfigStripDTO {
@@ -25,4 +26,35 @@ public class ActionConfigStripDTO {
         this.stripOffset = obj.containsKey("stripOffset") ? advanceCommonUtils.convertToString(obj.get("stripOffset")) : "";
         this.stripLength = obj.containsKey("stripLength") ? advanceCommonUtils.convertToString(obj.get("stripLength")) : "";
     }
+
+    public Map<String, Object> toMap(Map<String, Object> dynamicAttributesvalue) {
+        System.out.println("dynamicAttributesvalue encap: " + dynamicAttributesvalue);
+        Map<String, Object> resultMap = new HashMap<>();
+
+        for (Map.Entry<String, Object> entry : dynamicAttributesvalue.entrySet()) {
+            String key = entry.getKey();
+            Object value = entry.getValue();
+            System.out.println("key & value" + key + "," + value);
+
+            // Split the key if necessary and map the corresponding value
+            if (key.equals("Switch")) {
+                System.out.println("switchfield");
+                resultMap.put("switch", value);
+            }
+            if (key.equals("tenantVni")) {
+                System.out.println("sample_output_mode");
+                resultMap.put("tenant_vni", value);
+            } else if (key.equals("StripTypeOfOffset")) {
+                resultMap.put("strip_type_of_offset", value);
+            }else if (key.equals("StripOffset")) {
+                resultMap.put("strip_offset", value);
+            }else if (key.equals("StripLength")) {
+                resultMap.put("strip_length", value);
+            }
+
+        }
+        System.out.println("Result Map: " + resultMap);
+        return resultMap;
+    }
+
 }
