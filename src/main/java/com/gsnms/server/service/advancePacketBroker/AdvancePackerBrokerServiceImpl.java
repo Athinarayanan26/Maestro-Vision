@@ -705,6 +705,31 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
     }
 
+    private ResponseEntity<String> newConfigConnects(Map<String, Object> mapRequest, String url, String deviceId, Boolean isUpdate) {
+        ResponseEntity<String> response;
+        String status;
+        System.out.println("=========maprequest=======" + mapRequest);
+
+        System.out.println("=========url=======" + url);
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        System.out.println("=========header=======" + headers);
+        HttpEntity<String> entity = new HttpEntity<>(toJsonString(mapRequest), headers);
+        System.out.println("=========Entity=======" + toJsonString(mapRequest));
+
+        String login = advanceCommonUtils.getUserLogin(deviceId);
+        System.out.println("======================Login======================" + login);
+        System.out.println("=======is update data======="+isUpdate);
+        if (isUpdate != null && isUpdate) {
+            response = restTemplate.exchange(url, HttpMethod.PUT, entity, String.class);
+        } else {
+            response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
+        }
+        return response;
+
+    }
+
+
     @Override
     public ResponseEntity<Object> setTcpEncapConfigServers(TcpEncapConfigServerListDTO configDTO) {
         ResponseEntity<String> response;
@@ -969,14 +994,11 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     @Override
     public ResponseEntity<Object> addAclConfig(AclConfigDTO configDTO) {
         ResponseEntity<String> response;
-//        Boolean isUpdate = true;
         try {
             Map<String, Object> mapRequest = mapPostUtils.getAclNewData(configDTO);
-//            Map<String, Object> mapRequest = new AclConfigGroupRuleCombinedDTO(configDTO.getIsUpdate(), configDTO.getGroups())
 
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/acl/config";
-            response = newConfigConnect(mapRequest, url, configDTO.getDeviceId(), Boolean.valueOf(configDTO.getIsUpdate()));
-//            response = getDeviceConnect(mapRequest, isUpdate, configDTO.getDeviceId(), url);
+            response = newConfigConnects(mapRequest, url, configDTO.getDeviceId(), Boolean.valueOf(configDTO.getIsUpdate()));
             String status = response.getBody();
             return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
@@ -988,7 +1010,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         }
     }
 
+
 /*
+
     @Override
     public ResponseEntity<Object> addElagConfig(ElagConfigDTO baseDTO) {
 //        System.out.println("Received ElagConfigDTO: " + baseDTO);
