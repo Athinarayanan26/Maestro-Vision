@@ -5,7 +5,6 @@ import { Formik, Field } from "formik";
 import {  setRuleData } from "../../../../../../store/actions";
 import { useAdvancedPacketBroker } from "../../Context/Context";
 import { toast } from "react-toastify";
-import * as Yup from 'yup';
 function RuleConfig() {
   const { EditMap, editRuleData, deviceId, isAdmin, setEditRuleData } = useAdvancedPacketBroker();
   const dispatch = useDispatch();

@@ -27,13 +27,7 @@ const TCP_ENCPindex = () => {
         <Card>
             <CardHeader>
                 <Row className="align-items-center">
-                    <Col md={3}>
-                        <Input
-                            placeholder="Search..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                        />
-                    </Col>
+
                     <Col md={9}>
                         <Nav pills className="nav-custom-outline nav-primary">
                             <NavItem 
@@ -105,6 +99,13 @@ const TCP_ENCPindex = () => {
                                 </NavLink>
                             </NavItem>
                         </Nav>
+                    </Col>
+                    <Col md={3}>
+                        <Input
+                            placeholder="Search..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
                     </Col>
                 </Row>
             </CardHeader>

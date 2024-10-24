@@ -1,14 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Card, CardBody, Button, Input, Row, Col, Placeholder } from 'reactstrap';
+import { Card, CardBody, Button, Input, Table, Placeholder, Spinner } from 'reactstrap';
 import { useParams } from 'react-router-dom';
 import { GET_TCP_REASSEMBLY_CONFIG, DOMAIN, PORT_8081, PROTOCOL } from '../../../../../helpers/url_helper';
+import { toast } from 'react-toastify';
 
 const TCPReassConf = ({ searchTerm, showNewTCPReassForm, setShowNewTCPReassForm }) => {
   const [tcpReassInfo, setTcpReassInfo] = useState({});
-  const [editingId, setEditingId] = useState(null);
+  const [editingFields, setEditingFields] = useState({});
   const { id: deviceIpAddress } = useParams();
   const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState({});
 
   useEffect(() => {
     fetchTCPReassInfo();
@@ -17,9 +19,10 @@ const TCPReassConf = ({ searchTerm, showNewTCPReassForm, setShowNewTCPReassForm 
   const fetchTCPReassInfo = async () => {
     try {
       setIsLoading(true);
-      const { deviceId, ...tcpReassData } = await axios.post(GET_TCP_REASSEMBLY_CONFIG, {
+      const response = await axios.post(GET_TCP_REASSEMBLY_CONFIG, {
         deviceId: deviceIpAddress
       });
+      const { deviceId, ...tcpReassData } = response;
       setTcpReassInfo(tcpReassData);
     } catch (error) {
       console.error('Error fetching TCP Reass info:', error);
@@ -29,34 +32,44 @@ const TCPReassConf = ({ searchTerm, showNewTCPReassForm, setShowNewTCPReassForm 
     }
   };
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setTcpReassInfo(prevState => ({
+  const handleInputChange = (key, value) => {
+    setEditingFields(prevState => ({
       ...prevState,
-      [name]: value
+      [key]: value
     }));
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (key) => {
+    setIsSaving(prev => ({ ...prev, [key]: true }));
     try {
-      await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpreass/update`, {
+      const payload = {
         deviceId: deviceIpAddress,
-        ...tcpReassInfo
-      });
-      setEditingId(null);
-      fetchTCPReassInfo();
+        isUpdate: true,
+        [key]: editingFields[key]
+      };
+      const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpreass/updateconfig`, payload);
+      if (response?.statusCode === 200) {
+        toast.success(`${key} updated successfully`, { toastId: `update-success-${key}`, pauseOnFocusLoss: false });
+        setEditingFields(prevState => ({ ...prevState, [key]: undefined }));
+        setTcpReassInfo(prevState => ({ ...prevState, [key]: editingFields[key] }));
+      } else {
+        const errorMessage = JSON.parse(response?.message)?.errval || `Failed to update ${key}`;
+        toast.error(errorMessage, { toastId: `update-error-${key}`, pauseOnFocusLoss: false });
+      }
     } catch (error) {
-      console.error('Error updating TCP Reass:', error);
+      console.error(`Error updating ${key}:`, error);
+      toast.error(`Failed to update ${key}`, { toastId: `update-error-${key}`, pauseOnFocusLoss: false });
+    } finally {
+      setIsSaving(prev => ({ ...prev, [key]: false }));
     }
   };
 
-  const handleEdit = () => {
-    setEditingId('config');
+  const handleEdit = (key) => {
+    setEditingFields(prevState => ({ ...prevState, [key]: tcpReassInfo[key] }));
   };
 
-  const handleCancel = () => {
-    setEditingId(null);
-    fetchTCPReassInfo();
+  const handleCancel = (key) => {
+    setEditingFields(prevState => ({ ...prevState, [key]: undefined }));
   };
 
   if (isLoading) {
@@ -82,8 +95,9 @@ const TCPReassConf = ({ searchTerm, showNewTCPReassForm, setShowNewTCPReassForm 
         <Input
           type="select"
           name={key}
-          value={value.toString()}
-          onChange={handleInputChange}
+          value={editingFields[key]?.toString() || value.toString()}
+          onChange={(e) => handleInputChange(key, e.target.value === 'true')}
+          disabled={isSaving[key]}
         >
           <option value="true">True</option>
           <option value="false">False</option>
@@ -94,9 +108,10 @@ const TCPReassConf = ({ searchTerm, showNewTCPReassForm, setShowNewTCPReassForm 
         <Input
           type="number"
           name={key}
-                                  onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-          value={value}
-          onChange={handleInputChange}
+          onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+          value={editingFields[key] ?? value}
+          onChange={(e) => handleInputChange(key, Number(e.target.value))}
+          disabled={isSaving[key]}
         />
       );
     } else {
@@ -104,36 +119,52 @@ const TCPReassConf = ({ searchTerm, showNewTCPReassForm, setShowNewTCPReassForm 
         <Input
           type="text"
           name={key}
-          value={value}
-          onChange={handleInputChange}
+          value={editingFields[key] ?? value}
+          onChange={(e) => handleInputChange(key, e.target.value)}
+          disabled={isSaving[key]}
         />
       );
     }
   };
 
+  const filteredEntries = Object.entries(tcpReassInfo)
+    .filter(([key, value]) => 
+      key.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      value.toString().toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
   return (
-    <Card>
-      <CardBody>
-        {Object.entries(tcpReassInfo).map(([key, value]) => (
-          <Row key={key} className="mb-2">
-            <Col xs="6">{key}</Col>
-            <Col xs="6">
-              {editingId === 'config' ? renderInputField(key, value) : value.toString()}
-            </Col>
-          </Row>
-        ))}
-        {editingId === 'config' ? (
-          <Row>
-            <Col>
-              <Button color="success" onClick={handleSubmit} className="mr-2">Save</Button>
-              <Button color="danger" onClick={handleCancel}>Cancel</Button>
-            </Col>
-          </Row>
-        ) : (
-          <Button color="info" onClick={handleEdit}>Edit</Button>
-        )}
-      </CardBody>
-    </Card>
+    <React.Fragment>
+      <Table bordered>
+
+        <tbody>
+          {filteredEntries.map(([key, value]) => (
+            <tr key={key}>
+              <td style={{ textAlign: 'center' }}>{key}</td>
+              <td style={{ width: '40%', textAlign: 'center' }} >
+                {editingFields[key] !== undefined ? renderInputField(key, value) : <span>{value.toString()}</span>}
+              </td>
+              <td style={{ textAlign: 'center' }}>
+                {editingFields[key] !== undefined ? (
+                  <>
+                    <button color="success" onClick={() => handleSubmit(key)} className="me-2" style={{border: 'none'}} disabled={isSaving[key]}>
+                      {isSaving[key] ? <Spinner size="sm" /> : <i className="ri-save-line"></i>}
+                    </button>
+                    <button color="danger" onClick={() => handleCancel(key)} style={{border: 'none'}} disabled={isSaving[key]}>
+                      <i className="ri-close-line"></i>
+                    </button>
+                  </>
+                ) : (
+                  <button color="info" onClick={() => handleEdit(key)} style={{border: 'none'}}>
+                    <i className="ri-edit-line"></i>
+                  </button>
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </Table>
+    </React.Fragment>
   );
 };
 

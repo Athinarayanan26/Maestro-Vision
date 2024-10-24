@@ -463,9 +463,11 @@ export const SNMP_GET_COMMUNITY = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/
 
 //ELAG
 export const GET_ELAG_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/stat`;
-export const CLEAR_ELAG_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/clear`;
+export const CLEAR_ELAG_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/updatestat`;
+
 export const UPDATE_ELAG_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/config`;
 export const CREATE_NEW_ELAG_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/confignew`;
+export const DELETE_ELAG_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/config`;
 
 //TCP Reassembly
 export const GET_TCP_REASSEMBLY_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpreass/stat`;

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import axios from 'axios'
 import { useParams } from 'react-router-dom';
 import { GET_TCPIP_STACK_CONFIG, UPDATE_TCPIP_STACK_CONFIG } from '../../../../../helpers/url_helper';
-import { Placeholder, Table, Button, Input, Collapse } from 'reactstrap';
+import { Placeholder, Table, Button, Input } from 'reactstrap';
 import Select from 'react-select';
 import CreatableSelect from 'react-select/creatable';
 import { toast, ToastContainer } from 'react-toastify';
@@ -15,10 +15,6 @@ const TCPIP_Config = ({ searchTerm }) => {
     const [editedValues, setEditedValues] = useState({});
     const deviceId = useParams().id;
     const [sortConfig, setSortConfig] = useState({ key: null, direction: 'ascending' });
-    const [highlightedRow, setHighlightedRow] = useState(null);
-    const [highlightedColumn, setHighlightedColumn] = useState(null);
-    const [highlightedCell, setHighlightedCell] = useState({ row: null, column: null });
-    const [expandedIpLists, setExpandedIpLists] = useState({});
 
     useEffect(() => {
         const fetchData = async () => {
@@ -64,51 +60,20 @@ const TCPIP_Config = ({ searchTerm }) => {
         </div>
     );
 
-    const highlightText = (text) => {
-        if (!searchTerm) return text;
-        const parts = text.toString().split(new RegExp(`(${searchTerm})`, 'gi'));
-        return parts.map((part, index) =>
-            part.toLowerCase() === searchTerm.toLowerCase() ?
-                <span key={index} style={{ backgroundColor: 'yellow' }}>{part}</span> : part
-        );
-    };
-
-    const renderCell = (value, rowIndex, columnName) => {
-        const isHighlighted =
-            rowIndex === highlightedRow ||
-            columnName === highlightedColumn ||
-            (highlightedCell.row === rowIndex && highlightedCell.column === columnName);
-
-        const cellStyle = {
-            backgroundColor: isHighlighted ? '#e4f05e' : 'white',
-            cursor: 'pointer'
-        };
-
+    const renderCell = (value) => {
         if (value === null || value === undefined) {
-            return <span style={cellStyle} onClick={() => handleCellClick(rowIndex, columnName)}>N/A</span>;
+            return <span>N/A</span>;
         }
         if (Array.isArray(value)) {
             return (
-                <ul style={cellStyle} onClick={() => handleCellClick(rowIndex, columnName)}>
+                <ul>
                     {value.map((item, index) => (
-                        <li key={index}>{highlightText(item)}</li>
+                        <li key={index}>{item}</li>
                     ))}
                 </ul>
             );
         }
-        return <span style={cellStyle} onClick={() => handleCellClick(rowIndex, columnName)}>{highlightText(value.toString())}</span>;
-    };
-
-    const handleCellClick = (rowIndex, columnName) => {
-        setHighlightedCell({ row: rowIndex, column: columnName });
-    };
-
-    const handleRowHover = (rowIndex) => {
-        setHighlightedRow(rowIndex);
-    };
-
-    const handleColumnHover = (columnName) => {
-        setHighlightedColumn(columnName);
+        return <span>{value.toString()}</span>;
     };
 
     const handleEdit = (id) => {
@@ -138,9 +103,7 @@ const TCPIP_Config = ({ searchTerm }) => {
                 "Tcpip Stack On": editedValues["Tcpip Stack On"] || serviceData.Id[id]["Tcpip Stack On"]
             };
 
-            console.log('Sending update request with data:', updateData);
             const response = await axios.post(UPDATE_TCPIP_STACK_CONFIG, updateData);
-            console.log('Received response:', response);
 
             if (response.status === 200) {
                 setServiceData(prevData => ({
@@ -160,11 +123,10 @@ const TCPIP_Config = ({ searchTerm }) => {
                 throw new Error('Unexpected response status: ' + response.status);
             }
         } catch (error) {
-            console.error('Error updating data:', error);
             if (error.response) {
-                console.error('Response data:', error.response.data);
-                console.error('Response status:', error.response.status);
-                console.error('Response headers:', error.response.headers);
+                console.error('Response data:', error.response);
+                console.error('Response status:', error.response);
+                console.error('Response headers:', error.response);
             } else if (error.request) {
                 console.error('No response received:', error.request);
             } else {
@@ -179,14 +141,7 @@ const TCPIP_Config = ({ searchTerm }) => {
         setEditedValues({});
     };
 
-    const toggleIpList = (interfaceName) => {
-        setExpandedIpLists(prev => ({
-            ...prev,
-            [interfaceName]: !prev[interfaceName]
-        }));
-    };
-
-    const renderEditableCell = (id, key, value, rowIndex) => {
+    const renderEditableCell = (id, key, value) => {
         if (editingId === id) {
             if (key === 'Server Ip List') {
                 let ipList = [];
@@ -256,18 +211,11 @@ const TCPIP_Config = ({ searchTerm }) => {
                 const ipList = Array.isArray(value) ? value : JSON.parse(value.replace(/'/g, '"'));
                 if (Array.isArray(ipList) && ipList.length > 0) {
                     return (
-                        <div>
-                            <Button color="link" onClick={() => toggleIpList(id)}>
-                                {expandedIpLists[id] ? 'Collapse' : 'Expand'} IP List
-                            </Button>
-                            <Collapse isOpen={expandedIpLists[id]}>
-                                <ul>
-                                    {ipList.map((ip, index) => (
-                                        <li key={index}>{ip}</li>
-                                    ))}
-                                </ul>
-                            </Collapse>
-                        </div>
+                        <ul>
+                            {ipList.map((ip, index) => (
+                                <li key={index}>{ip}</li>
+                            ))}
+                        </ul>
                     );
                 } else {
                     return <span>N/A</span>;
@@ -276,7 +224,7 @@ const TCPIP_Config = ({ searchTerm }) => {
                 return <span>{value.replace(/^\[|\]$/g, '').split(',').join(', ')}</span>;
             }
         }
-        return renderCell(value, rowIndex, key);
+        return renderCell(value);
     };
 
     const requestSort = (key) => {
@@ -315,7 +263,7 @@ const TCPIP_Config = ({ searchTerm }) => {
                         return sortConfig.direction === 'ascending' ? aValue - bValue : bValue - aValue;
                     } else {
                         return sortConfig.direction === 'ascending'
-                            ? String(aValue).localeCompare(String(bValue), undefined, { numeric: true, sensitivity: 'base' })
+                            ? String(aValue).localeCompare(String(bValue), undefined, { numeric: true, secmdnsitivity: 'base' })
                             : String(bValue).localeCompare(String(aValue), undefined, { numeric: true, sensitivity: 'base' });
                     }
                 }
@@ -324,14 +272,12 @@ const TCPIP_Config = ({ searchTerm }) => {
 
         return (
             <div>
-                <ToastContainer/>
+                <ToastContainer pauseOnFocusLoss={false} />
                 <Table bordered>
                     <thead>
                         <tr>
                             <th
                                 onClick={() => requestSort('Interface')}
-                                onMouseEnter={() => handleColumnHover('Interface')}
-                                onMouseLeave={() => handleColumnHover(null)}
                                 style={{ position: 'sticky', left: 0, zIndex: 2, backgroundColor: 'white', cursor: 'pointer' }}
                             >
                                 Interface
@@ -343,8 +289,6 @@ const TCPIP_Config = ({ searchTerm }) => {
                                 <th
                                     key={column}
                                     onClick={() => requestSort(column)}
-                                    onMouseEnter={() => handleColumnHover(column)}
-                                    onMouseLeave={() => handleColumnHover(null)}
                                     style={{ cursor: 'pointer' }}
                                 >
                                     {column}
@@ -357,15 +301,11 @@ const TCPIP_Config = ({ searchTerm }) => {
                         </tr>
                     </thead>
                     <tbody>
-                        {filteredInterfaces.map((interfaceName, rowIndex) => (
-                            <tr
-                                key={interfaceName}
-                                onMouseEnter={() => handleRowHover(rowIndex)}
-                                onMouseLeave={() => handleRowHover(null)}
-                            >
+                        {filteredInterfaces.map((interfaceName) => (
+                            <tr key={interfaceName}>
                                 <td style={{ position: 'sticky', left: 0, zIndex: 1, backgroundColor: 'white' }}>{interfaceName}</td>
                                 {columns.map(column => (
-                                    <td key={column}>{renderEditableCell(interfaceName, column, data.Id[interfaceName][column], rowIndex)}</td>
+                                    <td key={column}>{renderEditableCell(interfaceName, column, data.Id[interfaceName][column])}</td>
                                 ))}
                                 <td style={{ position: 'sticky', right: 0, zIndex: 1, backgroundColor: 'white' }}>
                                     {editingId === interfaceName ? (
@@ -392,7 +332,7 @@ const TCPIP_Config = ({ searchTerm }) => {
     };
 
     return (
-        <div style={{ overflowX: 'auto' }}>
+        <div>
             {renderTable(serviceData)}
         </div>
     )

@@ -10,6 +10,7 @@ const TCPIP_Global = ({ searchTerm }) => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
     const [editedValue, setEditedValue] = useState(null);
+    const [isEditing, setIsEditing] = useState(false);
     const deviceId = useParams().id;
 
     const fetchData = async () => {
@@ -51,18 +52,36 @@ const TCPIP_Global = ({ searchTerm }) => {
         setEditedValue(value);
     };
 
+    const handleEdit = () => {
+        setIsEditing(true);
+    };
+
+    const handleCancel = () => {
+        setIsEditing(false);
+        setEditedValue(serviceData["Tcp Default Mss"]);
+    };
+
     const handleSave = async () => {
         try {
-            const response = await axios.post(UPDATE_TCPIP_STACK_GLOBAL_CONFIG, {
+            await axios.post(UPDATE_TCPIP_STACK_GLOBAL_CONFIG, {
                 isUpdate: true,
                 deviceId: deviceId,
                 "Tcp Default Mss": parseInt(editedValue)
             });
             toast.success('Changes saved successfully!');
             await fetchData();
+            setIsEditing(false);
         } catch (error) {
             console.error('Error updating data:', error);
-            toast.error('Error saving changes. Please try again.');
+            let errorMessage = 'Error saving changes. Please try again.';
+            if (error.response && error.response.data && error.response.data.message) {
+                const parsedMessage = JSON.parse(error.response.data.message);
+                errorMessage = parsedMessage.errval || errorMessage;
+            }
+            toast.error(errorMessage, {
+                toastId: 'update-tcpip-global-error',
+                pauseOnFocusLoss: false
+            });
         }
     };
 
@@ -71,27 +90,39 @@ const TCPIP_Global = ({ searchTerm }) => {
             <Table bordered>
                 <thead>
                     <tr>
-                        <th>Global Setting</th>
-                        <th></th>
-                        <th></th>
+                        <th colSpan={3}>Global Setting</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
                         <td>Tcp Default Mss</td>
                         <td>
-                            <Input
-                                type="number"
-                                value={editedValue}
-                                                        onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
-
-                                onChange={(e) => handleInputChange(e.target.value)}
-                            />
+                            {isEditing ? (
+                                <Input
+                                    type="number"
+                                    value={editedValue}
+                                    onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                                    onChange={(e) => handleInputChange(e.target.value)}
+                                />
+                            ) : (
+                                serviceData["Tcp Default Mss"]
+                            )}
                         </td>
                         <td>
-                            <Button color="primary" onClick={handleSave}>
-                                <i className="ri-save-line"></i>
-                            </Button>                          
+                            {isEditing ? (
+                                <>
+                                    <button color="primary" onClick={handleSave} className="me-2" style={{border: 'none'}}>
+                                        <i className="ri-save-line"></i>
+                                    </button>
+                                    <button color="secondary" onClick={handleCancel} style={{border: 'none'}}>
+                                        <i className="ri-close-line"></i>
+                                    </button>
+                                </>
+                            ) : (
+                                <button color="primary" onClick={handleEdit} style={{border: 'none'}}>
+                                    <i className="ri-edit-line"></i>
+                                </button>
+                            )}
                         </td>
                     </tr>
                 </tbody>

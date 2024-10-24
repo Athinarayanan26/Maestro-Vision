@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Card, CardHeader, CardBody, Nav, NavItem, NavLink, TabContent, TabPane, Input, Row, Col } from 'reactstrap';
+import {  Nav, NavItem, NavLink, TabContent, TabPane, Input, Row, Col } from 'reactstrap';
 import classnames from 'classnames';
 import TCPIP_Common from './TCPIP_Common';
 import TCPIP_Config from './TCPIP_Config';
@@ -13,16 +13,10 @@ const TCPIPIndex = () => {
     };
 
     return (
-        <Card>
-            <CardHeader>
-                <Row className="align-items-center">
-                    <Col md={3}>
-                        <Input
-                            placeholder="Search..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                        />
-                    </Col>
+        <React.Fragment>
+            
+                <Row className="align-items-center mb-2">
+
                     <Col md={9}>
                         <Nav pills className="nav-custom-outline nav-primary">
                             <NavItem>
@@ -45,20 +39,24 @@ const TCPIPIndex = () => {
                             </NavItem>
                         </Nav>
                     </Col>
+                    <Col md={3}>
+                        <Input
+                            placeholder="Search..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                    </Col>
                 </Row>
-            </CardHeader>
-            <CardBody>
-                <TabContent activeTab={activeTab}>
-                    <TabPane tabId="global">
-                        <TCPIP_Common searchTerm={searchTerm} />
-                        <TCPIP_Global searchTerm={searchTerm} />
-                    </TabPane>
-                    <TabPane tabId="config">
-                        <TCPIP_Config searchTerm={searchTerm} />
-                    </TabPane>
-                </TabContent>
-            </CardBody>
-        </Card>
+            <TabContent activeTab={activeTab}>
+                <TabPane tabId="global">
+                    <TCPIP_Global searchTerm={searchTerm} />
+                    <TCPIP_Common searchTerm={searchTerm} />
+                </TabPane>
+                <TabPane tabId="config">
+                    <TCPIP_Config searchTerm={searchTerm} />
+                </TabPane>
+            </TabContent>
+        </React.Fragment>
     );
 };
 

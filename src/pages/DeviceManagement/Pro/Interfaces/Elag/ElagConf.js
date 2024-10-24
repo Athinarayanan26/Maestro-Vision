@@ -1,30 +1,33 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Card, CardBody, Table, Button, Form, FormGroup, Input, Row, Col, Placeholder, Badge, FormFeedback } from 'reactstrap';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Card, CardBody, Table, Input, FormFeedback, Spinner } from 'reactstrap';
+import { useParams } from 'react-router-dom';
 import { DOMAIN, PORT_8081, PROTOCOL, CREATE_NEW_ELAG_CONFIG } from '../../../../../helpers/url_helper';
-import { toast, ToastContainer } from 'react-toastify';
+import { toast } from 'react-toastify';
+import { AiOutlineClear } from "react-icons/ai";
 
 const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
   const [elagInfo, setElagInfo] = useState({});
-  const [editingId, setEditingId] = useState(null);
+  const [editingIds, setEditingIds] = useState([]);
   const [sortColumn, setSortColumn] = useState('elagId');
   const [sortDirection, setSortDirection] = useState('asc');
-  const navigate = useNavigate();
   const deviceIpAddress = useParams().id;
-  const deviceOsVersion = useParams().osVersion;
-  const [deviceInfo, setDeviceInfo] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [formErrors, setFormErrors] = useState({});
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [showAllErrors, setShowAllErrors] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [deletingIds, setDeletingIds] = useState([]);
+  const [updatingIds, setUpdatingIds] = useState([]);
+  const [selectAll, setSelectAll] = useState(false);
 
   const initialFormData = {
     elagId: '',
-    'Admin Status': '',
-    Interfaces: [],
-    'Load Balance Weight': '',
-    'Load Balance Mode': ''
+    admin_status: '',
+    interfaces: [],
+    load_balance_weight: '',
+    load_balance_mode: ''
   };
 
   const [formData, setFormData] = useState(initialFormData);
@@ -54,49 +57,78 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
       ...prevState,
       [elagId]: {
         ...prevState[elagId],
-        [name]: name === 'Interfaces' ? value.split(',').map(item => item.trim()) : value
+        [name]: name === 'interfaces' ? value.split(',').map(item => item.trim()) : value
       }
     }));
   };
 
   const handleSubmit = async (elagId) => {
+    setUpdatingIds(prevIds => [...prevIds, elagId]);
     try {
-      const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/update`, {
+      const requestBody = {
         deviceId: deviceIpAddress,
         isUpdate: true,
-        elagId: elagId,
-        ...elagInfo[elagId]
-      });
-      setEditingId(null);
+        [elagId]: {}
+      };
+
+      if (elagInfo[elagId].interfaces && elagInfo[elagId].interfaces.length > 0) {
+        requestBody[elagId].interfaces = elagInfo[elagId].interfaces;
+      }
+      if (elagInfo[elagId].admin_status) {
+        requestBody[elagId].admin_status = elagInfo[elagId].admin_status;
+      }
+      if (elagInfo[elagId].load_balance_mode) {
+        requestBody[elagId]["load balance mode"] = elagInfo[elagId].load_balance_mode;
+      }
+      if (elagInfo[elagId].load_balance_weight) {
+        requestBody[elagId]["load balance weight"] = elagInfo[elagId].load_balance_weight;
+      }
+
+      const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/confignew`, requestBody);
+
+      setEditingIds(prevIds => prevIds.filter(id => id !== elagId));
       fetchElagInfo();
-      toast.success('ELAG updated successfully');
+      toast.success(`ELAG ${elagId} updated successfully`, { autoClose: 2000, toastId: 'elagUpdateSuccess', pauseOnFocusLoss: false });
+
     } catch (error) {
       console.error('Error updating ELAG:', error);
-      toast.error('Failed to update ELAG');
+      toast.error(`ELAG ${elagId} update failed`, { autoClose: 2000, toastId: 'elagUpdateError', pauseOnFocusLoss: false });
+    } finally {
+      setUpdatingIds(prevIds => prevIds.filter(id => id !== elagId));
     }
   };
 
   const handleEdit = (elagId) => {
-    setEditingId(elagId);
+    setEditingIds(prevIds => [...prevIds, elagId]);
   };
 
   const handleDelete = async (elagId) => {
+    setDeletingIds(prevIds => [...prevIds, elagId]);
     try {
-      const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/delete`, {
-        deviceId: deviceIpAddress,
-        elagId: elagId
+      const response = await axios.delete(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag`, {
+        data: {
+          deviceId: deviceIpAddress,
+          id: elagId
+        }
       });
-      fetchElagInfo();
-      toast.success('ELAG deleted successfully');
+
+      if (response?.statusCode === 200) {
+        toast.success(`ELAG ${elagId} deleted successfully`, { autoClose: 2000, toastId: 'elagDeleteSuccess', pauseOnFocusLoss: false });
+      } else {
+        const errorMessage = JSON.parse(response?.message)?.errval || 'Deletion failed';
+        toast.error(`ELAG ${elagId} deletion failed: ${errorMessage}`, { autoClose: 2000, toastId: 'elagDeleteError', pauseOnFocusLoss: false });
+      }
     } catch (error) {
       console.error('Error deleting ELAG:', error);
-      toast.error('Failed to delete ELAG');
+      toast.error(`ELAG ${elagId} deletion failed`, { autoClose: 2000, toastId: 'elagDeleteError', pauseOnFocusLoss: false });
+    } finally {
+      fetchElagInfo();
+      setDeletingIds(prevIds => prevIds.filter(id => id !== elagId));
     }
   };
 
-  const handleCancel = () => {
-    setEditingId(null);
-    fetchElagInfo();
+  const handleCancel = (elagId) => {
+    setEditingIds(prevIds => prevIds.filter(id => id !== elagId));
   };
 
   const handleSort = (column) => {
@@ -112,17 +144,23 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
     const { name, value } = e.target;
     setFormData(prevState => ({
       ...prevState,
-      [name]: name === 'Interfaces' ? value.split(',').map(item => item.trim()) : value
+      [name]: name === 'interfaces' ? value.split(',').map(item => item.trim()) : value
     }));
-    
+
     validateField(name, value);
     setShowAllErrors(true);
   };
 
   const validateField = (name, value) => {
     let error = '';
-    if (value.trim() === '') {
+    if (value.trim() === '' && (name === 'elagId' || name === 'admin_status' || name === 'interfaces')) {
       error = `${name} is required`;
+    }
+    if (name === 'elagId') {
+      const elagIdValue = parseInt(value);
+      if (isNaN(elagIdValue) || elagIdValue < 0 || elagIdValue > 64) {
+        error = 'ELAG ID must be between 0 and 64';
+      }
     }
     setFormErrors(prevErrors => ({
       ...prevErrors,
@@ -137,10 +175,15 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
 
     const errors = {};
     Object.keys(formData).forEach(key => {
-      if (formData[key] === '' || (Array.isArray(formData[key]) && formData[key].length === 0)) {
+      if (formData[key] === '' && (key === 'elagId' || key === 'admin_status' || key === 'interfaces')) {
         errors[key] = `${key} is required`;
       }
     });
+
+    const elagIdValue = parseInt(formData.elagId);
+    if (isNaN(elagIdValue) || elagIdValue < 0 || elagIdValue > 64) {
+      errors.elagId = 'ELAG ID must be between 0 and 64';
+    }
 
     setFormErrors(errors);
 
@@ -148,25 +191,39 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
       return;
     }
 
+    setIsSubmitting(true);
+
     try {
       const requestBody = {
         deviceId: deviceIpAddress,
-        [formData.elagId]: {
-          Interfaces: formData.Interfaces,
-          'Admin Status': parseInt(formData['Admin Status']),
-          'Load Balance Mode': formData['Load Balance Mode'],
-          'Load Balance Weight': formData['Load Balance Weight']
-        }
+        isUpdate: false,
+        [formData.elagId]: {}
       };
+
+      if (formData.interfaces.length > 0) {
+        requestBody[formData.elagId].interfaces = formData.interfaces;
+      }
+      if (formData.admin_status) {
+        requestBody[formData.elagId].admin_status = formData.admin_status;
+      }
+      if (formData.load_balance_mode) {
+        requestBody[formData.elagId]["load balance mode"] = formData.load_balance_mode;
+      }
+      if (formData.load_balance_weight) {
+        requestBody[formData.elagId]["load balance weight"] = formData.load_balance_weight;
+      }
+
       const response = await axios.post(CREATE_NEW_ELAG_CONFIG, requestBody);
       setShowNewElagForm(false);
-      console.log('response',response);
       resetForm();
       fetchElagInfo();
-      toast.success('New ELAG created successfully');
+      toast.success(`ELAG ${formData.elagId} created successfully`, { pauseOnFocusLoss: false, toastId: 'elagCreateSuccess', autoClose: 3000 });
     } catch (error) {
       console.error('Error creating new ELAG:', error);
-      toast.error('Failed to create new ELAG');
+      const errorMessage = JSON.parse(error.response?.data?.message || '{}')?.errval || 'Unknown error';
+      toast.error(`ELAG ${formData.elagId} creation failed: ${errorMessage}`, { pauseOnFocusLoss: false, toastId: 'elagCreateError', autoClose: 3000 });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -177,20 +234,72 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
     setShowAllErrors(false);
   };
 
-  const handleCancelNewElag = () => {
-    setShowNewElagForm(false);
-    resetForm();
+  const handleRowSelect = (elagId) => {
+    if (selectedRows.includes(elagId)) {
+      setSelectedRows(selectedRows.filter(row => row !== elagId));
+      setEditingIds(prevIds => prevIds.filter(id => id !== elagId));
+    } else {
+      setSelectedRows([...selectedRows, elagId]);
+      setEditingIds(prevIds => [...prevIds, elagId]);
+    }
   };
 
-  const filteredElagInfo = Object.entries(elagInfo).filter(([elagId, info]) => 
-    Object.values(info).some(value => 
+  const handleSelectAll = (e) => {
+    setSelectAll(e.target.checked);
+    if (e.target.checked) {
+      const allElagIds = Object.keys(elagInfo);
+      setSelectedRows(allElagIds);
+      setEditingIds(allElagIds);
+    } else {
+      setSelectedRows([]);
+      setEditingIds([]);
+    }
+  };
+
+  const handleBulkEdit = async () => {
+    try {
+      const requestBody = {
+        deviceId: deviceIpAddress,
+        isUpdate: true,
+      };
+
+      selectedRows.forEach(elagId => {
+        requestBody[elagId] = {};
+        if (elagInfo[elagId].interfaces && elagInfo[elagId].interfaces.length > 0) {
+          requestBody[elagId].interfaces = elagInfo[elagId].interfaces;
+        }
+        if (elagInfo[elagId].admin_status) {
+          requestBody[elagId].admin_status = elagInfo[elagId].admin_status;
+        }
+        if (elagInfo[elagId].load_balance_mode) {
+          requestBody[elagId]["load balance mode"] = elagInfo[elagId].load_balance_mode;
+        }
+        if (elagInfo[elagId].load_balance_weight) {
+          requestBody[elagId]["load balance weight"] = elagInfo[elagId].load_balance_weight;
+        }
+      });
+
+      const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/confignew`, requestBody);
+      setSelectedRows([]);
+      setEditingIds([]);
+      fetchElagInfo();
+      toast.success(`ELAG configurations updated successfully`, { autoClose: 2000, toastId: 'elagBulkUpdateSuccess', pauseOnFocusLoss: false });
+    } catch (error) {
+      console.error('Error updating ELAG configurations:', error);
+      const errorMessage = JSON.parse(error.response?.data?.message || '{}')?.errval || 'Unknown error';
+      toast.error(`ELAG configurations update failed: ${errorMessage}`, { autoClose: 2000, toastId: 'elagBulkUpdateError', pauseOnFocusLoss: false });
+    }
+  };
+
+  const filteredElagInfo = Object.entries(elagInfo).filter(([elagId, info]) =>
+    Object.values(info).some(value =>
       value && value.toString().toLowerCase().includes(searchTerm.toLowerCase())
     ) || elagId.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const sortedElagInfo = [...filteredElagInfo].sort((a, b) => {
-    const aValue = sortColumn === 'elagId' ? a[0] : a[1][sortColumn];
-    const bValue = sortColumn === 'elagId' ? b[0] : b[1][sortColumn];
+    const aValue = sortColumn === 'elagId' ? parseInt(a[0]) : a[1][sortColumn];
+    const bValue = sortColumn === 'elagId' ? parseInt(b[0]) : b[1][sortColumn];
     if (aValue < bValue) return sortDirection === 'asc' ? -1 : 1;
     if (aValue > bValue) return sortDirection === 'asc' ? 1 : -1;
     return 0;
@@ -200,140 +309,180 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
     return (
       <Card>
         <CardBody>
-          <Table responsive>
-            <thead>
-              <tr>
-                <th><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></th>
-                <th><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></th>
-                <th><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></th>
-                <th><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></th>
-                <th><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></th>
-              </tr>
-            </thead>
-            <tbody>
-              {[...Array(3)].map((_, index) => (
-                <tr key={index}>
-                  <td><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></td>
-                  <td><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></td>
-                  <td><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></td>
-                  <td><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></td>
-                  <td><Placeholder animation="glow"><Placeholder xs={6} /></Placeholder></td>
-                </tr>
-              ))}
-            </tbody>
-          </Table>
-        </CardBody>
-      </Card>
-    );
-  }
-
-  if (Object.keys(elagInfo).length === 0 && !showNewElagForm) {
-    return (
-      <Card>
-        <CardBody>
-          <p>No ELAG information available.</p>
+          <div className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
+            <Spinner color="primary" />
+          </div>
         </CardBody>
       </Card>
     );
   }
 
   return (
-    <Card>
-      <ToastContainer/>
-      <CardBody>
-        {showNewElagForm && (
-          <Form onSubmit={handleNewElagSubmit} className="mb-4">
-            <Row>
-              <Col md={2}>
-                <FormGroup>
-                  <Input type="text" name="elagId" value={formData.elagId} onChange={handleNewElagInputChange} placeholder="ELAG ID" required invalid={showAllErrors && !!formErrors.elagId} />
-                  <FormFeedback>{formErrors.elagId}</FormFeedback>
-                </FormGroup>
-              </Col>
-              <Col md={2}>
-                <FormGroup>
-                  <Input type="text" name="Admin Status" value={formData['Admin Status']} onChange={handleNewElagInputChange} placeholder="Admin Status" required invalid={showAllErrors && !!formErrors['Admin Status']} />
-                  <FormFeedback>{formErrors['Admin Status']}</FormFeedback>
-                </FormGroup>
-              </Col>
-              <Col md={2}>
-                <FormGroup>
-                  <Input type="text" name="Interfaces" value={formData.Interfaces.join(', ')} onChange={handleNewElagInputChange} placeholder="Interfaces (comma-separated)" required invalid={showAllErrors && !!formErrors.Interfaces} />
-                  <FormFeedback>{formErrors.Interfaces}</FormFeedback>
-                </FormGroup>
-              </Col>
-              <Col md={2}>
-                <FormGroup>
-                  <Input type="text" name="Load Balance Weight" value={formData['Load Balance Weight']} onChange={handleNewElagInputChange} placeholder="Load Balance Weight" invalid={showAllErrors && !!formErrors['Load Balance Weight']} />
-                  <FormFeedback>{formErrors['Load Balance Weight']}</FormFeedback>
-                </FormGroup>
-              </Col>
-              <Col md={2}>
-                <FormGroup>
-                  <Input type="select" name="Load Balance Mode" value={formData['Load Balance Mode']} onChange={handleNewElagInputChange} invalid={showAllErrors && !!formErrors['Load Balance Mode']}>
-                    <option value="">Select Load Balance Mode</option>
-                    <option value="unoccupied">Unoccupied</option>
-                    <option value="round_robin">Round Robin</option>
-                    <option value="wrr">WRR</option>
-                    <option value="outer_src_dst_ip">Outer Source Destination IP</option>
-                    <option value="outer_src_ip">Outer Source IP</option>
-                    <option value="outer_dst_ip">Outer Destination IP</option>
-                    <option value="inner_src_dst_ip">Inner Source Destination IP</option>
-                    <option value="inner_src_ip">Inner Source IP</option>
-                    <option value="inner_dst_ip">Inner Destination IP</option>
-                  </Input>
-                  <FormFeedback>{formErrors['Load Balance Mode']}</FormFeedback>
-                </FormGroup>
-              </Col>
-              <Col md={2}>
-                <Button color="success"  type="submit" className="mr-2"><i className="ri-save-line"></i></Button>
-                <Button color="secondary"  type="button" onClick={resetForm} className="mr-2"><i className="ri-refresh-line"></i></Button>
-                <Button color="danger"  type="button" onClick={handleCancelNewElag}><i className="ri-close-line"></i></Button>
-              </Col>
-            </Row>
-          </Form>
-        )}
-        <Table responsive striped>
+    <React.Fragment>
+      <div className="table-responsive">
+        <Table striped className="mb-0">
           <thead>
             <tr>
-              <th onClick={() => handleSort('elagId')} style={{cursor: 'pointer'}}>ELAG ID {sortColumn === 'elagId' && (sortDirection === 'asc' ? '▲' : '▼')}</th>
-              <th onClick={() => handleSort('Admin Status')} style={{cursor: 'pointer'}}>Admin Status {sortColumn === 'Admin Status' && (sortDirection === 'asc' ? '▲' : '▼')}</th>
-              <th onClick={() => handleSort('Interfaces')} style={{cursor: 'pointer'}}>Interfaces {sortColumn === 'Interfaces' && (sortDirection === 'asc' ? '▲' : '▼')}</th>
-              <th onClick={() => handleSort('Load Balance Weight')} style={{cursor: 'pointer'}}>Load Balance Weight {sortColumn === 'Load Balance Weight' && (sortDirection === 'asc' ? '▲' : '▼')}</th>
-              <th onClick={() => handleSort('Load Balance Mode')} style={{cursor: 'pointer'}}>Load Balance Mode {sortColumn === 'Load Balance Mode' && (sortDirection === 'asc' ? '▲' : '▼')}</th>
-              <th></th>
+              <th>
+                <Input 
+                  type="checkbox" 
+                  checked={selectAll} 
+                  onChange={handleSelectAll} 
+                />
+              </th>
+              <th onClick={() => handleSort('elagId')} style={{ cursor: 'pointer' }}>ELAG ID {sortColumn === 'elagId' && (sortDirection === 'asc' ? '▲' : '▼')}</th>
+              <th onClick={() => handleSort('admin_status')} style={{ cursor: 'pointer' }}>Admin Status {sortColumn === 'admin_status' && (sortDirection === 'asc' ? '▲' : '▼')}</th>
+              <th onClick={() => handleSort('interfaces')} style={{ cursor: 'pointer' }}>Interfaces {sortColumn === 'interfaces' && (sortDirection === 'asc' ? '▲' : '▼')}</th>
+              <th onClick={() => handleSort('load_balance_weight')} style={{ cursor: 'pointer' }}>Load Balance Weight {sortColumn === 'load_balance_weight' && (sortDirection === 'asc' ? '▲' : '▼')}</th>
+              <th onClick={() => handleSort('load_balance_mode')} style={{ cursor: 'pointer' }}>Load Balance Mode {sortColumn === 'load_balance_mode' && (sortDirection === 'asc' ? '▲' : '▼')}</th>
+              <th>
+                {selectedRows.length > 0 && (
+                  <button color="primary" onClick={handleBulkEdit} className="mt-3" style={{ border: 'none'  }}>
+                    <i className="ri-save-line" style={{ color: 'green' }}></i>
+                  </button>
+                )}
+                </th>
             </tr>
           </thead>
           <tbody>
+            {showNewElagForm && (
+              <tr>
+                <td></td>
+                <td>
+                  <Input
+                    type="number"
+                    id="elagId"
+                    name="elagId"
+                    value={formData.elagId}
+                    onChange={handleNewElagInputChange}
+                    invalid={isSubmitted && !!formErrors.elagId}
+                    disabled={isSubmitting}
+                    onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                  />
+                  <FormFeedback>{formErrors.elagId}</FormFeedback>
+                </td>
+                <td>
+                  <Input
+                    type="text"
+                    id="admin_status"
+                    name="admin_status"
+                    value={formData.admin_status}
+                    onChange={handleNewElagInputChange}
+                    invalid={isSubmitted && !!formErrors.admin_status}
+                    disabled={isSubmitting}
+                    onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                  />
+                  <FormFeedback>{formErrors.admin_status}</FormFeedback>
+                </td>
+                <td>
+                  <Input
+                    type="text"
+                    id="interfaces"
+                    name="interfaces"
+                    value={formData.interfaces.join(', ')}
+                    onChange={handleNewElagInputChange}
+                    invalid={isSubmitted && !!formErrors.interfaces}
+                    disabled={isSubmitting}
+                  />
+                  <FormFeedback>{formErrors.interfaces}</FormFeedback>
+                </td>
+                <td>
+                  <Input
+                    type="text"
+                    id="load_balance_weight"
+                    name="load_balance_weight"
+                    value={formData.load_balance_weight}
+                    onChange={handleNewElagInputChange}
+                    disabled={isSubmitting}
+                    onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                  />
+                </td>
+                <td>
+                  <Input
+                    type="select"
+                    id="load_balance_mode"
+                    name="load_balance_mode"
+                    value={formData.load_balance_mode}
+                    onChange={handleNewElagInputChange}
+                    disabled={isSubmitting}
+                  >
+                    <option value="">Select Mode</option>
+                    <option value="unoccupied">Unoccupied</option>
+                    <option value="round_robin">Round Robin</option>
+                    <option value="wrr">WRR</option>
+                    <option value="outer_src_dst_ip">Outer Src Dst IP</option>
+                    <option value="outer_src_ip">Outer Src IP</option>
+                    <option value="outer_dst_ip">Outer Dst IP</option>
+                    <option value="inner_src_dst_ip">Inner Src Dst IP</option>
+                    <option value="inner_src_ip">Inner Src IP</option>
+                    <option value="inner_dst_ip">Inner Dst IP</option>
+                  </Input>
+                </td>
+                <td>
+                  <div className="d-flex">
+                    <button color="success" onClick={handleNewElagSubmit} size="sm" className="me-2" disabled={isSubmitting} style={{ border: 'none' }}>
+                      {isSubmitting ? <Spinner size="sm" /> : <i className="ri-save-line" style={{ color: 'green' }}  ></i>}
+                    </button>
+                    <button color="warning" onClick={resetForm} size="sm" disabled={isSubmitting} style={{ border: 'none' }}>
+                      <AiOutlineClear style={{ color: 'orange' }} />
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            )}
             {sortedElagInfo.map(([elagId, info]) => (
               <tr key={elagId}>
+                <td className="align-middle">
+                  <Input type="checkbox" checked={selectedRows.includes(elagId)} onChange={() => handleRowSelect(elagId)} />
+                </td>
                 <td className="align-middle">{elagId}</td>
                 <td className="align-middle">
-                  {editingId === elagId ? (
-                    <Input type="text" name="Admin Status" value={info['Admin Status']} onChange={(e) => handleInputChange(e, elagId)} required />
-                  ) : (
-                    <Badge className='rounded-pill badge-border' color={"success"}>
-                      {info["Admin Status"] }
-                    </Badge>
+                  {editingIds.includes(elagId) ? (
+                    <Input
+                      type="text"
+                      name="admin_status"
+                      value={info.admin_status}
+                      onChange={(e) => handleInputChange(e, elagId)}
+                      onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                    />
+                  ) : ( 
+                    info.admin_status || ''
+                   
                   )}
                 </td>
                 <td className="align-middle">
-                  {editingId === elagId ? (
-                    <Input type="text" name="Interfaces" value={info["Interfaces"].join(', ')} onChange={(e) => handleInputChange(e, elagId)} />
+                  {editingIds.includes(elagId) ? (
+                    <Input
+                      type="text"
+                      name="interfaces"
+                      value={info.interfaces.join(', ')}
+                      onChange={(e) => handleInputChange(e, elagId)}
+                    />
                   ) : (
-                    info["Interfaces"] ? info["Interfaces"].join(', ') : ''
+                    info.interfaces ? info.interfaces.join(', ') : ''
                   )}
                 </td>
                 <td className="align-middle">
-                  {editingId === elagId ? (
-                    <Input type="text" name="Load Balance Weight" value={info["Load Balance Weight"]} onChange={(e) => handleInputChange(e, elagId)} />
+                  {editingIds.includes(elagId) ? (
+                    <Input
+                      type="text"
+                      name="load_balance_weight"
+                      value={info.load_balance_weight}
+                      onChange={(e) => handleInputChange(e, elagId)}
+                      onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
+                    />
                   ) : (
-                    info["Load Balance Weight"] || ''
+                    info.load_balance_weight || ''
                   )}
                 </td>
                 <td className="align-middle">
-                  {editingId === elagId ? (
-                    <Input type="select" name="Load Balance Mode" value={info["Load Balance Mode"]} onChange={(e) => handleInputChange(e, elagId)}>
+                  {editingIds.includes(elagId) ? (
+                    <Input
+                      type="select"
+                      name="load_balance_mode"
+                      value={info.load_balance_mode}
+                      onChange={(e) => handleInputChange(e, elagId)}
+                    >
                       <option value="unoccupied">Unoccupied</option>
                       <option value="round_robin">Round Robin</option>
                       <option value="wrr">WRR</option>
@@ -345,28 +494,38 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
                       <option value="inner_dst_ip">Inner Destination IP</option>
                     </Input>
                   ) : (
-                    info["Load Balance Mode"] || ''
+                    info.load_balance_mode || ''
                   )}
                 </td>
                 <td className="align-middle">
-                  {editingId === elagId ? (
-                    <>
-                      <Button color="success" size="sm" onClick={() => handleSubmit(elagId)} className="mr-2"><i className="ri-save-line"></i></Button>
-                      <Button color="danger" size="sm" onClick={handleCancel}><i className="ri-close-line"></i></Button>
-                    </>
-                  ) : (
-                    <>
-                      <Button color="info" size="sm" onClick={() => handleEdit(elagId)} className="mr-2"><i className="ri-edit-line"></i></Button>
-                      <Button color="danger" size="sm" onClick={() => handleDelete(elagId)}><i className="ri-delete-bin-line"></i></Button>
-                    </>
-                  )}
+                  <div className="d-flex">
+                    {editingIds.includes(elagId) && !selectedRows.includes(elagId) ? (
+                      <>
+                        <button color="success" size="sm" onClick={() => handleSubmit(elagId)} className="me-2" disabled={updatingIds.includes(elagId)} style={{ border: 'none', borderRadius: '10%' }}>
+                          {updatingIds.includes(elagId) ? <Spinner size="sm" /> : <i className="ri-save-line" style={{ color: 'green' }}></i>}
+                        </button>
+                        <button color="danger" size="sm" onClick={() => handleCancel(elagId)} disabled={updatingIds.includes(elagId)} style={{ border: 'none' }}>
+                          <i className="ri-close-line" style={{ color: 'red' }}></i>
+                        </button>
+                      </>
+                    ) : !selectedRows.includes(elagId) ? (
+                      <>
+                        <button color="primary" size="sm" onClick={() => handleEdit(elagId)} className="me-2" style={{ border: 'none' }}>
+                          {updatingIds.includes(elagId) ? <Spinner size="sm" /> : <i className="ri-edit-line" style={{ color: 'blue' }}></i>}
+                        </button>
+                        <button color="danger" size="sm" onClick={() => handleDelete(elagId)} disabled={deletingIds.includes(elagId)} style={{ border: 'none' }}>
+                          {deletingIds.includes(elagId) ? <Spinner size="sm" /> : <i className="ri-delete-bin-line" style={{ color: 'red' }}></i>}
+                        </button>
+                      </>
+                    ) : null}
+                  </div>
                 </td>
               </tr>
             ))}
           </tbody>
         </Table>
-      </CardBody>
-    </Card>
+      </div>
+    </React.Fragment>
   );
 };
 
