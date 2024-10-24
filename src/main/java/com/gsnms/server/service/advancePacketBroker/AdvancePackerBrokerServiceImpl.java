@@ -708,14 +708,14 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
         HttpEntity<String> entity = new HttpEntity<>(toJsonString(mapRequest), headers);
         System.out.println("=========Entity=======" + toJsonString(mapRequest));
-        //String login = advanceCommonUtils.getUserLogin(deviceId);
+        String login = advanceCommonUtils.getUserLogin(deviceId);
         if (isUpdate != null && isUpdate) {
-            String login = advanceCommonUtils.getUserLogin(deviceId);
+             login = advanceCommonUtils.getUserLogin(deviceId);
             System.out.println("======================Login======================" + login);
             response = restTemplate.exchange(url, HttpMethod.PUT, entity, String.class);
 //
         } else {
-            String login = advanceCommonUtils.getUserLogin(deviceId);
+            login = advanceCommonUtils.getUserLogin(deviceId);
             System.out.println("=======================post==========================");
             response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
         }
@@ -1136,10 +1136,11 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
             String url = "https://" + elagConfigDTO.getDeviceId() + ":2020/rest/v1/elag/config";
             response = getDeviceConnect(mapRequest, elagConfigDTO.getIsUpdate(), url, elagConfigDTO.getDeviceId());
+
             String status = response.getBody();
 
             ElagConfigListDTO elagConfigListDTO = new ElagConfigListDTO();
-            mapRequestUtils.saveElagConfig(elagConfigListDTO);
+          //  mapRequestUtils.saveElagConfig(elagConfigListDTO);
             return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
@@ -1153,6 +1154,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     @Override
     public ResponseEntity<BaseResponseDTO> deleteElagConfig(AdvanceDeviceBaseDTO elagDTO) {
         String url = "https://" + elagDTO.getDeviceId() + ":2020/rest/v1/elag/config/" + elagDTO.getId();
+        System.out.println("url==="+url);
         advanceCommonUtils.getUserLogin(elagDTO.getDeviceId());
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         HttpStatus status = response.getStatusCode();
