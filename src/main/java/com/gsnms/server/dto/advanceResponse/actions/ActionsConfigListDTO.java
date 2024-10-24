@@ -162,9 +162,20 @@ public class ActionsConfigListDTO {
     }
 
 
-
-
-
+    public Object toPatchMap() {
+        Map<String, Object> map = new HashMap<>();
+        if (additional_actions != null) {
+       //     map.put("additional_actions", additional_actions.toPatchMap());
+        } /*else {
+            map.put("additional_actions", null);
+        }*/
+        if (basis_actions != null) {
+     //       map.put("basis_actions", basis_actions.toPatchMap());
+        } /*else {
+            map.put("basis_actions", null);
+        }*/
+        return map;
+    }
 }
 
 

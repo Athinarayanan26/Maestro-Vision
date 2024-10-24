@@ -348,12 +348,15 @@ public class MapPatchUtils {
 
     public List<Map<String, Object>> getElagConfig(ElagConfigDTO deviceBaseDTO) {
         Map<String, Object> dtoFields = (Map<String, Object>) deviceBaseDTO.toMap();
+        System.out.println("fieldsseeeeeee"+dtoFields);
+
         return createPatchOperations(dtoFields);
 
     }
 
     public List<Map<String, Object>> getElagStat(ElagStatDTO deviceBaseDTO) {
         Map<String, Object> dtoFields = (Map<String, Object>) deviceBaseDTO.toMap();
+        System.out.println("fieldsseeeeeee"+dtoFields);
         return createPatchOperations(dtoFields);
     }
 

@@ -213,4 +213,95 @@ public class IngressDeduplicationDTO {
         }
     }
 
+    public Object toPutMap() {
+        Map<String, Object> map = new HashMap<>();
+
+
+        if (this.depth_offset != null) {
+            map.put("depth_offset", this.depth_offset);
+        }
+
+        if (this.deduplication_no_care_dscp != null) {
+            map.put("deduplication_no_care_dscp", this.deduplication_no_care_dscp);
+        }
+
+        if (this.deduplication_no_care_interface != null) {
+            map.put("deduplication_no_care_interface", this.deduplication_no_care_interface);
+        }
+
+        if (this.deduplication_no_care_l2 != null) {
+            map.put("deduplication_no_care_l2", this.deduplication_no_care_l2);
+        }
+
+        if (this.deduplication_no_care_mac != null) {
+            map.put("deduplication_no_care_mac", this.deduplication_no_care_mac);
+        }
+
+        if (this.deduplication_no_care_tcp_flag != null) {
+            map.put("deduplication_no_care_tcp_flag", this.deduplication_no_care_tcp_flag);
+        }
+
+        if (this.deduplication_no_care_fcs != null) {
+            map.put("deduplication_no_care_fcs", this.deduplication_no_care_fcs);
+        }
+
+        if (this.deduplication_no_care_ttl != null) {
+            map.put("deduplication_no_care_ttl", this.deduplication_no_care_ttl);
+        }
+
+        if (this.deduplication_no_care_ipid != null) {
+            map.put("deduplication_no_care_ipid", this.deduplication_no_care_ipid);
+        }
+
+        if (this.deduplication_no_care_ip != null) {
+            map.put("deduplication_no_care_ip", this.deduplication_no_care_ip);
+        }
+
+        if (this.deduplication_no_care_smac != null) {
+            map.put("deduplication_no_care_smac", this.deduplication_no_care_smac);
+        }
+
+        if (this.deduplication_no_care_dmac != null) {
+            map.put("deduplication_no_care_dmac", this.deduplication_no_care_dmac);
+        }
+
+        if (this.deduplication_no_care_sip != null) {
+            map.put("deduplication_no_care_sip", this.deduplication_no_care_sip);
+        }
+
+        if (this.deduplication_no_care_dip != null) {
+            map.put("deduplication_no_care_dip", this.deduplication_no_care_dip);
+        }
+
+        if (this.deduplication_no_care_sport != null) {
+            map.put("deduplication_no_care_sport", this.deduplication_no_care_sport);
+        }
+
+        if (this.deduplication_no_care_dport != null) {
+            map.put("deduplication_no_care_dport", this.deduplication_no_care_dport);
+        }
+
+        if (this.deduplication_no_care_l4 != null) {
+            map.put("deduplication_no_care_l4", this.deduplication_no_care_l4);
+        }
+
+        if (this.deduplication_max_timer_out != null) {
+            map.put("deduplication_max_timer_out", this.deduplication_max_timer_out);
+        }
+
+        if (this.deduplication_pool_size != null) {
+            map.put("deduplication_pool_size", this.deduplication_pool_size);
+        }
+
+        if (this.deduplication_hash_table_size != null) {
+            map.put("deduplication_hash_table_size", this.deduplication_hash_table_size);
+        }
+
+        if (this.deduplication_max_node_num != null) {
+            map.put("deduplication_max_node_num", this.deduplication_max_node_num);
+        }
+
+
+        return map;
+    }
 }

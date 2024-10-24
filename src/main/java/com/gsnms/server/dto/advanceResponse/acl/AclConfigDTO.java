@@ -54,8 +54,8 @@ public class AclConfigDTO {
     }
 
     // This method allows the dynamic fields to be included in the JSON output
-    @JsonAnyGetter
-    public Map<String, AclConfigGroupsNoDTO> getAclGroups() {
-        return aclGroups; // Return aclGroups directly
-    }
+//    @JsonAnyGetter
+//    public Map<String, AclConfigGroupsNoDTO> getAclGroups() {
+//        return aclGroups; // Return aclGroups directly
+//    }
 }

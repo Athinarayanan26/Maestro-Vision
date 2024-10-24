@@ -281,10 +281,7 @@ public class AdvancePacketBrokerController {
     public ResponseEntity<Object> addElagConfig(@RequestBody ElagConfigDTO baseDTO) {
         return advanceService.addElagConfig(baseDTO);
     }
-    @PostMapping("/elag/setconfig") //ELAG Module PUT
-    public ResponseEntity<Object> setElagConfig(@RequestBody ElagConfigDTO configDTO) {
-        return advanceService.setElagConfig(configDTO);
-    }
+
     @DeleteMapping("/elag") //Elag Module Delete
     public ResponseEntity<BaseResponseDTO> deleteElagConfig(@RequestBody AdvanceDeviceBaseDTO elagDTO) {
         return advanceService.deleteElagConfig(elagDTO);
@@ -363,6 +360,11 @@ public class AdvancePacketBrokerController {
     @PostMapping("/actions") //Checked             //Module netflow patch
     public ResponseEntity<Object> updateActionsConfig(@RequestBody ActionsConfigDTO deviceBaseDTO) {
         return advanceService.updateActionsConfig(deviceBaseDTO);
+    }
+
+    @PostMapping("/actions/addconfig") //Checked
+    public ResponseEntity<Object> setActionsConfig(@RequestBody ActionsConfigDTO actionsConfigDTO) {
+        return advanceService.setActionsConfig(actionsConfigDTO);
     }
 
     @PostMapping("/tcpip/config") //Checked

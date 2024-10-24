@@ -164,7 +164,109 @@ public class MapPostUtils {
 
         return mapRequest;
     }*/
+/*
+    public Map<String, Object> getAclNewData(AclConfigDTO aclConfigGroupRuleDTO) {
+        Map<String, Object> mapRequest = new HashMap<>();
+        System.out.println("Received AclConfigDTO: " + aclConfigGroupRuleDTO);
 
+        // Iterate over the groups directly
+        for (Map.Entry<String, AclConfigGroupsNoDTO> groupEntry : aclConfigGroupRuleDTO.getAclGroups().entrySet()) {
+            String groupId = groupEntry.getKey();
+            AclConfigGroupsNoDTO groupDTO = groupEntry.getValue();
+
+            Map<String, Object> groupConfigMap = new HashMap<>();
+            Map<String, Object> ruleConfigMap = new HashMap<>();
+            Map<String, Object> ruleCfgMap = new HashMap<>();
+
+            // Iterate over the rules inside each group
+            for (Map.Entry<String, AclConfigGroupRuleDTO> ruleEntry : groupDTO.getRules().entrySet()) {
+                String ruleId = ruleEntry.getKey();
+
+                System.out.println("====ruleId===="+ruleId);
+                AclConfigGroupRuleDTO ruleDTO =  ruleEntry.getValue();
+
+                System.out.println("====ruleDTO===="+ruleDTO);
+
+
+
+                 ruleCfgMap.put("rule_type", ruleDTO.getRule_type());
+
+
+              //  ruleConfigMap.put("rule_type", ruleDTO.toMap());
+
+                // Check if rule_cfg is not null before assigning
+                if (ruleDTO.getRule_cfg() != null) {
+                    ruleConfigMap = (Map<String, Object>) ruleDTO.toMap();
+                    System.out.println("==ruleConfigMap==="+ruleConfigMap);
+                    ruleCfgMap.put("rule_cfg", ruleConfigMap);
+                  //  ruleConfigMap.put("rule_cfg", ruleDTO.getRule_cfg());
+                    System.out.println("========ruleConfigMap========="+ruleCfgMap);
+                } else {
+                    ruleCfgMap.put("rule_cfg", "null"); // Or handle the null case accordingly
+                }
+
+                // Put the processed rule into the group
+                groupConfigMap.put(ruleId, ruleCfgMap);
+            }
+
+            // Add the processed group to the request map
+            mapRequest.put(groupId, ruleCfgMap);
+        }
+
+        return mapRequest;
+    }*/
+
+
+    public Map<String, Object> getAclNewData(AclConfigDTO aclConfigGroupRuleDTO) {
+        Map<String, Object> mapRequest = new HashMap<>();
+        System.out.println("Received AclConfigDTO: " + aclConfigGroupRuleDTO);
+
+        // Iterate over the groups directly
+        for (Map.Entry<String, AclConfigGroupsNoDTO> groupEntry : aclConfigGroupRuleDTO.getAclGroups().entrySet()) {
+            String groupId = groupEntry.getKey();
+            AclConfigGroupsNoDTO groupDTO = groupEntry.getValue();
+
+            Map<String, Object> groupConfigMap = new HashMap<>();
+            Map<String, Object> ruleCfgMap;
+
+            // Iterate over the rules inside each group
+            for (Map.Entry<String, AclConfigGroupRuleDTO> ruleEntry : groupDTO.getRules().entrySet()) {
+                String ruleId = ruleEntry.getKey();
+
+                System.out.println("====ruleId====" + ruleId);
+                AclConfigGroupRuleDTO ruleDTO = ruleEntry.getValue();
+
+                System.out.println("====ruleDTO====" + ruleDTO);
+
+                // Create a new rule config map for each rule
+                ruleCfgMap = new HashMap<>();
+
+                // Store the rule_type in ruleCfgMap (but not rule_id)
+                ruleCfgMap.put("rule_type", ruleDTO.getRule_type());
+
+                // Check if rule_cfg is not null before assigning
+                if (ruleDTO.getRule_cfg() != null) {
+                    Map<String, Object> ruleConfigMap = (Map<String, Object>) ruleDTO.toMap();
+                    System.out.println("==ruleConfigMap===" + ruleConfigMap);
+                    ruleCfgMap.put("rule_cfg", ruleConfigMap);
+                    System.out.println("========ruleCfgMap with rule_cfg=========" + ruleCfgMap);
+                } else {
+                    ruleCfgMap.put("rule_cfg", "null"); // Handle the null case accordingly
+                }
+
+                // Put the processed rule into the group, using ruleId (e.g., "2") as the key
+                groupConfigMap.put(ruleId, ruleCfgMap);
+            }
+
+            // Add the processed group to the request map
+            mapRequest.put(groupId, groupConfigMap);
+        }
+
+        return mapRequest;
+    }
+
+
+/*
     public Map<String, Object> getAclNewData(AclConfigDTO aclConfigGroupRuleDTO) {
         Map<String, Object> mapRequest = new HashMap<>();
         System.out.println("Received AclConfigDTO: " + aclConfigGroupRuleDTO);
@@ -179,16 +281,18 @@ public class MapPostUtils {
             // Iterate over the rules inside each group
             for (Map.Entry<String, AclConfigGroupRuleDTO> ruleEntry : groupDTO.getRules().entrySet()) {
                 String ruleId = ruleEntry.getKey();
-                AclConfigGroupRuleDTO ruleDTO = (AclConfigGroupRuleDTO) ruleEntry.getValue();
+                AclConfigGroupRuleDTO ruleDTO = ruleEntry.getValue(); // No need for casting
 
                 Map<String, Object> ruleConfigMap = new HashMap<>();
                 ruleConfigMap.put("rule_type", ruleDTO.getRule_type());
 
                 // Check if rule_cfg is not null before assigning
                 if (ruleDTO.getRule_cfg() != null) {
-                    ruleConfigMap.put("rule_cfg", ruleDTO.getRule_cfg());
+                    // Only keep one of these, either toMap() or getRule_cfg()
+                    ruleConfigMap.put("rule_cfg", ruleDTO.toMap());
+                    System.out.println("========ruleConfigMap=========" + ruleConfigMap);
                 } else {
-                    ruleConfigMap.put("rule_cfg", "null"); // Or handle the null case accordingly
+                    ruleConfigMap.put("rule_cfg", "null"); // Handle null case properly
                 }
 
                 // Put the processed rule into the group
@@ -200,7 +304,8 @@ public class MapPostUtils {
         }
 
         return mapRequest;
-    }
+    }*/
+
 
 
 

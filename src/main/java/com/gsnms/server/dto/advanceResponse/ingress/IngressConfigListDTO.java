@@ -509,14 +509,14 @@ public class IngressConfigListDTO {
         if (ip_reass_config != null) map.put("ip_reass_config", ip_reass_config.toPutMap());
 
         if (tcp_encap_config != null) map.put("tcp_encap_config", tcp_encap_config.toPutMap());
-//
-//        if (tcp_reass_config != null) map.put("tcp_reass_config", tcp_reass_config.toPutMap());
-//
-//        if (tcpip_stack_config != null) map.put("tcpip_stack_config", tcpip_stack_config.toPutMap());
-//
-//        if (deduplication_config != null) map.put("deduplication_config", deduplication_config.toPutMap());
-//
-//        if (egress_config != null) map.put("egress_config", egress_config.toPutMap());
+
+        if (tcp_reass_config != null) map.put("tcp_reass_config", tcp_reass_config.toPutMap());
+
+        if (tcpip_stack_config != null) map.put("tcpip_stack_config", tcpip_stack_config.toPutMap());
+
+        if (deduplication_config != null) map.put("deduplication_config", deduplication_config.toPutMap());
+
+       // if (egress_config != null) map.put("egress_config", egress_config.toPutMap());
 
 
 

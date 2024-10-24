@@ -68,8 +68,6 @@ public interface AdvancePackerBrokerService {
 
     ResponseEntity<Object> setInterfaceIngressConfig(InterfaceIngressConfigDTO interfaceDTO);
 
-    ResponseEntity<Object> setElagConfig(ElagConfigDTO configDTO);
-
     ResponseEntity<Object> setTcpReassConfig(TcpReassConfigDTO configDTO);
 
     ResponseEntity<Object> setTcpReassStat(TcpReassStatDTO configDTO);
@@ -174,4 +172,5 @@ public interface AdvancePackerBrokerService {
 
     ResponseEntity<Object> updateIngressConfig(IngressConfigDTO deviceBaseDTO);
 
+    ResponseEntity<Object> setActionsConfig(ActionsConfigDTO actionsConfigDTO);
 }

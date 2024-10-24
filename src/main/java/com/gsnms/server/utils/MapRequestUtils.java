@@ -1,5 +1,8 @@
 package com.gsnms.server.utils;
 
+import com.arangodb.ArangoDB;
+import com.arangodb.entity.BaseDocument;
+import com.arangodb.model.DocumentCreateOptions;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -12,6 +15,7 @@ import com.gsnms.server.dto.advanceResponse.acl.*;
 import com.gsnms.server.dto.advanceResponse.actions.ActionsConfigDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
+import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
 import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.NetflowConfigDTO;
@@ -177,12 +181,37 @@ public class MapRequestUtils {
         return mapRequest;
     }
 
+
+    public void saveElagConfig(ElagConfigListDTO configDTO) {
+        // Create ArangoDB instance and connect to the database
+        ArangoDB arangoDB = new ArangoDB.Builder().build();
+        String dbName = "restconf-db"; // Change to your database name
+        String collectionName = "elag"; // Change to your collection name
+
+        // Convert the DTO to a map
+        Map<String, Object> mapRequest = getElagConfig(configDTO);
+
+        // Create a BaseDocument from the map
+        BaseDocument document = new BaseDocument();
+        document.setProperties(mapRequest); // Add the map data to the document
+
+        // Insert the document into ArangoDB collection
+        arangoDB.db(dbName).collection(collectionName).insertDocument(document, new DocumentCreateOptions());
+
+        System.out.println("Document saved with key: " + document.getKey());
+
+        // Close ArangoDB connection
+        arangoDB.shutdown();
+    }
+
+
     public Map<String, Object> getElagConfig(ElagConfigListDTO configDTO) {
         Map<String, Object> mapRequest = new HashMap<>();
         mapRequest.put("admin_status", configDTO.getAdmin_status());
         mapRequest.put("interfaces", configDTO.getInterfaces());
         mapRequest.put("load_balance_weight", configDTO.getLoad_balance_weight());
         mapRequest.put("load_balance_mode", configDTO.getLoad_balance_mode());
+
         return mapRequest;
     }
 
