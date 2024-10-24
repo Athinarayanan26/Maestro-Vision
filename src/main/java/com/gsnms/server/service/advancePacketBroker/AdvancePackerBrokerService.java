@@ -166,7 +166,7 @@ public interface AdvancePackerBrokerService {
 
     ResponseEntity<Object> updateElagConfig(ElagConfigDTO deviceBaseDTO);
 
-    ResponseEntity<Object> updateElagStat(ElagStatDTO deviceBaseDTO);
+    ResponseEntity<Object> updateElagStat(ElagStatDTO configDTO);
 
     ResponseEntity<Object> clearElagStat(Map<String, Object> requestData);
 
