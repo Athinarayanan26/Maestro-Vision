@@ -145,43 +145,7 @@ const DeviceComponents = (props) => {
   return (
     <>
       <Container fluid>
-        <Row className="d-flex justify-content-between">
-          <Col className="fs-3 d-flex align-items-center gap-2">
-            <span>
-              {" "}
-              <b>Device ID :</b> {deviceId}
-            </span>
-            <span
-              className="text-primary"
-              onClick={() => history("/devices")}
-              id="backButton"
-            >
-              {" "}
-              <i className="ri-arrow-left-circle-line fs-1"></i>
-            </span>
-            <UncontrolledTooltip placement="bottom" target="backButton">
-              Back to Devices{" "}
-            </UncontrolledTooltip>
-          </Col>
-
-          {isAdmin && (
-            <Col className="d-flex justify-content-end">
-              <div
-                className="col-auto"
-                onClick={() => handleDeviceSettingModal()}
-              >
-                <i
-                  className="ri-settings-3-line fs-3 bg-warning rounded p-2"
-                  id="deviceSetting"
-                ></i>
-                <UncontrolledTooltip placement="bottom" target="deviceSetting">
-                  Device Setting
-                </UncontrolledTooltip>
-              </div>
-            </Col>
-          )}
-          <hr />
-        </Row>
+      
         <Row>
           <Col xxl={12}>
             {/* <h5 className="mb-3">Arrow Nav tabs</h5> */}

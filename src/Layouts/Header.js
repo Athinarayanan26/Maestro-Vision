@@ -80,19 +80,25 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
         : document.body.classList.add("twocolumn-panel");
     }
   };
+
+  const isDeviceDetailsPage = location.pathname.includes('/device/');
+  const deviceId = isDeviceDetailsPage ? location.pathname.split('/')[2] : null;
+  const vendorType = isDeviceDetailsPage ? location.pathname.split('/')[3] : null;
+
+
   return (
     <React.Fragment>
       <header id="page-topbar" className={headerClass}>
         <div className="layout-width">
           <div className="navbar-header">
             <div className="d-flex">
-              <div className="navbar-brand-box horizontal-logo">
+              <div style={{paddingTop:'5px'}}  className="navbar-brand-box horizontal-logo">
                 <Link to="/" className="logo logo-dark">
                   <span className="logo-sm">
                     <img src={logoSm} alt="" height="22" />
                   </span>
                   <span className="logo-lg">
-                    <img src={logoDark} alt="" height="40" />
+                    <img src={logoDark} alt="" height="50" />
                   </span>
                 </Link>
 
@@ -101,7 +107,7 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
                     <img src={logoSm} alt="" height="22" />
                   </span>
                   <span className="logo-lg">
-                    <img src={logoLight} alt="" height="40" />
+                    <img src={logoLight} alt="" height="50" />
                   </span>
                 </Link>
               </div>
@@ -148,10 +154,10 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
                     style={location.pathname === '/devices' ? {color: '#your-active-color'} : {}}
                   >
                     <i className="ri-server-fill" style={location.pathname === '/devices' ? {color: '#your-active-color'} : {}}></i>
-                    <span data-key="t-apps" style={location.pathname === '/devices' ? {color: '#your-active-color'} : {}}>Devices</span>
+                    <span data-key="t-apps" style={location.pathname === '/devices' ? {color: '#your-active-color'} : {}}>Inventory</span>
                   </Link>
                 </li>
-                <li className="nav-item">
+                {/* <li className="nav-item">
                   <Link 
                     className={`nav-link menu-link ${location.pathname === '/user' ? 'active' : ''}`} 
                     to="/user"
@@ -160,7 +166,25 @@ const Header = ({ onChangeLayoutMode, layoutModeType, headerClass }) => {
                     <i className="ri-account-circle-line" style={location.pathname === '/user' ? {color: '#your-active-color'} : {}}></i>
                     <span data-key="t-apps" style={location.pathname === '/user' ? {color: '#your-active-color'} : {}}>Users</span>
                   </Link>
-                </li>
+                </li> */}
+                
+                {deviceId && (
+                <div className="d-flex align-items-center ms-3">
+                   {/* <span className="bg-white text-success fs-6 fw-medium px-2 py-1 rounded-2 d-flex align-items-center border">
+                     {deviceId}
+                   </span> */}
+                  <span className="badge bg-soft-info text-info px-3 py-2 rounded-3 fs-12 fw-medium d-flex align-items-center gap-2">
+                  <i className="ri-server-line"></i>
+                  {deviceId}
+                  {/* {vendorType && (
+                    <span style={{background:'#ff8b00' ,color:'#7f5f01'}} className="badge  px-2 py-1 rounded-3 fs-10">
+                      {vendorType.toUpperCase()}
+                    </span>
+                  )} */}
+                </span>
+           
+                </div>
+              )}
                       {/* <li className="nav-item">
                         <Link className="nav-link menu-link" to="/events">
                           <i className="ri-calendar-event-fill"></i>
