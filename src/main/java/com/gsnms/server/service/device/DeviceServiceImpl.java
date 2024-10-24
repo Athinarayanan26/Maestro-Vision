@@ -735,10 +735,9 @@ public class DeviceServiceImpl implements DeviceService {
             mapRuleDTO.setMapId(mapEntity.getMapId());
 
             List<RuleResponseDTO> ruleDTOList = getRuleDTOs(deviceId, mapEntity.getMapId(), mapId);
-            if (!ruleDTOList.isEmpty()) {
-                mapRuleDTO.setRuleList(ruleDTOList);
-                mapRuleResponseList.add(mapRuleDTO);
-            }
+            mapRuleDTO.setRuleList(ruleDTOList);  // Will set [] if there is no rulelist
+            mapRuleResponseList.add(mapRuleDTO);
+
         }
         return mapRuleResponseList;
     }
