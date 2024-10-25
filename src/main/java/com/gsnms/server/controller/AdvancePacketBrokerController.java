@@ -140,7 +140,7 @@ public class AdvancePacketBrokerController {
         return advanceService.updateNflowConfig(deviceBaseDTO);
     }
 
-    @PostMapping("/ipreass/updatestat") //Checked
+    @PostMapping("/ipreass/clearstat") //Checked
     public ResponseEntity<Object> updateIpReassStat(@RequestBody IpReassStatDTO deviceBaseDTO) {
         return advanceService.updateIpReassStat(deviceBaseDTO);
     }
@@ -777,19 +777,15 @@ public class AdvancePacketBrokerController {
         return advanceService.updateGreConfig(deviceBaseDTO);
     }
 
-    @PostMapping("/tcpreass/updateconfig") //Checked             //Module http patch
+    @PostMapping("/tcpreass/updateconfig") //Checked
     public ResponseEntity<Object> updateTcpReassConfig(@RequestBody TcpReassConfigDTO deviceBaseDTO) {
         return advanceService.updateTcpReassConfig(deviceBaseDTO);
     }
 
-    @PostMapping("/tcpreass/clearstat") //Checked             //Module http patch
+    @PostMapping("/tcpreass/clearstat") //Checked
     public ResponseEntity<Object> clearTcpReassStat(@RequestBody TcpReassStatDTO deviceBaseDTO) {
         return advanceService.clearTcpReassStat(deviceBaseDTO);
     }
-
-
-
-
 
     @PostMapping("/system/updateslot") //Checked             //Module http patch
     public ResponseEntity<Object> updateSystemSlot(@RequestBody SystemSlotDTO deviceBaseDTO) {

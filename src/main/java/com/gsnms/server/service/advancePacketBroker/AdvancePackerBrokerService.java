@@ -151,7 +151,6 @@ public interface AdvancePackerBrokerService {
 
     ResponseEntity<Object> updateSystemSlot(SystemSlotDTO deviceBaseDTO);
 
-
     ResponseEntity<BaseResponseDTO> deleteAclConfig(AdvanceDeviceBaseDTO baseDTO);
 
     ResponseEntity<Object> clearAclStat(Map<String, Object> requestData);

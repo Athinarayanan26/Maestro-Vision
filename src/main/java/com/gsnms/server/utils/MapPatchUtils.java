@@ -89,6 +89,7 @@ public class MapPatchUtils {
 
     // Generic method to handle both NetflowConfigDTO and HttpConfigDTO
     public List<Map<String, Object>> generatePatchOperations(Map<String, Object> dtoFields) {
+        System.out.println("dtoField"+dtoFields);
         List<Map<String, Object>> patchOperations = new ArrayList<>();
 
         for (Map.Entry<String, Object> entry : dtoFields.entrySet()) {

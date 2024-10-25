@@ -46,6 +46,8 @@ import com.gsnms.server.entity.DevicesEntity;
 import com.gsnms.server.entity.advance.AdvanceDeviceEntity;
 import com.gsnms.server.entity.advance.AdvanceEventEntity;
 import com.gsnms.server.entity.advance.ElagEntity;
+import com.gsnms.server.entity.advance.TcpReassEntity;
+import com.gsnms.server.entity.advance.IpReassEntity;
 import com.gsnms.server.repository.DeviceRepository;
 import com.gsnms.server.repository.advance.*;
 import com.gsnms.server.utils.*;
@@ -98,6 +100,10 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     private SystemRepository systemRepository;
     @Autowired
     private ElagRepository elagRepository;
+    @Autowired
+    private TcpReassRepository tcpReassRepository;
+    @Autowired
+    private IpReassRepository ipReassRepository;
 
 
     public static String toJsonString(Map<String, Object> map) {
@@ -905,7 +911,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         try {
             Map<String, Object> mapRequest = mapRequestUtils.getTcpIpStackConfig(configDTO);
             System.out.println("CONFIG DTO" + configDTO);
-//            System.out.println("CONFIG DTO" +configListDTO);
+            System.out.println("map value" +mapRequest);
+
 
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/tcpip_stack/config";
             response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
@@ -1095,39 +1102,28 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     }
 
 
-/*
-
-    @Override
-    public ResponseEntity<Object> addElagConfig(ElagConfigDTO baseDTO) {
-//        System.out.println("Received ElagConfigDTO: " + baseDTO);
+//    @Override
+//    public ResponseEntity<Object> addElagConfig(ElagConfigDTO elagConfigDTO) {
+//        ResponseEntity<String> response;
+//        try {
+//            Map<String, Object> mapRequest = elagConfigDTO.toPutMap();
 //
-//        // Example: Looping through the map of interfaceId
-//        for (Map.Entry<String, ElagConfigListDTO> entry : baseDTO.getInterfaceId().entrySet()) {
-//            String id = entry.getKey();
-//            ElagConfigListDTO config = entry.getValue();
-//            System.out.println("ID: " + id + ", Config: " + config);
+//            String url = "https://" + elagConfigDTO.getDeviceId() + ":2020/rest/v1/elag/config";
+//            response = getDeviceConnect(mapRequest, elagConfigDTO.getIsUpdate(), url, elagConfigDTO.getDeviceId());
+//
+//            String status = response.getBody();
+//
+//            ElagConfigListDTO elagConfigListDTO = new ElagConfigListDTO();
+//          //  mapRequestUtils.saveElagConfig(elagConfigListDTO);
+//            return ResponseEntity.ok(status);
+//        } catch (HttpClientErrorException e) {
+//            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+//            throw e;
+//        } catch (Exception e) {
+//            System.err.println("Unexpected Error: " + e.getMessage());
+//            throw e;
 //        }
-        ResponseEntity<String> response;
-        try {
-            Map<String, Object> mapRequest = mapPostUtils.getElagNewData(baseDTO);
-       //     ElagConfigDTO  mapRequest.toMap();
-
-            System.out.println("mapRequest in adv"+mapRequest);
-
-            String url = "https://" + baseDTO.getDeviceId() + ":2020/rest/v1/elag/config";
-            response = newConfigConnect(mapRequest, url, baseDTO.getDeviceId(),baseDTO.getIsUpdate());
-            String status = response.getBody();
-            return ResponseEntity.ok(status);
-        } catch (HttpClientErrorException e) {
-            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
-            throw e;
-        } catch (Exception e) {
-            System.err.println("Unexpected Error: " + e.getMessage());
-            throw e;
-        }
-    }
-*/
-
+//    }
 
     @Override
     public ResponseEntity<Object> addElagConfig(ElagConfigDTO elagConfigDTO) {
@@ -1140,8 +1136,13 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
             String status = response.getBody();
 
+
           //  ElagConfigListDTO elagConfigListDTO = new ElagConfigListDTO();
          //   mapRequestUtils.saveElagConfig(elagConfigListDTO);
+
+            //  ElagConfigListDTO elagConfigListDTO = new ElagConfigListDTO();
+            //   mapRequestUtils.saveElagConfig(elagConfigListDTO);
+
 
             //if (status.equals("200"))
             //{
@@ -1446,6 +1447,24 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
                 if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                    Optional<IpReassEntity> existingipReassOpt = ipReassRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
+                    IpReassEntity ipReass;
+                    if (existingipReassOpt.isPresent()) {
+                        ipReass = existingipReassOpt.get();
+                    } else {
+                        ipReass = new IpReassEntity();
+                        ipReass.setDeviceId(deviceBaseDTO.getDeviceId());
+                    }
+                    Map<String, Object> mapRequest = deviceBaseDTO.toMap();
+
+                    Map<String, Object> mapFromDb = (Map<String, Object>) ipReass.getStat();
+                    System.out.println("bedofre mapping " + mapFromDb);
+                    for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
+                        mapFromDb.put(entry.getKey(), entry.getValue());
+                    }
+                    System.out.println("after mapping "+mapFromDb);
+                    ipReass.setStat(mapFromDb);
+                    ipReassRepository.save(ipReass);
 //                System.out.println("PATCH request successful: " + response.getBody());
                     return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
                 } else {
@@ -1512,6 +1531,95 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             throw new RuntimeException(e);
         }
     }
+
+//    @Override
+//    public ResponseEntity<Object> updateElagConfig(ElagConfigDTO deviceBaseDTO) {
+//
+//        System.out.println("======SflowConfigDTO======="+deviceBaseDTO);
+//
+//        Map<String, Object> elagParams = deviceBaseDTO.getElagParams();
+//
+//        System.out.println("=======params=========="+ elagParams);
+//        ResponseEntity<String> response = null;
+//        String prefix = null;
+//        try {
+//            List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getElagConfig(deviceBaseDTO);
+//            System.out.println("========mapPatchRequest======="+mapPatchRequest);
+//            String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/elag/config";
+//
+//            for (String key : elagParams.keySet()) {
+//                if (key.contains("/")) {
+//                    // Split the key to extract the prefix (e.g., "C1" from "C1/Sflow Counters Enable")
+//                    prefix = key.split("/")[0]; // This gets the part before the first slash
+//                    url += "/" + prefix; // Append the prefix to the URL
+//                    break; // Exit after finding the first match
+//                }
+//            }
+//
+//            ObjectMapper objectMapper = new ObjectMapper();
+//
+//            String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
+//            System.out.println("Generated Patch Payload: " + patchPayload);
+//
+//            if (deviceBaseDTO.getIsUpdate() != null && deviceBaseDTO.getIsUpdate()) {
+//                response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
+//
+//                if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+//                    Optional<ElagEntity> existingElagOpt = elagRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
+//                    ElagEntity elag;
+//                    if (existingElagOpt.isPresent()) {
+//                        elag = existingElagOpt.get();
+//                    } else {
+//                        elag = new ElagEntity();
+//                        elag.setDeviceId(deviceBaseDTO.getDeviceId());
+//                    }
+//                    //ObjectMapper objectMapper = new ObjectMapper();
+//                    Map<String, Object> mapFromDb = (Map<String, Object>) elag.getConfig();
+//                    System.out.println("map from db : " + mapFromDb);
+//                    // Loop through the convertedMapRequest
+//                    Map<String, Object> updatedValues = deviceBaseDTO.toMap();
+//
+//                    // Check if mapFromDb contains the key
+//                    if (mapFromDb.containsKey(prefix)) {
+//                        Map<String, Object> dbInstance = (Map<String, Object>) mapFromDb.get(prefix);
+//                        System.out.println("before update new value " + dbInstance);
+//                        // Update each field in the dbInstance with values from the updatedValues
+//                        for (Map.Entry<String, Object> updatedEntry : updatedValues.entrySet()) {
+//                            String field = updatedEntry.getKey();
+//                            Object newValue = updatedEntry.getValue();
+//
+//                            // Update only if the new value is not null
+//                            if (newValue != null) {
+//                                dbInstance.put(field, newValue);
+//                            }
+//                        }
+//                        System.out.println("after update new the values " + dbInstance);
+//
+//                        // Put the updated instance back into mapFromDb (optional, as mapFromDb is reference)
+//                        mapFromDb.put(prefix, dbInstance);
+//                    } else {
+//                        mapFromDb.put(prefix, updatedValues);
+//                    }
+//                    System.out.println("after mapping the values " + mapFromDb);
+//                    elag.setConfig(mapFromDb);
+//                    elagRepository.save(elag);
+//                    return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
+//                } else {
+//                    return ResponseEntity.status(response.getStatusCode()).body("Update failed");
+//                }
+//            }
+//
+//            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+//
+//
+//        } catch (HttpClientErrorException e) {
+//            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+//            throw e;
+//        } catch (JsonProcessingException e) {
+//            throw new RuntimeException(e);
+//        }
+//    }
+
 
     @Override
     public ResponseEntity<Object> updateElagConfig(ElagConfigDTO deviceBaseDTO) {
@@ -1581,6 +1689,92 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         }
     }
 
+
+//    @Override
+//    public ResponseEntity<Object> updateElagStat(ElagStatDTO configDTO) {
+//
+//        System.out.println("======SflowConfigDTO======="+configDTO);
+//
+//        Map<String, Object> elagParams = configDTO.getElagParams();
+//
+//        System.out.println("=======params=========="+ elagParams);
+//        ResponseEntity<String> response = null;
+//        String prefix = null;
+//        try {
+//            List<Map<String, Object>> mapRequest = mapPatchUtils.getElagStat(configDTO);
+//            String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/elag/stat";
+//
+//            for (String key : elagParams.keySet()) {
+//                if (key.contains("/")) {
+//                    // Split the key to extract the prefix (e.g., "C1" from "C1/Sflow Counters Enable")
+//                    prefix = key.split("/")[0]; // This gets the part before the first slash
+//                    url += "/" + prefix; // Append the prefix to the URL
+//                    break; // Exit after finding the first match
+//                }
+//            }
+//
+//            ObjectMapper objectMapper = new ObjectMapper();
+//
+//            String patchPayload = objectMapper.writeValueAsString(mapRequest);
+//            System.out.println("Generated Patch Payload: " + patchPayload);
+//
+//            if (configDTO.getIsUpdate() != null && configDTO.getIsUpdate()) {
+//                response = patchConnect(patchPayload, url, configDTO.getDeviceId());
+//
+//                if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+//                    Optional<ElagEntity> existingElagOpt = elagRepository.findByDeviceId(configDTO.getDeviceId());
+//                    ElagEntity elag;
+//                    if (existingElagOpt.isPresent()) {
+//                        elag = existingElagOpt.get();
+//                    } else {
+//                        elag = new ElagEntity();
+//                        elag.setDeviceId(configDTO.getDeviceId());
+//                    }
+//                    //ObjectMapper objectMapper = new ObjectMapper();
+//                    Map<String, Object> mapFromDb = (Map<String, Object>) elag.getStat();
+//                    System.out.println("map from db : " + mapFromDb);
+//                    // Loop through the convertedMapRequest
+//                    Map<String, Object> updatedValues = configDTO.toMap();
+//
+//                        // Check if mapFromDb contains the key
+//                        if (mapFromDb.containsKey(prefix)) {
+//                            Map<String, Object> dbInstance = (Map<String, Object>) mapFromDb.get(prefix);
+//
+//                            // Update each field in the dbInstance with values from the updatedValues
+//                            for (Map.Entry<String, Object> updatedEntry : updatedValues.entrySet()) {
+//                                String field = updatedEntry.getKey();
+//                                Object newValue = updatedEntry.getValue();
+//
+//                                // Update only if the new value is not null
+//                                if (newValue != null) {
+//                                    dbInstance.put(field, newValue);
+//                                }
+//                            }
+//
+//                            // Put the updated instance back into mapFromDb (optional, as mapFromDb is reference)
+//                            mapFromDb.put(prefix, dbInstance);
+//                        } else {
+//                            mapFromDb.put(prefix, updatedValues);
+//                        }
+//                    System.out.println("after mapping the values " + mapFromDb);
+//                    elag.setStat(mapFromDb);
+//                    elagRepository.save(elag);
+//                    return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
+//                } else {
+//                    return ResponseEntity.status(response.getStatusCode()).body("Update failed");
+//                }
+//            }
+//
+//            return ResponseEntity.ok(new BaseResponseDTO(response.getBody(), 400));
+//
+//
+//        } catch (HttpClientErrorException e) {
+//            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+//            throw e;
+//        } catch (JsonProcessingException e) {
+//            throw new RuntimeException(e);
+//        }
+//    }
 
 
     @Override
@@ -1870,7 +2064,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ResponseEntity<String> response;
         try {
             List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getTcpReassConfig(deviceBaseDTO);
-
+            System.out.println(mapPatchRequest);
+            Map<String, Object> mapRequest = deviceBaseDTO.toMap();
+            System.out.println("to map return value " + mapRequest);
             String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/tcp_reass/config";
             ObjectMapper objectMapper = new ObjectMapper();
 
@@ -1878,6 +2074,22 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             System.out.println("Generated Patch Payload: " + patchPayload);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
             if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                Optional<TcpReassEntity> existingTcpReassOpt = tcpReassRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
+                TcpReassEntity tcpReass;
+                if (existingTcpReassOpt.isPresent()) {
+                    tcpReass = existingTcpReassOpt.get();
+                } else {
+                    tcpReass = new TcpReassEntity();
+                    tcpReass.setDeviceId(deviceBaseDTO.getDeviceId());
+                }
+                Map<String, Object> mapFromDb = (Map<String, Object>) tcpReass.getConfig();
+                System.out.println("bedofre mapping " + mapFromDb);
+                for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
+                    mapFromDb.put(entry.getKey(), entry.getValue());
+                }
+                System.out.println("after mapping "+mapFromDb);
+                tcpReass.setConfig(mapFromDb);
+                tcpReassRepository.save(tcpReass);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
             } else {
                 System.out.println("PATCH request failed with status: " + response.getStatusCode());
@@ -1902,11 +2114,28 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
             String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/tcp_reass/stat";
             ObjectMapper objectMapper = new ObjectMapper();
+            Map<String, Object> mapRequest = deviceBaseDTO.toMap();
 
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
             System.out.println("Generated Patch Payload: " + patchPayload);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
             if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                Optional<TcpReassEntity> existingTcpReassOpt = tcpReassRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
+                TcpReassEntity tcpReass;
+                if (existingTcpReassOpt.isPresent()) {
+                    tcpReass = existingTcpReassOpt.get();
+                } else {
+                    tcpReass = new TcpReassEntity();
+                    tcpReass.setDeviceId(deviceBaseDTO.getDeviceId());
+                }
+                Map<String, Object> mapFromDb = (Map<String, Object>) tcpReass.getStat();
+                System.out.println("bedofre mapping " + mapFromDb);
+                for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
+                    mapFromDb.put(entry.getKey(), entry.getValue());
+                }
+                System.out.println("after mapping "+mapFromDb);
+                tcpReass.setStat(mapFromDb);
+                tcpReassRepository.save(tcpReass);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
             } else {
                 System.out.println("PATCH request failed with status: " + response.getStatusCode());
@@ -1921,9 +2150,6 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             throw new RuntimeException(e);
         }
     }
-
-
-
 
     @Override
     public ResponseEntity<Object> clearAclStat(Map<String, Object> requestData) {
