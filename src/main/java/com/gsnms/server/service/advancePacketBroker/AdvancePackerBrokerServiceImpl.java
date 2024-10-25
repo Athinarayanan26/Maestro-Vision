@@ -46,6 +46,8 @@ import com.gsnms.server.entity.DevicesEntity;
 import com.gsnms.server.entity.advance.AdvanceDeviceEntity;
 import com.gsnms.server.entity.advance.AdvanceEventEntity;
 import com.gsnms.server.entity.advance.ElagEntity;
+import com.gsnms.server.entity.advance.TcpReassEntity;
+import com.gsnms.server.entity.advance.IpReassEntity;
 import com.gsnms.server.repository.DeviceRepository;
 import com.gsnms.server.repository.advance.*;
 import com.gsnms.server.utils.*;
@@ -98,6 +100,10 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     private SystemRepository systemRepository;
     @Autowired
     private ElagRepository elagRepository;
+    @Autowired
+    private TcpReassRepository tcpReassRepository;
+    @Autowired
+    private IpReassRepository ipReassRepository;
 
 
     public static String toJsonString(Map<String, Object> map) {
@@ -904,7 +910,8 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         try {
             Map<String, Object> mapRequest = mapRequestUtils.getTcpIpStackConfig(configDTO);
             System.out.println("CONFIG DTO" + configDTO);
-//            System.out.println("CONFIG DTO" +configListDTO);
+            System.out.println("map value" +mapRequest);
+
 
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/tcpip_stack/config";
             response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
@@ -1434,6 +1441,24 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                 response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
 
                 if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                    Optional<IpReassEntity> existingipReassOpt = ipReassRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
+                    IpReassEntity ipReass;
+                    if (existingipReassOpt.isPresent()) {
+                        ipReass = existingipReassOpt.get();
+                    } else {
+                        ipReass = new IpReassEntity();
+                        ipReass.setDeviceId(deviceBaseDTO.getDeviceId());
+                    }
+                    Map<String, Object> mapRequest = deviceBaseDTO.toMap();
+
+                    Map<String, Object> mapFromDb = (Map<String, Object>) ipReass.getStat();
+                    System.out.println("bedofre mapping " + mapFromDb);
+                    for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
+                        mapFromDb.put(entry.getKey(), entry.getValue());
+                    }
+                    System.out.println("after mapping "+mapFromDb);
+                    ipReass.setStat(mapFromDb);
+                    ipReassRepository.save(ipReass);
 //                System.out.println("PATCH request successful: " + response.getBody());
                     return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
                 } else {
@@ -2032,7 +2057,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ResponseEntity<String> response;
         try {
             List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getTcpReassConfig(deviceBaseDTO);
-
+            System.out.println(mapPatchRequest);
+            Map<String, Object> mapRequest = deviceBaseDTO.toMap();
+            System.out.println("to map return value " + mapRequest);
             String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/tcp_reass/config";
             ObjectMapper objectMapper = new ObjectMapper();
 
@@ -2040,6 +2067,22 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             System.out.println("Generated Patch Payload: " + patchPayload);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
             if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                Optional<TcpReassEntity> existingTcpReassOpt = tcpReassRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
+                TcpReassEntity tcpReass;
+                if (existingTcpReassOpt.isPresent()) {
+                    tcpReass = existingTcpReassOpt.get();
+                } else {
+                    tcpReass = new TcpReassEntity();
+                    tcpReass.setDeviceId(deviceBaseDTO.getDeviceId());
+                }
+                Map<String, Object> mapFromDb = (Map<String, Object>) tcpReass.getConfig();
+                System.out.println("bedofre mapping " + mapFromDb);
+                for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
+                    mapFromDb.put(entry.getKey(), entry.getValue());
+                }
+                System.out.println("after mapping "+mapFromDb);
+                tcpReass.setConfig(mapFromDb);
+                tcpReassRepository.save(tcpReass);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
             } else {
                 System.out.println("PATCH request failed with status: " + response.getStatusCode());
@@ -2064,11 +2107,28 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
             String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/tcp_reass/stat";
             ObjectMapper objectMapper = new ObjectMapper();
+            Map<String, Object> mapRequest = deviceBaseDTO.toMap();
 
             String patchPayload = objectMapper.writeValueAsString(mapPatchRequest);
             System.out.println("Generated Patch Payload: " + patchPayload);
             response = patchConnect(patchPayload, url, deviceBaseDTO.getDeviceId());
             if (response.getStatusCode() == HttpStatus.OK || response.getStatusCode() == HttpStatus.NO_CONTENT) {
+                Optional<TcpReassEntity> existingTcpReassOpt = tcpReassRepository.findByDeviceId(deviceBaseDTO.getDeviceId());
+                TcpReassEntity tcpReass;
+                if (existingTcpReassOpt.isPresent()) {
+                    tcpReass = existingTcpReassOpt.get();
+                } else {
+                    tcpReass = new TcpReassEntity();
+                    tcpReass.setDeviceId(deviceBaseDTO.getDeviceId());
+                }
+                Map<String, Object> mapFromDb = (Map<String, Object>) tcpReass.getStat();
+                System.out.println("bedofre mapping " + mapFromDb);
+                for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
+                    mapFromDb.put(entry.getKey(), entry.getValue());
+                }
+                System.out.println("after mapping "+mapFromDb);
+                tcpReass.setStat(mapFromDb);
+                tcpReassRepository.save(tcpReass);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
             } else {
                 System.out.println("PATCH request failed with status: " + response.getStatusCode());
