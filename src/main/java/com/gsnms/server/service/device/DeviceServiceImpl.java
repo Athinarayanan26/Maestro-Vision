@@ -689,7 +689,27 @@ public class DeviceServiceImpl implements DeviceService {
     @Override
     public ResponseEntity<Object> getMapList(String deviceId) {
         List<MapEntity> mapEntityList = mapRepository.findByDeviceId(deviceId);
+
+        for (MapEntity mapEntity : mapEntityList) {
+            // Using the updated getRuleIds method to fetch only rule IDs
+            List<String> ruleIdList = getRuleIds(mapEntity.getDeviceId(), mapEntity.getMapId());
+
+            // Setting the ruleList as the list of rule IDs
+            mapEntity.setRuleIdList(ruleIdList.isEmpty() ? new ArrayList<>() : ruleIdList);
+        }
+
         return ResponseEntity.ok(mapEntityList);
+    }
+
+    private List<String> getRuleIds(String deviceId, String mapEntityMapId) {
+        List<String> ruleIdList = new ArrayList<>();
+        List<RuleEntity> ruleEntities = ruleRepository.findByDeviceIdAndMapId(deviceId, mapEntityMapId);
+
+        for (RuleEntity ruleEntity : ruleEntities) {
+            ruleIdList.add(String.valueOf(ruleEntity.getRuleId()));
+        }
+
+        return ruleIdList;
     }
 
 
