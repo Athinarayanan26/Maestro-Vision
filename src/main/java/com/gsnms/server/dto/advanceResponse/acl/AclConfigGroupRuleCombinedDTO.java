@@ -68,4 +68,11 @@ public class AclConfigGroupRuleCombinedDTO {
         }
         System.out.println("rule cfg combine after for loop=================== : " + rule_cfg);
     }
+
+
+
+    public Map<String, Object> toMap() {
+        System.out.println("rulecfg==============");
+        return null;
+    }
 }

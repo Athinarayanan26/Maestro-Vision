@@ -183,6 +183,7 @@ public class MapRequestUtils {
 
 
     public void saveElagConfig(ElagConfigListDTO configDTO) {
+        System.out.println("saveelagconfig");
         // Create ArangoDB instance and connect to the database
         ArangoDB arangoDB = new ArangoDB.Builder().build();
         String dbName = "restconf-db"; // Change to your database name
