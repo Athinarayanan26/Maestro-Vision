@@ -8,6 +8,7 @@ import { AiOutlineClear } from "react-icons/ai";
 
 const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
   const [elagInfo, setElagInfo] = useState({});
+  const [originalElagInfo, setOriginalElagInfo] = useState({}); // Store original data
   const [editingIds, setEditingIds] = useState([]);
   const [sortColumn, setSortColumn] = useState('elagId');
   const [sortDirection, setSortDirection] = useState('asc');
@@ -36,16 +37,24 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
     fetchElagInfo();
   }, [deviceIpAddress]);
 
+  useEffect(() => {
+    if (!showNewElagForm) {
+      resetForm();
+    }
+  }, [showNewElagForm]);
+
   const fetchElagInfo = async () => {
     try {
       setIsLoading(true);
       const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/config`, {
         deviceId: deviceIpAddress
       });
-      setElagInfo(response.interfaceId || {});
+      setElagInfo(response?.interfaceId || {});
+      setOriginalElagInfo(response?.interfaceId || {}); // Store original data
     } catch (error) {
       console.error('Error fetching ELAG info:', error);
       setElagInfo({});
+      setOriginalElagInfo({});
     } finally {
       setIsLoading(false);
     }
@@ -68,21 +77,23 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
       const requestBody = {
         deviceId: deviceIpAddress,
         isUpdate: true,
-        [elagId]: {}
+      };
+console.log('elagInfo',elagInfo);
+      const elagData = {
+        "Interfaces": elagInfo[elagId]['Interfaces'],
+        "Admin Status": elagInfo[elagId]['Admin Status'],
+        "Load Balance Mode": elagInfo[elagId]['Load Balance Mode'],
+        "Load Balance Weight": elagInfo[elagId]['Load Balance Weight']
       };
 
-      if (elagInfo[elagId].interfaces && elagInfo[elagId].interfaces.length > 0) {
-        requestBody[elagId].interfaces = elagInfo[elagId].interfaces;
-      }
-      if (elagInfo[elagId].admin_status) {
-        requestBody[elagId].admin_status = elagInfo[elagId].admin_status;
-      }
-      if (elagInfo[elagId].load_balance_mode) {
-        requestBody[elagId]["load balance mode"] = elagInfo[elagId].load_balance_mode;
-      }
-      if (elagInfo[elagId].load_balance_weight) {
-        requestBody[elagId]["load balance weight"] = elagInfo[elagId].load_balance_weight;
-      }
+      // Remove fields without value
+      Object.keys(elagData).forEach(key => {
+        if (!elagData[key]) {
+          delete elagData[key];
+        }
+      });
+
+      requestBody[elagId] = elagData;
 
       const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/confignew`, requestBody);
 
@@ -128,6 +139,11 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
   };
 
   const handleCancel = (elagId) => {
+    // Revert data to original state for the specific elagId
+    setElagInfo(prevState => ({
+      ...prevState,
+      [elagId]: originalElagInfo[elagId]
+    }));
     setEditingIds(prevIds => prevIds.filter(id => id !== elagId));
   };
 
@@ -197,21 +213,13 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
       const requestBody = {
         deviceId: deviceIpAddress,
         isUpdate: false,
-        [formData.elagId]: {}
+        [formData.elagId]: {
+          "Interfaces": formData.interfaces,
+          "Admin Status": formData.admin_status,
+          "Load Balance Mode": formData.load_balance_mode,
+          "Load Balance Weight": formData.load_balance_weight
+        }
       };
-
-      if (formData.interfaces.length > 0) {
-        requestBody[formData.elagId].interfaces = formData.interfaces;
-      }
-      if (formData.admin_status) {
-        requestBody[formData.elagId].admin_status = formData.admin_status;
-      }
-      if (formData.load_balance_mode) {
-        requestBody[formData.elagId]["load balance mode"] = formData.load_balance_mode;
-      }
-      if (formData.load_balance_weight) {
-        requestBody[formData.elagId]["load balance weight"] = formData.load_balance_weight;
-      }
 
       const response = await axios.post(CREATE_NEW_ELAG_CONFIG, requestBody);
       setShowNewElagForm(false);
@@ -264,19 +272,21 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
       };
 
       selectedRows.forEach(elagId => {
-        requestBody[elagId] = {};
-        if (elagInfo[elagId].interfaces && elagInfo[elagId].interfaces.length > 0) {
-          requestBody[elagId].interfaces = elagInfo[elagId].interfaces;
-        }
-        if (elagInfo[elagId].admin_status) {
-          requestBody[elagId].admin_status = elagInfo[elagId].admin_status;
-        }
-        if (elagInfo[elagId].load_balance_mode) {
-          requestBody[elagId]["load balance mode"] = elagInfo[elagId].load_balance_mode;
-        }
-        if (elagInfo[elagId].load_balance_weight) {
-          requestBody[elagId]["load balance weight"] = elagInfo[elagId].load_balance_weight;
-        }
+        const elagData = {
+          "Interfaces": elagInfo[elagId]['Interfaces'],
+          "Admin Status": elagInfo[elagId]['Admin Status'],
+          "Load Balance Mode": elagInfo[elagId]['Load Balance Mode'],
+          "Load Balance Weight": elagInfo[elagId]['Load Balance Weight']
+        };
+
+        // Remove fields without value
+        Object.keys(elagData).forEach(key => {
+          if (!elagData[key]) {
+            delete elagData[key];
+          }
+        });
+
+        requestBody[elagId] = elagData;
       });
 
       const response = await axios.post(`${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/elag/confignew`, requestBody);
@@ -320,7 +330,7 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
   return (
     <React.Fragment>
       <div className="table-responsive">
-        <Table striped className="mb-0">
+        <Table bordered striped className="mb-0">
           <thead>
             <tr>
               <th>
@@ -347,8 +357,10 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
           <tbody>
             {showNewElagForm && (
               <tr>
-                <td></td>
-                <td>
+                <td className="align-middle">
+                  <Input type="checkbox"  style={{display:'none'}}/>
+                </td>
+                <td className="align-middle">
                   <Input
                     type="number"
                     id="elagId"
@@ -360,8 +372,8 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
                     onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                   />
                   <FormFeedback>{formErrors.elagId}</FormFeedback>
-                </td>
-                <td>
+                </td >
+                <td className="align-middle">
                   <Input
                     type="text"
                     id="admin_status"
@@ -374,7 +386,7 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
                   />
                   <FormFeedback>{formErrors.admin_status}</FormFeedback>
                 </td>
-                <td>
+                <td className="align-middle">
                   <Input
                     type="text"
                     id="interfaces"
@@ -386,23 +398,23 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
                   />
                   <FormFeedback>{formErrors.interfaces}</FormFeedback>
                 </td>
-                <td>
+                <td className="align-middle">
                   <Input
                     type="text"
                     id="load_balance_weight"
                     name="load_balance_weight"
-                    value={formData.load_balance_weight}
+                    value={formData?.load_balance_weight}
                     onChange={handleNewElagInputChange}
                     disabled={isSubmitting}
                     onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                   />
                 </td>
-                <td>
+                <td className="align-middle">
                   <Input
                     type="select"
                     id="load_balance_mode"
                     name="load_balance_mode"
-                    value={formData.load_balance_mode}
+                    value={formData?.load_balance_mode}
                     onChange={handleNewElagInputChange}
                     disabled={isSubmitting}
                   >
@@ -418,7 +430,7 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
                     <option value="inner_dst_ip">Inner Dst IP</option>
                   </Input>
                 </td>
-                <td>
+                <td className="align-middle">
                   <div className="d-flex">
                     <button color="success" onClick={handleNewElagSubmit} size="sm" className="me-2" disabled={isSubmitting} style={{ border: 'none' }}>
                       {isSubmitting ? <Spinner size="sm" /> : <i className="ri-save-line" style={{ color: 'green' }}  ></i>}
@@ -440,13 +452,13 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
                   {editingIds.includes(elagId) ? (
                     <Input
                       type="text"
-                      name="admin_status"
-                      value={info.admin_status}
+                      name="Admin Status"
+                      value={elagInfo[elagId]["Admin Status"] || ''}
                       onChange={(e) => handleInputChange(e, elagId)}
                       onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                     />
                   ) : ( 
-                    info.admin_status || ''
+                    elagInfo[elagId]["Admin Status"] || ''
                    
                   )}
                 </td>
@@ -454,33 +466,34 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
                   {editingIds.includes(elagId) ? (
                     <Input
                       type="text"
-                      name="interfaces"
-                      value={info.interfaces.join(', ')}
+                      name="Interfaces"
+                      value={elagInfo[elagId]?.Interfaces || ''}
                       onChange={(e) => handleInputChange(e, elagId)}
+                      onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                     />
                   ) : (
-                    info.interfaces ? info.interfaces.join(', ') : ''
+                    Array.isArray(elagInfo[elagId]?.Interfaces) ? elagInfo[elagId]?.Interfaces.join(', ') : ''
                   )}
                 </td>
                 <td className="align-middle">
                   {editingIds.includes(elagId) ? (
                     <Input
                       type="text"
-                      name="load_balance_weight"
-                      value={info.load_balance_weight}
+                      name="Load Balance Weight"
+                      value={elagInfo[elagId]["Load Balance Weight"] || ''}
                       onChange={(e) => handleInputChange(e, elagId)}
                       onFocus={(e) => e.target.addEventListener("wheel", function (e) { e.preventDefault() }, { passive: false })}
                     />
                   ) : (
-                    info.load_balance_weight || ''
+                    elagInfo[elagId]["Load Balance Weight"] || ''
                   )}
                 </td>
                 <td className="align-middle">
                   {editingIds.includes(elagId) ? (
                     <Input
                       type="select"
-                      name="load_balance_mode"
-                      value={info.load_balance_mode}
+                      name="Load Balance Mode"
+                      value={elagInfo[elagId]["Load Balance Mode"] || ''}
                       onChange={(e) => handleInputChange(e, elagId)}
                     >
                       <option value="unoccupied">Unoccupied</option>
@@ -494,10 +507,10 @@ const Elag = ({ searchTerm, showNewElagForm, setShowNewElagForm }) => {
                       <option value="inner_dst_ip">Inner Destination IP</option>
                     </Input>
                   ) : (
-                    info.load_balance_mode || ''
+                    elagInfo[elagId]["Load Balance Mode"] || ''
                   )}
                 </td>
-                <td className="align-middle">
+                <td className="align-middle ">
                   <div className="d-flex">
                     {editingIds.includes(elagId) && !selectedRows.includes(elagId) ? (
                       <>

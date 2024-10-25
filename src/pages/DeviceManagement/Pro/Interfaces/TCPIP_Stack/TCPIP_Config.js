@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import axios from 'axios'
 import { useParams } from 'react-router-dom';
 import { GET_TCPIP_STACK_CONFIG, UPDATE_TCPIP_STACK_CONFIG } from '../../../../../helpers/url_helper';
-import { Placeholder, Table, Button, Input } from 'reactstrap';
+import { Table, Button, Input, Spinner } from 'reactstrap';
 import Select from 'react-select';
 import CreatableSelect from 'react-select/creatable';
 import { toast, ToastContainer } from 'react-toastify';
@@ -35,22 +35,8 @@ const TCPIP_Config = ({ searchTerm }) => {
     }, [deviceId])
 
     if (loading) return (
-        <div className='d-flex flex-column'>
-            <Placeholder animation="glow">
-                <Placeholder style={{ width: '33%' }} />&nbsp;
-                <Placeholder style={{ width: '33%' }} />&nbsp;
-                <Placeholder style={{ width: '33%' }} />&nbsp;
-            </Placeholder>
-            <Placeholder animation="glow">
-                <Placeholder style={{ width: '33%' }} />&nbsp;
-                <Placeholder style={{ width: '33%' }} />&nbsp;
-                <Placeholder style={{ width: '33%' }} />&nbsp;
-            </Placeholder>
-            <Placeholder animation="glow">
-                <Placeholder style={{ width: '33%' }} />&nbsp;
-                <Placeholder style={{ width: '33%' }} />&nbsp;
-                <Placeholder style={{ width: '33%' }} />&nbsp;
-            </Placeholder>
+        <div className='d-flex justify-content-center align-items-center' style={{ height: '100vh' }}>
+            <Spinner color="primary" />
         </div>
     );
     if (!serviceData || !serviceData.Id) return (
@@ -271,14 +257,14 @@ const TCPIP_Config = ({ searchTerm }) => {
         }
 
         return (
-            <div>
+            <div style={{ maxHeight: '500px', overflowY: 'auto' }}>
                 <ToastContainer pauseOnFocusLoss={false} />
                 <Table bordered>
                     <thead>
                         <tr>
                             <th
                                 onClick={() => requestSort('Interface')}
-                                style={{ position: 'sticky', left: 0, zIndex: 2, backgroundColor: 'white', cursor: 'pointer' }}
+                                style={{ position: 'sticky', top: 0, left: 0, zIndex: 3, backgroundColor: 'white', cursor: 'pointer' }}
                             >
                                 Interface
                                 {sortConfig.key === 'Interface' && (
@@ -289,7 +275,7 @@ const TCPIP_Config = ({ searchTerm }) => {
                                 <th
                                     key={column}
                                     onClick={() => requestSort(column)}
-                                    style={{ cursor: 'pointer' }}
+                                    style={{ position: 'sticky', top: 0, zIndex: 2, backgroundColor: 'white', cursor: 'pointer' }}
                                 >
                                     {column}
                                     {sortConfig.key === column && (
@@ -297,7 +283,7 @@ const TCPIP_Config = ({ searchTerm }) => {
                                     )}
                                 </th>
                             ))}
-                            <th style={{ position: 'sticky', right: 0, zIndex: 2, backgroundColor: 'white' }}></th>
+                            <th style={{ position: 'sticky', top: 0, right: 0, zIndex: 3, backgroundColor: 'white' }}></th>
                         </tr>
                     </thead>
                     <tbody>

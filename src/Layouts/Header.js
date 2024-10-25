@@ -5,10 +5,8 @@ import {
   DropdownMenu,
   DropdownToggle,
   Form,
-  Container,
 } from "reactstrap";
-import HorizontalLayout from "../Layouts/HorizontalLayout";
-//import images
+
 import logoSm from "../assets/images/logo-sm-ECI-Networks.png";
 import logoDark from "../assets/images/logo-sm-ECI-Networks.png";
 import logoLight from "../assets/images/logo-sm-ECI-Networks.png";
@@ -18,7 +16,6 @@ import MyCartDropdown from "../Components/Common/MyCartDropdown";
 import FullScreenDropdown from "../Components/Common/FullScreenDropdown";
 import NotificationDropdown from "../Components/Common/NotificationDropdown";
 import ProfileDropdown from "../Components/Common/ProfileDropdown";
-import LightDark from "../Components/Common/LightDark";
 import SettingModel from "../Components/Common/SettingModel";
 import { changeSidebarVisibility } from "../store/actions";
 import { useSelector, useDispatch } from "react-redux";

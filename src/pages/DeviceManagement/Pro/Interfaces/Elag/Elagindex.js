@@ -1,5 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { Col, Input, Button, Row, Nav, NavItem, NavLink, Popover, PopoverBody, FormGroup, Label } from 'reactstrap';
+import React, { useState, useRef } from 'react';
+import { Col, Input, Button, Row, Nav, NavItem, NavLink, UncontrolledTooltip, Spinner } from 'reactstrap';
 import { ToastContainer, toast } from 'react-toastify';
 import ElagConf from './ElagConf';
 import ElagStats from './ElagStats';
@@ -8,10 +8,9 @@ const ElagIndex = () => {
     const [activeTab, setActiveTab] = useState('stats');
     const [searchTerm, setSearchTerm] = useState('');
     const [showNewElagForm, setShowNewElagForm] = useState(false);
-    const [counterCleared, setCounterCleared] = useState(false);
-    const [popoverOpen, setPopoverOpen] = useState(false);
-    const [refreshInterval, setRefreshInterval] = useState(3);
-    const [isAutoRefreshOn, setIsAutoRefreshOn] = useState(true);
+    const [clearingSelected, setClearingSelected] = useState(false);
+    const [refreshing, setRefreshing] = useState(false);
+    const elagStatsRef = useRef();
 
     const handleSearch = (e) => {
         setSearchTerm(e.target.value);
@@ -25,21 +24,28 @@ const ElagIndex = () => {
         setShowNewElagForm(false);
     };
 
-    const handleClearCounter = () => {
-        setCounterCleared(true);
+    const handleClearSelected = async () => {
+        if (elagStatsRef.current) {
+            setClearingSelected(true);
+            await elagStatsRef.current.clearSelectedElagStats();
+            setClearingSelected(false);
+        }
     };
 
-    const togglePopover = () => {
-        setPopoverOpen(!popoverOpen);
-    };
-
-    const handleRefreshIntervalChange = (interval) => {
-        if (interval === null) {
-            setIsAutoRefreshOn(false);
-            setRefreshInterval(null);
-        } else {
-            setRefreshInterval(interval);
-            setIsAutoRefreshOn(true);
+    const handleRefresh = async () => {
+        if (elagStatsRef.current) {
+            setRefreshing(true);
+            try {
+                await elagStatsRef.current.handleRefresh();
+            } catch (error) {
+                console.error("Error refreshing ELAG stats:", error);
+                toast.error("Failed to refresh ELAG stats", { 
+                    toastId: "refresh-error-toast", 
+                    pauseOnFocusLoss: false 
+                });
+            } finally {
+                setRefreshing(false);
+            }
         }
     };
 
@@ -88,68 +94,45 @@ const ElagIndex = () => {
                         />
                         {activeTab === 'config' && (
                             !showNewElagForm ? (
-                                <Button color="primary" onClick={handleAddElag} style={{ width: '100px' }}>
-                                    Add ELAG
+                                <Button color="success" onClick={handleAddElag} >
+                                    <i className="ri-add-line"></i>
                                 </Button>
                             ) : (
-                                <Button color="primary" onClick={handleCancelAddElag} style={{ width: '100px' }}>
-                                    Cancel
+                                <Button color="danger" onClick={handleCancelAddElag} >
+                                    <i className="ri-close-line"></i>
                                 </Button>
                             )
                         )}
                         {activeTab === 'stats' && (
                             <>
-                                <Button id="refreshSettingsBtn" color="primary" className='me-2'>
-                                    <i className="ri-settings-2-line"></i>
+                                <Button 
+                                    id="refreshStatsBtn" 
+                                    color="primary" 
+                                    className='me-2'
+                                    onClick={handleRefresh}
+                                    disabled={refreshing}
+                                >
+                                    {refreshing ? (
+                                        <Spinner size="sm" />
+                                    ) : (
+                                        <i className="ri-refresh-line"></i>
+                                    )}
                                 </Button>
-                                <Popover placement="left" isOpen={popoverOpen} target="refreshSettingsBtn" toggle={togglePopover}>
-                                    <PopoverBody>
-                                        <h6 className="mb-3">Refresh Timing</h6>
-                                        <FormGroup check>
-                                            <Label check>
-                                                <Input 
-                                                    type="radio" 
-                                                    checked={!isAutoRefreshOn} 
-                                                    onChange={() => handleRefreshIntervalChange(null)} 
-                                                />{' '}
-                                                Off
-                                            </Label>
-                                        </FormGroup>
-                                        <FormGroup check>
-                                            <Label check>
-                                                <Input 
-                                                    type="radio" 
-                                                    checked={refreshInterval === 3} 
-                                                    onChange={() => handleRefreshIntervalChange(3)} 
-                                                />{' '}
-                                                3 secs
-                                            </Label>
-                                        </FormGroup>
-                                        <FormGroup check>
-                                            <Label check>
-                                                <Input 
-                                                    type="radio" 
-                                                    checked={refreshInterval === 5} 
-                                                    onChange={() => handleRefreshIntervalChange(5)} 
-                                                />{' '}
-                                                5 secs
-                                            </Label>
-                                        </FormGroup>
-                                        <FormGroup check>
-                                            <Label check>
-                                                <Input 
-                                                    type="radio" 
-                                                    checked={refreshInterval === 10} 
-                                                    onChange={() => handleRefreshIntervalChange(10)} 
-                                                />{' '}
-                                                10 secs
-                                            </Label>
-                                        </FormGroup>
-                                    </PopoverBody>
-                                </Popover>
-                                <Button color="primary" onClick={handleClearCounter} style={{ width: '130px' }}>
-                                    Clear stats
+                                <UncontrolledTooltip placement="bottom" target="refreshStatsBtn">
+                                    Refresh ELAG stats
+                                </UncontrolledTooltip>
+                                <Button 
+                                    color="warning" 
+                                    id="clearSelectedStatsBtn" 
+                                    onClick={handleClearSelected} 
+                                    className='me-2'
+                                    disabled={clearingSelected}
+                                >
+                                    {clearingSelected ? <Spinner size="sm" /> : <i className="ri-eraser-line"></i>}
                                 </Button>
+                                <UncontrolledTooltip placement="bottom" target="clearSelectedStatsBtn">
+                                    Clear selected ELAG stats
+                                </UncontrolledTooltip>
                             </>
                         )}
                     </Col>
@@ -165,10 +148,8 @@ const ElagIndex = () => {
                     )}
                     {activeTab === 'stats' && (
                         <ElagStats
+                            ref={elagStatsRef}
                             searchTerm={searchTerm}
-                            counterCleared={counterCleared}
-                            setCounterCleared={setCounterCleared}
-                            refreshInterval={isAutoRefreshOn ? refreshInterval : null}
                             showToast={showToast}
                         />
                     )}

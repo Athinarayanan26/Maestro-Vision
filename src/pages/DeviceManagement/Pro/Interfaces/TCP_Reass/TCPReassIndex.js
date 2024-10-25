@@ -10,23 +10,12 @@ const TCPReassIndex = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [showNewTCPReassForm, setShowNewTCPReassForm] = useState(false);
     const [counterCleared, setCounterCleared] = useState(false);
-    const [popoverOpen, setPopoverOpen] = useState(false);
-    const [refreshInterval, setRefreshInterval] = useState(3);
-    const [isAutoRefreshOn, setIsAutoRefreshOn] = useState(true);
-
     const handleSearch = (e) => {
         setSearchTerm(e.target.value);
     };
 
     const handleClearCounter = () => {
         setCounterCleared(true);
-    };
-
-    const togglePopover = () => setPopoverOpen(!popoverOpen);
-
-    const handleRefreshIntervalChange = (interval) => {
-        setRefreshInterval(interval);
-        setIsAutoRefreshOn(interval !== null);
     };
 
     return (
@@ -67,40 +56,10 @@ const TCPReassIndex = () => {
                          {activeTab === 'stats' && (
                             <>
                                 <Button id="TCPReassRefreshSettingsBtn" color="primary" className="me-1">
-                                    <i className="ri-settings-4-line"></i>
+                                    <i className="ri-refresh-line"></i>
                                 </Button>
-                                <Popover placement="bottom" isOpen={popoverOpen} target="TCPReassRefreshSettingsBtn" toggle={togglePopover}>
-                                    <PopoverBody>
-                                        <FormGroup tag="fieldset">
-                                            <FormGroup check>
-                                                <Label check>
-                                                    <Input type="radio" name="refreshInterval" checked={!isAutoRefreshOn} onChange={() => handleRefreshIntervalChange(null)} />{' '}
-                                                    Off
-                                                </Label>
-                                            </FormGroup>
-                                            <FormGroup check>
-                                                <Label check>
-                                                    <Input type="radio" name="refreshInterval" checked={refreshInterval === 3} onChange={() => handleRefreshIntervalChange(3)} />{' '}
-                                                    3 secs
-                                                </Label>
-                                            </FormGroup>
-                                            <FormGroup check>
-                                                <Label check>
-                                                    <Input type="radio" name="refreshInterval" checked={refreshInterval === 5} onChange={() => handleRefreshIntervalChange(5)} />{' '}
-                                                    5 secs
-                                                </Label>
-                                            </FormGroup>
-                                            <FormGroup check>
-                                                <Label check>
-                                                    <Input type="radio" name="refreshInterval" checked={refreshInterval === 10} onChange={() => handleRefreshIntervalChange(10)} />{' '}
-                                                    10 secs
-                                                </Label>
-                                            </FormGroup>
-                                        </FormGroup>
-                                    </PopoverBody>
-                                </Popover>
                                 <Button color="primary" onClick={handleClearCounter}>
-                                    Clear Stats
+                                    <i className="ri-eraser-line"></i>
                                 </Button>
                             </>
                         )}
@@ -119,7 +78,6 @@ const TCPReassIndex = () => {
                             searchTerm={searchTerm}
                             counterCleared={counterCleared}
                             setCounterCleared={setCounterCleared}
-                            refreshInterval={isAutoRefreshOn ? refreshInterval : null}
                         />
                     )}
                 </div>

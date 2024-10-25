@@ -5,7 +5,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { Row, Container, Col, Pagination, Breadcrumb } from "react-bootstrap";
 import { postdevicealarmeventdata } from "../../../store/TopologyLogs/action";
 import { AiOutlineClear } from "react-icons/ai";
-import { TbHttpDelete } from "react-icons/tb";
 import { FcDeleteDatabase } from "react-icons/fc";
 import { TfiReload } from "react-icons/tfi";
 import axios from "axios";
@@ -16,12 +15,7 @@ import {
   DOMAIN,
   PROTOCOL,
   PORT_8081,
-  PORT_8082,
 } from "../../../helpers/url_helper";
-import * as moment from "moment";
-//import "moment-timezone";
-import AlarmsConfigTab from "../Alarmsconfig/Alarm_Form_Table";
-import SyslogyLogs_logs from "../../DeviceManagement/";
 const SyslogyLogs_alarms = () => {
   document.title =
     "" + process.env.REACT_APP_NMS == "DPB_MODE_NMS"

@@ -16,8 +16,6 @@ import {
   getOidList,
 } from "../../store/DevicesList/action";
 import { useParams } from "react-router-dom";
-import * as moment from "moment";
-//import "moment-timezone";
 import FullScreenDropdown from "../../Components/Common/FullScreenDropdown";
 import {
   Card,

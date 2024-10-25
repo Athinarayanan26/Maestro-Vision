@@ -15,7 +15,6 @@ import { TfiReload } from "react-icons/tfi";
 import axios from "axios";
 import { isEmpty } from "lodash";
 import { UncontrolledTooltip, Tooltip } from "reactstrap";
-import * as moment from "moment";
 import { postlatestalarmeventdata } from "../../store/TopologyLogs/action";
 import {
   DOMAIN,

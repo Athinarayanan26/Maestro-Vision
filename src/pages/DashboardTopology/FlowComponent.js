@@ -1,6 +1,6 @@
 import React from 'react';
-import ReactFlow, { MiniMap, Controls, Background } from 'react-flow-renderer';
-
+import { ReactFlow } from '@xyflow/react';
+import { MiniMap, Controls, Background } from '@xyflow/react';
 const nodes = [
   {
     id: 'nodes/10.200.10.251',

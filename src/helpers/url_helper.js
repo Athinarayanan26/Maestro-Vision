@@ -471,7 +471,7 @@ export const DELETE_ELAG_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/
 
 //TCP Reassembly
 export const GET_TCP_REASSEMBLY_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpreass/stat`;
-export const CLEAR_TCP_REASSEMBLY_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpreass/clear`;
+export const CLEAR_TCP_REASSEMBLY_STATS = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpreass/clearstat`;
 export const GET_TCP_REASSEMBLY_CONFIG = `${PROTOCOL}://${DOMAIN}:${PORT_8081}/advance/tcpreass/config`;
 
 //TCP ENCAP Common

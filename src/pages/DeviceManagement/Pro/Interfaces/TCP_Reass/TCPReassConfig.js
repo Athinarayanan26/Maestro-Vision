@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Card, CardBody, Button, Input, Table, Placeholder, Spinner } from 'reactstrap';
+import { Card, CardBody, Button, Input, Table, Spinner } from 'reactstrap';
 import { useParams } from 'react-router-dom';
 import { GET_TCP_REASSEMBLY_CONFIG, DOMAIN, PORT_8081, PROTOCOL } from '../../../../../helpers/url_helper';
 import { toast } from 'react-toastify';
@@ -52,6 +52,7 @@ const TCPReassConf = ({ searchTerm, showNewTCPReassForm, setShowNewTCPReassForm 
         toast.success(`${key} updated successfully`, { toastId: `update-success-${key}`, pauseOnFocusLoss: false });
         setEditingFields(prevState => ({ ...prevState, [key]: undefined }));
         setTcpReassInfo(prevState => ({ ...prevState, [key]: editingFields[key] }));
+        fetchTCPReassInfo();
       } else {
         const errorMessage = JSON.parse(response?.message)?.errval || `Failed to update ${key}`;
         toast.error(errorMessage, { toastId: `update-error-${key}`, pauseOnFocusLoss: false });
@@ -75,15 +76,8 @@ const TCPReassConf = ({ searchTerm, showNewTCPReassForm, setShowNewTCPReassForm 
   if (isLoading) {
     return (
       <Card>
-        <CardBody>
-          <Placeholder animation="glow">
-            <Placeholder xs={12} />
-            <Placeholder xs={12} />
-            <Placeholder xs={12} />
-            <Placeholder xs={12} />
-            <Placeholder xs={12} />
-            <Placeholder xs={12} />
-          </Placeholder>
+        <CardBody className="d-flex justify-content-center align-items-center" style={{ height: '200px' }}>
+          <Spinner color="primary" />
         </CardBody>
       </Card>
     );
@@ -136,7 +130,6 @@ const TCPReassConf = ({ searchTerm, showNewTCPReassForm, setShowNewTCPReassForm 
   return (
     <React.Fragment>
       <Table bordered>
-
         <tbody>
           {filteredEntries.map(([key, value]) => (
             <tr key={key}>

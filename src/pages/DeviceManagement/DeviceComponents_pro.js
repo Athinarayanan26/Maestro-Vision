@@ -15,13 +15,11 @@ import {
   ModalBody,
   ModalFooter,
   ModalHeader,
-  UncontrolledTooltip,
   DropdownMenu,
   DropdownItem,
   DropdownToggle,
   UncontrolledDropdown,
 } from "reactstrap";
-import { useNavigate } from "react-router-dom";
 import classnames from "classnames";
 import Overview from "./Pro/Overview/OverviewIndex";
 import Peripherals from "./Pro/Peripherals/Peripherals";
@@ -58,14 +56,9 @@ const DeviceComponents_pro = (props) => {
   const dispatch = useDispatch();
   const deviceId = useParams().id;
   const deviceName = useParams().osVersion;
-  const history = useNavigate();
   const [arrowNavTab, setarrowNavTab] = useState("1");
   const [deviceSettingModal, setDeviceSettingModal] = useState(false);
   const [devices, setDevices] = useState([]);
-
-  useEffect(() => {
-    // fetchDevices();
-  }, []);
 
   const arrowNavToggle = (tab) => {
     if (arrowNavTab !== tab) {
@@ -76,9 +69,6 @@ const DeviceComponents_pro = (props) => {
   useEffect(() => {
     dispatch(getUserData());
   }, [dispatch]);
-  const handleDeviceSettingModal = () => {
-    setDeviceSettingModal(true);
-  };
 
   const { user } = useSelector((state) => ({
     user: state.Profile.user,
@@ -106,56 +96,16 @@ const DeviceComponents_pro = (props) => {
     (user) => user.username === sessionUsername
   );
 
-  const isAdmin = currentUser && currentUser.roles.includes("ROLE_ADMIN");
 
   const currentDevice = devices.find((device) => device.deviceId === deviceId);
   const hidePacketBroker =
     currentDevice && currentDevice.osVersion === "goldstone";
-  const hidePacketBrokerAndXConnect =
-    currentDevice && currentDevice.osVersion === "ocnos";
   return (
     <>
       <Container fluid>
-        {/* <Row className="d-flex justify-content-between">
-          <Col className="fs-3 d-flex align-items-center gap-2">
-            <span>
-              {" "}
-              <b>Device ID :</b> {deviceId}
-            </span>
-            <span
-              className="text-primary"
-              onClick={() => history("/devices")}
-              id="backButton"
-            >
-              {" "}
-              <i class="ri-arrow-left-circle-line fs-1"></i>
-            </span>
-            <UncontrolledTooltip placement="bottom" target="backButton">
-              Back to Devices{" "}
-            </UncontrolledTooltip>
-          </Col>
-
-          {isAdmin && (
-            <Col className="d-flex justify-content-end">
-              <div
-                className="col-auto"
-                onClick={() => handleDeviceSettingModal()}
-              >
-                <i
-                  class="ri-settings-3-line fs-3 bg-warning rounded p-2"
-                  id="deviceSetting"
-                ></i>
-                <UncontrolledTooltip placement="bottom" target="deviceSetting">
-                  Device Setting
-                </UncontrolledTooltip>
-              </div>
-            </Col>
-          )}
-          <hr />
-        </Row> */}
+        
         <Row>
           <Col xxl={12}>
-            {/* <h5 className="mb-3">Arrow Nav tabs</h5> */}
             <Card>
               <CardBody>
                 <Nav className="nav nav-pills arrow-navtabs nav-success bg-light mb-3"
@@ -707,12 +657,6 @@ const DeviceComponents_pro = (props) => {
                     {arrowNavTab == 3 ? <Interface deviceId={deviceId} /> : ""}
                   </TabPane>
                   <TabPane tabId="4" id="arrow-contact">
-                    {/* <DeviceXconnect /> */}
-                    {/* {hideXConnect ? null : arrowNavTab == 4 ? (
-                      <XConnectSetup deviceId={deviceId} />
-                    ) : (
-                      ""
-                    )} */}
                   </TabPane>
                   <TabPane tabId="5" id="arrow-contact">
                     {/* <DevicePacketBroker /> */}
@@ -724,21 +668,8 @@ const DeviceComponents_pro = (props) => {
                     )}
                   </TabPane>
 
-                  <TabPane tabId="11" id="arrow-contact">
-                    {/* {arrowNavTab == 11 ? <OcnosL2Vpn /> : ""} */}
-                  </TabPane>
-
                   <TabPane tabId="ELAG" id="arrow-contact">
                     {arrowNavTab == "ELAG" ? <ElagIndex /> : ""}
-                  </TabPane>
-                  <TabPane tabId="8" id="arrow-contact">
-                    {/* {arrowNavTab == 8 ? <OcnosOspf /> : ""} */}
-                  </TabPane>
-                  <TabPane tabId="9" id="arrow-contact">
-                    {/* {arrowNavTab == 9 ? <OcnosIsis /> : ""} */}
-                  </TabPane>
-                  <TabPane tabId="10" id="arrow-contact">
-                    {/* {arrowNavTab == 10 ? <OcnosLdf /> : ""} */}
                   </TabPane>
                   <TabPane tabId="12" id="arrow-overview">
                     {arrowNavTab == 12 ? <SyslogyLogs_logs /> : ""}
