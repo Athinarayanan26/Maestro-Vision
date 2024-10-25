@@ -5,6 +5,7 @@ import com.gsnms.server.utils.AdvanceCommonUtils;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -20,10 +21,9 @@ public class AclConfigGroupRuleDTO {
     private String rule_type;
 
 
-
-
-
     public AclConfigGroupRuleDTO(Map<String, Object> listRuleObj) {
+        System.out.println("checking");
+        System.out.println("checking"+listRuleObj);
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
         this.rule_type = listRuleObj.containsKey("rule_type") ? advanceCommonUtils.convertToString(listRuleObj.get("rule_type")) : "";
         if (rule_type instanceof String) {
@@ -41,6 +41,7 @@ public class AclConfigGroupRuleDTO {
             case "tuple6":
                 Map<String, Object> listRuleTypeObj = (Map<String, Object>) listRuleObj.get("rule_cfg");
                 this.rule_cfg = new AclConfigGroupRuleTupleDTO(listRuleTypeObj);
+                System.out.println("=====this.rule_cfg ========"+this.rule_cfg );
                 break;
             case "ipset4":
             case "ipset6":
@@ -82,6 +83,9 @@ public class AclConfigGroupRuleDTO {
     }
 
     public AclConfigGroupRuleDTO(Map<String, Object> mapValue, String isUpdate) {
+
+
+        System.out.println("======mapValue=====" + mapValue);
         AdvanceCommonUtils advanceCommonUtils = new AdvanceCommonUtils();
         this.rule_type = mapValue.containsKey("Rule Type") ? advanceCommonUtils.convertToString(mapValue.get("Rule Type")) : "";
         if (rule_type instanceof String) {
@@ -103,6 +107,7 @@ public class AclConfigGroupRuleDTO {
                 break;
             case "ipset4":
             case "ipset6":
+                System.out.println("=====ipset6===");
                 Map<String, Object> ipsetObj = (Map<String, Object>) mapValue.get("Rule Cfg");
                 this.rule_cfg = new AclConfigGroupRuleIpsetDTO(ipsetObj);
                 break;
@@ -155,4 +160,38 @@ public class AclConfigGroupRuleDTO {
     private boolean isKnownRuleType(String ruleType) {
         return "tuple4".equals(ruleType) || "ipset4".equals(ruleType);
     }
+
+
+    public Object toMap() {
+        System.out.println("===mapping=====");
+        Map<String, Object> resultMap = new HashMap<>();
+        //  resultMap.put("rule_type", this.rule_type);
+        Map<String, Object> ruleCfgMap = null;
+
+
+        switch (this.rule_type) {
+            case "ipset4":
+            case "ipset6":
+                if (this.rule_cfg != null) {
+                    AclConfigGroupRuleIpsetDTO value = new AclConfigGroupRuleIpsetDTO((Map<String, Object>) this.rule_cfg);
+                    ruleCfgMap = value.toMap((Map<String, Object>) this.rule_cfg);
+                    System.out.println("result map====" + resultMap);
+                }
+                break;
+            case "tuple4":
+            case "tuple6":
+                if (this.rule_cfg != null) {
+                    AclConfigGroupRuleTupleDTO value = new AclConfigGroupRuleTupleDTO((Map<String, Object>) this.rule_cfg);
+                    ruleCfgMap = value.toMap((Map<String, Object>) this.rule_cfg);
+                    System.out.println("result map====" + resultMap);
+                }
+                break;
+        }
+        return ruleCfgMap;
+    }
 }
+
+
+
+
+

@@ -17,6 +17,9 @@ import com.gsnms.server.dto.advanceResponse.acl.AclConfigRuleMapDTO;
 import com.gsnms.server.dto.advanceResponse.actions.ActionsConfigDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsConfigAgeDTO;
 import com.gsnms.server.dto.advanceResponse.dns.DnsSyncDTO;
+import com.gsnms.server.dto.advanceResponse.elag.ElagConfigDTO;
+import com.gsnms.server.dto.advanceResponse.elag.ElagConfigListDTO;
+import com.gsnms.server.dto.advanceResponse.elag.ElagStatDTO;
 import com.gsnms.server.dto.advanceResponse.elag.*;
 import com.gsnms.server.dto.advanceResponse.flowRegex.FlowRegexConfigDTO;
 import com.gsnms.server.dto.advanceResponse.flows.FlowConfigDTO;
@@ -310,7 +313,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         }
     }
 
-    @Override
+ /*   @Override
     public ResponseEntity<Object> setElagConfig(ElagConfigDTO configDTO) {
         ResponseEntity<String> response;
         try {
@@ -380,7 +383,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             throw e;
         }
     }
-
+*/
     @Override
     public ResponseEntity<Object> setTcpReassConfig(TcpReassConfigDTO configDTO) {
         ResponseEntity<String> response;
@@ -705,22 +708,43 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
         HttpEntity<String> entity = new HttpEntity<>(toJsonString(mapRequest), headers);
         System.out.println("=========Entity=======" + toJsonString(mapRequest));
-
+        String login = advanceCommonUtils.getUserLogin(deviceId);
         if (isUpdate != null && isUpdate) {
-            String login = advanceCommonUtils.getUserLogin(deviceId);
+             login = advanceCommonUtils.getUserLogin(deviceId);
             System.out.println("======================Login======================" + login);
             response = restTemplate.exchange(url, HttpMethod.PUT, entity, String.class);
 //
         } else {
-            String login = advanceCommonUtils.getUserLogin(deviceId);
+            login = advanceCommonUtils.getUserLogin(deviceId);
             System.out.println("=======================post==========================");
             response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
-
         }
         return response;
 //        return ResponseEntity.ok(new BaseResponseDTO("Reboot Successful", 200));
 
     }
+
+
+    @Override
+    public ResponseEntity<Object> setActionsConfig(ActionsConfigDTO actionsConfigDTO) {
+        ResponseEntity<String> response;
+        try {
+            //Map<String, Object> mapRequest = mapRequestUtils.getConfig(actionsConfigDTO);
+            Map<String, Object> mapRequest = actionsConfigDTO.toPatchMap();
+
+            String url = "https://" + actionsConfigDTO.getDeviceId() + ":2020/rest/v1/actions";
+            response = getDeviceConnect(mapRequest, actionsConfigDTO.getIsUpdate(), url, actionsConfigDTO.getDeviceId());
+            String status = response.getBody();
+            return ResponseEntity.ok(status);
+        } catch (HttpClientErrorException e) {
+            System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
+            throw e;
+        } catch (Exception e) {
+            System.err.println("Unexpected Error: " + e.getMessage());
+            throw e;
+        }
+    }
+
 
     private ResponseEntity<String> newConfigConnect(Map<String, Object> mapRequest, String url, String deviceId, Boolean isUpdate) {
         ResponseEntity<String> response = null;
@@ -771,12 +795,14 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         HttpEntity<String> entity = new HttpEntity<>(toJsonString(mapRequest), headers);
         System.out.println("=========Entity=======" + toJsonString(mapRequest));
 
-        String login = advanceCommonUtils.getUserLogin(deviceId);
-        System.out.println("======================Login======================" + login);
+       // String login = advanceCommonUtils.getUserLogin(deviceId);
+      //  System.out.println("======================Login======================" + login);
         System.out.println("=======is update data======="+isUpdate);
         if (isUpdate != null && isUpdate) {
+            String login = advanceCommonUtils.getUserLogin(deviceId);
             response = restTemplate.exchange(url, HttpMethod.PUT, entity, String.class);
         } else {
+            String login = advanceCommonUtils.getUserLogin(deviceId);
             response = restTemplate.exchange(url, HttpMethod.POST, entity, String.class);
         }
         return response;
@@ -1052,7 +1078,10 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
             Map<String, Object> mapRequest = mapPostUtils.getAclNewData(configDTO);
 
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/acl/config";
-            response = newConfigConnects(mapRequest, url, configDTO.getDeviceId(), Boolean.valueOf(configDTO.getIsUpdate()));
+
+
+            response = newConfigConnect(mapRequest, url, configDTO.getDeviceId(), Boolean.valueOf(configDTO.getIsUpdate()));
+            System.out.println("====respose===="+response);
             String status = response.getBody();
             return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
@@ -1103,12 +1132,15 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     public ResponseEntity<Object> addElagConfig(ElagConfigDTO elagConfigDTO) {
         ResponseEntity<String> response;
         try {
-            //Map<String, Object> mapRequest = mapRequestUtils.getConfig(actionsConfigDTO);
             Map<String, Object> mapRequest = elagConfigDTO.toPutMap();
 
             String url = "https://" + elagConfigDTO.getDeviceId() + ":2020/rest/v1/elag/config";
             response = getDeviceConnect(mapRequest, elagConfigDTO.getIsUpdate(), url, elagConfigDTO.getDeviceId());
+
             String status = response.getBody();
+
+            ElagConfigListDTO elagConfigListDTO = new ElagConfigListDTO();
+          //  mapRequestUtils.saveElagConfig(elagConfigListDTO);
             return ResponseEntity.ok(status);
         } catch (HttpClientErrorException e) {
             System.err.println("HTTP Error: " + e.getStatusCode() + " - " + e.getResponseBodyAsString());
@@ -1122,6 +1154,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
     @Override
     public ResponseEntity<BaseResponseDTO> deleteElagConfig(AdvanceDeviceBaseDTO elagDTO) {
         String url = "https://" + elagDTO.getDeviceId() + ":2020/rest/v1/elag/config/" + elagDTO.getId();
+        System.out.println("url==="+url);
         advanceCommonUtils.getUserLogin(elagDTO.getDeviceId());
         ResponseEntity<String> response = restTemplate.exchange(url, HttpMethod.DELETE, null, String.class);
         HttpStatus status = response.getStatusCode();
@@ -1437,6 +1470,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         String prefix = null;
         try {
             List<Map<String, Object>> mapPatchRequest = mapPatchUtils.getElagConfig(deviceBaseDTO);
+            System.out.println("========mapPatchRequest======="+mapPatchRequest);
             String url = "https://" + deviceBaseDTO.getDeviceId() + ":2020/rest/v1/elag/config";
 
             for (String key : elagParams.keySet()) {

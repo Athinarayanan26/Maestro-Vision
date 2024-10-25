@@ -139,4 +139,13 @@ public class ActionsConfigDTO {
     }
 
 
+    public Map<String, Object> toPatchMap() {
+        Map<String, Object> map = new HashMap<>();
+        for (Map.Entry<String, ActionsConfigListDTO> entry : interfaceId.entrySet()) {
+            String key = entry.getKey();
+            ActionsConfigListDTO interfaceDTO = entry.getValue();
+            map.put(key, interfaceDTO != null ? interfaceDTO.toPatchMap() : null);
+        }
+        return map;
+    }
 }

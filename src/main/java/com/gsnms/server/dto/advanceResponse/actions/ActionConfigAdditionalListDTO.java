@@ -487,7 +487,32 @@ public class ActionConfigAdditionalListDTO {
         }
     }
 
-
+/*
+    public Object toPatchMap() {
+        Map<String, Object> map = new HashMap<>();
+        if (erspan_encapsulation != null) map.put("erspan_encapsulation", erspan_encapsulation.toPatchMap());
+        if (add_cpu_vlan != null) map.put("add_cpu_vlan", add_cpu_vlan.toPatchMap());
+        if (add_vlan != null) map.put("add_vlan", add_vlan.toPatchMap());
+        if (add_mac_tag != null) map.put("add_mac_tag", add_mac_tag.toPatchMap());
+        if (add_tenant_tag != null) map.put("add_tenant_tag", add_tenant_tag.toPatchMap());
+        if (edit_mac != null) map.put("edit_mac", edit_mac.toPatchMap());
+        if (designated_strip != null) map.put("designated_strip", designated_strip.toPatchMap());
+        if (vxlan_encapsulation != null) map.put("vxlan_encapsulation", vxlan_encapsulation.toPatchMap());
+        if (time_stamping != null) map.put("time_stamping", time_stamping.toPatchMap());
+        if (slice != null) map.put("slice", slice.toPatchMap());
+        if (remove_tunnel_header_vxlan != null)
+            map.put("remove_tunnel_header_vxlan", remove_tunnel_header_vxlan.toPatchMap());
+        if (remove_tunnel_header_mpls != null)
+            map.put("remove_tunnel_header_mpls", remove_tunnel_header_mpls.toPatchMap());
+        if (remove_tunnel_header_vlan != null)
+            map.put("remove_tunnel_header_vlan", remove_tunnel_header_vlan.toPatchMap());
+        if (remove_tunnel_header_gre != null) map.put("remove_tunnel_header_gre", remove_tunnel_header_gre.toPatchMap());
+        if (gre_encapsulation != null) map.put("gre_encapsulation", gre_encapsulation.toPatchMap());
+        if (desensitization != null) map.put("desensitization", desensitization.toPatchMap());
+        if (refill_dmac_hash != null) map.put("refill_dmac_hash", refill_dmac_hash.toPatchMap());
+        //if (sample_output != null) map.put("sample_output", sample_output.toMap());
+        return map;
+    }*/
 }
 
 

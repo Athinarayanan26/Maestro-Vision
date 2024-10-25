@@ -65,4 +65,20 @@ public class IngressTcpReassConfigDTO {
             }
         }
     }
+
+    public Object toPutMap() {
+        Map<String, Object> map = new HashMap<>();
+
+
+        if (this.inner_enable != null) {
+            map.put("inner_enable", this.inner_enable);
+        }
+
+        if (this.outer_enable != null) {
+            map.put("outer_enable", this.outer_enable);
+        }
+
+
+        return map;
+    }
 }
