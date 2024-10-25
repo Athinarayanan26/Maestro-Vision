@@ -140,7 +140,7 @@ public class AdvancePacketBrokerController {
         return advanceService.updateNflowConfig(deviceBaseDTO);
     }
 
-    @PostMapping("/ipreass/updatestat") //Checked
+    @PostMapping("/ipreass/clearstat") //Checked
     public ResponseEntity<Object> updateIpReassStat(@RequestBody IpReassStatDTO deviceBaseDTO) {
         return advanceService.updateIpReassStat(deviceBaseDTO);
     }
