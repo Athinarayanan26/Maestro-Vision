@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.BiConsumer;
 
 @Data
 //@AllArgsConstructor
@@ -84,20 +85,7 @@ public class AclConfigGroupRuleTupleDTO {
     public Map<String, Object> toMap(Map<String, Object> originalRuleCfg) {
         Map<String, Object> resultMap = new HashMap<>();
         System.out.println("======originalRuleCfg========"+originalRuleCfg);
-       /* resultMap.put("dip", originalRuleCfg.containsKey("Dip") ? originalRuleCfg.get("Dip") : (this.dip != null ? this.dip : ""));
-        resultMap.put("dip_mask", originalRuleCfg.containsKey("Dip Mask") ? originalRuleCfg.get("Dip Mask") : this.dip_mask);
-        resultMap.put("dport_min", originalRuleCfg.containsKey("Dport Min") ? originalRuleCfg.get("Dport Min") : this.dport_min);
-        resultMap.put("dport_max", originalRuleCfg.containsKey("Dport Max") ? originalRuleCfg.get("Dport Max") : this.dport_max);
-        resultMap.put("proto_min", originalRuleCfg.containsKey("Proto Min") ? originalRuleCfg.get("Proto Min") : this.proto_min);
-        resultMap.put("proto_max", originalRuleCfg.containsKey("Proto Max") ? originalRuleCfg.get("Proto Max") : this.proto_max);
-        resultMap.put("sip", originalRuleCfg.containsKey("Sip") ? originalRuleCfg.get("Sip") : (this.sip != null ? this.sip : ""));
-        resultMap.put("sip_mask", originalRuleCfg.containsKey("Sip Mask") ? originalRuleCfg.get("Sip Mask") : this.sip_mask);
-        resultMap.put("sport_min", originalRuleCfg.containsKey("Sport Min") ? originalRuleCfg.get("Sport Min") : this.sport_min);
-        resultMap.put("sport_max", originalRuleCfg.containsKey("Sport Max") ? originalRuleCfg.get("Sport Max") : this.sport_max);
-        resultMap.put("vlan_min", originalRuleCfg.containsKey("Vlan Min") ? originalRuleCfg.get("Vlan Min") : this.vlan_min);
-        resultMap.put("vlan_max", originalRuleCfg.containsKey("Vlan Max") ? originalRuleCfg.get("Vlan Max") : this.vlan_max);
 
-        */
 
 
         if (originalRuleCfg.containsKey("Dip") || this.dip != null) {
@@ -143,4 +131,56 @@ public class AclConfigGroupRuleTupleDTO {
 
 
     }
+
+   /* public Map<String, Object> toMap(Map<String, Object> originalRuleCfg) {
+        Map<String, Object> resultMap = new HashMap<>();
+        System.out.println("======originalRuleCfg========" + originalRuleCfg);
+
+        // Utility function for putting values in the map only if they're not null
+        BiConsumer<String, Object> safePut = (key, value) -> {
+            System.out.println("Putting key: " + key + ", value: " + value);
+            if (value != null) {
+                resultMap.put(key, value);
+            } else {
+                System.out.println("Null value for key: " + key);
+            }
+        };
+
+        // Dip field
+        System.out.println("Dip: originalRuleCfg.containsKey('Dip') = " + originalRuleCfg.containsKey("Dip") + ", this.dip = " + this.dip);
+        safePut.accept("dip", originalRuleCfg.containsKey("Dip") ? originalRuleCfg.get("Dip") : this.dip);
+
+        // Dip Mask field
+        System.out.println("Dip Mask: originalRuleCfg.containsKey('Dip Mask') = " + originalRuleCfg.containsKey("Dip Mask") + ", this.dip_mask = " + this.dip_mask);
+        if (originalRuleCfg.containsKey("Dip Mask")) {
+            Object dipMask = originalRuleCfg.get("Dip Mask");
+            if (dipMask instanceof Integer || dipMask == null) {
+                safePut.accept("dip_mask", dipMask);  // Ensure we're adding Integer or null safely
+            } else {
+                System.out.println("Dip Mask is not of expected type Integer, found: " + dipMask.getClass());
+            }
+        } else {
+            safePut.accept("dip_mask", this.dip_mask);
+        }
+
+        // Dport Min field
+        System.out.println("Dport Min: originalRuleCfg.containsKey('Dport Min') = " + originalRuleCfg.containsKey("Dport Min") + ", this.dport_min = " + this.dport_min);
+        if (originalRuleCfg.containsKey("Dport Min")) {
+            Object dportMin = originalRuleCfg.get("Dport Min");
+            if (dportMin instanceof Integer || dportMin == null) {
+                safePut.accept("dport_min", dportMin);
+            } else {
+                System.out.println("Dport Min is not of expected type Integer, found: " + dportMin.getClass());
+            }
+        } else {
+            safePut.accept("dport_min", this.dport_min);
+        }
+
+        // Continue logging for all other fields similarly
+        // Handle Vlan Min and Vlan Max fields similarly
+
+        System.out.println("Returning resultMap: " + resultMap);
+        return resultMap;
+    }*/
+
 }

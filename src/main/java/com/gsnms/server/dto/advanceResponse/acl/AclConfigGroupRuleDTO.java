@@ -4,7 +4,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.gsnms.server.utils.AdvanceCommonUtils;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.apache.commons.codec.language.bm.RuleType;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -162,7 +164,7 @@ public class AclConfigGroupRuleDTO {
     }
 
 
-    public Object toMap() {
+ /*   public Object toMap() {
         System.out.println("===mapping=====");
         Map<String, Object> resultMap = new HashMap<>();
         //  resultMap.put("rule_type", this.rule_type);
@@ -186,9 +188,325 @@ public class AclConfigGroupRuleDTO {
                     System.out.println("result map====" + resultMap);
                 }
                 break;
+            case "l2":
+                if (this.rule_cfg != null) {
+                    System.out.println("thi sbalue"+this.rule_cfg);
+                    System.out.println("coming l2");
+                    AclConfigGroupRuleL2DTO value = new AclConfigGroupRuleL2DTO((Map<String, Object>) this.rule_cfg);
+                    System.out.println("rulemapping");
+                    ruleCfgMap = value.toMap((Map<String, Object>) this.rule_cfg);
+                    System.out.println("result map====" + resultMap);
+                }
+                break;
+
+            case "regex":
+                if (this.rule_cfg != null) {
+                    System.out.println("thi sbalue"+this.rule_cfg);
+                    System.out.println("coming l2");
+                    AclConfigGroupRuleRegexDTO value = new AclConfigGroupRuleRegexDTO((Map<String, Object>) this.rule_cfg);
+                    System.out.println("rulemapping");
+                    ruleCfgMap = value.toMap((Map<String, Object>) this.rule_cfg);
+                    System.out.println("result map====" + resultMap);
+                }
+                break;
+
+            case "packet_type":
+                if (this.rule_cfg != null) {
+                    System.out.println("thi sbalue"+this.rule_cfg);
+                    System.out.println("coming l2");
+                    AclConfigGroupRulePacketDTO value = new AclConfigGroupRulePacketDTO((Map<String, Object>) this.rule_cfg);
+                    System.out.println("rulemapping");
+                    ruleCfgMap = value.toMap((Map<String, Object>) this.rule_cfg);
+                    System.out.println("result map====" + resultMap);
+                }
+                break;
+
+            case "imsi":
+                if (this.rule_cfg != null) {
+                    System.out.println("thi sbalue"+this.rule_cfg);
+                    System.out.println("coming l2");
+                    AclConfigGroupRuleImsiDTO value = new AclConfigGroupRuleImsiDTO((Map<String, Object>) this.rule_cfg);
+                    System.out.println("rulemapping");
+                    ruleCfgMap = value.toMap((Map<String, Object>) this.rule_cfg);
+                    System.out.println("result map====" + resultMap);
+                }
+                break;
+
+            case "url":
+                if (this.rule_cfg != null) {
+                    System.out.println("thi sbalue"+this.rule_cfg);
+                    System.out.println("coming l2");
+                    AclConfigGroupRuleUrlDTO value = new AclConfigGroupRuleUrlDTO((Map<String, Object>) this.rule_cfg);
+                    System.out.println("rulemapping");
+                    ruleCfgMap = value.toMap((Map<String, Object>) this.rule_cfg);
+                    System.out.println("result map====" + resultMap);
+                }
+                break;
+
+            case "tcpflag":
+                if (this.rule_cfg != null) {
+                    System.out.println("thi sbalue"+this.rule_cfg);
+                    System.out.println("coming l2");
+                    AclConfigGroupRuleTcpDTO value = new AclConfigGroupRuleTcpDTO((Map<String, Object>) this.rule_cfg);
+                    System.out.println("rulemapping");
+                    ruleCfgMap = value.toMap((Map<String, Object>) this.rule_cfg);
+                    System.out.println("result map====" + resultMap);
+                }
+                break;
+
+           /* case "combined":
+                if (this.rule_cfg != null) {
+                    System.out.println("this.type value"+this.rule_type);
+                    System.out.println("thi sbalue"+this.rule_cfg);
+                    System.out.println("coming l2");
+                    AclConfigGroupRuleCombinedDTO value = new AclConfigGroupRuleCombinedDTO((Map<String, Object>) this.rule_cfg);
+                    System.out.println("rulemapping");
+                    ruleCfgMap = value.toMap((Map<String, Object>) this.rule_cfg);
+                    System.out.println("result map====" + resultMap);
+                }
+                break;*/
+
+          /*  case "combined":
+                if (this.rule_cfg != null) {
+                    System.out.println("this.type value: " + this.rule_type);
+                    System.out.println("this.rule_cfg value: " + this.rule_cfg);
+
+                    // Check type before casting
+                    if (this.rule_cfg instanceof Map) {
+                        AclConfigGroupRuleCombinedDTO value = new AclConfigGroupRuleCombinedDTO((Map<String, Object>) this.rule_cfg);
+                        System.out.println("rulemapping");
+                        ruleCfgMap = value.toMap();
+                        System.out.println("result map====" + ruleCfgMap);
+
+                    } else if (this.rule_cfg instanceof List) {
+                        System.out.println("rule_cfg is a List. Handling appropriately.");
+
+                        // Cast rule_cfg to List and process each entry
+                        List<Map<String, Object>> ruleCfgList = (List<Map<String, Object>>) this.rule_cfg;
+
+                        // Initialize rule_cfg as a List of AclConfigGroupRuleCombinedDTO
+                        List<AclConfigGroupRuleCombinedDTO> dtoList = new ArrayList<>();
+
+                        // Convert the list of maps to DTO objects
+                        for (Map<String, Object> ruleObj : ruleCfgList) {
+                            String ruleType = (String) ruleObj.get("Rule Type");
+
+                            if ("tuple4".equals(ruleType) || "l2".equals(ruleType)) {
+                                // Create AclConfigGroupRuleCombinedDTO for each entry in the list
+                                AclConfigGroupRuleCombinedDTO combinedDTO = new AclConfigGroupRuleCombinedDTO(ruleObj);
+
+                                // Add the DTO to the dtoList
+                                dtoList.add(combinedDTO);
+                                System.out.println("Combined DTO created: " + combinedDTO);
+                            }
+                        }
+
+                        // Convert the List<AclConfigGroupRuleCombinedDTO> to List<Map<String, Object>> using toMap()
+                        List<Map<String, Object>> resultList = new ArrayList<>();
+                        for (AclConfigGroupRuleCombinedDTO dto : dtoList) {
+                            resultList.add(dto.toMap());
+                        }
+
+                        // Now ruleCfgMap holds the final result
+                        ruleCfgMap.put("Rule Cfg", resultList);
+                        System.out.println("Final result map====" + ruleCfgMap);
+
+                    } else {
+                        System.out.println("Unexpected type for rule_cfg: " + this.rule_cfg.getClass().getName());
+                    }
+                }
+                break;*/
+
+         /*   case "combined":
+                if (this.rule_cfg != null) {
+                    System.out.println("this.type value: " + this.rule_type);
+                    System.out.println("this.rule_cfg value: " + this.rule_cfg);
+
+                    // Handle rule_cfg based on its type
+                    if (this.rule_cfg instanceof Map) {
+                        // Handling for Map type
+                        AclConfigGroupRuleCombinedDTO value = new AclConfigGroupRuleCombinedDTO((Map<String, Object>) this.rule_cfg);
+                        System.out.println("Mapped rule configuration: " + value.toMap());
+                        ruleCfgMap = value.toMap();
+                        System.out.println("Final map result====" + ruleCfgMap);
+
+                    } else if (this.rule_cfg instanceof List) {
+                        // Handling for List type
+                        System.out.println("rule_cfg is a List. Handling appropriately.");
+
+                        // Cast rule_cfg to a list of maps
+                        List<Map<String, Object>> ruleCfgList = (List<Map<String, Object>>) this.rule_cfg;
+                        System.out.println("rule config===="+this.rule_cfg);
+                        List<AclConfigGroupRuleCombinedDTO> dtoList = new ArrayList<>();
+
+                        // Process each entry in the list
+                        for (Map<String, Object> ruleObj : ruleCfgList) {
+                            String ruleType = (String) ruleObj.get("Rule Type");
+
+                            if ("tuple4".equals(ruleType) || "l2".equals(ruleType)) {
+                                // Create DTO for each valid rule type
+                                AclConfigGroupRuleCombinedDTO combinedDTO = new AclConfigGroupRuleCombinedDTO(ruleObj);
+                                dtoList.add(combinedDTO);
+                                System.out.println("Combined DTO created: " + combinedDTO);
+                            }
+                        }
+
+                        // Convert DTO list to map representation
+                        List<Map<String, Object>> resultList = new ArrayList<>();
+                        for (AclConfigGroupRuleCombinedDTO dto : dtoList) {
+                            resultList.add(dto.toMap());
+                        }
+
+                        // Update the result map with the processed list
+                        ruleCfgMap.put("Rule Cfg", resultList);
+                        System.out.println("Final result map====" + ruleCfgMap);
+
+                    } else {
+                        // Handling unexpected types
+                        System.out.println("Unexpected type for rule_cfg: " + this.rule_cfg.getClass().getName());
+                    }
+                }
+                break;
+
+
+
+
+
+
+
+
+
+
+
+
         }
         return ruleCfgMap;
+    }*/
+
+    public Object toMap() {
+        System.out.println("===mapping=====");
+        Map<String, Object> resultMap = new HashMap<>();
+
+        Map<String, Object> finalMap = new HashMap<>();
+
+        // Get the rule configuration map based on the rule type
+        Map<String, Object> ruleCfgMap = getRuleCfgMap(this.rule_type, this.rule_cfg);
+        resultMap.put("rule_type", this.rule_type);
+
+        // Populate the result map with the rule type and rule configuration if available
+        if (ruleCfgMap != null) {
+            resultMap.put("rule_type", this.rule_type);
+            resultMap.put("rule_cfg", ruleCfgMap);
+        }
+
+        switch (this.rule_type) {
+            case "combined":
+                if (this.rule_cfg != null) {
+                  //  Map<String, Object> resultMap = new HashMap<>();
+                    List<Map<String, Object>> ruleConfigsList = new ArrayList<>(); // List to hold all ruleConfig maps
+
+
+                    if (this.rule_cfg instanceof List) {
+                        List<Map<String, Object>> ruleCfgList = (List<Map<String, Object>>) this.rule_cfg;
+
+                        for (Map<String, Object> ruleObj : ruleCfgList) {
+                            String ruleType = (String) ruleObj.get("Rule Type");
+
+                            Map<String, Object> ruleConfig = new HashMap<>();
+                            Map<String, Object> ruleCfg = new HashMap<>();
+
+                            ruleConfig.put("rule_type", ruleType);
+
+                            if (ruleObj.containsKey("Rule Cfg") && ruleObj.get("Rule Cfg") instanceof Map) {
+                                ruleCfg = (Map<String, Object>) ruleObj.get("Rule Cfg");
+                            }
+
+                            Map<String, Object> ruleMapInstance = getRuleCfgMap(ruleType, ruleCfg);
+                            ruleConfig.put("rule_cfg", ruleMapInstance);
+
+                            ruleConfigsList.add(ruleConfig);
+                        }
+
+                        resultMap.put("rule_cfg", ruleConfigsList);
+
+                    }
+                }
+                break;
+        }
+
+
+        System.out.println("rulemap valyes"+resultMap);
+        System.out.println("Result map==== " + resultMap);
+        return resultMap;
     }
+
+
+
+
+    private Map<String, Object> getRuleCfgMap(String ruleType, Object ruleCfg) {
+
+        System.out.println("ruleType & rulecfg"+ruleType+","+ruleCfg);
+        if (ruleCfg == null) {
+            return null;
+        }
+
+        Map<String, Object> ruleCfgMap = null;
+
+        switch (ruleType) {
+            case "ipset4":
+            case "ipset6":
+                AclConfigGroupRuleIpsetDTO ipsetValue = new AclConfigGroupRuleIpsetDTO((Map<String, Object>) ruleCfg);
+                ruleCfgMap = ipsetValue.toMap((Map<String, Object>) ruleCfg);
+                break;
+
+            case "tuple4":
+            case "tuple6":
+                System.out.println("coming inside tuple");
+                AclConfigGroupRuleTupleDTO tupleValue = new AclConfigGroupRuleTupleDTO((Map<String, Object>) ruleCfg);
+                ruleCfgMap = tupleValue.toMap((Map<String, Object>) ruleCfg);
+                break;
+
+            case "l2":
+                System.out.println("Processing L2 rule configuration");
+                AclConfigGroupRuleL2DTO l2Value = new AclConfigGroupRuleL2DTO((Map<String, Object>) ruleCfg);
+                ruleCfgMap = l2Value.toMap((Map<String, Object>) ruleCfg);
+                break;
+
+            case "regex":
+                AclConfigGroupRuleRegexDTO regexValue = new AclConfigGroupRuleRegexDTO((Map<String, Object>) ruleCfg);
+                ruleCfgMap = regexValue.toMap((Map<String, Object>) ruleCfg);
+                break;
+
+            case "packet_type":
+                AclConfigGroupRulePacketDTO packetValue = new AclConfigGroupRulePacketDTO((Map<String, Object>) ruleCfg);
+                ruleCfgMap = packetValue.toMap((Map<String, Object>) ruleCfg);
+                break;
+
+            case "imsi":
+                AclConfigGroupRuleImsiDTO imsiValue = new AclConfigGroupRuleImsiDTO((Map<String, Object>) ruleCfg);
+                ruleCfgMap = imsiValue.toMap((Map<String, Object>) ruleCfg);
+                break;
+
+            case "url":
+                AclConfigGroupRuleUrlDTO urlValue = new AclConfigGroupRuleUrlDTO((Map<String, Object>) ruleCfg);
+                ruleCfgMap = urlValue.toMap((Map<String, Object>) ruleCfg);
+                break;
+
+            case "tcpflag":
+                AclConfigGroupRuleTcpDTO tcpValue = new AclConfigGroupRuleTcpDTO((Map<String, Object>) ruleCfg);
+                ruleCfgMap = tcpValue.toMap((Map<String, Object>) ruleCfg);
+                break;
+
+            default:
+                System.out.println("Unknown rule type: " + ruleType);
+        }
+
+        return ruleCfgMap;
+    }
+
+
+
+
 }
 
 

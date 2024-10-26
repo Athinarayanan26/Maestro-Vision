@@ -107,7 +107,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
 
     public static String toJsonString(Map<String, Object> map) {
-        System.out.println("===map==="+map);
+        System.out.println("===map===TOJSON"+map);
         try {
             ObjectMapper objectMapper = new ObjectMapper();
             System.out.println("=======objectMapper========"+objectMapper);
@@ -414,6 +414,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         ResponseEntity<String> response;
         try {
             Map<String, Object> mapRequest = mapRequestUtils.getAclConfigRuleMap(configDTO);
+
 
             String url = "https://" + configDTO.getDeviceId() + ":2020/rest/v1/acl/config";
             response = getDeviceConnect(mapRequest, configDTO.getIsUpdate(), url, configDTO.getDeviceId());
@@ -1135,8 +1136,13 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
 
             String status = response.getBody();
 
+
+          //  ElagConfigListDTO elagConfigListDTO = new ElagConfigListDTO();
+         //   mapRequestUtils.saveElagConfig(elagConfigListDTO);
+
             //  ElagConfigListDTO elagConfigListDTO = new ElagConfigListDTO();
             //   mapRequestUtils.saveElagConfig(elagConfigListDTO);
+
 
             //if (status.equals("200"))
             //{
@@ -1859,6 +1865,7 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
         }
         return dbMap;
     }
+
 
     @Override
     public ResponseEntity<Object> clearNetflowStat(AdvanceDeviceBaseDTO configListDTO) {

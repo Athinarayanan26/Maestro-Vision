@@ -225,6 +225,7 @@ public class MapPostUtils {
         for (Map.Entry<String, AclConfigGroupsNoDTO> groupEntry : aclConfigGroupRuleDTO.getAclGroups().entrySet()) {
             String groupId = groupEntry.getKey();
             AclConfigGroupsNoDTO groupDTO = groupEntry.getValue();
+            System.out.println("======groupId"+groupId);
 
             Map<String, Object> groupConfigMap = new HashMap<>();
             Map<String, Object> ruleCfgMap;
@@ -248,14 +249,16 @@ public class MapPostUtils {
                 if (ruleDTO.getRule_cfg() != null) {
                     Map<String, Object> ruleConfigMap = (Map<String, Object>) ruleDTO.toMap();
                     System.out.println("==ruleConfigMap===" + ruleConfigMap);
-                    ruleCfgMap.put("rule_cfg", ruleConfigMap);
+                  //  ruleCfgMap.put("rule_cfg", ruleConfigMap);
                     System.out.println("========ruleCfgMap with rule_cfg=========" + ruleCfgMap);
+                    groupConfigMap.put(ruleId, ruleConfigMap);
                 } else {
                     ruleCfgMap.put("rule_cfg", "null"); // Handle the null case accordingly
                 }
 
                 // Put the processed rule into the group, using ruleId (e.g., "2") as the key
-                groupConfigMap.put(ruleId, ruleCfgMap);
+              //  groupConfigMap.put(ruleId, ruleConfigMap);
+                System.out.println("groupConfigMap value"+groupConfigMap);
             }
 
             // Add the processed group to the request map

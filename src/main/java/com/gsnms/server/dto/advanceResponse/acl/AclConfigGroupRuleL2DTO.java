@@ -1,5 +1,6 @@
 package com.gsnms.server.dto.advanceResponse.acl;
 
+import java.util.HashMap;
 import java.util.Map;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -21,16 +22,16 @@ public class AclConfigGroupRuleL2DTO {
     private String ether_type;
 
     @JsonProperty(value = "Vlan L1")
-    private int vlan_l1;
+    private Integer vlan_l1;
 
     @JsonProperty(value = "Vlan L2")
-    private int vlan_l2;
+    private Integer vlan_l2;
 
     @JsonProperty(value = "Vlan L3")
-    private int vlan_l3;
+    private Integer vlan_l3;
 
     @JsonProperty(value = "Vlan L4")
-    private int vlan_l4;
+    private Integer vlan_l4;
 
     // Constructor to set the values using getOrDefault
     public AclConfigGroupRuleL2DTO(Map<String, Object> listRuleTypeObj) {
@@ -55,4 +56,40 @@ public class AclConfigGroupRuleL2DTO {
         this.vlan_l4 = (Integer) listRuleTypeObj.getOrDefault("vlan_l4", listRuleTypeObj.get("Vlan L4"));
     }
 
+    public Map<String, Object> toMap(Map<String, Object> originalRuleCfg) {
+        System.out.println("originalRuleCfg"+originalRuleCfg);
+
+        System.out.println("entering");
+        Map<String, Object> resultMap = new HashMap<>();
+        if (originalRuleCfg.containsKey("Dmac") || this.dmac != null) {
+            resultMap.put("dmac", originalRuleCfg.containsKey("Dmac") ? originalRuleCfg.get("Dmac") : this.dmac);
+        }
+
+        if (originalRuleCfg.containsKey("Smac") || this.smac != null) {
+            resultMap.put("smac", originalRuleCfg.containsKey("Smac") ? originalRuleCfg.get("Smac") : this.smac);
+        }
+
+        if (originalRuleCfg.containsKey("Ether Type") || this.ether_type != null) {
+            resultMap.put("ether_type", originalRuleCfg.containsKey("Ether Type") ? originalRuleCfg.get("Ether Type") : this.ether_type);
+        }
+
+        if (originalRuleCfg.containsKey("Vlan L1") || this.vlan_l1 != 0) {
+            resultMap.put("vlan_l1", originalRuleCfg.containsKey("Vlan L1") ? originalRuleCfg.get("Vlan L1") : this.vlan_l1);
+        }
+
+        if (originalRuleCfg.containsKey("Vlan L2") || this.vlan_l2 != 0) {
+            resultMap.put("vlan_l2", originalRuleCfg.containsKey("Vlan L2") ? originalRuleCfg.get("Vlan L2") : this.vlan_l2);
+        }
+
+        if (originalRuleCfg.containsKey("Vlan L3") || this.vlan_l3 != 0) {
+            resultMap.put("vlan_l3", originalRuleCfg.containsKey("Vlan L3") ? originalRuleCfg.get("Vlan L3") : this.vlan_l3);
+        }
+
+        if (originalRuleCfg.containsKey("Vlan L4") || this.vlan_l4 != 0) {
+            resultMap.put("vlan_l4", originalRuleCfg.containsKey("Vlan L4") ? originalRuleCfg.get("Vlan L4") : this.vlan_l4);
+        }
+
+        System.out.println("mappppp"+resultMap);
+        return resultMap;
+    }
 }
