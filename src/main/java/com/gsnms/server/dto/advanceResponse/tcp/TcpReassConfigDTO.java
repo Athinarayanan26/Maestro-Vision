@@ -128,12 +128,12 @@ public class TcpReassConfigDTO {
     // Method to convert DTO to a Map with null handling
     public Map<String, Object> toMap() {
         Map<String, Object> map = new HashMap<>();
-        map.put("max_pkt_num", this.max_pkt_num != null ? this.max_pkt_num : "50");
-        map.put("tcp_session_timeout", this.tcp_session_timeout != null ? this.tcp_session_timeout : "20");
-        map.put("tcp_stream_timeout", this.tcp_stream_timeout != null ? this.tcp_stream_timeout : "20");
-        map.put("bidirect_reass_enable", this.bidirect_reass_enable != null ? this.bidirect_reass_enable : "");
-        map.put("find_in_adjust_cache_enable", this.find_in_adjust_cache_enable != null ? this.find_in_adjust_cache_enable : "");
-        map.put("first_cache_num", this.first_cache_num != null ? this.first_cache_num : "");
+        if (this.max_pkt_num != null ) map.put("max_pkt_num", this.max_pkt_num);
+        if (this.tcp_session_timeout != null) map.put("tcp_session_timeout", this.tcp_session_timeout);
+        if (this.tcp_stream_timeout != null) map.put("tcp_stream_timeout", this.tcp_stream_timeout);
+        if (this.bidirect_reass_enable != null ) map.put("bidirect_reass_enable",  this.bidirect_reass_enable);
+        if (this.find_in_adjust_cache_enable != null) map.put("find_in_adjust_cache_enable",  this.find_in_adjust_cache_enable);
+        if (this.first_cache_num != null) map.put("first_cache_num", this.first_cache_num);
         return map;
     }
 }
