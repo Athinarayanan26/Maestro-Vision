@@ -958,13 +958,13 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     tcpip = new TcpipStackEntity();
                     tcpip.setDeviceId(configDTO.getDeviceId());
                 }
-                Map<String, Object> mapFromDb = (Map<String, Object>) tcpip.getConfig();
+                Map<String, Object> mapFromDb = (Map<String, Object>) tcpip.getGlobalcfg();
                 System.out.println("bedofre mapping " + mapFromDb);
                 for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
                     mapFromDb.put(entry.getKey(), entry.getValue());
                 }
                 System.out.println("after mapping "+mapFromDb);
-                tcpip.setConfig(mapFromDb);
+                tcpip.setGlobalcfg(mapFromDb);
                 tcpipStackRepository.save(tcpip);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successful", 200));
             }
@@ -2114,11 +2114,9 @@ public class AdvancePackerBrokerServiceImpl implements AdvancePackerBrokerServic
                     tcpReass.setDeviceId(deviceBaseDTO.getDeviceId());
                 }
                 Map<String, Object> mapFromDb = (Map<String, Object>) tcpReass.getConfig();
-                System.out.println("bedofre mapping " + mapFromDb);
                 for (Map.Entry<String, Object> entry : mapRequest.entrySet()) {
                     mapFromDb.put(entry.getKey(), entry.getValue());
                 }
-                System.out.println("after mapping "+mapFromDb);
                 tcpReass.setConfig(mapFromDb);
                 tcpReassRepository.save(tcpReass);
                 return ResponseEntity.ok(new BaseResponseDTO("Update successfully", 200));
