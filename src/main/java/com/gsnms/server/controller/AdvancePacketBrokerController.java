@@ -33,6 +33,7 @@ import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigIntfListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapConfigServerListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatIntfListDTO;
 import com.gsnms.server.dto.advanceResponse.tcpEncap.TcpEncapStatServersListDTO;
+import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpConfigDTO;
 import com.gsnms.server.dto.advanceResponse.tcpip.TcpIpGlobalCfgDTO;
 import com.gsnms.server.service.advancePacketBroker.AdvancePackerBrokerService;
 import com.gsnms.server.service.advancePacketBroker.AdvanceResponseService;
@@ -483,16 +484,13 @@ public class AdvancePacketBrokerController {
         return advanceResponseService.getIngressGroupStatus(baseDTO.getDeviceId());
     }
 
-
     @PostMapping("/setingress_group/config") //Checked
     public ResponseEntity<Object> setIngressGroup(@RequestBody IngressConfigDTO configDTO) {
         return advanceService.setIngressGroup(configDTO);
     }
 
-
-
     @PostMapping("/tcpipstack/setconfig") //Checked
-    public ResponseEntity<Object> setTcpIpStackConfig(@RequestBody TcpIpConfigSetDTO configDTO) {
+    public ResponseEntity<Object> setTcpIpStackConfig(@RequestBody TcpIpConfigDTO configDTO) {
         return advanceService.setTcpIpStackConfig(configDTO);
     }
 
