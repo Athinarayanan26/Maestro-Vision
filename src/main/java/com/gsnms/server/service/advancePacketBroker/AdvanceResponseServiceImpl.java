@@ -964,6 +964,8 @@ public class AdvanceResponseServiceImpl implements AdvanceResponseService {
             IngressEntity system = ingressRepository.findByDeviceId(deviceId).get();
             Map<String, Object> stringObjectMap = (Map<String, Object>) system.getConfig();
             IngressConfigDTO systemDTO = new IngressConfigDTO(stringObjectMap);
+
+         //   IngressConfigDTO systemDTO = new IngressConfigDTO();
             return ResponseEntity.ok(systemDTO);
         } catch (Exception e) {
             LOGGER.error("Error converting sflowStat to JSON", e);
