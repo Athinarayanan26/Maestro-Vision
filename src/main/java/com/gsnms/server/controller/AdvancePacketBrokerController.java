@@ -322,7 +322,7 @@ public class AdvancePacketBrokerController {
     }
 
     @PostMapping("/flowregex/config") //Checked
-    public ResponseEntity<Object> getFlowRegexConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
+        public ResponseEntity<Object> getFlowRegexConfig(@RequestBody AdvanceDeviceBaseDTO baseDTO) {
         return advanceResponseService.getFlowRegexConfig(baseDTO.getDeviceId());
     }
 

@@ -187,5 +187,4 @@ public class SflowStatListDTO {
         System.out.println("Final Map after setting dynamic attributes: " + combinedMap);
         return combinedMap;
     }
-
 }
